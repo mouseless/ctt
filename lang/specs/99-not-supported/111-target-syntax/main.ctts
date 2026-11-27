@@ -1,8 +1,0 @@
-/* CASE: A skipped block still fails on a syntax error. */
-
-@import source schema "../../source.schema.json";
-
-@target {
-  pgae { titel: plural("x"); }   /* unknown names and an unbuilt call: skipped */
-  page { title "x"; }            /* a syntax error: fails */
-}

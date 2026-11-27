@@ -2,11 +2,12 @@
 
 > [!WARNING]
 >
-> Not built yet: map and target rules, skipped with a warning.
+> Not built yet: map and target rules, read but not run.
 
-Map rules fill the target tree with source nodes, and target rules transform
-what they build, the [tree](tree.md#target-tree) attaching each target node to
-its source. How the two build the target together is in
+Map rules give the target tree attachments, each attached to a source node, a
+value or a hash entry, and target rules build what each holds and transform it,
+the [tree](tree.md#target-tree) attaching each target node to its source. How
+the two build the target together is in
 [Transformation](transformation.md#target-tree).
 
 From this source tree:
@@ -60,7 +61,7 @@ build this target tree:
 ## Map rules
 
 A map rule names a target node and the attribute of it to fill, as a target rule
-does; its value is source nodes:
+does; its value is source nodes, an attachment for each:
 
 ```css
 @map {
@@ -77,6 +78,14 @@ does; its value is source nodes:
 }
 ```
 
+An attachment is a slot a map rule gives a target attribute, one per source
+node, value or hash entry its value reaches, attached to that source. A target
+rule, or [`auto`](#auto), fills it with a node or a value attached to the same
+source, which its selectors and [`content()`](function.md#content) read.
+
+Which attributes take attachments, and how each is built, is in
+[Transformation](transformation.md#child-nodes).
+
 [`select()`](function.md#select)'s selectors are relative to the target node's
 source; one starting with `:root`, or on a node with no source, searches from
 the source's root.
@@ -86,21 +95,21 @@ builds its child nodes, and giving it found ones
 [fails](errors.md#fill-outside-map).
 
 Rules filling one attribute merge as any [list](collection.md#values) does, a
-source reached twice getting one position. `page-title { actions: ... }` fills
-every position, and `::actions(:method) { content: ... }` fills some.
+source reached twice getting one attachment. `page-title { actions: ... }` fills
+every attachment, and `::actions(:method) { content: ... }` fills some.
 
 ### Values
 
 A map rule gives values too, as [`select()`](function.md#select) ending on a
-pseudo-node does: a position per value, attached to it as a target node is to
-its source, and empty until a target rule fills it with
+pseudo-node does: an attachment per value, attached to it as a target node is to
+its source, and empty until a target rule fills it, with [`auto`](#auto) or
 [`content`](declaration.md#content), reading it through
 [`content()`](function.md#content).
 
-A position still empty when the run ends is an
-[error](errors.md#required-missing). In a target hash, positions giving one key
-merge, as a [hash](collection.md#hash)'s entries do; a list keeps one item per
-position:
+An attachment still empty when the run ends is an
+[error](errors.md#required-missing). In a target hash, attachments giving one
+key merge, as a [hash](collection.md#hash)'s entries do; a list keeps one item
+per attachment:
 
 ```css
 @source {
@@ -113,7 +122,7 @@ position:
 }
 
 @map {
-  locale { texts: select(:root ::l); names: select(:root ::l); }   /* a position per text */
+  locale { texts: select(:root ::l); names: select(:root ::l); }   /* an attachment per text */
 }
 
 @target {
@@ -125,10 +134,11 @@ position:
 ### Hashes
 
 A map rule turns a [hash](collection.md#hash) into nodes, and nodes into a hash.
-A hash given to a node list makes a node per entry, attached to it, its key the
-node's ID and [`content()`](function.md#content) its value. Nodes given to a
-hash make a position per node, attached to it, and a target rule gives each its
-key and value:
+A hash given to a node list makes an attachment per entry, attached to it, where
+[`auto`](#auto) builds a node keyed by the entry's key, its ID, and
+[`content()`](function.md#content) reads its value. Nodes given to a hash make
+an attachment per node, attached to it, and a target rule gives each its key and
+value:
 
 ```css
 @target schema {
@@ -139,13 +149,65 @@ key and value:
 @map {
   page {
     rows: select(:root locale#fr::texts);   /* a row per entry */
-    labels: select(:root label);            /* a position per label */
+    labels: select(:root label);            /* an attachment per label */
   }
 }
 
 @target {
   row { text: content(); }                                 /* the entry's value */
   page::labels(:label) { content: attr(id) attr(text); }   /* its ID, then its text */
+}
+```
+
+### `auto`
+
+A target rule's [`auto`](declaration.md#auto-none-and-empty) on attachments
+builds what each holds from its source, and is implied where no target rule
+gives one, on a list's attachments
+([Transformation](transformation.md#child-nodes)):
+
+| Attachment    | From       | `auto`                                       |
+| ------------- | ---------- | -------------------------------------------- |
+| a node type   | a node     | builds the node                              |
+| a node type   | an entry   | builds the node, keyed by the entry's key,   |
+|               |            | `key(content())`                             |
+| a value       | a value of | `content()`                                  |
+|               | its type   |                                              |
+| a value       | anything   | nothing                                      |
+|               | else       |                                              |
+
+A built node's ID is its key, else a generated one, as on the source
+([Tree](tree.md#id)). Built from an entry, it leaves the entry's value unplaced,
+as nothing says which attribute takes it, and a node type declaring no ID takes
+no key, an [error](errors.md#generated-id).
+
+A value of another type, a number from a string or a hash from nodes, gets
+nothing: a target rule fills its attachment, else it's
+[`required-missing`](errors.md#required-missing) at the end, as any attachment
+still empty is.
+
+> [!NOTE]
+>
+> On an attribute with no attachments, `auto` works as it does on the source
+> ([Declaration](declaration.md#auto-none-and-empty)): it builds a child node
+> with its defaults, or gives a value its default.
+
+```css
+@target schema {
+  page { rows: row*; names: string*; sizes: number*; }
+  row { id: string; text: string?; }
+}
+
+@map {
+  page {
+    rows: select(:root locale#fr::texts);   /* a row per entry, keyed by it */
+    names: select(:root class::id);          /* each class's ID, as it is */
+    sizes: select(:root class::id);          /* nothing from a string */
+  }
+}
+
+@target {
+  page::sizes { content: 1; }                /* each size given */
 }
 ```
 

@@ -24,7 +24,7 @@ module Ctt::Sheets
     getter layers = [] of Syntax::LayerEntry
     getter rules = [] of Syntax::Rules
     getter settings = [] of {Syntax::Setting, Path}
-    getter customs = [] of Syntax::CustomAttribute
+    getter custom_attributes = [] of Syntax::CustomAttribute
     getter exports = [] of Syntax::Export
     getter warnings = [] of Diagnostics::Diagnostic
     getter sheet_count = 0
@@ -53,7 +53,7 @@ module Ctt::Sheets
         in Syntax::LayerEntry then @layers << item
         in Syntax::ConfigBlock
           item.settings.each { |setting| @settings << {setting, path.parent} }
-          @customs.concat(item.customs)
+          @custom_attributes.concat(item.custom_attributes)
         in Syntax::Require   then checking { require_sheets(item, path.parent) }
         in Syntax::TreeInput then @inputs[Trees::TreeName.of(item.tree)] << {item, path.parent}
         in Syntax::Export    then @exports << item

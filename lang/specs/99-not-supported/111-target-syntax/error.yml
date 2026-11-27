@@ -1,8 +1,0 @@
-expected:
-- code: not-supported
-  line: 5
-  severity: warning
-  message: "'@target' is not supported yet; skipped"
-- code: syntax-error
-  line: 7
-  message: "expected ':', found '\"x\"'"

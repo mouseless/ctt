@@ -138,7 +138,7 @@ module Ctt::Functions
         reached = context.index.try(&.reaching(first)) if first.combinator.is_a?(Syntax::Descendant)
         return steps(compounds[1..], root, selector) unless reached
 
-        frontier = reached.select { |node| node.attached? && first.matches?(node) }
+        frontier = reached.select { |node| !node.removed? && first.matches?(node) }
         rest = compounds[2..]
         return walk(selector, root) unless rest.each_with_index.all? { |step, at| stepped?(step, at == rest.size - 1) }
 
@@ -174,9 +174,9 @@ module Ctt::Functions
       found = [] of Trees::Node
       frontier.each do |node|
         if step.combinator.is_a?(Syntax::Child)
-          candidates(node, step).each { |child| found << child if child.attached? && step.matches?(child) }
+          candidates(node, step).each { |child| found << child if !child.removed? && step.matches?(child) }
         else
-          node.each_descendant { |below| found << below if below.attached? && step.matches?(below) }
+          node.each_descendant { |below| found << below if !below.removed? && step.matches?(below) }
         end
       end
 
@@ -192,7 +192,7 @@ module Ctt::Functions
 
     private def walk(selector : Syntax::Selector, from : Trees::Node) : Array(Trees::Node)
       found = [] of Trees::Node
-      from.each_descendant { |node| found << node if node.attached? && selector.matches?(node, from) }
+      from.each_descendant { |node| found << node if !node.removed? && selector.matches?(node, from) }
 
       found
     end

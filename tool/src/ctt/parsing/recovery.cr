@@ -15,19 +15,6 @@ module Ctt::Parsing
       )
     end
 
-    def unbuilt(&) : Nil
-      before = @errors.size
-      warned = @warnings.size
-      begin
-        yield
-      ensure
-        kept = @errors[before..].reject(Diagnostics::NotSupportedError)
-        @errors.truncate(0, before)
-        @errors.concat(kept)
-        @warnings.truncate(0, warned)
-      end
-    end
-
     def keeping(&) : Nil
       yield
     rescue error : Diagnostics::SheetError

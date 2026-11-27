@@ -3,12 +3,13 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map Rules, its first 00-sheet task, Entry sheet, specs
-first. The 00-sheet tasks are built before planning goes on; Continue planning,
-at the top of To Plan, says how. What comes up for a later item goes into that
-item, ctt: Target Rules or ctt: Map and Target Cases here, or, rarely, one in
-[ROADMAP.md](ROADMAP.md). No grammar probe at this parking: nothing a task
-reaches changed since 2026-11-26-2's run.
+**Pick up here:** ctt: Map Rules, Require: Node to node built, under review;
+then Omitted target rule, its corpus specs first. The 00-sheet tasks are built
+before planning goes on; Continue planning, at the top of To Plan, says how.
+What comes up for a later item goes into that item, ctt: Target Rules or ctt:
+Map and Target Cases here, or, rarely, one in [ROADMAP.md](ROADMAP.md). No
+grammar probe at this parking: nothing a task reaches changed since
+2026-11-26-2's run.
 
 ## ctt: Map Rules
 
@@ -20,49 +21,10 @@ Map rules are done with their trace, as for relations, per rule and node, and
 `inspect map` reads it, headed as [inspect.md](docs/inspect.md#the-target)
 shows, the source line's parentheses gray on a terminal.
 
-### 00-sheet Tasks
+### 00-sheet Tasks (20)
 
-- [ ] **Entry sheet:** 00-sheet/001-entry-sheet reads `@map {}` and `@target
-  {}`; warnings.yml keeps only `@export target`'s.
-  99-not-supported/110-target-read's `@map` and `@target` go from it, built now.
-  To settle with it: 110-target-read expects both "skipped" warnings on blocks
-  that aren't empty, and 111-target-syntax `@target`'s, with unknown names in
-  the block passing unchecked; nothing says what a read `@target` does with a
-  part not built yet.
 - [ ] **Require:** 00-sheet/101-require, the first map case.
-  - [ ] **Spec decisions:** into the pages first, one edit per page, agent
-    versions too.
-    - map rules give positions, each attached to a node, a value or an entry;
-      only target rules build ([target.md](lang/target.md),
-      [tree.md](lang/tree.md#target-tree), which has map rules building)
-    - only a node type's attribute is drilled: map rules give its positions,
-      then target rules run on each
-      ([transformation.md](lang/transformation.md#target-tree))
-    - `auto` on a position ([target.md](lang/target.md),
-      [declaration.md](lang/declaration.md#auto-none-and-empty) pointing there):
-      - a node type, from a node: creates it
-      - a node type, from an entry: creates it with the entry's key, `rows:
-        key(content());`, so the entry's key is the row's ID
-        ([target.md](lang/target.md#hashes)); its value isn't placed, as nothing
-        says which attribute takes it; a type with no ID fails, `generated-id`
-      - values of the same type: `content()`
-      - values of another type, a number from a string, a hash from nodes:
-        nothing; a target rule fills each, else `required-missing`
-        ([target.md](lang/target.md#values) and
-        [errors.md](lang/errors.md#required-missing) have this for every
-        position)
-    - `auto` is implied with no target rule, for a list's positions and a
-      required concrete node; an optional node type, a `node` and a family wait
-      for a target rule
-      ([transformation.md](lang/transformation.md#child-nodes))
-    - a built node's ID is its key, else generated, as on the source: a result
-      of the model, no rule of its own
-    - a loaded target tree is built on top of, no merge by ID: a keyed build
-      renews a loaded node, an unkeyed one stands beside it, and a loaded node
-      no rule builds again keeps no source
-      ([transformation.md](lang/transformation.md#in-place-and-imported-nodes),
-      which has them merge)
-  - [ ] **Node to node:** `base.ctts` gains `:root { outers: select(parent); }`
+  - [x] **Node to node:** `base.ctts` gains `:root { outers: select(parent); }`
     and `:root { outers: auto; }`; tree.yml shows an outer per parent, its
     generated ID filling the required `id` unseen ([tree.md](lang/tree.md#id)),
     after the two loaded ones, which keep no source. Code, as a case forces it:
@@ -83,6 +45,72 @@ shows, the source line's parentheses gray on a terminal.
     target part yet; the trace per map rule and node, as for relations;
     inspect.yml asks `inspect map` about the map rule, showing its file,
     `base.ctts`.
+- [ ] **Design:** object design and architecture changes, before the rest of
+  this item, so new code stops adding knots; each behaviour unchanged, `make
+  test` green after each. 23 folder pairs still depend on each other both ways
+  (a `Folder::` count over `tool/src/ctt`), most of them the concept folders and
+  `transforming/`. Each task names the types it invents whose name or place the
+  conventions don't settle, for confirmation first.
+  - [ ] **Step contract down:** `Step`, the run state a step needs and `Action`
+    in `declarations/`, so that the concept folders depend on it and only
+    `transforming/` sits above. The run state as methods (report an error,
+    request an attribute, record a change, build or drop a node, a function
+    context), its fields private. The history's "start, compare, edit, record"
+    written once in `AttributeStep`; an order object (sort key, name, tier,
+    phase) for the 12-field constructor, `name` and `name_id` derived,
+    `function` pushed down to `ValueStep`.
+  - [ ] **Attribute kinds:** one object per attribute type (Abstract Factory)
+    giving the checker, the step and the phase, chosen once per declaration; the
+    ref checker picked there, not inside `ValueChecker`; one abstract `check`. A
+    compile context (schema, custom attributes, warnings) built whole, replacing
+    `SelectorChecker` as the carrier and its `custom_attributes` setter;
+    `Functions::Checking` on it. The kind answers the
+    `ref?`/`node_type?`/`mark?` tests elsewhere (about 35, 15 folders);
+    `Attribute#child_type(schema)` for the child lookup copied in `TreeExport`,
+    `TreeInputs` and `TreeTypeCheck`.
+  - [ ] **Values:** subclasses per value form (literal, call, entry, block),
+    each call bound to its function once at compile, each with `check`, `given`
+    and `evaluate`; `Declarations::Value` and its `.syntax` unwraps go, and the
+    run no longer looks a function up by name per node. The step's value source
+    (auto, empty, computed, literal) chosen at compile (Strategy), not a nil
+    `value` decoded per node; `ValueStep#give` and `action` split by it. Entry
+    evaluation written once (three steps); data types passed as `DataType`s,
+    names only in messages, `items` and the `nodes:` flag replaced.
+  - [ ] **Selectors:** `Selector`, `Compound` and the combinators in
+    `selectors/`, `syntax/` keeping records (syntax <-> selectors); the
+    combinators carrying their own `miss`, `unmatched`, `reached`, `owner?`; the
+    simple selectors their schema check and reads, no `is_a?` switches in
+    `SelectorChecker`, `OrderWarnings`, `NodeIndex`. `Ending` split: a `Search`
+    in `selectors/` that `Program`, `Ending` and `Result#nodes` share (functions
+    <-> selectors), the typing on the compile context, `places`/`placed_owner`
+    with the content rewrite in its own class out of `Compiler`.
+  - [ ] **Inspect out of the core:** an inspection class taking a `Result` (the
+    question's selector parsed, ref IDs, hints, the explainer), `Result` keeping
+    tree, history, replay and checks (output <-> transforming); the question as
+    plain data in `diagnostics/`, only Output wording a hint, errors carrying
+    the tree name (diagnostics <-> output). `History`'s miss snapshots and rank
+    tables extracted for the replay only.
+  - [ ] **Tree owns its index:** `Tree` updates `NodeIndex` on build, remove and
+    an ID edit, or notifies it (Observer); the steps' five hand syncs gone, node
+    JSON edited only through `Node` methods.
+  - [ ] **The smaller ones:** the merge as `Trees::Merge` out of `TreeInputs`;
+    references (link, unreference, write IDs, resolve) in `cross_links/` with
+    `Node` delegating; `AttributeDeclaration` inlined, `SchemaBlocks` building
+    the `Attribute`; each `DataType` owning its name (attributes <-> schemas);
+    `String#naming` split into interning, case forms and hints; a `Schema`
+    always present, empty when none; the `Custom` phase dropped for the sort
+    key, as layer.md gives a custom attribute no phase; `glob?` below parsing
+    and sheets (parsing <-> sheets); `RunState#requested` and `earlier` as
+    objects with an owner.
+  - [ ] **Layers as shards:** `tool/` split into local shards, each naming those
+    below it by `path:` in its `shard.yml`, so a knot between them no longer
+    compiles; the release build still gives the one `cttt` binary. The layers
+    are settled first. Knots this item found on the way: `trees` and `config`,
+    from `Trees::TreeName#id_key(settings)` (pass the ID instead), and `config/`
+    holding custom attributes, whose step runs on nodes (moved out, `config/`
+    keeping settings only).
+  - [ ] **Tests per type:** contract tests for `Step` and collaboration tests
+    per step and checker, once each can be built alone.
 - [ ] **Require order:** 00-sheet's 102 to 107, a single child given a source by
   each sheet, the last one read standing; two fills of a list merge, so a single
   child is `flag`'s counterpart.
@@ -140,7 +168,7 @@ shows, the source line's parentheses gray on a terminal.
   - 00-sheet/941-invalid-names: some of `attribute-dashes.ctts`'s `--` rule
     lines
 
-### To Plan
+### To Plan (16)
 
 - [ ] **Continue planning:** once the 00-sheet tasks are built, plan `01-tree`
   to `06-collection`, then `15-transformation`, ID cases first, the way 00-sheet
@@ -172,9 +200,9 @@ shows, the source line's parentheses gray on a terminal.
   - there, a syntax-only error rolls across `@source`, `@map` and `@target`, one
     parser reading it for all (`03-attribute/902-declaration-errors`); a
     behaviour is twinned, as on the target it runs through other code,
-    positions, `auto` and the build, `content`; a case on what the source alone
-    holds, marks, refs and relations, has no counterpart, `05-cross-link` only
-    in what a map rule reads of them
+    attachments, `auto` and the build, `content`; a case on what the source
+    alone holds, marks, refs and relations, has no counterpart, `05-cross-link`
+    only in what a map rule reads of them
   - `15-transformation` too, after `06-collection`: it has no case yet, and its
     page is the depth-first build, so its cases are planned with Build order and
     Program per node below
@@ -240,9 +268,9 @@ the loaded nodes, or on a list emptied for it.
   ([speed.md](docs/speed.md)): selectors matched top-down through one automaton,
   each node's context state and key known on entering it, even before a cache
   uses them.
-- [ ] **Map check:** a map rule attaches what `select()` reaches, a position per
-  node, value or entry ([target.md](lang/target.md#hashes)), and target rules
-  build each one; it never gives data, so `ValueChecker`
+- [ ] **Map check:** a map rule attaches what `select()` reaches, an attachment
+  per node, value or entry ([target.md](lang/target.md#hashes)), and target
+  rules build each one; it never gives data, so `ValueChecker`
   (`attributes/value_checker.cr`) gets a map check of its own, never the
   source's data check: `texts: select(:root ::l)` in `80-locale` attaches each
   `l` entry to `texts`, where the source's check would refuse a list in a hash.
@@ -259,9 +287,6 @@ the loaded nodes, or on a list emptied for it.
   waits for up to date in [ROADMAP.md](ROADMAP.md).
 - [ ] **CLI specs:** the command line's side, each with the task that changes
   it:
-  - `tool/spec/cli/diagnostics_spec.cr:44`, a skipped part's warning under
-    `--mode production`, uses `@map`'s; with Entry sheet it takes `@export
-    target`'s
   - `tool/spec/cli/inspect_spec.cr:103` and `:112` expect `'inspect map' is not
     supported yet`; with Inspect map they move to `inspect target`, and `inspect
     map` gets its own: its arguments, a rule's location
@@ -273,13 +298,8 @@ the loaded nodes, or on a list emptied for it.
     [function.md](lang/function.md) (what `content()` and `key()` read on the
     target, once a case forces them), [inspect.md](docs/inspect.md#the-target)
     (`inspect map`)
-  - [errors.md](lang/errors.md#not-supported): a whole `@map` or `@target`
-    leaves the parts skipped with a warning, `@export target` staying, with
-    Entry sheet; a part of `@target` not built yet as Entry sheet settles it
-  - [lang/README.md](lang/README.md)'s opening warning drops them the same way
-  - [architecture.md](docs/architecture.md): its opening ("Map and target rules
-    ... are skipped"), Run, which applies the steps to the source alone, and the
-    build as this item shapes it
+  - [architecture.md](docs/architecture.md): Run and the build as this item
+    shapes it
   - lang/examples: the map rules commented out with `//` come back where they
     now run; its agent version goes with the Agent docs gap task
   - [specific.md](.agents/specific.md)'s corpus section: a map twin's form, a
@@ -313,6 +333,11 @@ the loaded nodes, or on a list emptied for it.
   README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku, its
   tasks first reaching map rules and `inspect map`; its gaps proposed for this
   item, its answer key brought up to date.
+- [ ] **Map and target benches:** the benches reach the target too, not only the
+  source (`run_bench.cr` runs on `SourceOnly`, an empty target): shapes with map
+  rules attaching source nodes and target rules building on them, `auto` implied
+  or written, e.g. 10,000 parents attached to `outers`; Bench run then takes
+  their rows.
 - [ ] **Bench run:** `make bench`, every bench, its row and a note in
   [speed.md](docs/speed.md) against the last full run on its machine
   (A-2026-11-26, B-2026-11-26-2). A-2026-11-26 read Clear at 15 ms against 8 and
@@ -327,9 +352,9 @@ Target rules, `content` and `::x` ending a selector, as
 built for the source.
 
 ctt: Map Rules already built the smallest target rule: `@target` read, and `x:
-auto;` or a key on an attribute map rules gave positions, written or implied.
-Everything else is this item's. Its cases run to `06-collection`, as ctt: Map
-Rules' do, planned the same way.
+auto;` or a key on an attribute's attachments, written or implied. Everything
+else is this item's. Its cases run to `06-collection`, as ctt: Map Rules' do,
+planned the same way.
 
 - in the cases below, a target rule finds a loaded node by the source its case's
   map rules attached (ctt: Map Rules); one no map rule reached has no source,
@@ -363,6 +388,10 @@ Rules' do, planned the same way.
     nothing shortens a line today, as `AnswerText` has no width
   - 98-output/901-error-hint: the target's `required-missing` gains its hint,
     `cttt inspect target ...`
+- `auto` with and without attachments: on attachments it builds from each one's
+  source ([target.md](lang/target.md#auto)); on an attribute with none, it works
+  as on the source, a child node built with its defaults, a value given its
+  default
 - settle then: the error a target rule's `remove(select(...))` gives, since only
   source and map rules take it
 - `fill-outside-map` for a target rule giving found nodes to a child node list,
@@ -410,9 +439,7 @@ Rules' do, planned the same way.
   - 02-schema's unknown node types (911, 912, 913, 931-own-defs,
     934-inline-short-name): a rule naming one in an `@target` block, the message
     listing the target schema's node types, not the source's
-  - 99-not-supported/110-target-read goes, its `@target` and `@export target`
-    built now, and 111-target-syntax with it, its check living in
-    00-sheet/901-sheet-errors's `@target` twin
+  - 99-not-supported/110-target-read goes, its `@export target` built now
   - 16-config/904-source-id-edited: a target rule giving the attribute
     `target-id` names, `id-edited`
 
@@ -452,7 +479,7 @@ whose rule versions ctt: Map Rules and ctt: Target Rules hold:
   calls them, so no twin, said in a NOTE line; the ones reading the tree are
   twinned, as they read something else on the target: `attr()` the node's
   source, `select()` starting from it, `content()`, `key()` and `value()` the
-  position's source, `var()` walking the target node's own ancestors; the list
+  attachment's source, `var()` walking the target node's own ancestors; the list
   writers, `remove(select(...))` and `move()`, are twinned on `@map`, where the
   list holds source nodes, a target rule taking neither (ctt: Target Rules
   settles its error)
@@ -466,74 +493,6 @@ whose rule versions ctt: Map Rules and ctt: Target Rules hold:
 - the baked coverage check ([its README](misc/evals/baked-coverage/README.md)):
   whatever map rules, target rules and the target export left waiting, as each
   of those items makes its part live when it lands
-
-### Design
-
-Object design and architecture changes, each behaviour unchanged, `make test`
-green after each. 23 folder pairs still depend on each other both ways (a
-`Folder::` count over `tool/src/ctt`), most of them the concept folders and
-`transforming/`. Each task names the types it invents whose name or place the
-conventions don't settle, for confirmation first.
-
-- **Step contract down:** `Step`, the run state a step needs and `Action` in
-  `declarations/`, so that the concept folders depend on it and only
-  `transforming/` sits above. The run state as methods (report an error,
-  request an attribute, record a change, build or drop a node, a function
-  context), its fields private. The history's "start, compare, edit, record"
-  written once in `AttributeStep`; an order object (sort key, name, tier,
-  phase) for the 12-field constructor, `name` and `name_id` derived,
-  `function` pushed down to `ValueStep`.
-- **Attribute kinds:** one object per attribute type (Abstract Factory) giving
-  the checker, the step and the phase, chosen once per declaration; the ref
-  checker picked there, not inside `ValueChecker`; one abstract `check`. A
-  compile context (schema, custom attributes, warnings) built whole, replacing
-  `SelectorChecker` as the carrier and its `customs` setter;
-  `Functions::Checking` on it. The kind answers the `ref?`/`node_type?`/`mark?`
-  tests elsewhere (about 35, 15 folders); `Attribute#child_type(schema)` for
-  the child lookup copied in `TreeExport`, `TreeInputs` and `TreeTypeCheck`.
-- **Values:** subclasses per value form (literal, call, entry, block), each call
-  bound to its function once at compile, each with `check`, `given` and
-  `evaluate`; `Declarations::Value` and its `.syntax` unwraps go, and the run
-  no longer looks a function up by name per node. The step's value source
-  (auto, empty, computed, literal) chosen at compile (Strategy), not a nil
-  `value` decoded per node; `ValueStep#give` and `action` split by it. Entry
-  evaluation written once (three steps); data types passed as `DataType`s,
-  names only in messages, `items` and the `nodes:` flag replaced.
-- **Selectors:** `Selector`, `Compound` and the combinators in `selectors/`,
-  `syntax/` keeping records (syntax <-> selectors); the combinators carrying
-  their own `miss`, `unmatched`, `reached`, `owner?`; the simple selectors
-  their schema check and reads, no `is_a?` switches in `SelectorChecker`,
-  `OrderWarnings`, `NodeIndex`. `Ending` split: a `Search` in `selectors/` that
-  `Program`, `Ending` and `Result#nodes` share (functions <-> selectors), the
-  typing on the compile context, `places`/`placed_owner` with the content
-  rewrite in its own class out of `Compiler`.
-- **Inspect out of the core:** an inspection class taking a `Result` (the
-  question's selector parsed, ref IDs, hints, the explainer), `Result` keeping
-  tree, history, replay and checks (output <-> transforming); the question as
-  plain data in `diagnostics/`, only Output wording a hint, errors carrying the
-  tree name (diagnostics <-> output). `History`'s miss snapshots and rank
-  tables extracted for the replay only.
-- **Tree owns its index:** `Tree` updates `NodeIndex` on build, remove and an
-  ID edit, or notifies it (Observer); the steps' five hand syncs gone, node
-  JSON edited only through `Node` methods.
-- **The smaller ones:** the merge as `Trees::Merge` out of `TreeInputs`;
-  references (link, unreference, write IDs, resolve) in `cross_links/` with
-  `Node` delegating; `AttributeDeclaration` inlined, `SchemaBlocks` building
-  the `Attribute`; each `DataType` owning its name (attributes <-> schemas);
-  `String#naming` split into interning, case forms and hints; a `Schema`
-  always present, empty when none; the `Custom` phase dropped for the sort
-  key, as layer.md gives a custom attribute no phase; `glob?` below parsing
-  and sheets (parsing <-> sheets); `RunState#requested` and `earlier` as
-  objects with an owner.
-- **Layers as shards:** `tool/` split into local shards, each naming those below
-  it by `path:` in its `shard.yml`, so a knot between them no longer compiles;
-  the release build still gives the one `cttt` binary. The layers are settled
-  first. Knots this item found on the way: `trees` and `config`, from
-  `Trees::TreeName#id_key(settings)` (pass the ID instead), and `config/`
-  holding custom attributes, whose step runs on nodes (moved out, `config/`
-  keeping settings only).
-- **Tests per type:** contract tests for `Step` and collaboration tests per
-  step and checker, once each can be built alone.
 
 ## ctt: Roadmap Check
 

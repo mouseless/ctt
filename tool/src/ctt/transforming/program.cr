@@ -1,47 +1,77 @@
 module Ctt::Transforming
   class Program
-    getter steps : Array(Declarations::Step)
+    getter source_steps : Array(Declarations::Step)
+    getter target_steps : Array(Declarations::Step)
     getter rules : Array(HistoryRule)
     getter warnings : Array(Diagnostics::Diagnostic)
 
-    getter customs : Hash(String, Syntax::CustomAttribute)
+    getter custom_attributes : Hash(String, Syntax::CustomAttribute)
     getter config : Hash(String, JSON::Any)
 
     def initialize(
-      @steps : Array(Declarations::Step), @rules : Array(HistoryRule), @warnings : Array(Diagnostics::Diagnostic),
-      @customs = {} of String => Syntax::CustomAttribute,
+      @source_steps : Array(Declarations::Step),
+      @rules : Array(HistoryRule),
+      @warnings : Array(Diagnostics::Diagnostic),
+      @custom_attributes = {} of String => Syntax::CustomAttribute,
+      @target_steps = [] of Declarations::Step,
     )
-      @config = @customs.transform_values { |custom| Syntax::Value.json(custom.values) }
+      @config = @custom_attributes.transform_values { |custom| Syntax::Value.json(custom.values) }
     end
 
     def run(
       trees : Trees::TreeContainer,
       traced : Bool = false,
     ) : Result
-      tree = trees.source
-      before = tree.copy if traced
+      source = trees.source
+      before = source.copy if traced
       history = History.new(rules, traced)
       rules_hit = Rules::Hits.new
-      requested, errors = execute(tree, history, rules_hit)
-      checks = RunChecks.new(trees, requested, errors, rules_hit.misses, rules_hit.warnings)
+      source_index = NodeIndex.new(source.nodes, source.root_node)
+      source_requested, source_errors = execute(source_steps, source, source_index, history, rules_hit)
+      target_requested, target_errors = build_target(trees, source_index, history, rules_hit)
+      requested = source_requested.merge(target_requested)
+      checks = RunChecks.new(trees, requested, source_errors + target_errors, rules_hit.misses, rules_hit.warnings)
 
-      Result.new(trees, history, checks, before.try { |copy| Replay.new(self, copy) }, customs)
+      Result.new(trees, history, checks, before.try { |copy| Replay.new(self, copy) }, custom_attributes)
     end
 
-    def replay(tree : Trees::Tree, indexes : Array(Int32)) : History
-      history = History.new(rules, false, indexes.compact_map { |index| tree.nodes[index]? })
-      execute(tree, history)
+    def replay(source : Trees::Tree, indexes : Array(Int32)) : History
+      history = History.new(rules, false, indexes.compact_map { |index| source.nodes[index]? })
+      execute(source_steps, source, NodeIndex.new(source.nodes, source.root_node), history)
 
       history
     end
 
-    private def execute(
-      tree : Trees::Tree, history : History,
-      rules_hit : Rules::Hits? = nil,
+    private def build_target(
+      trees : Trees::TreeContainer, source_index : NodeIndex, history : History, rules_hit : Rules::Hits,
     ) : {Hash({Trees::Node, String}, Position), Array(Error)}
-      index = NodeIndex.new(tree.nodes, tree.root_node)
+      target = trees.target
+      source_root = trees.source.root_node
+      target.root_node.try(&.source = source_root)
+      target_index = NodeIndex.new(target.nodes, target.root_node)
+
+      execute(target_steps, target, target_index, history, rules_hit, source_root, source_index)
+    end
+
+    private def execute(
+      steps : Array(Declarations::Step), tree : Trees::Tree, index : NodeIndex, history : History,
+      rules_hit : Rules::Hits? = nil,
+      read_root : Trees::Node? = nil,
+      read_index : NodeIndex? = nil,
+    ) : {Hash({Trees::Node, String}, Position), Array(Error)}
       requested = {} of {Trees::Node, String} => Position
-      state = RunState.new(tree, index, history, requested, [] of Error, Functions::Earlier.new, config)
+      errors = [] of Error
+      state = RunState.new(
+        tree,
+        index,
+        history,
+        requested,
+        errors,
+        Functions::Earlier.new,
+        config,
+        read_root,
+        read_index,
+      )
       running = nil
       steps.each_with_index do |step, rank|
         rule = {step.rule.position, step.key}

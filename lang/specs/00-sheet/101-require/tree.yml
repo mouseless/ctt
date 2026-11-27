@@ -13,3 +13,5 @@ expected:
       inners: []
     - id: Untouched
       inners: []
+    - inners: []
+    - inners: []

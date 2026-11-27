@@ -23,7 +23,7 @@ module Ctt::Transforming
       errors = [] of Error
       Trees::TreeName.all.each { |name| required_in(name.tree(@trees), errors, name.inspectable?) }
       @requested.each do |(node, attribute_key), at|
-        next unless node.attached?
+        next if node.removed?
         next if node.attribute_value(attribute_key)
 
         name = attribute_key.naming.kebab
@@ -38,7 +38,7 @@ module Ctt::Transforming
         missing(errors, schema.root, nil, inspected) { |key| tree.json[key]?.try { |value| !value.raw.nil? } || false }
       end
       tree.nodes.each do |node|
-        next unless node.attached?
+        next if node.removed?
 
         missing(errors, node.node_type, node, inspected) { |key| !node.attribute_value(key).nil? }
       end

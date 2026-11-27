@@ -729,31 +729,11 @@ meant to miss in a rule of its own:
 ## `not-supported`
 
 A part of the language not built yet, as each page's warning lists, pointing at
-the start of the part its message names: `'!default'` at its `!`, `'@export
-target'` at its at-rule, or at its name in a block, and `'inner { ... }'` at
-`inner`.
+the start of that part. It's reported where it's read: a sheet's while
+[reading](#errors) (stage 1), a schema file's while loading it (stage 2), and
+one only the schema tells apart when checking the rules (stage 4).
 
-An unbuilt part is reported where it's read: a sheet's while [reading](#errors)
-(stage 1), a schema file's while loading it (stage 2), and one only the schema
-tells apart, as `::x` ending at a value or `select()` outside a ref, when
-checking the rules (stage 4).
-
-A whole `@map` or `@target` and `@export target` are a warning instead: the run
-skips it whole, its paths unchecked, and runs the rest. Such a block is still
-parsed, but only up to the first unbuilt part of each statement, and nothing in
-it is checked further: names, types and values wait until it's built.
-
-```css
-@source { class { title: plural(attr(id)); } }
-@map { page::title { content: "Orders"; } }
-```
-
-```text
-main.ctts:1:26: error: 'plural()' is not supported yet [not-supported]
-main.ctts:2:1: warning: '@map' is not supported yet; skipped [not-supported]
-```
-
-Leave the part out until it's built; the page's warning says what isn't.
+Leave the part out until it's built.
 
 ## `order-out-of-bounds`
 
@@ -845,9 +825,9 @@ configure, a later tier ([Layer](layer.md#run-flow)):
 
 A required attribute still missing when the run ends, pointing at where it's
 declared, or an optional one an `auto` asked for, pointing at the declaration
-giving the `auto`; on the target, a required attribute no rule fills, or a
-position a map rule added to a list or hash of [values](target.md#values) no
-target rule fills, pointing at that map rule.
+giving the `auto`; on the target, a required attribute no rule fills, or an
+[attachment](target.md#map-rules) that neither [`auto`](target.md#auto) nor a
+target rule fills, pointing at the map rule giving it.
 
 The message names the node, or `:root` for the tree's top, and what requires the
 attribute, the schema or the rule.
@@ -856,14 +836,14 @@ attribute, the schema or the rule.
 @target schema {
   page { path: string; }
   title: string;
-  names: string*;
+  sizes: number*;
 }
 
 @source {
   class#order { sort-by: auto; l: "menu" "Orders"; }
 }
 
-@map { :root { names: select(class::l > *); } }
+@map { :root { sizes: select(class::l > *); } }
 ```
 
 ```text
@@ -871,7 +851,7 @@ main.ctts:2:10: error: page 'Order' is missing 'path', but the schema requires i
 main.ctts:3:3: error: :root is missing 'title', but the schema requires it [required-missing]
 main.ctts:8:17: error: class 'Order' is missing 'sort-by', but this rule requires it [required-missing]
 hint: cttt inspect source 'Order::sort-by' --id --misses
-main.ctts:11:16: error: :root is missing a value at 'names' 1, but this map rule requires it [required-missing]
+main.ctts:11:16: error: :root is missing a value at 'sizes' 1, but this map rule requires it [required-missing]
 ```
 
 Give it in a rule, `auto` with a default in its schema, or the value itself:
@@ -880,7 +860,7 @@ Give it in a rule, `auto` with a default in its schema, or the value itself:
 @target { :root { title: "Pages"; } }
 @target { page { path: kebab(attr(id)); } }
 @source { class#order { sort-by: first(select(property#id)); } }
-@target { :root::names { content: content(); } }
+@target { :root::sizes { content: 1; } }
 ```
 
 ## `reserved-layer-name`

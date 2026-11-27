@@ -6,10 +6,7 @@ nodes as CSS picks elements, and a later rule overrides an earlier one.
 
 > [!WARNING]
 >
-> Not everything here is built yet. Each doc starts by naming what isn't, and a
-> sheet using an unbuilt part fails with "not supported yet". The exception is a
-> whole `@map` or `@target` and `@export target`: the run warns, skips it, and
-> still runs the rest of the sheet.
+> Not everything here is built yet; each doc starts by naming what isn't.
 
 How a run gets from a source tree to a target tree:
 

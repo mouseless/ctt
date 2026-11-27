@@ -26,7 +26,7 @@ module Ctt::Transforming
     def initialize(
       trees : Trees::TreeContainer, @history : History, @checks : RunChecks,
       @replay : Replay? = nil,
-      @customs = {} of String => Syntax::CustomAttribute,
+      @custom_attributes = {} of String => Syntax::CustomAttribute,
     )
       @source = trees.source
       @target = trees.target
@@ -50,7 +50,7 @@ module Ctt::Transforming
         traced = @history.rules.find(&.rule.position.==(at)) || raise NoRuleError.new(at)
         raise NoRuleError.new(at, only_nested: true) if traced.rule.only_nested
 
-        reached = @source.nodes.select { |node| node.attached? && traced.rule.reaches?(node) }
+        reached = @source.nodes.select { |node| !node.removed? && traced.rule.reaches?(node) }
         return explainer.inspect_rule(question, traced, reached, limit, [] of Trees::Node) unless question.misses
 
         if reached.empty?
@@ -103,8 +103,10 @@ module Ctt::Transforming
         raise error.with_hint(question.copy_with(id: true))
       end
 
-      found = @source.nodes.select { |node| node.attached? && selector.matches?(node) }
-      @source.root_node.try { |root| found.unshift(root) if selector.compounds.last.any_type? && selector.matches?(root) }
+      found = @source.nodes.select { |node| !node.removed? && selector.matches?(node) }
+      @source.root_node.try do |root|
+        found.unshift(root) if selector.compounds.last.any_type? && selector.matches?(root)
+      end
 
       {selector.compounds.last.pseudo_node.try(&.name), found, entries(selector)}
     end
@@ -113,7 +115,7 @@ module Ctt::Transforming
       ending = Functions::Ending.new(selector)
       return [] of Output::Entry unless (ending.key || ending.every?) && selector.compounds.size > 1
 
-      @source.nodes.select { |node| node.attached? && ending.owner.matches?(node) }.flat_map do |node|
+      @source.nodes.select { |node| !node.removed? && ending.owner.matches?(node) }.flat_map do |node|
         entries = [] of Output::Entry
         ending.each_entry(node) { |attribute_key, key, _| entries << Output::Entry.new(node, attribute_key, key) }
 
@@ -166,13 +168,13 @@ module Ctt::Transforming
     end
 
     private def by_ref_id(ref_id : String) : Array(Trees::Node)
-      @source.nodes.select { |node| node.attached? && node.named?(ref_id) }
+      @source.nodes.select { |node| !node.removed? && node.named?(ref_id) }
     end
 
     private def explainer(
       judged : History? = nil,
     ) : Output::Explainer
-      Output::Explainer.new(@source, @history, judged || @history, @customs)
+      Output::Explainer.new(@source, @history, judged || @history, @custom_attributes)
     end
 
     private def parse_selector(source : String, file : String) : Syntax::Selector

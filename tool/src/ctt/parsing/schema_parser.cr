@@ -11,7 +11,14 @@ module Ctt::Parsing
       cursor.advance
       block = @parsers.schema_block.parse
 
-      Syntax::TreeInput.new(Syntax::TreeName.parse(at_rule.text.lchop), Syntax::FileKind::Schema, at_rule.position, nil, nil, block)
+      Syntax::TreeInput.new(
+        Syntax::TreeName.parse(at_rule.text.lchop),
+        Syntax::FileKind::Schema,
+        at_rule.position,
+        nil,
+        nil,
+        block,
+      )
     end
   end
 end

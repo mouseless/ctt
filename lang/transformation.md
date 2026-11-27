@@ -24,12 +24,13 @@ The target tree is built whole, depth first from its root, each node in the
    on its parent.
 2. Its [custom attributes](function.md#var) are set, each before its tier's
    builds, for its later rules and every node under it to read.
-3. The [map rules](target.md#map-rules) matching it give its attributes their
-   source nodes or [values](target.md#values), on any node at any depth, with a
-   source or without.
-4. Its [target rules](target.md#target-rules) build: its child nodes, and their
-   types. Each child node is then built the same way, its whole subtree before
-   the next one.
+3. The [map rules](target.md#map-rules) matching it give its attributes
+   attachments, from source nodes or [values](target.md#values), on any node at
+   any depth, with a source or without.
+4. Its [target rules](target.md#target-rules) build what the attachments of a
+   node type's attributes hold: its child nodes, and their types. Each child
+   node is then built the same way, its whole subtree before the next one; a
+   value's attachment holds no node, so the build stops there.
 5. Its target rules configure its primitives, once its children are done.
 
 Orders work as on the source: each tier builds, then configures, and
@@ -109,13 +110,17 @@ A node's attributes are built as its [schema](schema.md) says:
 | an optional `node`             | only when a target rule gives it a node   |
 |                                | type, or `auto`                           |
 | a list                         | empty, map rules adding its items         |
-| a list or hash of primitives   | empty, map rules adding a position per    |
+| a list or hash of primitives   | empty, map rules adding an attachment per |
 |                                | value or node, target rules filling each  |
 | a list of `node`               | as a list, a target rule giving each item |
 |                                | its node type                             |
 
 An attribute typed with a [family](schema.md#family) builds as a `node` one
 does, a target rule giving one of its members.
+
+Where no target rule gives one, [`auto`](target.md#auto) is implied on a list's
+attachments and on a required, concrete node type; an optional node type, a
+`node` and a family wait for a target rule.
 
 ### A primitive
 
@@ -263,12 +268,13 @@ As a list, each item needing its node type from a target rule, as a required
 ## In-place and imported nodes
 
 A target node written in place or imported, with `@target tree` or `@import
-target tree`, has no source ([Tree](tree.md#target-tree)), and is built as any
-other. It merges with what map rules build by ID, as trees merge
-([Tree](tree.md#merging)).
+target tree`, has no source ([Tree](tree.md#target-tree)), and the build goes on
+top of it, never merging by ID: a node built with a key renews a loaded one
+holding that ID, one built without stands beside it, and a loaded node no rule
+builds again keeps no source.
 
-Map rules fill its attributes with source nodes where its schema allows, each
-child they add attached to its own source; a single child node no map rule fills
+Map rules give its attributes attachments where its schema allows, each child
+built on one attached to its own source; a single child node no map rule fills
 has no source either, and a `select()` on it searches from the source's root, as
 if it started with `:root`.
 

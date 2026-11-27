@@ -13,7 +13,13 @@ module Ctt::Parsing
       cursor.advance
       json = read_json
 
-      Syntax::TreeInput.new(Syntax::TreeName.parse(at_rule.text.lchop), Syntax::FileKind::Tree, at_rule.position, nil, json)
+      Syntax::TreeInput.new(
+        Syntax::TreeName.parse(at_rule.text.lchop),
+        Syntax::FileKind::Tree,
+        at_rule.position,
+        nil,
+        json,
+      )
     end
 
     private def read_json : Syntax::SettingValue

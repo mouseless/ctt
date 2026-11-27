@@ -9,6 +9,7 @@ module Ctt::Trees
     @generated : Id?
     @numbers = {} of String => Int32
     @counts = {} of String => {Array(JSON::Any), Hash(JSON::Any, Int32)}
+    @attachments : Hash(String, Array(Node))? = nil
 
     getter node_type : Schemas::NodeType
     getter json : Hash(String, JSON::Any)
@@ -24,9 +25,10 @@ module Ctt::Trees
     property index = 0
     getter references = {} of Int32 => Array(Node)
     getter referrers = {} of Int32 => Array(Node)
-    property? attached = true
+    property? removed = false
     property? built = false
     property roots = [] of Node
+    property source : Node? = nil
 
     def initialize(
       @node_type : Schemas::NodeType, @json : Hash(String, JSON::Any),
@@ -119,6 +121,15 @@ module Ctt::Trees
       owner_id.presence ? "#{owner_id}#{Id::SEPARATOR}#{own}" : own
     end
 
+    def attachments(attribute : String) : Array(Node)?
+      @attachments.try(&.[attribute]?)
+    end
+
+    def attach(attribute : String, sources : Array(Node)) : Nil
+      held = (@attachments ||= {} of String => Array(Node))[attribute] ||= [] of Node
+      held.concat(sources).uniq!
+    end
+
     def items(attribute : String) : Array(Node)
       children.select { |child| child.attribute == attribute && child.item }
     end
@@ -177,12 +188,12 @@ module Ctt::Trees
     end
 
     def write_referenced_ids : Nil
-      return unless attached?
+      return if removed?
 
       write_ref_ids
       references.each_value do |targets|
         targets.each do |target|
-          next unless target.id.generated? && target.attached?
+          next unless target.id.generated? && !target.removed?
 
           target.json[target.node_type.id_key] = JSON::Any.new(target.id.text)
         end
@@ -197,7 +208,7 @@ module Ctt::Trees
         targets = references[attribute_key.naming.id]? || next
         next unless json.has_key?(attribute_key)
 
-        ids = Node.ref_ids(targets.select(&.attached?))
+        ids = Node.ref_ids(targets.reject(&.removed?))
         json[attribute_key] = attribute.collection.single? ? ids.first? || next : JSON::Any.new(ids)
       end
     end

@@ -12,32 +12,47 @@ module Ctt::Transforming
       held : {Schemas::NodeType, Bool}?,
       phase : Layers::Phase
 
+    @source : TreeRules
+    @target : TreeRules
+    @compiling : TreeRules
+    @kind = Syntax::RulesKind::Source
     @steps = [] of Declarations::Step
     @rules = [] of Transforming::HistoryRule
 
     def initialize(
-      @bundle : Sheets::Bundle, @schema : Schemas::Schema?, @layers : Layers::Matrix,
+      @bundle : Sheets::Bundle, source_schema : Schemas::Schema?, @layers : Layers::Matrix,
       @config : Hash(String, Syntax::CustomAttribute) = {} of String => Syntax::CustomAttribute,
+      target_schema : Schemas::Schema? = nil,
     )
-      @selectors = Selectors::SelectorChecker.new(@schema)
-      properties = @bundle.rules.flat_map(&.rules).flat_map(&.declarations).map(&.property)
+      source_blocks = @bundle.rules.select(&.kind.source?)
+      properties = source_blocks.flat_map(&.rules).flat_map(&.declarations).map(&.property)
       ruled = properties.select { |name| name.naming.custom? }
-      @selectors.customs = Config::CustomAttributes.new(ruled.to_set + @config.keys.to_set, ruled.to_set, @config)
+      custom_attributes = Config::CustomAttributes.new(ruled.to_set + @config.keys.to_set, ruled.to_set, @config)
+      @source = TreeRules.new(source_blocks, source_schema, custom_attributes)
+      @target = TreeRules.new(@bundle.rules.reject(&.kind.source?), target_schema, custom_attributes, @source.selectors)
+      @compiling = @source
     end
 
     def compile : Transforming::Program
+      source_steps = compiled(@source)
+      warnings = @bundle.warnings + @layers.warnings + @source.selectors.warnings +
+                 Layers::OrderWarnings.new(source_steps, @source.selectors).warnings
+      target_steps = compiled(@target)
+
+      Transforming::Program.new(source_steps, @rules, warnings + @target.selectors.warnings, @config, target_steps)
+    end
+
+    private def compiled(tree_rules : TreeRules) : Array(Declarations::Step)
+      @compiling = tree_rules
+      @steps = [] of Declarations::Step
       blocks = [] of Int32
-      @bundle.rules.each_with_index do |rules, block|
+      tree_rules.blocks.each_with_index do |rules, block|
         before = @steps.size
         checking { collect(rules) }
         (@steps.size - before).times { blocks << block }
       end
-      @steps = written(@steps, blocks).sort_by! { |step| {step.key, step.sequence} }
 
-      warnings = @bundle.warnings + @layers.warnings + @selectors.warnings +
-                 Layers::OrderWarnings.new(@steps, @selectors).warnings
-
-      Transforming::Program.new(@steps, @rules, warnings, @config)
+      written(@steps, blocks).sort_by! { |step| {step.key, step.sequence} }
     end
 
     private def written(steps : Array(Declarations::Step), blocks : Array(Int32)) : Array(Declarations::Step)
@@ -58,6 +73,7 @@ module Ctt::Transforming
     end
 
     private def collect(rules : Syntax::Rules) : Nil
+      @kind = rules.kind
       base = @layers.resolve(Layers::Matrix::BUILT_IN, rules.order)
       rules.rules.each do |written|
         placed(written).each { |rule| checking { compile_rule(rule, base) } }
@@ -65,7 +81,7 @@ module Ctt::Transforming
     end
 
     private def compile_rule(rule : Syntax::Rule, base : Layers::ResolvedOrder) : Nil
-      @selectors.check(rule)
+      @compiling.selectors.check(rule)
       order = rule.orders.reduce(base) { |outer, spec| @layers.resolve(outer, spec) }
       opening = rule.declarations.first?.try { |declaration| declared(rule, declaration, order) }
       first = @layers.name(order, opening.try(&.phase) || Layers::Phase::Build)
@@ -82,7 +98,7 @@ module Ctt::Transforming
     ) : Declared
       custom = declaration.property.naming.custom?
       types = custom ? Set(Attributes::AttributeType).new : attribute_types(rule, declaration)
-      held = Extensions::ChildNodeChecker.new(rule, declaration, @selectors).held unless custom
+      held = Extensions::ChildNodeChecker.new(rule, declaration, @compiling.selectors).held unless custom
 
       Declared.new(rule, declaration, order, types, held, phase(custom, types, held))
     end
@@ -91,9 +107,11 @@ module Ctt::Transforming
       rule, declaration = declared.rule, declared.declaration
       return custom_step(declared) if declaration.property.naming.custom?
 
+      return map_step(declared) if @kind.map?
+
       declared.held.try { |child, list| return child_step(declared, child, list) }
 
-      checker = Attributes::ValueChecker.new(rule, declaration, @selectors)
+      checker = Attributes::ValueChecker.new(rule, declaration, @compiling.selectors)
       auto = checker.value.checked_auto?
       checker.check
       computed = auto || checker.computed?
@@ -110,13 +128,18 @@ module Ctt::Transforming
     end
 
     private def custom_step(declared : Declared) : Nil
-      Config::CustomAttributeChecker.new(declared.rule, declared.declaration, @selectors).check
+      Config::CustomAttributeChecker.new(declared.rule, declared.declaration, @compiling.selectors).check
       add_step(declared, nil, nil, false)
+    end
+
+    private def map_step(declared : Declared) : Nil
+      Rules::MapChecker.new(declared.rule, declared.declaration, @compiling.reads).check
+      add_step(declared, Attributes::AttributeType::NodeType, nil, false)
     end
 
     private def child_step(declared : Declared, child : Schemas::NodeType, list : Bool) : Nil
       declaration = declared.declaration
-      Extensions::ChildNodeChecker.new(declared.rule, declaration, @selectors).check(child, list)
+      Extensions::ChildNodeChecker.new(declared.rule, declaration, @compiling.selectors).check(child, list)
       value = declaration.value
       cleared = JSON::Any.new(nil) if value.kind.null?
       add_step(declared, Attributes::AttributeType::NodeType, cleared, value.auto?)
@@ -124,7 +147,7 @@ module Ctt::Transforming
 
     private def attribute_types(rule : Syntax::Rule, declaration : Syntax::Declaration) : Set(Attributes::AttributeType)
       found = Set(Attributes::AttributeType).new
-      @selectors.given_on(rule) do |node_type|
+      @compiling.selectors.given_on(rule) do |node_type|
         node_type.attribute_named(declaration.property).try { |attribute| found << attribute.attribute_type }
 
         nil
@@ -162,6 +185,7 @@ module Ctt::Transforming
 
     private def step(type : Attributes::AttributeType?, declaration : Syntax::Declaration, fields) : Declarations::Step
       return Config::CustomAttributeStep.new(**fields) if type.nil?
+      return Rules::MapStep.new(**fields) if @kind.map?
       return Extensions::ChildNodeStep.new(**fields) if type.node_type?
       return CrossLinks::RefStep.new(**fields) if type.ref? && declaration.value.kind.call?
       return Collections::EntryStep.new(**fields) if declaration.place.try(&.entries)
@@ -195,7 +219,7 @@ module Ctt::Transforming
       nodes = [] of Syntax::Selector
       rule.selectors.each do |selector|
         ending = Functions::Ending.new(selector)
-        places = ending.places(@selectors)
+        places = ending.places(@compiling.selectors)
         places.each { |place| pairs << {selector, place} }
         nodes << selector if places.empty? || ending.loose_key? || ending.loose_every?
       end

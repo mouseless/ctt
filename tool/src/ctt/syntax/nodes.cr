@@ -22,7 +22,7 @@ module Ctt::Syntax
 
   record Require, path : String, position : Position
 
-  record ConfigBlock, settings : Array(Setting), customs : Array(CustomAttribute) = [] of CustomAttribute
+  record ConfigBlock, settings : Array(Setting), custom_attributes : Array(CustomAttribute) = [] of CustomAttribute
   record CustomAttribute, name : String, position : Position, values : Array(Value)
   record Setting, name : String, position : Position, value : SettingValue
   record SettingValue, text : String, position : Position, literal : Bool = false, given : String? = nil

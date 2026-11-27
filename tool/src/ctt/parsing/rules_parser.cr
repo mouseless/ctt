@@ -6,19 +6,19 @@ module Ctt::Parsing
     include RegisteredParser
     include TokenNonterminals
 
-    def parse : Syntax::Rules?
+    KINDS = {
+      SheetParser::AT_RULE_SOURCE => Syntax::RulesKind::Source,
+      SheetParser::AT_RULE_MAP    => Syntax::RulesKind::Map,
+      SheetParser::AT_RULE_TARGET => Syntax::RulesKind::Target,
+    }
+
+    def parse : Syntax::Rules
       at_rule = cursor.advance
-      built = at_rule.text == SheetParser::AT_RULE_SOURCE
-      recovery.skipped(at_rule.position, at_rule.text) unless built
       order, default, optional = read_suffix
       recovery.keeping { raise DefaultPlacementError.new(at_rule.position) if default }
 
       open = cursor.expect(TokenKind::LeftBrace)
-      if built
-        return Syntax::Rules.new(Syntax::RulesKind::Source, at_rule.position, order, rules_in(open, !optional.nil?))
-      end
-
-      recovery.unbuilt { rules_in(open, !optional.nil?) }
+      Syntax::Rules.new(KINDS[at_rule.text], at_rule.position, order, rules_in(open, !optional.nil?))
     end
 
     private def rules_in(open : Token, optional : Bool) : Array(Syntax::Rule)

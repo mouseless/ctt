@@ -528,7 +528,7 @@ Every subtype selector of a target rule reads the node's
 ```css
 button:method.initializer          /* its source is an initializer method */
 page:has(property#id)              /* its source has an Id property */
-page-title::actions(:only-child)   /* the only position map rules filled */
+page-title::actions(:only-child)   /* the only attachment */
 ```
 
 A list's positions are the one part of the target a selector counts.

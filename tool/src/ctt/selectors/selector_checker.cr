@@ -12,7 +12,7 @@ module Ctt::Selectors
     @node_types : Set(String)
 
     getter schema : Schemas::Schema?
-    property customs = Config::CustomAttributes.new
+    property custom_attributes = Config::CustomAttributes.new
     getter warnings = [] of Diagnostics::Diagnostic
 
     def initialize(@schema : Schemas::Schema?)

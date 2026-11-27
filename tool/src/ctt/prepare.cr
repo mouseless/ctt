@@ -29,16 +29,22 @@ module Ctt
       source = load_tree(Trees::TreeName::Source.new)
       target = load_tree(Trees::TreeName::Target.new)
       Errors.fail(@errors)
-      schema, tree = source.not_nil!
-      _, target_tree = target.not_nil!
+      source_schema, source_tree = source.not_nil!
+      target_schema, target_tree = target.not_nil!
       exports = Exports::ExportEntry.all(@bundle.exports, @settings.out_dir)
-      compiler = Transforming::Compiler.new(@bundle, schema, Layers::Matrix.new(@bundle.layers), configured)
+      compiler = Transforming::Compiler.new(
+        @bundle,
+        source_schema,
+        Layers::Matrix.new(@bundle.layers),
+        configured,
+        target_schema,
+      )
       program = compiler.compile
       @project.timings[Project::STAGE_PARSE] = @bundle.parse_time
       @project.timings[Project::STAGE_PREPARE] = Time.instant - @started - @bundle.parse_time
       Errors.fail(@settings.errors + compiler.errors, program.warnings)
 
-      Prepared.new(program, tree, target_tree, exports, @bundle.sheet_count)
+      Prepared.new(program, source_tree, target_tree, exports, @bundle.sheet_count)
     end
 
     private def load_tree(name : Trees::TreeName) : {Schemas::Schema?, Trees::Tree}?
@@ -55,7 +61,7 @@ module Ctt
     end
 
     private def configured : Hash(String, Syntax::CustomAttribute)
-      @bundle.customs.to_h { |custom| {custom.name, custom} }
+      @bundle.custom_attributes.to_h { |custom| {custom.name, custom} }
     end
   end
 end

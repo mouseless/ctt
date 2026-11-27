@@ -94,7 +94,7 @@ selecting a node, it's that node's own `content` attribute, as any other:
 
 ```css
 page::path { content: "orders"; }                  /* page { path: "orders"; } */
-page-title::actions(:method) { content: button; }  /* positions holding a method */
+page-title::actions(:method) { content: button; }  /* actions attached to a method */
 input::content { content: textarea; }              /* input { content: textarea; } */
 ```
 
@@ -231,6 +231,9 @@ class#order {
   sort-by: none;    /* unset */
 }
 ```
+
+On the target, `auto` on attachments builds from each one's source, as
+[Target](target.md#auto) shows.
 
 Each type's page has the details: [Values](attribute.md#values),
 [Collections](collection.md), [Marks](extension.md#marks), [Child

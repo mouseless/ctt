@@ -6,12 +6,25 @@ module Ctt::Transforming
     requested : Hash({Trees::Node, String}, Position),
     errors : Array(Error),
     earlier : Functions::Earlier,
-    config : Hash(String, JSON::Any) = {} of String => JSON::Any do
+    config : Hash(String, JSON::Any) = {} of String => JSON::Any,
+    read_root : Trees::Node? = nil,
+    read_index : NodeIndex? = nil do
     def context(
       node : Trees::Node,
       ampersand : Trees::Node = node,
     ) : Functions::Context
-      Functions::Context.new(node, ampersand, earlier, tree.root_node, index, config: config)
+      Functions::Context.new(
+        read(node),
+        read(ampersand),
+        earlier,
+        read_root || tree.root_node,
+        read_index || index,
+        config: config,
+      )
+    end
+
+    private def read(node : Trees::Node) : Trees::Node
+      read_root.try { |root| node.source || root } || node
     end
 
     def context(step : Declarations::Step, node : Trees::Node) : Functions::Context

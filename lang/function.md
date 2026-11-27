@@ -143,15 +143,16 @@ content ── ( ── ) ──▶
 ```
 
 `content()` reads what a rule reads from. On the target, it's what a node's or
-position's source holds, a value, a node or a [hash](collection.md#hash) entry;
-on the source, the node or place the rule is on.
+[attachment](target.md#map-rules)'s source holds, a value, a node or a
+[hash](collection.md#hash) entry; on the source, the node or place the rule is
+on.
 
 A rule builds from it what [`content`](declaration.md#content) gives a
 pseudo-node, a hash entry reading as its value where a value goes. In an import
 block, it's the file being [placed](import.md#placing-files).
 
 ```css
-@map    { :root { names: select(class::aliases); } }     /* a position per alias */
+@map    { :root { names: select(class::aliases); } }     /* an attachment per alias */
 @target { :root::names { content: kebab(content()); } }  /* "Sale Order" -> "sale-order" */
 ```
 

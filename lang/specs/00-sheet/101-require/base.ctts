@@ -13,3 +13,15 @@
     flag: true;
   }
 }
+
+@map {
+  :root {
+    outers: select(parent);
+  }
+}
+
+@target {
+  :root {
+    outers: auto;
+  }
+}

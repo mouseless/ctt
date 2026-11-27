@@ -11,7 +11,8 @@ Durable knowledge lives in four places, each holding a different kind of fact:
 - The architecture doc: how it's built, the code as a whole. Shape and decisions
   only, with a diagram wherever structure is easier seen than read; it restates
   neither the behaviour spec nor the code: no method lists, no rules a
-  function's body already says. Rewrite sections in place.
+  function's body already says. No project state either: nothing about what
+  isn't built yet or what's next. Rewrite sections in place.
 - [PLAN.md](../PLAN.md): the week's items, in order, the first in progress,
   read on every cold start; work comes from here, one item at a time, each
   planned when it starts. Its "Pick up here" names the next action exactly: the
@@ -25,8 +26,8 @@ Both hold actionable work only, never a changelog; refer to an item by its
 title, never a number. These are working files; never link them from a README or
 docs site. A task built is ticked (`[x]`) and the pick-up line moved in the same
 step, before reporting done, then the work stops for review; the ticked task
-stays while the user reviews. When the user says "ok" and asks for the next,
-remove it and move on; an unticked one looks unfinished.
+stays while the user reviews. When the user says "ok" to it, a plain "ok" too,
+remove it at once; an unticked one looks unfinished.
 
 [ROADMAP.md](../ROADMAP.md) has a preamble (status, strategy), then items in
 working order, each group closed by the milestone it leads to; the first group

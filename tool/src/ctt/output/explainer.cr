@@ -6,7 +6,7 @@ module Ctt::Output
     def initialize(
       @tree : Trees::Tree, @history : Transforming::History,
       @judged : Transforming::History = @history,
-      @customs = {} of String => Syntax::CustomAttribute,
+      @custom_attributes = {} of String => Syntax::CustomAttribute,
     )
     end
 
@@ -158,7 +158,7 @@ module Ctt::Output
         holder = holder.owner
       end
 
-      setting = @customs[name]? || return NameAnswer.new(name, false, nil, [] of Line, true)
+      setting = @custom_attributes[name]? || return NameAnswer.new(name, false, nil, [] of Line, true)
       value = Syntax::Value.json(setting.values).to_json
       entry = Transforming::HistoryLine.new(Transforming::Action::Edit, name, nil, nil, [0], value,
         config: setting.position)

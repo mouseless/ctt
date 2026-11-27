@@ -21,7 +21,8 @@ module Ctt::Syntax
     end
 
     def any_type? : Bool
-      root? || simple_selectors.none? { |simple_selector| simple_selector.is_a?(Selectors::TypeSelector) && !simple_selector.pseudo? }
+      typed = simple_selectors.any? { |selector| selector.is_a?(Selectors::TypeSelector) && !selector.pseudo? }
+      root? || !typed
     end
 
     def find(kind : T.class) : T? forall T

@@ -142,7 +142,8 @@ module Ctt::Layers
           read = reached(written, step)
           editors = @editing[read.id]? || next
           editor = editors.find do |edit|
-            edit.rule != step.rule && unseen?(step, edit) && overlap?(read.types, OrderWarnings.subject_types(edit.rule))
+            edit.rule != step.rule && unseen?(step, edit) &&
+              overlap?(read.types, OrderWarnings.subject_types(edit.rule))
           end
           next unless editor && warned.add?({read.position, read.id})
 

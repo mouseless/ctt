@@ -72,6 +72,9 @@ module Ctt::Extensions
     ) : Nil
       history = state.history
       if auto
+        attached = node.attachments(attribute_key)
+        return build_attached(node, attribute_key, node_type, attached, state) if attached
+
         if node.json.has_key?(attribute_key)
           return history.record(node, self, Transforming::Action::Add, unchanged: true)
         end
@@ -106,6 +109,21 @@ module Ctt::Extensions
         end
 
         history.record(node, self, Transforming::Action::Add)
+      end
+    end
+
+    private def build_attached(
+      node : Trees::Node,
+      attribute_key : String,
+      node_type : Schemas::NodeType,
+      sources : Array(Trees::Node),
+      state : Transforming::RunState,
+    ) : Nil
+      sources.each do |source|
+        built = state.tree.build(node_type, node, attribute_key, declaration.value.position, filled: true)
+        built.source = source
+        state.index.add(built)
+        state.history.record(node, self, Transforming::Action::Add)
       end
     end
 

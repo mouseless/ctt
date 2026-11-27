@@ -82,11 +82,13 @@ them docs or pages, never concepts. A new concept gets its page, its bullet and
 its topic.
 
 Each page stands alone. It opens with what of it isn't built yet, which building
-a construct takes off; anything unbuilt says "not supported yet", and a whole
-unbuilt block warns and is skipped. It holds its concept's details only, naming
-another and linking there, and ends with a `---` line, `**Related:**` and links
-to the pages it touches. The parser grows with the pages, case by case per
-[lang/cttl.ebnf.md](../lang/cttl.ebnf.md), never ahead of a construct.
+a construct takes off, and no other doc lists it, [README.md](../lang/README.md)
+and [errors.md](../lang/errors.md) included; anything unbuilt says "not
+supported yet", and a whole unbuilt block warns and is skipped. It holds its
+concept's details only, naming another and linking there, and ends with a `---`
+line, `**Related:**` and links to the pages it touches. The parser grows with
+the pages, case by case per [lang/cttl.ebnf.md](../lang/cttl.ebnf.md), never
+ahead of a construct.
 
 Pages prefer paragraphs, one context each, to bullets, and samples and visuals
 to prose, never dropping a rule: an example for every rule. A paragraph of 6

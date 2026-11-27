@@ -12,10 +12,6 @@ source tree ──┤
 target tree ──╯
 ```
 
-The code builds a sheet's source side, and loads the target's schema and tree
-beside it. Map and target rules and the target's export parse, warn that they
-aren't supported yet, and are skipped.
-
 ## The four stages
 
 Every run goes through four stages, in order:
@@ -182,8 +178,8 @@ stepping from the left, so `>` reads only children and never the subtree.
 
 ## Run
 
-`Program#run` takes both trees, applies the steps in order to the source and
-returns a `Result`: the edited source, the target as loaded, and its checks.
+`Program#run` takes both trees, applies the steps in order and returns a
+`Result`: the trees and its checks.
 
 The run collects the rules' errors as they come, and the checks at its end:
 each rule, by where it's written, hit a node (`Hits`), and every required
@@ -240,13 +236,13 @@ spec's order; the rest is what any language's tool needs:
 | Folder          | Holds                                                 |
 | --------------- | ----------------------------------------------------- |
 | `sheets/`       | the sheets in require order, search paths, names      |
-| `trees/`        | the trees, their names, nodes and IDs, the checks     |
+| `trees/`        | trees, their names, nodes, IDs, attachments, checks   |
 | `schemas/`      | the schema, node types, schema blocks and files       |
 | `attributes/`   | values and marks, and what an attribute takes         |
 | `extensions/`   | child nodes                                           |
 | `cross_links/`  | references                                            |
 | `collections/`  | a hash's entries                                      |
-| `rules/`        | which rules hit                                       |
+| `rules/`        | which rules hit; the map rules' step and check        |
 | `selectors/`    | simple selectors and the selector checks              |
 | `declarations/` | a declaration as written, its step, its places        |
 | `functions/`    | the language's functions, a file each                 |

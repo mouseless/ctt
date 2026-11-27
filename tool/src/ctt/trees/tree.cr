@@ -168,7 +168,7 @@ module Ctt::Trees
     end
 
     def remove(nodes : Array(Node)) : Nil
-      nodes.each { |node| node.self_and_descendants.each(&.attached=(false)) }
+      nodes.each { |node| node.self_and_descendants.each(&.removed=(true)) }
       nodes.group_by { |node| {node.owner, node.attribute} }.each do |(owner, attribute), taken|
         holder = owner || root_node
         detach(holder, attribute, taken) if holder && attribute

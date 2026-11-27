@@ -10,16 +10,16 @@ module Ctt::Functions
 
     def check(call : Declarations::Value, checking : Checking) : Nil
       name = call.args.first
-      names = checking.customs.names
+      names = checking.custom_attributes.names
       return if names.includes?(name.text)
 
       raise UnknownCustomAttributeError.new(name.position, name.text, names)
     end
 
     def given(call : Syntax::Value, checking : Checking) : Given?
-      customs = checking.customs
-      setting = customs.config[call.args.first.text]? || return nil
-      return nil if customs.ruled.includes?(setting.name)
+      custom_attributes = checking.custom_attributes
+      setting = custom_attributes.config[call.args.first.text]? || return nil
+      return nil if custom_attributes.ruled.includes?(setting.name)
 
       values = setting.values
       if values.first.kind.entry?

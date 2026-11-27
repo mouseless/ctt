@@ -1,14 +1,6 @@
-/* CASE: Target rules and exports are skipped, orders and paths unchecked. */
+/* CASE: Target exports are skipped, their paths unchecked. */
 
 @import source schema "../../source.schema.json";
-
-@map !max {   /* an order on the at-rule */
-  page::title { content: "x"; }
-}
-
-@target {
-  button !min { label: "Save"; }   /* and on a rule */
-}
 
 @export target tree {
   page { file: concat("pages/", attr(id), ".json"); }

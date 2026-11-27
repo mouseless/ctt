@@ -47,8 +47,8 @@ module Ctt::Functions
       selectors.schema
     end
 
-    def customs : Config::CustomAttributes
-      selectors.customs
+    def custom_attributes : Config::CustomAttributes
+      selectors.custom_attributes
     end
   end
 
