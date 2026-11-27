@@ -3,9 +3,13 @@ require "../diagnostics/errors"
 module Ctt::Attributes
   include ErrorMacros
 
-  located_error TypeMismatchError, attribute : String, types : Array(String), given : String,
-    message: "'#{attribute}' takes #{TypeMismatchError.named(types)}, not #{given}" do
+  located_error TypeMismatchError, attribute : String?, types : Array(String), given : String,
+    message: "#{TypeMismatchError.holder(attribute)} takes #{TypeMismatchError.named(types)}, not #{given}" do
     HASH_ENTRIES = "hash entries"
+
+    def self.holder(attribute : String?) : String
+      attribute ? "'#{attribute}'" : Schemas::Schema::ROOT_NAME
+    end
 
     def self.named(types : Array(String)) : String
       (types - [Schemas::Schema::TYPE_NULL]).map { |type| named(type) }.join(" or ")

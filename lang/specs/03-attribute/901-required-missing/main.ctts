@@ -21,6 +21,8 @@
 }
 
 @source schema {
+  root-asked: string?;
+
   parent { made-required: string; }   /* optional above, required now */
 }
 
@@ -39,4 +41,6 @@
     listed: none;
     built: {};
   }
+
+  :root { root-asked: auto; }   /* the root too */
 }

@@ -10,7 +10,7 @@ expected:
 - code: required-missing
   file: main.ctts
   line: 8
-  message: ":root is missing 'root-text', but the schema requires it"
+  message: "cttl is missing 'root-text', but the schema requires it"
 - code: required-missing
   file: main.ctts
   line: 11
@@ -33,9 +33,13 @@ expected:
   message: "built 'Empty/x9a63a2' is missing 'size', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 24
+  line: 26
   message: "parent 'Empty' is missing 'made-required', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 37
+  line: 39
   message: "parent 'Empty' is missing 'auto-on-optional', but this rule requires it"
+- code: required-missing
+  file: main.ctts
+  line: 45
+  message: "cttl is missing 'root-asked', but this rule requires it"

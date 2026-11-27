@@ -35,3 +35,6 @@ expected:
 - code: type-mismatch
   line: 33
   message: "'flag' takes a boolean, not null"
+- code: unknown-attribute
+  line: 34
+  message: "cttl has no attribute 'parnts'; did you mean 'parents'?"

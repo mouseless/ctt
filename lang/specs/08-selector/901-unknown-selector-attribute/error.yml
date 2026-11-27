@@ -14,3 +14,6 @@ expected:
 - code: unknown-attribute
   line: 23
   message: "child has no attribute 'parnt'; did you mean 'parent'?"
+- code: unknown-attribute
+  line: 24
+  message: "cttl has no attribute 'parnts'; did you mean 'parents'?"

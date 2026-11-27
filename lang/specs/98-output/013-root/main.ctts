@@ -1,4 +1,4 @@
-/* CASE: An answer on the root heads it `:root`. */
+/* CASE: An answer on the root heads it `cttl`, its type. */
 
 @source schema {
   note: string?;

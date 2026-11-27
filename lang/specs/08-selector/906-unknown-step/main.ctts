@@ -17,4 +17,5 @@
   parent::chlid > * { path: "x"; }   /* parent has no chlid */
   *::chlid > * { path: "x"; }        /* nor does any node type */
   *::child > * { path: "x"; }        /* parent has it */
+  :root::parnts > * { child: auto; }  /* nor does the root */
 }

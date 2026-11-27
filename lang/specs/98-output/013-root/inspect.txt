@@ -1,4 +1,9 @@
 $ cttt inspect source ':root'
-:root
+cttl
 + note
     M~B+0000 ~~~ "top" :root -> main.ctts:17:3
+
+$ cttt inspect map ':root'
+cttl
+ L.. cttl
+  (no rules hit)

@@ -3,16 +3,15 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map Rules, the 00-sheet tasks: Schemaless target, four
-small things the always-present schema left, for Opus, its specs first, then
-Bench after redesign, then Require order, its specs first. The design tasks left
-sit where they'd be felt: two before Program per node, in To Plan, the rest in
-ctt: Target Rules. The 00-sheet tasks are built before planning goes on;
-Continue planning, at the top of To Plan, says how. What comes up for a later
-item goes into that item, ctt: Target Rules or ctt: Map and Target Cases here,
-or, rarely, one in [ROADMAP.md](ROADMAP.md). No grammar probe at this parking,
-though map rules and `inspect map` are built since 2026-11-26-2's run: the
-Closing's Grammar probe takes them once the 00-sheet tasks are in.
+**Pick up here:** ctt: Map Rules, the 00-sheet tasks: Require order, its specs
+first. The design tasks left sit where they'd be felt: two before Program per
+node, in To Plan, the rest in ctt: Target Rules. The 00-sheet tasks are built
+before planning goes on; Continue planning, at the top of To Plan, says how.
+What comes up for a later item goes into that item, ctt: Target Rules or ctt:
+Map and Target Cases here, or, rarely, one in [ROADMAP.md](ROADMAP.md). No
+grammar probe at this parking, though map rules and `inspect map` are built
+since 2026-11-26-2's run: the Closing's Grammar probe takes them once the
+00-sheet tasks are in.
 
 ## ctt: Map Rules
 
@@ -24,27 +23,8 @@ Map rules are done with their trace, as for relations, per rule and node, and
 `inspect map` reads it, headed as [inspect.md](docs/inspect.md#the-map) shows,
 the source line gray and each attachment magenta on a terminal.
 
-### 00-sheet Tasks (8)
+### 00-sheet Tasks
 
-- [ ] **Schemaless target (for opus):** four small things the always-present
-  schema left, specs first, each with its case:
-  - the root in a message: an unknown attribute on the root reads `:root has no
-    attribute 'title'`, not `cttl has no attribute 'title'` (`SelectorChecker`
-    gives `UnknownAttributeError` the node type's keyword; the root is shown as
-    `Schema::ROOT_SHOWN`); its line melts into the case holding
-    `unknown-attribute` on a selector
-  - `inspect map` on a root no map rule fills heads it `:root`, as the source's
-    answer does, not with an empty line (`AnswerText#map_heading`); a transcript
-    in `98-output`, `cttt inspect map ':root'` where the target has no map rule
-    on its root
-  - its note there reads `(no rules hit)`, without `; --misses shows why`, until
-    Map misses is built; the wording is a proposal
-  - a target without a schema has its root ([tree.md](lang/tree.md)): `@target {
-    :root { --x: "1"; } }` with no target schema runs, where it failed with
-    `no-hit`; melted into 01-tree/301-target-tree if it fits, else a `3xx` case
-    of its own
-- [ ] **Bench after redesign (for opus):** bring the prev figures here, and fix
-  any slowdown after redesign
 - [ ] **Require order:** 00-sheet's 102 to 107, a single child given a source by
   each sheet, the last one read standing; two fills of a list merge, so a single
   child is `flag`'s counterpart.
@@ -295,44 +275,9 @@ the loaded nodes, or on a list emptied for it.
   their rows.
 - [ ] **Bench run:** `make bench`, every bench, its row and a note in
   [speed.md](docs/speed.md) against the last full run on its machine
-  (A-2026-11-26, B-2026-11-26-2). A-2026-11-26 read Clear at 15 ms against 8 and
+  (A-2026-11-26, B-2026-11-27-2). A-2026-11-26 read Clear at 15 ms against 8 and
   Keyed at 23 to 24 against 18, steady over two runs while B didn't move: if
-  they still read so, trace them and improve. Its numbers are also set beside
-  the run below, taken on 2026-11-27 before the split into shards; a run right
-  after the split showed no steady change.
-
-  ```text
-      100 rules       202 lines       7 KB      0.37 ms per parse
-     1000 rules      2002 lines      67 KB      2.32 ms per parse
-    10000 rules     20002 lines     691 KB     21.77 ms per parse
-   100000 rules    200002 lines    7107 KB    224.84 ms per parse
-     100 types    1100 nodes     100 rules       0.22 ms per run
-    1000 types   11000 nodes    1000 rules       1.25 ms per run
-    1000 types   11000 nodes   10000 rules      13.59 ms per run
-  inspect source 'type#type4 method#method4'              0.24 ms       21 lines
-  inspect source 'method'                                 2.04 ms     5879 lines
-  inspect source 'type#type1 method#method1::dangerous' --misses     36.68 ms     2003 lines
-  inspect source 'type#type3::dangerous' --misses        29.28 ms        3 lines
-  inspect source 'type#type1' --misses                   25.98 ms        2 lines
-  20000 items, given IDs: load                              18.68 ms
-  20000 items, given IDs: run 'item'                         5.93 ms
-  20000 items, given IDs: run 'item#item19999'               2.90 ms
-  20000 items, given IDs: inspect source 'item'             15.26 ms
-  20000 items, generated IDs: load                           4.26 ms
-  20000 items, generated IDs: run 'item'                     6.73 ms
-  20000 items, generated IDs: run 'item#x4660e9'             6.56 ms
-  20000 items, generated IDs: inspect source 'item'         20.11 ms
-  compile 10000 rules reading an unwritten attribute: prepare         94.21 ms
-  compile 10000 rules reading an unwritten attribute: run             18.66 ms
-  clear a list of 20000 items: prepare                                30.14 ms
-  clear a list of 20000 items: run                                     6.81 ms
-  build a keyed child on 20000 items without an ID: prepare           35.45 ms
-  build a keyed child on 20000 items without an ID: run               13.19 ms
-  select a sibling by & on 2000 items: prepare                        28.38 ms
-  select a sibling by & on 2000 items: run                             4.92 ms
-  select from :root on 2000 items: prepare                            28.45 ms
-  select from :root on 2000 items: run                                 5.63 ms
-  ```
+  they still read so, trace them and improve.
 
 ## ctt: Target Rules
 

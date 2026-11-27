@@ -1,7 +1,6 @@
 module Ctt::Schemas
   class Schema
-    ROOT_NAME  = "cttl"
-    ROOT_SHOWN = ":root"
+    ROOT_NAME = "cttl"
 
     TYPE_NULL       = "null"
     TYPE_INTEGER    = Attributes::IntegerType::NAME

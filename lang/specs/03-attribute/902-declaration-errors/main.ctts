@@ -31,4 +31,5 @@
   parent { label: 5; size: "big"; }   /* each default declared a type */
   parent, child { declared: "x"; }    /* each type a list names */
   parent { flag: null; }              /* JSON's null, not a value */
+  :root { parnts: "x"; }              /* the root too */
 }

@@ -114,7 +114,7 @@ module Ctt::Schemas
     private def refuse_id(at : Position) : Nil
       return unless @schema.id?(@attribute.name)
 
-      raise Schemas::IdTypeError.new(at, @keyword || Schemas::Schema::ROOT_SHOWN, @attribute.name)
+      raise Schemas::IdTypeError.new(at, @keyword || Schemas::Schema::ROOT_NAME, @attribute.name)
     end
 
     private def node_type_or_primitive(

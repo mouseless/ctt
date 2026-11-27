@@ -21,4 +21,5 @@
   parent.chld([rank]) { ranked: auto; }    /* parent has no chld */
   parent[chld[rank]] { ranked: auto; }     /* in brackets */
   child[parnt] { rank: 1; }                /* a selector reads the parent */
+  :root[parnts] { parents: auto; }         /* nor does the root */
 }

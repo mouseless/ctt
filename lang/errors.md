@@ -848,10 +848,10 @@ attribute, the schema or the rule.
 
 ```text
 main.ctts:2:10: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
-main.ctts:3:3: error: :root is missing 'title', but the schema requires it [required-missing]
+main.ctts:3:3: error: cttl is missing 'title', but the schema requires it [required-missing]
 main.ctts:8:17: error: class 'Order' is missing 'sort-by', but this rule requires it [required-missing]
   hint: cttt inspect source 'Order::sort-by' --id --misses
-main.ctts:11:16: error: :root is missing a value at 'sizes' 1, but this map rule requires it [required-missing]
+main.ctts:11:16: error: cttl is missing a value at 'sizes' 1, but this map rule requires it [required-missing]
 ```
 
 Give it in a rule, `auto` with a default in its schema, or the value itself:

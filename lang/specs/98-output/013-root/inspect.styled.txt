@@ -1,4 +1,9 @@
 $ cttt inspect source ':root'
-[light-blue]:root[/]
+[light-blue]cttl[/]
 [green]+[/] [magenta]note[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [green]"top"[/] :root → [gray link]main.ctts:17:3[/]
+
+$ cttt inspect map ':root'
+[light-blue]cttl[/]
+ [gray]╰┄[/] [gray italic]cttl[/]
+  [gray](no rules hit)[/]

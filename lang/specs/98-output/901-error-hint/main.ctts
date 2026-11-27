@@ -2,6 +2,7 @@
 
 @source schema {
   parents: parent*;
+  note: string?;
 
   parent {
     id: string;
@@ -38,4 +39,5 @@
 @source {
   parent { held: auto; }
   parent#missing { held: auto; }
+  :root { note: auto; }
 }

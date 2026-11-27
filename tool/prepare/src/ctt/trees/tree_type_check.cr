@@ -2,7 +2,7 @@ module Ctt::Trees
   class TreeTypeCheck
     ROOT_TYPE = "node"
 
-    record Mismatch, attribute : String, types : Array(String), given : String, at : Array(Int32) = [] of Int32
+    record Mismatch, attribute : String?, types : Array(String), given : String, at : Array(Int32) = [] of Int32
 
     @at = [] of Int32
 
@@ -15,7 +15,7 @@ module Ctt::Trees
       if root = json.as_h?
         check(root, @schema.root)
       else
-        found << Mismatch.new(Schemas::Schema::ROOT_SHOWN, [ROOT_TYPE], shown(json, [Schemas::Schema::TYPE_HASH]))
+        found << Mismatch.new(nil, [ROOT_TYPE], shown(json, [Schemas::Schema::TYPE_HASH]))
       end
 
       found

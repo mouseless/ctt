@@ -152,12 +152,14 @@ ui-route Order/xd70be5
   X ··INIT·· ~~~ "ord" X                ← what the tree had
 ```
 
-The root, `inspect source ':root'`, heads its answer `:root`.
+The root heads its answer `cttl`, its node type, in `inspect source ':root'`
+and `inspect map ':root'` alike.
 
 | Line or note                         | Means                                 |
 | ------------------------------------ | ------------------------------------- |
 | `(nothing matches)`                  | the selector matched no node          |
 | `(no rules hit; --misses shows why)` | no lines yet                          |
+| `(no rules hit)`                     | in a map answer: no map rule fills it |
 | `(no rules hit or missed)`           | with `--misses`: no rule tries this   |
 |                                      | node                                  |
 | `(no rule gives 'dangerous')`        | with `--misses`: it lacks it, no rule |

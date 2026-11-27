@@ -3,9 +3,9 @@ expected:
   file: source.json
   line: null
   severity: error
-  message: "':root' takes a node, not a list"
+  message: "cttl takes a node, not a list"
 - code: type-mismatch
   file: target.json
   line: null
   severity: error
-  message: "':root' takes a node, not a list"
+  message: "cttl takes a node, not a list"

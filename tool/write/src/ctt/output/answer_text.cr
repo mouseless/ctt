@@ -16,14 +16,13 @@ module Ctt::Output
       Transforming::Action::Remove => {"---", Colorize::ColorANSI::Red},
     }
 
-    ROOT = ":root"
-
     PATH_WIDTH = 80
     PATH_STEP  = " > "
     PATH_CUT   = "..."
 
     NOTE_NOTHING      = "(nothing matches)"
     NOTE_NO_HITS      = "(no rules hit; --misses shows why)"
+    NOTE_NO_MAP_HITS  = "(no rules hit)" # TODO NOTE_NO_HITS__MAP
     NOTE_UNTRIED      = "(no rules hit or missed)"
     NOTE_UNCHANGED    = "nothing changed"
     NOTE_OTHER_CAUSES = "other causes may apply"
@@ -75,7 +74,7 @@ module Ctt::Output
       node : Trees::Node,
       after : String = "",
     ) : String
-      return heading(ROOT + after) if node.root?
+      return heading(node.node_type.keyword + after) if node.root?
 
       chain = [node]
       while (owner = chain.first.owner) && !owner.root?
@@ -99,7 +98,7 @@ module Ctt::Output
         lines << map_heading(node)
         attached_line(node).try { |line| lines << line }
 
-        return lines << LAYOUT_INDENT + @paint.gray(NOTE_NO_HITS)
+        return lines << LAYOUT_INDENT + @paint.gray(NOTE_NO_MAP_HITS)
       end
 
       found.names.each do |name|
@@ -120,6 +119,7 @@ module Ctt::Output
       node : Trees::Node,
       after : String = "",
     ) : String
+      return node_heading(node, after) if node.root? && after.empty?
       return node_heading(node, after) unless node.attached_source
 
       heading(target_path(node) + after)
@@ -133,7 +133,7 @@ module Ctt::Output
     end
 
     private def source_label(source : Trees::Node) : String
-      source.root? ? ROOT : source.label
+      source.root? ? source.node_type.keyword : source.label
     end
 
     private def target_path(node : Trees::Node) : String

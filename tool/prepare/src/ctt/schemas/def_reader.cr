@@ -102,7 +102,7 @@ module Ctt::Schemas
 
       @errors << IdTypeError.new(
         @file,
-        @name == Schema::ROOT_NAME ? Schema::ROOT_SHOWN : @name.naming.kebab,
+        @name.naming.kebab,
         @id,
       )
     end
