@@ -2,3 +2,6 @@ expected:
 - code: call-failed
   line: 10
   message: "'key()' takes a hash entry or a node, not a string"
+- code: call-failed
+  line: 11
+  message: "'key()' takes a hash entry or a node, not a boolean"

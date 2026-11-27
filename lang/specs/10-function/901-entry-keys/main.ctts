@@ -6,17 +6,20 @@
   parent {
     label: string?;
     rank: number?;
+    listed: string*;
     texts: string#;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "Plain", "rank": 3 }
+    { "id": "Plain", "rank": 3, "flag": true, "listed": ["a"] }
   ]
 }
 
 @source {
   parent { texts: attr(label) "x"; }
   parent { texts: attr(rank) "y"; }
+  parent { texts: attr(flag) "z"; }
+  parent { texts: attr(listed) "w"; }
 }

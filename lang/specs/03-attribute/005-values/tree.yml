@@ -17,5 +17,5 @@ expected:
       text: http://x /* y */ }
       children: []
     - id: Escaped
-      text: "a\nb é \"q\""
+      text: "a\nb é 😀 \"q\""
       children: []

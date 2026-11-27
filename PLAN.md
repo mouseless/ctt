@@ -3,15 +3,15 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map Rules, Design: its tasks are gone over, top to
-bottom, Step contract down first, each done if still relevant, after counting
-the folder pairs that depend on each other both ways inside one shard. The
-00-sheet tasks are built before planning goes on; Continue planning, at the top
-of To Plan, says how. What comes up for a later item goes into that item, ctt:
-Target Rules or ctt: Map and Target Cases here, or, rarely, one in
-[ROADMAP.md](ROADMAP.md). No grammar probe at this parking, though map rules and
-`inspect map` are built since 2026-11-26-2's run: the Closing's Grammar probe
-takes them once the 00-sheet tasks are in.
+**Pick up here:** ctt: Map Rules, the 00-sheet tasks: Small design fixes, simple
+and left for Opus, then Require order, its specs first. The design tasks left
+sit where they'd be felt: two before Program per node, in To Plan, the rest in
+ctt: Target Rules. The 00-sheet tasks are built before planning goes on;
+Continue planning, at the top of To Plan, says how. What comes up for a later
+item goes into that item, ctt: Target Rules or ctt: Map and Target Cases here,
+or, rarely, one in [ROADMAP.md](ROADMAP.md). No grammar probe at this parking,
+though map rules and `inspect map` are built since 2026-11-26-2's run: the
+Closing's Grammar probe takes them once the 00-sheet tasks are in.
 
 ## ctt: Map Rules
 
@@ -23,109 +23,18 @@ Map rules are done with their trace, as for relations, per rule and node, and
 `inspect map` reads it, headed as [inspect.md](docs/inspect.md#the-map) shows,
 the source line gray and each attachment magenta on a terminal.
 
-### 00-sheet Tasks (16)
+### 00-sheet Tasks
 
-- [ ] **Design:** object design and architecture changes, before the rest of
-  this item, so new code stops adding knots; each behaviour unchanged, `make
-  test` green after each. `tool/` is a shard per stage now, so a knot between
-  stages fails the lower shard's own specs; the tasks below are gone over one by
-  one, each done if still relevant, starting from a count of the folder pairs
-  that still depend on each other both ways inside one shard (26 across
-  `tool/src/ctt` before the split). Two such knots are known: `trees` and
-  `config`, from `Trees::TreeName#id_key(settings)` (pass the ID instead), and
-  `config/` holding custom attributes, whose step runs on nodes (moved out,
-  `config/` keeping settings only). Each task names the types it invents whose
-  name or place the conventions don't settle, for confirmation first.
-  - [ ] **Step contract down:** `Step`, the run state a step needs and `Action`
-    in `declarations/`, so that the concept folders depend on it and only
-    `transforming/` sits above. The run state as methods (report an error,
-    request an attribute, record a change, build or drop a node, a function
-    context), its fields private. The history's "start, compare, edit, record"
-    written once in `AttributeStep`; an order object (sort key, name, tier,
-    phase) for the 12-field constructor, `name` and `name_id` derived,
-    `function` pushed down to `ValueStep`.
-  - [ ] **Attribute kinds:** one object per attribute type (Abstract Factory)
-    giving the checker, the step and the phase, chosen once per declaration; the
-    ref checker picked there, not inside `ValueChecker`; one abstract `check`. A
-    compile context (schema, custom attributes, warnings) built whole, replacing
-    `SelectorChecker` as the carrier and its `custom_attributes` setter;
-    `Functions::Checking` on it. The kind answers the
-    `ref?`/`node_type?`/`mark?` tests elsewhere (about 35, 15 folders);
-    `Attribute#child_type(schema)` for the child lookup copied in `TreeExport`,
-    `TreeInputs` and `TreeTypeCheck`.
-  - [ ] **Values:** subclasses per value form (literal, call, entry, block),
-    each call bound to its function once at compile, each with `check`, `given`
-    and `evaluate`; `Declarations::Value` and its `.syntax` unwraps go, and the
-    run no longer looks a function up by name per node. The step's value source
-    (auto, empty, computed, literal) chosen at compile (Strategy), not a nil
-    `value` decoded per node; `ValueStep#give` and `action` split by it. Entry
-    evaluation written once (three steps); data types passed as `DataType`s,
-    names only in messages, `items` and the `nodes:` flag replaced.
-  - [ ] **Selectors:** `Selector`, `Compound` and the combinators in
-    `selectors/`, `syntax/` keeping records (syntax <-> selectors); the
-    combinators carrying their own `miss`, `unmatched`, `reached`, `owner?`; the
-    simple selectors their schema check and reads, no `is_a?` switches in
-    `SelectorChecker`, `OrderWarnings`, `NodeIndex`. `Ending` split: a `Search`
-    in `selectors/` that `Program`, `Ending` and `Result#nodes` share (functions
-    <-> selectors), the typing on the compile context, `places`/`placed_owner`
-    with the content rewrite in its own class out of `Compiler`.
-  - [ ] **Inspect out of the core:** an inspection class taking a `Result` (the
-    question's selector parsed, ref IDs, hints, the explainer), `Result` keeping
-    tree, history, replay and checks (output <-> transforming); the question as
-    plain data in `diagnostics/`, only Output wording a hint, errors carrying
-    the tree name (diagnostics <-> output). `History`'s miss snapshots and rank
-    tables extracted for the replay only.
-  - [ ] **Tree owns its index:** `Tree` updates `NodeIndex` on build, remove and
-    an ID edit, or notifies it (Observer); the steps' five hand syncs gone, node
-    JSON edited only through `Node` methods.
-  - [ ] **The smaller ones:** the merge as `Trees::Merge` out of `TreeInputs`;
-    references (link, unreference, write IDs, resolve) in `cross_links/` with
-    `Node` delegating; `AttributeDeclaration` inlined, `SchemaBlocks` building
-    the `Attribute`; each `DataType` owning its name (attributes <-> schemas);
-    `String#naming` split into interning, case forms and hints; a `Schema`
-    always present, empty when none; the `Custom` phase dropped for the sort
-    key, as layer.md gives a custom attribute no phase; `glob?` below parsing
-    and sheets (parsing <-> sheets); `RunState#requested` and `earlier` as
-    objects with an owner.
-  - [ ] **Architecture doc:** [architecture.md](docs/architecture.md) rewritten
-    once the design tasks above are gone over: the shards, a stage each and
-    `cli/` on top, what each holds, and whatever those tasks changed; it still
-    describes one shard.
-  - [ ] **Bench run:** `make bench` at the end of Design, its numbers set beside
-    the run below, taken on 2026-11-27 before the split into shards.
-
-    ```text
-        100 rules       202 lines       7 KB      0.37 ms per parse
-       1000 rules      2002 lines      67 KB      2.32 ms per parse
-      10000 rules     20002 lines     691 KB     21.77 ms per parse
-     100000 rules    200002 lines    7107 KB    224.84 ms per parse
-       100 types    1100 nodes     100 rules       0.22 ms per run
-      1000 types   11000 nodes    1000 rules       1.25 ms per run
-      1000 types   11000 nodes   10000 rules      13.59 ms per run
-    inspect source 'type#type4 method#method4'              0.24 ms       21 lines
-    inspect source 'method'                                 2.04 ms     5879 lines
-    inspect source 'type#type1 method#method1::dangerous' --misses     36.68 ms     2003 lines
-    inspect source 'type#type3::dangerous' --misses        29.28 ms        3 lines
-    inspect source 'type#type1' --misses                   25.98 ms        2 lines
-    20000 items, given IDs: load                              18.68 ms
-    20000 items, given IDs: run 'item'                         5.93 ms
-    20000 items, given IDs: run 'item#item19999'               2.90 ms
-    20000 items, given IDs: inspect source 'item'             15.26 ms
-    20000 items, generated IDs: load                           4.26 ms
-    20000 items, generated IDs: run 'item'                     6.73 ms
-    20000 items, generated IDs: run 'item#x4660e9'             6.56 ms
-    20000 items, generated IDs: inspect source 'item'         20.11 ms
-    compile 10000 rules reading an unwritten attribute: prepare         94.21 ms
-    compile 10000 rules reading an unwritten attribute: run             18.66 ms
-    clear a list of 20000 items: prepare                                30.14 ms
-    clear a list of 20000 items: run                                     6.81 ms
-    build a keyed child on 20000 items without an ID: prepare           35.45 ms
-    build a keyed child on 20000 items without an ID: run               13.19 ms
-    select a sibling by & on 2000 items: prepare                        28.38 ms
-    select a sibling by & on 2000 items: run                             4.92 ms
-    select from :root on 2000 items: prepare                            28.45 ms
-    select from :root on 2000 items: run                                 5.63 ms
-    ```
+- [ ] **Small design fixes:** simple and independent, each behaviour unchanged,
+  left for a session on Opus, `make build EACH=1` after each: the merge as
+  `Trees::Merge` out of `TreeInputs`; references (link, unreference, write IDs,
+  resolve) in `cross_links/` with `Node` delegating; `AttributeDeclaration`
+  inlined, `SchemaBlocks` building the `Attribute`; each `DataType` owning its
+  name; a `Schema` always present, empty when none; the `Custom` phase dropped
+  for the sort key, as layer.md gives a custom attribute no phase;
+  `RunState#requested` and `earlier` as objects with an owner;
+  `Trees::TreeName#id_key(settings)` taking the ID instead; the custom
+  attribute's checker and step out of `config/`, which keeps settings only.
 - [ ] **Require order:** 00-sheet's 102 to 107, a single child given a source by
   each sheet, the last one read standing; two fills of a list merge, so a single
   child is `flag`'s counterpart.
@@ -183,7 +92,7 @@ the source line gray and each attachment magenta on a terminal.
   - 00-sheet/941-invalid-names: some of `attribute-dashes.ctts`'s `--` rule
     lines
 
-### To Plan (16)
+### To Plan (18)
 
 - [ ] **Continue planning:** once the 00-sheet tasks are built, plan `01-tree`
   to `06-collection`, then `15-transformation`, ID cases first, the way 00-sheet
@@ -254,6 +163,19 @@ the loaded nodes, or on a list emptied for it.
   912-misspelled-node-type, 913-many-node-types, 931-own-defs and
   934-inline-short-name each gain a rule naming one in an `@map` block, the
   message listing the target schema's node types, not the source's.
+- [ ] **Tree owns its index:** before Program per node, as more builders would
+  multiply the five syncs the steps keep by hand today: `Tree` updates
+  `NodeIndex` on build, remove and an ID edit, or notifies it (Observer), and
+  node JSON is edited only through `Node` methods; each behaviour unchanged.
+- [ ] **Values:** before Program per node too, as the run looks a function up by
+  name per node: subclasses per value form (literal, call, entry, block), each
+  call bound to its function once at compile, each with `check`, `given` and
+  `evaluate`; `Declarations::Value` and its `.syntax` unwraps go. The step's
+  value source (auto, empty, computed, literal) chosen at compile (Strategy),
+  not a nil `value` decoded per node; `ValueStep#give` and `action` split by it.
+  Entry evaluation written once (three steps); data types passed as `DataType`s,
+  names only in messages, `items` and the `nodes:` flag replaced; each behaviour
+  unchanged.
 - [ ] **Build order:** settle before Program per node whether each tier is a
   whole depth-first pass over the target, and where globals run. Today one list
   of steps runs sorted by `{key, sequence}` (compiler.cr:35), the key
@@ -356,6 +278,9 @@ the loaded nodes, or on a list emptied for it.
   README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku, its
   tasks first reaching map rules and `inspect map`; its gaps proposed for this
   item, its answer key brought up to date.
+- [ ] **Architecture doc:** [architecture.md](docs/architecture.md) rewritten
+  for the shards: a stage each and `cli/` on top, what each holds, and how a
+  type is built up across them; it still describes one shard.
 - [ ] **Map and target benches:** the benches reach the target too, not only the
   source (`run_bench.cr` runs on `SourceOnly`, an empty target): shapes with map
   rules attaching source nodes and target rules building on them, `auto` implied
@@ -365,7 +290,42 @@ the loaded nodes, or on a list emptied for it.
   [speed.md](docs/speed.md) against the last full run on its machine
   (A-2026-11-26, B-2026-11-26-2). A-2026-11-26 read Clear at 15 ms against 8 and
   Keyed at 23 to 24 against 18, steady over two runs while B didn't move: if
-  they still read so, trace them and improve.
+  they still read so, trace them and improve. Its numbers are also set beside
+  the run below, taken on 2026-11-27 before the split into shards; a run right
+  after the split showed no steady change.
+
+  ```text
+      100 rules       202 lines       7 KB      0.37 ms per parse
+     1000 rules      2002 lines      67 KB      2.32 ms per parse
+    10000 rules     20002 lines     691 KB     21.77 ms per parse
+   100000 rules    200002 lines    7107 KB    224.84 ms per parse
+     100 types    1100 nodes     100 rules       0.22 ms per run
+    1000 types   11000 nodes    1000 rules       1.25 ms per run
+    1000 types   11000 nodes   10000 rules      13.59 ms per run
+  inspect source 'type#type4 method#method4'              0.24 ms       21 lines
+  inspect source 'method'                                 2.04 ms     5879 lines
+  inspect source 'type#type1 method#method1::dangerous' --misses     36.68 ms     2003 lines
+  inspect source 'type#type3::dangerous' --misses        29.28 ms        3 lines
+  inspect source 'type#type1' --misses                   25.98 ms        2 lines
+  20000 items, given IDs: load                              18.68 ms
+  20000 items, given IDs: run 'item'                         5.93 ms
+  20000 items, given IDs: run 'item#item19999'               2.90 ms
+  20000 items, given IDs: inspect source 'item'             15.26 ms
+  20000 items, generated IDs: load                           4.26 ms
+  20000 items, generated IDs: run 'item'                     6.73 ms
+  20000 items, generated IDs: run 'item#x4660e9'             6.56 ms
+  20000 items, generated IDs: inspect source 'item'         20.11 ms
+  compile 10000 rules reading an unwritten attribute: prepare         94.21 ms
+  compile 10000 rules reading an unwritten attribute: run             18.66 ms
+  clear a list of 20000 items: prepare                                30.14 ms
+  clear a list of 20000 items: run                                     6.81 ms
+  build a keyed child on 20000 items without an ID: prepare           35.45 ms
+  build a keyed child on 20000 items without an ID: run               13.19 ms
+  select a sibling by & on 2000 items: prepare                        28.38 ms
+  select a sibling by & on 2000 items: run                             4.92 ms
+  select from :root on 2000 items: prepare                            28.45 ms
+  select from :root on 2000 items: run                                 5.63 ms
+  ```
 
 ## ctt: Target Rules
 
@@ -411,6 +371,36 @@ planned the same way.
     field
   - 98-output/901-error-hint: the target's `required-missing` gains its hint,
     `cttt inspect target ...`
+- with `inspect target`, so it adds no fourth copy of the search and doesn't
+  build on `Output::Question` sitting in `run/`: an inspection class taking a
+  `Result` (the question's selector parsed, ref IDs, hints, the explainer),
+  `Result` keeping tree, history, replay and checks; the question as plain data
+  in `diagnostics/`, errors carrying the tree name; `History`'s miss snapshots
+  and rank tables extracted for the replay only; and one `Search` in
+  `selectors/` that `Program`, `Ending` and `Result#nodes` share
+- only if this item's new step kinds turn out awkward to add, each behaviour
+  unchanged:
+  - `Step`, the run state a step needs and `Action` in `declarations/`; the run
+    state as methods (report an error, request an attribute, record a change,
+    build or drop a node, a function context), its fields private; the history's
+    "start, compare, edit, record" written once in `AttributeStep`; an order
+    object (sort key, name, tier, phase) for the 12-field constructor, `name`
+    and `name_id` derived, `function` pushed down to `ValueStep`
+  - one object per attribute type (Abstract Factory) giving the checker, the
+    step and the phase, chosen once per declaration, the ref checker picked
+    there, not inside `ValueChecker`, one abstract `check`; a compile context
+    (schema, custom attributes, warnings) built whole, replacing
+    `SelectorChecker` as the carrier and its `custom_attributes` setter,
+    `Functions::Checking` on it; the kind answering the
+    `ref?`/`node_type?`/`mark?` tests elsewhere, and
+    `Attribute#child_type(schema)` for the child lookup copied in `TreeExport`,
+    `TreeInputs` and `TreeTypeCheck`
+  - `Selector`, `Compound` and the combinators in `selectors/`, `syntax/`
+    keeping records; the combinators carrying their own `miss`, `unmatched`,
+    `reached`, `owner?`, the simple selectors their schema check and reads, no
+    `is_a?` switches in `SelectorChecker`, `OrderWarnings`, `NodeIndex`;
+    `places`/`placed_owner` with the content rewrite in its own class out of
+    `Compiler`
 - `auto` with and without attachments: on attachments it builds from each one's
   source ([target.md](lang/target.md#auto)); on an attribute with none, it works
   as on the source, a child node built with its defaults, a value given its

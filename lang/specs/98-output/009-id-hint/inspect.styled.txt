@@ -5,3 +5,8 @@ $ cttt inspect source 'Customer/Name' --id
 $ cttt inspect source 'Customer/Nope' --id
 [light-blue]Customer/Nope[/]
   [gray](nothing matches)[/]
+
+$ cttt inspect source 'Customer/Name > child' --id
+[light-blue]Customer/Name > child[/]
+  [gray](nothing matches)[/]
+  [cyan]hint:[/] cttt inspect source 'parent#customer > child#name > child'

@@ -7,5 +7,6 @@
 }
 
 @source {
-  parent { note: key("a"); }   /* a text: no key */
+  parent { note: key("a"); }          /* a text: no key */
+  parent { note: key(attr(flag)); }   /* a value a call gives: none either */
 }

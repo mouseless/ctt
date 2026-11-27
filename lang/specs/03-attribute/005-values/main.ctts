@@ -33,6 +33,6 @@
     number: none;
   }
 
-  parent#given { text: "http://x /* y */ }"; }   /* text, never a comment or the block's end */
-  parent#escaped { text: "a\nb \u00e9 \"q\""; }     /* escapes as JSON's */
+  parent#given { text: "http://x /* y */ }"; }                 /* text, never a comment or the block's end */
+  parent#escaped { text: "a\nb \u00e9 \ud83d\ude00 \"q\""; }   /* escapes as JSON's, a pair of them for one character too */
 }
