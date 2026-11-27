@@ -3,9 +3,9 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map Rules, the To Plan tasks: Continue planning, on
-Fable. No grammar probe at this parking: the Closing's Grammar probe takes map
-rules and `inspect map`.
+**Pick up here:** ctt: Map Rules, the 01-tree tasks: Judgements to go over,
+one by one with the user, before any task is built. No grammar probe at this
+parking: the Closing's Grammar probe takes map rules and `inspect map`.
 
 ## ctt: Map Rules
 
@@ -17,77 +17,322 @@ Map rules are done with their trace, as for relations, per rule and node, and
 `inspect map` reads it, headed as [inspect.md](docs/inspect.md#the-map) shows,
 the source line gray and each attachment yellow, as a value, on a terminal.
 
-### To Plan (18)
+### 01-tree Tasks (9)
 
-- [ ] **Continue planning:** once the 00-sheet tasks are built, plan `01-tree`
-  to `06-collection`, then `15-transformation`, ID cases first, the way 00-sheet
-  was planned:
-  - plan on Fable, set with `/model`; Opus builds the tasks
-  - read every page in [lang/](lang/README.md) and the grammar in full first;
-    pieces found by search mislead
-  - go in corpus order, a group at a time, its page read beside its cases,
-    section by section
-  - per case: say what it checks, then work out its map counterpart before
-    proposing; one case per message, a few lines and one small sample; a regular
-    one is just added, and the talk stops only on what isn't
-  - follow necessity: a case brings in only what it forces, and the first case
-    forcing a thing holds it as a subtask, its Spec decisions before it
-  - never skip a case for how the code is built: a behaviour is tested on map
-    rules too
-  - wherever a case has an `inspect source` entry, it gets an `inspect map` one
-    on its map rules here, and an `inspect target` one with ctt: Target Rules
-  - a case's source rule gets its map twin, an incidental one too
-    (202-nested-import); a case with no rule has none (201-empty-glob)
-  - a twin keeps its source rule's form: a rule selecting by ID twins as one
-    selecting by the source's ID, `outer#x { ... }`, on outers a first `:root {
-    outers: select(parent); }` builds, never as a `select()` holding the ID
-  - where a behaviour needs one thing written twice, a single child node, not
-    `remove()`
-  - target rules left out wherever `auto` is implied; only the smallest target
-    rule is built here
-  - `03-attribute` to `06-collection` get their map counterparts in this item,
-    each case its target twin with it, as the mappings live there: values and
-    required attributes in `03`, child nodes in `04`, lists and hashes in `06`,
-    their `inspect map` entries showing value and entry attachments
-  - there, a syntax-only error rolls across `@source`, `@map` and `@target`, one
-    parser reading it for all (`03-attribute/902-declaration-errors`); a
-    behaviour is twinned, as on the target it runs through other code,
-    attachments, `auto` and the build, `content`; a case on what the source
-    alone holds, marks, refs and relations, has no counterpart, `05-cross-link`
-    only in what a map rule reads of them
-  - `15-transformation` too, after `06-collection`: it has no case yet, and its
-    page is the depth-first build, so its cases are planned with Build order and
-    Program per node below
-  - ctt: Target Rules then takes the same range for its target counterparts, and
-    ctt: Map and Target Cases starts at `07-rule`
-  - a case the old list lacked gets its task; what belongs to a later item goes
-    into that item
-  - a planned task moves from here into its group's Tasks section, in the order
-    it's built; decisions go into a Spec decisions subtask, no prose above the
-    tasks; a choice the user didn't make is marked "to settle"
+- [ ] **Judgements to go over:** calls made while planning without the user,
+  the ones a question would have gone to them for, reviewed one by one before
+  any task below is built. Two reviews of the plan, on Fable and on Opus, are
+  folded in; each "to settle" below is listed here too:
+  - 002-root-without-tree gets a map rule, though the case has no source rule
+  - a twin fills a new list of a leaf type of its own, `found-by: hit*;` with
+    `hit;`, never the source rule's attribute, which is a primitive, and never
+    a list of the type a twin selects, which would build without end
+  - a twin's value is `select(:root > parent)`, every parent, the hit read from
+    which nodes hold items
+  - the loaded outers stay beside the built ones, no list emptied
+  - a case with no rule gets no twin
+  - `inspect source ... --id` entries get no map entry, `inspect map --id`
+    left to settle
+  - 201-parent's `child::parent child !optional` gets no twin, `::parent` on a
+    target waiting for ctt: Selectors
+  - 201's twins name the source's parent type, `inner[parent#hit]`
+  - how a map rule's `.x`, `[x]` and `[x[...]]` are checked before the run,
+    the source's type unknown there: inferred from the map rules, left to the
+    run, or waiting for `:source-type()`; Parent cases, Parent only, every
+    Marks read and Refs in selectors task and 04/901-unknown-mark wait for it
+  - `03-attribute` to `06-collection` have no target schema or tree, so each
+    twinned case first gains its own, in place
+  - marks and refs get twins only where a map rule's selector or `select()`
+    reads them, a schema file's too (04/006, 05/005)
+  - a default, `empty`, `none`, a block's behaviour, a key and a required
+    attribute given later are ctt: Target Rules', no map twin: 03/005, 006,
+    009 and 002, 04/104, 107, 111, 113 and 114, 06/023
+  - filling a target hash waits for `content` on the target, ctt: Target
+    Rules', so only a target list is filled here
+  - 01-tree/911-id-edited's map twin: `id-edited`, or a `type-mismatch`
+  - a literal in a map rule, `outer { flag: true; }`: which error
+  - a number given to `integer*` and an integer to `number*` by implied `auto`
+  - a single node attribute given several nodes by one `select()`: an error,
+    `too-many-nodes`, or the last one wins
+  - a key held in two of a node's lists, built from entries: `duplicate-id`
+  - a target hash of child nodes, which
+    [transformation.md](lang/transformation.md#child-nodes)'s table has no row
+    for
+  - 06/020's map `remove(select(...))` is twinned here, not left to ctt: Map
+    and Target Cases
+  - 301-target-tree's old task said a written node merges by ID with what a
+    map rule builds; [transformation.md](lang/transformation.md) says the build
+    never merges by ID, so the plan follows the page
+  - `15-transformation`'s cases are numbered by its page's sections, `2xx`
+    Target tree, `3xx` Child nodes, `4xx` In-place and imported nodes
+  - `02-schema` to `06-collection` were classed from each case's intention and
+    rule count, then checked by the two reviews against every sheet; each
+    sheet is still read when its task starts, and a difference is raised then
+- [ ] **Spec decisions:** the map twin's form, to settle with the first task:
+  - a twin is its source rule's selector on the target twin's node type,
+    filling a list named after the source rule's attribute, added to the
+    case's target schema beside the primitive the Target Rules twin keeps
+    (`found: boolean?;` stays, `found-by: hit*;` joins it, `hit;` a leaf no
+    twin selects), with `select(:root > parent)`, so tree.yml shows the hit by
+    which nodes hold items
+  - `:root { outers: select(parent); }` comes first, the loaded outers standing
+    beside the built ones, no source to match
+  - a twin on a child type takes a second first rule, `outer { inners: select(>
+    child); }`, and one on a grandchild a third
+  - a case with no rule gets no twin
+  - a case left without a twin says so in a NOTE line below its CASE line, and
+    a NOTE saying "no target twin on purpose" is reworded where a twin comes
+    (03/901)
+  - to settle: `inspect map <ref ID> --id`, a built target node having only a
+    generated ID; until then an `inspect source ... --id` entry gets no map
+    one, its `--misses` ones included (103, 108)
+  - to settle: how a map selector's `.x` and `[x]` are checked before the run
+    ([errors.md](lang/errors.md#unknown-attribute) says "against its source's
+    type", which no map selector names while `:source-type()` isn't built);
+    `unknown-attribute`, `extension-selector` and `selector-on-value` all need
+    it
+- [ ] **Root without tree:** 01-tree/002-root-without-tree imports the target
+  schema and gains `:root { outers: select(parent); }`: the rule hits the root
+  while the source has none, tree.yml showing `outers: []`; the first
+  `select()` on an empty source.
+- [ ] **ID cases:** each gains its twins per Spec decisions, `#x` and `[id]`
+  reading the source's ID:
+  - 101-id: all five rules, `outer#two-words`, `outer#twowords !optional`,
+    `outer#http-server` hitting two outers, `outer[id="TwoWords"]`,
+    `outer[id="twowords"] !optional`
+  - 102-ref-id: `outer#dotted\.name`, and an `inspect map 'outer'` entry
+    showing the selector as written, beside the source's; its `--id` entries
+    stay the source's
+  - 103-generated-id: `inner { ... }` by type, hitting loaded and built inners
+    alike, and `inner#dropped !optional` missing; `inspect map 'inner'` beside
+    `inspect source 'child'`
+  - 105-id-prefix: all five, `inner#xb7ecd1` by the source's prefix, 5 digits
+    too few, backticks exact, and `outer#xabcdef !optional`; its `--misses`
+    entry, asked by selector, on the map too
+  - 106-shadow-id: `inner[id^="xb7ecd"]`
+  - 107-nested-generated-id: `core { ... }` under two generated sources, three
+    first rules; `inspect map 'core'` heading the path by the sources' IDs
+  - 108-shared-id-prefix: `inner#x219eaf` hitting both, `inner#x219eaf5` one
+- [ ] **Parent cases:** after the selector check is settled; the twins read the
+  source's parent, never the target node's:
+  - 201-parent: every rule but `child::parent child !optional`, whose `::parent`
+    step waits for ctt: Selectors on a target; `inner[parent#hit]` names the
+    source's parent type, `parent`, not `outer`; `col[enum-type#t]` and
+    `outer[cttl]` too; its `selector-on-value` warning on the map as settled
+  - 202-inline-parent: both rules, the source's inline type's parent by last
+    word and whole, on `data-table--row--cell`
+- [ ] **Tree loading cases:** no twin, each holding no rule, its target twin
+  loaded already: 001-undeclared-data, 104-missing-id, 109-generated-id-clash,
+  301-target-tree, 401-merging, 402-merge-across-sheets, and the load errors
+  901 to 905 and 912 to 914.
+- [ ] **Target tree:** new cases `302` on, the Target tree section's: a map
+  rule attaching each built node to its source; a list empty until a map rule
+  fills it; a loaded node keeping no source, its type alone selecting it; a
+  node built without a key standing beside a loaded one; `select()` on a node
+  with no source searching from the source's root. `15-transformation` repeats
+  none of these.
+- [ ] **ID edited:** 01-tree/911-id-edited gains `outer { id: select(parent); }`
+  in an `@map` block; to settle: `id-edited`, or a `type-mismatch`, as `id` is
+  no node list.
+- [ ] **Parent only:** after the selector check is settled:
+  01-tree/921-parent-only gains its two parent selectors in an `@map` block,
+  `core[inner]` and `core[parent]`, the message naming the type as settled;
+  its declaration, `child { parent: "Other"; }`, is ctt: Target Rules', in an
+  `@target` block.
 
-The target twins ctt: Target Schemas loaded get no source from a map rule, so
-each case below sets up its target as it's planned: its map rules build beside
-the loaded nodes, or on a list emptied for it.
+### 02-schema Tasks
 
-- [ ] **ID cases:** 01-tree's 101-id, 102-ref-id, 103-generated-id,
-  105-id-prefix, 106-shadow-id, 107-nested-generated-id and 108-shared-id-prefix
-  gain their ID selectors on map rules, on the target trees ctt: Target Schemas
-  set up, `inspect map` answering where the case asks.
-- [ ] **Parent cases:** 01-tree's 201-parent and 202-inline-parent gain their
-  parent selectors on map rules.
-- [ ] **Target tree:** 01-tree's `3xx`, the Target tree section's map cases: a
-  map rule attaching each target node to its source, a single child taking its
-  parent's source, a list empty until a map rule fills it, and a node written in
-  place merging by ID with what a map rule builds.
-- [ ] **Parent only:** 01-tree/921-parent-only gains its parent selectors in an
-  `@map` block, the same `unknown-attribute`.
+- [ ] **Schema blocks:** 001-schema-block to 004-redeclared-attribute each gain
+  a node list their `@target schema` block declares the way the case checks,
+  in a block over a file, in a block alone, after the rules, redeclared, and a
+  map rule filling it; the blocks hold only primitives today.
+  005-import-after-block has no rule, so no twin.
 - [ ] **Node lists:** 02-schema/101-node-lists gains a map rule filling its node
   list on the target twin.
+- [ ] **Names:** 102-keyword-names, 301-node-types, 302-multi-word-names and
+  303-capital-runs each gain a map rule per name they check, the target's node
+  type as the selector's type; each named type gains a node list to fill, as
+  `` `string` ``, `` `none` ``, `` `cttl` ``, `data-table--column` and `` `Odd
+  Type` `` hold none, and `outer`'s `held`, `kept` and `named` are single.
+  301's `inspect source` entries get `inspect map` ones showing the node's
+  type.
 - [ ] **Unknown node types:** 02-schema's 911-unknown-node-type,
   912-misspelled-node-type, 913-many-node-types, 931-own-defs and
   934-inline-short-name each gain a rule naming one in an `@map` block, the
   message listing the target schema's node types, not the source's.
+- [ ] **Schema-only cases:** no twin, no rule kind reading them:
+  005-import-after-block, 901-missing-semicolon, 902-redeclared-default,
+  914-root-block, 932-external-ref, 933-id-not-string.
+
+### 03-attribute Tasks
+
+After Map check below, as each twin here is a value's attachment. No case here
+has a target schema or tree: each twinned one first gains its own, in place.
+
+- [ ] **Value attachments:** 001-primitives gains a target list per primitive
+  type, `names: string*;`, `sizes: number*;`, `counts: integer*;`, `flags:
+  boolean*;`, each filled by `select(... ::x)`, implied `auto` giving
+  `content()`; its `inspect source` entries get `inspect map` ones showing
+  value attachments. To settle: a number given to `integer*`, `2.5` and `2.0`,
+  and an integer to `number*`, which [target.md](lang/target.md#auto)'s "a
+  value of its type" leaves open.
+- [ ] **Attribute names:** 004-attribute-names gains a target schema file of
+  its own and a map rule per spelling, the kebab name finding the target's
+  list key however the file writes it.
+- [ ] **Typeless map rules:** 003-typeless-rule and 905-fits-no-node gain a rule
+  naming no type, `#x { names: select(...); }`, skipping node types lacking the
+  list, and failing as `unknown-attribute` where no node it hits has it.
+- [ ] **Implied auto:** 007-auto gains two rows of
+  [target.md](lang/target.md#auto)'s table on attachments, a node from a node
+  and a value from one of its type; "nothing from another type" ends as
+  `required-missing`, so it's 901's.
+- [ ] **Empty attachments:** 901-required-missing gains `:root { sizes:
+  select(parent::id); }` on `sizes: number*;`, an attachment nothing fills,
+  failing as `cttl is missing a value at 'sizes' 1, but this map rule requires
+  it`; its NOTE, "no target twin on purpose", is reworded.
+- [ ] **Declaration errors:** 902-declaration-errors holds no syntax error, all
+  `unknown-attribute` and `type-mismatch`, so nothing rolls; it gains map
+  twins: an unknown target attribute, `:root { outrs: select(parent); }`;
+  `select()` on a single primitive, `outer { flag: select(parent); }`, "'flag'
+  takes a boolean, not a parent"; and a literal in a map rule, `outer { flag:
+  true; }`, which the grammar allows and no page names an error for, to
+  settle.
+- [ ] **No map twin:** 002-required-later, 005-values, 006-default and
+  009-empty, each a value, a default, `none` or `empty` a target rule gives
+  (ctt: Target Rules); 903-unknown-type and 906-file-defaults, schema-only;
+  904-too-many-values, whose errors are values a map rule can't write, its
+  nodes' form going to 04/912.
+
+### 04-extension Tasks
+
+No case here has a target schema or tree: each twinned one first gains its own.
+
+- [ ] **Marks read:** after the selector check is settled. Marks are the
+  source's alone, so only what a map rule reads of them is twinned:
+  002-mark-selector, 003-mark-across-sheets, 004-mark-values and 006-file-marks
+  (`parent.entity[tags~="sale"]`, `parent.labels`) each gain `outer.x` and
+  `outer[x]` twins reading the source's mark; 901-unknown-mark gains
+  `outer.knwn` once the check says what it gives, an error or a `no-hit`;
+  001-mark and 902 to 905 get none.
+- [ ] **Single child node:** 101-child-node gains a later map rule's attachment
+  replacing an earlier one's on a single child node, `inspect map` showing
+  both, the earlier struck; a source given and `auto` building it is
+  `15-transformation`'s 302.
+- [ ] **Child node paths:** 102-child-node-edit and 103-child-node-selector:
+  102's paths head map rules on the target, `outer#edited inner`,
+  `outer#edited > inner`, `outer#edited::inner > inner` and
+  `outer#childless inner !optional`; 103's `.x`, `[x[...]]` and `.x(...)`
+  twins read the source's child node, after the selector check is settled.
+- [ ] **Nested builds:** 105-nested-child-nodes, its source single nodes
+  (`child?`, `leaf?`, `tip?`): a chain of single child nodes three levels
+  deep, each given a source by a map rule and built by `auto`; `inspect map`
+  shows each level's source, as tree.yml can't show the order of a build.
+- [ ] **File child node:** 106-file-child-node gains a target schema file and
+  the single child node's twin on its node type.
+- [ ] **Map errors on nodes:** 912-block-errors and 913-block-ids gain map
+  lines, their block errors staying ctt: Target Rules':
+  - 912: a single node attribute given several nodes by one `select()`; to
+    settle: `too-many-nodes`, or the last wins, as
+    [target.md](lang/target.md#map-rules) says a later rule's replaces
+  - 912: a key held in two of a node's lists, built from entries; to settle:
+    `duplicate-id`. A key the same list holds renews its entry
+    ([collection.md](lang/collection.md#child-nodes)), no error
+  - 913: entries given to a list of a node type declaring no ID,
+    `generated-id`
+- [ ] **No map twin:** 001-mark and 902 to 905, marks only the source holds;
+  104-child-node-id, 107-block-phases, 111-empty-child-node,
+  113-renew-keeps-rules and 114-required-given-later, a key's, a block's or
+  `auto`'s behaviour on a built node (ctt: Target Rules); 911-duplicate-id and
+  914-duplicate-id-merged, no rule, their errors a tree's load, which stops
+  the run before any rule, their NOTE staying.
+
+### 05-cross-link Tasks
+
+References are the source's alone, so only what a map rule reads of them is
+twinned. No case here but 907 has a target schema or tree: each twinned one
+first gains its own.
+
+- [ ] **Refs in selectors:** after the selector check is settled: 001-ref,
+  002-nested-ref, 003-quoted-ref (`parent[pointer#dotted\.name]`,
+  ``parent[pointer#`parents/[id]`]``), 005-file-ref (`parent[pointer.marked]`,
+  `parent[pointers.marked]`) and 007-ref-extension-selector each gain
+  `outer[x[...]]` and `outer.x` twins across the source's ref; 001's and 007's
+  `inspect source` entries get `inspect map` ones, 002 having none.
+- [ ] **Refs in `select()`:** 006-ref-walk gains map rules filling a list with
+  `select(::x -> type)`, across a ref, a ref list's items and the parent.
+- [ ] **No map twin:** 008-ref-by-rule, 010-generated-id-ref,
+  011-ref-dropped-below, and the errors 902 to 906 and 908, each a ref a
+  source rule or a tree gives; 907-source-only-attribute is the target's
+  already.
+
+### 06-collection Tasks
+
+After Map check below. No case here has a target schema or tree: each twinned
+one first gains its own.
+
+- [ ] **Lists:** 001-values gains a target list filled from values and from
+  entries, an item per attachment, `["Invoice", "Invoice"]`; its `inspect
+  source` entry gets an `inspect map` one. Its target hash, attachments giving
+  one key merging, waits for `content` on the target (ctt: Target Rules).
+- [ ] **Entries:** 002-hash-addresses gains `select(::texts > #key)` giving an
+  entry attachment, the target attribute a `string*`, and one `inspect map`
+  entry showing it as [inspect.md](docs/inspect.md#map-and-target-answers)
+  has; and a node list filled from the hash, `rows: select(::texts)`, a row
+  per entry, implied `auto` keying each by its entry's key
+  ([target.md](lang/target.md#hashes)). `select(> #greeting)` isn't twinned:
+  on `Hashed` it reaches two hashes' entries and a child node at once. Its six
+  `inspect source` entries differ only in how the key is written, so the map
+  gets one.
+- [ ] **Marks read:** after the selector check is settled: 010-marks gains
+  `outer.tags` and `outer.labels` twins reading the source's mark list and
+  hash; `~=` is 04/006's.
+- [ ] **Node lists:** 020-child-nodes gains a node list whose map rules merge,
+  a source reached twice attached once, and `remove(select(> child#gone))` on
+  it, [target.md](lang/target.md#map-rules)'s own sample; to settle: a target
+  hash of child nodes, 020's `keyed: child#`, which
+  [transformation.md](lang/transformation.md#child-nodes)'s table has no row
+  for. 021-child-node-selector gains its `.x(...)` twin on the source's list,
+  after the selector check is settled. 022-child-node-inspect gains one
+  `inspect map` entry, on `::children`, every attachment standing; its two
+  `::path` entries are edits to a primitive, ctt: Target Rules'.
+- [ ] **Ref lists:** 030-refs and 031-refs-by-rule gain a node list filled with
+  `select(::pointers)`, a ref list's nodes, each once.
+- [ ] **No map twin:** 023-child-node-values, `auto`, `empty` and `none` being
+  a target rule's; 902-hash-entries, as a map rule may give a list to a hash
+  and entries to a list ([target.md](lang/target.md#values)), which Map check
+  must accept; 901-hash-types, 921-child-node-ids and 931-ref-list-nodes,
+  schema's or a tree's errors.
+
+### 15-transformation Tasks
+
+New cases, with Build order and Program per node below, numbered by
+[transformation.md](lang/transformation.md)'s sections:
+
+- [ ] **Depth first:** `201`, the page's sample cut down to what this item
+  builds, a page per class, a required `table` per page, a column per
+  property, `select(property)`; `component: query-page`, `:not(.hidden)`,
+  `title()` and `plural()` wait for ctt: Target Rules, ctt: Selectors and the
+  text functions. `inspect map` shows each node's source; tree.yml can't show
+  the order.
+- [ ] **A required node type:** `301`, built by itself on its parent's source,
+  and on another where a map rule maps one; a map rule finding nothing leaves
+  it built, with no source.
+- [ ] **An optional node type:** `302`, a map rule alone giving a source and no
+  node, `auto` building it.
+- [ ] **A list:** `303`, each item a child node on its own source; "empty until
+  a map rule fills it" is 01-tree's `302`.
+- [ ] **In place and imported:** `401`, a keyed build, from a hash's entries,
+  renewing a loaded node holding that ID, and a single child of a loaded node
+  having no source; what 01-tree's `3xx` holds isn't repeated.
+- [ ] **Target-rule sections:** a primitive, a required `node`, an optional
+  `node`, a list of `node` and `missing-node-type` go to ctt: Target Rules, a
+  target rule giving each its value or node type.
+
+### Build Tasks (10)
+
+Taken where a group above needs them: Map check before `03-attribute`, Build
+order and Program per node before `15-transformation`.
+
 - [ ] **Tree owns its index:** before Program per node, as more builders would
   multiply the five syncs the steps keep by hand today: `Tree` updates
   `NodeIndex` on build, remove and an ID edit, or notifies it (Observer), and
@@ -218,11 +463,16 @@ built for the source.
 ctt: Map Rules already built the smallest target rule: `@target` read, and `x:
 auto;` or a key on an attribute's attachments, written or implied. Everything
 else is this item's. Its cases run to `06-collection`, as ctt: Map Rules' do,
-planned the same way.
+planned the same way, with `15-transformation`'s target-rule sections, a
+primitive, a required `node`, an optional `node`, a list of `node` and
+`missing-node-type`, and what ctt: Map Rules' tasks hand over: every "No map
+twin" case classed a target rule's, a target hash filled through `content`
+(06/001, 06/020's nodes into a hash), 06/022's two `::path` entries, and
+01-tree/921's declaration.
 
-- in the cases below, a target rule finds a loaded node by the source its case's
-  map rules attached (ctt: Map Rules); one no map rule reached has no source,
-  and only its node type selects it
+- in the cases below, a target rule finds a built node by the source its case's
+  map rules attached (ctt: Map Rules); a loaded one keeps no source, and only
+  its node type selects it
 - their trace, and `inspect target` reading it, as `inspect map` does
   - 00-sheet/001-entry-sheet: inspect.yml asks about the target's `Unchanged`
     node too, beside the source's
@@ -341,8 +591,10 @@ planned the same way.
 
 The corpus groups ctt: Target Schemas left out, `07-rule` to `10-function`,
 `13-export`, `14-layer` and `16-config`, get their target, map and target-rule
-versions, melted into their cases as `00-sheet`'s to `06-collection`'s were,
-whose rule versions ctt: Map Rules and ctt: Target Rules hold:
+versions, melted into their cases as `00-sheet`'s to `02-schema`'s were;
+`03-attribute` to `06-collection` have no target twin yet but 05/907, each
+gaining its own with its ctt: Map Rules task, their rule versions held by ctt:
+Map Rules and ctt: Target Rules:
 
 - cases on a schema or a tree: a target twin
 - a case with an `inspect source` entry: an `inspect map` and an `inspect

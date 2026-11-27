@@ -49,6 +49,10 @@ milestone: <name>
 An item for another repo names that repo and is written for its reader (see
 "Writing for another repo or reader").
 
+A section of more than 7 tasks in [PLAN.md](../PLAN.md) carries their count in
+its heading, `### 01-tree Tasks (9)`, ticked ones included, updated with every
+task added or removed; one of 7 or fewer carries none.
+
 Write three dots, `...`, never the ellipsis character. Every `.md` file is
 hard-wrapped at 80 columns, filled greedily, but for fenced code, tables and
 headings; reflow a whole paragraph when editing it. Tables ignore the width but
