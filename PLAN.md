@@ -4,8 +4,8 @@ This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
 **Pick up here:** ctt: Map Rules, the To Plan tasks: Continue planning, on
-Fable. No grammar probe at this parking: the Closing's takes map rules and
-`inspect map` once the 00-sheet tasks are in.
+Fable. No grammar probe at this parking: the Closing's Grammar probe takes map
+rules and `inspect map`.
 
 ## ctt: Map Rules
 

@@ -29,3 +29,13 @@
           rule:
             selectors:
             - "outer#`List<T>`"
+- command: cttt inspect source 'parent#order-line::flag' --misses
+  expected:
+  - nodes:
+    - node: OrderLine
+      names:
+      - name: flag
+        history:
+        - standing: false
+          result: missed
+          expected: "expected ID to be #`orderline` but it is #`OrderLine`"

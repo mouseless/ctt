@@ -229,6 +229,10 @@ the run, and records how each rule found only the nodes asked about. So a miss
 judges a rule as it ran, without recording every rule on every node, which ran
 out of memory at 10,000 rules on 11,000 nodes.
 
+Map misses need no replay: a map rule's selector reads the source, which is
+final before the target pass starts, so the finished tree judges it as it ran.
+Each traced rule keeps its kind, so an answer weighs only the rules of its own.
+
 A hash's entry has no node: a selector ending on a key names the entry's node,
 its hash and its key, and the answer reads the entry's history out of the
 hash's. Inspect checks only the rules' errors, so it still answers a run that

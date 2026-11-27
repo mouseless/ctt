@@ -10,9 +10,9 @@ module Ctt::Selectors
 
     def failure(node : Trees::Node) : Miss
       own = node.id
-      shown = own.generated? ? node.shown_id : own.text.naming.kebab
+      shown = own.generated? ? "##{node.shown_id}" : IdSelector.text(exact? ? own.text : own.text.naming.kebab, exact?)
 
-      Miss.new.text("expected ID to be ").value(to_s).text(" but it is ").value("##{shown}")
+      Miss.new.text("expected ID to be ").value(to_s).text(" but it is ").value(shown)
     end
 
     def key?(key : String) : Bool
