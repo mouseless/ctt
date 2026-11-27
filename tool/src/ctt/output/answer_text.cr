@@ -18,6 +18,10 @@ module Ctt::Output
 
     ROOT = ":root"
 
+    PATH_WIDTH = 80
+    PATH_STEP  = " > "
+    PATH_CUT   = "..."
+
     NOTE_NOTHING      = "(nothing matches)"
     NOTE_NO_HITS      = "(no rules hit; --misses shows why)"
     NOTE_UNTRIED      = "(no rules hit or missed)"
@@ -36,6 +40,8 @@ module Ctt::Output
 
       lines = [] of String
       answer.nodes.each do |found|
+        next map_lines(found, lines) if answer.question.rule_kind == Transforming::Result::RULE_KIND_MAP
+
         lines << node_heading(found.node)
         lines << LAYOUT_INDENT + @paint.gray(found.explained ? NOTE_UNTRIED : NOTE_NO_HITS) if found.names.empty?
         found.names.each { |name| name_lines(found.node, name, lines) }
@@ -63,8 +69,11 @@ module Ctt::Output
       @paint.style(label, :light_blue)
     end
 
-    private def node_heading(node : Trees::Node) : String
-      return heading(ROOT) if node.root?
+    private def node_heading(
+      node : Trees::Node,
+      after : String = "",
+    ) : String
+      return heading(ROOT + after) if node.root?
 
       chain = [node]
       while (owner = chain.first.owner) && !owner.root?
@@ -77,8 +86,81 @@ module Ctt::Output
         runs << {Trees::Id::SEPARATOR.to_s, generated} if index > 0
         runs << {link.shown_id, generated}
       end
+      runs << {after, false} unless after.empty?
 
       @paint.runs(runs) { |text, generated| generated ? @paint.gray(text) : heading(text) }
+    end
+
+    private def map_lines(found : NodeAnswer, lines : Array(String)) : Nil
+      node = found.node
+      if found.names.empty?
+        lines << map_heading(node)
+        attached_line(node).try { |line| lines << line }
+
+        return lines << LAYOUT_INDENT + @paint.gray(NOTE_NO_HITS)
+      end
+
+      found.names.each do |name|
+        lines << map_heading(node, "::#{name.name.naming.kebab}")
+        attached_line(node).try { |line| lines << line }
+        (name.attachments || [] of AttachmentAnswer).each do |attachment|
+          sign, color = MARK_HAS[true]
+          lines << "#{@paint.style(sign, color)}#{LAYOUT_GAP}#{@paint.style(source_label(attachment.source), :magenta)}"
+          attachment.lines.each do |line|
+            lines << LAYOUT_INDENT * 2 + winner(line) if line.is_a?(Transforming::HistoryLine)
+          end
+        end
+        lines << lacking(node, name) unless name.declared
+      end
+    end
+
+    private def map_heading(
+      node : Trees::Node,
+      after : String = "",
+    ) : String
+      return node_heading(node, after) unless node.attached_source
+
+      heading(target_path(node) + after)
+    end
+
+    private def attached_line(node : Trees::Node) : String?
+      source = node.attached_source || return nil
+
+      LAYOUT_GAP + @paint.gray(@paint.attached) + LAYOUT_GAP + @paint.style(source_label(source), :dark_gray, italic: true)
+    end
+
+    private def source_label(source : Trees::Node) : String
+      source.root? ? ROOT : source.label
+    end
+
+    private def target_path(node : Trees::Node) : String
+      return "" if node.root?
+
+      chain = [node]
+      while (owner = chain.first.owner) && !owner.root?
+        chain.unshift(owner)
+      end
+
+      steps = chain.map_with_index do |link, index|
+        {link.attribute.to_s.naming.kebab, compound(link, index == chain.size - 1)}
+      end
+      whole = steps.join { |attribute, own| "::#{attribute}#{PATH_STEP}#{own}" }
+      return whole if whole.size <= PATH_WIDTH || steps.size <= 2
+
+      first_attribute, first = steps.first
+      last_attribute, last = steps.last
+      named = first.index('#').try { |at| first[at..] } || first
+
+      ["::#{first_attribute}", named, PATH_CUT, "::#{last_attribute}", last].join(PATH_STEP)
+    end
+
+    private def compound(link : Trees::Node, last : Bool) : String
+      own = link.node_type.keyword
+      source = link.attached_source || return own
+      id = source.id
+      return "#{own}##{id.text.naming.selector_name}" unless id.generated?
+
+      last ? "#{own}##{source.shown_id}" : own
     end
 
     private def name_lines(node : Trees::Node, name : NameAnswer, lines : Array(String)) : Nil
@@ -96,14 +178,18 @@ module Ctt::Output
       end
 
       if !name.declared && name.lines.empty?
-        lines << LAYOUT_INDENT * 2 + note(
-          {"(", false}, {node.node_type.keyword, true}, {" has no '", false}, {name.name, true}, {"')", false},
-        )
+        lines << lacking(node, name)
       elsif name.rules == 0
         lines << LAYOUT_INDENT * 2 + note({"(no rule gives '", false}, {name.name, true}, {"')", false})
       elsif name.rules.nil? && name.lines.empty?
         lines << LAYOUT_INDENT * 2 + @paint.gray(NOTE_NO_HITS)
       end
+    end
+
+    private def lacking(node : Trees::Node, name : NameAnswer) : String
+      LAYOUT_INDENT * 2 + note(
+        {"(", false}, {node.node_type.keyword, true}, {" has no '", false}, {name.name, true}, {"')", false},
+      )
     end
 
     private def inherited(name : NameAnswer) : String?

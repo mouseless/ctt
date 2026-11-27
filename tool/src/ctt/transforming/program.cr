@@ -47,7 +47,7 @@ module Ctt::Transforming
     ) : {Hash({Trees::Node, String}, Position), Array(Error)}
       target = trees.target
       source_root = trees.source.root_node
-      target.root_node.try(&.source = source_root)
+      target.root_node.try(&.attached_source = source_root)
       target_index = NodeIndex.new(target.nodes, target.root_node)
 
       execute(target_steps, target, target_index, history, rules_hit, source_root, source_index)

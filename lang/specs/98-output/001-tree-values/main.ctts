@@ -1,4 +1,4 @@
-/* CASE: An answer shows the tree's values, rule writes and misses. */
+/* CASE: An answer shows values, rule writes, misses and attachments. */
 
 @source schema {
   parents: parent*;
@@ -9,11 +9,24 @@
   }
 }
 
+@target schema {
+  pages: page*;
+
+  page { columns: column*; }
+  column;
+}
+
 @source tree {
   "parents": [
     { "id": "Customer", "path": "customer" },
     { "id": "Order", "path": "order" },
     { "id": "Product" }
+  ]
+}
+
+@target tree {
+  "pages": [
+    {}
   ]
 }
 
@@ -23,4 +36,9 @@
 
   /* only a node with a path gets a plural one */
   parent#product[path] !optional { path: "products"; }
+}
+
+@map {
+  :root { pages: select(parent#order); }
+  page { columns: select(:root parent#customer); }
 }

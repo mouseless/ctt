@@ -1,7 +1,7 @@
 - command: cttt inspect source 'parent#customer' --misses
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "parent#customer"
     id: false
     misses: true
@@ -13,7 +13,7 @@
 - command: cttt inspect source 'parent' --misses 'other'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: parent
     id: false
     misses: true

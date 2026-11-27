@@ -36,6 +36,28 @@ module Ctt::Output
       Answer.new(question, answers)
     end
 
+    def inspect_map(question : Question, nodes : Array(Trees::Node), pseudo : String?) : Answer
+      answers = nodes.map do |node|
+        mapped = @history.entries(node).select(&.attached).group_by(&.subject)
+        mapped.select! { |name, _| asked?(name, pseudo) }
+        names = mapped.keys | (pseudo ? [pseudo] : [] of String)
+        found = names.map { |name| map_answer(node, name, mapped[name]? || [] of Transforming::HistoryLine) }
+
+        NodeAnswer.new(node, found)
+      end
+
+      Answer.new(question, answers)
+    end
+
+    private def map_answer(node : Trees::Node, name : String, entries : Array(Transforming::HistoryLine)) : NameAnswer
+      attachments = entries.group_by(&.attached.not_nil!).map do |source, lines|
+        AttachmentAnswer.new(source, history_lines(lines, false, false))
+      end
+      declared = !node.node_type.attribute_named(name).nil?
+
+      NameAnswer.new(name, declared && has?(node, name), nil, [] of Line, declared: declared, attachments: attachments)
+    end
+
     private def entry_answer(entry : Entry, misses : Bool) : NameAnswer
       node = entry.node
       touched = @history.entries(node).select do |traced|

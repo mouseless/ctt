@@ -1,6 +1,6 @@
 module Ctt::Output
   record Question,
-    target : String,
+    rule_kind : String,
     selector : String,
     id : Bool = false,
     misses : Bool = false,
@@ -28,7 +28,10 @@ module Ctt::Output
     edited : Bool = false,
     declared : Bool = true,
     inherited_from : Trees::Node? = nil,
-    from_config : Bool = false
+    from_config : Bool = false,
+    attachments : Array(AttachmentAnswer)? = nil
+
+  record AttachmentAnswer, source : Trees::Node, lines : Array(Line)
 
   record NodeAnswer, node : Trees::Node, names : Array(NameAnswer), explained : Bool = false
 

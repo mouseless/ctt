@@ -5,7 +5,7 @@ module Ctt
       HELP_COLUMN = 37
 
       BANNER = "Usage: cttt [<entry>] [run] [options]\n" +
-               "       cttt [<entry>] inspect <pass> <selector> [options]\n" +
+               "       cttt [<entry>] inspect <rule-kind> <selector> [options]\n" +
                "       cttt [<entry>] check [options]\n" +
                "       cttt help [<topic>]\n" +
                "The entry is a sheet, or a folder with #{Project::ENTRY}; the current folder\n" +

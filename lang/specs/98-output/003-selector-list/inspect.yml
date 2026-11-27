@@ -1,7 +1,7 @@
 - command: cttt inspect source 'parent#second'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "parent#second"
     id: false
     misses: false
@@ -20,7 +20,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 24
+            line: 31
             column: 3
             order: M±B+0010
             selectors: ["parent#second"]
@@ -32,7 +32,7 @@
           paths: [1]
           rule:
             file: main.ctts
-            line: 22
+            line: 29
             column: 3
             order: M±B+0000
             selectors: ["parent#first", "parent#second"]
@@ -41,7 +41,7 @@
 - command: cttt inspect source 'parent#third::marked' --misses
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "parent#third::marked"
     id: false
     misses: true
@@ -61,7 +61,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 24
+            line: 31
             column: 3
             order: M±B+0010
             selectors: ["parent#second"]
@@ -73,7 +73,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 26
+            line: 33
             column: 3
             order: M±B+0000
             selectors: ["parent#third"]
@@ -85,7 +85,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 22
+            line: 29
             column: 3
             order: M±B+0000
             selectors: ["parent#first", "parent#second"]
@@ -97,7 +97,7 @@
           paths: [1]
           rule:
             file: main.ctts
-            line: 22
+            line: 29
             column: 3
             order: M±B+0000
             selectors: ["parent#first", "parent#second"]
@@ -108,3 +108,35 @@
   - truncated: true
     nodes:
     - node: Third
+- command: cttt inspect map 'page#second::columns'
+  match: exact
+  expected:
+  - rule-kind: map
+    selector: "page#second::columns"
+    id: false
+    misses: false
+    nodes:
+    - node: x5523c0f126398e60
+      type: page
+      attachment:
+        node: Second
+      names:
+      - name: columns
+        has: true
+        declared: true
+        attachments:
+        - attachment:
+            node: First
+          history:
+          - standing: true
+            action: add
+            result: applied
+            paths: [1]
+            rule:
+              file: main.ctts
+              line: 40
+              column: 3
+              order: M±B+0000
+              selectors: ["page#first", "page#second"]
+              reason: both pages show the first parent
+    hint: null

@@ -3,29 +3,99 @@
 `cttt inspect` explains a run: what hit a node, what it overrode, and with
 `--misses`, what didn't hit and why. It writes nothing.
 
+```text
+cttt inspect <rule-kind> <selector> [--id] [--misses [<selector>]] [--limit <n>]
+             │           └ a selector, a ref ID with --id, '*', or a rule's file:line:col
+             └ source, map or target, always given (target isn't built yet)
+```
+
+The selector:
+
+- `::x` names one attribute, even on nodes lacking it:
+  `'method#cancel::dangerous'`.
+- A child node's attribute is the child node's: `'class#order ui-route::path'`.
+- A hash's entry is its own: `'class#order::l > #page-title'`.
+- `'*'` heads every node with its type, so it also shows a tree's node types;
+  quote it, or the shell expands it.
+- It's one selector, not a comma list: run it once per selector.
+
+## The source
+
 ```sh
 cttt inspect source 'method#cancel'                       # every attribute of cancel methods
 cttt inspect source Order/Cancel --id                     # one node, by ref ID
 cttt inspect source 'method#approve::dangerous' --misses  # why approve isn't dangerous
 cttt inspect source 'class#order ui-route::path'          # one attribute's history
+
 cttt inspect source '*' --misses > all.log                # everything, for every node
 cttt inspect source '*' --misses 'class#order'            # every hit, but misses only on order
+
 cttt inspect source rules/base.ctts:8:3                   # what one rule touched
 cttt inspect source rules/base.ctts:8:3 --misses          # why one rule hit nothing
 ```
 
+A source answer, which [Reading an answer](#reading-an-answer) explains:
+
 ```text
-cttt inspect <pass> <selector> [--id] [--misses [<selector>]] [--limit <n>]
-             │      └ a selector, a ref ID with --id, '*', or a rule's file:line:col
-             └ source, map or target, always given (map and target aren't built yet)
+$ cttt inspect source Order/Cancel --id
+method Order/Cancel
++ command
+    M±B+0000 +++ class.entity method#cancel -> rules/domain.ctts:9:3
+                 i state changes on entities are commands
+- dangerous
+    M±O+0000 --- class#order method#cancel -> rules/overrides.ctts:3:3
+                 i can be reopened
+  X M±B+0000 +++ class.entity method#cancel -> rules/domain.ctts:14:3 X
+                 i can't be undone
 ```
 
-`::x` names one attribute, even on nodes lacking it:
-`'method#cancel::dangerous'`; a child node's attribute is the child node's,
-`'class#order ui-route::path'`, and a hash's entry its own,
-`'class#order::l > #page-title'`. Quote `'*'`, or the shell expands it; it heads
-every node with its type, so it also shows a tree's node types. It takes one
-selector, not a comma list: run it once per selector.
+## The map
+
+> [!WARNING]
+>
+> Not built yet: `--misses`.
+
+```sh
+cttt inspect map ':root::pages'                             # what map rules attached to pages
+cttt inspect map 'page#orders data-table:method::columns'   # one node's columns
+cttt inspect map rules/map.ctts:3:3                         # what one map rule attached
+```
+
+A map answer, which [Reading an answer](#reading-an-answer) explains:
+
+```text
+$ cttt inspect map 'page#orders data-table:method::columns'
+::pages > page#orders::component > data-panel::content > data-table#list::columns
+ L.. method Orders/List
++ property Order/Name
+    M±B+0000 +++ data-table:method::columns -> rules/map.ctts:3:3
+- property Order/Notes
+    M±B+0000 --- page#orders data-table -> rules/map.ctts:9:3
+  X M±B+0000 +++ data-table:method::columns -> rules/map.ctts:3:3 X
+```
+
+## The target
+
+> [!WARNING]
+>
+> Not built yet.
+
+```sh
+cttt inspect target 'page#orders data-table:method'   # every attribute of a target node
+cttt inspect target 'page#orders::path' --misses      # why it has no path
+cttt inspect target rules/ui.ctts:20:3                # what one target rule touched
+```
+
+A target answer, which [Reading an answer](#reading-an-answer) explains:
+
+```text
+$ cttt inspect target 'page#orders data-table:method'
+::pages > page#orders::component > data-panel::content > data-table#list
+ L.. method Orders/List
++ rows
+    D~B+0000 ~~~ 20 data-table -> rules/derived.ctts:4:3
+  X M~B+0000 ~~~ 10 data-table:method -> rules/ui.ctts:20:3 X
+```
 
 ## Reading an answer
 
@@ -104,6 +174,51 @@ The root, `inspect source ':root'`, heads its answer `:root`.
 A note names as a message does, an attribute quoted and a node type bare, each
 bold on a terminal.
 
+### Map and target answers
+
+A map or target answer heads a target node instead, and a map answer lists
+attachments where a source one lists attributes:
+
+```text
+::pages > page#orders::content > data-table#list::columns
+│         │                      │               └ the attribute,
+│         │                      │                 in a map answer
+│         │                      └ the node, #list its source's ID
+│         └ a node, then the attribute holding the next
+└ the root's attribute: every path starts at :root, left out
+ L.. method Orders/List         ← its attached source: type, ref ID
++ property Order/Name           ← an attachment: + it stands, - taken out
+```
+
+An attachment to a hash's entry names the hash, then its key:
+
+```text
++ entry Orders::l > #menu
+```
+
+One to a value names the value, then the list it's in:
+
+```text
++ "Sale" in Orders::aliases
+```
+
+Its heading is the target node's path from the root, as a selector, then, in a
+map answer, the attribute asked about; the node's attached source follows on a
+line of its own, after `L..`, a dotted corner on a terminal, none on a loaded
+node, which is headed as a source node is, by its type and ref ID.
+
+Each `#x` is a source node's ID, as in any target selector: the path names only
+given ones, and its last step always names its own source's, a generated one
+shortened as in [More](#more), 6 hex digits at least, e.g. `data-table#x5e7a01`.
+
+A path past 80 columns keeps the root's attribute and its node's `#id`, then
+`...`, then the last attribute and its node:
+
+```text
+::pages > #orders > ... > ::content > data-table#list
+ L.. method Orders/List
+```
+
 ## Custom attributes
 
 A node's answer lists a [custom attribute](../lang/function.md#var) only where a
@@ -114,11 +229,12 @@ DevTools do: `inherited from` the ancestor, then that ancestor's lines, or
 `inherited from @config`, then its line:
 
 ```text
-$ cttt inspect source 'method#cancel::--page-name'
-method Order/Cancel
+$ cttt inspect target 'page#orders button:method::--page-name'
+::pages > page#orders::actions > button#approve
+ L.. method Orders/Approve
 + --page-name
-    inherited from class Order
-    M·B+0000 ~~~ "Order" class -> rules/pages.ctts:1:1
+    inherited from page#orders
+    M·B+0000 ~~~ "orders" page -> rules/pages.ctts:1:1
 ```
 
 An `@config` value is set before every rule, as the tree's are, so its line
@@ -137,11 +253,12 @@ method Order/Cancel
 A miss says what the rule expected, in selector syntax:
 
 ```text
-$ cttt inspect source 'class#order-line::entity' --misses
-class OrderLine
-- entity
-    M±B+0000 ... class#order-lines -> rules/base.ctts:8:3
-                 i everything persisted is an entity
+$ cttt inspect target 'page#order-line::path' --misses
+::pages > page#order-line
+ L.. class OrderLine
+- path
+    M~B+0000 ... page#order-lines -> rules/pages.ctts:8:3
+                 i every page has a path
                  ! expected ID to be #order-lines but it is #order-line
 ```
 
@@ -255,41 +372,3 @@ The limit counts a rule's lines, not the messages under them. Each selector of a
 comma list gets its own miss line and warning; the rule's order, location and
 reason show once, on the first. Plain output shows only the selector a line is
 about. With `--misses`, names that only missed follow the rest.
-
-## The target
-
-> [!WARNING]
->
-> Not built yet.
-
-A target node's heading is its path from the root, as a selector, and a map
-answer's attribute after it; its attached source node follows in parentheses.
-Each `#x` is a source node's ID, as in any target selector: the path names only
-given ones, and its last step always names its own source's, a generated one
-shortened as in [More](#more), 6 hex digits at least, e.g. `data-table#x5e7a01`:
-
-```text
-$ cttt inspect target 'page#orders data-table:method'
-page#orders::component > data-panel::content > data-table#list
-  (method Orders/List)
-+ rows
-    D~B+0000 ~~~ 20 data-table -> rules/derived.ctts:4:3
-  X M~B+0000 ~~~ 10 data-table:method -> rules/ui.ctts:20:3 X
-
-$ cttt inspect map 'page#orders data-table:method::columns'
-page#orders::component > data-panel::content > data-table#list::columns
-  (method Orders/List)
-+ property Order/Name
-    M±B+0000 +++ data-table:method::columns -> rules/map.ctts:3:3
-- property Order/Notes
-    M±B+0000 --- page#orders data-table -> rules/map.ctts:9:3
-  X M±B+0000 +++ data-table:method::columns -> rules/map.ctts:3:3 X
-```
-
-A path past 80 columns keeps its first step and its last two, `...` between
-them:
-
-```text
-page#orders::component > ... > tab::content > data-table#list
-  (method Orders/List)
-```

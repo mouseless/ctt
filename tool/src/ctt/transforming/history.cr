@@ -17,7 +17,8 @@ module Ctt::Transforming
     unchanged : Bool = false,
     written : String? = nil,
     config : Position? = nil,
-    standing : Bool = false
+    standing : Bool = false,
+    attached : Trees::Node? = nil
   record HistoryRule, rule : Syntax::Rule, order : String, changing : Bool = false
 
   class History
@@ -80,11 +81,12 @@ module Ctt::Transforming
       node : Trees::Node, step : Declarations::Step, action : Action,
       value : String? = nil,
       unchanged : Bool = false,
+      attached : Trees::Node? = nil,
     ) : Nil
       return unless recording?
 
       entry = HistoryLine.new(action, step.name, step.rule, step.order, step.paths(node), value, unchanged: unchanged,
-        written: written(step.declaration.value))
+        written: (written(step.declaration.value) unless attached), attached: attached)
       log(node, entry)
     end
 

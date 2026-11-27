@@ -7,7 +7,7 @@ is about the code's shape and the decisions behind it.
 cttt applies the sheets' rules to a JSON tree and writes JSON:
 
 ```text
-sheets ───────┬─▶ cttt ─▶ .ctt/source.json
+sheets ───────┬─▶ cttt ─▶ .ctt/*.json, each export
 source tree ──┤
 target tree ──╯
 ```
@@ -114,8 +114,9 @@ and merged as any tree file.
 The target loads the same way, through a `TreeInputs` of its own, from `@import
 target` and `@target schema`. Where the two trees differ, a `TreeName` decides,
 its `Source` and `Target` each answering: which attributes a schema may hold,
-which setting names the ID, whether `inspect` reads it. The rest asks it instead
-of branching on the tree.
+which setting names the ID, whether `inspect` reads it, which node a selector
+matches on. Each tree and node holds its `TreeName`. The rest asks it instead of
+branching on the tree.
 
 A node type holds an `Attribute` per key, as the language has it: its
 attribute type (a data type, a mark, a node type or a ref), its collection
@@ -145,7 +146,10 @@ marks stays an object throughout.
 
 `Compiler` checks every rule against the schema and turns each declaration into
 a `Step`, placed by its order, then by where it's written, its at-rule's block
-first, then its line, and sorts the steps into a `Program`:
+first, then its line, and sorts the steps into a `Program`. It compiles each
+tree's rules apart, a `TreeRules` each: the source's `@source`, and the target's
+`@map` and `@target`, whose selectors are checked on the target schema while
+their calls, `select()` and the like, are checked on the source's:
 
 ```text
 class#order { note: "sold"; }   ─▶   Step: edit note on what class#order finds, M~B+0000
@@ -178,8 +182,16 @@ stepping from the left, so `>` reads only children and never the subtree.
 
 ## Run
 
-`Program#run` takes both trees, applies the steps in order and returns a
-`Result`: the trees and its checks.
+`Program#run` takes both trees, applies the source's steps to the source, then
+the target's to the target, and returns a `Result`: the trees and its checks. A
+map step attaches source nodes to a target attribute, and a build step on it
+builds a node per attachment, the node then holding its `attached_source`. On
+the target, a selector's simple selectors, but type, root and item, match that
+source, and a call reads from it, the run state giving the source's root and
+index.
+
+Inspect reads the history either tree's steps leave: a map line remembers what
+it attached, so a map answer groups its lines by attachment.
 
 The run collects the rules' errors as they come, and the checks at its end:
 each rule, by where it's written, hit a node (`Hits`), and every required

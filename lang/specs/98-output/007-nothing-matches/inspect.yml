@@ -1,7 +1,7 @@
 - command: cttt inspect source 'parent#missing'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "parent#missing"
     id: false
     misses: false
@@ -10,7 +10,7 @@
 - command: cttt inspect source 'parent::label' --misses
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "parent::label"
     id: false
     misses: true
@@ -27,7 +27,7 @@
 - command: cttt inspect source 'parent::rank' --misses
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "parent::rank"
     id: false
     misses: true
@@ -41,25 +41,52 @@
         rules: 0
         history: []
     hint: null
-- command: cttt inspect source 'main.ctts:35:3' --misses
+- command: cttt inspect source 'main.ctts:41:3' --misses
   match: exact
   expected:
-  - target: source
-    selector: main.ctts:35:3
+  - rule-kind: source
+    selector: main.ctts:41:3
     id: false
     misses: true
     nodes: []
     unreached:
       type: third
     hint: null
-- command: cttt inspect source 'main.ctts:36:3' --misses
+- command: cttt inspect source 'main.ctts:42:3' --misses
   match: exact
   expected:
-  - target: source
-    selector: main.ctts:36:3
+  - rule-kind: source
+    selector: main.ctts:42:3
     id: false
     misses: true
     nodes: []
     unreached:
       attribute: note
+    hint: null
+- command: cttt inspect map 'page#missing'
+  match: exact
+  expected:
+  - rule-kind: map
+    selector: "page#missing"
+    id: false
+    misses: false
+    nodes: []
+    hint: null
+- command: cttt inspect map 'page::nope'
+  match: exact
+  expected:
+  - rule-kind: map
+    selector: "page::nope"
+    id: false
+    misses: false
+    nodes:
+    - node: xa6a8d6e37916dcff
+      type: page
+      attachment:
+        node: Plain
+      names:
+      - name: nope
+        has: false
+        declared: false
+        attachments: []
     hint: null

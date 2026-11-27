@@ -46,10 +46,13 @@ A tree can also be [imported](import.md) from files, found by
 @import target tree "./target.json";
 ```
 
-Without either, a tree is empty, with no root to fill or check: its defaults
-and required attributes wait for a tree. A tree imported or written with no
-schema is a build [error](errors.md#missing-schema), once, where the tree first
-comes. A tree is [exported](export.md) as the run leaves it.
+Without either, the source tree is empty, with no root to fill or check: its
+defaults and required attributes wait for a tree. The target, once it has a
+schema, still has its root, as the run builds the target from it.
+
+A tree imported or written with no schema is a build
+[error](errors.md#missing-schema), once, where the tree first comes. A tree is
+[exported](export.md) as the run leaves it.
 
 A tree loads through its schema, the source tree through the source schema and
 the target tree through the target's.

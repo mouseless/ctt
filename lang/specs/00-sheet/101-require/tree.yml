@@ -9,9 +9,14 @@ expected:
       children: []
   target:
     outers:
-    - id: SetByBase
+    - id: Loaded
       inners: []
-    - id: Untouched
+    - from: SetByBase
       inners: []
-    - inners: []
-    - inners: []
+    - from: Untouched
+      inners: []
+    implied:
+    - from: SetByBase
+      inners: []
+    - from: Untouched
+      inners: []

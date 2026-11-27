@@ -13,7 +13,7 @@ module Ctt::Syntax
     combinator : Combinator = Descendant.new,
     ampersand : Position? = nil do
     def matches?(node : Trees::Node) : Bool
-      simple_selectors.all?(&.matches?(node))
+      simple_selectors.all? { |simple_selector| matched?(simple_selector, node) }
     end
 
     def root? : Bool
@@ -30,7 +30,19 @@ module Ctt::Syntax
     end
 
     def failed_simple_selector(node : Trees::Node) : Selectors::SimpleSelector?
-      simple_selectors.find { |simple_selector| !simple_selector.matches?(node) }
+      simple_selectors.find { |simple_selector| !matched?(simple_selector, node) }
+    end
+
+    private def matched?(simple_selector : Selectors::SimpleSelector, node : Trees::Node) : Bool
+      match_node = find_match_node(simple_selector, node) || return false
+
+      simple_selector.matches?(match_node)
+    end
+
+    private def find_match_node(simple_selector : Selectors::SimpleSelector, node : Trees::Node) : Trees::Node?
+      on_node = simple_selector.is_a?(Selectors::TypeSelector | Selectors::RootSelector | Selectors::ItemSelector)
+
+      on_node ? node : node.match_node
     end
 
     def to_s(io : IO) : Nil

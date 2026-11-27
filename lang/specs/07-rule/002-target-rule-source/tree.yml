@@ -1,0 +1,12 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Mapped
+      children: []
+  target:
+    outers:
+    - id: Mapped
+      inners: []
+    - flag: true
+      inners: []

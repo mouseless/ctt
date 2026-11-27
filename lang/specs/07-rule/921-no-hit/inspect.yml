@@ -52,7 +52,7 @@
 - command: cttt inspect source 'main.ctts:34:3' --misses --limit 1
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: main.ctts:34:3
     id: false
     misses: true
@@ -81,7 +81,7 @@
 - command: cttt inspect source 'main.ctts:34:3' --misses 'parent#hit'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "main.ctts:34:3"
     id: false
     misses: true

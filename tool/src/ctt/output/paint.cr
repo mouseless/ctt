@@ -11,6 +11,9 @@ module Ctt::Output
     ARROW       = "→"
     ARROW_PLAIN = "->"
 
+    ATTACHED       = "╰┄"
+    ATTACHED_PLAIN = "L.."
+
     def self.plain : Paint
       new(false, Path[Dir.current])
     end
@@ -25,6 +28,10 @@ module Ctt::Output
 
     def arrow : String
       @enabled ? ARROW : ARROW_PLAIN
+    end
+
+    def attached : String
+      @enabled ? ATTACHED : ATTACHED_PLAIN
     end
 
     def style(

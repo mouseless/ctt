@@ -1,7 +1,7 @@
 - command: cttt inspect source 'parent#cancel::dangerous'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "parent#cancel::dangerous"
     id: false
     misses: false

@@ -2,26 +2,27 @@ module Ctt::Trees
   class Tree
     record WrongReference, node : Node, attribute : Attributes::Attribute, target : Node
 
-    def self.empty : Tree
-      new({} of String => JSON::Any, [] of Node)
+    def self.empty(name : TreeName) : Tree
+      new({} of String => JSON::Any, [] of Node, name)
     end
 
-    def self.from_json(json : JSON::Any, schema : Schemas::Schema) : Tree
+    def self.from_json(json : JSON::Any, schema : Schemas::Schema, name : TreeName) : Tree
       root = json.as_h
       declared(root, schema.root)
       fill(root, schema.root)
-      new(root, children(root, schema.root, schema, nil)).tap(&.schema=(schema))
+      new(root, children(root, schema.root, schema, nil, name), name).tap(&.schema=(schema))
     end
 
     private def self.node(
-      node_type : Schemas::NodeType, json : JSON::Any, schema : Schemas::Schema, owner : Node?, attribute : String?,
+      node_type : Schemas::NodeType, json : JSON::Any, schema : Schemas::Schema, name : TreeName, owner : Node?,
+      attribute : String?,
       item : Int32? = nil,
     ) : Node
       object = json.as_h
       declared(object, node_type)
       fill(object, node_type)
-      node = Node.new(node_type, object, owner, attribute, item)
-      node.children.concat(children(object, node_type, schema, node))
+      node = Node.new(node_type, object, name, owner, attribute, item)
+      node.children.concat(children(object, node_type, schema, node, name))
 
       node
     end
@@ -31,6 +32,7 @@ module Ctt::Trees
       node_type : Schemas::NodeType,
       schema : Schemas::Schema,
       owner : Node?,
+      name : TreeName,
     ) : Array(Node)
       several = [] of Node
       single = [] of Node
@@ -42,10 +44,12 @@ module Ctt::Trees
         unless attribute.collection.single?
           listed(object, attribute_key, child) if attribute.collection.hash?
           items = object[attribute_key]?.try(&.as_a?) || [] of JSON::Any
-          items.each_with_index { |item, index| several << node(child, item, schema, owner, attribute_key, index) }
+          items.each_with_index do |item, index|
+            several << node(child, item, schema, name, owner, attribute_key, index)
+          end
         else
           object[attribute_key]?.try(&.as_h?).try do |item|
-            single << node(child, JSON::Any.new(item), schema, owner, attribute_key)
+            single << node(child, JSON::Any.new(item), schema, name, owner, attribute_key)
           end
         end
       end
@@ -84,12 +88,13 @@ module Ctt::Trees
 
     getter json : Hash(String, JSON::Any)
     getter roots : Array(Node)
+    getter name : TreeName
     getter nodes : Array(Node)
     getter wrong_references = [] of WrongReference
     property source = ""
     property schema : Schemas::Schema? = nil
 
-    def initialize(@json : Hash(String, JSON::Any), @roots : Array(Node))
+    def initialize(@json : Hash(String, JSON::Any), @roots : Array(Node), @name : TreeName)
       roots.each(&.roots=(roots))
       @nodes = roots.flat_map(&.self_and_descendants)
       @nodes.each_with_index { |node, index| node.index = index }
@@ -126,7 +131,7 @@ module Ctt::Trees
 
     def root_node : Node?
       @root_node ||= schema.try do |read|
-        Node.new(read.root, json).tap do |root|
+        Node.new(read.root, json, name).tap do |root|
           root.root = true
           root.children = roots
           roots.each(&.owner = root)
@@ -135,9 +140,9 @@ module Ctt::Trees
     end
 
     def copy : Tree
-      read = schema || return Tree.empty
+      read = schema || return Tree.empty(name)
 
-      Tree.from_json(JSON.parse(json.to_json), read).tap(&.source=(source))
+      Tree.from_json(JSON.parse(json.to_json), read, name).tap(&.source=(source))
     end
 
     def build(
@@ -155,7 +160,7 @@ module Ctt::Trees
         owner.json[attribute] = JSON::Any.new(object)
       end
 
-      node = Node.new(node_type, object, owner, attribute, item)
+      node = Node.new(node_type, object, name, owner, attribute, item)
       node.roots = roots if owner.root?
       block.try { |position| node.blocks << position }
       node.built = true

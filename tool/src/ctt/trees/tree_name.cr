@@ -20,6 +20,14 @@ module Ctt::Trees
       def holds?(attribute_type : Attributes::AttributeType) : Bool
         true
       end
+
+      def match_node_of(node : Node) : Node?
+        node
+      end
+
+      def rooted_without_tree? : Bool
+        false
+      end
     end
 
     struct Target < TreeName
@@ -41,6 +49,14 @@ module Ctt::Trees
 
       def holds?(attribute_type : Attributes::AttributeType) : Bool
         attribute_type.data_type? || attribute_type.node_type?
+      end
+
+      def match_node_of(node : Node) : Node?
+        node.attached_source
+      end
+
+      def rooted_without_tree? : Bool
+        true
       end
     end
 
@@ -64,5 +80,7 @@ module Ctt::Trees
     abstract def to_s(io : IO) : Nil
     abstract def inspectable? : Bool
     abstract def holds?(attribute_type : Attributes::AttributeType) : Bool
+    abstract def match_node_of(node : Node) : Node?
+    abstract def rooted_without_tree? : Bool
   end
 end

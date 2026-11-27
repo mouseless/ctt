@@ -11,7 +11,7 @@ module Ctt::Output
     end
 
     private def command(question : Question) : String
-      parts = ["cttt inspect", question.target, question.location ? question.selector : "'#{question.selector}'"]
+      parts = ["cttt inspect", question.rule_kind, question.location ? question.selector : "'#{question.selector}'"]
       parts << "--id" if question.id
       parts << "--misses" if question.misses
 

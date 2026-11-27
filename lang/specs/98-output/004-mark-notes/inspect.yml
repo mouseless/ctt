@@ -1,7 +1,7 @@
 - command: cttt inspect source 'child::dangerous' --misses
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "child::dangerous"
     id: false
     misses: true

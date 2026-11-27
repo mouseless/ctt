@@ -1,0 +1,14 @@
+@import target schema "../pages.schema.json";
+
+@target schema {
+  page { columns: column*; }
+  column;
+}
+
+@map {
+  /* a page per entity */
+  :root { pages: select(type.entity); }
+
+  /* orders and customers list their properties */
+  page#order, page#customer { columns: select(> property); }
+}

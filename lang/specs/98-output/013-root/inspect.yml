@@ -1,7 +1,7 @@
 - command: cttt inspect source ':root'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: ":root"
     id: false
     misses: false

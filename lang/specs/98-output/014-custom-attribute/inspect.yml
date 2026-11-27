@@ -1,7 +1,7 @@
 - command: cttt inspect source 'child::--namespace'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "child::--namespace"
     id: false
     misses: false
@@ -32,7 +32,7 @@
 - command: cttt inspect source 'child::--base'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "child::--base"
     id: false
     misses: false
@@ -62,7 +62,7 @@
 - command: cttt inspect source 'child::--site'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "child::--site"
     id: false
     misses: false

@@ -1,0 +1,5 @@
+$ cttt inspect map 'column::cells'
+::pages > #order-line-history > ... > ::columns > column#order-line-history::cells
+ L.. parent OrderLineHistory
++ parent OrderLineHistory
+    M±B+0000 +++ column -> main.ctts:30:3

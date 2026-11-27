@@ -53,7 +53,7 @@ module Ctt::Extensions
 
     private def give_key(child : Trees::Node, key : String?, index : Transforming::NodeIndex) : Nil
       key = key || return
-      was = child.given_id_key
+      was = Transforming::NodeIndex.name_key(child)
       child.give_id(key)
       index.rename(child, was)
     end
@@ -119,9 +119,12 @@ module Ctt::Extensions
       sources : Array(Trees::Node),
       state : Transforming::RunState,
     ) : Nil
+      built_from = node.items(attribute_key).compact_map(&.attached_source).to_set
       sources.each do |source|
+        next if built_from.includes?(source)
+
         built = state.tree.build(node_type, node, attribute_key, declaration.value.position, filled: true)
-        built.source = source
+        built.attached_source = source
         state.index.add(built)
         state.history.record(node, self, Transforming::Action::Add)
       end

@@ -1,7 +1,7 @@
 require "file_utils"
 require "../src/ctt"
 
-record SourceOnly, source : Ctt::Trees::Tree, target = Ctt::Trees::Tree.empty do
+record SourceOnly, source : Ctt::Trees::Tree, target = Ctt::Trees::Tree.empty(Ctt::Trees::TreeName::Target.new) do
   include Ctt::Trees::TreePair
 end
 
@@ -71,7 +71,7 @@ end
   runs = 5
   elapsed = Time::Span.zero
   runs.times do
-    tree = Ctt::Trees::Tree.from_json(JSON.parse(tree_json(types)), schema)
+    tree = Ctt::Trees::Tree.from_json(JSON.parse(tree_json(types)), schema, Ctt::Trees::TreeName::Source.new)
     started = Time.instant
     program.run(SourceOnly.new(tree))
     elapsed += Time.instant - started

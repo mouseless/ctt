@@ -26,7 +26,7 @@ describe "cttt inspect" do
 
     actual.code.should eq(0)
     answers = JSON.parse(actual.output)["answers"].as_a
-    answers.map { |answer| {answer["target"], answer["selector"], answer["misses"]} }.should eq(
+    answers.map { |answer| {answer["rule-kind"], answer["selector"], answer["misses"]} }.should eq(
       [{"source", "child::dangerous", true}],
     )
     actual.errors.should eq("")
@@ -73,25 +73,25 @@ describe "cttt inspect" do
     actual.errors.should eq("")
   end
 
-  it "asks inspect for its target first" do
+  it "asks inspect for its rule kind first" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "type"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("inspect needs a target first, as in cttt inspect source 'class'\n")
+    actual.errors.should start_with("inspect needs a rule kind first, as in cttt inspect source 'class'\n")
   end
 
-  it "asks inspect for its target before a rule's location too" do
+  it "asks inspect for its rule kind before a rule's location too" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "main.ctts:16:3"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("inspect needs a target first, as in cttt inspect source 'class'\n")
+    actual.errors.should start_with("inspect needs a rule kind first, as in cttt inspect source 'class'\n")
   end
 
-  it "asks inspect for a selector after its target" do
+  it "asks inspect for a selector after its rule kind" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "source"], cwd)
@@ -100,31 +100,40 @@ describe "cttt inspect" do
     actual.errors.should start_with("inspect needs a selector, as in cttt inspect source 'class#order'\n")
   end
 
-  it "says a target cttt doesn't build yet isn't supported" do
+  it "says a rule kind cttt doesn't inspect yet isn't supported" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
-    actual = cli(["inspect", "map", "parent"], cwd)
+    actual = cli(["inspect", "target", "parent"], cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("target: error: 'inspect map' is not supported yet [not-supported]\n")
+    actual.errors.should eq("rule-kind: error: 'inspect target' is not supported yet [not-supported]\n")
   end
 
-  it "says a target cttt doesn't build yet isn't supported, for a rule's location too" do
+  it "says --misses on map rules isn't supported" do
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
+
+    actual = cli(["inspect", "map", "parent", "--misses"], cwd)
+
+    actual.code.should eq(1)
+    actual.errors.should eq("rule-kind: error: 'inspect map --misses' is not supported yet [not-supported]\n")
+  end
+
+  it "says a rule kind cttt doesn't inspect yet isn't supported, for a rule's location too" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "map", "main.ctts:16:3"], cwd)
 
     actual.code.should eq(1)
-    actual.errors.should eq("target: error: 'inspect map' is not supported yet [not-supported]\n")
+    actual.errors.should eq("rule-kind: error: 'inspect map' is not supported yet [not-supported]\n")
   end
 
-  it "takes a target and a selector, no more, as '::x' names an attribute" do
+  it "takes a rule kind and a selector, no more, as '::x' names an attribute" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect", "source", "parent", "flag"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("inspect takes a target and a selector, not 3 arguments\n")
+    actual.errors.should start_with("inspect takes a rule kind and a selector, not 3 arguments\n")
   end
 
   it "takes one selector" do
@@ -136,13 +145,13 @@ describe "cttt inspect" do
     actual.errors.should eq("selector:1:8: error: unexpected '{' after the selector [syntax-error]\n")
   end
 
-  it "asks inspect for a target" do
+  it "asks inspect for its rule kind" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
     actual = cli(["inspect"], cwd)
 
     actual.code.should eq(2)
-    actual.errors.should start_with("inspect needs a target, as in cttt inspect source 'class#order'\n")
+    actual.errors.should start_with("inspect needs a rule kind, as in cttt inspect source 'class#order'\n")
   end
 
   it "leaves --misses to inspect" do

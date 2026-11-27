@@ -11,13 +11,13 @@ module Ctt
     plain_error EntryCountError, UsageError, count : Int32, message: "Pass one entry sheet, not #{count}"
     plain_error HelpArgumentsError, UsageError, count : Int32, message: "help takes one topic, not #{count}"
     plain_error InspectArgumentsError, UsageError, count : Int32,
-      message: "inspect takes a target and a selector, not #{count} arguments"
-    plain_error InspectSelectorError, UsageError, target : String,
-      message: "inspect needs a selector, as in cttt inspect #{target} 'class#order'"
-    plain_error InspectTargetError, UsageError,
-      message: "inspect needs a target, as in cttt inspect source 'class#order'"
-    plain_error InspectTargetFirstError, UsageError,
-      message: "inspect needs a target first, as in cttt inspect source 'class'"
+      message: "inspect takes a rule kind and a selector, not #{count} arguments"
+    plain_error InspectSelectorError, UsageError, rule_kind : String,
+      message: "inspect needs a selector, as in cttt inspect #{rule_kind} 'class#order'"
+    plain_error InspectRuleKindError, UsageError,
+      message: "inspect needs a rule kind, as in cttt inspect source 'class#order'"
+    plain_error InspectRuleKindFirstError, UsageError,
+      message: "inspect needs a rule kind first, as in cttt inspect source 'class'"
     plain_error LimitError, UsageError, value : String,
       message: "--limit takes a number of lines above 0, not '#{value}'"
     plain_error MissingValueError, UsageError, option : String, message: "Missing value for #{option}"

@@ -2,7 +2,7 @@
 
 ```text
 cttt [<entry>] [run] [--dry] [options]
-cttt [<entry>] inspect <pass> <selector> [--id] [--misses [<selector>]] [--limit <n>] [options]
+cttt [<entry>] inspect <rule-kind> <selector> [--id] [--misses [<selector>]] [--limit <n>] [options]
 cttt [<entry>] check [options]
 cttt help [<topic>] [--search <words>]
 ```

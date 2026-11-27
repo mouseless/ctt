@@ -15,7 +15,7 @@ cttt help --search "unquoted text"     # only the sections holding these words
 ```text
 cttt help [<topic>] [--search <words>]
 cttt [<entry>] [run] [--dry] [options]
-cttt [<entry>] inspect <pass> <selector> [--id] [--misses [<selector>]] [--limit <n>] [options]
+cttt [<entry>] inspect <rule-kind> <selector> [--id] [--misses [<selector>]] [--limit <n>] [options]
 cttt [<entry>] check [options]
       │
       └ a sheet, or a folder holding main.ctts; the current folder by default

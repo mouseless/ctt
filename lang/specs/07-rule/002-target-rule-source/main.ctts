@@ -1,0 +1,28 @@
+/* CASE: A target rule's selectors read the node's source, not it. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source tree {
+  "parents": [
+    { "id": "Mapped" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "id": "Mapped" }
+  ]
+}
+
+@map {
+  :root {
+    outers: select(parent);
+  }
+}
+
+@target {
+  outer#mapped {
+    flag: true;
+  }
+}

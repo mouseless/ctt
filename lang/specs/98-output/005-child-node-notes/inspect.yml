@@ -1,7 +1,7 @@
 - command: cttt inspect source 'parent#order'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "parent#order"
     id: false
     misses: false
@@ -29,7 +29,7 @@
 - command: cttt inspect source 'held'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "held"
     id: false
     misses: false

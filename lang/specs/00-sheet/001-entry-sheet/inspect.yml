@@ -3,3 +3,8 @@
   - nodes:
     - node: Unchanged
       names: []
+- command: cttt inspect map 'outer'
+  expected:
+  - nodes:
+    - node: Unchanged
+      names: []

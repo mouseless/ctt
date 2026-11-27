@@ -1,10 +1,11 @@
 # Inspect
 
-`cttt inspect <pass> <selector>` explains a run: what hit each node, and with
+`cttt inspect <rule-kind> <selector>` explains a run: what hit each node, and with
 `--misses`, what didn't and why. Under an agent it prints YAML by itself
 ([cli.md](cli.md)).
 
-- `<pass>`: `source` (the only one built).
+- `<rule-kind>`: `source`, or `map` for what map rules attached, without
+  `--misses` yet (`target` isn't built).
 - `<selector>`: one sheet selector, not a comma list (`'method#cancel'`), `'*'`
   for every node, or with `--id` a ref ID, `Order/Cancel`. A pseudo-node ending
   it picks one attribute, even on a node lacking it:
@@ -12,7 +13,7 @@
   entry after it, one entry:
   `'type#order::l > #page-title'`. A rule's location in place of the selector,
   `cttt inspect source rules/base.ctts:8:3`, answers for what that rule touched;
-  the pass is always given. With `--misses`, it answers for every node the
+  the rule kind is always given. With `--misses`, it answers for every node the
   rule could reach, each with why it missed: each node of its type, or, for a
   rule naming no type, each whose type has an attribute it gives, in the order
   the rule ran and tested them.
@@ -26,7 +27,7 @@
 ```yaml
 # cttt inspect source 'Customer/Delete::dangerous' --id --misses
 answers:
-- target: source
+- rule-kind: source
   selector: Customer/Delete::dangerous
   id: true
   misses: true
@@ -93,6 +94,65 @@ answers:
   `no rule starts here`.
 - No `nodes`: nothing matched. `truncated: true`: the answer stopped at
   `--limit` lines (1000 by default).
+
+## Map
+
+`inspect map` asks about target nodes, a selector as a target rule writes it,
+`::x` naming the attribute map rules fill:
+
+```yaml
+# cttt inspect map ':root::outers'
+answers:
+- rule-kind: map
+  selector: ":root::outers"
+  nodes:
+  - node: ""
+    type: cttl
+    attachment:
+      node: ""
+    names:
+    - name: outers
+      attachments:
+      - attachment:
+          node: SetByBase
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule:
+            file: base.ctts
+            line: 26
+            column: 3
+            order: M±B+0000
+            selectors: [":root"]
+      - attachment:
+          node: Untouched
+        history:
+        - ...
+```
+
+- `node`, `type`: the target node, as in a source answer; `attachment`: what
+  it stands on, absent on a loaded node, which stands on nothing.
+- `attachments`: one per source node, entry or value the attribute's map rules
+  attached, in order, each with its `attachment` and the `history` of the map
+  rules that attached it, as a source answer's history reads.
+- `attachment` holds one key, its kind: `node`, a source node's ref ID;
+  `entry`, the `node` holding the hash, its `attribute` and `key`; `value`, the
+  `node` holding the list, its `attribute` and the `value`:
+
+```yaml
+attachment:
+  entry:
+    node: Order
+    attribute: l
+    key: menu
+
+attachment:
+  value:
+    node: Order
+    attribute: aliases
+    value: Sale
+```
 
 ## Order
 

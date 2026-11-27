@@ -64,7 +64,7 @@ module Ctt
         took = "in #{@reporter.milliseconds(elapsed)}"
         if files.zero?
           took += "; nothing exported " \
-                  "(#{Parsing::SheetParser::AT_RULE_EXPORT} adds #{Transforming::Result::PASS_SOURCE})"
+                  "(#{Parsing::SheetParser::AT_RULE_EXPORT} adds #{Transforming::Result::RULE_KIND_SOURCE})"
         end
 
         ran = paint.style("ran", :green, bold: true)

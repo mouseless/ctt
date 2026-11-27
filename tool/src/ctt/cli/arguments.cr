@@ -24,15 +24,15 @@ module Ctt
       end
 
       private def inspect_arguments(rest : Array(String), options : Options) : Nil
-        raise InspectTargetError.new if rest.empty?
+        raise InspectRuleKindError.new if rest.empty?
 
-        target = rest.shift
-        raise InspectTargetFirstError.new unless Transforming::Result::PASSES.includes?(target)
+        rule_kind = rest.shift
+        raise InspectRuleKindFirstError.new unless Transforming::Result::RULE_KINDS.includes?(rule_kind)
 
-        raise InspectSelectorError.new(target) if rest.empty?
+        raise InspectSelectorError.new(rule_kind) if rest.empty?
         raise InspectArgumentsError.new(rest.size + 1) if rest.size > 1
 
-        @question = Output::Question.new(target, rest[0], options.id?, options.misses?, options.misses_selector)
+        @question = Output::Question.new(rule_kind, rest[0], options.id?, options.misses?, options.misses_selector)
       end
 
       private def help_arguments(rest : Array(String), agent : Bool) : Nil

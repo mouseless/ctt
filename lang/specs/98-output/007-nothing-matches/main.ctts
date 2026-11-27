@@ -1,4 +1,4 @@
-/* CASE: An answer says when nothing matches, applies or is reached. */
+/* CASE: Answers, mapped too, say when nothing matches, applies or reaches. */
 
 @source schema {
   parents: parent*;
@@ -21,6 +21,12 @@
   }
 }
 
+@target schema {
+  pages: page*;
+
+  page;
+}
+
 @source tree {
   "parents": [
     { "id": "Plain" }
@@ -34,4 +40,8 @@
   other { label: "x"; }
   third !optional { note: "x"; }   /* no third in the tree */
   #any !optional { note: "y"; }    /* names no type: no node has note */
+}
+
+@map {
+  :root { pages: select(parent); }
 }

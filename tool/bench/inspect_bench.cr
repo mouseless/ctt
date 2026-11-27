@@ -70,7 +70,7 @@ def question(
   selector : String,
   misses = false,
 ) : Ctt::Output::Question
-  Ctt::Output::Question.new(Ctt::Transforming::Result::PASS_SOURCE, selector, misses: misses)
+  Ctt::Output::Question.new(Ctt::Transforming::Result::RULE_KIND_SOURCE, selector, misses: misses)
 end
 
 {

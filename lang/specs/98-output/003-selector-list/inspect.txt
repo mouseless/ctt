@@ -1,18 +1,25 @@
 $ cttt inspect source 'parent#second'
 parent Second
 - marked
-    M±B+0010 --- none parent#second -> main.ctts:24:3
-  X M±B+0000 +++ parent#second -> main.ctts:22:3 X
+    M±B+0010 --- none parent#second -> main.ctts:31:3
+  X M±B+0000 +++ parent#second -> main.ctts:29:3 X
                  i first and second are marked
 
 $ cttt inspect source 'parent#third::marked' --misses
 parent Third
 + marked
-    M±B+0010 ... parent#second -> main.ctts:24:3
+    M±B+0010 ... parent#second -> main.ctts:31:3
                  ! expected ID to be #second but it is #third
-    M±B+0000 +++ parent#third -> main.ctts:26:3
-    M±B+0000 ... parent#first -> main.ctts:22:3
+    M±B+0000 +++ parent#third -> main.ctts:33:3
+    M±B+0000 ... parent#first -> main.ctts:29:3
                  i first and second are marked
                  ! expected ID to be #first but it is #third
              ... parent#second
                  ! expected ID to be #second but it is #third
+
+$ cttt inspect map 'page#second::columns'
+::pages > page#second::columns
+ L.. parent Second
++ parent First
+    M±B+0000 +++ page#second -> main.ctts:40:3
+                 i both pages show the first parent

@@ -19,7 +19,7 @@ module Ctt::Output
     def write(answer : Answer) : Nil
       question = answer.question
       @json.object do
-        @json.field "target", question.target
+        @json.field "rule-kind", question.rule_kind
         @json.field "selector", question.selector
         @json.field "id", question.id
         @json.field "misses", question.misses
@@ -44,6 +44,7 @@ module Ctt::Output
       @json.object do
         @json.field "node", found.node.ref_id
         @json.field "type", found.node.node_type.keyword
+        found.node.attached_source.try { |source| @json.field("attachment") { attachment_json(source) } }
         @json.field("names") { @json.array { found.names.each { |name| name_json(name) } } }
       end
     end
@@ -55,8 +56,25 @@ module Ctt::Output
         @json.field "declared", name.declared
         inherited_json(name)
         name.rules.try { |rules| @json.field "rules", rules }
-        @json.field("history") { @json.array { name.lines.each { |line| line_json(line, name) } } }
+        if attachments = name.attachments
+          @json.field("attachments") do
+            @json.array { attachments.each { |attachment| attached_json(attachment, name) } }
+          end
+        else
+          @json.field("history") { @json.array { name.lines.each { |line| line_json(line, name) } } }
+        end
       end
+    end
+
+    private def attached_json(attachment : AttachmentAnswer, name : NameAnswer) : Nil
+      @json.object do
+        @json.field("attachment") { attachment_json(attachment.source) }
+        @json.field("history") { @json.array { attachment.lines.each { |line| line_json(line, name) } } }
+      end
+    end
+
+    private def attachment_json(source : Trees::Node) : Nil
+      @json.object { @json.field "node", source.ref_id }
     end
 
     private def inherited_json(name : NameAnswer) : Nil
@@ -77,7 +95,7 @@ module Ctt::Output
         @json.field "standing", line.standing
         @json.field "action", ACTIONS[entry.action]
         @json.field "result", entry.unchanged ? RESULT_UNCHANGED : RESULT_APPLIED
-        @json.field("value") { json_value(entry.value) }
+        @json.field("value") { json_value(entry.value) } unless entry.attached
         @json.field "paths", entry.paths
         @json.field("rule") do
           if rule = entry.rule

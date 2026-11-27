@@ -13,6 +13,7 @@ module Ctt::Trees
 
     getter node_type : Schemas::NodeType
     getter json : Hash(String, JSON::Any)
+    getter tree_name : TreeName
     property owner : Node?
     getter attribute : String?
     getter item : Int32?
@@ -28,10 +29,10 @@ module Ctt::Trees
     property? removed = false
     property? built = false
     property roots = [] of Node
-    property source : Node? = nil
+    property attached_source : Node? = nil
 
     def initialize(
-      @node_type : Schemas::NodeType, @json : Hash(String, JSON::Any),
+      @node_type : Schemas::NodeType, @json : Hash(String, JSON::Any), @tree_name : TreeName,
       @owner : Node? = nil,
       @attribute : String? = nil,
       @item : Int32? = nil,
@@ -119,6 +120,10 @@ module Ctt::Trees
 
     private def joined(owner_id : String?, own : String) : String
       owner_id.presence ? "#{owner_id}#{Id::SEPARATOR}#{own}" : own
+    end
+
+    def match_node : Node?
+      tree_name.match_node_of(self)
     end
 
     def attachments(attribute : String) : Array(Node)?

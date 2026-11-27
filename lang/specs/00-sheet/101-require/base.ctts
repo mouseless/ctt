@@ -8,6 +8,14 @@
   tree: "./target.json";
 }
 
+@target schema {
+  implied: outer*;
+
+  outer {
+    from: string?;
+  }
+}
+
 @source {
   parent#set-by-base {
     flag: true;
@@ -17,11 +25,20 @@
 @map {
   :root {
     outers: select(parent);
+    implied: select(parent);
   }
 }
 
 @target {
   :root {
     outers: auto;
+  }
+
+  outer#set-by-base {
+    from: "SetByBase";
+  }
+
+  outer#untouched {
+    from: "Untouched";
   }
 }

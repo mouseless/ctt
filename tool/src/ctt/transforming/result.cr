@@ -12,10 +12,11 @@ module Ctt::Transforming
 
     PLACE_SELECTOR        = "selector"
     PLACE_MISSES_SELECTOR = "misses-selector"
-    PLACE_TARGET          = "target"
+    PLACE_RULE_KIND       = "rule-kind"
 
-    PASS_SOURCE = Parsing::TokenNonterminals::TREE_SOURCE
-    PASSES      = [PASS_SOURCE, "map", Parsing::TokenNonterminals::TREE_TARGET]
+    RULE_KIND_SOURCE = Parsing::TokenNonterminals::TREE_SOURCE
+    RULE_KIND_MAP    = "map"
+    RULE_KINDS       = [RULE_KIND_SOURCE, RULE_KIND_MAP, Parsing::TokenNonterminals::TREE_TARGET]
 
     PSEUDO = "::"
 
@@ -43,8 +44,9 @@ module Ctt::Transforming
       question : Output::Question,
       limit : Int32 = Output::Explainer::LIMIT,
     ) : Output::Answer
-      target = question.target
-      raise NotBuiltTargetError.new(PLACE_TARGET, target) unless target == PASS_SOURCE
+      rule_kind = question.rule_kind
+      return inspect_map(question) if rule_kind == RULE_KIND_MAP && !question.location
+      raise NotBuiltRuleKindError.new(PLACE_RULE_KIND, rule_kind) unless rule_kind == RULE_KIND_SOURCE
 
       if at = question.location
         traced = @history.rules.find(&.rule.position.==(at)) || raise NoRuleError.new(at)
@@ -70,6 +72,19 @@ module Ctt::Transforming
       explained = misses_on(question, asked)
       judged = @replay.try(&.history(explained || asked))
       hinted(explainer(judged).inspect(question, nodes, pseudo, limit, entries, explained))
+    end
+
+    private def inspect_map(question : Output::Question) : Output::Answer
+      raise NotBuiltRuleKindError.new(PLACE_RULE_KIND, "#{RULE_KIND_MAP} --misses") if question.misses
+
+      selector = parse_selector(question.selector, PLACE_SELECTOR)
+      found = @target.nodes.select { |node| !node.removed? && selector.matches?(node) }
+      @target.root_node.try do |root|
+        found.unshift(root) if selector.compounds.last.any_type? && selector.matches?(root)
+      end
+      pseudo = selector.compounds.last.pseudo_node.try(&.name)
+
+      Output::Explainer.new(@target, @history, @history).inspect_map(question, found, pseudo)
     end
 
     private def unreached(rule : Syntax::Rule) : Output::Unreached

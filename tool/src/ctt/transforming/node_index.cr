@@ -10,31 +10,36 @@ module Ctt::Transforming
     @stale_names = Set(Int32).new
     @stale_types = Set(Int32).new
 
+    def self.name_key(node : Trees::Node) : Int32
+      node.match_node.try(&.given_id_key) || UNNAMED
+    end
+
     def initialize(
       nodes : Array(Trees::Node),
       @root : Trees::Node? = nil,
     )
       @nodes = nodes.dup
-      @by_name = nodes.group_by(&.given_id_key)
+      @by_name = nodes.group_by { |node| NodeIndex.name_key(node) }
       @by_name.delete(UNNAMED)
       @by_node_type = nodes.group_by(&.node_type_id)
     end
 
     def add(node : Trees::Node) : Nil
       @nodes << node
-      file_name(node.given_id_key, node)
+      file_name(NodeIndex.name_key(node), node)
       file(@by_node_type, node.node_type_id, node)
     end
 
     def rename(node : Trees::Node, was : Int32) : Nil
       unfile_name(was, node)
-      file_name(node.given_id_key, node)
+      file_name(NodeIndex.name_key(node), node)
     end
 
     def remove(node : Trees::Node) : Nil
       node.self_and_descendants.each do |gone|
         @removed << gone.object_id
-        @stale_names << gone.given_id_key unless gone.given_id_key == UNNAMED
+        name = NodeIndex.name_key(gone)
+        @stale_names << name unless name == UNNAMED
         @stale_types << gone.node_type_id
       end
     end

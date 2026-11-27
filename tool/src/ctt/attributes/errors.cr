@@ -33,7 +33,7 @@ module Ctt::Attributes
     def self.next_step(node : Trees::Node?, attribute : String) : Diagnostics::NextStep?
       node.try do |found|
         Output::Question.new(
-          Transforming::Result::PASS_SOURCE,
+          Transforming::Result::RULE_KIND_SOURCE,
           "#{found.shown_ref_id}::#{attribute}",
           id: true,
           misses: true,

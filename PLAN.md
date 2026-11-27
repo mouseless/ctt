@@ -3,13 +3,16 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map Rules, Require: Node to node built, under review;
-then Omitted target rule, its corpus specs first. The 00-sheet tasks are built
+**Pick up here:** ctt: Map Rules, Design, its first task, Step contract down:
+the types it invents named for confirmation first. The 00-sheet tasks are built
 before planning goes on; Continue planning, at the top of To Plan, says how.
 What comes up for a later item goes into that item, ctt: Target Rules or ctt:
 Map and Target Cases here, or, rarely, one in [ROADMAP.md](ROADMAP.md). No
-grammar probe at this parking: nothing a task reaches changed since
-2026-11-26-2's run.
+grammar probe at this parking, though map rules and `inspect map` are built
+since 2026-11-26-2's run: the Closing's Grammar probe takes them once the
+00-sheet tasks are in. Design starts by recounting the folder pairs that depend
+on each other both ways, as the count below predates this session's `rules/` and
+`trees/` changes.
 
 ## ctt: Map Rules
 
@@ -18,33 +21,11 @@ Map rules and the depth-first target build, on ctt: Target Schemas, as
 [transformation.md](lang/transformation.md) have them.
 
 Map rules are done with their trace, as for relations, per rule and node, and
-`inspect map` reads it, headed as [inspect.md](docs/inspect.md#the-target)
-shows, the source line's parentheses gray on a terminal.
+`inspect map` reads it, headed as [inspect.md](docs/inspect.md#the-map) shows,
+the source line gray and each attachment magenta on a terminal.
 
-### 00-sheet Tasks (20)
+### 00-sheet Tasks (16)
 
-- [ ] **Require:** 00-sheet/101-require, the first map case.
-  - [x] **Node to node:** `base.ctts` gains `:root { outers: select(parent); }`
-    and `:root { outers: auto; }`; tree.yml shows an outer per parent, its
-    generated ID filling the required `id` unseen ([tree.md](lang/tree.md#id)),
-    after the two loaded ones, which keep no source. Code, as a case forces it:
-    - `Node#source`, nil on the source, and `tested`, its source, else itself
-    - `Compound#matches?` and `failed_simple_selector` (syntax/compound.cr:15,
-      31) hand `tested` to every simple selector but type, root and item;
-      `NodeIndex` files names by it
-    - `Context#source` for `attr()` and `select()`, `var()` walking `node`;
-      `RunState` takes root and index from the tree it reads
-      ([selector.md](lang/selector.md#on-a-target))
-    - a second `SelectorChecker` on the target schema, `Checking` holding one
-      for its calls, the same object on the source
-  - [ ] **Omitted target rule:** the same case covers leaving the target rule
-    out, `auto` implied, the same tree. Later cases omit every target rule they
-    can.
-  - [ ] **Inspect map:** the answer's data in
-    [inspect.md](docs/inspect.md#the-target) and its agent version, which has no
-    target part yet; the trace per map rule and node, as for relations;
-    inspect.yml asks `inspect map` about the map rule, showing its file,
-    `base.ctts`.
 - [ ] **Design:** object design and architecture changes, before the rest of
   this item, so new code stops adding knots; each behaviour unchanged, `make
   test` green after each. 23 folder pairs still depend on each other both ways
@@ -185,6 +166,8 @@ shows, the source line's parentheses gray on a terminal.
     forcing a thing holds it as a subtask, its Spec decisions before it
   - never skip a case for how the code is built: a behaviour is tested on map
     rules too
+  - wherever a case has an `inspect source` entry, it gets an `inspect map` one
+    on its map rules here, and an `inspect target` one with ctt: Target Rules
   - a case's source rule gets its map twin, an incidental one too
     (202-nested-import); a case with no rule has none (201-empty-glob)
   - a twin keeps its source rule's form: a rule selecting by ID twins as one
@@ -196,7 +179,8 @@ shows, the source line's parentheses gray on a terminal.
     rule is built here
   - `03-attribute` to `06-collection` get their map counterparts in this item,
     each case its target twin with it, as the mappings live there: values and
-    required attributes in `03`, child nodes in `04`, lists and hashes in `06`
+    required attributes in `03`, child nodes in `04`, lists and hashes in `06`,
+    their `inspect map` entries showing value and entry attachments
   - there, a syntax-only error rolls across `@source`, `@map` and `@target`, one
     parser reading it for all (`03-attribute/902-declaration-errors`); a
     behaviour is twinned, as on the target it runs through other code,
@@ -268,35 +252,40 @@ the loaded nodes, or on a list emptied for it.
   ([speed.md](docs/speed.md)): selectors matched top-down through one automaton,
   each node's context state and key known on entering it, even before a cache
   uses them.
+- [ ] **Map misses:** `inspect map --misses`: where a map rule's miss shows, as
+  one attaches nothing to put its line under, settled in
+  [inspect.md](docs/inspect.md#the-map) and its agent version first; a 98-output
+  case's map transcript and data for it, and `make run`'s attribute show rolling
+  onto it.
 - [ ] **Map check:** a map rule attaches what `select()` reaches, an attachment
   per node, value or entry ([target.md](lang/target.md#hashes)), and target
   rules build each one; it never gives data, so `ValueChecker`
   (`attributes/value_checker.cr`) gets a map check of its own, never the
   source's data check: `texts: select(:root ::l)` in `80-locale` attaches each
   `l` entry to `texts`, where the source's check would refuse a list in a hash.
+  98-output/001-tree-values then gains an entry and a value attachment, as
+  [inspect.md](docs/inspect.md#map-and-target-answers) shows them.
 - [ ] **Reached place:** at `80-locale`'s map case, one record (node, attribute,
   key or index, value) that `Ending` yields for list values as `each_entry` does
   for entries (functions/ending.cr:102); `Functions::Entry`, `Output::Entry`
   (output/answer.cr:35) and `each_entry`'s triple fold into it, so a map rule
   knows each value's position.
-- [ ] **Inspect map layout:** a new 98-output case for `inspect map`'s answer,
-  as [inspect.md](docs/inspect.md#the-target) shows it: text, styled and every
-  field.
 - [ ] **Use cases:** `80-locale`, `81-tabs` and `82-families` stay pending. Run
   each on the binary once this item's code is in, and bring what each still
-  waits for up to date in [ROADMAP.md](ROADMAP.md).
+  waits for up to date in [ROADMAP.md](ROADMAP.md). `80-locale` gains an
+  `inspect map` entry on `texts`, its attachments to the `l` hash's entries.
 - [ ] **CLI specs:** the command line's side, each with the task that changes
   it:
-  - `tool/spec/cli/inspect_spec.cr:103` and `:112` expect `'inspect map' is not
-    supported yet`; with Inspect map they move to `inspect target`, and `inspect
-    map` gets its own: its arguments, a rule's location
+  - `tool/spec/cli/inspect_spec.cr:103` now expects `inspect target`
+    unsupported; `:112`, `inspect map` at a rule's location, stays unsupported
+    until that's built, and `inspect map` still gets its own arguments spec
 - [ ] **Docs:** what the pages and docs say isn't built, as each part's code
   lands:
   - the "Not built yet" warnings narrow: [target.md](lang/target.md) and
     [transformation.md](lang/transformation.md) (map rules, and of target rules
     `auto` and a key), [declaration.md](lang/declaration.md) and
     [function.md](lang/function.md) (what `content()` and `key()` read on the
-    target, once a case forces them), [inspect.md](docs/inspect.md#the-target)
+    target, once a case forces them), [inspect.md](docs/inspect.md#the-map)
     (`inspect map`)
   - [architecture.md](docs/architecture.md): Run and the build as this item
     shapes it
@@ -362,8 +351,8 @@ planned the same way.
 - their trace, and `inspect target` reading it, as `inspect map` does
   - 00-sheet/001-entry-sheet: inspect.yml asks about the target's `Unchanged`
     node too, beside the source's
-  - 00-sheet/101-require: a target rule in `base.ctts`, beside its source rule,
-    `inspect target` showing its file
+  - 00-sheet/101-require: `inspect target` showing its target rule's file,
+    `base.ctts`
   - 00-sheet/102-later-sheet-wins: a target rule in each sheet, on the same
     node, `inspect target` showing the later sheet's winning
   - 00-sheet/301-line-comment: its source rules' comments on target rules,
@@ -379,13 +368,13 @@ planned the same way.
     rules
   - 02-schema/301-node-types: `inspect target` showing a node's type, as the
     source's answer does
+  - 98-output's other cases roll onto `inspect target` where a target rule gives
+    what they show, and each target-only behaviour gets its transcript, as
+    014-custom-attribute's inherited custom attribute, passed down the target
+    tree
   - 98-output: a layout case for `inspect target`'s answer, as
     [inspect.md](docs/inspect.md#the-target) shows it, text, styled and every
     field
-  - 98-output: a target heading whose path goes past 80 columns keeps its first
-    step and its last two, `...` between
-    ([inspect.md](docs/inspect.md#the-target)), on `inspect map`'s heading too;
-    nothing shortens a line today, as `AnswerText` has no width
   - 98-output/901-error-hint: the target's `required-missing` gains its hint,
     `cttt inspect target ...`
 - `auto` with and without attachments: on attachments it builds from each one's
@@ -451,6 +440,8 @@ versions, melted into their cases as `00-sheet`'s to `06-collection`'s were,
 whose rule versions ctt: Map Rules and ctt: Target Rules hold:
 
 - cases on a schema or a tree: a target twin
+- a case with an `inspect source` entry: an `inspect map` and an `inspect
+  target` one beside it
 - cases on what all rules share, not on the source alone: an `@map` and an
   `@target` version
 - a syntax-only error: no version per rule kind, it rolls across `@source`,
@@ -482,7 +473,10 @@ whose rule versions ctt: Map Rules and ctt: Target Rules hold:
   attachment's source, `var()` walking the target node's own ancestors; the list
   writers, `remove(select(...))` and `move()`, are twinned on `@map`, where the
   list holds source nodes, a target rule taking neither (ctt: Target Rules
-  settles its error)
+  settles its error); a map `remove(select(...))` shows in `inspect map` as an
+  attachment taken out, `-`, its attach struck below its removal, as
+  [inspect.md](docs/inspect.md#the-map) has it, and `make run`'s node show rolls
+  onto it
 - `13-export`: the target's export cases; `14-layer`: orders on map and target
   rules; `16-config`: custom attributes set and read in map and target rules,
   `target-id` done with ctt: Target Schemas; `12-import` has nothing left, no
@@ -500,7 +494,7 @@ The pages in [lang/](lang/README.md) and the docs, read against
 [ROADMAP.md](ROADMAP.md), the milestone's last step: everything they describe
 that isn't built has an item there, and a missing one is proposed. The check was
 made before, and details slipped past it since, e.g. a target heading's path
-past 80 columns in [inspect.md](docs/inspect.md#the-target), which no item held.
+past 80 columns in [inspect.md](docs/inspect.md#the-map), which no item held.
 
 - each page's "Not built yet" warning, [unbuilt.md](lang/agents/unbuilt.md) and
   `99-not-supported`: every part named there is in an item

@@ -304,6 +304,10 @@ lang/specs/00-sheet/902-unclosed-rule/
   Each has a `.styled.txt` twin holding the same text in markup
   (`[red bold]error:[/]`, `[[` for a literal `[`, `link` for a location's
   hyperlink), rendered to ANSI.
+  A check on map or target answers rolls into the existing case whose element it
+  shows, a transcript beside the source's (`003-selector-list`'s map one); a
+  case of its own only for what map or target answers alone show, numbered after
+  the source's, from `015` (`015-long-path`).
 - Data is compared as values (key order ignored, array order not); text line by
   line.
 - Groups: a folder per concept, numbered by its place in

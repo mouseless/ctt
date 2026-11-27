@@ -1,7 +1,7 @@
 - command: cttt inspect source 'parent'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "parent"
     id: false
     misses: false
@@ -164,7 +164,7 @@
 - command: cttt inspect source 'tag'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "tag"
     id: false
     misses: false

@@ -1,7 +1,7 @@
 - command: cttt inspect source 'parent'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "parent"
     id: false
     misses: false
@@ -23,7 +23,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 22
+            line: 35
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -41,7 +41,7 @@
 - command: cttt inspect source 'parent::path' --misses
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "parent::path"
     id: false
     misses: true
@@ -61,7 +61,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 25
+            line: 38
             column: 3
             order: M~B+0000
             selectors: ["parent#product[path]"]
@@ -73,7 +73,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 22
+            line: 35
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -99,7 +99,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 25
+            line: 38
             column: 3
             order: M~B+0000
             selectors: ["parent#product[path]"]
@@ -111,7 +111,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 22
+            line: 35
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -137,7 +137,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 25
+            line: 38
             column: 3
             order: M~B+0000
             selectors: ["parent#product[path]"]
@@ -149,9 +149,62 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 22
+            line: 35
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
             reason: routes are plural
+    hint: null
+- command: cttt inspect map 'page::columns'
+  match: exact
+  expected:
+  - rule-kind: map
+    selector: "page::columns"
+    id: false
+    misses: false
+    nodes:
+    - node: xa6a8d6e37916dcff
+      type: page
+      names:
+      - name: columns
+        has: true
+        declared: true
+        attachments:
+        - attachment:
+            node: Customer
+          history:
+          - standing: true
+            action: add
+            result: applied
+            paths: [0]
+            rule:
+              file: main.ctts
+              line: 43
+              column: 3
+              order: M±B+0000
+              selectors: [page]
+              reason: null
+    - node: x5523c0f126398e60
+      type: page
+      attachment:
+        node: Order
+      names:
+      - name: columns
+        has: true
+        declared: true
+        attachments:
+        - attachment:
+            node: Customer
+          history:
+          - standing: true
+            action: add
+            result: applied
+            paths: [0]
+            rule:
+              file: main.ctts
+              line: 43
+              column: 3
+              order: M±B+0000
+              selectors: [page]
+              reason: null
     hint: null

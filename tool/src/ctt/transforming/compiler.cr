@@ -135,6 +135,8 @@ module Ctt::Transforming
     private def map_step(declared : Declared) : Nil
       Rules::MapChecker.new(declared.rule, declared.declaration, @compiling.reads).check
       add_step(declared, Attributes::AttributeType::NodeType, nil, false)
+      list = declared.held.try(&.[1])
+      add_step(declared, Attributes::AttributeType::NodeType, nil, true, implied: true) if list
     end
 
     private def child_step(declared : Declared, child : Schemas::NodeType, list : Bool) : Nil
@@ -161,6 +163,7 @@ module Ctt::Transforming
       attribute_type : Attributes::AttributeType?,
       value : JSON::Any?,
       auto : Bool,
+      implied : Bool = false,
     ) : Nil
       declaration = declared.declaration
       phase = declared.phase
@@ -180,7 +183,7 @@ module Ctt::Transforming
         sequence:       @steps.size,
         auto:           auto,
       }
-      @steps << step(attribute_type, declaration, fields)
+      @steps << (implied ? Extensions::ChildNodeStep.new(**fields) : step(attribute_type, declaration, fields))
     end
 
     private def step(type : Attributes::AttributeType?, declaration : Syntax::Declaration, fields) : Declarations::Step

@@ -11,3 +11,26 @@
           value: true
           rule:
             file: base.ctts
+- command: cttt inspect map ':root::outers'
+  expected:
+  - nodes:
+    - node: ""
+      names:
+      - name: outers
+        attachments:
+        - attachment:
+            node: SetByBase
+          history:
+          - standing: true
+            action: add
+            result: applied
+            rule:
+              file: base.ctts
+        - attachment:
+            node: Untouched
+          history:
+          - standing: true
+            action: add
+            result: applied
+            rule:
+              file: base.ctts

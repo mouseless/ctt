@@ -1,7 +1,7 @@
 - command: cttt inspect source 'Customer/Name' --id
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "Customer/Name"
     id: true
     misses: false
@@ -13,7 +13,7 @@
 - command: cttt inspect source 'Customer/Nope' --id
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "Customer/Nope"
     id: true
     misses: false
@@ -22,7 +22,7 @@
 - command: cttt inspect source 'Customer > child' --id
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "Customer > child"
     id: true
     misses: false
@@ -31,7 +31,7 @@
 - command: cttt inspect source 'Customer/held::id' --id
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "Customer/held::id"
     id: true
     misses: false
@@ -40,7 +40,7 @@
 - command: cttt inspect source 'lower'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "lower"
     id: false
     misses: false

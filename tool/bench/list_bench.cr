@@ -44,7 +44,7 @@ def measure(label : String, & : -> _) : Nil
 end
 
 def question(selector : String) : Ctt::Output::Question
-  Ctt::Output::Question.new(Ctt::Transforming::Result::PASS_SOURCE, selector)
+  Ctt::Output::Question.new(Ctt::Transforming::Result::RULE_KIND_SOURCE, selector)
 end
 
 {true, false}.each do |given|

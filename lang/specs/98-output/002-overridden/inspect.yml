@@ -1,7 +1,7 @@
 - command: cttt inspect source 'parent#derived'
   match: exact
   expected:
-  - target: source
+  - rule-kind: source
     selector: "parent#derived"
     id: false
     misses: false

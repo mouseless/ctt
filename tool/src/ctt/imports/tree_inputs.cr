@@ -18,12 +18,18 @@ module Ctt::Imports
       first = @inputs.find { |input, _| input.kind.tree? }
       raise MissingSchemaError.new(first[0].position, @name) if first && !schema
 
-      {schema, Trees::Tree.empty}
+      {schema, Trees::Tree.empty(@name)}
+    end
+
+    private def treeless(schema : Schemas::Schema?) : Trees::Tree
+      return Trees::Tree.empty(@name) unless schema && @name.rooted_without_tree?
+
+      Trees::Tree.from_json(JSON::Any.new({} of String => JSON::Any), schema, @name)
     end
 
     private def tree(schema : Schemas::Schema?) : Trees::Tree
       trees = @inputs.select { |input, _| input.kind.tree? }
-      return Trees::Tree.empty if trees.empty?
+      return treeless(schema) if trees.empty?
 
       schema || raise MissingSchemaError.new(trees.first[0].position, @name)
       errors = [] of Error
@@ -46,7 +52,7 @@ module Ctt::Imports
       end
 
       Errors.fail(files_first(errors))
-      return Trees::Tree.empty if read.empty?
+      return Trees::Tree.empty(@name) if read.empty?
 
       first = read.first[0].shown
       merged = read.first[1]
@@ -57,7 +63,7 @@ module Ctt::Imports
       Errors.fail(errors)
 
       tree = begin
-        Trees::Tree.from_json(merged, schema).tap(&.source=(first.to_s))
+        Trees::Tree.from_json(merged, schema, @name).tap(&.source=(first.to_s))
       rescue error : ArgumentError
         raise Diagnostics::TreeError.new(first.to_s, error.message.to_s)
       end

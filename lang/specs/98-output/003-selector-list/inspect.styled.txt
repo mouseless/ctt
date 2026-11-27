@@ -1,18 +1,25 @@
 $ cttt inspect source 'parent#second'
 [light-blue]parent Second[/]
 [red]-[/] [magenta]marked[/]
-    [gray bold]M±B+0010[/] [red]---[/] [green]none[/] parent#second → [gray link]main.ctts:24:3[/]
-    [gray strike]M±B+0000 +++ parent#first, parent#second → [/][gray strike link]main.ctts:22:3[/]
+    [gray bold]M±B+0010[/] [red]---[/] [green]none[/] parent#second → [gray link]main.ctts:31:3[/]
+    [gray strike]M±B+0000 +++ parent#first, parent#second → [/][gray strike link]main.ctts:29:3[/]
                  [cyan bold]i[/] [gray italic]first and second are marked[/]
 
 $ cttt inspect source 'parent#third::marked' --misses
 [light-blue]parent Third[/]
 [green]+[/] [magenta]marked[/]
-    [gray bold]M±B+0010[/] [gray]...[/] parent#second → [gray link]main.ctts:24:3[/]
+    [gray bold]M±B+0010[/] [gray]...[/] parent#second → [gray link]main.ctts:31:3[/]
                  [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#second[/][gray italic] but it is [/][gray bold italic]#third[/]
-    [gray bold]M±B+0000[/] [green]+++[/] parent#third → [gray link]main.ctts:26:3[/]
-    [gray bold]M±B+0000[/] [gray]...[/] parent#first[gray], parent#second[/] → [gray link]main.ctts:22:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] parent#third → [gray link]main.ctts:33:3[/]
+    [gray bold]M±B+0000[/] [gray]...[/] parent#first[gray], parent#second[/] → [gray link]main.ctts:29:3[/]
                  [cyan bold]i[/] [gray italic]first and second are marked[/]
                  [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#first[/][gray italic] but it is [/][gray bold italic]#third[/]
              [gray]...[/] [gray]parent#first, [/]parent#second
                  [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#second[/][gray italic] but it is [/][gray bold italic]#third[/]
+
+$ cttt inspect map 'page#second::columns'
+[light-blue]::pages > page#second::columns[/]
+ [gray]╰┄[/] [gray italic]parent Second[/]
+[green]+[/] [magenta]parent First[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [gray]page#first, [/]page#second → [gray link]main.ctts:40:3[/]
+                 [cyan bold]i[/] [gray italic]both pages show the first parent[/]

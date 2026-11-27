@@ -12,10 +12,19 @@ parent Plain
 - rank
     (no rule gives 'rank')
 
-$ cttt inspect source 'main.ctts:35:3' --misses
-main.ctts:35:3
+$ cttt inspect source 'main.ctts:41:3' --misses
+main.ctts:41:3
   (reaches no node: the tree has no third; other causes may apply)
 
-$ cttt inspect source 'main.ctts:36:3' --misses
-main.ctts:36:3
+$ cttt inspect source 'main.ctts:42:3' --misses
+main.ctts:42:3
   (reaches no node: no node in the tree has 'note'; other causes may apply)
+
+$ cttt inspect map 'page#missing'
+page#missing
+  (nothing matches)
+
+$ cttt inspect map 'page::nope'
+::pages > page#plain::nope
+ L.. parent Plain
+    (page has no 'nope')

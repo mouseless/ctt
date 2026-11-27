@@ -1,0 +1,31 @@
+/* CASE: A heading past 80 columns keeps two steps each end. */
+
+@source schema {
+  parents: parent*;
+
+  parent { id: string; }
+}
+
+@target schema {
+  pages: page*;
+
+  page { sections: section*; }
+  section { groups: group*; }
+  group { columns: column*; }
+  column { cells: cell*; }
+  cell;
+}
+
+@source tree {
+  "parents": [
+    { "id": "OrderLineHistory" }
+  ]
+}
+
+@map {
+  :root { pages: select(parent); }
+  page { sections: select(:root parent); }
+  section { groups: select(:root parent); }
+  group { columns: select(:root parent); }
+  column { cells: select(:root parent); }
+}

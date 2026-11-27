@@ -9,5 +9,5 @@ module Ctt::Rules
   end
 
   sheet_error NoHitError, selectors : String, rule_at : Position? = nil, message: "'#{selectors}' hits no node",
-    hint: Output::Question.new(Transforming::Result::PASS_SOURCE, (rule_at || position).to_s, misses: true)
+    hint: Output::Question.new(Transforming::Result::RULE_KIND_SOURCE, (rule_at || position).to_s, misses: true)
 end
