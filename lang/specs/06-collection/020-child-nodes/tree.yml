@@ -6,6 +6,13 @@ expected:
       children:
       - first: block
       - second: block
+    - id: Mixed
+      children:
+      - first: block
+      - {}
+      - id: keyed
+      - {}
+      - second: block
     - id: Added
       children:
       - first: tree

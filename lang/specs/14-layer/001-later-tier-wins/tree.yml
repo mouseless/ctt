@@ -8,3 +8,9 @@ expected:
     - id: Derived
       flag: false
       children: []
+  target:
+    outers:
+    - inners: []
+      flag: true
+    - inners: []
+      flag: false

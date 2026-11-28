@@ -17,9 +17,16 @@
     asked: hit?;
     emptied: hit*;
     restored: hit*;
+    kept: spot?;
+    cleared: spot?;
+    dropped: spot?;
+    cancelled: hit?;
+    spare: spare?;
   }
 
   hit;
+  spot { at: string?; }
+  spare { size: 1; }   /* a default */
 }
 
 @source tree {
@@ -45,4 +52,23 @@
   outer { emptied: empty; }    /* drops every attachment */
   outer { restored: none; }    /* removes the list; auto gives it back empty */
   outer { restored: auto; }
+
+  outer {
+    kept: select(:root > parent#given);
+    cleared: select(:root > parent#given);
+    dropped: select(:root > parent#given);
+  }
+
+  outer { cleared: empty; }   /* a single attribute left with no attachment */
+  outer { dropped: none; }    /* or with none */
+
+  outer { cancelled: auto; }
+  outer { cancelled: none; }   /* cancels the ask: no error */
+}
+
+@target {
+  outer { kept: auto; cleared: auto; dropped: auto; }   /* each built, on Given or no source */
+  spot#given { at: "given"; }                           /* only the one on Given */
+
+  outer { spare: auto; }   /* no attachment: built with its defaults */
 }

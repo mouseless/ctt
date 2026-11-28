@@ -30,6 +30,28 @@ module Ctt
     getter errors : Array(Error)
     getter warnings : Array(Diagnostics::Diagnostic)
 
+    def diagnostics : Array(Diagnostics::Diagnostic)
+      Errors.by_line(errors.map(&.diagnostic), warnings)
+    end
+
+    def self.by_line(
+      errors : Array(Diagnostics::Diagnostic),
+      warnings : Array(Diagnostics::Diagnostic),
+    ) : Array(Diagnostics::Diagnostic)
+      pending = warnings
+      merged = [] of Diagnostics::Diagnostic
+      errors.each do |error|
+        before, pending = pending.partition { |warning| warning.file == error.file && place(warning) < place(error) }
+        merged.concat(before) << error
+      end
+
+      merged + pending
+    end
+
+    private def self.place(diagnostic : Diagnostics::Diagnostic) : {Int32, Int32}
+      {diagnostic.line || 0, diagnostic.column || 0}
+    end
+
     def self.fail(
       errors : Array(Error),
       warnings = [] of Diagnostics::Diagnostic,

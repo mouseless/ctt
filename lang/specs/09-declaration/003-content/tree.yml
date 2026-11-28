@@ -7,11 +7,15 @@ expected:
       note: sold
       left: both
       right: both
+      cleared: ""
+      aliases: []
       texts:
         n: z
         e: f
         f: t
         i: y
+        j: ""
+        l: r
       tags:
       - id: new
         label: l

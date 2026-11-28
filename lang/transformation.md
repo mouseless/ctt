@@ -2,7 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet: target rules giving a node type, and `content`.
+> Not built yet: target rules giving a node type, `content`, and `attr()` and
+> `select()` reading what only the source declares.
 
 A run transforms in two passes. First the source rules build the source tree,
 to the end; then map and target rules build the target tree depth first, over a
@@ -132,7 +133,9 @@ attachments and on a required, concrete node type; an optional node type, a
 
 ### A primitive
 
-Never built: target rules configure it, once the node's children are done.
+Never built: target rules configure it, once the node's children are done, and
+never given an attachment: a map rule on it is a
+[build error](errors.md#value-in-map).
 
 ```css
 @target schema {

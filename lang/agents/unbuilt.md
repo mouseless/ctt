@@ -2,11 +2,11 @@
 
 What isn't built yet; `cttt help language` has what is. Each part fails with
 `not-supported`, but `@export target` warns and is skipped, unchecked past its
-first unbuilt part, and of target rules only values and `auto` run. Don't plan a
-sheet that must run today around any of it. No sample below, fenced as `cttl
-unbuilt`, runs today. A task needing an unbuilt part still writes it, commented
-out under a `// waits for: ...` line, as `cttt help examples` does; what's built
-stays live.
+first unbuilt part, and of target rules only values and `auto` run, `attr()` and
+`select()` reading only what the target declares. Don't plan a sheet that must
+run today around any of it. No sample below, fenced as `cttl unbuilt`, runs
+today. A task needing an unbuilt part still writes it, commented out under a `//
+waits for: ...` line, as `cttt help examples` does; what's built stays live.
 
 ## Names and schema
 

@@ -207,12 +207,13 @@ data-table--column   /* -- separates: column, nested in data-table */
 
 A `\` makes the next character part of a name, as in CSS, and backticks write
 one exactly as the tree does, never a keyword, as Kotlin and Swift escape
-theirs:
+theirs, a backtick in it doubled, as MySQL writes one:
 
 ```css
 order\.line   /* a dot inside a name */
 \.hidden      /* an escape may start one */
 `List<T>`     /* exactly, symbols and case kept */
+`a``b`        /* the name a`b */
 ```
 
 A word is a keyword only where the grammar expects one, so it needs backticks

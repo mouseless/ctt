@@ -40,15 +40,33 @@ module Ctt
         fail(errors.join('\n') { |error| Output::DiagnosticText.new(error.diagnostic, paint).to_s })
       end
 
+      def failed(failure : Errors) : Int32
+        warnings = failure.warnings.map { |warning| shown(warning) }
+        diagnostics = Errors.by_line(failure.errors.map(&.diagnostic), warnings)
+        if document = @document
+          diagnostics.each { |diagnostic| document.diagnostic(diagnostic) }
+
+          return finish(document, EXIT_BUILD_ERROR)
+        end
+
+        paint = paint(@errors)
+
+        fail(diagnostics.join('\n') { |diagnostic| Output::DiagnosticText.new(diagnostic, paint).to_s })
+      end
+
       def report(warnings : Array(Diagnostics::Diagnostic)) : Bool
         warnings.each do |warning|
-          shown = @options.prod? ? warning.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_ERROR) : warning
+          shown = shown(warning)
           next @document.try(&.diagnostic(shown)) if @document
 
           @errors.puts Output::DiagnosticText.new(shown, paint(@errors))
         end
 
         !@options.prod? || warnings.empty?
+      end
+
+      private def shown(warning : Diagnostics::Diagnostic) : Diagnostics::Diagnostic
+        @options.prod? ? warning.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_ERROR) : warning
       end
 
       def timings(stages : Hash(String, Time::Span)) : Nil

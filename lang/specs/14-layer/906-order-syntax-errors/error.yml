@@ -47,3 +47,7 @@ expected:
   file: main.ctts
   line: 15
   message: "'!optional' goes on at-rules and rules"
+- code: syntax-error
+  file: main.ctts
+  line: 16
+  message: "expected ';', found ','"

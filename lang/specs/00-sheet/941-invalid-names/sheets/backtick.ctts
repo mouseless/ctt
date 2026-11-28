@@ -1,0 +1,3 @@
+@source {
+  parent#`abc { flag: true; }   /* a backtick left open */
+}

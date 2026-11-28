@@ -3,7 +3,7 @@
 > [!WARNING]
 >
 > Not built yet: target rules giving a node type, `content` and `::x` ending a
-> selector.
+> selector, and `attr()` and `select()` reading what only the source declares.
 
 Map rules give the target tree attachments, each attached to its
 [anchor](#map-rules), and target rules build what each holds and transform it,
@@ -95,11 +95,11 @@ Only a map rule fills an attribute with nodes that exist already; a target rule
 builds its child nodes, and giving it found ones
 [fails](errors.md#fill-outside-map).
 
-Rules filling one attribute merge as any [list](collection.md#values) does, a
-source reached twice getting one attachment. A single attribute takes one
-attachment: a later rule's replaces an earlier one's, as a later value does.
-`page-title { actions: ... }` fills every attachment, and `::actions(:method) {
-content: ... }` fills some.
+A map rule writes nothing: it gives target rules what to loop over, so rules
+filling one attribute add their attachments, a source reached twice getting one.
+A single attribute takes one attachment: a later rule's replaces an earlier
+one's, as a later value does. `page-title { actions: ... }` fills every
+attachment, and `::actions(:method) { content: ... }` fills some.
 
 A map rule also takes `auto`, `empty` and `none`, as a source rule does
 ([Declaration](declaration.md#auto-none-and-empty)), its value an attachment.
@@ -108,6 +108,13 @@ unless a later `none` cancels it.
 
 `empty` drops every attachment, a single attribute left with none, and `none`
 removes the attribute. Any other literal [fails](errors.md#value-in-map).
+
+> [!NOTE]
+>
+> Of values, a map rule fills only a list or a hash, which nothing else gives
+> items; one on a single value, a primitive or `json`, is a
+> [build error](errors.md#value-in-map), as a target rule fills it from its
+> node's own source.
 
 ### Values
 
@@ -118,9 +125,9 @@ its source, and empty until a target rule fills it, with [`auto`](#auto) or
 [`content()`](function.md#content).
 
 A value's attachment still empty when the run ends is an
-[error](errors.md#required-missing). In a target hash, attachments giving one
-key merge, as a [hash](collection.md#hash)'s entries do; a list keeps one item
-per attachment:
+[error](errors.md#required-missing). In a target hash, a value keys by itself,
+an entry by its key, `auto` implied, and attachments giving one key merge, as a
+[hash](collection.md#hash)'s entries do; a list keeps one item per attachment:
 
 ```css
 @source {
@@ -182,7 +189,8 @@ gives one, on a list's attachments
 | a node type   | a node     | builds the node                              |
 | a node type   | an entry   | builds the node, keyed by the entry's key,   |
 |               |            | `key(content())`                             |
-| a value       | a value of | `content()`                                  |
+| a node type   | a value    | builds the node, the value unplaced          |
+| a value       | a value of | `content()`, keyed by itself in a hash       |
 |               | its type   |                                              |
 | a value       | anything   | nothing                                      |
 |               | else       |                                              |

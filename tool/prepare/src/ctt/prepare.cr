@@ -12,6 +12,7 @@ module Ctt
 
   class Prepare
     @errors = [] of Error
+    @load_warnings = [] of Diagnostics::Diagnostic
     @started : Time::Instant
     @bundle : Sheets::Bundle
     @settings : Config::Settings
@@ -28,7 +29,7 @@ module Ctt
     def execute : Prepared
       source = load_tree(Trees::TreeName::Source.new, @settings.source_id)
       target = load_tree(Trees::TreeName::Target.new, @settings.target_id)
-      Errors.fail(@errors)
+      Errors.fail(files_first(@errors))
       source_schema, source_tree = source.not_nil!
       target_schema, target_tree = target.not_nil!
       exports = Exports::ExportEntry.all(@bundle.exports, @settings.out_dir)
@@ -40,6 +41,7 @@ module Ctt
         configured,
       )
       program = compiler.compile
+      program.warnings[0, 0] = @load_warnings
       @project.timings[Project::STAGE_PARSE] = @bundle.parse_time
       @project.timings[Project::STAGE_PREPARE] = Time.instant - @started - @bundle.parse_time
       Errors.fail(@settings.errors + compiler.errors, program.warnings)
@@ -49,7 +51,7 @@ module Ctt
 
     private def load_tree(name : Trees::TreeName, id : String) : {Schemas::Schema, Trees::Tree}?
       inputs = Imports::TreeInputs.new(name, @bundle.inputs(name), @base, @project.libs, id)
-      inputs.load(@with_tree)
+      inputs.load(@with_tree).tap { @load_warnings.concat(inputs.warnings) }
     rescue error : Error
       @errors << error
 
@@ -58,6 +60,18 @@ module Ctt
       @errors.concat(failure.errors)
 
       nil
+    end
+
+    private def files_first(errors : Array(Error)) : Array(Error)
+      sheets = @bundle.sheets_read
+      ranked = errors.each_with_index.to_a.sort_by! do |error, index|
+        diagnostic = error.diagnostic
+        sheet = sheets.index(diagnostic.file) || next({0, 0, 0, 0, index})
+
+        {1, sheet, diagnostic.line || 0, diagnostic.column || 0, index}
+      end
+
+      ranked.map(&.[0])
     end
 
     private def configured : Hash(String, Syntax::CustomAttribute)

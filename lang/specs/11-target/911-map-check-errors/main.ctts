@@ -4,6 +4,9 @@
 @import target schema "../../target.schema.json";
 
 @map {
-  outer { flag: select(parent); }   /* nodes for a boolean */
-  outer { flag: true; }             /* a literal, which only a target rule gives */
+  outer { flag: select(parent); }   /* a boolean: only a target rule fills it */
+  outer { flag: auto; }             /* whatever it's given */
+  outer { inners: inner; }          /* a literal, which only a target rule gives */
+  outer { inners: remove("x"); }    /* and so is what remove() takes out */
+  outer { inners: first(select(> child)); }   /* nodes a call gives: fine */
 }

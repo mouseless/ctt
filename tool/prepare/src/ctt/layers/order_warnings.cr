@@ -1,10 +1,16 @@
 module Ctt::Layers
   class OrderWarnings
-    CODE    = "reads-later"
-    VERBS   = {Attributes::AttributeType::Mark => "marks", Attributes::AttributeType::NodeType => "builds"}
+    CODE  = "reads-later"
+    VERBS = {
+      Attributes::AttributeType::Mark     => "marks",
+      Attributes::AttributeType::NodeType => "builds",
+      Attributes::AttributeType::Ref      => "builds",
+    }
     EDITS   = "edits"
     SETS    = "sets"
     UNMARKS = "unmarks"
+
+    PSEUDO_NODE = "::"
 
     record Read,
       position : Position,
@@ -18,7 +24,10 @@ module Ctt::Layers
     def self.attribute_reads(rule : Syntax::Rule) : Array(Read)
       found = [] of Read
       rule.selectors.each do |selector|
-        selector.compounds.each do |compound|
+        selector.compounds.each_with_index do |compound, at|
+          if !rule.block && (part = compound.pseudo_node) && at < selector.compounds.size - 1
+            found << Read.new(part.position, "#{PSEUDO_NODE}#{part.name}", part.name.naming.id, compound_types(compound))
+          end
           types = nil
           typed = false
           compound.simple_selectors.each do |simple_selector|
@@ -112,7 +121,9 @@ module Ctt::Layers
       at : Selectors::SimpleSelector,
       path : String,
     ) : Array(Read)
-      simple_selector.simple_selectors.flat_map { |inner| reads(inner, at, "#{path}#{simple_selector.name}.") }
+      own = Read.new(at.position, "#{path}#{simple_selector.name}", simple_selector.id)
+
+      [own] + simple_selector.simple_selectors.flat_map { |inner| reads(inner, at, "#{path}#{simple_selector.name}.") }
     end
 
     private def self.reads(

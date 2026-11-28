@@ -1,8 +1,17 @@
 expected:
+- code: invalid-json
+  file: bare.json
+  line: 1
+  column: 17
+  message: "unexpected character 'i'"
+- code: invalid-json
+  file: cut.json
+  line: 2
+  message: "unexpected end of file"
 - code: syntax-error
-  line: 10
+  line: 11
   column: 28
   message: "number '99999999999999999999999' is out of range"
 - code: invalid-json
-  line: 17
+  line: 18
   message: "unexpected token ']'"

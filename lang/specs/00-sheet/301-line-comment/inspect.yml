@@ -37,6 +37,19 @@
           value: true
           rule:
             reason: "consecutive lines make one reason"
+- command: cttt inspect source 'parent#spaced'
+  expected:
+  - nodes:
+    - node: Spaced
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            reason: the reason
 - command: cttt inspect source 'parent#replaced'
   expected:
   - nodes:
@@ -111,10 +124,25 @@
             node: Joined/Child
           rule:
             reason: "consecutive lines make one reason"
+- command: cttt inspect map 'outer#spaced::inners'
+  expected:
+  - nodes:
+    - attachment:
+        node: Spaced
+      names:
+      - name: inners
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Spaced/Child
+          rule:
+            reason: the reason
 - command: cttt inspect map 'outer#replaced::inners'
   expected:
   - nodes:
-    - node: x77e93bd4310285f2
+    - node: xcc59fd04ba60a0c2
       attachment:
         node: Replaced
       names:
@@ -130,7 +158,7 @@
 - command: cttt inspect map 'outer#ordered::inners'
   expected:
   - nodes:
-    - node: xcc59fd04ba60a0c2
+    - node: x7fdecb88f34ce5b0
       attachment:
         node: Ordered
       names:

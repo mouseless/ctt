@@ -1,6 +1,16 @@
 expected:
 - code: empty-block
   file: main.ctts
-  line: 13
+  line: 14
   severity: warning
   message: "'parent#ordr' has an empty block"
+- code: empty-block
+  file: main.ctts
+  line: 19
+  severity: warning
+  message: "'outer#ordr' has an empty block"
+- code: empty-block
+  file: main.ctts
+  line: 23
+  severity: warning
+  message: "'outer#ordr' has an empty block"

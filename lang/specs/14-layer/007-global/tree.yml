@@ -4,4 +4,5 @@ expected:
     parents:
     - id: Ends
       step: 12
+      inner: 1
       children: []

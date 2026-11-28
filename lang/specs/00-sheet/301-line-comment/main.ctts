@@ -20,6 +20,11 @@
   // make one reason
   parent#joined { flag: true; }
 
+  // a blank line parts it from
+
+  // the reason
+  parent#spaced { flag: true; }
+
   /* a block comment, replaced by the line comments below it */
   // the later comment
   // is the reason
@@ -43,6 +48,11 @@
   // consecutive lines
   // make one reason
   outer#joined { inners: select(> child); }
+
+  // a blank line parts it from
+
+  // the reason
+  outer#spaced { inners: select(> child); }
 
   /* a block comment, replaced by the line comments below it */
   // the later comment

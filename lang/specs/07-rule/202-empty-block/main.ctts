@@ -1,6 +1,7 @@
 /* CASE: A rule with an empty block warns, never hitting. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source tree {
   "parents": [
@@ -11,4 +12,13 @@
 @source {
   parent#order { flag: true; }
   parent#ordr {}   /* a typo, but it does nothing */
+}
+
+@map {
+  :root { outers: select(parent); }
+  outer#ordr {}   /* on the map too */
+}
+
+@target {
+  outer#ordr {}   /* and the target */
 }

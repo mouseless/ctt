@@ -12,6 +12,7 @@ module Ctt::Parsing
 
     def number_in_range(token : Token) : Token
       return token unless token.kind.number?
+      raise LeadingZeroError.new(token.position, token.text) if token.text.lchop('-').matches?(/\A0\d/)
       return token if token.text.includes?('.') || token.text.to_i64?
 
       raise NumberRangeError.new(token.position, token.text)

@@ -8,6 +8,8 @@
     unset: string?;
     left: string?;
     right: string?;
+    cleared: string?;
+    aliases: string*;
     texts: string#;
     tags: tag*;
     single: tag?;
@@ -23,6 +25,8 @@
   "parents": [
     {
       "id": "Parent",
+      "cleared": "old",
+      "aliases": ["a", "b"],
       "texts": {
         "k": "x",
         "m": "y",
@@ -30,7 +34,9 @@
         "e": "v",
         "f": "u",
         "g": "t",
-        "h": "x"
+        "h": "x",
+        "j": "s",
+        "l": "r"
       }
     }
   ]
@@ -45,7 +51,10 @@
   parent::texts > #k { content: "f" "t"; }          /* k onto f: f renewed where it stands */
   parent::texts > #d { content: "d" attr(unset); }  /* no value: d dropped */
   parent::texts > #g { content: none; }             /* none: g dropped too */
+  parent::texts > #j { content: empty; }            /* empty: j kept, its value emptied */
+  parent::texts > #l { content: auto; }             /* auto: l kept as it is */
   parent::left, parent::right { content: "both"; }  /* each place its own */
+  parent::cleared, parent::aliases { content: empty; }   /* empty clears each */
   parent > #e { content: "e" "f"; }                 /* an entry reached from its node */
   parent { --entry: "i" "y"; }
   parent::texts > #h { content: var(--entry); }     /* a custom attribute's entry */

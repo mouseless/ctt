@@ -277,8 +277,8 @@ fails every matcher.
   merged by ID, unless a keyed one renews it.
 - The target builds depth first, a node's rules before its children's whatever
   their order, its configure steps after them. Of target rules, values and
-  `auto` run; a node type given, `content` and `::x` ending a selector don't
-  yet.
+  `auto` run, `attr()` and `select()` reading only what the target declares; a
+  node type given, `content` and `::x` ending a selector don't yet.
 - `inspect map` answers for target nodes, each with its anchor; `--id` takes a
   source's ref ID and finds the nodes on it. A node with no source misses as
   `but it has no source`.

@@ -3,7 +3,7 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  parent { aliases: string*; single: child?; tags: tag*; }
+  parent { aliases: string*; single: child?; tags: tag*; texts: string#; }
   tag { text: string?; }
 }
 
@@ -17,4 +17,6 @@
   parent { tags: remove(select(child)); }
   parent { flag: append(true); }
   parent { aliases: append(1); }
+  parent { texts: append("x"); }   /* a hash isn't a list */
+  parent { texts: remove("x"); }
 }

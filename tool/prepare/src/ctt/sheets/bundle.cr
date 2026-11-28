@@ -28,6 +28,7 @@ module Ctt::Sheets
     getter exports = [] of Syntax::Export
     getter warnings = [] of Diagnostics::Diagnostic
     getter sheet_count = 0
+    getter sheets_read = [] of String
     getter parse_time = Time::Span.zero
 
     def initialize(@base : Path, @libs : Array(Path))
@@ -43,7 +44,9 @@ module Ctt::Sheets
       @sheet_count += 1
       text = File.read(path)
       started = Time.instant
-      sheet, errors = Parsing::Parser.new(text, path.shown_from(@base)).parse_all
+      shown = path.shown_from(@base)
+      @sheets_read << shown
+      sheet, errors = Parsing::Parser.new(text, shown).parse_all
       @errors.concat(errors)
       @warnings.concat(sheet.warnings)
       @parse_time += Time.instant - started

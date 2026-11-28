@@ -58,7 +58,7 @@ module Ctt::Transforming
       map = Output::Explainer.new(@target, @history, @history, kind: Syntax::RulesKind::Map)
       if at = question.location
         traced = traced_at(at, Syntax::RulesKind::Map)
-        walked = @target.root_node.try(&.descendants) || @target.nodes
+        walked = @target.root_node.try { |root| [root] + root.descendants } || @target.nodes
         reached = walked.select { |node| !node.removed? && traced.rule.reaches?(node) }
         return map.inspect_rule(question, traced, reached, limit, [] of Trees::Node) unless question.misses
 

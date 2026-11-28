@@ -1,0 +1,8 @@
+/* CASE: A target selector not built yet fails as not supported. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@target {
+  outer:parent { flag: true; }   /* short for :source-type(parent) */
+}

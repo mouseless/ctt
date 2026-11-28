@@ -203,6 +203,7 @@ module Ctt::Selectors
         next unless simple_selector.is_a?(Selectors::AttributeReader)
         id = simple_selector.is_a?(Selectors::AttributeSelector)
         name = simple_selector.name
+        next if source.readable?(source.root, name, id: id)
         next if source.node_types.each_value.any? { |node_type| source.readable?(node_type, name, id: id) }
 
         raise AnyNodeTypeAttributeError.new(
@@ -255,8 +256,9 @@ module Ctt::Selectors
         check_node_types(simple_selector.simple_selectors) if simple_selector.is_a?(Selectors::AttributeNodeSelector)
         next unless simple_selector.is_a?(Selectors::TypeSelector)
 
-        if simple_selector.pseudo? && @node_types.includes?(simple_selector.name)
-          raise SourceTypeOnSourceError.new(simple_selector.position, simple_selector.name)
+        if simple_selector.pseudo?
+          raise Diagnostics::NotSupportedError.new(simple_selector.position, ":#{simple_selector.name}") if read_source
+          raise SourceTypeOnSourceError.new(simple_selector.position, simple_selector.name) if @node_types.includes?(simple_selector.name)
         end
         next if @node_types.includes?(simple_selector.name)
 

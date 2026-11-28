@@ -43,6 +43,10 @@ module Ctt::Parsing
     message: "expected a name right after '#{marker}'"
   sheet_error NumberRangeError < Diagnostics::SyntaxError, number : String,
     message: "number '#{number}' is out of range"
+  sheet_error LeadingZeroError < Diagnostics::SyntaxError, number : String,
+    message: "number '#{number}' has a leading zero"
+  sheet_error EscapeError < Diagnostics::SyntaxError, escape : String,
+    message: "'\\#{escape}' is not an escape JSON has"
 
   abstract class ReservedLayerNameError < Diagnostics::SheetError
     CODE = "reserved-layer-name"

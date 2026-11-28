@@ -1,6 +1,7 @@
 match: exact
 expected:
   target:
+    front: {}
     pages:
     - header: {}
       mapped:

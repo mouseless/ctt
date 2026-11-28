@@ -1,7 +1,12 @@
-/* CASE: Each attachment builds a node on its source; lists wait. */
+/* CASE: Each attachment builds a node on its source, a single child on its parent's; lists wait. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
+
+@target schema {
+  outer { panel: panel?; }
+  panel { note: string?; }
+}
 
 @source tree {
   "parents": [
@@ -19,4 +24,9 @@
   :root {
     outers: select(parent);   /* an outer on each parent, auto implied */
   }
+}
+
+@target {
+  outer { panel: auto; }              /* built on its outer's source */
+  panel#first { note: "on First"; }   /* #x reads that source */
 }

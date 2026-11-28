@@ -20,7 +20,7 @@ module Ctt::Parsing
       property = custom ? cursor.advance : @parsers.token.attribute_name(@parsers.token.name)
 
       cursor.expect_assignment
-      return parse_node(property.text, property) if !custom && node_ahead?
+      return parse_node(property.text, property) if !custom && (node_ahead? || block_in_list?)
 
       values = parse_values
       order, default, optional = read_suffix
@@ -81,17 +81,45 @@ module Ctt::Parsing
       default.try { |marker| raise Diagnostics::NotSupportedError.new(marker, "!default") }
       return Syntax::Declaration.new(property, [block(parts)], at.position, order) if cursor.current.kind.left_brace?
 
-      cursor.end_statement
-      key = parts.find { |part| part.kind.text? || part.kind.call? }.not_nil!
-      others = parts - [key]
-      keyed = key.copy_with(args: others)
-      keyed = Syntax::Value.new(Syntax::ValueKind::Entry, key.text, key.position, [key] + others) if key.kind.call?
+      bare = bare_node(parts)
+      cursor.end_statement unless cursor.current.kind.comma?
 
-      Syntax::Declaration.new(property, [keyed], at.position, order)
+      Syntax::Declaration.new(property, [bare], at.position, order)
     end
 
     def parse_next_node : Syntax::Value
-      block(parse_parts)
+      parts = parse_parts
+      cursor.current.kind.left_brace? ? block(parts) : bare_node(parts)
+    end
+
+    def end_node_list : Nil
+      cursor.end_statement
+    end
+
+    private def bare_node(parts : Array(Syntax::Value)) : Syntax::Value
+      raise ExpectedError.new(cursor.current.position, "a node", cursor.describe(cursor.current)) if parts.empty?
+
+      key = parts.find { |part| part.kind.text? || part.kind.call? } || return parts.first
+      others = parts - [key]
+      return Syntax::Value.new(Syntax::ValueKind::Entry, key.text, key.position, [key] + others) if key.kind.call?
+
+      key.copy_with(args: others)
+    end
+
+    private def block_in_list? : Bool
+      offset = 0
+      depth = 0
+      listed = false
+      loop do
+        kind = cursor.peek(offset).kind
+        return false if depth == 0 && kind.in?(NODE_ENDS) || kind.end_of_file?
+        return true if depth == 0 && listed && kind.left_brace?
+
+        listed ||= depth == 0 && kind.comma?
+        depth += 1 if kind.left_paren?
+        depth -= 1 if kind.right_paren?
+        offset += 1
+      end
     end
 
     private def parse_parts : Array(Syntax::Value)

@@ -1,0 +1,4 @@
+expected:
+- code: too-many-values
+  line: 20
+  message: "'value()' takes one value, not 2, on parent 'Two'"

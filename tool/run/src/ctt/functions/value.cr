@@ -5,6 +5,7 @@ module Ctt::Functions
       return result if result.error
 
       result.entry.try { |entry| return Result.new(entry[1]) }
+      Functions.more_than_one(call, result, context).try { |error| return Result.new(error: error) }
 
       Result.new(nodes: result.nodes)
     end

@@ -166,8 +166,8 @@ A ref ID joins the IDs of a node's ancestors and its own with `/`:
 > [!NOTE]
 >
 > A `.` in an ID needs nothing, `Baked/Orm/IEntityContext<Baked.Orm.Parent>`,
-> while an ID holding a `/` goes in backticks, never escaped:
-> `` Routes/`parents/[id]` `` is route `parents/[id]` of `Routes`.
+> while an ID holding a `/` goes in backticks, never escaped, a backtick in it
+> doubled: `` Routes/`parents/[id]` `` is route `parents/[id]` of `Routes`.
 
 The language builds ref IDs for its own use: rules can't read or match one, and
 one is never exported, except as the value of an exported ref or relation.

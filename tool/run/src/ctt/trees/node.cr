@@ -3,6 +3,7 @@ module Ctt::Trees
     @numbers = {} of String => Int32
     @counts = {} of String => {Array(JSON::Any), Hash(JSON::Any, Int32)}
     @attachments : Hash(String, Array(Attachment))? = nil
+    @detached : Set(String)? = nil
 
     getter blocks = [] of Position
     getter custom = {} of String => JSON::Any
@@ -22,6 +23,7 @@ module Ctt::Trees
       attribute : String, given : Array(Attachment),
       replace : Bool = false,
     ) : Nil
+      @detached.try(&.delete(attribute))
       attachments = @attachments ||= {} of String => Array(Attachment)
       attachments.delete(attribute) if replace
       (attachments[attribute] ||= [] of Attachment).concat(given).uniq!
@@ -29,6 +31,11 @@ module Ctt::Trees
 
     def detach(attribute : String) : Nil
       @attachments.try(&.delete(attribute))
+      (@detached ||= Set(String).new) << attribute
+    end
+
+    def detached?(attribute : String) : Bool
+      @detached.try(&.includes?(attribute)) || false
     end
 
     def items(attribute : String) : Array(Node)

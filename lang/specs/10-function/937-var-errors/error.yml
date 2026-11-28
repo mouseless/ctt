@@ -5,3 +5,6 @@ expected:
 - code: type-mismatch
   line: 11
   message: "'--owner' takes values, not a parent"
+- code: type-mismatch
+  line: 12
+  message: "'--kids' takes values, not a child"

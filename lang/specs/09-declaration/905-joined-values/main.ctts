@@ -1,4 +1,4 @@
-/* CASE: Text takes double quotes, calls are prefix, numbers plain, in range. */
+/* CASE: Text takes double quotes and JSON's escapes, calls are prefix, numbers plain, in range. */
 
 @import source schema "../../source.schema.json";
 
@@ -7,6 +7,8 @@
     name: string?;
     rank: number?;
     big: 99999999999999999999?;   /* a default out of range */
+    zero: 01?;                     /* a leading zero, as JSON has none */
+    power: 1e3?;                   /* no exponent */
   }
 }
 
@@ -15,5 +17,9 @@
   parent { rank: 1e3; }                    /* no exponent */
   parent { rank: 99999999999999999999; }   /* out of range */
   parent[rank=99999999999999999999] { name: "x"; }   /* in a selector too */
+  parent { rank: 007; }                    /* a leading zero */
+  parent { name: "\q"; }                   /* no such escape */
+  parent { name: "\u00"; }                 /* four hex digits */
+  parent { name: "\ud83d"; }               /* half a pair */
   parent { name: 'orders'; }               /* single quotes */
 }

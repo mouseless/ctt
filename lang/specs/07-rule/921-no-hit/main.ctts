@@ -15,6 +15,12 @@
   }
 }
 
+@target schema {
+  built: outer*;
+  outer { label: string?; hits: hit*; }
+  hit;
+}
+
 @source tree {
   "parents": [
     { "id": "Hit" },
@@ -44,4 +50,15 @@
   parent#x, parent#y {   /* one error, at the rule */
     label: "x";
   }
+}
+
+@map {
+  :root { built: select(parent); }
+
+  outer#missing { hits: select(:root > parent); }          /* no outer on a missing parent */
+  outer#hit, outer#hti { hits: select(:root > parent); }   /* hti misspells hit */
+}
+
+@target {
+  outer#missing { label: "missing"; }   /* nor on the target */
 }

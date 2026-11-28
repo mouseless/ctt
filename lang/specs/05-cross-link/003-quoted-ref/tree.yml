@@ -11,10 +11,16 @@ expected:
       pointer: '`parents/[id]`'
       toSlashed: true
     - id: Unquoted
+    - id: a/b`c
+    - id: ToTicked
+      pointer: '`a/b``c`'
+      toTicked: true
   target:
     built:
     - {}
     - {}
-    - toDottedBy: [{}, {}, {}, {}, {}]
-    - toSlashedBy: [{}, {}, {}, {}, {}]
+    - toDottedBy: [{}, {}, {}, {}, {}, {}, {}]
+    - toSlashedBy: [{}, {}, {}, {}, {}, {}, {}]
+    - {}
+    - {}
     - {}

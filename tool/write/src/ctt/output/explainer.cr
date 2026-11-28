@@ -57,7 +57,7 @@ module Ctt::Output
     end
 
     private def attached(node : Trees::Node) : Array(Transforming::HistoryLine)
-      @history.entries(node).select(&.attached)
+      @history.entries(node).select { |entry| entry.mapped || entry.attached }
     end
 
     private def map_answer(
@@ -74,18 +74,21 @@ module Ctt::Output
       end
 
       held = node.attachments(attribute.key) || [] of Trees::Attachment
-      lines = entries.each_with_index.to_a.group_by { |entry, _| entry.attached.not_nil! }.flat_map do |source, group|
+      ranked = entries.each_with_index.to_a
+      attaching, keywords = ranked.partition { |entry, _| entry.attached }
+      lines = attaching.group_by { |entry, _| entry.attached.not_nil! }.flat_map do |source, group|
         group.reverse.map_with_index do |(entry, at), index|
           {entry.copy_with(standing: index == 0 && held.includes?(source) != entry.action.remove?).as(Line), at}
         end
       end
+      lines += keywords.map { |entry, at| {entry.copy_with(standing: at == ranked.size - 1).as(Line), at} }
 
       newest = lines.sort_by! { |line, at| {-rank(line), at} }.map(&.[0])
-      return NameAnswer.new(name.naming.kebab, has?(node, name), nil, newest) unless misses
+      return NameAnswer.new(name.naming.kebab, !held.empty?, nil, newest) unless misses
 
       rules, missed = misses_of(node, name)
 
-      NameAnswer.new(name.naming.kebab, has?(node, name), rules, merged(newest, missed))
+      NameAnswer.new(name.naming.kebab, !held.empty?, rules, merged(newest, missed))
     end
 
     private def entry_answer(entry : Trees::Attachment, misses : Bool) : NameAnswer
@@ -208,7 +211,7 @@ module Ctt::Output
       explained : Bool,
     ) : NameAnswer
       entries = @history.entries(node).select { |entry| entry.subject.naming.same?(name) }
-      found = @kind.map? ? map_answer(node, name, entries.select(&.attached), false) : answer(node, name, entries, false)
+      found = @kind.map? ? map_answer(node, name, entries.select { |entry| entry.mapped || entry.attached }, false) : answer(node, name, entries, false)
       found = found.copy_with(lines: [] of Line) unless entries.any? { |entry| entry.rule == traced.rule }
       return found unless explained
 

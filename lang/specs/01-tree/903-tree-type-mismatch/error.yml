@@ -4,6 +4,10 @@ expected:
   line: null
   message: "'flag' takes a boolean, not a number"
 - code: type-mismatch
+  file: target.json
+  line: null
+  message: "'flag' takes a boolean, not a number"
+- code: type-mismatch
   file: main.ctts
   line: 6
   message: "'flag' takes a boolean, not a string"
@@ -67,10 +71,6 @@ expected:
   file: main.ctts
   line: 6
   message: "'texts' takes a string, not null"
-- code: type-mismatch
-  file: target.json
-  line: null
-  message: "'flag' takes a boolean, not a number"
 - code: type-mismatch
   file: main.ctts
   line: 21

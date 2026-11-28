@@ -32,6 +32,10 @@ module Ctt::Transforming
       @unfilled[{node, attribute_key, place}] ||= at
     end
 
+    def fill_again(node : Trees::Node, attribute_key : String) : Nil
+      @unfilled.reject! { |(on, key, _), _| on == node && key == attribute_key }
+    end
+
     def each_unfilled(& : Trees::Node, String, Int32, Position ->) : Nil
       @unfilled.each { |(node, attribute_key, place), at| yield node, attribute_key, place, at }
     end

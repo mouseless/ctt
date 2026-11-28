@@ -1,0 +1,9 @@
+/* CASE: A type left out of its parentheses fails. */
+
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent { marked: mark()?; }
+}

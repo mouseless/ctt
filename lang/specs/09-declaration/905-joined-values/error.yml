@@ -3,17 +3,35 @@ expected:
   line: 9
   message: "number '99999999999999999999' is out of range"
 - code: syntax-error
-  line: 14
-  message: "calls are prefix: write 'title(…)'"
+  line: 10
+  message: "number '01' has a leading zero"
 - code: syntax-error
-  line: 15
+  line: 11
   message: "expected ';', found 'e3'"
 - code: syntax-error
   line: 16
-  message: "number '99999999999999999999' is out of range"
+  message: "calls are prefix: write 'title(…)'"
 - code: syntax-error
   line: 17
-  message: "number '99999999999999999999' is out of range"
-- code: unexpected-character
+  message: "expected ';', found 'e3'"
+- code: syntax-error
   line: 18
+  message: "number '99999999999999999999' is out of range"
+- code: syntax-error
+  line: 19
+  message: "number '99999999999999999999' is out of range"
+- code: syntax-error
+  line: 20
+  message: "number '007' has a leading zero"
+- code: syntax-error
+  line: 21
+  message: "'\\q' is not an escape JSON has"
+- code: syntax-error
+  line: 22
+  message: "'\\u00' is not an escape JSON has"
+- code: syntax-error
+  line: 23
+  message: "'\\ud83d' is not an escape JSON has"
+- code: unexpected-character
+  line: 24
   message: "unexpected character '''"

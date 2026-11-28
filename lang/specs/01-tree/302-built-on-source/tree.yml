@@ -10,4 +10,7 @@ expected:
   target:
     outers:
     - inners: []
+      panel:
+        note: on First
     - inners: []
+      panel: {}

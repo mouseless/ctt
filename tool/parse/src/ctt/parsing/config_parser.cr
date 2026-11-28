@@ -21,6 +21,7 @@ module Ctt::Parsing
       name = @parsers.token.name
       cursor.expect_assignment
       value = parse_value
+      refuse_default
       cursor.end_statement
 
       Syntax::Setting.new(name.text, name.position, value)
@@ -30,14 +31,17 @@ module Ctt::Parsing
       name = cursor.advance
       cursor.expect_assignment
       values = @parsers.declaration.parse_custom_values
-      current = cursor.current
-      if current.kind.order? && current.text.strip == OrderSyntax::KEYWORD_DEFAULT
-        raise Diagnostics::NotSupportedError.new(current.position, "!#{OrderSyntax::KEYWORD_DEFAULT}")
-      end
-
+      refuse_default
       cursor.end_statement
 
       Syntax::CustomAttribute.new(name.text, name.position, values)
+    end
+
+    private def refuse_default : Nil
+      current = cursor.current
+      return unless current.kind.order? && current.text.strip == OrderSyntax::KEYWORD_DEFAULT
+
+      raise Diagnostics::NotSupportedError.new(current.position, "!#{OrderSyntax::KEYWORD_DEFAULT}")
     end
 
     private def parse_value : Syntax::SettingValue

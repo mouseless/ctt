@@ -148,7 +148,7 @@ module Ctt::Parsing
           if token.kind.text?
             token.text.inspect(io)
           elsif token.exact
-            io << '`' << token.text << '`'
+            io << '`' << token.text.gsub('`', "``") << '`'
           elsif token.kind.name?
             escaped(io, token.text)
           else

@@ -11,5 +11,7 @@ expected:
       inners:
       - id: Kept
       - {}
+      head: {}
     - inners:
       - {}
+      head: {}

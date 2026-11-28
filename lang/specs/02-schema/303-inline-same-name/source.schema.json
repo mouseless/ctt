@@ -1,0 +1,18 @@
+{
+  "properties": {
+    "as": { "type": "array", "items": { "$ref": "#/$defs/A" } },
+    "bs": { "type": "array", "items": { "$ref": "#/$defs/B" } },
+    "columns": { "type": "array", "items": { "$ref": "#/$defs/Column" } }
+  },
+  "$defs": {
+    "A": {
+      "properties": { "columns": { "type": "array", "items": { "$ref": "#/$defs/A/$defs/Column" } } },
+      "$defs": { "Column": { "properties": { "title": { "type": "string" } } } }
+    },
+    "B": {
+      "properties": { "columns": { "type": "array", "items": { "$ref": "#/$defs/B/$defs/Column" } } },
+      "$defs": { "Column": { "properties": { "title": { "type": "string" } } } }
+    },
+    "Column": { "properties": { "title": { "type": "string" } } }
+  }
+}

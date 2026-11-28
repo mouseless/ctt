@@ -137,9 +137,8 @@ module Ctt::Parsing
 
     private def parse_type : Token
       type = cursor.current
-      unless type.kind.name? && !UNBUILT_TYPES.includes?(type.keyword)
-        raise Diagnostics::NotSupportedError.new(type.position, type.text)
-      end
+      raise ExpectedError.new(type.position, "a type", cursor.describe(type)) unless type.kind.name?
+      raise Diagnostics::NotSupportedError.new(type.position, type.text) if UNBUILT_TYPES.includes?(type.keyword)
 
       cursor.advance
     end

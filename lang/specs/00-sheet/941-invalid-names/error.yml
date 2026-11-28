@@ -4,6 +4,11 @@ expected:
   line: 2
   message: "unexpected character 'F'"
 - code: unexpected-character
+  file: sheets/at-upper.ctts
+  line: 3
+  column: 2
+  message: "unexpected character 'S'"
+- code: unexpected-character
   file: sheets/dashes.ctts
   line: 2
   message: "unexpected character '-'"
@@ -15,6 +20,10 @@ expected:
   file: sheets/digit-word.ctts
   line: 2
   message: "unexpected character '2'"
+- code: syntax-error
+  file: sheets/backtick.ctts
+  line: 2
+  message: "unclosed '`'"
 - code: syntax-error
   file: sheets/attribute-dashes.ctts
   line: 2

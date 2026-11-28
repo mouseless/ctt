@@ -25,6 +25,7 @@
 @source tree {
   "parents": [
     { "id": "Built" },
+    { "id": "Mixed" },
     { "id": "Added", "children": [{ "first": "tree" }] },
     { "id": "Edited" },
     { "id": "Renewed", "children": [{ "id": "kept", "first": "tree" }] },
@@ -48,6 +49,8 @@
 
 @source {
   parent#built { children: { first: "block"; }, { second: "block"; } }   /* each block its own item */
+  parent#mixed { children: { first: "block"; }, child, "keyed"; }        /* a block, a type and a key mix */
+  parent#mixed { children: child, { second: "block"; }; }                /* a block after one too */
 
   parent#added { children: { first: "block"; } }    /* the tree's item stays */
   parent#added { children: { second: "block"; } }   /* a later rule adds after */

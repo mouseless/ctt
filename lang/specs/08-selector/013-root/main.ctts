@@ -12,6 +12,8 @@
   parent {
     marked: boolean?;
     stepped: boolean?;
+    copied: string?;
+    listed: boolean?;
   }
   box { id: string; }
   bin { id: string; }
@@ -35,4 +37,6 @@
   :root > parent { marked: true; }   /* the top-level parents */
   :root { boxes: "new"; }            /* a node built on the root: top-level */
   :root { bins: empty; }             /* its list emptied, Old dropped */
+  parent { copied: attr(note of attr(cttl)); }   /* attr() reads it through the parent */
+  *::parents > parent { listed: true; }          /* a step from it, its attribute */
 }

@@ -13,4 +13,5 @@
   parent { flag: true !derived override infra; }
   parent !derived !optional { flag:true; }
   parent { flag: true !optional; }
+  parent { flag: true !+10,; }   /* a comma ends it */
 }

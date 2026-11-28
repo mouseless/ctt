@@ -74,6 +74,7 @@ module Ctt::Declarations
 
     def describe : String
       return Functions::Given::ENTRY if kind.entry?
+      return text if kind.null?
 
       (literal_type.try(&.name) || kind.to_s.downcase).naming.article
     end

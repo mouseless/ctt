@@ -23,10 +23,10 @@ expected:
   file: main.ctts
   line: 20
   message: "expected a value, found 'word'; quote text, as in \"word\""
-- code: type-mismatch
+- code: unquoted-text
   file: main.ctts
   line: 21
-  message: "'name' takes a string, not null"
+  message: "expected a value, found 'null'; quote text, as in \"null\""
 - code: type-mismatch
   file: main.ctts
   line: 22

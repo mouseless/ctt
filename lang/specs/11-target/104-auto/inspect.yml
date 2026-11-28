@@ -4,9 +4,65 @@
     - node: x0ec2130aaa3375db
       names:
       - name: asked
+        has: true
         history:
         - standing: true
           action: add
           result: applied
           attachment:
             node: Given
+- command: cttt inspect map 'outer::emptied'
+  expected:
+  - nodes:
+    - node: x0ec2130aaa3375db
+      names:
+      - name: emptied
+        has: false
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          rule:
+            line: 52
+        - standing: false
+          action: add
+          result: applied
+          attachment:
+            node: Given
+          rule:
+            line: 47
+- command: cttt inspect map 'outer::restored'
+  expected:
+  - nodes:
+    - node: x0ec2130aaa3375db
+      names:
+      - name: restored
+        has: false
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule:
+            line: 54
+        - standing: false
+          action: remove
+          result: applied
+          rule:
+            line: 53
+        - standing: false
+          action: add
+          result: applied
+          attachment:
+            node: Given
+          rule:
+            line: 47
+- command: cttt inspect map main.ctts:39:3
+  expected:
+  - nodes:
+    - node: ''
+      type: cttl
+      names:
+      - name: built
+        has: true
+      - name: names
+        has: true

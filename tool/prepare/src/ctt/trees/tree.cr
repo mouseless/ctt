@@ -87,6 +87,7 @@ module Ctt::Trees
     getter name : TreeName
     getter nodes : Array(Node)
     getter wrong_references : Array(CrossLinks::WrongReference)
+    getter dangling_references : Array(CrossLinks::DanglingReference)
     getter schema : Schemas::Schema
     getter? rooted : Bool
     property source = ""
@@ -98,7 +99,7 @@ module Ctt::Trees
       roots.each(&.roots=(roots))
       @nodes = roots.flat_map(&.self_and_descendants)
       @nodes.each_with_index { |node, index| node.index = index }
-      @wrong_references = CrossLinks::Links.resolve(@nodes)
+      @wrong_references, @dangling_references = CrossLinks::Links.resolve(@nodes)
     end
   end
 end

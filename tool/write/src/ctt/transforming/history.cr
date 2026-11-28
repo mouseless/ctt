@@ -16,14 +16,16 @@ module Ctt::Transforming
       node.id.generated? ? node.shown_id : node.id.text
     end
 
-    def items : Array(String)
-      attached.try do |attachment|
-        attribute = attachment.attribute || next
-        place = "#{attachment.anchor.shown_ref_id}::#{attribute.naming.kebab}"
-        attachment.key.try { |key| return ["entry #{place} > ##{key.naming.selector_name}"] }
+    def self.attachment_text(attachment : Trees::Attachment) : String?
+      attribute = attachment.attribute || return nil
+      place = "#{attachment.anchor.shown_ref_id}::#{attribute.naming.kebab}"
+      attachment.key.try { |key| return "entry #{place} > ##{key.naming.selector_name}" }
 
-        return ["#{attachment.value.to_json} in #{place}"]
-      end
+      "#{attachment.value.to_json} in #{place}"
+    end
+
+    def items : Array(String)
+      attached.try { |attachment| HistoryLine.attachment_text(attachment).try { |text| return [text] } }
 
       if node = attached.try(&.anchor) || built
         return [node.root? ? node.node_type.keyword : "#{HistoryLine.own_id(node).to_json} #{node.node_type.keyword}"]

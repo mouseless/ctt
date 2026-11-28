@@ -3,4 +3,5 @@
 @config {
   --defaulted: "a" !default;
   --data: [1];
+  out-dir: "./build" !default;   /* a setting's too */
 }

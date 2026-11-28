@@ -2,6 +2,7 @@
   "parents": [
     { "id": "List<T>", "children": [{ "id": "Child" }] },
     { "id": "Plain" },
-    { "id": "OrderLine", "children": [{ "id": "Child" }] }
+    { "id": "OrderLine", "children": [{ "id": "Child" }] },
+    { "id": "Tick`ed", "children": [{ "id": "Child" }] }
   ]
 }

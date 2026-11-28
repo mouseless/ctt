@@ -5,3 +5,6 @@ expected:
 - code: call-failed
   line: 11
   message: "'key()' takes a hash entry or a node, not a boolean"
+- code: call-failed
+  line: 12
+  message: "'key()' takes a hash entry or a node, not none"

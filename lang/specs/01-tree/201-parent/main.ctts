@@ -160,6 +160,7 @@
   [parent#hit] { by-any-type: true; }                           /* Hit's children only: a grandchild holds no parent */
   shadow[parent="Elsewhere"] { own: true; }                     /* its own parent, not Other */
   child::parent child !optional { by-id: false; }                         /* a space never walks the parent */
+  child::parent > child !optional { by-id: false; }                       /* nor does > */
   member[enum-type#t] { hit: true; }                            /* hash entries too, under a multi-word type */
   parent[cttl] { top: true; }                                   /* top-level: the root, cttl, is their parent */
 }

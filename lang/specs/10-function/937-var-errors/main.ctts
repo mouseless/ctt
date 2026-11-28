@@ -9,4 +9,5 @@
 @source {
   child { label: var(--nothing); }   /* no sheet sets it */
   child { --owner: attr(parent); }   /* a node, never a value */
+  parent { --kids: select(> child); }   /* select()'s nodes too */
 }

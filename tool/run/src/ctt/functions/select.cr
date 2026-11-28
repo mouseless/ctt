@@ -15,7 +15,16 @@ module Ctt::Functions
       attachments = [] of Trees::Attachment
       call.selectors.each { |selector| Ending.new(selector).each_attachment(context) { |found| attachments << found } }
 
-      attachments.uniq
+      attachments.uniq.sort_by { |found| tree_place(found) }
+    end
+
+    private def tree_place(found : Trees::Attachment) : {Int32, Int32, Int32}
+      anchor = found.anchor
+      attribute = found.attribute || return {anchor.index, -1, -1}
+      json = anchor.json
+      place = found.index || found.key.try { |key| json[attribute]?.try(&.as_h?).try(&.keys.index(key)) } || 0
+
+      {anchor.index, json.keys.index(attribute) || 0, place}
     end
 
     private def entries(endings : Array(Ending), context : Context) : Result

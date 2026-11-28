@@ -8,3 +8,6 @@ expected:
 - code: syntax-error
   line: 15
   message: "'parent' names a node type already; 'parent&' can't add one"
+- code: syntax-error
+  line: 19
+  message: "'parent' names a node type already; 'cttl&' can't add one"

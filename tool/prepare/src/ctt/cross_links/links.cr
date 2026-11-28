@@ -1,14 +1,16 @@
 module Ctt::CrossLinks
   record WrongReference, node : Trees::Node, attribute : Attributes::Attribute, target : Trees::Node
+  record DanglingReference, node : Trees::Node, attribute : Attributes::Attribute, ref_id : String
 
   class Links
     def self.ref_ids(nodes : Enumerable(Trees::Node)) : Array(JSON::Any)
       nodes.map { |node| JSON::Any.new(node.ref_id) }
     end
 
-    def self.resolve(nodes : Array(Trees::Node)) : Array(WrongReference)
+    def self.resolve(nodes : Array(Trees::Node)) : {Array(WrongReference), Array(DanglingReference)}
       wrong = [] of WrongReference
-      return wrong if nodes.none?(&.node_type.attributes.each_value.any?(&.attribute_type.ref?))
+      dangling = [] of DanglingReference
+      return {wrong, dangling} if nodes.none?(&.node_type.attributes.each_value.any?(&.attribute_type.ref?))
 
       by_id = nodes.index_by(&.ref_id)
       nodes.each do |node|
@@ -19,6 +21,7 @@ module Ctt::CrossLinks
           attribute_key = attribute.key
           value = node.json[attribute_key]? || next
           ids = value.as_a?.try(&.compact_map(&.as_s?)) || [value.as_s? || next]
+          ids.each { |id| dangling << DanglingReference.new(node, attribute, id) unless by_id.has_key?(id) }
           targets = ids.compact_map { |id| by_id[id]? }.uniq
           targets.each do |target|
             wrong << WrongReference.new(node, attribute, target) unless target.node_type.name == pointed
@@ -34,7 +37,7 @@ module Ctt::CrossLinks
         end
       end
 
-      wrong
+      {wrong, dangling}
     end
 
     getter references = {} of Int32 => Array(Trees::Node)

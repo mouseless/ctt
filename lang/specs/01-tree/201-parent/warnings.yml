@@ -3,5 +3,5 @@ expected:
   line: 160
   message: "'parent' is a string on shadow, not a node; selectors after it test nothing"
 - code: selector-on-value
-  line: 176
+  line: 177
   message: "'parent' is a string on shadow, not a node; selectors after it test nothing"

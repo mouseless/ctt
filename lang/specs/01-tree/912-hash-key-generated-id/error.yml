@@ -10,20 +10,20 @@ expected:
   severity: error
   message: "locale declares no ID, so it can't take the key 'tr'"
 - code: generated-id
+  file: targets/locale.tr.json
+  line: null
+  severity: error
+  message: "locale declares no ID, so it can't take the key 'tr'"
+- code: generated-id
+  file: targets/locale.tr.json
+  line: null
+  severity: error
+  message: "locale declares no ID, so it can't take the key 'tr'"
+- code: generated-id
   file: main.ctts
   line: 37
   severity: error
   message: "locale declares no ID, so it can't take the key 'en'"
-- code: generated-id
-  file: targets/locale.tr.json
-  line: null
-  severity: error
-  message: "locale declares no ID, so it can't take the key 'tr'"
-- code: generated-id
-  file: targets/locale.tr.json
-  line: null
-  severity: error
-  message: "locale declares no ID, so it can't take the key 'tr'"
 - code: generated-id
   file: main.ctts
   line: 43

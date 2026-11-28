@@ -1,0 +1,4 @@
+expected:
+- code: not-supported
+  line: 7
+  message: "':parent' is not supported yet"

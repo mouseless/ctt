@@ -145,12 +145,15 @@ hash's keys.
 A hash, read by [`attr()`](function.md#attr), [`var()`](function.md#var) or a
 [`select()`](function.md#select) ending on its entries, reads as itself where a
 hash goes, and as its values, in order, where a list goes, in
-[`append()`](function.md#append) and [`remove()`](function.md#remove) too:
+[`append()`](function.md#append) and [`remove()`](function.md#remove) too. Where
+one value goes, it's a [type mismatch](errors.md#type-mismatch), even with one
+entry:
 
 ```css
 join(attr(texts), ", ")                         /* "Ligne, Facture" */
 class { names: var(--texts); }                  /* the hash's values, as names: string* */
 class { names: remove(select(::texts > *)); }   /* takes its values out */
+class { title: attr(texts); }                   /* type-mismatch: title: string? */
 ```
 
 A hash entry reads as itself where a hash entry goes, and as its value where a

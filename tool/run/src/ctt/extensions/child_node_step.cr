@@ -41,7 +41,8 @@ module Ctt::Extensions
 
       drop([existing], state) if existing
 
-      built = tree.build(node_type, node, attribute_key, filled: auto) unless cleared
+      unmapped = node.attachments(attribute_key).nil? && !node.detached?(attribute_key)
+      built = tree.build(node_type, node, attribute_key, filled: auto, attachment: (node.attachment if unmapped)) unless cleared
       built.try { |child| give_key(child, key, tree) }
 
       history.record(node, self, built ? Transforming::Action::Add : Transforming::Action::Remove, built: built)

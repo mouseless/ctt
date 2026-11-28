@@ -13,11 +13,23 @@ module Ctt::Rules
 
     def check : Nil
       attributes = rule.selectors.compact_map { |selector| attribute_on(selectors.named_type_of(selector)) }
+      attributes.each do |attribute|
+        next unless attribute.collection.single? && attribute.attribute_type.data_type?
+
+        type = attribute.data_type_names.first.naming.article
+        raise ValueInMapError.primitive(declaration.position, declaration.property, type)
+      end
       return if keyword?
-      raise ValueInMapError.new(value.position, value.to_s) unless value.kind.call?
+      raise ValueInMapError.literal(value.position, value.to_s) unless value.kind.call?
 
       checking = Functions::Checking.new(nil, @reads)
-      return value.args.each { |argument| Functions.check(argument, checking) } if removal?
+      if removal?
+        return value.args.each do |argument|
+          raise ValueInMapError.literal(argument.position, argument.to_s) unless argument.kind.call?
+
+          Functions.check(argument, checking)
+        end
+      end
 
       Functions.check(value, checking)
       attributes.each { |attribute| check_given(attribute) }
@@ -28,7 +40,7 @@ module Ctt::Rules
     end
 
     def keyword? : Bool
-      value.kind.empty? || value.kind.null? || value.checked_auto?
+      value.kind.empty? || value.kind.null? || value.auto?
     end
 
     private def attribute_on(node_type : Schemas::NodeType?) : Attributes::Attribute?

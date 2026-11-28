@@ -1,4 +1,4 @@
-/* CASE: Ref values name dotted IDs plainly, slashed ones backticked. */
+/* CASE: Ref values name dotted IDs plainly, slashed ones backticked, a backtick doubled. */
 
 @source schema {
   parents: parent*;
@@ -8,6 +8,7 @@
     pointer: ref(parent)?;
     to-dotted: mark?;
     to-slashed: mark?;
+    to-ticked: mark?;
   }
 }
 
@@ -28,13 +29,16 @@
     { "id": "parents/[id]" },
     { "id": "ToDotted", "pointer": "Dotted.Name" },
     { "id": "ToSlashed", "pointer": "`parents/[id]`" },
-    { "id": "Unquoted", "pointer": "parents/[id]" }
+    { "id": "Unquoted", "pointer": "parents/[id]" },
+    { "id": "a/b`c" },
+    { "id": "ToTicked", "pointer": "`a/b``c`" }
   ]
 }
 
 @source {
   parent[pointer#dotted\.name] { to-dotted: auto; }
   parent[pointer#`parents/[id]`] { to-slashed: auto; }   /* Unquoted names parents' [id], which isn't there */
+  parent[pointer#`a/b``c`] { to-ticked: auto; }
 }
 
 @map {

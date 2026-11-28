@@ -9,10 +9,14 @@ expected:
       children: []
       marked: true
       stepped: true
+      copied: top
+      listed: true
     - id: B
       children: []
       marked: true
       stepped: true
+      copied: top
+      listed: true
     boxes:
     - id: new
     bins: []

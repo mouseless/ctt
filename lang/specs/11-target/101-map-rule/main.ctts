@@ -23,7 +23,7 @@
 }
 
 @map {
-  :root { built: select(parent#first); }
+  :root[parents] { built: select(parent#first); }   /* [parents] reads the source's root */
 
   outer { inners: select(> child); }
   outer { inners: select(> child); }                /* reached twice, attached once */

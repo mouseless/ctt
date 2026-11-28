@@ -4,4 +4,10 @@ expected:
     built:
     - emptied: []
       restored: []
+      kept:
+        at: given
+      cleared: {}
+      dropped: {}
+      spare:
+        size: 1
     names: [value]

@@ -58,7 +58,10 @@ module Ctt::Parsing
     end
 
     private def type_selector(compound : Syntax::Compound) : Selectors::SimpleSelector?
-      compound.simple_selectors.find { |simple| simple.is_a?(Selectors::TypeSelector) && !simple.pseudo? }
+      compound.simple_selectors.find do |simple|
+        simple.is_a?(Selectors::TypeSelector) && !simple.pseudo? ||
+          simple.is_a?(Selectors::RootSelector) && simple.name == Schemas::Schema::ROOT_NAME
+      end
     end
   end
 end

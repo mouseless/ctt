@@ -13,11 +13,13 @@
     single: child?;
     held: child?;
     children: child*;
+    defaulted: defaulted?;
   }
 
   child { id: string?; }
 
   built { required: string; }
+  defaulted { value: "default"; }   /* required, with a default */
 }
 
 @source tree {
@@ -29,6 +31,7 @@
 @source {
   parent { built: {} }   /* leaves out a required attribute */
   parent { auto-built: auto; }   /* as auto does, it having no default */
+  parent { defaulted: {} }       /* a block fills no default */
 
   parent { single: {}, {}; }   /* two blocks for one child node */
 

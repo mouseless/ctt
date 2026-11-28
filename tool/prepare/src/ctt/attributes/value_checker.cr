@@ -60,6 +60,8 @@ module Ctt::Attributes
 
       auto = value.checked_auto?
       if null = value.null_argument
+        raise Declarations::UnquotedTextError.new(null.position, null.text) unless value.null?
+
         raise TypeMismatchError.new(null.position, attribute.key, attribute.type_names, Syntax::Value::WORD_NULL)
       end
 

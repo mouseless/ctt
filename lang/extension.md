@@ -205,8 +205,9 @@ one for it, or it's an [error](errors.md#required-missing) at the end. The
 tree's own children build the same way, e.g. `properties: property*`.
 
 A block builds it with what the block gives alone, its ID its key or, left out,
-generated, and its [parent](tree.md#parent) set: `{}` builds an empty node, and
-a required attribute the block leaves out is an
+generated, and its [parent](tree.md#parent) set, one
+[renewing](declaration.md#a-single-child-node) a child node keeping its ID: `{}`
+builds an empty node, and a required attribute the block leaves out is an
 [error](errors.md#required-missing) at the end.
 
 A rule selecting a child node edits it, on nodes that have it; a space walks

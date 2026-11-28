@@ -1,0 +1,17 @@
+/* CASE: Inline types of one name, in different types, are different types. */
+
+/* NOTE: no map twin on purpose; 302 names a target's inline types. */
+
+@import source schema "./source.schema.json";
+
+@source tree {
+  "as": [{ "columns": [{}] }],
+  "bs": [{ "columns": [{}] }],
+  "columns": [{}]
+}
+
+@source {
+  a--column { title: "a's"; }   /* A's Column alone */
+  b--column { title: "b's"; }
+  column { title: "top"; }      /* the top-level Column, neither inline one */
+}

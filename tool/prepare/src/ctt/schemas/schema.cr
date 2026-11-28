@@ -120,7 +120,11 @@ module Ctt::Schemas
     end
 
     def node_types_for(named : NodeType?) : Array(NodeType)
-      named ? [named] : node_types.values
+      named ? [named] : node_types_and_root
+    end
+
+    def node_types_and_root : Array(NodeType)
+      node_types.values << root
     end
 
     def attribute_names : Array(String)

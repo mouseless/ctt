@@ -44,8 +44,7 @@ module Ctt
     rescue error : Error
       @reporter.failed([error])
     rescue failure : Errors
-      @reporter.report(failure.warnings)
-      @reporter.failed(failure.errors)
+      @reporter.failed(failure)
     end
 
     private def commands(arguments : Arguments) : Hash(String, Proc(Project, Int32))

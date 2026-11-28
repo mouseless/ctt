@@ -1,0 +1,6 @@
+expected:
+- code: dangling-ref
+  file: main.ctts
+  line: 30
+  severity: warning
+  message: "'pointer' names no node, 'Missing', so it's dropped"

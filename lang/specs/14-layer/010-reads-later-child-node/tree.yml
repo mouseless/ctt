@@ -6,3 +6,4 @@ expected:
       held:
         path: x
       children: []
+      pointer: Plain

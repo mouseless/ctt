@@ -45,7 +45,9 @@ module Ctt::Sheets
     end
 
     def pascal : String
-      @name.split('-', remove_empty: true).map(&.capitalize).join
+      @name.split(Schemas::Schema::NAME_NESTED, remove_empty: true).join(Schemas::Schema::NAME_NESTED) do |word|
+        word.split('-', remove_empty: true).map(&.capitalize).join
+      end
     end
   end
 end

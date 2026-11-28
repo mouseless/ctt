@@ -51,7 +51,7 @@ module Ctt::Trees
     end
 
     def quoted : String
-      text.includes?(SEPARATOR) ? "#{QUOTE}#{text}#{QUOTE}" : text
+      text.includes?(SEPARATOR) ? "#{QUOTE}#{text.gsub(QUOTE, "#{QUOTE}#{QUOTE}")}#{QUOTE}" : text
     end
 
     def to_s(io : IO) : Nil

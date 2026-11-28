@@ -1,18 +1,31 @@
 expected:
 - code: no-hit
   file: main.ctts
+  line: 35
+  message: "'parent#hit child' hits no node"
+- code: no-hit
+  file: main.ctts
   line: 40
+  message: "'parent#missing' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 46
   severity: warning
   message: "'parent#hti' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 29
-  message: "'parent#hit child' hits no node"
-- code: no-hit
-  file: main.ctts
-  line: 34
-  message: "'parent#missing' hits no node"
-- code: no-hit
-  file: main.ctts
-  line: 44
+  line: 50
   message: "'parent#x, parent#y' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 58
+  message: "'outer#missing' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 59
+  severity: warning
+  message: "'outer#hti' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 63
+  message: "'outer#missing' hits no node"

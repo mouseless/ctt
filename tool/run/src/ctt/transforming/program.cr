@@ -84,7 +84,7 @@ module Ctt::Transforming
     ) : Nil
       entered = automaton.enter(node, parent)
       run_on(node, entered, automaton, building, state, hits)
-      build_required(node, state) if node.built?
+      build_required(node, state)
       node.children.dup.each do |child|
         visit(child, entered, automaton, building, configuring, state, hits) unless child.removed?
       end
@@ -94,7 +94,7 @@ module Ctt::Transforming
     private def build_required(node : Trees::Node, state : RunState) : Nil
       node.node_type.attributes.each_value do |attribute|
         next unless attribute.required? && attribute.collection.single?
-        next if node.child(attribute.key)
+        next if node.child(attribute.key) || node.detached?(attribute.key)
 
         child_type = state.tree.schema.node_type(attribute) || next
         mapped = node.attachments(attribute.key)

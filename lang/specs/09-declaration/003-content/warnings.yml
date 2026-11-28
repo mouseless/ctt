@@ -1,6 +1,6 @@
 expected:
 - code: no-hit
   file: main.ctts
-  line: 52
+  line: 61
   severity: warning
   message: "'parent::texts > #nn' hits no node"

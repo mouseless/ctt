@@ -58,7 +58,7 @@ module Ctt::Functions
         raise Attributes::UnknownAttributeError.new(name.position, node_type.keyword, text, names)
       end
       return if schema.node_type(text)
-      return if schema.node_types.values.any? { |any| any.attribute_key(text) || any.id?(text) }
+      return if schema.node_types_and_root.any? { |any| any.attribute_key(text) || any.id?(text) }
 
       raise Selectors::AnyNodeTypeAttributeError.new(name.position, text, schema.attribute_names)
     end

@@ -1,9 +1,17 @@
 expected:
-- code: type-mismatch
+- code: value-in-map
   file: main.ctts
   line: 7
-  message: "'flag' takes a boolean, not a parent"
+  message: "'flag' is a boolean, which a map rule never fills; give it in a target rule"
 - code: value-in-map
   file: main.ctts
   line: 8
-  message: "a map rule gives only what select() finds, auto, empty or none, not true; give it in a target rule"
+  message: "'flag' is a boolean, which a map rule never fills; give it in a target rule"
+- code: value-in-map
+  file: main.ctts
+  line: 9
+  message: "a map rule gives only what select() finds, auto, empty or none, not inner; give it in a target rule"
+- code: value-in-map
+  file: main.ctts
+  line: 10
+  message: "a map rule gives only what select() finds, auto, empty or none, not \"x\"; give it in a target rule"

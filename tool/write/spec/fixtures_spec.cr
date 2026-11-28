@@ -153,7 +153,7 @@ def failure(dir : Path) : Array(Ctt::Diagnostics::Diagnostic)
 rescue error : Ctt::Error
   [error.diagnostic]
 rescue errors : Ctt::Errors
-  errors.warnings + errors.errors.map(&.diagnostic)
+  errors.diagnostics
 end
 
 def expectations(dir : Path, file : String) : JSON::Any

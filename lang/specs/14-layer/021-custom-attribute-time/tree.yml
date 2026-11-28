@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Plain
+      children: []
+      note: set
+      rank: 1
+      copied: 1

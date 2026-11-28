@@ -86,11 +86,11 @@ A ref's value is a ref ID, `Order/Cancel`, an ID holding a `/` in backticks
 their own ID [across its attributes](errors.md#duplicate-id), so a `ref(node)`
 holds a ref ID too, and its JSON Schema leaves out `$type`.
 
-The run drops a ref naming no node, as if it were `none`, and so a ref to a node
-a rule takes out of the tree: a rule gives a ref only a node or `none`, which
-`first()` of no match gives, so no ref points nowhere. One naming a node of
-another type, in the tree or by a rule, is an
-[error](errors.md#wrong-node-type), never dropped.
+The run drops a ref naming no node, as if it were `none`, a tree's with a
+[warning](errors.md#dangling-ref), and so a ref to a node a rule takes out of
+the tree: a rule gives a ref only a node or `none`, which `first()` of no match
+gives, so no ref points nowhere. One naming a node of another type, in the tree
+or by a rule, is an [error](errors.md#wrong-node-type), never dropped.
 
 > [!TIP]
 >

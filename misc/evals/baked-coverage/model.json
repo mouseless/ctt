@@ -9,6 +9,52 @@
           "isValueType": true,
           "isGenericType": true,
           "isGenericTypeDefinition": true
+        },
+        {
+          "name": "Attribute",
+          "isPublic": true,
+          "isClass": true,
+          "isAbstract": true
+        },
+        {
+          "name": "DateTime",
+          "isPublic": true,
+          "isValueType": true,
+          "isSealed": true
+        },
+        {
+          "name": "Guid?",
+          "isPublic": true,
+          "isValueType": true,
+          "isGenericType": true
+        },
+        {
+          "name": "IEquatable<Baked.Business.Id>",
+          "isPublic": true,
+          "isInterface": true,
+          "isAbstract": true,
+          "isGenericType": true
+        },
+        {
+          "name": "IParsable<Baked.Business.Id>",
+          "isPublic": true,
+          "isInterface": true,
+          "isAbstract": true,
+          "isGenericType": true
+        },
+        {
+          "name": "IParsable<TSelf>",
+          "isPublic": true,
+          "isInterface": true,
+          "isAbstract": true,
+          "isGenericType": true,
+          "isGenericTypeDefinition": true
+        },
+        {
+          "name": "TimeOnly?",
+          "isPublic": true,
+          "isValueType": true,
+          "isGenericType": true
         }
       ],
       "namespaces": [
@@ -49,6 +95,18 @@
                   "isClass": true,
                   "isGenericType": true,
                   "isGenericTypeDefinition": true
+                },
+                {
+                  "name": "List<Baked.Playground.Orm.Child>",
+                  "isPublic": true,
+                  "isClass": true,
+                  "isGenericType": true
+                },
+                {
+                  "name": "List<Baked.Playground.Orm.NameRole>",
+                  "isPublic": true,
+                  "isClass": true,
+                  "isGenericType": true
                 }
               ]
             }
@@ -79,6 +137,12 @@
                     "System/Threading/Tasks/Task",
                     "object"
                   ]
+                },
+                {
+                  "name": "Task<int>",
+                  "isPublic": true,
+                  "isClass": true,
+                  "isGenericType": true
                 }
               ]
             }
@@ -121,6 +185,14 @@
               "genericTypeArguments": [
                 "Baked/Playground/Orm/Parent"
               ]
+            },
+            {
+              "name": "IQueryContext<TEntity>",
+              "isPublic": true,
+              "isInterface": true,
+              "isAbstract": true,
+              "isGenericType": true,
+              "isGenericTypeDefinition": true
             }
           ]
         },
@@ -205,6 +277,18 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "name": "Abstract",
+                  "isPublic": true,
+                  "isClass": true,
+                  "isAbstract": true
+                },
+                {
+                  "name": "IInterface",
+                  "isPublic": true,
+                  "isInterface": true,
+                  "isAbstract": true
                 }
               ]
             },
@@ -688,6 +772,40 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "name": "ActiveStatus?",
+                  "isPublic": true,
+                  "isValueType": true,
+                  "isGenericType": true
+                },
+                {
+                  "name": "Enumeration?",
+                  "isPublic": true,
+                  "isValueType": true,
+                  "isGenericType": true
+                },
+                {
+                  "name": "FlagsEnumeration?",
+                  "isPublic": true,
+                  "isValueType": true,
+                  "isGenericType": true
+                },
+                {
+                  "name": "LocatableLabel",
+                  "isPublic": true,
+                  "isClass": true
+                },
+                {
+                  "name": "ParentWrapper",
+                  "isPublic": true,
+                  "isClass": true
+                },
+                {
+                  "name": "Role?",
+                  "isPublic": true,
+                  "isValueType": true,
+                  "isGenericType": true
                 }
               ]
             },
@@ -861,6 +979,14 @@
               ]
             }
           ]
+        }
+      ],
+      "types": [
+        {
+          "name": "Sort?",
+          "isPublic": true,
+          "isValueType": true,
+          "isGenericType": true
         }
       ]
     }

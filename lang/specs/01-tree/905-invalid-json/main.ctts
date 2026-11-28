@@ -1,9 +1,10 @@
-/* CASE: A tree written in place is strict JSON, numbers in range. */
+/* CASE: A tree is strict JSON, numbers in range. */
 
 /* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
+@import source tree "./bare.json", "./cut.json";   /* a key unquoted, a file cut short */
 
 @source tree {
   "parents": [

@@ -1,5 +1,7 @@
 module Ctt::Imports
   class TreeInputs
+    getter warnings = [] of Diagnostics::Diagnostic
+
     def initialize(
       @name : Trees::TreeName,
       @inputs : Array({Syntax::TreeInput, Path}),
@@ -65,8 +67,16 @@ module Ctt::Imports
         raise Diagnostics::TreeError.new(first.to_s, error.message.to_s)
       end
       Errors.fail(wrong_references(tree, read.first[0]))
+      @warnings.concat(dangling_references(tree, read.first[0]))
 
       tree
+    end
+
+    private def dangling_references(tree : Trees::Tree, text : JsonText) : Array(Diagnostics::Diagnostic)
+      at = text.origin || text.shown
+      tree.dangling_references.map do |dangling|
+        CrossLinks::DanglingRefWarning.at(at, dangling.attribute.key.naming.kebab, dangling.ref_id)
+      end
     end
 
     private def files_first(errors : Array(Error)) : Array(Error)

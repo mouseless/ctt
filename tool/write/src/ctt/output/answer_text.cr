@@ -104,10 +104,11 @@ module Ctt::Output
     end
 
     private def attached_line(node : Trees::Node) : String?
-      source = node.attachment.try(&.anchor) || return nil
+      attachment = node.attachment || return nil
+      label = (Transforming::HistoryLine.attachment_text(attachment) if attachment.key) || source_label(attachment.anchor)
 
       LAYOUT_GAP + @paint.gray(@paint.attached) + LAYOUT_GAP +
-        @paint.style(source_label(source), :dark_gray, italic: true)
+        @paint.style(label, :dark_gray, italic: true)
     end
 
     private def source_label(source : Trees::Node) : String

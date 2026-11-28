@@ -6,6 +6,7 @@
   parent {
     id: string;
     texts: string#;
+    aliases: string*;
   }
 }
 
@@ -19,6 +20,10 @@
     rows: row*;
     others: row*;
     tags: tag*;
+    kept: hit;   /* required */
+    spot: hit?;
+    labels: string*;
+    keyed: string#;
   }
 
   row { id: string; }
@@ -28,7 +33,7 @@
 
 @source tree {
   "parents": [
-    { "id": "First", "texts": { "k": "v" } },
+    { "id": "First", "texts": { "k": "v" }, "aliases": ["a", "b"] },
     { "id": "Second" }
   ]
 }
@@ -44,4 +49,10 @@
   outer { rows: select(::texts); }
   outer { others: select(::texts); }         /* rows holds k already */
   outer { tags: select(::texts); }           /* a key for a type declaring no ID */
+  outer { kept: none; }                      /* removes a required node */
+  outer { spot: select(::aliases); }         /* one value, given two */
+  outer {
+    labels: select(:root > parent#first);   /* a node: nothing fills a string's attachment */
+    keyed: select(:root > parent#first);    /* nor a hash's */
+  }
 }

@@ -9,8 +9,9 @@ module Ctt::Collections
       rewritten = {} of String => Functions::Entry?
       held.each do |key, value|
         next unless place.key.nil? || place.key.try(&.key?(key))
+        next if written.auto?
 
-        entry = entry(written, declaration.property, context.copy_with(entry: {key, value}))
+        entry = written.kind.empty? ? emptied(key, attribute) : entry(written, declaration.property, context.copy_with(entry: {key, value}))
         return state.errors << entry if entry.is_a?(Error)
 
         at = written.kind.entry? ? written.args.last.position : written.position
@@ -42,6 +43,13 @@ module Ctt::Collections
       end
 
       given
+    end
+
+    private def emptied(key : String, attribute : Attributes::Attribute) : Functions::Entry | Error
+      type = attribute.data_type || return {key, JSON::Any.new({} of String => JSON::Any)}
+      empty = type.empty || return Attributes::NoEmptyValueError.new(declaration.value.position, declaration.property, type.name)
+
+      {key, empty}
     end
 
     private def entry(

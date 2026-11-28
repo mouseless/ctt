@@ -21,13 +21,16 @@ module Ctt::Parsing
 
         declaration = @parsers.declaration.parse
         rule.declarations << declaration
-        next unless declaration.value.kind.block?
+        last = declaration.value
+        next unless last.kind.block? || cursor.current.kind.comma?
 
-        parse(node_rule(rule, declaration), rules)
+        parse(node_rule(rule, declaration), rules) if last.kind.block?
         while cursor.accept?(TokenKind::Comma)
-          declaration.values << @parsers.declaration.parse_next_node
-          parse(node_rule(rule, declaration), rules)
+          last = @parsers.declaration.parse_next_node
+          declaration.values << last
+          parse(node_rule(rule, declaration), rules) if last.kind.block?
         end
+        @parsers.declaration.end_node_list unless last.kind.block?
       end
     end
 

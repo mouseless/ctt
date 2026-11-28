@@ -14,4 +14,8 @@
   #shared, parent {
     parent& { flag: true; }   /* node#shared, but nodenode */
   }
+
+  parent {
+    cttl& { flag: true; }     /* the root's type too */
+  }
 }

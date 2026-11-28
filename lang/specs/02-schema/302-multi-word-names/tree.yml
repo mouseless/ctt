@@ -10,6 +10,9 @@ expected:
       - typeName: rule
     things:
     - flag: true
+    holders:
+    - kids:
+      - name: block
   target:
     dataTables:
     - id: Orders

@@ -98,9 +98,10 @@ page-title::actions(:method) { content: button; }  /* actions attached to a meth
 input::content { content: textarea; }              /* input { content: textarea; } */
 ```
 
-On the source, `::x { content: ...; }` is `x: ...;`: `empty` clears it, a node
-is added as any declaration adds one, and a hash's entry given a new key is
-replaced by it, or dropped when given no value, as `none` drops it.
+On the source, `::x { content: ...; }` is `x: ...;`: `empty` clears it, an entry
+keeping its key, `auto` keeps an entry as it is, a node is added as any
+declaration adds one, and a hash's entry given a new key is replaced by it, or
+dropped when given no value, as `none` drops it.
 [`content()`](function.md#content) there reads the place's own content, so only
 a function of it changes anything:
 
@@ -294,8 +295,9 @@ class#invoice { approvals: select(:root class#order > method); }   /* a ref(meth
 A `{ ... }` on a node that has the child node already, from the tree or an
 earlier rule, renews it in the build phase, dropping all it holds, child nodes
 below it included, and gives the block's attributes in configure. So blocks of
-one tier keep each other's values, as all renew before any configures, while a
-later tier's block drops what an earlier tier gave.
+one tier keep each other's configured values, as all renew before any
+configures, but not the marks and child nodes a block builds, which a later one
+drops; a later tier's block drops all an earlier tier gave.
 
 Its ID stays unless a key gives one: the tree's is kept, and a generated one
 comes out the same, generated again from the same place.

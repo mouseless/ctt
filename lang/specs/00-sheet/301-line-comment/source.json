@@ -3,6 +3,7 @@
     { "id": "Commented", "children": [{ "id": "Child" }] },
     { "id": "Next", "children": [{ "id": "Child" }] },
     { "id": "Joined", "children": [{ "id": "Child" }] },
+    { "id": "Spaced", "children": [{ "id": "Child" }] },
     { "id": "Replaced", "children": [{ "id": "Child" }] },
     { "id": "Ordered", "children": [{ "id": "Child" }] },
     { "id": "CommentedOut" }

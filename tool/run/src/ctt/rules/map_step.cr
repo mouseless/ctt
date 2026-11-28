@@ -2,13 +2,19 @@ module Ctt::Rules
   struct MapStep
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       value = compiled
-      return node.attach(attribute.key, [] of Trees::Attachment, replace: true) if value.kind.empty?
+      if value.kind.empty?
+        node.attach(attribute.key, [] of Trees::Attachment, replace: true)
+
+        return state.history.record(node, self, Transforming::Action::Edit, mapped: true)
+      end
       if value.kind.null?
         state.requests.withdraw_mapped(node, attribute.key)
+        node.detach(attribute.key)
 
-        return node.detach(attribute.key)
+        return state.history.record(node, self, Transforming::Action::Remove, mapped: true)
       end
       if value.auto?
+        state.history.record(node, self, Transforming::Action::Add, mapped: true)
         return unless attribute.collection.single?
 
         return state.requests.ask_mapped(node, attribute.key, declaration.position)
@@ -19,6 +25,10 @@ module Ctt::Rules
 
       attachments = attachments(value, context, state) || return
       if attribute.collection.single? && attachments.size > 1
+        if attachments.any?(&.attribute)
+          return state.errors << Attributes::TooManyValuesError.new(value.position, name, attachments.size, node)
+        end
+
         nodes = attachments.map(&.anchor)
         keyword = nodes.first.node_type.keyword
 
@@ -26,8 +36,9 @@ module Ctt::Rules
       end
 
       node.attach(attribute.key, attachments, replace: attribute.collection.single?)
+      state.history.record(node, self, Transforming::Action::Add, unchanged: true, mapped: true) if attachments.empty?
       attachments.each do |attachment|
-        state.history.record(node, self, Transforming::Action::Add, attached: attachment)
+        state.history.record(node, self, Transforming::Action::Add, attached: attachment, mapped: true)
       end
       fill(node, attribute, state) if attribute.holds_values?
     end
@@ -39,13 +50,14 @@ module Ctt::Rules
       context : Functions::Context,
       state : Transforming::RunState,
     ) : Nil
-      gone = value.args.flat_map { |argument| argument.evaluate(context).nodes }.to_set
+      gone = value.args.flat_map { |argument| attachments(argument, context, state) || [] of Trees::Attachment }.to_set
       held = node.attachments(attribute.key) || [] of Trees::Attachment
-      taken = held.select { |attachment| attachment.attribute.nil? && gone.includes?(attachment.anchor) }
+      taken = held.select { |attachment| gone.includes?(attachment) }
       node.attach(attribute.key, held - taken, replace: true)
       dropped = node.items(attribute.key).select { |item| item.attachment.try { |on| taken.includes?(on) } }
       state.tree.remove(dropped)
-      taken.each { |attachment| state.history.record(node, self, Transforming::Action::Remove, attached: attachment) }
+      taken.each { |attachment| state.history.record(node, self, Transforming::Action::Remove, attached: attachment, mapped: true) }
+      fill(node, attribute, state) if attribute.holds_values?
     end
 
     private def attachments(
@@ -68,13 +80,20 @@ module Ctt::Rules
 
     private def fill(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       types = attribute.data_type_names
-      given = (node.attachments(attribute.key) || [] of Trees::Attachment).compact_map(&.value)
-      taken = given.select { |value| Attributes::DataType.takes?(types, value) }
-      given.each_with_index(1) do |value, place|
-        state.requests.leave_unfilled(node, attribute.key, place, declaration.position) unless taken.includes?(value)
+      taken = [] of {Trees::Attachment, JSON::Any}
+      state.requests.fill_again(node, attribute.key)
+      (node.attachments(attribute.key) || [] of Trees::Attachment).each_with_index(1) do |attachment, place|
+        value = attachment.value
+        next taken << {attachment, value} if value && Attributes::DataType.takes?(types, value)
+
+        state.requests.leave_unfilled(node, attribute.key, place, declaration.position)
       end
 
-      node.write_attribute(attribute.key, JSON::Any.new(taken))
+      values = taken.map(&.[1])
+      return node.write_attribute(attribute.key, JSON::Any.new(values)) unless attribute.collection.hash?
+
+      keyed = taken.to_h { |attachment, value| {attachment.key || value.as_s? || value.to_json, value} }
+      node.write_attribute(attribute.key, JSON::Any.new(keyed))
     end
   end
 end

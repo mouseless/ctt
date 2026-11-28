@@ -1,10 +1,5 @@
 # Layer
 
-> [!WARNING]
->
-> Not built yet: orders on target rules, as the rules themselves aren't
-> ([Target](target.md)).
-
 > [!IMPORTANT]
 >
 > Layers are for advanced builds, where sheets are reused across several, such

@@ -124,6 +124,21 @@ class { texts: attr(id) "y"; }
 class { copy: attr(id of first(select(> method))); }
 ```
 
+## `dangling-ref`
+
+A warning, as the run drops the ref: a tree's ref naming no node in the tree,
+checked as the tree loads, before any rule runs.
+
+```json
+{ "classes": [{ "id": "Order", "label": "Order/nmae" }] }
+```
+
+```text
+source.json: warning: 'label' names no node, 'Order/nmae', so it's dropped [dangling-ref]
+```
+
+Name a node the tree holds, or leave the ref out.
+
 ## `declared-error`
 
 A rule's [`@error`](rule.md#error) matched a node; the message is the rule's
@@ -772,7 +787,7 @@ class { rank: 1 !global absolutemax; }
 
 A warning, as the rule never sees the value, when a rule reads:
 
-- a mark or a child node that a rule at the same order builds later
+- a mark, a child node or a ref that a rule at the same order builds later
 - an attribute that one edits later
 - a custom attribute that one sets later
 
@@ -841,7 +856,7 @@ a target rule fills, pointing at the map rule giving it. An optional node's
 attachment no target rule builds is skipped
 ([Transformation](transformation.md#an-optional-node-type)), no error.
 
-The message names the node, or `:root` for the tree's top, and what requires the
+The message names the node, or `cttl` for the tree's top, and what requires the
 attribute, the schema or the rule.
 
 ```css
@@ -1023,10 +1038,11 @@ but a mistake found once a statement is read whole (a schema entry, a `@require`
 missing its `;`, a misplaced `!default` or `!optional`) skips nothing. With any
 syntax error, the run stops before checking what the sheets mean.
 
-An unclosed `{`, string or comment points where it opens: `unclosed '{'`,
-`unclosed string`, `unclosed comment`. A `{` takes the rest of the sheet as its
-block, each one left open an error. An unclosed string or comment ends its
-sheet: the errors before it stand, and nothing it leaves open is one.
+An unclosed `{`, string, backtick or comment points where it opens: `unclosed
+'{'`, `unclosed string`, ``unclosed '`'``, `unclosed comment`. A `{` takes the
+rest of the sheet as its block, each one left open an error. An unclosed string,
+backtick or comment ends its sheet: the errors before it stand, and nothing it
+leaves open is one.
 
 ```css
 @import source tree "./source.json" { flag: "fixed"; }
@@ -1412,15 +1428,18 @@ method[id^="Get"] { dangerous: auto; }
 
 ## `value-in-map`
 
-A [map rule](target.md#map-rules) giving a literal: it gives only what
-`select()` finds, or `auto`, `empty` and `none`.
+A [map rule](target.md#map-rules) giving a literal, as it gives only what
+`select()` finds, or `auto`, `empty` and `none`; or one on a single value, a
+primitive or `json`, which only a target rule fills, whatever it gives.
 
 ```css
-@map { page { title: "Orders"; } }
+@map { page { columns: "Name"; } }
+@map { page { title: select(::id); } }
 ```
 
 ```text
-main.ctts:1:22: error: a map rule gives only what select() finds, auto, empty or none, not "Orders"; give it in a target rule [value-in-map]
+main.ctts:1:24: error: a map rule gives only what select() finds, auto, empty or none, not "Name"; give it in a target rule [value-in-map]
+main.ctts:2:15: error: 'title' is a string, which a map rule never fills; give it in a target rule [value-in-map]
 ```
 
 Give it in a target rule:

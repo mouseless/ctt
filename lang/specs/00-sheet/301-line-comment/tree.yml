@@ -14,6 +14,10 @@ expected:
       flag: true
       children:
       - id: Child
+    - id: Spaced
+      flag: true
+      children:
+      - id: Child
     - id: Replaced
       flag: true
       children:
@@ -38,6 +42,8 @@ expected:
       inners: []
     - id: CommentedOut
       inners: []
+    - inners:
+      - {}
     - inners:
       - {}
     - inners:

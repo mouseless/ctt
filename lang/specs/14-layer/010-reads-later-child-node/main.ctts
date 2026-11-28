@@ -1,4 +1,4 @@
-/* CASE: Reading a child node a later same-order rule gives warns. */
+/* CASE: Reading a child node or a ref a later same-order rule gives warns. */
 
 @import source schema "../../source.schema.json";
 
@@ -7,9 +7,10 @@
     held: held?;
     reader: mark?;
     rank: number?;
+    pointer: ref(parent)?;
   }
 
-  held { path: string?; }
+  held { path: string?; seen: mark?; }
 }
 
 @source tree {
@@ -23,6 +24,13 @@
 
   parent[held[path="x"]] !optional { rank: 1; }   /* nor its path */
 
+  parent[held[path]] !optional { reader: auto; }   /* a mark reads the node itself too */
+
+  parent::held > held !optional { seen: auto; }   /* and through a step */
+
+  parent[pointer] !optional { reader: auto; }   /* a ref, a build as well */
+
   parent { held: {}; }
   held { path: "x"; }   /* a held's own rule, still read above */
+  parent { pointer: first(select(:root > parent)); }
 }

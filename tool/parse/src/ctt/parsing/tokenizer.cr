@@ -11,17 +11,19 @@ module Ctt::Parsing
     CHAR_DASH     = '-'
 
     ORDER_MARK = '!'
-    ORDER_ENDS = {'{', '}', ';', '!', '\n'}
+    ORDER_ENDS = {'{', '}', ';', '!', ',', '\n'}
 
     JSON_OPEN    = '{'
     JSON_CLOSE   = '}'
     JSON_ESCAPES = {'n' => '\n', 't' => '\t', 'r' => '\r', 'b' => '\b', 'f' => '\f'}
+    JSON_QUOTED  = {'"', '\\', '/'}
 
     NAME_MARKERS = {"#", ".", "::"}
 
     TOKEN_SIZE = 4
 
     getter ended : Diagnostics::SheetError? = nil
+    getter escape_errors = [] of Diagnostics::SheetError
 
     def initialize(source : String, @file : String)
       @chars = source.chars
@@ -31,6 +33,7 @@ module Ctt::Parsing
       @spaced = false
       @comment = nil.as(String?)
       @line_comment = false
+      @line_ends = 0
     end
 
     def tokens : Array(Token)
@@ -56,11 +59,13 @@ module Ctt::Parsing
       @spaced = false
       @comment = nil
       @line_comment = false
+      @line_ends = 0
       own_line = @index == 0
       loop do
         char = peek
         if char && char.whitespace?
           own_line ||= char == '\n'
+          @line_ends += 1 if char == '\n'
           advance
           @spaced = true
         elsif at?(COMMENT_OPEN)
@@ -102,9 +107,10 @@ module Ctt::Parsing
         end
       end
 
-      previous = @comment if @line_comment
+      previous = @comment if @line_comment && @line_ends <= 1
       @comment = previous ? "#{previous} #{text.strip}" : text.strip
       @line_comment = true
+      @line_ends = 0
     end
 
     private def read_token : Token
@@ -113,6 +119,9 @@ module Ctt::Parsing
       return token(TokenKind::EndOfFile, "", start) unless char
       return token(TokenKind::Name, read_name, start) if char.ascii_lowercase? || char == CHAR_ESCAPE
       return token(TokenKind::AtKeyword, read_at_keyword, start) if char == CHAR_AT && peek(1).try(&.ascii_lowercase?)
+      if char == CHAR_AT && (upper = peek(1)) && upper.ascii_uppercase?
+        raise UnexpectedCharacterError.new(start.copy_with(column: start.column + 1), upper)
+      end
       return token(TokenKind::Text, read_text(start, CHAR_QUOTE), start) if char == CHAR_QUOTE
       return token(TokenKind::Name, read_text(start, CHAR_BACKTICK), start, exact: true) if char == CHAR_BACKTICK
       return token(TokenKind::CustomAttribute, read_custom_attribute, start) if custom_attribute_start?
@@ -266,15 +275,21 @@ module Ctt::Parsing
     private def read_text(start : Position, closing : Char) : String
       advance
       text = String.build do |io|
-        until peek == closing
+        loop do
           char = peek
-          raise UnclosedStringError.new(start) if char.nil? || char == '\n'
+          raise unclosed(start, closing) if char.nil? || char == '\n'
+          if char == closing
+            break unless closing == CHAR_BACKTICK && peek(1) == CHAR_BACKTICK
+
+            advance
+          end
 
           advance
-          if char == CHAR_ESCAPE
-            escaped = peek || raise UnclosedStringError.new(start)
+          if char == CHAR_ESCAPE && closing == CHAR_QUOTE
+            at = position
+            escaped = peek || raise unclosed(start, closing)
             advance
-            closing == CHAR_QUOTE ? json_escape(io, escaped) : io << escaped
+            json_escape(io, escaped, at)
           else
             io << char
           end
@@ -286,23 +301,48 @@ module Ctt::Parsing
       text
     end
 
-    private def json_escape(io : IO, escaped : Char) : Nil
-      return io << JSON_ESCAPES[escaped] if JSON_ESCAPES.has_key?(escaped)
-      return io << escaped unless escaped == 'u'
+    private def unclosed(start : Position, closing : Char) : Diagnostics::SheetError
+      closing == CHAR_BACKTICK ? UnclosedError.new(start, closing.to_s) : UnclosedStringError.new(start)
+    end
 
-      code = unicode_digits
-      if 0xD800 <= code <= 0xDBFF && peek == CHAR_ESCAPE && peek(1) == 'u'
+    private def json_escape(io : IO, escaped : Char, at : Position) : Nil
+      return io << JSON_ESCAPES[escaped] if JSON_ESCAPES.has_key?(escaped)
+      return io << escaped if JSON_QUOTED.includes?(escaped)
+      return bad_escape(at, escaped.to_s) unless escaped == 'u'
+
+      code = unicode_digits(at) || return
+      if 0xD800 <= code <= 0xDBFF
+        return bad_escape(at, "u%04x" % code) unless peek == CHAR_ESCAPE && peek(1) == 'u'
+
         advance
         advance
-        code = 0x10000 + ((code - 0xD800) << 10) + (unicode_digits - 0xDC00)
+        low = unicode_digits(at) || return
+        return bad_escape(at, "u%04x" % code) unless 0xDC00 <= low <= 0xDFFF
+
+        code = 0x10000 + ((code - 0xD800) << 10) + (low - 0xDC00)
       end
+      return bad_escape(at, "u%04x" % code) if 0xDC00 <= code <= 0xDFFF
+
       io << code.chr
     end
 
-    private def unicode_digits : Int32
-      digits = String.build { |io| 4.times { io << (peek || break); advance } }
+    private def unicode_digits(at : Position) : Int32?
+      digits = String.build do |io|
+        4.times do
+          char = peek
+          break unless char && char.hex?
 
-      digits.to_i?(16) || 0xFFFD
+          io << char
+          advance
+        end
+      end
+      return bad_escape(at, "u#{digits}") unless digits.size == 4
+
+      digits.to_i(16)
+    end
+
+    private def bad_escape(at : Position, escape : String) : Nil
+      @escape_errors << EscapeError.new(at, escape)
     end
 
     private def token(

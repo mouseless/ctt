@@ -18,7 +18,7 @@
   parent { codes: keys("x"); }          /* a literal too */
   parent { name: first(attr(codes), 1); }      /* a default not suiting name */
   parent { name: first(attr(codes), word); }   /* a bare word, not text */
-  parent { name: first(attr(codes), null); }   /* null, not a value */
+  parent { name: first(attr(codes), null); }   /* null is JSON's, never in a call */
   parent { name: first(attr(codes), child); }  /* a node type, not text */
   parent { name: attr(name, child); }
 }

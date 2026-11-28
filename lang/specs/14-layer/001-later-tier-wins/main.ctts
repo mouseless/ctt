@@ -16,3 +16,15 @@
 
   parent { flag: true; }
 }
+
+@import target schema "../../target.schema.json";
+
+@map {
+  :root { outers: select(parent); }
+}
+
+@target {
+  outer#derived !derived { flag: false; }   /* target rules take orders too */
+
+  outer { flag: true; }
+}

@@ -1,4 +1,4 @@
-/* CASE: A required node builds on its parent's source, unless mapped. */
+/* CASE: A required node builds on its parent's source, unless mapped, the root's too. */
 
 @source schema {
   classes: class*;
@@ -6,6 +6,7 @@
 }
 
 @target schema {
+  front: section;   /* the root's: built on the source's root */
   pages: page*;
 
   page {

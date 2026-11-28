@@ -1,0 +1,22 @@
+/* CASE: `key()` of more than one node or entry fails as it runs. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent { note: string?; texts: string#; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Two",
+      "texts": { "a": "x", "b": "y" },
+      "children": [{ "id": "A" }, { "id": "B" }]
+    }
+  ]
+}
+
+@source {
+  parent { note: key(attr(children)); }        /* two nodes */
+  parent { note: key(select(::texts > *)); }   /* two entries */
+}

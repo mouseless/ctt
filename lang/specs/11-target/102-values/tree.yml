@@ -6,4 +6,14 @@ expected:
     counts: [3]
     flags: [false]
     aliases: [First, Second, First]
-    entries: [x, y]
+    entries: [y]
+    ordered: [x, y]
+    dropped: []
+    unfit: []
+    keyed:
+      First: First
+      Second: Second
+    looped: [value, First, Second, First]
+    entried:
+      a: x
+      b: "y"

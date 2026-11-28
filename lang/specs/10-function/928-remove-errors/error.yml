@@ -35,3 +35,11 @@ expected:
   file: main.ctts
   line: 19
   message: "'aliases' takes a string, not a number"
+- code: call-failed
+  file: main.ctts
+  line: 20
+  message: "'append()' adds items to a list, and 'texts' isn't one"
+- code: call-failed
+  file: main.ctts
+  line: 21
+  message: "'remove()' takes items out of a list, and 'texts' isn't one"

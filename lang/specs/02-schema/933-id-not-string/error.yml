@@ -8,6 +8,10 @@ expected:
   line: null
   message: "parent's ID 'id' must be a string"
 - code: invalid-type
+  file: target.schema.json
+  line: null
+  message: "outer's ID 'id' must be a string"
+- code: invalid-type
   file: main.ctts
   line: 7
   message: "cttl's ID 'id' must be a string"
@@ -15,10 +19,6 @@ expected:
   file: main.ctts
   line: 9
   message: "other's ID 'id' must be a string"
-- code: invalid-type
-  file: target.schema.json
-  line: null
-  message: "outer's ID 'id' must be a string"
 - code: invalid-type
   file: main.ctts
   line: 13

@@ -1,0 +1,11 @@
+match: exact
+expected:
+  source:
+    as:
+    - columns:
+      - title: a's
+    bs:
+    - columns:
+      - title: b's
+    columns:
+    - title: top

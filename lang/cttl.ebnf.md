@@ -341,10 +341,10 @@ sort            ::= "sort" "(" value "," value ")" ;
 /* Every word starts with a letter: `order-v2`, `data-table--column`.
    A backslash makes the next character part of a name, as in CSS:
    `order\.line`. Backticks write a name exactly as the tree does, never a
-   keyword: `` `OrderLine` ``, `` `List<T>` ``. */
+   keyword: `` `OrderLine` ``, `` `List<T>` ``, a backtick in it doubled. */
 NAME            ::= ( "a-z" | ESCAPED ) ( "a-z0-9" | ESCAPED )*
                     ( ( "-" | "--" ) ( "a-z" | ESCAPED ) ( "a-z0-9" | ESCAPED )* )*
-                  | "`" "any but backtick or line end"+ "`" ;
+                  | "`" ( "any but backtick or line end" | "``" )+ "`" ;
 ESCAPED         ::= "backslash" "any but line end" ;
 /* A custom attribute, as in CSS: `--base-namespace`. */
 CUSTOM-NAME     ::= "--" NAME ;

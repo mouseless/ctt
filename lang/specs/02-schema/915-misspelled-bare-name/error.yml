@@ -1,0 +1,9 @@
+expected:
+- code: unknown-name
+  file: main.ctts
+  line: 4
+  message: "unknown type 'kid'; did you mean 'kd'?"
+- code: unknown-name
+  file: main.ctts
+  line: 9
+  message: "unknown type 'tab'; did you mean 'tb'?"

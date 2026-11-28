@@ -1,0 +1,11 @@
+/* CASE: A misspelled bare name declares a new node type; the error is where the type is used. */
+
+@source schema {
+  holder { kids: kid*; }   /* fails here */
+  kd;                      /* declares kd, with no error */
+}
+
+@target schema {
+  panel { tabs: tab*; }   /* the target's alike */
+  tb;
+}

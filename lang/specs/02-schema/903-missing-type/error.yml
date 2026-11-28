@@ -1,0 +1,5 @@
+expected:
+- code: syntax-error
+  file: main.ctts
+  line: 8
+  message: "expected a type, found ')'"

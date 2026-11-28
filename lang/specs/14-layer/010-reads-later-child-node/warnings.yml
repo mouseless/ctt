@@ -1,11 +1,31 @@
 expected:
 - code: reads-later
   file: main.ctts
-  line: 22
+  line: 23
   severity: warning
-  message: "reads '.held', which main.ctts:26:3 builds later at the same order; give one of them an order to say which runs first"
+  message: "reads '.held', which main.ctts:33:3 builds later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 24
+  line: 25
   severity: warning
-  message: "reads 'held.path', which main.ctts:27:3 edits later at the same order; give one of them an order to say which runs first"
+  message: "reads 'held.path', which main.ctts:34:3 edits later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 27
+  severity: warning
+  message: "reads 'held', which main.ctts:33:3 builds later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 27
+  severity: warning
+  message: "reads 'held.path', which main.ctts:34:3 edits after this build, in the configure phase; build it in a later tier"
+- code: reads-later
+  file: main.ctts
+  line: 29
+  severity: warning
+  message: "reads '::held', which main.ctts:33:3 builds later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 31
+  severity: warning
+  message: "reads 'pointer', which main.ctts:35:3 builds later at the same order; give one of them an order to say which runs first"

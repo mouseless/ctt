@@ -11,6 +11,10 @@ expected:
     - id: OrderLine
       children:
       - id: Child
+    - id: Tick`ed
+      flag: true
+      children:
+      - id: Child
   target:
     outers:
     - id: List<T>
@@ -23,3 +27,5 @@ expected:
       - {}
     - inners: []
     - inners: []
+    - inners:
+      - {}

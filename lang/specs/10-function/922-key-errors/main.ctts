@@ -9,4 +9,5 @@
 @source {
   parent { note: key("a"); }          /* a text: no key */
   parent { note: key(attr(flag)); }   /* a value a call gives: none either */
+  parent { note: key(none); }         /* none, named as written */
 }

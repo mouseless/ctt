@@ -1,4 +1,4 @@
-/* CASE: A map rule attaches values, an item per attachment. */
+/* CASE: A map rule attaches values, an item per attachment, in tree order. */
 
 @source schema {
   parents: parent*;
@@ -21,6 +21,12 @@
   flags: boolean*;
   aliases: string*;
   entries: string*;
+  ordered: string*;
+  dropped: string*;
+  unfit: number*;
+  keyed: string#;
+  entried: string#;
+  looped: string*;
 }
 
 @source tree {
@@ -45,5 +51,19 @@
     flags: select(parent::boolean);
     aliases: select(parent::aliases);       /* an item per value, First twice */
     entries: select(parent::written > *);   /* and per entry, its value */
+    ordered: select(parent::written > #b, parent::written > #a);   /* a first, as in the tree */
+    dropped: select(parent::text);
+    unfit: select(parent::text);            /* a string a number can't take */
+    keyed: select(parent::aliases);         /* each value keyed by itself, First once */
+    entried: select(parent::written > *);   /* each entry by its key */
+    looped: select(parent::text);
+  }
+
+  :root { looped: select(parent::aliases); }   /* adds to what auto loops over, as a map rule writes nothing */
+
+  :root {
+    entries: remove(select(parent::written > #a));   /* remove() takes out values too */
+    dropped: remove(select(parent::text));
+    unfit: remove(select(parent::text));             /* so nothing is left to fill */
   }
 }
