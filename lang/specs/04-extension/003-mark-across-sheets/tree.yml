@@ -8,3 +8,9 @@ expected:
       children: []
     - id: Unmarked
       children: []
+  target:
+    outers: []
+    built:
+    - inners: []
+      givenHereBy: [{}, {}]
+    - inners: []

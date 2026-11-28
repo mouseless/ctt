@@ -16,3 +16,4 @@ expected:
         text: n
       named:
         text: c
+        hits: [{}]

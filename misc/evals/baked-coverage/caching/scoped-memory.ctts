@@ -6,7 +6,7 @@
 @require "../components";
 @require "../data";
 
-// waits for: map and target rules
-// @target !theme {
-//   remote:method.client-cache([type="user"]) { client-cache: "user"; }
-// }
+@target !theme {
+  // waits for: target rules
+  // remote:method.client-cache([type="user"]) { client-cache: "user"; }
+}

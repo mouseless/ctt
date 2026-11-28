@@ -127,9 +127,10 @@ any review left open.
   only a departure from the plan or an agreed convention, a risk, or a question
   for the user. A choice that follows them is never one, however new the case: a
   twin named by the convention, a file copied as decided, a line number shifted.
-  Each notice is a short paragraph under a small heading, ending in an open
-  question for the user, never rhetorical and never answered by yes or no; with
-  no such question to ask, it isn't a notice. No recap. This
+  Each notice is one plain sentence, no heading: its substance, what it is and
+  what it does to the work, reasoned out privately before writing, never its
+  cause or its effect ("With this fix I turned off two more map selector
+  checks, which need the same fix."). The user asks for more. No recap. This
   overrides every "say", "report" or "name" elsewhere in these files and any
   progress note the harness asks for: only departures, risks and questions are
   reported; verification passed and conventions followed are silent, and a
@@ -142,10 +143,9 @@ any review left open.
   only when truly blocked: no closing "should I...?" or "which one?". With no
   alternative, do it without comment.
 - **One point per message,** in plain sentences: no bold labels, nested bullets
-  or headings, but a step's notices' headings. Asked what's open, the whole list
-  is that one point (see "Gaps and decisions"). A plain "ok" acknowledges;
-  "next", "cont" or "go" is the go-ahead. When work comes in bulks, stop after
-  each for review.
+  or headings. Asked what's open, the whole list is that one point (see "Gaps
+  and decisions"). A plain "ok" acknowledges; "next", "cont" or "go" is the
+  go-ahead. When work comes in bulks, stop after each for review.
 - **Design talk weighs, never pushes:** lay out what each option gives and
   costs, evenly; explore an alternative the user floats on its own merits first;
   give no verdict or lean unless asked, and never close with a question.

@@ -1,0 +1,34 @@
+/* CASE: Map rules merge; a single attribute takes the last one. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@target schema {
+  built: outer*;
+  outer { held: hit?; }
+  hit;
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "First",
+      "children": [
+        { "id": "Kept" },
+        { "id": "Gone" }
+      ]
+    },
+    { "id": "Second" }
+  ]
+}
+
+@map {
+  :root { built: select(parent#first); }
+
+  outer { inners: select(> child); }
+  outer { inners: select(> child); }                /* reached twice, attached once */
+  outer { inners: remove(select(> child#gone)); }   /* remove() takes one out */
+
+  outer { held: select(:root > parent#first); }
+  outer { held: select(:root > parent#second); }    /* a single attribute: the later replaces */
+}

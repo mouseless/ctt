@@ -1,6 +1,7 @@
 {
   "properties": {
-    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
+    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } },
+    "built": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
   },
   "$defs": {
     "Outer": {
@@ -16,8 +17,10 @@
         "prefix": { "type": "boolean" },
         "short": { "type": "boolean" },
         "exactPrefix": { "type": "boolean" },
-        "exactWhole": { "type": "boolean" }
+        "exactWhole": { "type": "boolean" },
+        "prefixBy": { "type": "array", "items": { "$ref": "#/$defs/Hit" } }
       }
-    }
+    },
+    "Hit": {}
   }
 }

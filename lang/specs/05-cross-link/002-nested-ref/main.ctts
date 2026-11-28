@@ -16,6 +16,18 @@
   child { path: string?; }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    to-flagged-by: hit*;
+    long-form-by: hit*;
+    to-matching-child-by: hit*;
+  }
+
+  hit;
+}
+
 @source tree {
   "parents": [
     { "id": "Flagged", "flag": true, "child": { "path": "match" } },
@@ -31,4 +43,14 @@
   parent:attr(pointer :attr(flag)) { long-form: auto; }   /* the long form says the same */
 
   parent[pointer.child([path="match"])] { to-matching-child: auto; }   /* its child node passes */
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer[pointer[flag]] { to-flagged-by: select(:root > parent); }   /* across the source's ref */
+  outer:attr(pointer :attr(flag)) { long-form-by: select(:root > parent); }
+  outer[pointer.child([path="match"])] { to-matching-child-by: select(:root > parent); }
 }

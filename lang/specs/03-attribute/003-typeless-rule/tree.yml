@@ -8,3 +8,10 @@ expected:
     - id: Owner
       children:
       - id: Shared
+  target:
+    outers: []
+    built:
+    - inners: []
+      flagBy: [{}, {}]
+    - inners:
+      - {}

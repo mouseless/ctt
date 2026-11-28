@@ -98,13 +98,13 @@ module Ctt::Output
     end
 
     private def map_heading(node : Trees::Node) : String
-      return node_heading(node) if node.root? || !node.attached_source
+      return node_heading(node) if node.root? || !node.attachment
 
       heading(target_path(node))
     end
 
     private def attached_line(node : Trees::Node) : String?
-      source = node.attached_source || return nil
+      source = node.attachment.try(&.anchor) || return nil
 
       LAYOUT_GAP + @paint.gray(@paint.attached) + LAYOUT_GAP +
         @paint.style(source_label(source), :dark_gray, italic: true)
@@ -138,7 +138,7 @@ module Ctt::Output
 
     private def compound(link : Trees::Node, last : Bool) : String
       own = link.node_type.keyword
-      source = link.attached_source || return own
+      source = link.attachment.try(&.anchor) || return own
       id = source.id
       return "#{own}##{id.text.naming.selector_name}" unless id.generated?
 

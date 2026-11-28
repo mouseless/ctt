@@ -32,3 +32,17 @@
     matched: true;
   }
 }
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer {
+    inners: select(> child);
+  }
+
+  inner[id^="xb7ecd"] {   /* the source's generated ID */
+    matched-by: select(:root > parent);
+  }
+}

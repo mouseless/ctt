@@ -10,11 +10,8 @@ module Ctt::CrossLinks
           kept = referrer.links.references[id] - [@node]
           referrer.links.references[id] = kept
           ids = Links.ref_ids(kept)
-          if attribute.try { |found| !found.collection.single? }
-            referrer.json[attribute_key] = JSON::Any.new(ids)
-          else
-            referrer.json.delete(attribute_key)
-          end
+          listed = attribute.try { |found| !found.collection.single? }
+          referrer.write_attribute(attribute_key, (JSON::Any.new(ids) if listed))
         end
       end
 
@@ -29,7 +26,7 @@ module Ctt::CrossLinks
         targets.each do |target|
           next unless target.id.generated? && !target.removed?
 
-          target.json[target.node_type.id_key] = JSON::Any.new(target.id.text)
+          target.write_attribute(target.node_type.id_key, JSON::Any.new(target.id.text))
         end
       end
     end
@@ -43,7 +40,7 @@ module Ctt::CrossLinks
         next unless @node.json.has_key?(attribute_key)
 
         ids = Links.ref_ids(targets.reject(&.removed?))
-        @node.json[attribute_key] = attribute.collection.single? ? ids.first? || next : JSON::Any.new(ids)
+        @node.write_attribute(attribute_key, attribute.collection.single? ? ids.first? || next : JSON::Any.new(ids))
       end
     end
 

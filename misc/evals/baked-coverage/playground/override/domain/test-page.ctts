@@ -5,18 +5,19 @@
 @require "../../../layers";
 @require "../../../components";
 
-// waits for: TestPage in model.json; its route, as SetTypeRoute gives it:
-// type#test-page { ui-route: { path: "/test-page"; } }
-// waits for: map and target rules, content
-// @target !theme {
-//   :root::pages(:type#test-page) !override { content: tabbed-page { path: "test-page"; } }
-//   tabbed-page:type#test-page > page-title !override { title: "Test Page"; }
-//   tabbed-page:type#test-page !override { tabs: "default" tab; }   /* one tab, keyed default */
-//   ::contents > content:method#get-data[type#test-page] !override {
-//     narrow: true;
-//     &::content { content: text { max-length: 20; } }
-//   }
-// }
-// @map !theme {
-//   tabbed-page:type#test-page::tabs > tab !override { contents: select(> method#get-data); }
-// }
+@target !theme {
+  // waits for: TestPage in model.json; its route, as SetTypeRoute gives it:
+  // type#test-page { ui-route: { path: "/test-page"; } }
+  // waits for: target rules, content
+  // :root::pages(:type#test-page) !override { content: tabbed-page { path: "test-page"; } }
+  // tabbed-page:type#test-page > page-title !override { title: "Test Page"; }
+  // tabbed-page:type#test-page !override { tabs: "default" tab; }   /* one tab, keyed default */
+  // ::contents > content:method#get-data[type#test-page] !override {
+  //   narrow: true;
+  //   &::content { content: text { max-length: 20; } }
+  // }
+}
+@map !theme {
+  // waits for: TestPage in model.json; its route, as SetTypeRoute gives it:
+  // tabbed-page:type#test-page::tabs > tab !override { contents: select(> method#get-data); }
+}

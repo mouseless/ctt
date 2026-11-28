@@ -26,3 +26,15 @@
   - nodes:
     - node: '`With/Slash`'
       names: []
+- command: cttt inspect map 'outer'
+  expected:
+  - nodes:
+    - node: x0ec2130aaa3375db
+      names:
+      - name: flag-by
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule:
+            selectors: ['outer#dotted\.name']

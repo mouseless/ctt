@@ -17,3 +17,7 @@ expected:
       pointer: First
     - id: Many
       pointers: [Second, Third]
+  target:
+    reached: [{}]
+    fromList: [{}, {}]
+    fromChild: [{}]

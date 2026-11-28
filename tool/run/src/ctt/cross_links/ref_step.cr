@@ -11,11 +11,11 @@ module Ctt::CrossLinks
       errors = state.errors
       attribute_key = attribute.key
       node_type = attribute.node_type.not_nil!.naming.kebab
-      value = declaration.value
+      value = compiled
       context = state.placed_context(self, node)
-      return remove(node, attribute_key, context, state.history) if Functions.list(value)
+      return remove(node, attribute_key, context, state.history) if value.list
 
-      result = Functions.evaluate(value, context)
+      result = value.evaluate(context)
       result.error.try { |error| return errors << error }
       ref(result, value, node_type).try { |error| return errors << error }
 
@@ -42,7 +42,7 @@ module Ctt::CrossLinks
       history : Transforming::History,
     ) : Nil
       held = node.referenced(attribute_key)
-      kept = held - Functions.evaluate(declaration.value, context).nodes
+      kept = held - compiled.evaluate(context).nodes
       given = JSON::Any.new(Links.ref_ids(kept))
 
       edit = RefEdit.new(kept, given, Transforming::Action::Remove, kept.size == held.size)
@@ -58,7 +58,7 @@ module Ctt::CrossLinks
       history.record(node, self, edit.action, edit.shown)
     end
 
-    private def ref(result : Functions::Result, call : Syntax::Value, pointed : String) : Error?
+    private def ref(result : Functions::Result, call : Declarations::Value, pointed : String) : Error?
       found = result.value.try(&.as_a?).try(&.first?) || return nil
 
       Attributes::TypeMismatchError.new(call.position, name, [pointed], Attributes::DataType.shown(found))

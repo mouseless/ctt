@@ -49,3 +49,13 @@
     given: true;
   }
 }
+
+@map {
+  mid low {   /* a file's node types, in a descendant selector */
+    given-by: select(:root > outer);
+  }
+
+  top mid {
+    given-by: select(:root > outer);
+  }
+}

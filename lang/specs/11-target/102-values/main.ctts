@@ -1,0 +1,49 @@
+/* CASE: A map rule attaches values, an item per attachment. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    text: string?;
+    number: number?;
+    integer: integer?;
+    boolean: boolean?;
+    aliases: string*;
+    written: string#;
+  }
+}
+
+@target schema {
+  names: string*;
+  sizes: number*;
+  counts: integer*;
+  flags: boolean*;
+  aliases: string*;
+  entries: string*;
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "All",
+      "text": "value",
+      "number": 2.5,
+      "integer": 3,
+      "boolean": false,
+      "aliases": ["First", "Second", "First"],
+      "written": { "a": "x", "b": "y" }
+    }
+  ]
+}
+
+@map {
+  :root {
+    names: select(parent::text);            /* an attachment per value, auto implied */
+    sizes: select(parent::number);
+    counts: select(parent::integer);
+    flags: select(parent::boolean);
+    aliases: select(parent::aliases);       /* an item per value, First twice */
+    entries: select(parent::written > *);   /* and per entry, its value */
+  }
+}

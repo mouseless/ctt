@@ -12,12 +12,12 @@
           action: add
           result: applied
           rule:
-            line: 25
+            line: 31
         - standing: true
           action: add
           result: applied
           rule:
-            line: 24
+            line: 30
 - command: cttt inspect source 'parent child#tree::path'
   expected:
   - nodes:
@@ -46,4 +46,21 @@
         history:
         - action: edit
           result: missed
-          expected: expected the item the block at 27:47 adds
+          expected: expected the item the block at 33:47 adds
+- command: cttt inspect map 'outer::inners'
+  expected:
+  - nodes:
+    - node: x0ec2130aaa3375db
+      names:
+      - name: inners
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Parent/second
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Parent/first

@@ -18,39 +18,41 @@
   // type..list-property property.ui-data:not(.list-of) > ui-data { label: none; }
 }
 
-// waits for: map and target rules, rel(), content, :not(), the
-// text and list functions
-// @target !theme {
-//   data-panel:method[return-type..list-property]::content {
-//     content: data-table;
-//   }
-//   /* its rows are the list inside its data, read through self, while its
-//      footer reads the whole data */
-//   data-table:method[return-type..list-property] {
-//     rows: context {
-//       key: "self";
-//       prop: concat("data.", camel(attr(name of attr(list-property of attr(return-type)))));
-//     }
-//   }
-//   data-table:method[return-type..list-property] { footer-template: auto; }
-//   data-table::footer-template data-table--column !+10 {
-//     title: none;
-//     exportable: none;
-//   }
-// }
-// @map !theme {
-//   data-table:method[return-type..list-property] !-10 {
-//     columns: sort(
-//       select(::return-type -> type::list-property -> property::property-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible])),
-//       attr(order of attr(ui-data of item()))
-//     );
-//   }
-//   data-table:method::footer-template > data-table--footer {
-//     columns: sort(
-//       select(::return-type -> type > property.ui-data([visible]):not(.list-of)),
-//       attr(order of attr(ui-data of item()))
-//     );
-//   }
-// }
+@target !theme {
+  // waits for: target rules, rel(), content, :not(), the
+  // text and list functions
+  // data-panel:method[return-type..list-property]::content {
+  //   content: data-table;
+  // }
+  // /* its rows are the list inside its data, read through self, while its
+  //    footer reads the whole data */
+  // data-table:method[return-type..list-property] {
+  //   rows: context {
+  //     key: "self";
+  //     prop: concat("data.", camel(attr(name of attr(list-property of attr(return-type)))));
+  //   }
+  // }
+  // data-table:method[return-type..list-property] { footer-template: auto; }
+  // data-table::footer-template data-table--column !+10 {
+  //   title: none;
+  //   exportable: none;
+  // }
+}
+@map !theme {
+  // waits for: target rules, rel(), content, :not(), the
+  // text and list functions
+  // data-table:method[return-type..list-property] !-10 {
+  //   columns: sort(
+  //     select(::return-type -> type::list-property -> property::property-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible])),
+  //     attr(order of attr(ui-data of item()))
+  //   );
+  // }
+  // data-table:method::footer-template > data-table--footer {
+  //   columns: sort(
+  //     select(::return-type -> type > property.ui-data([visible]):not(.list-of)),
+  //     attr(order of attr(ui-data of item()))
+  //   );
+  // }
+}
 // /* the actions column and data key, as ListIsDataTable's, from the list's
 //    item type */

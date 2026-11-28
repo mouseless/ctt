@@ -13,3 +13,9 @@
   expected:
   - nodes:
     - node: Parent/xb7ecd197897c9253/xa89fe4b7f76fd816
+- command: cttt inspect map 'Parent/xb7ecd1/xa89fe4' --id
+  expected:
+  - nodes:
+    - node: x0ec2130aaa3375db/xda2b40fcc31750d6/xaea52d55e1f906f8
+      attachment:
+        node: Parent/xb7ecd197897c9253/xa89fe4b7f76fd816

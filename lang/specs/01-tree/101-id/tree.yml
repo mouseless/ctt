@@ -14,3 +14,8 @@ expected:
     - id: TwoWords
     - id: HTTPServer
     - id: HttpServer
+    built:
+    - foundBy: [{}, {}, {}]
+      exactBy: [{}, {}, {}]
+    - foundBy: [{}, {}, {}]
+    - foundBy: [{}, {}, {}]

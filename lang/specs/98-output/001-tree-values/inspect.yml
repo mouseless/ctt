@@ -23,7 +23,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 35
+            line: 36
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -61,7 +61,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 38
+            line: 39
             column: 3
             order: M~B+0000
             selectors: ["parent#product[path]"]
@@ -73,7 +73,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 35
+            line: 36
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -99,7 +99,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 38
+            line: 39
             column: 3
             order: M~B+0000
             selectors: ["parent#product[path]"]
@@ -111,7 +111,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 35
+            line: 36
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -137,7 +137,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 38
+            line: 39
             column: 3
             order: M~B+0000
             selectors: ["parent#product[path]"]
@@ -149,7 +149,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 35
+            line: 36
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -178,7 +178,7 @@
             node: Customer
           rule:
             file: main.ctts
-            line: 43
+            line: 44
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -200,7 +200,153 @@
             node: Customer
           rule:
             file: main.ctts
-            line: 43
+            line: 44
+            column: 3
+            order: M±B+0000
+            selectors: [page]
+            reason: null
+    hint: null
+- command: cttt inspect map 'page::paths'
+  match: exact
+  expected:
+  - rule-kind: map
+    selector: "page::paths"
+    id: false
+    misses: false
+    nodes:
+    - node: xa6a8d6e37916dcff
+      type: page
+      names:
+      - name: paths
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: add
+          result: applied
+          paths: [0]
+          attachment:
+            value:
+              node: Customer
+              attribute: path
+              value: customer
+          rule:
+            file: main.ctts
+            line: 45
+            column: 3
+            order: M±B+0000
+            selectors: [page]
+            reason: null
+        - standing: true
+          action: add
+          result: applied
+          paths: [0]
+          attachment:
+            value:
+              node: Order
+              attribute: path
+              value: orders
+          rule:
+            file: main.ctts
+            line: 45
+            column: 3
+            order: M±B+0000
+            selectors: [page]
+            reason: null
+    - node: x5523c0f126398e60
+      type: page
+      attachment:
+        node: Order
+      names:
+      - name: paths
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: add
+          result: applied
+          paths: [0]
+          attachment:
+            value:
+              node: Customer
+              attribute: path
+              value: customer
+          rule:
+            file: main.ctts
+            line: 45
+            column: 3
+            order: M±B+0000
+            selectors: [page]
+            reason: null
+        - standing: true
+          action: add
+          result: applied
+          paths: [0]
+          attachment:
+            value:
+              node: Order
+              attribute: path
+              value: orders
+          rule:
+            file: main.ctts
+            line: 45
+            column: 3
+            order: M±B+0000
+            selectors: [page]
+            reason: null
+    hint: null
+- command: cttt inspect map 'page::labels'
+  match: exact
+  expected:
+  - rule-kind: map
+    selector: "page::labels"
+    id: false
+    misses: false
+    nodes:
+    - node: xa6a8d6e37916dcff
+      type: page
+      names:
+      - name: labels
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: add
+          result: applied
+          paths: [0]
+          attachment:
+            entry:
+              node: Order
+              attribute: texts
+              key: menu
+          rule:
+            file: main.ctts
+            line: 46
+            column: 3
+            order: M±B+0000
+            selectors: [page]
+            reason: null
+    - node: x5523c0f126398e60
+      type: page
+      attachment:
+        node: Order
+      names:
+      - name: labels
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: add
+          result: applied
+          paths: [0]
+          attachment:
+            entry:
+              node: Order
+              attribute: texts
+              key: menu
+          rule:
+            file: main.ctts
+            line: 46
             column: 3
             order: M±B+0000
             selectors: [page]

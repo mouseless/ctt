@@ -306,7 +306,9 @@ In [ROADMAP.md](../ROADMAP.md):
 
 ## Target build
 
-None of it is built yet.
+Top-down matching is built, as a state set per node; the lazy DFA, memoized
+subtrees, content-addressed exports, incremental evaluation and parallel
+subtrees aren't yet.
 
 ### Top-down matching
 
@@ -328,6 +330,12 @@ Built lazily as a DFA, each distinct state set interned to an integer and each
 Deterministic Automata_, 2004), a node's context is one integer: the selector
 parts its ancestors left pending.
 
+Today `Transforming::Automaton` keeps the state set as it is, the prefixes
+matching at a node and those still open below it, and interns each distinct set
+to an integer, its `id`; each step tests the compounds its prefixes wait for,
+unmemoized. A selector crossing a ref, `->`, isn't the tree's shape, so it's
+tested as written.
+
 ### Memoized subtrees
 
 Within a run: a method renders the same button and dialog on many pages. A
@@ -348,6 +356,24 @@ Keyed on the source node's Merkle hash rather than its ref ID, from its
 attributes and its children's hashes, links as their ref IDs, computed once
 bottom-up after the source rules, equal subtrees of different source nodes share
 too.
+
+### Parallel subtrees
+
+A node's children never read each other: a target value reads only the fixed
+source and what its ancestors pass down, and a parent builds its whole list
+before any item goes deeper. So each sibling subtree can build on a core of its
+own, fork-join, as work-stealing schedulers split recursive work.
+
+Crystal's fibers run on one thread by default; a
+`Fiber::ExecutionContext::Parallel` with a worker per core takes the subtrees,
+on every platform the tool ships for. What a run shares today, the node index,
+the history, the requests and the errors, is kept per subtree and merged in tree
+order, so the tree, the messages and `inspect` stay the same whatever finishes
+first.
+
+It pays only on a large target: a small subtree builds faster than a fiber
+starts, so it stays on its parent's fiber. It's switched on once the map and
+target benches show the build's share of a run.
 
 ### Content-addressed exports
 

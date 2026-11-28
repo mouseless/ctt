@@ -13,3 +13,9 @@ expected:
       labels:
         menu: sale
       labeled: true
+  target:
+    outers: []
+    built:
+    - inners: []
+      flagBy: [{}]
+      labeledBy: [{}]

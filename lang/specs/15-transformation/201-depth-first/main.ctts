@@ -1,0 +1,60 @@
+/* CASE: The target builds depth first, a parent's rules first. */
+
+@source schema {
+  classes: class*;
+
+  class {
+    id: string;
+    properties: property*;
+  }
+
+  property { id: string; }
+}
+
+@target schema {
+  pages: page*;
+
+  page {
+    name: string?;
+    table: table;   /* required, so built by itself */
+    flags: flag*;
+  }
+
+  table {
+    name: string?;
+    columns: column*;
+    flags: flag*;
+  }
+
+  column { name: string?; }
+  flag;
+}
+
+@source tree {
+  "classes": [
+    {
+      "id": "Order",
+      "properties": [
+        { "id": "Id" },
+        { "id": "Total" }
+      ]
+    },
+    {
+      "id": "Audit",
+      "properties": [
+        { "id": "When" }
+      ]
+    }
+  ]
+}
+
+@map {
+  table { columns: select(property); }   /* written first, run after its page's: the table's source, its class */
+  :root { pages: select(class); }        /* a page per class */
+
+  #never !optional { flags: select(property); }   /* tests a page, its table, then the next page */
+}
+
+@target {
+  page, table, column { name: attr(id); }   /* each its source's ID */
+}

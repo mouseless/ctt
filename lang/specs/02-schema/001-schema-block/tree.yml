@@ -14,3 +14,7 @@ expected:
       inners: []
     - id: NotGiven
       inners: []
+    built:
+    - inners: []
+      declaredBy: [{}, {}]
+    - inners: []

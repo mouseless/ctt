@@ -12,6 +12,17 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    pointing-by: hit*;
+    to-marked-by: hit*;
+  }
+
+  hit;
+}
+
 @source tree {
   "parents": [
     { "id": "Marked", "marked": true },
@@ -24,4 +35,13 @@
   parent.pointer { pointing: auto; }
 
   parent.pointer(.marked) { to-marked: auto; }
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer.pointer { pointing-by: select(:root > parent); }   /* the source's ref points somewhere */
+  outer.pointer(.marked) { to-marked-by: select(:root > parent); }
 }

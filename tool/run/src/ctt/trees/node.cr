@@ -2,29 +2,33 @@ module Ctt::Trees
   class Node
     @numbers = {} of String => Int32
     @counts = {} of String => {Array(JSON::Any), Hash(JSON::Any, Int32)}
-    @attachments : Hash(String, Array(Node))? = nil
+    @attachments : Hash(String, Array(Attachment))? = nil
 
     getter blocks = [] of Position
     getter custom = {} of String => JSON::Any
     property? removed = false
     property? built = false
-    property attached_source : Node? = nil
+    property attachment : Attachment? = nil
 
     def match_node : Node?
       tree_name.match_node_of(self)
     end
 
-    def attachments(attribute : String) : Array(Node)?
+    def attachments(attribute : String) : Array(Attachment)?
       @attachments.try(&.[attribute]?)
     end
 
     def attach(
-      attribute : String, sources : Array(Node),
+      attribute : String, given : Array(Attachment),
       replace : Bool = false,
     ) : Nil
-      attachments = @attachments ||= {} of String => Array(Node)
+      attachments = @attachments ||= {} of String => Array(Attachment)
       attachments.delete(attribute) if replace
-      (attachments[attribute] ||= [] of Node).concat(sources).uniq!
+      (attachments[attribute] ||= [] of Attachment).concat(given).uniq!
+    end
+
+    def detach(attribute : String) : Nil
+      @attachments.try(&.delete(attribute))
     end
 
     def items(attribute : String) : Array(Node)
@@ -104,6 +108,12 @@ module Ctt::Trees
 
       @given_id_key = given_id.naming.id
       owner.try(&.children_changed)
+    end
+
+    def write_attribute(attribute_key : String, value : JSON::Any?) : Nil
+      return json.delete(attribute_key) && nil if value.nil?
+
+      json[attribute_key] = value
     end
 
     def give_id(id : String) : Nil

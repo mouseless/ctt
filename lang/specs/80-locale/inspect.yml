@@ -1,0 +1,39 @@
+- command: cttt inspect map 'locale::texts'
+  expected:
+  - nodes:
+    - node: en
+      names:
+      - name: texts
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            entry:
+              node: OrderLine
+              attribute: l
+              key: page-title
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            entry:
+              node: OrderLine
+              attribute: l
+              key: menu
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            entry:
+              node: Invoice
+              attribute: l
+              key: page-title
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            entry:
+              node: Invoice
+              attribute: l
+              key: menu

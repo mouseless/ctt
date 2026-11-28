@@ -1,0 +1,13 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: First
+      children:
+      - id: Child
+    - id: Second
+      children: []
+  target:
+    outers:
+    - inners: []
+    - inners: []

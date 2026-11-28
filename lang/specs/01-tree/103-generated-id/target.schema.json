@@ -1,6 +1,7 @@
 {
   "properties": {
-    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
+    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } },
+    "built": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
   },
   "$defs": {
     "Outer": {

@@ -4,7 +4,7 @@ module Ctt::Collections
       attribute_key = attribute.key
       held = node.json[attribute_key]?.try(&.as_h?) || return
       place = declaration.place.not_nil!
-      written = declaration.value
+      written = compiled
       context = state.context(self, node)
       rewritten = {} of String => Functions::Entry?
       held.each do |key, value|
@@ -45,28 +45,22 @@ module Ctt::Collections
     end
 
     private def entry(
-      written : Syntax::Value,
+      written : Declarations::Value,
       attribute_key : String,
       context : Functions::Context,
     ) : Functions::Entry | Error | Nil
-      unless written.kind.entry?
-        result = Functions.evaluate(written, context)
-        result.error.try { |error| return error }
-        result.entry.try { |entry| return entry }
-        given = result.value
-        return nil if given.nil? || given.raw.nil?
+      result = written.evaluate(context)
+      result.error.try { |error| return error }
+      result.entry.try { |entry| return entry }
+      return nil if written.kind.entry?
 
-        given.as_h?.try { |pairs| return pairs.first if pairs.size == 1 }
+      given = result.value
+      return nil if given.nil? || given.raw.nil?
 
-        shown = Attributes::DataType.shown(given)
-        return EntriesExpectedError.new(written.position, attribute_key, shown)
-      end
+      given.as_h?.try { |pairs| return pairs.first if pairs.size == 1 }
 
-      key = Functions.key(written.args.first, context)
-      return key if key.is_a?(Error)
-
-      result = Functions.evaluate(written.args.last, context)
-      result.error || result.value.try { |value| {key, value} }
+      shown = Attributes::DataType.shown(given)
+      EntriesExpectedError.new(written.position, attribute_key, shown)
     end
 
     private def write(

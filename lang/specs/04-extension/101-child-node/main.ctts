@@ -1,5 +1,7 @@
 /* CASE: A rule builds, renews or clears a single child node. */
 
+/* NOTE: no map twin on purpose; a single attribute's attachment is 11-target's. */
+
 @source schema {
   parents: parent*;
 

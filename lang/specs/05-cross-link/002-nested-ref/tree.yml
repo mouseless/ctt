@@ -16,3 +16,11 @@ expected:
       toMatchingChild: true
     - id: ToPlain
       pointer: Plain
+  target:
+    built:
+    - {}
+    - {}
+    - toFlaggedBy: [{}, {}, {}, {}]
+      longFormBy: [{}, {}, {}, {}]
+      toMatchingChildBy: [{}, {}, {}, {}]
+    - {}

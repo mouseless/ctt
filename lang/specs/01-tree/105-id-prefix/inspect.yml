@@ -15,3 +15,13 @@
         - action: edit
           result: missed
           expected: "expected ID to be #xb7ecd1 but it is #x562f2f"
+- command: cttt inspect map 'inner::prefix-by' --misses
+  expected:
+  - nodes:
+    - node: x0ec2130aaa3375db/xf3ccf61784d0f859
+      names:
+      - name: prefix-by
+        history:
+        - action: add
+          result: missed
+          expected: "expected ID to be #xb7ecd1 but it is #x562f2f"

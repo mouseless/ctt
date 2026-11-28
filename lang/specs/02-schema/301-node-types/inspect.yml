@@ -31,3 +31,10 @@
           action: edit
           result: applied
           value: true
+- command: cttt inspect map 'low'
+  expected:
+  - nodes:
+    - node: Outer/KeepsDefault/Unselected
+      type: low
+    - node: Outer/KeepsDefault/Selected
+      type: low

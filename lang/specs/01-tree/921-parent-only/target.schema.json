@@ -1,0 +1,24 @@
+{
+  "properties": {
+    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
+  },
+  "$defs": {
+    "Outer": {
+      "properties": {
+        "id": { "type": "string" },
+        "inner": { "$ref": "#/$defs/Inner" }
+      }
+    },
+    "Inner": {
+      "properties": {
+        "core": { "$ref": "#/$defs/Core" }
+      }
+    },
+    "Core": {
+      "properties": {
+        "flagBy": { "type": "array", "items": { "$ref": "#/$defs/Hit" } }
+      }
+    },
+    "Hit": {}
+  }
+}

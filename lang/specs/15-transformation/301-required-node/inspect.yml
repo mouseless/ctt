@@ -1,0 +1,39 @@
+- command: cttt inspect map 'section'
+  match: exact
+  expected:
+  - rule-kind: map
+    selector: section
+    id: false
+    misses: false
+    nodes:
+    - node: xa6a8d6e37916dcff/x86fa0bf3062e1ccd
+      type: section
+      attachment:
+        node: Order
+      names: []
+    - node: xa6a8d6e37916dcff/xd0c1a6a2b2e7ca39
+      type: section
+      attachment:
+        node: Audit
+      names:
+      - name: audited-by
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Audit
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 34
+            column: 3
+            order: M±B+0000
+            selectors: ["section#audit"]
+            reason: null
+    - node: xa6a8d6e37916dcff/x8d236c5aa3252507
+      type: section
+      names: []
+    hint: null

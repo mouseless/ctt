@@ -38,3 +38,21 @@
     flag: true;
   }
 }
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer {
+    inners: select(> child);
+  }
+
+  inner {
+    cores: select(> item);
+  }
+
+  core#xa89fe4 {   /* the source's generated ID, under two generated owners */
+    flag-by: select(:root > parent);
+  }
+}

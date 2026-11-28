@@ -1,7 +1,7 @@
 /* CASE: Selectors escape a dot in an ID; ref IDs don't. */
 
 @import source schema "../../source.schema.json";
-@import target schema "../../target.schema.json";
+@import target schema "./target.schema.json";
 
 @source tree {
   "parents": [
@@ -32,5 +32,15 @@
 @source {
   parent#dotted\.name {   /* as CSS escapes it */
     flag: true;
+  }
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer#dotted\.name {    /* the source's ID, escaped the same way */
+    flag-by: select(:root > parent);
   }
 }

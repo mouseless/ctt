@@ -1,0 +1,17 @@
+- command: cttt inspect map 'outer::held'
+  expected:
+  - nodes:
+    - node: x0ec2130aaa3375db
+      names:
+      - name: held
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Second
+        - standing: false
+          action: add
+          result: applied
+          attachment:
+            node: First

@@ -17,7 +17,15 @@ module Ctt::Transforming
     end
 
     def items : Array(String)
-      if node = attached || built
+      attached.try do |attachment|
+        attribute = attachment.attribute || next
+        place = "#{attachment.anchor.shown_ref_id}::#{attribute.naming.kebab}"
+        attachment.key.try { |key| return ["entry #{place} > ##{key.naming.selector_name}"] }
+
+        return ["#{attachment.value.to_json} in #{place}"]
+      end
+
+      if node = attached.try(&.anchor) || built
         return [node.root? ? node.node_type.keyword : "#{HistoryLine.own_id(node).to_json} #{node.node_type.keyword}"]
       end
 

@@ -1,5 +1,7 @@
 /* CASE: A block fails on missing, doubled or clashing parts. */
 
+/* NOTE: no map twin on purpose; a map rule's errors are 11-target's. */
+
 @source schema {
   parents: parent*;
 

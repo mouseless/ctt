@@ -1,6 +1,18 @@
 /* CASE: Refs a schema file declares work as a block's. */
 
 @import source schema "./source.schema.json";
+@import target schema "../../target.schema.json";
+
+@target schema {
+  built: outer*;
+
+  outer {
+    to-marked-by: hit*;
+    list-to-marked-by: hit*;
+  }
+
+  hit;
+}
 
 @source tree {
   "parents": [
@@ -13,4 +25,13 @@
   parent[pointer.marked] { to-marked: auto; }
 
   parent[pointers.marked] { list-to-marked: auto; }
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer[pointer.marked] { to-marked-by: select(:root > parent); }   /* across the source's file refs */
+  outer[pointers.marked] { list-to-marked-by: select(:root > parent); }
 }

@@ -1,5 +1,9 @@
 expected:
 - code: unknown-attribute
   file: main.ctts
-  line: 12
+  line: 19
   message: "none of the nodes '#order' hits has 'flg'"
+- code: unknown-attribute
+  file: main.ctts
+  line: 27
+  message: "none of the nodes '#order' hits has 'flg-by'"

@@ -14,6 +14,12 @@
   }
 }
 
+@target schema {
+  built: outer*;
+  outer { inners: inner*; }
+  inner;
+}
+
 @source tree {
   "parents": [
     { "id": "Parent", "children": [{ "id": "tree", "path": "tree" }] }
@@ -28,4 +34,13 @@
 
   parent child#tree { path: "edited"; }
   parent child#tree { path: "later"; }   /* the later edit wins */
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer { inners: select(> child#first); }
+  outer { inners: select(> child#second); }   /* adds after, the first standing */
 }

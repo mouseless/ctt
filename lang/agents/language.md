@@ -245,6 +245,44 @@ fails every matcher.
 - Arguments take commas, `attr(name "x")` a `syntax-error`; a wrong argument
   count or type is `call-failed`.
 
+## Targets
+
+```cttl
+@map {
+  :root { pages: select(type.entity); }   /* a page per entity, on its type */
+}
+
+@target {
+  page { title: attr(id); }               /* reads the page's source */
+}
+```
+
+- A map rule fills a target attribute with what `select()` reaches, an
+  attachment per source node, value or hash entry, its anchor; rules filling one
+  attribute merge, a node reached twice attached once, and a single attribute
+  takes the last one, several from one `select()` being `too-many-nodes`. It
+  takes `auto`, which asks for an attachment, `empty`, `none` and
+  `remove(select(...))`; any other literal is `value-in-map`, and nodes given to
+  a primitive `type-mismatch`.
+- `auto` is implied on a list's attachments: a node built on each node
+  attachment, keyed by an entry's key, a value of the list's type taken as it
+  is. A required node is built by itself on its parent's source, unless a map
+  rule maps another; an optional one only by a target rule's `auto`, its
+  attachment skipped otherwise. A value's attachment left empty is
+  `required-missing`.
+- On the target, selectors read a node's source, `#x`, `.x` and `[x]` included,
+  never the target node, and fail only when no source node type declares the
+  name; `select()` searches from the source, from its root on a loaded node,
+  which has none. A node written or loaded stands beside built ones, never
+  merged by ID, unless a keyed one renews it.
+- The target builds depth first, a node's rules before its children's whatever
+  their order, its configure steps after them. Of target rules, values and
+  `auto` run; a node type given, `content` and `::x` ending a selector don't
+  yet.
+- `inspect map` answers for target nodes, each with its anchor; `--id` takes a
+  source's ref ID and finds the nodes on it. A node with no source misses as
+  `but it has no source`.
+
 ## Export
 
 `@export source tree "file.json";` writes into `out-dir`, `./.ctt` by default;

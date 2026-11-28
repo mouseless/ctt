@@ -284,6 +284,16 @@ lang/specs/00-sheet/902-unclosed-rule/
   schema and tree written again for the target, node types named the target's
   way, its nodes keeping the source's IDs so map rules pair them by ID. A name
   the case checks, a keyword in backticks or a capital run, stays as it is.
+- A map twin melts in the same way: a first rule builds the target's nodes into
+  a root list of their own, `:root { built: select(parent); }`, apart from the
+  loaded ones, then the source rule's selector on the target type fills a list
+  named after its attribute, `found-by: hit*`, with every parent, so tree.yml
+  shows which nodes it hit. A twin on a child type takes a second first rule,
+  `outer { inners: select(> child); }`, a grandchild a third; a case with no
+  rule gets no map twin. A map rule's own behaviour, target.md's (merging,
+  values, hashes, `auto`, its errors), goes to `11-target`, never into a
+  concept's twin, and transformation.md's to `15-transformation`; a case the
+  move leaves without a twin says so in a NOTE.
 - A syntax-only error isn't repeated per tree or rule kind: its cases roll among
   the places that use that syntax (`@source`, `@map`, `@target`, either tree's
   schema, tree and import), so coverage spreads across them rather than staying

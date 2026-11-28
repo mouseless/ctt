@@ -2,13 +2,12 @@ module Ctt::Attributes
   struct CustomAttributeStep
     def run(node : Trees::Node, state : Transforming::RunState) : Nil
       context = state.context(self, node)
-      values = declaration.values
-      given = if values.first.kind.entry?
+      given = if compiled.kind.entry?
                 entries(values, context)
-              elsif values.size == 1 && values.first.kind.call?
-                Functions.evaluate(values.first, context)
+              elsif values.size == 1 && compiled.kind.call?
+                compiled.evaluate(context)
               else
-                Functions::Result.new(Syntax::Value.json(values))
+                Functions::Result.new(Syntax::Value.json(declaration.values))
               end
       given.error.try { |error| return state.errors << error }
 
@@ -17,16 +16,13 @@ module Ctt::Attributes
       state.history.record(node, self, Transforming::Action::Edit, value.to_json)
     end
 
-    private def entries(values : Array(Syntax::Value), context : Functions::Context) : Functions::Result
+    private def entries(values : Array(Declarations::Value), context : Functions::Context) : Functions::Result
       hash = {} of String => JSON::Any
       values.each do |entry|
-        key = Functions.key(entry.args.first, context)
-        return Functions::Result.new(error: key) if key.is_a?(Error)
-
-        result = Functions.evaluate(entry.args.last, context)
+        result = entry.evaluate(context)
         return result if result.error
 
-        result.value.try { |value| hash[key] = value }
+        result.entry.try { |key, value| hash[key] = value }
       end
 
       Functions::Result.new(JSON::Any.new(hash))

@@ -1,0 +1,27 @@
+- command: cttt inspect map 'outer' --misses
+  expected:
+  - nodes:
+    - node: Loaded
+      names:
+      - name: inners
+        history:
+        - standing: false
+          action: add
+          result: missed
+          expected: "expected ID to be #loaded but it has no source"
+        - standing: true
+          action: add
+          result: applied
+    - node: xe0f66902b75e60ed
+      attachment:
+        node: Built
+      names:
+      - name: inners
+        history:
+        - standing: false
+          action: add
+          result: missed
+          expected: "expected ID to be #loaded but it is #built"
+        - standing: true
+          action: add
+          result: applied

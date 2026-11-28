@@ -1,0 +1,6 @@
+match: exact
+expected:
+  target:
+    rows:
+    - id: kept
+    - id: added

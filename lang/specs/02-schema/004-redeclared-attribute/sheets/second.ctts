@@ -3,5 +3,8 @@
 }
 
 @target schema {
-  outer { ordered: number?; }
+  outer {
+    ordered: number?;
+    held: hit*;   /* a list now, so it takes both parents */
+  }
 }

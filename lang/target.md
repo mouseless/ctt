@@ -2,10 +2,11 @@
 
 > [!WARNING]
 >
-> Not built yet: map and target rules, read but not run.
+> Not built yet: target rules giving a node type, `content` and `::x` ending a
+> selector.
 
-Map rules give the target tree attachments, each attached to a source node, a
-value or a hash entry, and target rules build what each holds and transform it,
+Map rules give the target tree attachments, each attached to its
+[anchor](#map-rules), and target rules build what each holds and transform it,
 the [tree](tree.md#target-tree) attaching each target node to its source. How
 the two build the target together is in
 [Transformation](transformation.md#target-tree).
@@ -78,10 +79,10 @@ does; its value is source nodes, an attachment for each:
 }
 ```
 
-An attachment is a slot a map rule gives a target attribute, one per source
-node, value or hash entry its value reaches, attached to that source. A target
+An attachment is a slot a map rule gives a target attribute, one per anchor, the
+source node, value or hash entry its value reaches, attached to it. A target
 rule, or [`auto`](#auto), fills it with a node or a value attached to the same
-source, which its selectors and [`content()`](function.md#content) read.
+anchor, which its selectors and [`content()`](function.md#content) read.
 
 Which attributes take attachments, and how each is built, is in
 [Transformation](transformation.md#child-nodes).
@@ -100,6 +101,14 @@ attachment: a later rule's replaces an earlier one's, as a later value does.
 `page-title { actions: ... }` fills every attachment, and `::actions(:method) {
 content: ... }` fills some.
 
+A map rule also takes `auto`, `empty` and `none`, as a source rule does
+([Declaration](declaration.md#auto-none-and-empty)), its value an attachment.
+`auto` asks for one, so an optional attribute waits for a map rule to fill it,
+unless a later `none` cancels it.
+
+`empty` drops every attachment, a single attribute left with none, and `none`
+removes the attribute. Any other literal [fails](errors.md#value-in-map).
+
 ### Values
 
 A map rule gives values too, as [`select()`](function.md#select) ending on a
@@ -108,7 +117,7 @@ its source, and empty until a target rule fills it, with [`auto`](#auto) or
 [`content`](declaration.md#content), reading it through
 [`content()`](function.md#content).
 
-An attachment still empty when the run ends is an
+A value's attachment still empty when the run ends is an
 [error](errors.md#required-missing). In a target hash, attachments giving one
 key merge, as a [hash](collection.md#hash)'s entries do; a list keeps one item
 per attachment:
@@ -185,8 +194,8 @@ no key, an [error](errors.md#generated-id).
 
 A value of another type, a number from a string or a hash from nodes, gets
 nothing: a target rule fills its attachment, else it's
-[`required-missing`](errors.md#required-missing) at the end, as any attachment
-still empty is.
+[`required-missing`](errors.md#required-missing) at the end, as any value's
+attachment still empty is.
 
 > [!NOTE]
 >

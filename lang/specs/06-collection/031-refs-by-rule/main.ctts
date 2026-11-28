@@ -15,6 +15,12 @@
   }
 }
 
+@target schema {
+  built: outer*;
+  outer { linked: link*; }
+  link;
+}
+
 @source tree {
   "parents": [
     {
@@ -48,4 +54,12 @@
   parent#pruned { children: empty; }   /* takes its last item's node out, so the list stays, empty */
 
   parent#listed { pointers: select(child#c, child#a); }   /* tree order: A, then C */
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer { linked: select(::pointers); }   /* the ref list's nodes, each once */
 }

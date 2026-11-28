@@ -48,7 +48,7 @@ module Ctt::Transforming
       pseudo, nodes, entries = nodes(question)
       return hinted(explainer.inspect(question, nodes, pseudo, limit, entries)) unless question.misses
 
-      asked = nodes | entries.map(&.node)
+      asked = nodes | entries.map(&.anchor)
       explained = misses_on(question, asked)
       judged = @replay.try(&.history(explained || asked))
       hinted(explainer(judged).inspect(question, nodes, pseudo, limit, entries, explained))
@@ -58,7 +58,8 @@ module Ctt::Transforming
       map = Output::Explainer.new(@target, @history, @history, kind: Syntax::RulesKind::Map)
       if at = question.location
         traced = traced_at(at, Syntax::RulesKind::Map)
-        reached = @target.nodes.select { |node| !node.removed? && traced.rule.reaches?(node) }
+        walked = @target.root_node.try(&.descendants) || @target.nodes
+        reached = walked.select { |node| !node.removed? && traced.rule.reaches?(node) }
         return map.inspect_rule(question, traced, reached, limit, [] of Trees::Node) unless question.misses
 
         if reached.empty?
@@ -68,15 +69,30 @@ module Ctt::Transforming
         return map.inspect_rule(question, traced, reached, limit, misses_on(question, reached))
       end
 
+      pseudo, found = question.id ? on_ref_id(question) : on_selector(question)
+      explained = misses_on(question, found) if question.misses
+
+      map.inspect_map(question, found, pseudo, limit, explained)
+    end
+
+    private def on_ref_id(question : Output::Question) : {String?, Array(Trees::Node)}
+      ref_id, _, pseudo = question.selector.partition(PSEUDO)
+      sources = by_ref_id(ref_id).to_set(&.object_id)
+      found = @target.nodes.select do |node|
+        !node.removed? && node.attachment.try { |attachment| sources.includes?(attachment.anchor.object_id) } || false
+      end
+
+      {pseudo.presence, found}
+    end
+
+    private def on_selector(question : Output::Question) : {String?, Array(Trees::Node)}
       selector = parse_selector(question.selector, PLACE_SELECTOR)
       found = @target.nodes.select { |node| !node.removed? && selector.matches?(node) }
       @target.root_node.try do |root|
         found.unshift(root) if selector.compounds.last.any_type? && selector.matches?(root)
       end
-      pseudo = selector.compounds.last.pseudo_node.try(&.name)
-      explained = misses_on(question, found) if question.misses
 
-      map.inspect_map(question, found, pseudo, limit, explained)
+      {selector.compounds.last.pseudo_node.try(&.name), found}
     end
 
     private def traced_at(at : Position, kind : Syntax::RulesKind) : HistoryRule
@@ -102,11 +118,11 @@ module Ctt::Transforming
       nodes.select { |node| selector.matches?(node) }
     end
 
-    private def nodes(question : Output::Question) : {String?, Array(Trees::Node), Array(Output::Entry)}
+    private def nodes(question : Output::Question) : {String?, Array(Trees::Node), Array(Trees::Attachment)}
       if question.id
         ref_id, _, pseudo = question.selector.partition(PSEUDO)
 
-        return {pseudo.presence, by_ref_id(ref_id), [] of Output::Entry}
+        return {pseudo.presence, by_ref_id(ref_id), [] of Trees::Attachment}
       end
 
       selector = begin
@@ -125,13 +141,13 @@ module Ctt::Transforming
       {selector.compounds.last.pseudo_node.try(&.name), found, entries(selector)}
     end
 
-    private def entries(selector : Syntax::Selector) : Array(Output::Entry)
+    private def entries(selector : Syntax::Selector) : Array(Trees::Attachment)
       ending = Functions::Ending.new(selector)
-      return [] of Output::Entry unless (ending.key || ending.every?) && selector.compounds.size > 1
+      return [] of Trees::Attachment unless (ending.key || ending.every?) && selector.compounds.size > 1
 
       @source.nodes.select { |node| !node.removed? && ending.owner.matches?(node) }.flat_map do |node|
-        entries = [] of Output::Entry
-        ending.each_entry(node) { |attribute_key, key, _| entries << Output::Entry.new(node, attribute_key, key) }
+        entries = [] of Trees::Attachment
+        ending.each_entry(node) { |entry| entries << entry }
 
         entries
       end

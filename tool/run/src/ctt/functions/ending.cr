@@ -2,7 +2,7 @@ module Ctt::Functions
   struct Ending
     def reach(context : Context, values : Array(JSON::Any), nodes : Array(Trees::Node)) : Nil
       if key || every?
-        owners(context).each { |node| each_entry(node) { |_, _, value| values << value } }
+        owners(context).each { |node| each_entry(node) { |entry| values << entry.value.not_nil! } }
         nodes.concat(search(@selector, context)) if loose? || every?
       elsif name = attribute
         owners(context).each { |node| read(node, name, values, nodes) }
@@ -11,12 +11,40 @@ module Ctt::Functions
       end
     end
 
+    def each_attachment(context : Context, & : Trees::Attachment ->) : Nil
+      if key || every?
+        owners(context).each do |owner|
+          each_entry(owner) { |entry| yield entry }
+        end
+        return unless loose? || every?
+
+        return search(@selector, context).each { |node| yield Trees::Attachment.new(node) }
+      end
+
+      name = attribute
+      return search(@selector, context).each { |node| yield Trees::Attachment.new(node) } unless name
+
+      owners(context).each do |owner|
+        held = owner.node_type.attribute_named(name)
+        next owner.related(name).each { |node| yield Trees::Attachment.new(node) } unless held && held.holds_values?
+
+        given = owner.attribute_value(name) || next
+        if hash = given.as_h?
+          hash.each { |found, value| yield Trees::Attachment.new(owner, held.key, value, key: found) }
+        elsif list = given.as_a?
+          list.each_with_index { |value, at| yield Trees::Attachment.new(owner, held.key, value, index: at) }
+        else
+          yield Trees::Attachment.new(owner, held.key, given)
+        end
+      end
+    end
+
     def reach_entries(context : Context, pairs : Array(Entry), nodes : Array(Trees::Node)) : Nil
-      owners(context).each { |node| each_entry(node) { |_, found, value| pairs << {found, value} } }
+      owners(context).each { |node| each_entry(node) { |entry| pairs << {entry.key.not_nil!, entry.value.not_nil!} } }
       nodes.concat(search(@selector, context)) if loose? || every?
     end
 
-    def each_entry(node : Trees::Node, & : String, String, JSON::Any ->) : Nil
+    def each_entry(node : Trees::Node, & : Trees::Attachment ->) : Nil
       node_type = node.node_type
       attributes = hash_name.try { |name| [node_type.attribute_named(name)].compact } || node_type.attributes.values
       attributes.each do |attribute|
@@ -25,7 +53,7 @@ module Ctt::Functions
         attribute_key = attribute.key
 
         node.json[attribute_key]?.try(&.as_h?).try &.each do |found, value|
-          yield attribute_key, found, value if every? || key.try(&.key?(found))
+          yield Trees::Attachment.new(node, attribute_key, value, key: found) if every? || key.try(&.key?(found))
         end
       end
     end

@@ -59,7 +59,7 @@ module Ctt::Attributes
       raise Trees::IdEditedError.new(declaration.position, declaration.property) if edited
 
       auto = value.checked_auto?
-      if null = (value.null? ? value.syntax : Functions.null_argument(value.syntax))
+      if null = value.null_argument
         raise TypeMismatchError.new(null.position, attribute.key, attribute.type_names, Syntax::Value::WORD_NULL)
       end
 
@@ -68,12 +68,12 @@ module Ctt::Attributes
       end
 
       checking = Functions::Checking.new(named, selectors, declaration.place)
-      if Functions.reading?(value.syntax)
+      if value.reading
         Functions.check(value, checking)
         check_call(value, node_type, attribute)
       elsif value.kind.call?
-        function = Functions.checked_list(value.syntax) || Functions.unbuilt(value.syntax)
-        function.check(declaration, value, attribute.collection.single? ? nil : attribute.data_type_names, checking)
+        function = value.checked_list || Functions.unbuilt(value)
+        function.check(declaration, value, attribute, checking)
       end
 
       if attribute.collection.hash?
@@ -103,9 +103,9 @@ module Ctt::Attributes
 
           next value.args.last.check_literal(declaration, types)
         end
-        next if value.kind.null? || value.kind.empty? || Functions.reading?(value.syntax)
+        next if value.kind.null? || value.kind.empty? || value.reading
 
-        given = value.literal_type.try { |type| type.name.naming.article } || value.syntax.to_s
+        given = value.literal_type.try { |type| type.name.naming.article } || value.to_s
 
         raise Collections::EntriesExpectedError.new(value.position, declaration.property, given)
       end
@@ -116,10 +116,10 @@ module Ctt::Attributes
       types : Array(String),
       checking : Functions::Checking,
     ) : Nil
-      return unless Functions.reading?(part.syntax)
+      return unless part.reading
 
       ([part] + part.fallbacks).each do |read|
-        keyword = Functions.given(read.syntax, checking).try(&.node) || next
+        keyword = read.given(checking).try(&.node) || next
 
         raise TypeMismatchError.new(part.position, declaration.property, types, keyword.naming.article)
       end
@@ -131,11 +131,11 @@ module Ctt::Attributes
       attribute : Attribute,
     ) : Nil
       checking = Functions::Checking.new(node_type, selectors, declaration.place)
-      Functions.given(call.syntax, checking).try { |given| check_data(call, given, attribute) }
+      call.given(checking).try { |given| check_data(call, given, attribute) }
       call.fallbacks.each do |fallback|
-        next check_call(fallback, node_type, attribute) if Functions.reading?(fallback.syntax)
+        next check_call(fallback, node_type, attribute) if fallback.reading
 
-        named = Functions.given(fallback.syntax, checking).try { |given| given if given.reaches_nodes? }
+        named = fallback.given(checking).try { |given| given if given.reaches_nodes? }
         next check_data(call, named, attribute) if named
 
         fallback.check_literal(declaration, attribute.data_type_names)

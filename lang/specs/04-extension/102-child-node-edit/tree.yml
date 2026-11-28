@@ -11,3 +11,11 @@ expected:
       child:
         path: tree
     - id: Childless
+  target:
+    built:
+    - inner:
+        pathBy: [{}]
+        directBy: [{}]
+        namedBy: [{}]
+    - inner: {}
+    - inner: {}

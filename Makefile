@@ -30,14 +30,14 @@ build:
 	@if [[ -n '$(EACH)' ]]; then \
 		for shard in $(SHARDS); do \
 			echo "== $$shard"; \
-			(cd $(IMPL)/$$shard && shards install -q && \
+			(cd $(IMPL)/$$shard && (shards check -q || shards install -q) && \
 				crystal build --no-codegen src/ctt_$$shard.cr && crystal spec) || exit 1; \
 		done; \
 	fi
 	@(cd $(IMPL) && shards build)
 test:
 	@for shard in $(SHARDS); do \
-		(cd $(IMPL)/$$shard && shards install -q && crystal spec) || exit 1; \
+		(cd $(IMPL)/$$shard && (shards check -q || shards install -q) && crystal spec) || exit 1; \
 	done
 # make coverage: the suite under kcov, on Linux. The specs of write and cli are
 # each built into one binary that kcov runs, its exit code the specs' own; find
@@ -48,7 +48,7 @@ test:
 coverage:
 	@command -v kcov > /dev/null || { echo 'kcov is not installed'; exit 1; }
 	@cd $(IMPL) && mkdir -p bin && for shard in write cli; do \
-		(cd $$shard && shards install -q && \
+		(cd $$shard && (shards check -q || shards install -q) && \
 			crystal build $$(find spec -name '*_spec.cr' | sort) -o ../bin/specs-$$shard) && \
 		kcov --include-path="$$PWD" --exclude-pattern=/spec/,/bench/ .coverage bin/specs-$$shard || exit 1; \
 	done
@@ -56,7 +56,7 @@ coverage:
 		{ echo 'kcov recorded no source file under $(IMPL)'; exit 1; }
 	@cp $(IMPL)/.coverage/kcov-merged/cobertura.xml $(IMPL)/.coverage/cobertura.xml
 bench:
-	@(cd $(IMPL)/cli && shards install -q && \
+	@(cd $(IMPL)/cli && (shards check -q || shards install -q) && \
 		crystal run --release bench/parse_bench.cr && \
 		crystal run --release bench/run_bench.cr && \
 		crystal run --release bench/inspect_bench.cr && \

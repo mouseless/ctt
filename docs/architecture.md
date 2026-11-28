@@ -46,7 +46,8 @@ its own part:
                    parse        prepare         run             write
 a type selector    as written                   matches a node
 a function         its name     check, given    evaluate
-a step                          order, value    runs on a node
+a value                         form, check     evaluate
+a step                          order, values   runs on a node
 a node                          ID, children    edit, attach    found by ref ID
 a result                                        trees, checks   inspect, export
 ```
@@ -200,15 +201,31 @@ selector's end reaches, nodes, an attribute's values or a hash's entries, is
 found from where the call stands, stepping from the left, so `>` reads only
 children and never the subtree.
 
-A map step attaches source nodes to a target attribute, and a build step on it
-builds a node per attachment, the node then holding the source it's attached to.
-On the target, a selector's simple selectors, but type, root and item, match
-that source, and a call reads from it.
+The source's steps run in order, each over all its hits. The target is walked
+depth first, node by node: entering a node, its build steps run, then its
+required children are built on the source its map rules gave, then each child's
+subtree, then the node's configure steps.
 
-A call evaluates to nodes, a value, or the error that stopped it, read on each
-node as earlier steps left it. The run collects the rules' errors as they come,
-and the checks at its end: each rule hit a node, and every required attribute
-has a value.
+One automaton matches every target selector top-down on that walk. A node's
+state holds the selector prefixes matching at it and those open below it, built
+from its parent's by testing only the compound each prefix waits for, so no
+selector reads back up the tree; a selector crossing a ref, `->`, is tested as
+written.
+
+A map step attaches what its `select()` reaches to a target attribute: a node, a
+value or a hash's entry, each an `Attachment` holding its anchor, the source
+node, and a value's or entry's attribute, place and value. A build step builds a
+node per node attachment, the node then holding it; a value's attachment fills a
+list of its type. On the target, a selector's simple selectors, but type, root
+and item, match the anchor, and a call reads from it.
+
+Prepare compiles each declaration's values once, a form each: a literal, a call
+bound to its function, an entry, a block, `auto`, `empty` or `none`. A call
+evaluates to nodes, a value, or the error that stopped it, read on each node as
+earlier steps left it, and each form gives a value step its value its own way.
+The run collects the rules' errors as they come, and the checks at its end: each
+rule hit a node, every required attribute has a value, and every value's
+attachment and every `auto` a map rule asked for is filled.
 
 For an inspection, the run also records a history: a line per change, with its
 rule, order, value and action. Other runs record nothing.

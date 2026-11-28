@@ -19,3 +19,25 @@
   class-type--method--parameter[method] { by-last-word: true; }                 /* its parent, class-type--method */
   class-type--method--parameter[`class-type--method`] { by-whole-name: true; }  /* the same, in backticks */
 }
+
+@map {
+  :root {
+    built: select(class-type);
+  }
+
+  data-table {
+    rows: select(> class-type--method);
+  }
+
+  data-table--row {
+    cells: select(> class-type--method--parameter);
+  }
+
+  data-table--row--cell[method] {                  /* its source's parent, class-type--method */
+    by-last-word-by: select(:root > class-type);
+  }
+
+  data-table--row--cell[`class-type--method`] {    /* the same, in backticks */
+    by-whole-name-by: select(:root > class-type);
+  }
+}

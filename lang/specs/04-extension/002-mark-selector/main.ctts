@@ -1,6 +1,7 @@
 /* CASE: `.x` selects the nodes holding the mark `x`. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
@@ -28,4 +29,14 @@
   parent.late { flag: true; }      /* a configure, so it sees the mark given below */
 
   parent#unmarked { late: auto; }
+}
+
+@map {
+  :root {
+    outers: select(parent);
+  }
+
+  outer.marked {               /* the mark of the outer's source */
+    inners: select(:root > parent);
+  }
 }

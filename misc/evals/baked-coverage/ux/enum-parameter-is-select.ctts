@@ -6,27 +6,27 @@
 @require "../layers";
 @require "../components";
 
-// waits for: map and target rules, content, positions, :not(), :has(),
-// :is()
-// @target !theme {
-//   input::content(:type[is-enum]:not(:has(::enum-values(:nth-child(4))))) { content: select-button; }
-//   input::content(:type[is-enum]:has(::enum-values(:nth-child(4)))) { content: select; }
-//   input::content(:type[is-enum].flags:not(:has(::enum-values(:nth-child(4))))) !+1 { content: multi-select-button; }
-//   input::content(:type[is-enum].flags:has(::enum-values(:nth-child(4)))) !+1 { content: multi-select; }
-//
-//   input > :is(select, select-button, multi-select, multi-select-button):type[is-enum] {
-//     option-label: "label";
-//     option-value: "value";
-//   }
-//   input > :is(select, select-button, multi-select, multi-select-button):type[is-enum].flags {
-//     localize-option-labels: true;
-//   }
-// }
+@target !theme {
+  // waits for: target rules, content, positions, :not(), :has(),
+  // :is()
+  // input::content(:type[is-enum]:not(:has(::enum-values(:nth-child(4))))) { content: select-button; }
+  // input::content(:type[is-enum]:has(::enum-values(:nth-child(4)))) { content: select; }
+  // input::content(:type[is-enum].flags:not(:has(::enum-values(:nth-child(4))))) !+1 { content: multi-select-button; }
+  // input::content(:type[is-enum].flags:has(::enum-values(:nth-child(4)))) !+1 { content: multi-select; }
+  //
+  // input > :is(select, select-button, multi-select, multi-select-button):type[is-enum] {
+  //   option-label: "label";
+  //   option-value: "value";
+  // }
+  // input > :is(select, select-button, multi-select, multi-select-button):type[is-enum].flags {
+  //   localize-option-labels: true;
+  // }
+}
 
-// waits for: map and target rules, :is(), the text functions
-// /* a required enum in the query or route defaults to its first value */
-// @target !theme {
-//   input:parameter.required[parameter-type[is-enum]]:is(.api-parameter([from="query"]), .api-parameter([from="route"])) !+20 {
-//     default: camel(attr(name of first(select(::parameter-type -> * > enum-value))));
-//   }
-// }
+@target !theme {
+  // waits for: target rules, :is(), the text functions
+  // /* a required enum in the query or route defaults to its first value */
+  // input:parameter.required[parameter-type[is-enum]]:is(.api-parameter([from="query"]), .api-parameter([from="route"])) !+20 {
+  //   default: camel(attr(name of first(select(::parameter-type -> * > enum-value))));
+  // }
+}

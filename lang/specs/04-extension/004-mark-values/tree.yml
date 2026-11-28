@@ -42,3 +42,12 @@ expected:
       text: ""
       number: 0
       children: []
+  target:
+    outers: []
+    built:
+    - inners: []
+      textSelectedBy: [{}, {}, {}, {}]
+      numberSelectedBy: [{}, {}, {}, {}]
+    - inners: []
+    - inners: []
+    - inners: []

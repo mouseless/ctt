@@ -4,7 +4,7 @@ module Ctt::Functions
       call.selectors.each { |selector| checking.selectors.check_selector(selector) }
     end
 
-    def given(call : Syntax::Value, checking : Checking) : Given?
+    def given(call : Declarations::Value, checking : Checking) : Given?
       endings = call.selectors.map { |selector| Ending.new(selector) }
       givens = endings.map(&.given(checking.selectors))
       values = givens.compact_map(&.values)

@@ -3,7 +3,7 @@ module Ctt::Functions
     def check(call : Declarations::Value, checking : Checking) : Nil
     end
 
-    def given(call : Syntax::Value, checking : Checking) : Given?
+    def given(call : Declarations::Value, checking : Checking) : Given?
       node_type = checking.node_type
       place = checking.place || return Given.nodes(node_type.try(&.keyword) || Given::NODE)
       attribute = node_type.try(&.attribute_named(place.attribute)) || return nil

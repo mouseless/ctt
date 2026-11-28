@@ -7,13 +7,28 @@
 }
 
 @target schema {
+  built: outer*;
+
   outer {
     declared: string?;
+    declared-by: hit*;
   }
+
+  hit {}
 }
 
 @source {
   written !optional {   /* runs only if the block declared both */
     declared: "value";
+  }
+}
+
+@map {
+  :root {
+    built: select(written);
+  }
+
+  outer !optional {
+    declared-by: select(:root > written);
   }
 }

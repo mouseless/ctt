@@ -1,5 +1,7 @@
 /* CASE: A rule gives each primitive type a value. */
 
+/* NOTE: no map twin on purpose; value attachments are 11-target's. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {

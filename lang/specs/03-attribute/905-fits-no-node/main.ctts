@@ -1,6 +1,13 @@
 /* CASE: A rule naming no type must fit a node it hits. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@target schema {
+  built: outer*;
+  outer { flag-by: hit*; }
+  hit;
+}
 
 @source tree {
   "parents": [
@@ -10,4 +17,12 @@
 
 @source {
   #order { flg: true; }   /* no node #order hits has flg */
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  #order { flg-by: select(:root > parent); }   /* no node #order hits has flg-by */
 }

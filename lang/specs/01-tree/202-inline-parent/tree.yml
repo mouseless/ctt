@@ -13,3 +13,8 @@ expected:
       rows:
       - cells:
         - {}
+    built:
+    - rows:
+      - cells:
+        - byLastWordBy: [{}]
+          byWholeNameBy: [{}]

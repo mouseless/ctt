@@ -1,0 +1,40 @@
+/* CASE: A loaded node has no source, beside the built ones. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source tree {
+  "parents": [
+    {
+      "id": "Built",
+      "children": [
+        { "id": "One" }
+      ]
+    }
+  ]
+}
+
+@target tree {
+  "outers": [
+    {
+      "id": "Loaded",
+      "inners": [
+        { "id": "Kept" }
+      ]
+    }
+  ]
+}
+
+@map {
+  :root {
+    outers: select(parent);              /* Built stands beside Loaded */
+  }
+
+  outer {                                /* Loaded and Built alike */
+    inners: select(::children > *);      /* from the root on Loaded, as it has no source */
+  }
+
+  outer#loaded !optional {               /* misses: #x reads the source's ID */
+    inners: select(:root > parent);
+  }
+}

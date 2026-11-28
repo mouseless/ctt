@@ -16,6 +16,18 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    with-child-by: hit*;
+    child-selected-by: hit*;
+    long-form-by: hit*;
+  }
+
+  hit;
+}
+
 @source tree {
   "parents": [
     { "id": "Matching", "child": { "path": "match" } },
@@ -30,4 +42,14 @@
   parent.child([path="match"]) { child-selected: auto; }   /* the child node passes the subtype selectors */
 
   parent:attr(child[path="match"]) { long-form: auto; }   /* the long form says the same */
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer.child { with-child-by: select(:root > parent); }   /* the source's child node */
+  outer.child([path="match"]) { child-selected-by: select(:root > parent); }
+  outer:attr(child[path="match"]) { long-form-by: select(:root > parent); }
 }

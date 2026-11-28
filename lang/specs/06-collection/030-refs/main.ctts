@@ -12,6 +12,12 @@
   }
 }
 
+@target schema {
+  built: outer*;
+  outer { linked: link*; }
+  link;
+}
+
 @source tree {
   "parents": [
     { "id": "Marked", "marked": true },
@@ -25,4 +31,12 @@
   parent[pointers.marked] { to-marked: auto; }   /* one item is marked */
 
   parent[pointers#plain] { to-named: auto; }   /* one item is Plain */
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer { linked: select(::pointers); }   /* the ref list's nodes, each once */
 }

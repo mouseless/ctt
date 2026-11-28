@@ -6,3 +6,7 @@
 @source {
   member { type-name: "x"; }
 }
+
+@map {
+  column { title: select(class-type); }
+}

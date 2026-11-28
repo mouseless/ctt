@@ -18,3 +18,9 @@ expected:
       - flag: false
       otherInners:
       - flag: false
+    built:
+    - inners:
+      - {}
+      - {}
+      - {}
+      - {}

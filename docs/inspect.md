@@ -53,11 +53,15 @@ method Order/Cancel
 
 ```sh
 cttt inspect map ':root::pages'                             # what map rules attached to pages
+cttt inspect map Orders/List --id                           # the target nodes on one source, by ref ID
 cttt inspect map 'page#orders data-table:method::columns'   # one node's columns
 cttt inspect map 'page#order-line::columns' --misses        # why it has no columns
 cttt inspect map rules/map.ctts:3:3                         # what one map rule attached
 cttt inspect map rules/map.ctts:5:3 --misses                # why one map rule attached nothing
 ```
+
+With `--id`, the ref ID is a source node's, as `#x` on the target reads the
+source's ID: the answer shows each target node attached to that node.
 
 A map answer, which [Reading an answer](#reading-an-answer) explains:
 
@@ -302,6 +306,11 @@ $ cttt inspect map 'page#order-line::columns' --misses
     M±B+0000 ... page#order-lines -> rules/map.ctts:5:3
                  ! expected ID to be #order-lines but it is #order-line
 ```
+
+> [!NOTE]
+>
+> A node written in place or imported has no source, so a selector reading the
+> source misses it: `expected ID to be #order-lines but it has no source`.
 
 A rule naming no type skips a node whose type lacks the attribute, and the
 miss says which types have it:

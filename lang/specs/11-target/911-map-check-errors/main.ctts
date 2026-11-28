@@ -1,0 +1,9 @@
+/* CASE: A map rule gives no literal and fills no primitive. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@map {
+  outer { flag: select(parent); }   /* nodes for a boolean */
+  outer { flag: true; }             /* a literal, which only a target rule gives */
+}

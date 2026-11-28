@@ -102,7 +102,7 @@ module Ctt::Functions
 
     def check_ref(
       declaration : Syntax::Declaration,
-      call : Syntax::Value,
+      call : Declarations::Value,
       pointed : String,
     ) : Nil
       return unless values
@@ -110,19 +110,18 @@ module Ctt::Functions
       raise Attributes::TypeMismatchError.new(call.position, declaration.property, [pointed], shown_item)
     end
 
-    def shown_misfit_nodes(items : Array(String)) : String?
+    def shown_misfit_nodes(held : String) : String?
       return shown_item if only_values?
 
       keyword = node
-      return nil if keyword.nil? || keyword == NODE || items.includes?(keyword)
+      return nil if keyword.nil? || keyword == NODE || keyword == held
 
       keyword.naming.article
     end
 
-    def shown_misfit_values(items : Array(String)) : String?
+    def shown_misfit_values(taken : Array(Attributes::DataType)) : String?
       node.try { |keyword| return keyword.naming.article }
 
-      taken = items.compact_map { |name| Attributes::DataType.named(name) }
       values.try(&.find { |type| !takes?(taken, type) }).try { |type| type.name.naming.article }
     end
   end

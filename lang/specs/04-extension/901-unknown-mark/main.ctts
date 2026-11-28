@@ -1,6 +1,7 @@
-/* CASE: A mark the node type lacks fails with a suggestion. */
+/* CASE: A misspelled mark fails with a suggestion. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
@@ -12,5 +13,11 @@
 @source {
   parent.knwn {
     given: auto;
+  }
+}
+
+@map {
+  outer.knwn {                 /* a mark of the outer's source */
+    inners: select(> child);
   }
 }

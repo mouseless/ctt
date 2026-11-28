@@ -11,6 +11,17 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    to-dotted-by: hit*;
+    to-slashed-by: hit*;
+  }
+
+  hit;
+}
+
 @source tree {
   "parents": [
     { "id": "Dotted.Name" },
@@ -24,4 +35,13 @@
 @source {
   parent[pointer#dotted\.name] { to-dotted: auto; }
   parent[pointer#`parents/[id]`] { to-slashed: auto; }   /* Unquoted names parents' [id], which isn't there */
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer[pointer#dotted\.name] { to-dotted-by: select(:root > parent); }   /* across the source's ref */
+  outer[pointer#`parents/[id]`] { to-slashed-by: select(:root > parent); }
 }

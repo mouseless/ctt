@@ -7,3 +7,7 @@ expected:
       isArchived: false
       apiURL: url
       $weird: w
+  target:
+    isPublic: [true]
+    apiURL: [url]
+    $weird: [w]

@@ -1,0 +1,22 @@
+/* CASE: Each attachment builds a node on its source; lists wait. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source tree {
+  "parents": [
+    {
+      "id": "First",
+      "children": [
+        { "id": "Child" }
+      ]
+    },
+    { "id": "Second" }
+  ]
+}
+
+@map {
+  :root {
+    outers: select(parent);   /* an outer on each parent, auto implied */
+  }
+}

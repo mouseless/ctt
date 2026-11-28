@@ -1,6 +1,6 @@
 module Ctt::Functions
   struct Var
-    def evaluate(call : Syntax::Value, context : Context) : Result
+    def evaluate(call : Declarations::Value, context : Context) : Result
       name = call.args.first.text
       node = context.node.as(Trees::Node?)
       while node

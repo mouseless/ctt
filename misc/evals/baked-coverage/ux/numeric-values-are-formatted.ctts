@@ -4,12 +4,12 @@
 @require "../layers";
 @require "../components";
 
-// waits for: map and target rules, content, positions, :is()
-// @target !theme {
-//   data-table--column:property:is([property-type#int], [property-type#`int?`], [property-type#long], [property-type#`long?`], [property-type#double], [property-type#`double?`], [property-type#decimal], [property-type#`decimal?`]) {
-//     align-right: true;
-//   }
-//   :property::content(:is(#int, #`int?`, #long, #`long?`)) { content: number; }
-//   :property::content(:is(#decimal, #`decimal?`)) { content: money; }
-//   :property::content(:is(#double, #`double?`)) { content: rate; }
-// }
+@target !theme {
+  // waits for: target rules, content, positions, :is()
+  // data-table--column:property:is([property-type#int], [property-type#`int?`], [property-type#long], [property-type#`long?`], [property-type#double], [property-type#`double?`], [property-type#decimal], [property-type#`decimal?`]) {
+  //   align-right: true;
+  // }
+  // :property::content(:is(#int, #`int?`, #long, #`long?`)) { content: number; }
+  // :property::content(:is(#decimal, #`decimal?`)) { content: money; }
+  // :property::content(:is(#double, #`double?`)) { content: rate; }
+}

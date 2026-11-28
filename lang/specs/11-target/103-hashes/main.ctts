@@ -1,0 +1,38 @@
+/* CASE: A hash's entries attach, and key the nodes built on them. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    texts: string#;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    greetings: string*;
+    rows: row*;
+  }
+
+  row { id: string; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Hashed", "texts": { "greeting": "Hello", "Order Line": "Line" } }
+  ]
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer {
+    greetings: select(::texts > #greeting);   /* an entry, its value attached */
+    rows: select(::texts);                     /* a row per entry, keyed by it */
+  }
+}

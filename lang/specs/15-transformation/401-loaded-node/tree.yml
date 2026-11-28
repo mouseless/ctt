@@ -1,0 +1,15 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Built
+      children:
+      - id: One
+  target:
+    outers:
+    - id: Loaded
+      inners:
+      - id: Kept
+      - {}
+    - inners:
+      - {}

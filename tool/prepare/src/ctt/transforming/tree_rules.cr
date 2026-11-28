@@ -11,6 +11,7 @@ module Ctt::Transforming
       @selectors = Selectors::SelectorChecker.new(schema)
       @selectors.custom_attributes = custom_attributes
       @reads = reads || @selectors
+      @selectors.read_source = reads.try(&.schema)
     end
   end
 end

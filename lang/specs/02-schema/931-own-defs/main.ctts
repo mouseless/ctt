@@ -8,3 +8,9 @@
     flag: true;
   }
 }
+
+@map {
+  mark {   /* $Mark, the file's own */
+    flag: select(declared);
+  }
+}

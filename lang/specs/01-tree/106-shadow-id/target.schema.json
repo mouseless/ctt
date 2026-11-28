@@ -1,6 +1,7 @@
 {
   "properties": {
-    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
+    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } },
+    "built": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
   },
   "$defs": {
     "Outer": {
@@ -12,8 +13,10 @@
     "Inner": {
       "properties": {
         "flag": { "type": "boolean" },
-        "matched": { "type": "boolean" }
+        "matched": { "type": "boolean" },
+        "matchedBy": { "type": "array", "items": { "$ref": "#/$defs/Hit" } }
       }
-    }
+    },
+    "Hit": {}
   }
 }

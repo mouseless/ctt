@@ -9,3 +9,10 @@ expected:
       pointers: [Marked]
       toMarked: true
       listToMarked: true
+  target:
+    outers: []
+    built:
+    - inners: []
+    - inners: []
+      toMarkedBy: [{}, {}]
+      listToMarkedBy: [{}, {}]

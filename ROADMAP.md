@@ -20,7 +20,9 @@ What the domain and REST sheets lean on most ([selector.md](lang/selector.md)):
   [Pseudo-extensions](lang/selector.md#pseudo-extensions) has them
 - attribute selectors' range matchers (`[value>=100]`) and computed operands
   (`[id$=(var(--command-suffix))]`)
-- `:source-type()` on target nodes (`button:method`)
+- `:source-type()` on target nodes (`button:method`); with it, a map selector's
+  `.x` and `[x]` are checked on that type rather than every source type, so
+  01-tree/921-parent-only's `core[parent]` fails before the run
 - `#(expr)`, the computed `#name`, a list matching any of its items: the coding
   styles' name options read a custom attribute through it
   (`method#(var(--initializer-names))`)
@@ -56,7 +58,7 @@ Specced with ctt: Source Gaps, built here: `distinct(list)`;
   which nodes get a page is unsaid; map rules settle the latter, so check the
   probe's task against them
 - make `lang/specs/81-tabs` pass and take it out of `IGNORED_FIXTURES`: the last
-  item it needs, for its `distinct()`, after map and target rules and ctt:
+  item it needs, for its `distinct()`, after ctt: Target Rules and ctt:
   Selectors' `:is()` and computed operands
 
 ## ctt: Export Rules
@@ -103,7 +105,9 @@ braces whose first token is a string, brackets, or `null`, a keyword, which only
 an attribute typed `json` takes ([declaration.md](lang/declaration.md),
 [attribute.md](lang/attribute.md#values)), for baked's free-form inline data;
 `empty` on it; and JSON given to a node's place, building the node from it
-([declaration.md](lang/declaration.md#from-json)).
+([declaration.md](lang/declaration.md#from-json)). A `null` given stays a value,
+where `none` removes: `Values::None` owns the removal, and `ValueStep` still
+reads any other nil as one, which is what changes.
 
 ## ctt: Source Rules Live
 
@@ -172,8 +176,8 @@ Families, in target and source schemas alike, as
 [cross-link.md](lang/cross-link.md),
 [extension.md](lang/extension.md#child-nodes) and
 [attribute.md](lang/attribute.md#values) have them. Cases in `02-schema`'s
-`2xx`; `lang/specs/82-families` passes with it, ctt: Target Rules built
-before it.
+`2xx`; `lang/specs/82-families` passes with it, after ctt: Target Rules, ctt:
+Selectors' `:not()`, ctt: Unions and Enums' `|` and ctt: Any Child Nodes' `any`.
 
 ## ctt: Mapped Values
 
@@ -190,9 +194,9 @@ playground's `*.page.json` and `locale.*.json` (baked's
 `ui/playground/.baked/`), in baked's new shape, on ctt: Target Rules' export.
 
 - make `lang/specs/80-locale` pass, the locale as baked writes it, and take it
-  out of `IGNORED_FIXTURES`; the last item it needs, it also waits for the
-  earlier ones' text functions, `select()` in values, custom attributes,
-  `:root`, `#(...)` and export rules
+  out of `IGNORED_FIXTURES`; the last item it needs, it also waits for ctt:
+  Target Rules' place `:root::locales(:locale)`, the text functions' `title()`,
+  `#(...)` and export rules
 
 ## ctt: Target Selectors
 

@@ -1,6 +1,18 @@
 /* CASE: Marks a schema file declares work as a block's do. */
 
 @import source schema "./source.schema.json";
+@import target schema "../../target.schema.json";
+
+@target schema {
+  built: outer*;
+
+  outer {
+    flag-by: hit*;
+    labeled-by: hit*;
+  }
+
+  hit;
+}
 
 @source tree {
   "parents": [
@@ -21,4 +33,14 @@
   parent.entity[tags~="sale"] { flag: true; }   /* built, so a configure reads them */
 
   parent.labels { labeled: auto; }   /* a hash of marks, an object of them */
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer.entity[tags~="sale"] { flag-by: select(:root > parent); }   /* the source's file marks */
+
+  outer.labels { labeled-by: select(:root > parent); }
 }

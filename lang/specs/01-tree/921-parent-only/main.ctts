@@ -1,5 +1,7 @@
 /* CASE: A node holds only its parent, which no rule gives. */
 
+@import target schema "./target.schema.json";
+
 @source schema {
   parents: parent*;
 
@@ -21,4 +23,8 @@
   grandchild[child] { flag: true; }    /* its parent */
   grandchild[parent] { flag: true; }   /* not its parent's parent */
   child { parent: "Other"; }           /* a parent no rule gives */
+}
+
+@map {
+  core[inner] { flag-by: select(:root > parent); }   /* the target's parent type, not the source's */
 }

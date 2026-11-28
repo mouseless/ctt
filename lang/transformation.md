@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: map and target rules.
+> Not built yet: target rules giving a node type, and `content`.
 
 A run transforms in two passes. First the source rules build the source tree,
 to the end; then map and target rules build the target tree depth first, over a
@@ -42,6 +42,14 @@ Target rules read only the fixed source and custom attributes, never a target
 attribute, so the steps above give the same result node by node, which
 [speed](../docs/speed.md#target-build) relies on. A rule ordered after other
 nodes' rules, such as `!global max`, runs once they're done.
+
+> [!NOTE]
+>
+> The run matches every map and target selector top-down, through one
+> automaton: entering a node, it steps its parent's state by the node's own
+> facts, read from its source, and reaches the rules that apply
+> ([speed](../docs/speed.md#top-down-matching)). A selector crossing a ref,
+> `->`, is tested as written.
 
 `:root` is attached to the source tree's root, so a target with no map rules is
 built on it alone: every single child node takes it, lists stay empty, and

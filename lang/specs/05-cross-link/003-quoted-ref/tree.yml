@@ -11,3 +11,10 @@ expected:
       pointer: '`parents/[id]`'
       toSlashed: true
     - id: Unquoted
+  target:
+    built:
+    - {}
+    - {}
+    - toDottedBy: [{}, {}, {}, {}, {}]
+    - toSlashedBy: [{}, {}, {}, {}, {}]
+    - {}

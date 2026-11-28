@@ -1,18 +1,22 @@
 module Ctt::Functions
   struct Remove
     def check(
-      declaration : Syntax::Declaration, call : Declarations::Value, items : Array(String)?, checking : Checking,
-      nodes : Bool = false,
+      declaration : Syntax::Declaration,
+      call : Declarations::Value,
+      attribute : Attributes::Attribute,
+      checking : Checking,
     ) : Nil
-      items || raise RemoveOnSingleError.new(call.position, declaration.property)
+      raise RemoveOnSingleError.new(call.position, declaration.property) if attribute.collection.single?
+
+      names = attribute.item_names
       call.args.each do |argument|
         argument.check_quoted
-        next argument.check_literal(declaration, items) unless argument.kind.call?
+        next argument.check_literal(declaration, names) unless argument.kind.call?
 
         Functions.check(argument, checking)
-        given = Functions.given(argument.syntax, checking) || next
+        given = argument.given(checking) || next
 
-        check_items(declaration, argument, given, items, nodes)
+        check_items(declaration, argument, given, attribute)
       end
     end
 
@@ -20,13 +24,16 @@ module Ctt::Functions
       declaration : Syntax::Declaration,
       call : Declarations::Value,
       given : Functions::Given,
-      items : Array(String),
-      nodes : Bool,
+      attribute : Attributes::Attribute,
     ) : Nil
-      shown = nodes ? given.shown_misfit_nodes(items) : given.shown_misfit_values(items)
+      shown = if attribute.holds_values?
+                given.shown_misfit_values(attribute.data_types)
+              else
+                given.shown_misfit_nodes(attribute.item_names.first)
+              end
       return unless shown
 
-      raise Attributes::TypeMismatchError.new(call.position, declaration.property, items, shown)
+      raise Attributes::TypeMismatchError.new(call.position, declaration.property, attribute.item_names, shown)
     end
 
     def arguments : Range(Int32, Int32)

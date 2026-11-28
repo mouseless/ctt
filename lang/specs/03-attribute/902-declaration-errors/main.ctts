@@ -1,6 +1,7 @@
 /* CASE: A declaration names its type's attribute, with a fitting value. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
@@ -32,4 +33,8 @@
   parent, child { declared: "x"; }    /* each type a list names */
   parent { flag: null; }              /* JSON's null, not a value */
   :root { parnts: "x"; }              /* the root too */
+}
+
+@map {
+  :root { outrs: select(parent); }   /* the target's root too */
 }

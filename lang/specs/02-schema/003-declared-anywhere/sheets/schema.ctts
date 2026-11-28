@@ -5,7 +5,12 @@
 }
 
 @target schema {
+  built: outer*;
+
   outer {
     declared-later: string?;
+    declared-later-by: hit*;
   }
+
+  hit {}
 }

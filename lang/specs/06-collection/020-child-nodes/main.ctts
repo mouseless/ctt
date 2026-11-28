@@ -1,5 +1,7 @@
 /* CASE: Keyed child nodes add or renew; rules edit them. */
 
+/* NOTE: no map twin on purpose; merging attachments and remove() are 11-target's. */
+
 @source schema {
   parents: parent*;
 

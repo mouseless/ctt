@@ -12,6 +12,7 @@ module Ctt::Declarations
     getter tier : String?
     getter sequence : Int32
     getter auto : Bool
+    getter values : Array(Value)
 
     def initialize(
       @rule : Syntax::Rule,
@@ -27,6 +28,11 @@ module Ctt::Declarations
       @sequence : Int32,
       @auto : Bool = false,
     )
+      @values = @declaration.values.map { |value| Value.of(value) }
+    end
+
+    def compiled : Value
+      values.first
     end
 
     def with_sequence(sequence : Int32) : self
@@ -44,7 +50,7 @@ module Ctt::Declarations
     end
 
     def function : Functions::ListFunction?
-      Functions.list(declaration.value) if attribute_type.try { |type| type.data_type? || type.mark? }
+      compiled.list if attribute_type.try { |type| type.data_type? || type.mark? }
     end
   end
 end

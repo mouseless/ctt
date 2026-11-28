@@ -1,7 +1,7 @@
 module Ctt::Functions
   struct Key
-    def evaluate(call : Syntax::Value, context : Context) : Result
-      result = Functions.evaluate(call.args.first, context)
+    def evaluate(call : Declarations::Value, context : Context) : Result
+      result = call.args.first.evaluate(context)
       return result if result.error
 
       result.entry.try { |entry| return Result.new(JSON::Any.new(entry[0])) }

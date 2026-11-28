@@ -13,30 +13,31 @@
 // waits for: API values that aren't members (the API target): a Locate action, and the
 // entity's remote data through it
 
-// waits for: map and target rules
-// @map !theme {
-//   page-title:type#parent !override { actions: remove(select(> method#add-child)); }
-//   simple-page:type#parent !override { contents: select(> method#add-child); }
-// }
-// @target !theme {
-//   ::contents > content:method#add-child[type#parent] !override { side: true; }
-// }
+@map !theme {
+  // waits for: target rules
+  // page-title:type#parent !override { actions: remove(select(> method#add-child)); }
+  // simple-page:type#parent !override { contents: select(> method#add-child); }
+}
+@target !theme {
+  // waits for: target rules
+  // ::contents > content:method#add-child[type#parent] !override { side: true; }
+}
 
-// waits for: map and target rules
-// /* the fieldset reloads on update, GetChildren's table on add-child */
-// @target !override {
-//   fieldset:type#parent {
-//     reactions: {
-//       reload: on {
-//         event: "update";
-//       }
-//     }
-//   }
-//   data-table:method#get-children[type#parent] {
-//     reactions: {
-//       reload: on {
-//         event: "add-child";
-//       }
-//     }
-//   }
-// }
+@target !override {
+  // waits for: target rules
+  // /* the fieldset reloads on update, GetChildren's table on add-child */
+  // fieldset:type#parent {
+  //   reactions: {
+  //     reload: on {
+  //       event: "update";
+  //     }
+  //   }
+  // }
+  // data-table:method#get-children[type#parent] {
+  //   reactions: {
+  //     reload: on {
+  //       event: "add-child";
+  //     }
+  //   }
+  // }
+}

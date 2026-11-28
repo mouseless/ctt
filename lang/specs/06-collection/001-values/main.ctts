@@ -1,5 +1,7 @@
 /* CASE: Lists and hashes start from defaults; rules replace or add. */
 
+/* NOTE: no map twin on purpose; a list's attachments are 11-target's. */
+
 @import source schema "./source.schema.json";
 
 @source schema {

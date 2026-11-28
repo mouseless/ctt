@@ -1,9 +1,13 @@
 expected:
 - code: unknown-attribute
-  line: 22
+  line: 24
   column: 14
   message: "grandchild has no attribute 'parent'"
 - code: unknown-attribute
-  line: 23
+  line: 25
   column: 11
   message: "child has no attribute 'parent'"
+- code: unknown-attribute
+  line: 29
+  column: 8
+  message: "no source node type has an attribute 'inner'"

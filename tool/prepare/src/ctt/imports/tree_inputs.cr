@@ -22,8 +22,6 @@ module Ctt::Imports
     end
 
     private def treeless(schema : Schemas::Schema) : Trees::Tree
-      return Trees::Tree.empty(@name, schema) unless @name.rooted_without_tree?
-
       Trees::Tree.from_json(JSON::Any.new({} of String => JSON::Any), schema, @name)
     end
 
@@ -51,7 +49,7 @@ module Ctt::Imports
       end
 
       Errors.fail(files_first(errors))
-      return Trees::Tree.empty(@name, schema) if read.empty?
+      return treeless(schema) if read.empty?
 
       first = read.first[0].shown
       merged = read.first[1]

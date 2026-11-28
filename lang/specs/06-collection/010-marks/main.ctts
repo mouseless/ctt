@@ -9,6 +9,17 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    tags-by: hit*;
+    labels-by: hit*;
+  }
+
+  hit;
+}
+
 @source tree {
   "parents": [
     { "id": "Tagged" },
@@ -37,4 +48,13 @@
   parent#removed { labels: auto; }
 
   parent#written { labels: "menu" "sale"; }   /* an entry, a build too: .labels above flags it */
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer.tags { tags-by: select(:root > parent#tagged); }       /* the source's mark list, not empty */
+  outer.labels { labels-by: select(:root > parent#tagged); }   /* and its mark hash */
 }

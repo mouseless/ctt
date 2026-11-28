@@ -9,104 +9,106 @@
 @require "../data";
 @require "../actions";
 
-// waits for: map and target rules, content, :not(), :has(),
-// the list functions
-// @target !theme {
-//   ::contents > content:method.query-method::content !-10 { content: data-container; }
-//   data-panel:method.query-method::content { content: data-container; }
-//   input:parameter.paging !+10 {
-//     required: true;
-//     numeric: true;
-//   }
-//   data-container data-table { virtual-scroller-options: none; }
-//   data-container data-table:method:has(> parameter.paging([role-option="skip"])) !+10 {
-//     paginator: none;
-//     data-length-context-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
-//   }
-//   input:parameter.paging([role-option="skip"])::content !+10 { content: paginator; }
-//   input:parameter.paging([role-option="take"])::content !+10 { content: select; }
-//   /* the select's source is the parameter's type, so the input passes the key */
-//   input:parameter.paging([role-option="take"]) {
-//     --take-key: concat(attr(name of attr(type of attr(method))), ":", attr(name of attr(method)), ":take");
-//   }
-//   input:parameter.paging([role-option="take"]) > select !+10 {
-//     options: [10, 20, 50, 100];
-//     show-clear: none;
-//     stateful: true;
-//     action: publish {
-//       page-context-key: var(--take-key);
-//       data: context { key: "model"; }
-//     }
-//   }
-// }
-// @map !theme {
-//   data-container:method { inputs: select(> parameter); }
-//   data-panel:method.query-method !+10 {
-//     inputs: remove(select(> parameter.paging, > parameter.sorting));
-//   }
-//   data-panel data-container !+10 {
-//     inputs: remove(select(> parameter:not(.paging, .sorting)));
-//   }
-// }
+@target !theme {
+  // waits for: target rules, content, :not(), :has(),
+  // the list functions
+  // ::contents > content:method.query-method::content !-10 { content: data-container; }
+  // data-panel:method.query-method::content { content: data-container; }
+  // input:parameter.paging !+10 {
+  //   required: true;
+  //   numeric: true;
+  // }
+  // data-container data-table { virtual-scroller-options: none; }
+  // data-container data-table:method:has(> parameter.paging([role-option="skip"])) !+10 {
+  //   paginator: none;
+  //   data-length-context-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
+  // }
+  // input:parameter.paging([role-option="skip"])::content !+10 { content: paginator; }
+  // input:parameter.paging([role-option="take"])::content !+10 { content: select; }
+  // /* the select's source is the parameter's type, so the input passes the key */
+  // input:parameter.paging([role-option="take"]) {
+  //   --take-key: concat(attr(name of attr(type of attr(method))), ":", attr(name of attr(method)), ":take");
+  // }
+  // input:parameter.paging([role-option="take"]) > select !+10 {
+  //   options: [10, 20, 50, 100];
+  //   show-clear: none;
+  //   stateful: true;
+  //   action: publish {
+  //     page-context-key: var(--take-key);
+  //     data: context { key: "model"; }
+  //   }
+  // }
+}
+@map !theme {
+  // waits for: target rules, content, :not(), :has(),
+  // the list functions
+  // data-container:method { inputs: select(> parameter); }
+  // data-panel:method.query-method !+10 {
+  //   inputs: remove(select(> parameter.paging, > parameter.sorting));
+  // }
+  // data-panel data-container !+10 {
+  //   inputs: remove(select(> parameter:not(.paging, .sorting)));
+  // }
+}
 
-// waits for: map and target rules, :not(), :has(),
-// the text functions
-// /* a paginator reads its length, and its take, from the page context,
-//    taking 10 when there's no take parameter */
-// @target !theme {
-//   data-container:method {
-//     --length-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
-//     --take-key: concat(attr(name of attr(type)), ":", attr(name), ":take");
-//   }
-//   data-container:method:has(> parameter.paging([role-option="take"])) paginator {
-//     length: context {
-//       key: "page";
-//       prop: var(--length-key);
-//     }
-//     take: context {
-//       key: "page";
-//       prop: var(--take-key);
-//     }
-//   }
-//   data-container:method:not(:has(> parameter.paging([role-option="take"]))) paginator {
-//     length: context {
-//       key: "page";
-//       prop: var(--length-key);
-//     }
-//     take: 10;
-//   }
-// }
+@target !theme {
+  // waits for: target rules, :not(), :has(),
+  // the text functions
+  // /* a paginator reads its length, and its take, from the page context,
+  //    taking 10 when there's no take parameter */
+  // data-container:method {
+  //   --length-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
+  //   --take-key: concat(attr(name of attr(type)), ":", attr(name), ":take");
+  // }
+  // data-container:method:has(> parameter.paging([role-option="take"])) paginator {
+  //   length: context {
+  //     key: "page";
+  //     prop: var(--length-key);
+  //   }
+  //   take: context {
+  //     key: "page";
+  //     prop: var(--take-key);
+  //   }
+  // }
+  // data-container:method:not(:has(> parameter.paging([role-option="take"]))) paginator {
+  //   length: context {
+  //     key: "page";
+  //     prop: var(--length-key);
+  //   }
+  //   take: 10;
+  // }
+}
 
-// waits for: map and target rules, :has()
-// /* a paginator reloads when its length, or its take, changes in the page
-//    context */
-// @target !theme {
-//   data-container:method paginator {
-//     reactions: {
-//       reload: when {
-//         prop: var(--length-key);
-//       }
-//     }
-//   }
-//   data-container:method:has(> parameter.paging([role-option="take"])) paginator {
-//     reactions: {
-//       reload: when {
-//         prop: var(--take-key);
-//       }
-//     }
-//   }
-// }
+@target !theme {
+  // waits for: target rules, :has()
+  // /* a paginator reloads when its length, or its take, changes in the page
+  //    context */
+  // data-container:method paginator {
+  //   reactions: {
+  //     reload: when {
+  //       prop: var(--length-key);
+  //     }
+  //   }
+  // }
+  // data-container:method:has(> parameter.paging([role-option="take"])) paginator {
+  //   reactions: {
+  //     reload: when {
+  //       prop: var(--take-key);
+  //     }
+  //   }
+  // }
+}
 
-// waits for: map and target rules, content
-// /* the container's remote data adds the container parameters to its query */
-// @target !theme {
-//   data-container::content > * > remote:method.query-method::query > merged !+20 {
-//     fragments: context {
-//       key: "parent";
-//       prop: "container-parameters";
-//     };
-//   }
-// }
+@target !theme {
+  // waits for: target rules, content
+  // /* the container's remote data adds the container parameters to its query */
+  // data-container::content > * > remote:method.query-method::query > merged !+20 {
+  //   fragments: context {
+  //     key: "parent";
+  //     prop: "container-parameters";
+  //   };
+  // }
+}
 
 // not covered, baked's call: the take select shows as baked's PageSize, another
 // Vue component for a select (type-override)

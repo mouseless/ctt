@@ -1,0 +1,8 @@
+match: exact
+expected:
+  target:
+    built:
+    - greetings: [Hello]
+      rows:
+      - id: greeting
+      - id: Order Line

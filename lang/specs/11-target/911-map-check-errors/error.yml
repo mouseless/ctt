@@ -1,0 +1,9 @@
+expected:
+- code: type-mismatch
+  file: main.ctts
+  line: 7
+  message: "'flag' takes a boolean, not a parent"
+- code: value-in-map
+  file: main.ctts
+  line: 8
+  message: "a map rule gives only what select() finds, auto, empty or none, not true; give it in a target rule"

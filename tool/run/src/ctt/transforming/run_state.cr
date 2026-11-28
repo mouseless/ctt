@@ -24,7 +24,7 @@ module Ctt::Transforming
     end
 
     private def read(node : Trees::Node) : Trees::Node
-      read_root.try { |root| node.attached_source || root } || node
+      read_root.try { |root| node.attachment.try(&.anchor) || root } || node
     end
 
     def context(step : Declarations::Step, node : Trees::Node) : Functions::Context

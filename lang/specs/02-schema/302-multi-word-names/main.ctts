@@ -22,9 +22,17 @@
     ui-title: string?;
     page-size: number?;
     `Odd Key`: string?;
+    ui-title-by: hit*;
   }
 
-  `Odd Type` { flag: boolean?; }
+  data-table--column { title-by: hit*; }   /* the file's DataTable's $defs' Column */
+
+  `Odd Type` {
+    flag: boolean?;
+    flag-by: hit*;
+  }
+
+  hit;
 }
 
 @source tree {
@@ -51,4 +59,10 @@
   class-type--member { type-name: "rule"; }   /* ClassType's $defs' Member */
 
   `Odd Type` { flag: true; }
+}
+
+@map {
+  data-table { ui-title-by: select(:root > class-type); }             /* the file's DataTable */
+  data-table--column { title-by: select(:root > class-type); }        /* DataTable's $defs' Column */
+  `Odd Type` { flag-by: select(:root > class-type); }
 }

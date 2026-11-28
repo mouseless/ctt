@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["outers"],
+  "properties": {
+    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" }, "default": [] },
+    "built": { "type": "array", "items": { "$ref": "#/$defs/Outer" }, "default": [] }
+  },
+  "$defs": {
+    "Outer": {
+      "type": "object",
+      "required": ["id", "inners"],
+      "properties": {
+        "id": { "type": "string" },
+        "flag": { "type": "boolean" },
+        "flagBy": { "type": "array", "items": { "$ref": "#/$defs/Hit" } },
+        "inners": { "type": "array", "items": { "$ref": "#/$defs/Inner" }, "default": [] }
+      }
+    },
+    "Inner": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string" }
+      }
+    },
+    "Hit": {}
+  }
+}

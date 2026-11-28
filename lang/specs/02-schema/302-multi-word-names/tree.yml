@@ -16,7 +16,10 @@ expected:
       uiTitle: tree
       pageSize: 10
       Odd Key: kept
+      uiTitleBy: [{}]
       columns:
       - title: tree
+        titleBy: [{}]
     things:
     - flag: true
+      flagBy: [{}]

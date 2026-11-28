@@ -11,3 +11,9 @@ expected:
     - id: ToOther
       pointer: ToMarked
       pointing: true
+  target:
+    built:
+    - {}
+    - pointingBy: [{}, {}, {}]
+      toMarkedBy: [{}, {}, {}]
+    - pointingBy: [{}, {}, {}]

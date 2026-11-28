@@ -1,6 +1,18 @@
 /* CASE: A mark holds a value, and marks while it's truthy. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@target schema {
+  built: outer*;
+
+  outer {
+    text-selected-by: hit*;
+    number-selected-by: hit*;
+  }
+
+  hit;
+}
 
 @source schema {
   parent {
@@ -70,4 +82,13 @@
   parent.text { text-selected: auto; }   /* a mark of any type selects while truthy */
   parent.number { number-selected: auto; }
   parent.optional-false !optional { false-selected: auto; }   /* only true marks a boolean */
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer.text { text-selected-by: select(:root > parent); }   /* the source's mark, while truthy */
+  outer.number { number-selected-by: select(:root > parent); }
 }

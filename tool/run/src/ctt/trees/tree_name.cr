@@ -28,7 +28,7 @@ module Ctt::Trees
       end
 
       def match_node_of(node : Node) : Node?
-        node.attached_source
+        node.attachment.try(&.anchor)
       end
 
       def inspected_as(map : Bool) : String?

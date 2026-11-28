@@ -3,5 +3,10 @@
 }
 
 @target schema {
-  outer { ordered: string; }
+  outer {
+    ordered: string;
+    held: hit?;
+  }
+
+  hit {}
 }

@@ -1,5 +1,7 @@
 /* CASE: `#` finds a hash's entries by key, as by ID. */
 
+/* NOTE: no map twin on purpose; entry attachments are 11-target's. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {

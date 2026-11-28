@@ -17,3 +17,7 @@ expected:
       blanks:
       - {}
     - id: Empty
+    built:
+    - inners:
+      - reachedBy: [{}, {}]
+    - {}

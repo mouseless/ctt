@@ -1,9 +1,9 @@
 module Ctt::Functions
   struct Attr
-    def evaluate(call : Syntax::Value, context : Context) : Result
+    def evaluate(call : Declarations::Value, context : Context) : Result
       target = context.node
       if of = call.from.first?
-        result = Functions.evaluate(of, context)
+        result = of.evaluate(context)
         return result if result.error
         return too_many(of, result.nodes) if result.nodes.size > 1
 
@@ -13,10 +13,10 @@ module Ctt::Functions
       found = target.try { |read| read(read, call.args.first.text, context.earlier) }
       return found if found
 
-      call.args[1]?.try { |fallback| Functions.evaluate(fallback, context) } || Result.new
+      call.args[1]?.try { |fallback| fallback.evaluate(context) } || Result.new
     end
 
-    private def too_many(of : Syntax::Value, nodes : Array(Trees::Node)) : Result
+    private def too_many(of : Declarations::Value, nodes : Array(Trees::Node)) : Result
       keyword = nodes.first.node_type.keyword
 
       Result.new(error: CrossLinks::TooManyNodesError.new(of.position, Syntax::Value::OF, keyword, nodes))

@@ -1,0 +1,7 @@
+match: exact
+expected:
+  target:
+    built:
+    - emptied: []
+      restored: []
+    names: [value]

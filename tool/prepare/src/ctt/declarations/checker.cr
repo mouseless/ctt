@@ -6,7 +6,7 @@ module Ctt::Declarations
     getter values : Array(Value)
 
     def initialize(@rule : Syntax::Rule, @declaration : Syntax::Declaration, @selectors : Selectors::SelectorChecker)
-      @values = @declaration.values.map { |value| Value.new(value) }
+      @values = @declaration.values.map { |value| Value.of(value) }
     end
 
     def value : Value

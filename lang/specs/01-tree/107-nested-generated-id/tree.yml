@@ -12,3 +12,7 @@ expected:
       inners:
       - cores:
         - flag: false
+    built:
+    - inners:
+      - cores:
+        - flagBy: [{}]

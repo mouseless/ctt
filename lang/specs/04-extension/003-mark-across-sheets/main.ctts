@@ -1,6 +1,17 @@
 /* CASE: A mark one sheet gives, another reads. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@target schema {
+  built: outer*;
+
+  outer {
+    given-here-by: hit*;
+  }
+
+  hit;
+}
 
 @source tree {
   "parents": [
@@ -14,5 +25,15 @@
 @source {
   parent.marked-there {
     given-here: auto;
+  }
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer.marked-there {   /* the source's mark, given in another sheet */
+    given-here-by: select(:root > parent);
   }
 }

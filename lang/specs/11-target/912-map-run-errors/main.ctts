@@ -1,0 +1,47 @@
+/* CASE: Attachments fail where nothing can take or fill them. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    texts: string#;
+  }
+}
+
+@target schema {
+  built: outer*;
+  sizes: number*;
+
+  outer {
+    held: hit?;
+    asked: hit?;
+    rows: row*;
+    others: row*;
+    tags: tag*;
+  }
+
+  row { id: string; }
+  tag;   /* declares no ID */
+  hit;
+}
+
+@source tree {
+  "parents": [
+    { "id": "First", "texts": { "k": "v" } },
+    { "id": "Second" }
+  ]
+}
+
+@map {
+  :root {
+    built: select(parent#first);
+    sizes: select(parent::id);   /* strings: nothing fills a number's attachment */
+  }
+
+  outer { held: select(:root > parent); }   /* one node, given two */
+  outer { asked: auto; }                     /* asks for an attachment no rule gives */
+  outer { rows: select(::texts); }
+  outer { others: select(::texts); }         /* rows holds k already */
+  outer { tags: select(::texts); }           /* a key for a type declaring no ID */
+}

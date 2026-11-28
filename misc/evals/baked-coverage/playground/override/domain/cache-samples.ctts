@@ -5,10 +5,10 @@
 @require "../../../layers";
 @require "../../../components";
 
-// waits for: map and target rules, positions
-// @target !theme {
-//   tabbed-page:type#cache-samples::tabs(:first-child) > tab::contents(:nth-child(1)) > content,
-//   tabbed-page:type#cache-samples::tabs(:first-child) > tab::contents(:nth-child(2)) > content !override {
-//     narrow: true;
-//   }
-// }
+@target !theme {
+  // waits for: target rules, positions
+  // tabbed-page:type#cache-samples::tabs(:first-child) > tab::contents(:nth-child(1)) > content,
+  // tabbed-page:type#cache-samples::tabs(:first-child) > tab::contents(:nth-child(2)) > content !override {
+  //   narrow: true;
+  // }
+}

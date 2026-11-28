@@ -40,3 +40,17 @@
 
   parent#xabcdef !optional { hex-prefix: true; }   /* a given ID, however hex it looks, matches only as a name */
 }
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer {
+    inners: select(> child);
+  }
+
+  inner#xb7ecd1 {   /* the source's generated ID, by its prefix */
+    prefix-by: select(:root > parent);
+  }
+}

@@ -15,3 +15,10 @@ expected:
       - second: b
       one: true
     - id: Childless
+  target:
+    built:
+    - bothBy: [{}]
+      oneBy: [{}]
+      longFormBy: [{}]
+    - oneBy: [{}]
+    - {}

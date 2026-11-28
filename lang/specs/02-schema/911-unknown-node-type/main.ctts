@@ -13,3 +13,9 @@
     given: true;
   }
 }
+
+@map {
+  inner {
+    given: select(declared);
+  }
+}

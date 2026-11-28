@@ -1,0 +1,7 @@
+{
+  "properties": {
+    "isPublic": { "type": "array", "items": { "type": "boolean" } },
+    "apiURL": { "type": "array", "items": { "type": "string" } },
+    "$weird": { "type": "array", "items": { "type": "string" } }
+  }
+}

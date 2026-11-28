@@ -18,7 +18,7 @@ module Ctt::Transforming
     written : String? = nil,
     config : Position? = nil,
     standing : Bool = false,
-    attached : Trees::Node? = nil,
+    attached : Trees::Attachment? = nil,
     built : Trees::Node? = nil
 
   class History
@@ -69,7 +69,7 @@ module Ctt::Transforming
       node : Trees::Node, step : Declarations::Step, action : Action,
       value : String? = nil,
       unchanged : Bool = false,
-      attached : Trees::Node? = nil,
+      attached : Trees::Attachment? = nil,
       built : Trees::Node? = nil,
     ) : Nil
       return unless recording?

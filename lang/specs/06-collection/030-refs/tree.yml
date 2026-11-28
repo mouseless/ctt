@@ -12,3 +12,12 @@ expected:
     - id: ToPlain
       pointers: [Plain]
       toNamed: true
+  target:
+    built:
+    - {}
+    - {}
+    - linked:
+      - {}
+      - {}
+    - linked:
+      - {}

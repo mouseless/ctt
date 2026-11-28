@@ -2,8 +2,8 @@
 
 What isn't built yet; `cttt help language` has what is. Each part fails with
 `not-supported`, but `@export target` warns and is skipped, unchecked past its
-first unbuilt part, and map and target rules are read but don't run. Don't plan
-a sheet that must run today around any of it. No sample below, fenced as `cttl
+first unbuilt part, and of target rules only values and `auto` run. Don't plan a
+sheet that must run today around any of it. No sample below, fenced as `cttl
 unbuilt`, runs today. A task needing an unbuilt part still writes it, commented
 out under a `// waits for: ...` line, as `cttt help examples` does; what's built
 stays live.
@@ -46,10 +46,9 @@ stays live.
 
 ## Targets
 
-Map rules give a target's attributes attachments, one per source node, value or
-entry; target rules build what each holds, reading the source, `auto` implied on
-a list's attachments and a required node. Orders on them, their exports are
-unbuilt too, and custom attributes passing down the target.
+Target rules giving a node type, `content` and `::x` ending a selector; orders
+on them, their exports, and custom attributes passing down the target. Map rules
+run, as `cttt help language` has them.
 
 ```cttl unbuilt
 @import target schema "./target.schema.json";

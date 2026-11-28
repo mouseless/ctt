@@ -18,130 +18,132 @@
   type#form-sample method#new-parent { ui-route: { path: "/form-sample/parents/new"; } }
 }
 
-// waits for: map and target rules
+// waits for: target rules
 // /* CSV export settings */
 // @source !theme {
 //   :root { l: "export-label" "Export as CSV"; }
 // }
-// @target !theme {
-//   data-table:method {
-//     export-options: {
-//       button-label: select(:root > #export-label);
-//       formatter: "useCsvFormatter";
-//       append-parameters: true;
-//       parameter-separator: "_";
-//       parameter-formatter: "useLocaleParameterFormatter";
-//     }
-//   }
-// }
+@target !theme {
+  // waits for: target rules
+  // data-table:method {
+  //   export-options: {
+  //     button-label: select(:root > #export-label);
+  //     formatter: "useCsvFormatter";
+  //     append-parameters: true;
+  //     parameter-separator: "_";
+  //     parameter-formatter: "useLocaleParameterFormatter";
+  //   }
+  // }
+}
 
-// waits for: map and target rules, content
-// /* a string-returning action shows as text, in a data panel as the app's own
-//    MyText, with one prop more; `type-override` is baked's call */
-// @target schema {
-//   text {
-//     type-override: string?;
-//     something-extra: string?;
-//   }
-// }
-//
-// @target !theme {
-//   data-panel:method[return-type#string]::content { content: text; }
-//   text:method { max-length: 100; }
-//   data-panel:method[return-type#string] > text {
-//     type-override: "MyText";
-//     something-extra: "this is extra!";
-//   }
-// }
+@target schema {
+  // waits for: target rules, content
+  // /* a string-returning action shows as text, in a data panel as the app's own
+  //    MyText, with one prop more; `type-override` is baked's call */
+  // text {
+  //   type-override: string?;
+  //   something-extra: string?;
+  // }
+}
 
-// waits for: map and target rules, as theme/default.ctts's enum data, :is(),
-// the text functions
-// /* two enums keep their names unlocalized */
-// @target !theme {
-//   *:type:is(#cache-key, #row-count) > inline::value > *:enum-value {
-//     label: attr(name);
-//     value: camel(attr(name));
-//   }
-// }
+@target !theme {
+  // waits for: target rules, content
+  // data-panel:method[return-type#string]::content { content: text; }
+  // text:method { max-length: 100; }
+  // data-panel:method[return-type#string] > text {
+  //   type-override: "MyText";
+  //   something-extra: "this is extra!";
+  // }
+}
 
-// waits for: map and target rules
-// /* the error page's 503, with a custom message */
-// @target !theme {
-//   app error-page > error-infos {
-//     `503`: {
-//       title: "Service Unavailable";
-//       message: "The service is currently unavailable. Please try again later.";
-//       custom-message: true;
-//     }
-//   }
-// }
+@target !theme {
+  // waits for: target rules, as theme/default.ctts's enum data, :is(),
+  // the text functions
+  // /* two enums keep their names unlocalized */
+  // *:type:is(#cache-key, #row-count) > inline::value > *:enum-value {
+  //   label: attr(name);
+  //   value: camel(attr(name));
+  // }
+}
 
-// waits for: map and target rules, JSON values
-// /* the pages with no member, the side menu's footer, and the plugins and
-//    languages Program.cs configures; the auth plugin's anonymousApiRoutes, one
-//    per anonymous action, wait for plugins typed as nodes */
-// @target !theme {
-//   :root {
-//     pages:
-//       "login" login-page {
-//         path: "login";
-//         layout: "modal";
-//       },
-//       "page-with-route" routed-page {
-//         path: "page/with/route/pageWithRoute";
-//         layout: "default";
-//       },
-//       "first" routed-page {
-//         path: "first/[id]";
-//         layout: "default";
-//       },
-//       "second" routed-page {
-//         path: "first/[firstId]/second/[secondId]";
-//         layout: "default";
-//       };
-//   }
-//   side-menu {
-//     footer: language-switcher;
-//   }
-//   app {
-//     plugins:
-//       {
-//         "name": "auth",
-//         "anonymousPageRoutes": ["^(?!.*auth).*$", "login"],
-//         "loginPageRoute": "login",
-//         "refreshApiRoute": "authentication-samples/refresh",
-//         "basePath": "./runtime/plugins/",
-//         "resolver": "MetaUrl"
-//       },
-//       { "name": "cacheApplication", "basePath": "./runtime/plugins/", "resolver": "MetaUrl" },
-//       { "name": "cacheUser", "basePath": "./runtime/plugins/", "resolver": "MetaUrl" },
-//       {
-//         "name": "errorHandling",
-//         "handlers": [
-//           {
-//             "statusCode": 401,
-//             "behavior": "Redirect",
-//             "behaviorArgument": { "type": "Computed", "composable": "useLoginRedirect" },
-//             "order": 0
-//           },
-//           { "statusCode": 400, "behavior": "Alert", "order": 0 },
-//           { "behavior": "Page", "order": 0 }
-//         ],
-//         "defaultAlertTitle": "Unexpected Error",
-//         "defaultAlertMessage": "Please contact system administrator",
-//         "basePath": "./runtime/plugins/",
-//         "resolver": "MetaUrl"
-//       },
-//       {
-//         "name": "localization",
-//         "supportedLanguages": [{ "code": "en", "name": "English" }, { "code": "tr", "name": "Turkish" }],
-//         "basePath": "./runtime/plugins/",
-//         "resolver": "MetaUrl"
-//       },
-//       { "name": "sample", "basePath": "./app/plugins/", "resolver": "RootDir" };
-//     i18n: {
-//       "defaultLanguage": { "code": "en", "name": "English" },
-//       "supportedLanguages": [{ "code": "en", "name": "English" }, { "code": "tr", "name": "Turkish" }]
-//     };
-//   }
-// }
+@target !theme {
+  // waits for: target rules
+  // /* the error page's 503, with a custom message */
+  // app error-page > error-infos {
+  //   `503`: {
+  //     title: "Service Unavailable";
+  //     message: "The service is currently unavailable. Please try again later.";
+  //     custom-message: true;
+  //   }
+  // }
+}
+
+@target !theme {
+  // waits for: target rules, JSON values
+  // /* the pages with no member, the side menu's footer, and the plugins and
+  //    languages Program.cs configures; the auth plugin's anonymousApiRoutes, one
+  //    per anonymous action, wait for plugins typed as nodes */
+  // :root {
+  //   pages:
+  //     "login" login-page {
+  //       path: "login";
+  //       layout: "modal";
+  //     },
+  //     "page-with-route" routed-page {
+  //       path: "page/with/route/pageWithRoute";
+  //       layout: "default";
+  //     },
+  //     "first" routed-page {
+  //       path: "first/[id]";
+  //       layout: "default";
+  //     },
+  //     "second" routed-page {
+  //       path: "first/[firstId]/second/[secondId]";
+  //       layout: "default";
+  //     };
+  // }
+  // side-menu {
+  //   footer: language-switcher;
+  // }
+  // app {
+  //   plugins:
+  //     {
+  //       "name": "auth",
+  //       "anonymousPageRoutes": ["^(?!.*auth).*$", "login"],
+  //       "loginPageRoute": "login",
+  //       "refreshApiRoute": "authentication-samples/refresh",
+  //       "basePath": "./runtime/plugins/",
+  //       "resolver": "MetaUrl"
+  //     },
+  //     { "name": "cacheApplication", "basePath": "./runtime/plugins/", "resolver": "MetaUrl" },
+  //     { "name": "cacheUser", "basePath": "./runtime/plugins/", "resolver": "MetaUrl" },
+  //     {
+  //       "name": "errorHandling",
+  //       "handlers": [
+  //         {
+  //           "statusCode": 401,
+  //           "behavior": "Redirect",
+  //           "behaviorArgument": { "type": "Computed", "composable": "useLoginRedirect" },
+  //           "order": 0
+  //         },
+  //         { "statusCode": 400, "behavior": "Alert", "order": 0 },
+  //         { "behavior": "Page", "order": 0 }
+  //       ],
+  //       "defaultAlertTitle": "Unexpected Error",
+  //       "defaultAlertMessage": "Please contact system administrator",
+  //       "basePath": "./runtime/plugins/",
+  //       "resolver": "MetaUrl"
+  //     },
+  //     {
+  //       "name": "localization",
+  //       "supportedLanguages": [{ "code": "en", "name": "English" }, { "code": "tr", "name": "Turkish" }],
+  //       "basePath": "./runtime/plugins/",
+  //       "resolver": "MetaUrl"
+  //     },
+  //     { "name": "sample", "basePath": "./app/plugins/", "resolver": "RootDir" };
+  //   i18n: {
+  //     "defaultLanguage": { "code": "en", "name": "English" },
+  //     "supportedLanguages": [{ "code": "en", "name": "English" }, { "code": "tr", "name": "Turkish" }]
+  //   };
+  // }
+}

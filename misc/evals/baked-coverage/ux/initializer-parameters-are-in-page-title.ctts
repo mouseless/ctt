@@ -5,23 +5,27 @@
 @require "../layers";
 @require "../components";
 
-// waits for: map and target rules, rel(), :not(), the text
+@map !theme {
+  // waits for: target rules, rel(), :not(), the text
+  // functions, !default
+  // tabbed-page:type.transient:not(.locatable) {
+  //   inputs: select(::initializer -> method > parameter);
+  // }
+}
+// waits for: target rules, rel(), :not(), the text
 // functions, !default
-// @map !theme {
-//   tabbed-page:type.transient:not(.locatable) {
-//     inputs: select(::initializer -> method > parameter);
-//   }
-// }
 // @source !theme {
 //   method > parameter { l: "input" title(attr(name)); }
 // }
-// @target !theme {
-//   tabbed-page::inputs > input { query-bound: true; }
-//   tabbed-page::inputs > input > *:parameter {
-//     label: {
-//       mode: "float";
-//       variant: "on";
-//       text: select(> #input) !default;
-//     }
-//   }
-// }
+@target !theme {
+  // waits for: target rules, rel(), :not(), the text
+  // functions, !default
+  // tabbed-page::inputs > input { query-bound: true; }
+  // tabbed-page::inputs > input > *:parameter {
+  //   label: {
+  //     mode: "float";
+  //     variant: "on";
+  //     text: select(> #input) !default;
+  //   }
+  // }
+}

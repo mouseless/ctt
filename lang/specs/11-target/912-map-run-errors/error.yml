@@ -1,0 +1,25 @@
+expected:
+- code: required-missing
+  file: main.ctts
+  line: 39
+  message: "cttl is missing a value at 'sizes' 1, but this map rule requires it"
+- code: required-missing
+  file: main.ctts
+  line: 39
+  message: "cttl is missing a value at 'sizes' 2, but this map rule requires it"
+- code: too-many-nodes
+  file: main.ctts
+  line: 42
+  message: "'held' takes one parent, not 2: 'First', 'Second'"
+- code: required-missing
+  file: main.ctts
+  line: 43
+  message: "outer 'x0ec213' is missing 'asked', but this map rule requires it"
+- code: duplicate-id
+  file: main.ctts
+  line: 45
+  message: "'others' can't hold 'k', which 'rows' holds"
+- code: generated-id
+  file: main.ctts
+  line: 46
+  message: "tag declares no ID, so it can't take the key 'k'"

@@ -19,3 +19,21 @@
     first: true;
   }
 }
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer {
+    inners: select(> child);
+  }
+
+  inner#x219eaf {    /* both, by their sources' IDs */
+    shared-by: select(:root > parent);
+  }
+
+  inner#x219eaf5 {
+    first-by: select(:root > parent);
+  }
+}

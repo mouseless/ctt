@@ -3,7 +3,7 @@ module Ctt::Attributes
     def run(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Nil
       was = node.given_id_key
       give(node, attribute, state)
-      state.index.rename(node, was) if node.given_id_key != was
+      state.tree.renamed(node, was) if node.given_id_key != was
     end
 
     private def give(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Nil
@@ -11,16 +11,7 @@ module Ctt::Attributes
       attribute_key = attribute.key
       single = attribute.collection.single?
 
-      value = if auto
-                auto_value(node, attribute, state.requests)
-              elsif declaration.value.kind.empty?
-                attribute.empty_value(declaration)
-              elsif computed?
-                computed(node, attribute, state.errors, state.placed_context(self, node)) || return
-              else
-                self.value.not_nil!
-              end
-      return unchanged(node, history) unless value
+      value = compiled.given_by(self, node, attribute, state) || return
 
       if (values = value.as_a?) && single
         if values.size > 1
@@ -64,9 +55,9 @@ module Ctt::Attributes
       errors : Array(Error),
       context : Functions::Context,
     ) : JSON::Any?
-      first = declaration.value
+      first = compiled
       unless first.kind.entry?
-        result = Functions.evaluate(first, context)
+        result = first.evaluate(context)
         if failure = result.error || data(result, attribute)
           errors << failure
 
@@ -88,23 +79,22 @@ module Ctt::Attributes
       end
 
       entries = {} of String => JSON::Any
-      declaration.values.each do |entry|
-        key = Functions.key(entry.args.first, context)
-        result = Functions.evaluate(entry.args.last, context) unless key.is_a?(Error)
-        if failure = key.as?(Error) || result.try(&.error)
+      self.values.each do |entry|
+        result = entry.evaluate(context)
+        if failure = result.error
           errors << failure
 
           return nil
         end
 
-        held = result.try(&.value) || next
+        key, held = result.entry || next
         if mismatch = attribute.mismatch(held, entry.args.last.position, declaration)
           errors << mismatch
 
           return nil
         end
 
-        entries[key.as(String)] = held
+        entries[key] = held
       end
 
       JSON::Any.new(entries)
@@ -125,17 +115,35 @@ module Ctt::Attributes
       history.record(node, self, action, value.try(&.to_json), unchanged: true)
     end
 
-    private def auto_value(
-      node : Trees::Node,
-      attribute : Attribute,
-      requests : Transforming::Requests,
-    ) : JSON::Any?
-      return nil if node.attribute_value(name)
+    def auto_value(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : JSON::Any?
+      unless node.attribute_value(name)
+        attribute.default.try { |default| return JSON.parse(default.to_json) }
+        state.requests.ask(node, attribute.key, declaration.position) unless attribute.required?
+      end
 
-      attribute.default.try { |default| return JSON.parse(default.to_json) }
-      requests.ask(node, attribute.key, declaration.position) unless attribute.required?
+      unchanged(node, state.history)
+    end
 
-      nil
+    def removal(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : JSON::Any?
+      attribute_key = attribute.key
+      removed = JSON::Any.new(nil)
+      state.requests.withdraw(node, attribute_key)
+      return unchanged(node, state.history, removed) unless node.json.has_key?(attribute_key)
+
+      state.history.start_attribute(node, name)
+      state.earlier.keep(node, attribute_key) { node.json[attribute_key]? }
+      node.edit_attribute(name, removed)
+      state.history.record(node, self, Transforming::Action::Remove, removed.to_json)
+    end
+
+    def empty_value(attribute : Attribute) : JSON::Any?
+      attribute.empty_value(declaration)
+    end
+
+    def written(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : JSON::Any?
+      return value.not_nil! unless computed?
+
+      computed(node, attribute, state.errors, state.placed_context(self, node))
     end
 
     private def action(

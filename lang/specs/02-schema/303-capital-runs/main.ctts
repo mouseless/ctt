@@ -10,9 +10,22 @@
 }
 
 @target schema {
-  ui-data { note: string?; }
-  xml-parser { flag: boolean?; }
-  order-v2 { flag: boolean?; }
+  ui-data {
+    note: string?;
+    note-by: hit*;
+  }
+
+  xml-parser {
+    flag: boolean?;
+    flag-by: hit*;
+  }
+
+  order-v2 {
+    flag: boolean?;
+    flag-by: hit*;
+  }
+
+  hit;
 }
 
 @source tree {
@@ -31,4 +44,10 @@
   ui-data { note: "n"; title: "t"; }
   xml-parser { flag: true; }
   order-v2 { flag: true; }
+}
+
+@map {
+  ui-data { note-by: select(:root > ui-data); }      /* UIData */
+  xml-parser { flag-by: select(:root > ui-data); }   /* XMLParser */
+  order-v2 { flag-by: select(:root > ui-data); }     /* OrderV2 */
 }

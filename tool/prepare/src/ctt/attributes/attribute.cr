@@ -29,6 +29,10 @@ module Ctt::Attributes
       data_types.map(&.name)
     end
 
+    def item_names : Array(String)
+      holds_values? ? data_type_names : [node_type.not_nil!.naming.kebab]
+    end
+
     def type_names : Array(String)
       case collection
       in .single? then data_type_names

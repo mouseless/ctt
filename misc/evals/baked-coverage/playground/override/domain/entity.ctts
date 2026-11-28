@@ -24,9 +24,9 @@
 // waits for: API values that aren't members (the API target): a Locate action, and the
 // entity's remote data through it
 
-// waits for: map and target rules, :is()
-// @map !theme {
-//   *:method[type#entity] !override {
-//     inputs: remove(select(> parameter:is(#dynamic, #guid, #timeonly, #date-time, #throw-error, #use-transaction)));
-//   }
-// }
+@map !theme {
+  // waits for: target rules, :is()
+  // *:method[type#entity] !override {
+  //   inputs: remove(select(> parameter:is(#dynamic, #guid, #timeonly, #date-time, #throw-error, #use-transaction)));
+  // }
+}

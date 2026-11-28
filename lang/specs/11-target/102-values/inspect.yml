@@ -1,0 +1,15 @@
+- command: cttt inspect map ':root::sizes'
+  expected:
+  - nodes:
+    - node: ""
+      names:
+      - name: sizes
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            value:
+              node: All
+              attribute: number
+              value: 2.5

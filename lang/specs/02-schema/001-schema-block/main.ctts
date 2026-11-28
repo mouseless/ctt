@@ -10,9 +10,14 @@
 }
 
 @target schema {
+  built: outer*;
+
   outer {
     target-only: string?;
+    declared-by: hit*;
   }
+
+  hit {}
 }
 
 @source tree {
@@ -32,5 +37,15 @@
 @source {
   parent#given {
     declared: "value";
+  }
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer#given {
+    declared-by: select(:root > parent);
   }
 }

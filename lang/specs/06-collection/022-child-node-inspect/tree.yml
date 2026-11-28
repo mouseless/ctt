@@ -8,3 +8,8 @@ expected:
         path: later
       - id: first
       - id: second
+  target:
+    built:
+    - inners:
+      - {}
+      - {}

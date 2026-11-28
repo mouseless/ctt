@@ -1,0 +1,15 @@
+- command: cttt inspect map 'outer::greetings'
+  expected:
+  - nodes:
+    - node: x0ec2130aaa3375db
+      names:
+      - name: greetings
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            entry:
+              node: Hashed
+              attribute: texts
+              key: greeting

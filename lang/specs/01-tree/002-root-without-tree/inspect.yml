@@ -1,6 +1,7 @@
 - command: cttt inspect source ':root'
   expected:
-  - nodes: []
+  - nodes:
+    - node: ""
 - command: cttt inspect map ':root'
   expected:
   - nodes:

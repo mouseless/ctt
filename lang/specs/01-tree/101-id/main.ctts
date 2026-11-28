@@ -27,3 +27,14 @@
   parent[id="TwoWords"] { exact: true; }   /* case and all */
   parent[id="twowords"] !optional { lowercase: true; }
 }
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer#two-words { found-by: select(:root > parent); }
+  outer#http-server { found-by: select(:root > parent); }   /* HTTPServer and HttpServer both */
+
+  outer[id="TwoWords"] { exact-by: select(:root > parent); }
+}

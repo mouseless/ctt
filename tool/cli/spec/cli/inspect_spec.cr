@@ -118,6 +118,17 @@ describe "cttt inspect" do
     actual.errors.should eq("rule-kind: error: 'inspect target' is not supported yet [not-supported]\n")
   end
 
+  it "inspects map rules by a selector, a ref ID with --id, or a rule's location" do
+    cwd = CLI_FIXTURES / "11-target" / "101-map-rule"
+
+    [["outer::held"], ["First", "--id"], ["main.ctts:33:3"]].each do |asked|
+      actual = cli(["inspect", "map"] + asked, cwd)
+
+      actual.code.should eq(0)
+      actual.output.should_not be_empty
+    end
+  end
+
   it "takes a rule kind and a selector, no more, as '::x' names an attribute" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 

@@ -6,8 +6,9 @@ module Ctt::Syntax
 
     def failure(node : Trees::Node) : Selectors::Miss?
       simple_selector = simple_selectors.find { |simple_selector| !matched?(simple_selector, node) } || return nil
+      match_node = find_match_node(simple_selector, node) || return simple_selector.sourceless
 
-      simple_selector.failure(find_match_node(simple_selector, node) || node)
+      simple_selector.failure(match_node)
     end
 
     private def matched?(simple_selector : Selectors::SimpleSelector, node : Trees::Node) : Bool

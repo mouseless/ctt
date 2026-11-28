@@ -5,40 +5,46 @@ module Ctt::Extensions
     SEVERAL_KEYS = "a key call giving several texts"
 
     def held : {Schemas::NodeType, Bool}?
+      held_attribute.try do |attribute|
+        child = selectors.schema.node_type(attribute) || return nil
+        {child, !attribute.collection.single?}
+      end
+    end
+
+    private def held_attribute : Attributes::Attribute?
       schema = selectors.schema
       selectors.given_on(rule) do |node_type|
         attribute = node_type.attribute_named(declaration.property) || next
         next unless attribute.attribute_type.node_type?
 
-        child = schema.node_type(attribute) || next
-        {child, !attribute.collection.single?}
+        attribute if schema.node_type(attribute)
       end
     end
 
-    def check(child : Schemas::NodeType, list : Bool) : Nil
-      check_value(child, list)
+    def check(child : Schemas::NodeType) : Nil
+      check_value(child)
       check_keys
     end
 
-    private def check_value(child : Schemas::NodeType, list : Bool) : Nil
+    private def check_value(child : Schemas::NodeType) : Nil
       named = rule.selectors.first?.try { |selector| selectors.named_type_of(selector) }
       checking = Functions::Checking.new(named, selectors)
-      if Functions.reading?(value.syntax)
+      if value.reading
         Functions.check(value, checking)
-        given = Functions.given(value.syntax, checking)
+        given = value.given(checking)
         given ||= Functions::Given.text if value.text == Functions::Var::NAME
         check_child_nodes(value, child, given)
 
-        return check_key(value.syntax, child)
+        return check_key(value, child)
       end
 
       if value.kind.call?
-        function = Functions.checked_list(value.syntax) || Functions.unbuilt(value.syntax)
+        function = value.checked_list || Functions.unbuilt(value)
 
-        return function.check(declaration, value, list ? [child.keyword] : nil, checking, nodes: true)
+        return function.check(declaration, value, held_attribute.not_nil!, checking)
       end
 
-      declaration.values.each { |each| check_key(each, child) }
+      values.each { |each| check_key(each, child) }
       return if declaration.values.all? { |each| entry?(each, child) }
       return if value.checked_auto? || value.kind.null? || value.kind.empty?
 
@@ -56,7 +62,7 @@ module Ctt::Extensions
       value.kind.block? || value.kind.text? || (value.kind.name? && value.text == child.keyword)
     end
 
-    private def check_key(value : Syntax::Value, child : Schemas::NodeType) : Nil
+    private def check_key(value : Declarations::Value, child : Schemas::NodeType) : Nil
       value.type_name.try do |type|
         next if type.text == child.keyword
 

@@ -38,8 +38,9 @@ $ cttt inspect map ':root::pages'
 cttl
  L.. cttl
 + pages
+    M±B+0000 --- "Other" parent - :root -> main.ctts:55:3
     M±B+0000 +++ "Order" parent - :root -> main.ctts:54:3
-             +++ "Other" parent
+  X          +++ "Other" parent X
 
 $ cttt inspect source 'parent#order::labels' --limit 5
 parent Order

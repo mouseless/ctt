@@ -7,8 +7,9 @@ with `--misses`, what didn't and why. Under an agent it prints YAML by itself
 - `<rule-kind>`: `source`, or `map` for what map rules attached (`target`
   isn't built).
 - `<selector>`: one sheet selector, not a comma list (`'method#cancel'`), `'*'`
-  for every node, or with `--id` a ref ID, `Order/Cancel`. A pseudo-node ending
-  it picks one attribute, even on a node lacking it:
+  for every node, or with `--id` a ref ID, `Order/Cancel`, on `map` a source
+  node's, answered by the target nodes attached to it. A pseudo-node ending it
+  picks one attribute, even on a node lacking it:
   `'method#cancel::dangerous'`, `'type#order > ui-route::path'`, and a hash's
   entry after it, one entry:
   `'type#order::l > #page-title'`. A rule's location in place of the selector,
@@ -139,7 +140,8 @@ answers:
   rule attached, its `attachment` where a source line has `value`; a rule
   attaching several gives a line each, in the order it attached them. With
   `--misses`, a map rule's miss is a line of its own, as on the source: `result:
-  missed` and `expected`, no `attachment`.
+  missed` and `expected`, no `attachment`; on a loaded node, `expected` ends
+  `but it has no source`.
 - `attachment` holds one key, its kind: `node`, a source node's ref ID;
   `entry`, the `node` holding the hash, its `attribute` and `key`; `value`, the
   `node` holding the list, its `attribute` and the `value`:

@@ -48,11 +48,13 @@
 @target schema {
   outers: outer*;
   tables: data-table*;
+  built: outer*;
 
   outer {
     id: string;
     flag: boolean?;
     top: boolean?;
+    top-by: hit*;
     inner: inner?;
     inners: inner*;
     shades: shade*;
@@ -61,6 +63,7 @@
   inner {
     id: string;
     by-id: boolean?;
+    by-id-by: hit*;
     by-attribute: boolean?;
     by-any-type: boolean?;
     core: core?;
@@ -88,6 +91,8 @@
     id: string;
     hit: boolean?;
   }
+
+  hit {}
 }
 
 @source tree {
@@ -157,4 +162,22 @@
   child::parent child !optional { by-id: false; }                         /* a space never walks the parent */
   member[enum-type#t] { hit: true; }                            /* hash entries too, under a multi-word type */
   parent[cttl] { top: true; }                                   /* top-level: the root, cttl, is their parent */
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer {
+    inners: select(> child);
+  }
+
+  inner[parent#hit] {   /* the source's parent, not the outer */
+    by-id-by: select(:root > parent);
+  }
+
+  outer[cttl] {         /* the source's parent, the root */
+    top-by: select(:root > parent);
+  }
 }

@@ -3,8 +3,12 @@ require "../diagnostics/errors"
 module Ctt::Selectors
   include ErrorMacros
 
-  sheet_error AnyNodeTypeAttributeError < Diagnostics::SheetError, attribute : String, attributes : Enumerable(String),
-    message: "no node type has an attribute '#{attribute}'#{attribute.naming.hint(attributes)}" do
+  sheet_error AnyNodeTypeAttributeError < Diagnostics::SheetError,
+    attribute : String,
+    attributes : Enumerable(String),
+    tree : Trees::TreeName? = nil,
+    message: "no #{tree.try { |name| "#{name} " }}node type has an attribute " \
+             "'#{attribute}'#{attribute.naming.hint(attributes)}" do
     CODE = Attributes::UnknownAttributeError::CODE
   end
 

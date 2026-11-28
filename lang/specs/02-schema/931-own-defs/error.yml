@@ -1,6 +1,11 @@
 expected:
-  code: unknown-name
+- code: unknown-name
   file: main.ctts
   line: 7
   severity: error
   message: "unknown node type 'parent'; the schema's only node type is declared"
+- code: unknown-name
+  file: main.ctts
+  line: 13
+  severity: error
+  message: "unknown node type 'mark'; the schema's only node type is outer"

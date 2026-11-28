@@ -15,8 +15,6 @@ module Ctt::Output
 
   record NodeAnswer, node : Trees::Node, names : Array(NameAnswer), explained : Bool = false
 
-  record Entry, node : Trees::Node, attribute_key : String, key : String
-
   record Unreached, node_type : String? = nil, attribute : String? = nil
 
   record Answer,

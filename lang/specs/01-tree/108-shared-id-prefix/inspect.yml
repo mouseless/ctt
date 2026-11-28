@@ -32,3 +32,35 @@
         - action: edit
           result: missed
           expected: "expected ID to be #x219eaf5 but it is #x219eaf0"
+- command: cttt inspect map 'Hundreds/x219eaf' --id
+  expected:
+  - nodes:
+    - node: x0ec2130aaa3375db/xd167ce2b4b0e3b05
+      names:
+      - name: shared-by
+        history:
+        - standing: true
+          action: add
+          result: applied
+      - name: first-by
+        history:
+        - standing: true
+          action: add
+          result: applied
+    - node: x0ec2130aaa3375db/x5cf7956421d554ea
+      names:
+      - name: shared-by
+        history:
+        - standing: true
+          action: add
+          result: applied
+- command: cttt inspect map 'Hundreds/x219eaf0::first-by' --id --misses
+  expected:
+  - nodes:
+    - node: x0ec2130aaa3375db/x5cf7956421d554ea
+      names:
+      - name: first-by
+        history:
+        - action: add
+          result: missed
+          expected: "expected ID to be #x219eaf5 but it is #x219eaf0"

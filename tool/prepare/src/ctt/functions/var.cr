@@ -8,7 +8,7 @@ module Ctt::Functions
       raise UnknownCustomAttributeError.new(name.position, name.text, names)
     end
 
-    def given(call : Syntax::Value, checking : Checking) : Given?
+    def given(call : Declarations::Value, checking : Checking) : Given?
       custom_attributes = checking.custom_attributes
       setting = custom_attributes.config[call.args.first.text]? || return nil
       return nil if custom_attributes.ruled.includes?(setting.name)

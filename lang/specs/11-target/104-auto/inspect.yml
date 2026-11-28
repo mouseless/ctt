@@ -1,0 +1,12 @@
+- command: cttt inspect map 'outer::asked'
+  expected:
+  - nodes:
+    - node: x0ec2130aaa3375db
+      names:
+      - name: asked
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Given

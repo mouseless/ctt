@@ -1,6 +1,7 @@
 {
   "properties": {
-    "tables": { "type": "array", "items": { "$ref": "#/$defs/DataTable" } }
+    "tables": { "type": "array", "items": { "$ref": "#/$defs/DataTable" } },
+    "built": { "type": "array", "items": { "$ref": "#/$defs/DataTable" } }
   },
   "$defs": {
     "DataTable": {
@@ -17,12 +18,15 @@
             "Cell": {
               "properties": {
                 "byLastWord": { "type": "boolean" },
-                "byWholeName": { "type": "boolean" }
+                "byWholeName": { "type": "boolean" },
+                "byLastWordBy": { "type": "array", "items": { "$ref": "#/$defs/Hit" } },
+                "byWholeNameBy": { "type": "array", "items": { "$ref": "#/$defs/Hit" } }
               }
             }
           }
         }
       }
-    }
+    },
+    "Hit": {}
   }
 }

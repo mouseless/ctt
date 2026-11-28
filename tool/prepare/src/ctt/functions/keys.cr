@@ -3,12 +3,12 @@ module Ctt::Functions
     def check(call : Declarations::Value, checking : Checking) : Nil
       call.args.each do |argument|
         Functions.check(argument, checking)
-        given = Functions.given(argument.syntax, checking) || next
+        given = argument.given(checking) || next
         raise KeysOfHashError.new(argument.position, given.shown) unless given.values && given.shape.hash?
       end
     end
 
-    def given(call : Syntax::Value, checking : Checking) : Given?
+    def given(call : Declarations::Value, checking : Checking) : Given?
       Given.text(GivenShape::List)
     end
 

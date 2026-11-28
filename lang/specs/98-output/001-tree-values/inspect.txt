@@ -3,7 +3,7 @@ parent Customer
   (no rules hit; --misses shows why)
 parent Order
 + path
-    M~B+0000 ~~~ "orders" - parent#order -> main.ctts:35:3
+    M~B+0000 ~~~ "orders" - parent#order -> main.ctts:36:3
                  i routes are plural
   X ··INIT·· ~~~ "order" X
 parent Product
@@ -12,35 +12,55 @@ parent Product
 $ cttt inspect source 'parent::path' --misses
 parent Customer
 + path
-    M~B+0000 ... parent#product[path] -> main.ctts:38:3
+    M~B+0000 ... parent#product[path] -> main.ctts:39:3
                  i only a node with a path gets a plural one
                  ! expected ID to be #product but it is #customer
-    M~B+0000 ... parent#order -> main.ctts:35:3
+    M~B+0000 ... parent#order -> main.ctts:36:3
                  i routes are plural
                  ! expected ID to be #order but it is #customer
     ··INIT·· ~~~ "customer"
 parent Order
 + path
-    M~B+0000 ... parent#product[path] -> main.ctts:38:3
+    M~B+0000 ... parent#product[path] -> main.ctts:39:3
                  i only a node with a path gets a plural one
                  ! expected ID to be #product but it is #order
-    M~B+0000 ~~~ "orders" - parent#order -> main.ctts:35:3
+    M~B+0000 ~~~ "orders" - parent#order -> main.ctts:36:3
                  i routes are plural
   X ··INIT·· ~~~ "order" X
 parent Product
 - path
-    M~B+0000 ... parent#product[path] -> main.ctts:38:3
+    M~B+0000 ... parent#product[path] -> main.ctts:39:3
                  i only a node with a path gets a plural one
                  ! expected [path] but path is missing
-    M~B+0000 ... parent#order -> main.ctts:35:3
+    M~B+0000 ... parent#order -> main.ctts:36:3
                  i routes are plural
                  ! expected ID to be #order but it is #product
 
 $ cttt inspect map 'page::columns'
 page xa6a8d6
 + columns
-    M±B+0000 +++ "Customer" parent - page -> main.ctts:43:3
+    M±B+0000 +++ "Customer" parent - page -> main.ctts:44:3
 ::pages > page#order
  L.. parent Order
 + columns
-    M±B+0000 +++ "Customer" parent - page -> main.ctts:43:3
+    M±B+0000 +++ "Customer" parent - page -> main.ctts:44:3
+
+$ cttt inspect map 'page::paths'
+page xa6a8d6
++ paths
+    M±B+0000 +++ "customer" in Customer::path - page -> main.ctts:45:3
+             +++ "orders" in Order::path
+::pages > page#order
+ L.. parent Order
++ paths
+    M±B+0000 +++ "customer" in Customer::path - page -> main.ctts:45:3
+             +++ "orders" in Order::path
+
+$ cttt inspect map 'page::labels'
+page xa6a8d6
++ labels
+    M±B+0000 +++ entry Order::texts > #menu - page -> main.ctts:46:3
+::pages > page#order
+ L.. parent Order
++ labels
+    M±B+0000 +++ entry Order::texts > #menu - page -> main.ctts:46:3

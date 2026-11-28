@@ -21,6 +21,13 @@
   }
 }
 
+@target schema {
+  reached: outer*;
+  from-list: outer*;
+  from-child: outer*;
+  outer;
+}
+
 @source tree {
   "parents": [
     {
@@ -46,4 +53,12 @@
   parent#single parent !optional { walked: auto; }   /* a space never walks a ref */
 
   child::parent -> parent { from-child: auto; }   /* the parent, crossed as a ref */
+}
+
+@map {
+  :root {   /* select() crosses a ref, each list item's, and the parent */
+    reached: select(parent#single::pointer -> parent);
+    from-list: select(parent#many::pointers -> parent);
+    from-child: select(child::parent -> parent);
+  }
 }

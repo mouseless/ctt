@@ -13,3 +13,7 @@ expected:
       inners:
       - flag: false
       - flag: false
+    built:
+    - inners:
+      - matchedBy: [{}]
+      - {}

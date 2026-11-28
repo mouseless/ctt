@@ -16,6 +16,17 @@
   box { id: string?; }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    to-marked-by: hit*;
+    to-named-by: hit*;
+  }
+
+  hit;
+}
+
 @source tree {
   "parents": [
     { "id": "Marked", "marked": true, "box": { "id": "m" }, "toBox": "Marked/m" },
@@ -31,4 +42,13 @@
   parent[pointer#to-marked] { to-named: auto; }   /* the node it points at is ToMarked */
 
   parent#marked { box: "n"; }   /* re-keyed: the ref follows, Marked/n */
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer[pointer.marked] { to-marked-by: select(:root > parent); }   /* across the source's ref */
+  outer[pointer#to-marked] { to-named-by: select(:root > parent); }
 }

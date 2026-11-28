@@ -16,18 +16,11 @@ module Ctt::Functions
     error : Error? = nil,
     entry : Entry? = nil
 
-  def self.evaluate(value : Syntax::Value, context : Context) : Result
-    return Result.new(value.to_json_any) unless value.kind.call?
-
-    reading(value).try { |function| return function.evaluate(value, context) }
-    listed(value, context)
-  end
-
-  private def self.listed(call : Syntax::Value, context : Context) : Result
+  def self.listed(call : Declarations::Value, context : Context) : Result
     values = [] of JSON::Any
     nodes = [] of Trees::Node
     call.args.each do |argument|
-      result = evaluate(argument, context)
+      result = argument.evaluate(context)
       return result if result.error
 
       nodes.concat(result.nodes)
@@ -39,12 +32,12 @@ module Ctt::Functions
     Result.new(JSON::Any.new(values), nodes)
   end
 
-  def self.key(written : Syntax::Value, context : Context) : String | Error
+  def self.key(written : Declarations::Value, context : Context) : String | Error
     key?(written, context) || NoKeyError.new(written.position, written.to_s, context.node, written.args.first.text)
   end
 
-  def self.key?(written : Syntax::Value, context : Context) : String | Error | Nil
-    result = evaluate(written, context)
+  def self.key?(written : Declarations::Value, context : Context) : String | Error | Nil
+    result = written.evaluate(context)
     result.error.try { |error| return error }
 
     given = result.value || return nil
@@ -52,7 +45,7 @@ module Ctt::Functions
     given.as_s? || key_error(written, context.node, given)
   end
 
-  private def self.key_error(call : Syntax::Value, node : Trees::Node, given : JSON::Any) : Error
+  private def self.key_error(call : Declarations::Value, node : Trees::Node, given : JSON::Any) : Error
     shown = case raw = given.raw
             when Int64, Float64 then "the number #{raw}"
             when Bool           then "the boolean #{raw}"
@@ -63,12 +56,20 @@ module Ctt::Functions
     KeyTypeError.new(call.position, call.to_s, shown)
   end
 
+  abstract struct Function
+    abstract def evaluate(call : Declarations::Value, context : Context) : Result
+  end
+
   abstract struct ListFunction
     abstract def apply(held : Array(JSON::Any)?, values : Array(JSON::Any)) : JSON::Any?
     abstract def action : Transforming::Action
+
+    def evaluate(call : Declarations::Value, context : Context) : Result
+      Functions.listed(call, context)
+    end
   end
 
   abstract struct ReadingFunction
-    abstract def evaluate(call : Syntax::Value, context : Context) : Result
+    abstract def evaluate(call : Declarations::Value, context : Context) : Result
   end
 end

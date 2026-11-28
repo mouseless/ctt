@@ -14,3 +14,9 @@ expected:
       pointer: ToMarked
       toNamed: true
     - id: ToNothing
+  target:
+    built:
+    - {}
+    - toMarkedBy: [{}, {}, {}, {}]
+    - toNamedBy: [{}, {}, {}, {}]
+    - {}

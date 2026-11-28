@@ -1,6 +1,13 @@
 /* CASE: A rule naming no type gives only declared attributes. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@target schema {
+  built: outer*;
+  outer { flag-by: hit*; }
+  hit;
+}
 
 @source tree {
   "parents": [
@@ -21,5 +28,23 @@
 
   #shared !optional {   /* fits no node, but may */
     flg: true;
+  }
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer {
+    inners: select(> child);
+  }
+
+  #shared {             /* the outer on Shared, not the inner, which has no flag-by */
+    flag-by: select(:root > parent);
+  }
+
+  #shared !optional {   /* fits no node, but may */
+    flg-by: select(:root > parent);
   }
 }

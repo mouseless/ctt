@@ -12,17 +12,17 @@ module Ctt::Functions
       raise OfValueError.new(of.position, of.describe) unless of.kind.call?
 
       Functions.check(of, checking)
-      given = Functions.given(of.syntax, checking) || return nil
+      given = of.given(checking) || return nil
       raise OfValueError.new(of.position, given.shown) unless given.reaches_nodes?
 
       given.node.try { |keyword| checking.schema.node_type(keyword) }
     end
 
-    def given(call : Syntax::Value, checking : Checking) : Given?
+    def given(call : Declarations::Value, checking : Checking) : Given?
       schema = checking.schema
       read_on = checking.node_type || return nil
       call.from.first?.try do |of|
-        keyword = Functions.given(of, checking).try(&.node) || return nil
+        keyword = of.given(checking).try(&.node) || return nil
         read_on = schema.node_type(keyword) || return nil
       end
 

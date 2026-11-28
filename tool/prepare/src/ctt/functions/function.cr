@@ -32,20 +32,7 @@ module Ctt::Functions
   end
 
   def self.check(call : Declarations::Value, checking : Checking) : Nil
-    return check_literal(call, checking) unless call.kind.call?
-
-    function = reading(call.syntax) || unbuilt(call.syntax)
-    check_count(call.syntax, function)
-
-    function.check(call, checking)
-  end
-
-  private def self.check_literal(value : Declarations::Value, checking : Checking) : Nil
-    return unless value.kind.name?
-    return if value.null?
-    return if checking.schema.node_type(value.text)
-
-    value.check_quoted
+    call.check(checking)
   end
 
   def self.null_argument(call : Syntax::Value) : Syntax::Value?
@@ -59,14 +46,7 @@ module Ctt::Functions
   end
 
   def self.given(call : Syntax::Value, checking : Checking) : Given?
-    unless call.kind.call?
-      named = checking.schema.node_type(call.text) if call.kind.name?
-      return Given.nodes(named.keyword) if named
-
-      return Attributes::DataType.literal(call.kind).try { |type| Given.values([type]) }
-    end
-
-    reading(call).try(&.given(call, checking))
+    Declarations::Value.of(call).given(checking)
   end
 
   def self.computed?(value : Syntax::Value) : Bool
@@ -76,7 +56,7 @@ module Ctt::Functions
     reading?(value)
   end
 
-  def self.unbuilt(call : Syntax::Value) : NoReturn
+  def self.unbuilt(call : Syntax::Value | Declarations::Value) : NoReturn
     raise Diagnostics::NotSupportedError.new(call.position, "#{call.text}()")
   end
 
@@ -89,14 +69,16 @@ module Ctt::Functions
 
   abstract struct ListFunction
     abstract def check(
-      declaration : Syntax::Declaration, call : Declarations::Value, items : Array(String)?, checking : Checking,
-      nodes : Bool = false,
+      declaration : Syntax::Declaration,
+      call : Declarations::Value,
+      attribute : Attributes::Attribute,
+      checking : Checking,
     ) : Nil
   end
 
   abstract struct ReadingFunction
     abstract def check(call : Declarations::Value, checking : Checking) : Nil
-    abstract def given(call : Syntax::Value, checking : Checking) : Given?
+    abstract def given(call : Declarations::Value, checking : Checking) : Given?
 
     def fallbacks(call : Declarations::Value) : Array(Declarations::Value)
       [] of Declarations::Value

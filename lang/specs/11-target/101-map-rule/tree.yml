@@ -1,0 +1,15 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: First
+      children:
+      - id: Kept
+      - id: Gone
+    - id: Second
+      children: []
+  target:
+    outers: []
+    built:
+    - inners:
+      - {}

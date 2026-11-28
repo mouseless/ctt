@@ -176,7 +176,7 @@
 
 // waits for: CacheSamples, ReportPageSample and RouteParametersSample in
 // model.json; their routes, as SetTypeRoute gives them (custom.ctts), and the
-// two tabbed pages; map and target rules
+// two tabbed pages; target rules
 // @source {
 //   type#cache-samples {
 //     ui-route: {
@@ -196,12 +196,15 @@
 //     }
 //   }
 // }
-//
-// @target !theme {
-//   :root::pages(:type#cache-samples) {
-//     content: tabbed-page;
-//   }
-//   :root::pages(:type#report-page-sample) {
-//     content: tabbed-page;
-//   }
-// }
+
+@target !theme {
+  // waits for: CacheSamples, ReportPageSample and RouteParametersSample in
+  // model.json; their routes, as SetTypeRoute gives them (custom.ctts), and the
+  // two tabbed pages; target rules
+  // :root::pages(:type#cache-samples) {
+  //   content: tabbed-page;
+  // }
+  // :root::pages(:type#report-page-sample) {
+  //   content: tabbed-page;
+  // }
+}

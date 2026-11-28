@@ -38,8 +38,9 @@ $ cttt inspect map ':root::pages'
 [light-blue]cttl[/]
  [gray]╰┄[/] [gray italic]cttl[/]
 [green]+[/] [magenta]pages[/]
+    [gray bold]M±B+0000[/] [red]---[/] [yellow]"Other" parent[/] :root → [gray link]main.ctts:55:3[/]
     [gray bold]M±B+0000[/] [green]+++[/] [yellow]"Order" parent[/] :root → [gray link]main.ctts:54:3[/]
-             [green]+++[/] [yellow]"Other" parent[/]
+             [gray strike]+++ "Other" parent[/]
 
 $ cttt inspect source 'parent#order::labels' --limit 5
 [light-blue]parent Order[/]

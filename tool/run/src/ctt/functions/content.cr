@@ -1,6 +1,6 @@
 module Ctt::Functions
   struct Content
-    def evaluate(call : Syntax::Value, context : Context) : Result
+    def evaluate(call : Declarations::Value, context : Context) : Result
       context.entry.try { |entry| return Result.new(entry[1], entry: entry) }
       place = context.place || return Result.new(nodes: [context.node])
       node = context.node

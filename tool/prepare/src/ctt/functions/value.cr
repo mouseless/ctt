@@ -6,14 +6,14 @@ module Ctt::Functions
       raise ValueOfError.new(argument.position, shown) if shown
 
       Functions.check(argument, checking)
-      given = Functions.given(argument.syntax, checking) || return
+      given = argument.given(checking) || return
       return if given.shape.entry? || given.reaches_nodes?
 
       raise ValueOfError.new(argument.position, given.shown)
     end
 
-    def given(call : Syntax::Value, checking : Checking) : Given?
-      given = Functions.given(call.args.first, checking) || return nil
+    def given(call : Declarations::Value, checking : Checking) : Given?
+      given = call.args.first.given(checking) || return nil
       return given if given.reaches_nodes?
 
       Given.values(given.values || [] of Attributes::DataType)

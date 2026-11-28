@@ -14,7 +14,7 @@ module Ctt::Output
     def inspect(
       question : Question, nodes : Array(Trees::Node), pseudo : String?,
       limit : Int32 = LIMIT,
-      entries : Array(Entry) = [] of Entry,
+      entries : Array(Trees::Attachment) = [] of Trees::Attachment,
       misses_on : Array(Trees::Node)? = nil,
     ) : Answer
       asked = pseudo
@@ -29,7 +29,7 @@ module Ctt::Output
       end
       return Answer.new(question, answers, stopped: limit) if stopped
 
-      entries.group_by(&.node).each do |node, of_node|
+      entries.group_by(&.anchor).each do |node, of_node|
         misses = question.misses && (misses_on.nil? || misses_on.includes?(node))
         answers << NodeAnswer.new(node, of_node.map { |entry| entry_answer(entry, misses) }, misses)
       end
@@ -73,10 +73,10 @@ module Ctt::Output
         return NameAnswer.new(name.naming.kebab, false, misses ? lines.size : nil, lines, declared: false)
       end
 
-      held = node.attachments(attribute.key) || [] of Trees::Node
+      held = node.attachments(attribute.key) || [] of Trees::Attachment
       lines = entries.each_with_index.to_a.group_by { |entry, _| entry.attached.not_nil! }.flat_map do |source, group|
         group.reverse.map_with_index do |(entry, at), index|
-          {entry.copy_with(standing: held.includes?(source) && index == 0).as(Line), at}
+          {entry.copy_with(standing: index == 0 && held.includes?(source) != entry.action.remove?).as(Line), at}
         end
       end
 
@@ -88,24 +88,26 @@ module Ctt::Output
       NameAnswer.new(name.naming.kebab, has?(node, name), rules, merged(newest, missed))
     end
 
-    private def entry_answer(entry : Entry, misses : Bool) : NameAnswer
-      node = entry.node
+    private def entry_answer(entry : Trees::Attachment, misses : Bool) : NameAnswer
+      node = entry.anchor
+      attribute_key = entry.attribute.not_nil!
+      key = entry.key.not_nil!
       touched = @history.entries(node).select do |traced|
-        traced.subject.naming.same?(entry.attribute_key)
+        traced.subject.naming.same?(attribute_key)
       end
 
-      lines = history_lines(touched.compact_map { |traced| keyed(traced, entry.key) }, false, false)
-      name = "#{entry.attribute_key.naming.kebab} > ##{entry.key.naming.selector_name}"
-      has = node.json[entry.attribute_key]?.try(&.as_h?).try(&.has_key?(entry.key)) || false
+      lines = history_lines(touched.compact_map { |traced| keyed(traced, key) }, false, false)
+      name = "#{attribute_key.naming.kebab} > ##{key.naming.selector_name}"
+      has = node.json[attribute_key]?.try(&.as_h?).try(&.has_key?(key)) || false
       return NameAnswer.new(name, has, nil, lines, true) unless misses
 
       rules = traced_rules.select do |traced|
         traced.rule.tries_node_type?(node) && traced.rule.declarations.any? do |declaration|
-          declaration.property.naming.same?(entry.attribute_key) && touches?(declaration, entry.key)
+          declaration.property.naming.same?(attribute_key) && touches?(declaration, key)
         end
       end
 
-      missed = rules.flat_map { |traced| misses(traced, node, entry.attribute_key) }
+      missed = rules.flat_map { |traced| misses(traced, node, attribute_key) }
 
       NameAnswer.new(name, has, rules.size, merged(lines, missed), true)
     end

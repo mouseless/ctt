@@ -1,3 +1,10 @@
-/* CASE: Without a tree, only the target still has its root. */
+/* CASE: Without a tree, a map rule still reaches both roots. */
 
 @import source schema "../../source.schema.json";   /* a schema, but no tree */
+@import target schema "../../target.schema.json";
+
+@map {
+  :root {
+    outers: select(parent);   /* no parent to attach */
+  }
+}

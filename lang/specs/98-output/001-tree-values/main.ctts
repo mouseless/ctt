@@ -6,20 +6,21 @@
   parent {
     id: string;
     path: string?;
+    texts: string#;
   }
 }
 
 @target schema {
   pages: page*;
 
-  page { columns: column*; }
+  page { columns: column*; paths: string*; labels: string*; }
   column;
 }
 
 @source tree {
   "parents": [
     { "id": "Customer", "path": "customer" },
-    { "id": "Order", "path": "order" },
+    { "id": "Order", "path": "order", "texts": { "menu": "Orders" } },
     { "id": "Product" }
   ]
 }
@@ -41,4 +42,6 @@
 @map {
   :root { pages: select(parent#order); }
   page { columns: select(:root parent#customer); }
+  page { paths: select(:root parent::path); }
+  page { labels: select(:root parent#order::texts > #menu); }
 }

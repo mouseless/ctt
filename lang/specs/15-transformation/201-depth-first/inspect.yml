@@ -1,0 +1,19 @@
+- command: cttt inspect map 'column'
+  expected:
+  - nodes:
+    - node: xa6a8d6e37916dcff/x13c5219de645cacd/x1451851b28524c19
+      attachment:
+        node: Order/Id
+    - node: xa6a8d6e37916dcff/x13c5219de645cacd/x4bd371e4fcc1d792
+      attachment:
+        node: Order/Total
+    - node: x5523c0f126398e60/x68c2a940fb913f0d/xc33259277c578e67
+      attachment:
+        node: Audit/When
+- command: cttt inspect map 'main.ctts:55:3' --misses
+  expected:
+  - nodes:
+    - node: xa6a8d6e37916dcff
+    - node: xa6a8d6e37916dcff/x13c5219de645cacd
+    - node: x5523c0f126398e60
+    - node: x5523c0f126398e60/x68c2a940fb913f0d

@@ -15,6 +15,19 @@
   }
 }
 
+@target schema {
+  built: outer*;
+  outer { inner: inner; }   /* required, so built by itself on its parent's source */
+
+  inner {
+    path-by: hit*;
+    direct-by: hit*;
+    named-by: hit*;
+  }
+
+  hit;
+}
+
 @source tree {
   "parents": [
     { "id": "Edited", "child": { "path": "tree" } },
@@ -35,4 +48,14 @@
   parent#childless child !optional {   /* a node without one has nothing to edit */
     path: "never";
   }
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer#edited inner { path-by: select(:root > parent#edited); }
+  outer#edited > inner { direct-by: select(:root > parent#edited); }
+  outer#edited::inner > inner { named-by: select(:root > parent#edited); }
 }

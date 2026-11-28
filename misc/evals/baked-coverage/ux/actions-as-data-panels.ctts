@@ -6,25 +6,29 @@
 @require "../layers";
 @require "../components";
 
-// waits for: map and target rules, content, the text
+// waits for: target rules, content, the text
 // functions, !default
 // @source !theme {
 //   method { l: "data-panel-title" attr(name); }
 //   method > parameter { l: "input" title(attr(name)); }
 // }
-// @target !theme {
-//   ::contents > content:method::content { content: data-panel; }
-//   data-panel:method { title: select(> #data-panel-title); }
-//   data-panel::inputs > input > *:parameter {
-//     label: {
-//       mode: "float";
-//       variant: "on";
-//       text: select(> #input) !default;
-//     }
-//   }
-// }
-// @map !theme {
-//   data-panel:method.api-action([http-method="GET"]) {
-//     inputs: select(> parameter);
-//   }
-// }
+@target !theme {
+  // waits for: target rules, content, the text
+  // functions, !default
+  // ::contents > content:method::content { content: data-panel; }
+  // data-panel:method { title: select(> #data-panel-title); }
+  // data-panel::inputs > input > *:parameter {
+  //   label: {
+  //     mode: "float";
+  //     variant: "on";
+  //     text: select(> #input) !default;
+  //   }
+  // }
+}
+@map !theme {
+  // waits for: target rules, content, the text
+  // functions, !default
+  // data-panel:method.api-action([http-method="GET"]) {
+  //   inputs: select(> parameter);
+  // }
+}

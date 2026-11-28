@@ -1,6 +1,6 @@
 module Ctt::Functions
   struct Select
-    def evaluate(call : Syntax::Value, context : Context) : Result
+    def evaluate(call : Declarations::Value, context : Context) : Result
       endings = call.selectors.map { |selector| Ending.new(selector) }
       return entries(endings, context) if endings.all?(&.entries?)
 
@@ -9,6 +9,13 @@ module Ctt::Functions
       endings.each(&.reach(context, values, nodes))
 
       Result.new(JSON::Any.new(values), nodes.uniq.sort_by!(&.index))
+    end
+
+    def attachments(call : Declarations::Value, context : Context) : Array(Trees::Attachment)
+      attachments = [] of Trees::Attachment
+      call.selectors.each { |selector| Ending.new(selector).each_attachment(context) { |found| attachments << found } }
+
+      attachments.uniq
     end
 
     private def entries(endings : Array(Ending), context : Context) : Result

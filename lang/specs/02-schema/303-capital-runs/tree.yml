@@ -16,9 +16,12 @@ expected:
     - id: A
       note: n
       title: t
+      noteBy: [{}]
     parsers:
     - id: P
       flag: true
+      flagBy: [{}]
     orders:
     - id: O
       flag: true
+      flagBy: [{}]

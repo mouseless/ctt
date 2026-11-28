@@ -13,6 +13,7 @@ module Ctt::Selectors
 
     getter schema : Schemas::Schema
     property custom_attributes = Attributes::CustomAttributes.new
+    property read_source : Schemas::Schema? = nil
     getter warnings = [] of Diagnostics::Diagnostic
 
     def initialize(@schema : Schemas::Schema)
@@ -150,6 +151,7 @@ module Ctt::Selectors
     end
 
     private def check_attributes(compound : Syntax::Compound) : Nil
+      read_source.try { |source| return check_on_source(source, compound.simple_selectors) }
       return check_attributes(@schema, @schema.root, compound.simple_selectors) if compound.root?
 
       named = SelectorChecker.node_type_of(compound)
@@ -157,8 +159,12 @@ module Ctt::Selectors
         return check_attributes(@schema, @schema.node_type(named) || return, compound.simple_selectors)
       end
 
-      compound.simple_selectors.each do |simple_selector|
-        @schema.node_types.each_value do |node_type|
+      warn_on_values(@schema, compound.simple_selectors)
+    end
+
+    private def warn_on_values(schema : Schemas::Schema, simple_selectors : Array(Selectors::SimpleSelector)) : Nil
+      simple_selectors.each do |simple_selector|
+        schema.node_types.each_value do |node_type|
           error = value_error(node_type, simple_selector, " on #{node_type.keyword}") || next
           warning = error.diagnostic.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_WARNING)
           @warnings << warning unless @warnings.includes?(warning)
@@ -190,6 +196,24 @@ module Ctt::Selectors
           schema.readable_names(node_type),
         )
       end
+    end
+
+    private def check_on_source(source : Schemas::Schema, simple_selectors : Array(Selectors::SimpleSelector)) : Nil
+      simple_selectors.each do |simple_selector|
+        next unless simple_selector.is_a?(Selectors::AttributeReader)
+        id = simple_selector.is_a?(Selectors::AttributeSelector)
+        name = simple_selector.name
+        next if source.node_types.each_value.any? { |node_type| source.readable?(node_type, name, id: id) }
+
+        raise AnyNodeTypeAttributeError.new(
+          after(simple_selector.position, MARKER_SIZE),
+          simple_selector.name,
+          source.attribute_names,
+          Trees::TreeName::Source.new,
+        )
+      end
+
+      warn_on_values(source, simple_selectors)
     end
 
     private def value_error(

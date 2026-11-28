@@ -23,3 +23,14 @@ expected:
       - id: B
       - id: C
       pointers: [Listed/A, Listed/C]
+  target:
+    built:
+    - linked:
+      - {}
+      - {}
+      - {}
+    - {}
+    - {}
+    - linked:
+      - {}
+      - {}

@@ -20,6 +20,7 @@
       "properties": {
         "id": { "type": "string" },
         "given": { "type": "boolean" },
+        "givenBy": { "type": "array", "items": { "$ref": "#/$defs/Hit" } },
         "defaulted": { "type": "string", "default": "default" },
         "lows": { "type": "array", "items": { "$ref": "#/$defs/Low" }, "default": [] }
       }
@@ -30,8 +31,10 @@
       "properties": {
         "id": { "type": "string" },
         "given": { "type": "boolean" },
+        "givenBy": { "type": "array", "items": { "$ref": "#/$defs/Hit" } },
         "nullable": { "type": ["string", "null"] }
       }
-    }
+    },
+    "Hit": {}
   }
 }

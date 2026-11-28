@@ -18,5 +18,9 @@ module Ctt::Selectors
     def key?(key : String) : Bool
       exact? ? key == name : key.naming.id == id
     end
+
+    private def expected_opening : String
+      "expected ID to be "
+    end
   end
 end

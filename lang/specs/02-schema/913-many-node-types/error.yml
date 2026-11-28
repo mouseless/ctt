@@ -9,3 +9,8 @@ expected:
   line: 28
   severity: error
   message: "unknown node type 'mehtod'; did you mean 'method'? The closest node types are method, enum, event, field and class (7 in all)"
+- code: unknown-name
+  file: main.ctts
+  line: 34
+  severity: error
+  message: "unknown node type 'pge'; did you mean 'page'? The closest node types are page, image, card, grid and text (7 in all)"

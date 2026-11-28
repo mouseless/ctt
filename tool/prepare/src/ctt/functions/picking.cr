@@ -4,11 +4,11 @@ module Ctt::Functions
       call.args.each { |argument| Functions.check(argument, checking) }
     end
 
-    def given(call : Syntax::Value, checking : Checking) : Given?
-      given = Functions.given(call.args.first, checking) || return nil
+    def given(call : Declarations::Value, checking : Checking) : Given?
+      given = call.args.first.given(checking) || return nil
       return given unless given.only_values?
 
-      default = call.args[1]?.try { |argument| Functions.given(argument, checking) unless argument.kind.null? }
+      default = call.args[1]?.try { |argument| argument.given(checking) unless argument.kind.null? }
       return default if default.try(&.reaches_nodes?)
 
       types = (given.values || [] of Attributes::DataType) + (default.try(&.values) || [] of Attributes::DataType)

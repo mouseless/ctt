@@ -14,3 +14,11 @@ expected:
       other: true
       another: true
       children: []
+  target:
+    outers:
+    - inners:
+      - {}
+      - {}
+      - {}
+    - inners: []
+    - inners: []

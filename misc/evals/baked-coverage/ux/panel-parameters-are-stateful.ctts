@@ -3,10 +3,10 @@
 @require "../layers";
 @require "../components";
 
-// waits for: map and target rules
-// @target !theme {
-//   data-panel::inputs > input > select,
-//   data-panel::inputs > input > select-button {
-//     stateful: true;
-//   }
-// }
+@target !theme {
+  // waits for: target rules
+  // data-panel::inputs > input > select,
+  // data-panel::inputs > input > select-button {
+  //   stateful: true;
+  // }
+}

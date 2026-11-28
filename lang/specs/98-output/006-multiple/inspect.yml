@@ -257,6 +257,19 @@
         declared: true
         history:
         - standing: true
+          action: remove
+          result: applied
+          attachment:
+            node: Other
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 55
+            column: 3
+            order: M±B+0000
+            selectors: [":root"]
+            reason: null
+        - standing: true
           action: add
           result: applied
           attachment:
@@ -269,7 +282,7 @@
             order: M±B+0000
             selectors: [":root"]
             reason: null
-        - standing: true
+        - standing: false
           action: add
           result: applied
           attachment:

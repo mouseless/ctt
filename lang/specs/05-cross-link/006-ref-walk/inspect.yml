@@ -8,3 +8,34 @@
         - action: add
           result: missed
           expected: expected parent#many::pointers to point at it but it doesn't
+- command: cttt inspect map ':root'
+  expected:
+  - nodes:
+    - node: ""
+      names:
+      - name: reached
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: First
+      - name: from-list
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Second
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Third
+      - name: from-child
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: First

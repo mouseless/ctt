@@ -18,3 +18,13 @@
         - action: add
           result: missed
           expected: expected .pointer(.marked) but its pointer has .pointing
+- command: cttt inspect map 'outer#to-other::to-marked-by' --misses
+  expected:
+  - nodes:
+    - node: x78bf79e78102bfbf
+      names:
+      - name: to-marked-by
+        history:
+        - action: add
+          result: missed
+          expected: expected .pointer(.marked) but its pointer has .pointing, .to-marked

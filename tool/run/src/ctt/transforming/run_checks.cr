@@ -22,6 +22,17 @@ module Ctt::Transforming
     private def required : Array(Error)
       errors = [] of Error
       Trees::TreeName.all.each { |name| required_in(name.tree(@trees), errors, name.inspectable?) }
+      @requests.each_mapped do |node, attribute_key, at|
+        next if node.removed?
+        next unless (node.attachments(attribute_key) || [] of Trees::Attachment).empty?
+
+        name = attribute_key.naming.kebab
+        errors << Attributes::RequiredMissingError.new(at, node, name, by_rule: true, inspected: false, mapped: true)
+      end
+      @requests.each_unfilled do |node, attribute_key, place, at|
+        name = attribute_key.naming.kebab
+        errors << Attributes::RequiredMissingError.new(at, node, name, by_rule: true, inspected: false, place: place)
+      end
       @requests.each do |node, attribute_key, at|
         next if node.removed?
         next if node.attribute_value(attribute_key)

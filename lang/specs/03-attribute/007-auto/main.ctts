@@ -1,5 +1,7 @@
 /* CASE: `auto` gives a default, or asks a later rule. */
 
+/* NOTE: no map twin on purpose; auto on attachments is 11-target's. */
+
 @import source schema "./source.schema.json";
 
 @source schema {

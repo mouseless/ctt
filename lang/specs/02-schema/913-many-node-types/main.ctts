@@ -29,3 +29,9 @@
     visible: true;
   }
 }
+
+@map {
+  pge {
+    visible: select(class);
+  }
+}

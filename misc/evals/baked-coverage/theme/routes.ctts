@@ -69,52 +69,54 @@
 //   }
 // }
 
-// waits for: json, families (`component`), map and target rules
-// @target schema {
-//   app: app?;                  /* app.json */
-//   routes: route*;
-//   pages: page*;               /* *.page.json */
-//   layouts: layout*;           /* *.layout.json */
-//
-//   app {
-//     plugins: json*;
-//     error: component?;
-//     inline-error: component?;
-//     i18n: json?;
-//   }
-//
-//   route {
-//     path: string;
-//     title: string;
-//     description: string?;
-//     icon: string?;
-//     section: string?;
-//     parent-path: string?;
-//     side-menu: boolean?;
-//     error-safe-link: boolean?;
-//     disabled: boolean?;
-//     disabled-reason: string?;
-//   }
-// }
-//
-// @map !theme {
-//   :root {
-//     routes: select(*.ui-route);
-//     pages: select(type.ui-route, method.ui-route, menu-route[menu]);   /* the app's Vue implements the rest */
-//   }
-// }
-//
-// @target !theme {
-//   route {
-//     path: attr(path of attr(ui-route));
-//     title: select(> #route-title);
-//     description: select(> #route-description);
-//     icon: attr(icon of attr(ui-route));
-//     section: attr(section of attr(ui-route));
-//     parent-path: attr(parent-path of attr(ui-route));
-//     side-menu: attr(side-menu of attr(ui-route));
-//     error-safe-link: attr(error-safe-link of attr(ui-route));
-//     disabled: attr(disabled of attr(ui-route));
-//     disabled-reason: select(> #disabled-reason);
-//   }
-// }
+@target schema {
+  // waits for: json, families (`component`), target rules
+  // app: app?;                  /* app.json */
+  // routes: route*;
+  // pages: page*;               /* *.page.json */
+  // layouts: layout*;           /* *.layout.json */
+  //
+  // app {
+  //   plugins: json*;
+  //   error: component?;
+  //   inline-error: component?;
+  //   i18n: json?;
+  // }
+  //
+  // route {
+  //   path: string;
+  //   title: string;
+  //   description: string?;
+  //   icon: string?;
+  //   section: string?;
+  //   parent-path: string?;
+  //   side-menu: boolean?;
+  //   error-safe-link: boolean?;
+  //   disabled: boolean?;
+  //   disabled-reason: string?;
+  // }
+}
+
+@map !theme {
+  // waits for: json, families (`component`), target rules
+  // :root {
+  //   routes: select(*.ui-route);
+  //   pages: select(type.ui-route, method.ui-route, menu-route[menu]);   /* the app's Vue implements the rest */
+  // }
+}
+
+@target !theme {
+  // waits for: json, families (`component`), target rules
+  // route {
+  //   path: attr(path of attr(ui-route));
+  //   title: select(> #route-title);
+  //   description: select(> #route-description);
+  //   icon: attr(icon of attr(ui-route));
+  //   section: attr(section of attr(ui-route));
+  //   parent-path: attr(parent-path of attr(ui-route));
+  //   side-menu: attr(side-menu of attr(ui-route));
+  //   error-safe-link: attr(error-safe-link of attr(ui-route));
+  //   disabled: attr(disabled of attr(ui-route));
+  //   disabled-reason: select(> #disabled-reason);
+  // }
+}

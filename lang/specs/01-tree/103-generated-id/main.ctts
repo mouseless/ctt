@@ -44,3 +44,13 @@
     flag: false;
   }
 }
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer {
+    inners: select(> child);   /* each inner on a child with a generated ID */
+  }
+}

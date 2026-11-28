@@ -13,3 +13,10 @@ expected:
         path: other
       withChild: true
     - id: Childless
+  target:
+    built:
+    - withChildBy: [{}, {}, {}]
+      childSelectedBy: [{}, {}, {}]
+      longFormBy: [{}, {}, {}]
+    - withChildBy: [{}, {}, {}]
+    - {}

@@ -21,10 +21,14 @@ expected:
       mids:
       - id: KeepsDefault
         defaulted: default
+        givenBy: [{}]
         lows:
         - id: Unselected
+          givenBy: [{}]
         - id: Selected
           nullable: value
+          givenBy: [{}]
       - id: GivenDefault
         defaulted: given
+        givenBy: [{}]
         lows: []

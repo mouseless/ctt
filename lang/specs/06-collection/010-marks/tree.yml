@@ -26,3 +26,11 @@ expected:
         menu: sale
       flag: true
       children: []
+  target:
+    built:
+    - tagsBy: [{}]
+    - {}
+    - {}
+    - {}
+    - labelsBy: [{}]
+    - labelsBy: [{}]

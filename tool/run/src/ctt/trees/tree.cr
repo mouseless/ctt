@@ -1,11 +1,17 @@
 module Ctt::Trees
   class Tree
     @root_node : Node? = nil
+    @index : Transforming::NodeIndex? = nil
+
+    def index : Transforming::NodeIndex
+      @index ||= Transforming::NodeIndex.new(nodes, root_node)
+    end
 
     def build(
       node_type : Schemas::NodeType, owner : Node, attribute : String,
       block : Position? = nil,
       filled : Bool = false,
+      attachment : Attachment? = nil,
     ) : Node
       object = {} of String => JSON::Any
       Tree.fill(object, node_type) if filled
@@ -21,12 +27,24 @@ module Ctt::Trees
       node.roots = roots if owner.root?
       block.try { |position| node.blocks << position }
       node.built = true
+      node.attachment = attachment
       node.index = nodes.size
       owner.children << node
       owner.children_changed
       nodes << node
+      @index.try(&.add(node))
 
       node
+    end
+
+    def give_id(node : Node, id : String) : Nil
+      was = Transforming::NodeIndex.name_key(node)
+      node.give_id(id)
+      renamed(node, was)
+    end
+
+    def renamed(node : Node, was : Int32) : Nil
+      @index.try(&.rename(node, was)) if Transforming::NodeIndex.name_key(node) != was
     end
 
     def remove(nodes : Array(Node)) : Nil
@@ -37,6 +55,7 @@ module Ctt::Trees
       end
 
       nodes.each { |node| node.self_and_descendants.each(&.unreference) }
+      @index.try { |index| nodes.each { |node| index.remove(node) } }
     end
 
     private def detach(owner : Node, attribute : String, taken : Array(Node)) : Nil

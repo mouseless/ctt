@@ -10,3 +10,6 @@ expected:
     - id: Given
       declaredLater: value
       inners: []
+    built:
+    - inners: []
+      declaredLaterBy: [{}]

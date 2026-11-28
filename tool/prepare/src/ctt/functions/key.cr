@@ -6,13 +6,13 @@ module Ctt::Functions
       raise KeyOfError.new(argument.position, shown) if shown
 
       Functions.check(argument, checking)
-      given = Functions.given(argument.syntax, checking) || return
+      given = argument.given(checking) || return
       return if given.shape.entry? || given.reaches_nodes?
 
       raise KeyOfError.new(argument.position, given.shown)
     end
 
-    def given(call : Syntax::Value, checking : Checking) : Given?
+    def given(call : Declarations::Value, checking : Checking) : Given?
       Given.text
     end
 

@@ -5,18 +5,20 @@
 @require "../layers";
 @require "../components";
 
-// waits for: map and target rules, the text functions,
+// waits for: target rules, the text functions,
 // !default
 // @source !theme {
 //   method > parameter { l: "input" title(attr(name)); }
 // }
-// @target !theme {
-//   simple-form::inputs > input > *:parameter,
-//   form-page input > *:parameter {
-//     label: {
-//       mode: "ifta";
-//       variant: none;
-//       text: select(> #input) !default;
-//     }
-//   }
-// }
+@target !theme {
+  // waits for: target rules, the text functions,
+  // !default
+  // simple-form::inputs > input > *:parameter,
+  // form-page input > *:parameter {
+  //   label: {
+  //     mode: "ifta";
+  //     variant: none;
+  //     text: select(> #input) !default;
+  //   }
+  // }
+}

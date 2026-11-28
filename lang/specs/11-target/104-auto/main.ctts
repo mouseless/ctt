@@ -1,0 +1,48 @@
+/* CASE: `auto`, `empty` and `none` work on what map rules fill. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    text: string?;
+  }
+}
+
+@target schema {
+  built: outer*;
+  names: string*;
+
+  outer {
+    asked: hit?;
+    emptied: hit*;
+    restored: hit*;
+  }
+
+  hit;
+}
+
+@source tree {
+  "parents": [
+    { "id": "Given", "text": "value" }
+  ]
+}
+
+@map {
+  :root {
+    built: select(parent);         /* auto implied: a node from a node */
+    names: select(parent::text);   /* and a value from one of its type */
+  }
+
+  outer { asked: auto; }                           /* asks for an attachment, so one must come */
+  outer { asked: select(:root > parent#given); }   /* given later; no target rule builds it, so it's skipped */
+
+  outer {
+    emptied: select(:root > parent);
+    restored: select(:root > parent);
+  }
+
+  outer { emptied: empty; }    /* drops every attachment */
+  outer { restored: none; }    /* removes the list; auto gives it back empty */
+  outer { restored: auto; }
+}

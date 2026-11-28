@@ -46,16 +46,17 @@ A tree can also be [imported](import.md) from files, found by
 @import target tree "./target.json";
 ```
 
-Without either, the source tree is empty, with no root to fill or check: its
-defaults and required attributes wait for a tree. The target still has its root,
-with or without a schema, as the run builds the target from it.
-
 A tree imported or written with no schema is a build
 [error](errors.md#missing-schema), once, where the tree first comes. A tree is
 [exported](export.md) as the run leaves it.
 
 A tree loads through its schema, the source tree through the source schema and
 the target tree through the target's.
+
+> [!NOTE]
+>
+> Without either, or with an import whose glob matches no file, a tree holds
+> only its root, which rules fill and check like any other node.
 
 An attribute the schema doesn't declare is never read into it, so no selector,
 rule or merge sees it, and no export writes it; a value of a type its attribute

@@ -19,3 +19,8 @@ expected:
       inners: []
     - id: With/Slash
       inners: []
+    built:
+    - inners: []
+      flagBy: [{}, {}, {}]
+    - inners: []
+    - inners: []

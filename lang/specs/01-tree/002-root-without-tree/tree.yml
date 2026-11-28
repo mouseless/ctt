@@ -1,4 +1,6 @@
 match: exact
 expected:
-  source: {}
-  target: {}
+  source:
+    parents: []
+  target:
+    outers: []

@@ -219,6 +219,11 @@ becomes required:
 | `x: "a";`     | `"a"`   | gives `"a"`         | an error              |
 | `x: "a"?;`    | missing | gives `"a"`         | fine                  |
 
+> [!NOTE]
+>
+> In a [map rule](target.md#map-rules), `auto` asks for an attachment, so an
+> optional attribute waits for a map rule to fill it.
+
 A mark works the same, `mark` defaulting to `true`. `empty` on a type with no
 empty value is a [type mismatch](errors.md#type-mismatch).
 

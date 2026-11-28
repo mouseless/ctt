@@ -1,0 +1,9 @@
+match: exact
+expected:
+  target:
+    names: [value]
+    sizes: [2.5]
+    counts: [3]
+    flags: [false]
+    aliases: [First, Second, First]
+    entries: [x, y]

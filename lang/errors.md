@@ -835,9 +835,11 @@ configure, a later tier ([Layer](layer.md#run-flow)):
 
 A required attribute still missing when the run ends, pointing at where it's
 declared, or an optional one an `auto` asked for, pointing at the declaration
-giving the `auto`; on the target, a required attribute no rule fills, or an
-[attachment](target.md#map-rules) that neither [`auto`](target.md#auto) nor a
-target rule fills, pointing at the map rule giving it.
+giving the `auto`; on the target, a required attribute no rule fills, or a
+value's [attachment](target.md#values) that neither [`auto`](target.md#auto) nor
+a target rule fills, pointing at the map rule giving it. An optional node's
+attachment no target rule builds is skipped
+([Transformation](transformation.md#an-optional-node-type)), no error.
 
 The message names the node, or `:root` for the tree's top, and what requires the
 attribute, the schema or the rule.
@@ -1126,24 +1128,33 @@ Use `:is()`, which matches the source's ancestors:
 
 ## `too-many-nodes`
 
-A to-one ref or relation, or `attr()`'s `of`, given several nodes, at the rule,
-naming them.
+A to-one ref or relation, a single target attribute a map rule fills, or
+`attr()`'s `of`, given several nodes, at the rule, naming them.
 
 ```css
-class { label: select(property); }
-class { title: attr(id of select(property)); }
+@source {
+  class { label: select(property); }
+  class { title: attr(id of select(property)); }
+}
+
+@map { page { footer: select(property); } }
 ```
 
 ```text
-main.ctts:1:16: error: 'label' takes one property, not 3: 'Order/Id', 'Order/Name', 'Order/Code' [too-many-nodes]
-main.ctts:2:27: error: 'of' takes one property, not 3: 'Order/Id', 'Order/Name', 'Order/Code' [too-many-nodes]
+main.ctts:2:18: error: 'label' takes one property, not 3: 'Order/Id', 'Order/Name', 'Order/Code' [too-many-nodes]
+main.ctts:3:29: error: 'of' takes one property, not 3: 'Order/Id', 'Order/Name', 'Order/Code' [too-many-nodes]
+main.ctts:6:23: error: 'footer' takes one property, not 3: 'Order/Id', 'Order/Name', 'Order/Code' [too-many-nodes]
 ```
 
 Pick one with `first()`:
 
 ```css
-class { label: first(select(property)); }
-class { title: attr(id of first(select(property))); }
+@source {
+  class { label: first(select(property)); }
+  class { title: attr(id of first(select(property))); }
+}
+
+@map { page { footer: first(select(property)); } }
 ```
 
 ## `too-many-values`
@@ -1264,8 +1275,8 @@ class { title: "Order"; }
 A declaration, a selector, a `::x` step or an [`attr()`](function.md#attr)
 naming an attribute the node type its selector names doesn't declare, but for a
 selector or an `attr()` on a shadow attribute, the [parent](tree.md#parent) or a
-generated [ID](tree.md#id); on a target, a selector is checked against its
-source's type.
+generated [ID](tree.md#id); on a target, a selector reads its source, so it
+fails only when no source node type declares the attribute.
 
 A rule ending on a place, `::x`, has `content` only.
 
@@ -1276,33 +1287,48 @@ A declaration in such a rule must still fit one of the nodes it hits, checked as
 the rule runs, unless the rule is `!optional`.
 
 ```css
-class { entty: auto; }
-class::ui-rout > * { path: "orders"; }
-*::ui-rout > * { path: "orders"; }
-class { title: attr(nmae); }
-#order { abstrct: true; }
-class::note { title: "x"; }
+@source {
+  class { entty: auto; }
+  class::ui-rout > * { path: "orders"; }
+  class { title: attr(nmae); }
+  #order { abstrct: true; }
+}
+
+@map { page.entty { actions: select(> method); } }
+
+@target {
+  *::ui-rout > * { path: "orders"; }
+  page::note { title: "x"; }
+}
 ```
 
 ```text
-main.ctts:1:9: error: class has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
-main.ctts:2:6: error: class has no attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
-main.ctts:3:2: error: no node type has an attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
-main.ctts:4:21: error: class has no attribute 'nmae'; did you mean 'name'? [unknown-attribute]
-main.ctts:5:10: error: none of the nodes '#order' hits has 'abstrct' [unknown-attribute]
-main.ctts:6:15: error: '::note' has no attribute 'title', only 'content' [unknown-attribute]
+main.ctts:2:11: error: class has no attribute 'entty'; did you mean 'entity'? [unknown-attribute]
+main.ctts:3:8: error: class has no attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
+main.ctts:4:23: error: class has no attribute 'nmae'; did you mean 'name'? [unknown-attribute]
+main.ctts:5:12: error: none of the nodes '#order' hits has 'abstrct' [unknown-attribute]
+main.ctts:8:13: error: no source node type has an attribute 'entty'; did you mean 'entity'? [unknown-attribute]
+main.ctts:11:4: error: no node type has an attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
+main.ctts:12:16: error: '::note' has no attribute 'title', only 'content' [unknown-attribute]
 ```
 
 Correct the spelling, or declare the attribute in the node type's
 [schema](attribute.md):
 
 ```css
-class { entity: auto; }
-class::ui-route > * { path: "orders"; }
-*::ui-route > * { path: "orders"; }
-class { title: attr(name); }
-#order { abstract: true; }
-class::note { content: "x"; }
+@source {
+  class { entity: auto; }
+  class::ui-route > * { path: "orders"; }
+  class { title: attr(name); }
+  #order { abstract: true; }
+}
+
+@map { page.entity { actions: select(> method); } }
+
+@target {
+  *::ui-route > * { path: "orders"; }
+  page::note { content: "x"; }
+}
 ```
 
 ## `unknown-name`
@@ -1382,6 +1408,25 @@ Quote it:
 
 ```css
 method[id^="Get"] { dangerous: auto; }
+```
+
+## `value-in-map`
+
+A [map rule](target.md#map-rules) giving a literal: it gives only what
+`select()` finds, or `auto`, `empty` and `none`.
+
+```css
+@map { page { title: "Orders"; } }
+```
+
+```text
+main.ctts:1:22: error: a map rule gives only what select() finds, auto, empty or none, not "Orders"; give it in a target rule [value-in-map]
+```
+
+Give it in a target rule:
+
+```css
+@target { page { title: "Orders"; } }
 ```
 
 ## `write-failed`

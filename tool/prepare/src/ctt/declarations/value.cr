@@ -1,14 +1,63 @@
 module Ctt::Declarations
-  struct Value
+  abstract struct Value
     getter syntax : Syntax::Value
     getter args : Array(Value)
     getter from : Array(Value)
 
-    delegate kind, text, position, selectors, null?, to: @syntax
+    delegate kind, text, position, selectors, null?, auto?, type_name, to: @syntax
+
+    def self.of(syntax : Syntax::Value) : Value
+      case syntax.kind
+      in .call?  then Values::Call.new(syntax)
+      in .entry? then Values::Entry.new(syntax)
+      in .block? then Values::Block.new(syntax)
+      in .empty? then Values::Empty.new(syntax)
+      in .name?  then syntax.auto? ? Values::Auto.new(syntax) : Values::Literal.new(syntax)
+      in .null?  then Values::None.new(syntax)
+      in .text?, .number?, .boolean?
+        Values::Literal.new(syntax)
+      end
+    end
 
     def initialize(@syntax : Syntax::Value)
-      @args = @syntax.args.map { |arg| Value.new(arg).as(Value) }
-      @from = @syntax.from.map { |arg| Value.new(arg).as(Value) }
+      @args = @syntax.args.map { |arg| Value.of(arg) }
+      @from = @syntax.from.map { |arg| Value.of(arg) }
+    end
+
+    def check(checking : Functions::Checking) : Nil
+      return unless kind.name?
+      return if null?
+      return if checking.schema.node_type(text)
+
+      check_quoted
+    end
+
+    def given(checking : Functions::Checking) : Functions::Given?
+      named = checking.schema.node_type(text) if kind.name?
+      return Functions::Given.nodes(named.keyword) if named
+
+      literal_type.try { |type| Functions::Given.values([type]) }
+    end
+
+    def list : Functions::ListFunction?
+    end
+
+    def checked_list : Functions::ListFunction?
+      found = list || return nil
+      Functions.check_count(@syntax, found)
+
+      found
+    end
+
+    def null_argument : Syntax::Value?
+      null? ? @syntax : Functions.null_argument(@syntax)
+    end
+
+    def reading : Functions::ReadingFunction?
+    end
+
+    def to_s(io : IO) : Nil
+      @syntax.to_s(io)
     end
 
     def key : Value?
@@ -16,7 +65,7 @@ module Ctt::Declarations
     end
 
     def fallbacks : Array(Value)
-      Functions.reading(@syntax).try(&.fallbacks(self)) || [] of Value
+      reading.try(&.fallbacks(self)) || [] of Value
     end
 
     def literal_type : Attributes::DataType?

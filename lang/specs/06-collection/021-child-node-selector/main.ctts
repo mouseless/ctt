@@ -17,6 +17,18 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    both-by: hit*;
+    one-by: hit*;
+    long-form-by: hit*;
+  }
+
+  hit;
+}
+
 @source tree {
   "parents": [
     { "id": "Both", "children": [{ "first": "a", "second": "b" }] },
@@ -31,4 +43,14 @@
   parent.children([second="b"]) { one: auto; }   /* any item may pass */
 
   parent:attr(children[first="a"][second="b"]) { long-form: auto; }   /* the long form */
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer.children([first="a"][second="b"]) { both-by: select(:root > parent#both); }   /* the source's list */
+  outer.children([second="b"]) { one-by: select(:root > parent#both); }
+  outer:attr(children[first="a"][second="b"]) { long-form-by: select(:root > parent#both); }
 }

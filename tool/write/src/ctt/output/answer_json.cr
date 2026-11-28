@@ -44,7 +44,7 @@ module Ctt::Output
       @json.object do
         @json.field "node", found.node.ref_id
         @json.field "type", found.node.node_type.keyword
-        found.node.attached_source.try { |source| @json.field("attachment") { attachment_json(source) } }
+        found.node.attachment.try { |attachment| @json.field("attachment") { attachment_json(attachment) } }
         @json.field("names") { @json.array { found.names.each { |name| name_json(name) } } }
       end
     end
@@ -60,8 +60,32 @@ module Ctt::Output
       end
     end
 
-    private def attachment_json(source : Trees::Node) : Nil
-      @json.object { @json.field "node", source.ref_id }
+    private def attachment_json(attachment : Trees::Attachment) : Nil
+      anchor = attachment.anchor
+      attribute = attachment.attribute
+      return @json.object { @json.field "node", anchor.ref_id } unless attribute
+
+      if key = attachment.key
+        return @json.object do
+          @json.field("entry") do
+            @json.object do
+              @json.field "node", anchor.ref_id
+              @json.field "attribute", attribute.naming.kebab
+              @json.field "key", key
+            end
+          end
+        end
+      end
+
+      @json.object do
+        @json.field("value") do
+          @json.object do
+            @json.field "node", anchor.ref_id
+            @json.field "attribute", attribute.naming.kebab
+            @json.field("value") { (attachment.value || JSON::Any.new(nil)).to_json(@json) }
+          end
+        end
+      end
     end
 
     private def inherited_json(name : NameAnswer) : Nil
@@ -82,8 +106,8 @@ module Ctt::Output
         @json.field "standing", line.standing
         @json.field "action", ACTIONS[entry.action]
         @json.field "result", entry.unchanged ? RESULT_UNCHANGED : RESULT_APPLIED
-        if source = entry.attached
-          @json.field("attachment") { attachment_json(source) }
+        if attachment = entry.attached
+          @json.field("attachment") { attachment_json(attachment) }
         else
           @json.field("value") { json_value(entry.value) }
         end

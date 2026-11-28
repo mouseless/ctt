@@ -1,14 +1,18 @@
 module Ctt::Functions
   struct Append
     def check(
-      declaration : Syntax::Declaration, call : Declarations::Value, items : Array(String)?, checking : Checking,
-      nodes : Bool = false,
+      declaration : Syntax::Declaration,
+      call : Declarations::Value,
+      attribute : Attributes::Attribute,
+      checking : Checking,
     ) : Nil
-      items || raise AppendOnSingleError.new(call.position, declaration.property)
+      raise AppendOnSingleError.new(call.position, declaration.property) if attribute.collection.single?
+
+      names = attribute.item_names
       call.args.each do |argument|
         argument.check_quoted
 
-        argument.check_literal(declaration, items)
+        argument.check_literal(declaration, names)
       end
     end
 

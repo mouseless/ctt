@@ -52,4 +52,5 @@
 
 @map {
   :root { pages: select(parent); }
+  :root { pages: remove(select(parent#other)); }
 }

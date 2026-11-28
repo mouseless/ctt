@@ -62,3 +62,11 @@ expected:
       cols:
         a: {}
         b: {}
+    built:
+    - topBy: [{}, {}]
+      inners:
+      - byIdBy: [{}, {}]
+      - byIdBy: [{}, {}]
+    - topBy: [{}, {}]
+      inners:
+      - {}

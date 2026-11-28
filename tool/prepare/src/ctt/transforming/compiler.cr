@@ -111,7 +111,7 @@ module Ctt::Transforming
 
       return map_step(declared) if @kind.map?
 
-      declared.held.try { |child, list| return child_step(declared, child, list) }
+      declared.held.try { |child, _| return child_step(declared, child) }
 
       checker = Attributes::ValueChecker.new(rule, declaration, @compiling.selectors)
       auto = checker.value.checked_auto?
@@ -135,15 +135,20 @@ module Ctt::Transforming
     end
 
     private def map_step(declared : Declared) : Nil
-      Rules::MapChecker.new(declared.rule, declared.declaration, @compiling.reads).check
+      checker = Rules::MapChecker.new(declared.rule, declared.declaration, @compiling.selectors, @compiling.reads)
+      checker.check
       add_step(declared, Attributes::AttributeType::NodeType, nil, false)
-      list = declared.held.try(&.[1])
-      add_step(declared, Attributes::AttributeType::NodeType, nil, true, implied: true) if list
+      return unless declared.held.try(&.[1])
+      return add_step(declared, Attributes::AttributeType::NodeType, nil, true, implied: true) unless checker.keyword?
+
+      value = declared.declaration.value
+      cleared = JSON::Any.new(nil) if value.kind.null?
+      add_step(declared, Attributes::AttributeType::NodeType, cleared, value.auto?, implied: true)
     end
 
-    private def child_step(declared : Declared, child : Schemas::NodeType, list : Bool) : Nil
+    private def child_step(declared : Declared, child : Schemas::NodeType) : Nil
       declaration = declared.declaration
-      Extensions::ChildNodeChecker.new(declared.rule, declaration, @compiling.selectors).check(child, list)
+      Extensions::ChildNodeChecker.new(declared.rule, declaration, @compiling.selectors).check(child)
       value = declaration.value
       cleared = JSON::Any.new(nil) if value.kind.null?
       add_step(declared, Attributes::AttributeType::NodeType, cleared, value.auto?)
@@ -205,7 +210,7 @@ module Ctt::Transforming
     ) : Layers::Phase?
       return nil if custom
 
-      built = held || types.any? { |type| type.mark? || type.ref? }
+      built = @kind.map? || held || types.any? { |type| type.mark? || type.ref? }
 
       built ? Layers::Phase::Build : Layers::Phase::Configure
     end

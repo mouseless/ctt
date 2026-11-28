@@ -1,0 +1,35 @@
+/* CASE: A node built with a key renews the loaded one. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    texts: string#;
+  }
+}
+
+@target schema {
+  rows: row*;
+
+  row {
+    id: string;
+    note: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Hashed", "texts": { "kept": "a", "added": "b" } }
+  ]
+}
+
+@target tree {
+  "rows": [
+    { "id": "kept", "note": "loaded" }
+  ]
+}
+
+@map {
+  :root { rows: select(parent::texts); }   /* a row per entry, keyed by it */
+}

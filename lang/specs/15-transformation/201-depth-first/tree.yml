@@ -1,0 +1,15 @@
+match: exact
+expected:
+  target:
+    pages:
+    - name: Order
+      table:
+        name: Order
+        columns:
+        - name: Id
+        - name: Total
+    - name: Audit
+      table:
+        name: Audit
+        columns:
+        - name: When

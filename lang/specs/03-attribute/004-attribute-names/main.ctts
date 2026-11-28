@@ -1,6 +1,7 @@
 /* CASE: An attribute's kebab name finds its field however it's written. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source schema {
   parent {
@@ -20,5 +21,13 @@
     is-archived: false;
     api-url: "url";   /* finds apiURL, case aside */
     `$weird`: "w";    /* backticks write it exactly, symbol kept */
+  }
+}
+
+@map {
+  :root {   /* the same spellings find the target file's lists */
+    is-public: select(parent::is-public);
+    api-url: select(parent::api-url);
+    `$weird`: select(parent::`$weird`);
   }
 }

@@ -20,6 +20,7 @@
 
 @target schema {
   outers: outer*;
+  built: outer*;
 
   outer {
     id: string;
@@ -30,10 +31,12 @@
   inner {
     id: string;
     reached: boolean?;
+    reached-by: hit*;
   }
 
   blank;
   inner;
+  hit;
 }
 
 @source tree {
@@ -53,5 +56,19 @@
 @source {
   parent#listed child#item {
     reached: true;
+  }
+}
+
+@map {
+  :root {
+    built: select(parent);
+  }
+
+  outer {
+    inners: select(> child);
+  }
+
+  outer#listed inner#item {
+    reached-by: select(:root > parent);
   }
 }

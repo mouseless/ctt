@@ -1,0 +1,8 @@
+match: exact
+expected:
+  target:
+    pages:
+    - header: {}
+      mapped:
+        auditedBy: [{}]
+      unfound: {}
