@@ -1,0 +1,39 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* the entity and dangerous marks come from E's sheet */
+@require "../rules/base.ctts";
+
+@target schema {
+  pages: page*;
+  page { title: title?; }
+  title { actions: button*; }
+  button {
+    label: string;
+    variant: string?;
+  }
+}
+
+/* a query page per entity: every type with properties */
+@map {
+  :root { pages: select(type.entity); }
+
+  /* the updaters: methods taking parameters, on those types */
+  page > title { actions: select(> method[parameters]); }
+}
+
+@target {
+  page { title: auto; }
+
+  // waits for: title() and a locale lookup for the label
+  // button { label: title(attr(name)); }
+  button { label: attr(id); }
+
+  button { variant: "primary"; }
+  /* no updater in this model is dangerous, so the rule may hit nothing */
+  button[dangerous] !optional { variant: "danger"; }
+}

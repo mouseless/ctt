@@ -1,0 +1,45 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@require "../rules/*";
+
+@layer {
+  tier { theme { index: after(main); } }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page {
+    title: page-title;
+  }
+  page-title { actions: button*; }
+  /* optional until the label rule works: a target rule naming button gave no label */
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+@map {
+  /* a query page per type */
+  :root { pages: select(type); }
+
+  /* each updater method of the page's type is a button in the title's actions */
+  query-page page-title { actions: select(> method); }
+}
+
+/* a button is labelled by its method's name; title-case and localization are waiting */
+@target {
+  // waits for: title(), localized labels
+  button { label: attr(id); }
+}
+
+/* the dangerous ones are "danger", over the theme's "primary" */
+// waits for: button:method.dangerous, title(), theme-level variant
+// @target {
+//   button:method.dangerous { variant: "danger"; }
+// }

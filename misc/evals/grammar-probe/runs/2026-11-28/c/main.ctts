@@ -1,0 +1,72 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+  }
+  method {
+    updater: mark?;
+    dangerous: mark?;
+  }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+@layer {
+  level { theme { index: first; } }
+}
+
+@source {
+  /* a type holding data changes through its methods */
+  type[properties] > method { updater: auto; }
+
+  /* deleting can't be undone */
+  method#delete { dangerous: auto; }
+}
+
+@map {
+  /* a query page per type */
+  :root { pages: select(type); }
+
+  /* the title's actions, a button per updater */
+  query-page > title { actions: select(> method.updater); }
+}
+
+@target {
+  /* dangerous actions stand out */
+  button.dangerous { variant: "danger"; }
+}
+
+// waits for: orders on target rules
+// @target {
+//   /* the theme's default action */
+//   button !theme { variant: "primary"; }
+// }
+
+// waits for: title(), computed operands, attr() on the target's source
+// @target {
+//   /* labelled with the method's name, title-cased, in the locale */
+//   button { label: first(select(:root::locales > #en::texts > #(title(attr(name)))), title(attr(name))); }
+// }
+
+// waits for: the target's export
+// @export target tree "pages.json";

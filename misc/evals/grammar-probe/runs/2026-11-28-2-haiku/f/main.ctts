@@ -1,0 +1,46 @@
+@config { source-id: "name"; --title: "Baked"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* one locale per file, keyed by its language */
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+  }
+}
+
+@source {
+  /* the Turkish file lacks Order */
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  locale { codes: keys(attr(texts)); }
+  locale { title: var(--title); }
+
+  type#order-line { display-name: "Order Line"; }
+  type { label: attr(display-name, attr(name)); }
+
+  type { default-sort: first(select(> property[name="Name"]), first(select(> property), none)); }
+
+  type { tags: append("domain"); }
+  type#order { tags: append("sales"); }
+  type#reports { tags: remove("domain"); }
+}
+
+@export source tree "model.baked.json";

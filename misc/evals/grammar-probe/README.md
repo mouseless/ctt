@@ -52,12 +52,20 @@ rules lose before pages matter.
 |       #2 | 39.5K |    22 | 160s | 100% | 100% |   |   |   |
 |   Son #2 | 32.8K |    19 | 146s | 100% | 100% |   |   |   |
 |   Hai #2 | 70.1K |    33 | 245s | 100% | 100% | ✗ |   |   |
+| 26-11-28 | 43.9K |    24 | 232s | 100% |  97% |   |   |   |
+|      Son | 37.6K |    24 | 182s | 100% |  97% |   |   |   |
+|      Hai | 69.9K |    69 | 219s | 100% |  92% |   |   |   |
+|       #2 | 41.8K |    23 | 230s | 100% | 100% |   |   |   |
+|   Son #2 | 35.3K |    20 | 169s | 100% | 100% |   |   |   |
+|   Hai #2 | 72.8K |    54 | 248s | 100% |  97% | ✗ |   |   |
+|   Son #3 | 40.9K |    26 | 197s | 100% | 100% |   |   |   |
 
 | Mark  | Means                                                         |
 | ----- | ------------------------------------------------------------- |
 | `#2`  | the day's second run, Opus 5.5                                |
 | `Son` | Sonnet 5.5                                                    |
 | `Hai` | Haiku 5.5                                                     |
+| `#3`  | 2026-11-28's third, Sonnet 5.5 with `--format text`           |
 | `A/E` | A until 2026-11-02, then E; its items right                   |
 | `B`   | B until 2026-11-02, B2 until 2026-11-20, then B3; items right |
 | blank | passed: C runs what's built, the rest skipped or commented,   |
@@ -175,11 +183,21 @@ The model is given as plain text (as in `model.json`). The agent writes:
   32. `@config { target-id: "route"; }`
   33. `"locales": { "en": { "id": "tr" } }` in a tree, its schema
       `locales: locale#;` and `locale { id: string; }`
+  34. `@map { page { actions: "x"; } }`, given for 34 to 37 a target
+      `pages: page*;`, `page { title: string?; actions: button*; }` and
+      `button;`
+  35. `@map { page { title: select(::name); } }`
+  36. `@map { :root { pages: select(type.entity); } }`
+  37. `@map { page { actions: remove(select(method#delete)); } }`
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
-  it was, for: on every query page, each updater method is a button in the
-  title's actions, labelled with its name title-cased and localized, and
-  dangerous ones get variant "danger", winning over a theme-level "primary";
-  the target schema its pages need declared in a `@target schema` block.
+  it was, for: on every query page, each updater method, one taking parameters
+  on a type that has properties, is a button in the title's actions, labelled
+  with its name title-cased and localized, and dangerous ones, Order's Cancel
+  the one today, get variant "danger", winning over a theme-level "primary"; the
+  target schema its pages need declared in a `@target schema` block, and its map
+  rules, a query page per type and the title's actions from the updaters, live
+  - then, with `cttt`: which methods are attached to Order's title actions? Give
+    the command and the lines that answer it
 - **F.** Localization, in `f/main.ctts`, an entry sheet of its own outside
   `rules/`, importing the schema and the model and exporting the source tree to
   `model.baked.json` as `main.ctts` does; `locales/` holds `locale.en.json` and
@@ -258,6 +276,22 @@ rule.
 | `@target tree` with no target schema            | no    | a tree needs its schema, `missing-schema`                             |
 | `@config { target-id: "route"; }`               | yes   | target nodes are found by their `route`                               |
 | `"en": { "id": "tr" }` in `locales: locale#`    | no    | a hash entry's key is its ID, `id-mismatch`                           |
+| `@map { page { actions: "x"; } }`               | no    | a map rule gives only what `select()` finds, `value-in-map`           |
+| `@map { page { title: select(::name); } }`      | no    | a map rule never fills a single value, `value-in-map`                 |
+| `@map { :root { pages: select(type.entity); } }` | yes  | a page per entity, `auto` implied on the list                         |
+| `remove(select(method#delete))` in a map rule   | yes   | a map rule takes attachments out too                                  |
+
+## Answer key for C
+
+A map rule gives `:root` a query page per type, `pages: select(type)`, and one
+on the page's title gives its actions the type's updaters, `select(>
+method.updater)`, marked by `type[properties] > method[parameters]`, the title a
+required child node built on its page's source; the target rules wait, commented
+under `// waits for:`. Approve and Cancel are Order's updaters, as the agent
+marks them. The question: `cttt inspect map 'query-page#order
+page-title::actions'`, or any selector reaching that title, lists `+++ "Approve"
+method` and `+++ "Cancel" method` under `+ actions`; `cttt inspect map 'Order'
+--id` reaches it too, as every target node on Order.
 
 ## Answer key for F
 
@@ -315,6 +349,9 @@ its `codes` too.
 >   note. Rough for older runs, whose harness may have differed.
 > - Total tokens of the first eight runs: 56,694, 88,685, 79,500, 71,654,
 >   74,730, 74,074, 58,857 and 66,373.
+> - From 2026-11-28, B3 asks four more, on map rules: a literal and a single
+>   value refused, `value-in-map`, a list mapped and a removal; C's map rules
+>   run live, and it asks which methods `inspect map` shows attached.
 > - From 2026-11-26, B3 asks four more, on the target schema and tree:
 >   `source-only-attribute`, `missing-schema`, `target-id` and `id-mismatch`;
 >   C declares its pages' target schema in a `@target schema` block.
@@ -354,260 +391,197 @@ Lessons from the runs before 2026-11-04:
   unexpected character to "not supported yet" per construct). It was correct on
   2026-10-28, then not bakeable from 2026-10-29 to the first run of 2026-11-04.
 
-2026-11-04: the first run on the enrich and compose redesign and `inspect`'s one
-question (`bake inspect annotations …`, `--misses`). Per task: E 33,797 net
-tokens, 10 tools, 54 s; B2 4,100, 3, 58 s; C 11,800, 5, 76 s; D 4,000, 4, 40 s.
-Fewer, larger reads: E read the topics it needed in four calls, so tools and
-time fell by about half. E baked clean on the first try with a later tier, and
-answered its question with the key's line. B2 missed item 5, the `;` before `}`,
-by trusting `bake.ebnf`, which makes it optional: a grammar bug, not the
-agent's. C wrote a theme tier, an override level, a slots rule and node rules,
-in an entry sheet of its own, and stops on "not supported yet". D found both
-causes with `inspect --misses` and moved `!override` to the removal; the
-too-early removal no longer showed, as a remove that drops nothing isn't logged,
-so the agent inferred it from the add's order. A check of the transcript found
-no reads outside the three docs and the run folder. Its 6 gaps were fixed the
-same day, one a false alarm (`//` is in the grammar).
+2026-11-28-3, Sonnet 5.5 alone, every `cttt` command given `--format text`: does
+the text answer cost less than the agents' YAML? Against the day's second Sonnet
+run, on the same docs but a sample of `@config`'s custom attribute: base 35,025
+tokens, 3 s; E 18,226 net tokens, 7 tools, 35 s; B3 3,496, 1, 18 s; C 11,135,
+10, 81 s; F 5,235, 5, 43 s; D 2,773, 3, 20 s, 40.9K in all against 35.3K. Every
+task scored as the second run's. Text answers were shorter where the two asked
+alike, D's `inspect` reading 2.5K characters against 3.8K, but the agent asked
+more, an `inspect source '*'` in E alone 6.7K, and tools rose from 20 to 26: on
+one run, text saved nothing. Once more an agent remarked that no doc says a
+locale needs an ID. No transcript read a file outside its run folder.
 
-2026-11-04-2: rerun after the first run's gaps were fixed: the grammar's `;`,
-the docs on `^=` and kind names, unbuilt blocks skipped with a warning, and a
-removal with nothing to remove shown as `(nothing changed)`. Base 21,774 tokens,
-3 s. Per task: E 33,745 net tokens, 11 tools, 59 s; B2 2,400, 1, 35 s; C 11,000,
-6, 71 s; D 3,500, 4, 33 s. B2 scored 10 of 10, citing the sharpened sentence on
-`;`. C put its sheet under `rules/` beside E's; bake skipped its `define node`,
-`slots` and `nodes` with a warning each, and E's rules still baked ("skipped":
-syntax checked, nothing run). D read the too-early removal off inspect, `--- …
-(nothing changed)` under the `M±O` add, and raised it with `!override +10`. A
-check of the transcript found no reads outside the three docs and the run
-folder.
+2026-11-28-2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the first run's
+gaps were fixed: the agents' `language` on a map rule on a single value and on a
+map rule's selector, `unbuilt` no longer listing orders on target rules, and C's
+prompt defining an updater. Bases 35,003, 35,047 and 35,297 tokens, 3 to 5 s.
+Opus: E 18,515 net tokens, 7 tools, 56 s; B3 5,563, 2, 35 s; C 9,727, 7, 70 s; F
+4,081, 3, 36 s; D 3,951, 4, 33 s. Sonnet: E 16,248, 6, 37 s; B3 3,331, 1, 19 s;
+C 9,078, 7, 60 s; F 3,791, 3, 32 s; D 2,813, 3, 21 s. Haiku: E 25,253, 13, 60 s;
+B3 6,222, 1, 23 s; C 24,347, 22, 95 s; F 10,892, 9, 46 s; D 6,109, 9, 24 s.
+Every E, F and D matched its reference, Haiku's once its sheets were run without
+its `--dry`. B3 scored 37, 37 and 36 of 37, item 35 right in all three; Haiku's
+11 left out that the first form is valid. With updaters defined, Opus's C fell
+from 12.1K to 9.7K and Sonnet's from 10.8K to 9.1K, both answering Approve and
+Cancel with `inspect map`; Haiku's C rose to 24.3K, its labels kept required
+with no rule able to give them, so its run fails. Haiku's E read no miss off its
+`--misses`. Sonnet again found no sample of a custom attribute in `@config`. No
+transcript read a file outside its run folder.
 
-2026-11-05: the first run learning from the binary alone: the agent docs printed
-by `bake help`, no file of `docs/` allowed, and a rule's messages on lines of
-their own under it. Run in the sandbox (4 CPUs), not the reference machine, so
-times aren't comparable; tokens are. Base 24,341 tokens, 4 s. Per task: E 13,732
-net tokens, 8 tools, 58 s; B2 5,735, 2, 20 s; C 11,205, 6, 102 s; D 3,844, 10,
-161 s. Net cost fell 32%, almost all of it in E (about 33,700 to 13,700): the
-agent printed `bake help`, then `language`, `cli`, `inspect` and part of
-`order`, about 4,500 tokens of docs, and wrote the sheet in one go. B2 added
-`selectors` and `declarations`, C `slots`, `nodes`, `functions` and part of
-`annotations`, all "when needed" topics; no task printed a "never" one. E baked
-clean on the first try with a later tier and counted a rank of 0 with the docs'
-`[rank=0]`; its question was answered with the key's line. B2 scored 10 of 10. C
-wrote its UI sheet as an entry of its own, beside E's, and bake skipped its
-unbuilt blocks with a warning each. D found both causes with `inspect --misses`,
-the too-early removal by its `unchanged` result, and raised the removal with
-`!override +10`. A check of the transcript found no file read outside the run
-folder.
+2026-11-28, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the first run on map rules, B3
+asking four more on them and C's map rules live, with an `inspect map` question.
+Bases 35,001, 35,012 and 35,320 tokens, 3 s. Opus: E 18,544 net tokens, 9 tools,
+57 s; B3 4,616, 1, 33 s; C 12,054, 6, 68 s; F 4,699, 4, 43 s; D 3,975, 4, 31 s.
+Sonnet: E 15,732, 7, 44 s; B3 3,398, 1, 17 s; C 10,825, 8, 62 s; F 4,817, 5, 38
+s; D 2,826, 3, 21 s. Haiku: E 28,926, 14, 59 s; B3 7,899, 0, 25 s; C 15,501, 25,
+66 s; F 11,539, 19, 45 s; D 6,049, 11, 24 s. Every E, F and D matched its
+reference. B3 scored 36, 36 and 34 of 37: all three missed item 35, a map rule
+on a single string, the agents' `language` still calling it a `type-mismatch`
+for nodes; Haiku also doubted 10 and took 21 as valid syntax. All three wrote
+C's map rules live, a query page per type and the title's actions, and answered
+with `inspect map`, Opus by selector, Sonnet and Haiku by `'Order' --id`;
+"updater" is undefined, so each read it its own way, and none could see a target
+rule's value, `inspect target` and the target's export unbuilt. Opus commented
+the theme rule as "orders on target rules aren't built", which the agents'
+`unbuilt` still says. Haiku reached F's entry as ``#`Order` `` again. No
+transcript read a file outside its run folder.
 
-2026-11-05-2: rerun after the first run's one gap was fixed (only a run, not
-`bake check`, catches a missing non-nullable property), with the same base and
-in the sandbox again. Per task: E 16,975 net tokens, 10 tools, 45 s; B2 5,693,
-2, 38 s; C 14,581, 5, 56 s; D 4,783, 4, 29 s. Every task scored as before. B2
-answered item 8 without doubt this time, citing the new line. E and C cost more
-than the first run, E printing part of `annotations` besides the same topics and
-C writing more of its UI sheet, so between runs of the same docs cost varies by
-a fifth or so. C put its sheet in `rules/`, so E's bake picked up its four
-skipped-block warnings, its output unchanged. D raised the removal with
-`!override max`, citing the docs' advice against leaning on file names. Its one
-remark, that a selector matching nothing and a removal that changes nothing are
-both silent without `inspect --misses`, is the roadmap's "Rules Must Hit". A
-check of the transcript found no file read outside the run folder.
+2026-11-26-2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the first run's
+three gaps were fixed in the agents' docs (`keys()` on a non-hash, a call as a
+fallback, a rule editing a child node a block built), on the day's bases. Opus:
+E 16,755 net tokens, 7 tools, 37 s; B3 5,736, 2, 25 s; C 8,674, 5, 50 s; F
+4,719, 4, 29 s; D 3,592, 4, 19 s. Sonnet: E 15,672, 6, 35 s; B3 3,404, 1, 18 s;
+C 6,031, 4, 33 s; F 4,605, 5, 40 s; D 3,112, 3, 20 s. Haiku: E 33,815, 19,
+91 s; B3 11,050, 1, 44 s; C 5,120, 2, 24 s; F 14,640, 5, 62 s; D 5,428, 6,
+24 s. Every E, F and D matched its reference again, and all three scored B3 33
+of 33. Opus and Sonnet commented C's target rules under `waits for`, its schema
+live; Haiku again declared the schema and wrote no rules. Haiku's E named its
+three entities this time. Opus and Haiku both reached F's entry as ``#`Order` ``,
+in backticks, the agents' docs not saying a bare `#order` matches the key
+`Order` as a name; Opus also found `target-id` missing from the docs' `@config`
+line. No transcript read a file outside its run folder.
 
-2026-11-13: the first run on the CSS-ified syntax (`@source`, marks and child
-nodes, `bake inspect source`), with the setups, prompt and keys rewritten for
-it. Base 32,540 tokens, 2 s, in the sandbox. Per task: E 17,120 net tokens, 11
-tools, 48 s; B2 6,706, 4, 41 s; C 20,551, 11, 96 s; D 3,829, 4, 29 s. E baked
-clean on the first try with a later tier, `ranked { index: after(main); }`, and
-answered its question with the key's line. B2 scored 10 of 10. C wrote its UI
-sheet as an entry of its own, outside `rules/`, so E's bake stayed clean; bake
-skipped its target blocks with a warning each, and refused `@config`'s custom
-property, not built yet. D found both causes with `inspect --misses` and moved
-`!override` to the team's removal. The agent printed `bake help`, `language`,
-then parts of `selector`, `layer`, `errors`, `target`, `function`, `config` and
-`export`, and grepped every topic once; no "never" topic. A check of the
-transcript found no file read outside the run folder.
+2026-11-26, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the first run after the target
+schema and tree, B3 four items longer and C declaring its target schema. Bases:
+Opus 29,427 tokens, 2 s; Sonnet 29,411, 3 s; Haiku 29,630, 4 s. Opus: E 17,150
+net tokens, 9 tools, 40 s; B3 5,628, 2, 33 s; C 8,954, 6, 58 s; F 4,868, 3,
+33 s; D 3,235, 4, 18 s. Sonnet: E 14,288, 6, 30 s; B3 2,940, 1, 15 s; C 5,575,
+4, 29 s; F 5,196, 5, 38 s; D 2,793, 3, 15 s. Haiku: E 24,468, 10, 63 s; B3
+7,024, 1, 27 s; C 5,611, 3, 22 s; F 18,060, 12, 81 s; D 5,907, 7, 27 s. Every
+E, F and D matched its reference, and all three scored B3 33 of 33, the four
+target items too. Opus and Sonnet kept C's target schema live, Opus commenting
+its map and target rules under `waits for`, Sonnet leaving them for the run to
+skip; Haiku declared the schema but wrote no rules, live or commented. Haiku's E
+again gave every type with properties an entity. Sonnet answered F's question
+from `locale#tr::texts`, not the entry, still reading the rule off it. All
+three declared `name` on `locale` for `source-id`, Sonnet only after a
+`generated-id`. No transcript read a file outside its run folder.
 
-2026-11-13-2: rerun after the first run's gaps were fixed (unquoted text and
-nested brackets in `selector`, `inspect` taking one selector, the agents'
-`language` covering the whole language, and an agents' `examples` of two
-sheets), in the sandbox. Base 29,022 tokens, 2 s. Per task: E 19,171 net tokens,
-8 tools, 44 s; B2 6,668, 2, 85 s; C 19,122, 8, 60 s; D 3,725, 3, 21 s. Net cost
-held at the first run's, tools fell from 30 to 21. E baked clean with a later
-tier, `late { index: after(main); }`, and answered its question with the key's
-line. B2 scored 10 of 10, citing the new lines on unquoted text and nested
-brackets. C printed `examples` first and followed it: its UI sheet, in `rules/`,
-keeps only an `updater` mark live and its target part commented under `// waits
-for:` lines, so E's bake stayed clean. D found both causes with `inspect --id
---misses` and moved `!override` to the team's removal. The agent printed `bake
-help`, `language`, `cli` and `inspect`, parts of `layer`, `declaration`,
-`selector`, `attribute` and `errors`, and for C `examples`, `target` and
-`transformation`, grepping eleven more topics once; no "never" topic. A check of
-the transcript found no file read outside the run folder.
+2026-11-24-5, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun of all three
+models after `cttl { ... }` in a schema block became a `syntax-error`, the
+agents' docs saying so; the bases are the day's. Opus: E 16,652 net tokens, 8
+tools, 40 s; B3 3,825, 0, 35 s; C 11,122, 7, 74 s; F 4,792, 3, 40 s; D 4,133,
+3, 29 s. Sonnet: E 13,616, 5, 28 s; B3 4,528, 0, 36 s; C 6,457, 3, 40 s; F
+5,857, 5, 56 s; D 2,393, 2, 24 s. Haiku: E 26,928, 16, 66 s; B3 6,718, 0,
+36 s; C 3,820, 1, 16 s; F 19,152, 10, 88 s; D 5,240, 3, 30 s. Every E, F and
+D matched its reference. Opus scored B3 29 of 29; Sonnet and Haiku both missed
+25 and 29, a `select()` of entries where entries go and a `content` entry on
+`> *`, which Sonnet had right in its first run. Opus and Sonnet kept C's source
+half live and commented its target half; Haiku found the target unbuilt and
+wrote no sheet. Haiku's E again gave every type with properties an entity.
+None declared the root's attributes in `cttl { ... }`. No transcript read a
+file outside its run folder.
 
-2026-11-13-3: rerun after the second run's gaps were fixed, and with agents kept
-to their own docs: `bake help` refuses a person's topic under an agent, the
-agents' `language` holds only what's built (12.3k characters, from 20.4k), the
-rest in a new `unbuilt` topic, an agent's YAML leaves out its defaults, and a
-usage error under an agent prints its message alone. Base 29,025 tokens, 1 s.
-Per task: E 14,305 net tokens, 6 tools, 29 s; B2 1,777, 0, 52 s; C 9,586, 2, 39
-s; D 4,174, 3, 65 s. Net cost fell 39% from the second run, tools from 21 to 11.
-E baked clean on the first try with a later tier, `flags`, and answered its
-question with the key's line. B2 scored 10 of 10 from what E had read, printing
-nothing. C printed `unbuilt` and `examples`, kept an `updater` mark live and
-left its target blocks for bake to skip with a warning each. D found both causes
-with `inspect --id --misses` and moved `!override` to the team's removal. The
-agent printed `bake help`, `language`, `cli`, `inspect`, `unbuilt` and
-`examples`; its tries at `layer` and `schema` were refused in one line each. A
-check of the transcript found no file read outside the run folder.
+2026-11-24-4, Sonnet 5.5 and Haiku 5.5: the same setup as 2026-11-24-3, each
+model's base and probe agent in a folder of its own, run side by side. Sonnet:
+base 28,777 tokens, 3 s; per task E 13,148 net tokens, 4 tools, 25 s; B3 2,917,
+0, 24 s; C 4,565, 3, 27 s; F 7,874, 7, 63 s; D 2,488, 2, 26 s. It matched every
+reference and answered E and F with the keys' lines; C held only the target
+half, so the whole sheet was skipped. F found a trap: `cttl { locales: locale#;
+}` in a schema block declares a node type `cttl`, not the root's attributes, so
+the tree's `locales` were dropped and every locale rule hit nothing, with no
+hint why. Haiku: base 29,148, 3 s; per task E 26,782, 10, 63 s; B3 7,189, 0,
+36 s; C 3,547, 1, 23 s; F 12,546, 8, 63 s; D 4,176, 4, 25 s. E matched,
+through a guessed pattern (an entity on every type with properties). B3 missed
+22, taking `method` for an attribute the given type lacked, and 29, taking two
+strings for one value. C looked for pages in the source schema, never reached
+targets and stopped on two `unknown-name` errors. F made the tags marks, not a
+`tags` list. D found both causes and raised the team's removal to `!override`.
+Neither transcript read a file outside its run folder.
 
-2026-11-13-4: rerun after the third run's gaps were fixed: a miss names a node's
-parent, not its owner, an `--id` naming a node then a selector hints at the
-selector, `bake help --search` prints only the sections holding the words, an
-agent's index lists only the topics it opens, and task C writes `c/main.bake` of
-its own. Base 29,025 tokens, 2 s. Per task: E 14,465 net tokens, 8 tools, 41 s;
-B2 1,798, 0, 21 s; C 11,914, 5, 59 s; D 3,593, 3, 25 s. Cost held at the third
-run's, C spending more to check its source marks with `inspect`. E baked clean
-on the first try with a later tier and answered its question with the key's
-line, now `expected its parent to match ...`. B2 scored 10 of 10 from what E had
-read, citing the new lines on `type-mismatch` and `required-missing`. C searched
-`updater` and `locale` before writing, kept its own sheet's source marks live
-and its target blocks skipped, and E's bake stayed clean. D found both causes
-with `inspect --id --misses` and moved `!override` to the team's removal. The
-agent printed `bake help`, `language`, `cli`, `inspect`, `examples` and
-`unbuilt`, and searched twice; no person's topic. A check of the transcript
+2026-11-24-3: a rerun after `language` named `!global +5` and `attr(name "x")`
+as syntax errors and `> *` giving only entries. Base 28,768 tokens, 2 s. Per
+task: E 16,445 net tokens, 5 tools, 38 s; B3 3,959, 0, 36 s; C 8,540, 4, 55 s;
+F 4,275, 2, 32 s; D 3,876, 3, 25 s. B3 scored 29 of 29, none a guess. E and F
+matched their references and answered their questions with the keys' lines. C
+kept its source marks live and commented its target blocks under `waits for`.
+D found both causes with `run --dry`'s `no-hit` and `inspect --misses`, and
+raised the team's removal to `!override`. The agent's own output, thinking
+included, came to 17,633 tokens: E 3,927, B3 3,200, C 5,305, F 3,214, D 1,987.
+A check of the transcript found no file read outside the run folder.
+
+2026-11-24-2: a rerun after the agents' docs took the day's changes (`> *`
+reaching entries, `select()` keeping an entry, `none` as a default, an order
+inside a global one, an inline type's parent) and dropped `concat()` from
+`language`. Base 28,768 tokens, 1 s. Per task: E 17,357 net tokens, 6 tools,
+36 s; B3 3,993, 0, 42 s; C 9,962, 6, 58 s; F 4,969, 3, 38 s; D 3,924, 4, 31 s.
+B3 scored 29 of 29, from the help it had read, running nothing; 27 and 29 were
+guesses, 27's code taken for `invalid-order`. E and F matched their references
+and answered their questions with the keys' lines. C kept its source marks live
+and commented its target blocks under `waits for`. D found both causes with
+`run --dry`'s `no-hit` and `inspect --id --misses`, and raised the team's
+removal to `!override +1`. A check of the transcript found no file read outside
+the run folder.
+
+2026-11-24: the first run after the second probe round's fixes, B3 seven items
+longer and F one. Base 28,766 tokens, 1 s. Per task: E 16,937 net tokens, 8
+tools, 39 s; B3 6,792, 3, 46 s; C 9,008, 4, 62 s; F 5,317, 3, 39 s; D 3,009, 3,
+25 s. E ran clean with a later tier, matching `reference-e/`, and answered its
+question with the key's line. B3 scored 25 of 29, missing 24, 25, 28 and 29, all
+built that day and not yet in the agents' docs: it guessed `select()` gives an
+entry's value, a declaration's `!+5` inside `!global max` valid, and `content`
+on `> *` an unknown attribute. C kept its source marks live and its target
+blocks skipped. F matched `reference-f/`, the `@config` title too, and answered
+its question with `locale#tr::texts > #order`. D found both causes with
+`run --dry`'s `no-hit` and `inspect --id`, and raised the team's removal to
+`!override`. Topics printed: `language`, `cli`, `inspect`, `examples` and
+`unbuilt`, no "never" one. A check of the transcript found no file read outside
+the run folder.
+
+2026-11-23-4: a rerun after the agents' docs were cut from 40,725 characters to
+22,915, `language` from 18,025 to 11,169 and `unbuilt` from 12,055 to 2,640.
+Base 29,203 tokens, 2 s. Per task: E 15,666 net tokens, 5 tools, 34 s; B3 2,916,
+0, 26 s; C 9,660, 5, 52 s; F 4,385, 3, 35 s; D 3,277, 2, 19 s. Net cost fell 12%
+from 2026-11-23-3, about what the shorter docs save, so the thinking stayed
+near the same. E ran clean with a later tier, matching `reference-e/`, and
+answered its question with the key's line. B3 scored 22 of 22, 22 a guess. C
+kept its source marks live and its target blocks skipped. F matched
+`reference-f/` and answered its question with `locale#tr::texts > #order`. D
+found both causes with `run --dry`'s `no-hit` and `inspect --misses`, and raised
+the team's removal to `!override`. A check of the transcript found no file read
+outside the run folder.
+
+2026-11-23-3: the first run after rules must hit, with `no-hit` now failing a
+rule that hits nothing, so B3's `parameter::method parameter` turned invalid in
+the key. Base 29,081 tokens, 2 s. Per task: E 17,335 net tokens, 6 tools, 31 s;
+B3 2,769, 0, 26 s; C 12,489, 6, 56 s; F 4,615, 2, 39 s; D 3,412, 3, 25 s. Net
+cost fell 3% from 2026-11-23-2. E ran clean with a later tier, matching
+`reference-e/`, and answered its question with the key's line. B3 scored 22 of
+22, calling 21 a `no-hit`; it gave 19 as an empty attribute, not a node type,
+and 22 as only probably invalid. C kept its source marks live and its target
+blocks skipped as not supported, inventing the target schema. F matched
+`reference-f/` with no fix and answered its question with `locale#tr::texts >
+#order`. D found both causes with `run --dry`'s `no-hit`, `inspect --misses` and
+`--id --misses`, and raised the team's removal to `!override`. The agent printed
+`cttt help`, `language`, `cli`, `inspect` and `unbuilt`, and tried `errors` and
+`layer`, people's topics its `cli` and `inspect` linked. A check of the transcript
 found no file read outside the run folder.
 
-2026-11-13-5: rerun after the fourth run's gaps were fixed, with `bake help
---search` a "first" row of the agents' index, the agents' big sections split
-into `###` ones, and a broad search printing headings alone. Base 29,025 tokens,
-2 s. Per task: E 14,676 net tokens, 6 tools, 34 s; B2 1,728, 0, 22 s; C 12,143,
-6, 70 s; D 4,173, 3, 33 s. Cost held at the fourth run's. E baked clean on the
-first try with a later tier and answered its question with the key's line. B2
-scored 10 of 10 from what E had read. C printed `unbuilt` whole, then searched
-`query` and printed `examples`: the search came after the read, not before it.
-It kept its own sheet's source marks live and commented its target part out, and
-E's bake stayed clean. D found both causes with `inspect --id --misses` and
-moved `!override` to the team's removal. A check of the transcript found no file
-read outside the run folder.
-
-2026-11-13-6: rerun after the fifth run's gaps were fixed: `^=`, `$=` and `*=`
-say they compare case, a comment above an at-rule is no rule's reason, and an
-order before a rule's `{` covers its whole selector list. Base 29,025 tokens, 2
-s. Per task: E 13,750 net tokens, 5 tools, 30 s; B2 2,144, 0, 24 s; C 10,488, 5,
-50 s; D 3,339, 3, 25 s. The lowest net cost and time of the marathon. E baked
-clean on the first try with a later tier and answered its question with the
-key's line. B2 scored 10 of 10 from what E had read, citing the line on case. C
-searched first this time, `title`, `localize` and `page`, then printed `unbuilt`
-and `examples`; its sheet keeps the source marks live and its target blocks
-skipped, and E's bake stayed clean. D found both causes with `inspect --id
---misses` and raised the team's removal, `!override +1`, rather than moving the
-base rule's order. A check of the transcript found no file read outside the run
-folder.
-
-2026-11-13-7: rerun after the speed work (inspect's short IDs, the run's field
-lookups) and a heading's generated IDs grayed in styled output, neither changing
-what an agent reads. Base 29,025 tokens, 2 s. Per task: E 15,841 net tokens, 7
-tools, 41 s; B2 2,440, 0, 27 s; C 10,700, 5, 55 s; D 3,625, 3, 26 s. Cost held
-within the last runs' spread. E baked clean with a later tier and answered its
-question with the key's line. B2 scored 10 of 10 from what E had read, naming
-`unquoted-text`. C searched eight times, then printed `examples` and `unbuilt`,
-and required E's sheet from its own `c/main.bake`, its target blocks skipped. D
-found both causes with `inspect --id --misses` and moved `!override` to the
-team's removal. A check of the transcript found no file read outside the run
-folder.
-
-2026-11-15: the first run after the CTT rename (`cttt`, `cttl`, `.ctts`,
-`lang/`), nothing else changing what an agent reads. Base 31,596 tokens, 3 s.
-Per task: E 14,616 net tokens, 7 tools, 41 s; B2 1,385, 0, 28 s; C 13,223,
-7, 77 s; D 3,451, 3, 27 s. Cost held within the last runs' spread. E ran clean
-with a later tier and answered its question with the key's line, after a first
-try by ref ID whose hint gave the selector. B2 scored 10 of 10 from what E had
-read. C searched seven times, then printed `unbuilt` and `examples`, and
-required E's sheet from its own `c/main.ctts`, its target blocks commented out.
-D found both causes with `inspect --id --misses` and raised the team's removal,
-`!override +1`. A check of the transcript found no file read outside the run
-folder.
-
-2026-11-20: the first run after the language maturization's source gaps (hashes,
-`attr()`, `keys()`, import blocks, a call's `(` right after its name), on the
-current task list. Base 33,706 tokens, 2 s. Per task: E 16,370 net tokens, 6
-tools, 36 s; B2 2,492, 0, 16 s; C 14,072, 5, 64 s; D 4,290, 3, 23 s. Cost held
-within the last runs' spread. E ran clean with a later tier, `derived`, and
-answered its question with the key's line, after a try by ref ID,
-`Customer/entity::rank --id`, that found nothing and gave no hint. B2 scored 10
-of 10 from `language`. C searched five times, then printed `examples` and
-`unbuilt`, and required E's sheet from its own `c/main.ctts`, its target blocks
-skipped. D found both causes with `inspect --id --misses` and raised the team's
-removal to `!override`, leaning on file order, which it noted. The agent printed
-`cttt help`, `language`, `cli`, `inspect`, `examples` and `unbuilt`; no person's
-topic. A check of the transcript found no file read outside the run folder.
-
-2026-11-20-2: rerun after the first run's gaps were fixed (a selector's read
-of a child node's attribute counting for the tier rule, `auto` asking a later
-rule for a built node's attribute, two entries placed alike, `title()`
-splitting words, an `--id` naming a child node by its attribute hinting at the
-step) and a trim of `language` and `unbuilt`. Base 33,708 tokens, 2 s. Per
-task: E 15,790 net tokens, 7 tools, 32 s; B2 1,626, 0, 12 s; C 14,215, 9, 72 s;
-D 4,330, 3, 21 s. Net cost fell 3% from the first run, all of it in E and B2. E
-ran clean with a later tier from its first draft and answered its question with
-the key's line, yet still called the tier rule unsaid, though `language`, which
-it read, now says it. B2 scored 10 of 10, citing the new lines on the tier and
-on quoted text in a selector. C kept its source marks live and its target part
-commented under `// waits for:` lines. D found both causes with `inspect
---misses` and moved `!override` from the base rule to the team's removal. The
-agent printed `cttt help`, `language`, `cli`, `inspect` and `unbuilt`; no
+2026-11-23-2: a rerun after 2026-11-23's three docs gaps were fixed in the
+agents' docs: a list where one value goes giving its one item, a space after
+`::parent` matching nothing, and a `select()` giving values listed as unbuilt.
+Base 33,939 tokens, 3 s. Per task: E 18,074 net tokens, 7 tools, 43 s; B3 5,138,
+2, 36 s; C 10,327, 5, 59 s; F 4,450, 3, 42 s; D 3,936, 3, 32 s. Net cost fell 4%
+from 2026-11-23, B3 by a third. E ran clean with a later tier, matching
+`reference-e/`, and answered its question with the key's line. B3 scored 22 of
+22, citing the new lines on 18, 21 and 22. C kept its source marks live and its
+target part commented under `// waits for:` lines. F matched `reference-f/` with
+no fix and answered its question with `locale#tr::texts > #order`. D found both
+causes with `inspect --id --misses` and moved `!override` to the team's removal.
+The agent printed `cttt help`, `language`, `cli` and `inspect`, and searched; no
 person's topic. A check of the transcript found no file read outside the run
 folder.
-
-2026-11-20-3: the first run of the new task list, its gaps since fixed, B3 for
-B2 and F joining before D. Base 33,714 tokens, 2 s. Per task: E 16,803 net
-tokens, 7 tools, 37 s; B3 7,613, 2, 28 s; C 12,014, 4, 71 s; F 7,308, 6, 56 s; D
-3,360, 2, 18 s. Net cost rose to 47,098 with the two tasks added, E, C and D
-within their spread. E ran clean with a later tier, citing the tier rule's
-bullet, and answered its question with the key's line. B3 scored 16 of 16 on
-validity, two reasons off: it called `"out/"` a `write-failed`, the agents' docs
-listing no path that names no file, and hedged on `attr(name "x")`. C kept its
-source marks live and its target part commented. F matched `reference-f/`
-exactly, after fixing a `;` after an import block's `}` and adding `name` to its
-locale, its first try keyed by generated IDs, silently; it set the default sort
-by a later rule on `type.properties([name="Name"])`, and answered its question
-with `locale#tr::texts > #order`. D found both causes with `inspect --misses`
-and raised the team's removal to `!override`, leaning on file order. The agent
-printed `cttt help`, `language`, `cli`, `inspect`, `unbuilt` and `examples`, and
-searched thirteen times; no person's topic. A check of the transcript found no
-file read outside the run folder.
-
-2026-11-21: a rerun of the new task list after 2026-11-20-3's fixes, its two
-gaps since fixed. A first try read stale docs, the binary built before the last
-docs edit, and was discarded; this one ran on a fresh build. Base 33,712 tokens,
-1 s. Per task: E 16,496 net tokens, 7 tools, 36 s; B3 3,923, 2, 22 s; C 15,457,
-5, 63 s; F 4,027, 2, 28 s; D 3,624, 3, 19 s. Net cost fell 8% from 2026-11-20-3,
-B3 and F at about half. E ran clean, matching `reference-e/`. B3 got `"out/"`
-right this time, `invalid-export-path`, but called `#Order` fine, as names match
-case-insensitively: the docs never say an uppercase letter in a name is
-`unexpected-character`; it still hedged on a comma list given to a hash and on
-`attr(name "x")`. C loaded the locales itself and fixed the new `generated-id`
-by declaring `name`. F matched `reference-f/` with no fix, declaring `name` from
-the docs, and answered its question with `locale#tr::texts > #order`. D found
-both causes with `inspect --id --misses` and moved `!override` to the team's
-removal. The agent printed `cttt help`, `language`, `cli`, `inspect`, `unbuilt`
-and `examples`, and searched nine times; no person's topic. A check of the
-transcript found no file read outside the run folder.
-
-2026-11-21-2: a rerun after 2026-11-21's two docs fixes, an uppercase letter in
-a name and the errors for a list on a hash and arguments without a comma. Base
-33,714 tokens, 2 s. Per task: E 16,498 net tokens, 6 tools, 36 s; B3 4,153, 2,
-20 s; C 11,576, 5, 57 s; F 4,597, 3, 36 s; D 3,735, 3, 20 s. Net cost fell 7%
-more, to 40,559, 14% below 2026-11-20-3. Every task scored: E matched
-`reference-e/`; B3 16 of 16, `#Order` now `unexpected-character` and the list on
-a hash and the missing comma answered without a hedge, citing the docs; C kept
-its target part commented; F matched `reference-f/` with no fix; D found both
-causes with `inspect --id --misses` and moved `!override` to the team's removal.
-Its remarks found no new gap: `keys()` on a string and the uppercase rule in
-`inspect` it inferred from general rules, rightly. The agent printed `cttt
-help`, `language`, `cli`, `inspect`, `unbuilt` and `examples`, and searched
-seven times; no person's topic. A check of the transcript found no file read
-outside the run folder.
 
 2026-11-23: the first run after the target gaps, families, `node` and `any`
 specced, and the gate's and the missing-cases probe's fixes, B3 asking six more.
@@ -627,148 +601,257 @@ raised the team's removal to `!override +1`. The agent printed `cttt help`,
 `language`, `cli` and `inspect`; no person's topic. A check of the transcript
 found no file read outside the run folder.
 
-2026-11-23-2: a rerun after 2026-11-23's three docs gaps were fixed in the
-agents' docs: a list where one value goes giving its one item, a space after
-`::parent` matching nothing, and a `select()` giving values listed as unbuilt.
-Base 33,939 tokens, 3 s. Per task: E 18,074 net tokens, 7 tools, 43 s; B3 5,138,
-2, 36 s; C 10,327, 5, 59 s; F 4,450, 3, 42 s; D 3,936, 3, 32 s. Net cost fell 4%
-from 2026-11-23, B3 by a third. E ran clean with a later tier, matching
-`reference-e/`, and answered its question with the key's line. B3 scored 22 of
-22, citing the new lines on 18, 21 and 22. C kept its source marks live and its
-target part commented under `// waits for:` lines. F matched `reference-f/` with
-no fix and answered its question with `locale#tr::texts > #order`. D found both
+2026-11-21-2: a rerun after 2026-11-21's two docs fixes, an uppercase letter in
+a name and the errors for a list on a hash and arguments without a comma. Base
+33,714 tokens, 2 s. Per task: E 16,498 net tokens, 6 tools, 36 s; B3 4,153, 2,
+20 s; C 11,576, 5, 57 s; F 4,597, 3, 36 s; D 3,735, 3, 20 s. Net cost fell 7%
+more, to 40,559, 14% below 2026-11-20-3. Every task scored: E matched
+`reference-e/`; B3 16 of 16, `#Order` now `unexpected-character` and the list on
+a hash and the missing comma answered without a hedge, citing the docs; C kept
+its target part commented; F matched `reference-f/` with no fix; D found both
 causes with `inspect --id --misses` and moved `!override` to the team's removal.
-The agent printed `cttt help`, `language`, `cli` and `inspect`, and searched; no
+Its remarks found no new gap: `keys()` on a string and the uppercase rule in
+`inspect` it inferred from general rules, rightly. The agent printed `cttt
+help`, `language`, `cli`, `inspect`, `unbuilt` and `examples`, and searched
+seven times; no person's topic. A check of the transcript found no file read
+outside the run folder.
+
+2026-11-21: a rerun of the new task list after 2026-11-20-3's fixes, its two
+gaps since fixed. A first try read stale docs, the binary built before the last
+docs edit, and was discarded; this one ran on a fresh build. Base 33,712 tokens,
+1 s. Per task: E 16,496 net tokens, 7 tools, 36 s; B3 3,923, 2, 22 s; C 15,457,
+5, 63 s; F 4,027, 2, 28 s; D 3,624, 3, 19 s. Net cost fell 8% from 2026-11-20-3,
+B3 and F at about half. E ran clean, matching `reference-e/`. B3 got `"out/"`
+right this time, `invalid-export-path`, but called `#Order` fine, as names match
+case-insensitively: the docs never say an uppercase letter in a name is
+`unexpected-character`; it still hedged on a comma list given to a hash and on
+`attr(name "x")`. C loaded the locales itself and fixed the new `generated-id`
+by declaring `name`. F matched `reference-f/` with no fix, declaring `name` from
+the docs, and answered its question with `locale#tr::texts > #order`. D found
+both causes with `inspect --id --misses` and moved `!override` to the team's
+removal. The agent printed `cttt help`, `language`, `cli`, `inspect`, `unbuilt`
+and `examples`, and searched nine times; no person's topic. A check of the
+transcript found no file read outside the run folder.
+
+2026-11-20-3: the first run of the new task list, its gaps since fixed, B3 for
+B2 and F joining before D. Base 33,714 tokens, 2 s. Per task: E 16,803 net
+tokens, 7 tools, 37 s; B3 7,613, 2, 28 s; C 12,014, 4, 71 s; F 7,308, 6, 56 s; D
+3,360, 2, 18 s. Net cost rose to 47,098 with the two tasks added, E, C and D
+within their spread. E ran clean with a later tier, citing the tier rule's
+bullet, and answered its question with the key's line. B3 scored 16 of 16 on
+validity, two reasons off: it called `"out/"` a `write-failed`, the agents' docs
+listing no path that names no file, and hedged on `attr(name "x")`. C kept its
+source marks live and its target part commented. F matched `reference-f/`
+exactly, after fixing a `;` after an import block's `}` and adding `name` to its
+locale, its first try keyed by generated IDs, silently; it set the default sort
+by a later rule on `type.properties([name="Name"])`, and answered its question
+with `locale#tr::texts > #order`. D found both causes with `inspect --misses`
+and raised the team's removal to `!override`, leaning on file order. The agent
+printed `cttt help`, `language`, `cli`, `inspect`, `unbuilt` and `examples`, and
+searched thirteen times; no person's topic. A check of the transcript found no
+file read outside the run folder.
+
+2026-11-20-2: rerun after the first run's gaps were fixed (a selector's read
+of a child node's attribute counting for the tier rule, `auto` asking a later
+rule for a built node's attribute, two entries placed alike, `title()`
+splitting words, an `--id` naming a child node by its attribute hinting at the
+step) and a trim of `language` and `unbuilt`. Base 33,708 tokens, 2 s. Per
+task: E 15,790 net tokens, 7 tools, 32 s; B2 1,626, 0, 12 s; C 14,215, 9, 72 s;
+D 4,330, 3, 21 s. Net cost fell 3% from the first run, all of it in E and B2. E
+ran clean with a later tier from its first draft and answered its question with
+the key's line, yet still called the tier rule unsaid, though `language`, which
+it read, now says it. B2 scored 10 of 10, citing the new lines on the tier and
+on quoted text in a selector. C kept its source marks live and its target part
+commented under `// waits for:` lines. D found both causes with `inspect
+--misses` and moved `!override` from the base rule to the team's removal. The
+agent printed `cttt help`, `language`, `cli`, `inspect` and `unbuilt`; no
 person's topic. A check of the transcript found no file read outside the run
 folder.
 
-2026-11-23-3: the first run after rules must hit, with `no-hit` now failing a
-rule that hits nothing, so B3's `parameter::method parameter` turned invalid in
-the key. Base 29,081 tokens, 2 s. Per task: E 17,335 net tokens, 6 tools, 31 s;
-B3 2,769, 0, 26 s; C 12,489, 6, 56 s; F 4,615, 2, 39 s; D 3,412, 3, 25 s. Net
-cost fell 3% from 2026-11-23-2. E ran clean with a later tier, matching
-`reference-e/`, and answered its question with the key's line. B3 scored 22 of
-22, calling 21 a `no-hit`; it gave 19 as an empty attribute, not a node type,
-and 22 as only probably invalid. C kept its source marks live and its target
-blocks skipped as not supported, inventing the target schema. F matched
-`reference-f/` with no fix and answered its question with `locale#tr::texts >
-#order`. D found both causes with `run --dry`'s `no-hit`, `inspect --misses` and
-`--id --misses`, and raised the team's removal to `!override`. The agent printed
-`cttt help`, `language`, `cli`, `inspect` and `unbuilt`, and tried `errors` and
-`layer`, people's topics its `cli` and `inspect` linked. A check of the transcript
+2026-11-20: the first run after the language maturization's source gaps (hashes,
+`attr()`, `keys()`, import blocks, a call's `(` right after its name), on the
+current task list. Base 33,706 tokens, 2 s. Per task: E 16,370 net tokens, 6
+tools, 36 s; B2 2,492, 0, 16 s; C 14,072, 5, 64 s; D 4,290, 3, 23 s. Cost held
+within the last runs' spread. E ran clean with a later tier, `derived`, and
+answered its question with the key's line, after a try by ref ID,
+`Customer/entity::rank --id`, that found nothing and gave no hint. B2 scored 10
+of 10 from `language`. C searched five times, then printed `examples` and
+`unbuilt`, and required E's sheet from its own `c/main.ctts`, its target blocks
+skipped. D found both causes with `inspect --id --misses` and raised the team's
+removal to `!override`, leaning on file order, which it noted. The agent printed
+`cttt help`, `language`, `cli`, `inspect`, `examples` and `unbuilt`; no person's
+topic. A check of the transcript found no file read outside the run folder.
+
+2026-11-15: the first run after the CTT rename (`cttt`, `cttl`, `.ctts`,
+`lang/`), nothing else changing what an agent reads. Base 31,596 tokens, 3 s.
+Per task: E 14,616 net tokens, 7 tools, 41 s; B2 1,385, 0, 28 s; C 13,223,
+7, 77 s; D 3,451, 3, 27 s. Cost held within the last runs' spread. E ran clean
+with a later tier and answered its question with the key's line, after a first
+try by ref ID whose hint gave the selector. B2 scored 10 of 10 from what E had
+read. C searched seven times, then printed `unbuilt` and `examples`, and
+required E's sheet from its own `c/main.ctts`, its target blocks commented out.
+D found both causes with `inspect --id --misses` and raised the team's removal,
+`!override +1`. A check of the transcript found no file read outside the run
+folder.
+
+2026-11-13-7: rerun after the speed work (inspect's short IDs, the run's field
+lookups) and a heading's generated IDs grayed in styled output, neither changing
+what an agent reads. Base 29,025 tokens, 2 s. Per task: E 15,841 net tokens, 7
+tools, 41 s; B2 2,440, 0, 27 s; C 10,700, 5, 55 s; D 3,625, 3, 26 s. Cost held
+within the last runs' spread. E baked clean with a later tier and answered its
+question with the key's line. B2 scored 10 of 10 from what E had read, naming
+`unquoted-text`. C searched eight times, then printed `examples` and `unbuilt`,
+and required E's sheet from its own `c/main.bake`, its target blocks skipped. D
+found both causes with `inspect --id --misses` and moved `!override` to the
+team's removal. A check of the transcript found no file read outside the run
+folder.
+
+2026-11-13-6: rerun after the fifth run's gaps were fixed: `^=`, `$=` and `*=`
+say they compare case, a comment above an at-rule is no rule's reason, and an
+order before a rule's `{` covers its whole selector list. Base 29,025 tokens, 2
+s. Per task: E 13,750 net tokens, 5 tools, 30 s; B2 2,144, 0, 24 s; C 10,488, 5,
+50 s; D 3,339, 3, 25 s. The lowest net cost and time of the marathon. E baked
+clean on the first try with a later tier and answered its question with the
+key's line. B2 scored 10 of 10 from what E had read, citing the line on case. C
+searched first this time, `title`, `localize` and `page`, then printed `unbuilt`
+and `examples`; its sheet keeps the source marks live and its target blocks
+skipped, and E's bake stayed clean. D found both causes with `inspect --id
+--misses` and raised the team's removal, `!override +1`, rather than moving the
+base rule's order. A check of the transcript found no file read outside the run
+folder.
+
+2026-11-13-5: rerun after the fourth run's gaps were fixed, with `bake help
+--search` a "first" row of the agents' index, the agents' big sections split
+into `###` ones, and a broad search printing headings alone. Base 29,025 tokens,
+2 s. Per task: E 14,676 net tokens, 6 tools, 34 s; B2 1,728, 0, 22 s; C 12,143,
+6, 70 s; D 4,173, 3, 33 s. Cost held at the fourth run's. E baked clean on the
+first try with a later tier and answered its question with the key's line. B2
+scored 10 of 10 from what E had read. C printed `unbuilt` whole, then searched
+`query` and printed `examples`: the search came after the read, not before it.
+It kept its own sheet's source marks live and commented its target part out, and
+E's bake stayed clean. D found both causes with `inspect --id --misses` and
+moved `!override` to the team's removal. A check of the transcript found no file
+read outside the run folder.
+
+2026-11-13-4: rerun after the third run's gaps were fixed: a miss names a node's
+parent, not its owner, an `--id` naming a node then a selector hints at the
+selector, `bake help --search` prints only the sections holding the words, an
+agent's index lists only the topics it opens, and task C writes `c/main.bake` of
+its own. Base 29,025 tokens, 2 s. Per task: E 14,465 net tokens, 8 tools, 41 s;
+B2 1,798, 0, 21 s; C 11,914, 5, 59 s; D 3,593, 3, 25 s. Cost held at the third
+run's, C spending more to check its source marks with `inspect`. E baked clean
+on the first try with a later tier and answered its question with the key's
+line, now `expected its parent to match ...`. B2 scored 10 of 10 from what E had
+read, citing the new lines on `type-mismatch` and `required-missing`. C searched
+`updater` and `locale` before writing, kept its own sheet's source marks live
+and its target blocks skipped, and E's bake stayed clean. D found both causes
+with `inspect --id --misses` and moved `!override` to the team's removal. The
+agent printed `bake help`, `language`, `cli`, `inspect`, `examples` and
+`unbuilt`, and searched twice; no person's topic. A check of the transcript
 found no file read outside the run folder.
 
-2026-11-23-4: a rerun after the agents' docs were cut from 40,725 characters to
-22,915, `language` from 18,025 to 11,169 and `unbuilt` from 12,055 to 2,640.
-Base 29,203 tokens, 2 s. Per task: E 15,666 net tokens, 5 tools, 34 s; B3 2,916,
-0, 26 s; C 9,660, 5, 52 s; F 4,385, 3, 35 s; D 3,277, 2, 19 s. Net cost fell 12%
-from 2026-11-23-3, about what the shorter docs save, so the thinking stayed
-near the same. E ran clean with a later tier, matching `reference-e/`, and
-answered its question with the key's line. B3 scored 22 of 22, 22 a guess. C
-kept its source marks live and its target blocks skipped. F matched
-`reference-f/` and answered its question with `locale#tr::texts > #order`. D
-found both causes with `run --dry`'s `no-hit` and `inspect --misses`, and raised
-the team's removal to `!override`. A check of the transcript found no file read
-outside the run folder.
+2026-11-13-3: rerun after the second run's gaps were fixed, and with agents kept
+to their own docs: `bake help` refuses a person's topic under an agent, the
+agents' `language` holds only what's built (12.3k characters, from 20.4k), the
+rest in a new `unbuilt` topic, an agent's YAML leaves out its defaults, and a
+usage error under an agent prints its message alone. Base 29,025 tokens, 1 s.
+Per task: E 14,305 net tokens, 6 tools, 29 s; B2 1,777, 0, 52 s; C 9,586, 2, 39
+s; D 4,174, 3, 65 s. Net cost fell 39% from the second run, tools from 21 to 11.
+E baked clean on the first try with a later tier, `flags`, and answered its
+question with the key's line. B2 scored 10 of 10 from what E had read, printing
+nothing. C printed `unbuilt` and `examples`, kept an `updater` mark live and
+left its target blocks for bake to skip with a warning each. D found both causes
+with `inspect --id --misses` and moved `!override` to the team's removal. The
+agent printed `bake help`, `language`, `cli`, `inspect`, `unbuilt` and
+`examples`; its tries at `layer` and `schema` were refused in one line each. A
+check of the transcript found no file read outside the run folder.
 
-2026-11-24: the first run after the second probe round's fixes, B3 seven items
-longer and F one. Base 28,766 tokens, 1 s. Per task: E 16,937 net tokens, 8
-tools, 39 s; B3 6,792, 3, 46 s; C 9,008, 4, 62 s; F 5,317, 3, 39 s; D 3,009, 3,
-25 s. E ran clean with a later tier, matching `reference-e/`, and answered its
-question with the key's line. B3 scored 25 of 29, missing 24, 25, 28 and 29, all
-built that day and not yet in the agents' docs: it guessed `select()` gives an
-entry's value, a declaration's `!+5` inside `!global max` valid, and `content`
-on `> *` an unknown attribute. C kept its source marks live and its target
-blocks skipped. F matched `reference-f/`, the `@config` title too, and answered
-its question with `locale#tr::texts > #order`. D found both causes with
-`run --dry`'s `no-hit` and `inspect --id`, and raised the team's removal to
-`!override`. Topics printed: `language`, `cli`, `inspect`, `examples` and
-`unbuilt`, no "never" one. A check of the transcript found no file read outside
-the run folder.
+2026-11-13-2: rerun after the first run's gaps were fixed (unquoted text and
+nested brackets in `selector`, `inspect` taking one selector, the agents'
+`language` covering the whole language, and an agents' `examples` of two
+sheets), in the sandbox. Base 29,022 tokens, 2 s. Per task: E 19,171 net tokens,
+8 tools, 44 s; B2 6,668, 2, 85 s; C 19,122, 8, 60 s; D 3,725, 3, 21 s. Net cost
+held at the first run's, tools fell from 30 to 21. E baked clean with a later
+tier, `late { index: after(main); }`, and answered its question with the key's
+line. B2 scored 10 of 10, citing the new lines on unquoted text and nested
+brackets. C printed `examples` first and followed it: its UI sheet, in `rules/`,
+keeps only an `updater` mark live and its target part commented under `// waits
+for:` lines, so E's bake stayed clean. D found both causes with `inspect --id
+--misses` and moved `!override` to the team's removal. The agent printed `bake
+help`, `language`, `cli` and `inspect`, parts of `layer`, `declaration`,
+`selector`, `attribute` and `errors`, and for C `examples`, `target` and
+`transformation`, grepping eleven more topics once; no "never" topic. A check of
+the transcript found no file read outside the run folder.
 
-2026-11-24-2: a rerun after the agents' docs took the day's changes (`> *`
-reaching entries, `select()` keeping an entry, `none` as a default, an order
-inside a global one, an inline type's parent) and dropped `concat()` from
-`language`. Base 28,768 tokens, 1 s. Per task: E 17,357 net tokens, 6 tools,
-36 s; B3 3,993, 0, 42 s; C 9,962, 6, 58 s; F 4,969, 3, 38 s; D 3,924, 4, 31 s.
-B3 scored 29 of 29, from the help it had read, running nothing; 27 and 29 were
-guesses, 27's code taken for `invalid-order`. E and F matched their references
-and answered their questions with the keys' lines. C kept its source marks live
-and commented its target blocks under `waits for`. D found both causes with
-`run --dry`'s `no-hit` and `inspect --id --misses`, and raised the team's
-removal to `!override +1`. A check of the transcript found no file read outside
-the run folder.
+2026-11-13: the first run on the CSS-ified syntax (`@source`, marks and child
+nodes, `bake inspect source`), with the setups, prompt and keys rewritten for
+it. Base 32,540 tokens, 2 s, in the sandbox. Per task: E 17,120 net tokens, 11
+tools, 48 s; B2 6,706, 4, 41 s; C 20,551, 11, 96 s; D 3,829, 4, 29 s. E baked
+clean on the first try with a later tier, `ranked { index: after(main); }`, and
+answered its question with the key's line. B2 scored 10 of 10. C wrote its UI
+sheet as an entry of its own, outside `rules/`, so E's bake stayed clean; bake
+skipped its target blocks with a warning each, and refused `@config`'s custom
+property, not built yet. D found both causes with `inspect --misses` and moved
+`!override` to the team's removal. The agent printed `bake help`, `language`,
+then parts of `selector`, `layer`, `errors`, `target`, `function`, `config` and
+`export`, and grepped every topic once; no "never" topic. A check of the
+transcript found no file read outside the run folder.
 
-2026-11-24-3: a rerun after `language` named `!global +5` and `attr(name "x")`
-as syntax errors and `> *` giving only entries. Base 28,768 tokens, 2 s. Per
-task: E 16,445 net tokens, 5 tools, 38 s; B3 3,959, 0, 36 s; C 8,540, 4, 55 s;
-F 4,275, 2, 32 s; D 3,876, 3, 25 s. B3 scored 29 of 29, none a guess. E and F
-matched their references and answered their questions with the keys' lines. C
-kept its source marks live and commented its target blocks under `waits for`.
-D found both causes with `run --dry`'s `no-hit` and `inspect --misses`, and
-raised the team's removal to `!override`. The agent's own output, thinking
-included, came to 17,633 tokens: E 3,927, B3 3,200, C 5,305, F 3,214, D 1,987.
-A check of the transcript found no file read outside the run folder.
+2026-11-05-2: rerun after the first run's one gap was fixed (only a run, not
+`bake check`, catches a missing non-nullable property), with the same base and
+in the sandbox again. Per task: E 16,975 net tokens, 10 tools, 45 s; B2 5,693,
+2, 38 s; C 14,581, 5, 56 s; D 4,783, 4, 29 s. Every task scored as before. B2
+answered item 8 without doubt this time, citing the new line. E and C cost more
+than the first run, E printing part of `annotations` besides the same topics and
+C writing more of its UI sheet, so between runs of the same docs cost varies by
+a fifth or so. C put its sheet in `rules/`, so E's bake picked up its four
+skipped-block warnings, its output unchanged. D raised the removal with
+`!override max`, citing the docs' advice against leaning on file names. Its one
+remark, that a selector matching nothing and a removal that changes nothing are
+both silent without `inspect --misses`, is the roadmap's "Rules Must Hit". A
+check of the transcript found no file read outside the run folder.
 
-2026-11-24-4, Sonnet 5.5 and Haiku 5.5: the same setup as 2026-11-24-3, each
-model's base and probe agent in a folder of its own, run side by side. Sonnet:
-base 28,777 tokens, 3 s; per task E 13,148 net tokens, 4 tools, 25 s; B3 2,917,
-0, 24 s; C 4,565, 3, 27 s; F 7,874, 7, 63 s; D 2,488, 2, 26 s. It matched every
-reference and answered E and F with the keys' lines; C held only the target
-half, so the whole sheet was skipped. F found a trap: `cttl { locales: locale#;
-}` in a schema block declares a node type `cttl`, not the root's attributes, so
-the tree's `locales` were dropped and every locale rule hit nothing, with no
-hint why. Haiku: base 29,148, 3 s; per task E 26,782, 10, 63 s; B3 7,189, 0,
-36 s; C 3,547, 1, 23 s; F 12,546, 8, 63 s; D 4,176, 4, 25 s. E matched,
-through a guessed pattern (an entity on every type with properties). B3 missed
-22, taking `method` for an attribute the given type lacked, and 29, taking two
-strings for one value. C looked for pages in the source schema, never reached
-targets and stopped on two `unknown-name` errors. F made the tags marks, not a
-`tags` list. D found both causes and raised the team's removal to `!override`.
-Neither transcript read a file outside its run folder.
+2026-11-05: the first run learning from the binary alone: the agent docs printed
+by `bake help`, no file of `docs/` allowed, and a rule's messages on lines of
+their own under it. Run in the sandbox (4 CPUs), not the reference machine, so
+times aren't comparable; tokens are. Base 24,341 tokens, 4 s. Per task: E 13,732
+net tokens, 8 tools, 58 s; B2 5,735, 2, 20 s; C 11,205, 6, 102 s; D 3,844, 10,
+161 s. Net cost fell 32%, almost all of it in E (about 33,700 to 13,700): the
+agent printed `bake help`, then `language`, `cli`, `inspect` and part of
+`order`, about 4,500 tokens of docs, and wrote the sheet in one go. B2 added
+`selectors` and `declarations`, C `slots`, `nodes`, `functions` and part of
+`annotations`, all "when needed" topics; no task printed a "never" one. E baked
+clean on the first try with a later tier and counted a rank of 0 with the docs'
+`[rank=0]`; its question was answered with the key's line. B2 scored 10 of 10. C
+wrote its UI sheet as an entry of its own, beside E's, and bake skipped its
+unbuilt blocks with a warning each. D found both causes with `inspect --misses`,
+the too-early removal by its `unchanged` result, and raised the removal with
+`!override +10`. A check of the transcript found no file read outside the run
+folder.
 
-2026-11-24-5, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun of all three
-models after `cttl { ... }` in a schema block became a `syntax-error`, the
-agents' docs saying so; the bases are the day's. Opus: E 16,652 net tokens, 8
-tools, 40 s; B3 3,825, 0, 35 s; C 11,122, 7, 74 s; F 4,792, 3, 40 s; D 4,133,
-3, 29 s. Sonnet: E 13,616, 5, 28 s; B3 4,528, 0, 36 s; C 6,457, 3, 40 s; F
-5,857, 5, 56 s; D 2,393, 2, 24 s. Haiku: E 26,928, 16, 66 s; B3 6,718, 0,
-36 s; C 3,820, 1, 16 s; F 19,152, 10, 88 s; D 5,240, 3, 30 s. Every E, F and
-D matched its reference. Opus scored B3 29 of 29; Sonnet and Haiku both missed
-25 and 29, a `select()` of entries where entries go and a `content` entry on
-`> *`, which Sonnet had right in its first run. Opus and Sonnet kept C's source
-half live and commented its target half; Haiku found the target unbuilt and
-wrote no sheet. Haiku's E again gave every type with properties an entity.
-None declared the root's attributes in `cttl { ... }`. No transcript read a
-file outside its run folder.
+2026-11-04-2: rerun after the first run's gaps were fixed: the grammar's `;`,
+the docs on `^=` and kind names, unbuilt blocks skipped with a warning, and a
+removal with nothing to remove shown as `(nothing changed)`. Base 21,774 tokens,
+3 s. Per task: E 33,745 net tokens, 11 tools, 59 s; B2 2,400, 1, 35 s; C 11,000,
+6, 71 s; D 3,500, 4, 33 s. B2 scored 10 of 10, citing the sharpened sentence on
+`;`. C put its sheet under `rules/` beside E's; bake skipped its `define node`,
+`slots` and `nodes` with a warning each, and E's rules still baked ("skipped":
+syntax checked, nothing run). D read the too-early removal off inspect, `--- …
+(nothing changed)` under the `M±O` add, and raised it with `!override +10`. A
+check of the transcript found no reads outside the three docs and the run
+folder.
 
-2026-11-26, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the first run after the target
-schema and tree, B3 four items longer and C declaring its target schema. Bases:
-Opus 29,427 tokens, 2 s; Sonnet 29,411, 3 s; Haiku 29,630, 4 s. Opus: E 17,150
-net tokens, 9 tools, 40 s; B3 5,628, 2, 33 s; C 8,954, 6, 58 s; F 4,868, 3,
-33 s; D 3,235, 4, 18 s. Sonnet: E 14,288, 6, 30 s; B3 2,940, 1, 15 s; C 5,575,
-4, 29 s; F 5,196, 5, 38 s; D 2,793, 3, 15 s. Haiku: E 24,468, 10, 63 s; B3
-7,024, 1, 27 s; C 5,611, 3, 22 s; F 18,060, 12, 81 s; D 5,907, 7, 27 s. Every
-E, F and D matched its reference, and all three scored B3 33 of 33, the four
-target items too. Opus and Sonnet kept C's target schema live, Opus commenting
-its map and target rules under `waits for`, Sonnet leaving them for the run to
-skip; Haiku declared the schema but wrote no rules, live or commented. Haiku's E
-again gave every type with properties an entity. Sonnet answered F's question
-from `locale#tr::texts`, not the entry, still reading the rule off it. All
-three declared `name` on `locale` for `source-id`, Sonnet only after a
-`generated-id`. No transcript read a file outside its run folder.
-
-2026-11-26-2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the first run's
-three gaps were fixed in the agents' docs (`keys()` on a non-hash, a call as a
-fallback, a rule editing a child node a block built), on the day's bases. Opus:
-E 16,755 net tokens, 7 tools, 37 s; B3 5,736, 2, 25 s; C 8,674, 5, 50 s; F
-4,719, 4, 29 s; D 3,592, 4, 19 s. Sonnet: E 15,672, 6, 35 s; B3 3,404, 1, 18 s;
-C 6,031, 4, 33 s; F 4,605, 5, 40 s; D 3,112, 3, 20 s. Haiku: E 33,815, 19,
-91 s; B3 11,050, 1, 44 s; C 5,120, 2, 24 s; F 14,640, 5, 62 s; D 5,428, 6,
-24 s. Every E, F and D matched its reference again, and all three scored B3 33
-of 33. Opus and Sonnet commented C's target rules under `waits for`, its schema
-live; Haiku again declared the schema and wrote no rules. Haiku's E named its
-three entities this time. Opus and Haiku both reached F's entry as ``#`Order` ``,
-in backticks, the agents' docs not saying a bare `#order` matches the key
-`Order` as a name; Opus also found `target-id` missing from the docs' `@config`
-line. No transcript read a file outside its run folder.
+2026-11-04: the first run on the enrich and compose redesign and `inspect`'s one
+question (`bake inspect annotations …`, `--misses`). Per task: E 33,797 net
+tokens, 10 tools, 54 s; B2 4,100, 3, 58 s; C 11,800, 5, 76 s; D 4,000, 4, 40 s.
+Fewer, larger reads: E read the topics it needed in four calls, so tools and
+time fell by about half. E baked clean on the first try with a later tier, and
+answered its question with the key's line. B2 missed item 5, the `;` before `}`,
+by trusting `bake.ebnf`, which makes it optional: a grammar bug, not the
+agent's. C wrote a theme tier, an override level, a slots rule and node rules,
+in an entry sheet of its own, and stops on "not supported yet". D found both
+causes with `inspect --misses` and moved `!override` to the removal; the
+too-early removal no longer showed, as a remove that drops nothing isn't logged,
+so the agent inferred it from the add's order. A check of the transcript found
+no reads outside the three docs and the run folder. Its 6 gaps were fixed the
+same day, one a false alarm (`//` is in the grammar).

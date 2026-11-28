@@ -46,9 +46,9 @@ waits for: ...` line, as `cttt help examples` does; what's built stays live.
 
 ## Targets
 
-Target rules giving a node type, `content` and `::x` ending a selector; orders
-on them, their exports, and custom attributes passing down the target. Map rules
-run, as `cttt help language` has them.
+Target rules giving a node type, `content` and `::x` ending a selector; their
+exports, and custom attributes passing down the target. Map rules run, as `cttt
+help language` has them.
 
 ```cttl unbuilt
 @import target schema "./target.schema.json";

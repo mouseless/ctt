@@ -63,7 +63,9 @@ any conflict.
   written by hand; the rest of the target is built.
 - A tree import's block places each file: `@import source tree "./l.*.json" {
   locales: match(1) { texts: content(); } }` keys a hash of child nodes by the
-  first wildcard, so their type declares an ID. Nothing else goes in it
+  first wildcard. Their node type must declare its ID, the key landing there:
+  `locale { id: string; texts: string#; }`, or `name: string;` under `source-id:
+  "name"`; without one, `generated-id`. Nothing else goes in the block
   (`syntax-error`); a wildcard the path lacks is `missing-wildcard`.
 - A comment right above a rule is its reason in `inspect`; `//` lines join.
 - A space follows a declaration's `:`. A call's `(` follows its name, `attr
@@ -236,7 +238,8 @@ fails every matcher.
   `unknown-attribute`. On an entry, a new key replaces it, no value drops it.
   `content()` is the place: `::x`'s attribute, an entry, or a node rule's node.
   `key()` and `value()` take an entry or a node, else `call-failed`.
-- A custom attribute is set before its tier's builds; `@config`'s on every node.
+- A custom attribute is set before its tier's builds; `@config`'s on every node,
+  e.g. `@config { --app-title: "Shop"; }` read as `var(--app-title)`.
   An unset name is `unknown-name`; a node in one, or a value not suiting its
   attribute, `type-mismatch`, `@config`'s at the check, a rule's at the run.
 - A list where one value goes gives its one item, none when empty, more
@@ -257,19 +260,20 @@ fails every matcher.
 }
 ```
 
-- A map rule fills a target attribute with what `select()` reaches, an
-  attachment per source node, value or hash entry, its anchor; rules filling one
-  attribute merge, a node reached twice attached once, and a single attribute
-  takes the last one, several from one `select()` being `too-many-nodes`. It
-  takes `auto`, which asks for an attachment, `empty`, `none` and
-  `remove(select(...))`; any other literal is `value-in-map`, and nodes given to
-  a primitive `type-mismatch`.
+- A map rule names target nodes, as a target rule does, and fills an attribute
+  with what its `select()` reaches on the source, an attachment per source node,
+  value or hash entry, its anchor; rules filling one attribute merge, a node
+  reached twice attached once, and a single attribute takes the last one,
+  several from one `select()` being `too-many-nodes`. It takes `auto`, which
+  asks for an attachment, `empty`, `none` and `remove(select(...))`; any other
+  literal is `value-in-map`, as is any map rule on a single primitive or `json`,
+  which only a target rule fills.
 - `auto` is implied on a list's attachments: a node built on each node
   attachment, keyed by an entry's key, a value of the list's type taken as it
-  is. A required node is built by itself on its parent's source, unless a map
-  rule maps another; an optional one only by a target rule's `auto`, its
-  attachment skipped otherwise. A value's attachment left empty is
-  `required-missing`.
+  is, in a hash keyed by itself. A required node is built by itself on its
+  parent's source, unless a map rule maps another; an optional one only by a
+  target rule's `auto`, its attachment skipped otherwise. A value's attachment
+  left empty is `required-missing`.
 - On the target, selectors read a node's source, `#x`, `.x` and `[x]` included,
   never the target node, and fail only when no source node type declares the
   name; `select()` searches from the source, from its root on a loaded node,

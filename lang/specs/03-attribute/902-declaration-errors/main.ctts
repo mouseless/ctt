@@ -19,6 +19,7 @@
 @source {
   parent { declard: "value"; }
   child { flag: true; }
+  parent { holder: { note: "x"; } }   /* a block on no attribute: that alone */
 
   parent {
     flag: "yes";

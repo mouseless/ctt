@@ -3,7 +3,7 @@ require "../declarations/checker"
 module Ctt::Attributes
   struct ValueChecker < Declarations::Checker
     def check : Nil
-      block_on_data if declaration.value.kind.block?
+      block_on_data if declaration.value.kind.block? && declared_anywhere?
       check_names
       edited = selectors.schema.id?(declaration.property)
       rule.selectors.each do |selector|
@@ -14,6 +14,10 @@ module Ctt::Attributes
           check_attribute(given, attribute, node_type && given)
         end
       end
+    end
+
+    private def declared_anywhere? : Bool
+      selectors.schema.node_types_and_root.any?(&.attribute_named(declaration.property))
     end
 
     private def block_on_data : NoReturn

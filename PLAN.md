@@ -3,8 +3,8 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map Rules, the Closing: Gate probes done, under the
-user's review; Grammar probe next.
+**Pick up here:** ctt: Map Rules, the Closing: Grammar probe done (2026-11-28,
+-2, -3), under the user's review; Map and target benches next.
 
 ## ctt: Map Rules
 
@@ -18,40 +18,18 @@ the source line gray and each attachment yellow, as a value, on a terminal.
 
 ### Closing
 
-- [x] **Gate probes:** the iteration's gate per
-  [specific.md](.agents/specific.md)'s Parking, read-only agent probes, each on
-  a few groups of pages in [lang/](lang/README.md) and their cases in
-  `lang/specs/`: a case contradicting the spec, a decision a case relies on that
-  the spec doesn't state, and a rule of the pages that no case checks, with bug
-  probes beside them; findings reported first and discussed, fixes after, as
-  specs, then code.
-  - Gaps and decisions, for the user, before the grammar probe:
-    - [x] a single primitive refuses nodes (11/911); a list of primitives takes
-      them: it refuses any map rule now, `value-in-map`, target.md saying why
-    - [x] `auto` with a value attached to a node type builds the nodes, losing
-      the value, no error: right, target.md's table says so
-    - [x] a single primitive given a value by a map rule fills as if `auto` were
-      implied: a map rule on one is `value-in-map` now
-    - [x] a hash given values, `keyed: select(::aliases)` on a `string#`:
-      each keys by itself, an entry by its key, `auto` implied (11/102)
-    - [x] a map call giving values, not nodes: a map rule on a single primitive
-      is a build error, `value-in-map`, whatever it gives (11/911)
-    - [x] two map rules on one value list add both rules' values: right, a map
-      rule writes nothing, it gives target rules what to loop over (target.md)
-  - [x] Missing cases: `>` never walking the parent shadow (01/201); a
-    misspelled bare name (02/915); `1e3` in a schema literal (09/905); one
-    inline name in two types (02/303); no-hit and empty-block on map and target
-    rules (07/921, 07/202); orders on target rules (14/001); a custom
-    attribute's read (14/021) and a global order inside one (14/007); a custom
-    attribute given `select()` (10/937); `content: empty` on `::x` (09/003); a
-    block's left-out default (04/912); map `empty` and `none` on a single
-    attribute, `auto` then `none`, a target `auto` with no attachment (11/104),
-    which found a target `auto` after `empty` or `none` building on the parent's
-    source
-- [ ] **Grammar probe:** a run per [its
+- [x] **Grammar probe:** a run per [its
   README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku, its
   tasks first reaching map rules and `inspect map`; its gaps proposed for this
   item, its answer key brought up to date.
+  - [x] the agents' `language` shows no custom attribute in `@config`; Sonnet
+    guessed `--title` twice (2026-11-28, 2026-11-28-2): a sample now
+  - [x] C's danger variant never shows: its updaters take parameters, and only
+    Delete, taking none, is dangerous: the prompt names Order's Cancel
+    (2026-11-28-2)
+  - [x] no agent doc makes it plain that a locale node needs an ID, its import
+    block keying a hash of nodes by it; F's agents remark it in three runs today
+    (2026-11-28-2 Opus and Haiku, 2026-11-28-3), as on 2026-11-21-2
 - [ ] **Map and target benches:** the benches reach the target too, not only the
   source (`run_bench.cr` runs on `SourceOnly`, an empty target): shapes with map
   rules attaching source nodes and target rules building on them, `auto` implied
@@ -253,6 +231,29 @@ The gate probes' gaps the grammar probe doesn't wait for, settled here.
   - 99-not-supported/110-target-read goes, its `@export target` built now
   - 16-config/904-source-id-edited: a target rule giving the attribute
     `target-id` names, `id-edited`
+
+### Closing
+
+- [ ] **Baked coverage:** the coverage sheets' target rules go live where they
+  now run, each `// waits for:` line narrowed to what still waits.
+- [ ] **Agent docs gap:** target rules in `cttt help language` as built, and
+  `unbuilt` narrowed, as for map rules.
+- [ ] **Gate probes:** the iteration's gate per
+  [specific.md](.agents/specific.md)'s Parking, read-only agent probes, each on
+  a few groups of pages in [lang/](lang/README.md) and their cases in
+  `lang/specs/`, with bug probes beside them; findings checked first, fixes
+  after, as specs, then code.
+- [ ] **Target rule values seen:** an agent can't see a target rule's value, as
+  `inspect target` and the target's export aren't built; the grammar probe's C
+  asks for one once they are (2026-11-28)
+- [ ] **Grammar probe:** a run per [its
+  README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku, its
+  tasks reaching target rules and `inspect target`; its gaps proposed for this
+  item, its answer key brought up to date.
+- [ ] **Target benches:** benches with target rules building values and nodes
+  on attachments; Bench run then takes their rows.
+- [ ] **Bench run:** `make bench`, every bench, its row and a note in
+  [speed.md](docs/speed.md) against the last full run on its machine.
 
 ## ctt: Map and Target Cases
 

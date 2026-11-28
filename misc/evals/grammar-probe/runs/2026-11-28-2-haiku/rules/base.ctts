@@ -1,0 +1,36 @@
+@source schema {
+  type { entity: entity?; }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+/* a type with properties is an entity */
+@source {
+  type[properties] { entity: auto; }
+
+  /* routes are per type: names cannot be turned into plurals by a rule */
+  type#customer > entity { route: "customers"; }
+  type#order > entity { route: "orders"; }
+  type#order-line > entity { route: "order-lines"; }
+
+  /* every entity whose name starts with Order ranks 1 */
+  type[name^="Order"] > entity { rank: 1; }
+
+  /* description properties, and the parameters of Approve and Cancel */
+  property[name$="Description"] { ui-description: auto; }
+  parameter[method[name="Approve"]], parameter[method[name="Cancel"]] { ui-description: auto; }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+/* the Delete of every entity that has a rank; reads rank, so a later tier */
+@source !derived {
+  method[name="Delete"][type[entity[rank]]] { dangerous: auto; }
+}

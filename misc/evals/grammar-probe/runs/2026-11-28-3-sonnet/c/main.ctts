@@ -1,0 +1,49 @@
+@config { source-id: "name"; target-id: "label"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@source schema {
+  method { dangerous: mark?; }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string;
+    variant: string?;
+  }
+}
+
+@layer {
+  tier { theme { index: before(main); } }
+}
+
+@source {
+  // every Delete is dangerous
+  method#delete { dangerous: auto; }
+}
+
+@map {
+  // a query page per type
+  :root { pages: select(type); }
+
+  // the updaters of a type with properties: methods taking parameters
+  query-page[properties] title { actions: select(method[parameters]); }
+}
+
+@target {
+  // the theme's default
+  button !theme { variant: "primary"; }
+
+  // a dangerous method wins over the theme
+  button.dangerous !optional { variant: "danger"; }
+
+
+  // waits for: title(), locale texts on the target
+  // button { label: title(attr(id)); }
+}

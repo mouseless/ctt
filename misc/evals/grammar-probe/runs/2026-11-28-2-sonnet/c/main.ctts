@@ -1,0 +1,64 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@layer {
+  // the theme sits below main, so a main rule wins over it
+  tier { theme { index: first; } }
+}
+
+@source schema {
+  method { dangerous: mark?; }
+  locales: locale#;
+  locale { name: string; texts: string#; }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+@source {
+  // these cannot be undone
+  method#delete, method#cancel { dangerous: auto; }
+}
+
+@map {
+  /* a query page per type */
+  :root { pages: select(type); }
+
+  /* an updater: a method with parameters, on a type that has properties */
+  query-page title[properties] { actions: select(> method.parameters); }
+}
+
+@target !theme {
+  // the theme's default
+  button { variant: "primary"; }
+}
+
+// waits for: :method.dangerous on targets
+// @target {
+//   /* dangerous ones win over the theme's primary */
+//   button:method.dangerous { variant: "danger"; }
+// }
+
+// waits for: title(), content() on the target
+// @target {
+//   /* the label is the method's name, title-cased and localized */
+//   button { label: title(attr(id)); }
+// }
+
+// waits for: the target's export
+// @export target tree "pages.json";

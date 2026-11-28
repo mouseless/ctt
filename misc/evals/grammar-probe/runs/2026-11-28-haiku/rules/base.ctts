@@ -1,0 +1,39 @@
+/* an entity is a child node on types: a route, and a rank when it has one */
+@source schema {
+  type { entity: entity?; }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+@source {
+  /* routes: plural() and kebab() are unbuilt, so each is written out for now */
+  // waits for: plural(), kebab()
+  // type { entity: { route: plural(kebab(attr(id))); } }
+  type#customer { entity: { route: "customers"; } }
+  type#order { entity: { route: "orders"; } }
+  type#order-line { entity: { route: "order-lines"; } }
+
+  /* every entity whose name starts with Order ranks 1 */
+  type[name^="Order"] > entity { rank: 1; }
+
+  /* every property whose name ends in Description */
+  property[name$="Description"] { ui-description: auto; }
+
+  /* every parameter of Approve and Cancel */
+  method#approve > parameter, method#cancel > parameter { ui-description: auto; }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+/* reads rank, which is configured, so it runs in a later tier */
+@source !derived {
+  /* the Delete of every entity that has a rank */
+  type.entity([rank]) > method#delete { dangerous: auto; }
+}

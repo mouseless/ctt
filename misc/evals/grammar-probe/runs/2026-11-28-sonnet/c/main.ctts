@@ -1,0 +1,58 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@source schema {
+  type { entity: mark?; }
+  method {
+    updater: mark?;
+    dangerous: mark?;
+  }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+@layer {
+  tier { theme { index: before(main); } }
+}
+
+@source {
+  type#customer, type#order, type#order-line { entity: auto; }
+  type.entity method { updater: auto; }
+}
+
+@source !derived {
+  type.entity method#delete { dangerous: auto; }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@map {
+  // a query page per type
+  :root { pages: select(type); }
+  // each page's title actions are its type's updaters
+  query-page title { actions: select(method.updater); }
+}
+
+@target {
+  query-page title { actions: auto; }
+  // the theme's default variant
+  button !theme { variant: "primary"; }
+  // dangerous ones win over the theme
+  button.dangerous { variant: "danger"; }
+  // waits for: attr() reading the source, title(), localized texts
+  // button { label: title(attr(id)); }
+}

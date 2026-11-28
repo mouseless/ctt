@@ -1,0 +1,64 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;   /* the ID, as source-id says */
+    texts: string#;
+  }
+  method {
+    updater: mark?;
+    dangerous: mark?;
+  }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+@layer {
+  level { theme { index: before(base); } }
+}
+
+@source {
+  /* an updater takes parameters, on a type that has properties */
+  type[properties] > method[parameters] { updater: auto; }
+
+  /* cancelling an order can't be undone */
+  method#cancel { dangerous: auto; }
+}
+
+@map {
+  /* a query page per type */
+  :root { pages: select(type); }
+
+  /* the title's actions are its type's updaters */
+  query-page > title { actions: select(> method.updater); }
+}
+
+@target {
+  /* the theme's buttons are primary */
+  button !theme { variant: "primary"; }
+
+  /* a dangerous action's button warns, over the theme */
+  button.dangerous { variant: "danger"; }
+
+  // waits for: title(), a locale lookup by a computed key, attr() on the source
+  // /* a button reads its method's name, title-cased, in the locale */
+  // button { label: select(:root::locales > #en::texts > #(title(attr(name)))); }
+}

@@ -5,39 +5,45 @@ expected:
 - code: unknown-attribute
   line: 21
   message: "child has no attribute 'flag'"
-- code: type-mismatch
-  line: 24
-  message: "'flag' takes a boolean, not a string"
+- code: unknown-attribute
+  line: 22
+  message: "parent has no attribute 'holder'"
+- code: unknown-attribute
+  line: 22
+  message: "parent has no attribute 'holder'"
 - code: type-mismatch
   line: 25
-  message: "'integer' takes an integer, not 1.5"
-- code: type-mismatch
-  line: 26
-  message: "'number' takes a number, not a string"
-- code: type-mismatch
-  line: 29
-  message: "'flag' is a boolean and has no empty value"
-- code: type-mismatch
-  line: 30
   message: "'flag' takes a boolean, not a string"
 - code: type-mismatch
+  line: 26
+  message: "'integer' takes an integer, not 1.5"
+- code: type-mismatch
+  line: 27
+  message: "'number' takes a number, not a string"
+- code: type-mismatch
+  line: 30
+  message: "'flag' is a boolean and has no empty value"
+- code: type-mismatch
   line: 31
+  message: "'flag' takes a boolean, not a string"
+- code: type-mismatch
+  line: 32
   message: "'note' takes a number, not a string"
 - code: type-mismatch
-  line: 32
+  line: 33
   message: "'label' takes a string, not a number"
 - code: type-mismatch
-  line: 32
+  line: 33
   message: "'size' takes a number, not a string"
 - code: unknown-attribute
-  line: 33
+  line: 34
   message: "child has no attribute 'declared'"
 - code: type-mismatch
-  line: 34
+  line: 35
   message: "'flag' takes a boolean, not null"
 - code: unknown-attribute
-  line: 35
+  line: 36
   message: "cttl has no attribute 'parnts'; did you mean 'parents'?"
 - code: unknown-attribute
-  line: 39
+  line: 40
   message: "cttl has no attribute 'outrs'; did you mean 'outers'?"

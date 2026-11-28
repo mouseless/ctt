@@ -1,0 +1,28 @@
+@source schema {
+  type { entity: entity?; }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source {
+  type#customer { entity: { route: "customers"; } }
+  type#order { entity: { route: "orders"; } }
+  type#order-line { entity: { route: "order-lines"; } }
+
+  property[name$="Description"] { ui-description: auto; }
+  method#approve > parameter, method#cancel > parameter { ui-description: auto; }
+  type[name^="Order"] > entity { rank: 1; }
+}
+
+@source !derived {
+  type.entity([rank]) method#delete { dangerous: auto; }
+}
