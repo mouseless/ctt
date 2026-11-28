@@ -3,43 +3,7 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map Rules, the Closing: Grammar probe done (2026-11-28,
--2, -3), under the user's review; Map and target benches next.
-
-## ctt: Map Rules
-
-Map rules and the depth-first target build, on ctt: Target Schemas, as
-[target.md](lang/target.md#map-rules) and
-[transformation.md](lang/transformation.md) have them.
-
-Map rules are done with their trace, as for relations, per rule and node, and
-`inspect map` reads it, headed as [inspect.md](docs/inspect.md#the-map) shows,
-the source line gray and each attachment yellow, as a value, on a terminal.
-
-### Closing
-
-- [x] **Grammar probe:** a run per [its
-  README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku, its
-  tasks first reaching map rules and `inspect map`; its gaps proposed for this
-  item, its answer key brought up to date.
-  - [x] the agents' `language` shows no custom attribute in `@config`; Sonnet
-    guessed `--title` twice (2026-11-28, 2026-11-28-2): a sample now
-  - [x] C's danger variant never shows: its updaters take parameters, and only
-    Delete, taking none, is dangerous: the prompt names Order's Cancel
-    (2026-11-28-2)
-  - [x] no agent doc makes it plain that a locale node needs an ID, its import
-    block keying a hash of nodes by it; F's agents remark it in three runs today
-    (2026-11-28-2 Opus and Haiku, 2026-11-28-3), as on 2026-11-21-2
-- [ ] **Map and target benches:** the benches reach the target too, not only the
-  source (`run_bench.cr` runs on `SourceOnly`, an empty target): shapes with map
-  rules attaching source nodes and target rules building on them, `auto` implied
-  or written, e.g. 10,000 parents attached to `outers`; Bench run then takes
-  their rows.
-- [ ] **Bench run:** `make bench`, every bench, its row and a note in
-  [speed.md](docs/speed.md) against the last full run on its machine
-  (A-2026-11-26, B-2026-11-27-2). A-2026-11-26 read Clear at 15 ms against 8 and
-  Keyed at 23 to 24 against 18, steady over two runs while B didn't move: if
-  they still read so, trace them and improve.
+**Pick up here:** ctt: Target Rules, its Gap Leftovers and To Plan first.
 
 ## ctt: Target Rules
 
@@ -232,7 +196,7 @@ The gate probes' gaps the grammar probe doesn't wait for, settled here.
   - 16-config/904-source-id-edited: a target rule giving the attribute
     `target-id` names, `id-edited`
 
-### Closing
+### Closing (8)
 
 - [ ] **Baked coverage:** the coverage sheets' target rules go live where they
   now run, each `// waits for:` line narrowed to what still waits.
@@ -254,6 +218,12 @@ The gate probes' gaps the grammar probe doesn't wait for, settled here.
   on attachments; Bench run then takes their rows.
 - [ ] **Bench run:** `make bench`, every bench, its row and a note in
   [speed.md](docs/speed.md) against the last full run on its machine.
+- [ ] **Target profiling:** the first profile of the target build, as
+  `target_bench.cr` is new: where its 1.3 to 1.8 µs a node goes on 10,000 types
+  (A-2026-11-28), `auto` implied against target rules giving values; `perf`
+  can't record in the sandbox (`perf_event_paranoid`), so timers wrapped around
+  the steps by `previous_def` in a copy under `tool/.tmp`, or a run the user
+  starts.
 
 ## ctt: Map and Target Cases
 
