@@ -159,6 +159,12 @@ stops the run after it, so a broken schema never reads the tree. Each tree text
 is checked against the schema before the merge, so an error points at its own
 file or block.
 
+A `RefFrame` reads each text's refs as the text alone gives them, before the
+merge, with each node's ref ID worked out as if the text were the whole tree.
+Once the merged tree is built, it rewrites them to the nodes' ref IDs there,
+and the links resolve again only if a ref changed. So a placed file keeps its
+refs, and a ref to a generated ID never reaches into another file.
+
 The target loads the same way as the source. Where the two trees differ, a
 `TreeName` decides, its `Source` and `Target` each answering, and each tree and
 node holds its `TreeName`; the rest asks it instead of branching on the tree.
@@ -234,7 +240,9 @@ rule, order, value and action. Other runs record nothing.
 
 Write turns a result into what is shown or saved, and touches nothing itself.
 The export tree is the tree as the run left it, a hash of child nodes turned
-back into an object keyed by ID.
+back into an object keyed by ID. Its generated IDs are worked out again from
+the nodes' places in it, not taken from the run, so an export reads back the
+same after a removal shifted a node.
 
 Inspect's answers keep data and text apart: an explainer answers as records,
 which one class renders as text and another as JSON, so both carry the same

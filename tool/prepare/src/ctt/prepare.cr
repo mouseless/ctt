@@ -42,6 +42,7 @@ module Ctt
       )
       program = compiler.compile
       program.warnings[0, 0] = @load_warnings
+      @settings.check_ids(source_schema, target_schema)
       @project.timings[Project::STAGE_PARSE] = @bundle.parse_time
       @project.timings[Project::STAGE_PREPARE] = Time.instant - @started - @bundle.parse_time
       Errors.fail(@settings.errors + compiler.errors, program.warnings)

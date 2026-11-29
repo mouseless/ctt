@@ -5,8 +5,18 @@ expected:
     - id: Given
     - flag: true
     - flag: false
+    - flag: true
+    - flag: false
+    keyed:
+      x5b9ace7da311866a:
+        flag: true
   target:
     outers:
     - id: Given
     - flag: true
     - flag: false
+    - flag: true
+    - flag: false
+    keyed:
+      x5b9ace7da311866a:
+        flag: true

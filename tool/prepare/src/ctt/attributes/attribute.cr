@@ -41,6 +41,18 @@ module Ctt::Attributes
       end
     end
 
+    def shown_held : String
+      held, _ = shown_value || return shown_child_nodes
+
+      held
+    end
+
+    private def shown_child_nodes : String
+      return "a child node" if collection.single?
+
+      "a #{collection.hash? ? "hash" : "list"} of child nodes"
+    end
+
     def holds_values? : Bool
       attribute_type.data_type? || attribute_type.mark?
     end

@@ -6,5 +6,5 @@ expected:
       code: second
   target:
     outers:
-    - code: Merged
+    - routeCode: Merged
       name: Second

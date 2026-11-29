@@ -403,17 +403,129 @@ Proposed, not settled: refs and relations take a single `*`, never nested, an
 A rule writes a nested collection by commas, one more per level, counting from
 the innermost, `,` splitting its items or entries, `,,` the level holding it,
 and so on; a space only joins a key to its value, one key per hash level. One
-level stays as today, `aliases: "a", "b";`, `texts: "k" "v", "k2" "v2";`:
+level stays as today, `aliases: "a", "b";`, `texts: "k" "v", "k2" "v2";`.
 
-<!-- TODO consider new line per item instead of repeating ,, -->
+Beside the commas, a readable form, opened by a `-` ending the line after the
+attribute's name, the only place where lines and indentation count: the outer
+level an item per line, a key heading the lines it holds, indented one more, a
+`-` heading those of an item with no key, and the `;` on its own line under the
+attribute's name ending it.
+
+The parser reads its depth from each line's first token, as every token knows
+its column; a `-` before a line break, a negative sign or a name's joint
+nowhere else, becomes a token of its own.
+
+Each sample in the comma form, on one line and then over lines as any value
+may be, and in the readable form:
 
 ```css
-locale { rows: "a", "b",, "c"; }                         /* string**: [["a", "b"], ["c"]] */
-locale { cube: "a",, "b",,, "c"; }                       /* string***: [[["a"], ["b"]], [["c"]]] */
-locale { pages: "k1" "v1", "k2" "v2",, "k3" "v3"; }      /* string#*: [{ "k1": "v1", "k2": "v2" }, { "k3": "v3" }] */
-locale { groups: "a" "x", "y",, "b" "z"; }               /* string*#: { "a": ["x", "y"], "b": ["z"] } */
-locale { nested: "a" "b" "x", "c" "y",, "d" "e" "z"; }   /* string##: { "a": { "b": "x", "c": "y" }, "d": { "e": "z" } } */
+/* string**: [["a", "b"], ["c"]] */
+locale { rows: "a", "b",, "c"; }
+locale {
+  rows:
+    "a", "b",,
+    "c";
+}
+locale {
+  rows: -
+    "a", "b"
+    "c"
+  ;
+}
+
+/* string#*: [{ "k1": "v1", "k2": "v2" }, { "k3": "v3" }] */
+locale { pages: "k1" "v1", "k2" "v2",, "k3" "v3"; }
+locale {
+  pages:
+    "k1" "v1", "k2" "v2",,
+    "k3" "v3";
+}
+locale {
+  pages: -
+    "k1" "v1", "k2" "v2"
+    "k3" "v3"
+  ;
+}
+
+/* string*#: { "a": ["x", "y"], "b": ["z"] } */
+locale { groups: "a" "x", "y",, "b" "z"; }
+locale {
+  groups:
+    "a" "x", "y",,
+    "b" "z";
+}
+locale {
+  groups: -
+    "a" "x", "y"
+    "b" "z"
+  ;
+}
+
+/* string##: { "a": { "b": "x", "c": "y" }, "d": { "e": "z" } } */
+locale { nested: "a" "b" "x", "c" "y",, "d" "e" "z"; }
+locale {
+  nested:
+    "a"
+      "b" "x",
+      "c" "y",,
+    "d"
+      "e" "z";
+}
+locale {
+  nested: -
+    "a"
+      "b" "x"
+      "c" "y"
+    "d"
+      "e" "z"
+  ;
+}
+
+/* string***: [[["a", "b"], ["c"]], [["d"], ["e", "f"]]] */
+locale { cube: "a", "b",, "c",,, "d",, "e", "f"; }
+locale {
+  cube:
+    "a", "b",,
+    "c",,,
+
+    "d",,
+    "e", "f";
+}
+locale {
+  cube: -
+    -
+      "a", "b"
+      "c"
+    -
+      "d"
+      "e", "f"
+  ;
+}
 ```
+
+`empty` stands as an item where a nested collection holds an empty one, the one
+thing commas alone can't write:
+
+```css
+/* string**: [["a"], [], ["c"]] */
+locale { rows: "a",, empty,, "c"; }
+locale {
+  rows:
+    "a",,
+    empty,,
+    "c";
+}
+locale {
+  rows: -
+    "a"
+    empty
+    "c"
+  ;
+}
+```
+
+To settle: a tab inside the readable form, one column or refused; and the
+error a line indented between two levels gets.
 
 A call's arguments split the same way, and a call applies at the level where it
 stands: an entry's value can be one, working on what that key holds, and

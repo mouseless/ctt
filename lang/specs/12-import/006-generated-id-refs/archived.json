@@ -1,0 +1,18 @@
+{
+  "classes": [
+    {
+      "id": "Invoice",
+      "tags": [
+        { "text": "c", "id": "xc323051c003d56fb" }
+      ],
+      "pick": "Invoice/xc323051c003d56fb",
+      "link": "Order"
+    },
+    {
+      "id": "Refund",
+      "tags": [],
+      "pick": "Order/xda55627ea8f877b7",
+      "link": "Invoice"
+    }
+  ]
+}

@@ -139,6 +139,10 @@ A tree export with a path writes the whole tree to that file:
 @export target tree "pages.json";
 ```
 
+Its generated IDs come from the nodes' places in the file, not in the run
+([Tree](tree.md#generated-id)), so the refs it writes find their nodes when it's
+read back.
+
 With rules, each rule writes every node it matches, with everything below it. On
 the target, its selectors read each node's
 [attached source](tree.md#target-tree), as map and target rules do, and its

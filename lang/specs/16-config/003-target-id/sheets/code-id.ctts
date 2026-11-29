@@ -1,3 +1,3 @@
 @config {
-  target-id: "code";
+  target-id: "routeCode";   /* the key, as the tree writes it */
 }

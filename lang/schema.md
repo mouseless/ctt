@@ -117,6 +117,15 @@ above. It then belongs to that type, and rules always name it after both, e.g.
 `data-table--column`, never `column` alone: a name means the same node type
 wherever it's written, and another type's `column` is a different one.
 
+So a block may name it so at the top level too, adding to it as writing it
+inside does, a file's `DataTable/$defs/Column` included:
+
+```css
+@target schema {
+  data-table--column { width: number?; }   /* as data-table { column { width: number?; } } */
+}
+```
+
 Attributes at a block's top level belong to the root, as `pages` does in the
 `@target` schema at the top. `cttl { ... }` there is a
 [syntax error](errors.md#syntax-error), not the root's block; a node type of the

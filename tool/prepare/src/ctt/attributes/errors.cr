@@ -3,6 +3,10 @@ require "../diagnostics/errors"
 module Ctt::Attributes
   include ErrorMacros
 
+  sheet_error AmbiguousNameError, name : String, node_type : String, keys : Array(String),
+    message: "'#{name}' names two keys of #{node_type}; escape one in backticks: " \
+             "#{keys.map { |key| "`#{key}`" }.join(" or ")}"
+
   located_error TypeMismatchError, attribute : String?, types : Array(String), given : String,
     message: "#{TypeMismatchError.holder(attribute)} takes #{TypeMismatchError.named(types)}, not #{given}" do
     HASH_ENTRIES = "hash entries"

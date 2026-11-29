@@ -1,4 +1,4 @@
-/* CASE: Selectors escape a dot in an ID; ref IDs don't. */
+/* CASE: Selectors escape an ID's dot; ref IDs backtick a part. */
 
 @import source schema "../../source.schema.json";
 @import target schema "./target.schema.json";
@@ -12,7 +12,8 @@
       ]
     },
     { "id": "Back\\Slash" },
-    { "id": "With/Slash" }
+    { "id": "With/Slash" },
+    { "id": "Tick`ed" }
   ]
 }
 
@@ -25,7 +26,8 @@
       ]
     },
     { "id": "Back\\Slash" },
-    { "id": "With/Slash" }
+    { "id": "With/Slash" },
+    { "id": "Tick`ed" }
   ]
 }
 

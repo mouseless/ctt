@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    classes:
+    - id: Order
+      tags:
+      - text: b
+        id: xda55627ea8f877b7
+      pick: Order/xda55627ea8f877b7

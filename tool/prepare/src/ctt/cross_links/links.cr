@@ -21,8 +21,8 @@ module Ctt::CrossLinks
           attribute_key = attribute.key
           value = node.json[attribute_key]? || next
           ids = value.as_a?.try(&.compact_map(&.as_s?)) || [value.as_s? || next]
-          ids.each { |id| dangling << DanglingReference.new(node, attribute, id) unless by_id.has_key?(id) }
-          targets = ids.compact_map { |id| by_id[id]? }.uniq
+          ids.each { |id| dangling << DanglingReference.new(node, attribute, id) unless named(by_id, id) }
+          targets = ids.compact_map { |id| named(by_id, id) }.uniq
           targets.each do |target|
             wrong << WrongReference.new(node, attribute, target) unless target.node_type.name == pointed
           end
@@ -38,6 +38,10 @@ module Ctt::CrossLinks
       end
 
       {wrong, dangling}
+    end
+
+    private def self.named(by_id : Hash(String, Trees::Node), ref_id : String) : Trees::Node?
+      Trees::Id.canonical(ref_id).try { |canonical| by_id[canonical]? }
     end
 
     getter references = {} of Int32 => Array(Trees::Node)

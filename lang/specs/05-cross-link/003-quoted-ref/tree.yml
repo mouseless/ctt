@@ -7,6 +7,9 @@ expected:
     - id: ToDotted
       pointer: Dotted.Name
       toDotted: true
+    - id: ToQuotedDotted
+      pointer: Dotted.Name
+      toDotted: true
     - id: ToSlashed
       pointer: '`parents/[id]`'
       toSlashed: true
@@ -15,12 +18,25 @@ expected:
     - id: ToTicked
       pointer: '`a/b``c`'
       toTicked: true
+    - id: Tick`ed
+    - id: ToQuotedTick
+      pointer: '`Tick``ed`'
+      toTicked: true
+    - id: ToBareTick
+    - id: ByRule
+      pointer: '`Tick``ed`'
+      toTicked: true
   target:
     built:
     - {}
     - {}
-    - toDottedBy: [{}, {}, {}, {}, {}, {}, {}]
-    - toSlashedBy: [{}, {}, {}, {}, {}, {}, {}]
+    - toDottedBy: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}]
+    - toDottedBy: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}]
+    - toSlashedBy: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}]
+    - {}
+    - {}
+    - {}
+    - {}
     - {}
     - {}
     - {}

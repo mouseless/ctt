@@ -1,0 +1,7 @@
+expected:
+- code: ambiguous-name
+  line: 24
+  message: "'api-url' names two keys of parent; escape one in backticks: `apiUrl` or `apiURL`"
+- code: ambiguous-name
+  line: 28
+  message: "'api-url' names two keys of outer; escape one in backticks: `apiUrl` or `apiURL`"

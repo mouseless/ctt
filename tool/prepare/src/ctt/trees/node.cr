@@ -46,27 +46,24 @@ module Ctt::Trees
       end
     end
 
-    private def free_id(place : String) : Id
-      generated = Id.generate(place)
-      again = 0
-      while owner.try(&.children_keyed(generated.text.naming.id).any?(&.given_id.presence))
-        again += 1
-        generated = Id.generate("#{place}/#{again}")
-      end
+    def free_id(place : String) : Id
+      Id.free(place) { |generated| given_by_sibling?(generated) }
+    end
 
-      generated
+    private def given_by_sibling?(generated : Id) : Bool
+      owner.try(&.children_keyed(generated.text.naming.id).any?(&.given_id.presence)) || false
     end
 
     def ref_id : String
       return "" if root?
 
-      joined(owner.try(&.ref_id), id.quoted)
+      Id.joined(owner.try(&.ref_id), id.quoted)
     end
 
     def shown_ref_id : String
       return "" if root?
 
-      joined(owner.try(&.shown_ref_id), shown_id)
+      Id.joined(owner.try(&.shown_ref_id), shown_id)
     end
 
     def shown_id : String
@@ -84,10 +81,6 @@ module Ctt::Trees
 
     def children_keyed(key : Int32) : Array(Node)
       (@children_by_key ||= children.group_by(&.given_id_key))[key]? || [] of Node
-    end
-
-    private def joined(owner_id : String?, own : String) : String
-      owner_id.presence ? "#{owner_id}#{Id::SEPARATOR}#{own}" : own
     end
 
     def links : CrossLinks::Links

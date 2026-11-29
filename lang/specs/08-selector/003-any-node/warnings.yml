@@ -1,13 +1,16 @@
 expected:
 - code: extension-selector
-  line: 73
+  line: 76
   message: "'rank' is a number on valued; '[rank]' tests its value"
 - code: selector-on-value
-  line: 74
+  line: 77
   message: "'item' is a string on valued, not a node; selectors after it test nothing"
+- code: nothing-to-cross
+  line: 78
+  message: "'->' crosses a ref, a relation or the parent; 'crossed' is a number on valued"
 - code: extension-selector
-  line: 79
+  line: 83
   message: "'rank' is a number on valued; '[rank]' tests its value"
 - code: selector-on-value
-  line: 80
+  line: 84
   message: "'item' is a string on valued, not a node; selectors after it test nothing"

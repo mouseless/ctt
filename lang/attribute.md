@@ -85,6 +85,10 @@ rule writes a key in kebab case, found as [names](selector.md) are: the key in
 kebab case. A block's `ui-data` is the key `uiData`, as a file writes it, so the
 two merge.
 
+Two keys of one kebab case, `apiUrl` and `apiURL`, make the name
+[ambiguous](errors.md#ambiguous-name): backticks write one exactly,
+`` `apiURL` ``.
+
 ## Optional
 
 Without a multiplier, an attribute is required: it needs a value by the end of
@@ -205,6 +209,16 @@ badge {
 [type mismatch](errors.md#type-mismatch). In a schema file, a property with no
 `type`, `{}`, is `json` too, a `null` among a property's types makes it
 optional, as `?` does, and other types, `["string", "number"]`, are a union.
+
+A `type` naming no type, `"strng"`, and a `$ref` to no `$def` are
+[unknown](errors.md#unknown-name), as in a block, and an array with no `items`
+is a list of `json`:
+
+```text
+"typo": { "type": "strng" },              /* unknown-name: did you mean string? */
+"lost": { "$ref": "#/$defs/Missing" },    /* unknown-name: no Missing */
+"bare": { "type": "array" }               /* json* */
+```
 
 ### Example
 

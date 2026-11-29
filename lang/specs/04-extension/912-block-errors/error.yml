@@ -1,31 +1,36 @@
 expected:
 - code: required-missing
   file: main.ctts
-  line: 21
+  line: 22
   severity: error
   message: "built 'Parent/xbb59b4' is missing 'required', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 21
+  line: 22
   severity: error
   message: "built 'Parent/x95f19b' is missing 'required', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 21
+  line: 22
   severity: error
   message: "built 'Parent/x2fd8b8' is missing 'required', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 22
+  line: 23
   severity: error
   message: "defaulted 'Parent/xeccb5c' is missing 'value', but the schema requires it"
 - code: too-many-values
   file: main.ctts
-  line: 36
+  line: 37
   severity: error
   message: "'single' takes one value, not 2, on parent 'Parent'"
 - code: duplicate-id
   file: main.ctts
-  line: 39
+  line: 40
   severity: error
   message: "'children' can't hold 'main', which 'held' holds"
+- code: duplicate-id
+  file: main.ctts
+  line: 41
+  severity: error
+  message: "'children' can't hold 'xbeba0ae1a4652148', which 'listed' holds"

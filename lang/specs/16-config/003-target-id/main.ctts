@@ -1,4 +1,4 @@
-/* CASE: `target-id` names the attribute holding a target node's ID. */
+/* CASE: `target-id` names a target node's ID attribute, key form too. */
 
 @config {
   target-id: "name";   /* the sheet required below overrides it */
@@ -19,7 +19,7 @@
   outers: outer*;
 
   outer {
-    code: string;
+    route-code: string;
     name: string;
   }
 }
@@ -38,12 +38,12 @@
 
 @target tree {
   "outers": [
-    { "code": "Merged", "name": "First" }
+    { "routeCode": "Merged", "name": "First" }
   ]
 }
 
 @target tree {
   "outers": [
-    { "code": "Merged", "name": "Second" }
+    { "routeCode": "Merged", "name": "Second" }
   ]
 }

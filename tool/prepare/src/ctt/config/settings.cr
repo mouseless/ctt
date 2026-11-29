@@ -14,6 +14,8 @@ module Ctt::Config
     DEFAULT_OUT_DIR   = ".ctt"
 
     @appliers : Hash(String, Proc(Syntax::Setting, Path, Nil))
+    @source_setting : Syntax::Setting? = nil
+    @target_setting : Syntax::Setting? = nil
 
     getter source_id = DEFAULT_SOURCE_ID
     getter target_id = DEFAULT_TARGET_ID
@@ -28,6 +30,24 @@ module Ctt::Config
       }
 
       settings.each { |setting, folder| checking { apply(setting, folder) } }
+    end
+
+    def check_ids(source : Schemas::Schema, target : Schemas::Schema) : Nil
+      check_id(@source_setting, source, Trees::TreeName::Source.new, DEFAULT_SOURCE_ID)
+      check_id(@target_setting, target, Trees::TreeName::Target.new, DEFAULT_TARGET_ID)
+    end
+
+    private def check_id(
+      setting : Syntax::Setting?,
+      schema : Schemas::Schema,
+      tree : Trees::TreeName,
+      default : String,
+    ) : Nil
+      value = setting.try(&.value) || return
+      name = value.text
+      return if name == default || schema.node_types_and_root.any?(&.attribute_key(name))
+
+      checking { raise Selectors::AnyNodeTypeAttributeError.new(value.position, name, schema.attribute_names, tree) }
     end
 
     private def apply(setting : Syntax::Setting, folder : Path) : Nil
@@ -47,10 +67,12 @@ module Ctt::Config
 
     private def apply_source_id(setting : Syntax::Setting) : Nil
       @source_id = setting.value.text
+      @source_setting = setting
     end
 
     private def apply_target_id(setting : Syntax::Setting) : Nil
       @target_id = setting.value.text
+      @target_setting = setting
     end
 
     private def apply_out_dir(setting : Syntax::Setting, folder : Path) : Nil

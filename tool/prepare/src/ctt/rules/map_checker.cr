@@ -45,6 +45,7 @@ module Ctt::Rules
 
     private def attribute_on(node_type : Schemas::NodeType?) : Attributes::Attribute?
       node_type = node_type || return nil
+      node_type.check_name(declaration.property, declaration.position)
 
       node_type.attribute_named(declaration.property) || raise Attributes::UnknownAttributeError.new(
         declaration.position,

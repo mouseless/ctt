@@ -6,8 +6,8 @@ module Ctt::Parsing
 
     UNBUILT_COMBINATORS = {TokenKind::Tilde}
     COMBINATORS         = {
-      TokenKind::Greater => Syntax::Child.new.as(Syntax::Combinator),
-      TokenKind::Arrow   => Syntax::Cross.new.as(Syntax::Combinator),
+      TokenKind::Greater => ->(_position : Position) { Syntax::Child.new.as(Syntax::Combinator) },
+      TokenKind::Arrow   => ->(position : Position) { Syntax::Cross.new(position).as(Syntax::Combinator) },
     }
 
     @custom_places = false
@@ -28,8 +28,12 @@ module Ctt::Parsing
         end
 
         if combinator = COMBINATORS[current.kind]?
+          if current.kind.arrow? && compounds.last.pseudo_node.nil?
+            recovery.keeping { raise ExpectedPseudoNodeError.new(current.position) }
+          end
+
           cursor.advance
-          compounds << parse_compound_selector(combinator)
+          compounds << parse_compound_selector(combinator.call(current.position))
         elsif current.spaced && compound_start?
           compounds << parse_compound_selector(Syntax::Descendant.new)
         else

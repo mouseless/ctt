@@ -1,0 +1,32 @@
+/* CASE: Placed files' refs follow their nodes; generated ones stay inside. */
+
+@source schema {
+  classes: class*;
+  archive: archive?;
+
+  archive { classes: class*; }
+
+  class {
+    id: string;
+    tags: tag*;
+    pick: ref(tag)?;
+    link: ref(class)?;
+  }
+
+  tag { text: string?; }
+}
+
+@source tree {
+  "classes": [
+    {
+      "id": "Order",
+      "tags": [
+        { "text": "a" }
+      ]
+    }
+  ]
+}
+
+@import source tree "./archived.json" {   /* written by an export of its own */
+  archive: content();
+}

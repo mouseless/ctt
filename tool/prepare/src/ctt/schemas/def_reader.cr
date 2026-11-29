@@ -1,5 +1,7 @@
 module Ctt::Schemas
   class DefReader
+    KNOWN_TYPES = Schema::TYPE_PRIMITIVES + [Schema::TYPE_NULL, Schema::TYPE_LIST, Schema::TYPE_HASH]
+
     @attributes = {} of String => Attributes::Attribute
     @id_types : Array(String)? = nil
 
@@ -40,6 +42,7 @@ module Ctt::Schemas
       )
       attribute = mark(attribute, property)
       unbuilt(attribute_key, property).try { |type| @errors << UnbuiltTypeError.new(@file, type) }
+      check_named(property)
       attribute = reference(attribute, property)
 
       item = entry(property)
@@ -217,12 +220,30 @@ module Ctt::Schemas
 
       name = attribute_key.naming.kebab
       return "#{name}: {}" if property.as_h?.try(&.empty?)
+      untyped_list = property[Schema::KEY_TYPE]?.try(&.as_s?) == Schema::TYPE_LIST && !property[Schema::KEY_ITEMS]?
+      return "#{name}: json*" if untyped_list && !mark_def?(property)
       return "#{name}: #{Schema::KEY_ENUM}" if property[Schema::KEY_ENUM]?
       return "#{name}: #{Schema::KEY_ANY_OF}" if property[Schema::KEY_ANY_OF]?
       return "#{name}: #{Schema::KEY_ANY_KEY}" if property[Schema::KEY_ANY_KEY]? && !hash_entry(property)
 
       types = property[Schema::KEY_TYPE]?.try(&.as_a?).try { |list| list.compact_map(&.as_s?) - [Schema::TYPE_NULL] }
       "#{name}: #{types.join(" | ")}" if types && types.size > 1
+    end
+
+    private def check_named(property : JSON::Any) : Nil
+      [property, entry(property)].compact.each do |shape|
+        (types(shape[Schema::KEY_TYPE]?) || [] of String).each do |type|
+          next if KNOWN_TYPES.includes?(type)
+
+          @errors << UnknownFileTypeError.new(@file, type, KNOWN_TYPES)
+        end
+
+        ref = shape[Schema::KEY_REF]?.try(&.as_s?) || next
+        name = local_name(shape) || next
+        next if !ref.starts_with?(Schema::REF_LOCAL) || name.starts_with?('$') || @names.includes?(name)
+
+        @errors << UnknownRefNodeTypeError.new(@file, name.naming.kebab, @names.map(&.naming.kebab))
+      end
     end
 
     private def properties : Hash(String, JSON::Any)

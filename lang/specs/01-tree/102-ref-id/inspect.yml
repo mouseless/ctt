@@ -16,6 +16,11 @@
   - nodes:
     - node: Dotted.Name/Child
       names: []
+- command: cttt inspect source '`Dotted.Name`/Child' --id
+  expected:
+  - nodes:
+    - node: Dotted.Name/Child
+      names: []
 - command: cttt inspect source 'Back\Slash' --id
   expected:
   - nodes:
@@ -26,6 +31,14 @@
   - nodes:
     - node: '`With/Slash`'
       names: []
+- command: cttt inspect source '`Tick``ed`' --id
+  expected:
+  - nodes:
+    - node: '`Tick``ed`'
+      names: []
+- command: cttt inspect source 'Tick`ed' --id
+  expected:
+  - nodes: []
 - command: cttt inspect map 'outer'
   expected:
   - nodes:

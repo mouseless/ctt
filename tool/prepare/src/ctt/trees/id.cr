@@ -5,8 +5,9 @@ module Ctt::Trees
     HASH_MIX_1  = 0xff51afd7ed558ccd_u64
     HASH_MIX_2  = 0xc4ceb9fe1a85ec53_u64
 
-    SEPARATOR = '/'
-    QUOTE     = '`'
+    SEPARATOR   = '/'
+    QUOTE       = '`'
+    QUOTE_TWICE = "``"
 
     def self.generate(place : String) : Id
       new(GENERATED_PREFIX + digest(place).to_s(16).rjust(GENERATED_DIGITS, '0'), generated: true)
@@ -19,6 +20,60 @@ module Ctt::Trees
       hash = (hash ^ (hash >> 33)) &* HASH_MIX_2
 
       hash ^ (hash >> 33)
+    end
+
+    def self.free(place : String, & : Id -> Bool) : Id
+      generated = generate(place)
+      again = 0
+      while yield generated
+        again += 1
+        generated = generate("#{place}/#{again}")
+      end
+
+      generated
+    end
+
+    def self.joined(owner : String?, own : String) : String
+      owner.presence ? "#{owner}#{SEPARATOR}#{own}" : own
+    end
+
+    def self.generated?(text : String) : Bool
+      text.size == GENERATED_PREFIX.size + GENERATED_DIGITS && text.matches?(GENERATED_PATTERN)
+    end
+
+    def self.quoted?(written : String) : Bool
+      written.size > 1 && written.starts_with?(QUOTE) && written.ends_with?(QUOTE)
+    end
+
+    def self.unquoted(written : String) : String?
+      unless quoted?(written)
+        return written.includes?(QUOTE) ? nil : written
+      end
+
+      inside = written[1...-1]
+      return if inside.gsub(QUOTE_TWICE, "").includes?(QUOTE)
+
+      inside.gsub(QUOTE_TWICE, QUOTE)
+    end
+
+    def self.parts(ref_id : String) : Array(String)
+      found = [] of String
+      start = 0
+      quoted = false
+      ref_id.each_char_with_index do |char, index|
+        if char == QUOTE
+          quoted = !quoted
+        elsif char == SEPARATOR && !quoted
+          found << ref_id[start...index]
+          start = index + 1
+        end
+      end
+
+      found << ref_id[start..]
+    end
+
+    def self.canonical(ref_id : String) : String?
+      parts(ref_id).map { |part| new(unquoted(part) || return).quoted }.join(SEPARATOR)
     end
 
     def self.shortest(ids : Array(Id)) : Hash(String, String)
@@ -51,7 +106,9 @@ module Ctt::Trees
     end
 
     def quoted : String
-      text.includes?(SEPARATOR) ? "#{QUOTE}#{text.gsub(QUOTE, "#{QUOTE}#{QUOTE}")}#{QUOTE}" : text
+      return text unless text.includes?(SEPARATOR) || text.includes?(QUOTE)
+
+      "#{QUOTE}#{text.gsub(QUOTE, QUOTE_TWICE)}#{QUOTE}"
     end
 
     def to_s(io : IO) : Nil

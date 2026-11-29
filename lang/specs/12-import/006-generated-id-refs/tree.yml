@@ -1,0 +1,18 @@
+match: exact
+expected:
+  source:
+    classes:
+    - id: Order
+      tags:
+      - text: a
+    archive:
+      classes:
+      - id: Invoice
+        tags:
+        - text: c
+          id: x1871de6007b3586c
+        pick: xe1c0ab4ecd1e1607/Invoice/x1871de6007b3586c
+        link: Order
+      - id: Refund
+        tags: []
+        link: xe1c0ab4ecd1e1607/Invoice

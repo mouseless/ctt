@@ -101,5 +101,9 @@ module Ctt::Trees
       @nodes.each_with_index { |node, index| node.index = index }
       @wrong_references, @dangling_references = CrossLinks::Links.resolve(@nodes)
     end
+
+    def relink : Nil
+      @wrong_references, @dangling_references = CrossLinks::Links.resolve(@nodes)
+    end
   end
 end

@@ -1,9 +1,10 @@
 module Ctt::Trees
   struct Id
     def written?(written : String) : Bool
-      return written == quoted unless generated?
+      plain = Id.unquoted(written) || return false
+      return plain == text if !generated? || Id.quoted?(written)
 
-      written.size >= GENERATED_PREFIX.size + GENERATED_SHOWN && text.starts_with?(written)
+      plain.size >= GENERATED_PREFIX.size + GENERATED_SHOWN && text.starts_with?(plain)
     end
   end
 end

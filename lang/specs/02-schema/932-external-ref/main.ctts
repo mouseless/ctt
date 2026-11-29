@@ -1,4 +1,4 @@
-/* CASE: A file's outside `$ref` fails, with the blocks' errors. */
+/* CASE: A file's outside or missing `$ref`, or unknown type, fails. */
 
 @import source schema "./source.schema.json";
 @import target schema "./target.schema.json";

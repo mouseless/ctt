@@ -4,3 +4,8 @@ expected:
   line: 26
   severity: warning
   message: "'pointer' names no node, 'parents/[id]', so it's dropped"
+- code: dangling-ref
+  file: main.ctts
+  line: 26
+  severity: warning
+  message: "'pointer' names no node, 'Tick`ed', so it's dropped"

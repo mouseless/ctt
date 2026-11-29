@@ -33,12 +33,19 @@ module Ctt::Imports
 
       errors = [] of Error
       read = [] of {JsonText, JSON::Any}
+      frames = [] of RefFrame
       trees.each do |input, folder|
         placement = input.placement
         next if placement && Diagnostics::Collecting.collect(errors) { check_wildcards(input, placement) }.nil?
 
         (Diagnostics::Collecting.collect(errors) { texts(input, folder) } || [] of JsonText).each do |text|
           json = Diagnostics::Collecting.collect(errors) { text.parse } || next
+          content = json.as_h?
+          framed = placement ? content_type(placement, schema.root, schema) : schema.root
+          if content && framed
+            frames << RefFrame.new(text, content, framed, schema, placed: !placement.nil?)
+          end
+
           if placement
             keyless = [] of Trees::TreeIdCheck::Keyless
             json = JSON::Any.new(placed(placement, json, text.captures, schema.root, schema, keyless))
@@ -66,10 +73,21 @@ module Ctt::Imports
       rescue error : ArgumentError
         raise Diagnostics::TreeError.new(first.to_s, error.message.to_s)
       end
+      relink(tree, frames) if frames.any?(&.refs?)
       Errors.fail(wrong_references(tree, read.first[0]))
       @warnings.concat(dangling_references(tree, read.first[0]))
 
       tree
+    end
+
+    private def relink(tree : Trees::Tree, frames : Array(RefFrame)) : Nil
+      by_object = tree.nodes.index_by(&.json.object_id)
+      by_ref_id = tree.nodes.index_by(&.ref_id)
+      rewrites = frames.flat_map(&.rewrites(by_object, by_ref_id, @warnings))
+      return if rewrites.all? { |rewrite| rewrite[:kept] == rewrite[:ref][:values] }
+
+      rewrites.each { |rewrite| RefFrame.write(rewrite) }
+      tree.relink
     end
 
     private def dangling_references(tree : Trees::Tree, text : JsonText) : Array(Diagnostics::Diagnostic)
@@ -91,6 +109,23 @@ module Ctt::Imports
         name = wrong.attribute.key.naming.kebab
         pointed = wrong.attribute.node_type.not_nil!.naming.kebab
         CrossLinks::WrongNodeTypeError.new(at, name, pointed, wrong.target).as(Error)
+      end
+    end
+
+    private def content_type(
+      placement : Syntax::Placement,
+      node_type : Schemas::NodeType,
+      schema : Schemas::Schema,
+    ) : Schemas::NodeType?
+      placement.places.each do |place|
+        next if place.match
+
+        attribute = node_type.attribute_named(place.name) || next
+        held = schema.node_type(attribute) if attribute.attribute_type.node_type?
+        next unless held
+
+        inner = place.placement
+        return inner ? content_type(inner, held, schema) : held
       end
     end
 

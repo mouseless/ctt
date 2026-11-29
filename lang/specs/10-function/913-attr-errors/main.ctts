@@ -10,6 +10,8 @@
     texts: string#;
     codes: number*;
     pointed: ref(child)?;
+    `apiUrl`: string?;
+    `apiURL`: string?;
   }
 
   child { copy: string?; }
@@ -32,4 +34,5 @@
   parent { texts: attr(name, child) "v"; }   /* a node type as a key */
   parent { texts: "k" attr(name, child); }   /* and as a value */
   parent { texts: attr(children); }         /* nodes where entries go */
+  parent { copy: attr(api-url); }           /* apiUrl or apiURL */
 }

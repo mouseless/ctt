@@ -44,6 +44,7 @@ module Ctt::Attributes
         end
       end
 
+      node_type.check_name(declaration.property, declaration.position)
       attribute = node_type.attribute_named(declaration.property) || raise UnknownAttributeError.new(
         declaration.position,
         node_type.keyword,

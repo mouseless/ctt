@@ -423,6 +423,17 @@ starting at a node reaches what its parent holds:
 property::type -> type > ui-route   /* the ui-route of the property's type */
 ```
 
+`->` crosses the attribute `::x` names right before it, a ref, a relation or
+the parent; with no `::x`, it's a [syntax error](errors.md#syntax-error), and on
+another attribute it has [nothing to cross](errors.md#nothing-to-cross):
+
+```css
+parent::pointer -> parent   /* pointer: a ref */
+child::parent -> parent     /* the child's parent */
+parent#a -> parent          /* syntax-error: no ::x to cross */
+parent::box -> box          /* nothing-to-cross: box is a child node */
+```
+
 ## Pseudo-nodes
 
 ```text
@@ -532,6 +543,11 @@ page-title::actions(:only-child)   /* the only attachment */
 ```
 
 A list's positions are the one part of the target a selector counts.
+
+A target selector names the target's node type, not its source's, so
+[`.x` on a value](errors.md#extension-selector) and
+[selectors after one](errors.md#selector-on-value), `[x#y]`, warn per source
+type, as in a compound naming no type.
 
 `:is()`, `:not()` and `:has()` read the source too, so
 `button:is(class.entity *)` holds when the button's source sits under an entity

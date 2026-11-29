@@ -122,19 +122,39 @@ module Ctt::Selectors
       end
     end
 
-    def check_selector(selector : Syntax::Selector) : Nil
+    def check_selector(selector : Syntax::Selector, scope : Schemas::NodeType? = nil) : Nil
       selector.compounds.each_with_index do |compound, at|
         check_node_types(compound.simple_selectors)
         check_attributes(compound)
         check_step(selector, at)
+        check_cross(selector, at, scope)
+      end
+    end
+
+    private def check_cross(selector : Syntax::Selector, at : Int32, scope : Schemas::NodeType?) : Nil
+      cross = selector.compounds[at].combinator.as?(Syntax::Cross) || return
+      owner_compound = selector.compounds[at - 1]
+      part = owner_compound.pseudo_node || return
+      own_attribute = at == 1 && part.position == owner_compound.position
+      named = own_attribute && scope ? scope : node_type_of(selector, at - 1)
+      @schema.node_types_for(named).each do |owner|
+        attribute = owner.attribute_named(part.name) || next
+        next if attribute.attribute_type.ref?
+
+        on = named ? "" : " on #{owner.keyword}"
+        error = NothingToCrossError.new(cross.position, part.name, attribute.shown_held + on)
+        raise error if named
+
+        warn(error)
       end
     end
 
     private def check_step(selector : Syntax::Selector, at : Int32) : Nil
       part = selector.compounds[at].pseudo_node || return
       node_type = node_type_of(selector, at)
-      return if @schema.node_types_for(node_type).any? { |candidate| step?(@schema, candidate, part.name) }
       at_name = after(part.position, PSEUDO_NODE_MARKER.size)
+      node_type.try(&.check_name(part.name, at_name))
+      return if @schema.node_types_for(node_type).any? { |candidate| step?(@schema, candidate, part.name) }
       raise AnyNodeTypeAttributeError.new(at_name, part.name, @schema.attribute_names) unless node_type
 
       raise Attributes::UnknownAttributeError.new(at_name, node_type.keyword, part.name, node_type.attribute_names)
@@ -165,11 +185,14 @@ module Ctt::Selectors
     private def warn_on_values(schema : Schemas::Schema, simple_selectors : Array(Selectors::SimpleSelector)) : Nil
       simple_selectors.each do |simple_selector|
         schema.node_types.each_value do |node_type|
-          error = value_error(node_type, simple_selector, " on #{node_type.keyword}") || next
-          warning = error.diagnostic.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_WARNING)
-          @warnings << warning unless @warnings.includes?(warning)
+          warn(value_error(node_type, simple_selector, " on #{node_type.keyword}") || next)
         end
       end
+    end
+
+    private def warn(error : Diagnostics::SheetError) : Nil
+      warning = error.diagnostic.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_WARNING)
+      @warnings << warning unless @warnings.includes?(warning)
     end
 
     private def check_attributes(
@@ -178,6 +201,10 @@ module Ctt::Selectors
       simple_selectors : Array(Selectors::SimpleSelector),
     ) : Nil
       simple_selectors.each do |simple_selector|
+        if simple_selector.is_a?(Selectors::AttributeReader)
+          node_type.check_name(simple_selector.name, after(simple_selector.position, MARKER_SIZE))
+        end
+
         if simple_selector.is_a?(Selectors::AttributeNodeSelector)
           related(node_type, simple_selector.name).try do |reached|
             check_attributes(schema, reached, simple_selector.simple_selectors)

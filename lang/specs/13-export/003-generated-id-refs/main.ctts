@@ -1,0 +1,30 @@
+/* CASE: An export works generated IDs out from its own places. */
+
+@source schema {
+  classes: class*;
+
+  class {
+    id: string;
+    tags: tag*;
+    pick: ref(tag)?;
+  }
+
+  tag { text: string?; }
+}
+
+@source tree {
+  "classes": [
+    {
+      "id": "Order",
+      "tags": [
+        { "text": "a" },
+        { "text": "b" }
+      ]
+    }
+  ]
+}
+
+@source {
+  class#order { pick: first(select(> tag[text="b"])); }   /* b, at tags/1 */
+  class#order { tags: remove(select(> tag[text="a"])); }   /* b now at tags/0, its ID exported by it */
+}

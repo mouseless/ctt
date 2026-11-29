@@ -1,6 +1,7 @@
 {
   "properties": {
-    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
+    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } },
+    "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Outer" } }
   },
   "$defs": {
     "Outer": {

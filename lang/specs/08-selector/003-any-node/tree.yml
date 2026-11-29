@@ -17,6 +17,8 @@ expected:
         open: true
       opened: true
       level: low
+      crossed: Parent
+      reached: true
     valued:
     - id: Valued
       note: []
@@ -25,4 +27,5 @@ expected:
       rank: 5
       item: text
       level: 2
+      crossed: 1
     star: true

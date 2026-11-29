@@ -1,4 +1,4 @@
-/* CASE: A compound selector can't be empty or pass a pseudo-node. */
+/* CASE: A compound is never empty, ends at `::x`, which `->` needs. */
 
 @import source schema "../../source.schema.json";
 
@@ -7,4 +7,12 @@
   parent, { flag: true; }                /* a list's empty last item */
   , parent { flag: true; }               /* nor its first */
   parent::children.x { flag: true; }     /* nothing after ::children */
+}
+
+@map {
+  outer#a -> outer { inners: select(> child); }   /* no ::x before -> */
+}
+
+@target {
+  outer::inners > * -> outer { flag: true; }   /* ::x not right before -> */
 }

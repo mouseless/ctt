@@ -21,6 +21,8 @@
     opened: mark?;
     level: "low"?;
     label: string?;
+    crossed: ref(parent)?;
+    reached: mark?;
   }
 
   child {
@@ -42,6 +44,7 @@
     opened: mark?;
     level: 2?;
     label: string*;
+    crossed: number?;
   }
 
   held {
@@ -55,10 +58,10 @@
 
 @source tree {
   "parents": [
-    { "id": "Parent", "child": {}, "skipped": {}, "rank": true, "item": { "open": true }, "label": "a" }
+    { "id": "Parent", "child": {}, "skipped": {}, "rank": true, "item": { "open": true }, "label": "a", "crossed": "Parent" }
   ],
   "valued": [
-    { "id": "Valued", "rank": 5, "item": "text", "label": ["a"] }
+    { "id": "Valued", "rank": 5, "item": "text", "label": ["a"], "crossed": 1 }
   ]
 }
 
@@ -72,6 +75,7 @@
   * { label: none; }                   /* removed from each: a string, a list */
   .rank { ranked: auto; }              /* warns: rank is a number on valued, skipped */
   [item[open]] { opened: auto; }       /* warns: item is a string on valued, skipped */
+  *::crossed -> * { reached: auto; }   /* warns: crossed is a number on valued, skipped */
   parent::child > * !optional { flag: true; }   /* child has no flag: skipped */
 }
 

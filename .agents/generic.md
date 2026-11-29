@@ -72,6 +72,10 @@ any review left open.
 
 ## Working habits
 
+- **No summaries, only plain responses** Do not summarize the work you've done,
+  it can already be observed via git diff from the user. Only what you need with
+  its core reason (the communication framework) if you need decisions, or else
+  only what's next.
 - **Never manage the user.** Plain facts and answers only: no soothing,
   reassuring, validating, reframing or praising the user's point, and no
   promises about future behaviour.

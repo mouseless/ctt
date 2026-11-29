@@ -21,11 +21,14 @@ all. `CUSTOM-NAME` is a custom attribute's [name](sheet.md#names), `--` first:
   ╰─ CUSTOM-NAME ── : ── <custom-values> ──────╯  ╰─ !default ───╯
 
 <custom-values> =
-──┬─┬── <literal> ──┬─┬──▶
-  │ ▲               ▼ │
-  │ ╰────── , ──────╯ │
-  ├────── empty ──────┤
-  ╰────── JSON ───────╯
+──┬─┬── <literal> ────────────┬─┬──▶
+  │ ▲                         ▼ │
+  │ ╰─────────── , ───────────╯ │
+  ├─┬── STRING ── <literal> ──┬─┤
+  │ ▲                         ▼ │
+  │ ╰─────────── , ───────────╯ │
+  ├─────────── empty ───────────┤
+  ╰─────────── JSON ────────────╯
 ```
 
 | Nonterminal | Defined in                           |
@@ -35,9 +38,11 @@ all. `CUSTOM-NAME` is a custom attribute's [name](sheet.md#names), `--` first:
 
 Every setting takes a string, checked with the rules as a declaration's value
 is: bare text is [`unquoted-text`](errors.md#unquoted-text), and another type a
-[`type-mismatch`](errors.md#type-mismatch). A custom attribute takes any literal, a list of
-them, or JSON, braces or brackets, for a `json`-typed attribute to read through
-[`var()`](function.md#var); `empty` is an empty list.
+[`type-mismatch`](errors.md#type-mismatch).
+
+A custom attribute takes any literal, a list of them, hash entries, each a text
+and its value, or JSON, braces or brackets, for a `json`-typed attribute to read
+through [`var()`](function.md#var); `empty` is an empty list.
 
 ```css
 @config {
@@ -46,6 +51,7 @@ them, or JSON, braces or brackets, for a `json`-typed attribute to read through
   out-dir: "./out";
   --initializer-names: "With" !default;   /* unless a sheet set it already */
   --hidden-names: empty !default;         /* an empty list */
+  --page-titles: "orders" "Orders";       /* a hash entry */
   --sample-data: [1, 2, 3];               /* only for a json attribute, via var() */
 }
 ```

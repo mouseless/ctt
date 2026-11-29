@@ -20,11 +20,10 @@ module Ctt::Schemas
     REF_TYPE      = "string"
 
     def self.from_json(json : JSON::Any, file : String, id : String, tree : Trees::TreeName) : Schema
-      external(json).try { |ref| raise ExternalRefError.new(file, ref) }
-
+      errors = [] of Error
+      external(json).try { |ref| errors << ExternalRefError.new(file, ref) }
       defs = defs(json)
       names = defs.keys.select { |name| node_type?(name) }.to_set
-      errors = [] of Error
       root = DefReader.new(ROOT_NAME, json, names, file, errors, id, tree).read
       node_types = names.to_h { |name| {name, DefReader.new(name, defs[name], names, file, errors, id, tree).read} }
 
@@ -98,7 +97,7 @@ module Ctt::Schemas
     def attribute_key(keyword : String?, name : String, exact : Bool) : String
       node_type = keyword ? define(keyword) : root
 
-      exact ? node_type.attribute_key(name) || name : node_type.json_key(name)
+      exact ? name : node_type.json_key(name)
     end
 
     def declare(keyword : String?, attribute : Attributes::Attribute) : Nil

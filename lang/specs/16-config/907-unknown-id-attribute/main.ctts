@@ -1,0 +1,9 @@
+/* CASE: An ID setting names an attribute its tree declares. */
+
+@config {
+  source-id: "nmae";   /* misspelled */
+  target-id: "";       /* empty */
+}
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";

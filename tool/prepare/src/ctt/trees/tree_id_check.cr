@@ -29,7 +29,7 @@ module Ctt::Trees
         @at.push(index)
         keyed(attribute, value, child)
         held(attribute, value, child) do |_, id, item|
-          id = id || next
+          id = id.presence || next
           holders ||= {} of String => String
           if holder = holders[id]?
             found << Duplicate.new(

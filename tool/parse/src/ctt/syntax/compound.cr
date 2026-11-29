@@ -4,7 +4,7 @@ module Ctt::Syntax
   alias Combinator = Descendant | Child | Cross
   record Descendant
   record Child
-  record Cross
+  record Cross, position : Position
 
   record Compound,
     simple_selectors : Array(Selectors::SimpleSelector),

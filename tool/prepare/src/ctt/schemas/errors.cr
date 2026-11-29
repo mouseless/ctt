@@ -30,6 +30,10 @@ module Ctt::Schemas
   located_error UnbuiltTypeError < Diagnostics::UnbuiltError, type : String, message: "'#{type}' is not supported yet"
   sheet_error UnknownNodeTypeError < Diagnostics::UnknownNameError, node_type : String, node_types : Enumerable(String),
     message: node_type.naming.unknown_node_type(node_types.to_a)
+  located_error UnknownFileTypeError < Error, type : String, types : Enumerable(String),
+    message: "unknown type '#{type}'#{type.naming.hint(types)}" do
+    CODE = Diagnostics::UnknownNameError::CODE
+  end
   located_error UnknownRefNodeTypeError < Error, node_type : String, node_types : Array(String),
     message: node_type.naming.unknown_node_type(node_types) do
     CODE = Diagnostics::UnknownNameError::CODE

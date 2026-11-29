@@ -51,8 +51,10 @@ config          ::= "@config" "{" ( setting ";" )* "}" ;
    is a build error with a "did you mean" hint, not a syntax error. Its value
    parses as any item, a string checked later, as a declaration's is. */
 setting         ::= ( NAME ":" WS item | CUSTOM-NAME ":" WS custom-values ) [ DEFAULT ] ;
-/* JSON stands alone, never in a list; `empty` is an empty list. */
-custom-values   ::= literal ( "," literal )* | "empty" | JSON-OBJECT | JSON-ARRAY ;
+/* JSON stands alone, never in a list; `empty` is an empty list; a STRING and a
+   literal side by side are a hash entry. */
+custom-values   ::= literal ( "," literal )* | STRING literal ( "," STRING literal )* | "empty"
+                  | JSON-OBJECT | JSON-ARRAY ;
 
 /* An entry's index is a position. */
 layer           ::= "@layer" "{" ( axis entries )* "}" ;
@@ -207,7 +209,8 @@ selector-list   ::= complex-selector ( "," complex-selector )* ;
    selector of only `::x` is the starting node's own attribute. */
 complex-selector ::= [ ">" ] compound-selector ( combinator compound-selector )* ;
 /* `>` steps into a child, `->` crosses a ref, a relation or the parent, `~`
-   reaches later siblings, a space walks descendants. */
+   reaches later siblings, a space walks descendants. `->` follows a compound
+   selector ending in `::x`, the attribute it crosses. */
 combinator      ::= WS | [ WS ] ( ">" | "->" | "~" ) [ WS ] ;
 
 /* A compound selector is never empty. Its type selector, a NAME, names a node

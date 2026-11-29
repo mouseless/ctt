@@ -1,15 +1,16 @@
 module Ctt::Trees
   class Node
     def named?(ref_id : String) : Bool
-      return true if ref_id == self.ref_id
+      ref_id == self.ref_id || named_by?(Id.parts(ref_id))
+    end
 
-      rest, own = Id.split_last(ref_id)
-      return false unless id.written?(own)
+    protected def named_by?(parts : Array(String)) : Bool
+      return false unless id.written?(parts.last)
 
       owner = self.owner
-      return rest.nil? if owner.nil? || owner.root?
+      return parts.size == 1 if owner.nil? || owner.root?
 
-      !rest.nil? && owner.named?(rest)
+      parts.size > 1 && owner.named_by?(parts[0...-1])
     end
   end
 end

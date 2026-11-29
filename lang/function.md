@@ -382,7 +382,7 @@ since both work on the target tree.
 defaults and an app's `@config` overrides them, wherever it stands.
 
 A name no sheet sets, in a rule or `@config`, is an [unknown
-name](errors.md#unknown-name) as the rules are checked, so a typo never reads as
+name](errors.md#unknown-name) as the rules compile, so a typo never reads as
 nothing. One a sheet sets, but not on the node or an ancestor, or sets to
 `none`, reads none, as `attr()` of a missing attribute does:
 
@@ -393,8 +393,8 @@ method { title: var(--page-nam); }    /* unknown-name: no sheet sets it */
 ```
 
 The value `var()` gives must suit its attribute, or it's a
-[type mismatch](errors.md#type-mismatch): `@config`'s as the rules are checked,
-as a literal's is, and a rule's as it runs, on each node holding it.
+[type mismatch](errors.md#type-mismatch): `@config`'s as the rules compile, as a
+literal's is, and a rule's as it runs, on each node holding it.
 
 ## Text functions
 

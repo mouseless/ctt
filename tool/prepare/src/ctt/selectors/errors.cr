@@ -14,6 +14,8 @@ module Ctt::Selectors
 
   sheet_error ExtensionSelectorError, name : String, held : String,
     message: "'#{name}' is #{held}; '[#{name}]' tests its value"
+  sheet_error NothingToCrossError, name : String, held : String,
+    message: "'->' crosses a ref, a relation or the parent; '#{name}' is #{held}"
   sheet_error PlaceAttributeError < Diagnostics::SheetError, place : String, attribute : String,
     message: "'::#{place}' has no attribute '#{attribute}', only '#{Syntax::Declaration::CONTENT}'" do
     CODE = Attributes::UnknownAttributeError::CODE

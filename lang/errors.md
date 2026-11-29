@@ -19,21 +19,27 @@ A build runs in stages, and stops after the first one with an error:
 └─────────┬─────────┘
           ▼
 ┌─────────┴─────────┐
-│ 2 load the schema ├── its files, their paths checked then
+│ 2 load the schema ├── its files; a path naming no file fails here
 └─────────┬─────────┘
           ▼
 ┌─────────┴─────────┐
-│ 3 load the tree   ├── its files, their paths checked then
+│ 3 load the tree   ├── its files; a path naming no file fails here
 └─────────┬─────────┘
           ▼
 ┌─────────┴─────────┐
-│ 4 check the rules ├── settings, node types, attributes, values
+│ 4 compile rules   ├── settings, node types, attributes, values
 └─────────┬─────────┘
           ▼
 ┌─────────┴─────────┐
 │ 5 run them        ├── required attributes, a list given to a single value
 └───────────────────┘
 ```
+
+> [!NOTE]
+>
+> [`cttt check`](../docs/tool.md) skips stage 3 and stops after stage 4: it
+> compiles the rules against the schema alone, so their errors come without the
+> tree.
 
 Each stage goes on past a mistake and reports every error at once, each with
 its code, then the line it points at, a `^` under its column:
@@ -66,6 +72,33 @@ follow what reading it finds, and the sheets it requires follow it.
 Each section below shows faulty code, the message it gets, its line and `^`
 left out, and the fix.
 
+## `ambiguous-name`
+
+A name in a rule, in a declaration, a selector, a `::x` step or an
+[`attr()`](function.md#attr), matching two keys of a node type, as they
+kebab-case alike: `apiUrl` and `apiURL` are both `api-url`.
+
+```json
+{ "$defs": { "Class": { "properties": { "apiUrl": { "type": "string" }, "apiURL": { "type": "string" } } } } }
+```
+
+```css
+class { api-url: "x"; }
+class[api-url] { title: "x"; }
+```
+
+```text
+main.ctts:1:9: error: 'api-url' names two keys of class; escape one in backticks: `apiUrl` or `apiURL` [ambiguous-name]
+main.ctts:2:7: error: 'api-url' names two keys of class; escape one in backticks: `apiUrl` or `apiURL` [ambiguous-name]
+```
+
+Write the key in backticks, exactly as the tree does:
+
+```css
+class { `apiUrl`: "x"; }
+class[`apiURL`] { title: "x"; }
+```
+
 ## `bracket-list`
 
 A list in brackets: lists take commas only. On a list attribute not typed
@@ -88,8 +121,8 @@ class { aliases: "Sale", "Purchase"; }
 ## `call-failed`
 
 A call that fails: given too many or too few arguments, or one of a type the
-schema already shows, as the rules are checked, as is `append()` or `remove()`
-on an attribute that isn't a list; given a value only the tree shows, such as a
+schema already shows, as the rules compile, as is `append()` or `remove()` on an
+attribute that isn't a list; given a value only the tree shows, such as a
 [hash](collection.md#hash) entry's key that isn't text, none included, as it
 runs. The message names the call and the value.
 
@@ -444,9 +477,9 @@ Leave the ID out of the entry, or give it the key:
 
 ## `invalid-order`
 
-An order whose names don't fit once the layers are known: two tiers, two
-levels, a level before its tier, or a tier, a level or a shift inside a global
-order. The run reports it with [`unknown-name`](#unknown-name), as it checks the
+An order whose names don't fit once the layers are known: two tiers, two levels,
+a level before its tier, or a tier, a level or a shift inside a global order.
+The run reports it with [`unknown-name`](#unknown-name), as it compiles the
 rules.
 
 ```css
@@ -500,7 +533,8 @@ every export:
 ## `invalid-json`
 
 A tree, in a file or written in place, that isn't valid JSON, at the line and
-column where it stops being valid.
+column where it stops being valid. A number out of range is a
+[syntax error](#syntax-error) instead, in JSON as in a sheet.
 
 ```json
 { "classes": [{ "id": "Order" },] }
@@ -756,9 +790,40 @@ meant to miss in a rule of its own:
 A part of the language not built yet, as each page's warning lists, pointing at
 the start of that part. It's reported where it's read: a sheet's while
 [reading](#errors) (stage 1), a schema file's while loading it (stage 2), and
-one only the schema tells apart when checking the rules (stage 4).
+one only the schema tells apart when compiling the rules (stage 4).
 
 Leave the part out until it's built.
+
+## `nothing-to-cross`
+
+`->` after an attribute holding nothing it can cross: a child node, a mark, a
+primitive, a list or a hash of any of them, or `json`. It crosses a ref, a
+relation or the parent ([Selector](selector.md#combinators)).
+
+In a compound selector naming no type, it's a warning, an error in a production
+build, on each node type where `x` holds nothing to cross, which the rule skips,
+as it skips one lacking `x`.
+
+```css
+class::ui-data -> ui-data { visible: false; }
+class::rank -> class { note: "ranked"; }
+*::size -> * { note: "sized"; }   /* size: a ref on class, a number on method */
+```
+
+```text
+main.ctts:1:16: error: '->' crosses a ref, a relation or the parent; 'ui-data' is a child node [nothing-to-cross]
+main.ctts:2:13: error: '->' crosses a ref, a relation or the parent; 'rank' is a number [nothing-to-cross]
+main.ctts:3:9: warning: '->' crosses a ref, a relation or the parent; 'size' is a number on method [nothing-to-cross]
+```
+
+Step into a child node with `>`, test a value with `[x]`, or name the type where
+`x` is a ref:
+
+```css
+class::ui-data > ui-data { visible: false; }
+class[rank] { note: "ranked"; }
+class::size -> * { note: "sized"; }
+```
 
 ## `order-out-of-bounds`
 
@@ -1066,6 +1131,7 @@ leaves open is one.
   class { title--text: "x"; }
   class::--page { content: "x"; }
   class { rank: 99999999999999999999; }
+  class#order -> class { entity: auto; }
   class {
 }
 ```
@@ -1092,6 +1158,7 @@ main.ctts:18:17: error: expected '{', found '.' [syntax-error]
 main.ctts:19:11: error: an attribute name joins its words with one '-', not '--' [syntax-error]
 main.ctts:20:10: error: expected an attribute's name after '::', found '--page' [syntax-error]
 main.ctts:21:17: error: number '99999999999999999999' is out of range [syntax-error]
+main.ctts:22:15: error: expected '::x' before '->', the attribute it crosses [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -1118,6 +1185,7 @@ Write what the message expects where it points:
   class { title-text: "x"; }
   class { --page: "x"; }
   class { rank: 1000; }
+  class::base -> class { entity: auto; }
   class {}
 }
 ```
@@ -1200,8 +1268,8 @@ class { note: first(attr(aliases)); }
 A value of a type its attribute doesn't take:
 
 - given by a rule, `remove()`'s included, a setting, or read from a tree
-- a custom attribute's, given by `var()`: `@config`'s as the rules are checked,
-  a rule's as it runs, on each node holding it
+- a custom attribute's, given by `var()`: `@config`'s as the rules compile, a
+  rule's as it runs, on each node holding it
 - nodes a call gives to an attribute holding data, or to a custom attribute,
   which holds values only
 - JSON given to a single-value attribute neither typed `json` nor a node
@@ -1292,7 +1360,8 @@ A declaration, a selector, a `::x` step or an [`attr()`](function.md#attr)
 naming an attribute the node type its selector names doesn't declare, but for a
 selector or an `attr()` on a shadow attribute, the [parent](tree.md#parent) or a
 generated [ID](tree.md#id); on a target, a selector reads its source, so it
-fails only when no source node type declares the attribute.
+fails only when no source node type declares the attribute. So does a
+`source-id` or `target-id` that no node type of its tree declares, but `id`.
 
 A rule ending on a place, `::x`, has `content` only.
 
@@ -1316,6 +1385,8 @@ the rule runs, unless the rule is `!optional`.
   *::ui-rout > * { path: "orders"; }
   page::note { title: "x"; }
 }
+
+@config { source-id: "nmae"; }
 ```
 
 ```text
@@ -1326,6 +1397,7 @@ main.ctts:5:12: error: none of the nodes '#order' hits has 'abstrct' [unknown-at
 main.ctts:8:13: error: no source node type has an attribute 'entty'; did you mean 'entity'? [unknown-attribute]
 main.ctts:11:4: error: no node type has an attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
 main.ctts:12:16: error: '::note' has no attribute 'title', only 'content' [unknown-attribute]
+main.ctts:16:22: error: no source node type has an attribute 'nmae'; did you mean 'name'? [unknown-attribute]
 ```
 
 Correct the spelling, or declare the attribute in the node type's
@@ -1345,14 +1417,17 @@ Correct the spelling, or declare the attribute in the node type's
   *::ui-route > * { path: "orders"; }
   page::note { content: "x"; }
 }
+
+@config { source-id: "name"; }
 ```
 
 ## `unknown-name`
 
 An at-rule, a node type, a data type, a tier, a level, a function or a setting
-that nothing defines, or a custom attribute that no sheet sets. The message names the closest known one, when one is
-close, and for a node type also lists the schema's: its only one, all of a few,
-or the five closest of a schema with more, with how many it has in all.
+that nothing defines, in a sheet or a schema file, or a custom attribute that no
+sheet sets. The message names the closest known one, when one is close, and for
+a node type also lists the schema's: its only one, all of a few, or the five
+closest of a schema with more, with how many it has in all.
 
 A name is close within two edits, letters added, removed or changed; the
 closest are the fewest edits away, a tie in the schema's order. In a schema of

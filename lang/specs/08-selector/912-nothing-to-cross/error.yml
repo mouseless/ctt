@@ -1,0 +1,25 @@
+expected:
+- code: nothing-to-cross
+  line: 26
+  message: "'->' crosses a ref, a relation or the parent; 'child' is a child node"
+- code: nothing-to-cross
+  line: 27
+  message: "'->' crosses a ref, a relation or the parent; 'children' is a list of child nodes"
+- code: nothing-to-cross
+  line: 28
+  message: "'->' crosses a ref, a relation or the parent; 'number' is a number"
+- code: nothing-to-cross
+  line: 29
+  message: "'->' crosses a ref, a relation or the parent; 'texts' is a list of strings"
+- code: nothing-to-cross
+  line: 30
+  message: "'->' crosses a ref, a relation or the parent; 'keyed' is a hash of strings"
+- code: nothing-to-cross
+  line: 31
+  message: "'->' crosses a ref, a relation or the parent; 'marked' is a mark"
+- code: nothing-to-cross
+  line: 32
+  message: "'->' crosses a ref, a relation or the parent; 'child' is a child node"
+- code: nothing-to-cross
+  line: 36
+  message: "'->' crosses a ref, a relation or the parent; 'children' is a list of child nodes"

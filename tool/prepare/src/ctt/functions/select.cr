@@ -1,7 +1,7 @@
 module Ctt::Functions
   struct Select
     def check(call : Declarations::Value, checking : Checking) : Nil
-      call.selectors.each { |selector| checking.selectors.check_selector(selector) }
+      call.selectors.each { |selector| checking.selectors.check_selector(selector, checking.node_type) }
     end
 
     def given(call : Declarations::Value, checking : Checking) : Given?

@@ -1,4 +1,4 @@
-/* CASE: An unknown selector attribute fails, nested too, hinting the parent. */
+/* CASE: An unknown or ambiguous selector attribute fails, nested too. */
 
 @source schema {
   parents: parent*;
@@ -8,6 +8,10 @@
     rank: number?;
     child: child?;
     ranked: mark?;
+    `apiUrl`: number?;
+    `apiURL`: number?;
+    `subItem`: child?;
+    `subITEM`: child?;
   }
 
   child {
@@ -22,4 +26,6 @@
   parent[chld[rank]] { ranked: auto; }     /* in brackets */
   child[parnt] { rank: 1; }                /* a selector reads the parent */
   :root[parnts] { parents: auto; }         /* nor does the root */
+  parent[api-url] { ranked: auto; }        /* apiUrl or apiURL */
+  parent::sub-item > * { rank: 1; }        /* a step: subItem or subITEM */
 }

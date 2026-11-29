@@ -77,17 +77,30 @@ Every node has an ID, an attribute, `id` unless [`@config`](config.md)'s
 attribute: under `source-id: "name"`, the ID is `[name="Order"]` and
 `attr(name)`, while `id` is any other attribute.
 
+The setting names the attribute as a rule does, `display-name`, or as the tree
+writes its key, `displayName`. A name no node type of that tree declares, `""`
+too, is an [unknown attribute](errors.md#unknown-attribute), but for `id`, as a
+tree may leave every ID generated.
+
+A node has a given ID or a generated one:
+
+```text
+{ "id": "Order", "tags": [{ "text": "sale" }] }
+  │                       └ generated: worked out from its place, Order/tags/0
+  └ given: the tree or a rule gives it
+```
+
+### Given ID
+
 Where a node's type declares ID, the tree or the rule building the node gives
 it; it must be a [string](errors.md#type-mismatch), as the type must
 [declare](errors.md#invalid-type) it, and it's [read-only](errors.md#id-edited).
 
+### Generated ID
+
 Any other node gets a generated ID: on a node type not declaring ID, or where a
 node has none, even if the schema requires it, which a generated one fills, or
 gives it a default:
-
-```json
-{ "id": "Order", "tags": [{ "text": "sale" }] }
-```
 
 ```text
 Order/tags/0 ─▶ FNV-1a, 64-bit ─▶ MurmurHash3's fmix64 ─▶ xda55627ea8f877b7
@@ -95,6 +108,9 @@ Order/tags/0 ─▶ FNV-1a, 64-bit ─▶ MurmurHash3's fmix64 ─▶ xda55627ea
 │     └ the attribute holding it, its key as the tree writes it
 └ the parent's ref ID, empty right under :root: /nodes/0
 ```
+
+An empty ID, `""`, is none: a generated one fills it, so two never clash, and
+the export leaves it out, as it does any generated ID no ref names.
 
 The hash is fixed, so a rule may name a generated ID and count on it: the place,
 its parts joined by `/`, hashed with FNV-1a and finished by MurmurHash3's
@@ -113,11 +129,11 @@ class#order { tags: { text: "c"; }; }                       /* c 2 */
 
 A generated ID is unique among its siblings: one a sibling's given ID already
 holds is hashed again, its place followed by `/1`, then `/2`, until it's free.
-It's a shadow attribute, as the
-[parent](#parent) is: a selector tests it and `attr()` reads it, while no rule
-gives it and the node's JSON never holds it, even where it fills a required ID.
-Only an exported ref to such a node writes it, as its value, and as the node's
-ID when the node is exported too:
+
+It's a shadow attribute, as the [parent](#parent) is: a selector tests it and
+`attr()` reads it, while no rule gives it and the node's JSON never holds it,
+even where it fills a required ID. Only an exported ref to such a node writes
+it, as its value, and as the node's ID when the node is exported too:
 
 ```text
 :root
@@ -125,6 +141,11 @@ ID when the node is exported too:
   └─ Order       ID: Order               class declares id, given
     └─ ui-route  ID: xd70be58c5fea14dc   ui-route doesn't, generated
 ```
+
+An export works each generated ID out again from the node's place in the file,
+as an import of the file would, so the refs it writes find their nodes when it's
+read back. After the removal above, `b` goes out with the ID `tags/0` gives, and
+two exports may give one node two IDs.
 
 On a node type not declaring ID, an ID in the tree is [dropped](#tree), a hash's
 key is an [error](errors.md#generated-id), and an ID in a rule is unknown:
@@ -163,21 +184,29 @@ A ref ID joins the IDs of a node's ancestors and its own with `/`:
       └─ Cancel  ID: Cancel  Ref ID: Order/Cancel
 ```
 
-> [!NOTE]
->
-> A `.` in an ID needs nothing, `Baked/Orm/IEntityContext<Baked.Orm.Parent>`,
-> while an ID holding a `/` goes in backticks, never escaped, a backtick in it
-> doubled: `` Routes/`parents/[id]` `` is route `parents/[id]` of `Routes`.
-
 The language builds ref IDs for its own use: rules can't read or match one, and
 one is never exported, except as the value of an exported ref or relation.
 
 [`cttt inspect`](../docs/inspect.md)'s `--id` takes one, a generated ID by a
 prefix of 6 hex digits at least, as `#` takes it, and a prefix two siblings
-share names both; `::x` after it names one attribute, `Order/Cancel::path`. A
-message and an inspect answer name a node by its ref ID shortened to the
+share names both; `::x` after it names one attribute, `Order/Cancel::path`.
+
+A message and an inspect answer name a node by its ref ID shortened to the
 shortest prefix its siblings don't share, 6 digits at least, e.g.
 `Order/xd70be5`, and an answer in JSON or YAML by the whole one.
+
+#### Backticks
+
+An ID holding a `/` or a backtick goes in backticks, never escaped, a backtick
+in it doubled, and any other ID may take them, as a selector's name does:
+
+```text
+Order/Cancel            Cancel of Order
+`Order`/Cancel          the same
+Routes/`parents/[id]`   parents/[id] of Routes
+Routes/parents/[id]     [id] of parents of Routes
+`Tick``ed`              Tick`ed
+```
 
 ## Parent
 

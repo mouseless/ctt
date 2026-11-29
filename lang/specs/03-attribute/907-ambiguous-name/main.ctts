@@ -1,0 +1,29 @@
+/* CASE: A name matching two keys of its type is ambiguous. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    `apiUrl`: string?;
+    `apiURL`: string?;
+  }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    `apiUrl`: string?;
+    `apiURL`: string?;
+  }
+}
+
+@source {
+  parent { api-url: "x"; }   /* apiUrl or apiURL */
+}
+
+@target {
+  outer { api-url: "x"; }
+}

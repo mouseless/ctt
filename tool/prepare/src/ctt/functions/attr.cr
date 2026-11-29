@@ -51,6 +51,7 @@ module Ctt::Functions
     ) : Nil
       text = name.text
       if node_type
+        node_type.check_name(text, name.position)
         return if schema.readable?(node_type, text, id: true)
 
         names = schema.readable_names(node_type)

@@ -97,6 +97,7 @@ module Ctt::Extensions
 
         if existing = keyed(node, attribute_key, key)
           renew(existing, state)
+          give_key(existing, key, state.tree) if existing.id.generated?
           existing.blocks << entry.position
           built = existing
         else
@@ -150,7 +151,7 @@ module Ctt::Extensions
     private def keyed(node : Trees::Node, attribute_key : String, key : String?) : Trees::Node?
       key = key || return nil
 
-      node.items(attribute_key).find { |item| item.given_id == key }
+      node.items(attribute_key).find { |item| item.id.text == key }
     end
 
     private def taken(
@@ -160,7 +161,7 @@ module Ctt::Extensions
       at : Position?,
     ) : Trees::DuplicateIdError?
       key = key || return nil
-      holder = node.children.find { |child| child.attribute != attribute_key && child.given_id == key } || return nil
+      holder = node.children.find { |child| child.attribute != attribute_key && child.id.text == key } || return nil
 
       holding = holder.attribute.to_s.naming.kebab
       name = attribute_key.naming.kebab

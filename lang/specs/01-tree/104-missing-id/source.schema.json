@@ -1,6 +1,7 @@
 {
   "properties": {
-    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" } }
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" } },
+    "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Parent" } }
   },
   "$defs": {
     "Parent": {

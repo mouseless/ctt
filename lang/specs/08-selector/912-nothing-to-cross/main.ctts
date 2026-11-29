@@ -1,0 +1,37 @@
+/* CASE: `->` crosses only a ref, a relation or the parent. */
+
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    child: child?;
+    children: child*;
+    number: number?;
+    texts: string*;
+    keyed: string#;
+    marked: mark?;
+    found: ref(child)*;
+    flag: boolean?;
+  }
+
+  child {
+    rank: number?;
+  }
+}
+
+@source {
+  parent::child -> child { rank: 1; }           /* a child node */
+  parent::children -> child { rank: 1; }        /* a list of child nodes */
+  parent::number -> parent { flag: true; }      /* a number */
+  parent::texts -> parent { flag: true; }       /* a list of strings */
+  parent::keyed -> parent { flag: true; }       /* a hash of strings */
+  parent::marked -> parent { flag: true; }      /* a mark */
+  parent { found: select(::child -> child); }   /* in select() */
+}
+
+@map {
+  :root { outers: select(parent::children -> child); }   /* in a map rule's select() */
+}

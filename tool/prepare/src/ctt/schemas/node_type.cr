@@ -32,8 +32,15 @@ module Ctt::Schemas
 
     def attribute_key(name : String) : String?
       @keys_by_name.fetch(name) do
-        @keys_by_name[name] = attributes.each_key.find { |key| key.naming.same?(name) }
+        @keys_by_name[name] = attributes.has_key?(name) ? name : attributes.each_key.find(&.naming.same?(name))
       end
+    end
+
+    def check_name(name : String, at : Position) : Nil
+      return if attributes.has_key?(name)
+
+      keys = attributes.each_key.select(&.naming.same?(name)).to_a
+      raise Attributes::AmbiguousNameError.new(at, name, keyword, keys) if keys.size > 1
     end
 
     def attribute(attribute_key : String) : Attributes::Attribute?

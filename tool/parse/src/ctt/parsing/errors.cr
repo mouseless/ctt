@@ -19,6 +19,8 @@ module Ctt::Parsing
 
   sheet_error ExpectedError < Diagnostics::SyntaxError, expected : String, found : String,
     message: "expected #{expected}, found #{found}"
+  sheet_error ExpectedPseudoNodeError < Diagnostics::SyntaxError,
+    message: "expected '::x' before '->', the attribute it crosses"
 
   abstract class InvalidExportPathError < Diagnostics::SheetError
     CODE = "invalid-export-path"

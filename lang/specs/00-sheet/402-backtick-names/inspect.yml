@@ -12,6 +12,25 @@
           rule:
             selectors:
             - "parent#`List<T>`"
+- command: cttt inspect source 'parent#`Tick``ed`'
+  expected:
+  - nodes:
+    - node: '`Tick``ed`'
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            selectors:
+            - "parent#`Tick``ed`"
+- command: cttt inspect source 'parent#`Tick``ed` > child'
+  expected:
+  - nodes:
+    - node: '`Tick``ed`/Child'
+      names: []
 - command: "cttt inspect map 'outer#`List<T>`::inners'"
   expected:
   - nodes:

@@ -1,4 +1,4 @@
-/* CASE: A node missing its declared ID gets one generated. */
+/* CASE: A node without its ID, "" too, gets one generated. */
 
 @import source schema "./source.schema.json";
 @import target schema "./target.schema.json";
@@ -7,14 +7,24 @@
   "parents": [
     { "id": "Given" },
     { "flag": true },
-    { "id": null, "flag": false }
-  ]
+    { "id": null, "flag": false },
+    { "id": "", "flag": true },
+    { "id": "", "flag": false }
+  ],
+  "keyed": {
+    "": { "flag": true }
+  }
 }
 
 @target tree {
   "outers": [
     { "id": "Given" },
     { "flag": true },
-    { "id": null, "flag": false }
-  ]
+    { "id": null, "flag": false },
+    { "id": "", "flag": true },
+    { "id": "", "flag": false }
+  ],
+  "keyed": {
+    "": { "flag": true }
+  }
 }

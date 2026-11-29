@@ -31,6 +31,10 @@ expected:
       - id: twice
         first: a
         second: b
+    - id: RenewedGenerated
+      children:
+      - id: xd74497135f653087
+        second: block
     - id: Typed
       children:
       - first: typed

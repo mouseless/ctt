@@ -1,0 +1,7 @@
+expected:
+- code: unknown-attribute
+  line: 4
+  message: "no source node type has an attribute 'nmae'"
+- code: unknown-attribute
+  line: 5
+  message: "no target node type has an attribute ''; did you mean 'id'?"

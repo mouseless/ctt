@@ -1,4 +1,4 @@
-/* CASE: Ref values name dotted IDs plainly, slashed ones backticked, a backtick doubled. */
+/* CASE: Ref IDs may backtick any part; slashes and backticks must. */
 
 @source schema {
   parents: parent*;
@@ -28,17 +28,24 @@
     { "id": "Dotted.Name" },
     { "id": "parents/[id]" },
     { "id": "ToDotted", "pointer": "Dotted.Name" },
+    { "id": "ToQuotedDotted", "pointer": "`Dotted.Name`" },
     { "id": "ToSlashed", "pointer": "`parents/[id]`" },
     { "id": "Unquoted", "pointer": "parents/[id]" },
     { "id": "a/b`c" },
-    { "id": "ToTicked", "pointer": "`a/b``c`" }
+    { "id": "ToTicked", "pointer": "`a/b``c`" },
+    { "id": "Tick`ed" },
+    { "id": "ToQuotedTick", "pointer": "`Tick``ed`" },
+    { "id": "ToBareTick", "pointer": "Tick`ed" },
+    { "id": "ByRule" }
   ]
 }
 
 @source {
+  parent#by-rule { pointer: first(select(:root parent#`Tick``ed`)); }   /* written back quoted */
   parent[pointer#dotted\.name] { to-dotted: auto; }
   parent[pointer#`parents/[id]`] { to-slashed: auto; }   /* Unquoted names parents' [id], which isn't there */
   parent[pointer#`a/b``c`] { to-ticked: auto; }
+  parent[pointer#`Tick``ed`] { to-ticked: auto; }   /* ToBareTick's backtick opens a quote */
 }
 
 @map {
