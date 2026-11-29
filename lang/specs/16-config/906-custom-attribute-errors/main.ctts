@@ -1,9 +1,10 @@
-/* CASE: An `@config` custom attribute not suiting its attribute fails. */
+/* CASE: An `@config` custom attribute misnamed or misfitting fails. */
 
 @import source schema "../../source.schema.json";
 
 @config {
   --sizes: 5, 10;
+  --copy: var(--sizez);   /* another one's, misspelled */
 }
 
 @source schema {

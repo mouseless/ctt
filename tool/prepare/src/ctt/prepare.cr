@@ -45,7 +45,7 @@ module Ctt
       @settings.check_ids(source_schema, target_schema)
       @project.timings[Project::STAGE_PARSE] = @bundle.parse_time
       @project.timings[Project::STAGE_PREPARE] = Time.instant - @started - @bundle.parse_time
-      Errors.fail(@settings.errors + compiler.errors, program.warnings)
+      Errors.fail(@errors + @settings.errors + compiler.errors, program.warnings)
 
       Prepared.new(program, source_tree, target_tree, exports, @bundle.sheet_count)
     end
@@ -76,7 +76,25 @@ module Ctt
     end
 
     private def configured : Hash(String, Syntax::CustomAttribute)
-      @bundle.custom_attributes.to_h { |custom| {custom.name, custom} }
+      given = @bundle.custom_attributes.to_h { |custom| {custom.name, custom} }
+
+      given.transform_values { |custom| custom.copy_with(values: read_through(custom, given, Set{custom.name})) }
+    end
+
+    private def read_through(
+      custom : Syntax::CustomAttribute, given : Hash(String, Syntax::CustomAttribute), seen : Set(String),
+    ) : Array(Syntax::Value)
+      values = custom.values
+      var = values.first if values.size == 1 && values.first.kind.call?
+      return values unless var
+
+      read = var.args.first
+      none = [Syntax::Value.new(Syntax::ValueKind::Null, Syntax::Value::WORD_NONE, var.position)]
+      found = given[read.text]?
+      @errors << Functions::UnknownCustomAttributeError.new(read.position, read.text, given.keys) unless found
+      return none if found.nil? || seen.includes?(read.text)
+
+      read_through(found, given, seen | Set{read.text})
     end
   end
 end

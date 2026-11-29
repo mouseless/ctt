@@ -104,8 +104,13 @@ instead, keyed by ID: a rule's write adds to it, never replacing it.
 ```
 
 A schema file requiring a list starts it with its `default`, else `[]`, and
-`auto` gives the same. A list of child nodes is written by its entries instead,
-as [below](#child-nodes).
+`auto` gives the same. A block's list is optional, so only `auto` gives its
+[default](attribute.md#values), `aliases: "en", "en-GB";`. A list of child
+nodes is written by its entries instead, as [below](#child-nodes).
+
+A schema file's `default` inside `items` fills nothing, as a list holds no
+empty item, an entry's inside `additionalProperties` neither; a `$Mark` item
+takes only its type from it, as a single [`$Mark`](extension.md#marks) does.
 
 ### Hash
 
@@ -119,7 +124,9 @@ a `/` among them too:
 
 A schema file declares a hash as an object, its `additionalProperties` the
 entries' type, and one requiring it starts it with its `default`, else `{}`.
-`auto` gives the same, `empty` gives `{}`, and `none` removes it.
+`auto` gives the same, `empty` gives `{}`, and `none` removes it. A block's
+[default](attribute.md#values) is entries, `texts: "hi" "Hello";`, which only
+`auto` gives.
 
 A rule writes a hash by its [entries](declaration.md), each a key, then its
 value, commas between them. An entry adds its key, or renews it where it
@@ -187,15 +194,23 @@ class[keywords~="sale"] { title: "On sale"; }   /* a configure, same tier: sees 
 
 ### List
 
-A list of [marks](extension.md#marks) takes a type, never a literal: `mark*`,
-which would hold `true` alone, and `mark(false)*` are
-[errors](errors.md#invalid-type).
+A list of [marks](extension.md#marks) takes a default as a list of values does:
+
+```css
+@source schema {
+  class {
+    flags: mark*;              /* mark(boolean)*, its default [true] */
+    unset: mark(false)*;       /* its default [false] */
+    keywords: mark("a", "b");  /* mark(string)*, its default ["a", "b"] */
+  }
+}
+```
 
 ### Hash
 
-A hash of marks takes a type as a list does: `mark#` and `mark(false)#` are
-[errors](errors.md#invalid-type). A rule writes it by entries, as a hash of
-values, in the build phase:
+A hash of marks takes entries as its default, `mark("menu" "sale")`, so `mark#`
+and `mark(false)#` are a [type mismatch](errors.md#type-mismatch), as `3#` is. A
+rule writes it by entries, as a hash of values, in the build phase:
 
 ```css
 class#order { labels: "menu" "sale"; }   /* adds menu, keeps the others */
@@ -268,7 +283,7 @@ class#order {
   "id": "Order",
   "badges": {
     "new": { "text": "New" },
-    "x0a5dd7e9850d862d": { "text": "Sale" }
+    "xb92a5545ba379d79": { "text": "Sale" }
   }
 }
 ```

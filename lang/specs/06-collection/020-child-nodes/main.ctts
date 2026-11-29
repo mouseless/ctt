@@ -63,7 +63,7 @@
 
   parent#renewed { children: "kept" { second: "block"; } }                         /* renews the tree's entry in place */
   parent#renewed { children: "twice" { first: "a"; }, "twice" { second: "b"; } }   /* a key twice renews */
-  parent#renewed-generated { children: "xd74497135f653087" { second: "block"; } }   /* a generated ID's key renews it too */
+  parent#renewed-generated { children: "x3f4a6128b9d0734c" { second: "block"; } }   /* a generated ID's key renews it too */
 
   parent#typed { children: child { first: "typed"; }, "named" child { second: "named"; } }   /* the type's name before a block */
   parent#typed { children: "bare" child; }                                                  /* or after a key */

@@ -1,0 +1,11 @@
+/* CASE: A mark takes a primitive, a literal or defaults only. */
+
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
+@source schema {
+  parent {
+    held: mark(parent);   /* a node type */
+    data: mark(json);
+    linked: mark(ref(parent));
+  }
+}

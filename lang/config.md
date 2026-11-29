@@ -28,6 +28,8 @@ all. `CUSTOM-NAME` is a custom attribute's [name](sheet.md#names), `--` first:
   │ ▲                         ▼ │
   │ ╰─────────── , ───────────╯ │
   ├─────────── empty ───────────┤
+  ├─────────── none ────────────┤
+  ├──── var ( CUSTOM-NAME ) ────┤
   ╰─────────── JSON ────────────╯
 ```
 
@@ -42,7 +44,8 @@ is: bare text is [`unquoted-text`](errors.md#unquoted-text), and another type a
 
 A custom attribute takes any literal, a list of them, hash entries, each a text
 and its value, or JSON, braces or brackets, for a `json`-typed attribute to read
-through [`var()`](function.md#var); `empty` is an empty list.
+through [`var()`](function.md#var). `empty` is an empty list, `none` clears it,
+and `var()` takes another custom attribute's value.
 
 ```css
 @config {
@@ -53,7 +56,22 @@ through [`var()`](function.md#var); `empty` is an empty list.
   --hidden-names: empty !default;         /* an empty list */
   --page-titles: "orders" "Orders";       /* a hash entry */
   --sample-data: [1, 2, 3];               /* only for a json attribute, via var() */
+  --default-names: var(--initializer-names);   /* another one's value */
+  --hidden-names: none;                   /* clears it */
 }
+```
+
+Bare text is [`unquoted-text`](errors.md#unquoted-text), as anywhere, and
+anything else a [syntax error](errors.md#syntax-error): `@config` has no node,
+so a call reading one belongs in a rule's custom attribute:
+
+```css
+@config {
+  --title: orders;            /* unquoted-text */
+  --owner: attr(name);        /* syntax-error: no node to read */
+}
+
+class { --owner: attr(name); }   /* the class's name */
 ```
 
 | Setting            | Default            | Explained in                |

@@ -1,55 +1,92 @@
 expected:
 - code: extension-selector
-  line: 28
+  line: 29
   message: "'text' is a string; '[text]' tests its value"
 - code: extension-selector
-  line: 29
+  line: 30
   message: "'number' is a number; '[number]' tests its value"
 - code: extension-selector
-  line: 30
+  line: 31
   message: "'integer' is an integer; '[integer]' tests its value"
 - code: extension-selector
-  line: 31
+  line: 32
   message: "'boolean' is a boolean; '[boolean]' tests its value"
 - code: extension-selector
-  line: 32
+  line: 33
   message: "'texts' is a list of strings; '[texts]' tests its value"
 - code: extension-selector
-  line: 33
-  message: "'id' is a string; '[id]' tests its value"
-- code: extension-selector
   line: 34
-  message: "'rank' is a number; '[rank]' tests its value"
+  message: "'id' is a string; '[id]' tests its value"
 - code: extension-selector
   line: 35
   message: "'rank' is a number; '[rank]' tests its value"
 - code: extension-selector
   line: 36
+  message: "'rank' is a number; '[rank]' tests its value"
+- code: extension-selector
+  line: 37
   message: "'text' is a string; '[text]' tests its value"
 - code: selector-on-value
-  line: 37
+  line: 38
   message: "'marked' is a mark, not a node; selectors after it test nothing"
 - code: selector-on-value
-  line: 38
-  message: "'marks' is a list of marks, not nodes; selectors after it test nothing"
-- code: selector-on-value
   line: 39
-  message: "'number' is a number, not a node; selectors after it test nothing"
+  message: "'marks' is a list of marks, not nodes; selectors after it test nothing"
 - code: selector-on-value
   line: 40
   message: "'number' is a number, not a node; selectors after it test nothing"
 - code: selector-on-value
   line: 41
-  message: "'texts' is a list of strings, not nodes; selectors after it test nothing"
+  message: "'number' is a number, not a node; selectors after it test nothing"
 - code: selector-on-value
   line: 42
-  message: "'rank' is a number, not a node; selectors after it test nothing"
+  message: "'texts' is a list of strings, not nodes; selectors after it test nothing"
 - code: selector-on-value
   line: 43
+  message: "'rank' is a number, not a node; selectors after it test nothing"
+- code: selector-on-value
+  line: 44
   message: "'number' is a number, not a node; selectors after it test nothing"
 - code: extension-selector
-  line: 44
+  line: 45
   message: "'keyed' is a hash of strings; '[keyed]' tests its value"
 - code: selector-on-value
-  line: 45
+  line: 46
   message: "'labels' is a hash of marks, not nodes; selectors after it test nothing"
+- code: type-mismatch
+  line: 47
+  message: "'number' is a number, so '=' never matches a string"
+- code: type-mismatch
+  line: 48
+  message: "'text' is a string, so '=' never matches a number"
+- code: type-mismatch
+  line: 49
+  message: "'boolean' is a boolean, so '=' never matches a string"
+- code: type-mismatch
+  line: 50
+  message: "'integer' is an integer, so '=' never matches 2.5"
+- code: type-mismatch
+  line: 51
+  message: "'number' is a number, so '^=' never matches it"
+- code: type-mismatch
+  line: 52
+  message: "'text' is a string, so '~=' never matches it"
+- code: type-mismatch
+  line: 53
+  message: "'texts' is a list of strings, so '~=' never matches a number"
+- code: type-mismatch
+  line: 54
+  message: "'texts' is a list of strings, so '^=' never matches it"
+- code: type-mismatch
+  line: 55
+  message: "'marked' is a boolean mark, so '=' never matches a string"
+- code: type-mismatch
+  line: 56
+  message: "'marks' is a list of string marks, so '~=' never matches a number"
+- code: type-mismatch
+  line: 57
+  message: "'rank' is a number, so '=' never matches a string"
+- code: type-mismatch
+  line: 58
+  severity: warning
+  message: "'rank' is a number on child, so '=' never matches a string"

@@ -1,9 +1,9 @@
-/* CASE: `auto`, `none`, `empty` and calls stand alone, never listed. */
+/* CASE: `auto`, `none`, `empty` and calls stand alone; `auto` never in a call. */
 
 @import source schema "../../source.schema.json";
 
 @source schema {
-  parent { aliases: string*; }
+  parent { aliases: string*; name: string?; }
 }
 
 @source {
@@ -11,4 +11,7 @@
   parent { aliases: "Y", auto; }
   parent { aliases: none, "Y"; }
   parent { aliases: "Y", empty; }
+  parent { name: first(auto); }
+  parent { name: attr(name, auto); }              /* as a fallback too */
+  parent { name: last(first(auto)); }            /* nested */
 }

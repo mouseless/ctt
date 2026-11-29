@@ -112,7 +112,9 @@ class.entity {
 A type selector names a node type of the tree the rule walks, `cttl` the [root
 node](tree.md)'s, while a schema's own `cttl` takes backticks. `*`, the
 universal selector, or none means any node: `.entity` is `*.entity`, while
-`:root` alone is the root node.
+`:root` alone is the root node. With a type, `:root` is still a test, as CSS's
+`svg:root` is: `parent:root` is a parent that is the root, checked as a
+`parent`, and only `cttl` ever is, so it [hits no node](errors.md#no-hit).
 
 A compound selector is never empty: it holds a type selector, `&`, a subtype
 selector or a pseudo-node at least.
@@ -275,8 +277,17 @@ and compared as written, and the matchers `^=`, `$=` and `*=` compare
 characters, not words. `~=` matches a list holding the value, as CSS's matches a
 word in a list of them.
 
-`<`, `<=`, `>` and `>=` compare numbers, and a non-number attribute fails them.
-A missing or null attribute fails every matcher.
+`<`, `<=`, `>` and `>=` compare numbers. A missing or null attribute fails
+every matcher, and one that can't match the attribute's type is a
+[type mismatch](errors.md#type-mismatch) as the rules compile; in a compound
+selector naming no type, a warning, skipping each node type where it can't:
+
+```css
+class[rank="3"]       /* error: rank is a number, never a string */
+class[title<3]        /* error: < compares numbers */
+class[title~="x"]     /* error: ~= tests a list */
+class[aliases^="A"]   /* error: ^= compares one text, not a list */
+```
 
 `(...)` computes the operand from the rule's node, as `#(...)` does a name:
 

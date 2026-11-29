@@ -32,8 +32,6 @@ module Ctt::Parsing
       @column = 1
       @spaced = false
       @comment = nil.as(String?)
-      @line_comment = false
-      @line_ends = 0
     end
 
     def tokens : Array(Token)
@@ -58,14 +56,11 @@ module Ctt::Parsing
     private def skip_space : Nil
       @spaced = false
       @comment = nil
-      @line_comment = false
-      @line_ends = 0
       own_line = @index == 0
       loop do
         char = peek
         if char && char.whitespace?
           own_line ||= char == '\n'
-          @line_ends += 1 if char == '\n'
           advance
           @spaced = true
         elsif at?(COMMENT_OPEN)
@@ -94,8 +89,7 @@ module Ctt::Parsing
       end
 
       COMMENT_CLOSE.size.times { advance }
-      @comment = text.strip
-      @line_comment = false
+      @comment = text.split.join(' ')
     end
 
     private def read_line_comment : Nil
@@ -107,10 +101,7 @@ module Ctt::Parsing
         end
       end
 
-      previous = @comment if @line_comment && @line_ends <= 1
-      @comment = previous ? "#{previous} #{text.strip}" : text.strip
-      @line_comment = true
-      @line_ends = 0
+      @comment = text.strip
     end
 
     private def read_token : Token

@@ -1,7 +1,7 @@
 - command: cttt inspect source 'item'
   expected:
   - nodes:
-    - node: Parent/xb7ecd197897c9253/xa89fe4b7f76fd816
+    - node: Parent/x562f2f596145ba5f/x8831a840a7b4ed53
       names:
       - name: flag
         history:
@@ -9,13 +9,13 @@
           action: edit
           result: applied
           value: true
-- command: cttt inspect source 'Parent/xb7ecd1/xa89fe4' --id
+- command: cttt inspect source 'Parent/x562f2f/x8831a8' --id
   expected:
   - nodes:
-    - node: Parent/xb7ecd197897c9253/xa89fe4b7f76fd816
-- command: cttt inspect map 'Parent/xb7ecd1/xa89fe4' --id
+    - node: Parent/x562f2f596145ba5f/x8831a840a7b4ed53
+- command: cttt inspect map 'Parent/x562f2f/x8831a8' --id
   expected:
   - nodes:
-    - node: x0ec2130aaa3375db/xda2b40fcc31750d6/xaea52d55e1f906f8
+    - node: x6fd9ad7b9c4f1407/xb43125a3172dc234/x6d09bd8d285fd0f7
       attachment:
-        node: Parent/xb7ecd197897c9253/xa89fe4b7f76fd816
+        node: Parent/x562f2f596145ba5f/x8831a840a7b4ed53

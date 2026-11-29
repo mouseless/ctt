@@ -11,6 +11,7 @@
         "listed": { "type": "array", "items": { "type": "string" }, "default": ["x"] },
         "unlisted": { "type": "array", "items": { "type": "string" } },
         "bare": { "type": "array", "items": { "type": "string" } },
+        "itemDefaulted": { "type": "array", "items": { "type": "string", "default": "item" } },
         "requiredHash": {
           "type": "object",
           "additionalProperties": { "type": "string" },

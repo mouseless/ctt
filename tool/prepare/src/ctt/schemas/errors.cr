@@ -7,7 +7,6 @@ module Ctt::Schemas
     CODE = "invalid-type"
   end
 
-  located_error ExternalRefError, ref : String, message: "'#{ref}' is outside this schema"
   located_error IdTypeError < InvalidTypeError, node_type : String, attribute : String,
     message: "#{node_type}'s ID '#{attribute}' must be a string"
   located_error MarkOfNodeError < InvalidTypeError, attribute : String, node_type : String,
@@ -27,6 +26,7 @@ module Ctt::Schemas
     end
   end
 
+  located_error UnbuiltRefError < Diagnostics::UnbuiltError, ref : String, message: "'#{ref}' is not supported yet"
   located_error UnbuiltTypeError < Diagnostics::UnbuiltError, type : String, message: "'#{type}' is not supported yet"
   sheet_error UnknownNodeTypeError < Diagnostics::UnknownNameError, node_type : String, node_types : Enumerable(String),
     message: node_type.naming.unknown_node_type(node_types.to_a)
@@ -41,6 +41,4 @@ module Ctt::Schemas
 
   sheet_error UnknownTypeError < Diagnostics::UnknownNameError, type : String, types : Enumerable(String),
     message: "unknown type '#{type}'#{type.naming.hint(types)}"
-  located_error UntypedMarksError < InvalidTypeError, attribute : String, collection : String,
-    message: "'#{attribute}' is a #{collection} of marks and needs a type"
 end

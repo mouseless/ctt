@@ -9,6 +9,10 @@ module Ctt::Selectors
       compound.find(Selectors::TypeSelector).try(&.name) || ANY_NODE_TYPE
     end
 
+    def self.root?(compound : Syntax::Compound) : Bool
+      compound.root? && node_type_of(compound) == ANY_NODE_TYPE
+    end
+
     @node_types : Set(String)
 
     getter schema : Schemas::Schema
@@ -57,7 +61,7 @@ module Ctt::Selectors
 
     def named_type_of(selector : Syntax::Selector) : Schemas::NodeType?
       last = selector.compounds.last
-      return @schema.root if last.root?
+      return @schema.root if SelectorChecker.root?(last)
       return node_type_of(selector) if last.simple_selectors.any?(Selectors::ItemSelector)
 
       @schema.node_type(SelectorChecker.node_type_of(last))
@@ -68,7 +72,7 @@ module Ctt::Selectors
       at : Int32 = selector.compounds.size - 1,
     ) : Schemas::NodeType?
       compound = selector.compounds[at]
-      return @schema.root if compound.root?
+      return @schema.root if SelectorChecker.root?(compound)
 
       name = SelectorChecker.node_type_of(compound)
       return @schema.node_type(name) unless name == ANY_NODE_TYPE && at > 0
@@ -172,7 +176,7 @@ module Ctt::Selectors
 
     private def check_attributes(compound : Syntax::Compound) : Nil
       read_source.try { |source| return check_on_source(source, compound.simple_selectors) }
-      return check_attributes(@schema, @schema.root, compound.simple_selectors) if compound.root?
+      return check_attributes(@schema, @schema.root, compound.simple_selectors) if SelectorChecker.root?(compound)
 
       named = SelectorChecker.node_type_of(compound)
       if named != ANY_NODE_TYPE
@@ -190,7 +194,7 @@ module Ctt::Selectors
       end
     end
 
-    private def warn(error : Diagnostics::SheetError) : Nil
+    private def warn(error : Ctt::Error) : Nil
       warning = error.diagnostic.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_WARNING)
       @warnings << warning unless @warnings.includes?(warning)
     end
@@ -263,6 +267,21 @@ module Ctt::Selectors
       held, list = attribute.shown_value || return nil
 
       SelectorOnValueError.new(simple_selector.simple_selectors.first.position, simple_selector.name, held + on, list)
+    end
+
+    private def value_error(
+      node_type : Schemas::NodeType, simple_selector : Selectors::AttributeSelector,
+      on : String = "",
+    ) : Ctt::Error?
+      expected = simple_selector.expected || return nil
+      attribute = node_type.attribute_named(simple_selector.name) || return nil
+      return nil unless attribute.holds_values?
+
+      data_type = attribute.data_type || return nil
+      check = MatcherCheck.new(attribute, data_type, simple_selector.matcher, expected)
+      given = check.mismatch || return nil
+
+      MatcherMismatchError.new(expected.position, simple_selector.name, check.held + on, simple_selector.matcher.text, given)
     end
 
     private def value_error(

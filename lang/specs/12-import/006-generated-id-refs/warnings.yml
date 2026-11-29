@@ -2,4 +2,4 @@ expected:
 - code: dangling-ref
   file: archived.json
   severity: warning
-  message: "'pick' names no node, 'Order/xda55627ea8f877b7', so it's dropped"
+  message: "'pick' names no node, 'Order/x013e01218075ad61', so it's dropped"

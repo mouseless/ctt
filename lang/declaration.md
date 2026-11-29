@@ -127,13 +127,13 @@ class::note, class::title { content: "sold"; }   /* class { note: "sold"; title:
 ```text
 <values> =
 ──┬─ <value> ─────────────────────┬──▶
+  ├─ auto ────────────────────────┤
   ╰─ <item> ──┬─ , ── <item> ─┬───╯
               ▲               ▼
               ╰───────────────╯
 
 <value> =
 ──┬─ <item> ───┬──▶
-  ├─ auto ─────┤
   ├─ none ─────┤
   ├─ empty ────┤
   ╰─ <call> ───╯
@@ -156,8 +156,8 @@ texts side by side are a [hash](collection.md#hash) entry, never joined:
 A name is a node type, one of the reserved words `true`, `false`, `auto`,
 `none`, removing an attribute, and `empty`, giving it its type's empty value
 ([below](#auto-none-and-empty)), or a built-in option's keyword, such as
-[export](export.md)'s `dialect: plain`. A schema's enum takes strings
-([Attribute](attribute.md#values)).
+[export](export.md)'s `dialect: plain`, or an
+[enum](attribute.md#values)'s value, `severity: high;`.
 
 Commas make a list, with [no brackets](errors.md#bracket-list), as CSS writes
 `font-family`, e.g. `page-sizes: 5, 10, 25;`; a hash takes entries, never a
@@ -168,6 +168,15 @@ error](errors.md#syntax-error):
 ```css
 class { aliases: "Sale", auto; }               /* error */
 class { aliases: "Sale"; aliases: auto; }      /* two declarations */
+```
+
+`auto` goes to a declaration alone: a call takes `none`, nothing, and `empty`,
+but `auto` means nothing there, a [syntax error](errors.md#syntax-error):
+
+```css
+class { title: first(empty); }           /* none, as an empty list has no first */
+class { title: attr(name, none); }       /* as attr(name) */
+class { title: first(auto); }            /* error */
 ```
 
 ## Applies to

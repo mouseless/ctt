@@ -21,7 +21,7 @@
 - command: cttt inspect map 'outer#to-other::to-marked-by' --misses
   expected:
   - nodes:
-    - node: x78bf79e78102bfbf
+    - node: x802aeaf3db4b091e
       names:
       - name: to-marked-by
         history:

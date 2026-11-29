@@ -50,6 +50,8 @@
   parent#x, parent#y {   /* one error, at the rule */
     label: "x";
   }
+
+  parent:root { flag: true; }   /* a parent that is the root: none, checked as a parent */
 }
 
 @map {

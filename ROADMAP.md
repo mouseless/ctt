@@ -592,6 +592,13 @@ around them, which `>` steps through as it does a place (`class > method`):
 `#name` is HTML, as Vue's `<template #slot>` is, not strict XML. Not settled:
 where it's used (import, export, inspect).
 
+## ctt: External Refs
+
+A `$ref` into another file, `common.json#/$defs/Base`, is valid JSON Schema,
+but ctt fails it as [not-supported](lang/errors.md#not-supported). The import
+loads that file, resolved against the schema's own place, and takes the
+definition the pointer names.
+
 ---
 
 milestone: later

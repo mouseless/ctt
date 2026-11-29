@@ -1,0 +1,13 @@
+/* CASE: A collection's default takes no `?`. */
+
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    names: "a", "b"?;
+    texts: "hi" "Hello"?;
+    tags: mark("a", "b")?;
+  }
+}

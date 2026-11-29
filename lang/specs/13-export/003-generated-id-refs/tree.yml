@@ -5,5 +5,5 @@ expected:
     - id: Order
       tags:
       - text: b
-        id: xda55627ea8f877b7
-      pick: Order/xda55627ea8f877b7
+        id: x013e01218075ad61
+      pick: Order/x013e01218075ad61

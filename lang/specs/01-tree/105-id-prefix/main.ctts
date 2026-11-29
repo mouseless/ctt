@@ -30,13 +30,13 @@
 }
 
 @source {
-  child#xb7ecd1 { prefix: true; }
+  child#x562f2f { prefix: true; }
 
-  child#xb7ecd !optional { short: true; }   /* 5 hex digits are too few */
+  child#x562f2 !optional { short: true; }   /* 5 hex digits are too few */
 
-  child#`xb7ecd1` !optional { exact-prefix: true; }            /* backticks match exactly: no prefix */
+  child#`x562f2f` !optional { exact-prefix: true; }            /* backticks match exactly: no prefix */
 
-  child#`xb7ecd197897c9253` { exact-whole: true; }   /* the whole ID does */
+  child#`x562f2f596145ba5f` { exact-whole: true; }   /* the whole ID does */
 
   parent#xabcdef !optional { hex-prefix: true; }   /* a given ID, however hex it looks, matches only as a name */
 }
@@ -50,7 +50,7 @@
     inners: select(> child);
   }
 
-  inner#xb7ecd1 {   /* the source's generated ID, by its prefix */
+  inner#x562f2f {   /* the source's generated ID, by its prefix */
     prefix-by: select(:root > parent);
   }
 }

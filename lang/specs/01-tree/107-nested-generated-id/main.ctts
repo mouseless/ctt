@@ -52,7 +52,7 @@
     cores: select(> item);
   }
 
-  core#xa89fe4 {   /* the source's generated ID, under two generated owners */
+  core#x8831a8 {   /* the source's generated ID, under two generated owners */
     flag-by: select(:root > parent);
   }
 }

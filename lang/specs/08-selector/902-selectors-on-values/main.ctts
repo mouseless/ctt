@@ -1,4 +1,4 @@
-/* CASE: Selectors on an attribute holding a value fail, everywhere. */
+/* CASE: Selectors and matchers that test nothing on a value fail. */
 
 @source schema {
   parents: parent*;
@@ -21,6 +21,7 @@
 
   child {
     rank: number?;
+    flag: boolean?;
   }
 }
 
@@ -43,4 +44,16 @@
   parent:attr(number[id="x"]) { flag: true; }      /* the long form */
   parent.keyed { flag: true; }                     /* a hash of strings */
   parent.labels([id="x"]) { flag: true; }          /* after a hash of marks */
+  parent[number="3"] { flag: true; }               /* a number, never a string */
+  parent[text=3] { flag: true; }                   /* a string, never a number */
+  parent[boolean="true"] { flag: true; }           /* a boolean, never a string */
+  parent[integer=2.5] { flag: true; }              /* an integer, never a fraction */
+  parent[number^="3"] { flag: true; }              /* ^= compares text */
+  parent[text~="x"] { flag: true; }                /* ~= tests a list */
+  parent[texts~=1] { flag: true; }                 /* its items are strings */
+  parent[texts^="a"] { flag: true; }               /* ^= takes one text, not a list */
+  parent[marked="x"] { flag: true; }               /* mark is mark(true) */
+  parent[marks~=1] { flag: true; }                 /* a list of string marks */
+  parent.child([rank="1"]) { flag: true; }         /* nested */
+  [rank="1"] { flag: true; }                       /* naming no type: a warning on child */
 }

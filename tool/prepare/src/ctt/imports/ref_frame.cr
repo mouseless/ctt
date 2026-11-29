@@ -113,7 +113,7 @@ module Ctt::Imports
 
     private def generated(own : String, key : String, index : Int32?, given : Set(Int32)) : String
       place = "#{own}/#{key}"
-      index.try { |at| place += "/#{at}" }
+      index.try { |at| place += "/#{at + Trees::Id::FIRST_NUMBER}" }
 
       Trees::Id.free(place) { |id| given.includes?(id.text.naming.id) }.text
     end

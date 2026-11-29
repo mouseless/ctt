@@ -1,13 +1,13 @@
 - command: cttt inspect source 'parent#order > tag'
   expected:
   - nodes:
-    - node: Order/x013e01218075ad61
     - node: Order/xb738f579b50293b0
+    - node: Order/xb763d3f9a19f8d19
 - command: cttt inspect source 'parent#reset > tag'
   expected:
   - nodes:
-    - node: Reset/x4012120d31d7585b
+    - node: Reset/x0adb16142054009e
 - command: cttt inspect source 'parent#emptied > tag'
   expected:
   - nodes:
-    - node: Emptied/x7b5de4a35b7d7cef
+    - node: Emptied/x73377f633ec2e4d1

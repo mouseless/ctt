@@ -1,9 +1,9 @@
 expected:
-- code: external-ref
+- code: not-supported
   file: source.schema.json
   line: null
   severity: error
-  message: "'common.json#/$defs/Base' is outside this schema"
+  message: "'common.json#/$defs/Base' is not supported yet"
 - code: unknown-name
   file: source.schema.json
   line: null
@@ -18,12 +18,12 @@ expected:
   file: source.schema.json
   line: null
   severity: error
-  message: "'bare: json*' is not supported yet"
-- code: external-ref
+  message: "'bare: json' is not supported yet"
+- code: not-supported
   file: target.schema.json
   line: null
   severity: error
-  message: "'common.json#/$defs/Base' is outside this schema"
+  message: "'common.json#/$defs/Base' is not supported yet"
 - code: unknown-name
   file: target.schema.json
   line: null
@@ -38,7 +38,7 @@ expected:
   file: target.schema.json
   line: null
   severity: error
-  message: "'bare: json*' is not supported yet"
+  message: "'bare: json' is not supported yet"
 - code: unknown-name
   file: main.ctts
   line: 7

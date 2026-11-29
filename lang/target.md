@@ -103,8 +103,9 @@ attachment, and `::actions(:method) { content: ... }` fills some.
 
 A map rule also takes `auto`, `empty` and `none`, as a source rule does
 ([Declaration](declaration.md#auto-none-and-empty)), its value an attachment.
-`auto` asks for one, so an optional attribute waits for a map rule to fill it,
-unless a later `none` cancels it.
+On a single attribute, `auto` asks for one, so an optional one waits for a map
+rule to fill it, unless a later `none` cancels it. On a list or a hash, it gives
+its default, else empty, and asks nothing, as on the source.
 
 `empty` drops every attachment, a single attribute left with none, and `none`
 removes the attribute. Any other literal [fails](errors.md#value-in-map).

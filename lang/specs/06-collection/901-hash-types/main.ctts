@@ -1,11 +1,18 @@
-/* CASE: A mark hash needs a type; a ref hash fails. */
+/* CASE: A collection's default takes its type; a ref hash fails. */
 
 @import source schema "./source.schema.json";
 
 @source schema {
   parent {
-    labels: mark#;
+    labels: mark#;                 /* mark(true)#: a hash's default takes entries */
     defaults: mark(false)#;
     links: ref(parent)#;
+    sizes: 3#;
+    ranks: 1, "a";                 /* the first literal types the rest */
+    flags: true, 1*;
+    texts: "hi" "Hello", "bye" 2;  /* the first entry's value too */
+    names: "a", "b"#;              /* values where entries go */
+    pairs: "hi" "Hello"*;          /* an entry where values go */
+    keywords: mark("a", 1);
   }
 }

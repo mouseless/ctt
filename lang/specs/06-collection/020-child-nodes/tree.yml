@@ -33,7 +33,7 @@ expected:
         second: b
     - id: RenewedGenerated
       children:
-      - id: xd74497135f653087
+      - id: x3f4a6128b9d0734c
         second: block
     - id: Typed
       children:
@@ -47,7 +47,7 @@ expected:
           first: tree
         new:
           first: block
-        x01924577a766d6cf:
+        x5f85cdd66764b7ab:
           second: block
     - id: KeyedEdited
       keyed:

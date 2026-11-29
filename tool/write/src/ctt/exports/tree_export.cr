@@ -82,7 +82,7 @@ module Ctt::Exports
       return nil unless node.item
 
       items = node.owner.try(&.json[node.attribute]?.try(&.as_a?)) || return nil
-      items.index { |item| item.as_h?.try(&.object_id) == node.json.object_id }
+      items.index { |item| item.as_h?.try(&.object_id) == node.json.object_id }.try(&.+(Trees::Id::FIRST_NUMBER))
     end
   end
 end

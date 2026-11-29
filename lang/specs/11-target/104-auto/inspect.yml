@@ -1,7 +1,7 @@
 - command: cttt inspect map 'outer::asked'
   expected:
   - nodes:
-    - node: x0ec2130aaa3375db
+    - node: x6fd9ad7b9c4f1407
       names:
       - name: asked
         has: true
@@ -14,7 +14,7 @@
 - command: cttt inspect map 'outer::emptied'
   expected:
   - nodes:
-    - node: x0ec2130aaa3375db
+    - node: x6fd9ad7b9c4f1407
       names:
       - name: emptied
         has: false
@@ -34,7 +34,7 @@
 - command: cttt inspect map 'outer::restored'
   expected:
   - nodes:
-    - node: x0ec2130aaa3375db
+    - node: x6fd9ad7b9c4f1407
       names:
       - name: restored
         has: false

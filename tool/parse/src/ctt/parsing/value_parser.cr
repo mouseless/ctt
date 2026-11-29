@@ -7,10 +7,10 @@ module Ctt::Parsing
     include TokenNonterminals
 
     LITERALS = {
-      "true"  => Syntax::ValueKind::Boolean,
-      "false" => Syntax::ValueKind::Boolean,
-      "none"  => Syntax::ValueKind::Null,
-      "empty" => Syntax::ValueKind::Empty,
+      "true"                   => Syntax::ValueKind::Boolean,
+      "false"                  => Syntax::ValueKind::Boolean,
+      Syntax::Value::WORD_NONE => Syntax::ValueKind::Null,
+      "empty"                  => Syntax::ValueKind::Empty,
     }
 
     @own_calls : Hash(String, Proc(Token, Syntax::Value))
@@ -99,8 +99,11 @@ module Ctt::Parsing
       end
 
       value = parse
-      alone = (list && value.kind.null?) || value.kind.empty? || value.auto?
-      raise StandAloneError.new(value.position, value.text) if alone
+      if list
+        raise StandAloneError.new(value.position, value.text) if value.kind.null? || value.kind.empty? || value.auto?
+      elsif value.auto?
+        raise StandAloneError.new(value.position, value.text, StandAloneError::CALL)
+      end
 
       value
     end

@@ -9,6 +9,8 @@ module Ctt::Trees
     QUOTE       = '`'
     QUOTE_TWICE = "``"
 
+    FIRST_NUMBER = 1
+
     def self.generate(place : String) : Id
       new(GENERATED_PREFIX + digest(place).to_s(16).rjust(GENERATED_DIGITS, '0'), generated: true)
     end

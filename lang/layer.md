@@ -143,7 +143,8 @@ A name alone is a tier or a level by its axis: `!main`, `!override`. `min`,
 `max`, `absolutemin`, `absolutemax`, `global`, `default` and `optional` are
 [reserved](errors.md#reserved-layer-name), so `max-5` is max minus 5, never a
 name. An order past its level's bounds, such as `max+11`, is an
-[error](errors.md#order-out-of-bounds).
+[error](errors.md#order-out-of-bounds). A global order runs over one range of
+the same width, -5000 to +5000, so `!global min+20000` is past it too.
 
 ### Defaults
 

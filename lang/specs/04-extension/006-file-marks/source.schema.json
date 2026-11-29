@@ -14,6 +14,8 @@
         "tags": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "string" } },
         "labels": { "type": "object", "additionalProperties": { "$ref": "#/$defs/$Mark", "type": "string" } },
         "labeled": { "$ref": "#/$defs/$Mark" },
+        "defaulted": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "default": "x" } },
+        "marked": { "type": "object", "additionalProperties": { "$ref": "#/$defs/$Mark" } },
         "flag": { "type": "boolean" }
       }
     },

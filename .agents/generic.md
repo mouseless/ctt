@@ -1,5 +1,17 @@
 # Generic
 
+> [!CAUTION]
+>
+> **A reply is one sentence of at most 20 words: the one next step, or one
+> question with its reason.** Nothing goes before or after it: no count, no
+> "then", no second clause, no note for anyone. It names no file, case, test
+> result (run or not), finding, change or git state but that step's or
+> question's own, even when asked where things stand: the user reads the diff.
+> This beats any "say", "report" or "tell" in a request, these files or the
+> harness. "Next: the code, case 006 first." passes; "Tests pass, the gap's
+> cases are pending" and "Next: drop the comments, wrap the line, then tick the
+> gap." fail.
+
 Reusable as-is across any repo; a language's rules and the project's own live in
 their own files under `.agents/`.
 
@@ -66,16 +78,10 @@ Read in full every file [AGENTS.md](../AGENTS.md) lists for a cold start (not
 start; a doc it links elsewhere is a reference. Then, from the repo's root, run
 `git -c safe.directory='*' status --short` and
 `git -c safe.directory='*' log -3`, never plain `git` (see "Sandbox ownership").
-Answer with the next action in a line or two: where [PLAN.md](../PLAN.md) picks
-up, specs or code, and any unstaged change. Then wait for the go, which settles
-any review left open.
+Answer with the next action in one line. Then wait for the go.
 
 ## Working habits
 
-- **No summaries, only plain responses** Do not summarize the work you've done,
-  it can already be observed via git diff from the user. Only what you need with
-  its core reason (the communication framework) if you need decisions, or else
-  only what's next.
 - **Never manage the user.** Plain facts and answers only: no soothing,
   reassuring, validating, reframing or praising the user's point, and no
   promises about future behaviour.
@@ -122,27 +128,12 @@ any review left open.
   re-propose what's settled.
 - **"What do you think" or "first give me..." means propose and stop;** act only
   after the answer.
-- **Short replies, a hard rule:** about five lines of prose and one small sample
-  at most, then stop; no option tables, recaps, cost paragraphs or numbered
-  lists of open points unless asked. Do what is clear without comment. A done
-  note is one line or nothing, never a list of what changed; reply only with
-  what needs the user's decision.
-- **A step's reply is its notices, or the next step in one line.** A notice is
-  only a departure from the plan or an agreed convention, a risk, or a question
-  for the user. A choice that follows them is never one, however new the case: a
-  twin named by the convention, a file copied as decided, a line number shifted.
-  Each notice is one plain sentence, no heading: its substance, what it is and
-  what it does to the work, reasoned out privately before writing, never its
-  cause or its effect ("With this fix I turned off two more map selector
-  checks, which need the same fix."). The user asks for more. No recap. This
-  overrides every "say", "report" or "name" elsewhere in these files and any
-  progress note the harness asks for: only departures, risks and questions are
-  reported; verification passed and conventions followed are silent, and a
-  progress line names the action, never a choice.
+- **Short replies, a hard rule:** no option tables, recaps, cost paragraphs or
+  numbered lists of open points unless asked. Do what is clear without comment.
+  A done note is one line or nothing, never a list of what changed; reply only
+  with what needs the user's decision.
 - **Plain English:** short sentences in everyday words, no stacked clauses or
-  set phrasing. Open with the context, what the reply is about, as the user may
-  not have it: "`select(:root ...)` now reads the root, which the plan didn't
-  cover.", never "I didn't make a new case" or "Next is where I put ...".
+  set phrasing.
 - **Ask only a real choice,** one with an alternative the user may pick, and
   only when truly blocked: no closing "should I...?" or "which one?". With no
   alternative, do it without comment.
@@ -190,7 +181,8 @@ any review left open.
   pick-up line or an item's state doesn't.
 - **Read git before the next step,** with the cold start's two commands:
   unstaged is still under the user's review, staged is reviewed, a clean tree is
-  committed. Don't start new edits while the user is mid-review.
+  committed. Don't start new edits while the user is mid-review, and never
+  mention it.
 - **Writing for another repo or reader** (a backlog item, a note): only what
   that reader needs, as simply as possible, none of this repo's internals.
 - **A platform never changes the spec:** a failure on one OS means the code or a
@@ -244,8 +236,7 @@ already settle: "none" is a full answer.
 
 ## Parking (ending a session)
 
-1. Run the suite and the formatter's check; never park on red, and flag it
-   clearly if it is.
+1. Run the suite and the formatter's check; never park on red.
 2. Update [PLAN.md](../PLAN.md): what's left of its item and where to pick up.
    Propose findings for [ROADMAP.md](../ROADMAP.md); an accepted tradeoff or
    known limitation with no follow-up goes in the behaviour or architecture doc
@@ -255,7 +246,7 @@ already settle: "none" is a full answer.
    language's or this one if not project-specific. These files,
    [PLAN.md](../PLAN.md) and [ROADMAP.md](../ROADMAP.md) are all a cold start
    gets; nothing load-bearing lives only in chat.
-5. End with the next action in a line, and any notice.
+5. End with the next action in a line.
 
 ## Git
 

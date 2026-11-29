@@ -21,9 +21,12 @@ module Ctt::Schemas
       properties.each do |attribute_key, property|
         read(attribute_key, property).try { |attribute| @attributes[attribute_key] = attribute }
       end
+
       required.each do |attribute_key, at|
         @attributes[attribute_key]?.try { |found| @attributes[attribute_key] = found.copy_with(required: at) }
       end
+
+      @attributes.transform_values! { |found| found.collection.single? && !found.required? ? found.copy_with(optional: true) : found }
       check_id
 
       NodeType.new(@name, @id, @attributes)
@@ -49,7 +52,7 @@ module Ctt::Schemas
       child = item.try { |found| node_type_name(found) }
       single = node_type_name(property)
       items = item.try { |found| types(found[Schema::KEY_TYPE]?) }
-      listed = !items.nil? || (attribute.attribute_type.ref? && !ref?(property))
+      listed = !items.nil? || item.try { |found| mark_def?(found) } || (attribute.attribute_type.ref? && !ref?(property))
       default = attribute.default || empty_collection(property, child, listed)
 
       collection = if hash_entry(property)
@@ -145,10 +148,10 @@ module Ctt::Schemas
       return attribute unless item[Schema::KEY_REF]?.try(&.as_s?) == Schema::MARK_DEF
 
       attribute = attribute.copy_with(attribute_type: Attributes::AttributeType::Mark)
-      return attribute unless item[Schema::KEY_DEFAULT]? || !item[Schema::KEY_TYPE]?
+      return attribute if item[Schema::KEY_TYPE]?
 
-      @errors << UntypedMarksError.new(@file, name, hash_entry(property) ? "hash" : "list")
-      attribute
+      type = item[Schema::KEY_DEFAULT]?.try { |default| literal_type(default) } || Schema::MARK_TYPE
+      attribute.copy_with(data_type: Attributes::DataType.named(type))
     end
 
     private def reference(attribute : Attributes::Attribute, property : JSON::Any) : Attributes::Attribute
@@ -221,7 +224,7 @@ module Ctt::Schemas
       name = attribute_key.naming.kebab
       return "#{name}: {}" if property.as_h?.try(&.empty?)
       untyped_list = property[Schema::KEY_TYPE]?.try(&.as_s?) == Schema::TYPE_LIST && !property[Schema::KEY_ITEMS]?
-      return "#{name}: json*" if untyped_list && !mark_def?(property)
+      return "#{name}: json" if untyped_list && !mark_def?(property)
       return "#{name}: #{Schema::KEY_ENUM}" if property[Schema::KEY_ENUM]?
       return "#{name}: #{Schema::KEY_ANY_OF}" if property[Schema::KEY_ANY_OF]?
       return "#{name}: #{Schema::KEY_ANY_KEY}" if property[Schema::KEY_ANY_KEY]? && !hash_entry(property)

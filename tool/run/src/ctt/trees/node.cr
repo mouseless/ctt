@@ -64,7 +64,7 @@ module Ctt::Trees
     end
 
     private def numbered(attribute : String) : Int32
-      items(attribute).compact_map(&.item).max?.try(&.+(1)) || 0
+      items(attribute).compact_map(&.item).max?.try(&.+(1)) || Id::FIRST_NUMBER
     end
 
     def unreference : Nil

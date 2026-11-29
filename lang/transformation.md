@@ -53,7 +53,7 @@ nodes' rules, such as `!global max`, runs once they're done.
 > `->`, is tested as written.
 
 `:root` is attached to the source tree's root, so a target with no map rules is
-built on it alone: every single child node takes it, lists stay empty, and
+built on it alone: every single child node takes it, lists stay missing, and
 target rules read it.
 
 The [README](README.md)'s sheet builds its target this way, the source on the
@@ -118,9 +118,10 @@ A node's attributes are built as its [schema](schema.md) says:
 |                                | `{ ... }`                                 |
 | an optional `node`             | only when a target rule gives it a node   |
 |                                | type, or `auto`                           |
-| a list                         | empty, map rules adding its items         |
-| a list or hash of primitives   | empty, map rules adding an attachment per |
-|                                | value or node, target rules filling each  |
+| a list                         | missing, map rules adding its items       |
+| a list or hash of primitives   | missing, map rules adding an attachment   |
+|                                | per value or node, target rules filling   |
+|                                | each                                      |
 | a list of `node`               | as a list, a target rule giving each item |
 |                                | its node type                             |
 

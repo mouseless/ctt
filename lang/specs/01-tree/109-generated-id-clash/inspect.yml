@@ -1,5 +1,5 @@
 - command: cttt inspect source 'method'
   expected:
   - nodes:
-    - node: Order/x22eedbd9f38dab65
-    - node: Order/x5f92b905c9c2a62e
+    - node: Order/x8a7de65e0bc6a928
+    - node: Order/x5216cad670d97447

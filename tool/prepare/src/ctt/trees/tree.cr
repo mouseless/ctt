@@ -43,7 +43,7 @@ module Ctt::Trees
           listed(object, attribute_key, child) if attribute.collection.hash?
           items = object[attribute_key]?.try(&.as_a?) || [] of JSON::Any
           items.each_with_index do |item, index|
-            several << node(child, item, schema, name, owner, attribute_key, index)
+            several << node(child, item, schema, name, owner, attribute_key, index + Id::FIRST_NUMBER)
           end
         else
           object[attribute_key]?.try(&.as_h?).try do |item|

@@ -8,6 +8,7 @@ expected:
       copy: first
       fallback: first
       calledFallback: first
+      noneFallback: first
       plain:
         copy: x8d60ef782c4cc0ac
       texts:

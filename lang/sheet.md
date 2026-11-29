@@ -178,18 +178,24 @@ So `sheets/later/b.ctts` comes before `sheets/z.ctts`.
   ╰─ // ── TEXT ── line end ─╯
 ```
 
-Comments are CSS's `/* ... */`, or `//` up to the line's end. A comment right
-before a rule becomes that rule's reason, which [`inspect`](../docs/inspect.md)
-shows; consecutive `//` lines make one, joined by a space:
+Comments are CSS's `/* ... */`, or `//` up to the line's end. The last comment
+before a rule, blank lines between too, becomes that rule's reason, which
+[`inspect`](../docs/inspect.md) shows; a long one goes on several lines inside
+one `/* ... */`:
 
 ```css
 @source {
   /* a base class is only ever extended */
   class#base { abstract: true; }
 
-  // drafts stay out of menus,
-  // whatever their module
+  /* drafts stay out of menus,
+     whatever their module */
   class#draft { visible: false; }   // after a rule: just a comment
+
+  // orders
+
+  // an order is an entity
+  class#order { entity: auto; }     // its reason: "an order is an entity" alone
 }
 ```
 

@@ -1,9 +1,9 @@
 $ cttt inspect source 'parent'
 parent Order
 + tags
-    M±B+0000 +++ "x013e01" tag - parent#order -> main.ctts:35:3
-             +++ "xb738f5" tag
-    M±B+0000 +++ "xda5562" tag - parent#order -> main.ctts:33:3
+    M±B+0000 +++ "xb738f5" tag - parent#order -> main.ctts:35:3
+             +++ "xb763d3" tag
+    M±B+0000 +++ "x013e01" tag - parent#order -> main.ctts:33:3
                  i a list adds
 + owner
     M±B+0000 +++ "x14d3e5" owner - parent#order -> main.ctts:40:3
@@ -24,13 +24,13 @@ parent Other
   X ··INIT·· ~~~ "a" X
 
 $ cttt inspect source 'tag'
-tag Order/xda5562
-+ label
-    M~B+0000 ~~~ "sales" - parent#order::tags > * -> main.ctts:33:24
 tag Order/x013e01
 + label
-    M~B+0000 ~~~ "billing" - parent#order::tags > * -> main.ctts:35:24
+    M~B+0000 ~~~ "sales" - parent#order::tags > * -> main.ctts:33:24
 tag Order/xb738f5
++ label
+    M~B+0000 ~~~ "billing" - parent#order::tags > * -> main.ctts:35:24
+tag Order/xb763d3
 + label
     M~B+0000 ~~~ "support" - parent#order::tags > * -> main.ctts:35:47
 

@@ -34,7 +34,7 @@
 - command: "cttt inspect map 'outer#`List<T>`::inners'"
   expected:
   - nodes:
-    - node: x7e66fa4cb5b5e9fe
+    - node: x23744e7bcdb0e29c
       attachment:
         node: List<T>
       names:

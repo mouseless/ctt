@@ -1,4 +1,4 @@
-/* CASE: A line comment above a rule is its reason. */
+/* CASE: The last comment above a rule is its reason. */
 
 @import source {
   schema: "../../source.schema.json";
@@ -16,8 +16,8 @@
   parent#commented { flag: true; } // after a rule, not the next one's reason
   parent#next { flag: true; }
 
-  // consecutive lines
-  // make one reason
+  // a heading, not its reason
+  // the last line is the reason
   parent#joined { flag: true; }
 
   // a blank line parts it from
@@ -36,6 +36,14 @@
   // a rule commented out, its reason and all
   // /* its reason */
   // node#commented-out { flag: true; }
+
+  // a blank line between still counts
+
+  parent#parted { flag: true; }
+
+  /* a long reason,
+     on two lines */
+  parent#multiline { flag: true; }
 }
 
 @map {
@@ -45,8 +53,8 @@
   outer#commented { inners: select(> child); } // after a rule, not the next one's reason
   outer#next { inners: select(> child); }
 
-  // consecutive lines
-  // make one reason
+  // a heading, not its reason
+  // the last line is the reason
   outer#joined { inners: select(> child); }
 
   // a blank line parts it from
@@ -61,4 +69,12 @@
 
   outer#ordered !+10 // an order ends at a line comment
   { inners: select(> child); }
+
+  // a blank line between still counts
+
+  outer#parted { inners: select(> child); }
+
+  /* a long reason,
+     on two lines */
+  outer#multiline { inners: select(> child); }
 }

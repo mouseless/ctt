@@ -15,7 +15,9 @@ expected:
       literal: a
       fromVar: a
       noneDefault: a
+      fromEmpty: e
     - id: Empty
       children: []
       fallback: Empty
       literal: none
+      fromEmpty: e

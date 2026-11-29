@@ -68,23 +68,52 @@ module Ctt::Parsing
       cursor.expect_assignment
       type = parse_attribute_type
       refuse_union
-      optional = cursor.accept?(TokenKind::Question)
+      defaults = defaults(type)
+      optional = !defaults && cursor.accept?(TokenKind::Question)
       list = !optional && cursor.accept?(TokenKind::Star)
       hash = cursor.advance.position if !optional && !list && cursor.current.kind.hash?
       cursor.end_statement
+      if defaults && !list && !hash
+        defaults.keyed? ? (hash = defaults.position) : (list = true)
+      end
 
       Syntax::SchemaAttribute.new(name.text, name.position, type, optional, list, hash, name.exact)
     end
 
     private def parse_attribute_type : Syntax::AttributeType
       current = cursor.current
-      return parse_literal if literal?(current)
+      return parse_defaults if literal?(current)
 
       @type_word_parsers[current.keyword]?.try { |parse| return parse.call }
 
       name = parse_type
 
       Syntax::NamedType.new(name.text, name.position, name.exact)
+    end
+
+    private def defaults(type : Syntax::AttributeType) : Syntax::DefaultsType?
+      return type if type.is_a?(Syntax::DefaultsType)
+
+      type.defaults if type.is_a?(Syntax::MarkType)
+    end
+
+    private def parse_defaults : Syntax::LiteralType | Syntax::DefaultsType
+      first = parse_entry
+      return first.value if first.key.nil? && !cursor.current.kind.comma?
+
+      entries = [first]
+      while cursor.accept?(TokenKind::Comma)
+        entries << parse_entry
+      end
+
+      Syntax::DefaultsType.new(entries, (first.key || first.value).position)
+    end
+
+    private def parse_entry : Syntax::DefaultEntry
+      value = parse_literal
+      return Syntax::DefaultEntry.new(nil, value) unless value.default.as_s? && literal?(cursor.current)
+
+      Syntax::DefaultEntry.new(value, parse_literal)
     end
 
     private def parse_literal : Syntax::LiteralType
@@ -101,9 +130,12 @@ module Ctt::Parsing
         return Syntax::MarkType.new(Schemas::Schema::MARK_TYPE, MARK_DEFAULT, mark.position, mark.position)
       end
 
-      type = cursor.parenthesized(mark.text) { literal?(cursor.current) ? parse_literal : parse_type }
+      type = cursor.parenthesized(mark.text) { literal?(cursor.current) ? parse_defaults : parse_primitive }
       if type.is_a?(Syntax::LiteralType)
         return Syntax::MarkType.new(type.primitive, type.default, mark.position, type.position)
+      end
+      if type.is_a?(Syntax::DefaultsType)
+        return Syntax::MarkType.new(type.primitive, nil, mark.position, type.position, type)
       end
 
       Syntax::MarkType.new(type.text, nil, mark.position, type.position)
@@ -133,6 +165,13 @@ module Ctt::Parsing
 
     private def literal?(token : Token) : Bool
       token.kind.text? || token.kind.number? || Syntax::Value::BOOLEANS.has_key?(token.keyword)
+    end
+
+    private def parse_primitive : Token
+      type = cursor.current
+      return cursor.advance if type.kind.name? && Schemas::Schema::TYPE_PRIMITIVES.includes?(type.keyword)
+
+      raise ExpectedError.new(type.position, "a primitive or a literal", cursor.describe(type))
     end
 
     private def parse_type : Token

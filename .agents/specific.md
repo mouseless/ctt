@@ -429,6 +429,16 @@ lang/specs/00-sheet/902-unclosed-rule/
   registry: its `arguments` count passes and one outside it fails, so a new
   function is checked as it's built; `10-function/902-argument-counts` holds the
   messages.
+- A contract spec holds two places that must agree to each other, crossing every
+  value of the enums or lists they read, so a new one is covered as it's added,
+  never by remembering a case: `tool/run/spec/matcher_contract_spec.cr` (the
+  check's matcher refusals against the run's matching),
+  `tool/prepare/spec/defaults_contract_spec.cr` (a block's collection default
+  against a rule's value) and `tool/prepare/spec/schema_forms_contract_spec.cr`
+  (a block attribute against its schema file twin). Two places that must agree
+  get one. They loop the enums and `TYPE_PRIMITIVES` themselves, and
+  `tool/prepare/spec/contract_samples.cr` maps each enum value with a `case ...
+  in`, so a new one runs, or the build fails until it's mapped.
 - How `cttt help` converts a doc (links, tables, code, alerts) is
   `tool/cli/spec/help_spec.cr`'s: it converts `tool/cli/spec/help/input.md`, a
   sample using each conversion once, and compares the whole with `people.txt`,

@@ -26,6 +26,16 @@ expected:
         menu: sale
       flag: true
       children: []
+    - id: Defaulted
+      flags: [true]
+      unset: [false]
+      keywords: [a, b]
+      keywordsStar: [a, b]
+      marked:
+        menu: sale
+      markedSharp:
+        menu: sale
+      children: []
   target:
     built:
     - tagsBy: [{}]
@@ -34,3 +44,4 @@ expected:
     - {}
     - labelsBy: [{}]
     - labelsBy: [{}]
+    - {}

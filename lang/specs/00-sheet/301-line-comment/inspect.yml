@@ -36,7 +36,7 @@
           result: applied
           value: true
           rule:
-            reason: "consecutive lines make one reason"
+            reason: the last line is the reason
 - command: cttt inspect source 'parent#spaced'
   expected:
   - nodes:
@@ -62,7 +62,7 @@
           result: applied
           value: true
           rule:
-            reason: the later comment is the reason
+            reason: is the reason
 - command: cttt inspect source 'parent#ordered'
   expected:
   - nodes:
@@ -79,7 +79,7 @@
 - command: cttt inspect map 'outer#commented::inners'
   expected:
   - nodes:
-    - node: x2a9d0e57d4e6a22a
+    - node: xd23f4974dcd94152
       attachment:
         node: Commented
       names:
@@ -95,7 +95,7 @@
 - command: cttt inspect map 'outer#next::inners'
   expected:
   - nodes:
-    - node: xd23f4974dcd94152
+    - node: x184de4ab1229fe14
       attachment:
         node: Next
       names:
@@ -111,7 +111,7 @@
 - command: cttt inspect map 'outer#joined::inners'
   expected:
   - nodes:
-    - node: x184de4ab1229fe14
+    - node: x77e93bd4310285f2
       attachment:
         node: Joined
       names:
@@ -123,7 +123,7 @@
           attachment:
             node: Joined/Child
           rule:
-            reason: "consecutive lines make one reason"
+            reason: the last line is the reason
 - command: cttt inspect map 'outer#spaced::inners'
   expected:
   - nodes:
@@ -142,7 +142,7 @@
 - command: cttt inspect map 'outer#replaced::inners'
   expected:
   - nodes:
-    - node: xcc59fd04ba60a0c2
+    - node: x7fdecb88f34ce5b0
       attachment:
         node: Replaced
       names:
@@ -154,11 +154,11 @@
           attachment:
             node: Replaced/Child
           rule:
-            reason: the later comment is the reason
+            reason: is the reason
 - command: cttt inspect map 'outer#ordered::inners'
   expected:
   - nodes:
-    - node: x7fdecb88f34ce5b0
+    - node: x6372e4cc44b0e1fb
       attachment:
         node: Ordered
       names:
@@ -171,3 +171,59 @@
             node: Ordered/Child
           rule:
             order: 'M±B+0010'
+- command: cttt inspect source 'parent#parted'
+  expected:
+  - nodes:
+    - node: Parted
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            reason: a blank line between still counts
+- command: cttt inspect source 'parent#multiline'
+  expected:
+  - nodes:
+    - node: Multiline
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            reason: a long reason, on two lines
+- command: cttt inspect map 'outer#parted::inners'
+  expected:
+  - nodes:
+    - attachment:
+        node: Parted
+      names:
+      - name: inners
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Parted/Child
+          rule:
+            reason: a blank line between still counts
+- command: cttt inspect map 'outer#multiline::inners'
+  expected:
+  - nodes:
+    - attachment:
+        node: Multiline
+      names:
+      - name: inners
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Multiline/Child
+          rule:
+            reason: a long reason, on two lines

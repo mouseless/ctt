@@ -322,35 +322,6 @@ class..label { note: "labelled"; }
 class.size { note: "sized"; }
 ```
 
-## `external-ref`
-
-A schema `$ref` pointing outside its own document.
-
-```json
-{
-  "properties": {
-    "classes": { "type": "array", "items": { "$ref": "other.json#/$defs/Class" } }
-  }
-}
-```
-
-```text
-source.schema.json: error: 'other.json#/$defs/Class' is outside this schema [external-ref]
-```
-
-Copy the definition into the document's `$defs`:
-
-```json
-{
-  "properties": {
-    "classes": { "type": "array", "items": { "$ref": "#/$defs/Class" } }
-  },
-  "$defs": {
-    "Class": { "properties": { "id": { "type": "string" } } }
-  }
-}
-```
-
 ## `family-conflict`
 
 A name declared both as a family and as a node type, as they share one
@@ -552,18 +523,14 @@ Correct the file; a trailing comma, as here, is the usual cause:
 
 ## `invalid-type`
 
-A type the language refuses, in a schema block or file: a list or hash of marks
-with no type, which could hold `true` alone, or with a literal, `mark(false)*`;
-a mark of a node type, which holds a primitive; a hash of refs or relations,
-keyed by ref ID as a list already; or an ID declared as anything but a string.
+A type the language refuses, in a schema block or file: a hash of refs or
+relations, keyed by ref ID as a list already; an ID declared as anything but a
+string; or a schema file's `$Mark` typed as an object or an array, as a mark
+holds a primitive, which a block refuses as a [syntax error](#syntax-error).
 
 ```css
 @source schema {
   class {
-    flags: mark*;
-    defaults: mark(false)*;
-    labels: mark#;
-    owner: mark(method);
     links: ref(method)#;
     parts: rel(method)#;
     id: number;
@@ -574,24 +541,16 @@ keyed by ref ID as a list already; or an ID declared as anything but a string.
 ```
 
 ```text
-main.ctts:3:12: error: 'flags' is a list of marks and needs a type [invalid-type]
-main.ctts:4:20: error: 'defaults' is a list of marks and needs a type [invalid-type]
-main.ctts:5:13: error: 'labels' is a hash of marks and needs a type [invalid-type]
-main.ctts:6:17: error: 'owner' is a mark and takes a primitive or a literal, not a method [invalid-type]
-main.ctts:7:23: error: 'links' is a hash of refs, which only a list holds [invalid-type]
-main.ctts:8:23: error: 'parts' is a hash of relations, which only a list holds [invalid-type]
-main.ctts:9:9: error: class's ID 'id' must be a string [invalid-type]
+main.ctts:3:23: error: 'links' is a hash of refs, which only a list holds [invalid-type]
+main.ctts:4:23: error: 'parts' is a hash of relations, which only a list holds [invalid-type]
+main.ctts:5:9: error: class's ID 'id' must be a string [invalid-type]
 ```
 
-Give the marks a primitive, the refs and relations a list, and the ID a string:
+Give the refs and relations a list, and the ID a string:
 
 ```css
 @source schema {
   class {
-    flags: mark(string)*;
-    defaults: mark(boolean)*;
-    labels: mark(string)#;
-    owner: mark(string);
     links: ref(method)*;
     parts: rel(method)*;
     id: string;
@@ -828,16 +787,18 @@ class::size -> * { note: "sized"; }
 ## `order-out-of-bounds`
 
 An order past its level's bounds, -5000 to +5000, or a global one past
-`absolutemax` or before `absolutemin`.
+the global range's, the same width: past `absolutemax`, before `absolutemin`.
 
 ```css
 class { rank: 1 !max+11; }
 class { rank: 1 !global max+11; }
+class { rank: 1 !global min+20000; }
 ```
 
 ```text
 main.ctts:1:18: error: 'max+11' is past the level's bounds, -5000 to +5000 [order-out-of-bounds]
 main.ctts:2:25: error: 'max+11' goes past absolutemax, the last order of all [order-out-of-bounds]
+main.ctts:3:25: error: 'min+20000' goes past absolutemax, the last order of all [order-out-of-bounds]
 ```
 
 Stay inside the level, up to its bounds; to come after all of it, use a later
@@ -846,6 +807,7 @@ level or tier instead ([Layer](layer.md)):
 ```css
 class { rank: 1 !absolutemax; }
 class { rank: 1 !global absolutemax; }
+class { rank: 1 !global min+20; }
 ```
 
 ## `reads-later`
@@ -1117,6 +1079,7 @@ leaves open is one.
   class { title: attr (id); }
   class { aliases: "Sale", auto; }
   class { aliases: "Sale", remove("X"); }
+  class { title: first(auto); }
   class { rank:3; }
   class { title: "Order" !derived !default; }
   class !derived !optional { entity: auto; }
@@ -1144,21 +1107,22 @@ main.ctts:4:25: error: calls are prefix: write 'title(…)' [syntax-error]
 main.ctts:5:23: error: expected '(' right after 'attr', found a space [syntax-error]
 main.ctts:6:28: error: 'auto' stands alone, not in a list [syntax-error]
 main.ctts:7:28: error: 'remove()' stands alone, not in a list [syntax-error]
-main.ctts:8:15: error: expected whitespace after ':' [syntax-error]
-main.ctts:9:35: error: '!default' goes before the order [syntax-error]
-main.ctts:10:18: error: '!optional' goes before the order [syntax-error]
-main.ctts:11:26: error: '!optional' goes on at-rules and rules [syntax-error]
-main.ctts:12:21: error: expected ']', found '=' [syntax-error]
-main.ctts:13:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
-main.ctts:14:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
-main.ctts:15:3: error: a declaration goes in a rule's block [syntax-error]
-main.ctts:16:10: error: expected a name right after '.' [syntax-error]
-main.ctts:17:19: error: expected ':', found '.' [syntax-error]
-main.ctts:18:17: error: expected '{', found '.' [syntax-error]
-main.ctts:19:11: error: an attribute name joins its words with one '-', not '--' [syntax-error]
-main.ctts:20:10: error: expected an attribute's name after '::', found '--page' [syntax-error]
-main.ctts:21:17: error: number '99999999999999999999' is out of range [syntax-error]
-main.ctts:22:15: error: expected '::x' before '->', the attribute it crosses [syntax-error]
+main.ctts:8:24: error: 'auto' stands alone, not in a call [syntax-error]
+main.ctts:9:15: error: expected whitespace after ':' [syntax-error]
+main.ctts:10:35: error: '!default' goes before the order [syntax-error]
+main.ctts:11:18: error: '!optional' goes before the order [syntax-error]
+main.ctts:12:26: error: '!optional' goes on at-rules and rules [syntax-error]
+main.ctts:13:21: error: expected ']', found '=' [syntax-error]
+main.ctts:14:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
+main.ctts:15:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
+main.ctts:16:3: error: a declaration goes in a rule's block [syntax-error]
+main.ctts:17:10: error: expected a name right after '.' [syntax-error]
+main.ctts:18:19: error: expected ':', found '.' [syntax-error]
+main.ctts:19:17: error: expected '{', found '.' [syntax-error]
+main.ctts:20:11: error: an attribute name joins its words with one '-', not '--' [syntax-error]
+main.ctts:21:10: error: expected an attribute's name after '::', found '--page' [syntax-error]
+main.ctts:22:17: error: number '99999999999999999999' is out of range [syntax-error]
+main.ctts:23:15: error: expected '::x' before '->', the attribute it crosses [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -1171,6 +1135,7 @@ Write what the message expects where it points:
   class { title: attr(id); }
   class { aliases: "Sale"; aliases: auto; }
   class { aliases: "Sale"; aliases: remove("X"); }
+  class { title: first(attr(aliases)); }
   class { rank: 3; }
   class { title: "Order" !default !derived; }
   class !optional !derived { entity: auto; }
@@ -1279,8 +1244,12 @@ A value of a type its attribute doesn't take:
 - `empty` given to a boolean, an enum, a union or a single ref, which have no
   empty value
 - a hash entry, two texts side by side, given to an attribute that isn't a
-  hash, or a lone value or a list given to a hash
+  hash, or a lone value or a list given to a hash, a schema block's
+  [default](attribute.md#values) too
 - a tree whose root isn't an object, as `:root`
+- an attribute selector's matcher that can't match its attribute's type, or
+  its operand's ([Selector](selector.md#subtype-selectors)); in a compound
+  selector naming no type, a warning on each node type where it can't
 
 The message names a value by its type, any number as a number, whether a sheet
 or a tree gives it; an integer given a fraction names the fraction.
@@ -1298,6 +1267,14 @@ page { title: var(--sizes); }
 method { --owner: attr(class); }
 class { title: select(> method); }
 locale { texts: attr(aliases); }
+@source schema {
+  locale { sizes: 3#; }
+  class { labels: mark#; }
+  locale { ranks: 1, "a"; }
+}
+class[rank="3"] { note: "x"; }
+class[title<3] { note: "x"; }
+class[title~="x"] { note: "x"; }
 ```
 
 ```text
@@ -1312,6 +1289,12 @@ main.ctts:9:15: error: 'title' takes a string, not a list [type-mismatch]
 main.ctts:10:19: error: '--owner' takes values, not a class [type-mismatch]
 main.ctts:11:16: error: 'title' takes a string, not a method [type-mismatch]
 main.ctts:12:17: error: 'texts' takes hash entries, not a list [type-mismatch]
+main.ctts:14:19: error: 'sizes' takes hash entries, not a number [type-mismatch]
+main.ctts:15:19: error: 'labels' takes hash entries, not a boolean [type-mismatch]
+main.ctts:16:22: error: 'ranks' takes a number, not a string [type-mismatch]
+main.ctts:18:12: error: 'rank' is a number, so '=' never matches a string [type-mismatch]
+main.ctts:19:12: error: 'title' is a string, so '<' never matches it [type-mismatch]
+main.ctts:20:12: error: 'title' is a string, so '~=' never matches it [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)), and join
@@ -1331,6 +1314,14 @@ page { page-sizes: var(--sizes); }
 method { --owner: attr(id of attr(class)); }
 class { title: first(select(> method::id)); }
 locale { texts: attr(id) "Ligne"; }
+@source schema {
+  locale { sizes: "small" 3; }
+  class { labels: mark(string)#; }
+  locale { ranks: 1, 2; }
+}
+class[rank=3] { note: "x"; }
+class[rank<3] { note: "x"; }
+class[aliases~="x"] { note: "x"; }
 ```
 
 ## `unexpected-character`

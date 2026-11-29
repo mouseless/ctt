@@ -31,10 +31,18 @@ module Ctt::Parsing
       name = cursor.advance
       cursor.expect_assignment
       values = @parsers.declaration.parse_custom_values
+      values.each { |value| refuse_value(value) }
       refuse_default
       cursor.end_statement
 
       Syntax::CustomAttribute.new(name.text, name.position, values)
+    end
+
+    private def refuse_value(value : Syntax::Value) : Nil
+      raise Declarations::UnquotedTextError.new(value.position, value.text) if value.kind.name? && !value.auto?
+      return unless value.auto? || (value.kind.call? && value.text != Functions::Var::NAME)
+
+      raise ConfigValueError.new(value.position, value.kind.call? ? "#{value.text}()" : value.text)
     end
 
     private def refuse_default : Nil

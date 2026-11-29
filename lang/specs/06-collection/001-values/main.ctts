@@ -13,6 +13,14 @@
     emptied: string#;
     removed: string#;
     switches: boolean#;
+    block-list: "a", "b";                    /* string*, its default ["a", "b"] */
+    block-list-star: "a", "b"*;              /* the * may follow */
+    block-one: "a"*;                         /* a lone literal needs it */
+    block-numbers: 1, 2.5;
+    block-booleans: true, false;
+    block-hash: "hi" "Hello", "bye" "Bye";   /* string# */
+    block-hash-sharp: "hi" "Hello"#;         /* the # may follow */
+    block-unasked: "a", "b";                 /* missing: only auto gives it */
   }
 }
 
@@ -35,6 +43,17 @@
   }
 
   parent { tags: auto; }   /* the file's default */
+  parent { item-defaulted: auto; }   /* an item's default fills nothing */
+
+  parent {   /* a block's default */
+    block-list: auto;
+    block-list-star: auto;
+    block-one: auto;
+    block-numbers: auto;
+    block-booleans: auto;
+    block-hash: auto;
+    block-hash-sharp: auto;
+  }
 
   parent {   /* replaces the lists above; commas give several, in order */
     aliases: "Second", "First", "Tree", "First";

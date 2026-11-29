@@ -4,11 +4,11 @@ expected:
     parents:
     - id: Parent
       children:
-      - id: xb7ecd197897c9253
+      - id: x562f2f596145ba5f
         flag: true
       - flag: false
-      pointer: Parent/xb7ecd197897c9253
+      pointer: Parent/x562f2f596145ba5f
     - id: Built
       children:
-      - id: x5c9b574c99345bc9
-      pointer: Built/x5c9b574c99345bc9
+      - id: x3d018a227cd669a9
+      pointer: Built/x3d018a227cd669a9

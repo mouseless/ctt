@@ -2,6 +2,7 @@ module Ctt::Schemas
   class DeclareAttribute
     EMPTY_LIST = JSON::Any.new([] of JSON::Any)
     EMPTY_HASH = JSON::Any.new({} of String => JSON::Any)
+    ENTRY      = "a hash entry"
 
     def initialize(
       @schema : Schemas::Schema,
@@ -27,20 +28,19 @@ module Ctt::Schemas
     end
 
     private def declare(type : Syntax::LiteralType) : Nil
-      declare_value(type.primitive, type.default, type.position)
+      declare_value(type.primitive, given(type), type.position)
+    end
+
+    private def declare(type : Syntax::DefaultsType) : Nil
+      declare_value(type.primitive, collected(type), type.position)
     end
 
     private def declare(type : Syntax::MarkType) : Nil
       refuse_source_only(type.position, Attributes::AttributeType::Mark)
-      if type.default && (@attribute.list || hash?)
-        raise Schemas::UntypedMarksError.new(type.offset, @attribute.name, collection_name)
-      end
 
-      if node_type = node_type_or_primitive(type.held, type.offset)
-        raise Schemas::MarkOfNodeError.new(type.offset, @attribute.name, node_type.keyword)
-      end
-
-      declare_value(type.held, type.default, type.offset, mark: true)
+      default = type.defaults.try { |defaults| collected(defaults) }
+      default ||= type.default.try { |value| given(Syntax::LiteralType.new(type.held, value, type.offset)) }
+      declare_value(type.held, default, type.offset, mark: true)
     end
 
     private def declare(type : Syntax::RefType) : Nil
@@ -65,7 +65,47 @@ module Ctt::Schemas
 
       items = [primitive] if collection
       types = [collection ? collection_type : primitive]
-      declare_attribute(types, empty_collection || default, mark: mark, items: items)
+      declare_attribute(types, default || empty_collection, mark: mark, items: items)
+    end
+
+    private def given(literal : Syntax::LiteralType) : JSON::Any?
+      return literal.default unless @attribute.list || hash?
+
+      collected(Syntax::DefaultsType.new([Syntax::DefaultEntry.new(nil, literal)], literal.position))
+    end
+
+    private def collected(defaults : Syntax::DefaultsType) : JSON::Any
+      primitive = defaults.primitive
+      return JSON::Any.new(defaults.entries.to_h { |entry| keyed(entry, primitive) }) if hash?
+
+      JSON::Any.new(defaults.entries.map { |entry| item(entry, primitive) })
+    end
+
+    private def keyed(entry : Syntax::DefaultEntry, primitive : String) : {String, JSON::Any}
+      key = entry.key
+      unless key
+        raise Attributes::TypeMismatchError.new(entry.value.position, @attribute.name, [collection_type], shown(entry.value))
+      end
+
+      {key.default.as_s, typed(entry.value, primitive)}
+    end
+
+    private def item(entry : Syntax::DefaultEntry, primitive : String) : JSON::Any
+      entry.key.try do |key|
+        raise Attributes::TypeMismatchError.new(key.position, @attribute.name, [primitive], ENTRY)
+      end
+
+      typed(entry.value, primitive)
+    end
+
+    private def typed(literal : Syntax::LiteralType, primitive : String) : JSON::Any
+      return literal.default if literal.primitive == primitive
+
+      raise Attributes::TypeMismatchError.new(literal.position, @attribute.name, [primitive], shown(literal))
+    end
+
+    private def shown(literal : Syntax::LiteralType) : String
+      literal.primitive.naming.article
     end
 
     private def declare_attribute(
@@ -129,10 +169,6 @@ module Ctt::Schemas
 
     private def hash? : Bool
       !@attribute.hash.nil?
-    end
-
-    private def collection_name : String
-      hash? ? "hash" : "list"
     end
 
     private def collection_type : String

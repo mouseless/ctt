@@ -8,6 +8,7 @@
     copy: string?;
     fallback: string?;
     called-fallback: string?;
+    none-fallback: string?;
     texts: string#;
     hash-values: string*;
     plain: plain?;
@@ -33,6 +34,7 @@
   parent !+10 { copy: attr(name); }                      /* first, an earlier order's; none on Unnamed */
   parent !+10 { fallback: attr(name, "none"); }          /* the fallback where it has none */
   parent !+10 { called-fallback: attr(name, attr(id)); }   /* a call too */
+  parent !+10 { none-fallback: attr(name, none); }        /* as attr(name): none on Unnamed */
 
   parent { plain: {}; }
   plain !+10 { copy: attr(id); }   /* a generated ID */

@@ -24,12 +24,12 @@
 
 @source tree {
   "classes": [
-    { "id": "Order", "methods": [{}, { "id": "x5f92b905c9c2a62e" }] }
+    { "id": "Order", "methods": [{}, { "id": "x5216cad670d97447" }] }
   ]
 }
 
 @target tree {
   "pages": [
-    { "id": "Order", "components": [{}, { "id": "x5f92b905c9c2a62e" }] }
+    { "id": "Order", "components": [{}, { "id": "x5216cad670d97447" }] }
   ]
 }

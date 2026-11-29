@@ -23,6 +23,7 @@ module Ctt::Syntax
 
     WORD_AUTO = "auto"
     WORD_NULL = "null"
+    WORD_NONE = "none"
 
     BOOLEANS = {"true" => true, "false" => false}
 

@@ -103,10 +103,10 @@ node has none, even if the schema requires it, which a generated one fills, or
 gives it a default:
 
 ```text
-Order/tags/0 ─▶ FNV-1a, 64-bit ─▶ MurmurHash3's fmix64 ─▶ xda55627ea8f877b7
+Order/tags/1 ─▶ FNV-1a, 64-bit ─▶ MurmurHash3's fmix64 ─▶ x013e01218075ad61
 │     │    └ its number in the list, if in one
 │     └ the attribute holding it, its key as the tree writes it
-└ the parent's ref ID, empty right under :root: /nodes/0
+└ the parent's ref ID, empty right under :root: /nodes/1
 ```
 
 An empty ID, `""`, is none: a generated one fills it, so two never clash, and
@@ -117,14 +117,15 @@ its parts joined by `/`, hashed with FNV-1a and finished by MurmurHash3's
 `fmix64`, gives 16 lowercase hex digits after `x`. The same tree always gives
 the same IDs.
 
-A list numbers each item as it's loaded or added, from 0, and never reuses a
-number until it's emptied, so a removal changes no other item's ID, while
-`:first-child` and the like read where an item stands now:
+A list numbers each item as it's loaded or added, from 1, as every position
+counts, and never reuses a number until it's emptied, so a removal changes no
+other item's ID, while `:first-child` and the like read where an item stands
+now:
 
 ```css
-class#order { tags: { text: "a"; }, { text: "b"; }; }       /* a 0, b 1 */
-class#order { tags: remove(select(> tag:first-child)); }    /* a out; b keeps 1, now first */
-class#order { tags: { text: "c"; }; }                       /* c 2 */
+class#order { tags: { text: "a"; }, { text: "b"; }; }       /* a 1, b 2 */
+class#order { tags: remove(select(> tag:first-child)); }    /* a out; b keeps 2, now first */
+class#order { tags: { text: "c"; }; }                       /* c 3 */
 ```
 
 A generated ID is unique among its siblings: one a sibling's given ID already
@@ -248,8 +249,8 @@ entry or a [value](target.md#values). Only target rules build, and a node built
 on an attachment is attached to its source.
 
 When the target node is a single item, not a list, it gets its parent's source
-unless a map rule maps it to another; a list stays empty until a map rule fills
-it.
+unless a map rule maps it to another; a list stays missing until a map rule
+fills it, so the export leaves it out.
 
 Target rules select on these sources: their selectors, `#x` included, and
 `attr()` read the source, never the target node.

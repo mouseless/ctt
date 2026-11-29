@@ -56,10 +56,23 @@ module Ctt::Syntax
     hash : Position? = nil,
     exact : Bool = false
 
-  alias AttributeType = NamedType | LiteralType | MarkType | RefType
+  alias AttributeType = NamedType | LiteralType | DefaultsType | MarkType | RefType
   record NamedType, name : String, position : Position, exact : Bool = false
   record LiteralType, primitive : String, default : JSON::Any, position : Position
-  record MarkType, held : String, default : JSON::Any?, position : Position, offset : Position
+  record DefaultEntry, key : LiteralType?, value : LiteralType
+
+  record DefaultsType, entries : Array(DefaultEntry), position : Position do
+    def primitive : String
+      entries.first.value.primitive
+    end
+
+    def keyed? : Bool
+      !entries.first.key.nil?
+    end
+  end
+
+  record MarkType, held : String, default : JSON::Any?, position : Position, offset : Position,
+    defaults : DefaultsType? = nil
   record RefType, node_type : String, position : Position, offset : Position
 
   record LayerEntry, axis : String, name : String, position : Position, index : LayerIndex

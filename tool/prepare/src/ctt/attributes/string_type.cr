@@ -8,6 +8,10 @@ module Ctt::Attributes
       value.raw.is_a?(String)
     end
 
+    def text? : Bool
+      true
+    end
+
     def empty : JSON::Any?
       JSON::Any.new("")
     end

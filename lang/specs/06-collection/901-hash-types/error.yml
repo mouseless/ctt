@@ -2,20 +2,44 @@ expected:
 - code: invalid-type
   file: source.schema.json
   line: null
-  message: "'marked' is a hash of marks and needs a type"
-- code: invalid-type
-  file: source.schema.json
-  line: null
   message: "'linked' is a hash of refs, which only a list holds"
-- code: invalid-type
+- code: type-mismatch
   file: main.ctts
   line: 7
-  message: "'labels' is a hash of marks and needs a type"
-- code: invalid-type
+  message: "'labels' takes hash entries, not a boolean"
+- code: type-mismatch
   file: main.ctts
   line: 8
-  message: "'defaults' is a hash of marks and needs a type"
+  message: "'defaults' takes hash entries, not a boolean"
 - code: invalid-type
   file: main.ctts
   line: 9
   message: "'links' is a hash of refs, which only a list holds"
+- code: type-mismatch
+  file: main.ctts
+  line: 10
+  message: "'sizes' takes hash entries, not a number"
+- code: type-mismatch
+  file: main.ctts
+  line: 11
+  message: "'ranks' takes a number, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 12
+  message: "'flags' takes a boolean, not a number"
+- code: type-mismatch
+  file: main.ctts
+  line: 13
+  message: "'texts' takes a string, not a number"
+- code: type-mismatch
+  file: main.ctts
+  line: 14
+  message: "'names' takes hash entries, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 15
+  message: "'pairs' takes a string, not a hash entry"
+- code: type-mismatch
+  file: main.ctts
+  line: 16
+  message: "'keywords' takes a string, not a number"

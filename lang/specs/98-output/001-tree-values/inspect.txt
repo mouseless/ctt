@@ -37,7 +37,7 @@ parent Product
                  ! expected ID to be #order but it is #product
 
 $ cttt inspect map 'page::columns'
-page xa6a8d6
+page x5523c0
 + columns
     M±B+0000 +++ "Customer" parent - page -> main.ctts:44:3
 ::pages > page#order
@@ -46,7 +46,7 @@ page xa6a8d6
     M±B+0000 +++ "Customer" parent - page -> main.ctts:44:3
 
 $ cttt inspect map 'page::paths'
-page xa6a8d6
+page x5523c0
 + paths
     M±B+0000 +++ "customer" in Customer::path - page -> main.ctts:45:3
              +++ "orders" in Order::path
@@ -57,7 +57,7 @@ page xa6a8d6
              +++ "orders" in Order::path
 
 $ cttt inspect map 'page::labels'
-page xa6a8d6
+page x5523c0
 + labels
     M±B+0000 +++ entry Order::texts > #menu - page -> main.ctts:46:3
 ::pages > page#order

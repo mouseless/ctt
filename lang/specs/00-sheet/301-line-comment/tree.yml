@@ -28,6 +28,14 @@ expected:
       - id: Child
     - id: CommentedOut
       children: []
+    - id: Parted
+      flag: true
+      children:
+      - id: Child
+    - id: Multiline
+      flag: true
+      children:
+      - id: Child
   target:
     outers:
     - id: Commented
@@ -55,3 +63,7 @@ expected:
     - inners:
       - {}
     - inners: []
+    - inners:
+      - {}
+    - inners:
+      - {}

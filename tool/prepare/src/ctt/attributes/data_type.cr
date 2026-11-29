@@ -46,6 +46,10 @@ module Ctt::Attributes
       false
     end
 
+    def text? : Bool
+      false
+    end
+
     def shown_refused(value : JSON::Any) : String?
       nil
     end

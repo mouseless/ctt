@@ -42,7 +42,7 @@
 - command: cttt inspect map 'outer'
   expected:
   - nodes:
-    - node: x0ec2130aaa3375db
+    - node: x6fd9ad7b9c4f1407
       names:
       - name: flag-by
         history:

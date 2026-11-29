@@ -122,11 +122,11 @@ module Ctt::Parsing
         raise OrderOutOfBoundsError.new(position, word, global, !digits.starts_with?('-'))
       end
 
-      value = anchor + (amount || 0_i64)
-      bounds = global ? Layers::Matrix::OFFSETS_GLOBAL : Layers::Matrix::OFFSETS
-      raise OrderOutOfBoundsError.new(position, word, global, value > 0) unless bounds.includes?(value)
+      offset = amount || 0_i64
+      within = (found[1]?.try { |name| Layers::Matrix::ANCHOR_OFFSETS[name] } || 0_i64) + offset
+      raise OrderOutOfBoundsError.new(position, word, global, within > 0) unless Layers::Matrix::OFFSETS.includes?(within)
 
-      value.to_i32
+      (anchor + offset).to_i32
     end
   end
 end

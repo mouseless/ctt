@@ -1,4 +1,7 @@
 expected:
+- code: unknown-name
+  line: 7
+  message: "unknown custom attribute '--sizez'; did you mean '--sizes'?"
 - code: type-mismatch
-  line: 14
+  line: 15
   message: "'label' takes a string, not a list"

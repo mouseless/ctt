@@ -1,9 +1,9 @@
 $ cttt inspect source 'parent'
 [light-blue]parent Order[/]
 [green]+[/] [magenta]tags[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"x013e01" tag[/] parent#order → [gray link]main.ctts:35:3[/]
-             [green]+++[/] [yellow]"xb738f5" tag[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"xda5562" tag[/] parent#order → [gray link]main.ctts:33:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"xb738f5" tag[/] parent#order → [gray link]main.ctts:35:3[/]
+             [green]+++[/] [yellow]"xb763d3" tag[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"x013e01" tag[/] parent#order → [gray link]main.ctts:33:3[/]
                  [cyan bold]i[/] [gray italic]a list adds[/]
 [green]+[/] [magenta]owner[/]
     [gray bold]M±B+0000[/] [green]+++[/] [yellow]"x14d3e5" owner[/] parent#order → [gray link]main.ctts:40:3[/]
@@ -24,13 +24,13 @@ $ cttt inspect source 'parent'
     [gray strike]··INIT·· ~~~ "a"[/]
 
 $ cttt inspect source 'tag'
-[light-blue]tag Order[/][gray]/xda5562[/]
-[green]+[/] [magenta]label[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"sales"[/] parent#order::tags > * → [gray link]main.ctts:33:24[/]
 [light-blue]tag Order[/][gray]/x013e01[/]
 [green]+[/] [magenta]label[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"billing"[/] parent#order::tags > * → [gray link]main.ctts:35:24[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"sales"[/] parent#order::tags > * → [gray link]main.ctts:33:24[/]
 [light-blue]tag Order[/][gray]/xb738f5[/]
+[green]+[/] [magenta]label[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"billing"[/] parent#order::tags > * → [gray link]main.ctts:35:24[/]
+[light-blue]tag Order[/][gray]/xb763d3[/]
 [green]+[/] [magenta]label[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"support"[/] parent#order::tags > * → [gray link]main.ctts:35:47[/]
 

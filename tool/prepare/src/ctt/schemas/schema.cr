@@ -21,7 +21,7 @@ module Ctt::Schemas
 
     def self.from_json(json : JSON::Any, file : String, id : String, tree : Trees::TreeName) : Schema
       errors = [] of Error
-      external(json).try { |ref| errors << ExternalRefError.new(file, ref) }
+      external(json).try { |ref| errors << UnbuiltRefError.new(file, ref) }
       defs = defs(json)
       names = defs.keys.select { |name| node_type?(name) }.to_set
       root = DefReader.new(ROOT_NAME, json, names, file, errors, id, tree).read

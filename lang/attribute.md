@@ -11,14 +11,17 @@ is a [name](sheet.md#names):
 
 ```text
 <attribute> =
-NAME ── : ── <attribute-type> ──┬────────────────┬── ; ──▶
-                                ├─ ? ────────────┤
-                                ╰─ <collection> ─╯
+NAME ── : ──┬─ <attribute-type> ──┬────────────────┬─┬── ; ──▶
+            │                     ├─ ? ────────────┤ │
+            │                     ╰─ <collection> ─╯ │
+            ╰─ <defaults> ──┬────────────────┬───────╯
+                            ╰─ <collection> ─╯
 
 <attribute-type> =
 ──┬─┬─ <primitive> ──┬─┬──▶
   ▲ ├─ json ─────────┤ ▼
   │ ├─ <literal> ────┤ │
+  │ ├─ <enum> ───────┤ │
   │ ├─ <extension> ──┤ │
   │ ╰─ <cross-link> ─╯ │
   ╰─────── | ──────────╯
@@ -29,6 +32,8 @@ NAME ── : ── <attribute-type> ──┬───────────
 | `<collection>` | [Collection](collection.md) |
 | `<primitive>`  | [Values](#values)           |
 | `<literal>`    | [Values](#values)           |
+| `<defaults>`   | [Values](#values)           |
+| `<enum>`       | [Values](#values)           |
 | `<extension>`  | [Extension](extension.md)   |
 | `<cross-link>` | [Cross-link](cross-link.md) |
 
@@ -127,6 +132,14 @@ numbers never need one:
   ├─ NUMBER ─┤
   ├─ true ───┤
   ╰─ false ──╯
+
+<defaults> =
+──┬─ <literal> ── , ──┬─ <literal> ─┬──┬──▶
+  │                   ▲             ▼  │
+  │                   ╰───── , ─────╯  │
+  ╰─┬─ STRING ── <literal> ─┬──────────╯
+    ▲                       ▼
+    ╰────────── , ──────────╯
 ```
 
 An `integer` takes a number with no fraction, `2.0` too, as JSON Schema does,
@@ -137,7 +150,7 @@ and refuses `2.5`; a `number` takes either.
   badge {
     visible: true;             /* a default */
     size: number | "auto";     /* a union */
-    severity: "low" | "high";  /* an enum */
+    severity: enum(low, high); /* an enum */
     settings: json?;           /* any JSON */
   }
 }
@@ -182,10 +195,42 @@ load and in a node `auto` builds; an optional one starts missing. A number works
 as a string does, its literal declaring a `number`, and a boolean literal as any
 other literal.
 
-`|` joins types into a union, and an enum joins strings the same way. Rules give
-an enum's value as a string, e.g. `severity: "high";`. A union may hold a
-[family](schema.md#family), a member given with its type as a `node` attribute
-takes one ([Extension](extension.md#child-nodes)):
+Literals, as a rule writes them, are a collection's default: values a list's,
+entries a hash's. `*` or `#` may follow, and a lone literal needs it. A
+block's collection is optional, so only `auto` gives the default:
+
+```css
+@source schema {
+  locale {
+    aliases: "en", "en-GB";             /* string*, its default ["en", "en-GB"] */
+    codes: "en"*;                       /* string*, its default ["en"] */
+    texts: "hi" "Hello", "bye" "Bye";   /* string#, its default { "hi": "Hello", "bye": "Bye" } */
+    greets: "hi" "Hello";               /* string#, one entry */
+    ranks: 1, "a";                      /* type-mismatch: a number, then a string */
+    sizes: 3#;                          /* type-mismatch: hash entries, not a number */
+    names: "a", "b"?;                   /* syntax-error: a collection takes no ? */
+    tags: mark("a", "b")?;              /* syntax-error: nor a mark's */
+  }
+}
+```
+
+The first literal types the items, so another of a different type is a
+[type mismatch](errors.md#type-mismatch), as a rule's would be.
+
+`enum()` lists names, as CSS writes keywords, and a rule gives one bare, e.g.
+`severity: high;`; a name outside the list is a
+[type mismatch](errors.md#type-mismatch):
+
+```text
+<enum> =
+enum ── ( ──┬─ NAME ─┬── ) ──▶
+           ▲        ▼
+           ╰── , ───╯
+```
+
+`|` joins types into a union, which may hold a [family](schema.md#family), a
+member given with its type as a `node` attribute takes one
+([Extension](extension.md#child-nodes)):
 
 ```css
 page { title: string | data; }   /* a text, or a member of the data family */
@@ -212,12 +257,12 @@ optional, as `?` does, and other types, `["string", "number"]`, are a union.
 
 A `type` naming no type, `"strng"`, and a `$ref` to no `$def` are
 [unknown](errors.md#unknown-name), as in a block, and an array with no `items`
-is a list of `json`:
+is `json`:
 
 ```text
 "typo": { "type": "strng" },              /* unknown-name: did you mean string? */
 "lost": { "$ref": "#/$defs/Missing" },    /* unknown-name: no Missing */
-"bare": { "type": "array" }               /* json* */
+"bare": { "type": "array" }               /* json */
 ```
 
 ### Example

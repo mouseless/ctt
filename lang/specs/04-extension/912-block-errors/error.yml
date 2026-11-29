@@ -33,4 +33,4 @@ expected:
   file: main.ctts
   line: 41
   severity: error
-  message: "'children' can't hold 'xbeba0ae1a4652148', which 'listed' holds"
+  message: "'children' can't hold 'xe9867dcfbb75b52f', which 'listed' holds"

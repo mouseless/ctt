@@ -26,3 +26,9 @@ expected:
 - code: order-out-of-bounds
   line: 14
   message: "'-9223372036854775808' is past the level's bounds, -5000 to +5000"
+- code: order-out-of-bounds
+  line: 15
+  message: "'min+20000' goes past absolutemax, the last order of all"
+- code: order-out-of-bounds
+  line: 16
+  message: "'max-20000' goes before absolutemin, the first order of all"

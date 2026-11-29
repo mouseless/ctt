@@ -37,7 +37,7 @@ $ cttt inspect source 'parent::path' --misses
                  [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#order[/][gray italic] but it is [/][gray bold italic]#product[/]
 
 $ cttt inspect map 'page::columns'
-[light-blue]page [/][gray]xa6a8d6[/]
+[light-blue]page [/][gray]x5523c0[/]
 [green]+[/] [magenta]columns[/]
     [gray bold]M±B+0000[/] [green]+++[/] [yellow]"Customer" parent[/] page → [gray link]main.ctts:44:3[/]
 [light-blue]::pages > page#order[/]
@@ -46,7 +46,7 @@ $ cttt inspect map 'page::columns'
     [gray bold]M±B+0000[/] [green]+++[/] [yellow]"Customer" parent[/] page → [gray link]main.ctts:44:3[/]
 
 $ cttt inspect map 'page::paths'
-[light-blue]page [/][gray]xa6a8d6[/]
+[light-blue]page [/][gray]x5523c0[/]
 [green]+[/] [magenta]paths[/]
     [gray bold]M±B+0000[/] [green]+++[/] [yellow]"customer" in Customer::path[/] page → [gray link]main.ctts:45:3[/]
              [green]+++[/] [yellow]"orders" in Order::path[/]
@@ -57,7 +57,7 @@ $ cttt inspect map 'page::paths'
              [green]+++[/] [yellow]"orders" in Order::path[/]
 
 $ cttt inspect map 'page::labels'
-[light-blue]page [/][gray]xa6a8d6[/]
+[light-blue]page [/][gray]x5523c0[/]
 [green]+[/] [magenta]labels[/]
     [gray bold]M±B+0000[/] [green]+++[/] [yellow]entry Order::texts > #menu[/] page → [gray link]main.ctts:46:3[/]
 [light-blue]::pages > page#order[/]

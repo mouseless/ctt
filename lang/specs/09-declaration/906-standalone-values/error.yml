@@ -11,3 +11,12 @@ expected:
 - code: syntax-error
   line: 13
   message: "'empty' stands alone, not in a list"
+- code: syntax-error
+  line: 14
+  message: "'auto' stands alone, not in a call"
+- code: syntax-error
+  line: 15
+  message: "'auto' stands alone, not in a call"
+- code: syntax-error
+  line: 16
+  message: "'auto' stands alone, not in a call"

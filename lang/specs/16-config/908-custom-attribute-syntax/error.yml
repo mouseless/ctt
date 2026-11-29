@@ -1,0 +1,16 @@
+expected:
+- code: unquoted-text
+  line: 6
+  message: "expected a value, found 'orders'; quote text, as in \"orders\""
+- code: syntax-error
+  line: 7
+  message: "@config takes literals, entries, empty, none, var() or JSON, not 'attr()'"
+- code: syntax-error
+  line: 8
+  message: "@config takes literals, entries, empty, none, var() or JSON, not 'select()'"
+- code: syntax-error
+  line: 9
+  message: "@config takes literals, entries, empty, none, var() or JSON, not 'auto'"
+- code: syntax-error
+  line: 10
+  message: "@config takes literals, entries, empty, none, var() or JSON, not 'first()'"

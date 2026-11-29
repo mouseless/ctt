@@ -11,6 +11,7 @@
     literal: string?;
     from-var: string?;
     none-default: string?;
+    from-empty: string?;
   }
 
   child { code: string?; }
@@ -35,4 +36,5 @@
   parent { --aliases: attr(aliases); }
   parent { from-var: first(var(--aliases)); }            /* a custom attribute's list */
   parent { none-default: first(attr(aliases), none); }   /* a; none on Empty, dropping old */
+  parent { from-empty: first(empty, "e"); }              /* empty has no first: the fallback */
 }

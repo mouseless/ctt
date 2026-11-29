@@ -3,9 +3,9 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Target Rules, its Gap Leftovers and To Plan first; the
-untyped schema shapes gap's code is done, its two departures to discuss. No
-grammar probe ran this session: it spawns agents, which wait for the user's go.
+**Pick up here:** ctt: Target Rules, its To Plan next, the first task: a target
+rule finding a built node by its source. No grammar probe ran this session: it
+spawns agents, which wait for the user's go.
 
 ## ctt: Target Rules
 
@@ -25,52 +25,14 @@ twin" case classed a target rule's, a target hash filled through `content`, in
 declaration, and in 11-target a target rule's `fill-outside-map` through
 `select()` reading the source, and its `attr()` of a source-only attribute.
 
-### Gap Leftovers (14)
-
-The gate probes' gaps the grammar probe doesn't wait for, settled here.
-
-- [ ] a schema file's `"type": "strng"` and a `$ref` to no `$def` are
-  `unknown-name` while the file loads, and an array with no `items` a list of
-  `json`, `not-supported` until ctt: JSON Values
-  ([attribute.md](lang/attribute.md#values)); today all three load untyped;
-  case: 02-schema/932-external-ref gains the three, source and target; then
-  the code
-  - to discuss: an external `$ref` no longer stops its file; it's collected
-    like the file's other errors, so 932's new shapes report beside it, as
-    errors.md's "each stage goes on past a mistake" says
-  - to discuss: an array with no `items` says `'bare: json*' is not supported
-    yet`, after the `'x: {}'` form, where 932 first expected `'json'`
-- [ ] `"a"*`, `3#`, `true*`: a list typed by a literal is taken, the literal
-  dropped
-- [ ] wrong-kind matchers, `[rank="3"]` on a number, miss silently; `.rank`
-  fails at check
-- [ ] a list no map rule fills is left out, not `[]` (15/201, 15/301)
-- [ ] map `auto` on an optional list gives `[]` and asks nothing (11/104)
-- [ ] "missing a value at 'sizes' 1" counts from 1; a list numbers from 0
-- [ ] a target rule's no-hit has no hint, `inspect target` unbuilt
-- [ ] an unexpected character ends its sheet, as an unclosed string does,
-  though errors.md says so of strings and comments only (09/905)
-- [ ] `first(auto)`, `attr(x, empty)`: the grammar takes `auto`, `none` and
-  `empty` as a call's `<value>`, the tool says "'auto' stands alone, not in
-  a list" and takes `none`; what each means there, or a syntax error
-- [ ] `mark(json)` says `not-supported`, as if it would come; a mark takes
-  a primitive or a literal, and `json` is one unbuilt
-- [ ] `@config` custom attributes take `foo`, `none`, `select()`, `attr()`
-  silently, `foo` and `auto` as text; config.md allows literals, `empty`
-  and JSON: what each other fails with
-- [ ] a comment parted from its rule by a blank line is still its reason,
-  block or line; sheet.md says "right before a rule"
-- [ ] a global offset inward, `!global min+20000`, is never range-checked;
-  no page says how wide the global range is
-- [ ] `parent:root` names two types; the tool checks its declarations
-  against `cttl`, then it hits nothing: an error, or which wins
-
 ### To Plan (9)
 
 - [ ] in the cases below, a target rule finds a built node by the source its
   case's map rules attached (ctt: Map Rules); a loaded one keeps no source, and
   only its node type selects it
-- [ ] their trace, and `inspect target` reading it, as `inspect map` does
+- [ ] their trace, and `inspect target` reading it, as `inspect map` does, and a target rule's
+  `no-hit` gaining its `cttt inspect target ... --misses` hint, as errors.md's
+  table has it
   - 00-sheet/001-entry-sheet: inspect.yml asks about the target's `Unchanged`
     node too, beside the source's
   - 00-sheet/101-require: `inspect target` showing its target rule's file,
@@ -323,10 +285,14 @@ invalid JSON points at where it breaks, in a file or in place.
 
 ## ctt: Unions and Enums
 
-Unions of types and enums of strings (`size: number | "auto";`,
-`severity: "low" | "high";`, [attribute.md](lang/attribute.md#values)),
-an enum's value given as a string checked against the list, so a typo still
-fails; a schema file's `anyOf` and `enum`.
+Unions of types (`size: number | "auto";`,
+[attribute.md](lang/attribute.md#values)) and enums written as CSS writes
+keywords, `severity: enum(low, high);`, a rule giving the value bare,
+`severity: high;`, checked against the list, so a typo still fails; a schema
+file's `anyOf` and `enum`. `"low" | "high"` is no enum, the TypeScript way.
+Every enum error a sheet holds is found by `cttt check`, as the rules compile
+(stage 4), never at run: a name outside the list, a quoted `"high"`, `empty`,
+an `enum()` naming one twice; its cases are error cases a check run reports.
 
 ---
 

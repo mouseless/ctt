@@ -31,12 +31,14 @@ class:
 <mark> =
 mark ──┬─────────────────────────┬──▶
        ├─ ( ── <primitive> ── ) ─┤
-       ╰─ ( ── <literal> ── ) ───╯
+       ├─ ( ── <literal> ── ) ───┤
+       ╰─ ( ── <defaults> ── ) ──╯
 ```
 
 | Nonterminal   | Defined in                       |
 | ------------- | -------------------------------- |
 | `<literal>`   | [Attribute](attribute.md#values) |
+| `<defaults>`  | [Attribute](attribute.md#values) |
 | `<primitive>` | [Attribute](attribute.md#values) |
 
 > [!WARNING]
@@ -101,7 +103,10 @@ its type and default beside it as plain JSON Schema keywords, `type` and
 `mark` alone is `mark(true)`: `true` marks it and `false` unmarks it. A literal
 gives a mark its default and its type, and `mark(string)`, `mark(number)` and
 `mark(boolean)` a type with no default. A mark most nodes lack is optional,
-`mark?`, missing until a rule gives it.
+`mark?`, missing until a rule gives it. Several literals are a collection's
+default, as an [attribute's](attribute.md#values) are: `mark("a", "b")`,
+taking no `?`. Anything else in the parentheses, `mark(json)` or `mark(method)`,
+is a [syntax error](errors.md#syntax-error), as a mark holds a primitive.
 
 Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked. A mark
 selects while it's [truthy](selector.md#subtype-selectors): `0`, `""` and an

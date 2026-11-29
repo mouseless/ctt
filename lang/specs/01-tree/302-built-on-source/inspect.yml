@@ -1,9 +1,9 @@
 - command: cttt inspect map 'outer'
   expected:
   - nodes:
-    - node: x0e3b1f793783f31a
+    - node: xe0f66902b75e60ed
       attachment:
         node: First
-    - node: xe0f66902b75e60ed
+    - node: xc60598995444a2cf
       attachment:
         node: Second

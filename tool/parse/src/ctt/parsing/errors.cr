@@ -75,8 +75,13 @@ module Ctt::Parsing
   sheet_error SecondOrderError < Diagnostics::SyntaxError, message: "one order is enough; this is the second"
   sheet_error SemicolonBeforeBraceError < Diagnostics::SyntaxError, message: "expected ';' before '}'"
   sheet_error SpaceAfterColonError < Diagnostics::SyntaxError, message: "expected whitespace after ':'"
-  sheet_error StandAloneError < Diagnostics::SyntaxError, value : String,
-    message: "'#{value}' stands alone, not in a list"
+  sheet_error ConfigValueError < Diagnostics::SyntaxError, value : String,
+    message: "@config takes literals, entries, empty, none, var() or JSON, not '#{value}'"
+  sheet_error StandAloneError < Diagnostics::SyntaxError, value : String, within : String = LIST,
+    message: "'#{value}' stands alone, not in #{within}" do
+    LIST = "a list"
+    CALL = "a call"
+  end
   sheet_error UnclosedCommentError < Diagnostics::SyntaxError, message: "unclosed comment"
   sheet_error UnclosedError < Diagnostics::SyntaxError, opener : String, message: "unclosed '#{opener}'"
   sheet_error UnclosedStringError < Diagnostics::SyntaxError, message: "unclosed string"

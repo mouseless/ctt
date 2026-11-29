@@ -6,6 +6,9 @@
   --base: "Base";
   --none: empty;   /* an empty list */
   --texts: "a" "1", "b" "2";   /* a hash */
+  --copy: var(--base);         /* another one's value */
+  --cleared: "x";
+  --cleared: none;             /* clears it */
 }
 
 @source schema {
@@ -14,6 +17,8 @@
     aliases: string*;
     texts: string#;
     values: string*;
+    copy: string?;
+    cleared: string?;
   }
 }
 
@@ -29,5 +34,7 @@
     aliases: var(--none);
     texts: var(--texts);
     values: var(--texts);   /* its values, where a list goes */
+    copy: var(--copy);
+    cleared: var(--cleared);   /* none: left out */
   }
 }

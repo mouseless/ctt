@@ -28,6 +28,8 @@
     home: auto;     /* a default's type: a string */
     rank: auto;     /* a number */
     tags: "sale";
+    defaulted: auto;          /* an item's default types it, filling nothing */
+    marked: "menu" true;      /* a hash of boolean marks */
   }
 
   parent.entity[tags~="sale"] { flag: true; }   /* built, so a configure reads them */

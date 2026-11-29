@@ -1,4 +1,4 @@
-/* CASE: Mark lists and hashes take values in the build. */
+/* CASE: Mark lists and hashes take values and defaults in the build. */
 
 @import source schema "../../source.schema.json";
 
@@ -6,6 +6,12 @@
   parent {
     tags: mark(string)*;
     labels: mark(string)#;
+    flags: mark*;                         /* mark(boolean)*, its default [true] */
+    unset: mark(false)*;                  /* its default [false] */
+    keywords: mark("a", "b");             /* mark(string)*, its default ["a", "b"] */
+    keywords-star: mark("a", "b")*;
+    marked: mark("menu" "sale");          /* mark(string)#, its default { "menu": "sale" } */
+    marked-sharp: mark("menu" "sale")#;
   }
 }
 
@@ -27,7 +33,8 @@
     { "id": "Emptied", "labels": { "key": "old" } },
     { "id": "Removed", "labels": { "key": "old" } },
     { "id": "Labeled", "labels": { "key": "sale" } },
-    { "id": "Written" }
+    { "id": "Written" },
+    { "id": "Defaulted" }
   ]
 }
 
@@ -48,6 +55,15 @@
   parent#removed { labels: auto; }
 
   parent#written { labels: "menu" "sale"; }   /* an entry, a build too: .labels above flags it */
+
+  parent#defaulted {   /* each default, which only auto gives */
+    flags: auto;
+    unset: auto;
+    keywords: auto;
+    keywords-star: auto;
+    marked: auto;
+    marked-sharp: auto;
+  }
 }
 
 @map {

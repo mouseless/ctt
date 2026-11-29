@@ -1,0 +1,11 @@
+/* CASE: An `@config` custom attribute takes no node-reading call. */
+
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
+@config {
+  --title: orders;              /* bare text */
+  --owner: attr(name);          /* no node to read */
+  --found: select(parent);
+  --asked: auto;
+  --picked: first(var(--a));    /* var() alone */
+}

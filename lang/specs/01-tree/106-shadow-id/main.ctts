@@ -28,7 +28,7 @@
 }
 
 @source {
-  child[id^="xb7ecd"] {
+  child[id^="x562f2"] {
     matched: true;
   }
 }
@@ -42,7 +42,7 @@
     inners: select(> child);
   }
 
-  inner[id^="xb7ecd"] {   /* the source's generated ID */
+  inner[id^="x562f2"] {   /* the source's generated ID */
     matched-by: select(:root > parent);
   }
 }

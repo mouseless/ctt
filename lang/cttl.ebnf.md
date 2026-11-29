@@ -51,10 +51,11 @@ config          ::= "@config" "{" ( setting ";" )* "}" ;
    is a build error with a "did you mean" hint, not a syntax error. Its value
    parses as any item, a string checked later, as a declaration's is. */
 setting         ::= ( NAME ":" WS item | CUSTOM-NAME ":" WS custom-values ) [ DEFAULT ] ;
-/* JSON stands alone, never in a list; `empty` is an empty list; a STRING and a
-   literal side by side are a hash entry. */
+/* JSON stands alone, never in a list; `empty` is an empty list, `none` clears
+   it, `var()` takes another one's value; a STRING and a literal side by side
+   are a hash entry. Anything else is a syntax error: @config has no node. */
 custom-values   ::= literal ( "," literal )* | STRING literal ( "," STRING literal )* | "empty"
-                  | JSON-OBJECT | JSON-ARRAY ;
+                  | "none" | var | JSON-OBJECT | JSON-ARRAY ;
 
 /* An entry's index is a position. */
 layer           ::= "@layer" "{" ( axis entries )* "}" ;
@@ -119,23 +120,29 @@ family          ::= NAME "family" ( "{" node-type* "}" | ";" ) ;
 /* A question mark after the type makes it optional. An attribute's NAME joins
    its words with `-` only, here and wherever it's named: `--` is kept as the
    separator of a nested node type's name. */
-attribute       ::= NAME ":" WS attribute-type [ "?" | collection ] ";" ;
+attribute       ::= NAME ":" WS ( attribute-type [ "?" | collection ]
+                    | defaults [ collection ] ) ";" ;
 /* `*` makes a list, `#` a hash. */
 collection      ::= "*" | "#" ;
-/* `a | b` is a union, and a union of STRINGs an enum. A literal alone is a
-   default, typing the attribute. */
-attribute-type  ::= ( primitive | "json" | literal | extension | cross-link )
-                    ( "|" ( primitive | "json" | literal | extension | cross-link ) )* ;
+/* `a | b` is a union. A literal alone is a default, typing the attribute. */
+attribute-type  ::= ( primitive | "json" | literal | enum | extension | cross-link )
+                    ( "|" ( primitive | "json" | literal | enum | extension | cross-link ) )* ;
+/* Names, as CSS writes keywords; a rule gives one bare: `severity: high;`. */
+enum            ::= "enum" "(" NAME ( "," NAME )* ")" ;
 /* Only configured, never built. */
 primitive       ::= "string" | "number" | "integer" | "boolean" ;
 literal         ::= STRING | NUMBER | "true" | "false" ;
+/* A collection's default, as a rule writes it: several literals a list's,
+   entries a hash's, the first literal typing the items. */
+defaults        ::= literal ( "," literal )+ | STRING literal ( "," STRING literal )* ;
 /* Built: a mark, a node type's NAME for a child node, or `node` for a child
    node of any type; `any` takes any value, a literal, JSON or a node of any
    type. */
 extension       ::= mark | NAME | "node" | "any" ;
 /* A mark holds a primitive; `mark` alone is `mark(true)`, and a literal,
-   `mark(false)` or `mark("x")`, is its default, typing it. */
-mark            ::= "mark" [ "(" ( primitive | literal ) ")" ] ;
+   `mark(false)` or `mark("x")`, is its default, typing it; several are a
+   collection's, so a `?` after them is a syntax error. */
+mark            ::= "mark" [ "(" ( primitive | literal | defaults ) ")" ] ;
 cross-link      ::= ref | rel ;
 /* A reference names the far end's node type, a family, or `node`. */
 ref             ::= "ref" "(" ( NAME | "node" ) ")" ;
@@ -269,19 +276,21 @@ pseudo-node     ::= "::" NAME [ "(" subtype-selectors ")" ] ;
 /* Values */
 
 /* `auto`, `none`, `empty` and a call stand alone; a list's items are
-   strings, numbers and other names, `true` and `false` among them. */
-values          ::= value | item ( "," item )+ ;
-value           ::= item | "auto" | "none" | "empty" | call ;
+   strings, numbers and other names, `true` and `false` among them. `auto`
+   goes only to a declaration: in a call it means nothing, a syntax error. */
+values          ::= value | "auto" | item ( "," item )+ ;
+value           ::= item | "none" | "empty" | call ;
 /* A NAME but `auto`, `none` and `empty`, which stand alone. */
 item            ::= STRING | NUMBER | NAME ;
 
 /* Calls are prefix: `title(attr(id))`. Two texts side by side are a hash entry,
    never joined: `concat()` or `join()` joins them. Most calls take values;
-   those whose arguments aren't all values have their own rule: `select()` takes
-   selectors, `append()` items and `var()`, `remove()` items, `select()` and
-   `var()`, `move()` an item by text or ID, then where it goes, and `attr()` an
-   attribute's name, `of` a node, then a fallback. Any other NAME parses as a
-   call, and is a build error with a "did you mean" hint, not a syntax error.
+   those taking anything else have their own rule: `select()` takes selectors,
+   `append()` items and `var()`, `remove()` items, `select()` and `var()`,
+   `move()` an item by text or ID, then where it goes, and `attr()` an
+   attribute's name, `of` a node, then a fallback, `none` the same as none. Any
+   other NAME parses as a call, and is a build error with a "did you mean"
+   hint, not a syntax error.
    A function's rule shows the arguments it takes; too many or too few still
    parse, and fail as `call-failed`. */
 call            ::= select | append | remove | move | attr | var | content | item-of | key

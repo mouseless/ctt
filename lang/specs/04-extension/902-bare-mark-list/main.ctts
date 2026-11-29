@@ -1,12 +1,11 @@
-/* CASE: Marks take primitive types; mark collections need one. */
+/* CASE: A bare mark list takes a default; a mark hash, entries. */
 
 @import source schema "./source.schema.json";
 
 @source schema {
   parent {
-    flags: mark*;
-    held: mark(parent);
-    defaults: mark(false)*;
-    hashed: mark#;
+    flags: mark*;            /* fine: its default [true] */
+    defaults: mark(false)*;  /* fine: its default [false] */
+    hashed: mark#;           /* a hash's default takes entries */
   }
 }

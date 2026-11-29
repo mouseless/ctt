@@ -1,4 +1,4 @@
-/* CASE: An order past its level's bounds, on either side, fails. */
+/* CASE: An order past its level's or the global bounds fails. */
 
 @import source schema "../../source.schema.json";
 
@@ -12,4 +12,6 @@
   parent !+99999999999999999999 { flag: true; }      /* however far */
   parent !max+9223372036854775807 { flag: true; }
   parent !-9223372036854775808 { flag: true; }
+  parent !global min+20000 { flag: true; }    /* inward, past the other end */
+  parent !global max-20000 { flag: true; }
 }

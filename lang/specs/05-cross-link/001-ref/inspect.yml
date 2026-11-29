@@ -29,14 +29,14 @@
 - command: cttt inspect map 'outer::to-marked-by' --misses
   expected:
   - nodes:
-    - node: x0ec2130aaa3375db
+    - node: x6fd9ad7b9c4f1407
       names:
       - name: to-marked-by
         history:
         - action: add
           result: missed
           expected: expected [pointer.marked] but it has no pointer
-    - node: x78bf79e78102bfbf
+    - node: x802aeaf3db4b091e
       names:
       - name: to-marked-by
         history:

@@ -13,6 +13,9 @@ expected:
       labels:
         menu: sale
       labeled: true
+      defaulted: []
+      marked:
+        menu: true
   target:
     outers: []
     built:

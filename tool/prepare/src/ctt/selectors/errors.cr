@@ -14,6 +14,9 @@ module Ctt::Selectors
 
   sheet_error ExtensionSelectorError, name : String, held : String,
     message: "'#{name}' is #{held}; '[#{name}]' tests its value"
+  located_error MatcherMismatchError < Attributes::TypeMismatchError, name : String, held : String,
+    matcher : String, given : String,
+    message: "'#{name}' is #{held}, so '#{matcher}' never matches #{given}"
   sheet_error NothingToCrossError, name : String, held : String,
     message: "'->' crosses a ref, a relation or the parent; '#{name}' is #{held}"
   sheet_error PlaceAttributeError < Diagnostics::SheetError, place : String, attribute : String,

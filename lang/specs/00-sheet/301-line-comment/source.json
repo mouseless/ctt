@@ -6,6 +6,8 @@
     { "id": "Spaced", "children": [{ "id": "Child" }] },
     { "id": "Replaced", "children": [{ "id": "Child" }] },
     { "id": "Ordered", "children": [{ "id": "Child" }] },
-    { "id": "CommentedOut" }
+    { "id": "CommentedOut" },
+    { "id": "Parted", "children": [{ "id": "Child" }] },
+    { "id": "Multiline", "children": [{ "id": "Child" }] }
   ]
 }

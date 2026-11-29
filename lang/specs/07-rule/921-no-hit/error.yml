@@ -18,14 +18,18 @@ expected:
   message: "'parent#x, parent#y' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 58
+  line: 54
+  message: "'parent:root' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 60
   message: "'outer#missing' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 59
+  line: 61
   severity: warning
   message: "'outer#hti' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 63
+  line: 65
   message: "'outer#missing' hits no node"

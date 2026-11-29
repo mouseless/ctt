@@ -1,21 +1,5 @@
 expected:
-- code: invalid-type
-  file: source.schema.json
-  line: null
-  message: "'defaulted' is a list of marks and needs a type"
-- code: invalid-type
-  file: main.ctts
-  line: 7
-  message: "'flags' is a list of marks and needs a type"
-- code: invalid-type
-  file: main.ctts
-  line: 8
-  message: "'held' is a mark and takes a primitive or a literal, not a parent"
-- code: invalid-type
+- code: type-mismatch
   file: main.ctts
   line: 9
-  message: "'defaults' is a list of marks and needs a type"
-- code: invalid-type
-  file: main.ctts
-  line: 10
-  message: "'hashed' is a hash of marks and needs a type"
+  message: "'hashed' takes hash entries, not a boolean"
