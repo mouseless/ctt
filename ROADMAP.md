@@ -20,16 +20,13 @@ What the domain and REST sheets lean on most ([selector.md](lang/selector.md)):
   [Pseudo-extensions](lang/selector.md#pseudo-extensions) has them
 - attribute selectors' range matchers (`[value>=100]`) and computed operands
   (`[id$=(var(--command-suffix))]`)
-- `:source-type()` on target nodes (`button:method`); with it, a map selector's
-  `.x` and `[x]` are checked on that type rather than every source type, so
-  01-tree/921-parent-only's `core[parent]` fails before the run
 - `#(expr)`, the computed `#name`, a list matching any of its items: the coding
   styles' name options read a custom attribute through it
   (`method#(var(--initializer-names))`)
-- `:scope`, `~` (on source nodes only), and a list's positions:
-  `::x(...)`, `:first-child`, `:nth-child(n of S)` and the rest, on a node too
-  (`class > method:nth-child(2)`), an attribute that isn't a list counting as a
-  list of one
+- `:scope`, `~` (on source nodes only), and a list's positions: `:first-child`,
+  `:nth-child(n of S)` and the rest, inside `::x(...)`, which ctt: Target Rules
+  builds, and on a node too (`class > method:nth-child(2)`), an attribute that
+  isn't a list counting as a list of one
 
 ## ctt: Functions
 
@@ -179,13 +176,10 @@ Families, in target and source schemas alike, as
 `2xx`; `lang/specs/82-families` passes with it, after ctt: Target Rules, ctt:
 Selectors' `:not()`, ctt: Unions and Enums' `|` and ctt: Any Child Nodes' `any`.
 
-## ctt: Mapped Values
+## ctt: Target Selectors
 
-Values and hash maps given to a target node's lists, as
-[target.md](lang/target.md#values) has them.
-
-- settle then: whether a language no rule added a key for writes `{}` or no file
-  ([examples](lang/examples/README.md#locale))
+`:target-is()` and `:target-not()`, as
+[selector.md](lang/selector.md#on-a-target) has them.
 
 ## ctt: UI Sheet Runs
 
@@ -195,13 +189,8 @@ playground's `*.page.json` and `locale.*.json` (baked's
 
 - make `lang/specs/80-locale` pass, the locale as baked writes it, and take it
   out of `IGNORED_FIXTURES`; the last item it needs, it also waits for ctt:
-  Target Rules' place `:root::locales(:locale)`, the text functions' `title()`,
-  `#(...)` and export rules
-
-## ctt: Target Selectors
-
-`:target-is()` and `:target-not()`, as
-[selector.md](lang/selector.md#on-a-target) has them.
+  Target Rules' place `:root::locales(:locale)`, ctt: Selectors' `#(...)`, the
+  text functions' `title()` and export rules
 
 ## ctt: Heavy Probe
 
