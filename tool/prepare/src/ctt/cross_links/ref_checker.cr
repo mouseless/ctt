@@ -18,7 +18,7 @@ module Ctt::CrossLinks
       return if auto || value.kind.null? || value.kind.empty?
 
       pointed = attribute.node_type.not_nil!.naming.kebab
-      checking = Functions::Checking.new(node_type, selectors)
+      checking = Functions::Checking.new(node_type, selectors, declaration.place)
       if function = value.checked_list
         return function.check(declaration, value, attribute, checking)
       end
@@ -27,7 +27,7 @@ module Ctt::CrossLinks
         Functions.check(value, checking)
         given = value.given(checking) || return
 
-        return given.check_ref(declaration, value, pointed)
+        return given.check_ref(declaration, value, pointed, !selectors.schema.node_type(pointed).nil?)
       end
 
       raise Attributes::TypeMismatchError.new(

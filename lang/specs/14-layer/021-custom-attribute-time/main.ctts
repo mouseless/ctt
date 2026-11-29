@@ -1,13 +1,22 @@
 /* CASE: A custom attribute is set before its tier's builds and reads what earlier tiers left. */
 
-/* NOTE: no map twin on purpose; custom attributes don't pass down the target yet. */
-
 @require "../../layers";
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
+    note: string?;
+    rank: number?;
+    copied: number?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
     note: string?;
     rank: number?;
     copied: number?;
@@ -27,4 +36,17 @@
   parent { rank: 1; }
   parent !derived { --rank: attr(rank); }   /* reads what main left */
   parent !derived { copied: var(--rank); }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { note: var(--label); }   /* written first, it still reads --label */
+  outer { --label: "set"; }
+
+  outer { rank: 2; }
+  outer !derived { --level: attr(rank); }   /* attr() reads the source's rank, 1 */
+  outer !derived { copied: var(--level); }
 }

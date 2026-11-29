@@ -10,7 +10,7 @@ parent Plain
 $ cttt inspect source 'parent::rank' --misses
 parent Plain
 - rank
-    (no rule gives 'rank')
+    (no rule touches 'rank')
 
 $ cttt inspect source 'main.ctts:41:3' --misses
 main.ctts:41:3

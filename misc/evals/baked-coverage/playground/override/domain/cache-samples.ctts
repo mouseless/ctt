@@ -6,7 +6,7 @@
 @require "../../../components";
 
 @target !theme {
-  // waits for: target rules, positions
+  // waits for: components.ctts, positions
   // tabbed-page:type#cache-samples::tabs(:first-child) > tab::contents(:nth-child(1)) > content,
   // tabbed-page:type#cache-samples::tabs(:first-child) > tab::contents(:nth-child(2)) > content !override {
   //   narrow: true;

@@ -5,39 +5,39 @@ expected:
   message: "expected ':', found 'true'"
 - code: syntax-error
   file: main.ctts
-  line: 11
-  message: "expected ';' before '}'"
+  line: 14
+  message: expected whitespace after ':'
 - code: syntax-error
   file: main.ctts
-  line: 15
-  message: expected whitespace after ':'
+  line: 18
+  message: "expected ';' before '}'"
 - code: unknown-name
   file: main.ctts
-  line: 18
+  line: 21
   message: "unknown at-rule '@component'"
 - code: unknown-name
   file: main.ctts
-  line: 22
+  line: 25
   message: "unknown at-rule '@sorce'; did you mean '@source'?"
 - code: unknown-name
   file: main.ctts
-  line: 26
+  line: 29
   message: "unknown at-rule '@charset'"
 - code: unknown-name
   file: main.ctts
-  line: 28
+  line: 31
   message: "unknown at-rule '@foo'"
 - code: syntax-error
   file: main.ctts
-  line: 30
+  line: 33
   message: "expected ';', found '\"again\"'"
 - code: syntax-error
   file: main.ctts
-  line: 32
+  line: 35
   message: expected a tree as JSON, found 'nodes'
 - code: syntax-error
   file: main.ctts
-  line: 34
+  line: 37
   message: "expected an at-rule (@require, @config, @layer, @import, @source, @map, @target, @export), found 'parent'"
 - code: missing-file
   file: main.ctts

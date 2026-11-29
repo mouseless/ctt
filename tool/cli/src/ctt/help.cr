@@ -13,7 +13,7 @@ module Ctt
       Topic.new("selector", doc("lang/selector.md"), nil),
       Topic.new("declaration", doc("lang/declaration.md"), nil),
       Topic.new("function", doc("lang/function.md"), nil),
-      Topic.new("target", doc("lang/target.md"), nil),
+      Topic.new("target", doc("lang/target.md"), doc("lang/agents/target.md")),
       Topic.new("import", doc("lang/import.md"), nil),
       Topic.new("export", doc("lang/export.md"), nil),
       Topic.new("layer", doc("lang/layer.md"), nil),

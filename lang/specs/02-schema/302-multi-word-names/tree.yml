@@ -16,12 +16,12 @@ expected:
   target:
     dataTables:
     - id: Orders
-      uiTitle: tree
+      uiTitle: Orders
       pageSize: 10
       Odd Key: kept
       uiTitleBy: [{}]
       columns:
-      - title: tree
+      - title: rule
         titleBy: [{}]
     things:
     - flag: true

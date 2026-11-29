@@ -23,3 +23,30 @@
           action: edit
           result: applied
           value: P
+- command: cttt inspect target 'inner#a'
+  expected:
+  - nodes:
+    - attachment:
+        node: P/A
+      names:
+      - name: --place
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: own
+- command: cttt inspect target 'inner#c::--place'
+  expected:
+  - nodes:
+    - attachment:
+        node: P/C
+      names:
+      - name: --place
+        inherited-from:
+          node: x6fd9ad7b9c4f1407
+          type: outer
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: P

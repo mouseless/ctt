@@ -33,12 +33,6 @@
   ]
 }
 
-@target tree {
-  "outers": [
-    { "id": "Order" }
-  ]
-}
-
 @source {
   parent { held: auto; }
   parent#missing { held: auto; }
@@ -46,5 +40,10 @@
 }
 
 @map {
+  :root { outers: select(parent); }
   outer#missing { inners: select(> held); }
+}
+
+@target {
+  outer#missing { path: "x"; }
 }

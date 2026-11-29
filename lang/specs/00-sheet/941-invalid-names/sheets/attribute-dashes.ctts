@@ -5,10 +5,13 @@
 @source {
   parent.title--text { flag: true; }         /* an extension selector */
   parent::title--text { content: "x"; }      /* a place */
-  parent { flag: attr(title--text); }        /* attr() */
 }
 
 @map {
   outer { title--text: select(parent); }            /* and so in a declaration */
   outer[title--text] { inners: select(> child); }   /* an attribute selector */
+}
+
+@target {
+  outer { flag: attr(title--text); }   /* attr() */
 }

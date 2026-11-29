@@ -1,6 +1,9 @@
 /* CASE: `var()` reads a custom attribute, set or inherited. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@config { --base: "B"; }   /* on every node of both trees */
 
 @source schema {
   parent { pointer: ref(child)?; }
@@ -15,6 +18,23 @@
     key-of: string?;
     value-of: string?;
     origin: string?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  inner {
+    inherited: string?;
+    site: string?;
+    gone: string?;
+    label: string?;
+    names: string*;
+    texts: string#;
+    key-of: string?;
+    value-of: string?;
+    origin: string?;
+    base: string?;
   }
 }
 
@@ -55,5 +75,45 @@
   child#a {
     --namespace: "own";
     label: var(--namespace);               /* its own wins */
+  }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+  outer { inners: select(> child); }
+}
+
+@target {   /* names of their own, so none reads a source rule's */
+  outer#p {
+    --place: attr(id);                     /* set on P's outer */
+    --list: "a", "b";                      /* a list */
+    --pairs: "k" "v";                      /* an entry */
+  }
+
+  inner { inherited: var(--place); }       /* P's on C's inner, inherited down the target; none under Q's */
+
+  :root { --top: "S"; }
+  inner { site: var(--top); }              /* the root's, above top-level nodes too */
+
+  outer { --dropped: none; }
+  inner { gone: var(--dropped); }          /* none: nothing given */
+
+  inner {
+    names: var(--list);
+    texts: var(--pairs);
+    key-of: key(var(--pairs));             /* an entry's key */
+    value-of: value(var(--pairs));         /* and value */
+  }
+
+  inner#c { label: var(--pairs); }         /* an entry reads as its value */
+
+  outer#q { --from: "Q"; }
+  inner { origin: var(--from); }           /* B's inner */
+
+  inner { base: var(--base); }             /* @config's */
+
+  inner#a {
+    --place: "own";
+    label: var(--place);                   /* its own wins */
   }
 }

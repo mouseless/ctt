@@ -1,4 +1,4 @@
-/* CASE: A selector list shows order and location once, mapped too. */
+/* CASE: A selector list shows order and location once, on every pass. */
 
 @source schema {
   parents: parent*;
@@ -12,7 +12,10 @@
 @target schema {
   pages: page*;
 
-  page { columns: column*; }
+  page {
+    title: string?;
+    columns: column*;
+  }
   column;
 }
 
@@ -38,4 +41,11 @@
 
   /* both pages show the first parent */
   page#first, page#second { columns: select(:root parent#first); }
+}
+
+@target {
+  /* first and second are titled */
+  page#first, page#second { title: "Top"; }
+
+  page#third { title: "Third"; }
 }

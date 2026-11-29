@@ -25,6 +25,6 @@
 }
 
 @source {
-  class#order { pick: first(select(> tag[text="b"])); }   /* b, at tags/1 */
-  class#order { tags: remove(select(> tag[text="a"])); }   /* b now at tags/0, its ID exported by it */
+  class#order { pick: first(select(> tag[text="b"])); }   /* b, at tags/2 */
+  class#order { tags: remove(select(> tag[text="a"])); }   /* b now at tags/1, its ID exported by it */
 }

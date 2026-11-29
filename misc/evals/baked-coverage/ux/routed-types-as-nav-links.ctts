@@ -7,14 +7,14 @@
 @require "../data";
 
 @target !theme {
-  // waits for: target rules, content, positions, the drill (U5)
+  // waits for: components.ctts, content, positions, the drill (U5)
   // (theme/theme.ctts)
   // data-table--column::content(:type.ui-route) { content: nav-link; }
   // data-table--column:property.label[type.ui-route]::content !+10 { content: nav-link; }
 }
 
 @target !theme {
-  // waits for: target rules, the text functions
+  // waits for: components.ctts, the text functions
   // /* a parent context data per ui-route param of the property's type: its
   //    prop "row." and the param's prop, its target prop the param; a hash
   //    given to a node list makes a node per entry */
@@ -29,7 +29,7 @@
   // }
 }
 @map !theme {
-  // waits for: target rules, the text functions
+  // waits for: components.ctts, the text functions
   // data-table--column:property[type.ui-route] nav-link > merged {
   //   fragments: select(::type -> * > ui-route::params);
   // }

@@ -1,0 +1,71 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+  }
+  method {
+    updater: mark?;
+    dangerous: mark?;
+  }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+@layer {
+  level {
+    theme { index: after(base); }
+    override { index: last; }
+  }
+}
+
+@source {
+  /* an updater takes parameters, on a type with properties */
+  type[properties] > method[parameters] { updater: auto; }
+
+  /* cancelling an order can't be undone */
+  type#order > method#cancel { dangerous: auto; }
+}
+
+@map {
+  /* a query page per type */
+  :root { pages: select(type); }
+
+  /* the title's actions are its type's updaters */
+  query-page > title { actions: select(> method.updater); }
+}
+
+@target {
+  /* each updater is a button; scoped to pages with properties, as an empty actions list otherwise gets a button */
+  query-page[properties] > title::actions { content: button; }
+
+  /* the theme's buttons are primary */
+  button !theme { variant: "primary"; }
+
+  /* a dangerous action stands out, over the theme */
+  button.dangerous !override { variant: "danger"; }
+
+  // waits for: title(), a locale entry keyed by a computed name
+  // button { label: first(select(:root::locales > #en::texts > *[key=(title(attr(name)))]), title(attr(name))); }
+}
+
+@export target tree "pages.json";

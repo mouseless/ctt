@@ -18,3 +18,18 @@ expected:
     - id: Dropped
       child:
         path: rule
+  target:
+    outers:
+    - inner:
+        path: inner
+        core:
+          path: core
+          tip:
+            path: tip
+            defaulted: default
+    - inner:
+        core:
+          tip:
+            defaulted: default
+    - inner:
+        path: rule

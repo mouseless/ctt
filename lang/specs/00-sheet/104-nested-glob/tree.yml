@@ -13,6 +13,7 @@ expected:
       children: []
   target:
     main:
+      from: z-last
       inners: []
     outers:
     - id: BaseOnly

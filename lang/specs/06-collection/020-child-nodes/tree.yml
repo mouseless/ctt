@@ -67,3 +67,74 @@ expected:
       keyed:
         hashed:
           second: typed
+  target:
+    outers:
+    - keyed: {}
+      inners:
+      - id: x3d018a227cd669a9
+        first: block
+      - id: x64931a470607a3c3
+        second: block
+    - keyed: {}
+      inners:
+      - id: xa6d184ecdc5ec3b4
+        first: block
+      - id: x740d5a7c795ac470
+      - id: keyed
+      - id: x6e6a58fd59ea966d
+      - id: xc49f5819c4ebe052
+        second: block
+    - keyed: {}
+      inners:
+      - id: x01bf166496c055cd
+        first: tree
+      - id: xee49c2bf107cfb9c
+        first: block
+      - id: x3b3211bf4d8ef9aa
+        second: block
+      - id: xdd71f9ca29128077
+    - keyed: {}
+      inners:
+      - id: new
+        first: edited
+      - id: other
+    - keyed: {}
+      inners:
+      - id: kept
+        second: block
+      - id: twice
+        first: a
+        second: b
+    - keyed: {}
+      inners:
+      - id: x3f4a6128b9d0734c
+        second: block
+    - keyed: {}
+      inners:
+      - id: xdfc69e2ae692900b
+        first: typed
+      - id: named
+        second: named
+      - id: bare
+    - inners: []
+      keyed:
+        tree:
+          first: tree
+        new:
+          first: block
+        x5f85cdd66764b7ab:
+          second: block
+    - inners: []
+      keyed:
+        tree:
+          first: edited
+          second: block
+    - inners:
+      - id: listed
+      - id: Called
+        first: block
+      - id: fresh
+      - id: varied
+      keyed:
+        hashed:
+          second: typed

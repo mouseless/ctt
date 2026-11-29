@@ -11,3 +11,13 @@ expected:
       children:
       - id: Child
         note: []
+  target:
+    outers: []
+    built:
+    - aliases: []
+      codes: []
+      note: ""
+      rank: 0
+      count: 0
+      inners:
+      - note: []

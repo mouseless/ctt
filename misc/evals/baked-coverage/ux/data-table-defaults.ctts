@@ -7,13 +7,13 @@
 @require "../data";
 @require "../actions";
 
-// waits for: target rules, content, #(...),
+// waits for: components.ctts, content, #(...)
 // the list functions, !default
 // @source !theme {
 //   property.ui-data { l: "column-title" attr(label of attr(ui-data)); }
 // }
 @target !theme {
-  // waits for: target rules, content, #(...),
+  // waits for: components.ctts, content, #(...)
   // the list functions, !default
   // data-table:method {
   //   rows-per-page: 5;
@@ -62,7 +62,7 @@
 }
 
 @target !theme {
-  // waits for: target rules, rel(), content,
+  // waits for: components.ctts, rel(), content
   // the list functions, !default
   // /* the content's source is the property's type, so its label is the type's,
   //    else its id property */
@@ -81,7 +81,7 @@
 }
 
 @target !theme {
-  // waits for: target rules, computed operands, the text
+  // waits for: components.ctts, computed operands, the text
   // functions
   // /* under a data table's actions, a publish event named after its method takes
   //    its type's name first */
@@ -94,7 +94,7 @@
 }
 
 @map !theme {
-  // waits for: target rules, positions, the text functions
+  // waits for: components.ctts, positions, the text functions
   // /* a data table reloads on its action column's events, one per UI action of
   //    the item type, its type's name first */
   // data-table:method::reactions > reactions {
@@ -102,7 +102,7 @@
   // }
 }
 @target !theme {
-  // waits for: target rules, positions, the text functions
+  // waits for: components.ctts, positions, the text functions
   // data-table:method { reactions: auto; }
   // reactions::reload(:method) {
   //   content: on {

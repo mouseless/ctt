@@ -11,5 +11,5 @@ module Ctt::Rules
     rule_at : Position? = nil,
     rule_kind : String? = Transforming::Result::RULE_KIND_SOURCE,
     message: "'#{selectors}' hits no node",
-    hint: (Output::Question.new(rule_kind, (rule_at || position).to_s, misses: true) if rule_kind)
+    hint: (Diagnostics::Question.new(rule_kind, (rule_at || position).to_s, misses: true) if rule_kind)
 end

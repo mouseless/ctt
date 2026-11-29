@@ -6,9 +6,13 @@ module Ctt::Transforming
 
     RULE_KIND_SOURCE = Parsing::TokenNonterminals::TREE_SOURCE
     RULE_KIND_MAP    = "map"
-    RULE_KINDS       = [RULE_KIND_SOURCE, RULE_KIND_MAP, Parsing::TokenNonterminals::TREE_TARGET]
+    RULE_KIND_TARGET = Parsing::TokenNonterminals::TREE_TARGET
+    RULE_KINDS       = [RULE_KIND_SOURCE, RULE_KIND_MAP, RULE_KIND_TARGET]
 
+    getter history : History
     getter checks : RunChecks
+    getter replay : Replay?
+    getter custom_attributes : Hash(String, Syntax::CustomAttribute)
 
     def initialize(
       trees : Trees::TreeContainer, @history : History, @checks : RunChecks,

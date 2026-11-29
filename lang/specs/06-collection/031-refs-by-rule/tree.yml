@@ -29,8 +29,8 @@ expected:
       - {}
       - {}
       - {}
-    - {}
-    - {}
+    - linked: []
+    - linked: []
     - linked:
       - {}
       - {}

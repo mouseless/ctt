@@ -10,3 +10,7 @@
 @map {
   column { title: select(class-type); }
 }
+
+@target {
+  column { title: "x"; }
+}

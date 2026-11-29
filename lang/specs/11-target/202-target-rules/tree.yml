@@ -1,0 +1,23 @@
+match: exact
+expected:
+  target:
+    pages:
+    - panel:
+        note: own
+        panel:
+          note: any
+    - path: Order
+      title:
+        text: Order
+        actions:
+        - label: Create
+        - {}
+      component:
+        rows: 10
+        columns:
+        - frozen: true
+        - {}
+      panel:
+        note: own
+        panel:
+          note: any

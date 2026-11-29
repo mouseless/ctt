@@ -12,6 +12,23 @@ steers what comes after.
 This week's items are in [PLAN.md](PLAN.md), not here; every eval run adds its
 agent's spec gaps to the one in progress.
 
+## ctt: Roadmap Check
+
+The pages in [lang/](lang/README.md) and the docs, read against
+[ROADMAP.md](ROADMAP.md), the milestone's last step: everything they describe
+that isn't built has an item there, and a missing one is proposed. The check was
+made before, and details slipped past it since, e.g. a target heading's path
+past 80 columns in [inspect.md](docs/inspect.md#the-map), which no item held.
+
+- each page's "Not built yet" warning, [unbuilt.md](lang/agents/unbuilt.md) and
+  `99-not-supported`: every part named there is in an item
+- past the warnings, page by page, section by section: a rule or a sample no
+  case checks and no item names, the docs in `docs/` included
+- what this milestone's items settled or left as "to settle": nothing still open
+  in [PLAN.md](PLAN.md) leaves with its item
+- findings are proposed first, one by one, then written as items or as lines in
+  the item they belong to
+
 ## ctt: Selectors
 
 What the domain and REST sheets lean on most ([selector.md](lang/selector.md)):
@@ -367,6 +384,33 @@ milestone: distribution
 
 ---
 
+## ctt: XML & KDL Trees
+
+A tree written as XML (and KDL), in the shape selectors see it: a node is an
+element named after its node type, a primitive an XML attribute, and an
+attribute holding nodes, a single child node or a list alike, an `<attr #name>`
+element around them, which `>` steps through as it does a place (`class >
+method`):
+
+```xml
+<cttl note="top">
+  <attr #classes>
+    <class id="Order" entity="true">
+      <attr #ui-route>
+        <ui-route path="/orders"/>
+      </attr>
+      <attr #methods>
+        <method id="Cancel"/>
+        <method id="Delete" dangerous="true"/>
+      </attr>
+    </class>
+  </attr>
+</cttl>
+```
+
+`#name` is HTML, as Vue's `<template #slot>` is, not strict XML. Not settled:
+where it's used (import, export, inspect).
+
 ## ctt: Nested Collections
 
 `*` and `#` stack to any depth, mixed too, each wrapping what comes before it:
@@ -554,32 +598,6 @@ attributes (`ui-route`'s `path` and `title`) under it? Not needed yet.
 `!override` overuse); a diff between two rule sets; a rule's reason (its
 comment) in every message about it. `--format` to format the `.ctts` files like
 a css file (will reuse whatever already exists)
-
-## ctt: XML Trees
-
-A tree written as XML, in the shape selectors see it: a node is an element
-named after its node type, a primitive an XML attribute, and an attribute
-holding nodes, a single child node or a list alike, an `<attr #name>` element
-around them, which `>` steps through as it does a place (`class > method`):
-
-```xml
-<cttl note="top">
-  <attr #classes>
-    <class id="Order" entity="true">
-      <attr #ui-route>
-        <ui-route path="/orders"/>
-      </attr>
-      <attr #methods>
-        <method id="Cancel"/>
-        <method id="Delete" dangerous="true"/>
-      </attr>
-    </class>
-  </attr>
-</cttl>
-```
-
-`#name` is HTML, as Vue's `<template #slot>` is, not strict XML. Not settled:
-where it's used (import, export, inspect).
 
 ## ctt: External Refs
 

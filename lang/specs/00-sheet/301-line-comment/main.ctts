@@ -78,3 +78,38 @@
      on two lines */
   outer#multiline { inners: select(> child); }
 }
+
+@target {
+  // a line comment is a reason too
+  outer#commented { flag: true; } // after a rule, not the next one's reason
+  outer#next { flag: true; }
+
+  // a heading, not its reason
+  // the last line is the reason
+  outer#joined { flag: true; }
+
+  // a blank line parts it from
+
+  // the reason
+  outer#spaced { flag: true; }
+
+  /* a block comment, replaced by the line comments below it */
+  // the later comment
+  // is the reason
+  outer#replaced { flag: true; }
+
+  outer#ordered !+10 // an order ends at a line comment
+  { flag: true; }
+
+  // a rule commented out, its reason and all
+  // /* its reason */
+  // outer#commented-out { flag: true; }
+
+  // a blank line between still counts
+
+  outer#parted { flag: true; }
+
+  /* a long reason,
+     on two lines */
+  outer#multiline { flag: true; }
+}

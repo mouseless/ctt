@@ -1,9 +1,14 @@
 /* CASE: A rule can't give a node its ID. */
 
 @import source schema "./source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source {
   parent { id: "Edited"; }
 
   unnamed { id: "Given"; }   /* a node type declaring no id has none to give */
+}
+
+@target {
+  outer { id: "Edited"; }
 }

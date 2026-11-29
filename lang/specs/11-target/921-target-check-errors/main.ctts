@@ -1,0 +1,34 @@
+/* CASE: A target rule's check fails on what the source lacks or it can't take. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@target schema {
+  outer {
+    title: string?;
+    spots: spot*;
+    sizes: number*;
+    names: string*;
+  }
+
+  spot { at: string?; }
+}
+
+@target {
+  outer { title: attr(nmae); }                 /* no source node type has it */
+  outer:parent { title: attr(children); }      /* its source type known, nodes where text goes */
+
+  outer { inners: select(> child); }           /* found nodes into a list that builds its own */
+  outer:parent { inners: attr(children); }     /* an attr()'s too, its source type known */
+  outer::inners { content: content(); }        /* and a content()'s */
+  outer { inners: remove(select(> child)); }   /* a target list holds no source nodes */
+
+  outer { spots: "key" {} }                    /* a key for a type declaring no ID */
+  outer::sizes { content: "x"; }               /* a value its attachment can't take */
+
+  outer { names: remove(select(::id)); }       /* nor found values */
+  outer::spots(:nope) { content: spot; }       /* an unknown type in ::x(...) */
+  outer:parent { title: content(); }           /* its source type known: a parent where text goes */
+  outer { inners: remove("x"); }               /* a text where an inner goes */
+  outer::names(:child) { content: attr(flag); }   /* read on each attachment's source, a child */
+}

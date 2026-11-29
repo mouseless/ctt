@@ -110,7 +110,7 @@ Out, `.ctt/source.json`:
   type.entity method#delete { dangerous: auto; }
 }
 
-// waits for: target rules, :not()
+// waits for: a node type given to a `node`, :not()
 // @map {
 //   /* a page per entity */
 //   :root { pages: select(type.entity); }
@@ -119,7 +119,7 @@ Out, `.ctt/source.json`:
 //   query-page table { columns: select(property:not(.hidden)); }
 // }
 
-// waits for: target rules, functions
+// waits for: a node type given to a `node`, the text functions
 // @target {
 //   /* every page is a query page */
 //   page { component: query-page; }
@@ -133,12 +133,11 @@ Out, `.ctt/source.json`:
 
 @export source tree "source.json";
 
-// waits for: the target's export
-// @export target tree "pages.json";
+@export target tree "pages.json";
 ```
 
 Out today, `.ctt/source.json`: only `Id` is hidden, as `.entity` waits for
-`:has()`.
+`:has()`; `.ctt/pages.json` is `{}`, as its map and target rules wait.
 
 ```json
 {

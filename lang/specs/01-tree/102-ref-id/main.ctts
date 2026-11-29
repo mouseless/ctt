@@ -46,3 +46,9 @@
     flag-by: select(:root > parent);
   }
 }
+
+@target {
+  outer#dotted\.name {    /* the source's ID, escaped the same way */
+    flag: true;
+  }
+}

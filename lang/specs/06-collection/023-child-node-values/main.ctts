@@ -1,5 +1,7 @@
 /* CASE: `auto`, `empty` and `none` on child node lists and hashes. */
 
+@require "../../layers";
+
 @source schema {
   parents: parent*;
 
@@ -14,6 +16,25 @@
   }
 
   entry {
+    id: string;
+    path: string?;
+  }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    inners: inner*;
+    keyed: cell#;
+  }
+
+  inner {
+    path: string?;
+  }
+
+  cell {
     id: string;
     path: string?;
   }
@@ -57,4 +78,18 @@
   parent#kept { keyed: auto; }       /* keeps the tree's */
   parent#emptied { keyed: empty; }   /* {} too */
   parent#removed { keyed: none; }    /* removed */
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+
+  outer {
+    inners: select(::children);   /* what the source rules left, items and all */
+    keyed: select(::keyed);
+  }
+}
+
+@target {
+  outer { keyed: key(content()) cell; }   /* each keyed by its entry's node */
+  inner, cell { path: attr(path); }       /* each reading its own */
 }

@@ -1,4 +1,4 @@
-/* CASE: A ref takes a node, never text, and no `empty`. */
+/* CASE: A ref takes a node of its type, never text, and no `empty`. */
 
 @source schema {
   parents: parent*;
@@ -6,7 +6,10 @@
   parent {
     id: string;
     pointer: ref(parent)?;
+    children: child*;
   }
+
+  child { id: string; }
 }
 
 @source {
@@ -16,5 +19,9 @@
 
   parent {
     pointer: "Other";
+  }
+
+  parent {
+    pointer: first(select(> child));   /* a child, where a parent goes */
   }
 }

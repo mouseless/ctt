@@ -10,6 +10,7 @@ expected:
       children: []
   target:
     main:
+      from: after
       inners: []
     outers:
     - id: First

@@ -2,8 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: target rules giving a node type, `content` and `::x` ending a
-> selector, and `attr()` and `select()` reading what only the source declares.
+> Not built yet: target rules giving a node type to a `node` or a family.
 
 Map rules give the target tree attachments, each attached to its
 [anchor](#map-rules), and target rules build what each holds and transform it,
@@ -101,6 +100,10 @@ A single attribute takes one attachment: a later rule's replaces an earlier
 one's, as a later value does. `page-title { actions: ... }` fills every
 attachment, and `::actions(:method) { content: ... }` fills some.
 
+A value given to attachments runs once on each, its calls reading that
+attachment's source: `cols: key(content()) col;` keys each col by its own
+member, as `content()` gives each in turn.
+
 A map rule also takes `auto`, `empty` and `none`, as a source rule does
 ([Declaration](declaration.md#auto-none-and-empty)), its value an attachment.
 On a single attribute, `auto` asks for one, so an optional one waits for a map
@@ -112,8 +115,9 @@ removes the attribute. Any other literal [fails](errors.md#value-in-map).
 
 > [!NOTE]
 >
-> Of values, a map rule fills only a list or a hash, which nothing else gives
-> items; one on a single value, a primitive or `json`, is a
+> Of values, a map rule fills only a list or a hash; while no map rule attached
+> any, a target rule gives it its items directly, as on the source. A map rule
+> on a single value, a primitive or `json`, is a
 > [build error](errors.md#value-in-map), as a target rule fills it from its
 > node's own source.
 
@@ -178,11 +182,14 @@ value:
 }
 ```
 
+A hash a map rule fills with no attachment, e.g. a language with no text, is
+written `{}`, as a list a map rule finds nothing for is `[]`.
+
 ### `auto`
 
 A target rule's [`auto`](declaration.md#auto-none-and-empty) on attachments
 builds what each holds from its source, and is implied where no target rule
-gives one, on a list's attachments
+gives one, on a list's or a hash's attachments
 ([Transformation](transformation.md#child-nodes)):
 
 | Attachment    | From       | `auto`                                       |

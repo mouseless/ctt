@@ -50,7 +50,7 @@ module Ctt::Transforming
     end
 
     def misses(rule : Syntax::Rule, node : Trees::Node) : Array({Int32, Selectors::Miss})?
-      @misses[{rule.position, node.index}]?
+      @snapshots.try(&.misses(rule, node))
     end
   end
 end

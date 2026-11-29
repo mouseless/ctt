@@ -2,7 +2,7 @@ $ cttt inspect source 'child::--namespace'
 child P/C
 + --namespace
     inherited from parent P
-    M·B+0000 ~~~ "Orders" - parent -> main.ctts:25:3
+    M·B+0000 ~~~ "Orders" - parent -> main.ctts:32:3
 
 $ cttt inspect source 'child::--base'
 child P/C
@@ -14,4 +14,11 @@ $ cttt inspect source 'child::--site'
 child P/C
 + --site
     inherited from cttl
-    M·B+0000 ~~~ "S" - :root -> main.ctts:26:3
+    M·B+0000 ~~~ "S" - :root -> main.ctts:33:3
+
+$ cttt inspect target 'item::--page-name'
+::pages > page#p::items > item#c
+ L.. child P/C
++ --page-name
+    inherited from page#p
+    M·B+0000 ~~~ "Pages" - page -> main.ctts:42:3

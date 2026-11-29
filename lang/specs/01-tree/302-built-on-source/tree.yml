@@ -3,14 +3,26 @@ expected:
   source:
     parents:
     - id: First
+      flag: true
       children:
       - id: Child
     - id: Second
       children: []
   target:
     outers:
-    - inners: []
+    - id: InPlace
+      flag: false
+      inners: []
+      panel: {}
+    - flag: false
+      seen: source
+      sourced: true
+      inners: []
       panel:
         note: on First
-    - inners: []
-      panel: {}
+        title: First
+    - flag: false
+      sourced: true
+      inners: []
+      panel:
+        title: Second

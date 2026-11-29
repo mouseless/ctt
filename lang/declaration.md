@@ -2,10 +2,10 @@
 
 > [!WARNING]
 >
-> Not built yet: `!default`, `content` on the target, JSON values, and every
-> value but literals, `auto`, `none`, `empty`, commas, a hash's entries, a child
-> node's `{ ... }`, key or type name, and the calls [Function](function.md)
-> counts as built.
+> Not built yet: `!default`, `content` giving a `node` its type on the target,
+> JSON values, and every value but literals, `auto`, `none`, `empty`, commas, a
+> hash's entries, a child node's `{ ... }`, key or type name, and the calls
+> [Function](function.md) counts as built.
 
 A declaration in a [rule](rule.md) gives an attribute a value, its type deciding
 what the value can be ([Attribute](attribute.md)), or sets a custom attribute,
@@ -87,6 +87,10 @@ class {
 }
 ```
 
+A `;` with nothing before it is an empty declaration, and a block skips it, as
+in `};` after a node or `;;`. Alone in `@source`, outside a block, it's a
+[syntax error](errors.md#syntax-error).
+
 ## Content
 
 `content` gives what a [pseudo-node](selector.md#pseudo-nodes) holds. On a rule
@@ -100,8 +104,9 @@ input::content { content: textarea; }              /* input { content: textarea;
 
 On the source, `::x { content: ...; }` is `x: ...;`: `empty` clears it, an entry
 keeping its key, `auto` keeps an entry as it is, a node is added as any
-declaration adds one, and a hash's entry given a new key is replaced by it, or
-dropped when given no value, as `none` drops it.
+declaration adds one, and a hash's entry given a new key is replaced by it,
+taking the place of an entry already holding that key, or dropped when given no
+value, as `none` drops it.
 [`content()`](function.md#content) there reads the place's own content, so only
 a function of it changes anything:
 
@@ -198,6 +203,10 @@ class#order { color: "red"; }   /* an error: class has no color */
 A value a rule naming no type gives must suit every node type that has the
 attribute, or it's a [type mismatch](errors.md#type-mismatch), and `empty` gives
 each node its own type's empty value.
+
+`cttt check` judges that against the schema's node types, without the tree. A
+hash's entry is only in the tree, so a rule reaching one judges its value as it
+runs: `parent > #n { content: "n" "s"; }` fails there when `nums` holds numbers.
 
 ## `auto`, `none` and `empty`
 

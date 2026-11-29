@@ -9,3 +9,8 @@ expected:
   line: 18
   severity: error
   message: "unknown node type 'inner'; the schema's only node type is outer"
+- code: unknown-name
+  file: main.ctts
+  line: 24
+  severity: error
+  message: "unknown node type 'core'; the schema's only node type is outer"

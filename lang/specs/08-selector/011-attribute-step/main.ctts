@@ -1,4 +1,4 @@
-/* CASE: `::x` steps to the node the attribute `x` holds. */
+/* CASE: `::x` steps to what `x` holds, `::x(...)` to the items passing. */
 
 @source schema {
   parents: parent*;
@@ -8,9 +8,12 @@
     first: child?;
     second: child?;
     picked: ref(child)?;
+    items: child*;
   }
 
   child {
+    chosen: mark?;
+    kept: boolean?;
     stepped: boolean?;
     walked: boolean?;
     nested: boolean?;
@@ -21,7 +24,7 @@
 
 @source tree {
   "parents": [
-    { "id": "Parent", "first": {}, "second": { "inner": {} } }
+    { "id": "Parent", "first": {}, "second": { "inner": {} }, "items": [{ "chosen": true }, {}] }
   ]
 }
 
@@ -41,4 +44,6 @@
   }
 
   parent { picked: first(select(::second > *)); }   /* in select() too: the parent's own second */
+
+  parent::items(.chosen) > * { kept: true; }   /* only the items passing, never descending */
 }

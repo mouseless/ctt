@@ -76,7 +76,10 @@ module Ctt::Transforming
     private def holds?(compound : Syntax::Compound, node : Trees::Node) : Bool
       part = compound.pseudo_node || return true
 
-      node.attribute.try { |attribute| attribute.naming.same?(part.name) } || false
+      held = node.attribute.try { |attribute| attribute.naming.same?(part.name) } || false
+      return held if part.simple_selectors.empty?
+
+      held && Syntax::Compound.new(part.simple_selectors, part.position).matches?(node)
     end
   end
 end

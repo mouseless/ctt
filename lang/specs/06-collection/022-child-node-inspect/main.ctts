@@ -17,7 +17,7 @@
 @target schema {
   built: outer*;
   outer { inners: inner*; }
-  inner;
+  inner { path: string?; }
 }
 
 @source tree {
@@ -43,4 +43,9 @@
 
   outer { inners: select(> child#first); }
   outer { inners: select(> child#second); }   /* adds after, the first standing */
+}
+
+@target {
+  outer inner#first { path: "edited"; }   /* each inner on its child */
+  outer inner#first { path: "later"; }    /* the later edit wins */
 }

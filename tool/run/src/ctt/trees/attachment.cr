@@ -14,5 +14,16 @@ module Ctt::Trees
       @index : Int32? = nil,
     )
     end
+
+    def entry : {String, JSON::Any}?
+      held = value || return nil
+      named = key || return nil
+
+      {named, held}
+    end
+
+    def held_key : String?
+      key || value.try { |held| held.as_s? || held.to_json }
+    end
   end
 end

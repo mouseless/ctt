@@ -35,3 +35,7 @@ expected:
   file: main.ctts
   line: 11
   message: "'a//b.json' has an empty part"
+- code: invalid-export-path
+  file: main.ctts
+  line: 12
+  message: "'../target.json' leaves out-dir"

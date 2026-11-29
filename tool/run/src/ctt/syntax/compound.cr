@@ -18,7 +18,8 @@ module Ctt::Syntax
     end
 
     private def find_match_node(simple_selector : Selectors::SimpleSelector, node : Trees::Node) : Trees::Node?
-      on_node = simple_selector.is_a?(Selectors::TypeSelector | Selectors::RootSelector | Selectors::ItemSelector)
+      on_node = simple_selector.is_a?(Selectors::RootSelector | Selectors::ItemSelector) ||
+                simple_selector.is_a?(Selectors::TypeSelector) && !simple_selector.pseudo?
 
       on_node ? node : node.match_node
     end

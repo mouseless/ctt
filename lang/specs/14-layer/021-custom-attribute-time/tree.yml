@@ -7,3 +7,10 @@ expected:
       note: set
       rank: 1
       copied: 1
+  target:
+    outers: []
+    built:
+    - note: set
+      rank: 2
+      copied: 1
+      inners: []

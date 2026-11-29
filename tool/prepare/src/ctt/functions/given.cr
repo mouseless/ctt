@@ -104,10 +104,13 @@ module Ctt::Functions
       declaration : Syntax::Declaration,
       call : Declarations::Value,
       pointed : String,
+      concrete : Bool,
     ) : Nil
-      return unless values
+      shown = shown_item if values
+      shown ||= node.try { |keyword| keyword.naming.article unless keyword == NODE || keyword == pointed || !concrete }
+      return unless shown
 
-      raise Attributes::TypeMismatchError.new(call.position, declaration.property, [pointed], shown_item)
+      raise Attributes::TypeMismatchError.new(call.position, declaration.property, [pointed], shown)
     end
 
     def shown_misfit_nodes(held : String) : String?

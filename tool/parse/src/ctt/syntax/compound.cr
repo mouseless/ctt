@@ -1,5 +1,8 @@
 module Ctt::Syntax
-  record PseudoNode, name : String, position : Position
+  record PseudoNode,
+    name : String,
+    position : Position,
+    simple_selectors : Array(Selectors::SimpleSelector) = [] of Selectors::SimpleSelector
 
   alias Combinator = Descendant | Child | Cross
   record Descendant
@@ -15,7 +18,14 @@ module Ctt::Syntax
     def to_s(io : IO) : Nil
       io << '*' if simple_selectors.all?(Selectors::ItemSelector)
       simple_selectors.each(&.to_s(io))
-      pseudo_node.try { |part| io << "::" << part.name }
+      pseudo_node.try do |part|
+        io << "::" << part.name
+        next if part.simple_selectors.empty?
+
+        io << '('
+        part.simple_selectors.each(&.to_s(io))
+        io << ')'
+      end
     end
   end
 end

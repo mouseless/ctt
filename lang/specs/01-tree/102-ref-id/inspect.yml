@@ -51,3 +51,22 @@
           result: applied
           rule:
             selectors: ['outer#dotted\.name']
+- command: cttt inspect target 'outer'
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            selectors: ['outer#dotted\.name']
+- command: cttt inspect target 'Dotted.Name' --id
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407
+      attachment:
+        node: Dotted.Name

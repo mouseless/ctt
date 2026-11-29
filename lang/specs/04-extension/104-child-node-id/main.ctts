@@ -1,5 +1,7 @@
 /* CASE: A key gives a child node its ID. */
 
+@require "../../layers";
+
 @source schema {
   parents: parent*;
 
@@ -12,6 +14,21 @@
     id: string?;
     matched: boolean?;
     marked: mark?;
+  }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    inner: inner?;
+  }
+
+  inner {
+    id: string?;
+    matched: boolean?;
+    marked: boolean?;
   }
 }
 
@@ -33,4 +50,25 @@
   parent#keeps { child: { marked: true; } }   /* the tree's ID stays, its matched goes */
 
   parent#replaces { child: "other" {} }       /* a key replaces its ID */
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+}
+
+@target {   /* what the source tree holds, a tier before the rules below */
+  outer#keeps { inner: "Tree" { matched: false; } }
+  outer#replaces { inner: "Tree"; }
+}
+
+@target !derived {
+  outer#parent { inner: "main"; }
+
+  outer inner#parent { matched: true; }   /* its source's ID, Parent, never its key main */
+
+  outer inner#parent { marked: true; }
+
+  outer#keeps { inner: { marked: true; } }   /* the earlier ID stays, its matched goes */
+
+  outer#replaces { inner: "other" {} }       /* a key replaces its ID */
 }

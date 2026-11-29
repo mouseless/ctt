@@ -20,3 +20,19 @@ expected:
         first: block
         second: block
     - id: Cleared
+  target:
+    outers:
+    - inner:
+        defaulted: default
+    - inner:
+        first: tree
+        defaulted: default
+    - inner:
+        defaulted: default
+        first: block
+        underBuilt: true
+    - inner:
+        defaulted: default
+        first: block
+        second: block
+    - {}

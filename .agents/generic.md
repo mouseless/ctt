@@ -11,11 +11,6 @@
 > harness. "Next: the code, case 006 first." passes; "Tests pass, the gap's
 > cases are pending" and "Next: drop the comments, wrap the line, then tick the
 > gap." fail.
->
-> Only when the user's own message says "explain", "elaborate", "give me
-> context", "what do you mean" or "i didn't understand": the smallest sample, at
-> most 60 words of explanation only, no work reported. Any other message, a
-> question too, is not that; in doubt, it isn't.
 
 Reusable as-is across any repo; a language's rules and the project's own live in
 their own files under `.agents/`.

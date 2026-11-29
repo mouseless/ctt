@@ -25,3 +25,13 @@
         - action: add
           result: missed
           expected: "expected ID to be #x562f2f but it is #x3bb603"
+- command: cttt inspect target 'inner::prefix' --misses
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407/x736041526631e2cd
+      names:
+      - name: prefix
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #x562f2f but it is #x3bb603"

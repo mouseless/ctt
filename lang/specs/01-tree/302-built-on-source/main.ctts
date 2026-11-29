@@ -1,22 +1,36 @@
-/* CASE: Each attachment builds a node on its source, a single child on its parent's; lists wait. */
+/* CASE: Each attachment builds on its source, which target rules read; lists wait. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
 
 @target schema {
-  outer { panel: panel?; }
-  panel { note: string?; }
+  outer {
+    panel: panel?;
+    seen: string?;
+    sourced: boolean?;
+  }
+  panel {
+    note: string?;
+    title: string?;
+  }
 }
 
 @source tree {
   "parents": [
     {
       "id": "First",
+      "flag": true,
       "children": [
         { "id": "Child" }
       ]
     },
     { "id": "Second" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "id": "InPlace" }
   ]
 }
 
@@ -29,4 +43,10 @@
 @target {
   outer { panel: auto; }              /* built on its outer's source */
   panel#first { note: "on First"; }   /* #x reads that source */
+  panel { title: attr(id); }          /* attr() reads it too */
+
+  outer { flag: false; }                           /* the in-place outer too: its type alone selects it */
+  outer[flag] { seen: "source"; }                  /* First's flag, never the outer's own */
+  outer#in-place !optional { seen: "in place"; }   /* never: #x reads a source, which it lacks */
+  outer:parent { sourced: true; }                  /* the two built outers alone, as a source type reads a source */
 }

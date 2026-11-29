@@ -6,7 +6,7 @@
 ```text
 cttt inspect <rule-kind> <selector> [--id] [--misses [<selector>]] [--limit <n>]
              │           └ a selector, a ref ID with --id, '*', or a rule's file:line:col
-             └ source, map or target, always given (target isn't built yet)
+             └ source, map or target, always given
 ```
 
 The selector:
@@ -77,15 +77,15 @@ $ cttt inspect map 'page#orders data-table:method::columns'
 
 ## The target
 
-> [!WARNING]
->
-> Not built yet.
-
 ```sh
 cttt inspect target 'page#orders data-table:method'   # every attribute of a target node
+cttt inspect target Orders/List --id                  # the target nodes on one source, by ref ID
 cttt inspect target 'page#orders::path' --misses      # why it has no path
 cttt inspect target rules/ui.ctts:20:3                # what one target rule touched
 ```
+
+`--id` takes a source node's ref ID, as on the map. A loaded node has no source,
+so its type asks for it: `cttt inspect target 'menu'`.
 
 A target answer, which [Reading an answer](#reading-an-answer) explains:
 
@@ -182,8 +182,14 @@ and `inspect map ':root'` alike.
 | `(no rules hit; --misses shows why)` | no lines yet                          |
 | `(no rules hit or missed)`           | with `--misses`: no rule tries this   |
 |                                      | node                                  |
-| `(no rule gives 'dangerous')`        | with `--misses`: it lacks it, no rule |
+| `(no rule touches 'dangerous')`      | with `--misses`: it lacks it, no rule |
 |                                      | tries                                 |
+| `(no target rule touches 'pages')`   | the same, on the target, where only   |
+|                                      | `inspect map` shows what map rules    |
+|                                      | attached                              |
+| `(nothing attached to build on)`     | `inspect target --misses`: a list or  |
+|                                      | hash no map rule attached to, the     |
+|                                      | hint asking `inspect map` why         |
 | `(node has no 'label')`              | `::label` on a node whose type        |
 |                                      | doesn't declare it                    |
 | `(reaches no node: ...)`             | a rule's location with `--misses`:    |
@@ -244,6 +250,8 @@ type and ref ID.
 Each `#x` is a source node's ID, as in any target selector: the path names only
 given ones, and its last step always names its own source's, a generated one
 shortened as in [More](#more), 6 hex digits at least, e.g. `data-table#x5e7a01`.
+A node built on a hash's entry goes by the entry's key, `row#greeting`, and one
+built on a value by its type alone, `spot`.
 
 A path past 80 columns keeps the root's attribute and its node's `#id`, then
 `...`, then the last attribute and its node:
@@ -356,7 +364,8 @@ at `--id`:
 
 ```text
 $ cttt inspect source 'Customer > child'
-(nothing matches)
+Customer > child
+  (nothing matches)
   hint: cttt inspect source 'parent#customer > child'
 ```
 

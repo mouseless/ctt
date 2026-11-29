@@ -15,7 +15,11 @@ expected:
     - id: HTTPServer
     - id: HttpServer
     built:
-    - foundBy: [{}, {}, {}]
+    - found: true
+      exact: true
+      foundBy: [{}, {}, {}]
       exactBy: [{}, {}, {}]
-    - foundBy: [{}, {}, {}]
-    - foundBy: [{}, {}, {}]
+    - found: true
+      foundBy: [{}, {}, {}]
+    - found: true
+      foundBy: [{}, {}, {}]

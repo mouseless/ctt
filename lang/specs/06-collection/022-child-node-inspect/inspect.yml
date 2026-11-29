@@ -64,3 +64,30 @@
           result: applied
           attachment:
             node: Parent/first
+- command: cttt inspect target 'outer inner#first::path'
+  expected:
+  - nodes:
+    - attachment:
+        node: Parent/first
+      names:
+      - name: path
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: later
+        - standing: false
+          action: edit
+          result: applied
+          value: edited
+- command: cttt inspect target 'inner#second::path' --misses
+  expected:
+  - nodes:
+    - attachment:
+        node: Parent/second
+      names:
+      - name: path
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #first but it is #second"

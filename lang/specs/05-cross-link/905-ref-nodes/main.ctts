@@ -31,6 +31,6 @@
   }
 
   parent {
-    pointer: first(select(other));
+    pointer: first(select(#x));   /* naming no type: an other, found as it runs */
   }
 }

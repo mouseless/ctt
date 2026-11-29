@@ -21,3 +21,9 @@
     given: select(second);
   }
 }
+
+@target {
+  primry {
+    given: true;
+  }
+}

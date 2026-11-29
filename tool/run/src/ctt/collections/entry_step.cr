@@ -7,8 +7,10 @@ module Ctt::Collections
       written = compiled
       context = state.context(self, node)
       rewritten = {} of String => Functions::Entry?
+      found = place.key.try { |key| node.keys_by_source(attribute_key) { |source_key| key.key?(source_key) } if state.read_root }
+      return if found.try(&.empty?)
       held.each do |key, value|
-        next unless place.key.nil? || place.key.try(&.key?(key))
+        next unless found ? found.includes?(key) : place.key.nil? || place.key.try(&.key?(key))
         next if written.auto?
 
         entry = written.kind.empty? ? emptied(key, attribute) : entry(written, declaration.property, context.copy_with(entry: {key, value}))
@@ -23,7 +25,8 @@ module Ctt::Collections
         rewritten[key] = entry
       end
 
-      write(node, attribute_key, JSON::Any.new(merged(held, rewritten)), state.history)
+      shown = JSON::Any.new(rewritten.values.compact.to_h).to_json
+      write(node, attribute_key, JSON::Any.new(merged(held, rewritten)), shown, state.history)
     end
 
     private def merged(
@@ -75,6 +78,7 @@ module Ctt::Collections
       node : Trees::Node,
       attribute_key : String,
       given : JSON::Any,
+      shown : String,
       history : Transforming::History,
     ) : Nil
       history.start_attribute(node, name)
@@ -82,12 +86,12 @@ module Ctt::Collections
         node,
         self,
         Transforming::Action::Edit,
-        given.to_json,
+        shown,
         unchanged: true,
       ) if node.json[attribute_key]? == given
 
       node.edit_attribute(name, given)
-      history.record(node, self, Transforming::Action::Edit, given.to_json)
+      history.record(node, self, Transforming::Action::Edit, shown)
     end
   end
 end

@@ -28,18 +28,21 @@ module Ctt::Extensions
 
     private def check_value(child : Schemas::NodeType) : Nil
       named = rule.selectors.first?.try { |selector| selectors.named_type_of(selector) }
-      checking = Functions::Checking.new(named, selectors)
+      checking = calls(named)
       if value.reading
         Functions.check(value, checking)
         given = value.given(checking)
         given ||= Functions::Given.text if value.text == Functions::Var::NAME
-        check_child_nodes(value, child, given)
+        check_child_nodes(value, child, given) unless given.nil? && checking.read_tree
 
         return check_key(value, child)
       end
 
       if value.kind.call?
         function = value.checked_list || Functions.unbuilt(value)
+        if function.is_a?(Functions::Remove) && checking.read_tree && Functions::Remove.finds?(value)
+          raise FillOutsideMapError.new(value.position, declaration.property, value.text, removes: true)
+        end
 
         return function.check(declaration, value, held_attribute.not_nil!, checking)
       end
@@ -86,7 +89,7 @@ module Ctt::Extensions
         next unless key.kind.call?
 
         rule.selectors.each do |selector|
-          Functions.check(key, Functions::Checking.new(selectors.named_type_of(selector), selectors))
+          Functions.check(key, calls(selectors.named_type_of(selector)))
         end
       end
     end

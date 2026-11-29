@@ -17,7 +17,7 @@
 }
 
 @target !theme {
-  // waits for: target rules
+  // waits for: components.ctts
   // request:method#clear-parents[type#form-sample] !override {
   //   post-action: publish {
   //     event: "parent:update";
@@ -30,7 +30,7 @@
 }
 
 @map !theme {
-  // waits for: target rules, positions, move()
+  // waits for: components.ctts, positions, move()
   // /* the name input group moves to the top of the first section */
   // form-page:method#new-parent[type#form-sample]::sections(:first-child) > form-page--section !override {
   //   input-groups: move(#name, first);
@@ -38,7 +38,7 @@
 }
 
 @target !override {
-  // waits for: target rules
+  // waits for: components.ctts
   // /* GetParentsRole's table reloads on parent:update */
   // data-table:method#get-parents-role[type#form-sample] {
   //   reactions: {

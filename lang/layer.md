@@ -302,7 +302,9 @@ offset can't go past `absolutemax` or before `absolutemin`, an
 > [warns](errors.md#reads-later) at the selector. Any other order between two
 > rules says which runs first, and never warns, but for that build.
 >
-> A later write warns only on a node type the rule can match:
+> A later write warns only on a node type the read reaches: the one a selector
+> tests, or the node an `attr()` reads, the parent in
+> `attr(name of attr(parent))`:
 >
 > ```css
 > /* warn: they read other's marked */

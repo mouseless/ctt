@@ -70,7 +70,7 @@
 // }
 
 @target schema {
-  // waits for: json, families (`component`), target rules
+  // waits for: json, families (`component`)
   // app: app?;                  /* app.json */
   // routes: route*;
   // pages: page*;               /* *.page.json */
@@ -98,7 +98,7 @@
 }
 
 @map !theme {
-  // waits for: json, families (`component`), target rules
+  // waits for: json, families (`component`)
   // :root {
   //   routes: select(*.ui-route);
   //   pages: select(type.ui-route, method.ui-route, menu-route[menu]);   /* the app's Vue implements the rest */
@@ -106,7 +106,7 @@
 }
 
 @target !theme {
-  // waits for: json, families (`component`), target rules
+  // waits for: json, families (`component`)
   // route {
   //   path: attr(path of attr(ui-route));
   //   title: select(> #route-title);

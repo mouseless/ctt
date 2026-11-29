@@ -5,3 +5,7 @@
 @map {
   :root { main: first(select(parent#text-order)); }
 }
+
+@target {
+  outer#text-order { from: "z-last"; }   /* after later/, sorted as text */
+}

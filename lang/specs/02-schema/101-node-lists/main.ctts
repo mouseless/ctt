@@ -72,3 +72,9 @@
     reached-by: select(:root > parent);
   }
 }
+
+@target {
+  outer#listed inner#item {
+    reached: true;
+  }
+}

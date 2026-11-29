@@ -1,7 +1,7 @@
 module Ctt::Functions
   struct Attr
     def evaluate(call : Declarations::Value, context : Context) : Result
-      target = context.node
+      target = context.node unless context.sourceless
       if of = call.from.first?
         result = of.evaluate(context)
         return result if result.error

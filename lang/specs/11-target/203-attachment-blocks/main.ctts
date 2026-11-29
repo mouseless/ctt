@@ -1,0 +1,85 @@
+/* CASE: A target rule builds a node on each attachment, by block, key or type. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@layer { tier { derived { index: after(main); } } }
+
+@source schema {
+  child { name: string?; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    single: spot?;
+    keyed: spot?;
+    typed: spot?;
+    spots: spot*;
+    typed-spots: spot*;
+    renewed: spot?;
+    filtered: spot*;
+    unfound: spot*;
+    unmapped: spot?;
+    unmapped-list: spot*;
+    unmapped-hash: spot#;
+  }
+
+  spot {
+    id: string?;
+    note: string?;
+    title: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "P",
+      "children": [
+        { "id": "A", "name": "a" },
+        { "id": "B", "name": "b" }
+      ]
+    }
+  ]
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+
+  outer {
+    single: first(select(> child#a));
+    keyed: first(select(> child#a));
+    typed: first(select(> child#b));
+    spots: select(> child);
+    typed-spots: select(> child);
+    renewed: first(select(> child#a));
+    filtered: select(> child);
+    unfound: select(> child#none);   /* finds nothing */
+  }
+}
+
+@target {
+  outer {
+    single: { note: attr(name); }         /* a block on the attachment, reading its source */
+    keyed: "main" { note: attr(name); }   /* a key gives its ID */
+    typed: spot;                          /* a type name */
+    spots: { note: attr(name); }          /* a block on each of a list's attachments */
+    typed-spots: spot;                    /* a type name on each */
+    renewed: "first" { note: "main"; }
+    unfound: spot;                        /* builds nothing: no attachment */
+    unmapped: { note: "x"; }              /* a single child stands on its parent's source */
+    unmapped-list: { note: "x"; }         /* no map rule: nothing to build on */
+    unmapped-hash: "k" { note: "x"; }
+  }
+
+  outer::typed > * { note: attr(name); }         /* reads its attachment's source, B */
+  outer::typed-spots > * { note: attr(name); }   /* each reads its own source */
+  /* B's alone, A's as auto builds it, each in its place */
+  outer::filtered(#b) { content: { note: "picked"; }; }
+}
+
+@target !derived {
+  outer { renewed: { title: "late"; } }   /* renews it: note gone, its ID kept */
+}

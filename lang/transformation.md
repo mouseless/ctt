@@ -2,8 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: target rules giving a node type, `content`, and `attr()` and
-> `select()` reading what only the source declares.
+> Not built yet: target rules giving a node type to a `node` or a family.
 
 A run transforms in two passes. First the source rules build the source tree,
 to the end; then map and target rules build the target tree depth first, over a
@@ -38,6 +37,16 @@ Orders work as on the source: each tier builds, then configures, and
 `!global max` runs after everything ([Layer](layer.md#run-flow)). A custom
 property is set before its tier's builds, and an `@error` checks the whole
 target tree once it's built.
+
+A block building or renewing a child node counts as the child's own rule: it
+runs with the child's other rules, tier by tier, so a later tier's block drops
+what an earlier tier gave the child, as
+[on the source](declaration.md#a-single-child-node):
+
+```css
+@target { page { panel: { note: "main"; } } }            /* main: builds the panel */
+@target !derived { page { panel: { title: "late"; } } }  /* derived: renews it, note gone */
+```
 
 Target rules read only the fixed source and custom attributes, never a target
 attribute, so the steps above give the same result node by node, which
@@ -121,7 +130,8 @@ A node's attributes are built as its [schema](schema.md) says:
 | a list                         | missing, map rules adding its items       |
 | a list or hash of primitives   | missing, map rules adding an attachment   |
 |                                | per value or node, target rules filling   |
-|                                | each                                      |
+|                                | each; with no attachment, target rules    |
+|                                | give its items, as on the source          |
 | a list of `node`               | as a list, a target rule giving each item |
 |                                | its node type                             |
 
@@ -129,7 +139,7 @@ An attribute typed with a [family](schema.md#family) builds as a `node` one
 does, a target rule giving one of its members.
 
 Where no target rule gives one, [`auto`](target.md#auto) is implied on a list's
-attachments and on a required, concrete node type; an optional node type, a
+or a hash's attachments and on a required, concrete node type; an optional node type, a
 `node` and a family wait for a target rule.
 
 ### A primitive

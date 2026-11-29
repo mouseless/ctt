@@ -1,0 +1,60 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@layer {
+  tier {
+    theme { index: after(main); }
+    danger { index: after(theme); }
+  }
+}
+
+@source schema {
+  method { dangerous: mark?; }
+}
+
+@source {
+  /* Order's Cancel is the one dangerous updater today */
+  type#order method#cancel { dangerous: auto; }
+}
+
+@target schema {
+  pages: page*;
+  page {
+    title: string?;
+    actions: button*;
+  }
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+@map {
+  /* a query page per type with properties */
+  :root { pages: select(type.properties); }
+
+  /* each updater: a method with parameters */
+  page { actions: select(> method.parameters); }
+}
+
+@target {
+  page { title: attr(name); }
+
+  // waits for: title() and localized labels
+  // page::actions { content: button { label: title(localized(attr(name))); }; }
+  page::actions { content: button { label: attr(name); }; }
+}
+
+@target !theme {
+  page button { variant: "primary"; }
+}
+
+@target {
+  page::actions(:method.dangerous) !danger { content: button { label: attr(name); variant: "danger"; }; }
+}
+
+@export target tree "pages.json";

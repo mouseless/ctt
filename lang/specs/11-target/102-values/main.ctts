@@ -1,4 +1,4 @@
-/* CASE: A map rule attaches values, an item per attachment, in tree order. */
+/* CASE: A map rule attaches values, an item each, which target rules fill. */
 
 @source schema {
   parents: parent*;
@@ -27,6 +27,11 @@
   keyed: string#;
   entried: string#;
   looped: string*;
+  given: string*;
+  rekeyed: string#;
+  picked: string*;
+  picked-keys: string#;
+  unfound: string*;
 }
 
 @source tree {
@@ -57,6 +62,10 @@
     keyed: select(parent::aliases);         /* each value keyed by itself, First once */
     entried: select(parent::written > *);   /* each entry by its key */
     looped: select(parent::text);
+    rekeyed: select(parent::written > *);
+    picked: select(parent::written > *);
+    picked-keys: select(parent::written > *);
+    unfound: select(parent#none::text);    /* no attachment */
   }
 
   :root { looped: select(parent::aliases); }   /* adds to what auto loops over, as a map rule writes nothing */
@@ -66,4 +75,18 @@
     dropped: remove(select(parent::text));
     unfit: remove(select(parent::text));             /* so nothing is left to fill */
   }
+}
+
+@target {
+  :root::names { content: content(); }                    /* written out, where auto is implied */
+  :root::sizes { content: 1; }                            /* a value of another type given */
+  :root { counts: 7; }                                    /* a value fills every attachment, one each */
+  :root::rekeyed { content: key(content()) content(); }   /* a hash keyed by each entry's key */
+
+  :root { given: "a", "b"; }   /* no attachment: its items given, as on the source */
+  :root { given: remove("a"); }
+  :root { unfound: "a", "b"; }   /* its map rule found none, so as given */
+
+  :root::picked(#a) { content: "q"; }                      /* a's alone; b's as auto gives it */
+  :root::picked-keys(#b) { content: key(content()) "q"; }  /* in a hash too */
 }

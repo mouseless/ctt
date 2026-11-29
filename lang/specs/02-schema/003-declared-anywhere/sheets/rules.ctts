@@ -15,3 +15,10 @@
     declared-later-by: select(:root > parent);
   }
 }
+
+@target {
+  /* declared-later is declared in a sheet required after this one */
+  outer#given {
+    declared-later: "value";
+  }
+}

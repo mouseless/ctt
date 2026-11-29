@@ -2,15 +2,6 @@ require "../declarations/checker"
 
 module Ctt::Rules
   struct MapChecker < Declarations::Checker
-    def initialize(
-      rule : Syntax::Rule,
-      declaration : Syntax::Declaration,
-      selectors : Selectors::SelectorChecker,
-      @reads : Selectors::SelectorChecker,
-    )
-      super(rule, declaration, selectors)
-    end
-
     def check : Nil
       attributes = rule.selectors.compact_map { |selector| attribute_on(selectors.named_type_of(selector)) }
       attributes.each do |attribute|
@@ -22,7 +13,7 @@ module Ctt::Rules
       return if keyword?
       raise ValueInMapError.literal(value.position, value.to_s) unless value.kind.call?
 
-      checking = Functions::Checking.new(nil, @reads)
+      checking = calls(nil)
       if removal?
         return value.args.each do |argument|
           raise ValueInMapError.literal(argument.position, argument.to_s) unless argument.kind.call?
@@ -58,7 +49,7 @@ module Ctt::Rules
     private def check_given(attribute : Attributes::Attribute) : Nil
       return unless attribute.attribute_type.data_type? && attribute.collection.single?
 
-      node = value.given(Functions::Checking.new(nil, @reads)).try(&.node) || return
+      node = value.given(calls(nil)).try(&.node) || return
 
       raise Attributes::TypeMismatchError.new(
         value.position,

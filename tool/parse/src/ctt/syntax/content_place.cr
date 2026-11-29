@@ -3,5 +3,6 @@ module Ctt::Syntax
     attribute : String,
     entries : Bool = false,
     key : Selectors::IdSelector? = nil,
-    loose : Bool = false
+    loose : Bool = false,
+    kept : PseudoNode? = nil
 end

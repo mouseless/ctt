@@ -14,3 +14,14 @@ expected:
     - id: Replaces
       child:
         id: other
+  target:
+    outers:
+    - inner:
+        id: main
+        matched: true
+        marked: true
+    - inner:
+        id: Tree
+        marked: true
+    - inner:
+        id: other

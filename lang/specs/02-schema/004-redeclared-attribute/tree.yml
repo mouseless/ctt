@@ -15,5 +15,8 @@ expected:
       ordered: 3
     - id: Missing
     built:
-    - held: [{}, {}]
+    - note: 1
+      other: 2
+      ordered: 3
+      held: [{}, {}]
     - {}

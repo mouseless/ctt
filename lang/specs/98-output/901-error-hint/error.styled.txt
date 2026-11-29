@@ -5,15 +5,20 @@
 [bold link]main.ctts:23:5:[/] [red bold]error:[/] outer 'Order' is missing 'path', but the schema requires it [[required-missing]]
 [gray]23 |[/]     path: string;
 [gray]   |[/]     [bold]^[/]
-[bold link]main.ctts:44:3:[/] [red bold]error:[/] 'parent#missing' hits no node [[no-hit]]
-[gray]44 |[/]   parent#missing { held: auto; }
+  [cyan]hint:[/] cttt inspect target 'Order::path' --id --misses
+[bold link]main.ctts:38:3:[/] [red bold]error:[/] 'parent#missing' hits no node [[no-hit]]
+[gray]38 |[/]   parent#missing { held: auto; }
 [gray]   |[/]   [bold]^[/]
-  [cyan]hint:[/] cttt inspect source main.ctts:44:3 --misses
-[bold link]main.ctts:45:11:[/] [red bold]error:[/] cttl is missing 'note', but this rule requires it [[required-missing]]
-[gray]45 |[/]   :root { note: auto; }
+  [cyan]hint:[/] cttt inspect source main.ctts:38:3 --misses
+[bold link]main.ctts:39:11:[/] [red bold]error:[/] cttl is missing 'note', but this rule requires it [[required-missing]]
+[gray]39 |[/]   :root { note: auto; }
 [gray]   |[/]           [bold]^[/]
   [cyan]hint:[/] cttt inspect source ':root::note' --misses
-[bold link]main.ctts:49:3:[/] [red bold]error:[/] 'outer#missing' hits no node [[no-hit]]
-[gray]49 |[/]   outer#missing { inners: select(> held); }
+[bold link]main.ctts:44:3:[/] [red bold]error:[/] 'outer#missing' hits no node [[no-hit]]
+[gray]44 |[/]   outer#missing { inners: select(> held); }
 [gray]   |[/]   [bold]^[/]
-  [cyan]hint:[/] cttt inspect map main.ctts:49:3 --misses
+  [cyan]hint:[/] cttt inspect map main.ctts:44:3 --misses
+[bold link]main.ctts:48:3:[/] [red bold]error:[/] 'outer#missing' hits no node [[no-hit]]
+[gray]48 |[/]   outer#missing { path: "x"; }
+[gray]   |[/]   [bold]^[/]
+  [cyan]hint:[/] cttt inspect target main.ctts:48:3 --misses

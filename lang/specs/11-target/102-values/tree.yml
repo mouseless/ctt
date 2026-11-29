@@ -2,8 +2,8 @@ match: exact
 expected:
   target:
     names: [value]
-    sizes: [2.5]
-    counts: [3]
+    sizes: [1]
+    counts: [7]
     flags: [false]
     aliases: [First, Second, First]
     entries: [y]
@@ -17,3 +17,12 @@ expected:
     entried:
       a: x
       b: "y"
+    rekeyed:
+      a: x
+      b: "y"
+    given: [b]
+    unfound: [a, b]
+    picked: [q, "y"]
+    pickedKeys:
+      a: x
+      b: q

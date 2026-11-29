@@ -7,7 +7,12 @@ expected:
       kept:
         at: given
       cleared: {}
-      dropped: {}
       spare:
         size: 1
+      rows:
+      - id: k
+      spots:
+      - {}
     names: [value]
+    tags:
+      value: value

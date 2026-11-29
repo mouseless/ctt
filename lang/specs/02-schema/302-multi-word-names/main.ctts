@@ -73,3 +73,15 @@
   data-table--column { title-by: select(:root > class-type); }        /* DataTable's $defs' Column */
   `Odd Type` { flag-by: select(:root > class-type); }
 }
+
+@target {
+  data-table {   /* the file's DataTable */
+    ui-title: "Orders";
+    page-size: 10;
+    `Odd Key`: "kept";   /* symbols and case kept */
+  }
+
+  data-table--column { title: "rule"; }   /* DataTable's $defs' Column */
+
+  `Odd Type` { flag: true; }
+}

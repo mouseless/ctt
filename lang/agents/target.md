@@ -1,0 +1,58 @@
+# Target
+
+Map and target rules, built from the source; `cttt help language` has the rest.
+
+```cttl
+@import source {
+  schema: "./source.schema.json";
+  tree: "./source.json";
+}
+
+@import target schema "./target.schema.json";
+
+@source schema { type { entity: mark?; } }
+@target schema {
+  pages: page*;                  /* the root's */
+  page { title: string?; }
+}
+
+@source { type#order { entity: auto; } }
+
+@map {
+  :root { pages: select(type.entity); }   /* a page per entity, on its type */
+}
+
+@target {
+  page { title: attr(id); }               /* reads the page's source */
+}
+```
+
+- A map rule fills a list, a hash or a single child node with what its
+  `select()` finds on the source, an attachment per node, value or entry; it
+  takes `auto`, `empty`, `none` and `remove(select(...))`, any other literal,
+  or a map rule on a single value, being `value-in-map`. `auto` is implied on a
+  list's attachments: a node built on each, a value taken as it is. A required
+  child node is built on its parent's source; an optional one only by a target
+  rule's `auto`.
+- Target selectors read the source, `#x`, `.x` and `[x]`; `select()` and
+  `attr()` read it too. `page:type`, short for `:source-type(type)`, matches a
+  page whose source is a type, in a filter too: `::actions(:method)`.
+  `::x(.y)` keeps the items passing.
+- A target rule fills each attachment: `page::names { content: content(); }`,
+  `content()` its value or node; a block or a type name builds a node on each,
+  `page::actions(:method.dangerous) { content: button { ... }; }`. Several
+  values, found nodes or a `remove()` given to what map rules attached are
+  `fill-outside-map`. A node type given to a `node` or a family doesn't run yet.
+
+## Inspect
+
+`inspect map` asks about target nodes as a target rule names them, `::x` the
+attribute map rules fill; `inspect target` answers with what target rules gave.
+`--id` takes a source's ref ID, `'Order/Cancel' --id`, and finds the target
+nodes on it. Each answers as `cttt help inspect` has it, plus:
+
+- `attachment`: what the node stands on, absent on a loaded node: `node`, a
+  source ref ID; `entry`, its `node`, `attribute` and `key`; `value`, its
+  `node`, `attribute` and `value`.
+- `history`: on `map` a line per attachment, on `target` a line per target rule,
+  misses as on the source; a loaded node misses `but it has no source`.

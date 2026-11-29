@@ -2,6 +2,8 @@
 
 /* NOTE: no map twin on purpose; a single attribute's attachment is 11-target's. */
 
+@require "../../layers";
+
 @source schema {
   parents: parent*;
 
@@ -16,6 +18,23 @@
     second: string?;
     dropped: string?;
     under-built: mark?;
+  }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    inner: inner?;
+  }
+
+  inner {
+    defaulted: "default";
+    first: string?;
+    second: string?;
+    dropped: string?;
+    under-built: boolean?;
   }
 }
 
@@ -42,4 +61,29 @@
   parent#renewed { child: { second: "block"; } }
 
   parent#cleared { child: none; }   /* clears it */
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+}
+
+@target {   /* what the source tree holds, a tier before the rules below */
+  outer#kept { inner: { first: "tree"; defaulted: auto; } }
+  outer#renewed { inner: { dropped: "tree"; defaulted: auto; } }
+  outer#cleared { inner: { first: "tree"; defaulted: auto; } }
+}
+
+@target !derived {
+  outer#auto { inner: auto; }   /* builds it, its defaults filled in */
+
+  outer#kept { inner: auto; }   /* keeps the one there */
+
+  outer#built { inner: { first: "block"; defaulted: auto; } }   /* builds it with what the block gives, a default by auto */
+
+  inner#built { under-built: true; }   /* the built one reads its parent's source */
+
+  outer#renewed { inner: { first: "block"; defaulted: auto; } }   /* renews it: the earlier tier's go, the blocks' stay */
+  outer#renewed { inner: { second: "block"; } }
+
+  outer#cleared { inner: none; }   /* clears it */
 }

@@ -11,3 +11,15 @@ expected:
   line: 29
   column: 8
   message: "no source node type has an attribute 'inner'"
+- code: unknown-attribute
+  line: 33
+  column: 8
+  message: "no source node type has an attribute 'inner'"
+- code: unknown-attribute
+  line: 34
+  column: 11
+  message: "inner has no attribute 'outer'"
+- code: unknown-attribute
+  line: 35
+  column: 19
+  message: "grandchild has no attribute 'parent'"

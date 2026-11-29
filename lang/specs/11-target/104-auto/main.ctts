@@ -1,4 +1,4 @@
-/* CASE: `auto`, `empty` and `none` work on what map rules fill. */
+/* CASE: `auto`, `empty` and `none` work on what map rules fill, each row of auto. */
 
 @source schema {
   parents: parent*;
@@ -6,12 +6,14 @@
   parent {
     id: string;
     text: string?;
+    texts: string#;
   }
 }
 
 @target schema {
   built: outer*;
   names: string*;
+  tags: string#;
 
   outer {
     asked: hit?;
@@ -22,16 +24,19 @@
     dropped: spot?;
     cancelled: hit?;
     spare: spare?;
+    rows: row*;
+    spots: spot*;
   }
 
   hit;
+  row { id: string; }
   spot { at: string?; }
   spare { size: 1; }   /* a default */
 }
 
 @source tree {
   "parents": [
-    { "id": "Given", "text": "value" }
+    { "id": "Given", "text": "value", "texts": { "k": "v" } }
   ]
 }
 
@@ -39,36 +44,43 @@
   :root {
     built: select(parent);         /* auto implied: a node from a node */
     names: select(parent::text);   /* and a value from one of its type */
+    tags: select(parent::text);    /* keyed by itself in a hash */
   }
 
-  outer { asked: auto; }                           /* asks for an attachment, so one must come */
-  outer { asked: select(:root > parent#given); }   /* given later; no target rule builds it, so it's skipped */
-
   outer {
+    rows: select(:root parent::texts);        /* a node from an entry */
+    spots: select(:root parent::text);        /* and from a value */
+    asked: auto;                              /* asks for an attachment, so one must come */
+    asked: select(:root > parent#given);      /* given later; no target rule builds it, so it's skipped */
     emptied: select(:root > parent);
+    emptied: empty;                           /* drops every attachment */
     restored: select(:root > parent);
-  }
-
-  outer { emptied: empty; }    /* drops every attachment */
-  outer { restored: none; }    /* removes the list; auto gives it back empty */
-  outer { restored: auto; }
-
-  outer {
+    restored: none;                           /* removes the list; auto gives it back empty */
+    restored: auto;
     kept: select(:root > parent#given);
     cleared: select(:root > parent#given);
+    cleared: empty;                           /* a single attribute left with no attachment */
     dropped: select(:root > parent#given);
+    dropped: none;                            /* or with none */
+    cancelled: auto;
+    cancelled: none;                          /* cancels the ask: no error */
   }
-
-  outer { cleared: empty; }   /* a single attribute left with no attachment */
-  outer { dropped: none; }    /* or with none */
-
-  outer { cancelled: auto; }
-  outer { cancelled: none; }   /* cancels the ask: no error */
 }
 
 @target {
-  outer { kept: auto; cleared: auto; dropped: auto; }   /* each built, on Given or no source */
-  spot#given { at: "given"; }                           /* only the one on Given */
+  outer {
+    kept: auto;      /* built on Given, its attachment */
+    cleared: auto;   /* built with no source: its map rule's empty left no attachment */
+    dropped: auto;   /* never built: its map rule's none cleared it */
+    spare: auto;     /* no attachment: built with its defaults */
+    rows: auto;      /* a row keyed by its entry's key */
+    spots: auto;     /* a spot on Given's text, its value unplaced */
+  }
 
-  outer { spare: auto; }   /* no attachment: built with its defaults */
+  spot#given { at: "given"; }   /* only the one on Given, not on its text */
+
+  :root {
+    names: auto;   /* each row written, where it's implied */
+    tags: auto;
+  }
 }

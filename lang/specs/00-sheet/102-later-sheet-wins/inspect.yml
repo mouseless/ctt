@@ -43,3 +43,23 @@
   - nodes:
     - attachment:
         node: LaterWins
+- command: cttt inspect target 'outer#later-wins::flag'
+  expected:
+  - nodes:
+    - attachment:
+        node: LaterWins
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: false
+          rule:
+            file: sheets/b-cleanup.ctts
+        - standing: false
+          action: edit
+          result: applied
+          value: true
+          rule:
+            file: sheets/a-base.ctts

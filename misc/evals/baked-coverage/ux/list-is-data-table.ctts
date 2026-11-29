@@ -7,7 +7,7 @@
 @require "../components";
 
 @target !theme {
-  // waits for: target rules, families, content, rel(), :not(), the list
+  // waits for: families, content, rel(), :not(), the list
   // functions, !default
   // /* columns go by their ui-data's order, a label's -10 first
   //    (ux/labels-are-frozen.ctts) */
@@ -17,7 +17,7 @@
   // data-table:method { actions: auto; }
 }
 @map !theme {
-  // waits for: target rules, families, content, rel(), :not(), the list
+  // waits for: families, content, rel(), :not(), the list
   // functions, !default
   // data-table:method !-10 {
   //   columns: sort(
@@ -31,7 +31,7 @@
   // }
 }
 @target !theme {
-  // waits for: target rules, families, content, rel(), :not(), the list
+  // waits for: families, content, rel(), :not(), the list
   // functions, !default
   // data-table:method !-10 {
   //   data-key: attr(route-name of attr(id-property of attr(id-property of first(attr(generic-type-arguments of attr(return-type)))))) !default;

@@ -9,7 +9,7 @@
 @require "../data";
 @require "../actions";
 
-// waits for: target rules, content, positions, :not(), :has(), :is(),
+// waits for: components.ctts, content, positions, :not(), :has(), :is()
 // :target-not()
 // @source !theme {
 //   :root {
@@ -20,7 +20,7 @@
 //   }
 // }
 @target !theme {
-  // waits for: target rules, content, positions, :not(), :has(), :is(),
+  // waits for: components.ctts, content, positions, :not(), :has(), :is()
   // :target-not()
   // *::actions(.ui-action) {
   //   content: button;
@@ -95,7 +95,7 @@
   // }
 }
 
-// waits for: target rules, content, a method's
+// waits for: components.ctts, content, a method's
 // ui-action (above)
 // /* a form page's title gets a back button for its own method, labeled Back,
 //    redirecting back; the method's alias named back stands in for it, as
@@ -109,14 +109,14 @@
 //   }
 // }
 @map !theme {
-  // waits for: target rules, content, a method's
+  // waits for: components.ctts, content, a method's
   // ui-action (above)
   // form-page page-title {
   //   actions: select(> alias#back);
   // }
 }
 @target !theme {
-  // waits for: target rules, content, a method's
+  // waits for: components.ctts, content, a method's
   // ui-action (above)
   // form-page page-title::actions(#back) {
   //   content: button {

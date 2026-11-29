@@ -18,13 +18,13 @@
   type#form-sample method#new-parent { ui-route: { path: "/form-sample/parents/new"; } }
 }
 
-// waits for: target rules
+// waits for: components.ctts
 // /* CSV export settings */
 // @source !theme {
 //   :root { l: "export-label" "Export as CSV"; }
 // }
 @target !theme {
-  // waits for: target rules
+  // waits for: components.ctts
   // data-table:method {
   //   export-options: {
   //     button-label: select(:root > #export-label);
@@ -37,7 +37,7 @@
 }
 
 @target schema {
-  // waits for: target rules, content
+  // waits for: components.ctts, content
   // /* a string-returning action shows as text, in a data panel as the app's own
   //    MyText, with one prop more; `type-override` is baked's call */
   // text {
@@ -47,7 +47,7 @@
 }
 
 @target !theme {
-  // waits for: target rules, content
+  // waits for: components.ctts, content
   // data-panel:method[return-type#string]::content { content: text; }
   // text:method { max-length: 100; }
   // data-panel:method[return-type#string] > text {
@@ -57,7 +57,7 @@
 }
 
 @target !theme {
-  // waits for: target rules, as theme/default.ctts's enum data, :is(),
+  // waits for: components.ctts, as theme/default.ctts's enum data, :is()
   // the text functions
   // /* two enums keep their names unlocalized */
   // *:type:is(#cache-key, #row-count) > inline::value > *:enum-value {
@@ -67,7 +67,7 @@
 }
 
 @target !theme {
-  // waits for: target rules
+  // waits for: components.ctts
   // /* the error page's 503, with a custom message */
   // app error-page > error-infos {
   //   `503`: {
@@ -79,7 +79,7 @@
 }
 
 @target !theme {
-  // waits for: target rules, JSON values
+  // waits for: components.ctts, JSON values
   // /* the pages with no member, the side menu's footer, and the plugins and
   //    languages Program.cs configures; the auth plugin's anonymousApiRoutes, one
   //    per anonymous action, wait for plugins typed as nodes */

@@ -10,7 +10,7 @@
 }
 
 @target !theme {
-  // waits for: target rules, rel(), the text functions,
+  // waits for: components.ctts, rel(), the text functions
   // !default; data-key reads the first frozen column, a component's value, so it
   // is written from the members instead
   // data-table--column:property.label {

@@ -15,4 +15,5 @@ expected:
     built:
     - inners:
       - cores:
-        - flagBy: [{}]
+        - flag: true
+          flagBy: [{}]

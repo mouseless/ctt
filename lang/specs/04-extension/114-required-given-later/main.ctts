@@ -12,6 +12,18 @@
   built { required: string; }
 }
 
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    built: core?;
+    auto-built: core?;
+  }
+
+  core { required: string; }
+}
+
 @source tree {
   "parents": [
     { "id": "Parent" }
@@ -23,4 +35,15 @@
   parent { auto-built: auto; }   /* asks a later rule for it */
 
   parent built { required: "later"; }
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { built: {} }           /* leaves required out */
+  outer { auto-built: auto; }   /* asks a later rule for it */
+
+  outer core { required: "later"; }
 }

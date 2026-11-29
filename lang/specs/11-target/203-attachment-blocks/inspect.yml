@@ -1,0 +1,59 @@
+- command: cttt inspect target 'outer::unmapped-list'
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: "outer::unmapped-list"
+    id: false
+    misses: false
+    nodes:
+    - node: x6fd9ad7b9c4f1407
+      type: outer
+      attachment:
+        node: P
+      names:
+      - name: unmapped-list
+        has: false
+        declared: true
+        rules: 0
+        history: []
+    hint: null
+- command: cttt inspect target 'outer::unmapped-list' --misses
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: "outer::unmapped-list"
+    id: false
+    misses: true
+    nodes:
+    - node: x6fd9ad7b9c4f1407
+      type: outer
+      attachment:
+        node: P
+      names:
+      - name: unmapped-list
+        has: false
+        declared: true
+        rules: 1
+        unattached: true
+        history: []
+    hint: cttt inspect map 'outer::unmapped-list' --misses
+- command: cttt inspect target 'outer::unfound' --misses
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: "outer::unfound"
+    id: false
+    misses: true
+    nodes:
+    - node: x6fd9ad7b9c4f1407
+      type: outer
+      attachment:
+        node: P
+      names:
+      - name: unfound
+        has: true
+        declared: true
+        rules: 1
+        unattached: true
+        history: []
+    hint: cttt inspect map 'outer::unfound' --misses

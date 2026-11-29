@@ -50,20 +50,28 @@ expected:
       inners: []
     - id: CommentedOut
       inners: []
-    - inners:
+    - flag: true
+      inners:
       - {}
-    - inners:
+    - flag: true
+      inners:
       - {}
-    - inners:
+    - flag: true
+      inners:
       - {}
-    - inners:
+    - flag: true
+      inners:
       - {}
-    - inners:
+    - flag: true
+      inners:
       - {}
-    - inners:
+    - flag: true
+      inners:
       - {}
     - inners: []
-    - inners:
+    - flag: true
+      inners:
       - {}
-    - inners:
+    - flag: true
+      inners:
       - {}

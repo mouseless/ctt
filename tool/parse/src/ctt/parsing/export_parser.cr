@@ -11,34 +11,32 @@ module Ctt::Parsing
     end
 
     private def parse_tree(at_rule : Token, at : Position, tree : Syntax::TreeName) : Array(Syntax::Export)
-      if tree.target?
-        recovery.skipped(at, "#{at_rule.text} #{TREE_TARGET}")
-        cursor.skip_statement
-
-        return [] of Syntax::Export
-      end
-
-      parse_exports(at).compact_map do |kind, path|
+      parse_exports(at, tree).compact_map do |kind, path|
         next Syntax::Export.new(tree, path) if kind.tree?
 
         recovery.keeping do
-          raise Diagnostics::NotSupportedError.new(at, "#{at_rule.text} #{TREE_SOURCE} #{FILE_SCHEMA}")
+          raise Diagnostics::NotSupportedError.new(at, "#{at_rule.text} #{tree_text(tree)} #{FILE_SCHEMA}")
         end
       end
     end
 
-    private def parse_exports(start : Position) : Array({Syntax::FileKind, Syntax::SettingValue})
+    private def tree_text(tree : Syntax::TreeName) : String
+      tree.target? ? TREE_TARGET : TREE_SOURCE
+    end
+
+    private def parse_exports(start : Position, tree : Syntax::TreeName) : Array({Syntax::FileKind, Syntax::SettingValue})
       unless cursor.current.kind.left_brace?
-        return [parse_entry(start) { recovery.keeping { cursor.expect(TokenKind::Semicolon) } }].compact
+        return [parse_entry(start, tree) { recovery.keeping { cursor.expect(TokenKind::Semicolon) } }].compact
       end
 
       recovery.collected(cursor.advance) do
-        parse_entry(cursor.current.position, assigned: true) { cursor.end_statement }
+        parse_entry(cursor.current.position, tree, assigned: true) { cursor.end_statement }
       end.compact
     end
 
     private def parse_entry(
       start : Position,
+      tree : Syntax::TreeName,
       assigned : Bool = false,
       & : -> _
     ) : {Syntax::FileKind, Syntax::SettingValue}?
@@ -46,7 +44,7 @@ module Ctt::Parsing
       if cursor.current.kind.left_brace?
         cursor.skip_block(cursor.advance)
         unbuilt = kind.text == FILE_SCHEMA ? FILE_SCHEMA : "#{FILE_TREE} { ... }"
-        recovery.keeping { raise Diagnostics::NotSupportedError.new(start, "@export #{TREE_SOURCE} #{unbuilt}") }
+        recovery.keeping { raise Diagnostics::NotSupportedError.new(start, "@export #{tree_text(tree)} #{unbuilt}") }
 
         return nil
       end

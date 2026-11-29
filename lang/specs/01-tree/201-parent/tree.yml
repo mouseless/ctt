@@ -46,6 +46,7 @@ expected:
         core: {}
       inners:
       - id: Child
+        core: {}
       shades:
       - id: Shadow
         outer: Hit
@@ -62,11 +63,33 @@ expected:
       cols:
         a: {}
         b: {}
+    - cols:
+        xbd4a1739cbada4b2:
+          hit: true
+        x26e69036a9a01ce8:
+          hit: true
     built:
-    - topBy: [{}, {}]
+    - top: true
+      topBy: [{}, {}]
       inners:
-      - byIdBy: [{}, {}]
-      - byIdBy: [{}, {}]
-    - topBy: [{}, {}]
-      inners:
+      - byId: true
+        byAnyType: true
+        byIdBy: [{}, {}]
+        core: {}
+      - byId: true
+        byAnyType: true
+        byIdBy: [{}, {}]
+        core:
+          byGrandparent: true
+          byDottedParent: true
+          byTruthyParent: true
+      shades:
       - {}
+    - top: true
+      topBy: [{}, {}]
+      inners:
+      - byAttribute: true
+        core:
+          byTruthyParent: true
+      shades:
+      - own: true

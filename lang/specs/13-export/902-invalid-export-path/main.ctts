@@ -9,3 +9,4 @@
 @export source tree "";
 @export source tree "out/";        /* a folder, no file */
 @export source tree "a//b.json";   /* an empty part */
+@export target tree "../target.json";   /* a target's too */

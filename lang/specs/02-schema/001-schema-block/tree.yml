@@ -15,6 +15,7 @@ expected:
     - id: NotGiven
       inners: []
     built:
-    - inners: []
+    - targetOnly: value
+      inners: []
       declaredBy: [{}, {}]
     - inners: []

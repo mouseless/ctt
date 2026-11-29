@@ -1,36 +1,71 @@
 expected:
 - code: required-missing
   file: main.ctts
-  line: 22
+  line: 24
   severity: error
   message: "built 'Parent/xbb59b4' is missing 'required', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 22
+  line: 24
   severity: error
   message: "built 'Parent/x95f19b' is missing 'required', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 22
+  line: 24
   severity: error
   message: "built 'Parent/x2fd8b8' is missing 'required', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 23
+  line: 25
   severity: error
   message: "defaulted 'Parent/xeccb5c' is missing 'value', but the schema requires it"
+- code: required-missing
+  file: main.ctts
+  line: 45
+  severity: error
+  message: "core 'Parent/xbb59b4' is missing 'required', but the schema requires it"
+- code: required-missing
+  file: main.ctts
+  line: 45
+  severity: error
+  message: "core 'xe0f669/xb55224' is missing 'required', but the schema requires it"
+- code: required-missing
+  file: main.ctts
+  line: 45
+  severity: error
+  message: "core 'xe0f669/x3f351c' is missing 'required', but the schema requires it"
+- code: required-missing
+  file: main.ctts
+  line: 46
+  severity: error
+  message: "defaulted 'xe0f669/x97643e' is missing 'value', but the schema requires it"
 - code: too-many-values
   file: main.ctts
-  line: 37
+  line: 60
   severity: error
   message: "'single' takes one value, not 2, on parent 'Parent'"
 - code: duplicate-id
   file: main.ctts
-  line: 40
+  line: 63
   severity: error
   message: "'children' can't hold 'main', which 'held' holds"
 - code: duplicate-id
   file: main.ctts
-  line: 41
+  line: 64
   severity: error
   message: "'children' can't hold 'xe9867dcfbb75b52f', which 'listed' holds"
+- code: too-many-values
+  file: main.ctts
+  line: 91
+  severity: error
+  message: "'single' takes one value, not 2, on outer 'Parent'"
+- code: duplicate-id
+  file: main.ctts
+  line: 94
+  severity: error
+  message: "'inners' can't hold 'main', which 'held' holds"
+- code: duplicate-id
+  file: main.ctts
+  line: 95
+  severity: error
+  message: "'inners' can't hold 'x869903f8a1183012', which 'listed' holds"

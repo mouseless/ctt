@@ -49,3 +49,9 @@
     declared-by: select(:root > parent);
   }
 }
+
+@target {
+  outer#given {
+    target-only: "value";
+  }
+}

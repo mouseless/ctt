@@ -1,0 +1,28 @@
+{
+  "properties": {
+    "built": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
+  },
+  "$defs": {
+    "Outer": {
+      "properties": {
+        "id": { "type": "string" },
+        "aliases": { "type": "array", "items": { "type": "string" } },
+        "tags": { "type": "array", "items": { "type": "string" }, "default": ["y"] },
+        "listed": { "type": "array", "items": { "type": "string" }, "default": ["x"] },
+        "unlisted": { "type": "array", "items": { "type": "string" } },
+        "bare": { "type": "array", "items": { "type": "string" } },
+        "itemDefaulted": { "type": "array", "items": { "type": "string", "default": "item" } },
+        "requiredHash": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "default": { "key": "value" }
+        },
+        "requiredTexts": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      },
+      "required": ["listed", "unlisted", "bare", "requiredHash", "requiredTexts"]
+    }
+  }
+}

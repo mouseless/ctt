@@ -7,7 +7,7 @@ module Ctt::Output
       io << text(@step)
     end
 
-    private def text(step : Question) : String
+    private def text(step : Diagnostics::Question) : String
       command(step)
     end
 
@@ -15,7 +15,7 @@ module Ctt::Output
       "add a search path with --lib or CTT_LIB"
     end
 
-    private def command(question : Question) : String
+    private def command(question : Diagnostics::Question) : String
       parts = ["cttt inspect", question.rule_kind, question.location ? question.selector : "'#{question.selector}'"]
       parts << "--id" if question.id
       parts << "--misses" if question.misses

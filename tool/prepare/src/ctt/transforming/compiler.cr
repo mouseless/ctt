@@ -27,7 +27,7 @@ module Ctt::Transforming
       @config : Hash(String, Syntax::CustomAttribute) = {} of String => Syntax::CustomAttribute,
     )
       source_blocks = @bundle.rules.select(&.kind.source?)
-      properties = source_blocks.flat_map(&.rules).flat_map(&.declarations).map(&.property)
+      properties = @bundle.rules.flat_map(&.rules).flat_map(&.declarations).map(&.property)
       ruled = properties.select { |name| name.naming.custom? }
       custom_attributes = Attributes::CustomAttributes.new(ruled.to_set + @config.keys.to_set, ruled.to_set, @config)
       @source = TreeRules.new(source_blocks, source_schema, custom_attributes)
@@ -83,7 +83,9 @@ module Ctt::Transforming
     end
 
     private def compile_rule(rule : Syntax::Rule, base : Layers::ResolvedOrder) : Nil
-      @compiling.selectors.check(rule)
+      return unless selectors_fit?(rule)
+
+      rule.declarations.first?.try(&.place).try { |place| @compiling.selectors.check_kept(rule, place) }
       order = rule.orders.reduce(base) { |outer, spec| @layers.resolve(outer, spec) }
       opening = rule.declarations.first?.try { |declaration| declared(rule, declaration, order) }
       first = @layers.name(order, opening ? opening.phase : Layers::Phase::Build)
@@ -93,6 +95,16 @@ module Ctt::Transforming
       end
     end
 
+    private def selectors_fit?(rule : Syntax::Rule) : Bool
+      @compiling.selectors.check(rule)
+
+      true
+    rescue error : Attributes::UnknownAttributeError
+      raise error unless rule.block
+
+      false
+    end
+
     private def declared(
       rule : Syntax::Rule,
       declaration : Syntax::Declaration,
@@ -100,7 +112,7 @@ module Ctt::Transforming
     ) : Declared
       custom = declaration.property.naming.custom?
       types = custom ? Set(Attributes::AttributeType).new : attribute_types(rule, declaration)
-      held = Extensions::ChildNodeChecker.new(rule, declaration, @compiling.selectors).held unless custom
+      held = Extensions::ChildNodeChecker.new(rule, declaration, @compiling.selectors, @compiling.reads).held unless custom
 
       Declared.new(rule, declaration, order, types, held, phase(custom, types, held))
     end
@@ -113,7 +125,7 @@ module Ctt::Transforming
 
       declared.held.try { |child, _| return child_step(declared, child) }
 
-      checker = Attributes::ValueChecker.new(rule, declaration, @compiling.selectors)
+      checker = Attributes::ValueChecker.new(rule, declaration, @compiling.selectors, @compiling.reads)
       auto = checker.value.checked_auto?
       checker.check
       computed = auto || checker.computed?
@@ -130,7 +142,7 @@ module Ctt::Transforming
     end
 
     private def custom_step(declared : Declared) : Nil
-      Attributes::CustomAttributeChecker.new(declared.rule, declared.declaration, @compiling.selectors).check
+      Attributes::CustomAttributeChecker.new(declared.rule, declared.declaration, @compiling.selectors, @compiling.reads).check
       add_step(declared, nil, nil, false)
     end
 
@@ -148,7 +160,7 @@ module Ctt::Transforming
 
     private def child_step(declared : Declared, child : Schemas::NodeType) : Nil
       declaration = declared.declaration
-      Extensions::ChildNodeChecker.new(declared.rule, declaration, @compiling.selectors).check(child)
+      Extensions::ChildNodeChecker.new(declared.rule, declaration, @compiling.selectors, @compiling.reads).check(child)
       value = declaration.value
       cleared = JSON::Any.new(nil) if value.kind.null?
       add_step(declared, Attributes::AttributeType::NodeType, cleared, value.auto?)

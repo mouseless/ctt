@@ -27,6 +27,7 @@ $ cttt inspect source 'tag'
 tag Order/x013e01
 + label
     M~B+0000 ~~~ "sales" - parent#order::tags > * -> main.ctts:33:24
+                 i a list adds
 tag Order/xb738f5
 + label
     M~B+0000 ~~~ "billing" - parent#order::tags > * -> main.ctts:35:24

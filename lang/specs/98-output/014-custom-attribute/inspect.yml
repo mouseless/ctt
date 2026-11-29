@@ -23,7 +23,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 25
+            line: 32
             column: 3
             order: M·B+0000
             selectors: ["parent"]
@@ -84,9 +84,42 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 26
+            line: 33
             column: 3
             order: M·B+0000
             selectors: [":root"]
+            reason: null
+    hint: null
+- command: cttt inspect target 'item::--page-name'
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: "item::--page-name"
+    id: false
+    misses: false
+    nodes:
+    - node: x5523c0f126398e60/x452ac6efa494908d
+      type: item
+      attachment:
+        node: P/C
+      names:
+      - name: --page-name
+        has: true
+        declared: true
+        inherited-from:
+          node: x5523c0f126398e60
+          type: page
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: Pages
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 42
+            column: 3
+            order: M·B+0000
+            selectors: ["page"]
             reason: null
     hint: null

@@ -7,7 +7,7 @@ module Ctt::Attributes
         next unless value.reading
 
         rule.selectors.each do |selector|
-          checking = Functions::Checking.new(selectors.named_type_of(selector), selectors)
+          checking = calls(selectors.named_type_of(selector))
           Functions.check(value, checking)
           keyword = value.given(checking).try(&.node) || next
           raise CustomNodeError.new(value.position, declaration.property, keyword.naming.article)

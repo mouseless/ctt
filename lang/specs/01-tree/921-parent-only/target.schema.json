@@ -16,6 +16,7 @@
     },
     "Core": {
       "properties": {
+        "flag": { "type": "boolean" },
         "flagBy": { "type": "array", "items": { "$ref": "#/$defs/Hit" } }
       }
     },

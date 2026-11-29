@@ -1,9 +1,13 @@
 expected:
 - code: type-mismatch
   file: main.ctts
-  line: 14
+  line: 17
   message: "'pointer' is a ref and has no empty value"
 - code: type-mismatch
   file: main.ctts
-  line: 18
+  line: 21
   message: "'pointer' takes a parent, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 25
+  message: "'pointer' takes a parent, not a child"

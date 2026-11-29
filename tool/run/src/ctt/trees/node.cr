@@ -3,6 +3,7 @@ module Ctt::Trees
     @numbers = {} of String => Int32
     @counts = {} of String => {Array(JSON::Any), Hash(JSON::Any, Int32)}
     @attachments : Hash(String, Array(Attachment))? = nil
+    @tried : Set({String, Attachment})? = nil
     @detached : Set(String)? = nil
 
     getter blocks = [] of Position
@@ -10,13 +11,33 @@ module Ctt::Trees
     property? removed = false
     property? built = false
     property attachment : Attachment? = nil
+    property built_rank = -1
 
     def match_node : Node?
       tree_name.match_node_of(self)
     end
 
+    def tried : Set({String, Attachment})
+      @tried ||= Set({String, Attachment}).new
+    end
+
     def attachments(attribute : String) : Array(Attachment)?
       @attachments.try(&.[attribute]?)
+    end
+
+    def keys_by_source(attribute : String, & : String -> Bool) : Set(String)
+      found = Set(String).new
+      attachments = attachments(attribute) || return found
+      keys = json[attribute]?.try(&.as_h?).try(&.keys) || return found
+      in_order = keys.size == attachments.size
+      attachments.each_with_index do |attachment, index|
+        source_key = attachment.key || attachment.anchor.id.text
+        next unless yield source_key
+
+        found << (in_order ? keys[index] : source_key)
+      end
+
+      found
     end
 
     def attach(

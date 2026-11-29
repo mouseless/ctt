@@ -14,3 +14,9 @@
     flag: select(declared);
   }
 }
+
+@target {
+  mark {   /* $Mark, the file's own */
+    flag: true;
+  }
+}

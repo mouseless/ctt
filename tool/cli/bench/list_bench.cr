@@ -43,8 +43,8 @@ def measure(label : String, & : -> _) : Nil
   printf "%-52s %10.2f ms\n", label, (Time.instant - started).total_milliseconds
 end
 
-def question(selector : String) : Ctt::Output::Question
-  Ctt::Output::Question.new(Ctt::Transforming::Result::RULE_KIND_SOURCE, selector)
+def question(selector : String) : Ctt::Diagnostics::Question
+  Ctt::Diagnostics::Question.new(Ctt::Transforming::Result::RULE_KIND_SOURCE, selector)
 end
 
 {true, false}.each do |given|

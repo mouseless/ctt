@@ -38,3 +38,24 @@
       type: low
     - node: Outer/KeepsDefault/Selected
       type: low
+- command: cttt inspect target 'low'
+  expected:
+  - nodes:
+    - node: Outer/KeepsDefault/Unselected
+      type: low
+      names:
+      - name: given
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+    - node: Outer/KeepsDefault/Selected
+      type: low
+      names:
+      - name: given
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true

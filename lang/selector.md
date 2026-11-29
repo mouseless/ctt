@@ -4,10 +4,10 @@
 >
 > Not built yet: a family as a type selector, `->` across a relation, `~`, `::x`
 > but as a step to a child node, a ref, the parent or a hash's entries, or
-> ending a rule that gives `content`, positions, `:is()`, `:not()`, `:has()`,
-> `:target-is()`, `:target-not()`, `:source-type()`, `..x`, `:rel()`, `:scope`,
-> `#(...)`, computed operands, and `<`, `<=`, `>`, `>=` in an attribute
-> selector.
+> ending a rule that gives `content`, positions but `::x(...)` keeping a list's,
+> `:is()`, `:not()`, `:has()`, `:target-is()`, `:target-not()`, `..x`, `:rel()`,
+> `:scope`, `#(...)`, computed operands, and `<`, `<=`, `>`, `>=` in an
+> attribute selector.
 
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 
@@ -554,6 +554,14 @@ page-title::actions(:only-child)   /* the only attachment */
 ```
 
 A list's positions are the one part of the target a selector counts.
+
+A hash's entry holds no node, so `> #key` after a target hash finds an entry by
+its attachment's source, never by the entry's own key; an entry a target rule
+gives directly has no attachment, so no `#key` finds it:
+
+```css
+locale::texts > #menu   /* the entry attached to the source's menu entry */
+```
 
 A target selector names the target's node type, not its source's, so
 [`.x` on a value](errors.md#extension-selector) and

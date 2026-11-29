@@ -10,4 +10,5 @@
   :parent { flag: true; }                 /* the type alone */
   #a:parent { flag: true; }               /* after another selector */
   parent { picked: select(> :child); }    /* in select() */
+  parent:source-type(parent) { flag: true; }   /* the long form */
 }

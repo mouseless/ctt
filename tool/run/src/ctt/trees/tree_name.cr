@@ -5,15 +5,11 @@ module Ctt::Trees
         of.source
       end
 
-      def inspectable? : Bool
-        true
-      end
-
       def match_node_of(node : Node) : Node?
         node
       end
 
-      def inspected_as(map : Bool) : String?
+      def inspected_as(map : Bool) : String
         Transforming::Result::RULE_KIND_SOURCE
       end
     end
@@ -23,16 +19,12 @@ module Ctt::Trees
         of.target
       end
 
-      def inspectable? : Bool
-        false
-      end
-
       def match_node_of(node : Node) : Node?
-        node.attachment.try(&.anchor)
+        node.attachment.try { |attachment| attachment.anchor unless attachment.value }
       end
 
-      def inspected_as(map : Bool) : String?
-        Transforming::Result::RULE_KIND_MAP if map
+      def inspected_as(map : Bool) : String
+        map ? Transforming::Result::RULE_KIND_MAP : Transforming::Result::RULE_KIND_TARGET
       end
     end
 
@@ -41,8 +33,7 @@ module Ctt::Trees
     end
 
     abstract def tree(of : TreeContainer) : Tree
-    abstract def inspectable? : Bool
     abstract def match_node_of(node : Node) : Node?
-    abstract def inspected_as(map : Bool) : String?
+    abstract def inspected_as(map : Bool) : String
   end
 end

@@ -53,7 +53,7 @@ end
 
 record Inquiry,
   command : String,
-  question : Ctt::Output::Question,
+  question : Ctt::Diagnostics::Question,
   extra : Bool = false,
   limit : Int32 = Ctt::Output::Explainer::LIMIT
 
@@ -68,7 +68,7 @@ def inquiry(command : String) : Inquiry
   end
   flags, positionals = words.partition(&.starts_with?("--"))
   target = positionals.shift
-  question = Ctt::Output::Question.new(
+  question = Ctt::Diagnostics::Question.new(
     target,
     positionals[0],
     flags.includes?("--id"),

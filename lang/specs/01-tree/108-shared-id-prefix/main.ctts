@@ -37,3 +37,13 @@
     first-by: select(:root > parent);
   }
 }
+
+@target {
+  inner#x219eaf {    /* both, by their sources' IDs */
+    shared: true;
+  }
+
+  inner#x219eaf5 {
+    first: true;
+  }
+}

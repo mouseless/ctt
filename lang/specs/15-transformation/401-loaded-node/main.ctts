@@ -4,7 +4,10 @@
 @import target schema "../../target.schema.json";
 
 @target schema {
-  outer { head: head; }   /* required: built on Loaded too */
+  outer {
+    head: head;   /* required: built on Loaded too */
+    walked: inner*;
+  }
   head;
 }
 
@@ -36,7 +39,8 @@
   }
 
   outer {                                /* Loaded and Built alike */
-    inners: select(::children > *);      /* from the root on Loaded, as it has no source */
+    inners: select(::children > *);      /* Built's own; the root's on Loaded, which has none */
+    walked: select(child);               /* from the root on Loaded, as it has no source */
   }
 
   outer#loaded !optional {               /* misses: #x reads the source's ID */

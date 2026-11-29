@@ -6,13 +6,13 @@
 @require "../components";
 
 @map !theme {
-  // waits for: target rules, :not()
+  // waits for: components.ctts, :not()
   // simple-page:type {
   //   contents: select(> method.api-action([http-method="GET"]):not(.initializer));
   // }
 }
 
-// waits for: target rules, :not(), the list functions, a key call
+// waits for: components.ctts, :not(), the list functions, a key call
 // giving several texts
 // /* a tab group per tab name its GET actions carry, in the order they first
 //    carry it; each tab holds the actions carrying its ID */
@@ -22,7 +22,7 @@
 //   }
 // }
 @map !theme {
-  // waits for: target rules, :not(), the list functions, a key call
+  // waits for: components.ctts, :not(), the list functions, a key call
   // giving several texts
   // tabbed-page:type {
   //   tabs: select(> group[key="tab"]);

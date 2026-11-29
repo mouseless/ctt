@@ -23,9 +23,11 @@ expected:
       inners: []
     - id: OrderLine
       inners: []
-    - inners:
+    - flag: true
+      inners:
       - {}
     - inners: []
     - inners: []
-    - inners:
+    - flag: true
+      inners:
       - {}

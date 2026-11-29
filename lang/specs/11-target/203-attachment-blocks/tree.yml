@@ -1,0 +1,28 @@
+match: exact
+expected:
+  target:
+    outers: []
+    built:
+    - inners: []
+      single:
+        note: a
+      keyed:
+        id: main
+        note: a
+      typed:
+        note: b
+      spots:
+      - note: a
+      - note: b
+      typedSpots:
+      - note: a
+      - note: b
+      renewed:
+        id: first
+        title: late
+      filtered:
+      - {}
+      - note: picked
+      unfound: []
+      unmapped:
+        note: x

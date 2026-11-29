@@ -1,11 +1,21 @@
 expected:
 - code: too-many-values
   file: main.ctts
-  line: 21
+  line: 31
   severity: error
   message: "'note' takes one value, not 2, on parent 'Order'"
 - code: too-many-values
   file: main.ctts
-  line: 23
+  line: 33
   severity: error
   message: "'copy' takes one value, not 2, on parent 'Order'"
+- code: too-many-values
+  file: main.ctts
+  line: 42
+  severity: error
+  message: "'note' takes one value, not 2, on outer 'Order'"
+- code: too-many-values
+  file: main.ctts
+  line: 44
+  severity: error
+  message: "'copy' takes one value, not 2, on outer 'Order'"

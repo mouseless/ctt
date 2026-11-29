@@ -1,11 +1,21 @@
 /* CASE: Several values on a single attribute fail, per node. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
     note: string?;
     aliases: string*;
+    copy: string?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    note: string?;
     copy: string?;
   }
 }
@@ -21,4 +31,15 @@
     note: "first", "second";
   }
   parent { copy: attr(aliases); }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer {
+    note: "first", "second";
+  }
+  outer { copy: attr(aliases); }   /* its source's aliases */
 }

@@ -28,3 +28,9 @@
 @map {
   core[inner] { flag-by: select(:root > parent); }   /* the target's parent type, not the source's */
 }
+
+@target {
+  core[inner] { flag: true; }   /* the target's parent type, not the source's */
+  inner { outer: "Other"; }     /* a parent no rule gives */
+  core:grandchild[parent] { flag: true; }   /* checked on its source type: grandchild holds child, not parent */
+}

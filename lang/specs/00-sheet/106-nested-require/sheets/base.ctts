@@ -11,3 +11,9 @@
     main: first(select(parent#base-wins));
   }
 }
+
+@target {
+  outer#base-wins {
+    flag: false;
+  }
+}

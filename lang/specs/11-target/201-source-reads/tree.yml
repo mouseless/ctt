@@ -1,0 +1,33 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: First
+      name: First name
+      children:
+      - id: Kid
+        name: Kid name
+    - id: Second
+      children: []
+  target:
+    outers:
+    - id: Loaded
+      rootChild: Second
+      inners: []
+    built:
+    - title: First name
+      fallback: First
+      firstChild: Kid name
+      rootChild: Second
+      typed: parent
+      long: parent
+      kids: [{}]
+      inners:
+      - parentName: First name
+        typed: child
+    - fallback: Second
+      rootChild: Second
+      typed: parent
+      long: parent
+      kids: []
+      inners: []

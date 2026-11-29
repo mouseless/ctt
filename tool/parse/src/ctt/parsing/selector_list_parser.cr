@@ -88,11 +88,11 @@ module Ctt::Parsing
       end
 
       name = custom ? cursor.advance : @parsers.token.attribute_name(@parsers.token.attached_name(marker))
-      if cursor.attached?(TokenKind::LeftParen)
-        raise Diagnostics::NotSupportedError.new(marker.position, "::#{name.text}(…)")
-      end
+      return Syntax::PseudoNode.new(name.text, marker.position) unless cursor.attached?(TokenKind::LeftParen)
 
-      Syntax::PseudoNode.new(name.text, marker.position)
+      kept = cursor.parenthesized(name.text) { @parsers.subtype_selector.parse_subtype_selectors }
+
+      Syntax::PseudoNode.new(name.text, marker.position, kept)
     end
 
     private def compound_start? : Bool

@@ -10,3 +10,11 @@ expected:
       child:
         path: renewed
         note: kept
+  target:
+    outers:
+    - inner:
+        path: second
+        note: kept
+    - inner:
+        path: renewed
+        note: kept

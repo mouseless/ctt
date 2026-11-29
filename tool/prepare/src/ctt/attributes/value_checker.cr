@@ -74,12 +74,16 @@ module Ctt::Attributes
         return CrossLinks::RefChecker.new(declaration, value, selectors).check(node_type, attribute, auto)
       end
 
-      checking = Functions::Checking.new(named, selectors, declaration.place)
+      checking = calls(named, declaration.place)
       if value.reading
         Functions.check(value, checking)
         check_call(value, node_type, attribute)
       elsif value.kind.call?
         function = value.checked_list || Functions.unbuilt(value)
+        if function.is_a?(Functions::Remove) && checking.read_tree && Functions::Remove.finds?(value)
+          raise Extensions::FillOutsideMapError.new(value.position, declaration.property, value.text, values: true)
+        end
+
         function.check(declaration, value, attribute, checking)
       end
 
@@ -105,7 +109,7 @@ module Ctt::Attributes
       values.each do |value|
         if value.kind.entry?
           value.args.each { |part| Functions.check(part, checking) if part.kind.call? }
-          check_part(value.args.first, [Schemas::Schema::TYPE_STRING], checking)
+          check_part(value.args.first, [Schemas::Schema::TYPE_STRING], checking, key: true)
           check_part(value.args.last, types, checking)
 
           next value.args.last.check_literal(declaration, types)
@@ -122,14 +126,22 @@ module Ctt::Attributes
       part : Declarations::Value,
       types : Array(String),
       checking : Functions::Checking,
+      key : Bool = false,
     ) : Nil
       return unless part.reading
 
       ([part] + part.fallbacks).each do |read|
-        keyword = read.given(checking).try(&.node) || next
+        given = read.given(checking) || next
+        shown = given.node.try(&.naming.article) || (key_misfit(given) if key) || next
 
-        raise TypeMismatchError.new(part.position, declaration.property, types, keyword.naming.article)
+        raise TypeMismatchError.new(part.position, declaration.property, types, shown)
       end
+    end
+
+    private def key_misfit(given : Functions::Given) : String?
+      return "a list" if given.shape.list? || given.shape.hash?
+
+      given.values.try(&.find { |type| type.name != Schemas::Schema::TYPE_STRING }).try(&.name.naming.article)
     end
 
     private def check_call(
@@ -137,7 +149,7 @@ module Ctt::Attributes
       node_type : Schemas::NodeType,
       attribute : Attribute,
     ) : Nil
-      checking = Functions::Checking.new(node_type, selectors, declaration.place)
+      checking = calls(node_type, declaration.place)
       call.given(checking).try { |given| check_data(call, given, attribute) }
       call.fallbacks.each do |fallback|
         next check_call(fallback, node_type, attribute) if fallback.reading

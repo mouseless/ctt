@@ -61,3 +61,11 @@
     held: select(:root > parent);
   }
 }
+
+@target {
+  outer#given {   /* numbers, the later types */
+    note: 1;
+    other: 2;
+    ordered: 3;
+  }
+}

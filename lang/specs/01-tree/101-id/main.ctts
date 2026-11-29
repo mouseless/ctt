@@ -38,3 +38,12 @@
 
   outer[id="TwoWords"] { exact-by: select(:root > parent); }
 }
+
+@target {
+  outer#two-words { found: true; }
+  outer#twowords !optional { folded: true; }   /* not TwoWords: its kebab is two-words */
+  outer#http-server { found: true; }           /* HTTPServer and HttpServer both */
+
+  outer[id="TwoWords"] { exact: true; }   /* case and all */
+  outer[id="twowords"] !optional { lowercase: true; }
+}

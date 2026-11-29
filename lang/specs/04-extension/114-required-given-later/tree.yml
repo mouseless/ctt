@@ -7,3 +7,9 @@ expected:
         required: later
       autoBuilt:
         required: later
+  target:
+    outers:
+    - built:
+        required: later
+      autoBuilt:
+        required: later

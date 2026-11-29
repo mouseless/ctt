@@ -24,9 +24,12 @@ module Ctt::Output
     NOTE_NOTHING      = "(nothing matches)"
     NOTE_NO_HITS      = "(no rules hit; --misses shows why)"
     NOTE_UNTRIED      = "(no rules hit or missed)"
+    NOTE_UNATTACHED   = "(nothing attached to build on)"
     NOTE_UNCHANGED    = "nothing changed"
     NOTE_OTHER_CAUSES = "other causes may apply"
     NOTE_INHERITED    = "inherited from "
+    NOTE_TOUCHER      = "no rule"
+    NOTE_TOUCHERS     = {Transforming::Result::RULE_KIND_TARGET => "no target rule"}
     CONFIG            = "@config"
 
     def initialize(
@@ -39,17 +42,19 @@ module Ctt::Output
 
       lines = [] of String
       answer.nodes.each do |found|
-        next map_lines(found, lines) if answer.question.rule_kind == Transforming::Result::RULE_KIND_MAP
+        kind = answer.question.rule_kind
+        next map_lines(found, lines, kind) unless kind == Transforming::Result::RULE_KIND_SOURCE
 
         lines << node_heading(found.node)
         lines << LAYOUT_INDENT + @paint.gray(found.explained ? NOTE_UNTRIED : NOTE_NO_HITS) if found.names.empty?
-        found.names.each { |name| name_lines(found.node, name, lines) }
+        found.names.each { |name| name_lines(found.node, name, lines, kind) }
       end
 
       answer.stopped.try do |limit|
         stopped = "(stopped at #{limit} #{limit == 1 ? "line" : "lines"}; narrow the selector or raise --limit)"
         lines << @paint.gray(stopped)
       end
+      answer.hint.try { |step| lines << "#{LAYOUT_INDENT}#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.new(step)}" }
 
       lines.join("\n")
     end
@@ -88,13 +93,13 @@ module Ctt::Output
       @paint.runs(runs) { |text, generated| generated ? @paint.gray(text) : heading(text) }
     end
 
-    private def map_lines(found : NodeAnswer, lines : Array(String)) : Nil
+    private def map_lines(found : NodeAnswer, lines : Array(String), kind : String) : Nil
       node = found.node
       lines << map_heading(node)
       attached_line(node).try { |line| lines << line }
       return lines << LAYOUT_INDENT + @paint.gray(found.explained ? NOTE_UNTRIED : NOTE_NO_HITS) if found.names.empty?
 
-      found.names.each { |name| name_lines(node, name, lines) }
+      found.names.each { |name| name_lines(node, name, lines, kind) }
     end
 
     private def map_heading(node : Trees::Node) : String
@@ -105,7 +110,7 @@ module Ctt::Output
 
     private def attached_line(node : Trees::Node) : String?
       attachment = node.attachment || return nil
-      label = (Transforming::HistoryLine.attachment_text(attachment) if attachment.key) || source_label(attachment.anchor)
+      label = (Transforming::HistoryLine.attachment_text(attachment) if attachment.key || attachment.value) || source_label(attachment.anchor)
 
       LAYOUT_GAP + @paint.gray(@paint.attached) + LAYOUT_GAP +
         @paint.style(label, :dark_gray, italic: true)
@@ -139,14 +144,21 @@ module Ctt::Output
 
     private def compound(link : Trees::Node, last : Bool) : String
       own = link.node_type.keyword
-      source = link.attachment.try(&.anchor) || return own
+      attachment = link.attachment || return own
+      if attachment.value
+        return attachment.key.try { |key| "#{own}##{key.naming.selector_name}" } || own
+      end
+
+      source = attachment.anchor
+      return own if source.root?
+
       id = source.id
       return "#{own}##{id.text.naming.selector_name}" unless id.generated?
 
       last ? "#{own}##{source.shown_id}" : own
     end
 
-    private def name_lines(node : Trees::Node, name : NameAnswer, lines : Array(String)) : Nil
+    private def name_lines(node : Trees::Node, name : NameAnswer, lines : Array(String), kind : String) : Nil
       sign, color = MARK_HAS[name.has]
       lines << "#{@paint.style(sign, color)}#{LAYOUT_GAP}#{@paint.style(name.name, :magenta)}"
       inherited(name).try { |from| lines << LAYOUT_INDENT * 2 + note({NOTE_INHERITED, false}, {from, true}) }
@@ -164,8 +176,10 @@ module Ctt::Output
 
       if !name.declared && name.lines.empty?
         lines << lacking(node, name)
+      elsif name.unattached
+        lines << LAYOUT_INDENT * 2 + @paint.gray(NOTE_UNATTACHED)
       elsif name.rules == 0
-        lines << LAYOUT_INDENT * 2 + note({"(no rule gives '", false}, {name.name, true}, {"')", false})
+        lines << LAYOUT_INDENT * 2 + note({"(#{NOTE_TOUCHERS[kind]? || NOTE_TOUCHER} touches '", false}, {name.name, true}, {"')", false})
       elsif name.rules.nil? && name.lines.empty?
         lines << LAYOUT_INDENT * 2 + @paint.gray(NOTE_NO_HITS)
       end
@@ -180,7 +194,13 @@ module Ctt::Output
     private def inherited(name : NameAnswer) : String?
       return CONFIG if name.from_config
 
-      name.inherited_from.try { |node| [node.node_type.keyword, node.shown_ref_id].reject(&.empty?).join(' ') }
+      name.inherited_from.try { |node| holder_label(node) }
+    end
+
+    private def holder_label(node : Trees::Node) : String
+      return compound(node, true) if node.attachment && !node.root?
+
+      [node.node_type.keyword, node.shown_ref_id].reject(&.empty?).join(' ')
     end
 
     private def unreached(why : Unreached) : String

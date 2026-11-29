@@ -1,0 +1,84 @@
+/* CASE: A target rule's fill of attachments fails as the rule runs. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    text: string?;
+    texts: string#;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    nested: string*;
+    labels: string#;
+    tags: string#;
+    spots: spot*;
+    keyed: spot*;
+    found: spot*;
+    picked: spot*;
+    one: row?;
+    rows: row*;
+    two: tag?;
+    marks: tag*;
+    filtered: spot*;
+    keyed-texts: string#;
+    title: string?;
+    need: spot;
+  }
+
+  spot {
+    id: string?;
+    note: string?;
+  }
+
+  row { id: string?; }
+  tag { text: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "text": "value", "texts": { "k": "v" }, "children": [{ "id": "Child" }] }
+  ]
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+
+  outer {
+    nested: select(::text);
+    labels: select(:root parent);
+    tags: select(:root parent);
+    spots: select(> child);
+    keyed: select(:root parent, > child);
+    one: select(::texts > #k);
+    rows: select(::texts);
+    two: select(::texts > #k);
+    marks: select(::texts);
+    filtered: select(> child);
+    keyed-texts: select(::text);
+    need: none;                     /* clears the required one */
+  }
+}
+
+@target {
+  outer { --two: "a", "b"; }
+  outer { nested: var(--two); }                      /* a list into one value */
+  outer::labels { content: attr(id); }               /* a value alone into a hash */
+  outer { tags: "a" "x", "b" "y"; }                  /* entries to a hash its map rule attached */
+  outer { spots: { note: "1"; }, { note: "2"; }; }   /* several nodes to a list its map rule attached */
+  outer { keyed: "twin" {}; }                        /* one key on two attachments */
+  outer { found: attr(children); }                   /* found nodes into a list that builds its own */
+  outer { picked: first(select(> child)) {}; }       /* a node as a key */
+  outer { one: auto; }                               /* k, which a row holds too */
+  outer { two: auto; }                               /* a key for a type declaring no ID */
+  outer { marks: auto; }                             /* once, at this rule */
+  outer::filtered(#zz) { content: { note: "z"; }; }  /* keeps no attachment */
+  outer::keyed-texts { content: key(content()) "v"; }   /* a text has no key */
+  outer { title: key(attr(text)); }                  /* nor a text read */
+  outer { need: { note: "n"; } }                     /* nothing to build on: still missing */
+}

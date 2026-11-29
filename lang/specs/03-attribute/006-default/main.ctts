@@ -1,11 +1,25 @@
 /* CASE: A default fills an attribute until a rule changes it. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   root-text: "root";
 
   parent {
+    default-text: "default";
+    default-number: 2.5;
+    default-integer: 3;
+    default-true: true;
+    default-false: false;
+  }
+}
+
+@target schema {
+  root-text: "root";
+  built: outer*;
+
+  outer {
     default-text: "default";
     default-number: 2.5;
     default-integer: 3;
@@ -32,6 +46,24 @@
   }
 
   parent#fraction {
+    default-integer: 1.5;   /* 3 declared a number, not an integer */
+  }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent, its defaults filled in */
+}
+
+@target {
+  outer#overridden {
+    default-text: "given";
+    default-number: -1;
+    default-integer: 0;
+    default-true: false;
+    default-false: true;
+  }
+
+  outer#fraction {
     default-integer: 1.5;   /* 3 declared a number, not an integer */
   }
 }

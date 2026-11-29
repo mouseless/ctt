@@ -19,3 +19,9 @@
     given: select(declared);
   }
 }
+
+@target {
+  core {
+    given: true;
+  }
+}

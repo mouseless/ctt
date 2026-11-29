@@ -158,10 +158,30 @@ module Ctt::Selectors
       node_type = node_type_of(selector, at)
       at_name = after(part.position, PSEUDO_NODE_MARKER.size)
       node_type.try(&.check_name(part.name, at_name))
+      check_kept(part, node_type)
       return if @schema.node_types_for(node_type).any? { |candidate| step?(@schema, candidate, part.name) }
       raise AnyNodeTypeAttributeError.new(at_name, part.name, @schema.attribute_names) unless node_type
 
       raise Attributes::UnknownAttributeError.new(at_name, node_type.keyword, part.name, node_type.attribute_names)
+    end
+
+    def check_kept(rule : Syntax::Rule, place : Syntax::ContentPlace) : Nil
+      part = place.kept || return
+      rule.selectors.each { |selector| check_kept(part, node_type_of(selector)) }
+    end
+
+    private def check_kept(part : Syntax::PseudoNode, node_type : Schemas::NodeType?) : Nil
+      kept = part.simple_selectors
+      return if kept.empty?
+      if read_source
+        check_node_types(kept)
+
+        return check_attributes(Syntax::Compound.new(kept, part.position))
+      end
+
+      held = node_type.try { |owner| related(owner, part.name) } || return
+      check_node_types(kept)
+      check_attributes(@schema, held, kept)
     end
 
     private def after(position : Position, size : Int32) : Position
@@ -175,7 +195,12 @@ module Ctt::Selectors
     end
 
     private def check_attributes(compound : Syntax::Compound) : Nil
-      read_source.try { |source| return check_on_source(source, compound.simple_selectors) }
+      read_source.try do |source|
+        typed = compound.simple_selectors.find { |simple| simple.is_a?(Selectors::TypeSelector) && simple.pseudo? }
+        typed.try { |type| return check_attributes(source, source.node_type(type.name) || return, compound.simple_selectors) }
+
+        return check_on_source(source, compound.simple_selectors)
+      end
       return check_attributes(@schema, @schema.root, compound.simple_selectors) if SelectorChecker.root?(compound)
 
       named = SelectorChecker.node_type_of(compound)
@@ -303,8 +328,13 @@ module Ctt::Selectors
         next unless simple_selector.is_a?(Selectors::TypeSelector)
 
         if simple_selector.pseudo?
-          raise Diagnostics::NotSupportedError.new(simple_selector.position, ":#{simple_selector.name}") if read_source
-          raise SourceTypeOnSourceError.new(simple_selector.position, simple_selector.name) if @node_types.includes?(simple_selector.name)
+          name = simple_selector.name
+          if source = read_source
+            next if source.keywords.includes?(name)
+
+            raise Schemas::UnknownNodeTypeError.new(simple_selector.position, name, source.keywords)
+          end
+          raise SourceTypeOnSourceError.new(simple_selector.position, name, simple_selector.to_s) if @node_types.includes?(name)
         end
         next if @node_types.includes?(simple_selector.name)
 

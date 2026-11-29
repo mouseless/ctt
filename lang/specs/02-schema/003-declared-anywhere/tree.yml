@@ -11,5 +11,6 @@ expected:
       declaredLater: value
       inners: []
     built:
-    - inners: []
+    - declaredLater: value
+      inners: []
       declaredLaterBy: [{}]

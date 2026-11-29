@@ -31,3 +31,33 @@ expected:
         bye: Bye
       blockHashSharp:
         hi: Hello
+  target:
+    built:
+    - aliases: [Second, First, Tree, First]
+      codes: [2, 1]
+      tags: ["y"]
+      listed: ["x"]
+      bare: []
+      written:
+        Spaced Key: renewed
+        with/slash: b
+        added: c
+        two: d
+      switches:
+        "on": true
+      defaulted: {}
+      emptied: {}
+      requiredHash:
+        key: value
+      requiredTexts: {}
+      itemDefaulted: []
+      blockList: [a, b]
+      blockListStar: [a, b]
+      blockOne: [a]
+      blockNumbers: [1, 2.5]
+      blockBooleans: [true, false]
+      blockHash:
+        hi: Hello
+        bye: Bye
+      blockHashSharp:
+        hi: Hello

@@ -21,17 +21,17 @@ module Ctt::Transforming
 
     private def required : Array(Error)
       errors = [] of Error
-      Trees::TreeName.all.each { |name| required_in(name.tree(@trees), errors, name.inspectable?) }
+      Trees::TreeName.all.each { |name| required_in(name.tree(@trees), errors) }
       @requests.each_mapped do |node, attribute_key, at|
         next if node.removed?
         next unless (node.attachments(attribute_key) || [] of Trees::Attachment).empty?
 
         name = attribute_key.naming.kebab
-        errors << Attributes::RequiredMissingError.new(at, node, name, by_rule: true, inspected: false, mapped: true)
+        errors << Attributes::RequiredMissingError.new(at, node, name, by_rule: true, mapped: true)
       end
       @requests.each_unfilled do |node, attribute_key, place, at|
         name = attribute_key.naming.kebab
-        errors << Attributes::RequiredMissingError.new(at, node, name, by_rule: true, inspected: false, place: place)
+        errors << Attributes::RequiredMissingError.new(at, node, name, by_rule: true, place: place)
       end
       @requests.each do |node, attribute_key, at|
         next if node.removed?
@@ -44,16 +44,16 @@ module Ctt::Transforming
       errors
     end
 
-    private def required_in(tree : Trees::Tree, errors : Array(Error), inspected : Bool) : Nil
-      if tree.rooted?
-        missing(errors, tree.schema.root, nil, inspected) do |key|
+    private def required_in(tree : Trees::Tree, errors : Array(Error)) : Nil
+      tree.root_node.try do |root|
+        missing(errors, tree.schema.root, root) do |key|
           tree.json[key]?.try { |value| !value.raw.nil? } || false
         end
       end
       tree.nodes.each do |node|
         next if node.removed?
 
-        missing(errors, node.node_type, node, inspected) { |key| !node.attribute_value(key).nil? }
+        missing(errors, node.node_type, node) { |key| !node.attribute_value(key).nil? }
       end
     end
 
@@ -68,8 +68,7 @@ module Ctt::Transforming
     private def missing(
       errors : Array(Error),
       node_type : Schemas::NodeType,
-      node : Trees::Node?,
-      inspected : Bool,
+      node : Trees::Node,
       & : String -> Bool
     ) : Nil
       node_type.attributes.each_value do |attribute|
@@ -77,7 +76,7 @@ module Ctt::Transforming
         key = attribute.key
         next if key == node_type.id_attribute_key || yield key
 
-        errors << Attributes::RequiredMissingError.new(at, node, key.naming.kebab, inspected: inspected)
+        errors << Attributes::RequiredMissingError.new(at, node, key.naming.kebab)
       end
     end
   end

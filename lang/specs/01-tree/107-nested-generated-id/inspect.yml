@@ -19,3 +19,16 @@
     - node: x6fd9ad7b9c4f1407/xb43125a3172dc234/x6d09bd8d285fd0f7
       attachment:
         node: Parent/x562f2f596145ba5f/x8831a840a7b4ed53
+- command: cttt inspect target 'Parent/x562f2f/x8831a8' --id
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407/xb43125a3172dc234/x6d09bd8d285fd0f7
+      attachment:
+        node: Parent/x562f2f596145ba5f/x8831a840a7b4ed53
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true

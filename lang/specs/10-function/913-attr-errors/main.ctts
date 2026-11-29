@@ -14,7 +14,10 @@
     `apiURL`: string?;
   }
 
-  child { copy: string?; }
+  child {
+    copy: string?;
+    peer: ref(child)?;
+  }
 }
 
 @source {
@@ -35,4 +38,8 @@
   parent { texts: "k" attr(name, child); }   /* and as a value */
   parent { texts: attr(children); }         /* nodes where entries go */
   parent { copy: attr(api-url); }           /* apiUrl or apiURL */
+  child { peer: attr(parent); }             /* a parent where a child goes */
+  parent { texts: attr(rank) "y"; }         /* a number as a key */
+  parent { texts: attr(flag) "z"; }         /* a boolean */
+  parent { texts: attr(codes) "w"; }        /* a list */
 }

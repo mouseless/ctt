@@ -7,6 +7,13 @@ module Ctt::Attributes
     end
 
     private def give(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Nil
+      if listing_attached?(node, attribute, state)
+        state.requests.unfill(node, attribute.key, 1..(node.attachments(attribute.key).try(&.size) || 0))
+
+        return state.errors << attached_list(attribute)
+      end
+
+      attached(node, attribute, state).try { |attachments| return fill(node, attribute, attachments, state) }
       history, errors = state.history, state.errors
       attribute_key = attribute.key
       single = attribute.collection.single?
@@ -39,6 +46,106 @@ module Ctt::Attributes
       state.earlier.keep(node, attribute_key) { node.json[attribute_key]? }
       node.edit_attribute(name, given)
       history.record(node, self, action(value, !single), value.to_json)
+    end
+
+    private def attached_list(attribute : Attribute) : AttachedListError
+      AttachedListError.new(declaration.value.position, name, attribute.collection.hash? ? "hash" : "list")
+    end
+
+    private def listing_attached?(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Bool
+      return false unless state.read_root && attribute.holds_values?
+      return false if node.attachments(attribute.key).try(&.empty?) != false
+
+      !function.nil? || declaration.values.size > 1
+    end
+
+    private def attached(
+      node : Trees::Node,
+      attribute : Attribute,
+      state : Transforming::RunState,
+    ) : Array(Trees::Attachment)?
+      return nil unless state.read_root && attribute.holds_values? && function.nil?
+
+      value = compiled
+      return nil if value.kind.empty? || value.kind.null? || value.auto?
+
+      attachments = node.attachments(attribute.key) || return nil
+      attachments unless attachments.empty?
+    end
+
+    private def fill(
+      node : Trees::Node,
+      attribute : Attribute,
+      attachments : Array(Trees::Attachment),
+      state : Transforming::RunState,
+    ) : Nil
+      context = state.context(self, node)
+      place = declaration.place
+      held = held_pairs(node, attribute, attachments.size)
+      filled = [] of {String, JSON::Any}
+      attachments.each_with_index do |attachment, index|
+        unless place.nil? || place.keeps?(attachment)
+          held.try(&.[index]?).try { |pair| filled << pair }
+          next
+        end
+
+        key = attachment.held_key || attachment.anchor.id.text
+        reading = context.copy_with(node: attachment.anchor, entry: attachment.entry, held: attachment.value, place: nil)
+        pair = attached_value(key, attribute, reading, state)
+        next filled << pair if pair
+
+        return state.requests.unfill(node, attribute.key, (index + 1)..(index + 1))
+      end
+      state.requests.fill_again(node, attribute.key)
+      values = filled.map(&.[1])
+      given = attribute.collection.hash? ? JSON::Any.new(filled.to_h) : JSON::Any.new(values)
+      state.history.start_attribute(node, name)
+      node.edit_attribute(name, given)
+      state.history.record(node, self, Transforming::Action::Edit, given.to_json)
+    end
+
+    private def held_pairs(node : Trees::Node, attribute : Attribute, size : Int32) : Array({String, JSON::Any})?
+      held = node.json[attribute.key]? || return nil
+      pairs = held.as_h?.try(&.to_a) || held.as_a?.try(&.map { |value| {value.to_json, value} }) || return nil
+
+      pairs if pairs.size == size
+    end
+
+    private def attached_value(
+      key : String,
+      attribute : Attribute,
+      context : Functions::Context,
+      state : Transforming::RunState,
+    ) : {String, JSON::Any}?
+      value = compiled
+      result = value.evaluate(context)
+      if failure = result.error
+        state.errors << failure
+
+        return nil
+      end
+
+      given = result.value
+      if result.entry.nil? && given.try { |held| held.as_a? || held.as_h? }
+        state.errors << attached_list(attribute)
+
+        return nil
+      end
+
+      if attribute.collection.hash? && result.entry.nil? && given
+        state.errors << Collections::EntriesExpectedError.new(value.position, name, Attributes::DataType.shown(given))
+
+        return nil
+      end
+
+      pair = result.entry || {key, given || return nil}
+      if mismatch = attribute.mismatch(pair[1], value.position, declaration)
+        state.errors << mismatch
+
+        return nil
+      end
+
+      pair
     end
 
     private def replacing(node : Trees::Node, attribute : Attribute, value : JSON::Any, adds : Bool) : JSON::Any

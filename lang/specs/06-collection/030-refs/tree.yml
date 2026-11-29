@@ -14,8 +14,8 @@ expected:
       toNamed: true
   target:
     built:
-    - {}
-    - {}
+    - linked: []
+    - linked: []
     - linked:
       - {}
       - {}

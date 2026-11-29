@@ -23,7 +23,8 @@ A build runs in stages, and stops after the first one with an error:
 └─────────┬─────────┘
           ▼
 ┌─────────┴─────────┐
-│ 3 load the tree   ├── its files; a path naming no file fails here
+│ 3 load the tree   ├── its files and the trees written in place; a path
+│                   │   naming no file fails here
 └─────────┬─────────┘
           ▼
 ┌─────────┴─────────┐
@@ -54,8 +55,9 @@ main.ctts:5:17: error: method has no attribute 'dangeros'; did you mean 'dangero
   |                 ^
 ```
 
-A source node missing a [required](#required-missing) attribute is followed by
-a hint, the [`cttt inspect`](../docs/inspect.md) command showing it:
+A node missing a [required](#required-missing) attribute is followed by a hint,
+the [`cttt inspect`](../docs/inspect.md) command showing it, by its ref ID, or a
+target node's by its source's:
 
 ```text
 main.ctts:12:5: error: held 'Order/xa0d529' is missing 'path', but the schema requires it [required-missing]
@@ -123,15 +125,14 @@ class { aliases: "Sale", "Purchase"; }
 A call that fails: given too many or too few arguments, or one of a type the
 schema already shows, as the rules compile, as is `append()` or `remove()` on an
 attribute that isn't a list; given a value only the tree shows, such as a
-[hash](collection.md#hash) entry's key that isn't text, none included, as it
-runs. The message names the call and the value.
+[hash](collection.md#hash) entry's key that's missing, as it runs. The message
+names the call and the value.
 
 ```css
 class { codes: keys(attr(name)); }
 class { note: remove("Sale"); }
 class { note: append("Sale"); }
 class { texts: attr(label) "x"; }
-class { texts: attr(rank) "y"; }
 class { copy: attr(id of attr(label)); }
 ```
 
@@ -140,8 +141,7 @@ main.ctts:1:21: error: 'keys()' takes a hash, not a string [call-failed]
 main.ctts:2:15: error: 'remove()' takes items out of a list, and 'note' isn't one [call-failed]
 main.ctts:3:15: error: 'append()' adds items to a list, and 'note' isn't one [call-failed]
 main.ctts:4:16: error: 'attr(label)' gives no key on class 'Order', which has no 'label' [call-failed]
-main.ctts:5:16: error: 'attr(rank)' gives a key, which takes text, not the number 3 [call-failed]
-main.ctts:6:26: error: 'attr()' takes a node after 'of', not a string [call-failed]
+main.ctts:5:26: error: 'attr()' takes a node after 'of', not a string [call-failed]
 ```
 
 Give the function what its [section](function.md) says it takes, here a hash
@@ -153,7 +153,6 @@ class { codes: keys(attr(texts)); }
 class { aliases: remove("Sale"); }
 class { aliases: append("Sale"); }
 class { texts: attr(label, attr(id)) "x"; }
-class { texts: attr(id) "y"; }
 class { copy: attr(id of first(select(> method))); }
 ```
 
@@ -343,27 +342,41 @@ Rename one of them.
 ## `fill-outside-map`
 
 A source or target rule giving existing nodes, a `select()`'s, an `attr()`'s or
-a `content()`'s, to an attribute that owns child nodes, as the rules are
-checked. Rules build child nodes or remove them; only a [map
-rule](target.md#map-rules) fills an attribute with nodes found elsewhere.
+a `content()`'s, to an attribute that owns child nodes, or a target rule's
+`remove(select(...))`, as the rules are checked. Rules build child nodes or
+remove them; only a [map rule](target.md#map-rules) fills an attribute with
+nodes found elsewhere.
+
+So is a target rule giving several values to a list or a hash whose items map
+rules attached, as the rule runs: a target rule fills each attachment, never
+the list or the hash.
 
 ```css
 class#invoice { methods: select(:root class#order > method); }
 class::methods { content: content(); }
+@target { page { sections: remove(select(> section)); } }
+@target { page { sizes: 5, 10; } }   /* sizes: number*, its items attached */
+@target { page { names: remove(select(::id)); } }   /* names: string* */
 ```
 
 ```text
 main.ctts:1:26: error: 'methods' builds its methods; select() gives existing ones [fill-outside-map]
 main.ctts:2:27: error: 'methods' builds its methods; content() gives existing ones [fill-outside-map]
+main.ctts:3:28: error: 'sections' builds its sections; remove() takes out existing ones [fill-outside-map]
+main.ctts:4:25: error: 'sizes' holds what map rules attached; a target rule fills each, not the list [fill-outside-map]
+main.ctts:5:25: error: 'names' fills its values; remove() takes out found ones [fill-outside-map]
 ```
 
-Point at them with a [ref](cross-link.md#references), and drop a rule giving a
-place its own nodes, which changes nothing:
+Point at them with a [ref](cross-link.md#references), drop a rule giving a
+place its own nodes, which changes nothing, or a target removal, and fill each
+attachment:
 
 ```css
 @source schema { class { approvals: ref(method)*; } }
 
 @source { class#invoice { approvals: select(:root class#order > method); } }
+
+@target { page::sizes { content: 5; } }
 ```
 
 ## `generated-id`
@@ -505,7 +518,8 @@ every export:
 
 A tree, in a file or written in place, that isn't valid JSON, at the line and
 column where it stops being valid. A number out of range is a
-[syntax error](#syntax-error) instead, in JSON as in a sheet.
+[syntax error](#syntax-error) instead, in JSON as in a sheet, reported as the
+tree loads, beside the others.
 
 ```json
 { "classes": [{ "id": "Order" },] }
@@ -883,8 +897,11 @@ a target rule fills, pointing at the map rule giving it. An optional node's
 attachment no target rule builds is skipped
 ([Transformation](transformation.md#an-optional-node-type)), no error.
 
-The message names the node, or `cttl` for the tree's top, and what requires the
-attribute, the schema or the rule.
+The message names the node, or `cttl` for the tree's top, a mapped target node
+with no ID of its own by its source's, and what requires the attribute, the
+schema or the rule. A target node's hint names it by its source's
+ref ID, while a loaded one, with no source, goes by its type,
+`cttt inspect target 'page::path' --misses`.
 
 ```css
 @target schema {
@@ -902,10 +919,13 @@ attribute, the schema or the rule.
 
 ```text
 main.ctts:2:10: error: page 'Order' is missing 'path', but the schema requires it [required-missing]
+  hint: cttt inspect target 'Order::path' --id --misses
 main.ctts:3:3: error: cttl is missing 'title', but the schema requires it [required-missing]
+  hint: cttt inspect target ':root::title' --misses
 main.ctts:8:17: error: class 'Order' is missing 'sort-by', but this rule requires it [required-missing]
   hint: cttt inspect source 'Order::sort-by' --id --misses
 main.ctts:11:16: error: cttl is missing a value at 'sizes' 1, but this map rule requires it [required-missing]
+  hint: cttt inspect target ':root::sizes' --misses
 ```
 
 Give it in a rule, `auto` with a default in its schema, or the value itself:
@@ -997,7 +1017,8 @@ property[ui-data[visible]] { note: "visible"; }
 
 A mark, a reference or a relation declared in a target schema, written in place
 or in a file; each belongs to the source tree alone, as a selector on a target
-reads its source.
+reads its source. It's the only error the attribute gets: a hash of refs, or an
+unknown type on it, `"$type": "Nope"`, reports nothing more.
 
 ```css
 @target schema {
@@ -1177,8 +1198,8 @@ Use `:is()`, which matches the source's ancestors:
 
 ## `too-many-nodes`
 
-A to-one ref or relation, a single target attribute a map rule fills, or
-`attr()`'s `of`, given several nodes, at the rule, naming them.
+A to-one ref or relation, a single target attribute a map rule fills,
+`attr()`'s `of`, or `key()`, given several nodes, at the rule, naming them.
 
 ```css
 @source {
@@ -1241,6 +1262,9 @@ A value of a type its attribute doesn't take:
 - a node's block given to an attribute holding data
 - a node type's name, before a block or after a key, not the list's own
 - a node of a type outside the family its attribute names
+- a node of another type given to a ref, where the schema shows the type:
+  `label: first(select(method));` on a property ref
+- a hash entry's key the schema shows isn't text, `texts: attr(rank) "y";`
 - `empty` given to a boolean, an enum, a union or a single ref, which have no
   empty value
 - a hash entry, two texts side by side, given to an attribute that isn't a
@@ -1350,9 +1374,10 @@ class { title: "Order"; }
 A declaration, a selector, a `::x` step or an [`attr()`](function.md#attr)
 naming an attribute the node type its selector names doesn't declare, but for a
 selector or an `attr()` on a shadow attribute, the [parent](tree.md#parent) or a
-generated [ID](tree.md#id); on a target, a selector reads its source, so it
-fails only when no source node type declares the attribute. So does a
-`source-id` or `target-id` that no node type of its tree declares, but `id`.
+generated [ID](tree.md#id); on a target, a selector or an `attr()` reads its
+source, so it fails only when no source node type declares the attribute. So
+does a `source-id` or `target-id` that no node type of its tree declares, but
+`id`.
 
 A rule ending on a place, `::x`, has `content` only.
 
@@ -1375,6 +1400,7 @@ the rule runs, unless the rule is `!optional`.
 @target {
   *::ui-rout > * { path: "orders"; }
   page::note { title: "x"; }
+  page { title: attr(nmae); }
 }
 
 @config { source-id: "nmae"; }
@@ -1388,7 +1414,8 @@ main.ctts:5:12: error: none of the nodes '#order' hits has 'abstrct' [unknown-at
 main.ctts:8:13: error: no source node type has an attribute 'entty'; did you mean 'entity'? [unknown-attribute]
 main.ctts:11:4: error: no node type has an attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
 main.ctts:12:16: error: '::note' has no attribute 'title', only 'content' [unknown-attribute]
-main.ctts:16:22: error: no source node type has an attribute 'nmae'; did you mean 'name'? [unknown-attribute]
+main.ctts:13:22: error: no source node type has an attribute 'nmae'; did you mean 'name'? [unknown-attribute]
+main.ctts:17:22: error: no source node type has an attribute 'nmae'; did you mean 'name'? [unknown-attribute]
 ```
 
 Correct the spelling, or declare the attribute in the node type's
@@ -1407,6 +1434,7 @@ Correct the spelling, or declare the attribute in the node type's
 @target {
   *::ui-route > * { path: "orders"; }
   page::note { content: "x"; }
+  page { title: attr(name); }
 }
 
 @config { source-id: "name"; }
@@ -1476,7 +1504,9 @@ a tier or a level in [`@layer`](layer.md):
 ## `unquoted-text`
 
 Text without quotes, in an attribute selector or as a value, alone or in a list:
-text is always quoted.
+text is always quoted. It comes as the sheets are read where only a literal
+goes, an `@config` custom attribute, and as the rules compile where a name
+parses, a setting.
 
 ```css
 method[id^=get] { dangerous: auto; }
@@ -1532,10 +1562,12 @@ Make `out-dir` writable, or set it elsewhere ([Config](config.md)).
 ## `wrong-node-type`
 
 A ref or a relation given a node of another type, or of a type outside the
-family it names, by a rule or a tree.
+family it names, by a tree, or by a rule as it runs, where the schema can't tell
+the type before: a `select()` naming no type, a family, a parent of several
+types. Where it can, it's a [type mismatch](#type-mismatch) as the rules compile.
 
 ```css
-class { label: first(select(method)); }
+class { label: first(select(#cancel)); }
 ```
 
 ```text

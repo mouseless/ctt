@@ -8,3 +8,8 @@
   - nodes:
     - node: Unchanged
       names: []
+- command: cttt inspect target 'outer'
+  expected:
+  - nodes:
+    - node: Unchanged
+      names: []

@@ -25,7 +25,7 @@
 // entity's remote data through it
 
 @map !theme {
-  // waits for: target rules, :is()
+  // waits for: components.ctts, :is()
   // *:method[type#entity] !override {
   //   inputs: remove(select(> parameter:is(#dynamic, #guid, #timeonly, #date-time, #throw-error, #use-transaction)));
   // }

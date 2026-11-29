@@ -1,0 +1,35 @@
+expected:
+- code: required-missing
+  file: main.ctts
+  line: 33
+  message: "outer 'Parent' is missing a value at 'sizes' 1, but this map rule requires it"
+- code: required-missing
+  file: main.ctts
+  line: 34
+  message: "outer 'Parent' is missing a value at 'names' 1, but this map rule requires it"
+- code: required-missing
+  file: main.ctts
+  line: 35
+  message: "outer 'Parent' is missing a value at 'ids' 1, but this map rule requires it"
+- code: type-mismatch
+  file: main.ctts
+  line: 40
+  column: 18
+  message: "'title' takes a string, not a child"
+- code: call-failed
+  file: main.ctts
+  line: 41
+  column: 19
+  message: "'attr(flag)' gives a key, which takes text, not the boolean true"
+- code: type-mismatch
+  file: main.ctts
+  line: 43
+  message: "'sizes' takes a number, not a string"
+- code: fill-outside-map
+  file: main.ctts
+  line: 44
+  message: "'names' holds what map rules attached; a target rule fills each, not the list"
+- code: fill-outside-map
+  file: main.ctts
+  line: 45
+  message: "'names' holds what map rules attached; a target rule fills each, not the list"

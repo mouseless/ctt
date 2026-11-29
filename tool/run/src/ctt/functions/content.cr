@@ -2,7 +2,8 @@ module Ctt::Functions
   struct Content
     def evaluate(call : Declarations::Value, context : Context) : Result
       context.entry.try { |entry| return Result.new(entry[1], entry: entry) }
-      place = context.place || return Result.new(nodes: [context.node])
+      context.held.try { |held| return Result.new(held) }
+      place = context.place || return context.sourceless ? Result.new : Result.new(nodes: [context.node])
       node = context.node
       attribute = node.node_type.attribute_named(place)
       return Result.new(nodes: node.related(place)) unless attribute && attribute.holds_values?

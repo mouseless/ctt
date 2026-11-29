@@ -11,7 +11,7 @@
           expected: "expected ID to be #loaded but it has no source"
         - standing: true
           action: add
-          result: applied
+          result: unchanged
     - node: xc60598995444a2cf
       attachment:
         node: Built

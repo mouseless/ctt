@@ -15,6 +15,13 @@
   child { id: string; }
 }
 
+@target schema {
+  pages: page*;
+
+  page { items: item*; }
+  item;
+}
+
 @source tree {
   "parents": [
     { "id": "P", "children": [{ "id": "C" }] }
@@ -24,4 +31,13 @@
 @source {
   parent { --namespace: "Orders"; }
   :root { --site: "S"; }
+}
+
+@map {
+  :root { pages: select(parent); }
+  page { items: select(> child); }
+}
+
+@target {
+  page { --page-name: "Pages"; }
 }

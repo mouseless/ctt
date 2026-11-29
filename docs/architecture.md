@@ -205,12 +205,18 @@ A selector's simple selectors get their matching here, and can also say why a
 node doesn't match, so a miss is explained by the code that matches. What a
 selector's end reaches, nodes, an attribute's values or a hash's entries, is
 found from where the call stands, stepping from the left, so `>` reads only
-children and never the subtree.
+children and never the subtree. One search serves a rule's candidates, a call's
+`select()` and an inspection's nodes alike.
 
 The source's steps run in order, each over all its hits. The target is walked
 depth first, node by node: entering a node, its build steps run, then its
 required children are built on the source its map rules gave, then each child's
 subtree, then the node's configure steps.
+
+A block renewing a child stamps it with its step's place in the run order, and
+the walk skips, on that child and below it, every target rule placed before it.
+So a later tier's renewal drops what an earlier tier's rules give the child, as
+on the source, though those rules reach the child after its parent.
 
 One automaton matches every target selector top-down on that walk. A node's
 state holds the selector prefixes matching at it and those open below it, built
@@ -244,19 +250,26 @@ back into an object keyed by ID. Its generated IDs are worked out again from
 the nodes' places in it, not taken from the run, so an export reads back the
 same after a removal shifted a node.
 
+A question is what `cttt inspect` asks: a rule kind, a selector and its flags,
+`--id` and `--misses`. An inspection answers one on a result: it finds the nodes
+the question names, by selector, ref ID or a rule's location, and hands them to
+an explainer. The result keeps only the trees, the history, the replay and the
+checks.
+
 Inspect's answers keep data and text apart: an explainer answers as records,
 which one class renders as text and another as JSON, so both carry the same
 data. Diagnostics get their text here too, and a hint its wording: below this
-stage a hint is data, never a command.
+stage a hint is data, a question, never a command.
 
 For misses, a replay runs the program again on a copy of the tree from before
-the run, and records how each rule found only the nodes asked about. So a miss
-judges a rule as it ran, without recording every rule on every node, which ran
-out of memory at 10,000 rules on 11,000 nodes.
+the run, and snapshots, as each rule runs, why it missed only the nodes asked
+about. So a miss judges a rule as it ran, without recording every rule on every
+node, which ran out of memory at 10,000 rules on 11,000 nodes.
 
-Map misses need no replay: a map rule's selector reads the source, which is
-final before the target pass starts, so the finished tree judges it as it ran.
-Each traced rule keeps its kind, so an answer weighs only the rules of its own.
+Map and target misses need no replay: their selectors read the source, which is
+final before the target pass starts, and the target node's path, fixed once it's
+built, so the finished tree judges them as they ran. Each traced rule keeps its
+kind, so an answer weighs only the rules of its own.
 
 A hash's entry has no node: a selector ending on a key names the entry's node,
 its hash and its key, and the answer reads the entry's history out of the

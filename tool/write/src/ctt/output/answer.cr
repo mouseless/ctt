@@ -11,14 +11,15 @@ module Ctt::Output
     edited : Bool = false,
     declared : Bool = true,
     inherited_from : Trees::Node? = nil,
-    from_config : Bool = false
+    from_config : Bool = false,
+    unattached : Bool = false
 
   record NodeAnswer, node : Trees::Node, names : Array(NameAnswer), explained : Bool = false
 
   record Unreached, node_type : String? = nil, attribute : String? = nil
 
   record Answer,
-    question : Question,
+    question : Diagnostics::Question,
     nodes : Array(NodeAnswer),
     hint : Diagnostics::NextStep? = nil,
     stopped : Int32? = nil,

@@ -2,8 +2,8 @@
 
 Sheets in the language of the pages in [lang/](../README.md). The first two run
 today, on one source tree: what's built, then the full sheet, its unbuilt parts
-commented out, each under a `// waits for:` line. The rest waits for target
-rules and relations.
+commented out, each under a `// waits for:` line. The rest waits for a node
+type given to a `node` and relations.
 
 The sheets and trees below are this page's own: the project in this folder,
 with its own `main.ctts` and `source.json`, is a separate one.
@@ -148,7 +148,7 @@ The same idea as a whole sheet, a page per entity in the target:
   type.entity method#delete { dangerous: auto; }
 }
 
-// waits for: target rules, :not()
+// waits for: a node type given to a `node`, :not()
 // @map {
 //   /* a page per entity */
 //   :root { pages: select(type.entity); }
@@ -157,7 +157,7 @@ The same idea as a whole sheet, a page per entity in the target:
 //   query-page table { columns: select(property:not(.hidden)); }
 // }
 
-// waits for: target rules, functions
+// waits for: a node type given to a `node`, the text functions
 // @target {
 //   /* every page is a query page */
 //   page { component: query-page; }
@@ -171,8 +171,7 @@ The same idea as a whole sheet, a page per entity in the target:
 
 @export source tree "source.json";
 
-// waits for: the target's export
-// @export target tree "pages.json";
+@export target tree "pages.json";
 ```
 
 Today it hides `Id` alone, as `.entity` waits for `:has()`, so no `Delete` is

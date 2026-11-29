@@ -1,9 +1,13 @@
 expected:
 - code: id-edited
   file: main.ctts
-  line: 6
+  line: 7
   message: "'id' is the node's ID and can't be given"
 - code: unknown-attribute
   file: main.ctts
-  line: 8
+  line: 9
   message: "unnamed has no attribute 'id'"
+- code: id-edited
+  file: main.ctts
+  line: 13
+  message: "'id' is the node's ID and can't be given"

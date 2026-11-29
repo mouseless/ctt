@@ -1,5 +1,7 @@
 /* CASE: Renewing a child node drops what it holds; configure values come after. */
 
+@require "../../layers";
+
 @source schema {
   parents: parent*;
 
@@ -18,6 +20,23 @@
   leaf { path: string?; }
 }
 
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    inner: inner?;
+  }
+
+  inner {
+    path: string?;
+    note: string?;
+    core: core?;
+  }
+
+  core { path: string?; }
+}
+
 @source tree {
   "parents": [
     { "id": "Built" },
@@ -31,4 +50,20 @@
 
   parent#loaded child { marked: auto; note: "kept"; }   /* on the tree's node */
   parent#loaded { child: { path: "renewed"; } }         /* renews it: the tree's path and the mark go */
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+}
+
+@target {   /* what the source tree holds, a tier before the rules below */
+  outer#loaded { inner: { path: "tree"; } }
+}
+
+@target !derived {
+  outer#built { inner: { core: auto; note: "kept"; } }   /* a child node, a configured note */
+  outer#built { inner: { path: "second"; } }             /* renews it: the core goes, the note comes after */
+
+  outer#loaded inner { note: "kept"; }               /* on the earlier tier's node */
+  outer#loaded { inner: { path: "renewed"; } }       /* renews it: the earlier tier's path goes */
 }

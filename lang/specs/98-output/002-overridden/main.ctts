@@ -14,7 +14,7 @@
 @target schema {
   main: page?;
 
-  page;
+  page { rank: number?; }
 }
 
 @source tree {
@@ -38,4 +38,9 @@
 
 @target {
   :root { main: auto; }
+
+  /* derived pages rank second */
+  page#derived !derived { rank: 2; }
+
+  page { rank: 1; }
 }

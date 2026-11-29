@@ -7,3 +7,10 @@ expected:
       required: value
       asked: later
       children: []
+  target:
+    outers: []
+    built:
+    - optional: value
+      required: value
+      asked: later
+      inners: []

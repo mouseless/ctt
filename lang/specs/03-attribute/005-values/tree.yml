@@ -19,3 +19,18 @@ expected:
     - id: Escaped
       text: "a\nb é 😀 \"q\""
       children: []
+  target:
+    outers: []
+    built:
+    - number: -1.5
+      integer: 2.0
+      boolean: true
+      inners: []
+    - integer: 3.0
+      inners: []
+    - text: '} // { /* " ;'
+      inners: []
+    - text: http://x /* y */ }
+      inners: []
+    - text: "a\nb é 😀 \"q\""
+      inners: []

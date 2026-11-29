@@ -3,6 +3,7 @@
 /* NOTE: no map twin on purpose; a map rule's empty and none are 11-target's. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
@@ -14,6 +15,20 @@
   }
 
   child { note: string*; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    aliases: string*;
+    codes: number*;
+    note: string?;
+    rank: number?;
+    count: integer?;
+  }
+
+  inner { note: string*; }
 }
 
 @source tree {
@@ -36,6 +51,28 @@
   parent { codes: auto; }
 
   parent {   /* any other type's empty value */
+    note: empty;
+    rank: empty;
+    count: empty;
+  }
+
+  * { note: empty; }   /* each node's by its type: "" and [] */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+  outer { inners: select(> child); }
+}
+
+@target {
+  outer { aliases: "Tree"; codes: 1; }   /* what the source tree holds, as a built outer starts empty */
+
+  outer { aliases: empty; }   /* empties the list */
+
+  outer { codes: none; }   /* removes the list; auto gives it back empty */
+  outer { codes: auto; }
+
+  outer {   /* any other type's empty value */
     note: empty;
     rank: empty;
     count: empty;

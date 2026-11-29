@@ -1,11 +1,9 @@
 # Unbuilt
 
 What isn't built yet; `cttt help language` has what is. Each part fails with
-`not-supported`, but `@export target` warns and is skipped, unchecked past its
-first unbuilt part, and of target rules only values and `auto` run, `attr()` and
-`select()` reading only what the target declares. Don't plan a sheet that must
-run today around any of it. No sample below, fenced as `cttl unbuilt`, runs
-today. A task needing an unbuilt part still writes it, commented out under a `//
+`not-supported`, unchecked past its first unbuilt part. Don't plan a sheet that
+must run today around any of it. No sample below, fenced as `cttl unbuilt`,
+runs today. A task needing an unbuilt part still writes it, commented out under a `//
 waits for: ...` line, as `cttt help examples` does; what's built stays live.
 
 ## Names and schema
@@ -26,13 +24,14 @@ waits for: ...` line, as `cttt help examples` does; what's built stays live.
 - `:is()`, `:not()`, `:has()`, `:scope`, `~`.
 - `:first-child`, `:last-child`, `:only-child`, `:nth-child()`.
 - Relations, `class..label`, `:rel(label)`; positions, `class::keys()`.
-- On targets: `:target-is()`, `:target-not()`, `:source-type()`, and `:method`,
-  testing the source: `button:method.dangerous`.
+- On targets: `:target-is()` and `:target-not()`.
 
 ## Declarations and functions
 
-- `@error "text";`, `!default`, `content:` on the target, JSON values.
-- `content()` on the target; `attr()` on a relation gives the far node, as on a
+- `@error "text";`, `!default`, JSON values; on the target, `content:` giving
+  a type to an attribute typed `node` or a family, `content: query-page;` on
+  `component: node;`, where a concrete type, `button*`, runs.
+- `attr()` on a relation gives the far node, as on a
   ref; a custom attribute's JSON value, `--data: [1, 2];`, and `!default` on
   one.
 - Text: `kebab()`, `snake()`, `camel()`, `pascal()`, `constant()`, `title()`,
@@ -46,9 +45,9 @@ waits for: ...` line, as `cttt help examples` does; what's built stays live.
 
 ## Targets
 
-Target rules giving a node type, `content` and `::x` ending a selector; their
-exports, and custom attributes passing down the target. Map rules run, as `cttt
-help language` has them.
+Target rules giving a node type to a `node` or a family. Map rules, the rest
+of target rules and the target's export by path run, as `cttt help target`
+has them.
 
 ```cttl unbuilt
 @import target schema "./target.schema.json";
@@ -66,3 +65,8 @@ help language` has them.
 
 @export target tree "pages.json";
 ```
+
+## Exports
+
+A schema's export, `@export source schema "x.json";`, and a tree's export
+rules, `@export target tree { page { file: "x.json"; } }`, on either tree.

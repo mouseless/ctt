@@ -2,9 +2,9 @@
 
 > [!WARNING]
 >
-> Not built yet: `attr()` on a relation, `content()` on the target, `item()`,
-> `move()`, the text functions, `concat()`, `distinct()`, `insert()`, `join()`,
-> `nth()`, `sort()` and `without()`.
+> Not built yet: `attr()` on a relation, `item()`, `move()`, the text
+> functions, `concat()`, `distinct()`, `insert()`, `join()`, `nth()`, `sort()`
+> and `without()`.
 
 A [value](declaration.md#values) can call a function. Functions are the
 language's own, and sheets never define them.
@@ -104,7 +104,8 @@ select(> method::id)                             /* each method's ID */
 
 On a target node, `attr()` reads its [source](tree.md#target-tree):
 `attr(x)` is short for `attr(x of content())` on either side,
-[`content()`](#content) giving what the rule reads from.
+[`content()`](#content) giving what the rule reads from. A node with no source,
+loaded or built with nothing attached, gives nothing to either.
 
 `attr(x)` reads the attribute named `x`, so `attr(id)` is the ID only while
 [`source-id`](tree.md#id) is `id`, as by default: under `source-id: "name"`
@@ -188,6 +189,8 @@ hash's, and `key(node)` a node's [ID](tree.md#id), whatever attribute
 row { text: key(content()); }                          /* its ID, even under source-id: "name" */
 ```
 
+Given several nodes, it [fails](errors.md#too-many-nodes), as it gives one key.
+
 ### `move()`
 
 ```text
@@ -250,10 +253,14 @@ in its attribute's phase, the build for a list of marks.
 Its values take the list's item type, or it's a
 [type mismatch](errors.md#type-mismatch), so a `select()` naming a type gives
 the list's nodes. One naming no type takes out only the list's items among its
-nodes, and one ending on `::x` or an entry takes out its values.
+nodes, and one ending on `::x` or an entry takes out its values. A child node
+it takes out leaves the tree, and every ref pointing at it goes with it.
 
 A source or a map rule takes `remove(select(...))`, its list and `select()`'s
-nodes both the source's; a target rule never does.
+nodes both the source's; a target rule never does, a
+[build error](errors.md#fill-outside-map) as the rules are checked. A target
+rule's `remove("text")` takes values out of a list it gave its items, and fails
+as giving it values does where map rules attached them.
 
 Only strings, numbers, names, `select()` and `var()` go in it; `auto`, `none`,
 `empty` and any other call stand alone, a

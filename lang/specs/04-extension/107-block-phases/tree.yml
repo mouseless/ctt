@@ -8,3 +8,10 @@ expected:
         path: x
       tags:
       - id: p
+  target:
+    outers:
+    - text: late
+      inner:
+        path: x
+      tags:
+      - id: late

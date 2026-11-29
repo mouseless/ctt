@@ -1,6 +1,11 @@
 expected:
-  code: id-edited
+- code: id-edited
   file: main.ctts
-  line: 14
+  line: 21
+  severity: error
+  message: "'name' is the node's ID and can't be given"
+- code: id-edited
+  file: main.ctts
+  line: 25
   severity: error
   message: "'name' is the node's ID and can't be given"

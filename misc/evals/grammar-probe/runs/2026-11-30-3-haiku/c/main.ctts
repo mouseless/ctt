@@ -1,0 +1,54 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@layer {
+  tier { theme { index: after(main); } }
+  tier { danger { index: after(theme); } }
+}
+
+@source schema {
+  method { dangerous: mark?; }
+}
+
+@source {
+  /* cancelling an order can't be undone */
+  type#order method#cancel { dangerous: auto; }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page {
+    title: page-title;
+  }
+  page-title {
+    actions: button*;
+  }
+  button {
+    label: string;
+    variant: string?;
+  }
+}
+
+@map {
+  /* a query page per type */
+  :root { pages: select(type); }
+
+  /* the title's actions: the updaters, labelled by name */
+  // waits for: :has(), the text functions, a method's parameters as a selector
+  // query-page > page-title { actions: select(> method[parameter]); }
+  page-title { actions: select(> method); }
+  // waits for: a map remove() that takes out an attachment; the Delete methods stay
+  // page-title { actions: remove(select(method#delete)); }
+}
+
+@target {
+  /* each updater is a button, labelled by its name; primary by default */
+  page-title::actions !theme { content: button { label: attr(name); variant: "primary"; } }
+
+  /* dangerous updaters are red, over the theme */
+  page-title::actions(:method.dangerous) !danger { content: button { label: attr(name); variant: "danger"; } }
+}

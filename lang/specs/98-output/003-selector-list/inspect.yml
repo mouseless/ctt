@@ -20,7 +20,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 31
+            line: 34
             column: 3
             order: M±B+0010
             selectors: ["parent#second"]
@@ -32,7 +32,7 @@
           paths: [1]
           rule:
             file: main.ctts
-            line: 29
+            line: 32
             column: 3
             order: M±B+0000
             selectors: ["parent#first", "parent#second"]
@@ -61,7 +61,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 31
+            line: 34
             column: 3
             order: M±B+0010
             selectors: ["parent#second"]
@@ -73,7 +73,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 33
+            line: 36
             column: 3
             order: M±B+0000
             selectors: ["parent#third"]
@@ -85,7 +85,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 29
+            line: 32
             column: 3
             order: M±B+0000
             selectors: ["parent#first", "parent#second"]
@@ -97,7 +97,7 @@
           paths: [1]
           rule:
             file: main.ctts
-            line: 29
+            line: 32
             column: 3
             order: M±B+0000
             selectors: ["parent#first", "parent#second"]
@@ -133,7 +133,7 @@
             node: First
           rule:
             file: main.ctts
-            line: 40
+            line: 43
             column: 3
             order: M±B+0000
             selectors: ["page#first", "page#second"]
@@ -164,7 +164,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 40
+            line: 43
             column: 3
             order: M±B+0000
             selectors: ["page#first", "page#second"]
@@ -176,9 +176,84 @@
           paths: [1]
           rule:
             file: main.ctts
-            line: 40
+            line: 43
             column: 3
             order: M±B+0000
             selectors: ["page#first", "page#second"]
             reason: both pages show the first parent
     hint: null
+- command: cttt inspect target 'page#third::title' --misses
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: "page#third::title"
+    id: false
+    misses: true
+    nodes:
+    - node: xfc762d7629dfefc8
+      type: page
+      attachment:
+        node: Third
+      names:
+      - name: title
+        has: true
+        declared: true
+        rules: 2
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: Third
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 50
+            column: 3
+            order: M~B+0000
+            selectors: ["page#third"]
+            reason: null
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected ID to be #first but it is #third"
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 48
+            column: 3
+            order: M~B+0000
+            selectors: ["page#first", "page#second"]
+            reason: first and second are titled
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected ID to be #second but it is #third"
+          paths: [1]
+          rule:
+            file: main.ctts
+            line: 48
+            column: 3
+            order: M~B+0000
+            selectors: ["page#first", "page#second"]
+            reason: first and second are titled
+    hint: null
+- command: cttt inspect target 'page#third::columns' --misses
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: "page#third::columns"
+    id: false
+    misses: true
+    nodes:
+    - node: xfc762d7629dfefc8
+      type: page
+      attachment:
+        node: Third
+      names:
+      - name: columns
+        has: false
+        declared: true
+        rules: 0
+        unattached: true
+        history: []
+    hint: cttt inspect map 'page#third::columns' --misses

@@ -35,7 +35,8 @@ diagnostics:
   hint: cttt inspect source 'Customer/x9e2ad5::path' --id --misses
 ```
 
-A key holding its default, `null`, empty, `false`, is left out.
+In an answer, a key holding its default, `null`, empty, `false`, is left out;
+an export writes the tree whole, an empty list as `[]`.
 
 - `files`: written, or with `dry: true` that would be.
 - `diagnostics`: every error and warning found, by its `code`; `hint` is a next

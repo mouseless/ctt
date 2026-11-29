@@ -12,7 +12,7 @@ module Ctt::Output
     end
 
     def inspect(
-      question : Question, nodes : Array(Trees::Node), pseudo : String?,
+      question : Diagnostics::Question, nodes : Array(Trees::Node), pseudo : String?,
       limit : Int32 = LIMIT,
       entries : Array(Trees::Attachment) = [] of Trees::Attachment,
       misses_on : Array(Trees::Node)? = nil,
@@ -20,7 +20,7 @@ module Ctt::Output
       asked = pseudo
       answers, stopped = limited(nodes, limit) do |node|
         misses = question.misses && (misses_on.nil? || misses_on.includes?(node))
-        hits = @history.entries(node).group_by(&.subject).select { |name, _| asked?(name, asked) }
+        hits = own_entries(node).group_by(&.subject).select { |name, _| asked?(name, asked) }
         names = hits.keys | (asked ? [asked] : [] of String)
         names |= missed_names(node, asked) if misses
         found = names.map { |name| answer(node, name, hits[name]? || [] of Transforming::HistoryLine, misses) }
@@ -38,7 +38,7 @@ module Ctt::Output
     end
 
     def inspect_map(
-      question : Question, nodes : Array(Trees::Node), pseudo : String?,
+      question : Diagnostics::Question, nodes : Array(Trees::Node), pseudo : String?,
       limit : Int32 = LIMIT,
       misses_on : Array(Trees::Node)? = nil,
     ) : Answer
@@ -54,6 +54,29 @@ module Ctt::Output
       end
 
       stopped ? Answer.new(question, answers, stopped: limit) : Answer.new(question, answers)
+    end
+
+    private def loaded?(node : Trees::Node) : Bool
+      !@kind.target? || node.attachment.nil?
+    end
+
+    private def unattached?(node : Trees::Node, attribute : Attributes::Attribute) : Bool
+      return false unless @kind.target? && attribute.attribute_type.node_type?
+      return false if attribute.collection.single?
+
+      node.attachments(attribute.key).try(&.empty?) != false
+    end
+
+    private def untouched?(node : Trees::Node, name : String) : Bool
+      !@kind.target? || @history.entries(node).none? { |entry| entry.subject == name }
+    end
+
+    private def own_entries(node : Trees::Node) : Array(Transforming::HistoryLine)
+      entries = @history.entries(node)
+      return entries unless @kind.target?
+
+      own = traced_rules.map(&.rule.position).to_set
+      entries.select { |entry| entry.rule.nil? || own.includes?(entry.rule.not_nil!.position) }
     end
 
     private def attached(node : Trees::Node) : Array(Transforming::HistoryLine)
@@ -95,7 +118,7 @@ module Ctt::Output
       node = entry.anchor
       attribute_key = entry.attribute.not_nil!
       key = entry.key.not_nil!
-      touched = @history.entries(node).select do |traced|
+      touched = own_entries(node).select do |traced|
         traced.subject.naming.same?(attribute_key)
       end
 
@@ -143,7 +166,7 @@ module Ctt::Output
     end
 
     def inspect_rule(
-      question : Question, traced : Transforming::HistoryRule, nodes : Array(Trees::Node),
+      question : Diagnostics::Question, traced : Transforming::HistoryRule, nodes : Array(Trees::Node),
       limit : Int32 = LIMIT,
       misses_on : Array(Trees::Node)? = nil,
     ) : Answer
@@ -210,7 +233,7 @@ module Ctt::Output
       traced : Transforming::HistoryRule,
       explained : Bool,
     ) : NameAnswer
-      entries = @history.entries(node).select { |entry| entry.subject.naming.same?(name) }
+      entries = own_entries(node).select { |entry| entry.subject.naming.same?(name) }
       found = @kind.map? ? map_answer(node, name, entries.select { |entry| entry.mapped || entry.attached }, false) : answer(node, name, entries, false)
       found = found.copy_with(lines: [] of Line) unless entries.any? { |entry| entry.rule == traced.rule }
       return found unless explained
@@ -256,14 +279,20 @@ module Ctt::Output
       end
 
       values = !attribute.collection.single? && !attribute.attribute_type.node_type?
-      entries = [Transforming::History.init(name, node.attribute_value(name))].compact if entries.empty?
+      entries = [Transforming::History.init(name, node.attribute_value(name))].compact if entries.empty? && loaded?(node) && untouched?(node, name)
       lines = history_lines(entries, !attribute.collection.single?, values)
       edited = attribute.attribute_type.data_type? || attribute.attribute_type.ref?
-      return NameAnswer.new(name, has?(node, name), nil, lines, edited) unless misses
+      unless misses
+        rules = 0 if lines.empty? && (!untouched?(node, name) || unattached?(node, attribute))
+
+        return NameAnswer.new(name, has?(node, name), rules, lines, edited)
+      end
 
       rules, missed = misses_of(node, name)
+      lines = merged(lines, missed)
+      unattached = lines.empty? && unattached?(node, attribute)
 
-      NameAnswer.new(name, has?(node, name), rules, merged(lines, missed), edited)
+      NameAnswer.new(name, has?(node, name), rules, lines, edited, unattached: unattached)
     end
 
     private def merged(lines : Array(Line), missed : Array(Line)) : Array(Line)

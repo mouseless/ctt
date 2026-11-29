@@ -1,0 +1,55 @@
+expected:
+- code: unknown-attribute
+  file: main.ctts
+  line: 18
+  column: 23
+  message: "no source node type has an attribute 'nmae'"
+- code: type-mismatch
+  file: main.ctts
+  line: 19
+  column: 25
+  message: "'title' takes a string, not a child"
+- code: fill-outside-map
+  file: main.ctts
+  line: 21
+  message: "'inners' builds its inners; select() gives existing ones"
+- code: fill-outside-map
+  file: main.ctts
+  line: 22
+  message: "'inners' builds its inners; attr() gives existing ones"
+- code: fill-outside-map
+  file: main.ctts
+  line: 23
+  message: "'inners' builds its inners; content() gives existing ones"
+- code: fill-outside-map
+  file: main.ctts
+  line: 24
+  message: "'inners' builds its inners; remove() takes out existing ones"
+- code: generated-id
+  file: main.ctts
+  line: 26
+  message: "spot declares no ID, so it can't take the key 'key'"
+- code: type-mismatch
+  file: main.ctts
+  line: 27
+  message: "'sizes' takes a number, not a string"
+- code: fill-outside-map
+  file: main.ctts
+  line: 29
+  message: "'names' fills its values; remove() takes out found ones"
+- code: unknown-name
+  file: main.ctts
+  line: 30
+  message: "unknown node type 'nope'; the schema's node types are parent and child"
+- code: type-mismatch
+  file: main.ctts
+  line: 31
+  message: "'title' takes a string, not a parent"
+- code: type-mismatch
+  file: main.ctts
+  line: 32
+  message: "'inners' takes an inner, not a string"
+- code: unknown-attribute
+  file: main.ctts
+  line: 33
+  message: "child has no attribute 'flag'"

@@ -1,9 +1,21 @@
 /* CASE: A rule gives text, numbers, booleans and none. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
+    text: string?;
+    number: number?;
+    integer: integer?;
+    boolean: boolean?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
     text: string?;
     number: number?;
     integer: integer?;
@@ -35,4 +47,29 @@
 
   parent#given { text: "http://x /* y */ }"; }                 /* text, never a comment or the block's end */
   parent#escaped { text: "a\nb \u00e9 \ud83d\ude00 \"q\""; }   /* escapes as JSON's, a pair of them for one character too */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  /* what the source tree holds, as a built outer starts empty */
+  outer#edited { text: "value"; }
+  outer#cleared { number: 2; integer: 3.0; }
+  outer#in-place { text: "} // { /* \" ;"; }
+
+  outer#edited {   /* none clears, and a number may be negative */
+    text: none;
+    number: -1.5;
+    integer: 2.0;   /* no fraction, so an integer, as JSON Schema reads it */
+    boolean: true;
+  }
+
+  outer#cleared {
+    number: none;
+  }
+
+  outer#given { text: "http://x /* y */ }"; }                 /* text, never a comment or the block's end */
+  outer#escaped { text: "a\nb \u00e9 \ud83d\ude00 \"q\""; }   /* escapes as JSON's, a pair of them for one character too */
 }

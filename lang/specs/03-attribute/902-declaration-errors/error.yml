@@ -8,9 +8,6 @@ expected:
 - code: unknown-attribute
   line: 22
   message: "parent has no attribute 'holder'"
-- code: unknown-attribute
-  line: 22
-  message: "parent has no attribute 'holder'"
 - code: type-mismatch
   line: 25
   message: "'flag' takes a boolean, not a string"

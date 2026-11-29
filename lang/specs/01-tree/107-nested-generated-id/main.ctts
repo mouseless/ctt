@@ -56,3 +56,9 @@
     flag-by: select(:root > parent);
   }
 }
+
+@target {
+  core#x8831a8 {   /* the source's generated ID, under two generated owners */
+    flag: true;
+  }
+}

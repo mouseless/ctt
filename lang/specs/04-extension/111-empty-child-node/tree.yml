@@ -14,3 +14,11 @@ expected:
       child: {}
     - id: TypeRenewed
       child: {}
+  target:
+    outers:
+    - inner: {}
+    - inner: {}
+    - inner: {}
+    - inner: {}
+    - inner: {}
+    - inner: {}

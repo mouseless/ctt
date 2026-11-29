@@ -2,7 +2,8 @@ module Ctt::Functions
   record Checking,
     node_type : Schemas::NodeType?,
     selectors : Selectors::SelectorChecker,
-    place : Syntax::ContentPlace? = nil do
+    place : Syntax::ContentPlace? = nil,
+    read_tree : Trees::TreeName? = nil do
     def schema : Schemas::Schema
       selectors.schema
     end

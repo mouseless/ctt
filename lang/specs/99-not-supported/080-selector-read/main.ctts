@@ -15,8 +15,6 @@
   parent[flag=(true)] { flag: true; }
   parent:not(#a) { flag: true; }
   parent:has(child) { flag: true; }
-  parent::children(:first-child) { flag: true; }
-  parent:source-type(parent) { flag: true; }
   parent:target-is(page) { flag: true; }
   parent:target-not(page) { flag: true; }
 }

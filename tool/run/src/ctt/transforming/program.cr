@@ -1,5 +1,14 @@
 module Ctt::Transforming
   class Program
+    private record Walk,
+      automaton : Automaton,
+      building : Array({Declarations::Step, Int32}),
+      implied : Array({Declarations::Step, Int32}),
+      configuring : Array({Declarations::Step, Int32}),
+      state : RunState,
+      hits : Array(Array(Trees::Node)),
+      renewable : Set(Position)
+
     def run(
       trees : Trees::TreeContainer,
       traced : Bool = false,
@@ -59,9 +68,12 @@ module Ctt::Transforming
       end
       ranked = steps.each_with_index.to_a
       building, configuring = ranked.partition { |step, _| !step.phase.try(&.configure?) }
+      positions = target_rule_positions
+      implied, building = building.partition { |step, _| !read_root.nil? && implied?(step, positions) }
       hits = Array.new(steps.size) { [] of Trees::Node }
       automaton = Automaton.new(steps.map(&.rule))
-      tree.root_node.try { |root| visit(root, nil, automaton, building, configuring, state, hits) }
+      walk = Walk.new(automaton, building, implied, configuring, state, hits, positions)
+      tree.root_node.try { |root| visit(root, nil, walk, -1) }
       steps.each_with_index do |step, rank|
         reached = entries_reached(step, hits[rank])
         rules_hit.record(step, reached, tree.name)
@@ -73,22 +85,24 @@ module Ctt::Transforming
       state.errors
     end
 
-    private def visit(
-      node : Trees::Node,
-      parent : Automaton::State?,
-      automaton : Automaton,
-      building : Array({Declarations::Step, Int32}),
-      configuring : Array({Declarations::Step, Int32}),
-      state : RunState,
-      hits : Array(Array(Trees::Node)),
-    ) : Nil
-      entered = automaton.enter(node, parent)
-      run_on(node, entered, automaton, building, state, hits)
-      build_required(node, state)
+    private def visit(node : Trees::Node, parent : Automaton::State?, walk : Walk, renewed_at : Int32) : Nil
+      entered = walk.automaton.enter(node, parent)
+      floor = {renewed_at, node.built_rank}.max
+      run_on(node, entered, walk, walk.building, floor)
+      run_on(node, entered, walk, walk.implied, floor)
+      build_required(node, walk.state)
       node.children.dup.each do |child|
-        visit(child, entered, automaton, building, configuring, state, hits) unless child.removed?
+        visit(child, entered, walk, floor) unless child.removed?
       end
-      run_on(node, entered, automaton, configuring, state, hits)
+      run_on(node, entered, walk, walk.configuring, floor)
+    end
+
+    private def implied?(step : Declarations::Step, positions : Set(Position)) : Bool
+      step.is_a?(Extensions::ChildNodeStep) && !positions.includes?(step.rule.position)
+    end
+
+    private def target_rule_positions : Set(Position)
+      rules.select(&.kind.target?).map(&.rule.position).to_set
     end
 
     private def build_required(node : Trees::Node, state : RunState) : Nil
@@ -106,19 +120,23 @@ module Ctt::Transforming
     private def run_on(
       node : Trees::Node,
       entered : Automaton::State,
-      automaton : Automaton,
+      walk : Walk,
       steps : Array({Declarations::Step, Int32}),
-      state : RunState,
-      hits : Array(Array(Trees::Node)),
+      floor : Int32,
     ) : Nil
+      state = walk.state
       steps.each do |step, rank|
         break if node.removed?
-        next unless automaton.matches?(entered, step.rule, node)
+        next unless walk.automaton.matches?(entered, step.rule, node)
+
+        walk.hits[rank] << node
+        next if rank < floor && walk.renewable.includes?(step.rule.position)
 
         state.earlier.clear
         state.history.reach(step, rank)
-        hits[rank] << node
+        state.tree.building_rank = rank
         step.run(node, state)
+        state.tree.building_rank = -1
       end
     end
 
@@ -151,7 +169,7 @@ module Ctt::Transforming
         running = rule
         history.reach(step, rank)
         history.snapshot(step)
-        hits = index.candidates(step.rule).select { |node| step.rule.matches?(node) }
+        hits = Selectors::Search.new(index).hits(step.rule)
         if rules_hit
           reached = entries_reached(step, hits)
           rules_hit.record(step, reached, tree.name)
@@ -168,7 +186,7 @@ module Ctt::Transforming
 
     private def entries_reached(step : Declarations::Step, hits : Array(Trees::Node)) : Array(Trees::Node)
       place = step.declaration.place || return hits
-      return hits unless place.entries && place.key
+      return hits unless place.kept || place.entries && place.key
 
       hits.select { |node| place.reaches?(node) }
     end

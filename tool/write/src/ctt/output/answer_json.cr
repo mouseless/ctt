@@ -56,6 +56,7 @@ module Ctt::Output
         @json.field "declared", name.declared
         inherited_json(name)
         name.rules.try { |rules| @json.field "rules", rules }
+        @json.field "unattached", true if name.unattached
         @json.field("history") { @json.array { name.lines.each { |line| line_json(line, name) } } }
       end
     end

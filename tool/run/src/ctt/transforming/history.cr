@@ -23,6 +23,8 @@ module Ctt::Transforming
     mapped : Bool = false
 
   class History
+    WRITTEN_CALLS = {Functions::Append::NAME, Functions::Remove::NAME}
+
     def self.init(name : String, value : JSON::Any?) : HistoryLine?
       value.try { |held| HistoryLine.new(Action::Init, name, nil, nil, [] of Int32, held.to_json) }
     end
@@ -32,12 +34,9 @@ module Ctt::Transforming
 
     def initialize(
       @rules : Array(HistoryRule), @recording : Bool,
-      @watched : Array(Trees::Node) = [] of Trees::Node,
+      @snapshots : MissSnapshots? = nil,
     )
       @entries = {} of Trees::Node => Array(HistoryLine)
-      @changing = @rules.select(&.changing).map(&.rule.position).to_set.as(Set(Position))
-      @snapshots = Set(Position).new
-      @misses = {} of {Position, Int32} => Array({Int32, Selectors::Miss})
       @first_ranks = {} of Position => {Int32, Int32}
       @later_name_ranks = {} of {Position, Int32} => Int32
       @rank = -1
@@ -53,10 +52,7 @@ module Ctt::Transforming
     end
 
     def snapshot(step : Declarations::Step) : Nil
-      at = step.rule.position
-      return if @watched.empty? || !@changing.includes?(at) || !@snapshots.add?(at)
-
-      @watched.each { |node| @misses[{at, node.index}] = step.rule.misses(node) }
+      @snapshots.try(&.take(step))
     end
 
     def start_attribute(node : Trees::Node, name : String) : Nil
@@ -83,7 +79,8 @@ module Ctt::Transforming
 
     private def written(value : Syntax::Value) : String?
       case value.kind
-      when .null?, .empty?, .call? then value.to_s
+      when .null?, .empty? then value.to_s
+      when .call?          then value.to_s if WRITTEN_CALLS.includes?(value.text)
       end
     end
 

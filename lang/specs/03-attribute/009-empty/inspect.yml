@@ -13,3 +13,19 @@
           action: init
           result: applied
           value: [Tree]
+- command: cttt inspect target 'outer::aliases'
+  expected:
+  - nodes:
+    - attachment:
+        node: Emptied
+      names:
+      - name: aliases
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: []
+        - standing: false
+          action: edit
+          result: applied
+          value: Tree

@@ -24,7 +24,8 @@ expected:
     - id: Tick`ed
       inners: []
     built:
-    - inners: []
+    - flag: true
+      inners: []
       flagBy: [{}, {}, {}, {}]
     - inners: []
     - inners: []

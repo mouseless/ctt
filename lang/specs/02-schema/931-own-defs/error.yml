@@ -9,3 +9,8 @@ expected:
   line: 13
   severity: error
   message: "unknown node type 'mark'; the schema's only node type is outer"
+- code: unknown-name
+  file: main.ctts
+  line: 19
+  severity: error
+  message: "unknown node type 'mark'; the schema's only node type is outer"

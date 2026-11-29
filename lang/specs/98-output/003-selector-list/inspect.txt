@@ -1,17 +1,17 @@
 $ cttt inspect source 'parent#second'
 parent Second
 - marked
-    M±B+0010 --- none - parent#second -> main.ctts:31:3
-  X M±B+0000 +++ parent#second -> main.ctts:29:3 X
+    M±B+0010 --- none - parent#second -> main.ctts:34:3
+  X M±B+0000 +++ parent#second -> main.ctts:32:3 X
                  i first and second are marked
 
 $ cttt inspect source 'parent#third::marked' --misses
 parent Third
 + marked
-    M±B+0010 ... parent#second -> main.ctts:31:3
+    M±B+0010 ... parent#second -> main.ctts:34:3
                  ! expected ID to be #second but it is #third
-    M±B+0000 +++ parent#third -> main.ctts:33:3
-    M±B+0000 ... parent#first -> main.ctts:29:3
+    M±B+0000 +++ parent#third -> main.ctts:36:3
+    M±B+0000 ... parent#first -> main.ctts:32:3
                  i first and second are marked
                  ! expected ID to be #first but it is #third
              ... parent#second
@@ -21,47 +21,65 @@ $ cttt inspect map 'page#second::columns'
 ::pages > page#second
  L.. parent Second
 + columns
-    M±B+0000 +++ "First" parent - page#second -> main.ctts:40:3
+    M±B+0000 +++ "First" parent - page#second -> main.ctts:43:3
                  i both pages show the first parent
 
 $ cttt inspect map 'page#third::columns' --misses
 ::pages > page#third
  L.. parent Third
 - columns
-    M±B+0000 ... page#first -> main.ctts:40:3
+    M±B+0000 ... page#first -> main.ctts:43:3
                  i both pages show the first parent
                  ! expected ID to be #first but it is #third
              ... page#second
                  ! expected ID to be #second but it is #third
 
-$ cttt inspect map 'main.ctts:40:3' --misses
+$ cttt inspect map 'main.ctts:43:3' --misses
 ::pages > page#first
  L.. parent First
 + columns
-    M±B+0000 +++ "First" parent - page#first -> main.ctts:40:3
+    M±B+0000 +++ "First" parent - page#first -> main.ctts:43:3
                  i both pages show the first parent
 ::pages > page#second
  L.. parent Second
 + columns
-    M±B+0000 +++ "First" parent - page#second -> main.ctts:40:3
+    M±B+0000 +++ "First" parent - page#second -> main.ctts:43:3
                  i both pages show the first parent
 ::pages > page#third
  L.. parent Third
 - columns
-    M±B+0000 ... page#first -> main.ctts:40:3
+    M±B+0000 ... page#first -> main.ctts:43:3
                  i both pages show the first parent
                  ! expected ID to be #first but it is #third
              ... page#second
                  ! expected ID to be #second but it is #third
 
-$ cttt inspect map 'main.ctts:40:3'
+$ cttt inspect map 'main.ctts:43:3'
 ::pages > page#first
  L.. parent First
 + columns
-    M±B+0000 +++ "First" parent - page#first -> main.ctts:40:3
+    M±B+0000 +++ "First" parent - page#first -> main.ctts:43:3
                  i both pages show the first parent
 ::pages > page#second
  L.. parent Second
 + columns
-    M±B+0000 +++ "First" parent - page#second -> main.ctts:40:3
+    M±B+0000 +++ "First" parent - page#second -> main.ctts:43:3
                  i both pages show the first parent
+
+$ cttt inspect target 'page#third::title' --misses
+::pages > page#third
+ L.. parent Third
++ title
+    M~B+0000 ~~~ "Third" - page#third -> main.ctts:50:3
+    M~B+0000 ... page#first -> main.ctts:48:3
+                 i first and second are titled
+                 ! expected ID to be #first but it is #third
+             ... page#second
+                 ! expected ID to be #second but it is #third
+
+$ cttt inspect target 'page#third::columns' --misses
+::pages > page#third
+ L.. parent Third
+- columns
+    (nothing attached to build on)
+  hint: cttt inspect map 'page#third::columns' --misses

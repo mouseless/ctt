@@ -16,8 +16,11 @@ expected:
       - flag: false
       - flag: false
     - id: xabcdef0123456789
+      inners: []
     built:
     - inners:
-      - prefixBy: [{}, {}]
+      - prefix: true
+        exactWhole: true
+        prefixBy: [{}, {}]
       - {}
-    - {}
+    - inners: []

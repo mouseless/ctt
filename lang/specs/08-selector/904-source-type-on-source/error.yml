@@ -8,3 +8,6 @@ expected:
 - code: source-type-on-source
   line: 12
   message: "write the type as a type selector, 'child', not ':child'"
+- code: source-type-on-source
+  line: 13
+  message: "write the type as a type selector, 'parent', not ':source-type(parent)'"

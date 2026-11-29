@@ -5,7 +5,7 @@
 @require "../components";
 
 @target !theme {
-  // waits for: target rules, content, positions, :is()
+  // waits for: components.ctts, content, positions, :is()
   // data-table--column:property:is([property-type#int], [property-type#`int?`], [property-type#long], [property-type#`long?`], [property-type#double], [property-type#`double?`], [property-type#decimal], [property-type#`decimal?`]) {
   //   align-right: true;
   // }

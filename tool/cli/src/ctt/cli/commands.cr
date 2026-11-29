@@ -34,7 +34,7 @@ module Ctt
         end
       end
 
-      def inspect(project : Project, question : Output::Question, limit : Int32) : Int32
+      def inspect(project : Project, question : Diagnostics::Question, limit : Int32) : Int32
         prepared = prepare(project) || return failure
         result = project.run(prepared, traced: true)
         @reporter.timings(project.timings)

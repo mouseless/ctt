@@ -1,52 +1,64 @@
 expected:
 - code: unknown-attribute
-  line: 21
+  line: 24
   message: "parent has no attribute 'nmae'; did you mean 'name'?"
 - code: unknown-attribute
-  line: 22
+  line: 25
   message: "no node type has an attribute 'nmae'; did you mean 'name'?"
 - code: unknown-attribute
-  line: 23
+  line: 26
   message: "child has no attribute 'parnt'; did you mean 'parent'?"
 - code: type-mismatch
-  line: 24
+  line: 27
   message: "'copy' takes a string, not a parent"
 - code: type-mismatch
-  line: 25
+  line: 28
   message: "'rank' takes a number, not a string"
 - code: type-mismatch
-  line: 26
+  line: 29
   message: "'copy' takes a string, not a hash"
 - code: type-mismatch
-  line: 27
+  line: 30
   message: "'codes' takes a number, not a string"
 - code: type-mismatch
-  line: 28
+  line: 31
   message: "'copy' takes a string, not a number"
 - code: unknown-attribute
-  line: 29
+  line: 32
   message: "parent has no attribute 'nmae'; did you mean 'name'?"
 - code: type-mismatch
-  line: 30
+  line: 33
   message: "'copy' takes a string, not a child"
 - code: call-failed
-  line: 31
+  line: 34
   message: "'attr()' takes a node after 'of', not a string"
 - code: fill-outside-map
-  line: 32
+  line: 35
   message: "'children' builds its children; attr() gives existing ones"
 - code: type-mismatch
-  line: 33
+  line: 36
   message: "'texts' takes hash entries, not a string"
 - code: type-mismatch
-  line: 34
+  line: 37
   message: "'texts' takes a string, not a child"
 - code: type-mismatch
-  line: 35
+  line: 38
   message: "'texts' takes a string, not a child"
 - code: type-mismatch
-  line: 36
+  line: 39
   message: "'texts' takes hash entries, not a child"
 - code: ambiguous-name
-  line: 37
+  line: 40
   message: "'api-url' names two keys of parent; escape one in backticks: `apiUrl` or `apiURL`"
+- code: type-mismatch
+  line: 41
+  message: "'peer' takes a child, not a parent"
+- code: type-mismatch
+  line: 42
+  message: "'texts' takes a string, not a number"
+- code: type-mismatch
+  line: 43
+  message: "'texts' takes a string, not a boolean"
+- code: type-mismatch
+  line: 44
+  message: "'texts' takes a string, not a list"

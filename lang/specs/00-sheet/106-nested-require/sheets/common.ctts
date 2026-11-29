@@ -9,3 +9,9 @@
     main: first(select(parent));
   }
 }
+
+@target {
+  outer#base-wins {
+    flag: true;
+  }
+}

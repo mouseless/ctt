@@ -7,3 +7,7 @@
 @map {
   :root { main: first(select(parent#cleanup-stays)); }
 }
+
+@target {
+  outer#cleanup-stays { flag: false; }
+}

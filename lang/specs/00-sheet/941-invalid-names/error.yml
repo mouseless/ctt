@@ -38,7 +38,7 @@ expected:
   message: "an attribute name joins its words with one '-', not '--'"
 - code: syntax-error
   file: sheets/attribute-dashes.ctts
-  line: 8
+  line: 11
   message: "an attribute name joins its words with one '-', not '--'"
 - code: syntax-error
   file: sheets/attribute-dashes.ctts
@@ -46,5 +46,5 @@ expected:
   message: "an attribute name joins its words with one '-', not '--'"
 - code: syntax-error
   file: sheets/attribute-dashes.ctts
-  line: 13
+  line: 16
   message: "an attribute name joins its words with one '-', not '--'"

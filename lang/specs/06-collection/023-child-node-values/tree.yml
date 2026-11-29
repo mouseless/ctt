@@ -18,3 +18,19 @@ expected:
       children:
       - path: block
     - id: Removed
+  target:
+    outers:
+    - inners: []
+      keyed: {}
+    - keyed:
+        tree:
+          path: tree
+      inners:
+      - path: tree
+    - inners: []
+      keyed: {}
+    - keyed: {}
+      inners:
+      - path: block
+    - inners: []
+      keyed: {}

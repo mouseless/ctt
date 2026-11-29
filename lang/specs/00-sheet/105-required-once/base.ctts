@@ -5,3 +5,7 @@
 @map {
   :root { main: first(select(parent)); }
 }
+
+@target {
+  outer#cleanup-stays { flag: true; }
+}

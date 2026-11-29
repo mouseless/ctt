@@ -59,3 +59,14 @@
     given-by: select(:root > outer);
   }
 }
+
+@target {
+  mid low {   /* a file's node types, in a descendant selector */
+    given: true;
+    nullable: none;   /* a null in its types makes it optional */
+  }
+
+  top mid {
+    given: true;
+  }
+}

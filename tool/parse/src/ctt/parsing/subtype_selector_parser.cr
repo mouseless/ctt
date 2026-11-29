@@ -4,7 +4,8 @@ module Ctt::Parsing
   class SubtypeSelectorParser
     include RegisteredParser
 
-    ATTR = "attr"
+    ATTR        = "attr"
+    SOURCE_TYPE = "source-type"
 
     UNBUILT_PSEUDO = {"scope", "first-child", "last-child", "only-child"}
 
@@ -50,6 +51,7 @@ module Ctt::Parsing
 
     private def parse_pseudo_extension(marker : Token, name : Token) : Selectors::SimpleSelector
       if cursor.attached?(TokenKind::LeftParen)
+        return parse_source_type(marker) if name.text == SOURCE_TYPE
         raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}()") unless name.text == ATTR
 
         cursor.advance
@@ -60,6 +62,12 @@ module Ctt::Parsing
       return Selectors::RootSelector.new(name.text, marker.position) if name.text == Selectors::RootSelector::NAME
 
       Selectors::TypeSelector.new(name.text, marker.position, pseudo: true)
+    end
+
+    private def parse_source_type(marker : Token) : Selectors::SimpleSelector
+      type = cursor.parenthesized(SOURCE_TYPE) { cursor.expect(TokenKind::Name, "a node type's name") }
+
+      Selectors::TypeSelector.new(type.text, marker.position, pseudo: true, long: true)
     end
   end
 end

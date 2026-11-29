@@ -3,9 +3,30 @@
 /* NOTE: no map twin on purpose; a list's attachments are 11-target's. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source schema {
   parent {
+    codes: number*;
+    unlisted: string*;   /* replaces the file's required list, so it's missing */
+    written: string#;
+    defaulted: number#;
+    emptied: string#;
+    removed: string#;
+    switches: boolean#;
+    block-list: "a", "b";                    /* string*, its default ["a", "b"] */
+    block-list-star: "a", "b"*;              /* the * may follow */
+    block-one: "a"*;                         /* a lone literal needs it */
+    block-numbers: 1, 2.5;
+    block-booleans: true, false;
+    block-hash: "hi" "Hello", "bye" "Bye";   /* string# */
+    block-hash-sharp: "hi" "Hello"#;         /* the # may follow */
+    block-unasked: "a", "b";                 /* missing: only auto gives it */
+  }
+}
+
+@target schema {
+  outer {
     codes: number*;
     unlisted: string*;   /* replaces the file's required list, so it's missing */
     written: string#;
@@ -67,4 +88,48 @@
   parent { written: "added" "c"; }                          /* adds a key, keeping the tree's */
   parent { written: "Spaced Key" "renewed", "two" "d"; }   /* renews one, adds another */
   parent { switches: "on" true; }   /* true is a value, never a node type */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent, its defaults filled in */
+}
+
+@target {
+  outer {   /* what the source tree holds, as a built outer starts with defaults alone */
+    aliases: "Tree";
+    written: "Spaced Key" "a", "with/slash" "b";
+    emptied: "key" "value";
+    removed: "key" "value";
+  }
+
+  outer {
+    aliases: "First";
+    codes: 1;
+  }
+
+  outer { tags: auto; }   /* the file's default */
+  outer { item-defaulted: auto; }   /* an item's default fills nothing */
+
+  outer {   /* a block's default */
+    block-list: auto;
+    block-list-star: auto;
+    block-one: auto;
+    block-numbers: auto;
+    block-booleans: auto;
+    block-hash: auto;
+    block-hash-sharp: auto;
+  }
+
+  outer {   /* replaces the lists above; commas give several, in order */
+    aliases: "Second", "First", "Tree", "First";
+    codes: 2, 1;
+  }
+
+  outer { defaulted: auto; }   /* a hash's default is {}, as a list's is [] */
+  outer { emptied: empty; }
+  outer { removed: none; }
+
+  outer { written: "added" "c"; }                          /* adds a key, keeping the earlier ones */
+  outer { written: "Spaced Key" "renewed", "two" "d"; }   /* renews one, adds another */
+  outer { switches: "on" true; }   /* true is a value, never a node type */
 }

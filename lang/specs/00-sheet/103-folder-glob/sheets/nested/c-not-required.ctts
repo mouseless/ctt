@@ -5,3 +5,7 @@
 @map {
   :root { main: first(select(parent#nested-skipped)); }
 }
+
+@target {
+  outer#later-wins { from: "c-not-required"; }
+}

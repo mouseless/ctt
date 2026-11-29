@@ -1,7 +1,8 @@
-/* CASE: The attribute `source-id` names is read-only, as `id` is. */
+/* CASE: The attribute `source-id` or `target-id` names is read-only, as `id` is. */
 
 @config {
   source-id: "name";
+  target-id: "name";
 }
 
 @source schema {
@@ -10,6 +11,16 @@
   parent { name: string; }
 }
 
+@target schema {
+  outers: outer*;
+
+  outer { name: string; }
+}
+
 @source {
   parent { name: "Other"; }
+}
+
+@target {
+  outer { name: "Other"; }
 }

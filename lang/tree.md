@@ -86,7 +86,7 @@ A node has a given ID or a generated one:
 
 ```text
 { "id": "Order", "tags": [{ "text": "sale" }] }
-  │                       └ generated: worked out from its place, Order/tags/0
+  │                       └ generated: worked out from its place, Order/tags/1
   └ given: the tree or a rule gives it
 ```
 
@@ -110,7 +110,8 @@ Order/tags/1 ─▶ FNV-1a, 64-bit ─▶ MurmurHash3's fmix64 ─▶ x013e01218
 ```
 
 An empty ID, `""`, is none: a generated one fills it, so two never clash, and
-the export leaves it out, as it does any generated ID no ref names.
+the export leaves it out, as it does any generated ID no ref names; in a hash of
+child nodes, where the ID is the entry's key, the export keys the entry by it.
 
 The hash is fixed, so a rule may name a generated ID and count on it: the place,
 its parts joined by `/`, hashed with FNV-1a and finished by MurmurHash3's
@@ -145,7 +146,7 @@ it, as its value, and as the node's ID when the node is exported too:
 
 An export works each generated ID out again from the node's place in the file,
 as an import of the file would, so the refs it writes find their nodes when it's
-read back. After the removal above, `b` goes out with the ID `tags/0` gives, and
+read back. After the removal above, `b` goes out with the ID `tags/1` gives, and
 two exports may give one node two IDs.
 
 On a node type not declaring ID, an ID in the tree is [dropped](#tree), a hash's

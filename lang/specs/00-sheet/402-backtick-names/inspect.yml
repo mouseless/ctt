@@ -58,3 +58,29 @@
         - standing: false
           result: missed
           expected: "expected ID to be #`orderline` but it is #`OrderLine`"
+- command: "cttt inspect target 'outer#`List<T>`::flag'"
+  expected:
+  - nodes:
+    - attachment:
+        node: List<T>
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            selectors:
+            - "outer#`List<T>`"
+- command: cttt inspect target 'outer#order-line::flag' --misses
+  expected:
+  - nodes:
+    - attachment:
+        node: OrderLine
+      names:
+      - name: flag
+        history:
+        - standing: false
+          result: missed
+          expected: "expected ID to be #`orderline` but it is #`OrderLine`"

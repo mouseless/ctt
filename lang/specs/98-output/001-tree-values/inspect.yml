@@ -8,7 +8,29 @@
     nodes:
     - node: Customer
       type: parent
-      names: []
+      names:
+      - name: path
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: Customer
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 39
+            column: 3
+            order: M~B+0000
+            selectors: ["parent#customer"]
+            reason: a customer's route is its ID
+        - standing: false
+          action: init
+          result: applied
+          value: customer
+          paths: []
+          rule: null
     - node: Order
       type: parent
       names:
@@ -52,7 +74,7 @@
       - name: path
         has: true
         declared: true
-        rules: 2
+        rules: 3
         history:
         - standing: false
           action: edit
@@ -61,11 +83,23 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 39
+            line: 42
             column: 3
             order: M~B+0000
             selectors: ["parent#product[path]"]
             reason: only a node with a path gets a plural one
+        - standing: true
+          action: edit
+          result: applied
+          value: Customer
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 39
+            column: 3
+            order: M~B+0000
+            selectors: ["parent#customer"]
+            reason: a customer's route is its ID
         - standing: false
           action: edit
           result: missed
@@ -78,7 +112,7 @@
             order: M~B+0000
             selectors: ["parent#order"]
             reason: routes are plural
-        - standing: true
+        - standing: false
           action: init
           result: applied
           value: customer
@@ -90,7 +124,7 @@
       - name: path
         has: true
         declared: true
-        rules: 2
+        rules: 3
         history:
         - standing: false
           action: edit
@@ -99,11 +133,23 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 39
+            line: 42
             column: 3
             order: M~B+0000
             selectors: ["parent#product[path]"]
             reason: only a node with a path gets a plural one
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected ID to be #customer but it is #order"
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 39
+            column: 3
+            order: M~B+0000
+            selectors: ["parent#customer"]
+            reason: a customer's route is its ID
         - standing: true
           action: edit
           result: applied
@@ -128,7 +174,7 @@
       - name: path
         has: false
         declared: true
-        rules: 2
+        rules: 3
         history:
         - standing: false
           action: edit
@@ -137,11 +183,23 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 39
+            line: 42
             column: 3
             order: M~B+0000
             selectors: ["parent#product[path]"]
             reason: only a node with a path gets a plural one
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected ID to be #customer but it is #product"
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 39
+            column: 3
+            order: M~B+0000
+            selectors: ["parent#customer"]
+            reason: a customer's route is its ID
         - standing: false
           action: edit
           result: missed
@@ -178,7 +236,7 @@
             node: Customer
           rule:
             file: main.ctts
-            line: 44
+            line: 47
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -200,7 +258,7 @@
             node: Customer
           rule:
             file: main.ctts
-            line: 44
+            line: 47
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -229,10 +287,10 @@
             value:
               node: Customer
               attribute: path
-              value: customer
+              value: Customer
           rule:
             file: main.ctts
-            line: 45
+            line: 48
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -248,7 +306,7 @@
               value: orders
           rule:
             file: main.ctts
-            line: 45
+            line: 48
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -270,10 +328,10 @@
             value:
               node: Customer
               attribute: path
-              value: customer
+              value: Customer
           rule:
             file: main.ctts
-            line: 45
+            line: 48
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -289,7 +347,7 @@
               value: orders
           rule:
             file: main.ctts
-            line: 45
+            line: 48
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -321,7 +379,7 @@
               key: menu
           rule:
             file: main.ctts
-            line: 46
+            line: 49
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -346,9 +404,58 @@
               key: menu
           rule:
             file: main.ctts
-            line: 46
+            line: 49
             column: 3
             order: M±B+0000
             selectors: [page]
             reason: null
+    hint: null
+- command: cttt inspect target 'page::labels'
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: "page::labels"
+    id: false
+    misses: false
+    nodes:
+    - node: x5523c0f126398e60
+      type: page
+      names:
+      - name: labels
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: [Menu]
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 54
+            column: 3
+            order: M~B+0000
+            selectors: ["page::labels"]
+            reason: the menu's label is fixed
+    - node: xdf1bdee7254ff26a
+      type: page
+      attachment:
+        node: Order
+      names:
+      - name: labels
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: [Menu]
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 54
+            column: 3
+            order: M~B+0000
+            selectors: ["page::labels"]
+            reason: the menu's label is fixed
     hint: null

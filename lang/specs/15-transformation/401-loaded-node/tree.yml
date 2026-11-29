@@ -10,8 +10,11 @@ expected:
     - id: Loaded
       inners:
       - id: Kept
-      - {}
       head: {}
+      walked:
+      - {}
     - inners:
       - {}
       head: {}
+      walked:
+      - {}

@@ -69,7 +69,7 @@ describe "cttt inspect" do
     actual = cli(["inspect", "source", "Order/xa0d529::path", "--id", "--misses"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("held Order/xa0d529\n- path\n    (no rule gives 'path')\n")
+    actual.output.should eq("held Order/xa0d529\n- path\n    (no rule touches 'path')\n")
     actual.errors.should eq("")
   end
 
@@ -100,22 +100,15 @@ describe "cttt inspect" do
     actual.errors.should start_with("inspect needs a selector, as in cttt inspect source 'class#order'\n")
   end
 
-  it "says a rule kind cttt doesn't inspect yet isn't supported" do
-    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
+  it "inspects target rules by a selector, a ref ID with --id, or a rule's location" do
+    cwd = CLI_FIXTURES / "00-sheet" / "101-require"
 
-    actual = cli(["inspect", "target", "parent"], cwd)
+    [["outer#set-by-base::from"], ["SetByBase", "--id"], ["base.ctts:37:3"]].each do |asked|
+      actual = cli(["inspect", "target"] + asked, cwd)
 
-    actual.code.should eq(1)
-    actual.errors.should eq("rule-kind: error: 'inspect target' is not supported yet [not-supported]\n")
-  end
-
-  it "says a rule kind cttt doesn't inspect yet isn't supported, for a rule's location too" do
-    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
-
-    actual = cli(["inspect", "target", "main.ctts:16:3"], cwd)
-
-    actual.code.should eq(1)
-    actual.errors.should eq("rule-kind: error: 'inspect target' is not supported yet [not-supported]\n")
+      actual.code.should eq(0)
+      actual.output.should_not be_empty
+    end
   end
 
   it "inspects map rules by a selector, a ref ID with --id, or a rule's location" do

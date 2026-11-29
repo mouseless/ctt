@@ -1,0 +1,26 @@
+$ cttt inspect target 'outer::unmapped-list'
+::built > outer#p
+ L.. parent P
+- unmapped-list
+    (no target rule touches 'unmapped-list')
+
+$ cttt inspect target 'outer::unmapped-list' --misses
+::built > outer#p
+ L.. parent P
+- unmapped-list
+    (nothing attached to build on)
+  hint: cttt inspect map 'outer::unmapped-list' --misses
+
+$ cttt inspect target 'outer::unfound' --misses
+::built > outer#p
+ L.. parent P
++ unfound
+    (nothing attached to build on)
+  hint: cttt inspect map 'outer::unfound' --misses
+
+$ cttt inspect target 'outer::filtered > #b::note'
+::built > outer#p::filtered > spot#b
+ L.. child P/B
++ note
+    M~B+0000 ~~~ "picked" - outer::filtered(#b) > * -> main.ctts:80:34
+                 i B's alone, A's as auto builds it, each in its place

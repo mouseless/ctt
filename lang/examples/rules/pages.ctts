@@ -1,8 +1,11 @@
 @import target schema "../pages.schema.json";
 
 @target schema {
-  page { columns: column*; }
-  column;
+  page {
+    title: string?;
+    columns: column*;
+  }
+  column { title: string?; }
 }
 
 @map {
@@ -11,4 +14,15 @@
 
   /* orders and customers list their properties */
   page#order, page#customer { columns: select(> property); }
+}
+
+@target {
+  /* a page is titled after its type */
+  page { title: attr(id); }
+
+  /* a column is titled after its property */
+  column { title: attr(id); }
+
+  /* an order's number column reads as a number sign */
+  page#order column#number !+10 { title: "#"; }
 }

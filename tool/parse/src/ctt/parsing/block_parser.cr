@@ -19,22 +19,24 @@ module Ctt::Parsing
         custom = cursor.current.kind.custom_attribute?
         next rules.concat(@parsers.rule.parse(rule)) if !custom && @parsers.declaration.rule_ahead?
 
+        comment = cursor.current.comment
         declaration = @parsers.declaration.parse
         rule.declarations << declaration
         last = declaration.value
         next unless last.kind.block? || cursor.current.kind.comma?
 
-        parse(node_rule(rule, declaration), rules) if last.kind.block?
+        reason = comment || (rule.reason if declaration.position.line == rule.position.line)
+        parse(node_rule(rule, declaration, reason), rules) if last.kind.block?
         while cursor.accept?(TokenKind::Comma)
           last = @parsers.declaration.parse_next_node
           declaration.values << last
-          parse(node_rule(rule, declaration), rules) if last.kind.block?
+          parse(node_rule(rule, declaration, reason), rules) if last.kind.block?
         end
         @parsers.declaration.end_node_list unless last.kind.block?
       end
     end
 
-    private def node_rule(rule : Syntax::Rule, declaration : Syntax::Declaration) : Syntax::Rule
+    private def node_rule(rule : Syntax::Rule, declaration : Syntax::Declaration, reason : String?) : Syntax::Rule
       held = rule.selectors.map(&.holding(declaration.property, cursor.current.position))
       orders = rule.orders + [declaration.order].compact
 
@@ -42,7 +44,7 @@ module Ctt::Parsing
         held,
         [] of Syntax::Declaration,
         cursor.current.position,
-        nil,
+        reason,
         orders,
         true,
         optional: rule.optional,

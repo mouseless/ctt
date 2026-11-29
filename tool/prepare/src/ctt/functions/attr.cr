@@ -3,7 +3,7 @@ module Ctt::Functions
     def check(call : Declarations::Value, checking : Checking) : Nil
       read_on = checking.node_type
       call.from.first?.try { |of| read_on = checked_of(of, checking) }
-      check_attribute(call.args.first, read_on, checking.schema)
+      check_attribute(call.args.first, read_on, checking)
 
       call.args.skip(1).each { |argument| Functions.check(argument, checking) }
     end
@@ -20,13 +20,16 @@ module Ctt::Functions
 
     def given(call : Declarations::Value, checking : Checking) : Given?
       schema = checking.schema
-      read_on = checking.node_type || return nil
-      call.from.first?.try do |of|
+      name = call.args.first.text
+      if of = call.from.first?
         keyword = of.given(checking).try(&.node) || return nil
         read_on = schema.node_type(keyword) || return nil
-      end
 
-      given_on(call.args.first.text, read_on, schema)
+        return given_on(name, read_on, schema)
+      end
+      read_on = checking.node_type || return nil
+
+      given_on(name, read_on, schema)
     end
 
     private def given_on(name : String, node_type : Schemas::NodeType, schema : Schemas::Schema) : Given?
@@ -47,8 +50,9 @@ module Ctt::Functions
     private def check_attribute(
       name : Declarations::Value,
       node_type : Schemas::NodeType?,
-      schema : Schemas::Schema,
+      checking : Checking,
     ) : Nil
+      schema = checking.schema
       text = name.text
       if node_type
         node_type.check_name(text, name.position)
@@ -61,7 +65,7 @@ module Ctt::Functions
       return if schema.node_type(text)
       return if schema.node_types_and_root.any? { |any| any.attribute_key(text) || any.id?(text) }
 
-      raise Selectors::AnyNodeTypeAttributeError.new(name.position, text, schema.attribute_names)
+      raise Selectors::AnyNodeTypeAttributeError.new(name.position, text, schema.attribute_names, checking.read_tree)
     end
 
     def attribute_read(call : Syntax::Value) : Syntax::Value?

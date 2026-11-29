@@ -48,7 +48,10 @@ module Ctt::Syntax
       combinator : Descendant | Cross,
       from : Trees::Node?,
     ) : Int32?
-      nil
+      first = compounds.first
+      return nil unless from && first.simple_selectors.empty? && first.pseudo_node
+
+      node.same?(from) ? nil : 0
     end
 
     private def unmatched_before(
@@ -107,7 +110,10 @@ module Ctt::Syntax
     private def holds?(compound : Compound, node : Trees::Node) : Bool
       part = compound.pseudo_node || return true
 
-      node.attribute.try { |attribute| attribute.naming.same?(part.name) } || false
+      held = node.attribute.try { |attribute| attribute.naming.same?(part.name) } || false
+      return held if part.simple_selectors.empty?
+
+      held && Syntax::Compound.new(part.simple_selectors, part.position).matches?(node)
     end
 
     ROOT = ":root"

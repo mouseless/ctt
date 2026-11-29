@@ -1,4 +1,4 @@
-/* CASE: An answer shows values, rule writes, misses and attachments. */
+/* CASE: An answer shows values, a call's too, rule writes, misses and attachments, a target rule's fill. */
 
 @source schema {
   parents: parent*;
@@ -35,6 +35,9 @@
   /* routes are plural */
   parent#order { path: "orders"; }
 
+  /* a customer's route is its ID */
+  parent#customer { path: attr(id); }
+
   /* only a node with a path gets a plural one */
   parent#product[path] !optional { path: "products"; }
 }
@@ -44,4 +47,9 @@
   page { columns: select(:root parent#customer); }
   page { paths: select(:root parent::path); }
   page { labels: select(:root parent#order::texts > #menu); }
+}
+
+@target {
+  /* the menu's label is fixed */
+  page::labels { content: "Menu"; }
 }

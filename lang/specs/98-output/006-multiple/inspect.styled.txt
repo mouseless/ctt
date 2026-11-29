@@ -27,6 +27,7 @@ $ cttt inspect source 'tag'
 [light-blue]tag Order[/][gray]/x013e01[/]
 [green]+[/] [magenta]label[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"sales"[/] parent#order::tags > * → [gray link]main.ctts:33:24[/]
+                 [cyan bold]i[/] [gray italic]a list adds[/]
 [light-blue]tag Order[/][gray]/xb738f5[/]
 [green]+[/] [magenta]label[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"billing"[/] parent#order::tags > * → [gray link]main.ctts:35:24[/]

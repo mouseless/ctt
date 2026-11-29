@@ -3,7 +3,7 @@ module Ctt
     class Arguments
       getter entry : String?
       getter command = COMMAND_RUN
-      getter question : Output::Question?
+      getter question : Diagnostics::Question?
       getter topic : String?
 
       def initialize(options : Options)
@@ -32,7 +32,7 @@ module Ctt
         raise InspectSelectorError.new(rule_kind) if rest.empty?
         raise InspectArgumentsError.new(rest.size + 1) if rest.size > 1
 
-        @question = Output::Question.new(rule_kind, rest[0], options.id?, options.misses?, options.misses_selector)
+        @question = Diagnostics::Question.new(rule_kind, rest[0], options.id?, options.misses?, options.misses_selector)
       end
 
       private def help_arguments(rest : Array(String), agent : Bool) : Nil

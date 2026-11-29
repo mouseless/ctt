@@ -10,7 +10,7 @@
 @require "../actions";
 
 @target !theme {
-  // waits for: target rules, content, :not(), :has(),
+  // waits for: components.ctts, content, :not(), :has()
   // the list functions
   // ::contents > content:method.query-method::content !-10 { content: data-container; }
   // data-panel:method.query-method::content { content: data-container; }
@@ -40,7 +40,7 @@
   // }
 }
 @map !theme {
-  // waits for: target rules, content, :not(), :has(),
+  // waits for: components.ctts, content, :not(), :has()
   // the list functions
   // data-container:method { inputs: select(> parameter); }
   // data-panel:method.query-method !+10 {
@@ -52,7 +52,7 @@
 }
 
 @target !theme {
-  // waits for: target rules, :not(), :has(),
+  // waits for: components.ctts, :not(), :has()
   // the text functions
   // /* a paginator reads its length, and its take, from the page context,
   //    taking 10 when there's no take parameter */
@@ -80,7 +80,7 @@
 }
 
 @target !theme {
-  // waits for: target rules, :has()
+  // waits for: components.ctts, :has()
   // /* a paginator reloads when its length, or its take, changes in the page
   //    context */
   // data-container:method paginator {
@@ -100,7 +100,7 @@
 }
 
 @target !theme {
-  // waits for: target rules, content
+  // waits for: components.ctts, content
   // /* the container's remote data adds the container parameters to its query */
   // data-container::content > * > remote:method.query-method::query > merged !+20 {
   //   fragments: context {

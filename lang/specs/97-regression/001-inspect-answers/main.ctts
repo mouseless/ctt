@@ -1,0 +1,60 @@
+/* CASE: Answers inspect got wrong: a root's single child, loaded nodes, hash entries, misses, ref IDs. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    text: string?;
+    texts: string#;
+  }
+}
+
+@target schema {
+  head: head;   /* a single child of the root */
+  built: outer*;
+  pages: page*;
+
+  head { note: string?; }
+
+  outer {
+    title: string?;
+    keyed: string#;
+    given: string#;
+    spots: spot*;
+    kids: spot*;
+  }
+
+  page { names: string*; }
+  spot;
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "text": "value", "texts": { "a": "x", "b": "y" }, "children": [{ "id": "C" }] }
+  ]
+}
+
+@target tree {
+  "pages": [{}]
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+
+  outer {
+    keyed: select(::texts > *);   /* entries a and b */
+    spots: select(::text);        /* a spot on a value */
+  }
+
+  page { names: select(:root parent::text); }   /* on the loaded page too */
+
+  outer:child !optional { kids: select(> child); }   /* misses: its source is a parent */
+}
+
+@target {
+  head { note: "n"; }
+  outer::keyed > #a { content: "a" "z"; }   /* a's alone; b as auto gives it */
+  outer { given: "a" "x"; }
+  outer::given > #a !optional { content: "a" "z"; }   /* misses: a is given directly */
+  outer:child !optional { title: "c"; }               /* misses: its source is a parent */
+}

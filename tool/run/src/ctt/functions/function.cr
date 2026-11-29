@@ -9,7 +9,10 @@ module Ctt::Functions
     index : Transforming::NodeIndex? = nil,
     place : String? = nil,
     entry : Entry? = nil,
-    config : Hash(String, JSON::Any) = {} of String => JSON::Any
+    config : Hash(String, JSON::Any) = {} of String => JSON::Any,
+    sourceless : Bool = false,
+    holder : Trees::Node? = nil,
+    held : JSON::Any? = nil
   record Result,
     value : JSON::Any? = nil,
     nodes : Array(Trees::Node) = [] of Trees::Node,
@@ -40,7 +43,12 @@ module Ctt::Functions
     result = written.evaluate(context)
     result.error.try { |error| return error }
 
-    given = result.value || return nil
+    given = result.value
+    empty = given.nil? || given.raw.nil? || given.as_a?.try(&.empty?)
+    if empty && (found = result.nodes.first?)
+      return KeyTypeError.new(written.position, written.to_s, "#{found.node_type.keyword} '#{found.shown_ref_id}'")
+    end
+    given = given || return nil
 
     given.as_s? || key_error(written, context.node, given)
   end

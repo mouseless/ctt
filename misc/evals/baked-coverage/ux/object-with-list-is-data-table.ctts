@@ -19,7 +19,7 @@
 }
 
 @target !theme {
-  // waits for: target rules, rel(), content, :not(), the
+  // waits for: components.ctts, rel(), content, :not(), the
   // text and list functions
   // data-panel:method[return-type..list-property]::content {
   //   content: data-table;
@@ -39,7 +39,7 @@
   // }
 }
 @map !theme {
-  // waits for: target rules, rel(), content, :not(), the
+  // waits for: components.ctts, rel(), content, :not(), the
   // text and list functions
   // data-table:method[return-type..list-property] !-10 {
   //   columns: sort(

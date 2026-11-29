@@ -2,6 +2,8 @@
 
 /* NOTE: no map twin on purpose; a map rule's errors are 11-target's. */
 
+@require "../../layers";
+
 @source schema {
   parents: parent*;
 
@@ -23,6 +25,27 @@
   defaulted { value: "default"; }   /* required, with a default */
 }
 
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    built: core?;
+    auto-built: core?;
+    loaded: core?;
+    single: inner?;
+    held: inner?;
+    inners: inner*;
+    listed: inner*;
+    defaulted: defaulted?;
+  }
+
+  inner { id: string?; }
+
+  core { required: string; }
+  defaulted { value: "default"; }   /* required, with a default */
+}
+
 @source tree {
   "parents": [
     { "id": "Parent", "loaded": {}, "listed": [{}] }
@@ -39,4 +62,35 @@
   parent { held: "main"; }
   parent { children: "main"; }   /* held holds main */
   parent { children: "xe9867dcfbb75b52f"; }   /* listed holds it, generated */
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+
+  outer {
+    loaded: select(::loaded);   /* what the source tree holds */
+    listed: select(::listed);
+    built: first(select(:root parent));   /* each on its outer's parent */
+    auto-built: first(select(:root parent));
+    defaulted: first(select(:root parent));
+    single: first(select(:root parent));
+    held: first(select(:root parent));
+    inners: select(:root parent);
+  }
+}
+
+@target {   /* what the source tree holds, a tier before the rules below */
+  outer { loaded: {} listed: auto; }
+}
+
+@target !derived {
+  outer { built: {} }   /* leaves out a required attribute */
+  outer { auto-built: auto; }   /* as auto does, it having no default */
+  outer { defaulted: {} }       /* a block fills no default */
+
+  outer { single: {}, {}; }   /* two blocks for one child node */
+
+  outer { held: "main"; }
+  outer { inners: "main"; }   /* held holds main */
+  outer { inners: "x869903f8a1183012"; }   /* listed holds it, generated */
 }

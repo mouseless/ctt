@@ -7,7 +7,7 @@
 @require "../components";
 
 @target !theme {
-  // waits for: target rules, content, positions, :not(), :has(),
+  // waits for: components.ctts, content, positions, :not(), :has()
   // :is()
   // input::content(:type[is-enum]:not(:has(::enum-values(:nth-child(4))))) { content: select-button; }
   // input::content(:type[is-enum]:has(::enum-values(:nth-child(4)))) { content: select; }
@@ -24,7 +24,7 @@
 }
 
 @target !theme {
-  // waits for: target rules, :is(), the text functions
+  // waits for: components.ctts, :is(), the text functions
   // /* a required enum in the query or route defaults to its first value */
   // input:parameter.required[parameter-type[is-enum]]:is(.api-parameter([from="query"]), .api-parameter([from="route"])) !+20 {
   //   default: camel(attr(name of first(select(::parameter-type -> * > enum-value))));

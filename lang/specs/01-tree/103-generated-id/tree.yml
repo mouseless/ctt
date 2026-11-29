@@ -13,14 +13,14 @@ expected:
     outers:
     - id: Parent
       inners:
-      - flag: false
-      - flag: false
-      - flag: false
+      - flag: true
+      - flag: true
+      - flag: true
       otherInners:
-      - flag: false
+      - flag: true
     built:
     - inners:
-      - {}
-      - {}
-      - {}
-      - {}
+      - flag: true
+      - flag: true
+      - flag: true
+      - flag: true

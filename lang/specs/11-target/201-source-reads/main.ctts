@@ -1,0 +1,71 @@
+/* CASE: A target rule's calls and source types read the source. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    name: string?;
+    label: string?;
+  }
+
+  child { name: string?; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    title: string?;
+    fallback: string?;
+    first-child: string?;
+    root-child: string?;
+    typed: string?;
+    long: string?;
+    kids: hit*;
+  }
+
+  inner {
+    parent-name: string?;
+    typed: string?;
+  }
+
+  hit;
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "First",
+      "name": "First name",
+      "children": [
+        { "id": "Kid", "name": "Kid name" }
+      ]
+    },
+    { "id": "Second" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "id": "Loaded" }
+  ]
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+  outer { inners: select(> child); }
+  outer:parent { kids: select(> child); }   /* a map rule takes a source type too */
+}
+
+@target {
+  outer { title: attr(name); }                                            /* an attribute only the source declares */
+  outer { fallback: attr(label, attr(id)); }                              /* its fallback reads the source too */
+  inner { parent-name: attr(name of attr(parent)); }                      /* of, on the source's parent */
+  outer { first-child: attr(name of first(select(> child))); }            /* select() from the source, naming its types */
+  outer { root-child: attr(id of first(select(:root parent#second))); }   /* :root, the source's root, on the loaded outer too */
+
+  outer:parent { typed: "parent"; }              /* its source is a parent: the loaded outer has none */
+  outer:source-type(parent) { long: "parent"; }  /* the long form */
+  inner:child { typed: "child"; }
+}

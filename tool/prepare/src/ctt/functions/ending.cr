@@ -93,7 +93,7 @@ module Ctt::Functions
     end
 
     def places(selectors : Selectors::SelectorChecker) : Array(Syntax::ContentPlace)
-      attribute.try { |name| return [Syntax::ContentPlace.new(name)] }
+      attribute.try { |name| return [Syntax::ContentPlace.new(name, kept: kept)] }
       return [] of Syntax::ContentPlace unless value_entries?(selectors)
 
       names = hash_name.try { |name| [name] } || value_hashes(selectors)
@@ -118,6 +118,12 @@ module Ctt::Functions
         hashes = owner.attributes.values.select { |held| held.collection.hash? && held.holds_values? }
         hashes.map { |held| held.key.naming.kebab }
       end.uniq
+    end
+
+    private def kept : Syntax::PseudoNode?
+      part = @selector.compounds.last.pseudo_node || return nil
+
+      part unless part.simple_selectors.empty?
     end
 
     def placed_owner(place : Syntax::ContentPlace) : Syntax::Selector

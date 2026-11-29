@@ -5,4 +5,24 @@ expected:
     - greetings: [Hello]
       rows:
       - id: greeting
+        text: Hello
+        keyText: greeting
+        long: Hello
       - id: Order Line
+        text: Line
+        keyText: Order Line
+        long: Line
+      labels:
+        Hashed: label
+      keyed:
+        salut: Hi
+        Order Line: Line
+      direct:
+        hi: Hello
+      cols:
+        xbe849b73fa65c342: {}
+        x319770c824de6229: {}
+      keyedCols:
+        a: {}
+        b: {}
+      noneFound: {}

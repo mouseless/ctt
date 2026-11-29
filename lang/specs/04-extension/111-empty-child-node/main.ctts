@@ -1,5 +1,7 @@
 /* CASE: `empty`, `{}` or a type name gives an empty child. */
 
+@require "../../layers";
+
 @source schema {
   parents: parent*;
 
@@ -9,6 +11,20 @@
   }
 
   child {
+    path: string?;
+    defaulted: "default"?;
+  }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    inner: inner?;
+  }
+
+  inner {
     path: string?;
     defaulted: "default"?;
   }
@@ -37,4 +53,28 @@
   parent#type-built { child: child; }     /* its node type's name, as {} */
 
   parent#type-renewed { child: child; }
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+}
+
+@target {   /* what the source tree holds, a tier before the rules below */
+  outer#renewed { inner: { path: "tree"; } }
+  outer#block-renewed { inner: { path: "tree"; } }
+  outer#type-renewed { inner: { path: "tree"; } }
+}
+
+@target !derived {
+  outer#built { inner: empty; }     /* builds it, empty */
+
+  outer#renewed { inner: empty; }   /* renews it: the earlier tier's go */
+
+  outer#block-built { inner: {} }   /* builds it with what the block gives: nothing, no default */
+
+  outer#block-renewed { inner: {} }
+
+  outer#type-built { inner: inner; }     /* its node type's name, as {} */
+
+  outer#type-renewed { inner: inner; }
 }

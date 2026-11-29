@@ -1,5 +1,7 @@
 /* CASE: A child node's block builds child nodes of its own. */
 
+@require "../../layers";
+
 @source schema {
   parents: parent*;
 
@@ -14,6 +16,30 @@
   }
 
   leaf {
+    path: string?;
+    tip: tip?;
+  }
+
+  tip {
+    path: string?;
+    defaulted: "default";
+  }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    inner: inner?;
+  }
+
+  inner {
+    path: string?;
+    core: core?;
+  }
+
+  core {
     path: string?;
     tip: tip?;
   }
@@ -55,4 +81,38 @@
   }
 
   parent#dropped { child: { path: "rule"; } }   /* renewed: the tree's leaf goes too */
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+}
+
+@target {   /* what the source tree holds, a tier before the rules below */
+  outer#kept { inner: { path: "tree"; core: { path: "tree"; } } }
+  outer#dropped { inner: { path: "tree"; core: { path: "tree"; } } }
+}
+
+@target !derived {
+  outer#built {   /* three blocks deep */
+    inner: {
+      path: "inner";
+      core: {
+        path: "core";
+        tip: {
+          path: "tip";
+          defaulted: auto;   /* a block gives only what it says */
+        }
+      }
+    }
+  }
+
+  outer#kept {   /* renewed: the earlier tier's paths go */
+    inner: {
+      core: {
+        tip: auto;
+      }
+    }
+  }
+
+  outer#dropped { inner: { path: "rule"; } }   /* renewed: the earlier tier's core goes too */
 }

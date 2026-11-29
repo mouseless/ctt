@@ -4,7 +4,7 @@
 @require "../components";
 
 @target !theme {
-  // waits for: target rules
+  // waits for: components.ctts
   // data-panel::inputs > input > select,
   // data-panel::inputs > input > select-button {
   //   stateful: true;

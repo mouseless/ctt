@@ -20,15 +20,18 @@ expected:
     - id: Outer
       mids:
       - id: KeepsDefault
+        given: true
         defaulted: default
         givenBy: [{}]
         lows:
         - id: Unselected
+          given: true
           givenBy: [{}]
         - id: Selected
-          nullable: value
+          given: true
           givenBy: [{}]
       - id: GivenDefault
+        given: true
         defaulted: given
         givenBy: [{}]
         lows: []

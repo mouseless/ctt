@@ -61,3 +61,66 @@
         - action: edit
           result: missed
           expected: "expected its parent to match parent#renewed::child but it doesn't"
+- command: cttt inspect target 'outer#renewed'
+  expected:
+  - nodes:
+    - attachment:
+        node: Renewed
+      names:
+      - name: inner
+        history:
+        - standing: true
+          action: add
+          result: applied
+        - standing: false
+          action: add
+          result: applied
+- command: cttt inspect target 'outer#kept::inner'
+  expected:
+  - nodes:
+    - attachment:
+        node: Kept
+      names:
+      - name: inner
+        history:
+        - standing: true
+          action: add
+          result: unchanged
+- command: cttt inspect target 'outer#renewed inner'
+  expected:
+  - nodes:
+    - type: inner
+      names:
+      - name: first
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: block
+          rule:
+            selectors: ["outer#renewed::inner > *"]
+      - name: second
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: block
+          rule:
+            selectors: ["outer#renewed::inner > *"]
+- command: cttt inspect target 'outer#auto inner' --misses
+  expected:
+  - nodes:
+    - names:
+      - name: first
+        history:
+        - action: edit
+          result: missed
+          expected: "expected its parent to match outer#renewed::inner but it doesn't"
+        - action: edit
+          result: missed
+          expected: "expected its parent to match outer#built::inner but it doesn't"
+      - name: second
+        history:
+        - action: edit
+          result: missed
+          expected: "expected its parent to match outer#renewed::inner but it doesn't"

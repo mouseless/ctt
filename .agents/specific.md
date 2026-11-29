@@ -84,7 +84,7 @@ bullet and its topic.
 Each page stands alone. It opens with what of it isn't built yet, which building
 a construct takes off, and no other doc lists it, [README.md](../lang/README.md)
 and [errors.md](../lang/errors.md) included; anything unbuilt says "not
-supported yet", and a whole unbuilt block warns and is skipped. It holds its
+supported yet". It holds its
 concept's details only, naming another and linking there, and ends with a `---`
 line, `**Related:**` and links to the pages it touches. The parser grows with
 the pages, case by case per [lang/cttl.ebnf.md](../lang/cttl.ebnf.md), never
@@ -348,7 +348,8 @@ lang/specs/00-sheet/902-unclosed-rule/
 - Groups: a folder per concept, numbered by its place in
   [lang/README.md](../lang/README.md)'s Key Concepts, e.g. `00-sheet`; then use
   cases, each a whole case across concepts, its real names kept, pending until
-  built (`80-locale`); then, last, the two groups that aren't concepts:
+  built (`80-locale`); then, last, the groups that aren't concepts:
+  `97-regression`, a case per batch of fixed bugs, only their lines,
   `98-output`, the layout, and `99-not-supported`, what isn't built yet. A
   concept with no case keeps its number free (`15-transformation`). A case goes
   to the concept it's about; `00-sheet` covers requiring sheets, so any case can
@@ -460,12 +461,13 @@ lang/specs/00-sheet/902-unclosed-rule/
   and runs it once in `lang/examples/`: on a terminal, a menu (`run`, `check`,
   `help`, and `inspect` and `error`, each with a submenu; the `run` target's
   `case`), styled, the inspect submenu's `unstyled` showing plain output;
-  otherwise `make run SHOW=node COLOR=never ARGS=...` (a show's name), or a
+  otherwise `make run SHOW=map COLOR=never ARGS=...` (a show's name), or a
   plain `cttt`; the menu picks a show and runs it that way. Each run first
   prints its `$ cttt ...` line. Grow `lang/examples/` with every feature; keep
-  the menu small, merging shows where one command covers several features
-  (warnings never print beside errors, nor meaning errors beside syntax errors,
-  so those stay apart).
+  each menu at seven shows at most, merging shows where one command covers
+  several features (warnings never print beside errors, nor meaning errors
+  beside syntax errors, so those stay apart). The inspect submenu goes source,
+  map and target first, each showing as much as it can, then edge cases.
 - One-off Crystal scripts (generating fixtures, say) go in `tool/.tmp/`, which
   git ignores, as `require "ctt_write"`, run with `crystal run` from `tool/`,
   then deleted; the compiler can't require the repo's files from the scratch

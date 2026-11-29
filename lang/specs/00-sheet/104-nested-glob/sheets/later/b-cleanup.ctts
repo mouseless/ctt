@@ -7,3 +7,7 @@
   :root { main: first(select(parent#nested-wins)); }
   :root { main: first(select(parent#text-order)); }
 }
+
+@target {
+  outer#text-order { from: "later/b-cleanup"; }
+}

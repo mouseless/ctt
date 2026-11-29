@@ -1,0 +1,96 @@
+/* CASE: A target rule's path reads from the outside in, hitting nodes however built. */
+
+@import target schema "./target.schema.json";
+
+@source schema {
+  classes: class*;
+
+  class {
+    id: string;
+    query: mark?;
+    properties: property*;
+    methods: method*;
+  }
+
+  property {
+    id: string;
+    label: mark?;
+  }
+
+  method {
+    id: string;
+    initializer: mark?;
+  }
+}
+
+@target schema {
+  pages: page*;
+
+  page {
+    path: string?;
+    title: page-title?;
+    component: data-table?;
+    panel: panel?;
+  }
+
+  page-title {
+    text: string?;
+    actions: button*;
+  }
+
+  button { label: string?; }
+
+  panel {
+    note: string?;
+    panel: panel?;
+  }
+}
+
+@source tree {
+  "classes": [
+    {
+      "id": "Order",
+      "query": true,
+      "properties": [
+        { "id": "Total", "label": true },
+        { "id": "Notes" }
+      ],
+      "methods": [
+        { "id": "Create", "initializer": true },
+        { "id": "Cancel" }
+      ]
+    }
+  ]
+}
+
+@target tree {
+  "pages": [
+    { "panel": {} }
+  ]
+}
+
+@map {
+  :root { pages: select(class); }   /* a page per class */
+
+  page.query page-title { actions: select(> method); }        /* its source the page's class */
+  page.query data-table { columns: select(> property); }
+}
+
+@target {
+  page { path: attr(id); }
+
+  page.query {
+    title: { text: attr(id); }
+    component: data-table { rows: 10; }   /* a type name before a block, on a concrete attribute */
+  }
+
+  page.query::title page-title::actions(:method.initializer) {
+    content: button { label: attr(id); }  /* the initializer's action only */
+  }
+
+  data-table::columns(.label) data-table--column { frozen: true; }   /* not starting at :root: anywhere */
+
+  page { panel: { panel: {} } }        /* on the loaded page too, by its type */
+  page ::panel > * { note: "any"; }    /* with a space: any panel below a page */
+  page::panel > * { note: "own"; }     /* the page's own panel */
+}

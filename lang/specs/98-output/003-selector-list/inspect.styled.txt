@@ -1,17 +1,17 @@
 $ cttt inspect source 'parent#second'
 [light-blue]parent Second[/]
 [red]-[/] [magenta]marked[/]
-    [gray bold]M±B+0010[/] [red]---[/] [yellow]none[/] parent#second → [gray link]main.ctts:31:3[/]
-    [gray strike]M±B+0000 +++ parent#first, parent#second → [/][gray strike link]main.ctts:29:3[/]
+    [gray bold]M±B+0010[/] [red]---[/] [yellow]none[/] parent#second → [gray link]main.ctts:34:3[/]
+    [gray strike]M±B+0000 +++ parent#first, parent#second → [/][gray strike link]main.ctts:32:3[/]
                  [cyan bold]i[/] [gray italic]first and second are marked[/]
 
 $ cttt inspect source 'parent#third::marked' --misses
 [light-blue]parent Third[/]
 [green]+[/] [magenta]marked[/]
-    [gray bold]M±B+0010[/] [gray]...[/] parent#second → [gray link]main.ctts:31:3[/]
+    [gray bold]M±B+0010[/] [gray]...[/] parent#second → [gray link]main.ctts:34:3[/]
                  [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#second[/][gray italic] but it is [/][gray bold italic]#third[/]
-    [gray bold]M±B+0000[/] [green]+++[/] parent#third → [gray link]main.ctts:33:3[/]
-    [gray bold]M±B+0000[/] [gray]...[/] parent#first[gray], parent#second[/] → [gray link]main.ctts:29:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] parent#third → [gray link]main.ctts:36:3[/]
+    [gray bold]M±B+0000[/] [gray]...[/] parent#first[gray], parent#second[/] → [gray link]main.ctts:32:3[/]
                  [cyan bold]i[/] [gray italic]first and second are marked[/]
                  [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#first[/][gray italic] but it is [/][gray bold italic]#third[/]
              [gray]...[/] [gray]parent#first, [/]parent#second
@@ -21,47 +21,65 @@ $ cttt inspect map 'page#second::columns'
 [light-blue]::pages > page#second[/]
  [gray]╰┄[/] [gray italic]parent Second[/]
 [green]+[/] [magenta]columns[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"First" parent[/] [gray]page#first, [/]page#second → [gray link]main.ctts:40:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"First" parent[/] [gray]page#first, [/]page#second → [gray link]main.ctts:43:3[/]
                  [cyan bold]i[/] [gray italic]both pages show the first parent[/]
 
 $ cttt inspect map 'page#third::columns' --misses
 [light-blue]::pages > page#third[/]
  [gray]╰┄[/] [gray italic]parent Third[/]
 [red]-[/] [magenta]columns[/]
-    [gray bold]M±B+0000[/] [gray]...[/] page#first[gray], page#second[/] → [gray link]main.ctts:40:3[/]
+    [gray bold]M±B+0000[/] [gray]...[/] page#first[gray], page#second[/] → [gray link]main.ctts:43:3[/]
                  [cyan bold]i[/] [gray italic]both pages show the first parent[/]
                  [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#first[/][gray italic] but it is [/][gray bold italic]#third[/]
              [gray]...[/] [gray]page#first, [/]page#second
                  [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#second[/][gray italic] but it is [/][gray bold italic]#third[/]
 
-$ cttt inspect map 'main.ctts:40:3' --misses
+$ cttt inspect map 'main.ctts:43:3' --misses
 [light-blue]::pages > page#first[/]
  [gray]╰┄[/] [gray italic]parent First[/]
 [green]+[/] [magenta]columns[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"First" parent[/] page#first[gray], page#second[/] → [gray link]main.ctts:40:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"First" parent[/] page#first[gray], page#second[/] → [gray link]main.ctts:43:3[/]
                  [cyan bold]i[/] [gray italic]both pages show the first parent[/]
 [light-blue]::pages > page#second[/]
  [gray]╰┄[/] [gray italic]parent Second[/]
 [green]+[/] [magenta]columns[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"First" parent[/] [gray]page#first, [/]page#second → [gray link]main.ctts:40:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"First" parent[/] [gray]page#first, [/]page#second → [gray link]main.ctts:43:3[/]
                  [cyan bold]i[/] [gray italic]both pages show the first parent[/]
 [light-blue]::pages > page#third[/]
  [gray]╰┄[/] [gray italic]parent Third[/]
 [red]-[/] [magenta]columns[/]
-    [gray bold]M±B+0000[/] [gray]...[/] page#first[gray], page#second[/] → [gray link]main.ctts:40:3[/]
+    [gray bold]M±B+0000[/] [gray]...[/] page#first[gray], page#second[/] → [gray link]main.ctts:43:3[/]
                  [cyan bold]i[/] [gray italic]both pages show the first parent[/]
                  [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#first[/][gray italic] but it is [/][gray bold italic]#third[/]
              [gray]...[/] [gray]page#first, [/]page#second
                  [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#second[/][gray italic] but it is [/][gray bold italic]#third[/]
 
-$ cttt inspect map 'main.ctts:40:3'
+$ cttt inspect map 'main.ctts:43:3'
 [light-blue]::pages > page#first[/]
  [gray]╰┄[/] [gray italic]parent First[/]
 [green]+[/] [magenta]columns[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"First" parent[/] page#first[gray], page#second[/] → [gray link]main.ctts:40:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"First" parent[/] page#first[gray], page#second[/] → [gray link]main.ctts:43:3[/]
                  [cyan bold]i[/] [gray italic]both pages show the first parent[/]
 [light-blue]::pages > page#second[/]
  [gray]╰┄[/] [gray italic]parent Second[/]
 [green]+[/] [magenta]columns[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"First" parent[/] [gray]page#first, [/]page#second → [gray link]main.ctts:40:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"First" parent[/] [gray]page#first, [/]page#second → [gray link]main.ctts:43:3[/]
                  [cyan bold]i[/] [gray italic]both pages show the first parent[/]
+
+$ cttt inspect target 'page#third::title' --misses
+[light-blue]::pages > page#third[/]
+ [gray]╰┄[/] [gray italic]parent Third[/]
+[green]+[/] [magenta]title[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"Third"[/] page#third → [gray link]main.ctts:50:3[/]
+    [gray bold]M~B+0000[/] [gray]...[/] page#first[gray], page#second[/] → [gray link]main.ctts:48:3[/]
+                 [cyan bold]i[/] [gray italic]first and second are titled[/]
+                 [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#first[/][gray italic] but it is [/][gray bold italic]#third[/]
+             [gray]...[/] [gray]page#first, [/]page#second
+                 [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#second[/][gray italic] but it is [/][gray bold italic]#third[/]
+
+$ cttt inspect target 'page#third::columns' --misses
+[light-blue]::pages > page#third[/]
+ [gray]╰┄[/] [gray italic]parent Third[/]
+[red]-[/] [magenta]columns[/]
+    [gray](nothing attached to build on)[/]
+  [cyan]hint:[/] cttt inspect map 'page#third::columns' --misses

@@ -6,15 +6,6 @@ module Ctt::Parsing
     def initialize(@cursor : TokenCursor)
     end
 
-    def skipped(at : Position, what : String) : Nil
-      @warnings << Diagnostics::Diagnostic.at(
-        at,
-        Diagnostics::Diagnostic::SEVERITY_WARNING,
-        "'#{what}' is not supported yet; skipped",
-        code: Diagnostics::NotSupportedError::CODE,
-      )
-    end
-
     def keeping(&) : Nil
       yield
     rescue error : Diagnostics::SheetError

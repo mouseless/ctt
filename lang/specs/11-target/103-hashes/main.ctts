@@ -1,4 +1,4 @@
-/* CASE: A hash's entries attach, and key the nodes built on them. */
+/* CASE: A hash's entries attach, key nodes, and get keys and values from target rules. */
 
 @source schema {
   parents: parent*;
@@ -6,7 +6,10 @@
   parent {
     id: string;
     texts: string#;
+    members: member#;
   }
+
+  member { id: string; }
 }
 
 @target schema {
@@ -15,14 +18,31 @@
   outer {
     greetings: string*;
     rows: row*;
+    labels: string#;
+    keyed: string#;
+    direct: string#;
+    cols: col#;
+    keyed-cols: col#;
+    none-found: string#;
   }
 
-  row { id: string; }
+  row {
+    id: string;
+    text: string?;
+    key-text: string?;
+    long: string?;
+  }
+
+  col { id: string?; }
 }
 
 @source tree {
   "parents": [
-    { "id": "Hashed", "texts": { "greeting": "Hello", "Order Line": "Line" } }
+    {
+      "id": "Hashed",
+      "texts": { "greeting": "Hello", "Order Line": "Line" },
+      "members": { "a": {}, "b": {} }
+    }
   ]
 }
 
@@ -34,5 +54,25 @@
   outer {
     greetings: select(::texts > #greeting);   /* an entry, its value attached */
     rows: select(::texts);                     /* a row per entry, keyed by it */
+    labels: select(:root parent);              /* an attachment per node */
+    keyed: select(::texts > *);                /* an attachment per entry, keyed by it */
+    cols: select(> member);                    /* a col per member */
+    keyed-cols: select(> member);
+    none-found: select(::texts > #missing);    /* nothing: {} */
   }
+}
+
+@target {
+  row { text: content(); }             /* the entry's value */
+  row { key-text: key(content()); }    /* and its key */
+  row { long: value(content()); }      /* the long form */
+
+  outer::labels { content: attr(id) "label"; }   /* each node gives its key and value */
+
+  outer::keyed > #greeting { content: "salut" "Hi"; }   /* found by its attachment's source, rekeyed */
+
+  outer { direct: "hi" "Hello"; }
+  outer::direct > #hi !optional { content: "hi" "Hey"; }   /* given directly: no #hi finds it */
+
+  outer { keyed-cols: key(content()) col; }   /* keyed by each member's key, where cols take generated IDs */
 }

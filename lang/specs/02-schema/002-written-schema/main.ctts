@@ -32,3 +32,9 @@
     declared-by: select(:root > written);
   }
 }
+
+@target {
+  outer !optional {   /* runs only if the block declared both */
+    declared: "value";
+  }
+}

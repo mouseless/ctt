@@ -40,7 +40,8 @@ all. `CUSTOM-NAME` is a custom attribute's [name](sheet.md#names), `--` first:
 
 Every setting takes a string, checked with the rules as a declaration's value
 is: bare text is [`unquoted-text`](errors.md#unquoted-text), and another type a
-[`type-mismatch`](errors.md#type-mismatch).
+[`type-mismatch`](errors.md#type-mismatch). A setting takes one value, so a
+second one, `out-dir: "out" "again"`, is a [syntax error](errors.md#syntax-error).
 
 A custom attribute takes any literal, a list of them, hash entries, each a text
 and its value, or JSON, braces or brackets, for a `json`-typed attribute to read

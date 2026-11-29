@@ -19,7 +19,7 @@
 }
 
 @target !theme {
-  // waits for: target rules, :is(), positions, content, :not(), json
+  // waits for: components.ctts, :is(), positions, content, :not(), json
   // remote:method[type#report-page-sample] !override {
   //   headers: { "Authorization": "token-admin-ui" };
   // }

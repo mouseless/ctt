@@ -46,3 +46,9 @@
     matched-by: select(:root > parent);
   }
 }
+
+@target {
+  inner[id^="x562f2"] {   /* the source's generated ID */
+    matched: true;
+  }
+}

@@ -2,6 +2,8 @@
 
 /* NOTE: no map twin on purpose; merging attachments and remove() are 11-target's. */
 
+@require "../../layers";
+
 @source schema {
   parents: parent*;
 
@@ -16,6 +18,26 @@
   }
 
   child {
+    id: string?;
+    first: string?;
+    second: string?;
+  }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    inners: inner*;
+    keyed: inner#;
+    label: string?;
+    note: string?;
+    unset: string?;
+    title: string?;
+  }
+
+  inner {
     id: string?;
     first: string?;
     second: string?;
@@ -82,4 +104,18 @@
   parent#called { children: attr(title); }                         /* a call alone keys one */
   parent#called { --kid: "varied"; }
   parent#called { children: var(--kid); }                          /* a custom attribute's text too */
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+
+  outer {
+    inners: select(::children);   /* each child the source rules left */
+    keyed: select(::keyed);
+  }
+}
+
+@target {
+  outer { inners: key(content()) inner; keyed: key(content()) inner; }   /* each keyed by its child's ID */
+  inner { first: attr(first); second: attr(second); }                    /* and reading its own child */
 }

@@ -1,0 +1,32 @@
+@source schema {
+  type { entity: entity?; }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source {
+  type#customer, type#order, type#order-line { entity: auto; }
+  type#customer > entity { route: "customers"; }
+  type#order > entity { route: "orders"; }
+  type#order-line > entity { route: "order-lines"; }
+
+  /* every entity named Order... ranks 1 */
+  type[name^="Order"] > entity { rank: 1; }
+
+  property[name$="Description"] { ui-description: auto; }
+  method#approve parameter, method#cancel parameter { ui-description: auto; }
+}
+
+@source !derived {
+  /* only ranked entities have dangerous deletes */
+  type.entity([rank]) method#delete { dangerous: auto; }
+}

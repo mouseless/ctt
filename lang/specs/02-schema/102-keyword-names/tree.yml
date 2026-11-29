@@ -10,10 +10,8 @@ expected:
   target:
     outers:
     - id: A
-      held:
-        text: s
-      kept:
-        text: n
+      held: {}
+      kept: {}
       named:
-        text: c
+        text: own
         hits: [{}]

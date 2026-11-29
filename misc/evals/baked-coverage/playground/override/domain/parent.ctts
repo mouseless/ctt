@@ -14,17 +14,17 @@
 // entity's remote data through it
 
 @map !theme {
-  // waits for: target rules
+  // waits for: components.ctts
   // page-title:type#parent !override { actions: remove(select(> method#add-child)); }
   // simple-page:type#parent !override { contents: select(> method#add-child); }
 }
 @target !theme {
-  // waits for: target rules
+  // waits for: components.ctts
   // ::contents > content:method#add-child[type#parent] !override { side: true; }
 }
 
 @target !override {
-  // waits for: target rules
+  // waits for: components.ctts
   // /* the fieldset reloads on update, GetChildren's table on add-child */
   // fieldset:type#parent {
   //   reactions: {

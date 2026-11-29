@@ -13,3 +13,7 @@ expected:
         inner:
           walked: true
       picked: Parent/x752b712ddc8e8f7f
+      items:
+      - chosen: true
+        kept: true
+      - {}

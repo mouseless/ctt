@@ -16,5 +16,7 @@ expected:
     built:
     - rows:
       - cells:
-        - byLastWordBy: [{}]
+        - byLastWord: true
+          byWholeName: true
+          byLastWordBy: [{}]
           byWholeNameBy: [{}]

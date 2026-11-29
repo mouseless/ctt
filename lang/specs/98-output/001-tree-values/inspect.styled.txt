@@ -1,6 +1,9 @@
 $ cttt inspect source 'parent'
 [light-blue]parent Customer[/]
-  [gray](no rules hit; --misses shows why)[/]
+[green]+[/] [magenta]path[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"Customer"[/] parent#customer → [gray link]main.ctts:39:3[/]
+                 [cyan bold]i[/] [gray italic]a customer's route is its ID[/]
+    [gray strike]··INIT·· ~~~ "customer"[/]
 [light-blue]parent Order[/]
 [green]+[/] [magenta]path[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"orders"[/] parent#order → [gray link]main.ctts:36:3[/]
@@ -12,26 +15,34 @@ $ cttt inspect source 'parent'
 $ cttt inspect source 'parent::path' --misses
 [light-blue]parent Customer[/]
 [green]+[/] [magenta]path[/]
-    [gray bold]M~B+0000[/] [gray]...[/] parent#product[[path]] → [gray link]main.ctts:39:3[/]
+    [gray bold]M~B+0000[/] [gray]...[/] parent#product[[path]] → [gray link]main.ctts:42:3[/]
                  [cyan bold]i[/] [gray italic]only a node with a path gets a plural one[/]
                  [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#product[/][gray italic] but it is [/][gray bold italic]#customer[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"Customer"[/] parent#customer → [gray link]main.ctts:39:3[/]
+                 [cyan bold]i[/] [gray italic]a customer's route is its ID[/]
     [gray bold]M~B+0000[/] [gray]...[/] parent#order → [gray link]main.ctts:36:3[/]
                  [cyan bold]i[/] [gray italic]routes are plural[/]
                  [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#order[/][gray italic] but it is [/][gray bold italic]#customer[/]
-    [gray bold]··INIT··[/] [yellow]~~~[/] [yellow]"customer"[/]
+    [gray strike]··INIT·· ~~~ "customer"[/]
 [light-blue]parent Order[/]
 [green]+[/] [magenta]path[/]
-    [gray bold]M~B+0000[/] [gray]...[/] parent#product[[path]] → [gray link]main.ctts:39:3[/]
+    [gray bold]M~B+0000[/] [gray]...[/] parent#product[[path]] → [gray link]main.ctts:42:3[/]
                  [cyan bold]i[/] [gray italic]only a node with a path gets a plural one[/]
                  [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#product[/][gray italic] but it is [/][gray bold italic]#order[/]
+    [gray bold]M~B+0000[/] [gray]...[/] parent#customer → [gray link]main.ctts:39:3[/]
+                 [cyan bold]i[/] [gray italic]a customer's route is its ID[/]
+                 [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#customer[/][gray italic] but it is [/][gray bold italic]#order[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"orders"[/] parent#order → [gray link]main.ctts:36:3[/]
                  [cyan bold]i[/] [gray italic]routes are plural[/]
     [gray strike]··INIT·· ~~~ "order"[/]
 [light-blue]parent Product[/]
 [red]-[/] [magenta]path[/]
-    [gray bold]M~B+0000[/] [gray]...[/] parent#product[[path]] → [gray link]main.ctts:39:3[/]
+    [gray bold]M~B+0000[/] [gray]...[/] parent#product[[path]] → [gray link]main.ctts:42:3[/]
                  [cyan bold]i[/] [gray italic]only a node with a path gets a plural one[/]
                  [yellow bold]![/] [gray italic]expected [/][gray bold italic][[path]][/][gray italic] but path is [/][gray bold italic]missing[/]
+    [gray bold]M~B+0000[/] [gray]...[/] parent#customer → [gray link]main.ctts:39:3[/]
+                 [cyan bold]i[/] [gray italic]a customer's route is its ID[/]
+                 [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#customer[/][gray italic] but it is [/][gray bold italic]#product[/]
     [gray bold]M~B+0000[/] [gray]...[/] parent#order → [gray link]main.ctts:36:3[/]
                  [cyan bold]i[/] [gray italic]routes are plural[/]
                  [yellow bold]![/] [gray italic]expected ID to be [/][gray bold italic]#order[/][gray italic] but it is [/][gray bold italic]#product[/]
@@ -39,28 +50,39 @@ $ cttt inspect source 'parent::path' --misses
 $ cttt inspect map 'page::columns'
 [light-blue]page [/][gray]x5523c0[/]
 [green]+[/] [magenta]columns[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"Customer" parent[/] page → [gray link]main.ctts:44:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"Customer" parent[/] page → [gray link]main.ctts:47:3[/]
 [light-blue]::pages > page#order[/]
  [gray]╰┄[/] [gray italic]parent Order[/]
 [green]+[/] [magenta]columns[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"Customer" parent[/] page → [gray link]main.ctts:44:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"Customer" parent[/] page → [gray link]main.ctts:47:3[/]
 
 $ cttt inspect map 'page::paths'
 [light-blue]page [/][gray]x5523c0[/]
 [green]+[/] [magenta]paths[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"customer" in Customer::path[/] page → [gray link]main.ctts:45:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"Customer" in Customer::path[/] page → [gray link]main.ctts:48:3[/]
              [green]+++[/] [yellow]"orders" in Order::path[/]
 [light-blue]::pages > page#order[/]
  [gray]╰┄[/] [gray italic]parent Order[/]
 [green]+[/] [magenta]paths[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"customer" in Customer::path[/] page → [gray link]main.ctts:45:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"Customer" in Customer::path[/] page → [gray link]main.ctts:48:3[/]
              [green]+++[/] [yellow]"orders" in Order::path[/]
 
 $ cttt inspect map 'page::labels'
 [light-blue]page [/][gray]x5523c0[/]
 [green]+[/] [magenta]labels[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]entry Order::texts > #menu[/] page → [gray link]main.ctts:46:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]entry Order::texts > #menu[/] page → [gray link]main.ctts:49:3[/]
 [light-blue]::pages > page#order[/]
  [gray]╰┄[/] [gray italic]parent Order[/]
 [green]+[/] [magenta]labels[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]entry Order::texts > #menu[/] page → [gray link]main.ctts:46:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]entry Order::texts > #menu[/] page → [gray link]main.ctts:49:3[/]
+
+$ cttt inspect target 'page::labels'
+[94mpage [39m[90mx5523c0[39m
+[32m+[39m [35mlabels[39m
+    [90;1mM~B+0000[39;22m [33m~~~[39m [33m"Menu"[39m page::labels → ]8;;file://msi-linux/home/cihan/Repositories/cihandeniz/ctt/lang/specs/98-output/001-tree-values/main.ctts\[90mmain.ctts:54:3[39m]8;;\
+                 [36;1mi[39;22m [90;3mthe menu's label is fixed[39;23m
+[94m::pages > page#order[39m
+ [90m╰┄[39m [90;3mparent Order[39;23m
+[32m+[39m [35mlabels[39m
+    [90;1mM~B+0000[39;22m [33m~~~[39m [33m"Menu"[39m page::labels → ]8;;file://msi-linux/home/cihan/Repositories/cihandeniz/ctt/lang/specs/98-output/001-tree-values/main.ctts\[90mmain.ctts:54:3[39m]8;;\
+                 [36;1mi[39;22m [90;3mthe menu's label is fixed[39;23m

@@ -7,7 +7,7 @@
 
   method {
     id: string;
-    list: mark;
+    list: mark?;
   }
 }
 

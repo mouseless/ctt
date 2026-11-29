@@ -1,0 +1,17 @@
+{
+  "$defs": {
+    "DataTable": {
+      "properties": {
+        "rows": { "type": "number" },
+        "columns": { "type": "array", "items": { "$ref": "#/$defs/DataTable/$defs/Column" } }
+      },
+      "$defs": {
+        "Column": {
+          "properties": {
+            "frozen": { "type": "boolean" }
+          }
+        }
+      }
+    }
+  }
+}

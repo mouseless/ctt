@@ -1,0 +1,239 @@
+module Ctt::Output
+  class Inspection
+    PLACE_SELECTOR        = "selector"
+    PLACE_MISSES_SELECTOR = "misses-selector"
+
+    PSEUDO = "::"
+
+    REF_ID_THEN_SELECTOR = /\A([^\s>]+)(\s*>.*|\s.*)\z/m
+
+    def initialize(
+      @result : Transforming::Result, @question : Diagnostics::Question,
+      @limit : Int32 = Explainer::LIMIT,
+    )
+    end
+
+    def answer : Answer
+      ref_id_answer.try { |answered| return answered }
+
+      case @question.rule_kind
+      when Transforming::Result::RULE_KIND_SOURCE then source_answer
+      when Transforming::Result::RULE_KIND_MAP    then target_answer(Syntax::RulesKind::Map)
+      else                                             target_answer(Syntax::RulesKind::Target)
+      end
+    end
+
+    private def ref_id_answer : Answer?
+      question = @question
+      return nil if question.id || question.location
+
+      found = question.selector.match(REF_ID_THEN_SELECTOR) || return nil
+      source = by_ref_id(found[1]).first? || return nil
+      begin
+        parse_selector(question.selector, PLACE_SELECTOR)
+
+        return nil
+      rescue Diagnostics::SheetError
+      end
+
+      own = question.rule_kind == Transforming::Result::RULE_KIND_SOURCE ? compounds(source) : target_compound(source)
+      own.try { |selector| Answer.new(question, [] of NodeAnswer).copy_with(hint: question.copy_with(selector: selector + found[2])) }
+    end
+
+    private def target_compound(source : Trees::Node) : String?
+      built = @result.target.nodes.find { |node| !node.removed? && node.attachment.try(&.anchor).same?(source) } || return nil
+
+      "#{built.node_type.keyword}##{name(source.id)}"
+    end
+
+    private def source_answer : Answer
+      question = @question
+      if at = question.location
+        traced = traced_at(at, Syntax::RulesKind::Source)
+
+        reached = @result.source.nodes.select { |node| !node.removed? && traced.rule.reaches?(node) }
+        return explainer.inspect_rule(question, traced, reached, @limit, [] of Trees::Node) unless question.misses
+
+        if reached.empty?
+          return Answer.new(question, [] of NodeAnswer, unreached: unreached(traced.rule))
+        end
+
+        explained = misses_on(reached)
+        judged = @result.replay.try(&.history(explained || reached))
+
+        return explainer(judged).inspect_rule(question, traced, reached, @limit, explained)
+      end
+
+      pseudo, nodes, entries = source_nodes
+      return hinted(explainer.inspect(question, nodes, pseudo, @limit, entries)) unless question.misses
+
+      asked = nodes | entries.map(&.anchor)
+      explained = misses_on(asked)
+      judged = @result.replay.try(&.history(explained || asked))
+      hinted(explainer(judged).inspect(question, nodes, pseudo, @limit, entries, explained))
+    end
+
+    private def target_answer(kind : Syntax::RulesKind) : Answer
+      question = @question
+      target = @result.target
+      history = @result.history
+      explaining = Explainer.new(target, history, history, @result.custom_attributes, kind: kind)
+      if at = question.location
+        traced = traced_at(at, kind)
+        walked = target.root_node.try { |root| [root] + root.descendants } || target.nodes
+        reached = walked.select { |node| !node.removed? && traced.rule.reaches?(node) }
+        return explaining.inspect_rule(question, traced, reached, @limit, [] of Trees::Node) unless question.misses
+
+        if reached.empty?
+          return Answer.new(question, [] of NodeAnswer, unreached: unreached(traced.rule))
+        end
+
+        return explaining.inspect_rule(question, traced, reached, @limit, misses_on(reached))
+      end
+
+      pseudo, found, entries = question.id ? on_ref_id : on_selector
+      explained = misses_on(found | entries.map(&.anchor)) if question.misses
+      return explaining.inspect_map(question, found, pseudo, @limit, explained) if kind.map?
+
+      answered = explaining.inspect(question, found, pseudo, @limit, entries, explained)
+      return answered unless answered.nodes.any?(&.names.any?(&.unattached))
+
+      answered.copy_with(hint: question.copy_with(rule_kind: Transforming::Result::RULE_KIND_MAP))
+    end
+
+    private def on_ref_id : {String?, Array(Trees::Node), Array(Trees::Attachment)}
+      ref_id, _, pseudo = @question.selector.partition(PSEUDO)
+      sources = by_ref_id(ref_id).to_set(&.object_id)
+      found = @result.target.nodes.select do |node|
+        !node.removed? && node.attachment.try { |attachment| sources.includes?(attachment.anchor.object_id) } || false
+      end
+
+      {pseudo.presence, found, [] of Trees::Attachment}
+    end
+
+    private def on_selector : {String?, Array(Trees::Node), Array(Trees::Attachment)}
+      selector = parse_selector(@question.selector, PLACE_SELECTOR)
+      index = @result.target.index
+      found = Selectors::Search.new(index).hits(selector)
+
+      {selector.compounds.last.pseudo_node.try(&.name), found, entries(selector, index)}
+    end
+
+    private def traced_at(at : Position, kind : Syntax::RulesKind) : Transforming::HistoryRule
+      traced = @result.history.rules.find { |rule| rule.kind == kind && rule.rule.position == at } || raise Transforming::NoRuleError.new(at)
+      raise Transforming::NoRuleError.new(at, only_nested: true) if traced.rule.only_nested
+
+      traced
+    end
+
+    private def unreached(rule : Syntax::Rule) : Unreached
+      named = rule.selectors.compact_map do |selector|
+        selector.compounds.last.simple_selectors.find { |simple| simple.is_a?(Selectors::TypeSelector) && !simple.pseudo? }
+      end.first?
+      return Unreached.new(node_type: named.name) if named
+
+      Unreached.new(attribute: rule.declarations.first.property)
+    end
+
+    private def misses_on(nodes : Array(Trees::Node)) : Array(Trees::Node)?
+      text = @question.misses_selector || return nil
+      selector = parse_selector(text, PLACE_MISSES_SELECTOR)
+
+      nodes.select { |node| selector.matches?(node) }
+    end
+
+    private def source_nodes : {String?, Array(Trees::Node), Array(Trees::Attachment)}
+      if @question.id
+        ref_id, _, pseudo = @question.selector.partition(PSEUDO)
+
+        return {pseudo.presence, by_ref_id(ref_id), [] of Trees::Attachment}
+      end
+
+      selector = begin
+        parse_selector(@question.selector, PLACE_SELECTOR)
+      rescue error : Diagnostics::SheetError
+        raise error if by_ref_id(@question.selector.partition(PSEUDO)[0]).empty?
+
+        raise error.with_hint(@question.copy_with(id: true))
+      end
+
+      found = Selectors::Search.new(@result.source.index).hits(selector)
+
+      {selector.compounds.last.pseudo_node.try(&.name), found, entries(selector, @result.source.index)}
+    end
+
+    private def entries(selector : Syntax::Selector, index : Transforming::NodeIndex?) : Array(Trees::Attachment)
+      ending = Functions::Ending.new(selector)
+      return [] of Trees::Attachment unless (ending.key || ending.every?) && selector.compounds.size > 1
+
+      Selectors::Search.new(index).hits(ending.owner).flat_map do |node|
+        entries = [] of Trees::Attachment
+        ending.each_entry(node) { |entry| entries << entry }
+
+        entries
+      end
+    end
+
+    private def hinted(answer : Answer) : Answer
+      question = answer.question
+      return answer unless answer.nodes.empty?
+
+      hint = question.id ? selector_hint(question) : ref_id_hint(question)
+      hint ? answer.copy_with(hint: hint) : answer
+    end
+
+    private def ref_id_hint(question : Diagnostics::Question) : Diagnostics::Question?
+      return nil if by_ref_id(question.selector.partition(PSEUDO)[0]).empty?
+
+      question.copy_with(id: true)
+    end
+
+    private def selector_hint(question : Diagnostics::Question) : Diagnostics::Question?
+      found = question.selector.match(REF_ID_THEN_SELECTOR) || return step_hint(question)
+      node = by_ref_id(found[1]).first? || return nil
+
+      question.copy_with(selector: compounds(node) + found[2], id: false)
+    end
+
+    private def step_hint(question : Diagnostics::Question) : Diagnostics::Question?
+      ref_id, _, pseudo = question.selector.partition(PSEUDO)
+      owner_id, _, attribute = ref_id.rpartition(Trees::Id::SEPARATOR)
+      owner = by_ref_id(owner_id).first? || return nil
+      held = owner.node_type.attribute_named(attribute) || return nil
+      return nil unless held.attribute_type.node_type?
+
+      step = "#{compounds(owner)}#{PSEUDO}#{held.key.naming.kebab} > *"
+      question.copy_with(selector: pseudo.empty? ? step : "#{step}#{PSEUDO}#{pseudo}", id: false)
+    end
+
+    private def compounds(node : Trees::Node) : String
+      own = "#{node.node_type.keyword}##{name(node.id)}"
+      owner = node.owner
+      return own unless owner && !owner.root?
+
+      "#{compounds(owner)} > #{own}"
+    end
+
+    private def name(id : Trees::Id) : String
+      id.generated? ? id.text : id.text.naming.selector_name
+    end
+
+    private def by_ref_id(ref_id : String) : Array(Trees::Node)
+      @result.source.nodes.select { |node| !node.removed? && node.named?(ref_id) }
+    end
+
+    private def explainer(
+      judged : Transforming::History? = nil,
+    ) : Explainer
+      Explainer.new(@result.source, @result.history, judged || @result.history, @result.custom_attributes)
+    end
+
+    private def parse_selector(source : String, file : String) : Syntax::Selector
+      tokenizer = Parsing::Tokenizer.new(source, file)
+      parsers = Parsing::ParserRegistry.new(tokenizer.tokens)
+      tokenizer.ended.try { |error| raise error }
+
+      parsers.selector_list.parse_alone
+    end
+  end
+end

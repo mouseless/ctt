@@ -10,7 +10,7 @@ $ cttt inspect source 'parent::label' --misses
 $ cttt inspect source 'parent::rank' --misses
 [light-blue]parent Plain[/]
 [red]-[/] [magenta]rank[/]
-    [gray](no rule gives '[/][gray bold]rank[/][gray]')[/]
+    [gray](no rule touches '[/][gray bold]rank[/][gray]')[/]
 
 $ cttt inspect source 'main.ctts:41:3' --misses
 [light-blue]main.ctts:41:3[/]

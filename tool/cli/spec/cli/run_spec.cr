@@ -97,6 +97,19 @@ describe "cttt run" do
     actual.output.should eq("wrote .ctt/source.json\n")
   end
 
+  it "writes the tree read last of two exports naming one file, a source and a target one" do
+    cwd = project_from("13-export/001-export-tree")
+    File.write(
+      cwd / "main.ctts",
+      File.read(cwd / "main.ctts") + "\n@import target schema \"../../target.schema.json\";\n@export target tree \"source.json\";\n",
+    )
+
+    actual = cli([] of String, cwd)
+
+    actual.output.should eq("wrote .ctt/source.json\n")
+    JSON.parse(File.read(cwd / ".ctt" / "source.json")).should eq(JSON.parse(%({"outers": []})))
+  end
+
   {% unless flag?(:win32) %}
     it "creates files the group can write, so people sharing a project can rerun it" do
       cwd = project_from("13-export/001-export-tree")

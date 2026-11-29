@@ -15,5 +15,6 @@ expected:
       - flag: false
     built:
     - inners:
-      - matchedBy: [{}]
+      - matched: true
+        matchedBy: [{}]
       - {}

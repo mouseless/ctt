@@ -1,0 +1,64 @@
+$ cttt inspect target 'head'
+::head > head
+ L.. cttl
++ note
+    M~B+0000 ~~~ "n" - head -> main.ctts:55:3
+
+$ cttt inspect target 'page::names'
+page x5523c0
++ names
+    (no target rule touches 'names')
+
+$ cttt inspect target 'outer::keyed'
+::built > outer#p
+ L.. parent P
++ keyed
+    M~B+0000 ~~~ "a" "z" - outer::keyed > #a -> main.ctts:56:3
+
+$ cttt inspect target 'outer::keyed > #a'
+::built > outer#p
+ L.. parent P
++ keyed > #a
+    M~B+0000 ~~~ "z" - outer::keyed > #a -> main.ctts:56:3
+
+$ cttt inspect target 'outer::given' --misses
+::built > outer#p
+ L.. parent P
++ given
+    M~B+0000 ... outer::given > #a -> main.ctts:58:3
+                 ! expected an entry attached to #a but it has none
+    M~B+0000 ~~~ "a" "x" - outer -> main.ctts:57:3
+
+$ cttt inspect target main.ctts:59:3 --misses
+::built > outer#p
+ L.. parent P
+- title
+    M~B+0000 ... outer:child -> main.ctts:59:3
+                 ! expected source type to be child but it is parent
+
+$ cttt inspect map main.ctts:51:3 --misses
+::built > outer#p
+ L.. parent P
+- kids
+    M±B+0000 ... outer:child -> main.ctts:51:3
+                 ! expected source type to be child but it is parent
+
+$ cttt inspect target 'spot'
+::built > outer#p::spots > spot
+ L.. "value" in P::text
+  (no rules hit; --misses shows why)
+
+$ cttt inspect target 'P > spot'
+P > spot
+  (nothing matches)
+  hint: cttt inspect target 'outer#p > spot'
+
+$ cttt inspect map 'P > spot'
+P > spot
+  (nothing matches)
+  hint: cttt inspect map 'outer#p > spot'
+
+$ cttt inspect source 'P > child'
+P > child
+  (nothing matches)
+  hint: cttt inspect source 'parent#p > child'

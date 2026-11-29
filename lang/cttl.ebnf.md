@@ -162,7 +162,8 @@ rules           ::= ( "@source" | "@map" | "@target" ) [ OPTIONAL ] [ order ] "{
 rule            ::= selector-list [ OPTIONAL ] [ order ] block ;
 /* A declaration ends with ';', the last one in a block too:
    `{ entity: auto; }`. Only a node, ending with '}', needs none:
-   `ui-data: { ... }`. A ';' after a '}' is an empty declaration, skipped. */
+   `ui-data: { ... }`. A ';' after a '}' or another ';' is an empty
+   declaration, skipped. */
 block           ::= "{" ( declaration | rule | error | ";" )* "}" ;
 
 /* Fails the build on every node the rule matches, its text the message, once

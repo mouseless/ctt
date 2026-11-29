@@ -67,12 +67,12 @@ module Ctt::Transforming
       (bucket[key] ||= [] of Trees::Node) << node
     end
 
-    def candidates(rule : Syntax::Rule) : Array(Trees::Node)
+    def candidates(selectors : Array(Syntax::Selector)) : Array(Trees::Node)
       compact
-      buckets = rule.selectors.map { |selector| bucket(selector) }
+      buckets = selectors.map { |selector| bucket(selector) }
       found = buckets.any?(&.nil?) ? @nodes.dup : buckets.flat_map(&.not_nil!.to_a).uniq.sort_by!(&.index)
       root = @root
-      found.unshift(root) if root && rule.selectors.any?(&.compounds.last.any_type?)
+      found.unshift(root) if root && selectors.any?(&.compounds.last.any_type?)
 
       found
     end

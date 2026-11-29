@@ -172,6 +172,19 @@
 
   outer {
     inners: select(> child);
+    shades: select(> shadow);
+  }
+
+  inner {
+    core: first(select(> grandchild));
+  }
+
+  :root {
+    tables: select(enum-type);
+  }
+
+  data-table {
+    cols: select(> member);
   }
 
   inner[parent#hit] {   /* the source's parent, not the outer */
@@ -181,4 +194,20 @@
   outer[cttl] {         /* the source's parent, the root */
     top-by: select(:root > parent);
   }
+}
+
+@target {
+  inner { core: auto; }                                    /* each core on its grandchild */
+
+  inner[parent#hit] { by-id: true; }                       /* the source's parent, not the outer */
+  inner[parent[flag]] { by-attribute: true; }              /* Other's child, as its source's parent is flagged */
+  core[child[parent#hit]] { by-grandparent: true; }        /* Hit's, through its source's parent's parent */
+  core[child.parent#single] { by-dotted-parent: true; }    /* Hit's: #single tests the child */
+  core[child] { by-truthy-parent: true; }                  /* both, as a parent is always there */
+  [parent#hit] { by-any-type: true; }                      /* Hit's children only: a grandchild holds no parent */
+  shade[parent="Elsewhere"] { own: true; }                 /* its source's own parent, not Other */
+  inner::outer inner !optional { by-id: false; }           /* a space never walks the parent */
+  inner::outer > inner !optional { by-id: false; }         /* nor does > */
+  col[enum-type#t] { hit: true; }                          /* hash entries too, under a multi-word type */
+  outer[cttl] { top: true; }                               /* the source's parent, the root */
 }

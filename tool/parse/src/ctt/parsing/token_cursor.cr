@@ -112,16 +112,6 @@ module Ctt::Parsing
       end
     end
 
-    def skip_statement : Nil
-      until at_end? || current.kind.semicolon?
-        return skip_block(advance) if current.kind.left_brace?
-
-        advance
-      end
-
-      expect(TokenKind::Semicolon)
-    end
-
     def skip_block(open : Token) : Nil
       depth = 1
       until depth.zero?

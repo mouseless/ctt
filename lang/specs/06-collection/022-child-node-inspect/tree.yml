@@ -11,5 +11,5 @@ expected:
   target:
     built:
     - inners:
-      - {}
+      - path: later
       - {}

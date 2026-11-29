@@ -3,9 +3,20 @@
 /* NOTE: no map twin on purpose; a map rule's auto is 11-target's. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
+    required: string;
+    optional: string?;
+    asked: string?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
     required: string;
     optional: string?;
     asked: string?;
@@ -32,6 +43,28 @@
   }
 
   parent#given {   /* given later, it's there */
+    asked: "later";
+  }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer#given {
+    optional: "value";
+  }
+
+  outer {
+    required: "value";
+  }
+
+  outer {   /* auto asks for a value, so it's required */
+    asked: auto;
+  }
+
+  outer#given {   /* given later, it's there */
     asked: "later";
   }
 }

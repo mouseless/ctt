@@ -41,3 +41,8 @@
     by-whole-name-by: select(:root > class-type);
   }
 }
+
+@target {
+  data-table--row--cell[method] { by-last-word: true; }                 /* its source's parent, class-type--method */
+  data-table--row--cell[`class-type--method`] { by-whole-name: true; }  /* the same, in backticks */
+}

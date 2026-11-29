@@ -36,6 +36,7 @@ module Ctt::Rules
       end
 
       node.attach(attribute.key, attachments, replace: attribute.collection.single?)
+      found_none(node, attribute) if attachments.empty?
       state.history.record(node, self, Transforming::Action::Add, unchanged: true, mapped: true) if attachments.empty?
       attachments.each do |attachment|
         state.history.record(node, self, Transforming::Action::Add, attached: attachment, mapped: true)
@@ -78,10 +79,19 @@ module Ctt::Rules
       found.nodes.map { |source| Trees::Attachment.new(source) }
     end
 
+    private def found_none(node : Trees::Node, attribute : Attributes::Attribute) : Nil
+      collection = attribute.collection
+      return if collection.single? || node.json.has_key?(attribute.key)
+
+      empty = collection.hash? ? JSON::Any.new({} of String => JSON::Any) : JSON::Any.new([] of JSON::Any)
+      node.write_attribute(attribute.key, empty)
+    end
+
     private def fill(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       types = attribute.data_type_names
       taken = [] of {Trees::Attachment, JSON::Any}
       state.requests.fill_again(node, attribute.key)
+      state.requests.filled_by(node, attribute.key, declaration.position)
       (node.attachments(attribute.key) || [] of Trees::Attachment).each_with_index(1) do |attachment, place|
         value = attachment.value
         next taken << {attachment, value} if value && Attributes::DataType.takes?(types, value)

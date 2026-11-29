@@ -31,3 +31,13 @@
 
   outer#`Tick``ed` { inners: select(> child); }   /* a backtick doubled */
 }
+
+@target {
+  outer#`List<T>` {
+    flag: true;
+  }
+
+  outer#`orderline` !optional { flag: true; }   /* not OrderLine: case and all */
+
+  outer#`Tick``ed` { flag: true; }   /* a backtick doubled */
+}

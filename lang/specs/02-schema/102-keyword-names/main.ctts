@@ -61,3 +61,13 @@
 @map {
   `cttl` { hits: select(:root > parent); }   /* the loaded cttl node, never the root */
 }
+
+@target {
+  outer {
+    held: `string`;   /* an empty string node */
+    kept: `none`;     /* an empty none node, not a removal */
+    named: `cttl`;    /* a cttl node, not the root */
+  }
+
+  `cttl` { text: "own"; }   /* the node type cttl, never the root */
+}

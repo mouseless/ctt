@@ -18,6 +18,26 @@
   tag { id: string; }
 }
 
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    inner: inner?;
+    text: string?;
+    tags: tag*;
+  }
+
+  inner {
+    path: string?;
+    seen: seen?;
+  }
+
+  seen;
+
+  tag { id: string; }
+}
+
 @source tree {
   "parents": [
     { "id": "Parent", "text": "p" }
@@ -35,4 +55,26 @@
 
   parent { text: "late"; }
   parent { tags: attr(text) {} }   /* a build, reading the tree's "p" */
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+
+  outer {
+    inner: first(select(:root parent));   /* the inner on its outer's parent */
+    tags: select(:root parent);
+  }
+}
+
+@target {
+  outer {
+    inner: {
+      path: "x";
+    }
+  }
+
+  outer inner[path="x"] !optional { seen: auto; }   /* a build reading its source's path, never the target's "x" */
+
+  outer { text: "late"; }
+  outer { tags: attr(text) {} }   /* a build, reading its source's text as the source rules left it */
 }

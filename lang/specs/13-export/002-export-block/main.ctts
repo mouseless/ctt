@@ -1,6 +1,7 @@
 /* CASE: `@export` takes its trees in a block, as `@import` does. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source tree {
   "parents": [{ "id": "Plain" }]
@@ -8,8 +9,13 @@
 
 @export {
   source tree "source.json";
+  target tree "target.json";
 }
 
 @export source {
   tree: "copy.json";   /* an export of its own, of the same tree */
+}
+
+@export target {
+  tree: "target-copy.json";
 }

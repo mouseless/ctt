@@ -22,11 +22,15 @@ expected:
       any: y
     - id: Order#Line
     - id: .hidden
-    - inners:
+    - h1Level3: x
+      any: y
+      inners:
       - {}
-    - inners:
+    - flag: true
+      inners:
       - {}
-    - inners:
+    - flag: false
+      inners:
       - {}
     h1Level3:
     - {}

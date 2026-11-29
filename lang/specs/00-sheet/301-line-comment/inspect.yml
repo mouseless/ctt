@@ -227,3 +227,115 @@
             node: Multiline/Child
           rule:
             reason: a long reason, on two lines
+- command: cttt inspect target 'outer#commented'
+  expected:
+  - nodes:
+    - attachment:
+        node: Commented
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            reason: a line comment is a reason too
+- command: cttt inspect target 'outer#next'
+  expected:
+  - nodes:
+    - attachment:
+        node: Next
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            reason: null
+- command: cttt inspect target 'outer#joined'
+  expected:
+  - nodes:
+    - attachment:
+        node: Joined
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            reason: the last line is the reason
+- command: cttt inspect target 'outer#spaced'
+  expected:
+  - nodes:
+    - attachment:
+        node: Spaced
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            reason: the reason
+- command: cttt inspect target 'outer#replaced'
+  expected:
+  - nodes:
+    - attachment:
+        node: Replaced
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            reason: is the reason
+- command: cttt inspect target 'outer#ordered'
+  expected:
+  - nodes:
+    - attachment:
+        node: Ordered
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            order: 'M~B+0010'
+- command: cttt inspect target 'outer#parted'
+  expected:
+  - nodes:
+    - attachment:
+        node: Parted
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            reason: a blank line between still counts
+- command: cttt inspect target 'outer#multiline'
+  expected:
+  - nodes:
+    - attachment:
+        node: Multiline
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            reason: a long reason, on two lines

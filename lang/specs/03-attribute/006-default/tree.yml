@@ -24,3 +24,25 @@ expected:
       defaultTrue: true
       defaultFalse: false
       children: []
+  target:
+    rootText: root
+    outers: []
+    built:
+    - defaultText: default
+      defaultNumber: 2.5
+      defaultInteger: 3
+      defaultTrue: true
+      defaultFalse: false
+      inners: []
+    - defaultText: given
+      defaultNumber: -1
+      defaultInteger: 0
+      defaultTrue: false
+      defaultFalse: true
+      inners: []
+    - defaultText: default
+      defaultNumber: 2.5
+      defaultInteger: 1.5
+      defaultTrue: true
+      defaultFalse: false
+      inners: []

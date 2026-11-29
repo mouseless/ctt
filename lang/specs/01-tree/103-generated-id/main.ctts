@@ -54,3 +54,13 @@
     inners: select(> child);   /* each inner on a child with a generated ID */
   }
 }
+
+@target {
+  inner {
+    flag: true;   /* the loaded inners too: their type alone selects them */
+  }
+
+  inner#dropped !optional {   /* matches nothing: the source's ID is dropped */
+    flag: false;
+  }
+}

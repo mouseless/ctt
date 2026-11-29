@@ -2,11 +2,11 @@
 
 /* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
 
-@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
-@source {
-  parent { flag true; }   /* stands */
-  parent { /* the rest is a comment, the open blocks too
+@target {
+  outer { flag true; }   /* stands */
+  outer { /* the rest is a comment, the open blocks too
     flag: true;
   }
 }

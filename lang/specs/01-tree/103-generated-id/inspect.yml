@@ -41,3 +41,27 @@
     - node: x6fd9ad7b9c4f1407/xb43125a3172dc234
       attachment:
         node: Parent/x562f2f596145ba5f
+- command: cttt inspect target 'Parent/x562f2f' --id
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407/xb43125a3172dc234
+      attachment:
+        node: Parent/x562f2f596145ba5f
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+- command: cttt inspect target 'Parent/xf8e17b' --id --misses
+  expected:
+  - nodes:
+    - attachment:
+        node: Parent/xf8e17bf2a53abcd5
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #dropped but it is #xf8e17b"

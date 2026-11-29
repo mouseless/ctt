@@ -1,5 +1,9 @@
 module Ctt::Functions
   struct Remove
+    def self.finds?(call : Declarations::Value) : Bool
+      call.args.any? { |argument| argument.kind.call? && argument.text == Select::NAME }
+    end
+
     def check(
       declaration : Syntax::Declaration,
       call : Declarations::Value,

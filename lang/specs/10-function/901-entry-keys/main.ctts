@@ -1,25 +1,20 @@
-/* CASE: A call giving a hash key must give text. */
+/* CASE: A call giving a hash key must give one; the tree shows it lacks it. */
 
 @import source schema "../../source.schema.json";
 
 @source schema {
   parent {
     label: string?;
-    rank: number?;
-    listed: string*;
     texts: string#;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "Plain", "rank": 3, "flag": true, "listed": ["a"] }
+    { "id": "Plain" }
   ]
 }
 
 @source {
   parent { texts: attr(label) "x"; }
-  parent { texts: attr(rank) "y"; }
-  parent { texts: attr(flag) "z"; }
-  parent { texts: attr(listed) "w"; }
 }

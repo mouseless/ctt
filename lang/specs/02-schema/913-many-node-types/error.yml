@@ -14,3 +14,8 @@ expected:
   line: 34
   severity: error
   message: "unknown node type 'pge'; did you mean 'page'? The closest node types are page, image, card, grid and text (7 in all)"
+- code: unknown-name
+  file: main.ctts
+  line: 40
+  severity: error
+  message: "unknown node type 'buton'; did you mean 'button'? The closest node types are button, card, grid, image and page (7 in all)"

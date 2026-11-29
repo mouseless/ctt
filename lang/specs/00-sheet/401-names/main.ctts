@@ -22,6 +22,7 @@
   outer {
     id: string;
     h1-level3: string?;
+    flag: boolean?;
     any: string?;
     inners: inner*;
   }
@@ -59,4 +60,11 @@
   outer#item2 { inners: select(> child); }                /* Item2 */
   outer#order\#line { inners: select(> child); }          /* Order#Line */
   outer#\.hidden { inners: select(> child); }             /* .hidden, escaped first */
+}
+
+@target {
+  outer#item2 { h1-level3: "x"; }    /* Item2, and an attribute with digits */
+  outer#item2 { any: "y"; }          /* an attribute named any */
+  outer#order\#line { flag: true; }  /* Order#Line */
+  outer#\.hidden { flag: false; }    /* .hidden, escaped first */
 }

@@ -14,13 +14,13 @@
   }
 }
 
-// waits for: target rules, content, the text
+// waits for: components.ctts, content, the text
 // functions, !default
 // @source !theme {
 //   property.ui-description { l: "dialog-label" title(attr(name)); }
 // }
 @target !theme {
-  // waits for: target rules, content, the text
+  // waits for: components.ctts, content, the text
   // functions, !default
   // fieldset::fields > fieldset--field:property.ui-description { wide: true; }
   // form-page form-page--input-group:parameter.ui-description { wide: true; }

@@ -32,3 +32,36 @@
             node: Untouched
           rule:
             file: base.ctts
+- command: cttt inspect target 'outer#set-by-base::from'
+  expected:
+  - nodes:
+    - attachment:
+        node: SetByBase
+      names:
+      - name: from
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: SetByBase
+          rule:
+            file: base.ctts
+- command: cttt inspect target ':root::implied'
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: ":root::implied"
+    id: false
+    misses: false
+    nodes:
+    - node: ""
+      type: cttl
+      attachment:
+        node: ""
+      names:
+      - name: implied
+        has: true
+        rules: 0
+        declared: true
+        history: []
+    hint: null

@@ -59,6 +59,15 @@ rules lose before pages matter.
 |   Son #2 | 35.3K |    20 | 169s | 100% | 100% |   |   |   |
 |   Hai #2 | 72.8K |    54 | 248s | 100% |  97% | ✗ |   |   |
 |   Son #3 | 40.9K |    26 | 197s | 100% | 100% |   |   |   |
+| 26-11-30 | 47.5K |    22 | 270s | 100% |  95% |   |   |   |
+|      Son | 39.9K |    19 | 222s | 100% |  95% |   |   |   |
+|      Hai | 83.9K |    35 | 328s | 100% |  95% |   |   |   |
+|       #2 | 47.2K |    25 | 337s | 100% |  98% |   |   |   |
+|   Son #2 | 36.3K |    20 | 204s | 100% |  91% |   |   |   |
+|   Hai #2 | 63.9K |    38 | 243s | 100% |  98% |   |   |   |
+|       #3 | 44.5K |    27 | 283s | 100% | 100% |   |   |   |
+|   Son #3 | 37.6K |    25 | 217s | 100% | 100% |   |   |   |
+|   Hai #3 | 80.1K |    40 | 319s | 100% |  98% | ✗ |   |   |
 
 | Mark  | Means                                                         |
 | ----- | ------------------------------------------------------------- |
@@ -189,6 +198,15 @@ The model is given as plain text (as in `model.json`). The agent writes:
   35. `@map { page { title: select(::name); } }`
   36. `@map { :root { pages: select(type.entity); } }`
   37. `@map { page { actions: remove(select(method#delete)); } }`
+  38. `@target { page::actions(:method.dangerous) { content: button { variant:
+      "danger"; }; } }`, given for 38 to 43 that target too, with `page {
+      names: string*; }`, `button { variant: string?; }` and `@map { page {
+      actions: select(> method); names: select(> property::name); } }`
+  39. `@target { page { actions: select(> method); } }`
+  40. `@target { page { names: "a", "b"; } }`
+  41. `@target { page::names { content: content(); } }`
+  42. `@target { page:type { title: attr(nmae); } }`
+  43. `@export target tree "pages.json";`
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
   it was, for: on every query page, each updater method, one taking parameters
   on a type that has properties, is a button in the title's actions, labelled
@@ -198,6 +216,8 @@ The model is given as plain text (as in `model.json`). The agent writes:
   rules, a query page per type and the title's actions from the updaters, live
   - then, with `cttt`: which methods are attached to Order's title actions? Give
     the command and the lines that answer it
+  - and which variant does Cancel's button get, from which rule? Give the
+    command and the lines that answer it
 - **F.** Localization, in `f/main.ctts`, an entry sheet of its own outside
   `rules/`, importing the schema and the model and exporting the source tree to
   `model.baked.json` as `main.ctts` does; `locales/` holds `locale.en.json` and
@@ -280,18 +300,29 @@ rule.
 | `@map { page { title: select(::name); } }`      | no    | a map rule never fills a single value, `value-in-map`                 |
 | `@map { :root { pages: select(type.entity); } }` | yes  | a page per entity, `auto` implied on the list                         |
 | `remove(select(method#delete))` in a map rule   | yes   | a map rule takes attachments out too                                  |
+| `page::actions(:method.dangerous) { ... }`      | yes   | a block on each dangerous method's action, read on its source         |
+| `page { actions: select(> method); }`           | no    | a target rule builds its nodes, `fill-outside-map`                    |
+| `page { names: "a", "b"; }`                     | no    | a target rule fills each attached item, `fill-outside-map`            |
+| `page::names { content: content(); }`           | yes   | each attachment its own name                                          |
+| `page:type { title: attr(nmae); }`              | no    | `:type` reads a type, which lacks it: `unknown-attribute`, checked    |
+| `@export target tree "pages.json";`             | yes   | the target's tree written to `out-dir`                                |
 
 ## Answer key for C
 
 A map rule gives `:root` a query page per type, `pages: select(type)`, and one
 on the page's title gives its actions the type's updaters, `select(>
 method.updater)`, marked by `type[properties] > method[parameters]`, the title a
-required child node built on its page's source; the target rules wait, commented
-under `// waits for:`. Approve and Cancel are Order's updaters, as the agent
-marks them. The question: `cttt inspect map 'query-page#order
-page-title::actions'`, or any selector reaching that title, lists `+++ "Approve"
-method` and `+++ "Cancel" method` under `+ actions`; `cttt inspect map 'Order'
---id` reaches it too, as every target node on Order.
+required child node built on its page's source. The target rules run: a button
+built on each action, `page-title { actions: button; }` or a block, its variant
+`"primary"` at `!theme` and `"danger"` on `button:method.dangerous` after it;
+the label's `title()` waits, commented under `// waits for:`. Approve and Cancel
+are Order's updaters, as the agent marks them. The first question: `cttt inspect
+map 'query-page#order page-title::actions'`, or any selector reaching that
+title, lists `+++ "Approve" method` and `+++ "Cancel" method` under `+ actions`;
+`cttt inspect map 'Order' --id` reaches it too, as every target node on Order.
+The second: `cttt inspect target 'Order/Cancel' --id`, or
+`'button:method#cancel'`, shows `+ variant` with `~~~ "danger"` from the
+dangerous rule standing, the `"primary"` line struck under it.
 
 ## Answer key for F
 
@@ -349,6 +380,11 @@ its `codes` too.
 >   note. Rough for older runs, whose harness may have differed.
 > - Total tokens of the first eight runs: 56,694, 88,685, 79,500, 71,654,
 >   74,730, 74,074, 58,857 and 66,373.
+> - From 2026-11-30, B3 asks six more, on target rules: a filtered block,
+>   found nodes and several values refused, `fill-outside-map`, a fill per
+>   attachment, a source type's unknown attribute and the target's export; C's
+>   target rules run live but the label's `title()`, and it asks which variant
+>   `inspect target` shows on Cancel's button.
 > - From 2026-11-28, B3 asks four more, on map rules: a literal and a single
 >   value refused, `value-in-map`, a list mapped and a removal; C's map rules
 >   run live, and it asks which methods `inspect map` shows attached.
@@ -390,6 +426,65 @@ Lessons from the runs before 2026-11-04:
 - C stops on whatever isn't built; each run has moved that point (from `$` as an
   unexpected character to "not supported yet" per construct). It was correct on
   2026-10-28, then not bakeable from 2026-10-29 to the first run of 2026-11-04.
+
+2026-11-30-3, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the second
+run's gaps were fixed, and after a target rule stopped building a list's or a
+hash's node with no attachment. Bases 34,674, 34,690 and 34,892 tokens, 3 s.
+Opus: E 14,789 net tokens, 8 tools, 51 s; B3 10,509, 3, 75 s; C 8,712, 7, 73 s;
+F 4,919, 4, 47 s; D 5,533, 5, 37 s. Sonnet: E 13,383, 7, 36 s; B3 5,886, 1,
+37 s; C 10,357, 9, 74 s; F 4,707, 4, 41 s; D 3,217, 4, 29 s. Haiku: E 30,096,
+12, 67 s; B3 9,975, 0, 69 s; C 22,973, 17, 99 s; F 11,067, 6, 56 s; D 6,000, 5,
+29 s. Every E, F and D matched its reference. B3 scored 43, 43 and 42 of 43,
+25 back for all, Haiku missing 28. Opus's and Sonnet's C answered both
+questions; Haiku's attached every method, Delete too, finding no filter for an
+updater, so it fails. Opus found the filtered form
+`title::actions(:method.dangerous) { content: button { ... }; }` moving Cancel's
+button ahead of Approve's in the export and dropping its comment as the reason; Haiku saw a map rule's
+`remove(select(method#delete))` keep its attachment. All read every topic; the
+help printed stayed at 24K to 30K characters. Sonnet's and Haiku's one `cd`
+each was refused or harmless; no transcript read a file outside its run
+folder.
+
+2026-11-30-2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the agents'
+docs were cut from 34.4K characters to 22.1K, `language` halved and its map and
+target rules, with inspect's map and target answers, moved to a `target` topic
+of their own. Bases 34,674, 34,690 and 34,880 tokens, 3 s. Opus: E 15,131 net
+tokens, 6 tools, 63 s; B3 8,073, 2, 63 s; C 15,817, 12, 135 s; F 4,571, 2,
+43 s; D 3,561, 3, 33 s. Sonnet: E 14,779, 10, 41 s; B3 4,426, 0, 37 s; C 9,078,
+5, 62 s; F 5,409, 3, 37 s; D 2,591, 2, 28 s. Haiku: E 24,963, 16, 51 s; B3
+9,756, 0, 57 s; C 11,912, 6, 58 s; F 9,621, 8, 42 s; D 7,682, 8, 34 s. The help
+printed fell by a third, Opus's 43.7K characters to 28.8K, and net cost 9% for
+Sonnet and 24% for Haiku; Opus's stayed, its C rising 10.3K to 15.8K over a
+button `content: button` built on Reports, whose title had nothing attached.
+Every E, F and D matched its reference, Opus's E once its sheet was run without
+its `--dry`. B3 scored 42, 39 and 42 of 43: all missed 25, the cut having
+dropped that `select()`'s entries keep their keys in a hash; Opus and Haiku now
+had 38 and 40 right, while Sonnet, which skipped `target`, missed 38, 40 and 41
+too. Every C answered both questions, the variant with `inspect target
+'Order/Cancel::variant' --id`. All read every topic, `target` too, Sonnet only
+after B3; Opus and Haiku each ran one `cd`. No transcript read a file outside
+its run folder.
+
+2026-11-30, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the first run on target rules,
+B3 asking six more on them and C's target rules live, with an `inspect target`
+question. Bases 34,670, 34,686 and 34,966 tokens, 3 s. Opus: E 21,401 net
+tokens, 9 tools, 60 s; B3 7,334, 1, 57 s; C 10,327, 6, 73 s; F 4,505, 3, 43 s;
+D 3,982, 3, 38 s. Sonnet: E 19,162, 7, 35 s; B3 4,042, 0, 42 s; C 9,633, 7,
+69 s; F 4,700, 3, 44 s; D 2,392, 2, 32 s. Haiku: E 35,945, 15, 79 s; B3 9,702,
+0, 58 s; C 18,252, 7, 85 s; F 14,366, 9, 75 s; D 5,654, 4, 30 s. Every E, F and
+D matched its reference. B3 scored 41 of 43 in all three, each missing 38 and
+40: all took `content: button { ... }` on `::actions(:method.dangerous)` for
+unbuilt, reading `unbuilt`'s "`content:` giving a `node` its type" as any node,
+and called `:method` undocumented; and all took several values to a list its map
+rule attached for valid, which `language` doesn't say fails. Every C ran its
+target rules live, buttons on the attached updaters and "danger" over a
+theme-level "primary", the label's `title()` commented, and answered both
+questions, the variant with `inspect target 'Order/Cancel' --id` or
+`'button::variant'`. All read `language`, `tool`, `inspect`, `examples` and
+`unbuilt`. Opus and Haiku each ran one `cd` against the rules, leaving nothing
+behind; no transcript read a file outside its run folder. Haiku's F saw inspect
+still show `domain` standing on Reports with its `remove()` in the same tier as
+the `append()`.
 
 2026-11-28-3, Sonnet 5.5 alone, every `cttt` command given `--format text`: does
 the text answer cost less than the agents' YAML? Against the day's second Sonnet

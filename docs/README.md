@@ -36,6 +36,8 @@
 |             |                                | topic                          |
 | when needed | [agents/inspect.md]            | a rule that doesn't do what    |
 |             |                                | you expect                     |
+| when needed | [lang/agents/target.md]        | any `@map` or `@target` rule,  |
+|             |                                | and their answers              |
 | when needed | [lang/agents/examples.md]      | whole sheets, in and out: one  |
 |             |                                | built, one full with the rest  |
 |             |                                | commented                      |
@@ -64,6 +66,7 @@ See [../README.md](../README.md) at the repo root for a quick start.
 [lang/agents/language.md]: ../lang/agents/language.md
 [agents/tool.md]: agents/tool.md
 [agents/inspect.md]: agents/inspect.md
+[lang/agents/target.md]: ../lang/agents/target.md
 [lang/agents/examples.md]: ../lang/agents/examples.md
 [lang/agents/unbuilt.md]: ../lang/agents/unbuilt.md
 [lang/cttl.ebnf.md]: ../lang/cttl.ebnf.md

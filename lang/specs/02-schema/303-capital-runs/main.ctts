@@ -51,3 +51,9 @@
   xml-parser { flag-by: select(:root > ui-data); }   /* XMLParser */
   order-v2 { flag-by: select(:root > ui-data); }     /* OrderV2 */
 }
+
+@target {
+  ui-data { note: "n"; title: "t"; }   /* UIData */
+  xml-parser { flag: true; }           /* XMLParser */
+  order-v2 { flag: true; }             /* OrderV2 */
+}
