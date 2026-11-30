@@ -457,6 +457,9 @@ lang/specs/00-sheet/902-unclosed-rule/
   own specs: a lower shard naming an upper one compiles in the binary and fails
   only there. Run it in an item's refactor stage, once its code is finished and
   before the item is done.
+- Run tables read newest first, the grammar probe's stats and
+  [speed.md](../docs/speed.md)'s: a new row goes on top, a day's first run
+  carrying its date and its later ones, `#2` and on, standing above it.
 - `make run` rebuilds `tool/bin/cttt` if its sources, `docs/` or `lang/` changed
   and runs it once in `lang/examples/`: on a terminal, a menu (`run`, `check`,
   `help`, and `inspect` and `error`, each with a submenu; the `run` target's
