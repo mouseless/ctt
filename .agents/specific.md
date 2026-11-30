@@ -303,6 +303,14 @@ lang/specs/00-sheet/902-unclosed-rule/
   purpose, for this or because a tree check runs the same code for both trees,
   says so in a line below its CASE line, a blank line between: `/* NOTE: no twin
   on purpose; one parser reads this syntax for every tree and kind. */`.
+- Any other case rolls the same way where one code serves every rule kind: a
+  function that only computes, an order the compiler sorts, the export. Check it
+  in the code first, never assume it: one parser reads a comma list, yet its
+  hits are found by other code on the target, so that case is twinned. A rolled
+  case moves whole under another at-rule, or deals its lines among `@source`,
+  `@map` and `@target` in turn, skipping a kind a line can't be written in. A
+  case with no target form at all, one about giving a mark or a ref, says so in
+  its NOTE too.
 - A new check melts into the existing case about its concept: a line in its
   sheet with a side note, its data and its expectation, the CASE line widened to
   mean it, in about as many words. A new case only when no case is about that

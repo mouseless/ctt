@@ -3,19 +3,17 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map and Target Cases, planned: its JCs next, one by one
-with the user, in the list's order, before any task is built. JC 2 is asked and
-waits for its answer: whether 01-tree/002 keeps the source rule beside its
-target one. Then `00-sheet`'s task, its case first. No grammar probe at this
-parking: since 2026-11-30's fourth run only a line of the agents' `language`
-page and two speed fixes changed, no behaviour a task reaches.
+**Pick up here:** ctt: Map and Target Cases, planned, its judgement calls
+settled with the user: `00-sheet`'s task next, its case first. No grammar probe
+at this parking: since 2026-11-30's fourth run only a line of the agents'
+`language` page and two speed fixes changed, no behaviour a task reaches.
 
 ## ctt: Map and Target Cases
 
 Every corpus case that checks something a map or a target rule does too gets its
 version, in [lang/README.md](lang/README.md)'s order, a section per corpus group
 that still lacks something, so the corpus holds the target tree as it holds the
-source. `02-schema`, `11-target` and `12-import` lack nothing found.
+source. `01-tree`, `02-schema` and `11-target` lack nothing found.
 
 The tasks are written for the model that builds them, which starts cold. A task
 names its cases, what to add to each, and what the run must then show. Before
@@ -53,24 +51,19 @@ What the tasks' words mean:
   case unless its task says which lines.
 - **A target line**, or a thin twin, is one rule per thing checked, where a full
   twin would only repeat code another case already runs.
-- **A roll** gives no version per rule kind, as one parser or one checker reads
-  that part for every kind. A case rolled whole moves under the at-rule its task
-  names, its schema, its tree, tree.yml and its inspect entries following
-  (`inspect source` becomes `inspect map` or `inspect target`). A case rolled by
-  lines keeps its first line in `@source`, puts its second in `@map` and its
-  third in `@target`, and so on in turn, skipping a kind a line can't be written
-  in: a map rule takes only `select()`, `remove(select())`, `auto`, `empty` and
-  `none`, and has no block. Each error keeps its code and its message, the node
-  type's name aside.
+- **A roll** gives no version per rule kind, as one code serves every kind
+  there: a parser, a checker, a function, the export. A case rolled whole moves
+  under the at-rule its task names, its schema, its tree, tree.yml and its
+  inspect entries following (`inspect source` becomes `inspect map` or
+  `inspect target`). A case rolled by lines keeps its first line in `@source`,
+  puts its second in `@map` and its third in `@target`, and so on in turn,
+  skipping a kind a line can't be written in: a map rule takes only `select()`,
+  `remove(select())`, `auto`, `empty` and `none`, and has no block. Each error
+  keeps its code and its message, the node type's name aside.
 - **A NOTE** is the line a case left without a twin on purpose carries below its
   CASE line, a blank line between, saying why, written `/* NOTE: ... */`. The
   syntax NOTE reads "no twin on purpose; one parser reads this syntax for every
   tree and kind." A task gives a NOTE's words where they differ.
-- A sub-line starting `proposal:` is what this plan chose where the pages allow
-  more than one reading; `settle then:` is a question no page answers, asked of
-  the user when the task starts, before its case is written. Both are listed
-  under [JCs](#jcs), which the user goes through; a task whose JC is still
-  listed there waits for it.
 - An inspect entry beside a source one asks the same question of the map or the
   target: `cttt inspect source 'parent#x::flag' --misses` gains
   `cttt inspect target 'outer#x::flag' --misses`, in the case's `inspect.yml`,
@@ -80,112 +73,13 @@ A task also carries what it changes elsewhere, with no task of its own: a page's
 "Not built yet" warning and `99-not-supported` lose what it built, and
 `lang/examples/` comments back in what now runs.
 
-### JCs
-
-Judgement calls made while planning, with no user in the loop, one a bullet; the
-user goes through them one by one, and each leaves this list as it's settled. A
-task naming a JC waits for it.
-
-- **JC 2:** 01-tree/002-root-without-tree gains a source rule beside its target
-  one; the item's notes, removed since, asked only for a target line.
-- **JC 3:** of the cases where a rule reads a mark, only 04-extension/002 gets a
-  target line; 003, 004, 006 and 06-collection/010 keep their map lines alone,
-  as one matcher reads the source for a map and a target selector alike.
-- **JC 4:** 04-extension/901-unknown-mark gains a target line, though the item's
-  list didn't name it.
-- **JC 5:** of the cases where a rule reads a ref, 05-cross-link's 001, 006 and
-  007 get a target line, a kind of read each; 002, 003, 005, and 06-collection's
-  030 and 031, get none.
-- **JC 6:** 07-rule's nesting cases divide as 101 to `@target`, 102 and 104 to
-  `@map`, 103 staying in `@source`.
-- **JC 7:** 07-rule/001-own-writes has no target form as it stands, a target
-  selector never reading what a target rule writes. Its twin could show a custom
-  attribute, a rule setting `--x` on a node and reading `var(--x)` on a node
-  under it in one run; or a rule building a child of its own node's type,
-  `box { inner: auto; }`, and whether it then runs on the box it built, which no
-  page says and which would never end.
-- **JC 8:** 07-rule/922's target twin renews a loaded child holding a child of
-  its own; whether a rule on the dropped node is `no-hit` on the target, as on
-  the source, is read off
-  [transformation.md](lang/transformation.md#target-tree), not stated there.
-- **JC 9:** 08-selector/010-ampersand rolls by rules and 002-selector-list
-  whole, to `@target`.
-- **JC 10:** 08-selector/902's errors on a target:
-  [selector.md](lang/selector.md#on-a-target) makes `.x` on a value and
-  selectors after one warnings per source type, and says nothing of a matcher
-  that can't match its attribute's type.
-- **JC 11:** 09-declaration/003's entry lines, and 908 and 909, get no target
-  form, a target hash's entries being found by their attachment's source.
-- **JC 12:** 10-function's twins are thin, a line where 11-target's 102, 103,
-  201, 921 and 922 lack one, the rest NOTE lines pointing there; the item's
-  notes said "twinned".
-- **JC 13:** 10-function/163-unchanged-removals gets nothing, and
-  165-list-numbers a NOTE pointing at 13-export/003.
-- **JC 14:** 10-function/190-var gains a map rule setting a custom attribute;
-  [function.md](lang/function.md#var) says map and target rules both work on the
-  target tree, and shows none set in a map rule.
-- **JC 15:** 13-export/003's target twin reads "an export works its generated
-  IDs out again" off a target hash's keys after a map removal, as a target holds
-  no ref.
-- **JC 16:** the command line's inspect specs roll among the rule kinds; only
-  the export specs get a target version each.
-- **JC 17:** 14-layer's order cases divide as 002 and 004 to `@map`, 003 to
-  `@target`; 007, 013 and 017 are twinned instead, the target's walk running
-  them by other code.
-- **JC 18:** a target rule's `var()` reading a custom attribute a later rule at
-  the same order sets warns `reads-later`; 14-layer's other reads-later cases
-  get a NOTE, a target rule reading a source no rule writes any more.
-- **JC 19:** a loaded node's `required-missing` gets a case of its own,
-  15-transformation/941, and its hint a line in 98-output/901.
-- **JC 20:** 16-config/902-errors-across-blocks stays as it is; 001-source-id
-  gets nothing, a target rule's `#x` reading the source's ID in 01-tree's cases.
-- **JC 21:** 98-output gets a section, though the item's notes had no line for
-  it: target transcripts in 005, 010, 011, 012 and 013.
-- **JC 22:** `99-not-supported`'s rule lines stay in `@source`; the group stays
-  light, and none rolls.
-- **JC 23:** `02-schema`, `11-target` and `12-import` get no section: every case
-  there holds its versions, or a NOTE.
-- **JC 24:** of 08-selector's four kinds, `#x` counts as twinned by 01-tree/101
-  and `.x` by 04-extension/002; `[x]` gets its lines in 007, and a combinator in
-  009 and 012.
-- **JC 25:** 08-selector/912's target line crosses in a `select()`; a target
-  rule's own selector crossing a ref, `outer::x -> ...`, is left out, as no page
-  says what it lands on.
-- **JC 26:** 03-attribute/007's `Kept` lines read values an earlier rule gave,
-  and 04-extension/102's twin adds a `spare` attribute, each as a loaded target
-  node has no source to select it by.
-- **JC 27:** a roll by lines goes `@source`, `@map`, `@target` in turn, skipping
-  a kind a line can't be written in.
-- **JC 28:** `auto`, `none`, `empty`, the phases and building child nodes count
-  as twinned already, by ctt: Target Rules' 03-attribute and 04-extension tasks,
-  03-attribute/007 aside; `09-declaration` gets no task for them.
-- **JC 29:** 03-attribute/901 and 906, and 14-layer's `@layer`-only error cases,
-  get nothing.
-- **JC 30:** the item's opening, how to work a task and what its words mean, is
-  taken from ctt: Target Rules' plan and [specific.md](.agents/specific.md),
-  reworded for a reader starting cold.
-
 ### 00-sheet Tasks
 
 - [ ] **Nested import:** 00-sheet/202-nested-import: a target rule beside its
   map one, `outer#nested { flag: true; }` in `main.ctts`, hitting the outer
   built on `Nested`, never the loaded one; tree.yml shows it.
 
-### 01-tree Tasks
-
-- [ ] **Root without tree:** 01-tree/002-root-without-tree has a map rule alone.
-  It gains a source rule and a target rule, each giving its root a value: the
-  case adds `note: string?;` to both schemas' top level, then
-  `@source { :root { note: "source"; } }` and
-  `@target { :root { note: "target"; } }`. tree.yml shows each root's `note`,
-  and an `inspect target ':root'` entry stands beside its
-  `inspect source ':root'` and `inspect map ':root'`. The CASE line widens to
-  mean all three: "Without a tree, rules still reach both roots." The page is
-  [tree.md](lang/tree.md)'s NOTE: a tree holds only its root, which rules fill
-  and check like any other node.
-  - proposal: the source rule comes with it, as the case has none today (JC 2)
-
-### 03-attribute Tasks
+### 03-attribute Tasks (8)
 
 - [ ] **Primitives:** 03-attribute/001-primitives gets its target twin:
   `@target schema` with `built: outer*;` and the five attributes on `outer`,
@@ -222,11 +116,20 @@ task naming a JC waits for it.
 - [ ] **Fits no node:** 03-attribute/905-fits-no-node gains
   `#order { flg: true; }` in `@target`, the third `unknown-attribute`: none of
   the nodes `#order` hits has `flg`.
+- [ ] **Required missing, rolled:** 03-attribute/901-required-missing rolls by
+  lines between `@source` and `@target`, one check finding a required attribute
+  without a value at the end on either tree: its NOTE becomes "no twin on
+  purpose; one check finds a required attribute missing on either tree." One of
+  the lines moved is a node the tree holds, lacking what its schema requires: on
+  the target, an outer written in place in `@target tree`, which has no source,
+  so the message names it by its type. 98-output/901-error-hint gains the same
+  node, its hint going by type and attribute,
+  `cttt inspect target 'outer::path' --misses`, as
+  [errors.md](lang/errors.md#required-missing) has it.
 
-03-attribute/901-required-missing and 906-file-defaults keep their NOTE and get
-nothing.
+03-attribute/906-file-defaults keeps its NOTE and gets nothing.
 
-### 04-extension Tasks
+### 04-extension Tasks (9)
 
 - [ ] **Mark selector:** 04-extension/002-mark-selector gains target rules
   reading the source's marks, beside its map one: `outer.marked { flag: true; }`
@@ -234,6 +137,19 @@ nothing.
   as source rules marked it before the target is built. Its
   `inspect source 'parent::given' --misses` gains
   `inspect target 'outer::flag' --misses`.
+- [ ] **Mark reads:** the other cases where a map rule's `.x` reads a mark get
+  its target line too, for symmetry, the same matcher reading the outer's
+  source:
+  - 04-extension/003-mark-across-sheets: `outer.marked-there { flag: true; }`, a
+    mark another sheet's source rule gave; tree.yml shows `flag` on the outer
+    built on `Marked` alone
+  - 04-extension/004-mark-values: `outer.text { text-selected: true; }` and
+    `outer.number { number-selected: true; }`, a typed mark selecting while
+    truthy, on two booleans its `@target schema` adds to `outer`; only the outer
+    built on `Truthy` holds them
+  - 04-extension/006-file-marks: `outer.entity[tags~="sale"] { flag: true; }`
+    and `outer.labels { labeled: true; }`, marks a schema file declares,
+    `labeled: boolean?;` added to `outer`; its one outer holds both
 - [ ] **Child node edit:** 04-extension/102-child-node-edit gets its target
   twin: `path`, `direct` and `named` on `inner`, and its three edits as target
   rules, `outer#edited inner`, `outer#edited > inner` and
@@ -254,31 +170,54 @@ nothing.
 - [ ] **Unknown mark:** 04-extension/901-unknown-mark gains a target line,
   `outer.knwn { flag: true; }`, its third `unknown-attribute`, worded as the map
   one: no source node type has `knwn`.
-  - proposal: this case wasn't on the item's list (JC 4)
 - [ ] **Block IDs, rolled:** 04-extension/913-block-ids rolls by lines between
   `@source` and `@target`, a map rule having no block, on a `@target schema`
   twin, `outer` holding `inners: inner*;`, its ID declared, and `tags: tag*;`,
   with none.
-
-04-extension's 003, 004 and 006 keep their map lines alone (JC 3).
+- [ ] **Mark cases' NOTE:** the cases about giving or declaring a mark,
+  001-mark, 902-bare-mark-list, 903-file-mark-type, 904-missing-marks and
+  905-file-mark-object, get the NOTE "no twin on purpose; a target holds no
+  mark."
+- [ ] **File marks' number:** 04-extension/006-file-marks becomes
+  005-file-marks, taking the number 005-mark-list left free when it moved to
+  06-collection, where it's 010-marks today: a pure move of the folder, nothing
+  in it changed. This plan's 006 then reads 005, in Mark reads above.
 
 ### 05-cross-link Tasks
 
 A target holds no ref, so these check what a target rule reads of the source's.
 
-- [ ] **Ref reads:** a target line per kind of read, each reading the source's
-  ref, beside the map one:
+- [ ] **Ref reads:** a target line beside each map one that reads the source's
+  ref, a kind of read in 001, 006 and 007, and 002, 003 and 005 for symmetry,
+  the same matcher reading the outer's source:
   - 05-cross-link/001-ref: `outer[pointer.marked] { flag: true; }`, the node the
     source's ref points at tested; its
     `inspect map 'outer::to-marked-by' --misses` gains an `inspect target` one
+  - 05-cross-link/002-nested-ref: its three map selectors again,
+    `outer[pointer[flag]]`, `outer:attr(pointer :attr(flag))` and
+    `outer[pointer.child([path="match"])]`, tests nested across the ref, giving
+    `to-flagged`, `long-form` and `to-matching-child`, three booleans its
+    `@target schema` adds to `outer`; only the outer built on `ToFlagged` holds
+    them
+  - 05-cross-link/003-quoted-ref:
+    `outer[pointer#dotted\.name] { to-dotted: true; }` and
+    `` outer[pointer#`parents/[id]`] { to-slashed: true; } ``, a ref ID escaped
+    and quoted, on two booleans added to `outer`; the outers built on `ToDotted`
+    and `ToQuotedDotted` hold the first, the one on `ToSlashed` the second
+  - 05-cross-link/005-file-ref: `outer[pointer.marked] { to-marked: true; }` and
+    `outer[pointers.marked] { list-to-marked: true; }`, a ref and a ref list a
+    schema file declares, on two booleans added to `outer`; the outer built on
+    `ToMarked` holds both
   - 05-cross-link/006-ref-walk: a target rule's `select()` crossing the ref from
     its node's source,
     `outer#single { reached: attr(id of first(select(::pointer -> parent))); }`,
     on outers a map rule builds, `reached: string?;` added
   - 05-cross-link/007-ref-extension-selector: `outer.pointer { flag: true; }`,
     with an `inspect target` entry beside its map one
-  - proposal: 002, 003, 005, and 06-collection's 030 and 031, keep their map
-    lines alone (JC 5)
+
+06-collection's 030-refs and 031-refs-by-rule keep their map line alone: it
+fills a list with a ref list's nodes, which a target rule can't,
+[`fill-outside-map`](lang/errors.md#fill-outside-map).
 
 ### 06-collection Tasks
 
@@ -295,8 +234,11 @@ A target holds no ref, so these check what a target rule reads of the source's.
   between `@source` and `@target`, a map rule taking no entry, on a
   `@target schema` twin; its `pointer` line stays the source's, a target holding
   no ref.
-
-06-collection/010-marks keeps its map lines alone (JC 3).
+- [ ] **Marks:** 06-collection/010-marks gains its two `.x` rules in `@target`,
+  as the source has them, for symmetry: `outer.tags { flag: true; }` and
+  `outer.labels { flag: true; }`, a mark list and a mark hash selecting while
+  not empty, `flag: boolean?;` added to its `outer`. tree.yml shows `flag` on
+  the outers built on `Tagged`, `Labeled` and `Written`.
 
 ### 07-rule Tasks
 
@@ -320,7 +262,6 @@ A target holds no ref, so these check what a target rule reads of the source's.
     `& { held: first(select(> child#a)); }` then
     `held: first(select(> child#b));`, and the other way round on `After`'s;
     `inspect map` of the rule's location
-  - proposal: this division (JC 6)
 - [ ] **Optional rules:** 07-rule/201-optional-rule gets its map and its target
   twin, every form again: an at-rule's, `@map !optional { ... }` and
   `@target !optional { ... }`; a rule's that hits; a nested one that misses; one
@@ -339,16 +280,52 @@ A target holds no ref, so these check what a target rule reads of the source's.
   the inner one before the walk reached it. The pages are
   [declaration.md](lang/declaration.md#a-single-child-node) and
   [transformation.md](lang/transformation.md#target-tree).
-  - proposal: the twin's shape (JC 8)
-- [ ] **Own writes:** 07-rule/001-own-writes, a rule testing every node before
-  writing to any, waits for its JC before its twin is written.
-  - settle then: what its target twin shows. A target rule's selector reads the
-    source, which no target rule writes, so the source's sample has no target
-    form as it stands (JC 7)
+- [ ] **Circular rules:** target rules that build without end fail, where the
+  run overflows its stack today: a rule building a node of the type it selects,
+  `box { inner: auto; }` with `inner: box?;`, or a longer loop, one rule
+  building a `table` in a `panel` and another a `panel` in a `table`. Two checks
+  catch it, both in the target's depth-first walk, as no check can tell before
+  the run:
+  - `circular-rules`, the exact one: going down a path, a node whose situation
+    equals an ancestor's is a circle. Its situation is its type, the source node
+    it stands on, how far each selector has matched on the path, and which
+    earlier rules a renew switched off below: all the walk reads to decide what
+    runs on a node and what is built under it, so equal situations build the
+    same again, without end. A rule ending the build deeper down,
+    `panel panel panel panel panel { inner: none; }`, moves its selector's tally
+    at every level, so no two levels are equal and nothing fires. What the check
+    can't compare counts as different: it may miss a circle, and never reports a
+    build that ends.
+  - `max-depth-reached`, the safety net: a build going deeper than a limit
+    fails, its message naming the limit and its hint how to raise it, the
+    command line's `--max-depth <n>`. The default sits far above any real tree
+    and below what the stack holds, its number set as the code is written. The
+    library takes the limit as a value and gives the hint as data, naming no
+    option.
+  - each is reported at the rule building the node. After `circular-rules` the
+    build goes no further down that path, and the run goes on with the other
+    rules, so one run shows every circle beside its other errors.
+    `max-depth-reached` ends the target's build at its first hit, every error
+    found until then still reported: going on would walk every other branch down
+    to the limit, which a node building two children never finishes.
+  - the pages come first, each edit asked of the user: both errors' sections in
+    [errors.md](lang/errors.md), a line in
+    [transformation.md](lang/transformation.md#target-tree), and the option in
+    [tool.md](docs/tool.md), its agent version too
+  - then the cases: a new 07-rule/901-circular-rules holding the one-rule
+    circle, the two-rule one, a third that a deeper rule ends, reporting
+    nothing, and another rule's error after them, which the run still reports;
+    `tool/cli/spec/cli/run_spec.cr` holds the limit, `--max-depth 2` failing a
+    build three levels deep that passes without it, and its hint
+  - 07-rule/001-own-writes, whose target form this is, keeps its source rule
+    alone, where a rule tests every node before writing to any, and gets the
+    NOTE "no twin on purpose; a target rule building the type it selects is
+    07-rule/901's error."
+  - then the code
 
 07-rule/002-target-rule-source and 202-empty-block hold their versions already.
 
-### 08-selector Tasks (11)
+### 08-selector Tasks (12)
 
 Matching is twinned thinly, one twin per kind of selector, `#x`, `.x`, `[x]` and
 a combinator, as only the node a selector reads differs on the target. `#x` has
@@ -385,14 +362,20 @@ Selectors in [ROADMAP.md](ROADMAP.md). The page for every task here is
   giving what fits each target type, as its source lines do, and its map lines'
   two selectors again as target rules, each warning per source type, as
   [selector.md](lang/selector.md#on-a-target) has it.
-- [ ] **Selector list, rolled:** 08-selector/002-selector-list moves whole to
-  `@target`, `outer#listed, inner#listed { listed: true; }`, its three inspect
-  entries asking the target; 98-output/003-selector-list already shows a list on
-  every pass.
+- [ ] **Selector list:** 08-selector/002-selector-list gets its map and its
+  target twin, not a roll: one parser reads a list, but its hits are found by
+  other code on the target, the top-down walk where the source asks an index.
+  The twin's two first map rules build an outer per parent and an inner per
+  child; `outer#listed, inner#listed { listed-by: select(:root > parent); }` is
+  its map twin, and `outer#listed, inner#listed { listed: true; }` its target
+  one, `listed: boolean?;` on both target types. tree.yml shows the outer on the
+  parent `Listed` and the inner on the child `Listed` hit, each by its own
+  selector of the list, and the two on `Other` left alone. Each of its three
+  `inspect source` entries gains its map and its target one, with their `paths`
+  and `selectors`.
 - [ ] **Ampersand, rolled:** 08-selector/010-ampersand rolls by rules among
   `@source`, `@map` and `@target`, its rule inside a node's block going to
   `@source` or `@target`; its three inspect entries follow their rules.
-  - proposal: by rules, not whole, as the case holds eleven (JC 9)
 - [ ] **NOTE lines:** the cases left without a twin say why:
   - 004-nested-selectors, 005-attribute-selectors, 006-attr-pseudo-extension,
     007-attribute-truthiness and 008-list-contains: "no twin on purpose; a
@@ -418,12 +401,31 @@ Selectors in [ROADMAP.md](ROADMAP.md). The page for every task here is
     `note: string?;` the case's `@target schema` adds
   - 912-nothing-to-cross: a target rule's `select()` crossing a child node,
     `outer { found: select(::child -> child); }`, beside its map one
+- [ ] **No `->` in a target selector:** a map or a target rule's own selector
+  never crosses: `->` there is a build error, `source-only-selector`, as `~` is.
+  A target holds no ref, and crossing to a parent tests a target node's
+  descendants, `inner::outer -> outer` hitting an outer for holding an inner,
+  which no target selector may; the tool takes it today. `->` inside a
+  `select()` reads the source, and stays. The pages come first, each edit asked
+  of the user: [selector.md](lang/selector.md#on-a-target), where `~` is
+  refused, and the error's [section](lang/errors.md#source-only-selector), which
+  no code raises yet. Then 08-selector/904-source-type-on-source gains the
+  lines, its CASE line widened to a selector written for the other tree:
+  `inner::outer -> outer { flag: true; }` in `@target`, and one in `@map`.
+  910-compound-shape's `outer::inners > * -> outer` stays a syntax error, read
+  before this check. Then the code.
 - [ ] **Values under a target selector:** 08-selector/902-selectors-on-values
-  waits for its JC before a line is added.
-  - settle then: which of its three errors, `extension-selector`,
-    `selector-on-value` and a matcher's `type-mismatch`, become warnings per
-    source type on a target; [selector.md](lang/selector.md#on-a-target) names
-    the first two, and 003-any-node's map lines hold them (JC 10)
+  gains a target line per kind of mistake, on outers a map rule builds. A target
+  selector names no source type, so each is a warning per source type, as a
+  source selector naming no type gets: `outer.text`, `.x` on a value,
+  `extension-selector`; `outer.marked([id="x"])`, selectors after one,
+  `selector-on-value`; and `outer[number="3"]`, a matcher that can't match its
+  attribute's type, `type-mismatch`, worded "'number' is a number on parent, so
+  '=' never matches a string". A fourth line names the source type,
+  `outer:source-type(parent)[number="3"]`, and is an error, as on the source.
+  The tool does both today. [selector.md](lang/selector.md#on-a-target) names
+  the first two and is silent on the matcher: its line there is asked of the
+  user before the case is written.
 
 ### 09-declaration Tasks
 
@@ -437,14 +439,17 @@ is [declaration.md](lang/declaration.md).
   `;;` on a built outer; 002-error-attribute moves whole to `@map`,
   `page { error: select(:root > class); }` filling a list named `error`. Each
   gets the syntax NOTE.
-- [ ] **Content on a target place:** 09-declaration/003-content gets a target
-  twin of its place lines, on attributes no map rule attached anything to, where
+- [ ] **Content on a target:** 09-declaration/003-content gets a target twin.
+  Its place lines go on attributes no map rule attached anything to, where
   `::x { content: ...; }` is `x: ...;` as on the source: `outer::note`, a keyed
   node in `outer::tags`, a single node in `outer::single`, the two-place list
   `outer::left, outer::right`, and `empty` on `outer::cleared, outer::aliases`.
-  Its entry lines, `::texts > #k` and the rest, stay the source's.
-  - proposal: the entry lines get no twin, as `> #key` on a target finds an
-    entry by its attachment's source, which 11-target/103-hashes holds (JC 11)
+  Its entry lines go on a hash whose entries a map rule attached, each found by
+  its attachment's source, `outer::texts > #k { content: "k" "z"; }`, one per
+  form the source has: a value given, a key replaced, a key moved onto
+  another's, no value dropping the entry, `none`, `empty`, `auto`, an entry
+  reached from its node, `outer > #e`, and a custom attribute's entry,
+  `var(--entry)`. 11-target/103-hashes runs only the rekey.
 - [ ] **Node content:** 09-declaration/004-node-content gets a target twin:
   `outer::box > * { content: "inside"; }` giving the box its own `content`
   attribute, `outer > #c` finding an inner by its source's ID, and the list of a
@@ -456,22 +461,27 @@ is [declaration.md](lang/declaration.md).
 - [ ] **Misplaced declarations, rolled:**
   09-declaration/904-misplaced-declarations rolls by lines between `@source` and
   `@target`, its two entry lines staying the source's.
-- [ ] **NOTE lines:** 908-missing-entry and 909-entry-value-types: "no twin on
-  purpose; a target hash's entries are found by their attachment's source, in
-  11-target/103."
+- [ ] **Entry errors:** the two entry error cases get their lines again in
+  `@target`, on a hash whose entries a map rule attached.
+  09-declaration/908-missing-entry: a misspelled key, `outer::texts > #greting`,
+  failing `no-hit`, and its two lone values where an entry goes,
+  `type-mismatch`. 09-declaration/909-entry-value-types: an entry reached from
+  its node, `outer > #n`, given a string where its hash takes a number,
+  `type-mismatch`, beside one that fits.
 
-### 10-function Tasks (9)
+### 10-function Tasks (8)
 
-11-target holds most of a target rule's reads: 201-source-reads (`attr()`, its
-fallback and `of`, `select()` from the source and from `:root`), 102-values and
-103-hashes (`content()`, `key()`, `value()` on attachments), 921 and 922 (their
-errors). So the twins here are thin, a line for what 11-target lacks. A target
-rule's `remove(select(...))` is `fill-outside-map`, held there too, and `move()`
-isn't built. The page is [function.md](lang/function.md).
+The reading functions, `attr()`, `content()`, `key()`, `value()` and `select()`,
+read differently on a target, so their cases gain lines for what 11-target
+lacks: it holds most of a target rule's reads, in 201-source-reads (`attr()`,
+its fallback and `of`, `select()` from the source and from `:root`), 102-values
+and 103-hashes (`content()`, `key()`, `value()` on attachments), 921 and 922
+(their errors). Every other function runs the same code whoever calls it, so its
+cases roll between `@source` and `@target`; a map rule only maps, and takes none
+of them. A target rule's `remove(select(...))` is `fill-outside-map`, held in
+11-target too, and `move()` isn't built. The page is
+[function.md](lang/function.md).
 
-- [ ] **Compute-only NOTE lines:** 320-first, 350-keys and 360-last: "no twin on
-  purpose; this function computes from its values alone, the same code whoever
-  calls it." A text or list function built later takes the same line.
 - [ ] **`attr()`:** 10-function/110-attr gains target lines for what the target
   changes: a target rule giving `name` and a later one reading it,
   `outer { name: "target"; }` then `outer !+10 { copy: attr(name); }`, which
@@ -496,19 +506,36 @@ isn't built. The page is [function.md](lang/function.md).
   on an outer lacking the list, `remove(select(> *))` taking out only the list's
   own, and one on a root list; `inspect map 'outer#order::inners'` beside its
   source entry. `make run`'s map show gains a removal, as 98-output/006-multiple
-  shows one. 165-list-numbers gets the NOTE "no twin on purpose; a target export
-  works its generated IDs out again, in 13-export/003."
-- [ ] **Value lists on the target:** 10-function/161-remove-in-block moves whole
-  to `@target`, rolled, `append()`, `remove()` and `empty` in a block a target
-  rule builds. 100-append, 160-remove and 162-remove-values get the NOTE "no
-  twin on purpose; a target list no map rule attached is 06-collection/001's and
-  11-target/102's."
-  - proposal: 163-unchanged-removals gets nothing (JC 13)
-- [ ] **`var()`:** 10-function/190-var holds its target twin. It gains a map
-  rule setting a custom attribute, `@map { outer { --from-map: "M"; } }`, which
-  a target rule on an inner under it reads, as
-  [function.md](lang/function.md#var) has both work on the target tree.
-  - proposal: a map rule sets one; no page shows it written (JC 14)
+  shows one. 165-list-numbers gets the NOTE "no twin on purpose; a target list's
+  items come from map rules, so no target rule frees a number or takes one."
+- [ ] **Compute and list functions, rolled:** a function that only computes from
+  its values, or edits a list of values, has its cases dealt between `@source`
+  and `@target`, each moving whole or staying, with the NOTE "no twin on
+  purpose; this function runs the same code in a source rule and a target rule."
+  A text or list function built later is dealt the same way.
+  - to `@target`, on outers a map rule builds, reading the source's lists and
+    hashes through them: 320-first, every form of `first()`, its `none` default
+    dropping a value an earlier target rule gave; 350-keys,
+    `outer { names: keys(attr(texts)); }`; 162-remove-values, on a list an
+    earlier target rule filled, `remove("a", "b")` and an entry's value from
+    `select(::texts > *)`; 161-remove-in-block, `append()`, `remove()` and
+    `empty` in a block a target rule builds
+  - staying in `@source`: 100-append and 160-remove, whose first rule reads the
+    list in a selector after the write, which a target selector can't; 360-last,
+    giving a node to a ref, which a target can't hold; 163-unchanged-removals,
+    two of whose seven removals are a mark's and a ref's, which a target lacks
+- [ ] **No custom attribute in a map rule:** a map rule only maps: it neither
+  sets a custom attribute nor reads one. The tool takes
+  `@map { outer { --from-map: "M"; } }` today, a target rule under it reading
+  the value; a map rule's `var()` fails already, as
+  [`value-in-map`](lang/errors.md#value-in-map). The pages come first, each edit
+  asked of the user: [function.md](lang/function.md#var) has a custom attribute
+  pass values down "to map and target rules alike", which becomes target rules
+  alone, and the error's section gains the line. Then
+  11-target/911-map-check-errors gains it, a map rule setting a custom
+  attribute, failing as `value-in-map`, as a map rule giving a literal does,
+  with no code of its own, and the code follows. 10-function/190-var holds its
+  target twin and gains nothing.
 - [ ] **Function errors, rolled:** what the registry or one checker finds for
   every rule kind:
   - by lines among the at-rules: 900-unknown-function, 902-argument-counts,
@@ -523,6 +550,12 @@ isn't built. The page is [function.md](lang/function.md).
   twin on purpose; a target rule's reads fail in 11-target's 921 and 922, a map
   rule's in 911 and 912." 935-value-run-errors takes it too.
 
+### 12-import Tasks
+
+- [ ] **Generated ID refs' NOTE:** 12-import/006-generated-id-refs gets the NOTE
+  "no twin on purpose; a target holds no ref." Every other case of the group
+  holds its target part or its NOTE.
+
 ### 13-export Tasks
 
 - [ ] **Export tree:** 13-export/001-export-tree gains the target's:
@@ -530,20 +563,16 @@ isn't built. The page is [function.md](lang/function.md).
   a target schema, a map rule and a target rule, so tree.yml shows the target as
   its rules left it. The CASE line widens to both trees. The page is
   [export.md](lang/export.md#tree).
-- [ ] **Generated IDs in a target export:** 13-export/003-generated-id-refs gets
-  a target twin: a target hash of child nodes, their type declaring an ID, built
-  with no key, a map rule's `remove(select(...))` taking the first attachment
-  out, and the entry left keyed by the ID its place in the export gives, not the
-  one the run gave it.
-  - proposal: this twin; the source's sample turns on a ref, which a target
-    can't hold, so the twin reads the same rule off a hash's keys (JC 15)
-- [ ] **Command line:** `tool/cli/spec/cli/run_spec.cr` gains the target's
-  versions of its export specs: a target tree written to its path in `out-dir`,
-  read back as the tree the rules built, and from a required sheet. In
-  `inspect_spec.cr`, the specs that aren't about a rule kind, `--misses`,
-  `--limit`, `--id`'s hint, the JSON document, divide among `source`, `map` and
-  `target`, rolled, the command line reading all three the same way.
-  - proposal: rolled, not a version each (JC 16)
+- [ ] **Generated IDs' NOTE:** 13-export/003-generated-id-refs gets the NOTE "no
+  twin on purpose; one export writes both trees, and a target holds no ref."
+- [ ] **Command line, rolled:** the command line reads the three rule kinds and
+  writes both trees with one code, so its specs roll, none gaining a version. In
+  `tool/cli/spec/cli/run_spec.cr`, the export specs divide in turn between a
+  source export and a target one: its path in `out-dir`, the `out-dir` `@config`
+  sets, `--dry`, a file the group can write, one it can't write, and an export
+  from a required sheet. In `inspect_spec.cr`, the specs that aren't about a
+  rule kind, `--misses`, `--limit`, `--id`'s hint and the JSON document, divide
+  in turn among `source`, `map` and `target`.
 
 13-export/002-export-block and 902-invalid-export-path hold their target lines;
 901 is syntax, rolled as it stands.
@@ -569,7 +598,6 @@ on the target as on the source, each tier building, then configuring, and
     `inspect target 'outer'`
   - 004-inherited-order moves to `@map`, `@map !derived { ... }` giving its
     rules the tier; `inspect map`
-  - proposal: this division (JC 17)
 - [ ] **Global on the target:** 14-layer/007-global gets its target twin: its
   twelve steps again as target rules on a built outer, each giving `step`, and
   the global order inside a global one; `inspect target 'outer'` shows them in
@@ -583,13 +611,16 @@ on the target as on the source, each tier building, then configuring, and
   `outer > panel !infra min { note: "seen"; }`, a configure, placed before
   `outer !override max { panel: {}; }`, a build, and the panel still holding its
   note, as a tier's builds run before its configures at any level.
-- [ ] **Reads later:** 14-layer/015-reads-later-attr gains target lines for
-  `var()` alone: `outer { copy: var(--name); }` before
-  `outer { --name: "given"; }` warns `reads-later`, on an inner reading its
-  outer's too. Its `attr()` lines get none: on a target, `attr()` reads the
-  source, which no later rule writes.
-  - proposal: a target rule's `var()` warns as a source rule's does;
-    [errors.md](lang/errors.md#reads-later) names no rule kind (JC 18)
+- [ ] **Reads later:** a target rule's custom attribute reading one that a later
+  rule at the same order sets warns `reads-later`, as on the source. The tool
+  stays silent on a target today, the read giving nothing.
+  14-layer/015-reads-later-attr gains the target lines its source has for
+  `var()`: `outer { --copy: var(--name); }` before `outer { --name: "given"; }`,
+  and an inner reading its outer's the same way. An attribute reading one,
+  `copy: var(--name);`, warns on neither tree, a custom attribute being set
+  before its tier's builds, which 021-custom-attribute-time holds. The case's
+  `attr()` lines get no target line: on a target, `attr()` reads the source,
+  which no later rule writes.
 - [ ] **Order errors, rolled:** 901-order-out-of-bounds, 902-unknown-layer and
   906-order-syntax-errors roll by lines among the at-rules, an at-rule's own
   order among them, `@map !default { ... }`. 906 gets the syntax NOTE.
@@ -628,14 +659,6 @@ imported nodes sections.
 - [ ] **Keyed renewal:** 15-transformation/402-keyed-renewal gains a target line
   reading the renewed row's entry, `row { text: content(); }`, on the row a key
   renewed and on the one built beside it.
-- [ ] **Loaded node's required attribute:** a new case,
-  15-transformation/941-loaded-required-missing, the section's first error: a
-  target node written in place, lacking an attribute its schema requires, fails
-  `required-missing`, the message naming it by its type.
-  98-output/901-error-hint gains the same node, its hint going by type and
-  attribute, `cttt inspect target 'outer::path' --misses`, as
-  [errors.md](lang/errors.md#required-missing) has it.
-  - proposal: the case's number and that the hint lives in 98-output (JC 19)
 
 15-transformation/201-depth-first holds its target rule.
 
@@ -656,11 +679,19 @@ imported nodes sections.
 - [ ] **Custom attribute errors, rolled:** 16-config/906-custom-attribute-errors
   moves its rule line to `@target`, `outer { label: var(--sizes); }`, the same
   `type-mismatch` as the rules compile.
-  - proposal: 902-errors-across-blocks stays as it is, its one rule error in
-    `@source` (JC 20)
+- [ ] **Source ID and mixed errors, rolled:** two cases whose rule lines run the
+  same code on either tree roll by lines. 16-config/001-source-id: its `#` rule
+  and its `key()` rule move to `@target`, `outer#named { flag: true; }` and
+  `outer { key: key(content()); }`, on outers a map rule builds, each reading
+  the source's ID by the attribute `source-id` names; its two rules on `id` as a
+  plain attribute stay the source's. Its NOTE: "no twin on purpose; one code
+  reads a source node's ID for a source rule and a target rule."
+  16-config/902-errors-across-blocks: its one rule line moves to `@target`,
+  `outer { flg: true; }`, its `unknown-attribute` still reported beside the
+  unknown setting. Its NOTE: "no twin on purpose; one run reports a setting's
+  error beside any rule kind's."
 
-16-config's 001, 004, 904 and 907 hold what they need, and 905 and 908 their
-NOTE.
+16-config's 004, 904 and 907 hold what they need, and 905 and 908 their NOTE.
 
 ### 98-output Tasks
 
@@ -679,8 +710,8 @@ into the case whose element it shows, a transcript beside the source's, in
     the attribute a target selector read
   - 013-root: `inspect target ':root'`, headed `cttl`, beside its source and map
     ones
-  - proposal: these five, and nothing for 004-mark-notes, 008-warnings and
-    009-id-hint (JC 21)
+
+98-output's 004-mark-notes, 008-warnings and 009-id-hint get nothing.
 
 ### Closing
 
