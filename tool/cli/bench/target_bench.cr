@@ -33,10 +33,20 @@ TARGET_MAP = <<-CTTS
   }
   CTTS
 
+TARGET_VALUES = <<-CTTS
+  @target schema { page { names: string*; } }
+  @map { page { names: select(> method::id); } }
+  @target { page::names { content: content(); } }
+  CTTS
+
+# each shape's target rules and how many attachments a type gets
 TARGET_SHAPES = {
-  "auto implied" => "",
-  "auto written" => "@target {\n  :root { pages: auto; }\n  page { actions: auto; }\n}\n",
-  "values given" => "@target {\n  page { title: \"Page\"; }\n  button { label: \"Button\"; }\n}\n",
+  "auto implied"    => {"", 11},
+  "auto written"    => {"@target {\n  :root { pages: auto; }\n  page { actions: auto; }\n}\n", 11},
+  "values given"    => {"@target {\n  page { title: \"Page\"; }\n  button { label: \"Button\"; }\n}\n", 11},
+  "nodes built"     => {"@target { page::actions { content: button { label: \"Button\"; }; } }\n", 11},
+  "nodes filtered"  => {"@target { page::actions(#method0) { content: button { label: \"First\"; }; } }\n", 11},
+  "values attached" => {TARGET_VALUES, 21},
 }
 
 def target_tree_json(types : Int32) : String
@@ -66,7 +76,7 @@ def target_sheet(target_rules : String) : String
 end
 
 [1_000, 10_000].each do |types|
-  TARGET_SHAPES.each do |shape, target_rules|
+  TARGET_SHAPES.each do |shape, (target_rules, attached)|
     folder = Path[File.tempname("cttt-bench")]
     at_exit { FileUtils.rm_rf(folder.to_s) }
     Dir.mkdir_p(folder)
@@ -83,7 +93,7 @@ end
       elapsed += Time.instant - started
     end
 
-    printf "%6d types  %6d attached  %-12s  %9.2f ms per run\n",
-      types, types * 11, shape, (elapsed / runs).total_milliseconds
+    printf "%6d types  %6d attached  %-15s  %9.2f ms per run\n",
+      types, types * attached, shape, (elapsed / runs).total_milliseconds
   end
 end

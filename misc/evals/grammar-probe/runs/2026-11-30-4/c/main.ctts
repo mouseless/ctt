@@ -1,0 +1,72 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+  }
+  method {
+    updater: mark?;
+    dangerous: mark?;
+  }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+@layer {
+  level { theme { index: first; } }
+}
+
+@source {
+  /* a method taking parameters on a type with properties updates it */
+  type[properties] > method[parameters] { updater: auto; }
+
+  /* cancelling an order can't be undone */
+  type#order > method#cancel { dangerous: auto; }
+}
+
+@map {
+  /* a query page per type */
+  :root { pages: select(type); }
+
+  /* the title's actions are its type's updaters */
+  query-page > title { actions: select(> method.updater); }
+}
+
+@target {
+  /* each updater is a button */
+  title::actions { content: button; }
+
+  /* a button is labelled after its method */
+  button { label: attr(name); }
+
+  // waits for: title(), a key computed from the method's name
+  // /* the label is the name title-cased, then localized */
+  // button { label: title(attr(name)); }
+
+  /* the theme's buttons are primary */
+  button !theme { variant: "primary"; }
+
+  /* a dangerous method's button warns */
+  button.dangerous { variant: "danger"; }
+}
+
+@export target tree "pages.json";

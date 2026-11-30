@@ -21,6 +21,10 @@ module Ctt::Trees
       @tried ||= Set({String, Attachment}).new
     end
 
+    def tried?(attribute : String, attachment : Attachment) : Bool
+      @tried.try(&.includes?({attribute, attachment})) || false
+    end
+
     def attachments(attribute : String) : Array(Attachment)?
       @attachments.try(&.[attribute]?)
     end

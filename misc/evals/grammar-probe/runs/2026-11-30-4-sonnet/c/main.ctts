@@ -1,0 +1,63 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@source schema {
+  method { dangerous: mark?; }
+}
+
+@target schema {
+  pages: page*;
+  page {
+    title: string;
+    actions: button*;
+  }
+  button {
+    label: string;
+    variant: string?;
+  }
+}
+
+@layer {
+  tier {
+    theme { index: after(main); }
+    danger { index: after(theme); }
+  }
+}
+
+@source {
+  /* cancelling an order can't be undone */
+  type#order method#cancel { dangerous: auto; }
+}
+
+// waits for: a node type given to a `node` (query-page), :has() for "type with properties"
+@map {
+  /* a page per type */
+  :root { pages: select(type); }
+
+  /* title actions: methods taking parameters, on types that have properties */
+  page[properties] { actions: select(> method[parameters]); }
+}
+
+@target {
+  page { title: attr(name); }
+
+  // waits for: title(), and a locale lookup for the label
+  /* a button is labelled after its method */
+  button { label: attr(name); }
+}
+
+@target !theme {
+  /* the theme's default */
+  button { variant: "primary"; }
+}
+
+@target !danger {
+  /* a dangerous method's button overrides the theme */
+  button[dangerous] { variant: "danger"; }
+}
+
+@export target tree "pages.json";

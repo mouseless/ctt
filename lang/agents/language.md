@@ -115,9 +115,9 @@ Anything after a value is `selector-on-value`: `.entity([rank#order])`.
 | `label: attr(title, attr(name));`      | the attribute, or the fallback             |
 | `type > * { content: "k" "v"; }`       | each entry given a key and a value         |
 
-- A rule naming no type gives only to types having the attribute; an attribute
-  no type it hits has is `unknown-attribute`. A `{ ... }` on an existing child
-  node renews it, dropping all but its ID.
+- A rule naming no type gives only to types having the attribute; an attribute,
+  or a name `attr()` reads, that no type it hits has is `unknown-attribute`. A
+  `{ ... }` on an existing child node renews it, dropping all but its ID.
 - Commas make a list, no brackets; `auto`, `none`, `empty` and a call stand
   alone; two strings side by side are a hash entry.
 - A wrong type is `type-mismatch`; several values on a single attribute

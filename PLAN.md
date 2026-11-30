@@ -3,38 +3,7 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Target Rules, the Closing: the grammar probe next,
-which spawns agents and waits for the user's go.
-
-## ctt: Target Rules
-
-Target rules, `content` and `::x` ending a selector, as
-[target.md](lang/target.md#target-rules) and
-[declaration.md](lang/declaration.md#content) have them, on what ctt: Calls
-built for the source.
-
-### Gaps
-
-The 2026-11-30-3 grammar probe's:
-
-- [x] Opus's C: `title::actions(:method.dangerous) { content: button { ... };
-  }` moved Cancel's button ahead of Approve's in the export, and dropped the
-  comment above it as the rule's reason
-- [x] Haiku's C found no way to test a list holding items, `[parameters]`: the
-  agents' `language` has `[rank]` truthy without saying an empty list is false
-
-### Closing
-
-- [ ] **Target benches:** benches with target rules building values and nodes
-  on attachments; Bench run then takes their rows.
-- [ ] **Bench run:** `make bench`, every bench, its row and a note in
-  [speed.md](docs/speed.md) against the last full run on its machine.
-- [ ] **Target profiling:** the first profile of the target build, as
-  `target_bench.cr` is new: where its 1.3 to 1.8 µs a node goes on 10,000 types
-  (A-2026-11-28), `auto` implied against target rules giving values; `perf`
-  can't record in the sandbox (`perf_event_paranoid`), so timers wrapped around
-  the steps by `previous_def` in a copy under `tool/.tmp`, or a run the user
-  starts.
+**Pick up here:** ctt: Map and Target Cases, to plan, as the last item was.
 
 ## ctt: Map and Target Cases
 
@@ -99,6 +68,34 @@ Map Rules and ctt: Target Rules:
 - the baked coverage check ([its README](misc/evals/baked-coverage/README.md)):
   whatever map rules, target rules and the target export left waiting, as each
   of those items makes its part live when it lands
+
+### Closing
+
+- [ ] **Baked coverage:** the coverage sheets' map and target lines go live
+  where they now run, each `// waits for:` line narrowed to what still waits.
+- [ ] **Agent docs gap:** what this item's cases make live on map and target
+  rules in the agents' pages (`cttt help language`, `target`), and `unbuilt`
+  narrowed, as the last two items did.
+- [ ] **Gate probes:** the iteration's gate per
+  [specific.md](.agents/specific.md)'s Parking, read-only agent probes, each on
+  a few groups of pages in [lang/](lang/README.md) and their cases in
+  `lang/specs/`, with bug probes beside them; findings checked first, fixes
+  after, as specs, then code.
+- [ ] **Grammar probe:** a run per [its
+  README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku; its
+  gaps proposed for this item, its answer key brought up to date.
+- [ ] **Profiling:** where each slowdown against A-2026-11-28 on A went, by
+  timers wrapped around the steps by `previous_def` in a copy, as Target
+  profiling did:
+  - compile: `change_bench.cr`'s prepare of 10,000 rules, 173 to 176 ms on
+    A-2026-11-30-2 against 153 to 156
+  - keyed: the keyed child built on 20,000 items, 30 to 31 ms against 17 to 28
+  - load: loading the list of 20,000 items, 26 to 63 ms against 7 to 25
+  - target rules: the target's shapes with target rules, nodes built on every
+    action the worst, 229 to 276 ms on 10,000 types against 193 for values
+    given; `build_on_attachments` unprofiled
+- [ ] **Bench run:** `make bench`, every bench, its row and a note in
+  [speed.md](docs/speed.md) against A-2026-11-30-2.
 
 ---
 

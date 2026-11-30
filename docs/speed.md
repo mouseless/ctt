@@ -38,7 +38,8 @@ given or generated IDs, and `change_bench.cr`, compiling 10,000 rules and
 changing a tree's shape, each timed with its prepare, which the others leave
 out, and `target_bench.cr`, map rules building a page per type and a button per
 method on 1,000 and 10,000 types, `auto` implied, written, or beside target
-rules giving values.
+rules giving values, building a button on every action or on one in ten, or
+filling a list of names attached beside them.
 
 Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 `inspect source 'method'` there, cut at 1,000 lines, and Misses its three
@@ -49,7 +50,7 @@ its run of `items: empty` on that list, and of a keyed child built on each of
 its items, none with an ID; Sibling is its run of `first(select(& >
 item#item0))` on each of 2,000 items, each holding 5 kids, and Root its run of
 `first(select(:root item#item0))` on them; Target is `target_bench.cr` on 10,000
-types, its three shapes. A dash is a bench not run yet. Times vary by a third
+types, its six shapes. A dash is a bench not run yet. Times vary by a third
 from run to run.
 
 ### A
@@ -60,37 +61,41 @@ Reading and running:
 
 |      Run | Parse      | Rules    | Inspect | Misses   | Load     | List     |
 | -------: | ---------- | -------- | ------- | -------- | -------- | -------- |
-| 26-11-02 | 4 µs       | 20 ms    | —       | —        | —        | —        |
-| 26-11-15 | 7 µs       | 24 ms    | 3 ms    | 42–76 ms | 31–51 ms | 18–30 ms |
-| 26-11-21 | 8 µs       | 25–32 ms | 3 ms    | 45–81 ms | 17–34 ms | 18–56 ms |
-|       #2 | 7 µs       | 16–24 ms | 4 ms    | 38–66 ms | 19–32 ms | 19–46 ms |
-|       #3 | 7 µs       | 18 ms    | 3 ms    | 36–54 ms | 13–25 ms | 21–33 ms |
-| 26-11-23 | 7 µs       | 19 ms    | 4 ms    | 28–63 ms | 12–25 ms | 21–31 ms |
-|       #2 | 7 µs       | 18–19 ms | 3–5 ms  | 36–63 ms | 10–26 ms | 27–31 ms |
-| 26-11-24 | —          | —        | —       | —        | —        | —        |
-|       #2 | —          | —        | —       | —        | —        | —        |
-| 26-11-25 | 7 µs       | 18 ms    | 4 ms    | 45–57 ms | 12–25 ms | 25–27 ms |
-|       #2 | 7 µs       | 19 ms    | 3 ms    | 33–53 ms | 11–25 ms | 26–27 ms |
-| 26-11-26 | 3 µs       | 17–19 ms | 3 ms    | 37–56 ms | 10–25 ms | 18–30 ms |
+|       #2 | 3.6–3.9 µs | 18 ms    | 4 ms    | 34–72 ms | 30–63 ms | 18–44 ms |
+| 26-11-30 | 3.4–3.7 µs | 16–19 ms | 4 ms    | 34–71 ms | 26–36 ms | 17–52 ms |
 | 26-11-28 | 3.3–3.6 µs | 18–22 ms | 3 ms    | 34–70 ms | 7–25 ms  | 27–33 ms |
+| 26-11-26 | 3 µs       | 17–19 ms | 3 ms    | 37–56 ms | 10–25 ms | 18–30 ms |
+|       #2 | 7 µs       | 19 ms    | 3 ms    | 33–53 ms | 11–25 ms | 26–27 ms |
+| 26-11-25 | 7 µs       | 18 ms    | 4 ms    | 45–57 ms | 12–25 ms | 25–27 ms |
+|       #2 | —          | —        | —       | —        | —        | —        |
+| 26-11-24 | —          | —        | —       | —        | —        | —        |
+|       #2 | 7 µs       | 18–19 ms | 3–5 ms  | 36–63 ms | 10–26 ms | 27–31 ms |
+| 26-11-23 | 7 µs       | 19 ms    | 4 ms    | 28–63 ms | 12–25 ms | 21–31 ms |
+|       #3 | 7 µs       | 18 ms    | 3 ms    | 36–54 ms | 13–25 ms | 21–33 ms |
+|       #2 | 7 µs       | 16–24 ms | 4 ms    | 38–66 ms | 19–32 ms | 19–46 ms |
+| 26-11-21 | 8 µs       | 25–32 ms | 3 ms    | 45–81 ms | 17–34 ms | 18–56 ms |
+| 26-11-15 | 7 µs       | 24 ms    | 3 ms    | 42–76 ms | 31–51 ms | 18–30 ms |
+| 26-11-02 | 4 µs       | 20 ms    | —       | —        | —        | —        |
 
 Changing and building:
 
 |      Run | Compile    | Clear    | Keyed    | Sibling | Root   | Target     |
 | -------: | ---------- | -------- | -------- | ------- | ------ | ---------- |
-| 26-11-02 | —          | —        | —        | —       | —      | —          |
-| 26-11-15 | —          | —        | —        | —       | —      | —          |
-| 26-11-21 | —          | —        | —        | —       | —      | —          |
-|       #2 | 4.9 s      | 1.4 s    | 249 ms   | —       | —      | —          |
-|       #3 | 150–163 ms | 7 ms     | 14–24 ms | —       | —      | —          |
-| 26-11-23 | 152–176 ms | 7 ms     | 14–29 ms | —       | —      | —          |
-|       #2 | 176–178 ms | 6 ms     | 14–20 ms | —       | —      | —          |
-| 26-11-24 | 208–218 ms | 8–16 ms  | 18–27 ms | 6–10 ms | —      | —          |
-|       #2 | 212–216 ms | 12–16 ms | 26–30 ms | 6–7 ms  | 6 ms   | —          |
-| 26-11-25 | 227 ms     | 8 ms     | 19 ms    | 8 ms    | 8 ms   | —          |
-|       #2 | 217 ms     | 8 ms     | 18 ms    | 7 ms    | 7 ms   | —          |
-| 26-11-26 | 156–157 ms | 15 ms    | 23–24 ms | 7–8 ms  | 7–8 ms | —          |
+|       #2 | 173–175 ms | 8 ms     | 31 ms    | 7–8 ms  | 7 ms   | 131–276 ms |
+| 26-11-30 | 172–176 ms | 8 ms     | 30 ms    | 7 ms    | 7 ms   | 181–257 ms |
 | 26-11-28 | 153–156 ms | 9–19 ms  | 17–28 ms | 7 ms    | 6–7 ms | 132–193 ms |
+| 26-11-26 | 156–157 ms | 15 ms    | 23–24 ms | 7–8 ms  | 7–8 ms | —          |
+|       #2 | 217 ms     | 8 ms     | 18 ms    | 7 ms    | 7 ms   | —          |
+| 26-11-25 | 227 ms     | 8 ms     | 19 ms    | 8 ms    | 8 ms   | —          |
+|       #2 | 212–216 ms | 12–16 ms | 26–30 ms | 6–7 ms  | 6 ms   | —          |
+| 26-11-24 | 208–218 ms | 8–16 ms  | 18–27 ms | 6–10 ms | —      | —          |
+|       #2 | 176–178 ms | 6 ms     | 14–20 ms | —       | —      | —          |
+| 26-11-23 | 152–176 ms | 7 ms     | 14–29 ms | —       | —      | —          |
+|       #3 | 150–163 ms | 7 ms     | 14–24 ms | —       | —      | —          |
+|       #2 | 4.9 s      | 1.4 s    | 249 ms   | —       | —      | —          |
+| 26-11-21 | —          | —        | —        | —       | —      | —          |
+| 26-11-15 | —          | —        | —        | —       | —      | —          |
+| 26-11-02 | —          | —        | —        | —       | —      | —          |
 
 ### B
 
@@ -100,33 +105,56 @@ Reading and running:
 
 |      Run | Parse      | Rules    | Inspect | Misses   | Load     | List     |
 | -------: | ---------- | -------- | ------- | -------- | -------- | -------- |
-| 26-11-13 | 5 µs       | 35 ms    | 244 ms  | 65–90 ms | 23–25 ms | 41–52 s  |
-|       #2 | 5 µs       | 15–24 ms | 6 ms    | 30–52 ms | 15–25 ms | 6–14 ms  |
-| 26-11-23 | —          | 10–11 ms | 2 ms    | 23–39 ms | 8–20 ms  | 14–24 ms |
-|       #2 | 5 µs       | 20–22 ms | 2–3 ms  | 28–43 ms | 8–21 ms  | 14–21 ms |
-|       #3 | 5 µs       | 12–13 ms | 6–10 ms | 27–40 ms | 7–22 ms  | 14–20 ms |
-| 26-11-24 | 5 µs       | 14 ms    | 2 ms    | 27–39 ms | 8–18 ms  | 14–15 ms |
-| 26-11-26 | 5 µs       | 13–15 ms | 2–3 ms  | 28–41 ms | 9–21 ms  | 15–22 ms |
-|       #2 | 2.5 µs     | 14–16 ms | 2 ms    | 25–43 ms | 5–20 ms  | 14–23 ms |
-| 26-11-27 | 2.2 µs     | 14 ms    | 2 ms    | 26–37 ms | 4–19 ms  | 15–20 ms |
 |       #2 | 2.2–2.5 µs | 10–16 ms | 2 ms    | 21–33 ms | 6–17 ms  | 11–18 ms |
+| 26-11-27 | 2.2 µs     | 14 ms    | 2 ms    | 26–37 ms | 4–19 ms  | 15–20 ms |
+|       #2 | 2.5 µs     | 14–16 ms | 2 ms    | 25–43 ms | 5–20 ms  | 14–23 ms |
+| 26-11-26 | 5 µs       | 13–15 ms | 2–3 ms  | 28–41 ms | 9–21 ms  | 15–22 ms |
+| 26-11-24 | 5 µs       | 14 ms    | 2 ms    | 27–39 ms | 8–18 ms  | 14–15 ms |
+|       #3 | 5 µs       | 12–13 ms | 6–10 ms | 27–40 ms | 7–22 ms  | 14–20 ms |
+|       #2 | 5 µs       | 20–22 ms | 2–3 ms  | 28–43 ms | 8–21 ms  | 14–21 ms |
+| 26-11-23 | —          | 10–11 ms | 2 ms    | 23–39 ms | 8–20 ms  | 14–24 ms |
+|       #2 | 5 µs       | 15–24 ms | 6 ms    | 30–52 ms | 15–25 ms | 6–14 ms  |
+| 26-11-13 | 5 µs       | 35 ms    | 244 ms  | 65–90 ms | 23–25 ms | 41–52 s  |
 
 Changing and building:
 
 |      Run | Compile    | Clear  | Keyed    | Sibling | Root | Target |
 | -------: | ---------- | ------ | -------- | ------- | ---- | ------ |
-| 26-11-13 | —          | —      | —        | —       | —    | —      |
-|       #2 | —          | —      | —        | —       | —    | —      |
-| 26-11-23 | 103–104 ms | 5–6 ms | 15–16 ms | —       | —    | —      |
-|       #2 | 113–130 ms | 5–6 ms | 11–15 ms | —       | —    | —      |
-|       #3 | 118–122 ms | 5 ms   | 11–15 ms | —       | —    | —      |
-| 26-11-24 | 152 ms     | 7 ms   | 19 ms    | 5 ms    | 5 ms | —      |
-| 26-11-26 | 157–167 ms | 6–7 ms | 14–15 ms | 6–7 ms  | 5 ms | —      |
-|       #2 | 101–103 ms | 7–8 ms | 13–21 ms | 5–6 ms  | 5 ms | —      |
-| 26-11-27 | 94 ms      | 7 ms   | 13 ms    | 5 ms    | 6 ms | —      |
 |       #2 | 92–94 ms   | 5–7 ms | 11–12 ms | 5 ms    | 4 ms | —      |
+| 26-11-27 | 94 ms      | 7 ms   | 13 ms    | 5 ms    | 6 ms | —      |
+|       #2 | 101–103 ms | 7–8 ms | 13–21 ms | 5–6 ms  | 5 ms | —      |
+| 26-11-26 | 157–167 ms | 6–7 ms | 14–15 ms | 6–7 ms  | 5 ms | —      |
+| 26-11-24 | 152 ms     | 7 ms   | 19 ms    | 5 ms    | 5 ms | —      |
+|       #3 | 118–122 ms | 5 ms   | 11–15 ms | —       | —    | —      |
+|       #2 | 113–130 ms | 5–6 ms | 11–15 ms | —       | —    | —      |
+| 26-11-23 | 103–104 ms | 5–6 ms | 15–16 ms | —       | —    | —      |
+|       #2 | —          | —      | —        | —       | —    | —      |
+| 26-11-13 | —          | —      | —        | —       | —    | —      |
 
 ### Notes
+
+A-2026-11-30-2: on A, two runs of every bench, against A-2026-11-30, after
+profiling the target build. Two pieces of bookkeeping, both new since
+A-2026-11-28, made the slowdown: a list's attached items sorted into their
+order after every build, two hashes and an array a page, and each attachment
+added to its node's tried set, a set a page and 110,000 tuples hashed. The sort
+now runs only when the list held items before the build, and the tried set
+takes an attachment only on an error or when its item is removed. The target
+built 10,000 types in 131 to 142 ms with `auto` implied against 181 to 220, and
+191 to 203 with `auto` written against 221 to 255; the shapes with target rules
+sat within the spread, 174 to 276. The rest read alike: loading the list 30 to
+63 ms, once 63, compiling 173 to 175, the keyed build 31.
+
+A-2026-11-30: on A, two runs of every bench, against A-2026-11-28, after target
+rules building on attachments, a list's attached items sorted into their order,
+and `target_bench.cr`'s three new shapes. The target build slowed: 181 to 255 ms
+on 10,000 types with `auto` implied or written against 132 to 160, and 247 to
+251 with target rules giving values against 176 to 193; the new shapes read
+alike, 193 to 257, and 1,000 types took 15 to 21 ms against 13 to 18. Loading
+the list took 26 to 36 ms against 7 to 25, compiling 172 to 176 against 153 to
+156, and the keyed build 30 against 17 to 28; none traced, Target profiling
+taking the target's. The rest sat within the spread: parsing 3.4 to 3.7 µs a
+rule, the 10,000 rules 16 to 19 ms, the misses 34 to 71.
 
 A-2026-11-28: on A, two runs of every bench, against A-2026-11-26, after map
 rules and the depth-first target build, `target_bench.cr` new. Clear read 18.8

@@ -51,6 +51,7 @@ module Ctt::Trees
 
     def remove(nodes : Array(Node)) : Nil
       nodes.each { |node| node.self_and_descendants.each(&.removed=(true)) }
+      nodes.each { |node| tried_on(node) }
       nodes.group_by { |node| {node.owner, node.attribute} }.each do |(owner, attribute), taken|
         holder = owner || root_node
         detach(holder, attribute, taken) if holder && attribute
@@ -58,6 +59,11 @@ module Ctt::Trees
 
       nodes.each { |node| node.self_and_descendants.each(&.unreference) }
       @index.try { |index| nodes.each { |node| index.remove(node) } }
+    end
+
+    private def tried_on(node : Node) : Nil
+      owner, attribute, attachment = node.owner, node.attribute, node.attachment
+      owner.tried << {attribute, attachment} if owner && attribute && attachment
     end
 
     private def detach(owner : Node, attribute : String, taken : Array(Node)) : Nil

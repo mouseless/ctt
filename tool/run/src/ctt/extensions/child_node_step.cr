@@ -158,25 +158,29 @@ module Ctt::Extensions
     ) : Nil
       built_from = node.items(attribute_key).compact_map(&.attachment).to_set
       at = declaration.value.position
+      placed = !built_from.empty?
       attachments.each do |attachment|
-        next if built_from.includes?(attachment) || !node.tried.add?({attribute_key, attachment})
+        next if built_from.includes?(attachment) || node.tried?(attribute_key, attachment)
 
         if key = attachment.key
-          next state.errors << Trees::GeneratedIdError.new(at, node_type.keyword, key) unless node_type.id_attribute_key
-
-          clash = taken(node, attribute_key, key, at)
-          next state.errors << clash if clash
+          error = Trees::GeneratedIdError.new(at, node_type.keyword, key) unless node_type.id_attribute_key
+          error ||= taken(node, attribute_key, key, at)
+          if error
+            node.tried << {attribute_key, attachment}
+            next state.errors << error
+          end
 
           if loaded = keyed(node, attribute_key, key)
             renew(loaded, state)
             loaded.attachment = attachment
+            placed = true
             next state.history.record(node, self, Transforming::Action::Add, built: loaded)
           end
         end
 
         build_on(node, attribute_key, node_type, attachment, state, at)
       end
-      in_attachment_order(node, attribute_key, attachments)
+      in_attachment_order(node, attribute_key, attachments) if placed
     end
 
     private def in_attachment_order(node : Trees::Node, attribute_key : String, attachments : Array(Trees::Attachment)) : Nil
