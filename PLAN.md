@@ -396,23 +396,20 @@ into the case whose element it shows, a transcript beside the source's, in
     given; `build_on_attachments` unprofiled
 - [ ] **Bench run:** `make bench`, every bench, its row and a note in
   [speed.md](docs/speed.md) against A-2026-11-30-2.
-
-## ctt: Roadmap Check
-
-The pages in [lang/](lang/README.md) and the docs, read against
-[ROADMAP.md](ROADMAP.md), the milestone's last step: everything they describe
-that isn't built has an item there, and a missing one is proposed. The check was
-made before, and details slipped past it since, e.g. a target heading's path
-past 80 columns in [inspect.md](docs/inspect.md#the-map), which no item held.
-
-- each page's "Not built yet" warning, [unbuilt.md](lang/agents/unbuilt.md) and
-  `99-not-supported`: every part named there is in an item
-- past the warnings, page by page, section by section: a rule or a sample no
-  case checks and no item names, the docs in `docs/` included
-- what this milestone's items settled or left as "to settle": nothing still open
-  in [PLAN.md](PLAN.md) leaves with its item
-- findings are proposed first, one by one, then written as items or as lines in
-  the item they belong to
+- [ ] **Roadmap check:** the pages in [lang/](lang/README.md) and the docs, read
+  against [ROADMAP.md](ROADMAP.md), the milestone's last step: everything they
+  describe that isn't built has an item there, and a missing one is proposed.
+  The check was made before, and details slipped past it since, e.g. a target
+  heading's path past 80 columns in [inspect.md](docs/inspect.md#the-map), which
+  no item held.
+  - each page's "Not built yet" warning, [unbuilt.md](lang/agents/unbuilt.md)
+    and `99-not-supported`: every part named there is in an item
+  - past the warnings, page by page, section by section: a rule or a sample no
+    case checks and no item names, the docs in `docs/` included
+  - what this milestone's items settled or left as "to settle": nothing still
+    open in [PLAN.md](PLAN.md) leaves with its item
+  - findings are proposed first, one by one, then written as items or as lines
+    in the item they belong to
 
 ---
 

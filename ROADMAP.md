@@ -12,46 +12,6 @@ steers what comes after.
 This week's items are in [PLAN.md](PLAN.md), not here; every eval run adds its
 agent's spec gaps to the one in progress.
 
-## ctt: Defaults
-
-`!default` on a declaration, editing only if still empty
-([declaration.md](lang/declaration.md)).
-
-- the parser already reads it (`TokenNonterminals#read_suffix`) and raises "not
-  supported"; the run skips a value, a mark or a child node that's already
-  there, in the places `auto` does, the history showing `unchanged`
-- settle "still empty" first: missing only, as `auto` reads it, so a tree's `""`
-  stays (the lean), or `""`, `0` and `[]` too
-- a misplaced `!default` on an at-rule or a rule points at the rule's start
-  (`14-layer/906-order-syntax-errors`), while every other error points at its
-  token: point it at the `!default` then
-- `!default` on a custom attribute waits for custom attributes, from ctt: Calls
-  in [PLAN.md](PLAN.md)
-
-## ctt: Declared Errors
-
-`@error "message";` in a rule's block ([rule.md](lang/rule.md#error)): every
-node the rule matches fails the build with the message, code `declared-error`,
-once every rule of its pass has run; for baked's build-time checks, such as a
-GET action with a body.
-
-## ctt: Locations in JSON
-
-A value's error inside a schema or tree file points at its line and column, and
-one inside a tree written in place at its `{` ([errors.md](lang/errors.md));
-invalid JSON points at where it breaks, in a file or in place.
-
-## ctt: Unions and Enums
-
-Unions of types (`size: number | "auto";`,
-[attribute.md](lang/attribute.md#values)) and enums written as CSS writes
-keywords, `severity: enum(low, high);`, a rule giving the value bare,
-`severity: high;`, checked against the list, so a typo still fails; a schema
-file's `anyOf` and `enum`. `"low" | "high"` is no enum, the TypeScript way.
-Every enum error a sheet holds is found by `cttt check`, as the rules compile
-(stage 4), never at run: a name outside the list, a quoted `"high"`, `empty`,
-an `enum()` naming one twice; its cases are error cases a check run reports.
-
 ## ctt: Selectors
 
 What the domain and REST sheets lean on most ([selector.md](lang/selector.md)):
@@ -98,23 +58,79 @@ Specced with ctt: Source Gaps, built here: `distinct(list)`;
   item it needs, for its `distinct()`, after ctt: Target Rules and ctt:
   Selectors' `:is()` and computed operands
 
-## ctt: Export Rules
+## ctt: Source Rules Live
 
-A tree's export by rules ([export.md](lang/export.md#tree)): `file` per node,
-once the language has `concat()` and `attr()` for their paths. `<options>` and
-`<tree-rules>` each get a parser of their own then, as two rules of
-[cttl.ebnf.md](lang/cttl.ebnf.md) read each; `ExportParser` skips their blocks
-until then. Specced with ctt: Source Gaps, built here: `::x` writes what it
-holds, its key left out, a list as an array, a hash as an object (export.md's
-File), `locale::texts` a locale's file.
+With ctt: Selectors and ctt: Functions built, the coverage check's source rules
+run but those needing relations or a later item, tested with real runs:
 
-## ctt: Schema Exports
+- the coverage check's rules that then run uncommented, each hitting a node of
+  its `model.json`, and its `tree.yml` extended
+- then a grammar probe run
 
-Schema exports, as [export.md](lang/export.md#schema) has them, families
-included ([export.md](lang/export.md#type-key)).
+## ctt: Build Relations
 
-- a case for two exports writing one file, the one read last winning
-  ([export.md](lang/export.md)), as only these can write it differently
+Build `rel()` and `opposite()` and test the source rules they free with real
+runs.
+
+- relations and their roles, `rel(node, role)` too, per
+  [cross-link.md](lang/cross-link.md#relations)
+- reading them: `::x ->`, `..x` and `.role`
+  ([cross-link.md](lang/cross-link.md#reading)), and `:rel()`
+  ([selector.md](lang/selector.md)); `attr()` giving the far node, or a list,
+  as a ref's, `attr(id of attr(label))`, with its case beside
+  `10-function/111-attr-of`
+- `label`, `id-property` and `initializer` are attributes in baked, but the
+  coverage sheets reach them as roles, so the node playing the part needs no
+  selecting: one-way relations, as its `abstractions.ctts` declares them
+  (`label: rel(property, label)?;`)
+- every rule of the check's domain and REST sheets live but those waiting for a
+  later item, its `tree.yml` holding baked's result for the model slice, and
+  cttt's output carrying the values of the playground's KDL exports those rules
+  give
+- done with its trace, as marks have: per rule, hit or the first failing
+  part; per declaration, won or lost to which rule, with file:line, order and
+  reason; and `inspect source` reading it
+- migrate coverage sheets to use relations where possible
+- a `rel()` in a target schema fails as a `ref()` does
+  ([cross-link.md](lang/cross-link.md)), a line in that error's case
+
+## ctt: Defaults
+
+`!default` on a declaration, editing only if still empty
+([declaration.md](lang/declaration.md)).
+
+- the parser already reads it (`TokenNonterminals#read_suffix`) and raises "not
+  supported"; the run skips a value, a mark or a child node that's already
+  there, in the places `auto` does, the history showing `unchanged`
+- settle "still empty" first: missing only, as `auto` reads it, so a tree's `""`
+  stays (the lean), or `""`, `0` and `[]` too
+- a misplaced `!default` on an at-rule or a rule points at the rule's start
+  (`14-layer/906-order-syntax-errors`), while every other error points at its
+  token: point it at the `!default` then
+- `!default` on a custom attribute waits for custom attributes, from ctt: Calls
+  in [PLAN.md](PLAN.md)
+
+## ctt: JSON Values
+
+The `json` type and its literal values, any JSON value: a literal too, and
+braces whose first token is a string, brackets, or `null`, a keyword, which only
+an attribute typed `json` takes ([declaration.md](lang/declaration.md),
+[attribute.md](lang/attribute.md#values)), for baked's free-form inline data;
+`empty` on it; and JSON given to a node's place, building the node from it
+([declaration.md](lang/declaration.md#from-json)). A `null` given stays a value,
+where `none` removes: `Values::None` owns the removal, and `ValueStep` still
+reads any other nil as one, which is what changes.
+
+## ctt: Unions and Enums
+
+Unions of types (`size: number | "auto";`,
+[attribute.md](lang/attribute.md#values)) and enums written as CSS writes
+keywords, `severity: enum(low, high);`, a rule giving the value bare,
+`severity: high;`, checked against the list, so a typo still fails; a schema
+file's `anyOf` and `enum`. `"low" | "high"` is no enum, the TypeScript way.
+Every enum error a sheet holds is found by `cttt check`, as the rules compile
+(stage 4), never at run: a name outside the list, a quoted `"high"`, `empty`,
+an `enum()` naming one twice; its cases are error cases a check run reports.
 
 ## ctt: Any Child Nodes
 
@@ -135,56 +151,52 @@ every imported schema merging by key in require order, the last one winning
 today; a single child node in several trees merging key by key
 ([tree.md](lang/tree.md#merging)).
 
-## ctt: JSON Values
+## ctt: Declared Errors
 
-The `json` type and its literal values, any JSON value: a literal too, and
-braces whose first token is a string, brackets, or `null`, a keyword, which only
-an attribute typed `json` takes ([declaration.md](lang/declaration.md),
-[attribute.md](lang/attribute.md#values)), for baked's free-form inline data;
-`empty` on it; and JSON given to a node's place, building the node from it
-([declaration.md](lang/declaration.md#from-json)). A `null` given stays a value,
-where `none` removes: `Values::None` owns the removal, and `ValueStep` still
-reads any other nil as one, which is what changes.
+`@error "message";` in a rule's block ([rule.md](lang/rule.md#error)): every
+node the rule matches fails the build with the message, code `declared-error`,
+once every rule of its pass has run; for baked's build-time checks, such as a
+GET action with a body.
 
-## ctt: Source Rules Live
+## ctt: Locations in JSON
 
-With what the source gaps settled built, the coverage check's source rules run
-but those needing relations, tested with real runs:
+A value's error inside a schema or tree file points at its line and column, and
+one inside a tree written in place at its `{` ([errors.md](lang/errors.md));
+invalid JSON points at where it breaks, in a file or in place.
 
-- the coverage check's rules that then run uncommented, each hitting a node of
-  its `model.json`, and its `tree.yml` extended
-- then a grammar probe run
+## ctt: Export Rules
 
-## ctt: Build Relations
+A tree's export by rules ([export.md](lang/export.md#tree)): `file` per node,
+once the language has `concat()` and `attr()` for their paths. `<options>` and
+`<tree-rules>` each get a parser of their own then, as two rules of
+[cttl.ebnf.md](lang/cttl.ebnf.md) read each; `ExportParser` skips their blocks
+until then. Specced with ctt: Source Gaps, built here: `::x` writes what it
+holds, its key left out, a list as an array, a hash as an object (export.md's
+File), `locale::texts` a locale's file.
 
-Build `rel()` and `opposite()` and test every source rule with real runs.
+## ctt: Schema Exports
 
-- relations and their roles, `rel(node, role)` too, per
-  [cross-link.md](lang/cross-link.md#relations)
-- reading them: `::x ->`, `..x` and `.role`
-  ([cross-link.md](lang/cross-link.md#reading)), and `:rel()`
-  ([selector.md](lang/selector.md)); `attr()` giving the far node, or a list,
-  as a ref's, `attr(id of attr(label))`, with its case beside
-  `10-function/111-attr-of`
-- `label`, `id-property` and `initializer` are attributes in baked, but the
-  coverage sheets reach them as roles, so the node playing the part needs no
-  selecting: one-way relations, as its `abstractions.ctts` declares them
-  (`label: rel(property, label)?;`)
-- every rule of the check's domain and REST sheets live, its `tree.yml` holding
-  baked's result for the model slice, and cttt's output carrying every value of
-  the playground's KDL exports
-- done with its trace, as marks have: per rule, hit or the first failing
-  part; per declaration, won or lost to which rule, with file:line, order and
-  reason; and `inspect source` reading it
-- migrate coverage sheets to use relations where possible
-- a `rel()` in a target schema fails as a `ref()` does
-  ([cross-link.md](lang/cross-link.md)), a line in that error's case
+Schema exports, as [export.md](lang/export.md#schema) has them, families
+included ([export.md](lang/export.md#type-key)).
+
+- a case for two exports writing one file, the one read last winning
+  ([export.md](lang/export.md)), as only these can write it differently
 
 ---
 
 milestone: language implementation
 
 ---
+
+## ctt: Families
+
+Families, in target and source schemas alike, as
+[schema.md](lang/schema.md#family), [selector.md](lang/selector.md),
+[cross-link.md](lang/cross-link.md),
+[extension.md](lang/extension.md#child-nodes) and
+[attribute.md](lang/attribute.md#values) have them. Cases in `02-schema`'s
+`2xx`; `lang/specs/82-families` passes with it, after ctt: Target Rules, ctt:
+Selectors' `:not()`, ctt: Unions and Enums' `|` and ctt: Any Child Nodes' `any`.
 
 ## ctt: More Targets
 
@@ -206,16 +218,6 @@ two runs too. Open:
   target id, `throwNotFound`, a locatable `child` renamed `childId`), built by
   source rules as source child nodes, which map rules then map, as the target
   never builds without a source
-
-## ctt: Families
-
-Families, in target and source schemas alike, as
-[schema.md](lang/schema.md#family), [selector.md](lang/selector.md),
-[cross-link.md](lang/cross-link.md),
-[extension.md](lang/extension.md#child-nodes) and
-[attribute.md](lang/attribute.md#values) have them. Cases in `02-schema`'s
-`2xx`; `lang/specs/82-families` passes with it, after ctt: Target Rules, ctt:
-Selectors' `:not()`, ctt: Unions and Enums' `|` and ctt: Any Child Nodes' `any`.
 
 ## ctt: Target Selectors
 
@@ -243,17 +245,16 @@ milestone: target specifics
 
 ---
 
-## ctt: Performance
+## ctt: Performance Gate
 
 Any run under 100 ms on the reference machine (i9-11900H, 8 cores / 16 threads,
 32 GB) for a mid-size project (size to pin down); measurements and the ideas
 still to try are in [docs/speed.md](docs/speed.md), the target's memoized
 subtrees and content-addressed exports first.
 
-## ctt: Incremental Evaluation
-
-Between runs, coarse to fine: per file, per page, per node
-([docs/speed.md](docs/speed.md#incremental-evaluation)).
+- additional: Incremental Evaluation
+  - Between runs, coarse to fine: per file, per page, per node
+    ([docs/speed.md](docs/speed.md#incremental-evaluation)).
 
 ## ctt: First Release
 
