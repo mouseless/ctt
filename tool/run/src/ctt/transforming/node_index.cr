@@ -11,7 +11,7 @@ module Ctt::Transforming
     @stale_types = Set(Int32).new
 
     def self.name_key(node : Trees::Node) : Int32
-      node.match_node.try(&.given_id_key) || UNNAMED
+      node.match_node.try(&.given_id_key) || node.attachment.try(&.entry).try(&.[0].naming.id) || UNNAMED
     end
 
     def initialize(

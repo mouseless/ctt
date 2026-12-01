@@ -4,20 +4,23 @@ module Ctt::Rules
       value = compiled
       if value.kind.empty?
         node.attach(attribute.key, [] of Trees::Attachment, replace: true)
+        fill(node, attribute, state) if attribute.holds_values?
 
         return record_mapped(state, node, Transforming::Action::Edit)
       end
       if value.kind.null?
         state.requests.withdraw_mapped(node, attribute.key)
         node.detach(attribute.key)
+        clear_values(node, attribute, state) if attribute.holds_values?
 
         return record_mapped(state, node, Transforming::Action::Remove)
       end
       if value.auto?
         record_mapped(state, node, Transforming::Action::Add)
-        return unless attribute.collection.single?
+        return state.requests.ask_mapped(node, attribute.key, declaration.position) if attribute.collection.single?
+        auto_values(node, attribute) if attribute.holds_values?
 
-        return state.requests.ask_mapped(node, attribute.key, declaration.position)
+        return
       end
 
       context = state.context(self, node)
@@ -107,6 +110,19 @@ module Ctt::Rules
       state.history.record(node, self, action, unchanged: unchanged, attached: attached, mapped: true)
     end
 
+    private def clear_values(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
+      state.requests.fill_again(node, attribute.key)
+      node.fills(attribute.key).clear
+      node.write_attribute(attribute.key, nil)
+    end
+
+    private def auto_values(node : Trees::Node, attribute : Attributes::Attribute) : Nil
+      return if node.attachments(attribute.key).try(&.any?) || node.json.has_key?(attribute.key)
+
+      default = attribute.default.try { |given| JSON.parse(given.to_json) }
+      node.write_attribute(attribute.key, default || attribute.empty_value(declaration))
+    end
+
     private def found_none(node : Trees::Node, attribute : Attributes::Attribute) : Nil
       collection = attribute.collection
       return if collection.single? || node.json.has_key?(attribute.key)
@@ -117,21 +133,21 @@ module Ctt::Rules
 
     private def fill(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       types = attribute.data_type_names
-      taken = [] of {Trees::Attachment, JSON::Any}
+      fills = node.fills(attribute.key)
+      fills.clear
       state.requests.fill_again(node, attribute.key)
       state.requests.filled_by(node, attribute.key, declaration.position)
       attached(node, attribute).each_with_index(1) do |attachment, place|
         value = attachment.value
-        next taken << {attachment, value} if value && Attributes::DataType.takes?(types, value)
+        next fills[attachment] = {attachment.key || value.as_s? || value.to_json, value} if value && Attributes::DataType.takes?(types, value)
 
         state.requests.leave_unfilled(node, attribute.key, place, declaration.position)
       end
 
-      values = taken.map(&.[1])
-      return node.write_attribute(attribute.key, JSON::Any.new(values)) unless attribute.collection.hash?
+      pairs = fills.values
+      return node.write_attribute(attribute.key, JSON::Any.new(pairs.map(&.[1]))) unless attribute.collection.hash?
 
-      keyed = taken.to_h { |attachment, value| {attachment.key || value.as_s? || value.to_json, value} }
-      node.write_attribute(attribute.key, JSON::Any.new(keyed))
+      node.write_attribute(attribute.key, JSON::Any.new(pairs.to_h))
     end
   end
 end

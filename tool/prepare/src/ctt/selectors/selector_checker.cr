@@ -19,6 +19,7 @@ module Ctt::Selectors
     property custom_attributes = Attributes::CustomAttributes.new
     property read_source : Schemas::Schema? = nil
     getter warnings = [] of Diagnostics::Diagnostic
+    getter attached_sources = Functions::AttachedSources.new
 
     def initialize(@schema : Schemas::Schema)
       @node_types = @schema.keywords.to_set

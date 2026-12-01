@@ -26,6 +26,10 @@
     spare: spare?;
     rows: row*;
     spots: spot*;
+    texts-emptied: string*;
+    texts-dropped: string*;
+    sizes: 1, 2*;
+    labels: string#;
   }
 
   hit;
@@ -64,19 +68,27 @@
     dropped: none;                            /* or with none */
     cancelled: auto;
     cancelled: none;                          /* cancels the ask: no error */
+    texts-emptied: select(:root parent::text);
+    texts-emptied: empty;                     /* values too: none left */
+    texts-dropped: select(:root parent::text);
+    texts-dropped: none;                      /* the list gone */
+    sizes: auto;                              /* no attachment: its default */
+    labels: auto;                             /* else empty */
   }
 }
 
 @target {
   outer {
     kept: auto;      /* built on Given, its attachment */
-    dropped: auto;   /* never built: its map rule's none cleared it */
     spare: auto;     /* no attachment: built with its defaults */
     rows: auto;      /* a row keyed by its entry's key */
     spots: auto;     /* a spot on Given's text, its value unplaced */
   }
 
-  outer !optional { cleared: auto; }   /* never built: its map rule's empty left no attachment */
+  outer !optional {
+    cleared: auto;   /* never built: its map rule's empty left no attachment */
+    dropped: auto;   /* nor its none */
+  }
 
   spot#given { at: "given"; }   /* only the one on Given, not on its text */
 

@@ -4,7 +4,8 @@
 @import target schema "../../target.schema.json";
 
 @source schema {
-  parent { text: string?; codes: string*; }
+  parent { text: string?; codes: string*; pick: child?; }
+  child { pick: string?; }
 }
 
 @target schema {
@@ -31,7 +32,7 @@
 
 @source tree {
   "parents": [
-    { "id": "Parent", "flag": true, "text": "value", "codes": [], "children": [{ "id": "Child" }] }
+    { "id": "Parent", "flag": true, "text": "value", "codes": [], "pick": { "id": "Pick" }, "children": [{ "id": "Child" }] }
   ]
 }
 
@@ -52,17 +53,11 @@
 }
 
 @target {
-  outer { title: attr(children); }       /* nodes where text goes */
+  outer { title: attr(pick); }           /* a node on parent, a text on child: told running */
   outer { inners: attr(flag) inner; }    /* a key that isn't text */
 
-  outer::sizes { content: content(); }   /* the text, where a number goes */
   outer { names: "a", "b"; }             /* several values to a list its map rule attached */
   outer { names: remove("value"); }      /* a removal too */
-
-  outer { keys: keys(attr(text)); }         /* keys() of the source's text */
-  outer { title: first(attr(codes), 1); }   /* a default not suiting title */
-  outer { note: key(attr(flag)); }          /* key() of the source's boolean */
-  outer { note: value(attr(text)); }        /* value() of the source's text */
 
   holder { first: attr(id of first(select(> child))); }   /* a loaded node: no source to start from */
 }

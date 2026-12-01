@@ -3,12 +3,11 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map and Target Cases: the Closing tasks next, after the
-refactoring agent's report. No grammar probe at this parking, though behaviour a
-task reaches changed (`circular-rules`, `max-depth-reached`, `nothing-built`,
-`->` refused in map and target selectors, a target `attr(cttl)`, a relative
-`select()` crossing a ref): a probe runs agents, which wait for the user's go;
-it's due at the next parking or the Closing task.
+**Pick up here:** ctt: Map and Target Cases: the Closing tasks left, Profiling
+first, then the bench run and the Roadmap check. The gate and bug probes'
+findings are fixed, and the grammar probe ran twice at this parking (2026-12-01
+and -2), its five gaps fixed in `cttt help`; Sonnet's and Haiku's C still fail
+on reading the task, not on a gap.
 
 ## ctt: Map and Target Cases
 
@@ -19,14 +18,6 @@ source. `01-tree`, `02-schema` and `11-target` lack nothing found.
 
 ### Closing
 
-- [ ] **Gate probes:** the iteration's gate per
-  [specific.md](.agents/specific.md)'s Parking, read-only agent probes, each on
-  a few groups of pages in [lang/](lang/README.md) and their cases in
-  `lang/specs/`, with bug probes beside them; findings checked first, fixes
-  after, as specs, then code.
-- [ ] **Grammar probe:** a run per [its
-  README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku; its
-  gaps proposed for this item, its answer key brought up to date.
 - [ ] **Profiling:** where each slowdown against A-2026-11-28 on A went, as
   the target build's was found (A-2026-11-30-2 in
   [speed.md](docs/speed.md#notes)). `perf` can't record in the sandbox, so:

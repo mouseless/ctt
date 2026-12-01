@@ -24,11 +24,11 @@ module Ctt::Selectors
         reached = @index.try(&.reaching(first)) if first.combinator.is_a?(Syntax::Descendant)
         return steps(compounds[1..], root, selector) unless reached
 
-        frontier = reached.select { |found| !found.removed? && first.matches?(found) }
-        rest = compounds[2..]
-        return walk(selector, root) unless rest.each_with_index.all? { |step, at| stepped?(step, at == rest.size - 1) }
+        return walk(selector, root) unless stepped_all?(compounds[1..])
 
-        return rest.reduce(frontier) { |found, step| step(found, step) }
+        frontier = reached.select { |found| !found.removed? && first.matches?(found) }
+
+        return compounds[2..].reduce(frontier) { |found, step| step(found, step) }
       end
 
       start = compounds.any?(&.ampersand) ? ampersand : node
@@ -41,9 +41,13 @@ module Ctt::Selectors
       from : Trees::Node,
       selector : Syntax::Selector,
     ) : Array(Trees::Node)
-      return walk(selector, from) unless steps.each_with_index.all? { |step, at| stepped?(step, at == steps.size - 1) }
+      return walk(selector, from) unless stepped_all?(steps)
 
       steps.reduce([from]) { |frontier, step| step(frontier, step) }
+    end
+
+    private def stepped_all?(steps : Array(Syntax::Compound)) : Bool
+      steps.each_with_index.all? { |step, at| stepped?(step, at == steps.size - 1) }
     end
 
     private def bare?(compound : Syntax::Compound) : Bool

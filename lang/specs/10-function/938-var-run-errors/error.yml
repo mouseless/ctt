@@ -9,11 +9,14 @@ expected:
   line: 38
   message: "'ints' takes an integer, not 2.5"
 - code: type-mismatch
-  line: 48
+  line: 40
+  message: "'label' takes a string, not a hash"
+- code: type-mismatch
+  line: 50
   message: "'whole' takes an integer, not 2.5"
 - code: type-mismatch
-  line: 49
+  line: 51
   message: "'ints' takes an integer, not 2.5"
 - code: type-mismatch
-  line: 51
+  line: 53
   message: "'label' takes a string, not a number"

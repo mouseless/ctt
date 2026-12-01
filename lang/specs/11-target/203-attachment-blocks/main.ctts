@@ -20,6 +20,10 @@
     typed-spots: spot*;
     renewed: spot?;
     filtered: spot*;
+    dropped: spot*;
+    emptied: spot*;
+    one-dropped: spot?;
+    one-emptied: spot?;
     unfound: spot*;
     unmapped: spot?;
     unmapped-list: spot*;
@@ -56,6 +60,10 @@
     typed-spots: select(> child);
     renewed: first(select(> child#a));
     filtered: select(> child);
+    dropped: select(> child);
+    emptied: select(> child);
+    one-dropped: first(select(> child#a));
+    one-emptied: first(select(> child#a));
     unfound: select(> child#none);   /* finds nothing */
   }
 }
@@ -81,8 +89,14 @@
   outer::typed-spots > * { note: attr(name); }   /* each reads its own source */
   /* B's alone, A's as auto builds it, each in its place */
   outer::filtered(#b) { content: { note: "picked"; }; }
+  outer::dropped(#a) { content: none; }    /* A's dropped, B's as auto builds it */
+  outer { emptied: { note: "x"; } }
+  outer { one-dropped: { note: "x"; } one-emptied: { note: "x"; } }
+  outer::one-dropped(#a) { content: none; }    /* a single node dropped */
 }
 
 @target !derived {
   outer { renewed: { title: "late"; } }   /* renews it: note gone, its ID kept */
+  outer::emptied(#a) { content: empty; }       /* A's an empty node, B's kept */
+  outer::one-emptied(#a) { content: empty; }   /* a single one too */
 }

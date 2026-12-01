@@ -1,73 +1,57 @@
 expected:
 - code: required-missing
   file: main.ctts
-  line: 31
+  line: 27
   message: "outer 'Parent' is missing 'need', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 53
+  line: 50
   message: "outer 'Parent' is missing a value at 'nested' 1, but this map rule requires it"
 - code: required-missing
   file: main.ctts
-  line: 54
-  message: "outer 'Parent' is missing a value at 'labels' 1, but this map rule requires it"
-- code: required-missing
-  file: main.ctts
-  line: 55
+  line: 51
   message: "outer 'Parent' is missing a value at 'tags' 1, but this map rule requires it"
 - code: duplicate-id
   file: main.ctts
-  line: 59
+  line: 55
   message: "'rows' can't hold 'k', which 'one' holds"
 - code: required-missing
   file: main.ctts
-  line: 63
-  message: "outer 'Parent' is missing a value at 'keyed-texts' 1, but this map rule requires it"
+  line: 59
+  message: "outer 'Parent' is missing a value at 'cut' 1, but this map rule requires it"
 - code: fill-outside-map
   file: main.ctts
-  line: 70
+  line: 66
   message: "'nested' holds what map rules attached; a target rule fills each, not the list"
-- code: type-mismatch
-  file: main.ctts
-  line: 71
-  message: "'labels' takes hash entries, not a string"
 - code: fill-outside-map
   file: main.ctts
-  line: 72
+  line: 67
   message: "'tags' holds what map rules attached; a target rule fills each, not the hash"
 - code: fill-outside-map
   file: main.ctts
-  line: 73
+  line: 68
   message: "'spots' holds what map rules attached; a target rule fills each, not the list"
 - code: duplicate-id
   file: main.ctts
-  line: 74
+  line: 69
   message: "'keyed' already has an item 'twin'"
-- code: fill-outside-map
-  file: main.ctts
-  line: 75
-  message: "'found' builds its found; attr() gives existing ones"
 - code: call-failed
   file: main.ctts
-  line: 76
+  line: 70
   message: "'first(select(> child))' gives a key, which takes text, not child 'Parent/Child'"
 - code: generated-id
   file: main.ctts
-  line: 78
+  line: 72
   message: "tag declares no ID, so it can't take the key 'k'"
 - code: generated-id
   file: main.ctts
-  line: 79
+  line: 73
   message: "tag declares no ID, so it can't take the key 'k'"
 - code: no-hit
   file: main.ctts
-  line: 80
+  line: 74
   message: "'outer::filtered(#zz)' hits no node"
-- code: call-failed
+- code: nothing-built
   file: main.ctts
-  line: 81
-  message: "'key()' takes a hash entry or a node, not a string"
-- code: call-failed
-  file: main.ctts
-  line: 82
-  message: "'key()' takes a hash entry or a node, not a string"
+  line: 75
+  message: "'need' builds nothing, as none of the nodes 'outer' hits has a source for it"

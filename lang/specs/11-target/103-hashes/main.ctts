@@ -24,6 +24,7 @@
     cols: col#;
     keyed-cols: col#;
     none-found: string#;
+    stamps: stamp*;
   }
 
   row {
@@ -31,7 +32,12 @@
     text: string?;
     key-text: string?;
     long: string?;
+    found: string?;
+    owner: string?;
+    peers: string*;
   }
+
+  stamp { owner: string?; }
 
   col { id: string?; }
 }
@@ -59,6 +65,7 @@
     cols: select(> member);                    /* a col per member */
     keyed-cols: select(> member);
     none-found: select(::texts > #missing);    /* nothing: {} */
+    stamps: select(::id);                      /* a stamp on a value, its ID */
   }
 }
 
@@ -66,6 +73,10 @@
   row { text: content(); }             /* the entry's value */
   row { key-text: key(content()); }    /* and its key */
   row { long: value(content()); }      /* the long form */
+  row#greeting { found: "by key"; }    /* #x tests its source, the entry */
+  row { owner: attr(id); }             /* the entry's holder, Hashed */
+  row { peers: select(> parent::id); } /* an entry holds no nodes: [] */
+  stamp { owner: attr(id); }           /* a value's holder too */
 
   outer::labels { content: attr(id) "label"; }   /* each node gives its key and value */
 

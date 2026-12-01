@@ -21,6 +21,7 @@ expected:
       entry: Key
       entries: [Key]
       allTexts: [Key, Mid]
+      rootedTexts: [Key, Mid]
       entryKey: k
       copied:
         k: Key

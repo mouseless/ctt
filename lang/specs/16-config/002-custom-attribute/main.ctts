@@ -7,6 +7,7 @@
   --base: "Base";
   --none: empty;   /* an empty list */
   --texts: "a" "1", "b" "2";   /* a hash */
+  --pair: "k" "v";             /* a hash entry */
   --copy: var(--base);         /* another one's value */
   --cleared: "x";
   --cleared: none;             /* clears it */
@@ -19,6 +20,7 @@
     texts: string#;
     values: string*;
     copy: string?;
+    paired: string?;
     cleared: string?;
   }
 }
@@ -30,6 +32,7 @@
     texts: string#;
     values: string*;
     copy: string?;
+    paired: string?;
     cleared: string?;
   }
 }
@@ -47,6 +50,7 @@
     texts: var(--texts);
     values: var(--texts);   /* its values, where a list goes */
     copy: var(--copy);
+    paired: var(--pair);    /* its value, where one goes */
     cleared: var(--cleared);   /* none: left out */
   }
 }
@@ -62,6 +66,7 @@
     texts: var(--texts);
     values: var(--texts);   /* its values, where a list goes */
     copy: var(--copy);
+    paired: var(--pair);    /* its value, where one goes */
     cleared: var(--cleared);   /* none: left out */
   }
 }

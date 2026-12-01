@@ -13,6 +13,7 @@
     entry: string?;
     entries: string*;
     all-texts: string*;
+    rooted-texts: string*;
     entry-key: string?;
     copied: string#;
     aliases: string*;
@@ -54,6 +55,7 @@
   parent { entry: select(::texts > #k); }         /* the entry's value */
   parent { entries: select(> #k); }               /* an entry reached from its node */
   parent { all-texts: select(::texts > *); }      /* every entry's value */
+  parent { rooted-texts: select(:root parent::texts > *); }   /* from the root, no child */
   parent { entry-key: key(first(select(::texts > #k))); }   /* an entry, key kept */
   parent { copied: select(::texts > *); }         /* entries where entries go */
   parent { aliases: remove(select(> child::code)); }   /* a out, x stays */

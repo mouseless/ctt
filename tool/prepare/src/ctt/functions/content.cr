@@ -5,6 +5,7 @@ module Ctt::Functions
 
     def given(call : Declarations::Value, checking : Checking) : Given?
       node_type = checking.node_type
+      checking.attached.try { |attached| return attached } if checking.read_tree && node_type.nil?
       if checking.read_tree && checking.place.nil?
         return node_type.try { |known| Given.nodes(known.keyword) } || Given.either
       end

@@ -13,7 +13,9 @@ module Ctt::Functions
     sourceless : Bool = false,
     holder : Trees::Node? = nil,
     held : JSON::Any? = nil,
-    loaded : Bool = false
+    loaded : Bool = false,
+    rank : Int32? = nil,
+    on_value : Bool = false
   record Result,
     value : JSON::Any? = nil,
     nodes : Array(Trees::Node) = [] of Trees::Node,

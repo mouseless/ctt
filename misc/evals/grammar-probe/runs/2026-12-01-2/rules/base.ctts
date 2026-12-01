@@ -1,0 +1,34 @@
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  type { entity: entity?; }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+@source {
+  /* persisted types, each with its own route */
+  type#customer { entity: { route: "customers"; } }
+  type#order { entity: { route: "orders"; } }
+  type#order-line { entity: { route: "order-lines"; } }
+
+  /* order-related entities come first */
+  type[name^="Order"] > entity { rank: 1; }
+
+  property[name$="Description"] { ui-description: auto; }
+
+  /* approval and cancellation notes are shown as descriptions */
+  method#approve > parameter, method#cancel > parameter { ui-description: auto; }
+}
+
+@source !derived {
+  /* deleting a ranked entity can't be undone */
+  type.entity([rank]) > method#delete { dangerous: auto; }
+}

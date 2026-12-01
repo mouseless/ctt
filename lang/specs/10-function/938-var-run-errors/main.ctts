@@ -36,6 +36,8 @@
   child { texts: var(--n); }       /* a value where entries go */
   parent { --pair: "k" 2.5; }
   child { ints: var(--pair); }       /* and a whole entry */
+  parent { --pairs: "a" "x", "b" "y"; }
+  child { label: var(--pairs); }     /* a hash where one value goes */
 }
 
 @map {

@@ -6,7 +6,7 @@
   outers: outer*;
   loaded: outer*;
   boxes: box*;
-  outer { panel: panel?; head: panel; }   /* head required */
+  outer { panel: panel?; head: panel; side: panel?; }   /* head required */
   box { id: string; }
   panel;
 }
@@ -26,6 +26,7 @@
 @map {
   :root { outers: select(parent); }   /* an outer on Mapped */
   outer { head: select(:root parent#missing); }   /* finds nothing: head unbuilt, on both outers */
+  outer { side: none; }                           /* leaves it no attachment */
 }
 
 @target {
@@ -34,4 +35,5 @@
   *::loaded > outer { panel: {}; }                /* the loaded outer has no source */
   *::loaded > outer !optional { panel: {}; }      /* optional: building nothing passes */
   outer { panel: {}; }                            /* builds on Mapped's, so it passes */
+  outer { side: auto; }                           /* none left nothing to build on */
 }

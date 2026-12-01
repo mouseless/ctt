@@ -9,6 +9,12 @@ rules lose before pages matter.
 
 |      Run |   Net | Tools | Time |  A/E |    B | C | F | D |
 | -------: | ----: | ----: | ---: | ---: | ---: | - | - | - |
+|   Hai #2 | 56.8K |    22 | 225s | 100% |  98% | ✗ |   |   |
+|   Son #2 | 30.6K |    17 | 189s | 100% | 100% | ✗ |   |   |
+|       #2 | 36.8K |    17 | 198s | 100% | 100% |   |   |   |
+|      Hai | 61.0K |    30 | 242s | 100% |  95% | ✗ |   |   |
+|      Son | 29.3K |    17 | 183s | 100% |  98% | ✗ |   |   |
+| 26-12-01 | 34.2K |    16 | 202s | 100% | 100% |   |   |   |
 |   Hai #4 | 78.3K |    45 | 272s | 100% |  88% | ✗ |   |   |
 |   Son #4 | 32.0K |    25 | 153s | 100% |  98% |   |   |   |
 |       #4 | 45.4K |    24 | 226s | 100% | 100% |   |   |   |
@@ -429,6 +435,46 @@ Lessons from the runs before 2026-11-04:
 - C stops on whatever isn't built; each run has moved that point (from `$` as an
   unexpected character to "not supported yet" per construct). It was correct on
   2026-10-28, then not bakeable from 2026-10-29 to the first run of 2026-11-04.
+
+2026-12-01-2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after `cttt help`
+sampled a tier with an offset, `!derived max`, named `!derived main` two tiers,
+and said a space or `>` after `::x` never walks the parent; bases taken from
+2026-11-30-3, the rules unchanged. Opus: E 9,363 net tokens, 5 tools, 33 s; B3
+8,630, 2, 51 s; C 10,004, 5, 62 s; F 4,611, 2, 31 s; D 4,199, 3, 22 s. Sonnet: E
+7,465, 6, 28 s; B3 8,252, 1, 41 s; C 8,103, 5, 59 s; F 3,931, 2, 32 s; D 2,890,
+3, 29 s. Haiku: E 17,449, 8, 55 s; B3 10,628, 1, 39 s; C 14,246, 6, 63 s; F
+9,195, 4, 42 s; D 5,286, 3, 26 s. Every E, F and D matched its reference, though
+Haiku answered E's question from `inspect` without `--misses`, reading the rule,
+not the miss, and found D's first bug from the run's `no-hit` alone. B3 scored
+43, 43 and 42 of 43, the three gaps' items now right for all; Haiku left 22 in
+doubt again. Opus's C passed as before, a `page-title` node holding the actions
+and primary at a `theme` level placed first. Sonnet's put the actions on the
+page again, no title node, and Haiku's gave primary at the main tier and danger
+in a later one, not over a theme level: both fail, as in the first run. Opus and
+Sonnet read every topic, `examples` too; Haiku skipped `inspect` and `examples`.
+No transcript read a file outside its run folder.
+
+2026-12-01, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the closing run of the map and
+target cases item, after target reads moved to the check, a filter's `none` and
+`empty` hit only their attachments, and a node built on an entry read its
+holder; bases taken from 2026-11-30-3, the rules unchanged. Opus: E 9,607 net
+tokens, 5 tools, 33 s; B3 8,916, 1, 58 s; C 8,432, 5, 52 s; F 3,828, 2, 29 s; D
+3,427, 3, 29 s. Sonnet: E 7,552, 4, 25 s; B3 7,350, 1, 40 s; C 7,591, 7, 64 s; F
+3,787, 3, 33 s; D 3,007, 2, 21 s. Haiku: E 19,901, 11, 57 s; B3 9,964, 1, 41 s;
+C 16,087, 9, 75 s; F 10,417, 5, 47 s; D 4,595, 4, 22 s. Every E, F and D matched
+its reference. B3 scored 43, 42 and 41 of 43: Sonnet called 21 a syntax error,
+not `no-hit`; Haiku read `derived` in 17 as an undeclared level, not a second
+tier, and left 22 in doubt. Opus's C put the actions on the page's title,
+`query-page[properties] title { actions: select(> method[parameters]); }`,
+primary at a `theme` level and danger on `button:method.dangerous`, and answered
+both questions. Sonnet's put the actions on the page itself, no title node, so
+it fails; Haiku's gave primary at the main level and danger at `!override`, not
+over a theme level, so it fails, as on 2026-11-30-4. Every D found both causes
+with `inspect --misses` or `--id`; Opus and Sonnet moved or matched `!override`
+on the removal, Haiku raised it to `!override max`. All read `language`, `tool`,
+`inspect`, `target` and `unbuilt`, Opus `examples` too. Every agent `cd`'d into
+its own run folder in compound commands, against the rules but harmless; no
+transcript read a file outside its run folder.
 
 2026-11-30-4, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after a list's
 attached items kept their attachments' order, a block's values took the comment

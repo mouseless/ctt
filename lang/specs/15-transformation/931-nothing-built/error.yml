@@ -9,13 +9,17 @@ expected:
   message: "outer 'Mapped' is missing 'head', but the schema requires it"
 - code: nothing-built
   file: main.ctts
-  line: 32
-  message: "'boxes' builds nothing, as none of the nodes ':root' hits has a source for it"
-- code: nothing-built
-  file: main.ctts
   line: 33
   message: "'boxes' builds nothing, as none of the nodes ':root' hits has a source for it"
 - code: nothing-built
   file: main.ctts
   line: 34
+  message: "'boxes' builds nothing, as none of the nodes ':root' hits has a source for it"
+- code: nothing-built
+  file: main.ctts
+  line: 35
   message: "'panel' builds nothing, as none of the nodes '*::loaded > outer' hits has a source for it"
+- code: nothing-built
+  file: main.ctts
+  line: 38
+  message: "'side' builds nothing, as none of the nodes 'outer' hits has a source for it"

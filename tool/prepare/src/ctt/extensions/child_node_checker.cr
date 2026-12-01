@@ -33,7 +33,9 @@ module Ctt::Extensions
         Functions.check(value, checking)
         given = value.given(checking)
         given ||= Functions::Given.text if value.text == Functions::Var::NAME
-        check_child_nodes(value, child, given) unless given.nil? && checking.read_tree
+        return if given.nil? && checking.read_tree
+
+        check_child_nodes(value, child, given)
 
         return check_key(value, child)
       end

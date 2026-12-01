@@ -31,6 +31,8 @@
   rekeyed: string#;
   picked: string*;
   picked-keys: string#;
+  picked-sizes: number*;
+  blanked: string#;
   unfound: string*;
 }
 
@@ -65,6 +67,8 @@
     rekeyed: select(parent::written > *);
     picked: select(parent::written > *);
     picked-keys: select(parent::written > *);
+    picked-sizes: select(parent::written > *);
+    blanked: select(parent::written > *);
     unfound: select(parent#none::text);    /* no attachment */
   }
 
@@ -89,4 +93,7 @@
 
   :root::picked(#a) { content: "q"; }                      /* a's alone; b's as auto gives it */
   :root::picked-keys(#b) { content: key(content()) "q"; }  /* in a hash too */
+  :root::picked-sizes(#a) { content: 1; }                  /* no auto: each filter its own */
+  :root::picked-sizes(#b) { content: 2; }
+  :root::blanked(#a) { content: empty; }                   /* a's emptied, its key kept */
 }

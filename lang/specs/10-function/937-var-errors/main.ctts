@@ -17,6 +17,14 @@
   parent { --kids: select(> child); }   /* select()'s nodes too */
 }
 
+@map {
+  :root { outers: select(parent); }
+  outer { inners: select(> child); }
+}
+
 @target {
-  inner { label: var(--nothing); }   /* nor any target rule */
+  inner { label: var(--nothing); }      /* nor any target rule */
+  outer { --owner: attr(children); }    /* only parent has children: nodes */
+  inner { --held: content(); }          /* its source, a child */
+  outer { --kids: select(> child); }    /* select()'s nodes too */
 }

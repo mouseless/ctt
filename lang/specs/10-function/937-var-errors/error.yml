@@ -9,5 +9,14 @@ expected:
   line: 17
   message: "'--kids' takes values, not a child"
 - code: unknown-name
-  line: 21
+  line: 26
   message: "unknown custom attribute '--nothing'"
+- code: type-mismatch
+  line: 27
+  message: "'--owner' takes values, not a child"
+- code: type-mismatch
+  line: 28
+  message: "'--held' takes values, not a child"
+- code: type-mismatch
+  line: 29
+  message: "'--kids' takes values, not a child"

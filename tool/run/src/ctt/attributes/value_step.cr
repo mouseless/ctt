@@ -67,7 +67,8 @@ module Ctt::Attributes
       return nil unless state.read_root && attribute.holds_values? && function.nil?
 
       value = compiled
-      return nil if value.kind.empty? || value.kind.null? || value.auto?
+      return nil if value.auto?
+      return nil if (value.kind.empty? || value.kind.null?) && declaration.place.try(&.kept).nil?
 
       attachments = node.attachments(attribute.key) || return nil
       attachments unless attachments.empty?
@@ -81,22 +82,31 @@ module Ctt::Attributes
     ) : Nil
       context = state.context(self, node)
       place = declaration.place
-      held = held_pairs(node, attribute, attachments.size)
-      filled = [] of {String, JSON::Any}
+      fills = node.fills(attribute.key)
       attachments.each_with_index do |attachment, index|
-        unless place.nil? || place.keeps?(attachment)
-          held.try(&.[index]?).try { |pair| filled << pair }
-          next
-        end
+        next unless place.nil? || place.keeps?(attachment)
 
         key = attachment.held_key || attachment.anchor.id.text
+        next fills.delete(attachment) if compiled.kind.null?
+        if compiled.kind.empty?
+          empty = attribute.data_type.try(&.empty) || return state.errors << no_empty(attribute)
+          next fills[attachment] = {key, empty}
+        end
+
         reading = context.copy_with(node: attachment.anchor, entry: attachment.entry, held: attachment.value, place: nil)
         pair = attached_value(key, attribute, reading, state)
-        next filled << pair if pair
+        next fills[attachment] = pair if pair
 
         return state.requests.unfill(node, attribute.key, (index + 1)..(index + 1))
       end
       state.requests.fill_again(node, attribute.key)
+      filled = [] of {String, JSON::Any}
+      attachments.each_with_index(1) do |attachment, place|
+        pair = fills[attachment]?
+        next filled << pair if pair
+
+        state.requests.unfill(node, attribute.key, place..place)
+      end
       values = filled.map(&.[1])
       given = attribute.collection.hash? ? JSON::Any.new(filled.to_h) : JSON::Any.new(values)
       state.history.start_attribute(node, name)
@@ -104,11 +114,8 @@ module Ctt::Attributes
       state.history.record(node, self, Transforming::Action::Edit, given.to_json)
     end
 
-    private def held_pairs(node : Trees::Node, attribute : Attribute, size : Int32) : Array({String, JSON::Any})?
-      held = node.json[attribute.key]? || return nil
-      pairs = held.as_h?.try(&.to_a) || held.as_a?.try(&.map { |value| {value.to_json, value} }) || return nil
-
-      pairs if pairs.size == size
+    private def no_empty(attribute : Attribute) : NoEmptyValueError
+      NoEmptyValueError.new(declaration.value.position, declaration.property, attribute.data_type.try(&.name) || "")
     end
 
     private def attached_value(
@@ -174,6 +181,14 @@ module Ctt::Attributes
         given = result.value || return JSON::Any.new(nil)
         hash = given.as_h?
         return given if hash.nil? || attribute.collection.hash?
+
+        if attribute.collection.single? && result.entry.nil?
+          errors << TypeMismatchError.new(
+            first.position, declaration.property, attribute.data_type_names, Schemas::Schema::TYPE_HASH.naming.article,
+          )
+
+          return nil
+        end
 
         values = JSON::Any.new(hash.values)
         if mismatch = attribute.mismatch(values, first.position, declaration)

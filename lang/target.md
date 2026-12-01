@@ -295,7 +295,17 @@ In a target rule, a [call](function.md) reads the source, so the node types it
 names are the source's, like `method` here:
 
 ```css
-page { title: first(attr(aliases), method); }
+page { first: attr(id of first(select(> method))); }
+```
+
+[`cttt check`](../docs/tool.md) knows what `attr(x)` gives when every source
+node type declaring `x` declares it alike, and what `content()` gives by what
+[map rules](#map-rules) attach. One whose types differ, a node on one and a
+value on another, is judged as the rule runs:
+
+```css
+@source schema { class { pick: method?; } method { pick: string?; } }
+@target { page { title: attr(pick); } }   /* a method or a text: judged running */
 ```
 
 Data and action types (`context`, `request`, ...) come from the component

@@ -189,13 +189,13 @@ holding a part of it. A member lives in the lowest stage that uses it, and a
 later stage reopens the type to add its own: `selectors/type_selector.cr` reads
 a type selector in `parse/` and matches a node in `run/`. A lower shard never
 names a later one; where it has to reach up, it declares a module or abstract
-defs the later one implements (`Diagnostics::NextStep`, which `Output::Question`
-includes). The binary still compiles a knot between shards, so each shard's
-specs run without the shards above it: `parse/`, `prepare/` and `run/` each have
-a `spec/corpus_spec.cr` running the corpus as far as their stage goes, parsing,
-preparing or running every case; `write/spec/` holds the corpus runner, which
-renders every expectation without the command line, and `cli/spec/` the command
-line's specs.
+defs the later one implements (`Diagnostics::NextStep`, which
+`Diagnostics::Question` includes). The binary still compiles a knot between
+shards, so each shard's specs run without the shards above it: `parse/`,
+`prepare/` and `run/` each have a `spec/corpus_spec.cr` running the corpus as
+far as their stage goes, parsing, preparing or running every case; `write/spec/`
+holds the corpus runner, which renders every expectation without the command
+line, and `cli/spec/` the command line's specs.
 
 It compiles `docs/` and `lang/` into the binary for `cttt help` (`Help`), so it
 builds only inside the repo, and a docs change needs `make build` before

@@ -23,6 +23,12 @@ expected:
       filtered:
       - {}
       - note: picked
+      dropped:
+      - {}
+      emptied:
+      - {}
+      - note: x
+      oneEmptied: {}
       unfound: []
       unmapped:
         note: x

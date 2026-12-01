@@ -38,12 +38,33 @@ module Ctt::Transforming
     def compile : Transforming::Program
       source_steps = compiled(@source)
       order_warnings = Layers::OrderWarnings.new(source_steps, @source.selectors).warnings
+      attach_sources
       target_steps = compiled(@target)
       order_warnings += Layers::OrderWarnings.new(target_steps, @target.selectors, custom_only: true).warnings
       warnings = @bundle.warnings + @layers.warnings + @source.selectors.warnings + order_warnings +
                  @target.selectors.warnings
 
       Transforming::Program.new(source_steps, @rules, warnings, @config, target_steps)
+    end
+
+    private def attach_sources : Nil
+      read = Functions::Checking.new(nil, @source.selectors)
+      @target.blocks.select(&.kind.map?).flat_map(&.rules).each do |rule|
+        rule.declarations.each do |declaration|
+          value = Declarations::Value.of(declaration.value)
+          next unless value.reading.is_a?(Functions::Select)
+
+          given = Diagnostics::Collecting.collect([] of Error) { value.given(read) }
+          rule.selectors.each { |selector| attach_source(selector, declaration, given) }
+        end
+      end
+    end
+
+    private def attach_source(selector : Syntax::Selector, declaration : Syntax::Declaration, given : Functions::Given?) : Nil
+      owner = @target.selectors.named_type_of(selector) || return
+      attribute = owner.attribute_named(declaration.property) || return
+
+      @target.selectors.attached_sources.attach(owner, attribute, given, @target.selectors.schema)
     end
 
     private def compiled(tree_rules : TreeRules) : Array(Declarations::Step)

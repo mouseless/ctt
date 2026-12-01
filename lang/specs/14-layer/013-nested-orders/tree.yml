@@ -18,6 +18,12 @@ expected:
     - id: Deeper
       child:
         path: nested
+    - id: Listed
+      kids:
+      - id: a
+        path: a
+      - id: b
+        path: own
   target:
     built:
     - first: higher
@@ -30,3 +36,4 @@ expected:
         path: higher
     - inner:
         path: nested
+    - {}

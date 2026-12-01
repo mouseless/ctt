@@ -5,7 +5,7 @@ module Ctt::Functions
         return Result.new(error: UnrootedSelectError.new(call.position, context.holder || context.node))
       end
 
-      endings = call.selectors.map { |selector| Ending.new(selector) }
+      endings = started(call, context).map { |selector| Ending.new(selector) }
       return entries(endings, context) if endings.all?(&.entries?)
 
       values = [] of JSON::Any
@@ -17,9 +17,15 @@ module Ctt::Functions
 
     def attachments(call : Declarations::Value, context : Context) : Array(Trees::Attachment)
       attachments = [] of Trees::Attachment
-      call.selectors.each { |selector| Ending.new(selector).each_attachment(context) { |found| attachments << found } }
+      started(call, context).each { |selector| Ending.new(selector).each_attachment(context) { |found| attachments << found } }
 
       attachments.uniq.sort_by { |found| tree_place(found) }
+    end
+
+    private def started(call : Declarations::Value, context : Context) : Array(Syntax::Selector)
+      return call.selectors unless context.on_value
+
+      call.selectors.select(&.compounds.first.root?)
     end
 
     private def tree_place(found : Trees::Attachment) : {Int32, Int32, Int32}

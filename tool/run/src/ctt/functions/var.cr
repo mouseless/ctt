@@ -4,7 +4,7 @@ module Ctt::Functions
       name = call.args.first.text
       node = (context.holder || context.node).as(Trees::Node?)
       while node
-        node.custom[name]?.try { |value| return found(value) }
+        node.custom_before(name, context.rank).try { |value| return found(value) }
         node = node.owner
       end
 

@@ -27,9 +27,18 @@ module Ctt::Functions
 
         return given_on(name, read_on, schema)
       end
-      read_on = checking.node_type || return nil
+      read_on = checking.node_type
+      return given_on(name, read_on, schema) if read_on
 
-      given_on(name, read_on, schema)
+      agreed(name, schema) if checking.read_tree
+    end
+
+    private def agreed(name : String, schema : Schemas::Schema) : Given?
+      declaring = schema.node_types_and_root.select { |node_type| schema.readable?(node_type, name, id: true) }
+      givens = declaring.map { |node_type| given_on(name, node_type, schema) }
+      first = givens.first? || return nil
+
+      first if givens.all?(&.==(first))
     end
 
     private def given_on(name : String, node_type : Schemas::NodeType, schema : Schemas::Schema) : Given?

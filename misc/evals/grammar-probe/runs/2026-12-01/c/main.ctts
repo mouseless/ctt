@@ -1,0 +1,63 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+  }
+  method { dangerous: mark?; }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+@layer {
+  level { theme { index: first; } }
+}
+
+@source {
+  /* cancelling an order can't be undone */
+  type#order > method#cancel { dangerous: auto; }
+}
+
+@map {
+  /* a query page per type */
+  :root { pages: select(type); }
+
+  /* updaters: methods taking parameters, on a type that has properties */
+  query-page[properties] title { actions: select(> method[parameters]); }
+}
+
+@target {
+  /* each updater is a button */
+  title::actions { content: button; }
+
+  /* the theme's buttons are primary */
+  button !theme { variant: "primary"; }
+
+  /* a dangerous updater's button warns */
+  button:method.dangerous { variant: "danger"; }
+
+  // waits for: title(), computed operands
+  // /* labelled with its name, title-cased and localized */
+  // button { label: first(select(:root::locales > #en::texts > #[key=(attr(name))]), title(attr(name))); }
+}
+
+@export target tree "pages.json";

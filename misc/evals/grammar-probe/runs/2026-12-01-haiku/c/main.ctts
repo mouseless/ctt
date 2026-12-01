@@ -1,0 +1,46 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@source schema {
+  method { dangerous: mark?; }
+}
+
+@layer {
+  level { override { index: last; } }
+}
+
+/* Order's Cancel is the one dangerous updater today. */
+@source {
+  type#order > method#cancel { dangerous: auto; }
+}
+
+@target schema {
+  pages: page*;
+  page { title: title; }
+  title { actions: button*; }
+  button { label: string; variant: string?; }
+}
+
+@map {
+  :root { pages: select(type); }
+  /* Only types with properties carry updaters. */
+  page[properties] > title { actions: select(> method[parameters]); }
+}
+
+/* Label as the title-cased, localized name: title() and localization are not built yet, so this waits.
+   label: attr(name, title(attr(name)));  // waits for: title(), localization
+*/
+/* The theme's default variant, which the dangerous override below beats. */
+@target {
+  button { variant: "primary"; label: attr(name); }
+}
+
+@target !override {
+  button.dangerous { variant: "danger"; }
+}
+
+@export target tree "pages.json";

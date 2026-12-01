@@ -8,10 +8,15 @@ expected:
         text: Hello
         keyText: greeting
         long: Hello
+        found: by key
+        owner: Hashed
+        peers: []
       - id: Order Line
         text: Line
         keyText: Order Line
         long: Line
+        owner: Hashed
+        peers: []
       labels:
         Hashed: label
       keyed:
@@ -26,3 +31,5 @@ expected:
         a: {}
         b: {}
       noneFound: {}
+      stamps:
+      - owner: Hashed

@@ -1,0 +1,47 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@source schema {
+  method { dangerous: mark?; }
+}
+
+@source {
+  /* cancelling an order can't be undone */
+  type#order method#cancel { dangerous: auto; }
+}
+
+@target schema {
+  pages: page*;
+  page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@map {
+  /* a query page per type with properties */
+  :root { pages: select(type.properties); }
+  /* each updater: a method taking parameters */
+  page title { actions: select(> method[parameters]); }
+}
+
+@target {
+  /* waits for: title() and localized labels, unbuilt */
+  page title::actions { content: button { label: attr(name); variant: "primary"; }; }
+}
+
+@target !derived {
+  page title::actions(:method.dangerous) { content: button { label: attr(name); variant: "danger"; }; }
+}
+
+@export target tree "pages.json";

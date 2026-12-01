@@ -76,9 +76,7 @@ module Ctt::Parsing
 
     private def parse_node(property : String, at : Token) : Syntax::Declaration
       parts = parse_parts
-      order, default, optional = read_suffix
-      optional.try { |marker| raise OptionalPlacementError.new(marker) }
-      default.try { |marker| raise Diagnostics::NotSupportedError.new(marker, "!default") }
+      order = node_order
       return Syntax::Declaration.new(property, [block(parts)], at.position, order) if cursor.current.kind.left_brace?
 
       bare = bare_node(parts)
@@ -87,9 +85,19 @@ module Ctt::Parsing
       Syntax::Declaration.new(property, [bare], at.position, order)
     end
 
-    def parse_next_node : Syntax::Value
+    def parse_next_node : {Syntax::Value, Syntax::OrderSpec?}
       parts = parse_parts
-      cursor.current.kind.left_brace? ? block(parts) : bare_node(parts)
+      order = node_order
+
+      {cursor.current.kind.left_brace? ? block(parts) : bare_node(parts), order}
+    end
+
+    private def node_order : Syntax::OrderSpec?
+      order, default, optional = read_suffix
+      optional.try { |marker| raise OptionalPlacementError.new(marker) }
+      default.try { |marker| raise Diagnostics::NotSupportedError.new(marker, "!default") }
+
+      order
     end
 
     def end_node_list : Nil

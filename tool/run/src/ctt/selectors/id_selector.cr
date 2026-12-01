@@ -15,6 +15,10 @@ module Ctt::Selectors
       Miss.new.text("expected ID to be ").value(to_s).text(" but it is ").value(shown)
     end
 
+    def entry_failure(key : String) : Miss
+      Miss.new.text(expected_opening).value(to_s).text(" but its entry is ").value(IdSelector.text(key, exact?))
+    end
+
     def key?(key : String) : Bool
       exact? ? key == name : key.naming.id == id
     end

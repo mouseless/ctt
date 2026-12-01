@@ -1,0 +1,53 @@
+@config { source-id: "name"; --app-title: "Baked"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) {
+    texts: content();
+  }
+}
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+  }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+/* The Turkish file lacks Order. */
+@source {
+  locale#tr { texts: "Order" "Sipariş"; }
+  type#order-line { display-name: "Order Line"; }
+}
+
+/* Codes and labels read texts and display-name, so they run in a later tier. */
+@source !derived {
+  locale { codes: keys(attr(texts)); title: var(--app-title); }
+  type { label: attr(display-name, attr(name)); }
+}
+
+@source {
+  type { default-sort: first(select(> property[name="Name"]), first(select(> property), none)); }
+  type { tags: append("domain"); }
+  type#order { tags: append("sales"); }
+  type#reports { tags: remove("domain"); }
+}
+
+@export source tree "model.baked.json";

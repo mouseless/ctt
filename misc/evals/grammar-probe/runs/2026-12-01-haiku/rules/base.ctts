@@ -1,0 +1,37 @@
+@source schema {
+  type { entity: entity?; }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property { ui-description: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+/* Routes are literal: no built text function derives a plural or kebab-case name. */
+@source {
+  type#customer { entity: { route: "customers"; }; }
+  type#order { entity: { route: "orders"; }; }
+  type#order-line { entity: { route: "order-lines"; }; }
+}
+
+/* Every entity whose name starts with Order ranks 1. */
+@source {
+  type[name^="Order"] > entity { rank: 1; }
+}
+
+/* The Delete of every entity that has a rank. Reads rank, a configured value, so it runs in a later tier. */
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source !derived {
+  type.entity([rank]) > method#delete { dangerous: auto; }
+}
+
+/* Every property whose name ends in Description, and every parameter of Approve and Cancel. */
+@source {
+  property[name$="Description"] { ui-description: auto; }
+  parameter[method#approve], parameter[method#cancel] { ui-description: auto; }
+}

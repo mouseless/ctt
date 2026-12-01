@@ -10,9 +10,14 @@ module Ctt::Attributes
                 Functions::Result.new(Syntax::Value.json(declaration.values))
               end
       given.error.try { |error| return state.errors << error }
+      given.nodes.first?.try do |found|
+        article = found.node_type.keyword.naming.article
+
+        return state.errors << CustomNodeError.new(compiled.position, declaration.property, article)
+      end
 
       value = given.value || return
-      node.custom[name] = value
+      node.set_custom(name, value, state.tree.building_rank)
       state.history.record(node, self, Transforming::Action::Edit, value.to_json)
     end
 

@@ -26,3 +26,7 @@ expected:
     pickedKeys:
       a: x
       b: q
+    pickedSizes: [1, 2]
+    blanked:
+      a: ""
+      b: "y"

@@ -28,17 +28,22 @@ module Ctt::Parsing
         reason = comment || (rule.reason if declaration.position.line == rule.position.line)
         parse(node_rule(rule, declaration, reason), rules) if last.kind.block?
         while cursor.accept?(TokenKind::Comma)
-          last = @parsers.declaration.parse_next_node
+          last, order = @parsers.declaration.parse_next_node
           declaration.values << last
-          parse(node_rule(rule, declaration, reason), rules) if last.kind.block?
+          parse(node_rule(rule, declaration, reason, order || declaration.order), rules) if last.kind.block?
         end
         @parsers.declaration.end_node_list unless last.kind.block?
       end
     end
 
-    private def node_rule(rule : Syntax::Rule, declaration : Syntax::Declaration, reason : String?) : Syntax::Rule
+    private def node_rule(
+      rule : Syntax::Rule,
+      declaration : Syntax::Declaration,
+      reason : String?,
+      order : Syntax::OrderSpec? = declaration.order,
+    ) : Syntax::Rule
       held = rule.selectors.map(&.holding(declaration.property, cursor.current.position))
-      orders = rule.orders + [declaration.order].compact
+      orders = rule.orders + [order].compact
 
       Syntax::Rule.new(
         held,

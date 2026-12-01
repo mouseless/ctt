@@ -45,10 +45,6 @@ module Ctt::Extensions
         return history.record(node, self, Transforming::Action::Add, built: existing)
       end
 
-      if state.read_root && !cleared && node.detached?(attribute_key)
-        return history.record(node, self, Transforming::Action::Add, unchanged: true)
-      end
-
       unmapped = node.attachments(attribute_key).nil? && !node.detached?(attribute_key)
       source = node.attachment if unmapped
       return sourceless(node, state) if state.read_root && !cleared && source.nil?
@@ -95,7 +91,12 @@ module Ctt::Extensions
 
       value = compiled
       return remove(node, attribute_key, state) if value.list
-      return clear(node, attribute_key, state) if value.kind.empty? || value.kind.null?
+      if value.kind.empty? || value.kind.null?
+        filtered = node.attachments(attribute_key) if declaration.place.try(&.kept)
+        return clear_filtered(node, attribute_key, node_type, filtered, state) if filtered
+
+        return clear(node, attribute_key, state)
+      end
 
       if attachments = given_attachments(node, attribute_key, state)
         if values.size > 1
@@ -144,6 +145,7 @@ module Ctt::Extensions
       node : Trees::Node, attribute_key : String, node_type : Schemas::NodeType, attachment : Trees::Attachment,
       state : Transforming::RunState,
       block : Position? = nil,
+      filled : Bool = true,
     ) : Nil
       if key = attachment.key
         at = declaration.value.position
@@ -151,7 +153,7 @@ module Ctt::Extensions
         taken(node, attribute_key, key, at).try { |clash| return state.errors << clash }
       end
 
-      built = state.tree.build(node_type, node, attribute_key, block, filled: true, attachment: attachment)
+      built = state.tree.build(node_type, node, attribute_key, block, filled: filled, attachment: attachment)
       attachment.key.try { |key| give_key(built, key, state.tree) }
       state.history.record(node, self, Transforming::Action::Add, built: built)
     end
@@ -317,6 +319,33 @@ module Ctt::Extensions
       drop(taken, state)
 
       state.history.record(node, self, Transforming::Action::Remove, unchanged: taken.empty?)
+    end
+
+    private def clear_filtered(
+      node : Trees::Node,
+      attribute_key : String,
+      node_type : Schemas::NodeType,
+      attachments : Array(Trees::Attachment),
+      state : Transforming::RunState,
+    ) : Nil
+      place = declaration.place.not_nil!
+      attachments.each do |attachment|
+        next unless place.keeps?(attachment)
+
+        node.tried << {attribute_key, attachment}
+        existing = node.items(attribute_key).find { |item| item.attachment == attachment }
+        next drop_item(node, existing, state) unless compiled.kind.empty?
+        next build_on(node, attribute_key, node_type, attachment, state, declaration.value.position, filled: false) unless existing
+
+        renew(existing, state)
+        state.history.record(node, self, Transforming::Action::Add, built: existing)
+      end
+      in_attachment_order(node, attribute_key, attachments)
+    end
+
+    private def drop_item(node : Trees::Node, existing : Trees::Node?, state : Transforming::RunState) : Nil
+      drop([existing], state) if existing
+      state.history.record(node, self, Transforming::Action::Remove, unchanged: existing.nil?)
     end
 
     private def clear(node : Trees::Node, attribute_key : String, state : Transforming::RunState) : Nil

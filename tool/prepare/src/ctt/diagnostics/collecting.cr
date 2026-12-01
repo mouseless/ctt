@@ -3,7 +3,7 @@ module Ctt::Diagnostics
     def self.collect(errors : Array(Error), & : -> T) : T? forall T
       yield
     rescue error : Error
-      errors << error
+      errors << error unless errors.any? { |held| held.diagnostic == error.diagnostic }
       nil
     end
 

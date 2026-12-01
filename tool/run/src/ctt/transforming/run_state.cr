@@ -22,23 +22,22 @@ module Ctt::Transforming
         entry: (node.attachment.try(&.entry) if read_root),
         held: (node.attachment.try(&.value) if read_root),
         config: config,
-        sourceless: sourceless?(node),
+        sourceless: !read_root.nil? && node.attachment.nil?,
         holder: (node if read_root),
+        on_value: !read_root.nil? && !node.attachment.try(&.value).nil?,
       )
     end
 
-    private def sourceless?(node : Trees::Node) : Bool
-      !read_root.nil? && (node.attachment.nil? || !node.attachment.try(&.value).nil?)
-    end
-
     private def read(node : Trees::Node) : Trees::Node
-      read_root.try { |root| node.attachment.try { |attachment| attachment.anchor unless attachment.value } || root } || node
+      read_root.try { |root| node.attachment.try(&.anchor) || root } || node
     end
 
     def context(step : Declarations::Step, node : Trees::Node) : Functions::Context
       loaded = !read_root.nil? && node.attachment.nil? && !step.is_a?(Rules::MapStep)
 
-      context(node, step.rule.ampersand(node)).copy_with(loaded: loaded)
+      rank = tree.building_rank if read_root
+
+      context(node, step.rule.ampersand(node)).copy_with(loaded: loaded, rank: rank)
     end
 
     def placed_context(step : Declarations::Step, node : Trees::Node) : Functions::Context

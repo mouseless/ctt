@@ -3,7 +3,8 @@ module Ctt::Functions
     node_type : Schemas::NodeType?,
     selectors : Selectors::SelectorChecker,
     place : Syntax::ContentPlace? = nil,
-    read_tree : Trees::TreeName? = nil do
+    read_tree : Trees::TreeName? = nil,
+    attached : Given? = nil do
     def schema : Schemas::Schema
       selectors.schema
     end

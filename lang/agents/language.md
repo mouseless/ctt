@@ -83,7 +83,9 @@ unbuilt` what isn't built. The full spec wins on any conflict.
   without an ID gets a generated one, but the root, which has none: `attr(id)`
   on it gives none.
 - A node's parent is a shadow attribute named after its type:
-  `parameter[method#approve]`; only `->` walks it, `parameter::method -> method`.
+  `parameter[method#approve]`; only `->` walks it,
+  `parameter::method -> method`; a space or `>` never does, so
+  `parameter::method > parameter` matches nothing.
 - A target schema holds no mark or ref, `source-only-attribute`.
 
 ## Selectors
@@ -176,7 +178,8 @@ Anything after a value is `selector-on-value`: `.entity([rank#order])`.
 ## Order
 
 The later declaration wins. They sort by tier, then phase, then level, then
-offset, then sheet and line. Built in: tier `main`, level `base`.
+offset, then sheet and line: a required sheet where its `@require` stands, a
+glob's by file name. Built in: tier `main`, level `base`.
 
 ```cttl
 @layer {
@@ -192,12 +195,14 @@ offset, then sheet and line. Built in: tier `main`, level `base`.
 ```
 
 - Marks, child nodes and refs build; other values configure, after their tier's
-  builds. A rule reading a configured value, `[rank]` or `attr(rank)`, goes in a
-  later tier, else `reads-later`.
+  builds. A custom attribute has no phase: it's set before its tier's builds. A
+  rule reading a configured value, `[rank]` or `attr(rank)`, goes in a later
+  tier, else `reads-later`.
 - `!tier level offset`, each optional, goes before a rule's `{` or a
-  declaration's `;`; two tiers are `invalid-order`. Offsets: `+10`, `min`,
-  `max`, `max-5`. `!global max-5` takes an anchor, `!global +5` is a
-  `syntax-error`; inside it, a tier, level or offset alone is `invalid-order`.
+  declaration's `;`: `!derived`, `!derived override`, `!derived max`; two tiers,
+  `!derived main`, are `invalid-order`. Offsets: `+10`, `min`, `max`, `max-5`.
+  `!global max-5` takes an anchor, `!global +5` is a `syntax-error`; inside it,
+  a tier, level or offset alone is `invalid-order`.
 - `index: first | last | after(x) | before(x) | 2;` places a tier or a level.
 - `!optional` lets a rule hit no node.
 

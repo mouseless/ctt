@@ -5,6 +5,8 @@ module Ctt::Trees
     @attachments : Hash(String, Array(Attachment))? = nil
     @tried : Set({String, Attachment})? = nil
     @detached : Set(String)? = nil
+    @custom_ranks : Hash(String, Array({Int32, JSON::Any}))? = nil
+    @fills : Hash(String, Hash(Attachment, {String, JSON::Any}))? = nil
 
     getter tree_name : TreeName
     getter node_type_id : Int32 { node_type.keyword.naming.id }
@@ -16,6 +18,21 @@ module Ctt::Trees
     property attachment : Attachment? = nil
     property built_rank = -1
     property built_by = -1
+
+    def set_custom(name : String, value : JSON::Any, rank : Int32) : Nil
+      custom[name] = value
+      return if rank < 0
+
+      custom_ranks = @custom_ranks ||= {} of String => Array({Int32, JSON::Any})
+      (custom_ranks[name] ||= [] of {Int32, JSON::Any}) << {rank, value}
+    end
+
+    def custom_before(name : String, rank : Int32?) : JSON::Any?
+      return custom[name]? unless rank
+
+      written = @custom_ranks.try(&.[name]?) || return nil
+      written.reverse_each.select { |set, _| set < rank }.max_by?(&.[0]).try(&.[1])
+    end
 
     def match_node : Node?
       tree_name.match_node_of(self)
@@ -56,6 +73,11 @@ module Ctt::Trees
       attachments = @attachments ||= {} of String => Array(Attachment)
       attachments.delete(attribute) if replace
       (attachments[attribute] ||= [] of Attachment).concat(given).uniq!
+    end
+
+    def fills(attribute : String) : Hash(Attachment, {String, JSON::Any})
+      fills = @fills ||= {} of String => Hash(Attachment, {String, JSON::Any})
+      fills[attribute] ||= {} of Attachment => {String, JSON::Any}
     end
 
     def detach(attribute : String) : Nil

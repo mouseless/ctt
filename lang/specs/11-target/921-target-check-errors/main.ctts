@@ -3,15 +3,29 @@
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
 
+@source schema {
+  parent { text: string?; codes: string*; }
+}
+
 @target schema {
   outer {
     title: string?;
     spots: spot*;
     sizes: number*;
     names: string*;
+    keys: string*;
+    note: string?;
+    one: spot?;
+    labels: string#;
+    keyed-texts: string#;
   }
 
   spot { at: string?; }
+}
+
+@map {
+  :root { outers: select(parent); }
+  outer { sizes: select(::text); labels: select(:root parent); keyed-texts: select(::text); }
 }
 
 @target {
@@ -31,4 +45,18 @@
   outer:parent { title: content(); }           /* its source type known: a parent where text goes */
   outer { inners: remove("x"); }               /* a text where an inner goes */
   outer::names(:child) { content: attr(flag); }   /* read on each attachment's source, a child */
+
+  outer { title: attr(children); }          /* only parent has children: nodes */
+  outer { one: attr(children); }            /* a single child node takes none either */
+  outer::sizes { content: content(); }      /* each attached text, where a number goes */
+  outer { keys: keys(attr(text)); }         /* keys() of the source's text */
+  outer { title: first(attr(codes), 1); }   /* a default not suiting title */
+  outer { note: key(attr(flag)); }          /* key() of the source's boolean */
+  outer { note: value(attr(text)); }        /* value() of the source's text */
+  outer::labels { content: attr(id); }      /* a value alone into a hash */
+  outer { spots: attr(children); }          /* found nodes into a list that builds its own */
+  outer::keyed-texts { content: key(content()) "v"; }   /* a text has no key */
+  outer { title: key(attr(text)); }         /* nor a text read */
+  outer { title: attr(id of attr(text)); }  /* after of too: a text, not a node */
+  outer { title: attr(id, attr(children)); }   /* and as a fallback */
 }

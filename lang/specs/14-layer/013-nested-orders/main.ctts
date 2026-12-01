@@ -7,9 +7,11 @@
     id: string;
     first: string?;
     child: child?;
+    kids: child*;
   }
 
   child {
+    id: string?;
     path: string?;
   }
 }
@@ -34,7 +36,8 @@
     { "id": "Block" },
     { "id": "Own" },
     { "id": "Inside" },
-    { "id": "Deeper" }
+    { "id": "Deeper" },
+    { "id": "Listed" }
   ]
 }
 
@@ -90,6 +93,14 @@
   }
 
   parent#deeper::child > * {
+    path: "plain" !+10;
+  }
+
+  parent#listed {
+    kids: "a" { path: "a"; }, "b" !+20 { path: "own"; };   /* each entry its own */
+  }
+
+  parent#listed::kids > #b {
     path: "plain" !+10;
   }
 }

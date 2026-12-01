@@ -49,13 +49,15 @@ Map and target rules, built from the source; `cttt help language` has the rest.
   is `nothing-built`, and a loaded node holds the only sourceless ones.
 - Target selectors read the source, `#x`, `.x` and `[x]`; `select()` and
   `attr()` read it too, `attr()` reading nothing on a loaded node, and a node
-  type named in a call is a source one. `page:type`, short for
-  `:source-type(type)`, matches a page whose source is a type, in a filter too:
-  `::actions(:method)`. `::x(.y)` keeps the items passing. A target rule's
-  `select()` on a loaded node, which has no source, starts only at `:root`, any
-  other start `call-failed`. A path reads from the outside in: `page::title` is
-  a page's own, `page ::title` any below a page, and a path not starting at
-  `:root` matches anywhere.
+  type named in a call is a source one. The check knows what `attr(x)` gives
+  when every source type declaring `x` agrees, and `content()` by what map rules
+  attach; else it's judged running. `page:type`, short for `:source-type(type)`,
+  matches a page whose source is a type, in a filter too: `::actions(:method)`.
+  `::x(.y)` keeps the items passing. A target rule's `select()` on a loaded
+  node, which has no source, starts only at `:root`, any other start
+  `call-failed`. A path reads from the outside in: `page::title` is a page's
+  own, `page ::title` any below a page, and a path not starting at `:root`
+  matches anywhere.
 - A target rule fills each attachment: `page::names { content: content(); }`,
   `content()` its source's value or node, so on an entry it gives the source's
   value, never the entry as an earlier target rule left it; a block or a type

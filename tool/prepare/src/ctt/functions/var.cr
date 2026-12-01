@@ -17,7 +17,7 @@ module Ctt::Functions
       if values.first.kind.entry?
         held = values.compact_map { |value| Attributes::DataType.literal(value.args.last.kind) }.uniq
 
-        return Given.new(values: held, shape: GivenShape::Hash)
+        return Given.new(values: held, shape: values.size == 1 ? GivenShape::Entry : GivenShape::Hash)
       end
 
       types = values.compact_map { |value| Attributes::DataType.literal(value.kind) }.uniq

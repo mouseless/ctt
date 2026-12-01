@@ -12,6 +12,9 @@ expected:
       - id: k
       spots:
       - {}
+      textsEmptied: []
+      sizes: [1, 2]
+      labels: {}
     names: [value]
     tags:
       value: value

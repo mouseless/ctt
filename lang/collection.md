@@ -255,9 +255,9 @@ node holds is a [duplicate](errors.md#duplicate-id), never a renewal:
 class#order { ui-data: "main"; tags: "main"; }   /* error: ui-data holds main */
 ```
 
-A rule edits or [removes](function.md#remove) an entry by selecting it, a source
-rule or a [map rule](target.md#map-rules), whose lists hold source nodes as
-`select()` gives them; a target rule never does:
+A rule edits an entry by selecting it, and a source rule or a
+[map rule](target.md#map-rules), whose lists hold source nodes as `select()`
+gives them, [removes](function.md#remove) one; a target rule never removes one:
 
 ```css
 class#order tag#new { text: "Newer"; }             /* edits one */
