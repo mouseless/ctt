@@ -48,6 +48,8 @@ expected:
     - inners: []
       textSelectedBy: [{}, {}, {}, {}]
       numberSelectedBy: [{}, {}, {}, {}]
+      textSelected: true
+      numberSelected: true
     - inners: []
     - inners: []
     - inners: []

@@ -7,3 +7,7 @@ expected:
   file: main.ctts
   line: 27
   message: "none of the nodes '#order' hits has 'flg-by'"
+- code: unknown-attribute
+  file: main.ctts
+  line: 31
+  message: "none of the nodes '#order' hits has 'flg'"

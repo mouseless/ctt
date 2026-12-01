@@ -43,3 +43,35 @@
         - action: add
           result: missed
           expected: expected [pointer.marked] but its pointer has .to-marked
+- command: cttt inspect target 'outer::flag' --misses
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: expected [pointer.marked] but it has no pointer
+    - node: x78bf79e78102bfbf
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+    - node: x802aeaf3db4b091e
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: expected [pointer.marked] but its pointer has .to-marked
+    - node: xa8689f7dd6600483
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: expected [pointer.marked] but it has no pointer

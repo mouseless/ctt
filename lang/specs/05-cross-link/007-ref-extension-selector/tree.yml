@@ -16,4 +16,6 @@ expected:
     - {}
     - pointingBy: [{}, {}, {}]
       toMarkedBy: [{}, {}, {}]
+      flag: true
     - pointingBy: [{}, {}, {}]
+      flag: true

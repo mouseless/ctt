@@ -11,6 +11,19 @@
           value: true
           rule:
             selectors: ["parent > box > child"]
+- command: cttt inspect target 'inner::relative'
+  expected:
+  - nodes:
+    - node: xc60598995444a2cf/xfba3c8b8934665ca/x49e5d87bee1e75ae
+      names:
+      - name: relative
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            selectors: ["outer > box > inner"]
 - command: cttt inspect source 'parent#boxed child::stepped' --misses
   expected:
   - nodes:
@@ -21,10 +34,30 @@
         - action: edit
           result: missed
           expected: "expected its parent to match parent but it doesn't"
+- command: cttt inspect target 'outer#boxed inner::stepped' --misses
+  expected:
+  - nodes:
+    - node: xc60598995444a2cf/xfba3c8b8934665ca/x49e5d87bee1e75ae
+      names:
+      - name: stepped
+        history:
+        - action: edit
+          result: missed
+          expected: "expected its parent to match outer but it doesn't"
 - command: cttt inspect source 'parent#boxed box::topmost' --misses
   expected:
   - nodes:
     - node: Boxed/x6ac293d12fc34761
+      names:
+      - name: topmost
+        history:
+        - action: edit
+          result: missed
+          expected: "expected its parent to match :root but it doesn't"
+- command: cttt inspect target 'outer#boxed box::topmost' --misses
+  expected:
+  - nodes:
+    - node: xc60598995444a2cf/xfba3c8b8934665ca
       names:
       - name: topmost
         history:

@@ -25,6 +25,11 @@
   }
 }
 
+@target schema {
+  built: outer*;
+  outer { flag: boolean?; }
+}
+
 @source {
   parent.text { flag: true; }                      /* a string */
   parent.number { flag: true; }                    /* a number */
@@ -56,4 +61,15 @@
   parent[marks~=1] { flag: true; }                 /* a list of string marks */
   parent.child([rank="1"]) { flag: true; }         /* nested */
   [rank="1"] { flag: true; }                       /* naming no type: a warning on child */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer.text { flag: true; }                         /* a string: warns per source type */
+  outer.marked([id="x"]) { flag: true; }             /* selectors after a mark: warns too */
+  outer[number="3"] { flag: true; }                  /* a number, never a string: warns too */
+  outer:source-type(parent)[number="3"] { flag: true; }   /* naming the source type: an error */
 }

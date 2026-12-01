@@ -70,12 +70,13 @@
 @target {
   outer {
     kept: auto;      /* built on Given, its attachment */
-    cleared: auto;   /* built with no source: its map rule's empty left no attachment */
     dropped: auto;   /* never built: its map rule's none cleared it */
     spare: auto;     /* no attachment: built with its defaults */
     rows: auto;      /* a row keyed by its entry's key */
     spots: auto;     /* a spot on Given's text, its value unplaced */
   }
+
+  outer !optional { cleared: auto; }   /* never built: its map rule's empty left no attachment */
 
   spot#given { at: "given"; }   /* only the one on Given, not on its text */
 

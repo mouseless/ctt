@@ -156,6 +156,48 @@ class { texts: attr(label, attr(id)) "x"; }
 class { copy: attr(id of first(select(> method))); }
 ```
 
+## `circular-rules`
+
+Target rules building without end, found as the target is built
+([Transformation](transformation.md#circular-rules)): a node standing where an
+ancestor stood, its type, its source and its rules the same, so it would build
+the same again below. It points at the declaration building the node; that path
+builds no further, and the run goes on.
+
+```css
+@target schema {
+  boxes: box*;
+  panels: panel*;
+  box { inner: box?; }
+  panel { table: table?; }
+  table { panel: panel?; }
+}
+
+@map { :root { boxes: select(class); panels: select(class); } }
+
+@target {
+  box { inner: auto; }     /* a box in every box */
+  panel { table: auto; }   /* a table in every panel, */
+  table { panel: auto; }   /* a panel in every table */
+}
+```
+
+```text
+main.ctts:12:9: error: 'inner' builds a box as the one above it did, without end [circular-rules]
+main.ctts:14:11: error: 'panel' builds a panel as the one above it did, without end [circular-rules]
+```
+
+End each build, as a rule deeper down giving `none` does, or drop the rule
+closing the loop:
+
+```css
+@target {
+  box { inner: auto; }
+  box box box { inner: none; }   /* three deep, then no more */
+  panel { table: auto; }
+}
+```
+
 ## `dangling-ref`
 
 A warning, as the run drops the ref: a tree's ref naming no node in the tree,
@@ -598,6 +640,37 @@ Rename one of them:
 }
 ```
 
+## `max-depth-reached`
+
+A target build going deeper than a limit, 1000 levels by default, a circle
+[`circular-rules`](#circular-rules) can't see
+([Transformation](transformation.md#depth-limit)). It points at the declaration
+building the node past the limit, and the target's build stops there, every
+error found until then still reported. The hint raises the limit.
+
+```css
+@target {
+  box { inner: auto; }
+  box box box box box { inner: none; }   /* five deep */
+}
+```
+
+```text
+$ cttt --max-depth 3
+
+main.ctts:2:9: error: the build goes deeper than 3 levels [max-depth-reached]
+  hint: cttt --max-depth 6
+```
+
+End the build sooner, or raise the limit where a tree is that deep:
+
+```css
+@target {
+  box { inner: auto; }
+  box box box { inner: none; }   /* three deep */
+}
+```
+
 ## `missing-file`
 
 A `@require`, or a path in `@import`, naming no file, or a schema's glob
@@ -766,6 +839,45 @@ the start of that part. It's reported where it's read: a sheet's while
 one only the schema tells apart when compiling the rules (stage 4).
 
 Leave the part out until it's built.
+
+## `nothing-built`
+
+A declaration building a child node that builds none on any node its rule hits,
+as the target never builds a node without a source
+([Transformation](transformation.md#child-nodes)): a list's item takes its own,
+from a map rule's attachment, and a single child node its parent's, which a
+loaded node lacks. A required node left unbuilt so is also
+[`required-missing`](#required-missing) at the end.
+
+```css
+@target schema {
+  outers: outer*;
+  boxes: box*;
+  outer { panel: panel?; }
+  box { id: string; }
+  panel;
+}
+
+@target tree { "outers": [{}] }
+
+@target {
+  :root { boxes: "new" {}; }   /* no map rule gave boxes an item */
+  outer { panel: {}; }         /* the loaded outer has no source */
+}
+```
+
+```text
+main.ctts:12:11: error: 'boxes' builds nothing, as none of the nodes ':root' hits has a source for it [nothing-built]
+main.ctts:13:11: error: 'panel' builds nothing, as none of the nodes 'outer' hits has a source for it [nothing-built]
+```
+
+Give the node a source, a map rule's attachment, or mark a rule meant to build
+nothing on some trees `!optional`, the declaration in a rule of its own:
+
+```css
+@map { :root { boxes: select(class); outers: select(class); } }
+@target { outer !optional { panel: {}; } }
+```
 
 ## `nothing-to-cross`
 
@@ -1044,20 +1156,25 @@ Leave the reference out of the target, and give a mark's value as a primitive:
 
 ## `source-only-selector`
 
-`~` on a target node; it reads the source only.
+`~` or `->` in a map or a target rule's own selector; each reads the source
+only. Inside its `select()`, `->` crosses the source and passes.
 
 ```css
 @target { button ~ button { variant: "x"; } }
+@map { cell::row -> row { items: select(> property); } }
 ```
 
 ```text
 main.ctts:1:18: error: '~' reads the source only; it can't select a target node [source-only-selector]
+main.ctts:2:18: error: '->' reads the source only; it can't select a target node [source-only-selector]
 ```
 
-Select on the source instead, such as a mark a source rule gives:
+Select on the source instead, such as a mark a source rule gives, or `:has()`,
+which reads it:
 
 ```css
 @target { button.updater { variant: "x"; } }
+@map { row:has(property) { items: select(> property); } }
 ```
 
 ## `source-type-on-source`

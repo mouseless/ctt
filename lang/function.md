@@ -104,8 +104,8 @@ select(> method::id)                             /* each method's ID */
 
 On a target node, `attr()` reads its [source](tree.md#target-tree):
 `attr(x)` is short for `attr(x of content())` on either side,
-[`content()`](#content) giving what the rule reads from. A node with no source,
-loaded or built with nothing attached, gives nothing to either.
+[`content()`](#content) giving what the rule reads from. A loaded node, with no
+source, gives nothing to either.
 
 `attr(x)` reads the attribute named `x`, so `attr(id)` is the ID only while
 [`source-id`](tree.md#id) is `id`, as by default: under `source-id: "name"`

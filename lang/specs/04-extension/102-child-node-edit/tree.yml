@@ -17,5 +17,8 @@ expected:
         pathBy: [{}]
         directBy: [{}]
         namedBy: [{}]
+        path: edited
+        direct: edited
+        named: edited
     - inner: {}
     - inner: {}

@@ -1,31 +1,43 @@
 /* CASE: A rule nested in another selects from its parent's nodes. */
 
+/* NOTE: no twin on purpose; one parser resolves nesting for every rule kind. */
+
 @source schema {
   parents: parent*;
+  parent { id: string; }
+}
 
-  parent {
-    id: string;
+@target schema {
+  built: outer*;
+
+  outer {
     flag: boolean?;
-    child: child?;
+    inner: inner?;
   }
 
-  child {
+  inner {
     path: string?;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "Nested", "child": { "path": "tree" } },
-    { "id": "Other", "child": { "path": "tree" } }
+    { "id": "Nested" },
+    { "id": "Other" }
   ]
 }
 
-@source {
-  parent#nested {   /* Other's child stays */
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { inner: auto; }   /* an inner in each */
+
+  outer#nested {   /* Other's inner stays */
     flag: true;
 
-    child {
+    inner {
       path: "nested";
     }
   }

@@ -3,8 +3,14 @@ expected:
   source:
     parents:
     - id: Before
-      flag: false
-      children: []
+      children:
+      - id: A
+      - id: B
     - id: After
-      flag: true
-      children: []
+      children:
+      - id: A
+      - id: B
+  target:
+    built:
+    - held: {}
+    - held: {}

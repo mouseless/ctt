@@ -5,7 +5,6 @@ module Ctt::Transforming
     record State, id : Int32, matched : Set(Prefix), open : Set(Prefix)
 
     @selectors = [] of Syntax::Selector
-    @crossing = Set(Int32).new
     @by_rule = {} of Position => Array(Int32)
     @ids = {} of {Set(Prefix), Set(Prefix)} => Int32
 
@@ -14,7 +13,6 @@ module Ctt::Transforming
         @by_rule[rule.position] ||= rule.selectors.map do |selector|
           at = @selectors.size
           @selectors << selector
-          @crossing << at if selector.compounds.any?(&.combinator.is_a?(Syntax::Cross))
 
           at
         end
@@ -40,15 +38,11 @@ module Ctt::Transforming
 
     def matches?(state : State, rule : Syntax::Rule, node : Trees::Node) : Bool
       (@by_rule[rule.position]? || return rule.matches?(node)).any? do |selector|
-        next @selectors[selector].matches?(node) if @crossing.includes?(selector)
-
         state.matched.includes?({selector, @selectors[selector].compounds.size - 1})
       end
     end
 
     private def start(at : Int32, selector : Syntax::Selector, node : Trees::Node, matched : Set(Prefix)) : Nil
-      return if @crossing.includes?(at)
-
       first = selector.compounds.first
       if first.combinator.is_a?(Syntax::Child)
         owner = node.owner
@@ -64,8 +58,6 @@ module Ctt::Transforming
       matched : Set(Prefix),
     ) : Nil
       selector, at = prefix
-      return if @crossing.includes?(selector)
-
       compounds = @selectors[selector].compounds
       following = compounds[at + 1]? || return
       return unless following.combinator.class == combinator

@@ -3,10 +3,12 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map and Target Cases, planned, its judgement calls
-settled with the user: `00-sheet`'s task next, its case first. No grammar probe
-at this parking: since 2026-11-30's fourth run only a line of the agents'
-`language` page and two speed fixes changed, no behaviour a task reaches.
+**Pick up here:** ctt: Map and Target Cases: `09-declaration`'s roll tasks next.
+No grammar probe at this parking, though behaviour a task reaches changed
+(`circular-rules`, `max-depth-reached`, `nothing-built`, `->` refused in map and
+target selectors, a target `attr(cttl)`, a relative `select()` crossing a ref):
+a probe runs agents, which wait for the user's go; it's due at the next parking
+or the Closing task.
 
 ## ctt: Map and Target Cases
 
@@ -20,12 +22,14 @@ names its cases, what to add to each, and what the run must then show. Before
 writing a case, read the page it names in [lang/](lang/README.md), and the case
 as it stands.
 
-Work one section at a time: first every case of its tasks, each one that fails
-put in `IGNORED_FIXTURES` (`tool/write/spec/fixtures_spec.cr`) so the suite
-stays green; stop for the user's review of the cases; then the code, case by
-case, each taken off the list as it goes green; stop again. Never edit a page in
-[lang/](lang/README.md) while doing so. Where a case and a page disagree, or a
-page leaves a case undecided, stop and ask the user, in one sentence.
+Work one section at a time, in five steps, each stopped for the user's review:
+its roll tasks; its twin tasks, NOTEs and target lines; then the rest's pages in
+[lang/](lang/README.md), each edit asked of the user; their cases, each one that
+fails put in `IGNORED_FIXTURES` (`tool/write/spec/fixtures_spec.cr`) so the
+suite stays green; and the code, case by case, each taken off the list as it
+goes green, with a refactor after each and no stop until all are green. Where a
+case and a page disagree, or a page leaves a case undecided, stop and ask the
+user, in one sentence.
 
 Most cases here should pass as written, as the earlier items built what they
 need. A case that fails shows a bug or a gap: say which before fixing it.
@@ -72,360 +76,6 @@ What the tasks' words mean:
 A task also carries what it changes elsewhere, with no task of its own: a page's
 "Not built yet" warning and `99-not-supported` lose what it built, and
 `lang/examples/` comments back in what now runs.
-
-### 00-sheet Tasks
-
-- [ ] **Nested import:** 00-sheet/202-nested-import: a target rule beside its
-  map one, `outer#nested { flag: true; }` in `main.ctts`, hitting the outer
-  built on `Nested`, never the loaded one; tree.yml shows it.
-
-### 03-attribute Tasks (8)
-
-- [ ] **Primitives:** 03-attribute/001-primitives gets its target twin:
-  `@target schema` with `built: outer*;` and the five attributes on `outer`,
-  `:root { built: select(parent); }`, and its two rules as target rules,
-  `outer#all-given { ... }` and
-  `outer#required-only { required-text: "value"; }`. Each of its four
-  `inspect source` entries gains its `inspect target` one. Its NOTE stays, as it
-  speaks of map rules.
-- [ ] **Typeless rule:** 03-attribute/003-typeless-rule gains its two rules in
-  `@target`: `#shared { flag: true; }` gives `flag` to the outer on `Shared` and
-  skips the inner on the child `Shared`, which has none;
-  `#shared !optional { flg: true; }` fits no node and may. The page is
-  [declaration.md](lang/declaration.md#applies-to).
-- [ ] **Attribute names:** 03-attribute/004-attribute-names gains a target rule
-  giving a built outer the same four spellings, `is-public`, `is-archived`,
-  `api-url` and `` `$weird` ``: its `target.schema.json` gains an `Outer`
-  holding `isPublic`, `apiURL` and `$weird` as the source file's `Parent` does,
-  a `built` list of them, and `@target schema` adds `is-archived`; a map rule
-  builds the outer on `Named`.
-- [ ] **Auto:** 03-attribute/007-auto gets its target twin, with no attachment,
-  where `auto` works as on the source ([target.md](lang/target.md#auto)'s NOTE):
-  on built outers, `auto` gives each default, asks a later rule where there's
-  none, and a `none` after it cancels the ask. Its `Kept` lines, `auto` keeping
-  a value, read values an earlier rule of the twin gave, never the tree's: a
-  loaded target node has no source, so no `#kept` finds it. Its NOTE stays.
-- [ ] **Declaration errors, rolled:** 03-attribute/902-declaration-errors rolls
-  by lines among `@source`, `@map` and `@target`, its `@target schema` gaining
-  what the moved lines name; the map keeps its
-  `:root { outrs: select(parent); }`. The messages name the target's node types
-  where a line moved.
-- [ ] **Unknown type:** 03-attribute/903-unknown-type gains the same line in a
-  `@target schema` block, `outer { declared: strng; }`, and its second
-  `unknown-name`.
-- [ ] **Fits no node:** 03-attribute/905-fits-no-node gains
-  `#order { flg: true; }` in `@target`, the third `unknown-attribute`: none of
-  the nodes `#order` hits has `flg`.
-- [ ] **Required missing, rolled:** 03-attribute/901-required-missing rolls by
-  lines between `@source` and `@target`, one check finding a required attribute
-  without a value at the end on either tree: its NOTE becomes "no twin on
-  purpose; one check finds a required attribute missing on either tree." One of
-  the lines moved is a node the tree holds, lacking what its schema requires: on
-  the target, an outer written in place in `@target tree`, which has no source,
-  so the message names it by its type. 98-output/901-error-hint gains the same
-  node, its hint going by type and attribute,
-  `cttt inspect target 'outer::path' --misses`, as
-  [errors.md](lang/errors.md#required-missing) has it.
-
-03-attribute/906-file-defaults keeps its NOTE and gets nothing.
-
-### 04-extension Tasks (9)
-
-- [ ] **Mark selector:** 04-extension/002-mark-selector gains target rules
-  reading the source's marks, beside its map one: `outer.marked { flag: true; }`
-  and `outer.late { flag: false; }`, the second hitting the outer on `Unmarked`,
-  as source rules marked it before the target is built. Its
-  `inspect source 'parent::given' --misses` gains
-  `inspect target 'outer::flag' --misses`.
-- [ ] **Mark reads:** the other cases where a map rule's `.x` reads a mark get
-  its target line too, for symmetry, the same matcher reading the outer's
-  source:
-  - 04-extension/003-mark-across-sheets: `outer.marked-there { flag: true; }`, a
-    mark another sheet's source rule gave; tree.yml shows `flag` on the outer
-    built on `Marked` alone
-  - 04-extension/004-mark-values: `outer.text { text-selected: true; }` and
-    `outer.number { number-selected: true; }`, a typed mark selecting while
-    truthy, on two booleans its `@target schema` adds to `outer`; only the outer
-    built on `Truthy` holds them
-  - 04-extension/006-file-marks: `outer.entity[tags~="sale"] { flag: true; }`
-    and `outer.labels { labeled: true; }`, marks a schema file declares,
-    `labeled: boolean?;` added to `outer`; its one outer holds both
-- [ ] **Child node edit:** 04-extension/102-child-node-edit gets its target
-  twin: `path`, `direct` and `named` on `inner`, and its three edits as target
-  rules, `outer#edited inner`, `outer#edited > inner` and
-  `outer#edited::inner > inner`. Its fourth rule, `!optional` on a node with no
-  child, needs an outer with none: the twin adds an optional `spare: inner?;` no
-  rule builds, and
-  `outer#childless::spare > inner !optional { path: "never"; }`. Its two
-  `inspect source` entries gain their `inspect target` ones.
-- [ ] **Child node selector:** 04-extension/103-child-node-selector gains its
-  three rules in `@target`, each reading the source's child node: `outer.child`,
-  `outer.child([path="match"])` and `outer:attr(child[path="match"])`, giving
-  three booleans the case's `@target schema` adds.
-- [ ] **File child node:** 04-extension/106-file-child-node gets a target twin:
-  a `target.schema.json` of its own holding the same shapes, a child node and a
-  hash of nodes keyed by ID, a map rule filling the hash from the source's
-  `badges`, and target rules building the child by a block and editing
-  `tag#new`, found by its source's ID.
-- [ ] **Unknown mark:** 04-extension/901-unknown-mark gains a target line,
-  `outer.knwn { flag: true; }`, its third `unknown-attribute`, worded as the map
-  one: no source node type has `knwn`.
-- [ ] **Block IDs, rolled:** 04-extension/913-block-ids rolls by lines between
-  `@source` and `@target`, a map rule having no block, on a `@target schema`
-  twin, `outer` holding `inners: inner*;`, its ID declared, and `tags: tag*;`,
-  with none.
-- [ ] **Mark cases' NOTE:** the cases about giving or declaring a mark,
-  001-mark, 902-bare-mark-list, 903-file-mark-type, 904-missing-marks and
-  905-file-mark-object, get the NOTE "no twin on purpose; a target holds no
-  mark."
-- [ ] **File marks' number:** 04-extension/006-file-marks becomes
-  005-file-marks, taking the number 005-mark-list left free when it moved to
-  06-collection, where it's 010-marks today: a pure move of the folder, nothing
-  in it changed. This plan's 006 then reads 005, in Mark reads above.
-
-### 05-cross-link Tasks
-
-A target holds no ref, so these check what a target rule reads of the source's.
-
-- [ ] **Ref reads:** a target line beside each map one that reads the source's
-  ref, a kind of read in 001, 006 and 007, and 002, 003 and 005 for symmetry,
-  the same matcher reading the outer's source:
-  - 05-cross-link/001-ref: `outer[pointer.marked] { flag: true; }`, the node the
-    source's ref points at tested; its
-    `inspect map 'outer::to-marked-by' --misses` gains an `inspect target` one
-  - 05-cross-link/002-nested-ref: its three map selectors again,
-    `outer[pointer[flag]]`, `outer:attr(pointer :attr(flag))` and
-    `outer[pointer.child([path="match"])]`, tests nested across the ref, giving
-    `to-flagged`, `long-form` and `to-matching-child`, three booleans its
-    `@target schema` adds to `outer`; only the outer built on `ToFlagged` holds
-    them
-  - 05-cross-link/003-quoted-ref:
-    `outer[pointer#dotted\.name] { to-dotted: true; }` and
-    `` outer[pointer#`parents/[id]`] { to-slashed: true; } ``, a ref ID escaped
-    and quoted, on two booleans added to `outer`; the outers built on `ToDotted`
-    and `ToQuotedDotted` hold the first, the one on `ToSlashed` the second
-  - 05-cross-link/005-file-ref: `outer[pointer.marked] { to-marked: true; }` and
-    `outer[pointers.marked] { list-to-marked: true; }`, a ref and a ref list a
-    schema file declares, on two booleans added to `outer`; the outer built on
-    `ToMarked` holds both
-  - 05-cross-link/006-ref-walk: a target rule's `select()` crossing the ref from
-    its node's source,
-    `outer#single { reached: attr(id of first(select(::pointer -> parent))); }`,
-    on outers a map rule builds, `reached: string?;` added
-  - 05-cross-link/007-ref-extension-selector: `outer.pointer { flag: true; }`,
-    with an `inspect target` entry beside its map one
-
-06-collection's 030-refs and 031-refs-by-rule keep their map line alone: it
-fills a list with a ref list's nodes, which a target rule can't,
-[`fill-outside-map`](lang/errors.md#fill-outside-map).
-
-### 06-collection Tasks
-
-- [ ] **Child node selector:** 06-collection/021-child-node-selector gains its
-  three rules in `@target`, each reading the source's list:
-  `outer.children([first="a"][second="b"])`, `outer.children([second="b"])` and
-  the `:attr()` form, giving three booleans.
-- [ ] **Hash types:** 06-collection/901-hash-types gains a `@target schema`
-  block with its value lines, `sizes: 3#;`, `ranks: 1, "a";`,
-  `flags: true, 1*;`, `texts`, `names` and `pairs`, each the same
-  `type-mismatch`. Its mark and ref lines stay the source's alone, a target
-  declaring one being 05-cross-link/907's error.
-- [ ] **Hash entries, rolled:** 06-collection/902-hash-entries rolls by lines
-  between `@source` and `@target`, a map rule taking no entry, on a
-  `@target schema` twin; its `pointer` line stays the source's, a target holding
-  no ref.
-- [ ] **Marks:** 06-collection/010-marks gains its two `.x` rules in `@target`,
-  as the source has them, for symmetry: `outer.tags { flag: true; }` and
-  `outer.labels { flag: true; }`, a mark list and a mark hash selecting while
-  not empty, `flag: boolean?;` added to its `outer`. tree.yml shows `flag` on
-  the outers built on `Tagged`, `Labeled` and `Written`.
-
-### 07-rule Tasks
-
-- [ ] **Nesting, rolled:** three of the four nesting cases move whole, so the
-  four divide among the at-rules, each with the NOTE "no twin on purpose; one
-  parser resolves nesting for every rule kind." The page is
-  [rule.md](lang/rule.md#nested-rules).
-  - 07-rule/101-nested-rule moves to `@target`:
-    `outer#nested { flag: true; inner { path: "nested"; } }`, on outers a map
-    rule builds, each with an `inner` a target rule's `auto` builds; `Other`'s
-    inner stays as built; `inspect target 'inner'`
-  - 07-rule/102-nested-lists moves to `@map`:
-    `outer#first, outer#second { ... }` holding
-    `inner#left, inner#right { found-by: select(:root > parent); }`, four
-    selectors, two of them warning `no-hit`, and its two-levels-down rule
-    filling a list on `core`; its three inspect entries ask the map, the rule's
-    location with `--misses` too
-  - 07-rule/103-rule-in-block stays in `@source`, a map rule having no block
-  - 07-rule/104-written-order moves to `@map`, where a single attribute's later
-    attachment replaces the earlier: on `Before`'s outer,
-    `& { held: first(select(> child#a)); }` then
-    `held: first(select(> child#b));`, and the other way round on `After`'s;
-    `inspect map` of the rule's location
-- [ ] **Optional rules:** 07-rule/201-optional-rule gets its map and its target
-  twin, every form again: an at-rule's, `@map !optional { ... }` and
-  `@target !optional { ... }`; a rule's that hits; a nested one that misses; one
-  covering each selector of a list; and one covering its nested rule. The page
-  is [rule.md](lang/rule.md#optional-rules).
-- [ ] **No hit:** 07-rule/921-no-hit has two map rules and one target rule
-  against five source ones. The target gains the rest: a nested rule hitting no
-  node under one that hits, a selector of a list warning, `outer#x, outer#y`
-  failing once at the rule, and `outer:root`. The map gains the nested one and
-  the `#x, #y` pair. Each of its six `inspect source` entries gains its map and
-  its target one, a rule's location with `--misses` among them.
-- [ ] **After a renew:** 07-rule/922-no-hit-after-renew gets a target twin: a
-  loaded outer whose `panel` holds a panel of its own,
-  `outer { panel: { note: "renewed"; } }` renewing it, and
-  `panel > panel { note: "gone"; }` failing `no-hit`, the renew having dropped
-  the inner one before the walk reached it. The pages are
-  [declaration.md](lang/declaration.md#a-single-child-node) and
-  [transformation.md](lang/transformation.md#target-tree).
-- [ ] **Circular rules:** target rules that build without end fail, where the
-  run overflows its stack today: a rule building a node of the type it selects,
-  `box { inner: auto; }` with `inner: box?;`, or a longer loop, one rule
-  building a `table` in a `panel` and another a `panel` in a `table`. Two checks
-  catch it, both in the target's depth-first walk, as no check can tell before
-  the run:
-  - `circular-rules`, the exact one: going down a path, a node whose situation
-    equals an ancestor's is a circle. Its situation is its type, the source node
-    it stands on, how far each selector has matched on the path, and which
-    earlier rules a renew switched off below: all the walk reads to decide what
-    runs on a node and what is built under it, so equal situations build the
-    same again, without end. A rule ending the build deeper down,
-    `panel panel panel panel panel { inner: none; }`, moves its selector's tally
-    at every level, so no two levels are equal and nothing fires. What the check
-    can't compare counts as different: it may miss a circle, and never reports a
-    build that ends.
-  - `max-depth-reached`, the safety net: a build going deeper than a limit
-    fails, its message naming the limit and its hint how to raise it, the
-    command line's `--max-depth <n>`. The default sits far above any real tree
-    and below what the stack holds, its number set as the code is written. The
-    library takes the limit as a value and gives the hint as data, naming no
-    option.
-  - each is reported at the rule building the node. After `circular-rules` the
-    build goes no further down that path, and the run goes on with the other
-    rules, so one run shows every circle beside its other errors.
-    `max-depth-reached` ends the target's build at its first hit, every error
-    found until then still reported: going on would walk every other branch down
-    to the limit, which a node building two children never finishes.
-  - the pages come first, each edit asked of the user: both errors' sections in
-    [errors.md](lang/errors.md), a line in
-    [transformation.md](lang/transformation.md#target-tree), and the option in
-    [tool.md](docs/tool.md), its agent version too
-  - then the cases: a new 07-rule/901-circular-rules holding the one-rule
-    circle, the two-rule one, a third that a deeper rule ends, reporting
-    nothing, and another rule's error after them, which the run still reports;
-    `tool/cli/spec/cli/run_spec.cr` holds the limit, `--max-depth 2` failing a
-    build three levels deep that passes without it, and its hint
-  - 07-rule/001-own-writes, whose target form this is, keeps its source rule
-    alone, where a rule tests every node before writing to any, and gets the
-    NOTE "no twin on purpose; a target rule building the type it selects is
-    07-rule/901's error."
-  - then the code
-
-07-rule/002-target-rule-source and 202-empty-block hold their versions already.
-
-### 08-selector Tasks (12)
-
-Matching is twinned thinly, one twin per kind of selector, `#x`, `.x`, `[x]` and
-a combinator, as only the node a selector reads differs on the target. `#x` has
-its twin in 01-tree/101-id, `.x` in 04-extension/002-mark-selector, and
-`:source-type()` its case in 11-target/201-source-reads; `:target-is()`,
-`:target-not()` and the positions wait for ctt: Target Selectors and ctt:
-Selectors in [ROADMAP.md](ROADMAP.md). The page for every task here is
-[selector.md](lang/selector.md), its On a target section above all.
-
-- [ ] **Compounds:** 08-selector/001-compounds gets a thin twin, the kind for
-  several compounds on a target path: a map line and a target line for
-  `outer.marked inner#hit`, each compound a target type on the path, its subtype
-  selectors reading that node's source; and `outer#marked.marked` for two
-  subtype selectors on one node. Its
-  `inspect source 'child::two-compounds' --misses` gains its map and its target
-  entry.
-- [ ] **Truthiness:** 08-selector/007-attribute-truthiness gains the kind for
-  `[x]`: one map line and one target line, `outer[text]`, reading the source's
-  value. The rest of the case keeps the NOTE below.
-- [ ] **Combinators:** 08-selector/009-child-combinator gets its map and target
-  twin, as a combinator walks the target's own path: `outer > inner`,
-  `outer inner`, `outer > box inner`, `> box` from the root, `box box`, and the
-  nested relative `> box > inner`. Its three inspect entries gain their target
-  ones. 08-selector/012-list-items gains a target line for each of its three,
-  `>`, a space and `::inners > *`, on a list a map rule fills.
-- [ ] **Root:** 08-selector/013-root gets its target twin: `:root`, `cttl` and
-  `*:root` each giving the target's root a value, `* > outer` and
-  `:root > outer` stepping from it,
-  `outer { copied: attr(note of attr(cttl)); }` reading the source's root, and
-  `*::built > outer` stepping from its attribute; its map twin is one line,
-  `cttl { built: select(parent); }`. Its `inspect source ':root::note'` gains
-  its target entry.
-- [ ] **Any node:** 08-selector/003-any-node gains its target lines: `* { ... }`
-  giving what fits each target type, as its source lines do, and its map lines'
-  two selectors again as target rules, each warning per source type, as
-  [selector.md](lang/selector.md#on-a-target) has it.
-- [ ] **Selector list:** 08-selector/002-selector-list gets its map and its
-  target twin, not a roll: one parser reads a list, but its hits are found by
-  other code on the target, the top-down walk where the source asks an index.
-  The twin's two first map rules build an outer per parent and an inner per
-  child; `outer#listed, inner#listed { listed-by: select(:root > parent); }` is
-  its map twin, and `outer#listed, inner#listed { listed: true; }` its target
-  one, `listed: boolean?;` on both target types. tree.yml shows the outer on the
-  parent `Listed` and the inner on the child `Listed` hit, each by its own
-  selector of the list, and the two on `Other` left alone. Each of its three
-  `inspect source` entries gains its map and its target one, with their `paths`
-  and `selectors`.
-- [ ] **Ampersand, rolled:** 08-selector/010-ampersand rolls by rules among
-  `@source`, `@map` and `@target`, its rule inside a node's block going to
-  `@source` or `@target`; its three inspect entries follow their rules.
-- [ ] **NOTE lines:** the cases left without a twin say why:
-  - 004-nested-selectors, 005-attribute-selectors, 006-attr-pseudo-extension,
-    007-attribute-truthiness and 008-list-contains: "no twin on purpose; a
-    matcher runs the same code on a source node and on a target node's source."
-  - 011-attribute-step: "no twin on purpose; a step on the target is
-    11-target/202's, and ::x(...) on attachments 203's."
-  - 014-any-entry: "no twin on purpose; a target hash's entries are
-    11-target/103's."
-  - 904-source-type-on-source: "no twin on purpose; on a target, :source-type()
-    matches, in 11-target/201."
-- [ ] **Selector syntax errors, rolled:** 905-double-ampersand moves whole to
-  `@map`, 908-ampersand-type whole to `@target`, and 907-dotted-operator and
-  909-name-after-marker roll by lines; 910-compound-shape is rolled already.
-  Each gets the syntax NOTE.
-- [ ] **Selector checks:** the errors a checker finds, a target line each beside
-  the source's, and a map one where a map rule can hold it:
-  - 901-unknown-selector-attribute: `outer[rnak]` in `@map` and in `@target`, no
-    source node type having `rnak`, and a step naming an attribute the target
-    type lacks, `outer::sub-itm > *`
-  - 906-unknown-step: `outer::inerz > *` and `*::inerz > *` in `@target`, as
-    [errors.md](lang/errors.md#unknown-attribute)'s sample has them
-  - 911-root-errors: `:root { note: 5; }` in `@target`, on a root
-    `note: string?;` the case's `@target schema` adds
-  - 912-nothing-to-cross: a target rule's `select()` crossing a child node,
-    `outer { found: select(::child -> child); }`, beside its map one
-- [ ] **No `->` in a target selector:** a map or a target rule's own selector
-  never crosses: `->` there is a build error, `source-only-selector`, as `~` is.
-  A target holds no ref, and crossing to a parent tests a target node's
-  descendants, `inner::outer -> outer` hitting an outer for holding an inner,
-  which no target selector may; the tool takes it today. `->` inside a
-  `select()` reads the source, and stays. The pages come first, each edit asked
-  of the user: [selector.md](lang/selector.md#on-a-target), where `~` is
-  refused, and the error's [section](lang/errors.md#source-only-selector), which
-  no code raises yet. Then 08-selector/904-source-type-on-source gains the
-  lines, its CASE line widened to a selector written for the other tree:
-  `inner::outer -> outer { flag: true; }` in `@target`, and one in `@map`.
-  910-compound-shape's `outer::inners > * -> outer` stays a syntax error, read
-  before this check. Then the code.
-- [ ] **Values under a target selector:** 08-selector/902-selectors-on-values
-  gains a target line per kind of mistake, on outers a map rule builds. A target
-  selector names no source type, so each is a warning per source type, as a
-  source selector naming no type gets: `outer.text`, `.x` on a value,
-  `extension-selector`; `outer.marked([id="x"])`, selectors after one,
-  `selector-on-value`; and `outer[number="3"]`, a matcher that can't match its
-  attribute's type, `type-mismatch`, worded "'number' is a number on parent, so
-  '=' never matches a string". A fourth line names the source type,
-  `outer:source-type(parent)[number="3"]`, and is an error, as on the source.
-  The tool does both today. [selector.md](lang/selector.md#on-a-target) names
-  the first two and is silent on the matcher: its line there is asked of the
-  user before the case is written.
 
 ### 09-declaration Tasks
 
@@ -747,54 +397,25 @@ into the case whose element it shows, a transcript beside the source's, in
 - [ ] **Bench run:** `make bench`, every bench, its row and a note in
   [speed.md](docs/speed.md) against A-2026-11-30-2.
 
+## ctt: Roadmap Check
+
+The pages in [lang/](lang/README.md) and the docs, read against
+[ROADMAP.md](ROADMAP.md), the milestone's last step: everything they describe
+that isn't built has an item there, and a missing one is proposed. The check was
+made before, and details slipped past it since, e.g. a target heading's path
+past 80 columns in [inspect.md](docs/inspect.md#the-map), which no item held.
+
+- each page's "Not built yet" warning, [unbuilt.md](lang/agents/unbuilt.md) and
+  `99-not-supported`: every part named there is in an item
+- past the warnings, page by page, section by section: a rule or a sample no
+  case checks and no item names, the docs in `docs/` included
+- what this milestone's items settled or left as "to settle": nothing still open
+  in [PLAN.md](PLAN.md) leaves with its item
+- findings are proposed first, one by one, then written as items or as lines in
+  the item they belong to
+
 ---
 
 milestone: target tree
-
----
-
-## ctt: Defaults
-
-`!default` on a declaration, editing only if still empty
-([declaration.md](lang/declaration.md)).
-
-- the parser already reads it (`TokenNonterminals#read_suffix`) and raises "not
-  supported"; the run skips a value, a mark or a child node that's already
-  there, in the places `auto` does, the history showing `unchanged`
-- settle "still empty" first: missing only, as `auto` reads it, so a tree's `""`
-  stays (the lean), or `""`, `0` and `[]` too
-- a misplaced `!default` on an at-rule or a rule points at the rule's start
-  (`14-layer/906-order-syntax-errors`), while every other error points at its
-  token: point it at the `!default` then
-- `!default` on a custom attribute waits for custom attributes, from ctt: Calls
-  in [PLAN.md](PLAN.md)
-
-## ctt: Declared Errors
-
-`@error "message";` in a rule's block ([rule.md](lang/rule.md#error)): every
-node the rule matches fails the build with the message, code `declared-error`,
-once every rule of its pass has run; for baked's build-time checks, such as a
-GET action with a body.
-
-## ctt: Locations in JSON
-
-A value's error inside a schema or tree file points at its line and column, and
-one inside a tree written in place at its `{` ([errors.md](lang/errors.md));
-invalid JSON points at where it breaks, in a file or in place.
-
-## ctt: Unions and Enums
-
-Unions of types (`size: number | "auto";`,
-[attribute.md](lang/attribute.md#values)) and enums written as CSS writes
-keywords, `severity: enum(low, high);`, a rule giving the value bare,
-`severity: high;`, checked against the list, so a typo still fails; a schema
-file's `anyOf` and `enum`. `"low" | "high"` is no enum, the TypeScript way.
-Every enum error a sheet holds is found by `cttt check`, as the rules compile
-(stage 4), never at run: a name outside the list, a quoted `"high"`, `empty`,
-an `enum()` naming one twice; its cases are error cases a check run reports.
-
----
-
-milestone: language implementation
 
 ---

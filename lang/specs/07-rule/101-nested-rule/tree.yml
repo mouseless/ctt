@@ -3,9 +3,10 @@ expected:
   source:
     parents:
     - id: Nested
-      flag: true
-      child:
-        path: nested
     - id: Other
-      child:
-        path: tree
+  target:
+    built:
+    - flag: true
+      inner:
+        path: nested
+    - inner: {}

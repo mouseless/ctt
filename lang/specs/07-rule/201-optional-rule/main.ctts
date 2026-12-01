@@ -15,6 +15,25 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    flag: boolean?;
+    still-given: boolean?;
+    inner: inner?;
+    flag-by: hit*;
+    still-given-by: hit*;
+  }
+
+  inner {
+    path: string?;
+    path-by: hit*;
+  }
+
+  hit;
+}
+
 @source tree {
   "parents": [
     { "id": "Hit" }
@@ -43,6 +62,62 @@
     flag: false;
 
     child {                        /* covered by its parent */
+      path: "optional";
+    }
+  }
+}
+
+@map !optional {
+  outer#missing { flag-by: select(:root > parent); }   /* covered by its at-rule */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+
+  outer#hit {
+    flag-by: select(:root > parent);
+
+    inner !optional {              /* Hit's has none */
+      path-by: select(:root > parent);
+    }
+  }
+
+  outer#hit !optional { still-given-by: select(:root > parent); }   /* hits, so it gives */
+  outer#hit, outer#hti !optional {                                   /* covers each selector */
+    flag-by: select(:root > parent);
+  }
+
+  outer#gone !optional {
+    flag-by: select(:root > parent);
+
+    inner {                        /* covered by its parent */
+      path-by: select(:root > parent);
+    }
+  }
+}
+
+@target !optional {
+  outer#missing { flag: true; }   /* covered by its at-rule */
+}
+
+@target {
+  outer#hit {
+    flag: true;
+
+    inner !optional {              /* Hit's has none */
+      path: "optional";
+    }
+  }
+
+  outer#hit !optional { still-given: true; }   /* hits, so it gives */
+  outer#hit, outer#hti !optional {             /* covers each selector */
+    flag: true;
+  }
+
+  outer#gone !optional {
+    flag: false;
+
+    inner {                        /* covered by its parent */
       path: "optional";
     }
   }

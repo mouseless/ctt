@@ -1,0 +1,37 @@
+/* CASE: A node with no source to stand on isn't built. */
+
+@import source schema "../../source.schema.json";
+
+@target schema {
+  outers: outer*;
+  loaded: outer*;
+  boxes: box*;
+  outer { panel: panel?; head: panel; }   /* head required */
+  box { id: string; }
+  panel;
+}
+
+@source tree {
+  "parents": [
+    { "id": "Mapped" }
+  ]
+}
+
+@target tree {
+  "loaded": [
+    { "id": "Loaded" }
+  ]
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer on Mapped */
+  outer { head: select(:root parent#missing); }   /* finds nothing: head unbuilt, on both outers */
+}
+
+@target {
+  :root { boxes: "new" {}; }                      /* no map rule gave boxes an item */
+  :root { boxes: "a" {}, "b" {}; }                /* nor to two */
+  *::loaded > outer { panel: {}; }                /* the loaded outer has no source */
+  *::loaded > outer !optional { panel: {}; }      /* optional: building nothing passes */
+  outer { panel: {}; }                            /* builds on Mapped's, so it passes */
+}

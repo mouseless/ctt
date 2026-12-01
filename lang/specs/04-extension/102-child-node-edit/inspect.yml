@@ -42,3 +42,49 @@
         - action: edit
           result: missed
           expected: 'expected an ancestor to match parent#edited but none does'
+- command: cttt inspect target 'outer#edited inner'
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407/x1fda5d1acdddffb3
+      type: inner
+      names:
+      - name: path
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: edited
+- command: cttt inspect target 'inner' --misses
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407/x1fda5d1acdddffb3
+      names:
+      - name: path
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected its parent to match outer#childless::spare but it doesn''t'
+        - standing: true
+          action: edit
+          result: applied
+          value: edited
+    - node: x78bf79e78102bfbf/xf5049f6876222ea5
+      names:
+      - name: path
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected its parent to match outer#childless::spare but it doesn''t'
+        - action: edit
+          result: missed
+          expected: 'expected an ancestor to match outer#edited but none does'
+    - node: x802aeaf3db4b091e/x463b870995bb6216
+      names:
+      - name: path
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected its parent to match outer#childless::spare but it doesn''t'
+        - action: edit
+          result: missed
+          expected: 'expected an ancestor to match outer#edited but none does'

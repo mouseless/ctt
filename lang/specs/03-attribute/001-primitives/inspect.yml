@@ -33,10 +33,79 @@
           action: edit
           result: applied
           value: false
+- command: cttt inspect target 'outer#all-given'
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407
+      names:
+      - name: required-text
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: value
+      - name: text
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: value
+      - name: number
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: 2.5
+      - name: integer
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: 3
+      - name: boolean
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: false
 - command: cttt inspect source 'parent#required-only' --misses
   expected:
   - nodes:
     - node: RequiredOnly
+      names:
+      - name: required-text
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: value
+        - action: edit
+          result: missed
+          expected: 'expected ID to be #all-given but it is #required-only'
+      - name: text
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected ID to be #all-given but it is #required-only'
+      - name: number
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected ID to be #all-given but it is #required-only'
+      - name: integer
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected ID to be #all-given but it is #required-only'
+      - name: boolean
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected ID to be #all-given but it is #required-only'
+- command: cttt inspect target 'outer#required-only' --misses
+  expected:
+  - nodes:
+    - node: x78bf79e78102bfbf
       names:
       - name: required-text
         history:
@@ -78,10 +147,31 @@
           action: edit
           result: applied
           value: value
+- command: cttt inspect target 'outer#all-given::required-text'
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407
+      names:
+      - name: required-text
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: value
 - command: cttt inspect source 'parent#required-only::text' --misses
   expected:
   - nodes:
     - node: RequiredOnly
+      names:
+      - name: text
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected ID to be #all-given but it is #required-only'
+- command: cttt inspect target 'outer#required-only::text' --misses
+  expected:
+  - nodes:
+    - node: x78bf79e78102bfbf
       names:
       - name: text
         history:

@@ -1,6 +1,6 @@
 /* CASE: A required attribute without a value at the end fails; inspect shows why. */
 
-/* NOTE: no target twin on purpose; the target's required values go through the same check. */
+/* NOTE: no twin on purpose; one check finds a required attribute missing on either tree. */
 
 @import source schema "./source.schema.json";
 
@@ -8,16 +8,10 @@
   root-text: string;
 
   parent {
-    missing: string;
     cleared: string;
-    auto-on-required: string;
-    auto-on-optional: string?;
     defaulted: "default";
-    built: built?;
     made-required: string?;
   }
-
-  built { size: 1; }
 }
 
 @source schema {
@@ -26,21 +20,53 @@
   parent { made-required: string; }   /* optional above, required now */
 }
 
+@target schema {
+  outers: outer*;
+  holders: holder*;
+
+  outer {
+    missing: string;
+    auto-on-required: string;
+    auto-on-optional: string?;
+    head: head;   /* required, but the loaded outer has no source to build it on */
+  }
+
+  holder { built: built?; }
+  built { size: 1; }
+  head;
+}
+
 @source tree {
   "parents": [
     { "id": "Empty", "cleared": "value" }
   ]
 }
 
+@target tree {
+  "outers": [
+    {}
+  ]
+}
+
 @source {
   parent {
     cleared: none;
-    auto-on-required: auto;
-    auto-on-optional: auto;
     defaulted: none;
     listed: none;
-    built: {};
   }
 
   :root { root-asked: auto; }   /* the root too */
+}
+
+@map {
+  :root { holders: select(parent); }   /* a holder on Empty, so its built has a source */
+}
+
+@target {
+  outer {
+    auto-on-required: auto;
+    auto-on-optional: auto;
+  }
+
+  holder { built: {}; }
 }

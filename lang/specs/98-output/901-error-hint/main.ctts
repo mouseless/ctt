@@ -33,6 +33,12 @@
   ]
 }
 
+@target tree {
+  "outers": [
+    { "id": "Loaded", "inners": [] }
+  ]
+}
+
 @source {
   parent { held: auto; }
   parent#missing { held: auto; }

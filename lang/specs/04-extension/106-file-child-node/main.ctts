@@ -1,6 +1,7 @@
 /* CASE: A schema file's child node builds as a block's does. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source tree {
   "parents": [
@@ -16,4 +17,21 @@
   }
 
   parent tag#new { text: "edited"; }   /* a hash of them, keyed by ID */
+}
+
+@map {
+  :root { built: select(parent); }
+  outer { badges: select(::badges > *); }   /* an attachment per source tag */
+}
+
+@target {
+  outer {
+    inner: {
+      path: "built";
+    }
+
+    badges: key(content()) tag;   /* a tag per attachment, keyed by its source's ID */
+  }
+
+  outer tag#new { text: "edited"; }   /* found by its source's ID */
 }

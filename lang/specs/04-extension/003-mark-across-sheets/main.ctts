@@ -37,3 +37,7 @@
     given-here-by: select(:root > parent);
   }
 }
+
+@target {
+  outer.marked-there { flag: true; }   /* the source's mark, given in another sheet */
+}

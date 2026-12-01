@@ -1,4 +1,4 @@
-- command: cttt inspect source 'main.ctts:40:3' --misses
+- command: cttt inspect source 'main.ctts:52:3' --misses
   expected:
   - nodes:
     - node: Hit
@@ -9,6 +9,40 @@
           result: missed
           expected: "expected ID to be #missing but it is #hit"
     - node: Other
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #missing but it is #other"
+- command: cttt inspect map 'main.ctts:80:3' --misses
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407
+      names:
+      - name: hits
+        history:
+        - action: add
+          result: missed
+          expected: "expected ID to be #missing but it is #hit"
+    - node: x78bf79e78102bfbf
+      names:
+      - name: hits
+        history:
+        - action: add
+          result: missed
+          expected: "expected ID to be #missing but it is #other"
+- command: cttt inspect target 'main.ctts:94:3' --misses
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #missing but it is #hit"
+    - node: x78bf79e78102bfbf
       names:
       - name: flag
         history:
@@ -31,7 +65,39 @@
           value: true
     - node: Other
       names: []
-- command: cttt inspect source 'main.ctts:32:3' --misses 'parent#other'
+- command: cttt inspect map 'outer' --misses 'outer#hit'
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407
+      names:
+      - name: hits
+        history:
+        - action: add
+          result: missed
+          expected: "expected ID to be #missing but it is #hit"
+        - action: add
+          result: applied
+          attachment:
+            node: Hit
+    - node: x78bf79e78102bfbf
+      names: []
+- command: cttt inspect target 'outer' --misses 'outer#hit'
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #missing but it is #hit"
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+    - node: x78bf79e78102bfbf
+      names: []
+- command: cttt inspect source 'main.ctts:44:3' --misses 'parent#other'
   expected:
   - nodes:
     - node: Hit
@@ -49,11 +115,47 @@
         - action: edit
           result: missed
           expected: "expected ID to be #hit but it is #other"
-- command: cttt inspect source 'main.ctts:40:3' --misses --limit 1
+- command: cttt inspect map 'main.ctts:72:3' --misses 'outer#other'
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407
+      names:
+      - name: hits
+        history:
+        - action: add
+          result: applied
+          attachment:
+            node: Hit
+    - node: x78bf79e78102bfbf
+      names:
+      - name: hits
+        history:
+        - action: add
+          result: missed
+          expected: "expected ID to be #hit but it is #other"
+- command: cttt inspect target 'main.ctts:86:3' --misses 'outer#other'
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+    - node: x78bf79e78102bfbf
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #hit but it is #other"
+- command: cttt inspect source 'main.ctts:52:3' --misses --limit 1
   match: exact
   expected:
   - rule-kind: source
-    selector: main.ctts:40:3
+    selector: main.ctts:52:3
     id: false
     misses: true
     nodes:
@@ -71,18 +173,80 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 40
+            line: 52
             column: 3
             order: M~B+0000
             selectors: [parent#missing]
             reason: null
     truncated: true
     hint: null
-- command: cttt inspect source 'main.ctts:40:3' --misses 'parent#hit'
+- command: cttt inspect map 'main.ctts:80:3' --misses --limit 1
+  match: exact
+  expected:
+  - rule-kind: map
+    selector: main.ctts:80:3
+    id: false
+    misses: true
+    nodes:
+    - node: x6fd9ad7b9c4f1407
+      type: outer
+      attachment:
+        node: Hit
+      names:
+      - name: hits
+        has: true
+        declared: true
+        history:
+        - standing: false
+          action: add
+          result: missed
+          expected: 'expected ID to be #missing but it is #hit'
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 80
+            column: 3
+            order: M±B+0000
+            selectors: [outer#missing]
+            reason: null
+    truncated: true
+    hint: null
+- command: cttt inspect target 'main.ctts:94:3' --misses --limit 1
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: main.ctts:94:3
+    id: false
+    misses: true
+    nodes:
+    - node: x6fd9ad7b9c4f1407
+      type: outer
+      attachment:
+        node: Hit
+      names:
+      - name: flag
+        has: true
+        declared: true
+        history:
+        - standing: false
+          action: edit
+          result: missed
+          expected: 'expected ID to be #missing but it is #hit'
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 94
+            column: 3
+            order: M~B+0000
+            selectors: [outer#missing]
+            reason: null
+    truncated: true
+    hint: null
+- command: cttt inspect source 'main.ctts:52:3' --misses 'parent#hit'
   match: exact
   expected:
   - rule-kind: source
-    selector: "main.ctts:40:3"
+    selector: "main.ctts:52:3"
     id: false
     misses: true
     misses-selector: "parent#hit"
@@ -101,7 +265,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 40
+            line: 52
             column: 3
             order: M~B+0000
             selectors: ["parent#missing"]
@@ -117,7 +281,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 40
+            line: 52
             column: 3
             order: M~B+0000
             selectors: ["parent#missing"]
@@ -133,10 +297,104 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 40
+            line: 52
             column: 3
             order: M~B+0000
             selectors: ["parent#missing"]
+            reason: null
+    hint: null
+- command: cttt inspect map 'main.ctts:80:3' --misses 'outer#hit'
+  match: exact
+  expected:
+  - rule-kind: map
+    selector: main.ctts:80:3
+    id: false
+    misses: true
+    misses-selector: outer#hit
+    nodes:
+    - node: x6fd9ad7b9c4f1407
+      type: outer
+      attachment:
+        node: Hit
+      names:
+      - name: hits
+        has: true
+        declared: true
+        history:
+        - standing: false
+          action: add
+          result: missed
+          expected: 'expected ID to be #missing but it is #hit'
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 80
+            column: 3
+            order: M±B+0000
+            selectors: [outer#missing]
+            reason: null
+    hint: null
+- command: cttt inspect target 'main.ctts:94:3' --misses 'outer#hit'
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: main.ctts:94:3
+    id: false
+    misses: true
+    misses-selector: outer#hit
+    nodes:
+    - node: x6fd9ad7b9c4f1407
+      type: outer
+      attachment:
+        node: Hit
+      names:
+      - name: flag
+        has: true
+        declared: true
+        history:
+        - standing: false
+          action: edit
+          result: missed
+          expected: 'expected ID to be #missing but it is #hit'
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 94
+            column: 3
+            order: M~B+0000
+            selectors: [outer#missing]
+            reason: null
+      - name: label
+        has: true
+        declared: true
+        history:
+        - standing: false
+          action: edit
+          result: missed
+          expected: 'expected ID to be #missing but it is #hit'
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 94
+            column: 3
+            order: M~B+0000
+            selectors: [outer#missing]
+            reason: null
+      - name: inner
+        has: false
+        declared: true
+        history:
+        - standing: false
+          action: add
+          result: missed
+          expected: 'expected ID to be #missing but it is #hit'
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 94
+            column: 3
+            order: M~B+0000
+            selectors: [outer#missing]
             reason: null
     hint: null
 - command: cttt inspect source 'parent' --misses 'parent['
@@ -144,4 +402,16 @@
     file: misses-selector
     line: 1
     column: 8
+    message: expected a name, found end of file
+- command: cttt inspect map 'outer' --misses 'outer['
+  error:
+    file: misses-selector
+    line: 1
+    column: 7
+    message: expected a name, found end of file
+- command: cttt inspect target 'outer' --misses 'outer['
+  error:
+    file: misses-selector
+    line: 1
+    column: 7
     message: expected a name, found end of file

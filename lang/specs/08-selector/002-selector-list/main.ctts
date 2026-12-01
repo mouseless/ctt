@@ -15,6 +15,23 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    listed: boolean?;
+    listed-by: hit*;
+    inners: inner*;
+  }
+
+  inner {
+    listed: boolean?;
+    listed-by: hit*;
+  }
+
+  hit;
+}
+
 @source tree {
   "parents": [
     { "id": "Listed" },
@@ -30,4 +47,15 @@
 
 @source {
   parent#listed, child#listed { listed: auto; }
+}
+
+@map {
+  :root { built: select(parent); }     /* an outer per parent */
+  outer { inners: select(> child); }   /* an inner per child */
+
+  outer#listed, inner#listed { listed-by: select(:root > parent); }
+}
+
+@target {
+  outer#listed, inner#listed { listed: true; }
 }

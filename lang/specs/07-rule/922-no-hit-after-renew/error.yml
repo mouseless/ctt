@@ -1,5 +1,9 @@
 expected:
 - code: no-hit
   file: main.ctts
-  line: 25
+  line: 45
   message: "'child > child' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 50
+  message: "'panel > panel' hits no node"

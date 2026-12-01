@@ -10,3 +10,12 @@ expected:
       - stepped: true
         walked: true
         held: true
+  target:
+    built:
+    - inners:
+      - stepped: true
+        walked: true
+        held: true
+      - stepped: true
+        walked: true
+        held: true

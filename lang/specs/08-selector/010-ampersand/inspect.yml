@@ -11,29 +11,31 @@
           value: true
           rule:
             selectors: ["parent#shared"]
-- command: cttt inspect source 'box child::boxed'
+- command: cttt inspect map 'box inner::boxed-by'
   expected:
   - nodes:
-    - node: Boxed/x6ac293d12fc34761/x88a680045746e5ae
+    - node: x78bf79e78102bfbf/x9166cf94b4e3fa12/x26fe31b97c226f7e
       names:
-      - name: boxed
+      - name: boxed-by
         history:
         - standing: true
-          action: edit
+          action: add
           result: applied
-          value: true
+          attachment:
+            node: Plain
           rule:
-            selectors: ["box child"]
-- command: cttt inspect source 'parent#plain > child::typed'
+            selectors: ["box inner"]
+- command: cttt inspect map 'outer#plain > inner::typed-by'
   expected:
   - nodes:
-    - node: Plain/Marked
+    - node: x6fd9ad7b9c4f1407/x1fda5d1acdddffb3
       names:
-      - name: typed
+      - name: typed-by
         history:
         - standing: true
-          action: edit
+          action: add
           result: applied
-          value: true
+          attachment:
+            node: Plain
           rule:
-            selectors: ["parent > child"]
+            selectors: ["outer > inner"]

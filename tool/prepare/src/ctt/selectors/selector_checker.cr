@@ -46,8 +46,15 @@ module Ctt::Selectors
           raise Diagnostics::NotSupportedError.new(part.position, "::#{part.name}")
         end
 
+        check_target_reads(selector) if read_source
         check_selector(selector)
       end
+    end
+
+    private def check_target_reads(selector : Syntax::Selector) : Nil
+      cross = selector.compounds.find(&.combinator.is_a?(Syntax::Cross)).try(&.combinator.as(Syntax::Cross)) || return
+
+      raise SourceOnlySelectorError.new(cross.position, "->")
     end
 
     def given_on(rule : Syntax::Rule, & : Schemas::NodeType -> T?) : T? forall T

@@ -18,6 +18,8 @@ module Ctt
       message: "inspect needs a rule kind first, as in cttt inspect source 'class'"
     plain_error LimitError, UsageError, value : String,
       message: "--limit takes a number of lines above 0, not '#{value}'"
+    plain_error MaxDepthError, UsageError, value : String,
+      message: "--max-depth takes a number of levels above 0, not '#{value}'"
     plain_error MissingValueError, UsageError, option : String, message: "Missing value for #{option}"
     plain_error NoEntryError, UsageError, message: "No #{Project::ENTRY} here; pass an entry sheet"
     plain_error NoEntryInFolderError, UsageError, folder : String, message: "No #{Project::ENTRY} in '#{folder}'"

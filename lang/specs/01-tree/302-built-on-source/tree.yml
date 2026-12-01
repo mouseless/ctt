@@ -13,7 +13,6 @@ expected:
     - id: InPlace
       flag: false
       inners: []
-      panel: {}
     - flag: false
       seen: source
       sourced: true

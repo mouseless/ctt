@@ -4,8 +4,6 @@ expected:
     pages:
     - panel:
         note: own
-        panel:
-          note: any
     - path: Order
       title:
         text: Order

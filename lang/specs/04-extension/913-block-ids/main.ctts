@@ -1,5 +1,7 @@
 /* CASE: IDs, keys and type names go only where they fit. */
 
+/* NOTE: no twin on purpose; one checker reads a block for a source rule and a target rule. */
+
 @source schema {
   parents: parent*;
 
@@ -14,6 +16,20 @@
   tag { text: string?; }
 }
 
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    inners: inner*;
+    tags: tag*;
+  }
+
+  inner { id: string; }
+
+  tag { text: string?; }
+}
+
 @source tree {
   "parents": [
     { "id": "Parent" }
@@ -22,12 +38,11 @@
 
 @source {
   parent { children: { id: "new"; } }
-
-  parent { tags: "new" { text: "New"; } }
-
   parent { children: tag {} }
-
-  parent { children: "new" tag; }
-
   parent { tags: attr(id); }   /* a key call too */
+}
+
+@target {
+  outer { tags: "new" { text: "New"; } }
+  outer { inners: "new" tag; }
 }

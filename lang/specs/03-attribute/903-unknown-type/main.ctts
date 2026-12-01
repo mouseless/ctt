@@ -1,7 +1,12 @@
 /* CASE: An unknown type fails with a suggestion. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent { declared: strng; }
+}
+
+@target schema {
+  outer { declared: strng; }
 }

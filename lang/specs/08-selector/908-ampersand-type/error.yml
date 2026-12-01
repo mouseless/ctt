@@ -1,13 +1,13 @@
 expected:
 - code: syntax-error
-  line: 7
-  message: "write the type before '&', 'parent&', not '&parent'"
+  line: 10
+  message: "write the type before '&', 'outer&', not '&outer'"
 - code: syntax-error
-  line: 11
-  message: "'parent' names a node type already; 'parent&' can't add one"
+  line: 14
+  message: "'outer' names a node type already; 'outer&' can't add one"
 - code: syntax-error
-  line: 15
-  message: "'parent' names a node type already; 'parent&' can't add one"
+  line: 18
+  message: "'outer' names a node type already; 'outer&' can't add one"
 - code: syntax-error
-  line: 19
-  message: "'parent' names a node type already; 'cttl&' can't add one"
+  line: 22
+  message: "'outer' names a node type already; 'cttl&' can't add one"

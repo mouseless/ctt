@@ -1,0 +1,17 @@
+expected:
+- code: circular-rules
+  file: main.ctts
+  line: 17
+  message: "'inner' builds a crate as the one above it did, without end"
+- code: circular-rules
+  file: main.ctts
+  line: 36
+  message: "'inner' builds a box as the one above it did, without end"
+- code: circular-rules
+  file: main.ctts
+  line: 38
+  message: "'panel' builds a panel as the one above it did, without end"
+- code: no-hit
+  file: main.ctts
+  line: 41
+  message: "'box#missing' hits no node"

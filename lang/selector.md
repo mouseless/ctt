@@ -564,9 +564,11 @@ locale::texts > #menu   /* the entry attached to the source's menu entry */
 ```
 
 A target selector names the target's node type, not its source's, so
-[`.x` on a value](errors.md#extension-selector) and
-[selectors after one](errors.md#selector-on-value), `[x#y]`, warn per source
-type, as in a compound naming no type.
+[`.x` on a value](errors.md#extension-selector),
+[selectors after one](errors.md#selector-on-value), `[x#y]`, and a matcher that
+can't match its attribute's [type](errors.md#type-mismatch), `[number="3"]`,
+warn per source type, as in a compound naming no type. Naming the source type,
+`:source-type(parent)[number="3"]`, makes each an error, as on the source.
 
 `:is()`, `:not()` and `:has()` read the source too, so
 `button:is(class.entity *)` holds when the button's source sits under an entity
@@ -580,7 +582,10 @@ button:target-is(page.entity *)  /* under a page whose source is an entity */
 ```
 
 No selector tests a target node's descendants or siblings, as they may come
-later in the build: there's no `:target-has()`, and `~` reads the source.
+later in the build: there's no `:target-has()`, and `~` and `->` read the
+source. A target holds no ref, and `->` to the parent, `inner::outer -> outer`,
+would hit an outer for an inner below it. Inside `select()`, `->` crosses the
+source, as on a source rule.
 
 A source node, `select()` included, takes no
 [`:source-type()`](errors.md#source-type-on-source): its type selector names its
@@ -590,10 +595,10 @@ no target ancestors.
 
 > [!IMPORTANT]
 >
-> `~` is for source nodes only. A target node is matched once, when it's built,
-> against its path and its source, so the target builds in one pass; what grows
-> around it later must not change that. On a target node it's a build
-> [error](errors.md#source-only-selector).
+> `~` and `->` are for source nodes only. A target node is matched once, when
+> it's built, against its path and its source, so the target builds in one pass;
+> what grows around it later must not change that. On a target node either is a
+> build [error](errors.md#source-only-selector).
 
 ---
 

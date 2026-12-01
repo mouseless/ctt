@@ -14,32 +14,36 @@ expected:
 - code: required-missing
   file: main.ctts
   line: 11
-  message: "parent 'Empty' is missing 'missing', but the schema requires it"
-- code: required-missing
-  file: main.ctts
-  line: 12
   message: "parent 'Empty' is missing 'cleared', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 13
-  message: "parent 'Empty' is missing 'auto-on-required', but the schema requires it"
-- code: required-missing
-  file: main.ctts
-  line: 15
+  line: 12
   message: "parent 'Empty' is missing 'defaulted', but the schema requires it"
 - code: required-missing
   file: main.ctts
   line: 20
-  message: "built 'Empty/x9a63a2' is missing 'size', but the schema requires it"
-- code: required-missing
-  file: main.ctts
-  line: 26
   message: "parent 'Empty' is missing 'made-required', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 39
-  message: "parent 'Empty' is missing 'auto-on-optional', but this rule requires it"
+  line: 28
+  message: "outer 'xe0f669' is missing 'missing', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 45
+  line: 29
+  message: "outer 'xe0f669' is missing 'auto-on-required', but the schema requires it"
+- code: required-missing
+  file: main.ctts
+  line: 31
+  message: "outer 'xe0f669' is missing 'head', but the schema requires it"
+- code: required-missing
+  file: main.ctts
+  line: 35
+  message: "built 'x317264/x2332a7' is missing 'size', but the schema requires it"
+- code: required-missing
+  file: main.ctts
+  line: 58
   message: "cttl is missing 'root-asked', but this rule requires it"
+- code: required-missing
+  file: main.ctts
+  line: 68
+  message: "outer 'xe0f669' is missing 'auto-on-optional', but this rule requires it"

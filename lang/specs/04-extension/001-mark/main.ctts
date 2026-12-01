@@ -1,5 +1,7 @@
 /* CASE: `auto` gives a mark; a comment above is its reason. */
 
+/* NOTE: no twin on purpose; a target holds no mark. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {

@@ -56,6 +56,31 @@
   }
 }
 
+@target schema {
+  built: outer*;
+  shelves: shelf*;
+
+  outer {
+    note: string?;
+    held: core?;
+    level: "low"?;
+  }
+
+  shelf {
+    note: string*;
+    held: crate?;
+    level: 2?;
+  }
+
+  core {
+    open: boolean?;
+  }
+
+  crate {
+    size: 1;
+  }
+}
+
 @source tree {
   "parents": [
     { "id": "Parent", "child": {}, "skipped": {}, "rank": true, "item": { "open": true }, "label": "a", "crossed": "Parent" }
@@ -80,6 +105,16 @@
 }
 
 @map {
+  :root { built: select(parent); shelves: select(valued); }   /* an outer per parent, a shelf per valued */
+
   outer.rank !optional { inners: select(> child); }          /* warns: rank is a number on valued */
   outer[item[open]] !optional { inners: select(> child); }   /* warns: item is a string on valued */
+}
+
+@target {
+  * { note: empty; }                     /* each its own empty: "" on outer, [] on shelf */
+  * { held: auto; }                      /* each its own child node, defaults filled in: a core, a crate */
+  * { level: auto; }                     /* each its own default: "low" on outer, 2 on shelf */
+  outer.rank !optional { flag: true; }          /* warns: rank is a number on valued */
+  outer[item[open]] !optional { flag: true; }   /* warns: item is a string on valued */
 }

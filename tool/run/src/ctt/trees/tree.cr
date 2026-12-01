@@ -29,6 +29,7 @@ module Ctt::Trees
       node.roots = roots if owner.root?
       block.try { |position| node.blocks << position }
       node.built = true
+      node.built_by = building_rank
       node.attachment = attachment
       node.index = nodes.size
       owner.children << node

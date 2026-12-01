@@ -1,4 +1,7 @@
 expected:
 - code: type-mismatch
-  line: 10
+  line: 14
+  message: "'note' takes a string, not a number"
+- code: type-mismatch
+  line: 18
   message: "'note' takes a string, not a number"

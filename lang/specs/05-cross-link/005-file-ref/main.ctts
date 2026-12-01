@@ -9,6 +9,8 @@
   outer {
     to-marked-by: hit*;
     list-to-marked-by: hit*;
+    to-marked: boolean?;
+    list-to-marked: boolean?;
   }
 
   hit;
@@ -34,4 +36,9 @@
 
   outer[pointer.marked] { to-marked-by: select(:root > parent); }   /* across the source's file refs */
   outer[pointers.marked] { list-to-marked-by: select(:root > parent); }
+}
+
+@target {
+  outer[pointer.marked] { to-marked: true; }   /* across the source's file refs */
+  outer[pointers.marked] { list-to-marked: true; }
 }

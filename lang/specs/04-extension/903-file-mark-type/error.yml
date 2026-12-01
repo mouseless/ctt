@@ -1,7 +1,7 @@
 expected:
 - code: type-mismatch
-  line: 11
+  line: 13
   message: "'hidden' takes a boolean, not a string"
 - code: type-mismatch
-  line: 15
+  line: 17
   message: "'route' takes a string, not a number"

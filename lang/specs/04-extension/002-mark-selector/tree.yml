@@ -20,5 +20,7 @@ expected:
       - {}
       - {}
       - {}
+      flag: true
     - inners: []
+      flag: false
     - inners: []

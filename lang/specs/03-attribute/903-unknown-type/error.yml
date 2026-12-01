@@ -1,6 +1,11 @@
 expected:
-  code: unknown-name
+- code: unknown-name
   file: main.ctts
-  line: 6
+  line: 7
+  severity: error
+  message: unknown type 'strng'; did you mean 'string'?
+- code: unknown-name
+  file: main.ctts
+  line: 11
   severity: error
   message: unknown type 'strng'; did you mean 'string'?

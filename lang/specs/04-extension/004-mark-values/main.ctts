@@ -9,6 +9,8 @@
   outer {
     text-selected-by: hit*;
     number-selected-by: hit*;
+    text-selected: boolean?;
+    number-selected: boolean?;
   }
 
   hit;
@@ -91,4 +93,9 @@
 
   outer.text { text-selected-by: select(:root > parent); }   /* the source's mark, while truthy */
   outer.number { number-selected-by: select(:root > parent); }
+}
+
+@target {
+  outer.text { text-selected: true; }   /* the source's mark, while truthy */
+  outer.number { number-selected: true; }
 }

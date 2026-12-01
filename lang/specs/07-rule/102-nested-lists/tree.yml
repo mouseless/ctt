@@ -5,13 +5,21 @@ expected:
     - id: First
       child:
         id: Left
-        path: listed
     - id: Second
       child:
         id: Right
-        path: listed
-        leaf:
-          path: deep
+        leaf: {}
     - id: Third
       child:
         id: Left
+  target:
+    built:
+    - inners:
+      - foundBy: [{}, {}, {}]
+        cores: []
+    - inners:
+      - foundBy: [{}, {}, {}]
+        cores:
+        - foundBy: [{}, {}, {}]
+    - inners:
+      - cores: []

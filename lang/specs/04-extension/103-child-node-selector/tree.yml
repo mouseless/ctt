@@ -18,5 +18,9 @@ expected:
     - withChildBy: [{}, {}, {}]
       childSelectedBy: [{}, {}, {}]
       longFormBy: [{}, {}, {}]
+      withChild: true
+      childSelected: true
+      longForm: true
     - withChildBy: [{}, {}, {}]
+      withChild: true
     - {}

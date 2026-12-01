@@ -37,11 +37,12 @@ module Ctt::Transforming
 
     def compile : Transforming::Program
       source_steps = compiled(@source)
-      warnings = @bundle.warnings + @layers.warnings + @source.selectors.warnings +
-                 Layers::OrderWarnings.new(source_steps, @source.selectors).warnings
+      order_warnings = Layers::OrderWarnings.new(source_steps, @source.selectors).warnings
       target_steps = compiled(@target)
+      warnings = @bundle.warnings + @layers.warnings + @source.selectors.warnings + order_warnings +
+                 @target.selectors.warnings
 
-      Transforming::Program.new(source_steps, @rules, warnings + @target.selectors.warnings, @config, target_steps)
+      Transforming::Program.new(source_steps, @rules, warnings, @config, target_steps)
     end
 
     private def compiled(tree_rules : TreeRules) : Array(Declarations::Step)

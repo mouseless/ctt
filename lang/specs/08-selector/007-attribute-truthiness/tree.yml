@@ -33,3 +33,10 @@ expected:
       contains: true
     - id: "Null"
     - id: Missing
+  target:
+    built:
+    - textTruthy: true
+      textTruthyBy: [{}, {}, {}, {}]
+    - {}
+    - {}
+    - {}

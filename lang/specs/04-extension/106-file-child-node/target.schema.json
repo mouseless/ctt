@@ -1,0 +1,24 @@
+{
+  "properties": {
+    "built": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
+  },
+  "$defs": {
+    "Outer": {
+      "properties": {
+        "inner": { "$ref": "#/$defs/Inner" },
+        "badges": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Tag" } }
+      }
+    },
+    "Inner": {
+      "properties": {
+        "path": { "type": "string" }
+      }
+    },
+    "Tag": {
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" }
+      }
+    }
+  }
+}

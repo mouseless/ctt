@@ -9,6 +9,7 @@
   outer {
     flag-by: hit*;
     labeled-by: hit*;
+    labeled: boolean?;
   }
 
   hit;
@@ -45,4 +46,10 @@
   outer.entity[tags~="sale"] { flag-by: select(:root > parent); }   /* the source's file marks */
 
   outer.labels { labeled-by: select(:root > parent); }
+}
+
+@target {
+  outer.entity[tags~="sale"] { flag: true; }   /* the source's file marks */
+
+  outer.labels { labeled: true; }
 }

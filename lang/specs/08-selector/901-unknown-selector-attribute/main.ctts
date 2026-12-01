@@ -19,6 +19,22 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    ranked: boolean?;
+    ranked-by: hit*;
+    sub-item: inner?;
+  }
+
+  inner {
+    rank: number?;
+  }
+
+  hit;
+}
+
 @source {
   parent[rnak] { ranked: auto; }           /* parent has no rnak */
   parent.child([rnak]) { ranked: auto; }   /* nor does child */
@@ -28,4 +44,14 @@
   :root[parnts] { parents: auto; }         /* nor does the root */
   parent[api-url] { ranked: auto; }        /* apiUrl or apiURL */
   parent::sub-item > * { rank: 1; }        /* a step: subItem or subITEM */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+  outer[rnak] { ranked-by: select(:root > parent); }   /* no source node type has rnak */
+}
+
+@target {
+  outer[rnak] { ranked: true; }        /* no source node type has rnak */
+  outer::sub-itm > * { rank: 1; }      /* a step: outer has no sub-itm */
 }

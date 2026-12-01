@@ -1,17 +1,42 @@
 module Ctt::Transforming
   class Program
-    private record Walk,
-      automaton : Automaton,
-      building : Array({Declarations::Step, Int32}),
-      implied : Array({Declarations::Step, Int32}),
-      configuring : Array({Declarations::Step, Int32}),
-      state : RunState,
-      hits : Array(Array(Trees::Node)),
-      renewable : Set(Position)
+    DEFAULT_MAX_DEPTH = 1000
+
+    alias Situation = {String, Trees::Attachment?, Int32, Int32, Hash(String, JSON::Any)}
+
+    private class Walk
+      getter path = Set(Situation).new
+      getter reported = Set(Position | String).new
+      property? stopped = false
+
+      getter automaton : Automaton
+      getter steps : Array(Declarations::Step)
+      getter building : Array({Declarations::Step, Int32})
+      getter implied : Array({Declarations::Step, Int32})
+      getter configuring : Array({Declarations::Step, Int32})
+      getter state : RunState
+      getter hits : Array(Array(Trees::Node))
+      getter renewable : Set(Position)
+      getter max_depth : Int32
+
+      def initialize(
+        @automaton : Automaton,
+        @steps : Array(Declarations::Step),
+        @building : Array({Declarations::Step, Int32}),
+        @implied : Array({Declarations::Step, Int32}),
+        @configuring : Array({Declarations::Step, Int32}),
+        @state : RunState,
+        @hits : Array(Array(Trees::Node)),
+        @renewable : Set(Position),
+        @max_depth : Int32,
+      )
+      end
+    end
 
     def run(
       trees : Trees::TreeContainer,
       traced : Bool = false,
+      max_depth : Int32 = DEFAULT_MAX_DEPTH,
     ) : Result
       source = trees.source
       before = source.copy if traced
@@ -20,8 +45,15 @@ module Ctt::Transforming
       source_index = source.index
       requests = Requests.new
       source_errors = execute(source_steps, source, source_index, history, requests, rules_hit)
-      target_errors = build_target(trees, source_index, history, requests, rules_hit)
-      checks = RunChecks.new(trees, requests, source_errors + target_errors, rules_hit.misses, rules_hit.warnings)
+      target_errors, stopped = build_target(trees, source_index, history, requests, rules_hit, max_depth)
+      checks = RunChecks.new(
+        trees,
+        requests,
+        source_errors + target_errors,
+        rules_hit.misses,
+        rules_hit.warnings,
+        stopped,
+      )
 
       Result.new(trees, history, checks, before.try { |copy| Replay.new(self, copy) }, custom_attributes)
     end
@@ -32,13 +64,24 @@ module Ctt::Transforming
       history : History,
       requests : Requests,
       rules_hit : Rules::Hits,
-    ) : Array(Error)
+      max_depth : Int32,
+    ) : {Array(Error), Bool}
       target = trees.target
       source_root = trees.source.root_node
       target.root_node.try(&.attachment = source_root.try { |root| Trees::Attachment.new(root) })
       target_index = target.index
 
-      execute_by_node(target_steps, target, target_index, history, requests, rules_hit, source_root, source_index)
+      execute_by_node(
+        target_steps,
+        target,
+        target_index,
+        history,
+        requests,
+        rules_hit,
+        source_root,
+        source_index,
+        max_depth,
+      )
     end
 
     private def execute_by_node(
@@ -50,7 +93,8 @@ module Ctt::Transforming
       rules_hit : Rules::Hits,
       read_root : Trees::Node?,
       read_index : NodeIndex,
-    ) : Array(Error)
+      max_depth : Int32,
+    ) : {Array(Error), Bool}
       state = RunState.new(
         tree,
         index,
@@ -72,8 +116,8 @@ module Ctt::Transforming
       implied, building = building.partition { |step, _| !read_root.nil? && implied?(step, positions) }
       hits = Array.new(steps.size) { [] of Trees::Node }
       automaton = Automaton.new(steps.map(&.rule))
-      walk = Walk.new(automaton, building, implied, configuring, state, hits, positions)
-      tree.root_node.try { |root| visit(root, nil, walk, -1) }
+      walk = Walk.new(automaton, steps, building, implied, configuring, state, hits, positions, max_depth)
+      tree.root_node.try { |root| visit(root, nil, walk, -1, 0, {} of String => JSON::Any) }
       steps.each_with_index do |step, rank|
         reached = entries_reached(step, hits[rank])
         rules_hit.record(step, reached, tree.name)
@@ -82,19 +126,65 @@ module Ctt::Transforming
 
       tree.nodes.each(&.write_referenced_ids)
 
-      state.errors
+      {state.errors, walk.stopped?}
     end
 
-    private def visit(node : Trees::Node, parent : Automaton::State?, walk : Walk, renewed_at : Int32) : Nil
+    private def visit(
+      node : Trees::Node,
+      parent : Automaton::State?,
+      walk : Walk,
+      renewed_at : Int32,
+      depth : Int32,
+      inherited : Hash(String, JSON::Any),
+    ) : Nil
+      return stop(node, walk) if node.built? && depth > walk.max_depth
+
       entered = walk.automaton.enter(node, parent)
       floor = {renewed_at, node.built_rank}.max
+      situation = situation(node, entered, floor, inherited) if node.built?
+      return circle(node, walk) if situation && !walk.path.add?(situation)
+
       run_on(node, entered, walk, walk.building, floor)
       run_on(node, entered, walk, walk.implied, floor)
       build_required(node, walk.state)
+      below = node.custom.empty? ? inherited : inherited.merge(node.custom)
       node.children.dup.each do |child|
-        visit(child, entered, walk, floor) unless child.removed?
+        visit(child, entered, walk, floor, depth + 1, below) unless child.removed? || walk.stopped?
       end
-      run_on(node, entered, walk, walk.configuring, floor)
+      run_on(node, entered, walk, walk.configuring, floor) unless walk.stopped?
+      walk.path.delete(situation) if situation
+    end
+
+    private def situation(
+      node : Trees::Node,
+      entered : Automaton::State,
+      floor : Int32,
+      inherited : Hash(String, JSON::Any),
+    ) : Situation
+      {node.node_type.keyword, node.attachment, entered.id, floor, inherited}
+    end
+
+    private def circle(node : Trees::Node, walk : Walk) : Nil
+      node.halted = true
+      at = builder(node, walk)
+      return unless walk.reported.add?(at)
+
+      attribute = (node.attribute || "").naming.kebab
+      walk.state.errors << CircularRulesError.new(at, attribute, node.node_type.keyword)
+    end
+
+    private def stop(node : Trees::Node, walk : Walk) : Nil
+      walk.stopped = true
+      walk.state.errors << MaxDepthReachedError.new(builder(node, walk), walk.max_depth)
+    end
+
+    private def builder(node : Trees::Node, walk : Walk) : Position | String
+      rank = node.built_by
+      return walk.steps[rank].declaration.position if rank >= 0
+
+      owner = node.owner.not_nil!
+
+      owner.node_type.attribute(node.attribute.not_nil!).not_nil!.required.not_nil!
     end
 
     private def implied?(step : Declarations::Step, positions : Set(Position)) : Bool
@@ -112,7 +202,7 @@ module Ctt::Transforming
 
         child_type = state.tree.schema.node_type(attribute) || next
         mapped = node.attachments(attribute.key)
-        attachment = mapped ? mapped.last? : node.attachment
+        attachment = (mapped ? mapped.last? : node.attachment) || next
         state.tree.build(child_type, node, attribute.key, filled: true, attachment: attachment)
       end
     end

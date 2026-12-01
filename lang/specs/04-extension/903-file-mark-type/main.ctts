@@ -1,5 +1,7 @@
 /* CASE: A mark's default gives its type, in a file too. */
 
+/* NOTE: no twin on purpose; a target holds no mark. */
+
 @import source schema "./source.schema.json";
 
 @source schema {

@@ -1,5 +1,7 @@
 /* CASE: Each parent selector pairs with each nested one, any depth. */
 
+/* NOTE: no twin on purpose; one parser resolves nesting for every rule kind. */
+
 @source schema {
   parents: parent*;
 
@@ -10,13 +12,29 @@
 
   child {
     id: string?;
-    path: string?;
     leaf: leaf?;
   }
 
-  leaf {
-    path: string?;
+  leaf;
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    inners: inner*;
   }
+
+  inner {
+    found-by: hit*;
+    cores: core*;
+  }
+
+  core {
+    found-by: hit*;
+  }
+
+  hit;
 }
 
 @source tree {
@@ -27,17 +45,21 @@
   ]
 }
 
-@source {
-  parent#first, parent#second {
-    child#left, child#right {   /* four selectors */
-      path: "listed";
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+  outer { inners: select(> child); }
+  inner { cores: select(> leaf); }
+
+  outer#first, outer#second {
+    inner#left, inner#right {   /* four selectors */
+      found-by: select(:root > parent);
     }
   }
 
-  parent#second {   /* two levels down */
-    child {
-      leaf {
-        path: "deep";
+  outer#second {   /* two levels down */
+    inner {
+      core {
+        found-by: select(:root > parent);
       }
     }
   }

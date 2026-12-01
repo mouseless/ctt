@@ -22,3 +22,5 @@ expected:
     - inners: []
       flagBy: [{}]
       labeledBy: [{}]
+      flag: true
+      labeled: true

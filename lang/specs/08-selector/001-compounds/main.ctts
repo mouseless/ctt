@@ -21,6 +21,23 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    inners: inner*;
+    both: boolean?;
+    both-by: hit*;
+  }
+
+  inner {
+    two-compounds: boolean?;
+    two-compounds-by: hit*;
+  }
+
+  hit;
+}
+
 @source tree {
   "parents": [
     {
@@ -47,4 +64,17 @@
 
   parent#marked.marked { both: auto; }      /* in any order, every test must pass */
   parent.marked#unmarked !optional { both: auto; }    /* Unmarked isn't marked: nothing */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+  outer { inners: select(> child); }
+
+  outer.marked inner#hit { two-compounds-by: select(:root > parent); }   /* each compound reads its node's source */
+  outer#marked.marked { both-by: select(:root > parent); }
+}
+
+@target {
+  outer.marked inner#hit { two-compounds: true; }   /* each compound reads its node's source */
+  outer#marked.marked { both: true; }
 }

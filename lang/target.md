@@ -213,12 +213,6 @@ nothing: a target rule fills its attachment, else it's
 [`required-missing`](errors.md#required-missing) at the end, as any value's
 attachment still empty is.
 
-> [!NOTE]
->
-> On an attribute with no attachments, `auto` works as it does on the source
-> ([Declaration](declaration.md#auto-none-and-empty)): it builds a child node
-> with its defaults, or gives a value its default.
-
 ```css
 @target schema {
   page { rows: row*; names: string*; sizes: number*; }
@@ -236,6 +230,39 @@ attachment still empty is.
 @target {
   page::sizes { content: 1; }                /* each size given */
 }
+```
+
+Where an attribute has no attachments, `auto` works as on the source
+([Declaration](declaration.md#auto-none-and-empty)), each kind its own way. A
+single value takes its default:
+
+```css
+@target schema { page { size: 10; } }
+@target { page { size: auto; } }   /* 10 */
+```
+
+A list of values no map rule names takes its default, else stays empty:
+
+```css
+@target schema { page { sizes: 1, 2*; } }
+@target { page { sizes: auto; } }   /* [1, 2] */
+```
+
+A single child node no map rule names is built with its defaults, standing on
+its parent's source. One a map rule names but leaves with no attachment, as
+`footer: empty` does, has no source to stand on: `auto` builds nothing, and the
+run reports [`nothing-built`](errors.md#nothing-built).
+
+```css
+@map { page { footer: empty; } }
+@target { page { header: auto; footer: auto; } }   /* footer: nothing-built */
+```
+
+A list of child nodes gets an item per attachment, so with none it stays empty:
+
+```css
+@target schema { page { rows: row*; } row; }
+@target { page { rows: auto; } }   /* [] */
 ```
 
 ## Target rules

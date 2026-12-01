@@ -68,9 +68,12 @@
     spots: { note: attr(name); }          /* a block on each of a list's attachments */
     typed-spots: spot;                    /* a type name on each */
     renewed: "first" { note: "main"; }
-    unfound: spot;                        /* builds nothing: no attachment */
     unmapped: { note: "x"; }              /* a single child stands on its parent's source */
-    unmapped-list: { note: "x"; }         /* no map rule: nothing to build on */
+  }
+
+  outer !optional {                       /* nothing to build on, so optional */
+    unfound: spot;                        /* no attachment found */
+    unmapped-list: { note: "x"; }         /* no map rule */
     unmapped-hash: "k" { note: "x"; }
   }
 

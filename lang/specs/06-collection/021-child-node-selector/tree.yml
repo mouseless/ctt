@@ -20,5 +20,9 @@ expected:
     - bothBy: [{}]
       oneBy: [{}]
       longFormBy: [{}]
+      both: true
+      one: true
+      longForm: true
     - oneBy: [{}]
+      one: true
     - {}

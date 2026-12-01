@@ -9,6 +9,12 @@
   }
 }
 
+@target schema {
+  outer {
+    is-archived: boolean?;
+  }
+}
+
 @source tree {
   "parents": [
     { "id": "Named" }
@@ -29,5 +35,15 @@
     is-public: select(parent::is-public);
     api-url: select(parent::api-url);
     `$weird`: select(parent::`$weird`);
+    built: select(parent);
+  }
+}
+
+@target {
+  outer#named {   /* the same spellings find the target file's fields */
+    is-public: true;
+    is-archived: false;
+    api-url: "url";
+    `$weird`: "w";
   }
 }

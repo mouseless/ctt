@@ -1,5 +1,7 @@
 /* CASE: `[x]` is truthiness; missing fails every matcher. */
 
+/* NOTE: no twin on purpose; a matcher runs the same code on a source node and on a target node's source. */
+
 @source schema {
   parents: parent*;
 
@@ -30,6 +32,17 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    text-truthy: boolean?;
+    text-truthy-by: hit*;
+  }
+
+  hit;
+}
+
 @source tree {
   "parents": [
     { "id": "Truthy", "boolean": true, "number": 3, "text": "x", "list": ["x"], "hash": { "a": "b" }, "child": {} },
@@ -52,4 +65,13 @@
   parent[text$=""] { ends: auto; }
   parent[text*=""] { contains: auto; }
   parent[list~="x"] { holds: auto; }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+  outer[text] { text-truthy-by: select(:root > parent); }   /* the source's value */
+}
+
+@target {
+  outer[text] { text-truthy: true; }   /* the source's value */
 }

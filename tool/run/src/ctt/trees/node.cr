@@ -10,8 +10,10 @@ module Ctt::Trees
     getter custom = {} of String => JSON::Any
     property? removed = false
     property? built = false
+    property? halted = false
     property attachment : Attachment? = nil
     property built_rank = -1
+    property built_by = -1
 
     def match_node : Node?
       tree_name.match_node_of(self)

@@ -21,6 +21,7 @@
   outer {
     tags-by: hit*;
     labels-by: hit*;
+    flag: boolean?;
   }
 
   hit;
@@ -73,4 +74,9 @@
 
   outer.tags { tags-by: select(:root > parent#tagged); }       /* the source's mark list, not empty */
   outer.labels { labels-by: select(:root > parent#tagged); }   /* and its mark hash */
+}
+
+@target {
+  outer.tags { flag: true; }     /* the source's mark list, not empty */
+  outer.labels { flag: true; }   /* and its mark hash */
 }

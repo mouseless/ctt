@@ -4,6 +4,8 @@ module Ctt::Transforming
     @unfilled = {} of {Trees::Node, String, Int32} => Position
     @mapped = {} of {Trees::Node, String} => Position
     @filled_by = {} of {Trees::Node, String} => Position
+    @building = {} of Position => Set(Trees::Node)
+    @sourceless = {} of Position => {Set(Trees::Node), String, String}
 
     def ask(node : Trees::Node, attribute_key : String, at : Position) : Nil
       @asked[{node, attribute_key}] ||= at
@@ -48,6 +50,20 @@ module Ctt::Transforming
 
     def each_unfilled(& : Trees::Node, String, Int32, Position ->) : Nil
       @unfilled.each { |(node, attribute_key, place), at| yield node, attribute_key, place, at }
+    end
+
+    def building(at : Position, node : Trees::Node) : Nil
+      (@building[at] ||= Set(Trees::Node).new) << node
+    end
+
+    def sourceless(at : Position, node : Trees::Node, attribute : String, selectors : String) : Nil
+      (@sourceless[at] ||= {Set(Trees::Node).new, attribute, selectors})[0] << node
+    end
+
+    def each_nothing_built(& : Position, String, String ->) : Nil
+      @sourceless.each do |at, (nodes, attribute, selectors)|
+        yield at, attribute, selectors if nodes.size == @building[at]?.try(&.size)
+      end
     end
   end
 end

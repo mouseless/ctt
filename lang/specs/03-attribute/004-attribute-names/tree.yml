@@ -11,3 +11,8 @@ expected:
     isPublic: [true]
     apiURL: [url]
     $weird: [w]
+    built:
+    - isPublic: true
+      isArchived: false
+      apiURL: url
+      $weird: w

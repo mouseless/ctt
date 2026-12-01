@@ -6,6 +6,7 @@ module Ctt::Extensions
       tree, index, history, errors = state.tree, state.index, state.history, state.errors
       attribute_key = attribute.key
       node_type = tree.schema.node_type(attribute) || return
+      state.requests.building(declaration.position, node) if state.read_root && !rule.optional
       values = declaration.values
       return list(node, attribute_key, node_type, state) unless attribute.collection.single?
 
@@ -48,10 +49,12 @@ module Ctt::Extensions
         return history.record(node, self, Transforming::Action::Add, unchanged: true)
       end
 
-      drop([existing], state) if existing
-
       unmapped = node.attachments(attribute_key).nil? && !node.detached?(attribute_key)
-      built = tree.build(node_type, node, attribute_key, filled: auto, attachment: (node.attachment if unmapped)) unless cleared
+      source = node.attachment if unmapped
+      return sourceless(node, state) if state.read_root && !cleared && source.nil?
+
+      drop([existing], state) if existing
+      built = tree.build(node_type, node, attribute_key, filled: auto, attachment: source) unless cleared
       built.try { |child| give_key(child, key, tree) }
 
       history.record(node, self, built ? Transforming::Action::Add : Transforming::Action::Remove, built: built)
@@ -123,7 +126,7 @@ module Ctt::Extensions
           existing.blocks << entry.position
           built = existing
         else
-          next if state.read_root
+          next sourceless(node, state) if state.read_root
 
           built = state.tree.build(node_type, node, attribute_key, entry.position)
           give_key(built, key, state.tree)
@@ -131,6 +134,10 @@ module Ctt::Extensions
 
         history.record(node, self, Transforming::Action::Add, built: built)
       end
+    end
+
+    private def sourceless(node : Trees::Node, state : Transforming::RunState) : Nil
+      state.requests.sourceless(declaration.position, node, declaration.property, rule.text) unless rule.optional
     end
 
     private def build_on(

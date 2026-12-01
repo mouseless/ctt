@@ -19,7 +19,7 @@ module Ctt
       end
 
       private def reject_foreign(scoped : Array(String)) : Nil
-        foreign = scoped.find { |option| Options::SCOPED_OPTIONS[option] != @command }
+        foreign = scoped.find { |option| !Options::SCOPED_OPTIONS[option].includes?(@command) }
         raise UnknownOptionError.new(foreign) if foreign
       end
 

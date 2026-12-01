@@ -14,13 +14,38 @@
   }
 }
 
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    panel: panel?;
+  }
+
+  panel {
+    note: string?;
+    panel: panel?;
+  }
+}
+
 @source tree {
   "parents": [
     { "id": "Parent", "child": { "inner": {} } }
   ]
 }
 
+@target tree {
+  "outers": [
+    { "id": "Loaded", "panel": { "panel": {} } }
+  ]
+}
+
 @source {
   parent { child: { path: "renewed"; } }
   child > child { path: "gone"; }   /* the renew dropped it */
+}
+
+@target {
+  outer { panel: { note: "renewed"; } }
+  panel > panel { note: "gone"; }   /* the renew dropped it before the walk reached it */
 }

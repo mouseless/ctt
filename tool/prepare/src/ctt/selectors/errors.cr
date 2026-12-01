@@ -26,6 +26,8 @@ module Ctt::Selectors
 
   sheet_error SelectorOnValueError, name : String, held : String, list : Bool,
     message: "'#{name}' is #{held}, not #{list ? "nodes" : "a node"}; selectors after it test nothing"
+  sheet_error SourceOnlySelectorError, combinator : String,
+    message: "'#{combinator}' reads the source only; it can't select a target node"
   sheet_error SourceTypeOnSourceError, node_type : String, written : String,
     message: "write the type as a type selector, '#{node_type}', not '#{written}'"
 end

@@ -6,6 +6,14 @@
   note: string?;
 }
 
+@target schema {
+  note: string?;
+}
+
 @source {
+  :root { note: 5; }
+}
+
+@target {
   :root { note: 5; }
 }

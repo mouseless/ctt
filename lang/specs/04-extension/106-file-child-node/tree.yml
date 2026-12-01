@@ -8,3 +8,10 @@ expected:
       badges:
         new:
           text: edited
+  target:
+    built:
+    - inner:
+        path: built
+      badges:
+        new:
+          text: edited

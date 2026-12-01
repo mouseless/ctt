@@ -22,6 +22,7 @@
   outer {
     to-marked-by: hit*;
     to-named-by: hit*;
+    flag: boolean?;
   }
 
   hit;
@@ -51,4 +52,8 @@
 
   outer[pointer.marked] { to-marked-by: select(:root > parent); }   /* across the source's ref */
   outer[pointer#to-marked] { to-named-by: select(:root > parent); }
+}
+
+@target {
+  outer[pointer.marked] { flag: true; }   /* across the source's ref */
 }

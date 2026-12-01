@@ -1,3 +1,5 @@
 /* CASE: A file's mark takes a primitive, never an object or a list. */
 
+/* NOTE: no twin on purpose; a target holds no mark. */
+
 @import source schema "./source.schema.json";

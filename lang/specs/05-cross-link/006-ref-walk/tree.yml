@@ -15,9 +15,11 @@ expected:
       picked: true
     - id: Single
       pointer: First
+      copied: First
     - id: Many
       pointers: [Second, Third]
   target:
     reached: [{}]
     fromList: [{}, {}]
     fromChild: [{}]
+    built: [{}, {}, {}, {reached: First}, {}]

@@ -3,23 +3,29 @@ expected:
   source:
     parents:
     - id: Plain
-      narrowed: true
-      listed: true
       child:
         id: Marked
         same: true
-        stepped: true
         under: true
-        inBlock: true
-        typed: true
     - id: Boxed
       box:
         child:
-          boxed: true
           middle: true
     - id: Shared
       narrowed: true
-      listed: true
       child:
         id: Shared
-        typed: true
+  target:
+    built:
+    - narrowed: true
+      listed: true
+      inner:
+        typedBy: [{}, {}, {}]
+        stepped: true
+        inBlock: true
+    - box:
+        inner:
+          boxedBy: [{}, {}, {}]
+    - listed: true
+      inner:
+        typedBy: [{}, {}, {}]

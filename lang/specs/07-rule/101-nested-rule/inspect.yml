@@ -1,7 +1,7 @@
-- command: cttt inspect source 'child'
+- command: cttt inspect target 'inner'
   expected:
   - nodes:
-    - node: Nested/x1d3811a8c953b813
+    - node: x6fd9ad7b9c4f1407/x1fda5d1acdddffb3
       names:
       - name: path
         history:
@@ -10,4 +10,4 @@
           result: applied
           value: nested
           rule:
-            selectors: ["parent#nested child"]
+            selectors: ["outer#nested inner"]

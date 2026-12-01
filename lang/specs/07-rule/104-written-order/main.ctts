@@ -1,28 +1,54 @@
 /* CASE: Declarations and nested rules count as written: later wins. */
 
+/* NOTE: no twin on purpose; one parser resolves nesting for every rule kind. */
+
 @import source schema "../../source.schema.json";
+
+@target schema {
+  built: outer*;
+  outer { held: inner?; }
+  inner;
+}
 
 @source tree {
   "parents": [
-    { "id": "Before" },
-    { "id": "After" }
+    {
+      "id": "Before",
+      "children": [
+        { "id": "A" },
+        { "id": "B" }
+      ]
+    },
+    {
+      "id": "After",
+      "children": [
+        { "id": "A" },
+        { "id": "B" }
+      ]
+    }
   ]
 }
 
-@source {
-  parent#before {   /* the parent's declaration is written last */
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+
+  outer#before {   /* the outer's declaration is written last */
     & {
-      flag: true;
+      held: first(select(> child#a));
     }
 
-    flag: false;
+    held: first(select(> child#b));
   }
 
-  parent#after {   /* the nested rule is written last */
-    flag: false;
+  outer#after {   /* the nested rule is written last */
+    held: first(select(> child#b));
 
     & {
-      flag: true;
+      held: first(select(> child#a));
     }
   }
+}
+
+@target {
+  outer { held: auto; }   /* the inner on the attachment that won */
 }

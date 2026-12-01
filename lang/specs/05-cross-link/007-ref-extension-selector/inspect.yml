@@ -28,3 +28,13 @@
         - action: add
           result: missed
           expected: expected .pointer(.marked) but its pointer has .pointing, .to-marked
+- command: cttt inspect target 'outer#marked::flag' --misses
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: expected .pointer but it has no pointer

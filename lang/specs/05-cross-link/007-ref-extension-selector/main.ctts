@@ -18,6 +18,7 @@
   outer {
     pointing-by: hit*;
     to-marked-by: hit*;
+    flag: boolean?;
   }
 
   hit;
@@ -44,4 +45,8 @@
 
   outer.pointer { pointing-by: select(:root > parent); }   /* the source's ref points somewhere */
   outer.pointer(.marked) { to-marked-by: select(:root > parent); }
+}
+
+@target {
+  outer.pointer { flag: true; }   /* the source's ref points somewhere */
 }

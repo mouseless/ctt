@@ -9,3 +9,8 @@ expected:
   line: 20
   severity: error
   message: "no source node type has an attribute 'knwn'; did you mean 'known'?"
+- code: unknown-attribute
+  file: main.ctts
+  line: 26
+  severity: error
+  message: "no source node type has an attribute 'knwn'; did you mean 'known'?"

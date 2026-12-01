@@ -39,9 +39,12 @@ expected:
   target:
     built:
     - tagsBy: [{}]
+      flag: true
     - {}
     - {}
     - {}
     - labelsBy: [{}]
+      flag: true
     - labelsBy: [{}]
+      flag: true
     - {}

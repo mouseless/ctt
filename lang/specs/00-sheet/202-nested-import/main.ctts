@@ -9,3 +9,7 @@
 @map {
   :root { outers: select(parent); }
 }
+
+@target {
+  outer#nested { flag: true; } /* the built outer alone, as the loaded one has no source */
+}

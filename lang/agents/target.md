@@ -33,7 +33,9 @@ Map and target rules, built from the source; `cttt help language` has the rest.
   or a map rule on a single value, being `value-in-map`. `auto` is implied on a
   list's attachments: a node built on each, a value taken as it is. A required
   child node is built on its parent's source; an optional one only by a target
-  rule's `auto`.
+  rule's `auto`. No node is built without a source: a declaration building on
+  none of its nodes is `nothing-built`, and a loaded node holds the only
+  sourceless ones.
 - Target selectors read the source, `#x`, `.x` and `[x]`; `select()` and
   `attr()` read it too. `page:type`, short for `:source-type(type)`, matches a
   page whose source is a type, in a filter too: `::actions(:method)`.

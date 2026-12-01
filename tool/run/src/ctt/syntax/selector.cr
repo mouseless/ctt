@@ -7,6 +7,10 @@ module Ctt::Syntax
       compounds.last.matches?(node) && unmatched(compounds.size - 1, node, from).nil?
     end
 
+    def crosses? : Bool
+      compounds.any?(&.combinator.is_a?(Cross))
+    end
+
     def failure(node : Trees::Node) : Selectors::Miss?
       compounds.last.failure(node).try { |miss| return miss }
 

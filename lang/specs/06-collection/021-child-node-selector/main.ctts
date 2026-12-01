@@ -24,6 +24,9 @@
     both-by: hit*;
     one-by: hit*;
     long-form-by: hit*;
+    both: boolean?;
+    one: boolean?;
+    long-form: boolean?;
   }
 
   hit;
@@ -53,4 +56,10 @@
   outer.children([first="a"][second="b"]) { both-by: select(:root > parent#both); }   /* the source's list */
   outer.children([second="b"]) { one-by: select(:root > parent#both); }
   outer:attr(children[first="a"][second="b"]) { long-form-by: select(:root > parent#both); }
+}
+
+@target {
+  outer.children([first="a"][second="b"]) { both: true; }   /* the source's list */
+  outer.children([second="b"]) { one: true; }
+  outer:attr(children[first="a"][second="b"]) { long-form: true; }
 }

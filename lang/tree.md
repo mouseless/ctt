@@ -246,12 +246,13 @@ its nodes don't hold their parent.
 
 [Map rules](target.md#map-rules) give the target tree attachments from the
 source tree, each attached to its source: a node, a [hash](target.md#hashes)'s
-entry or a [value](target.md#values). Only target rules build, and a node built
-on an attachment is attached to its source.
+entry or a [value](target.md#values). Only target rules build, never without a
+source, and a node built on an attachment is attached to its source.
 
 When the target node is a single item, not a list, it gets its parent's source
-unless a map rule maps it to another; a list stays missing until a map rule
-fills it, so the export leaves it out.
+unless a map rule maps it to another, and isn't built under a loaded node, which
+has none; a list stays missing until a map rule fills it, so the export leaves
+it out.
 
 Target rules select on these sources: their selectors, `#x` included, and
 `attr()` read the source, never the target node.

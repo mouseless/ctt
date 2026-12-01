@@ -12,3 +12,14 @@ expected:
     - id: RequiredOnly
       requiredText: value
       children: []
+  target:
+    outers: []
+    built:
+    - requiredText: value
+      text: value
+      number: 2.5
+      integer: 3
+      boolean: false
+      inners: []
+    - requiredText: value
+      inners: []

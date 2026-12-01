@@ -1,13 +1,13 @@
 expected:
 - code: syntax-error
-  line: 6
+  line: 9
   message: "expected a name right after '#'"
 - code: syntax-error
-  line: 7
+  line: 13
   message: "expected a name right after '.'"
 - code: syntax-error
-  line: 8
+  line: 17
   message: "expected a name right after '::'"
 - code: syntax-error
-  line: 9
+  line: 21
   message: "expected an attribute's name after '::', found '--namespace'"

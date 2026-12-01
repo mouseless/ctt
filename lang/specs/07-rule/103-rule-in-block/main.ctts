@@ -1,5 +1,7 @@
 /* CASE: A rule in a node's block is its own rule. */
 
+/* NOTE: no twin on purpose; one parser resolves nesting for every rule kind. */
+
 @source schema {
   parents: parent*;
 

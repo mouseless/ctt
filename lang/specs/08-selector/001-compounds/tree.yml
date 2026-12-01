@@ -15,3 +15,13 @@ expected:
       children:
       - id: Hit
         grandchild: {}
+  target:
+    built:
+    - inners:
+      - twoCompounds: true
+        twoCompoundsBy: [{}, {}]
+      - {}
+      both: true
+      bothBy: [{}, {}]
+    - inners:
+      - {}

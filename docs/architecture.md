@@ -221,8 +221,13 @@ on the source, though those rules reach the child after its parent.
 One automaton matches every target selector top-down on that walk. A node's
 state holds the selector prefixes matching at it and those open below it, built
 from its parent's by testing only the compound each prefix waits for, so no
-selector reads back up the tree; a selector crossing a ref, `->`, is tested as
-written.
+selector reads back up the tree.
+
+The walk keeps the situation of each built node on its path: its type, its
+source, its automaton state, the renew below which rules are off, and the custom
+attributes it inherits. A built node repeating an ancestor's would build the
+same without end, so its path stops there as a circle; a built node deeper than
+the limit stops the whole target build.
 
 A map step attaches what its `select()` reaches to a target attribute: a node, a
 value or a hash's entry, each an `Attachment` holding its anchor, the source
@@ -236,8 +241,9 @@ bound to its function, an entry, a block, `auto`, `empty` or `none`. A call
 evaluates to nodes, a value, or the error that stopped it, read on each node as
 earlier steps left it, and each form gives a value step its value its own way.
 The run collects the rules' errors as they come, and the checks at its end: each
-rule hit a node, every required attribute has a value, and every value's
-attachment and every `auto` a map rule asked for is filled.
+rule hit a node, every required attribute has a value, every value's attachment
+and every `auto` a map rule asked for is filled, and every building declaration
+on the target built on some node, as the target builds nothing without a source.
 
 For an inspection, the run also records a history: a line per change, with its
 rule, order, value and action. Other runs record nothing.

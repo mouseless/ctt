@@ -18,6 +18,8 @@
   outer {
     to-dotted-by: hit*;
     to-slashed-by: hit*;
+    to-dotted: boolean?;
+    to-slashed: boolean?;
   }
 
   hit;
@@ -55,4 +57,9 @@
 
   outer[pointer#dotted\.name] { to-dotted-by: select(:root > parent); }   /* across the source's ref */
   outer[pointer#`parents/[id]`] { to-slashed-by: select(:root > parent); }
+}
+
+@target {
+  outer[pointer#dotted\.name] { to-dotted: true; }   /* across the source's ref */
+  outer[pointer#`parents/[id]`] { to-slashed: true; }
 }

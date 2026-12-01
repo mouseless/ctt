@@ -6,7 +6,6 @@ expected:
       restored: []
       kept:
         at: given
-      cleared: {}
       spare:
         size: 1
       rows:

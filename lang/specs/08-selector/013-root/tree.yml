@@ -20,3 +20,17 @@ expected:
     boxes:
     - id: new
     bins: []
+  target:
+    note: top
+    label: typed
+    starred: "yes"
+    built:
+    - marked: true
+      stepped: true
+      copied: top
+      listed: true
+    - marked: true
+      stepped: true
+      copied: top
+      listed: true
+    bins: []

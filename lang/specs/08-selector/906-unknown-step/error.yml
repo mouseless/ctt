@@ -1,10 +1,16 @@
 expected:
 - code: unknown-attribute
-  line: 17
+  line: 23
   message: "parent has no attribute 'chlid'; did you mean 'child'?"
 - code: unknown-attribute
-  line: 18
+  line: 24
   message: "no node type has an attribute 'chlid'; did you mean 'child'?"
 - code: unknown-attribute
-  line: 20
+  line: 26
   message: "cttl has no attribute 'parnts'; did you mean 'parents'?"
+- code: unknown-attribute
+  line: 30
+  message: "outer has no attribute 'inerz'; did you mean 'inner'?"
+- code: unknown-attribute
+  line: 31
+  message: "no node type has an attribute 'inerz'; did you mean 'inner'?"

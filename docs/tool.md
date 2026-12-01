@@ -134,6 +134,8 @@ through it, as a private repository needs.
 |                                  |           | holding every word                 |
 | `--dry`                          | `run`     | writes nothing, saying what        |
 |                                  |           | it would write                     |
+| `--max-depth <n>`                | `run`,    | fails a target build deeper than   |
+|                                  | `inspect` | `n` levels, 1000 by default        |
 | `--misses [<selector>]`          | `inspect` | adds what missed to what hit, only |
 |                                  |           | on the selector's nodes if given   |
 | `--id`                           | `inspect` | reads the first selector as a ref  |

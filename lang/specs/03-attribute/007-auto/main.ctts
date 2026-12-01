@@ -3,9 +3,29 @@
 /* NOTE: no map twin on purpose; auto on attachments is 11-target's. */
 
 @import source schema "./source.schema.json";
+@import target schema "./target.schema.json";
 
 @source schema {
   parent {
+    string-required: string;
+    string-optional: string?;
+    string-defaulted: "default";
+    string-optional-defaulted: "default"?;
+    number-required: number;
+    number-optional: number?;
+    number-defaulted: 1;
+    number-optional-defaulted: 1?;
+    integer-required: integer;
+    integer-optional: integer?;
+    boolean-required: boolean;
+    boolean-optional: boolean?;
+    boolean-defaulted: false;
+    boolean-optional-defaulted: false?;
+  }
+}
+
+@target schema {
+  outer {
     string-required: string;
     string-optional: string?;
     string-defaulted: "default";
@@ -104,6 +124,91 @@
   }
 
   parent#auto-empty {
+    string-required: "value";
+    number-required: 2;
+    integer-required: 3;
+    boolean-required: false;
+  }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer#auto-empty {   /* empties what has a default, so auto finds it empty */
+    string-defaulted: none;
+    number-defaulted: none;
+    boolean-defaulted: none;
+  }
+
+  outer#auto-empty {   /* auto on every attribute, empty */
+    string-required: auto;
+    string-optional: auto;
+    string-defaulted: auto;
+    string-optional-defaulted: auto;
+    number-required: auto;
+    number-optional: auto;
+    number-defaulted: auto;
+    number-optional-defaulted: auto;
+    integer-required: auto;
+    integer-optional: auto;
+    boolean-required: auto;
+    boolean-optional: auto;
+    boolean-defaulted: auto;
+    boolean-optional-defaulted: auto;
+    file-defaulted: auto;   /* optional, so only auto gives a file's default */
+  }
+
+  outer#kept {   /* a value on each for auto to keep */
+    string-required: "given";
+    string-optional: "given";
+    string-defaulted: "given";
+    string-optional-defaulted: "given";
+    number-required: 7;
+    number-optional: 7;
+    number-defaulted: 7;
+    number-optional-defaulted: 7;
+    integer-required: 7;
+    integer-optional: 7;
+    boolean-required: true;
+    boolean-optional: true;
+    boolean-defaulted: true;
+    boolean-optional-defaulted: true;
+  }
+
+  outer#kept {   /* auto keeps every value */
+    string-required: auto;
+    string-optional: auto;
+    string-defaulted: auto;
+    string-optional-defaulted: auto;
+    number-required: auto;
+    number-optional: auto;
+    number-defaulted: auto;
+    number-optional-defaulted: auto;
+    integer-required: auto;
+    integer-optional: auto;
+    boolean-required: auto;
+    boolean-optional: auto;
+    boolean-defaulted: auto;
+    boolean-optional-defaulted: auto;
+  }
+
+  outer#auto-empty {   /* none cancels what auto asked of an optional one */
+    string-optional: none;
+    number-optional: none;
+    integer-optional: none;
+    boolean-optional: none;
+  }
+
+  outer#loaded {   /* the required ones, given where no rule gave one */
+    string-required: "value";
+    number-required: 2;
+    integer-required: 3;
+    boolean-required: false;
+  }
+
+  outer#auto-empty {
     string-required: "value";
     number-required: 2;
     integer-required: 3;

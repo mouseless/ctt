@@ -413,8 +413,7 @@ parts its ancestors left pending.
 Today `Transforming::Automaton` keeps the state set as it is, the prefixes
 matching at a node and those still open below it, and interns each distinct set
 to an integer, its `id`; each step tests the compounds its prefixes wait for,
-unmemoized. A selector crossing a ref, `->`, isn't the tree's shape, so it's
-tested as written.
+unmemoized.
 
 ### Memoized subtrees
 

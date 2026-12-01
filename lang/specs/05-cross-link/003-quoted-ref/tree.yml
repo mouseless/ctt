@@ -31,8 +31,11 @@ expected:
     - {}
     - {}
     - toDottedBy: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}]
+      toDotted: true
     - toDottedBy: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}]
+      toDotted: true
     - toSlashedBy: [{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}]
+      toSlashed: true
     - {}
     - {}
     - {}

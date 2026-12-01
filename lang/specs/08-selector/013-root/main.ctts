@@ -19,11 +19,33 @@
   bin { id: string; }
 }
 
+@target schema {
+  note: string?;
+  label: string?;
+  starred: string?;
+  built: outer*;
+  bins: bin*;
+
+  outer {
+    marked: boolean?;
+    stepped: boolean?;
+    copied: string?;
+    listed: boolean?;
+  }
+  bin { id: string; }
+}
+
 @source tree {
   "parents": [
     { "id": "A" },
     { "id": "B" }
   ],
+  "bins": [
+    { "id": "Old" }
+  ]
+}
+
+@target tree {
   "bins": [
     { "id": "Old" }
   ]
@@ -39,4 +61,19 @@
   :root { bins: empty; }             /* its list emptied, Old dropped */
   parent { copied: attr(note of attr(cttl)); }   /* attr() reads it through the parent */
   *::parents > parent { listed: true; }          /* a step from it, its attribute */
+}
+
+@map {
+  cttl { built: select(parent); }   /* the target's root by its node type */
+}
+
+@target {
+  :root { note: "top"; }             /* the root's own attribute */
+  cttl { label: "typed"; }           /* the root by its node type */
+  *:root { starred: "yes"; }         /* * reaches it */
+  * > outer { stepped: true; }       /* and steps from it */
+  :root > outer { marked: true; }    /* the top-level outers */
+  :root { bins: empty; }             /* its list emptied, Old dropped */
+  outer { copied: attr(note of attr(cttl)); }   /* attr() reads the source's root through the outer's source */
+  *::built > outer { listed: true; }            /* a step from it, its attribute */
 }

@@ -11,6 +11,34 @@
           paths: [0]
           rule:
             selectors: ["parent#listed", "child#listed"]
+- command: cttt inspect map 'outer#listed'
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407
+      names:
+      - name: listed-by
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Listed
+          paths: [0]
+          rule:
+            selectors: ["outer#listed", "inner#listed"]
+- command: cttt inspect target 'outer#listed'
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407
+      names:
+      - name: listed
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          paths: [0]
+          rule:
+            selectors: ["outer#listed", "inner#listed"]
 - command: cttt inspect source 'child#listed'
   expected:
   - nodes:
@@ -24,6 +52,34 @@
           paths: [1]
           rule:
             selectors: ["parent#listed", "child#listed"]
+- command: cttt inspect map 'inner#listed'
+  expected:
+  - nodes:
+    - node: x78bf79e78102bfbf/x79fffbce07174a77
+      names:
+      - name: listed-by
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Listed
+          paths: [1]
+          rule:
+            selectors: ["outer#listed", "inner#listed"]
+- command: cttt inspect target 'inner#listed'
+  expected:
+  - nodes:
+    - node: x78bf79e78102bfbf/x79fffbce07174a77
+      names:
+      - name: listed
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          paths: [1]
+          rule:
+            selectors: ["outer#listed", "inner#listed"]
 - command: cttt inspect source 'child#other::listed' --misses
   expected:
   - nodes:
@@ -43,3 +99,41 @@
           paths: [1]
           rule:
             selectors: ["parent#listed", "child#listed"]
+- command: cttt inspect map 'inner#other::listed-by' --misses
+  expected:
+  - nodes:
+    - node: x78bf79e78102bfbf/x5e921935b73d4e9f
+      names:
+      - name: listed-by
+        history:
+        - action: add
+          result: missed
+          expected: expected type to be outer but it is inner
+          paths: [0]
+          rule:
+            selectors: ["outer#listed", "inner#listed"]
+        - action: add
+          result: missed
+          expected: 'expected ID to be #listed but it is #other'
+          paths: [1]
+          rule:
+            selectors: ["outer#listed", "inner#listed"]
+- command: cttt inspect target 'inner#other::listed' --misses
+  expected:
+  - nodes:
+    - node: x78bf79e78102bfbf/x5e921935b73d4e9f
+      names:
+      - name: listed
+        history:
+        - action: edit
+          result: missed
+          expected: expected type to be outer but it is inner
+          paths: [0]
+          rule:
+            selectors: ["outer#listed", "inner#listed"]
+        - action: edit
+          result: missed
+          expected: 'expected ID to be #listed but it is #other'
+          paths: [1]
+          rule:
+            selectors: ["outer#listed", "inner#listed"]

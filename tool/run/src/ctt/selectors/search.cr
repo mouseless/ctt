@@ -77,10 +77,21 @@ module Ctt::Selectors
     end
 
     private def walk(selector : Syntax::Selector, from : Trees::Node) : Array(Trees::Node)
+      index = @index
+      return crossed(index, selector, from) if index && selector.crosses?
+
       found = [] of Trees::Node
       from.each_descendant { |node| found << node if !node.removed? && selector.matches?(node, from) }
 
       found
+    end
+
+    private def crossed(
+      index : Transforming::NodeIndex,
+      selector : Syntax::Selector,
+      from : Trees::Node,
+    ) : Array(Trees::Node)
+      index.candidates([selector]).select { |node| !node.removed? && selector.matches?(node, from) }
     end
   end
 end

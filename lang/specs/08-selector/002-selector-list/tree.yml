@@ -9,3 +9,12 @@ expected:
       - id: Listed
         listed: true
       - id: Other
+  target:
+    built:
+    - listed: true
+      listedBy: [{}, {}]
+      inners: []
+    - inners:
+      - listed: true
+        listedBy: [{}, {}]
+      - {}

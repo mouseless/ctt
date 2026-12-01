@@ -195,4 +195,39 @@ describe "cttt run" do
     actual.code.should eq(0)
     JSON.parse(File.read(cwd / "out" / "source.json")).should eq(JSON.parse(%({"parents": [{"id": "P"}]})))
   end
+
+  it "fails a target build deeper than --max-depth, hinting at a higher one" do
+    cwd = project_with(<<-SHEET)
+      @source schema {
+        parents: parent*;
+        parent { id: string; }
+      }
+
+      @target schema {
+        boxes: box*;
+        box { inner: box?; }
+      }
+
+      @source tree { "parents": [{ "id": "P" }] }
+
+      @map { :root { boxes: select(parent); } }
+
+      @target {
+        box { inner: auto; }
+        box box box { inner: none; }
+      }
+      SHEET
+
+    cli(["--dry"], cwd).code.should eq(0)
+
+    actual = cli(["--dry", "--max-depth", "2"], cwd)
+
+    actual.code.should eq(1)
+    actual.errors.should eq(
+      "main.ctts:16:9: error: the build goes deeper than 2 levels [max-depth-reached]\n" \
+      "16 |   box { inner: auto; }\n" \
+      "   |         ^\n" \
+      "  hint: cttt --max-depth 4\n",
+    )
+  end
 end

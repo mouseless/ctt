@@ -1,22 +1,22 @@
 expected:
 - code: type-mismatch
-  line: 17
+  line: 29
   message: "'name' takes a string, not a hash entry"
 - code: type-mismatch
-  line: 18
-  message: "'aliases' takes a string, not a hash entry"
-- code: type-mismatch
-  line: 19
+  line: 30
   message: "'texts' takes hash entries, not a string"
 - code: type-mismatch
-  line: 20
+  line: 31
   message: "'labels' takes hash entries, not a string"
 - code: type-mismatch
-  line: 21
+  line: 32
   message: "'codes' takes a number, not a string"
 - code: type-mismatch
-  line: 22
-  message: "'children' takes a child, not a hash entry"
-- code: type-mismatch
-  line: 23
+  line: 33
   message: "'pointer' takes a child, not a hash entry"
+- code: type-mismatch
+  line: 37
+  message: "'aliases' takes a string, not a hash entry"
+- code: type-mismatch
+  line: 38
+  message: "'inners' takes an inner, not a hash entry"

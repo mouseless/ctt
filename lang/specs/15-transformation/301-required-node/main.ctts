@@ -12,7 +12,6 @@
   page {
     header: section;
     mapped: section;
-    unfound: section;
   }
 
   section { audited-by: hit*; }
@@ -30,7 +29,6 @@
   :root { pages: select(class#order); }
 
   page { mapped: select(:root class#audit); }     /* another source */
-  page { unfound: select(:root class#missing); }   /* finds nothing: built, with no source */
 
   section#audit { audited-by: select(:root > class#audit); }   /* found by its new source */
 }

@@ -46,7 +46,6 @@ expected:
         core: {}
       inners:
       - id: Child
-        core: {}
       shades:
       - id: Shadow
         outer: Hit
@@ -75,7 +74,6 @@ expected:
       - byId: true
         byAnyType: true
         byIdBy: [{}, {}]
-        core: {}
       - byId: true
         byAnyType: true
         byIdBy: [{}, {}]

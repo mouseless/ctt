@@ -1,14 +1,12 @@
-/* CASE: A loaded node has no source, beside the built ones, its required node built with none. */
+/* CASE: A loaded node has no source, beside the built ones. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
 
 @target schema {
   outer {
-    head: head;   /* required: built on Loaded too */
     walked: inner*;
   }
-  head;
 }
 
 @source tree {

@@ -1,10 +1,22 @@
 /* CASE: A matcher compares the attribute alone, to quoted text. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source {
-  parent[children.id="x"] { flag: true; }    /* as a compound can't say .id="x" */
-  parent[children[id="x"]] { flag: true; }  /* a nested selector compares */
-  parent[id=x] { flag: true; }               /* text is always quoted */
-  parent[id "x"] { flag: true; }             /* a value with no matcher */
+  parent[children.id="x"] { flag: true; }   /* as a compound can't say .id="x" */
+}
+
+@map {
+  outer[children[id="x"]] { inners: select(> child); }   /* a nested selector compares */
+}
+
+@target {
+  outer[id=x] { flag: true; }   /* text is always quoted */
+}
+
+@source {
+  parent[id "x"] { flag: true; }   /* a value with no matcher */
 }

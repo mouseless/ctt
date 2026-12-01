@@ -23,4 +23,7 @@ expected:
     - toFlaggedBy: [{}, {}, {}, {}]
       longFormBy: [{}, {}, {}, {}]
       toMatchingChildBy: [{}, {}, {}, {}]
+      toFlagged: true
+      longForm: true
+      toMatchingChild: true
     - {}

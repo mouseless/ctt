@@ -1,10 +1,13 @@
 /* CASE: `&` stands once in a selector. */
 
-@import source schema "../../source.schema.json";
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
 
-@source {
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@map {
   #shared {
-    & > & { flag: true; }
-    parent& child& { flag: true; }
+    & > & { inners: select(> child); }
+    outer& inner& { inners: select(> child); }
   }
 }

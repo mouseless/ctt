@@ -6,10 +6,10 @@ module Ctt
       def initialize(@reporter : Reporter, @writer : Writer, @workspace : Workspace)
       end
 
-      def run(project : Project) : Int32
+      def run(project : Project, max_depth : Int32) : Int32
         started = Time.instant
         prepared = prepare(project) || return failure
-        result = project.run(prepared)
+        result = project.run(prepared, max_depth: max_depth)
         return failure unless @reporter.report(result.checks.warnings)
 
         written = Time.instant
@@ -34,9 +34,14 @@ module Ctt
         end
       end
 
-      def inspect(project : Project, question : Diagnostics::Question, limit : Int32) : Int32
+      def inspect(
+        project : Project,
+        question : Diagnostics::Question,
+        limit : Int32,
+        max_depth : Int32,
+      ) : Int32
         prepared = prepare(project) || return failure
-        result = project.run(prepared, traced: true)
+        result = project.run(prepared, traced: true, max_depth: max_depth)
         @reporter.timings(project.timings)
         answer = result.inspect(question, limit)
         @reporter.document.try(&.answer(answer))

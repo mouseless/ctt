@@ -8,15 +8,27 @@ module Ctt::Transforming
       @errors : Array(Error),
       @misses : Array(Error),
       @warnings : Array(Diagnostics::Diagnostic),
+      @stopped : Bool = false,
     )
     end
 
     def check : Nil
-      Errors.fail(in_order(@errors + @misses + required), @warnings)
+      return Errors.fail(in_order(@errors), @warnings) if @stopped
+
+      Errors.fail(in_order(@errors + @misses + nothing_built + required), @warnings)
     end
 
     def check_rules : Nil
       Errors.fail(in_order(@errors))
+    end
+
+    private def nothing_built : Array(Error)
+      errors = [] of Error
+      @requests.each_nothing_built do |at, attribute, selectors|
+        errors << Extensions::NothingBuiltError.new(at, attribute, selectors)
+      end
+
+      errors
     end
 
     private def required : Array(Error)
@@ -51,7 +63,7 @@ module Ctt::Transforming
         end
       end
       tree.nodes.each do |node|
-        next if node.removed?
+        next if node.removed? || node.halted?
 
         missing(errors, node.node_type, node) { |key| !node.attribute_value(key).nil? }
       end

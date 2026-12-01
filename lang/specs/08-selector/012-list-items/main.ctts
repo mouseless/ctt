@@ -15,6 +15,17 @@
   }
 }
 
+@target schema {
+  built: outer*;
+  outer { inners: inner*; }
+
+  inner {
+    stepped: boolean?;
+    walked: boolean?;
+    held: boolean?;
+  }
+}
+
 @source tree {
   "parents": [
     { "id": "Parent", "children": [{}, {}] }
@@ -27,4 +38,17 @@
   parent child { walked: true; }
 
   parent::children > * { held: true; }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+  outer { inners: select(> child); }   /* an inner per child, in a list */
+}
+
+@target {
+  outer > inner { stepped: true; }
+
+  outer inner { walked: true; }
+
+  outer::inners > * { held: true; }
 }

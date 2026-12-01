@@ -5,3 +5,9 @@ expected:
     - id: Hit
       flag: true
       stillGiven: true
+  target:
+    built:
+    - flag: true
+      stillGiven: true
+      flagBy: [{}]
+      stillGivenBy: [{}]

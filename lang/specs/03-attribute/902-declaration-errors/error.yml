@@ -1,46 +1,46 @@
 expected:
 - code: unknown-attribute
-  line: 20
+  line: 31
   message: "parent has no attribute 'declard'; did you mean 'declared'?"
 - code: unknown-attribute
-  line: 21
-  message: "child has no attribute 'flag'"
-- code: unknown-attribute
-  line: 22
+  line: 32
   message: "parent has no attribute 'holder'"
 - code: type-mismatch
-  line: 25
-  message: "'flag' takes a boolean, not a string"
-- code: type-mismatch
-  line: 26
-  message: "'integer' takes an integer, not 1.5"
-- code: type-mismatch
-  line: 27
-  message: "'number' takes a number, not a string"
-- code: type-mismatch
-  line: 30
+  line: 33
   message: "'flag' is a boolean and has no empty value"
 - code: type-mismatch
-  line: 31
-  message: "'flag' takes a boolean, not a string"
-- code: type-mismatch
-  line: 32
-  message: "'note' takes a number, not a string"
-- code: type-mismatch
-  line: 33
-  message: "'label' takes a string, not a number"
-- code: type-mismatch
-  line: 33
-  message: "'size' takes a number, not a string"
-- code: unknown-attribute
   line: 34
-  message: "child has no attribute 'declared'"
-- code: type-mismatch
+  message: "'note' takes a number, not a string"
+- code: unknown-attribute
   line: 35
-  message: "'flag' takes a boolean, not null"
+  message: "child has no attribute 'declared'"
 - code: unknown-attribute
   line: 36
   message: "cttl has no attribute 'parnts'; did you mean 'parents'?"
 - code: unknown-attribute
   line: 40
   message: "cttl has no attribute 'outrs'; did you mean 'outers'?"
+- code: unknown-attribute
+  line: 44
+  message: "inner has no attribute 'flag'"
+- code: type-mismatch
+  line: 47
+  message: "'flag' takes a boolean, not a string"
+- code: type-mismatch
+  line: 48
+  message: "'integer' takes an integer, not 1.5"
+- code: type-mismatch
+  line: 49
+  message: "'number' takes a number, not a string"
+- code: type-mismatch
+  line: 52
+  message: "'flag' takes a boolean, not a string"
+- code: type-mismatch
+  line: 53
+  message: "'label' takes a string, not a number"
+- code: type-mismatch
+  line: 53
+  message: "'size' takes a number, not a string"
+- code: type-mismatch
+  line: 54
+  message: "'flag' takes a boolean, not null"

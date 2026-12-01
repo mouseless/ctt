@@ -1,12 +1,13 @@
 /* CASE: `&` puts the parent rule's selector where it stands. */
 
+/* NOTE: no twin on purpose; one parser resolves nesting for every rule kind. */
+
 @source schema {
   parents: parent*;
 
   parent {
     id: string;
     narrowed: boolean?;
-    listed: boolean?;
     under: boolean?;
     child: child?;
     box: box?;
@@ -19,13 +20,33 @@
   child {
     id: string?;
     same: boolean?;
-    boxed: boolean?;
-    stepped: boolean?;
     middle: boolean?;
     under: boolean?;
-    in-block: boolean?;
-    typed: boolean?;
   }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    narrowed: boolean?;
+    listed: boolean?;
+    inner: inner?;
+    box: box?;
+  }
+
+  box {
+    inner: inner?;
+  }
+
+  inner {
+    boxed-by: hit*;
+    typed-by: hit*;
+    stepped: boolean?;
+    in-block: boolean?;
+  }
+
+  hit;
 }
 
 @source tree {
@@ -43,51 +64,15 @@
     }
   }
 
-  child {
-    box & {   /* box child */
-      boxed: true;
-    }
-  }
-
-  parent#plain {
-    & > child {   /* parent#plain > child */
-      stepped: true;
-    }
-  }
-
   box {
     parent & > child {   /* parent box > child */
       middle: true;
     }
   }
 
-  parent#plain {
-    child: {
-      &#marked {   /* in a node's block, & is that node: parent#plain::child > *#marked */
-        in-block: true;
-      }
-    }
-  }
-
-  &#plain {   /* not nested, & is the rule's own node */
-    narrowed: true;
-  }
-
   #shared {
     parent& {   /* parent#shared */
       narrowed: true;
-    }
-  }
-
-  parent > * {
-    child& {   /* parent > child: the type takes the last compound's place */
-      typed: true;
-    }
-  }
-
-  #plain, #shared {
-    parent& {   /* parent#plain, parent#shared: not Shared's child */
-      listed: true;
     }
   }
 
@@ -98,6 +83,54 @@
 
     & #marked {   /* parent #marked: Plain's child, as a space walks down */
       under: true;
+    }
+  }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+  outer { inner: select(> child); box: select(> box); }
+  box { inner: select(> child); }
+
+  inner {
+    box & {   /* box inner */
+      boxed-by: select(:root > parent);
+    }
+  }
+
+  outer > * {
+    inner& {   /* outer > inner: the type takes the last compound's place */
+      typed-by: select(:root > parent);
+    }
+  }
+}
+
+@target {
+  outer.child { inner: auto; }   /* each where its source has one */
+  outer.box { box: auto; }
+  box.child { inner: auto; }
+
+  outer#plain {
+    & > inner {   /* outer#plain > inner */
+      stepped: true;
+    }
+  }
+
+  outer#plain {
+    inner: {
+      &#marked {   /* in a node's block, & is that node: outer#plain::inner > *#marked */
+        in-block: true;
+      }
+    }
+  }
+
+  &#plain {   /* not nested, & is the rule's own node */
+    narrowed: true;
+  }
+
+  #plain, #shared {
+    outer& {   /* outer#plain, outer#shared: not Shared's inner */
+      listed: true;
     }
   }
 }

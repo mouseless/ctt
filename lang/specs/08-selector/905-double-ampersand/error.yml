@@ -1,7 +1,7 @@
 expected:
 - code: double-ampersand
-  line: 7
+  line: 10
   message: "'&' stands once in a selector"
 - code: double-ampersand
-  line: 8
+  line: 11
   message: "'&' stands once in a selector"

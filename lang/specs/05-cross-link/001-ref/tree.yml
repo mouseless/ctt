@@ -18,5 +18,6 @@ expected:
     built:
     - {}
     - toMarkedBy: [{}, {}, {}, {}]
+      flag: true
     - toNamedBy: [{}, {}, {}, {}]
     - {}

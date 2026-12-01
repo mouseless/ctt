@@ -17,12 +17,18 @@
 
 @target schema {
   built: outer*;
-  outer { inner: inner; }   /* required, so built by itself on its parent's source */
+  outer {
+    inner: inner;   /* required, so built by itself on its parent's source */
+    spare: inner?;  /* optional, and no rule builds it */
+  }
 
   inner {
     path-by: hit*;
     direct-by: hit*;
     named-by: hit*;
+    path: string?;
+    direct: string?;
+    named: string?;
   }
 
   hit;
@@ -58,4 +64,18 @@
   outer#edited inner { path-by: select(:root > parent#edited); }
   outer#edited > inner { direct-by: select(:root > parent#edited); }
   outer#edited::inner > inner { named-by: select(:root > parent#edited); }
+}
+
+@target {
+  outer#edited inner {
+    path: "edited";
+  }
+
+  outer#edited > inner { direct: "edited"; }   /* `>` says the same */
+
+  outer#edited::inner > inner { named: "edited"; }   /* and so does naming its attribute */
+
+  outer#childless::spare > inner !optional {   /* a node without one has nothing to edit */
+    path: "never";
+  }
 }

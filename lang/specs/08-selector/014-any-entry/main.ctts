@@ -1,5 +1,7 @@
 /* CASE: `> *` from a node reaches its entries, as `> #key` does. */
 
+/* NOTE: no twin on purpose; a target hash's entries are 11-target/103's. */
+
 @source schema {
   parents: parent*;
 

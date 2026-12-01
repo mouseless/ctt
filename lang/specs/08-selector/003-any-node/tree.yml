@@ -29,3 +29,17 @@ expected:
       level: 2
       crossed: 1
     star: true
+  target:
+    outers: []
+    built:
+    - inners:
+      - {}
+      note: ""
+      held: {}
+      level: low
+      flag: true
+    shelves:
+    - note: []
+      held:
+        size: 1
+      level: 2

@@ -21,5 +21,9 @@ expected:
   line: 32
   message: "'->' crosses a ref, a relation or the parent; 'child' is a child node"
 - code: nothing-to-cross
-  line: 36
+  line: 40
   message: "'->' crosses a ref, a relation or the parent; 'children' is a list of child nodes"
+- code: nothing-to-cross
+  line: 44
+  severity: warning
+  message: "'->' crosses a ref, a relation or the parent; 'child' is a child node on parent"

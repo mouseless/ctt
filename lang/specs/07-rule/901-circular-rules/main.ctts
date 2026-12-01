@@ -1,0 +1,42 @@
+/* CASE: Target rules building without end fail, once per circle. */
+
+@source schema {
+  parents: parent*;
+  parent { id: string; }
+}
+
+@target schema {
+  boxes: box*;
+  panels: panel*;
+  shelves: shelf*;
+  crates: crate*;
+  box { inner: box?; }
+  panel { table: table?; }
+  table { panel: panel?; }
+  shelf { inner: shelf?; }
+  crate { inner: crate; }   /* required, so built by itself in every crate */
+}
+
+@source tree {
+  "parents": [
+    { "id": "Only" }
+  ]
+}
+
+@map {
+  :root {
+    boxes: select(parent);
+    panels: select(parent);
+    shelves: select(parent);
+    crates: select(parent);
+  }
+}
+
+@target {
+  box { inner: auto; }                 /* a box in every box */
+  panel { table: auto; }               /* a table in every panel, */
+  table { panel: auto; }               /* a panel in every table */
+  shelf { inner: auto; }
+  shelf shelf shelf { inner: none; }   /* ended three deep, so no error */
+  box#missing { inner: none; }         /* hits no node, still reported */
+}

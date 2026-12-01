@@ -21,3 +21,7 @@
     inners: select(> child);
   }
 }
+
+@target {
+  outer.knwn { flag: true; }   /* a mark of the outer's source */
+}

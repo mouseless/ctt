@@ -1,5 +1,7 @@
 /* CASE: `::x` steps to what `x` holds, `::x(...)` to the items passing. */
 
+/* NOTE: no twin on purpose; a step on the target is 11-target/202's, and ::x(...) on attachments 203's. */
+
 @source schema {
   parents: parent*;
 

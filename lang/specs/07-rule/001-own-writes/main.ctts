@@ -1,5 +1,7 @@
 /* CASE: A rule tests every node before writing to any. */
 
+/* NOTE: no twin on purpose; a target rule building the type it selects is 07-rule/901's error. */
+
 @source schema {
   boxes: box*;
 

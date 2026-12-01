@@ -1,32 +1,34 @@
-- command: cttt inspect source 'child#left'
+- command: cttt inspect map 'inner#left'
   expected:
   - nodes:
-    - node: First/Left
+    - node: x6fd9ad7b9c4f1407/xb43125a3172dc234
       names:
-      - name: path
+      - name: found-by
         history:
         - standing: true
-          action: edit
+          action: add
           result: applied
-          value: listed
+          attachment:
+            node: First
           rule:
-            selectors: ["parent#first child#left", "parent#first child#right", "parent#second child#left", "parent#second child#right"]
-- command: cttt inspect source 'leaf'
+            selectors: ["outer#first inner#left", "outer#first inner#right", "outer#second inner#left", "outer#second inner#right"]
+- command: cttt inspect map 'core'
   expected:
   - nodes:
-    - node: Second/Right/x206e47506bc74df9
+    - node: x78bf79e78102bfbf/x79fffbce07174a77/xeaeeb0714b030922
       names:
-      - name: path
+      - name: found-by
         history:
         - standing: true
-          action: edit
+          action: add
           result: applied
-          value: deep
+          attachment:
+            node: First
           rule:
-            selectors: ["parent#second child leaf"]
-- command: cttt inspect source 'main.ctts:31:3' --misses
+            selectors: ["outer#second inner core"]
+- command: cttt inspect map 'main.ctts:53:3' --misses
   error:
     file: main.ctts
-    line: 31
+    line: 53
     column: 3
     message: no rule starts here; its block holds only nested rules

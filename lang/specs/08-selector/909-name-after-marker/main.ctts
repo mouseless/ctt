@@ -1,10 +1,22 @@
 /* CASE: A marker takes its name right after it, never a space or `--x`. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source {
   parent# x { flag: true; }
-  parent. x { flag: true; }
-  parent:: x { flag: true; }
+}
+
+@map {
+  outer. x { inners: select(> child); }
+}
+
+@target {
+  outer:: x { flag: true; }
+}
+
+@source {
   parent::--namespace { content: "x"; }   /* a custom attribute: inspect only */
 }

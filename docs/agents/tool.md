@@ -19,7 +19,8 @@ cttt help [<topic>] [--search <words>]
 - `<entry>`: a sheet, or a folder holding `main.ctts`; the current folder by
   default. A command word is always the command: `./run` for a folder `run`.
 - `--mode production` turns warnings into errors; `--lib <dir>` adds a search
-  path; `cttt --help` lists every option.
+  path; `--max-depth <n>` fails a target build deeper than `n` levels, 1000 by
+  default; `cttt --help` lists every option.
 
 Under an agent, cttt prints one YAML document on stdout; `--format json` prints
 it as JSON.

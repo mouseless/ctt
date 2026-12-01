@@ -1,5 +1,7 @@
 /* CASE: A declaration names its type's attribute, with a fitting value. */
 
+/* NOTE: no twin on purpose; one checker reads a declaration for every rule kind. */
+
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
 
@@ -16,26 +18,38 @@
   child { note: number?; }
 }
 
+@target schema {
+  outer {
+    integer: integer?;
+    number: number?;
+    label: "a";
+    size: 1?;
+  }
+}
+
 @source {
   parent { declard: "value"; }
-  child { flag: true; }
   parent { holder: { note: "x"; } }   /* a block on no attribute: that alone */
-
-  parent {
-    flag: "yes";
-    integer: 1.5;
-    number: "2";
-  }
-
   parent { flag: empty; }
-  * { flag: "yes"; }   /* checked on every node type with a flag */
-  * { note: "x"; }     /* node takes it, child doesn't */
-  parent { label: 5; size: "big"; }   /* each default declared a type */
+  * { note: "x"; }                    /* node takes it, child doesn't */
   parent, child { declared: "x"; }    /* each type a list names */
-  parent { flag: null; }              /* JSON's null, not a value */
   :root { parnts: "x"; }              /* the root too */
 }
 
 @map {
   :root { outrs: select(parent); }   /* the target's root too */
+}
+
+@target {
+  inner { flag: true; }
+
+  outer {
+    flag: "yes";
+    integer: 1.5;
+    number: "2";
+  }
+
+  * { flag: "yes"; }                 /* checked on every node type with a flag */
+  outer { label: 5; size: "big"; }   /* each default declared a type */
+  outer { flag: null; }              /* JSON's null, not a value */
 }

@@ -16,3 +16,5 @@ expected:
     - inners: []
       toMarkedBy: [{}, {}]
       listToMarkedBy: [{}, {}]
+      toMarked: true
+      listToMarked: true

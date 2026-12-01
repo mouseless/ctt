@@ -26,3 +26,7 @@
 
   #order { flg-by: select(:root > parent); }   /* no node #order hits has flg-by */
 }
+
+@target {
+  #order { flg: true; }   /* no node #order hits has flg */
+}

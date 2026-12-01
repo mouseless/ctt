@@ -2,23 +2,27 @@ main.ctts:13:5: error: held 'Order/xa0d529' is missing 'path', but the schema re
 13 |     path: string;
    |     ^
   hint: cttt inspect source 'Order/xa0d529::path' --id --misses
+main.ctts:23:5: error: outer 'Loaded' is missing 'path', but the schema requires it [required-missing]
+23 |     path: string;
+   |     ^
+  hint: cttt inspect target 'outer::path' --misses
 main.ctts:23:5: error: outer 'Order' is missing 'path', but the schema requires it [required-missing]
 23 |     path: string;
    |     ^
   hint: cttt inspect target 'Order::path' --id --misses
-main.ctts:38:3: error: 'parent#missing' hits no node [no-hit]
-38 |   parent#missing { held: auto; }
+main.ctts:44:3: error: 'parent#missing' hits no node [no-hit]
+44 |   parent#missing { held: auto; }
    |   ^
-  hint: cttt inspect source main.ctts:38:3 --misses
-main.ctts:39:11: error: cttl is missing 'note', but this rule requires it [required-missing]
-39 |   :root { note: auto; }
+  hint: cttt inspect source main.ctts:44:3 --misses
+main.ctts:45:11: error: cttl is missing 'note', but this rule requires it [required-missing]
+45 |   :root { note: auto; }
    |           ^
   hint: cttt inspect source ':root::note' --misses
-main.ctts:44:3: error: 'outer#missing' hits no node [no-hit]
-44 |   outer#missing { inners: select(> held); }
+main.ctts:50:3: error: 'outer#missing' hits no node [no-hit]
+50 |   outer#missing { inners: select(> held); }
    |   ^
-  hint: cttt inspect map main.ctts:44:3 --misses
-main.ctts:48:3: error: 'outer#missing' hits no node [no-hit]
-48 |   outer#missing { path: "x"; }
+  hint: cttt inspect map main.ctts:50:3 --misses
+main.ctts:54:3: error: 'outer#missing' hits no node [no-hit]
+54 |   outer#missing { path: "x"; }
    |   ^
-  hint: cttt inspect target main.ctts:48:3 --misses
+  hint: cttt inspect target main.ctts:54:3 --misses

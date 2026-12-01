@@ -9,4 +9,5 @@ expected:
     outers:
     - id: Nested
       inners: []
-    - inners: []
+    - flag: true
+      inners: []

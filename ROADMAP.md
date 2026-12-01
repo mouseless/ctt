@@ -12,22 +12,45 @@ steers what comes after.
 This week's items are in [PLAN.md](PLAN.md), not here; every eval run adds its
 agent's spec gaps to the one in progress.
 
-## ctt: Roadmap Check
+## ctt: Defaults
 
-The pages in [lang/](lang/README.md) and the docs, read against
-[ROADMAP.md](ROADMAP.md), the milestone's last step: everything they describe
-that isn't built has an item there, and a missing one is proposed. The check was
-made before, and details slipped past it since, e.g. a target heading's path
-past 80 columns in [inspect.md](docs/inspect.md#the-map), which no item held.
+`!default` on a declaration, editing only if still empty
+([declaration.md](lang/declaration.md)).
 
-- each page's "Not built yet" warning, [unbuilt.md](lang/agents/unbuilt.md) and
-  `99-not-supported`: every part named there is in an item
-- past the warnings, page by page, section by section: a rule or a sample no
-  case checks and no item names, the docs in `docs/` included
-- what this milestone's items settled or left as "to settle": nothing still open
-  in [PLAN.md](PLAN.md) leaves with its item
-- findings are proposed first, one by one, then written as items or as lines in
-  the item they belong to
+- the parser already reads it (`TokenNonterminals#read_suffix`) and raises "not
+  supported"; the run skips a value, a mark or a child node that's already
+  there, in the places `auto` does, the history showing `unchanged`
+- settle "still empty" first: missing only, as `auto` reads it, so a tree's `""`
+  stays (the lean), or `""`, `0` and `[]` too
+- a misplaced `!default` on an at-rule or a rule points at the rule's start
+  (`14-layer/906-order-syntax-errors`), while every other error points at its
+  token: point it at the `!default` then
+- `!default` on a custom attribute waits for custom attributes, from ctt: Calls
+  in [PLAN.md](PLAN.md)
+
+## ctt: Declared Errors
+
+`@error "message";` in a rule's block ([rule.md](lang/rule.md#error)): every
+node the rule matches fails the build with the message, code `declared-error`,
+once every rule of its pass has run; for baked's build-time checks, such as a
+GET action with a body.
+
+## ctt: Locations in JSON
+
+A value's error inside a schema or tree file points at its line and column, and
+one inside a tree written in place at its `{` ([errors.md](lang/errors.md));
+invalid JSON points at where it breaks, in a file or in place.
+
+## ctt: Unions and Enums
+
+Unions of types (`size: number | "auto";`,
+[attribute.md](lang/attribute.md#values)) and enums written as CSS writes
+keywords, `severity: enum(low, high);`, a rule giving the value bare,
+`severity: high;`, checked against the list, so a typo still fails; a schema
+file's `anyOf` and `enum`. `"low" | "high"` is no enum, the TypeScript way.
+Every enum error a sheet holds is found by `cttt check`, as the rules compile
+(stage 4), never at run: a name outside the list, a quoted `"high"`, `empty`,
+an `enum()` naming one twice; its cases are error cases a check run reports.
 
 ## ctt: Selectors
 
@@ -181,7 +204,8 @@ two runs too. Open:
 - API values that aren't source nodes, the coverage check's former G11: an
   action's parameters hold entries no method parameter backs (LocateViaId's
   target id, `throwNotFound`, a locatable `child` renamed `childId`), built by
-  target rules as nodes with no source
+  source rules as source child nodes, which map rules then map, as the target
+  never builds without a source
 
 ## ctt: Families
 

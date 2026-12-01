@@ -3,9 +3,22 @@
 /* NOTE: no map twin on purpose; value attachments are 11-target's. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
+    required-text: string;
+    text: string?;
+    number: number?;
+    integer: integer?;
+    boolean: boolean?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
     required-text: string;
     text: string?;
     number: number?;
@@ -31,6 +44,24 @@
   }
 
   parent#required-only {
+    required-text: "value";
+  }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer#all-given {
+    required-text: "value";
+    text: "value";
+    number: 2.5;
+    integer: 3;
+    boolean: false;
+  }
+
+  outer#required-only {
     required-text: "value";
   }
 }

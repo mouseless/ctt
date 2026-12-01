@@ -48,3 +48,13 @@
     flg-by: select(:root > parent);
   }
 }
+
+@target {
+  #shared {             /* the outer on Shared, not the inner, which has no flag */
+    flag: true;
+  }
+
+  #shared !optional {   /* fits no node, but may */
+    flg: true;
+  }
+}

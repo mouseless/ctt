@@ -58,8 +58,7 @@ nodes' rules, such as `!global max`, runs once they're done.
 > The run matches every map and target selector top-down, through one
 > automaton: entering a node, it steps its parent's state by the node's own
 > facts, read from its source, and reaches the rules that apply
-> ([speed](../docs/speed.md#top-down-matching)). A selector crossing a ref,
-> `->`, is tested as written.
+> ([speed](../docs/speed.md#top-down-matching)).
 
 `:root` is attached to the source tree's root, so a target with no map rules is
 built on it alone: every single child node takes it, lists stay missing, and
@@ -112,7 +111,48 @@ The same build, step by step:
     query-page  Order      configure  title: plural(attr(id))
 ```
 
+### Circular rules
+
+Rules that build without end fail. A node standing where an ancestor stood, its
+type, its source and its rules the same, would build the same below it: the run
+reports [`circular-rules`](errors.md#circular-rules), builds nothing more on
+that path, and goes on with the rest.
+
+```css
+@target {
+  box { inner: auto; }   /* a box in every box, without end */
+}
+```
+
+A rule ending the build deeper down sets each level apart, so nothing fails:
+
+```css
+@target {
+  box { inner: auto; }
+  box box box { inner: none; }   /* three deep, then no more */
+}
+```
+
+### Depth limit
+
+A circle the check can't see still ends: a build going deeper than a limit
+fails, [`max-depth-reached`](errors.md#max-depth-reached), and the target's
+build stops there. The limit, 1000 levels by default, sits far above any real
+tree, and the command line raises or lowers it, here on the sheet above:
+
+```text
+$ cttt --max-depth 2
+
+main.ctts:2:9: error: the build goes deeper than 2 levels [max-depth-reached]
+  hint: cttt --max-depth 4
+```
+
 ## Child nodes
+
+The target never builds a node without a source: a list's item stands on a map
+rule's attachment, a single child node on its own or its parent's, and a
+declaration building on none of the nodes it hits is
+[`nothing-built`](errors.md#nothing-built). Only a loaded node has no source.
 
 A node's attributes are built as its [schema](schema.md) says:
 
@@ -120,11 +160,11 @@ A node's attributes are built as its [schema](schema.md) says:
 | ------------------------------ | ----------------------------------------- |
 | a primitive                    | never: target rules configure it          |
 | a required, concrete node type | by itself, its source the parent's unless |
-|                                | mapped                                    |
+|                                | mapped; never without one                 |
 | a required `node`              | as the node type a target rule gives, on  |
 |                                | the parent's                              |
 | an optional node type          | only when a target rule gives it: `auto`, |
-|                                | `{ ... }`                                 |
+|                                | `{ ... }`, on a source                    |
 | an optional `node`             | only when a target rule gives it a node   |
 |                                | type, or `auto`                           |
 | a list                         | missing, map rules adding its items       |
@@ -163,7 +203,7 @@ never given an attachment: a map rule on it is a
 Built by itself, its source the parent's unless a map rule maps another, as if
 `select(:scope)` filled it ([Tree](tree.md#target-tree)); the README's `table`
 takes its query page's source, `Order`. A map rule finding nothing leaves it
-built, with no source.
+unbuilt, [`required-missing`](errors.md#required-missing) at the end.
 
 ```css
 @target schema {
@@ -296,9 +336,11 @@ holding that ID, one built without stands beside it, and a loaded node no rule
 builds again keeps no source.
 
 Map rules give its attributes attachments where its schema allows, each child
-built on one attached to its own source; a single child node no map rule fills
-has no source either, and a `select()` on it searches from the source's root, as
-if it started with `:root`.
+built on one attached to its own source. A single child node no map rule fills
+has no source to take, so it isn't built: a target rule giving it is
+[`nothing-built`](errors.md#nothing-built), and a required one
+[`required-missing`](errors.md#required-missing). A `select()` on the loaded
+node searches from the source's root, as if it started with `:root`.
 
 Target rules hit it too, but a selector testing the source, `#x`, `.x` or `[x]`,
 never matches it:

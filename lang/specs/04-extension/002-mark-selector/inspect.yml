@@ -19,3 +19,38 @@
         - action: add
           result: missed
           expected: expected .marked but it has .other, .another
+- command: cttt inspect target 'outer::flag' --misses
+  expected:
+  - nodes:
+    - node: xe0f66902b75e60ed
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: expected .late but it has .marked, .given
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+    - node: xc60598995444a2cf
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: false
+        - action: edit
+          result: missed
+          expected: expected .marked but it has .late
+    - node: x7e66fa4cb5b5e9fe
+      names:
+      - name: flag
+        history:
+        - action: edit
+          result: missed
+          expected: expected .late but it has .other, .another
+        - action: edit
+          result: missed
+          expected: expected .marked but it has .other, .another

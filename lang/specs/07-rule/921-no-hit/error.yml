@@ -1,35 +1,60 @@
 expected:
 - code: no-hit
   file: main.ctts
-  line: 35
+  line: 47
   message: "'parent#hit child' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 40
+  line: 52
   message: "'parent#missing' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 46
+  line: 58
   severity: warning
   message: "'parent#hti' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 50
+  line: 62
   message: "'parent#x, parent#y' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 54
+  line: 66
   message: "'parent:root' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 60
+  line: 75
+  message: "'outer#hit inner' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 80
   message: "'outer#missing' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 61
+  line: 81
   severity: warning
   message: "'outer#hti' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 65
+  line: 82
+  message: "'outer#x, outer#y' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 89
+  message: "'outer#hit inner' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 94
   message: "'outer#missing' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 100
+  severity: warning
+  message: "'outer#hti' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 104
+  message: "'outer#x, outer#y' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 108
+  message: "'outer:root' hits no node"

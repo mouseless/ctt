@@ -1,5 +1,7 @@
 /* CASE: A compound is never empty, ends at `::x`, which `->` needs. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @import source schema "../../source.schema.json";
 
 @source {

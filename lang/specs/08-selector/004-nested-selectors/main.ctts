@@ -1,5 +1,7 @@
 /* CASE: A nested selector's miss says what failed, at any depth. */
 
+/* NOTE: no twin on purpose; a matcher runs the same code on a source node and on a target node's source. */
+
 @source schema {
   parents: parent*;
 

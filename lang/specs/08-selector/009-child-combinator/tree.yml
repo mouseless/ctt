@@ -21,3 +21,30 @@ expected:
             retried: true
     boxes:
     - topmost: true
+  target:
+    outers:
+    - inner:
+        stepped: true
+        walked: true
+        steppedBy: [{}, {}, {}]
+        walkedBy: [{}, {}, {}]
+    - box:
+        inner:
+          walked: true
+          retried: true
+          relative: true
+          walkedBy: [{}, {}, {}]
+          retriedBy: [{}, {}, {}]
+          relativeBy: [{}, {}, {}]
+    - box:
+        box:
+          inside: true
+          insideBy: [{}, {}, {}]
+          inner:
+            walked: true
+            retried: true
+            walkedBy: [{}, {}, {}]
+            retriedBy: [{}, {}, {}]
+    boxes:
+    - topmost: true
+      topmostBy: [{}, {}, {}]

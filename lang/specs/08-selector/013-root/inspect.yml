@@ -9,6 +9,17 @@
           action: edit
           result: applied
           value: top
+- command: cttt inspect target ':root::note'
+  expected:
+  - nodes:
+    - node: ""
+      names:
+      - name: note
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: top
 - command: cttt inspect source '[note]'
   expected:
   - nodes:

@@ -1,13 +1,19 @@
 expected:
 - code: source-type-on-source
-  line: 10
+  line: 13
   message: "write the type as a type selector, 'parent', not ':parent'"
 - code: source-type-on-source
-  line: 11
+  line: 14
   message: "write the type as a type selector, 'parent', not ':parent'"
 - code: source-type-on-source
-  line: 12
+  line: 15
   message: "write the type as a type selector, 'child', not ':child'"
 - code: source-type-on-source
-  line: 13
+  line: 16
   message: "write the type as a type selector, 'parent', not ':source-type(parent)'"
+- code: source-only-selector
+  line: 20
+  message: "'->' reads the source only; it can't select a target node"
+- code: source-only-selector
+  line: 24
+  message: "'->' reads the source only; it can't select a target node"

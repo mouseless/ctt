@@ -1,21 +1,24 @@
 /* CASE: A type goes before `&` where the parent names none. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
-@source {
+@target {
   #shared {
-    &parent { flag: true; }   /* node& is node#shared */
+    &outer { flag: true; }   /* outer& is outer#shared */
   }
 
-  parent {
-    parent& { flag: true; }   /* nodenode */
+  outer {
+    outer& { flag: true; }   /* outerouter */
   }
 
-  #shared, parent {
-    parent& { flag: true; }   /* node#shared, but nodenode */
+  #shared, outer {
+    outer& { flag: true; }   /* outer#shared, but outerouter */
   }
 
-  parent {
-    cttl& { flag: true; }     /* the root's type too */
+  outer {
+    cttl& { flag: true; }    /* the root's type too */
   }
 }

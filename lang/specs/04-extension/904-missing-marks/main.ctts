@@ -1,5 +1,7 @@
 /* CASE: A mark still missing at the end fails, if required. */
 
+/* NOTE: no twin on purpose; a target holds no mark. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {

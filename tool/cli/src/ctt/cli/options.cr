@@ -16,17 +16,19 @@ module Ctt
       COLOR_ALWAYS = "always"
       COLOR_NEVER  = "never"
 
-      OPTION_DRY     = "--dry"
-      OPTION_MISSES  = "--misses"
-      OPTION_ID      = "--id"
-      OPTION_LIMIT   = "--limit"
-      OPTION_SEARCH  = "--search"
-      SCOPED_OPTIONS = {
-        OPTION_DRY    => COMMAND_RUN,
-        OPTION_MISSES => COMMAND_INSPECT,
-        OPTION_ID     => COMMAND_INSPECT,
-        OPTION_LIMIT  => COMMAND_INSPECT,
-        OPTION_SEARCH => COMMAND_HELP,
+      OPTION_DRY       = "--dry"
+      OPTION_MAX_DEPTH = "--max-depth"
+      OPTION_MISSES    = "--misses"
+      OPTION_ID        = "--id"
+      OPTION_LIMIT     = "--limit"
+      OPTION_SEARCH    = "--search"
+      SCOPED_OPTIONS   = {
+        OPTION_DRY       => [COMMAND_RUN],
+        OPTION_MAX_DEPTH => [COMMAND_RUN, COMMAND_INSPECT],
+        OPTION_MISSES    => [COMMAND_INSPECT],
+        OPTION_ID        => [COMMAND_INSPECT],
+        OPTION_LIMIT     => [COMMAND_INSPECT],
+        OPTION_SEARCH    => [COMMAND_HELP],
       }
 
       ENV_GUEST = "CTT_GUEST"
@@ -44,6 +46,7 @@ module Ctt
       getter libs = [] of String
       getter search : String?
       getter limit = Output::Explainer::LIMIT
+      getter max_depth = Transforming::Program::DEFAULT_MAX_DEPTH
       getter? misses = false
       getter misses_selector : String?
       getter? id = false
@@ -101,6 +104,13 @@ module Ctt
           options.on(OPTION_DRY, Usage.described("Run in full but write nothing; say what would be written")) do
             scoped(OPTION_DRY) { @dry = true }
           end
+          options.on(
+            "#{OPTION_MAX_DEPTH} N",
+            Usage.described(
+              "Fail a target build deeper than N levels; for inspect too " \
+              "(default: #{Transforming::Program::DEFAULT_MAX_DEPTH})",
+            ),
+          ) { |levels| scoped(OPTION_MAX_DEPTH) { @max_depth = max_depth(levels) } }
 
           inspect_options(options)
           options.separator("\n#{COMMAND_HELP}:")
@@ -183,6 +193,12 @@ module Ctt
         count.to_i?.try { |lines| return lines if lines > 0 }
 
         raise LimitError.new(count)
+      end
+
+      private def max_depth(levels : String) : Int32
+        levels.to_i?.try { |depth| return depth if depth > 0 }
+
+        raise MaxDepthError.new(levels)
       end
 
       private def scoped(option : String, &) : Nil

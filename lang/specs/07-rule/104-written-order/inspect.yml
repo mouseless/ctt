@@ -1,11 +1,24 @@
-- command: cttt inspect source 'main.ctts:13:3'
+- command: cttt inspect map 'main.ctts:35:3'
   expected:
   - nodes:
-    - node: Before
+    - node: x6fd9ad7b9c4f1407
       names:
-      - name: flag
+      - name: held
         history:
         - standing: true
-          action: edit
+          action: add
           result: applied
-          value: false
+          attachment:
+            node: Before/B
+- command: cttt inspect map 'outer#after::held'
+  expected:
+  - nodes:
+    - node: x78bf79e78102bfbf
+      names:
+      - name: held
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: After/A

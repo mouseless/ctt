@@ -1,6 +1,9 @@
-/* CASE: A source node takes no `:source-type()`, in `select()` too. */
+/* CASE: A selector for the other tree fails, in `select()` too. */
+
+/* NOTE: no twin on purpose; on a target, :source-type() matches, in 11-target/201. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent { picked: ref(child)*; }
@@ -11,4 +14,12 @@
   #a:parent { flag: true; }               /* after another selector */
   parent { picked: select(> :child); }    /* in select() */
   parent:source-type(parent) { flag: true; }   /* the long form */
+}
+
+@map {
+  inner::outer -> outer { inners: select(> child); }   /* -> reads the source only */
+}
+
+@target {
+  inner::outer -> outer { flag: true; }   /* an outer for an inner below it: never */
 }

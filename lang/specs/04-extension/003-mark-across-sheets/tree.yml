@@ -13,4 +13,5 @@ expected:
     built:
     - inners: []
       givenHereBy: [{}, {}]
+      flag: true
     - inners: []

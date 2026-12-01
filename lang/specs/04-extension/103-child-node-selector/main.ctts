@@ -23,6 +23,9 @@
     with-child-by: hit*;
     child-selected-by: hit*;
     long-form-by: hit*;
+    with-child: boolean?;
+    child-selected: boolean?;
+    long-form: boolean?;
   }
 
   hit;
@@ -52,4 +55,10 @@
   outer.child { with-child-by: select(:root > parent); }   /* the source's child node */
   outer.child([path="match"]) { child-selected-by: select(:root > parent); }
   outer:attr(child[path="match"]) { long-form-by: select(:root > parent); }
+}
+
+@target {
+  outer.child { with-child: true; }   /* the source's child node */
+  outer.child([path="match"]) { child-selected: true; }
+  outer:attr(child[path="match"]) { long-form: true; }
 }

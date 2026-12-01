@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["built"],
+  "properties": {
+    "built": { "type": "array", "items": { "$ref": "#/$defs/Outer" }, "default": [] }
+  },
+  "$defs": {
+    "Outer": {
+      "type": "object",
+      "properties": {
+        "fileDefaulted": { "type": "string", "default": "file" }
+      }
+    }
+  }
+}

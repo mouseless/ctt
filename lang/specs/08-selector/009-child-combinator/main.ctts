@@ -25,6 +25,38 @@
   }
 }
 
+@target schema {
+  outers: outer*;
+  boxes: box*;
+
+  outer {
+    inner: inner?;
+    box: box?;
+  }
+
+  box {
+    topmost: boolean?;
+    inside: boolean?;
+    topmost-by: hit*;
+    inside-by: hit*;
+    box: box?;
+    inner: inner?;
+  }
+
+  inner {
+    stepped: boolean?;
+    walked: boolean?;
+    retried: boolean?;
+    relative: boolean?;
+    stepped-by: hit*;
+    walked-by: hit*;
+    retried-by: hit*;
+    relative-by: hit*;
+  }
+
+  hit;
+}
+
 @source tree {
   "parents": [
     { "id": "Direct", "child": {} },
@@ -49,6 +81,47 @@
 
   parent {
     > box > child {   /* parent > box > child */
+      relative: true;
+    }
+  }
+}
+
+@map {
+  :root {
+    outers: select(parent);
+    boxes: select(:root > box);
+  }
+
+  outer { inner: select(> child); box: select(> box); }
+  box { inner: select(> child); box: select(> box); }
+
+  outer > inner { stepped-by: select(:root > parent); }      /* the target's own path */
+  outer inner { walked-by: select(:root > parent); }
+  outer > box inner { retried-by: select(:root > parent); }
+  > box { topmost-by: select(:root > parent); }
+  box box { inside-by: select(:root > parent); }
+
+  outer {
+    > box > inner {
+      relative-by: select(:root > parent);
+    }
+  }
+}
+
+@target {
+  outer.child { inner: auto; }   /* each where its source has one */
+  outer.box { box: auto; }
+  box.child { inner: auto; }
+  box.box { box: auto; }
+
+  outer > inner { stepped: true; }      /* the target's own path */
+  outer inner { walked: true; }
+  outer > box inner { retried: true; }
+  > box { topmost: true; }
+  box box { inside: true; }
+
+  outer {
+    > box > inner {
       relative: true;
     }
   }

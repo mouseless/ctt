@@ -23,6 +23,9 @@
     to-flagged-by: hit*;
     long-form-by: hit*;
     to-matching-child-by: hit*;
+    to-flagged: boolean?;
+    long-form: boolean?;
+    to-matching-child: boolean?;
   }
 
   hit;
@@ -53,4 +56,10 @@
   outer[pointer[flag]] { to-flagged-by: select(:root > parent); }   /* across the source's ref */
   outer:attr(pointer :attr(flag)) { long-form-by: select(:root > parent); }
   outer[pointer.child([path="match"])] { to-matching-child-by: select(:root > parent); }
+}
+
+@target {
+  outer[pointer[flag]] { to-flagged: true; }   /* across the source's ref */
+  outer:attr(pointer :attr(flag)) { long-form: true; }
+  outer[pointer.child([path="match"])] { to-matching-child: true; }
 }

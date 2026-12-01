@@ -1,6 +1,9 @@
 /* CASE: A hash takes entries; other attributes take none. */
 
+/* NOTE: no twin on purpose; one checker reads an entry for a source rule and a target rule. */
+
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
@@ -13,12 +16,24 @@
   }
 }
 
+@target schema {
+  outer {
+    name: string?;
+    aliases: string*;
+    texts: string#;
+    codes: number#;
+  }
+}
+
 @source {
   parent { name: "a" "b"; }
-  parent { aliases: "a" "b"; }
   parent { texts: "a"; }
   parent { labels: "a"; }
   parent { codes: "a" "b"; }   /* the value's type checked as any */
-  parent { children: "a" "b"; }
   parent { pointer: "a" "b"; }
+}
+
+@target {
+  outer { aliases: "a" "b"; }
+  outer { inners: "a" "b"; }
 }

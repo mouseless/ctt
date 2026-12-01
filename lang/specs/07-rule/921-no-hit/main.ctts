@@ -17,7 +17,19 @@
 
 @target schema {
   built: outer*;
-  outer { label: string?; hits: hit*; }
+
+  outer {
+    flag: boolean?;
+    label: string?;
+    inner: inner?;
+    hits: hit*;
+  }
+
+  inner {
+    path: string?;
+    hits: hit*;
+  }
+
   hit;
 }
 
@@ -57,10 +69,41 @@
 @map {
   :root { built: select(parent); }
 
+  outer#hit {
+    hits: select(:root > parent);
+
+    inner {                      /* Hit's has none */
+      hits: select(:root > parent);
+    }
+  }
+
   outer#missing { hits: select(:root > parent); }          /* no outer on a missing parent */
   outer#hit, outer#hti { hits: select(:root > parent); }   /* hti misspells hit */
+  outer#x, outer#y { hits: select(:root > parent); }       /* one error, at the rule */
 }
 
 @target {
-  outer#missing { label: "missing"; }   /* nor on the target */
+  outer#hit {
+    flag: true;
+
+    inner {                      /* Hit's has none */
+      path: "never";
+    }
+  }
+
+  outer#missing {                /* nor on the target */
+    flag: true;
+    label: "missing";
+    inner: auto;
+  }
+
+  outer#hit, outer#hti {   /* hti misspells hit */
+    label: "hit";
+  }
+
+  outer#x, outer#y {   /* one error, at the rule */
+    label: "x";
+  }
+
+  outer:root { flag: true; }   /* an outer that is the root: none, checked as an outer */
 }

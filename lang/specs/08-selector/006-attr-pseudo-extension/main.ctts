@@ -1,5 +1,7 @@
 /* CASE: `:attr(...)` is the long form of brackets and `.x`. */
 
+/* NOTE: no twin on purpose; a matcher runs the same code on a source node and on a target node's source. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {

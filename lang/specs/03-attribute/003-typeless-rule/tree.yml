@@ -13,5 +13,6 @@ expected:
     built:
     - inners: []
       flagBy: [{}, {}]
+      flag: true
     - inners:
       - {}

@@ -40,3 +40,8 @@
     inners: select(:root > parent);
   }
 }
+
+@target {
+  outer.marked { flag: true; }   /* the mark of the outer's source */
+  outer.late { flag: false; }    /* given by a source rule before the target is built */
+}
