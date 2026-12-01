@@ -1,15 +1,24 @@
 /* CASE: A `;` with nothing before it is an empty declaration. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @source schema {
   parents: parent*;
 
   parent {
     id: string;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
     flag: boolean?;
-    child: child?;
+    inner: inner?;
   }
 
-  child {
+  inner {
     path: string?;
   }
 }
@@ -20,9 +29,13 @@
   ]
 }
 
-@source {
-  parent {
-    child: {
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer {
+    inner: {
       path: "orders";
     };            /* after a '}' */
     flag: true;;   /* after a ';' */

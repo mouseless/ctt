@@ -1,4 +1,4 @@
-/* CASE: A node built with a key renews the loaded one. */
+/* CASE: A keyed node renews the loaded one, its entry readable. */
 
 @source schema {
   parents: parent*;
@@ -15,6 +15,7 @@
   row {
     id: string;
     note: string?;
+    text: string?;
   }
 }
 
@@ -32,4 +33,8 @@
 
 @map {
   :root { rows: select(parent::texts); }   /* a row per entry, keyed by it */
+}
+
+@target {
+  row { text: content(); }   /* the entry's value, on the renewed row and the new one */
 }

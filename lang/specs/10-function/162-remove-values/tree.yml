@@ -7,6 +7,11 @@ expected:
       children: []
     - id: Entries
       aliases: [y]
+      codes: [x, y]
       texts:
         k: x
       children: []
+  target:
+    built:
+    - aliases: [c]
+    - mapped: [y]

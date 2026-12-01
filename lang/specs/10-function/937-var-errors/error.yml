@@ -1,10 +1,13 @@
 expected:
 - code: unknown-name
-  line: 10
+  line: 15
   message: "unknown custom attribute '--nothing'"
 - code: type-mismatch
-  line: 11
+  line: 16
   message: "'--owner' takes values, not a parent"
 - code: type-mismatch
-  line: 12
+  line: 17
   message: "'--kids' takes values, not a child"
+- code: unknown-name
+  line: 21
+  message: "unknown custom attribute '--nothing'"

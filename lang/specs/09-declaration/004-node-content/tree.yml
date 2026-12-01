@@ -15,3 +15,13 @@ expected:
       note: both
       texts:
         a: "1"
+  target:
+    built:
+    - box:
+        content: inside
+      boxes:
+      - content: again
+      - content: both
+      note: both
+      texts:
+        a: "1"

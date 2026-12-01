@@ -1,12 +1,17 @@
 /* CASE: A call giving a hash key must give one; the tree shows it lacks it. */
 
+/* NOTE: no twin on purpose; this function runs the same code in a source rule and a target rule. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
-  parent {
-    label: string?;
-    texts: string#;
-  }
+  parent { label: string?; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer { texts: string#; }
 }
 
 @source tree {
@@ -15,6 +20,10 @@
   ]
 }
 
-@source {
-  parent { texts: attr(label) "x"; }
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { texts: attr(label) "x"; }
 }

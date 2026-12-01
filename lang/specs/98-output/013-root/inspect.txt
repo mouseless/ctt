@@ -1,9 +1,16 @@
 $ cttt inspect source ':root'
 cttl
 + note
-    M~B+0000 ~~~ "top" - :root -> main.ctts:17:3
+    M~B+0000 ~~~ "top" - :root -> main.ctts:24:3
 
 $ cttt inspect map ':root'
 cttl
  L.. cttl
-  (no rules hit; --misses shows why)
++ outers
+    M±B+0000 +++ "Order" parent - :root -> main.ctts:28:3
+
+$ cttt inspect target ':root'
+cttl
+ L.. cttl
++ note
+    M~B+0000 ~~~ "top" - :root -> main.ctts:32:3

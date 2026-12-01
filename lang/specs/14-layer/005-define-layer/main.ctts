@@ -1,5 +1,7 @@
 /* CASE: `@layer` adds a tier by its index; redefining replaces it. */
 
+/* NOTE: no twin on purpose; the layers are one matrix for every rule kind. */
+
 @require "../../layers";
 
 @import source schema "../../source.schema.json";

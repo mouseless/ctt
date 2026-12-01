@@ -1,6 +1,6 @@
 expected:
 - code: missing-index-entry
   file: main.ctts
-  line: 12
+  line: 14
   severity: warning
   message: "no tier 'late', so 'early' goes last"

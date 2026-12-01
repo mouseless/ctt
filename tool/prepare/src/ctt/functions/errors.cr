@@ -24,11 +24,11 @@ module Ctt::Functions
     end
   end
 
-  sheet_error KeysOfHashError < CallFailedError, given : String,
-    message: "'keys()' takes a hash, not #{given}"
-
   sheet_error KeyOfError < CallFailedError, given : String,
     message: "'key()' takes a hash entry or a node, not #{given}"
+
+  sheet_error KeysOfError < CallFailedError, given : String,
+    message: "'keys()' takes a hash or nodes, not #{given}"
 
   sheet_error OfValueError < CallFailedError, given : String,
     message: "'attr()' takes a node after 'of', not #{given}"

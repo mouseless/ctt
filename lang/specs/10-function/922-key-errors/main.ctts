@@ -1,13 +1,23 @@
 /* CASE: `key()` of neither an entry nor a node fails. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent { note: string?; }
+}
+
+@target schema {
+  outer { note: string?; }
 }
 
 @source {
   parent { note: key("a"); }          /* a text: no key */
   parent { note: key(attr(flag)); }   /* a value a call gives: none either */
   parent { note: key(none); }         /* none, named as written */
+}
+
+@target {
+  outer { note: key("a"); }          /* a text: no key */
+  outer { note: key(none); }         /* none, named as written */
 }

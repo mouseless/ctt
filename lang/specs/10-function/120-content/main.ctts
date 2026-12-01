@@ -1,4 +1,7 @@
-/* CASE: `content()` reads the rule's place. */
+/* CASE: `content()` reads the rule's pseudo-node. */
+
+/* NOTE: no twin on purpose; on a target, content() and value() read an attachment's source,
+   in 11-target's 102 and 103. */
 
 @import source schema "../../source.schema.json";
 
@@ -25,5 +28,5 @@
 @source {
   parent::copy { content: content(); }         /* its own content: unchanged */
   parent::texts > * { content: content(); }    /* each entry as it is */
-  parent::pointers { content: content(); }     /* a ref place: unchanged */
+  parent::pointers { content: content(); }     /* a ref pseudo-node: unchanged */
 }

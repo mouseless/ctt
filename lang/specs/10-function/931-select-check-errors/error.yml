@@ -1,25 +1,25 @@
 expected:
 - code: type-mismatch
-  line: 22
-  message: "'note' takes a string, not a child"
-- code: type-mismatch
-  line: 23
-  message: "'pointers' takes a child, not a string"
-- code: fill-outside-map
   line: 24
-  message: "'children' builds its children; select() gives existing ones"
+  message: "'note' takes a string, not a child"
 - code: type-mismatch
   line: 25
-  message: "'note' takes a string, not a child"
-- code: type-mismatch
+  message: "'pointers' takes a child, not a string"
+- code: fill-outside-map
   line: 26
-  message: "'notes' takes a string, not a child"
+  message: "'children' builds its children; select() gives existing ones"
 - code: type-mismatch
   line: 27
-  message: "'texts' takes hash entries, not a list"
+  message: "'note' takes a string, not a child"
 - code: type-mismatch
   line: 28
-  message: "'pointers' takes a child, not a string"
+  message: "'notes' takes a string, not a child"
 - code: type-mismatch
   line: 29
+  message: "'texts' takes hash entries, not a list"
+- code: type-mismatch
+  line: 30
+  message: "'pointers' takes a child, not a string"
+- code: type-mismatch
+  line: 31
   message: "'pointers' takes a child, not a string"

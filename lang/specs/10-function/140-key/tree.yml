@@ -7,3 +7,6 @@ expected:
       idCopy: Parent
       swapped:
         a: a
+  target:
+    built:
+    - idCopy: Parent

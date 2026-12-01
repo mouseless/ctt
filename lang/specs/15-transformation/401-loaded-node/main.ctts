@@ -1,4 +1,6 @@
-/* CASE: A loaded node has no source, beside the built ones. */
+/* CASE: A loaded node has no source, beside built ones. */
+
+@require "../../layers";
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
@@ -6,6 +8,8 @@
 @target schema {
   outer {
     walked: inner*;
+    label: string?;
+    step: string?;
   }
 }
 
@@ -44,4 +48,13 @@
   outer#loaded !optional {               /* misses: #x reads the source's ID */
     inners: select(:root > parent);
   }
+}
+
+@target {
+  outer { flag: true; }                         /* the loaded outer and the built one */
+  outer#loaded !optional { flag: false; }       /* never: #x reads a source, which Loaded lacks */
+  outer { label: attr(id, "no source"); }       /* Built's ID; the fallback on Loaded */
+
+  outer !derived { step: "derived"; }           /* a later tier, on Loaded too */
+  outer !global max { step: "global"; }         /* runs last of all */
 }

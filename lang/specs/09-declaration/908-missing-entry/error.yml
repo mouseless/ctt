@@ -1,10 +1,19 @@
 expected:
 - code: no-hit
-  line: 24
+  line: 35
   message: "'parent::texts > #greting' hits no node"
 - code: type-mismatch
-  line: 25
+  line: 36
   message: "'texts' takes hash entries, not a string"
 - code: type-mismatch
-  line: 26
+  line: 37
+  message: "'texts' takes hash entries, not a string"
+- code: no-hit
+  line: 50
+  message: "'outer::texts > #greting' hits no node"
+- code: type-mismatch
+  line: 51
+  message: "'texts' takes hash entries, not a string"
+- code: type-mismatch
+  line: 52
   message: "'texts' takes hash entries, not a string"

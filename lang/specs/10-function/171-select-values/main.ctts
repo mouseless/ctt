@@ -1,5 +1,7 @@
 /* CASE: `select()` gives `::x` values, entries, or child nodes by ID. */
 
+/* NOTE: no twin on purpose but for codes; a target rule's found values and entries are 11-target's 102 and 103. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
@@ -22,6 +24,12 @@
     code: string?;
     boss: ref(parent)?;
   }
+}
+
+@target schema {
+  built: outer*;
+
+  outer { codes: string*; }
 }
 
 @source tree {
@@ -52,4 +60,12 @@
   parent { by-id: select(> #a); }                 /* a child node, by its ID */
   parent { held: select(::children); }            /* ::x holding nodes gives them */
   child { boss: select(::parent); }               /* its parent, a shadow attribute */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { codes: select(> child::code); }   /* found values to a list no map rule attached */
 }

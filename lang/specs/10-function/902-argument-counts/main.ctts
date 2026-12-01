@@ -1,6 +1,7 @@
-/* CASE: A call with too many or wrong arguments, literals too, fails. */
+/* CASE: A call with too many or wrong arguments fails. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
@@ -8,6 +9,13 @@
     texts: string#;
     codes: string*;
     pointer: ref(child)?;
+  }
+}
+
+@target schema {
+  outer {
+    name: string?;
+    codes: string*;
   }
 }
 
@@ -21,4 +29,13 @@
   parent { name: first(attr(codes), null); }   /* null is JSON's, never in a call */
   parent { name: first(attr(codes), child); }  /* a node type, not text */
   parent { name: attr(name, child); }
+}
+
+@target {
+  outer { codes: keys(attr(texts), attr(texts)); }
+  outer { codes: keys("x"); }          /* a literal too */
+  outer { name: first(attr(codes), word); }   /* a bare word, not text */
+  outer { name: first(attr(codes), null); }   /* null is JSON's, never in a call */
+  outer { name: first(attr(codes), inner); }  /* a node type, not text */
+  outer { name: attr(name, inner); }
 }

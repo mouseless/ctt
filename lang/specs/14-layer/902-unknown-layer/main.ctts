@@ -1,14 +1,23 @@
 /* CASE: An order naming an unknown, doubled or misplaced layer fails. */
 
+/* NOTE: no twin on purpose; one compiler sorts every rule kind's orders. */
+
 @require "../../layers";
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source {
   parent !derive { flag: true; }
-  parent !main derived { flag: true; }
-  parent !override infra { flag: true; }
   parent !override derived { flag: true; }
-  parent !global max { flag: true !+5; }       /* a shift inside a global order */
-  parent !global max { flag: true !derived; }  /* a tier too */
+}
+
+@map {
+  outer !main derived { inners: select(> child); }
+  outer !global max { inners: select(> child) !+5; }   /* a shift inside a global order */
+}
+
+@target {
+  outer !override infra { flag: true; }
+  outer !global max { flag: true !derived; }  /* a tier too */
 }

@@ -1,4 +1,7 @@
 expected:
 - code: type-mismatch
-  line: 21
+  line: 30
+  message: "'nums' takes a number, not a string"
+- code: type-mismatch
+  line: 44
   message: "'nums' takes a number, not a string"

@@ -15,6 +15,20 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    inner: inner?;
+  }
+
+  inner {
+    appended: string*;
+    removed: string*;
+    emptied: string*;
+  }
+}
+
 @source tree {
   "parents": [
     { "id": "Parent" }
@@ -24,6 +38,23 @@
 @source {
   parent {
     child: {
+      appended: "kept";
+      appended: append("added");
+      removed: "kept", "dropped";
+      removed: remove("dropped");
+      emptied: "dropped";
+      emptied: empty;
+    }
+  }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer {
+    inner: {
       appended: "kept";
       appended: append("added");
       removed: "kept", "dropped";

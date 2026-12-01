@@ -39,6 +39,7 @@ module Ctt::Transforming
       source_steps = compiled(@source)
       order_warnings = Layers::OrderWarnings.new(source_steps, @source.selectors).warnings
       target_steps = compiled(@target)
+      order_warnings += Layers::OrderWarnings.new(target_steps, @target.selectors, custom_only: true).warnings
       warnings = @bundle.warnings + @layers.warnings + @source.selectors.warnings + order_warnings +
                  @target.selectors.warnings
 
@@ -120,7 +121,11 @@ module Ctt::Transforming
 
     private def compile_declaration(declared : Declared) : Nil
       rule, declaration = declared.rule, declared.declaration
-      return custom_step(declared) if declaration.property.naming.custom?
+      if declaration.property.naming.custom?
+        raise Rules::ValueInMapError.literal(declaration.value.position, declaration.value.to_s) if @kind.map?
+
+        return custom_step(declared)
+      end
 
       return map_step(declared) if @kind.map?
 

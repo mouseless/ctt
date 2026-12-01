@@ -1,5 +1,7 @@
 /* CASE: `attr()` of an unknown attribute or a wrong type fails. */
 
+/* NOTE: no twin on purpose; a target rule's reads fail in 11-target's 921 and 922, a map rule's in 911 and 912. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
@@ -27,7 +29,8 @@
   child { copy: attr(parent, "fb"); }   /* its parent is there, so no fallback */
   parent { rank: attr(name); }
   parent { copy: attr(texts); }
-  parent { codes: keys(attr(texts)); }
+  parent { codes: keys(attr(texts)); }      /* keys are strings */
+  parent { codes: keys(attr(children)); }   /* IDs too */
   parent { copy: attr(name, 1); }
   parent { children: attr(nmae) child; }   /* a child node's key too */
   parent { copy: attr(pointed); }           /* a ref gives its node */

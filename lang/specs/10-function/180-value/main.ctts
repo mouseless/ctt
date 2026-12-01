@@ -1,5 +1,8 @@
 /* CASE: `value()` gives a hash entry's value or the node itself. */
 
+/* NOTE: no twin on purpose; on a target, content() and value() read an attachment's source,
+   in 11-target's 102 and 103. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {

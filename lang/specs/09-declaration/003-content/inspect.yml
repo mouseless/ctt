@@ -1,25 +1,25 @@
-- command: "cttt inspect source 'parent::texts > #f'"
+- command: "cttt inspect source 'parent::texts > #taken'"
   expected:
   - nodes:
     - node: Parent
       names:
-      - name: "texts > #f"
+      - name: "texts > #taken"
         history:
         - standing: true
           action: edit
           result: applied
-          value: t
+          value: moved
           rule:
-            selectors: ["parent::texts > #k"]
+            selectors: ["parent::texts > #moved"]
         - standing: false
           action: init
           result: applied
-          value: u
+          value: old
 - command: "cttt inspect source 'parent::texts > *'"
   expected:
   - nodes:
     - node: Parent
       names:
-      - name: "texts > #n"
-      - name: "texts > #e"
-      - name: "texts > #f"
+      - name: "texts > #given"
+      - name: "texts > #renamed-new"
+      - name: "texts > #taken"

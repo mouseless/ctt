@@ -1,4 +1,4 @@
-/* CASE: `target-id` names a target node's ID attribute, key form too. */
+/* CASE: `target-id` names a target node's ID attribute, keys included. */
 
 @config {
   target-id: "name";   /* the sheet required below overrides it */
@@ -46,4 +46,12 @@
   "outers": [
     { "routeCode": "Merged", "name": "Second" }
   ]
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent, beside the loaded one */
+}
+
+@target {
+  :root { outers: "built" { name: "Built"; } }   /* its key lands in routeCode */
 }

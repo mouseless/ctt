@@ -4,7 +4,9 @@ module Ctt::Functions
       call.args.each do |argument|
         Functions.check(argument, checking)
         given = argument.given(checking) || next
-        raise KeysOfHashError.new(argument.position, given.shown) unless given.values && given.shape.hash?
+        next if given.reaches_nodes? || given.values && given.shape.hash?
+
+        raise KeysOfError.new(argument.position, given.shown)
       end
     end
 

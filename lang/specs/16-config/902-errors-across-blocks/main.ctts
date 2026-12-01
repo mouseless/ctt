@@ -1,11 +1,14 @@
 /* CASE: Settings and rule errors are reported together. */
 
+/* NOTE: no twin on purpose; one run reports a setting's error beside any rule kind's. */
+
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @config {
   order: "main";
 }
 
-@source {
-  parent { flg: true; }
+@target {
+  outer { flg: true; }
 }

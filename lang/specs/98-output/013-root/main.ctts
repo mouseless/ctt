@@ -7,6 +7,13 @@
   parent { id: string; }
 }
 
+@target schema {
+  note: string?;
+  outers: outer*;
+
+  outer;
+}
+
 @source tree {
   "parents": [
     { "id": "Order" }
@@ -14,5 +21,13 @@
 }
 
 @source {
+  :root { note: "top"; }
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+}
+
+@target {
   :root { note: "top"; }
 }

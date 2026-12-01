@@ -1,5 +1,8 @@
 /* CASE: An order between reader and writer says which runs first. */
 
+/* NOTE: no twin on purpose; a map or target rule reads the source once every source rule has run,
+   so no later write reaches it. */
+
 @require "../../layers";
 
 @source schema {

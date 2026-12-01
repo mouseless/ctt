@@ -40,7 +40,9 @@ module Ctt::Functions
               end
       return Result.new(value) if value && !value.raw.nil?
 
-      Result.new(JSON::Any.new(node.id.text)) if node_type.id?(name)
+      return nil unless node_type.id?(name)
+
+      node.id.text.presence.try { |text| Result.new(JSON::Any.new(text)) }
     end
   end
 end

@@ -9,3 +9,12 @@ expected:
         b: "2"
       values: ["1", "2"]
       copy: Base
+  target:
+    outers:
+    - label: Base
+      aliases: []
+      texts:
+        a: "1"
+        b: "2"
+      values: ["1", "2"]
+      copy: Base

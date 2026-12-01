@@ -1,17 +1,26 @@
 /* CASE: An order's syntax errors are reported together. */
 
-@import source schema "../../source.schema.json";
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
 
-@source !default {
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source {
   parent { flag: true !; }
-  parent { flag: true !+5 main; }
-  parent { flag: true !main base !derived; }
   parent { flag: true !derived !default; }
-  parent !default { flag: true; }
-  parent { flag: true !global derived; }
   parent { flag: true !global +5; }
-  parent { flag: true !derived override infra; }
-  parent !derived !optional { flag:true; }
   parent { flag: true !optional; }
-  parent { flag: true !+10,; }   /* a comma ends it */
+}
+
+@map !default {
+  outer { inners: select(> child) !+5 main; }
+  outer !default { inners: select(> child); }
+  outer { inners: select(> child) !derived override infra; }
+  outer { inners: select(> child) !+10,; }   /* a comma ends it */
+}
+
+@target {
+  outer { flag: true !main base !derived; }
+  outer { flag: true !global derived; }
+  outer !derived !optional { flag:true; }
 }

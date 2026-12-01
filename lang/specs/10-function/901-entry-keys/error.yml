@@ -1,4 +1,4 @@
 expected:
 - code: call-failed
-  line: 19
+  line: 28
   message: "'attr(label)' gives no key on parent 'Plain', which has no 'label'"

@@ -6,3 +6,7 @@ expected:
       step: 12
       inner: 1
       children: []
+  target:
+    built:
+    - step: 12
+      inner: 1

@@ -12,7 +12,13 @@ expected:
       - id: Kept
       walked:
       - {}
+      flag: true
+      label: no source
+      step: global
     - inners:
       - {}
       walked:
       - {}
+      flag: true
+      label: Built
+      step: global

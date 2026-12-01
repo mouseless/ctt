@@ -52,13 +52,24 @@ module Ctt::Rules
       state : Transforming::RunState,
     ) : Nil
       gone = value.args.flat_map { |argument| attachments(argument, context, state) || [] of Trees::Attachment }.to_set
+      gone_values = gone.compact_map(&.value).to_set
       held = node.attachments(attribute.key) || [] of Trees::Attachment
-      taken = held.select { |attachment| gone.includes?(attachment) }
+      taken = held.select { |attachment| gone?(attachment, gone, gone_values) }
       node.attach(attribute.key, held - taken, replace: true)
       dropped = node.items(attribute.key).select { |item| item.attachment.try { |on| taken.includes?(on) } }
       state.tree.remove(dropped)
       taken.each { |attachment| state.history.record(node, self, Transforming::Action::Remove, attached: attachment, mapped: true) }
       fill(node, attribute, state) if attribute.holds_values?
+    end
+
+    private def gone?(
+      attachment : Trees::Attachment,
+      gone : Set(Trees::Attachment),
+      gone_values : Set(JSON::Any),
+    ) : Bool
+      return true if gone.includes?(attachment)
+
+      attachment.value.try { |held| gone_values.includes?(held) } || false
     end
 
     private def attachments(

@@ -5,3 +5,7 @@ expected:
     - id: Plain
       marked: true
       note: seen
+  target:
+    built:
+    - panel:
+        note: seen

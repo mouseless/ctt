@@ -90,6 +90,13 @@ A node has a given ID or a generated one:
   └ given: the tree or a rule gives it
 ```
 
+The root has neither: its ID and its ref ID are empty, so a read of its ID gives
+none.
+
+```css
+:root { title: attr(id, "untitled"); }   /* "untitled": the root has no ID */
+```
+
 ### Given ID
 
 Where a node's type declares ID, the tree or the rule building the node gives

@@ -21,9 +21,40 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 22
+            line: 33
             column: 3
             order: M±B+0000
+            selectors: ["#cancel"]
+            reason: null
+    hint: null
+- command: cttt inspect target '#cancel' --misses
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: "#cancel"
+    id: false
+    misses: true
+    nodes:
+    - node: x6fd9ad7b9c4f1407/xb43125a3172dc234
+      type: inner
+      attachment:
+        node: Order/Cancel
+      names:
+      - name: flag
+        has: false
+        declared: false
+        rules: 1
+        history:
+        - standing: false
+          action: add
+          result: missed
+          expected: "flag is on outer, not inner"
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 42
+            column: 3
+            order: M~B+0000
             selectors: ["#cancel"]
             reason: null
     hint: null

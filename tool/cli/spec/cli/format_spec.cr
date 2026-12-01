@@ -7,7 +7,7 @@ describe "cttt --format" do
     actual = cli(["--format", "json"], cwd)
 
     actual.code.should eq(0)
-    expected = %({"files": [".ctt/source.json"], "dry": false, "diagnostics": [], "answers": []})
+    expected = %({"files": [".ctt/source.json", ".ctt/target.json"], "dry": false, "diagnostics": [], "answers": []})
     JSON.parse(actual.output).should eq(JSON.parse(expected))
     actual.errors.should eq("")
     File.exists?(cwd / ".ctt" / "source.json").should be_true
@@ -19,7 +19,7 @@ describe "cttt --format" do
     actual = cli(["--format", "yaml", "--dry"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("files: [\".ctt/source.json\"]\ndry: true\ndiagnostics: []\nanswers: []\n")
+    actual.output.should eq("files: [\".ctt/source.json\", \".ctt/target.json\"]\ndry: true\ndiagnostics: []\nanswers: []\n")
   end
 
   {
@@ -89,6 +89,8 @@ describe "cttt --format" do
     codes.should eq([
       "call-failed", "type-mismatch", "call-failed", "unquoted-text", "type-mismatch", "type-mismatch", "type-mismatch",
       "call-failed", "type-mismatch", "call-failed", "call-failed",
+      "call-failed", "type-mismatch", "call-failed", "unquoted-text", "fill-outside-map", "type-mismatch",
+      "fill-outside-map", "call-failed", "type-mismatch", "call-failed", "call-failed",
     ])
   end
 end

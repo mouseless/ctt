@@ -7,7 +7,7 @@ describe "cttt arguments" do
     actual = cli([".", "run"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("wrote .ctt/source.json\n")
+    actual.output.should eq("wrote .ctt/source.json\nwrote .ctt/target.json\n")
   end
 
   it "reads main.ctts in a folder given by name" do
@@ -16,7 +16,7 @@ describe "cttt arguments" do
     actual = cli(["001-export-tree", "inspect", "source", "parent"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true - parent -> 001-export-tree/main.ctts:16:3\n")
+    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true - parent -> 001-export-tree/main.ctts:17:3\n")
   end
 
   it "reads a command's name as the command, even when a folder has it" do
@@ -27,7 +27,7 @@ describe "cttt arguments" do
     command = cli(["run"], cwd)
     folder = cli(["./run"], cwd)
 
-    command.output.should eq("wrote .ctt/source.json\n")
+    command.output.should eq("wrote .ctt/source.json\nwrote .ctt/target.json\n")
     folder.errors.should start_with("run/main.ctts:1:1: error:")
   end
 

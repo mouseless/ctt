@@ -3,9 +3,14 @@ module Ctt::Functions
     node_type : Schemas::NodeType?,
     selectors : Selectors::SelectorChecker,
     place : Syntax::ContentPlace? = nil,
-    read_tree : Trees::TreeName? = nil do
+    read_tree : Trees::TreeName? = nil,
+    written : Schemas::Schema? = nil do
     def schema : Schemas::Schema
       selectors.schema
+    end
+
+    def written_schema : Schemas::Schema
+      written || schema
     end
 
     def custom_attributes : Attributes::CustomAttributes

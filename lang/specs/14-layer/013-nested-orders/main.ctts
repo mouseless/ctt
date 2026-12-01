@@ -1,4 +1,4 @@
-/* CASE: Orders differ within a rule, and nesting takes the parent's. */
+/* CASE: Orders differ within a rule; nesting takes the parent's. */
 
 @source schema {
   parents: parent*;
@@ -10,6 +10,19 @@
   }
 
   child {
+    path: string?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    first: string?;
+    inner: inner?;
+  }
+
+  inner {
     path: string?;
   }
 }
@@ -77,6 +90,66 @@
   }
 
   parent#deeper::child > * {
+    path: "plain" !+10;
+  }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer#within {
+    first: "higher" !+10;   /* wins, though written first */
+    first: "lower";
+  }
+
+  outer#nested !+20 {
+    & {                     /* +20, its parent's */
+      first: "nested";
+    }
+  }
+
+  outer#nested {
+    first: "plain" !+10;
+  }
+
+  outer#block !+20 {
+    inner: {                /* +20, its rule's */
+      path: "block";
+    }
+  }
+
+  outer#block::inner > * {
+    path: "plain" !+10;
+  }
+
+  outer#own {
+    inner: !+20 {           /* its own */
+      path: "own";
+    }
+  }
+
+  outer#own::inner > * {
+    path: "plain" !+10;
+  }
+
+  outer#inside {
+    inner: {
+      path: "higher" !+10;   /* wins, though written first */
+      path: "lower";
+    }
+  }
+
+  outer#deeper {
+    inner: !+20 {
+      & {                   /* +20, its block's */
+        path: "nested";
+      }
+    }
+  }
+
+  outer#deeper::inner > * {
     path: "plain" !+10;
   }
 }

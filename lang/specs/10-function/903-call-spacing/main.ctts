@@ -1,6 +1,9 @@
 /* CASE: A call's `(` comes right after its name, its arguments comma-separated. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
@@ -10,8 +13,18 @@
   }
 }
 
+@target schema {
+  outer { copy: string?; }
+}
+
 @source {
   parent { copy: attr (id); }
-  parent { target: first(select (child)); }
-  parent { copy: attr(id "x"); }   /* no comma between arguments */
+}
+
+@map {
+  outer { inners: select (> child); }
+}
+
+@target {
+  outer { copy: attr(id "x"); }   /* no comma between arguments */
 }

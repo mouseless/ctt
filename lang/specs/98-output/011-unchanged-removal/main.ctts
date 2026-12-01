@@ -11,6 +11,14 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    dangerous: boolean?;
+  }
+}
+
 @source tree {
   "parents": [
     { "id": "Cancel" }
@@ -23,4 +31,16 @@
 
   /* a cancelled node can be reopened */
   parent#cancel { dangerous: none; }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  /* the flag is an override, so it runs after the removal */
+  outer#cancel !override { dangerous: true; }
+
+  /* a cancelled node can be reopened */
+  outer#cancel { dangerous: none; }
 }

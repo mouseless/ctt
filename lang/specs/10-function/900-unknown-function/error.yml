@@ -1,7 +1,7 @@
 expected:
 - code: unknown-name
-  line: 10
+  line: 13
   message: "unknown function 'remov'; did you mean 'remove'?"
 - code: unknown-name
-  line: 11
+  line: 17
   message: "unknown function 'add'"

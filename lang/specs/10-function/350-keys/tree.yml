@@ -3,8 +3,13 @@ expected:
   source:
     parents:
     - id: P
-      children: []
+      children:
+      - id: Second
+      - id: First
       texts:
         b: "2"
         a: "1"
-      names: [b, a]
+  target:
+    built:
+    - names: [b, a]
+      ids: [Second, First]

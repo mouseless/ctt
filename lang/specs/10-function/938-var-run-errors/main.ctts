@@ -1,12 +1,25 @@
 /* CASE: A rule's custom attribute not suiting its attribute fails running. */
 
+/* NOTE: no twin on purpose; this function runs the same code in a source rule and a target rule. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
   child {
     label: string?;
-    whole: integer?;
     texts: string#;
+    ints: integer#;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer { inners: inner*; }
+
+  inner {
+    label: string?;
+    whole: integer?;
     ints: integer#;
   }
 }
@@ -20,11 +33,20 @@
 @source {
   parent { --n: 5; }               /* a number */
   child { label: var(--n); }       /* into a string, on A */
-  parent { --half: 2.5; }
-  child { whole: var(--half); }    /* not whole */
   child { texts: var(--n); }       /* a value where entries go */
-  child { ints: "k" var(--half); }   /* an entry's value too */
   parent { --pair: "k" 2.5; }
   child { ints: var(--pair); }       /* and a whole entry */
-  child { label: var(--pair); }      /* an entry reads as its value */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+  outer { inners: select(> child); }   /* an inner per child */
+}
+
+@target {
+  outer { --half: 2.5; }
+  inner { whole: var(--half); }    /* not whole */
+  inner { ints: "k" var(--half); }   /* an entry's value too */
+  outer { --pair: "k" 2.5; }
+  inner { label: var(--pair); }      /* an entry reads as its value */
 }

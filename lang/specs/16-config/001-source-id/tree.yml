@@ -4,15 +4,15 @@ expected:
     parents:
     - name: Named
       id: plain
-      flag: true
       copy: plain
-      key: Named
     - name: Pointing
       pointer: Named
       id: given
       copy: given
-      key: Pointing
   target:
     outers:
     - id: Kept
       name: Second
+    - flag: true
+      key: Named
+    - key: Pointing

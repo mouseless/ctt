@@ -1,8 +1,11 @@
 match: exact
 expected:
   target:
-    front: {}
+    front:
+      text: none
     pages:
-    - header: {}
+    - header:
+        text: global
       mapped:
+        text: Audit
         auditedBy: [{}]

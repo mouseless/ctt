@@ -18,3 +18,15 @@ expected:
     - id: Deeper
       child:
         path: nested
+  target:
+    built:
+    - first: higher
+    - first: nested
+    - inner:
+        path: block
+    - inner:
+        path: own
+    - inner:
+        path: higher
+    - inner:
+        path: nested

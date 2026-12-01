@@ -1,4 +1,4 @@
-/* CASE: A rule on entries hits real ones only, given entries only. */
+/* CASE: A rule on entries hits real ones, given entries only. */
 
 @import source schema "../../source.schema.json";
 
@@ -14,6 +14,17 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    texts: string#;
+    boxes: box*;
+  }
+
+  box { content: string?; }
+}
+
 @source tree {
   "parents": [
     { "id": "P", "texts": { "greeting": "hi", "x": "1" }, "boxes": [{ "id": "X" }] }
@@ -24,4 +35,19 @@
   parent::texts > #greting { content: "greting" "hello"; }   /* misspelled */
   parent > #greeting { content: "hello"; }                   /* a lone value, not an entry */
   parent > #x { content: "v"; }                              /* box X takes it, entry x can't */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+
+  outer {
+    texts: select(::texts > *);      /* an attachment per entry, keyed by it */
+    boxes: select(::boxes > *);      /* a box per box */
+  }
+}
+
+@target {
+  outer::texts > #greting { content: "greting" "hello"; }    /* misspelled */
+  outer > #greeting { content: "hello"; }                    /* a lone value, not an entry */
+  outer > #x { content: "v"; }                               /* box X takes it, entry x can't */
 }

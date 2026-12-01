@@ -1,8 +1,18 @@
 $ cttt inspect source 'parent#cancel::dangerous'
 [light-blue]parent Cancel[/]
 [green]+[/] [magenta]dangerous[/]
-    [gray bold]M±O+0000[/] [green]+++[/] parent#cancel → [gray link]main.ctts:22:3[/]
+    [gray bold]M±O+0000[/] [green]+++[/] parent#cancel → [gray link]main.ctts:30:3[/]
                  [cyan bold]i[/] [gray italic]the mark is an override, so it runs after the removal[/]
-    [gray strike]M±B+0000 --- none parent#cancel → [/][gray strike link]main.ctts:25:3[/]
+    [gray strike]M±B+0000 --- none parent#cancel → [/][gray strike link]main.ctts:33:3[/]
+                 [cyan bold]i[/] [gray italic]a cancelled node can be reopened[/]
+                 [yellow bold]![/] [gray italic]nothing changed[/]
+
+$ cttt inspect target 'outer#cancel::dangerous'
+[light-blue]::built > outer#cancel[/]
+ [gray]╰┄[/] [gray italic]parent Cancel[/]
+[green]+[/] [magenta]dangerous[/]
+    [gray bold]M~O+0000[/] [yellow]~~~[/] [yellow]true[/] outer#cancel → [gray link]main.ctts:42:3[/]
+                 [cyan bold]i[/] [gray italic]the flag is an override, so it runs after the removal[/]
+    [gray strike]M~B+0000 --- none outer#cancel → [/][gray strike link]main.ctts:45:3[/]
                  [cyan bold]i[/] [gray italic]a cancelled node can be reopened[/]
                  [yellow bold]![/] [gray italic]nothing changed[/]

@@ -3,10 +3,18 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
+  root-key: string?;
+
   parent {
     id-copy: string?;
     swapped: string#;
   }
+}
+
+@target schema {
+  built: outer*;
+
+  outer { id-copy: string?; }
 }
 
 @source tree {
@@ -17,5 +25,14 @@
 
 @source {
   parent { id-copy: key(content()); }                               /* the node's ID */
+  :root { root-key: key(content()); }                               /* none: the root has no ID */
   parent::swapped > * { content: key(content()) key(content()); }   /* a: b becomes a: a */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { id-copy: key(content()); }   /* the source node's ID */
 }

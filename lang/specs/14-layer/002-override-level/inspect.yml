@@ -1,19 +1,20 @@
-- command: cttt inspect source 'parent#overridden'
+- command: cttt inspect map 'outer#overridden::held'
   expected:
   - nodes:
-    - node: Overridden
-      names:
-      - name: flag
+    - names:
+      - name: held
         history:
         - standing: true
-          action: edit
+          action: add
           result: applied
-          value: false
+          attachment:
+            node: Overridden/A
           rule:
-            order: 'M~O+0000'
+            order: 'M±O+0000'
         - standing: false
-          action: edit
+          action: add
           result: applied
-          value: true
+          attachment:
+            node: Overridden/B
           rule:
-            order: 'M~B+0000'
+            order: 'M±B+0000'

@@ -36,7 +36,7 @@ module Ctt::Trees
 
     def id : Id
       given = given_id
-      return Id.new(given) unless given.empty?
+      return Id.new(given) unless given.empty? && !root?
 
       @generated ||= begin
         place = "#{owner.try(&.ref_id)}/#{attribute}"

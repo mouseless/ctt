@@ -21,10 +21,10 @@ describe "cttt diagnostics" do
 
     actual.code.should eq(1)
     actual.errors.should eq(
-      "main.ctts:9:26: error: no tier 'dervied', so 'audit' goes last; " \
+      "main.ctts:11:26: error: no tier 'dervied', so 'audit' goes last; " \
       "did you mean 'derived'? [missing-index-entry]\n" \
-      "9 |     audit { index: after(dervied); }\n" \
-      "  |                          ^\n",
+      "11 |     audit { index: after(dervied); }\n" \
+      "   |                          ^\n",
     )
   end
 

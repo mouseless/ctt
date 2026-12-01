@@ -1,37 +1,61 @@
 expected:
 - code: call-failed
   file: main.ctts
-  line: 15
+  line: 23
   message: "'first()' takes one or two arguments, not 3"
 - code: call-failed
   file: main.ctts
-  line: 16
+  line: 24
   message: "'keys()' takes one argument, not 2"
 - code: call-failed
   file: main.ctts
-  line: 17
-  message: "'keys()' takes a hash, not a string"
+  line: 25
+  message: "'keys()' takes a hash or nodes, not a string"
 - code: call-failed
   file: main.ctts
-  line: 18
-  message: "'keys()' takes a hash, not a string"
+  line: 26
+  message: "'keys()' takes a hash or nodes, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 19
+  line: 27
   message: "'name' takes a string, not a number"
 - code: unquoted-text
   file: main.ctts
-  line: 20
+  line: 28
   message: "expected a value, found 'word'; quote text, as in \"word\""
 - code: unquoted-text
   file: main.ctts
-  line: 21
+  line: 29
   message: "expected a value, found 'null'; quote text, as in \"null\""
 - code: type-mismatch
   file: main.ctts
-  line: 22
+  line: 30
   message: "'name' takes a string, not a child"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 31
   message: "'name' takes a string, not a child"
+- code: call-failed
+  file: main.ctts
+  line: 35
+  message: "'keys()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 36
+  message: "'keys()' takes a hash or nodes, not a string"
+- code: unquoted-text
+  file: main.ctts
+  line: 37
+  message: "expected a value, found 'word'; quote text, as in \"word\""
+- code: unquoted-text
+  file: main.ctts
+  line: 38
+  message: "expected a value, found 'null'; quote text, as in \"null\""
+- code: type-mismatch
+  file: main.ctts
+  line: 39
+  message: "'name' takes a string, not an inner"
+- code: type-mismatch
+  file: main.ctts
+  line: 40
+  message: "'name' takes a string, not an inner"

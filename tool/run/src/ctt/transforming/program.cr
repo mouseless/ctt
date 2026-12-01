@@ -217,7 +217,7 @@ module Ctt::Transforming
       state = walk.state
       steps.each do |step, rank|
         break if node.removed?
-        next unless walk.automaton.matches?(entered, step.rule, node)
+        next unless walk.automaton.matches?(entered, rank)
 
         walk.hits[rank] << node
         next if rank < floor && walk.renewable.includes?(step.rule.position)

@@ -8,3 +8,5 @@ expected:
     outers:
     - routeCode: Merged
       name: Second
+    - routeCode: built
+      name: Built

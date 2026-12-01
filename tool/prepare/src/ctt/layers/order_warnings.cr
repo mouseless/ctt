@@ -139,6 +139,7 @@ module Ctt::Layers
     def initialize(
       @steps : Array(Declarations::Step),
       @selectors : Selectors::SelectorChecker? = nil,
+      @custom_only : Bool = false,
     )
       @editing = @steps.group_by(&.name_id)
     end
@@ -147,8 +148,7 @@ module Ctt::Layers
       warned = Set({Position, Int32}).new
       warnings = [] of Unseen
       @steps.each do |step|
-        reads = OrderWarnings.attribute_reads(step.rule) +
-                OrderWarnings.value_reads(step.declaration.values, OrderWarnings.subject_types(step.rule))
+        reads = reads(step)
         reads.each do |written|
           read = reached(written, step)
           editors = @editing[read.id]? || next
@@ -163,6 +163,13 @@ module Ctt::Layers
       end
 
       in_written_order(warnings)
+    end
+
+    private def reads(step : Declarations::Step) : Array(Read)
+      values = OrderWarnings.value_reads(step.declaration.values, OrderWarnings.subject_types(step.rule))
+      return values.select(&.text.naming.custom?) if @custom_only
+
+      OrderWarnings.attribute_reads(step.rule) + values
     end
 
     private def in_written_order(warnings : Array(Unseen)) : Array(Diagnostics::Diagnostic)

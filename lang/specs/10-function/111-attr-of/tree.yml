@@ -22,3 +22,11 @@ expected:
       singleId: none
       onlyId: none
       ownId: Empty
+  target:
+    built:
+    - pointedId: A
+      singleId: L
+      ownId: Full
+    - pointedId: none
+      singleId: none
+      ownId: Empty

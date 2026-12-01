@@ -168,6 +168,10 @@ its column, as rustc shows it, its gutter gray and the `^` bold; `--format json`
 and `yaml` leave it out. A run reports every error it finds, and with any error
 it writes nothing. The same input always prints the same output.
 
+A run prints a line per file it writes, `wrote`, or `would write` with `--dry`,
+the first 7 only, then `(... 3 more)` for the rest; `--format json` and `yaml`
+list every file.
+
 | Exit | Meaning                                                         |
 | ---- | --------------------------------------------------------------- |
 | 0    | success, with or without warnings in dev                        |

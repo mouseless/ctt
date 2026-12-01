@@ -1,10 +1,16 @@
 expected:
 - code: call-failed
-  line: 10
+  line: 15
   message: "'key()' takes a hash entry or a node, not a string"
 - code: call-failed
-  line: 11
+  line: 16
   message: "'key()' takes a hash entry or a node, not a boolean"
 - code: call-failed
-  line: 12
+  line: 17
+  message: "'key()' takes a hash entry or a node, not none"
+- code: call-failed
+  line: 21
+  message: "'key()' takes a hash entry or a node, not a string"
+- code: call-failed
+  line: 22
   message: "'key()' takes a hash entry or a node, not none"

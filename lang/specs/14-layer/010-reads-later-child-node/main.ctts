@@ -1,5 +1,8 @@
 /* CASE: Reading a child node or a ref a later same-order rule gives warns. */
 
+/* NOTE: no twin on purpose; a map or target rule reads the source once every source rule has run,
+   so no later write reaches it. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {

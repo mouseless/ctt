@@ -1,5 +1,7 @@
 /* CASE: `source-id` names the attribute holding a source node's ID only. */
 
+/* NOTE: no twin on purpose; one code reads a source node's ID for a source rule and a target rule. */
+
 @config {
   source-id: "copy";   /* the sheet required below overrides it */
 }
@@ -13,9 +15,7 @@
     name: string;
     id: string?;
     pointer: ref(parent)?;
-    flag: boolean?;
     copy: string?;
-    key: string?;
   }
 }
 
@@ -30,8 +30,10 @@
   outers: outer*;
 
   outer {
-    id: string;
-    name: string;
+    id: string?;
+    name: string?;
+    flag: boolean?;
+    key: string?;
   }
 }
 
@@ -49,10 +51,17 @@
 }
 
 @source {
-  parent#named { flag: true; }   /* `#` finds a node by its name */
-
   parent[pointer#named] { id: "given"; }   /* `id` is any attribute now */
 
   parent { copy: attr(id, "none"); }      /* so attr(id) reads it, not the ID */
-  parent { key: key(content()); }         /* while key() gives the ID */
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent, beside the loaded one */
+}
+
+@target {
+  outer#named { flag: true; }         /* `#` finds a node by its source's name */
+
+  outer { key: key(content()); }      /* key() gives the source's ID */
 }

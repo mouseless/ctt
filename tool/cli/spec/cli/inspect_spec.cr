@@ -7,7 +7,7 @@ describe "cttt inspect" do
     actual = cli(["inspect", "source", "parent"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true - parent -> main.ctts:16:3\n")
+    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true - parent -> main.ctts:17:3\n")
   end
 
   it "inspects the entry sheet given before the command" do
@@ -16,7 +16,7 @@ describe "cttt inspect" do
     actual = cli(["001-export-tree/main.ctts", "inspect", "source", "parent"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true - parent -> 001-export-tree/main.ctts:16:3\n")
+    actual.output.should eq("parent Exported\n+ flag\n    M~B+0000 ~~~ true - parent -> 001-export-tree/main.ctts:17:3\n")
   end
 
   it "puts inspect's answer in the JSON document, misses included with --misses" do
@@ -33,13 +33,13 @@ describe "cttt inspect" do
   end
 
   it "reads the selector after --misses" do
-    cwd = CLI_FIXTURES / "98-output" / "004-mark-notes"
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
-    actual = cli(["inspect", "source", "child", "--misses", "child::dangerous", "--format", "json"], cwd)
+    actual = cli(["inspect", "map", "outer", "--misses", "outer::flag", "--format", "json"], cwd)
 
     actual.code.should eq(0)
     answer = JSON.parse(actual.output)["answers"][0]
-    {answer["selector"], answer["misses"], answer["misses-selector"]}.should eq({"child", true, "child::dangerous"})
+    {answer["selector"], answer["misses"], answer["misses-selector"]}.should eq({"outer", true, "outer::flag"})
   end
 
   it "needs a selector before --misses takes one" do
@@ -60,6 +60,18 @@ describe "cttt inspect" do
     actual.errors.should eq(
       "selector:1:1: error: unexpected character 'C' [unexpected-character]\n" \
       "  hint: cttt inspect source 'Customer/Name' --id\n",
+    )
+  end
+
+  it "hints at --id on a target too, the ref ID being its source's" do
+    cwd = CLI_FIXTURES / "09-declaration" / "004-node-content"
+
+    actual = cli(["inspect", "target", "Parent/C"], cwd)
+
+    actual.code.should eq(1)
+    actual.errors.should eq(
+      "selector:1:1: error: unexpected character 'P' [unexpected-character]\n" \
+      "  hint: cttt inspect target 'Parent/C' --id\n",
     )
   end
 
@@ -85,7 +97,7 @@ describe "cttt inspect" do
   it "asks inspect for its rule kind before a rule's location too" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 
-    actual = cli(["inspect", "main.ctts:16:3"], cwd)
+    actual = cli(["inspect", "main.ctts:17:3"], cwd)
 
     actual.code.should eq(2)
     actual.errors.should start_with("inspect needs a rule kind first, as in cttt inspect source 'class'\n")

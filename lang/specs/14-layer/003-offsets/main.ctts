@@ -1,8 +1,11 @@
 /* CASE: Offsets place an order within its level. */
 
+/* NOTE: no twin on purpose; one compiler sorts every rule kind's orders. */
+
 @require "../../layers";
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source tree {
   "parents": [
@@ -11,12 +14,16 @@
   ]
 }
 
-@source {
-  parent !max-5 { flag: false; }
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+}
 
-  parent#highest !absolutemax { flag: true; }
+@target {
+  outer !max-5 { flag: false; }
 
-  parent#shifted !+10 { flag: true; }
+  outer#highest !absolutemax { flag: true; }
 
-  parent !min+5 { flag: true; }
+  outer#shifted !+10 { flag: true; }
+
+  outer !min+5 { flag: true; }
 }

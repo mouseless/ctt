@@ -102,10 +102,14 @@ attr(id of first(attr(methods)))                 /* first() picks one */
 select(> method::id)                             /* each method's ID */
 ```
 
-On a target node, `attr()` reads its [source](tree.md#target-tree):
-`attr(x)` is short for `attr(x of content())` on either side,
-[`content()`](#content) giving what the rule reads from. A loaded node, with no
-source, gives nothing to either.
+On a target node, `attr()` reads its [source](tree.md#target-tree), which a
+loaded node lacks. In a rule on a [pseudo-node](selector.md#pseudo-nodes) or a
+hash entry, it reads the node holding it:
+
+```css
+class::note { content: attr(id); }                    /* the class's ID */
+locale::texts > #old { content: "old" attr(note); }   /* the locale's note */
+```
 
 `attr(x)` reads the attribute named `x`, so `attr(id)` is the ID only while
 [`source-id`](tree.md#id) is `id`, as by default: under `source-id: "name"`
@@ -145,8 +149,8 @@ content ── ( ── ) ──▶
 
 `content()` reads what a rule reads from. On the target, it's what a node's or
 [attachment](target.md#map-rules)'s source holds, a value, a node or a
-[hash](collection.md#hash) entry; on the source, the node or place the rule is
-on.
+[hash](collection.md#hash) entry; on the source, the node or pseudo-node the
+rule is on.
 
 A rule builds from it what [`content`](declaration.md#content) gives a
 pseudo-node, a hash entry reading as its value where a value goes. In an import
@@ -375,8 +379,9 @@ holding a value, a list or hash entries. A rule sets one on its nodes, e.g.
 
 Its descendants inherit it, as in CSS, unless they set their own; refs and
 relations pass nothing on. It's never exported; on a target, where a node's own
-attributes are never read, it passes values down, to map and target rules alike,
-since both work on the target tree.
+attributes are never read, it passes values down to target rules alone, as a map
+rule only maps: one setting or reading it is a [build
+error](errors.md#value-in-map).
 
 ```css
 @config {
@@ -647,11 +652,13 @@ keys ── ( ── <value> ── ) ──▶
 ```
 
 `keys(hash)` gives a [hash](collection.md#hash)'s keys, in order, as
-JavaScript's `Object.keys` does; given anything else, it
+JavaScript's `Object.keys` does, and `keys(nodes)` each node's ID, as
+[`key()`](#key) gives it; given anything else, it
 [fails](errors.md#call-failed):
 
 ```css
-keys(attr(texts))   /* "Order Line", "Invoice" */
+keys(attr(texts))        /* "Order Line", "Invoice" */
+keys(select(> method))   /* "Approve", "Cancel" */
 ```
 
 ### `last()`

@@ -3,8 +3,12 @@ expected:
   source:
     parents:
     - id: Highest
-      flag: true
       children: []
     - id: Shifted
-      flag: false
       children: []
+  target:
+    outers:
+    - flag: true
+      inners: []
+    - flag: false
+      inners: []

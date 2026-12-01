@@ -5,12 +5,13 @@ module Ctt::Functions
     end
 
     def given(call : Declarations::Value, checking : Checking) : Given?
-      given = call.args.first.given(checking) || return nil
-      return given unless given.only_values?
+      given = call.args.first.given(checking)
+      return given if given && !given.only_values?
 
       default = call.args[1]?.try { |argument| argument.given(checking) unless argument.kind.null? }
       return default if default.try(&.reaches_nodes?)
 
+      given = given || return nil
       types = (given.values || [] of Attributes::DataType) + (default.try(&.values) || [] of Attributes::DataType)
 
       Given.values(types.uniq, given.shape.entry? ? GivenShape::Entry : GivenShape::Value)

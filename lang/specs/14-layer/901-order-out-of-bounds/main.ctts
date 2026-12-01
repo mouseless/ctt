@@ -1,17 +1,26 @@
 /* CASE: An order past its level's or the global bounds fails. */
 
+/* NOTE: no twin on purpose; one compiler sorts every rule kind's orders. */
+
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source {
   parent !max+11 { flag: true; }
-  parent !min-11 { flag: true; }           /* on either side */
-  parent !global max+11 { flag: true; }    /* a global order too */
   parent !global min-11 { flag: true; }    /* on either side */
-  parent !global absolutemax+1 { flag: true; }
-  parent !global absolutemin-1 { flag: true; }
   parent !+99999999999999999999 { flag: true; }      /* however far */
-  parent !max+9223372036854775807 { flag: true; }
-  parent !-9223372036854775808 { flag: true; }
   parent !global min+20000 { flag: true; }    /* inward, past the other end */
-  parent !global max-20000 { flag: true; }
+}
+
+@map {
+  outer !min-11 { inners: select(> child); }           /* on either side */
+  outer !global absolutemax+1 { inners: select(> child); }
+  outer !max+9223372036854775807 { inners: select(> child); }
+  outer !global max-20000 { inners: select(> child); }
+}
+
+@target {
+  outer !global max+11 { flag: true; }    /* a global order too */
+  outer !global absolutemin-1 { flag: true; }
+  outer !-9223372036854775808 { flag: true; }
 }

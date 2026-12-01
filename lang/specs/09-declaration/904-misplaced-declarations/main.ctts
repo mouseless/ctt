@@ -22,11 +22,23 @@
   }
 }
 
+@target schema {
+  outers: outer*;
+
+  outer {
+    flag: boolean?;
+    note: string?;
+  }
+}
+
 @source {
-  parent { held: 1; }                             /* a value on a child node; text would be its key */
-  parent { flag: { path: "x"; } }                 /* a node's block on a boolean */
-  parent::flag { flag: true; }                    /* a place takes content only */
-  parent::flag, parent::note { content: true; }   /* each place checked: note takes text */
-  parent::texts > #k { note: "x"; }               /* an entry takes content only */
-  parent > #x { content: "x" "w"; }               /* entry x takes it, a box can't */
+  parent { held: 1; }                 /* a value on a child node; text would be its key */
+  parent::flag { flag: true; }        /* a place takes content only */
+  parent::texts > #k { note: "x"; }   /* an entry takes content only */
+  parent > #x { content: "x" "w"; }   /* entry x takes it, a box can't */
+}
+
+@target {
+  outer { flag: { path: "x"; } }                /* a node's block on a boolean */
+  outer::flag, outer::note { content: true; }   /* each place checked: note takes text */
 }

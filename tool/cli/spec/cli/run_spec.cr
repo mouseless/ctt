@@ -7,7 +7,7 @@ describe "cttt run" do
     actual = cli(["run"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("wrote .ctt/source.json\n")
+    actual.output.should eq("wrote .ctt/source.json\nwrote .ctt/target.json\n")
   end
 
   it "runs the entry sheet given before the command" do
@@ -16,7 +16,7 @@ describe "cttt run" do
     actual = cli(["main.ctts", "run"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("wrote .ctt/source.json\n")
+    actual.output.should eq("wrote .ctt/source.json\nwrote .ctt/target.json\n")
   end
 
   it "writes nothing with --dry, saying what it would write" do
@@ -25,7 +25,7 @@ describe "cttt run" do
     actual = cli(["run", "--dry"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("would write .ctt/source.json\n")
+    actual.output.should eq("would write .ctt/source.json\nwould write .ctt/target.json\n")
     File.exists?(cwd / ".ctt").should be_false
   end
 
@@ -50,10 +50,10 @@ describe "cttt run" do
 
     actual.code.should eq(1)
     actual.errors.should eq(
-      "main.ctts:9:26: error: no tier 'dervied', so 'audit' goes last; " \
+      "main.ctts:11:26: error: no tier 'dervied', so 'audit' goes last; " \
       "did you mean 'derived'? [missing-index-entry]\n" \
-      "9 |     audit { index: after(dervied); }\n" \
-      "  |                          ^\n",
+      "11 |     audit { index: after(dervied); }\n" \
+      "   |                          ^\n",
     )
   end
 
@@ -71,7 +71,7 @@ describe "cttt run" do
 
     actual = cli([] of String, cwd)
 
-    actual.output.should eq("wrote .ctt/source.json\n")
+    actual.output.should eq("wrote .ctt/source.json\nwrote .ctt/target.json\n")
     File.exists?(cwd / ".ctt" / "source.json").should be_true
   end
 
@@ -79,13 +79,13 @@ describe "cttt run" do
     cwd = project_from("13-export/001-export-tree")
     File.write(
       cwd / "sheets" / "exports.ctts",
-      "@config { out-dir: \"../out\"; }\n\n@export source tree \"source.json\";\n",
+      "@config { out-dir: \"../out\"; }\n\n@export target tree \"target.json\";\n",
     )
 
     actual = cli([] of String, cwd)
 
-    actual.output.should eq("wrote out/source.json\n")
-    File.exists?(cwd / "out" / "source.json").should be_true
+    actual.output.should eq("wrote out/target.json\n")
+    File.exists?(cwd / "out" / "target.json").should be_true
   end
 
   it "writes a file two exports name once" do
@@ -94,20 +94,35 @@ describe "cttt run" do
 
     actual = cli([] of String, cwd)
 
-    actual.output.should eq("wrote .ctt/source.json\n")
+    actual.output.should eq("wrote .ctt/source.json\nwrote .ctt/target.json\n")
+  end
+
+  it "lists the first 7 files it writes, then how many more" do
+    exports = (1..9).join { |number| "@export source tree \"#{number}.json\";\n" }
+    cwd = project_with("@source schema {\n  parents: parent*;\n  parent { id: string; }\n}\n\n#{exports}")
+
+    actual = cli(["--dry"], cwd)
+
+    actual.output.should eq((1..7).join { |number| "would write .ctt/#{number}.json\n" } + "(... 2 more)\n")
+  end
+
+  it "lists every file it writes in the JSON document" do
+    exports = (1..9).join { |number| "@export source tree \"#{number}.json\";\n" }
+    cwd = project_with("@source schema {\n  parents: parent*;\n  parent { id: string; }\n}\n\n#{exports}")
+
+    actual = cli(["--format", "json"], cwd)
+
+    JSON.parse(actual.output)["files"].as_a.size.should eq(9)
   end
 
   it "writes the tree read last of two exports naming one file, a source and a target one" do
     cwd = project_from("13-export/001-export-tree")
-    File.write(
-      cwd / "main.ctts",
-      File.read(cwd / "main.ctts") + "\n@import target schema \"../../target.schema.json\";\n@export target tree \"source.json\";\n",
-    )
+    File.write(cwd / "main.ctts", File.read(cwd / "main.ctts") + "\n@export target tree \"source.json\";\n")
 
     actual = cli([] of String, cwd)
 
-    actual.output.should eq("wrote .ctt/source.json\n")
-    JSON.parse(File.read(cwd / ".ctt" / "source.json")).should eq(JSON.parse(%({"outers": []})))
+    actual.output.should eq("wrote .ctt/source.json\nwrote .ctt/target.json\n")
+    JSON.parse(File.read(cwd / ".ctt" / "source.json")).should eq(JSON.parse(%({"outers": [{"flag": true, "inners": []}]})))
   end
 
   {% unless flag?(:win32) %}
@@ -121,7 +136,7 @@ describe "cttt run" do
         LibC.umask(umask)
       end
 
-      actual = File.info(cwd / ".ctt" / "source.json").permissions
+      actual = File.info(cwd / ".ctt" / "target.json").permissions
       actual.includes?(File::Permissions::GroupWrite).should be_true
     end
   {% end %}
@@ -142,7 +157,7 @@ describe "cttt run" do
 
     actual = cli([] of String, cwd)
 
-    actual.errors.should match(/\Aran 2 sheets into 1 file in \d+\.\d ms\n\z/)
+    actual.errors.should match(/\Aran 2 sheets into 2 files in \d+\.\d ms\n\z/)
   end
 
   it "prints each stage's time with --timings" do
@@ -158,8 +173,8 @@ describe "cttt run" do
 
     actual = cli(["--color", "always"], cwd)
 
-    actual.output.should eq(styled("[green]wrote[/] [link].ctt/source.json[/]\n", cwd))
-    summary = Regex.escape(styled("[green bold]ran[/] 2 sheets into 1 file ", cwd))
+    actual.output.should eq(styled("[green]wrote[/] [link].ctt/source.json[/]\n[green]wrote[/] [link].ctt/target.json[/]\n", cwd))
+    summary = Regex.escape(styled("[green bold]ran[/] 2 sheets into 2 files ", cwd))
     actual.errors.should match(/\A#{summary}\e\[90min \d+\.\d ms\e\[39m\n\z/)
   end
 
@@ -181,11 +196,18 @@ describe "cttt run" do
         parent { id: string; }
       }
 
+      @target schema {
+        outers: outer*;
+        outer { name: string?; }
+      }
+
       @source tree { "parents": [{ "id": "P" }] }
 
-      @source { parent { --page: "p"; } }
+      @map { :root { outers: select(parent); } }
 
-      @export source tree "source.json";
+      @target { outer { --page: "p"; } }
+
+      @export target tree "target.json";
       SHEET
     Dir.mkdir_p(cwd / "sheets")
     File.write(cwd / "sheets" / "config.ctts", "@config { out-dir: \"../out\"; }\n")
@@ -193,7 +215,7 @@ describe "cttt run" do
     actual = cli([] of String, cwd)
 
     actual.code.should eq(0)
-    JSON.parse(File.read(cwd / "out" / "source.json")).should eq(JSON.parse(%({"parents": [{"id": "P"}]})))
+    JSON.parse(File.read(cwd / "out" / "target.json")).should eq(JSON.parse(%({"outers": [{}]})))
   end
 
   it "fails a target build deeper than --max-depth, hinting at a higher one" do

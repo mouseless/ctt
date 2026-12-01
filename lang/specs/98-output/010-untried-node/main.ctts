@@ -15,6 +15,17 @@
   }
 }
 
+@target schema {
+  outers: outer*;
+  others: other*;
+
+  outer;
+
+  other {
+    marked: boolean?;
+  }
+}
+
 @source tree {
   "parents": [
     { "id": "Customer" }
@@ -26,4 +37,15 @@
 
 @source {
   other { marked: auto; }
+}
+
+@map {
+  :root {
+    outers: select(parent);   /* an outer per parent */
+    others: select(other);    /* an other per other */
+  }
+}
+
+@target {
+  other { marked: true; }
 }

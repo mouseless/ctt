@@ -20,7 +20,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 26
+            line: 40
             column: 3
             order: M±B+0000
             selectors: ["parent#order"]
@@ -48,7 +48,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 27
+            line: 41
             column: 11
             order: M~B+0000
             selectors: ["parent#order::held > *"]
@@ -64,7 +64,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 27
+            line: 41
             column: 11
             order: M~B+0000
             selectors: ["parent#order::held > *"]
@@ -80,9 +80,101 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 27
+            line: 41
             column: 11
             order: M~B+0000
             selectors: ["parent#order::held > *"]
+            reason: null
+    hint: null
+- command: cttt inspect target 'outer#order'
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: "outer#order"
+    id: false
+    misses: false
+    nodes:
+    - node: x6fd9ad7b9c4f1407
+      type: outer
+      attachment:
+        node: Order
+      names:
+      - name: held
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: add
+          result: applied
+          value: null
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 55
+            column: 3
+            order: M±B+0000
+            selectors: ["outer#order"]
+            reason: orders get a route
+    hint: null
+- command: cttt inspect target 'held'
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: "held"
+    id: false
+    misses: false
+    nodes:
+    - node: x6fd9ad7b9c4f1407/x9248e5ea0918dc6e
+      type: held
+      attachment:
+        node: Order
+      names:
+      - name: path
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: orders
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 56
+            column: 11
+            order: M~B+0000
+            selectors: ["outer#order::held > *"]
+            reason: null
+      - name: rank
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: 2
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 56
+            column: 11
+            order: M~B+0000
+            selectors: ["outer#order::held > *"]
+            reason: null
+      - name: hidden
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: false
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 56
+            column: 11
+            order: M~B+0000
+            selectors: ["outer#order::held > *"]
             reason: null
     hint: null

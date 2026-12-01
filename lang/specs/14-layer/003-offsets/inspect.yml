@@ -1,8 +1,7 @@
-- command: cttt inspect source 'parent'
+- command: cttt inspect target 'outer'
   expected:
   - nodes:
-    - node: Highest
-      names:
+    - names:
       - name: flag
         history:
         - standing: true
@@ -23,8 +22,7 @@
           value: true
           rule:
             order: 'M~B-4985'
-    - node: Shifted
-      names:
+    - names:
       - name: flag
         history:
         - standing: true

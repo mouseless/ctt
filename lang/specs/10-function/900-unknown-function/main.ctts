@@ -1,6 +1,9 @@
 /* CASE: A call to an undefined function is an unknown name. */
 
+/* NOTE: no twin on purpose; one checker finds these for every rule kind. */
+
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent { aliases: string*; }
@@ -8,5 +11,8 @@
 
 @source {
   parent { aliases: remov("x"); }   /* a typo */
-  parent { aliases: add("x"); }     /* not a function of the language */
+}
+
+@map {
+  outer { inners: add(select(> child)); }   /* not a function of the language */
 }

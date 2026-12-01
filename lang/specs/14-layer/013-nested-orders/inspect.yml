@@ -36,3 +36,39 @@
           value: plain
           rule:
             order: M~B+0010
+- command: cttt inspect target 'outer#nested::first'
+  expected:
+  - nodes:
+    - names:
+      - name: first
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: nested
+          rule:
+            order: M~B+0020
+        - standing: false
+          action: edit
+          result: applied
+          value: plain
+          rule:
+            order: M~B+0010
+- command: cttt inspect target 'outer#own inner::path'
+  expected:
+  - nodes:
+    - names:
+      - name: path
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: own
+          rule:
+            order: M~B+0020
+        - standing: false
+          action: edit
+          result: applied
+          value: plain
+          rule:
+            order: M~B+0010

@@ -1,5 +1,7 @@
 /* CASE: An export works generated IDs out from its own places. */
 
+/* NOTE: no twin on purpose; one export writes both trees, and a target holds no ref. */
+
 @source schema {
   classes: class*;
 

@@ -1,5 +1,7 @@
 /* CASE: Placed files' refs follow their nodes; generated ones stay inside. */
 
+/* NOTE: no twin on purpose; a target holds no ref. */
+
 @source schema {
   classes: class*;
   archive: archive?;

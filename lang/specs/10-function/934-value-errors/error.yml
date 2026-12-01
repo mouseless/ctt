@@ -1,4 +1,4 @@
 expected:
 - code: call-failed
-  line: 10
+  line: 12
   message: "'value()' takes a hash entry or a node, not a string"

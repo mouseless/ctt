@@ -12,6 +12,17 @@
   child { id: string; }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    flag: boolean?;
+    inners: inner*;
+  }
+
+  inner;
+}
+
 @source tree {
   "parents": [
     { "id": "Order", "children": [{ "id": "Cancel" }] }
@@ -20,4 +31,13 @@
 
 @source {
   #cancel !optional { marked: auto; }
+}
+
+@map {
+  :root { built: select(parent); }     /* an outer per parent */
+  outer { inners: select(> child); }   /* an inner per child */
+}
+
+@target {
+  #cancel !optional { flag: true; }   /* hits the inner on Cancel, which has no flag */
 }

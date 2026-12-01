@@ -1,10 +1,10 @@
 expected:
 - code: syntax-error
-  line: 6
+  line: 9
   message: "a declaration goes in a rule's block"
 - code: syntax-error
-  line: 7
+  line: 13
   message: "expected ':', found '.'"
 - code: syntax-error
-  line: 8
+  line: 17
   message: "expected a selector, found ';'"

@@ -1,9 +1,9 @@
 expected:
 - code: unknown-name
   file: main.ctts
-  line: 6
+  line: 9
   message: "unknown setting 'order'"
 - code: unknown-attribute
   file: main.ctts
-  line: 10
-  message: "parent has no attribute 'flg'; did you mean 'flag'?"
+  line: 13
+  message: "outer has no attribute 'flg'; did you mean 'flag'?"

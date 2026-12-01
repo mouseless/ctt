@@ -1,37 +1,37 @@
 expected:
 - code: syntax-error
-  line: 9
+  line: 12
   message: "number '99999999999999999999' is out of range"
 - code: syntax-error
-  line: 10
-  message: "number '01' has a leading zero"
-- code: syntax-error
-  line: 11
+  line: 13
   message: "expected ';', found 'e3'"
-- code: syntax-error
-  line: 16
-  message: "calls are prefix: write 'title(…)'"
-- code: syntax-error
-  line: 17
-  message: "expected ';', found 'e3'"
-- code: syntax-error
-  line: 18
-  message: "number '99999999999999999999' is out of range"
-- code: syntax-error
-  line: 19
-  message: "number '99999999999999999999' is out of range"
-- code: syntax-error
-  line: 20
-  message: "number '007' has a leading zero"
 - code: syntax-error
   line: 21
+  message: "number '01' has a leading zero"
+- code: syntax-error
+  line: 26
+  message: "calls are prefix: write 'title(…)'"
+- code: syntax-error
+  line: 27
+  message: "number '99999999999999999999' is out of range"
+- code: syntax-error
+  line: 28
   message: "'\\q' is not an escape JSON has"
 - code: syntax-error
-  line: 22
-  message: "'\\u00' is not an escape JSON has"
-- code: syntax-error
-  line: 23
+  line: 29
   message: "'\\ud83d' is not an escape JSON has"
+- code: syntax-error
+  line: 33
+  message: "number '99999999999999999999' is out of range"
+- code: syntax-error
+  line: 37
+  message: "expected ';', found 'e3'"
+- code: syntax-error
+  line: 38
+  message: "number '007' has a leading zero"
+- code: syntax-error
+  line: 39
+  message: "'\\u00' is not an escape JSON has"
 - code: unexpected-character
-  line: 24
+  line: 40
   message: "unexpected character '''"

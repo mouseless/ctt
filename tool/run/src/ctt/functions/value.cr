@@ -6,6 +6,9 @@ module Ctt::Functions
 
       result.entry.try { |entry| return Result.new(entry[1]) }
       Functions.more_than_one(call, result, context).try { |error| return Result.new(error: error) }
+      if given = Functions.bare_value(result)
+        return Result.new(error: ValueOfError.new(call.args.first.position, Attributes::DataType.shown(given)))
+      end
 
       Result.new(nodes: result.nodes)
     end

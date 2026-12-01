@@ -15,6 +15,20 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    held: held?;
+  }
+
+  held {
+    path: string?;
+    rank: number?;
+    hidden: boolean?;
+  }
+}
+
 @source tree {
   "parents": [
     { "id": "Order" }
@@ -24,6 +38,21 @@
 @source {
   /* orders get a route */
   parent#order {
+    held: {
+      path: "orders";
+      rank: 2;
+      hidden: false;
+    }
+  }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  /* orders get a route */
+  outer#order {
     held: {
       path: "orders";
       rank: 2;

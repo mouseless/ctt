@@ -1,9 +1,14 @@
 /* CASE: In `remove()` and `append()`, other values stand alone. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent { aliases: string*; }
+}
+
+@target schema {
+  outer { aliases: string*; }
 }
 
 @source {
@@ -14,4 +19,14 @@
   parent { aliases: remove(title("X")); }
   parent { aliases: append(auto); }
   parent { aliases: append(select(child)); }
+}
+
+@target {
+  outer { aliases: remove(auto); }
+  outer { aliases: remove("Y", none); }
+  outer { aliases: remove(empty); }
+  outer { aliases: remove(remove("X")); }
+  outer { aliases: remove(title("X")); }
+  outer { aliases: append(auto); }
+  outer { aliases: append(select(inner)); }
 }

@@ -1,5 +1,7 @@
 /* CASE: A required sheet's rules stand where its `@require` does. */
 
+/* NOTE: no twin on purpose; a required sheet's map and target rules are 00-sheet/107's. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {

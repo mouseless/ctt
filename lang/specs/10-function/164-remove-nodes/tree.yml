@@ -5,6 +5,7 @@ expected:
     - id: Order
       tags:
       - text: b
+      - text: c
       children:
       - id: A
       pointers: []
@@ -13,5 +14,27 @@ expected:
       tags: []
       children:
       - id: C
+    - id: Kept
+      tags:
+      - text: k
+      children:
+      - id: K
+    loose:
+    - text: y
+  target:
+    built:
+    - tags:
+      - text: c
+      inners:
+      - name: A
+    - tags: []
+      inners: []
+    - tags: []
+      inners:
+      - name: C
+    - tags:
+      - text: k
+      inners:
+      - name: K
     loose:
     - text: y

@@ -1,4 +1,4 @@
-/* CASE: `attr()` or `var()` reading a later same-order rule's write warns. */
+/* CASE: Reading a later same-order write warns, via `attr()` or `var()`. */
 
 @import source schema "../../source.schema.json";
 
@@ -9,6 +9,14 @@
   }
 
   child { copy: string?; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer { inners: inner*; }
+
+  inner;
 }
 
 @source tree {
@@ -25,4 +33,16 @@
 
   parent { name: "given"; }
   parent { --name: "given"; }
+}
+
+@map {
+  :root { built: select(parent); }     /* an outer per parent */
+  outer { inners: select(> child); }   /* an inner per child */
+}
+
+@target {
+  outer { --copy: var(--name); }   /* runs first, so it reads no --name */
+  inner { --copy: var(--name); }   /* and inherited from its outer */
+
+  outer { --name: "given"; }
 }

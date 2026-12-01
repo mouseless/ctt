@@ -33,7 +33,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 33
+            line: 38
             column: 3
             order: M±B+0000
             selectors: ["section#audit"]

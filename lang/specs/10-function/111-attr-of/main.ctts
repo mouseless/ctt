@@ -1,4 +1,4 @@
-/* CASE: `attr()` with `of` reads another node, a fallback on none. */
+/* CASE: `attr()` with `of` reads another node, else its fallback. */
 
 @import source schema "../../source.schema.json";
 
@@ -15,6 +15,16 @@
   child {
     owner: ref(parent)?;
     parent-id: string?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    pointed-id: string?;
+    single-id: string?;
+    own-id: string?;
   }
 }
 
@@ -37,4 +47,14 @@
   parent { single-id: attr(id of attr(single), "none"); }     /* through a child node */
   parent { only-id: attr(id of attr(children), "none"); }     /* one child gives it, none the fallback */
   parent { own-id: attr(id of content()); }                   /* the long form of attr(id) */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { pointed-id: attr(id of attr(pointed), "none"); }   /* through the source's ref; none on Empty */
+  outer { single-id: attr(id of attr(single), "none"); }     /* through its child node */
+  outer { own-id: attr(id of content()); }                   /* the long form of attr(id) */
 }

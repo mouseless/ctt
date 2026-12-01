@@ -10,14 +10,38 @@ expected:
       cleared: ""
       aliases: []
       texts:
-        n: z
-        e: f
-        f: t
-        i: y
-        j: ""
-        l: r
+        given: new
+        renamed-new: value
+        taken: moved
+        emptied: ""
+        kept: value
+        reached: new
+        custom: from-var
+        target-moved: moved
+        target-unvalued: value
+        target-dropped: value
       tags:
       - id: new
-        label: l
+        label: new-tag
       single:
-        label: s
+        label: single
+  target:
+    built:
+    - note: sold
+      left: both
+      right: both
+      cleared: ""
+      aliases: []
+      texts:
+        given: on-target
+        renamed: value
+        taken: on-target
+        from-var: on-target
+        kept: value
+        reached: on-target
+        custom: ""
+      tags:
+      - id: new
+        label: new-tag
+      single:
+        label: single

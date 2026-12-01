@@ -1,5 +1,8 @@
 /* CASE: A list numbers items for generated IDs, never reusing numbers. */
 
+/* NOTE: no twin on purpose; a target list's items come from map rules,
+   so no target rule frees a number or takes one. */
+
 @source schema {
   parents: parent*;
 

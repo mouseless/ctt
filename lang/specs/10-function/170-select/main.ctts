@@ -1,4 +1,4 @@
-/* CASE: `select()` searches from `&` or `:root`, when its rule runs. */
+/* CASE: `select()` searches from `&` or `:root` as its rule runs. */
 
 @source schema {
   ready: boolean?;
@@ -15,6 +15,17 @@
     peer: ref(child)?;
     other: ref(child)?;
     marked: mark?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer { inners: inner*; }
+
+  inner {
+    peer: string?;
+    other: string?;
   }
 }
 
@@ -36,4 +47,18 @@
   child#a { other: first(select(:root[ready] child#b)); }  /* from the top, testing it */
 
   child#a { marked: auto; }   /* too late for pointers, and no warning */
+}
+
+@map {
+  :root { built: select(parent); }     /* an outer per parent */
+  outer { inners: select(> child); }   /* an inner per child */
+}
+
+@target {
+  outer {
+    > inner#a { peer: attr(id of first(select(& > child#b))); }   /* & is P, the outer's source: B */
+  }
+
+  inner#b { peer: attr(id of first(select(:root child#a))); }           /* from the source's root: A */
+  inner#a { other: attr(id of first(select(:root[ready] child#b))); }   /* from the source's root, testing it */
 }

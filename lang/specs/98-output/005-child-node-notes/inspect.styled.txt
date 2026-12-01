@@ -1,14 +1,31 @@
 $ cttt inspect source 'parent#order'
 [light-blue]parent Order[/]
 [green]+[/] [magenta]held[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"xa0d529" held[/] parent#order → [gray link]main.ctts:26:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"xa0d529" held[/] parent#order → [gray link]main.ctts:40:3[/]
                  [cyan bold]i[/] [gray italic]orders get a route[/]
 
 $ cttt inspect source 'held'
 [light-blue]held Order[/][gray]/xa0d529[/]
 [green]+[/] [magenta]path[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"orders"[/] parent#order::held > * → [gray link]main.ctts:27:11[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"orders"[/] parent#order::held > * → [gray link]main.ctts:41:11[/]
 [green]+[/] [magenta]rank[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]2[/] parent#order::held > * → [gray link]main.ctts:27:11[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]2[/] parent#order::held > * → [gray link]main.ctts:41:11[/]
 [green]+[/] [magenta]hidden[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]false[/] parent#order::held > * → [gray link]main.ctts:27:11[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]false[/] parent#order::held > * → [gray link]main.ctts:41:11[/]
+
+$ cttt inspect target 'outer#order'
+[light-blue]::built > outer#order[/]
+ [gray]╰┄[/] [gray italic]parent Order[/]
+[green]+[/] [magenta]held[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"x9248e5" held[/] outer#order → [gray link]main.ctts:55:3[/]
+                 [cyan bold]i[/] [gray italic]orders get a route[/]
+
+$ cttt inspect target 'held'
+[light-blue]::built > outer#order::held > held#order[/]
+ [gray]╰┄[/] [gray italic]parent Order[/]
+[green]+[/] [magenta]path[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"orders"[/] outer#order::held > * → [gray link]main.ctts:56:11[/]
+[green]+[/] [magenta]rank[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]2[/] outer#order::held > * → [gray link]main.ctts:56:11[/]
+[green]+[/] [magenta]hidden[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]false[/] outer#order::held > * → [gray link]main.ctts:56:11[/]

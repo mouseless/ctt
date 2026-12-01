@@ -20,7 +20,37 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 17
+            line: 24
+            column: 3
+            order: M~B+0000
+            selectors: [":root"]
+            reason: null
+    hint: null
+- command: cttt inspect target ':root'
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: ":root"
+    id: false
+    misses: false
+    nodes:
+    - node: ""
+      type: cttl
+      attachment:
+        node: ""
+      names:
+      - name: note
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: top
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 32
             column: 3
             order: M~B+0000
             selectors: [":root"]

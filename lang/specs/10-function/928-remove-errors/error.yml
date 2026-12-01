@@ -1,45 +1,89 @@
 expected:
 - code: call-failed
   file: main.ctts
-  line: 11
+  line: 17
   message: "'remove()' takes items out of a list, and 'flag' isn't one"
 - code: type-mismatch
   file: main.ctts
-  line: 12
+  line: 18
   message: "'aliases' takes a string, not a number"
 - code: call-failed
   file: main.ctts
-  line: 13
+  line: 19
   message: "'remove()' takes items out of a list, and 'single' isn't one"
 - code: unquoted-text
   file: main.ctts
-  line: 14
+  line: 20
   message: "expected a value, found 'x'; quote text, as in \"x\""
 - code: type-mismatch
   file: main.ctts
-  line: 15
+  line: 21
   message: "'aliases' takes a string, not a child"
 - code: type-mismatch
   file: main.ctts
-  line: 16
+  line: 22
   message: "'tags' takes a tag, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 17
+  line: 23
   message: "'tags' takes a tag, not a child"
 - code: call-failed
   file: main.ctts
-  line: 18
+  line: 24
   message: "'append()' adds items to a list, and 'flag' isn't one"
 - code: type-mismatch
   file: main.ctts
-  line: 19
+  line: 25
   message: "'aliases' takes a string, not a number"
 - code: call-failed
   file: main.ctts
-  line: 20
+  line: 26
   message: "'append()' adds items to a list, and 'texts' isn't one"
 - code: call-failed
   file: main.ctts
-  line: 21
+  line: 27
+  message: "'remove()' takes items out of a list, and 'texts' isn't one"
+- code: call-failed
+  file: main.ctts
+  line: 31
+  message: "'remove()' takes items out of a list, and 'flag' isn't one"
+- code: type-mismatch
+  file: main.ctts
+  line: 32
+  message: "'aliases' takes a string, not a number"
+- code: call-failed
+  file: main.ctts
+  line: 33
+  message: "'remove()' takes items out of a list, and 'single' isn't one"
+- code: unquoted-text
+  file: main.ctts
+  line: 34
+  message: "expected a value, found 'x'; quote text, as in \"x\""
+- code: fill-outside-map
+  file: main.ctts
+  line: 35
+  message: "'aliases' fills its values; remove() takes out found ones"
+- code: type-mismatch
+  file: main.ctts
+  line: 36
+  message: "'tags' takes a tag, not a string"
+- code: fill-outside-map
+  file: main.ctts
+  line: 37
+  message: "'tags' builds its tags; remove() takes out existing ones"
+- code: call-failed
+  file: main.ctts
+  line: 38
+  message: "'append()' adds items to a list, and 'flag' isn't one"
+- code: type-mismatch
+  file: main.ctts
+  line: 39
+  message: "'aliases' takes a string, not a number"
+- code: call-failed
+  file: main.ctts
+  line: 40
+  message: "'append()' adds items to a list, and 'texts' isn't one"
+- code: call-failed
+  file: main.ctts
+  line: 41
   message: "'remove()' takes items out of a list, and 'texts' isn't one"

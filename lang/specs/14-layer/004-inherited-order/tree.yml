@@ -3,8 +3,16 @@ expected:
   source:
     parents:
     - id: Plain
-      flag: true
-      children: []
+      children:
+      - id: A
+      - id: B
     - id: Overridden
-      flag: false
-      children: []
+      children:
+      - id: A
+      - id: B
+  target:
+    built:
+    - held:
+        name: B
+    - held:
+        name: A

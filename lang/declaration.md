@@ -102,26 +102,36 @@ page-title::actions(:method) { content: button; }  /* actions attached to a meth
 input::content { content: textarea; }              /* input { content: textarea; } */
 ```
 
-On the source, `::x { content: ...; }` is `x: ...;`: `empty` clears it, an entry
-keeping its key, `auto` keeps an entry as it is, a node is added as any
-declaration adds one, and a hash's entry given a new key is replaced by it,
-taking the place of an entry already holding that key, or dropped when given no
-value, as `none` drops it.
-[`content()`](function.md#content) there reads the place's own content, so only
-a function of it changes anything:
+On either tree, `::x { content: ...; }` gives what `x: ...;` gives on the node
+holding `x`:
 
 ```css
-@source {
-  class::note { content: "sold"; }                                  /* class { note: "sold"; } */
-  class::methods { content: method { ... }; }                       /* class { methods: method { ... }; } */
-  locale::texts > * { content: key(content()) title(content()); }   /* each text in title case */
-  locale::texts > * { content: content(); }                         /* changes nothing */
-  locale::texts > #hi { content: "hello" content(); }               /* hi replaced by hello */
-  locale::texts > #old { content: "old" attr(note); }               /* note unset: old dropped */
-}
+class::note { content: "sold"; }              /* class { note: "sold"; } */
+class::methods { content: method { ... }; }   /* class { methods: method { ... }; } */
 ```
 
-A selector list naming several places gives each its own:
+On a pseudo-node, `empty` clears it, an entry keeping its key, `auto` keeps an
+entry as it is, and a node is added as any declaration adds one.
+
+A hash's entry given a new key is replaced by it, taking the place of an entry
+already holding that key, or dropped when given no value, as `none` drops it.
+[`content()`](function.md#content) reads what the rule reads from, so only a
+function of it changes anything:
+
+```css
+locale::texts > * { content: key(content()) title(content()); }   /* each text in title case */
+locale::texts > * { content: content(); }                         /* changes nothing */
+locale::texts > #hi { content: "hello" content(); }               /* hi replaced by hello */
+locale::texts > #old { content: "old" attr(note); }               /* note unset: old dropped */
+```
+
+> [!IMPORTANT]
+>
+> On the source, `content()` reads the entry itself, so `content: content();`
+> changes nothing. On the target, it reads the attachment's source, so the same
+> rule gives the entry its source's value.
+
+A selector list naming several pseudo-nodes gives each its own:
 
 ```css
 class::note, class::title { content: "sold"; }   /* class { note: "sold"; title: "sold"; } */
@@ -337,14 +347,14 @@ A list of child nodes is written by its entries, as
 
 ### From JSON
 
-A JSON object given to a node's place, literal or what a function gives, adds
-the node in the build phase and sets its attributes from the JSON in the
+A JSON object given to a node's pseudo-node, literal or what a function gives,
+adds the node in the build phase and sets its attributes from the JSON in the
 configure phase, as the tree reads JSON, checked against its type, its type's
 defaults filled in: JSON written in a sheet is a node's whole data, so it
 needn't repeat them, while a `{ ... }` block gives only what it says.
 
 A node, in turn, reads as its JSON, never holding its [parent](tree.md#parent),
-wherever an object goes, a function's argument or a node's place:
+wherever an object goes, a function's argument or a node's pseudo-node:
 
 ```css
 page { footer: { "text": "©" }; }                                               /* literal */

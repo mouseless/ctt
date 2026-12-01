@@ -1,22 +1,44 @@
-/* CASE: `remove()` takes out every match of each value it's given. */
+/* CASE: `remove()` takes out every match of each given value. */
 
 @import source schema "../../source.schema.json";
 
 @source schema {
   parent {
     aliases: string*;
+    codes: string*;
     texts: string#;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    aliases: string*;
+    mapped: string*;
   }
 }
 
 @source tree {
   "parents": [
     { "id": "Listed", "aliases": ["a", "b", "c", "a"] },
-    { "id": "Entries", "aliases": ["x", "y"], "texts": { "k": "x" } }
+    { "id": "Entries", "aliases": ["x", "y"], "codes": ["x", "y"], "texts": { "k": "x" } }
   ]
 }
 
 @source {
   parent { aliases: remove("a", "b"); }
   parent#entries { aliases: remove(select(::texts > *)); }   /* an entry's value */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+
+  outer#entries { mapped: select(::codes); }               /* x and y, which no source rule edits */
+  outer#entries { mapped: remove(select(::texts > *)); }   /* an entry's value: x's attachment out */
+}
+
+@target {
+  outer#listed { aliases: "a", "b", "c", "a"; }
+  outer { aliases: remove("a", "b"); }   /* on a list a target rule filled */
 }

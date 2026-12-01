@@ -9,15 +9,17 @@ expected:
         code: a1
       - id: B
         code: b1
-      firstAlias: a
+    - id: Empty
+      children: []
+  target:
+    built:
+    - firstAlias: a
       fallback: a
       firstCode: a1
       literal: a
       fromVar: a
       noneDefault: a
       fromEmpty: e
-    - id: Empty
-      children: []
-      fallback: Empty
+    - fallback: Empty
       literal: none
       fromEmpty: e

@@ -1,9 +1,15 @@
 /* CASE: `remove()` and `append()` take fitting items, on lists only. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent { aliases: string*; single: child?; tags: tag*; texts: string#; }
+  tag { text: string?; }
+}
+
+@target schema {
+  outer { aliases: string*; single: inner?; tags: tag*; texts: string#; }
   tag { text: string?; }
 }
 
@@ -19,4 +25,18 @@
   parent { aliases: append(1); }
   parent { texts: append("x"); }   /* a hash isn't a list */
   parent { texts: remove("x"); }
+}
+
+@target {
+  outer { flag: remove(true); }
+  outer { aliases: remove(1); }
+  outer { single: remove("x"); }
+  outer { aliases: remove(x); }
+  outer { aliases: remove(select(child)); }   /* a target rule never takes remove(select()) */
+  outer { tags: remove("x"); }
+  outer { tags: remove(select(child)); }
+  outer { flag: append(true); }
+  outer { aliases: append(1); }
+  outer { texts: append("x"); }   /* a hash isn't a list */
+  outer { texts: remove("x"); }
 }

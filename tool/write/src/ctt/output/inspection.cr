@@ -112,7 +112,7 @@ module Ctt::Output
     end
 
     private def on_selector : {String?, Array(Trees::Node), Array(Trees::Attachment)}
-      selector = parse_selector(@question.selector, PLACE_SELECTOR)
+      selector = asked_selector
       index = @result.target.index
       found = Selectors::Search.new(index).hits(selector)
 
@@ -149,14 +149,7 @@ module Ctt::Output
         return {pseudo.presence, by_ref_id(ref_id), [] of Trees::Attachment}
       end
 
-      selector = begin
-        parse_selector(@question.selector, PLACE_SELECTOR)
-      rescue error : Diagnostics::SheetError
-        raise error if by_ref_id(@question.selector.partition(PSEUDO)[0]).empty?
-
-        raise error.with_hint(@question.copy_with(id: true))
-      end
-
+      selector = asked_selector
       found = Selectors::Search.new(@result.source.index).hits(selector)
 
       {selector.compounds.last.pseudo_node.try(&.name), found, entries(selector, @result.source.index)}
@@ -226,6 +219,14 @@ module Ctt::Output
       judged : Transforming::History? = nil,
     ) : Explainer
       Explainer.new(@result.source, @result.history, judged || @result.history, @result.custom_attributes)
+    end
+
+    private def asked_selector : Syntax::Selector
+      parse_selector(@question.selector, PLACE_SELECTOR)
+    rescue error : Diagnostics::SheetError
+      raise error if by_ref_id(@question.selector.partition(PSEUDO)[0]).empty?
+
+      raise error.with_hint(@question.copy_with(id: true))
     end
 
     private def parse_selector(source : String, file : String) : Syntax::Selector

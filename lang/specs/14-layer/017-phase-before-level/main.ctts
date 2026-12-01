@@ -12,6 +12,14 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer { panel: panel?; }
+
+  panel { note: string?; }
+}
+
 @source tree {
   "parents": [
     { "id": "Plain" }
@@ -22,4 +30,14 @@
   parent.marked !infra min { note: "seen"; }   /* a configure, after the build below */
 
   parent !override max { marked: auto; }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer > panel !infra min { note: "seen"; }   /* a configure, after the build below */
+
+  outer !override max { panel: {}; }
 }

@@ -1,10 +1,19 @@
 /* CASE: `first()` picks a list's first item, or a fallback. */
 
+/* NOTE: no twin on purpose; this function runs the same code in a source rule and a target rule. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {
-  parent {
-    aliases: string*;
+  parent { aliases: string*; }
+
+  child { code: string?; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
     first-alias: string?;
     fallback: string?;
     first-code: string?;
@@ -13,8 +22,6 @@
     none-default: string?;
     from-empty: string?;
   }
-
-  child { code: string?; }
 }
 
 @source tree {
@@ -24,17 +31,22 @@
       "aliases": ["a", "b"],
       "children": [{ "id": "A", "code": "a1" }, { "id": "B", "code": "b1" }]
     },
-    { "id": "Empty", "noneDefault": "old" }
+    { "id": "Empty" }
   ]
 }
 
-@source {
-  parent { first-alias: first(attr(aliases)); }          /* a; none on Empty */
-  parent { fallback: first(attr(aliases), attr(id)); }   /* a; Empty's ID, the default */
-  parent { first-code: first(select(> child::code)); }   /* values a select gives */
-  parent { literal: first(attr(aliases), "none"); }      /* a; a literal default on Empty */
-  parent { --aliases: attr(aliases); }
-  parent { from-var: first(var(--aliases)); }            /* a custom attribute's list */
-  parent { none-default: first(attr(aliases), none); }   /* a; none on Empty, dropping old */
-  parent { from-empty: first(empty, "e"); }              /* empty has no first: the fallback */
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer#empty { none-default: "old"; }                  /* for none to drop */
+  outer { first-alias: first(attr(aliases)); }          /* a; none on Empty */
+  outer { fallback: first(attr(aliases), attr(id)); }   /* a; Empty's ID, the default */
+  outer { first-code: first(select(> child::code)); }   /* values a select gives */
+  outer { literal: first(attr(aliases), "none"); }      /* a; a literal default on Empty */
+  outer { --aliases: attr(aliases); }
+  outer { from-var: first(var(--aliases)); }            /* a custom attribute's list */
+  outer { none-default: first(attr(aliases), none); }   /* a; none on Empty, dropping old */
+  outer { from-empty: first(empty, "e"); }              /* empty has no first: the fallback */
 }

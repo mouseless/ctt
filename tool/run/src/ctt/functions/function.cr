@@ -35,6 +35,13 @@ module Ctt::Functions
     Result.new(JSON::Any.new(values), nodes)
   end
 
+  def self.bare_value(result : Result) : JSON::Any?
+    return nil unless result.nodes.empty?
+
+    given = result.value || return nil
+    given unless given.raw.nil? || given.as_a?.try(&.empty?)
+  end
+
   def self.key(written : Declarations::Value, context : Context) : String | Error
     key?(written, context) || NoKeyError.new(written.position, written.to_s, context.node, written.args.first.text)
   end

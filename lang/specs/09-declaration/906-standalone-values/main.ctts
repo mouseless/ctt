@@ -1,17 +1,30 @@
 /* CASE: `auto`, `none`, `empty` and calls stand alone; `auto` never in a call. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent { aliases: string*; name: string?; }
 }
 
+@target schema {
+  outer { aliases: string*; name: string?; }
+}
+
 @source {
   parent { aliases: "Y", remove("X"); }
-  parent { aliases: "Y", auto; }
-  parent { aliases: none, "Y"; }
   parent { aliases: "Y", empty; }
-  parent { name: first(auto); }
-  parent { name: attr(name, auto); }              /* as a fallback too */
-  parent { name: last(first(auto)); }            /* nested */
+  parent { name: attr(name, auto); }   /* as a fallback too */
+}
+
+@map {
+  outer { inners: auto, select(> child); }
+}
+
+@target {
+  outer { aliases: none, "Y"; }
+  outer { name: first(auto); }
+  outer { name: last(first(auto)); }   /* nested */
 }

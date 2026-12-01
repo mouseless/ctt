@@ -1,10 +1,19 @@
-/* CASE: An entry reached from its node takes its hash's value type. */
+/* CASE: An entry reached from its node takes its hash's type. */
 
 @source schema {
   parents: parent*;
 
   parent {
     id: string;
+    texts: string#;
+    nums: number#;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
     texts: string#;
     nums: number#;
   }
@@ -19,4 +28,18 @@
 @source {
   parent > #t { content: "t" "y"; }   /* a string where a string goes */
   parent > #n { content: "n" "s"; }   /* a string where a number goes */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+
+  outer {
+    texts: select(::texts > *);      /* an attachment per entry, keyed by it */
+    nums: select(::nums > *);
+  }
+}
+
+@target {
+  outer > #t { content: "t" "y"; }    /* a string where a string goes */
+  outer > #n { content: "n" "s"; }    /* a string where a number goes */
 }

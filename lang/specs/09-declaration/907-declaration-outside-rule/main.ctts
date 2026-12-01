@@ -1,9 +1,18 @@
 /* CASE: A declaration goes in a rule's block, naming its attribute. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source {
   flag: true;
-  parent { children.id: "x"; }   /* a child node's attribute, from its owner */
-  ;                            /* an empty declaration */
+}
+
+@map {
+  outer { inners.id: select(> child); }   /* a child node's attribute, from its owner */
+}
+
+@target {
+  ;   /* an empty declaration */
 }

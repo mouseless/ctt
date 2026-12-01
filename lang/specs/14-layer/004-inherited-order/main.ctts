@@ -1,18 +1,36 @@
 /* CASE: A rule inherits omitted order parts from its at-rule. */
 
+/* NOTE: no twin on purpose; one compiler sorts every rule kind's orders. */
+
 @require "../../layers";
 
 @import source schema "../../source.schema.json";
 
+@target schema {
+  built: outer*;
+
+  outer { held: inner; }
+
+  inner { name: string?; }
+}
+
 @source tree {
   "parents": [
-    { "id": "Plain" },
-    { "id": "Overridden" }
+    { "id": "Plain", "children": [{ "id": "A" }, { "id": "B" }] },
+    { "id": "Overridden", "children": [{ "id": "A" }, { "id": "B" }] }
   ]
 }
 
-@source !derived {
-  parent#overridden !override { flag: false; }   /* !derived override */
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
 
-  parent !max { flag: true; }                    /* !derived base max */
+@map !derived {
+  outer#overridden !override { held: first(select(> child#a)); }   /* !derived override */
+
+  outer !max { held: first(select(> child#b)); }                   /* !derived base max */
+}
+
+@target {
+  inner { name: attr(id); }   /* the child each one stands on */
 }

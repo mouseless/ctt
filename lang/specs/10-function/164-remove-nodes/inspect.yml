@@ -18,3 +18,12 @@
         - standing: true
           action: remove
           result: unchanged
+- command: cttt inspect map 'outer#order::tags'
+  expected:
+  - nodes:
+    - names:
+      - name: tags
+        history:
+        - standing: true
+          action: remove
+          result: applied

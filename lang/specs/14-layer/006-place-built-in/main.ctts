@@ -1,5 +1,7 @@
 /* CASE: `@layer` places an entry by number, past the end last. */
 
+/* NOTE: no twin on purpose; the layers are one matrix for every rule kind. */
+
 @require "../../layers";
 
 @import source schema "../../source.schema.json";

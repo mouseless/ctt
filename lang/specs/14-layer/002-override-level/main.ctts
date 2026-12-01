@@ -1,18 +1,34 @@
 /* CASE: A later level wins within a tier. */
 
+/* NOTE: no twin on purpose; one compiler sorts every rule kind's orders. */
+
 @require "../../layers";
 
 @import source schema "../../source.schema.json";
 
+@target schema {
+  built: outer*;
+
+  outer { held: inner; }
+
+  inner { name: string?; }
+}
+
 @source tree {
   "parents": [
-    { "id": "Plain" },
-    { "id": "Overridden" }
+    { "id": "Plain", "children": [{ "id": "A" }, { "id": "B" }] },
+    { "id": "Overridden", "children": [{ "id": "A" }, { "id": "B" }] }
   ]
 }
 
-@source {
-  parent#overridden !override { flag: false; }
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
 
-  parent { flag: true; }
+  outer#overridden !override { held: first(select(> child#a)); }
+
+  outer { held: first(select(> child#b)); }
+}
+
+@target {
+  inner { name: attr(id); }   /* the child each one stands on */
 }

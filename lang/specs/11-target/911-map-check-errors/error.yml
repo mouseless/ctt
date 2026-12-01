@@ -1,17 +1,25 @@
 expected:
 - code: value-in-map
   file: main.ctts
-  line: 7
-  message: "'flag' is a boolean, which a map rule never fills; give it in a target rule"
-- code: value-in-map
-  file: main.ctts
-  line: 8
-  message: "'flag' is a boolean, which a map rule never fills; give it in a target rule"
-- code: value-in-map
-  file: main.ctts
   line: 9
-  message: "a map rule gives only what select() finds, auto, empty or none, not inner; give it in a target rule"
+  message: "'flag' is a boolean, which a map rule never fills; give it in a target rule"
 - code: value-in-map
   file: main.ctts
   line: 10
+  message: "'flag' is a boolean, which a map rule never fills; give it in a target rule"
+- code: value-in-map
+  file: main.ctts
+  line: 11
+  message: "a map rule gives only what select() finds, auto, empty or none, not inner; give it in a target rule"
+- code: value-in-map
+  file: main.ctts
+  line: 12
   message: "a map rule gives only what select() finds, auto, empty or none, not \"x\"; give it in a target rule"
+- code: value-in-map
+  file: main.ctts
+  line: 14
+  message: "a map rule gives only what select() finds, auto, empty or none, not \"M\"; give it in a target rule"
+- code: value-in-map
+  file: main.ctts
+  line: 15
+  message: "a map rule gives only what select() finds, auto, empty or none, not var(--names); give it in a target rule"

@@ -1,4 +1,4 @@
-/* CASE: `remove(select(...))` takes nodes out of a list. */
+/* CASE: `remove(select(...))` takes nodes out, or attachments on the map. */
 
 @source schema {
   parents: parent*;
@@ -20,11 +20,29 @@
   }
 }
 
+@target schema {
+  built: outer*;
+  loose: tag*;
+
+  outer {
+    tags: tag*;
+    inners: inner*;
+  }
+
+  tag {
+    text: string?;
+  }
+
+  inner {
+    name: string?;
+  }
+}
+
 @source tree {
   "parents": [
     {
       "id": "Order",
-      "tags": [{ "text": "a" }, { "text": "b" }],
+      "tags": [{ "text": "a" }, { "text": "b" }, { "text": "c" }],
       "children": [{ "id": "A" }, { "id": "B" }],
       "pointers": ["Order/A", "Order/B"]
     },
@@ -33,6 +51,11 @@
       "id": "Mixed",
       "tags": [{ "text": "x" }],
       "children": [{ "id": "C" }]
+    },
+    {
+      "id": "Kept",
+      "tags": [{ "text": "k" }],
+      "children": [{ "id": "K" }]
     }
   ],
   "loose": [{ "text": "x" }, { "text": "y" }]
@@ -45,4 +68,21 @@
   parent#bare { tags: remove(select(> tag)); }               /* lacking the list, it keeps lacking it */
   parent#mixed { tags: remove(select(> *)); }                /* the tag out; C, not a tag, stays */
   :root { loose: remove(select(> tag[text="x"])); }          /* out of a root list */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+  :root { loose: select(::loose > *); }
+  outer { tags: select(::tags > *); }
+  outer { inners: select(> child); }
+
+  outer#order { tags: remove(select(> tag[text="b"])); }   /* b's attachment out */
+  outer#bare { tags: remove(select(> tag)); }              /* none attached: nothing to take out */
+  outer#kept { inners: remove(select(> tag)); }            /* a tag isn't an inner's: K stays */
+  :root { loose: remove(select(> tag[text="x"])); }        /* out of a root list */
+}
+
+@target {
+  tag { text: attr(text); }   /* the source tag each one stands on */
+  inner { name: attr(id); }
 }

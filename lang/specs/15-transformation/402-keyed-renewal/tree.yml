@@ -3,4 +3,6 @@ expected:
   target:
     rows:
     - id: kept
+      text: a
     - id: added
+      text: b

@@ -1,28 +1,12 @@
 expected:
 - code: syntax-error
   file: main.ctts
-  line: 5
-  message: "'!default' goes on declarations and custom attributes"
-- code: syntax-error
-  file: main.ctts
-  line: 6
+  line: 9
   message: "expected an order after '!'"
 - code: syntax-error
   file: main.ctts
-  line: 7
-  message: an offset ends an order
-- code: syntax-error
-  file: main.ctts
-  line: 8
-  message: one order is enough; this is the second
-- code: syntax-error
-  file: main.ctts
-  line: 9
-  message: "'!default' goes before the order"
-- code: syntax-error
-  file: main.ctts
   line: 10
-  message: "'!default' goes on declarations and custom attributes"
+  message: "'!default' goes before the order"
 - code: syntax-error
   file: main.ctts
   line: 11
@@ -30,24 +14,40 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 12
-  message: "a global order takes an anchor: min, max, absolutemin or absolutemax"
-- code: syntax-error
-  file: main.ctts
-  line: 13
-  message: an order takes a tier and a level at most
-- code: syntax-error
-  file: main.ctts
-  line: 14
-  message: "'!optional' goes before the order"
-- code: syntax-error
-  file: main.ctts
-  line: 14
-  message: "expected whitespace after ':'"
-- code: syntax-error
-  file: main.ctts
-  line: 15
   message: "'!optional' goes on at-rules and rules"
 - code: syntax-error
   file: main.ctts
+  line: 15
+  message: "'!default' goes on declarations and custom attributes"
+- code: syntax-error
+  file: main.ctts
   line: 16
+  message: an offset ends an order
+- code: syntax-error
+  file: main.ctts
+  line: 17
+  message: "'!default' goes on declarations and custom attributes"
+- code: syntax-error
+  file: main.ctts
+  line: 18
+  message: an order takes a tier and a level at most
+- code: syntax-error
+  file: main.ctts
+  line: 19
   message: "expected ';', found ','"
+- code: syntax-error
+  file: main.ctts
+  line: 23
+  message: one order is enough; this is the second
+- code: syntax-error
+  file: main.ctts
+  line: 24
+  message: "a global order takes an anchor: min, max, absolutemin or absolutemax"
+- code: syntax-error
+  file: main.ctts
+  line: 25
+  message: "'!optional' goes before the order"
+- code: syntax-error
+  file: main.ctts
+  line: 25
+  message: "expected whitespace after ':'"

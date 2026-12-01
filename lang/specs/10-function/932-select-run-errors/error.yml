@@ -1,13 +1,13 @@
 expected:
 - code: too-many-values
-  line: 30
+  line: 32
   message: "'note' takes one value, not 2, on parent 'Parent'"
 - code: too-many-values
-  line: 31
+  line: 33
   message: "'title' takes one value, not 2, on parent 'Parent'"
 - code: type-mismatch
-  line: 32
+  line: 34
   message: "'label' takes a string, not a child"
 - code: type-mismatch
-  line: 33
+  line: 35
   message: "'pointers' takes a child, not a string"

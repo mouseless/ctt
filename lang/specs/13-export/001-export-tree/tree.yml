@@ -5,3 +5,7 @@ expected:
     - id: Exported
       flag: true
       children: []
+  target:
+    outers:
+    - flag: true
+      inners: []

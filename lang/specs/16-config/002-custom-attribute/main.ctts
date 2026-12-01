@@ -1,6 +1,7 @@
 /* CASE: `@config` sets a custom attribute on every node. */
 
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @config {
   --base: "Base";
@@ -22,6 +23,17 @@
   }
 }
 
+@target schema {
+  outer {
+    label: string?;
+    aliases: string*;
+    texts: string#;
+    values: string*;
+    copy: string?;
+    cleared: string?;
+  }
+}
+
 @source tree {
   "parents": [
     { "id": "P" }
@@ -30,6 +42,21 @@
 
 @source {
   parent {
+    label: var(--base);
+    aliases: var(--none);
+    texts: var(--texts);
+    values: var(--texts);   /* its values, where a list goes */
+    copy: var(--copy);
+    cleared: var(--cleared);   /* none: left out */
+  }
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer {
     label: var(--base);
     aliases: var(--none);
     texts: var(--texts);

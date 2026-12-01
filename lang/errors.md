@@ -137,7 +137,7 @@ class { copy: attr(id of attr(label)); }
 ```
 
 ```text
-main.ctts:1:21: error: 'keys()' takes a hash, not a string [call-failed]
+main.ctts:1:21: error: 'keys()' takes a hash or nodes, not a string [call-failed]
 main.ctts:2:15: error: 'remove()' takes items out of a list, and 'note' isn't one [call-failed]
 main.ctts:3:15: error: 'append()' adds items to a list, and 'note' isn't one [call-failed]
 main.ctts:4:16: error: 'attr(label)' gives no key on class 'Order', which has no 'label' [call-failed]
@@ -1496,7 +1496,7 @@ source, so it fails only when no source node type declares the attribute. So
 does a `source-id` or `target-id` that no node type of its tree declares, but
 `id`.
 
-A rule ending on a place, `::x`, has `content` only.
+A rule ending on a pseudo-node, `::x`, has `content` only.
 
 A selector naming no type, `#order` or `*`, skips the nodes lacking it instead,
 though a step's attribute, or an `attr()`'s, must be some node type's.
@@ -1642,23 +1642,30 @@ method[id^="Get"] { dangerous: auto; }
 ## `value-in-map`
 
 A [map rule](target.md#map-rules) giving a literal, as it gives only what
-`select()` finds, or `auto`, `empty` and `none`; or one on a single value, a
-primitive or `json`, which only a target rule fills, whatever it gives.
+`select()` finds, or `auto`, `empty` and `none`; one on a single value, a
+primitive or `json`, which only a target rule fills, whatever it gives; or one
+setting or reading a custom attribute, as a map rule only maps.
 
 ```css
 @map { page { columns: "Name"; } }
 @map { page { title: select(::id); } }
+@map { page { --label: "Orders"; } }
+@map { page { names: var(--labels); } }
 ```
 
 ```text
 main.ctts:1:24: error: a map rule gives only what select() finds, auto, empty or none, not "Name"; give it in a target rule [value-in-map]
 main.ctts:2:15: error: 'title' is a string, which a map rule never fills; give it in a target rule [value-in-map]
+main.ctts:3:24: error: a map rule gives only what select() finds, auto, empty or none, not "Orders"; give it in a target rule [value-in-map]
+main.ctts:4:22: error: a map rule gives only what select() finds, auto, empty or none, not var(--labels); give it in a target rule [value-in-map]
 ```
 
 Give it in a target rule:
 
 ```css
 @target { page { title: "Orders"; } }
+@target { page { --label: "Orders"; } }
+@target { page { names: var(--labels); } }
 ```
 
 ## `write-failed`

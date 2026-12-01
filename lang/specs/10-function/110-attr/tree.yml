@@ -46,3 +46,16 @@ expected:
         Unnamed: value-of-id-key
         key-of-id-value: Unnamed
       children: []
+  target:
+    built:
+    - name: target
+      copy: first
+      hashValues: [value-b, value-a, value-of-id-key, Named]
+      texts:
+        Named: value-of-id-key
+        key-of-id-value: Named
+    - name: target
+      hashValues: [value-b, value-a, value-of-id-key, Unnamed]
+      texts:
+        Unnamed: value-of-id-key
+        key-of-id-value: Unnamed

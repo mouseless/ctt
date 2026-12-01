@@ -27,3 +27,6 @@ expected:
         m: Mid
       byId: [Parent/A]
       held: [Parent/A, Parent/B, Parent/C]
+  target:
+    built:
+    - codes: [a, c]

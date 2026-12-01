@@ -1,8 +1,18 @@
 $ cttt inspect source 'parent#cancel::dangerous'
 parent Cancel
 + dangerous
-    M±O+0000 +++ parent#cancel -> main.ctts:22:3
+    M±O+0000 +++ parent#cancel -> main.ctts:30:3
                  i the mark is an override, so it runs after the removal
-  X M±B+0000 --- none - parent#cancel -> main.ctts:25:3 X
+  X M±B+0000 --- none - parent#cancel -> main.ctts:33:3 X
+                 i a cancelled node can be reopened
+                 ! nothing changed
+
+$ cttt inspect target 'outer#cancel::dangerous'
+::built > outer#cancel
+ L.. parent Cancel
++ dangerous
+    M~O+0000 ~~~ true - outer#cancel -> main.ctts:42:3
+                 i the flag is an override, so it runs after the removal
+  X M~B+0000 --- none - outer#cancel -> main.ctts:45:3 X
                  i a cancelled node can be reopened
                  ! nothing changed

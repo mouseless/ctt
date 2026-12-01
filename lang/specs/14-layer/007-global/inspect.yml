@@ -77,3 +77,81 @@
           value: 1
           rule:
             order: 'GAN+0000'
+- command: cttt inspect target 'outer'
+  expected:
+  - nodes:
+    - names:
+      - name: step
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: 12
+          rule:
+            order: 'GAX+0000'
+        - standing: false
+          action: edit
+          result: applied
+          value: 11
+          rule:
+            order: 'GAX-0003'
+        - standing: false
+          action: edit
+          result: applied
+          value: 10
+          rule:
+            order: 'GMX+0003'
+        - standing: false
+          action: edit
+          result: applied
+          value: 9
+          rule:
+            order: 'GMX+0000'
+        - standing: false
+          action: edit
+          result: applied
+          value: 8
+          rule:
+            order: 'GMX-0003'
+        - standing: false
+          action: edit
+          result: applied
+          value: 7
+          rule:
+            order: 'D~O+5000'
+        - standing: false
+          action: edit
+          result: applied
+          value: 6
+          rule:
+            order: 'M~I-5000'
+        - standing: false
+          action: edit
+          result: applied
+          value: 5
+          rule:
+            order: 'GMN+0003'
+        - standing: false
+          action: edit
+          result: applied
+          value: 4
+          rule:
+            order: 'GMN+0000'
+        - standing: false
+          action: edit
+          result: applied
+          value: 3
+          rule:
+            order: 'GMN-0003'
+        - standing: false
+          action: edit
+          result: applied
+          value: 2
+          rule:
+            order: 'GAN+0003'
+        - standing: false
+          action: edit
+          result: applied
+          value: 1
+          rule:
+            order: 'GAN+0000'

@@ -14,12 +14,41 @@
   match: exact
   expected:
   - rule-kind: source
-    selector: parent
+    selector: "parent"
     id: false
     misses: true
-    misses-selector: other
+    misses-selector: "other"
     nodes:
     - node: Customer
       type: parent
+      names: []
+    hint: null
+- command: cttt inspect target 'outer#customer' --misses
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: "outer#customer"
+    id: false
+    misses: true
+    nodes:
+    - node: xe0f66902b75e60ed
+      type: outer
+      attachment:
+        node: Customer
+      names: []
+    hint: null
+- command: cttt inspect target 'outer' --misses 'other'
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: "outer"
+    id: false
+    misses: true
+    misses-selector: "other"
+    nodes:
+    - node: xe0f66902b75e60ed
+      type: outer
+      attachment:
+        node: Customer
       names: []
     hint: null

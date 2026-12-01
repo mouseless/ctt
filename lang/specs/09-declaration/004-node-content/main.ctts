@@ -16,6 +16,21 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    box: box;                        /* required: built on its own */
+    boxes: inner*;
+    texts: string#;
+    note: string?;
+  }
+
+  box { content: string?; }
+
+  inner { content: string?; }
+}
+
 @source tree {
   "parents": [
     {
@@ -31,4 +46,20 @@
   parent::box > * { content: "inside"; }                     /* the box, not the place */
   parent > #c { content: "again"; }                          /* by its ID, though parent has entries */
   parent::note, parent::boxes > #d { content: "both"; }      /* a place and a node, each its own */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+
+  outer {
+    box: select(::box > *);
+    boxes: select(::boxes > *);      /* an inner per box */
+    texts: select(::texts > *);      /* an attachment per entry, keyed by it */
+  }
+}
+
+@target {
+  outer::box > * { content: "inside"; }                      /* the box, not the place */
+  outer > #c { content: "again"; }                           /* by its source's ID, though outer has entries */
+  outer::note, outer::boxes > #d { content: "both"; }        /* a place and a node, each its own */
 }

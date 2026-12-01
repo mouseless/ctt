@@ -1,4 +1,4 @@
-/* CASE: A global order takes an end of the pass, ignoring tiers. */
+/* CASE: A global order takes a pass's end, ignoring tiers. */
 
 @require "../../layers";
 
@@ -6,6 +6,12 @@
 
 @source schema {
   parent { step: number?; inner: number?; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer { step: number?; inner: number?; }
 }
 
 @source tree {
@@ -30,4 +36,26 @@
 
   parent !global max { inner: 1 !global max+5; }   /* a global order inside one: after max+4 */
   parent !global max+4 { inner: 2; }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer !global absolutemin { step: 1; }      /* the very first */
+  outer !global absolutemin+3 { step: 2; }
+  outer !global min-3 { step: 3; }
+  outer !global min { step: 4; }             /* 10 after absolutemin */
+  outer !global min+3 { step: 5; }
+  outer !main infra absolutemin { step: 6; }  /* main's very first, after them */
+  outer !derived override absolutemax { step: 7; }
+  outer !global max-3 { step: 8; }            /* after derived's very last */
+  outer !global max { step: 9; }
+  outer !global max+3 { step: 10; }
+  outer !global absolutemax-3 { step: 11; }
+  outer !global absolutemax { step: 12; }     /* the very last */
+
+  outer !global max { inner: 1 !global max+5; }   /* a global order inside one: after max+4 */
+  outer !global max+4 { inner: 2; }
 }

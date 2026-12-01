@@ -1,4 +1,4 @@
-/* CASE: On the source, `::x { content: ...; }` gives each `x`, keys too. */
+/* CASE: `::x { content: ...; }` gives each `x`, keys too. */
 
 @import source schema "../../source.schema.json";
 
@@ -21,42 +21,94 @@
   }
 }
 
+@target schema {
+  built: outer*;
+
+  outer {
+    note: string?;
+    left: string?;
+    right: string?;
+    cleared: string?;
+    aliases: string*;
+    texts: string#;
+    tags: tag*;
+    single: tag?;
+  }
+
+  tag {
+    id: string;
+    label: string?;
+  }
+}
+
 @source tree {
   "parents": [
     {
       "id": "Parent",
       "cleared": "old",
-      "aliases": ["a", "b"],
+      "aliases": ["old"],
       "texts": {
-        "k": "x",
-        "m": "y",
-        "d": "w",
-        "e": "v",
-        "f": "u",
-        "g": "t",
-        "h": "x",
-        "j": "s",
-        "l": "r"
+        "given": "old",
+        "renamed": "value",
+        "moved": "moved",
+        "taken": "old",
+        "unvalued": "value",
+        "dropped": "value",
+        "emptied": "value",
+        "kept": "value",
+        "reached": "old",
+        "custom": "old",
+        "target-moved": "moved",
+        "target-unvalued": "value",
+        "target-dropped": "value"
       }
     }
   ]
 }
 
 @source {
-  parent::note { content: "sold"; }                 /* parent { note: "sold"; } */
-  parent::tags { content: "new" { label: "l"; }; }  /* a node added, keyed new */
-  parent::single { content: { label: "s"; } }       /* a single node built */
-  parent::texts > #k { content: "k" "z"; }          /* entry k, given its value */
-  parent::texts > #m { content: "n" "z"; }          /* m replaced by n */
-  parent::texts > #k { content: "f" "t"; }          /* k onto f: f renewed where it stands */
-  parent::texts > #d { content: "d" attr(unset); }  /* no value: d dropped */
-  parent::texts > #g { content: none; }             /* none: g dropped too */
-  parent::texts > #j { content: empty; }            /* empty: j kept, its value emptied */
-  parent::texts > #l { content: auto; }             /* auto: l kept as it is */
-  parent::left, parent::right { content: "both"; }  /* each place its own */
-  parent::cleared, parent::aliases { content: empty; }   /* empty clears each */
-  parent > #e { content: "e" "f"; }                 /* an entry reached from its node */
-  parent { --entry: "i" "y"; }
-  parent::texts > #h { content: var(--entry); }     /* a custom attribute's entry */
-  parent::texts > #n, parent::texts > #nn { content: "n" "z"; }   /* warns: no nn */
+  parent::note { content: "sold"; }                                /* a place's content is its attribute */
+  parent::tags { content: "new" { label: "new-tag"; }; }           /* a list's place adds a keyed node */
+  parent::single { content: { label: "single"; } }                 /* a single node's place builds it */
+  parent::texts > #given { content: "given" "new"; }               /* an entry takes a value */
+  parent::texts > #renamed { content: "renamed-new" "value"; }     /* a new key replaces the entry */
+  parent::texts > #moved { content: "taken" "moved"; }             /* another entry's key renews that one */
+  parent::texts > #unvalued { content: "unvalued" attr(unset); }   /* no value drops the entry */
+  parent::texts > #dropped { content: none; }                      /* none drops it too */
+  parent::texts > #emptied { content: empty; }                     /* empty keeps the key */
+  parent::texts > #kept { content: auto; }                         /* auto keeps the entry */
+  parent::left, parent::right { content: "both"; }                 /* a list of places gives each */
+  parent::cleared, parent::aliases { content: empty; }             /* empty clears a value and a list */
+  parent > #reached { content: "reached" "new"; }                  /* an entry is reached from its node */
+  parent { --entry: "custom" "from-var"; }
+  parent::texts > #custom { content: var(--entry); }               /* a custom attribute gives an entry */
+  parent::texts > #given, parent::texts > #missing { content: "given" "new"; }   /* each selector must hit */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+
+  outer {
+    texts: select(::texts > *);   /* as the source left them, target- entries untouched */
+    tags: select(::tags > *);     /* a list item needs an attachment */
+  }
+}
+
+@target {
+  outer::note { content: "sold"; }                                              /* a place's content is its attribute */
+  outer::tags { content: "new" { label: "new-tag"; }; }                         /* a list's place adds a keyed node */
+  outer::single { content: { label: "single"; } }                               /* a single node's place builds it */
+  outer::texts > #given { content: "given" "on-target"; }                       /* an entry, found by its source, takes a value */
+  outer::texts > #renamed-new { content: "renamed" "value"; }                   /* a new key replaces the entry */
+  outer::texts > #target-moved { content: "taken" "on-target"; }                /* another entry's key renews that one */
+  outer::texts > #target-unvalued { content: "target-unvalued" attr(unset); }   /* no value drops the entry */
+  outer::texts > #target-dropped { content: none; }                             /* none drops it too */
+  outer::texts > #custom { content: empty; }                                    /* empty keeps the key */
+  outer::texts > #kept { content: auto; }                                       /* auto keeps the entry */
+  outer::left, outer::right { content: "both"; }                                /* a list of places gives each */
+  outer { cleared: "old"; aliases: "old"; }
+  outer::cleared, outer::aliases { content: empty; }                            /* empty clears a value and a list */
+  outer > #reached { content: "reached" "on-target"; }                          /* an entry is reached from its node */
+  outer { --entry: "from-var" "on-target"; }
+  outer::texts > #emptied { content: var(--entry); }                            /* a custom attribute gives an entry */
 }

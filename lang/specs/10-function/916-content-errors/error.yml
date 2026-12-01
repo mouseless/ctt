@@ -1,7 +1,7 @@
 expected:
 - code: type-mismatch
-  line: 10
+  line: 12
   message: "'note' takes a string, not a parent"
 - code: fill-outside-map
-  line: 11
+  line: 13
   message: "'children' builds its children; content() gives existing ones"

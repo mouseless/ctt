@@ -1,11 +1,13 @@
 /* CASE: A list takes no brackets, only commas. */
 
-@import source schema "../../source.schema.json";
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
 
-@source schema {
-  parent { aliases: string*; }
+@import target schema "../../target.schema.json";
+
+@target schema {
+  outer { aliases: string*; }
 }
 
-@source {
-  parent { aliases: ["Sale", "Purchase"]; }
+@target {
+  outer { aliases: ["Sale", "Purchase"]; }
 }

@@ -5,3 +5,13 @@ parent Customer
 $ cttt inspect source 'parent' --misses 'other'
 parent Customer
   (no rules hit; --misses shows why)
+
+$ cttt inspect target 'outer#customer' --misses
+::outers > outer#customer
+ L.. parent Customer
+  (no rules hit or missed)
+
+$ cttt inspect target 'outer' --misses 'other'
+::outers > outer#customer
+ L.. parent Customer
+  (no rules hit; --misses shows why)

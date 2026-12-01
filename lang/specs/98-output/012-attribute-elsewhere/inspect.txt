@@ -1,5 +1,12 @@
 $ cttt inspect source '#cancel' --misses
 child Order/Cancel
 - marked
-    M±B+0000 ... #cancel -> main.ctts:22:3
+    M±B+0000 ... #cancel -> main.ctts:33:3
                  ! marked is on parent, not child
+
+$ cttt inspect target '#cancel' --misses
+::built > outer#order::inners > inner#cancel
+ L.. child Order/Cancel
+- flag
+    M~B+0000 ... #cancel -> main.ctts:42:3
+                 ! flag is on outer, not inner

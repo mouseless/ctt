@@ -1,16 +1,19 @@
 /* CASE: An `@config` custom attribute misnamed or misfitting fails. */
 
+/* NOTE: no twin on purpose; one checker judges a custom attribute's value for every rule kind. */
+
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @config {
   --sizes: 5, 10;
   --copy: var(--sizez);   /* another one's, misspelled */
 }
 
-@source schema {
-  parent { label: string?; }
+@target schema {
+  outer { label: string?; }
 }
 
-@source {
-  parent { label: var(--sizes); }
+@target {
+  outer { label: var(--sizes); }
 }

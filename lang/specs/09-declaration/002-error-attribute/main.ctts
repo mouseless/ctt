@@ -1,12 +1,23 @@
 /* CASE: `error` is an attribute name like any other. */
 
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
 @source schema {
   classes: class*;
 
   class {
     id: string;
-    error: string?;
   }
+}
+
+@target schema {
+  pages: page*;
+
+  page {
+    error: hit*;
+  }
+
+  hit;
 }
 
 @source tree {
@@ -15,6 +26,8 @@
   ]
 }
 
-@source {
-  class { error: "Obsolete"; }
+@map {
+  :root { pages: select(class); }   /* a page per class */
+
+  page { error: select(:root > class); }
 }

@@ -1,9 +1,16 @@
 $ cttt inspect source ':root'
 [light-blue]cttl[/]
 [green]+[/] [magenta]note[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"top"[/] :root → [gray link]main.ctts:17:3[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"top"[/] :root → [gray link]main.ctts:24:3[/]
 
 $ cttt inspect map ':root'
 [light-blue]cttl[/]
  [gray]╰┄[/] [gray italic]cttl[/]
-  [gray](no rules hit; --misses shows why)[/]
+[green]+[/] [magenta]outers[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"Order" parent[/] :root → [gray link]main.ctts:28:3[/]
+
+$ cttt inspect target ':root'
+[light-blue]cttl[/]
+ [gray]╰┄[/] [gray italic]cttl[/]
+[green]+[/] [magenta]note[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"top"[/] :root → [gray link]main.ctts:32:3[/]

@@ -1,4 +1,4 @@
 expected:
 - code: bracket-list
-  line: 10
+  line: 12
   message: "a list takes no brackets; separate its values with commas"

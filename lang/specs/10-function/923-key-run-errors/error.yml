@@ -1,7 +1,7 @@
 expected:
 - code: too-many-nodes
-  line: 20
+  line: 32
   message: "'key()' takes one child, not 2: 'Two/A', 'Two/B'"
 - code: too-many-values
-  line: 21
+  line: 33
   message: "'key()' takes one value, not 2, on parent 'Two'"

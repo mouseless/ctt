@@ -55,8 +55,9 @@ class.entity method#delete[id^="Del"]
 > | a test on the element | on a target, on its    | `.x`, `#x`, `[x]`,       |
 > |                       | source                 | `:is()`, `:not()` and    |
 > |                       |                        | `:has()` read it         |
-> | `content`, generated  | `content`, the place   | it gives what a place    |
-> |                       |                        | holds, a node too        |
+> | `content`, generated  | `content`, the         | it gives what a          |
+> |                       | pseudo-node            | pseudo-node holds, a     |
+> |                       |                        | node too                 |
 > | `!important`          | `!` and an order       | an order places a rule,  |
 > |                       |                        | never only raises it     |
 > | `@layer`, one list    | `@layer`, tiers and    | two axes, each entry     |

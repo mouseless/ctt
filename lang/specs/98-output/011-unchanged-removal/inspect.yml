@@ -20,7 +20,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 22
+            line: 30
             column: 3
             order: M±O+0000
             selectors: ["parent#cancel"]
@@ -32,9 +32,51 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 25
+            line: 33
             column: 3
             order: M±B+0000
             selectors: ["parent#cancel"]
+            reason: a cancelled node can be reopened
+    hint: null
+- command: cttt inspect target 'outer#cancel::dangerous'
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: "outer#cancel::dangerous"
+    id: false
+    misses: false
+    nodes:
+    - node: x6fd9ad7b9c4f1407
+      type: outer
+      attachment:
+        node: Cancel
+      names:
+      - name: dangerous
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 42
+            column: 3
+            order: M~O+0000
+            selectors: ["outer#cancel"]
+            reason: "the flag is an override, so it runs after the removal"
+        - standing: false
+          action: remove
+          result: unchanged
+          value: null
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 45
+            column: 3
+            order: M~B+0000
+            selectors: ["outer#cancel"]
             reason: a cancelled node can be reopened
     hint: null

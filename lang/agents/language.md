@@ -154,10 +154,11 @@ Anything after a value is `selector-on-value`: `.entity([rank#order])`.
   entries: a hash keeps their keys, `texts: select(::texts > #a);`, a value
   takes their values. Found nodes to an attribute owning child nodes are
   `fill-outside-map`.
-- `attr()` reads as earlier rules left it; `keys()` takes a hash; `key()` and
-  `value()` an entry or a node; `first(list, default)` and `last(...)`, the
-  default `none` too. A list where one value goes gives its one item, none when
-  empty, more `too-many-values`. A wrong argument is `call-failed`.
+- `attr()` reads as earlier rules left it; `keys()` takes a hash or nodes;
+  `key()` and `value()` an entry or a node; `first(list, default)` and
+  `last(...)`, the default `none` too. A list where one value goes gives its one
+  item, none when empty, more `too-many-values`. A wrong argument is
+  `call-failed`.
 - `@config { --app-title: "Shop"; }` is read as `var(--app-title)`.
 
 ## Export

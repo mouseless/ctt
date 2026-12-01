@@ -1,5 +1,7 @@
 /* CASE: `attr()` giving too many nodes or the wrong type fails. */
 
+/* NOTE: no twin on purpose; a target rule's reads fail in 11-target's 921 and 922, a map rule's in 911 and 912. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {

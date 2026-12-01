@@ -1,19 +1,19 @@
 expected:
 - code: type-mismatch
-  line: 22
+  line: 35
   message: "'label' takes a string, not a number"
 - code: type-mismatch
-  line: 24
-  message: "'whole' takes an integer, not 2.5"
-- code: type-mismatch
-  line: 25
+  line: 36
   message: "'texts' takes hash entries, not a number"
 - code: type-mismatch
-  line: 26
+  line: 38
   message: "'ints' takes an integer, not 2.5"
 - code: type-mismatch
-  line: 28
+  line: 48
+  message: "'whole' takes an integer, not 2.5"
+- code: type-mismatch
+  line: 49
   message: "'ints' takes an integer, not 2.5"
 - code: type-mismatch
-  line: 29
+  line: 51
   message: "'label' takes a string, not a number"

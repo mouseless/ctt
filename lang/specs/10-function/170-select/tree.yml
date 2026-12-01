@@ -10,3 +10,9 @@ expected:
         marked: true
       - id: B
         peer: P/A
+  target:
+    built:
+    - inners:
+      - peer: B
+        other: B
+      - peer: A

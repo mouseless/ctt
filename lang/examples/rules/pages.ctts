@@ -14,6 +14,9 @@
 
   /* orders and customers list their properties */
   page#order, page#customer { columns: select(> property); }
+
+  /* a customer's description is too long for a column */
+  page#customer { columns: remove(select(> property#description)); }
 }
 
 @target {

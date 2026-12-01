@@ -1,10 +1,10 @@
-/* CASE: A target rule's source reads and attachments fail as the rule runs. */
+/* CASE: A target rule's reads, calls and attachments fail running. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
 
 @source schema {
-  parent { text: string?; }
+  parent { text: string?; codes: string*; }
 }
 
 @target schema {
@@ -15,6 +15,8 @@
     sizes: number*;
     names: string*;
     ids: string*;
+    keys: string*;
+    note: string?;
   }
 
   inner { id: string; }
@@ -22,7 +24,7 @@
 
 @source tree {
   "parents": [
-    { "id": "Parent", "flag": true, "text": "value", "children": [{ "id": "Child" }] }
+    { "id": "Parent", "flag": true, "text": "value", "codes": [], "children": [{ "id": "Child" }] }
   ]
 }
 
@@ -43,4 +45,9 @@
   outer::sizes { content: content(); }   /* the text, where a number goes */
   outer { names: "a", "b"; }             /* several values to a list its map rule attached */
   outer { names: remove("value"); }      /* a removal too */
+
+  outer { keys: keys(attr(text)); }         /* keys() of the source's text */
+  outer { title: first(attr(codes), 1); }   /* a default not suiting title */
+  outer { note: key(attr(flag)); }          /* key() of the source's boolean */
+  outer { note: value(attr(text)); }        /* value() of the source's text */
 }
