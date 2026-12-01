@@ -11,7 +11,6 @@ module Ctt::Transforming
 
     getter history : History
     getter checks : RunChecks
-    getter replay : Replay?
     getter custom_attributes : Hash(String, Syntax::CustomAttribute)
 
     def initialize(

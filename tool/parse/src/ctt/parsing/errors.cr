@@ -3,8 +3,6 @@ require "../diagnostics/errors"
 module Ctt::Parsing
   include ErrorMacros
 
-  sheet_error AfterSelectorError < Diagnostics::SyntaxError, found : String,
-    message: "unexpected #{found} after the selector"
   sheet_error AttributeDashesError < Diagnostics::SyntaxError,
     message: "an attribute name joins its words with one '-', not '#{TokenParser::SEPARATOR}'"
   sheet_error BracketListError, message: "a list takes no brackets; separate its values with commas"

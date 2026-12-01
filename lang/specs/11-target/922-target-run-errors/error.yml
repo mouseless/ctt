@@ -1,51 +1,55 @@
 expected:
 - code: required-missing
   file: main.ctts
-  line: 35
+  line: 48
   message: "outer 'Parent' is missing a value at 'sizes' 1, but this map rule requires it"
 - code: required-missing
   file: main.ctts
-  line: 36
+  line: 49
   message: "outer 'Parent' is missing a value at 'names' 1, but this map rule requires it"
 - code: required-missing
   file: main.ctts
-  line: 37
+  line: 50
   message: "outer 'Parent' is missing a value at 'ids' 1, but this map rule requires it"
 - code: type-mismatch
   file: main.ctts
-  line: 42
+  line: 55
   column: 18
   message: "'title' takes a string, not a child"
 - code: call-failed
   file: main.ctts
-  line: 43
+  line: 56
   column: 19
   message: "'attr(flag)' gives a key, which takes text, not the boolean true"
 - code: type-mismatch
   file: main.ctts
-  line: 45
+  line: 58
   message: "'sizes' takes a number, not a string"
 - code: fill-outside-map
   file: main.ctts
-  line: 46
+  line: 59
   message: "'names' holds what map rules attached; a target rule fills each, not the list"
 - code: fill-outside-map
   file: main.ctts
-  line: 47
+  line: 60
   message: "'names' holds what map rules attached; a target rule fills each, not the list"
 - code: call-failed
   file: main.ctts
-  line: 49
+  line: 62
   message: "'keys()' takes a hash or nodes, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 50
+  line: 63
   message: "'title' takes a string, not a number"
 - code: call-failed
   file: main.ctts
-  line: 51
+  line: 64
   message: "'key()' takes a hash entry or a node, not a boolean"
 - code: call-failed
   file: main.ctts
-  line: 52
+  line: 65
   message: "'value()' takes a hash entry or a node, not a string"
+- code: call-failed
+  file: main.ctts
+  line: 67
+  message: "'select()' can't start on holder 'Loaded', a loaded node with no source; start it at :root"

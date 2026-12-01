@@ -1,5 +1,7 @@
 /* CASE: `last()` picks the last item of a list, select or hash, or a default. */
 
+/* NOTE: no twin on purpose; it gives a node to a ref, which a target can't hold. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {

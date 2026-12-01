@@ -1,5 +1,8 @@
 /* CASE: `remove()` takes values out of a list, if any. */
 
+/* NOTE: no twin on purpose; its first rule reads the list in a selector after the write,
+   which a target selector can't. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {

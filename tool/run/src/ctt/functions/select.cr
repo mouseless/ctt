@@ -1,6 +1,10 @@
 module Ctt::Functions
   struct Select
     def evaluate(call : Declarations::Value, context : Context) : Result
+      if context.loaded && !call.selectors.all?(&.compounds.first.root?)
+        return Result.new(error: UnrootedSelectError.new(call.position, context.holder || context.node))
+      end
+
       endings = call.selectors.map { |selector| Ending.new(selector) }
       return entries(endings, context) if endings.all?(&.entries?)
 

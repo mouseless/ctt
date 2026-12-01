@@ -7,14 +7,12 @@ module Ctt::Trees
 
     getter node_type : Schemas::NodeType
     getter json : Hash(String, JSON::Any)
-    getter tree_name : TreeName
     property owner : Node?
     getter attribute : String?
     getter item : Int32?
     property children = [] of Node
     property? root = false
     getter given_id_key : Int32
-    getter node_type_id : Int32
     property index = 0
     property roots = [] of Node
 
@@ -27,7 +25,6 @@ module Ctt::Trees
       @item : Int32? = nil,
     )
       @given_id_key = given_id.naming.id
-      @node_type_id = node_type.keyword.naming.id
     end
 
     def given_id : String

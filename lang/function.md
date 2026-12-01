@@ -292,8 +292,10 @@ select ── ( ── <selector-list> ── ) ──▶
 | `<selector-list>` | [Selector](selector.md) |
 
 `select()` gives source nodes in tree order, as `querySelectorAll` does, from
-`:scope`; `:root` and `&` start elsewhere, and on a target node, `:scope` or
-`&` starts from its [source](tree.md#target-tree).
+`:scope`; `:root` and `&` start elsewhere, and on a target node, `:scope` or `&`
+starts from its [source](tree.md#target-tree): on a loaded one, which has none,
+a map rule starts from the source's root, and a target rule only at `:root`, any
+other start [failing](errors.md#call-failed) as the rule runs.
 
 A list of refs is a map keyed by ref ID
 ([Cross-link](cross-link.md#references)), so it merges what each rule gives, a

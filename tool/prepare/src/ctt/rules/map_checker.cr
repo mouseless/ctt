@@ -11,13 +11,12 @@ module Ctt::Rules
         raise ValueInMapError.primitive(declaration.position, declaration.property, type)
       end
       return if keyword?
-      raise ValueInMapError.literal(value.position, value.to_s) unless found?(value)
 
+      check_found(value)
       checking = calls(nil)
       if removal?
         return value.args.each do |argument|
-          raise ValueInMapError.literal(argument.position, argument.to_s) unless found?(argument)
-
+          check_found(argument)
           Functions.check(argument, checking)
         end
       end
@@ -32,6 +31,10 @@ module Ctt::Rules
 
     def keyword? : Bool
       value.kind.empty? || value.kind.null? || value.auto?
+    end
+
+    private def check_found(given : Declarations::Value) : Nil
+      raise ValueInMapError.literal(given.position, given.to_s) unless found?(given)
     end
 
     private def found?(given : Declarations::Value) : Bool

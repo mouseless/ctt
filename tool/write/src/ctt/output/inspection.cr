@@ -91,7 +91,7 @@ module Ctt::Output
         return explaining.inspect_rule(question, traced, reached, @limit, misses_on(reached))
       end
 
-      pseudo, found, entries = question.id ? on_ref_id : on_selector
+      pseudo, found, entries = question.id ? on_ref_id : on_selector(target.index)
       explained = misses_on(found | entries.map(&.anchor)) if question.misses
       return explaining.inspect_map(question, found, pseudo, @limit, explained) if kind.map?
 
@@ -111,9 +111,8 @@ module Ctt::Output
       {pseudo.presence, found, [] of Trees::Attachment}
     end
 
-    private def on_selector : {String?, Array(Trees::Node), Array(Trees::Attachment)}
+    private def on_selector(index : Transforming::NodeIndex) : {String?, Array(Trees::Node), Array(Trees::Attachment)}
       selector = asked_selector
-      index = @result.target.index
       found = Selectors::Search.new(index).hits(selector)
 
       {selector.compounds.last.pseudo_node.try(&.name), found, entries(selector, index)}
@@ -149,10 +148,7 @@ module Ctt::Output
         return {pseudo.presence, by_ref_id(ref_id), [] of Trees::Attachment}
       end
 
-      selector = asked_selector
-      found = Selectors::Search.new(@result.source.index).hits(selector)
-
-      {selector.compounds.last.pseudo_node.try(&.name), found, entries(selector, @result.source.index)}
+      on_selector(@result.source.index)
     end
 
     private def entries(selector : Syntax::Selector, index : Transforming::NodeIndex?) : Array(Trees::Attachment)
@@ -224,9 +220,9 @@ module Ctt::Output
     private def asked_selector : Syntax::Selector
       parse_selector(@question.selector, PLACE_SELECTOR)
     rescue error : Diagnostics::SheetError
-      raise error if by_ref_id(@question.selector.partition(PSEUDO)[0]).empty?
+      hint = ref_id_hint(@question) || raise error
 
-      raise error.with_hint(@question.copy_with(id: true))
+      raise error.with_hint(hint)
     end
 
     private def parse_selector(source : String, file : String) : Syntax::Selector

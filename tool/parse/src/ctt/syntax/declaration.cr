@@ -5,8 +5,6 @@ module Ctt::Syntax
     position : Position,
     order : OrderSpec?,
     place : ContentPlace? = nil do
-    CONTENT = "content"
-
     def value : Value
       values.first
     end

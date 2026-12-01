@@ -2,6 +2,8 @@ module Ctt::Sheets
   struct SheetPath
     RELATIVE = {"./", "../", "/"}
 
+    DEEP = "**"
+
     def self.relative?(text : String) : Bool
       RELATIVE.any? { |prefix| text.starts_with?(prefix) }
     end

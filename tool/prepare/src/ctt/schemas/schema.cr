@@ -1,5 +1,12 @@
 module Ctt::Schemas
   class Schema
+    TYPE_NULL = "null"
+    TYPE_ID   = TYPE_STRING
+    TYPE_LIST = "array"
+    TYPE_HASH = "object"
+
+    MARK_DEF = "#/$defs/$Mark"
+
     KEY_DEFS       = "$defs"
     KEY_REF        = "$ref"
     KEY_PROPERTIES = "properties"

@@ -288,6 +288,16 @@ at `:root` matches anywhere.
 A rule reaching a node hits what's there however it got there, built in place or
 by another rule, whenever it's built.
 
+Where a target rule's `select()` starts, a loaded node included, is
+[`select()`](function.md#select)'s.
+
+In a target rule, a [call](function.md) reads the source, so the node types it
+names are the source's, like `method` here:
+
+```css
+page { title: first(attr(aliases), method); }
+```
+
 Data and action types (`context`, `request`, ...) come from the component
 dump, `components.ctts`, like any other; the language names none.
 

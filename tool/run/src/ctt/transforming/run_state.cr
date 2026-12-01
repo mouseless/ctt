@@ -36,7 +36,9 @@ module Ctt::Transforming
     end
 
     def context(step : Declarations::Step, node : Trees::Node) : Functions::Context
-      context(node, step.rule.ampersand(node))
+      loaded = !read_root.nil? && node.attachment.nil? && !step.is_a?(Rules::MapStep)
+
+      context(node, step.rule.ampersand(node)).copy_with(loaded: loaded)
     end
 
     def placed_context(step : Declarations::Step, node : Trees::Node) : Functions::Context

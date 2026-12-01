@@ -1,5 +1,9 @@
+require "./data_type"
+
 module Ctt::Attributes
-  struct IntegerType
+  struct IntegerType < DataType
+    NAME = Schemas::Schema::TYPE_INTEGER
+
     def name : String
       NAME
     end

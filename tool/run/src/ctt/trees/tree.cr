@@ -3,6 +3,7 @@ module Ctt::Trees
     @root_node : Node? = nil
     @index : Transforming::NodeIndex? = nil
 
+    getter? rooted : Bool
     property building_rank = -1
 
     def index : Transforming::NodeIndex

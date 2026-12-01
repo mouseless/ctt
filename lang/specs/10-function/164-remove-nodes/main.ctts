@@ -27,6 +27,7 @@
   outer {
     tags: tag*;
     inners: inner*;
+    extras: tag*;
   }
 
   tag {
@@ -55,7 +56,7 @@
     {
       "id": "Kept",
       "tags": [{ "text": "k" }],
-      "children": [{ "id": "K" }]
+      "children": [{ "id": "K" }, { "id": "L" }]
     }
   ],
   "loose": [{ "text": "x" }, { "text": "y" }]
@@ -77,8 +78,9 @@
   outer { inners: select(> child); }
 
   outer#order { tags: remove(select(> tag[text="b"])); }   /* b's attachment out */
-  outer#bare { tags: remove(select(> tag)); }              /* none attached: nothing to take out */
-  outer#kept { inners: remove(select(> tag)); }            /* a tag isn't an inner's: K stays */
+  outer#kept { inners: remove(select(> child#l)); }        /* L's attachment out of a node list */
+  outer#bare { extras: remove(select(> tag)); }            /* lacking the list, it keeps lacking it */
+  outer#kept { tags: remove(select(> *)); }                /* the tag out; K, not a tag, stays an inner */
   :root { loose: remove(select(> tag[text="x"])); }        /* out of a root list */
 }
 

@@ -6,6 +6,8 @@ module Ctt::Trees
     @tried : Set({String, Attachment})? = nil
     @detached : Set(String)? = nil
 
+    getter tree_name : TreeName
+    getter node_type_id : Int32 { node_type.keyword.naming.id }
     getter blocks = [] of Position
     getter custom = {} of String => JSON::Any
     property? removed = false
@@ -159,6 +161,10 @@ module Ctt::Trees
 
     def attribute_value(name : String) : JSON::Any?
       json[node_type.json_key(name)]?.try { |value| value unless value.raw.nil? }
+    end
+
+    def id_value : JSON::Any?
+      id.text.presence.try { |text| JSON::Any.new(text) }
     end
 
     def hash?(name : String) : Bool

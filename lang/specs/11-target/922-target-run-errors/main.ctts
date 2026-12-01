@@ -20,11 +20,24 @@
   }
 
   inner { id: string; }
+
+  loaded: holder*;
+
+  holder {
+    id: string;
+    first: string?;
+  }
 }
 
 @source tree {
   "parents": [
     { "id": "Parent", "flag": true, "text": "value", "codes": [], "children": [{ "id": "Child" }] }
+  ]
+}
+
+@target tree {
+  "loaded": [
+    { "id": "Loaded" }
   ]
 }
 
@@ -50,4 +63,6 @@
   outer { title: first(attr(codes), 1); }   /* a default not suiting title */
   outer { note: key(attr(flag)); }          /* key() of the source's boolean */
   outer { note: value(attr(text)); }        /* value() of the source's text */
+
+  holder { first: attr(id of first(select(> child))); }   /* a loaded node: no source to start from */
 }

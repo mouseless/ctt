@@ -42,7 +42,7 @@ module Ctt::Functions
 
       return nil unless node_type.id?(name)
 
-      node.id.text.presence.try { |text| Result.new(JSON::Any.new(text)) }
+      node.id_value.try { |id| Result.new(id) }
     end
   end
 end

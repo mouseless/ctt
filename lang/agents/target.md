@@ -28,23 +28,46 @@ Map and target rules, built from the source; `cttt help language` has the rest.
 ```
 
 - A map rule fills a list, a hash or a single child node with what its
-  `select()` finds on the source, an attachment per node, value or entry; it
-  takes `auto`, `empty`, `none` and `remove(select(...))`, any other literal,
-  or a map rule on a single value, being `value-in-map`. `auto` is implied on a
-  list's attachments: a node built on each, a value taken as it is. A required
-  child node is built on its parent's source; an optional one only by a target
-  rule's `auto`. No node is built without a source: a declaration building on
-  none of its nodes is `nothing-built`, and a loaded node holds the only
-  sourceless ones.
+  `select()` finds on the source, an attachment per node, value or entry. Rules
+  filling one attribute add theirs, a source reached twice attached once; a
+  single attribute keeps the last rule's. It takes `auto`, on a single attribute
+  asking for an attachment; `empty`, dropping every attachment; `none`, removing
+  the attribute; and `remove(select(...))`, taking out the attachments matching,
+  a value by its value. Any other literal, a custom attribute set or read, or a
+  map rule on a single value is `value-in-map`.
+- `auto` is implied on a list's or a hash's attachments. On a node it builds a
+  node; on an entry, a node keyed by the entry's key, a type declaring no ID
+  being `generated-id`; on a value, a node leaving the value unplaced. A value
+  attachment takes a value of its type as it is, keyed by itself in a hash, an
+  entry by its key, attachments of one key merging; any other stays empty,
+  `required-missing` at the end unless a target rule fills it. A list or a hash
+  a map rule found nothing for is `[]` or `{}`; one no map rule names takes a
+  target rule's items directly.
+- A required child node is built on its parent's source; an optional one only by
+  a target rule's `auto`; one a map rule left with no attachment builds nothing.
+  No node is built without a source: a declaration building on none of its nodes
+  is `nothing-built`, and a loaded node holds the only sourceless ones.
 - Target selectors read the source, `#x`, `.x` and `[x]`; `select()` and
-  `attr()` read it too. `page:type`, short for `:source-type(type)`, matches a
-  page whose source is a type, in a filter too: `::actions(:method)`.
-  `::x(.y)` keeps the items passing.
+  `attr()` read it too, `attr()` reading nothing on a loaded node, and a node
+  type named in a call is a source one. `page:type`, short for
+  `:source-type(type)`, matches a page whose source is a type, in a filter too:
+  `::actions(:method)`. `::x(.y)` keeps the items passing. A target rule's
+  `select()` on a loaded node, which has no source, starts only at `:root`, any
+  other start `call-failed`. A path reads from the outside in: `page::title` is
+  a page's own, `page ::title` any below a page, and a path not starting at
+  `:root` matches anywhere.
 - A target rule fills each attachment: `page::names { content: content(); }`,
-  `content()` its value or node; a block or a type name builds a node on each,
+  `content()` its source's value or node, so on an entry it gives the source's
+  value, never the entry as an earlier target rule left it; a block or a type
+  name builds a node on each,
   `page::actions(:method.dangerous) { content: button { ... }; }`. Several
   values, found nodes or a `remove()` given to what map rules attached are
-  `fill-outside-map`. A node type given to a `node` or a family doesn't run yet.
+  `fill-outside-map`. A custom attribute read before a later same-order target
+  rule sets it is `reads-later`. A node type given to a `node` or a family
+  doesn't run yet.
+- Orders, tiers, levels and `!global` included, custom attributes, `@config`'s
+  too, and `@export target tree` work on the target as on the source; a later
+  tier's block renews a target node, dropping what an earlier tier gave it.
 
 ## Inspect
 

@@ -27,13 +27,13 @@ module Ctt::Declarations
     def check(checking : Functions::Checking) : Nil
       return unless kind.name?
       return if null?
-      return if checking.written_schema.node_type(text)
+      return if checking.schema.node_type(text)
 
       check_quoted
     end
 
     def given(checking : Functions::Checking) : Functions::Given?
-      named = checking.written_schema.node_type(text) if kind.name?
+      named = checking.schema.node_type(text) if kind.name?
       return Functions::Given.nodes(named.keyword) if named
 
       literal_type.try { |type| Functions::Given.values([type]) }

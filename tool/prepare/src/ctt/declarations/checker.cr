@@ -21,7 +21,7 @@ module Ctt::Declarations
     def calls(node_type : Schemas::NodeType?, place : Syntax::ContentPlace? = nil) : Functions::Checking
       return Functions::Checking.new(node_type, selectors, place) if reads.same?(selectors)
 
-      Functions::Checking.new(source_type, reads, place, Trees::TreeName::Source.new, selectors.schema)
+      Functions::Checking.new(source_type, reads, place, Trees::TreeName::Source.new)
     end
 
     private def source_type : Schemas::NodeType?

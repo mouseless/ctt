@@ -3,12 +3,12 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Map and Target Cases: the Closing tasks next. No grammar
-probe at this parking, though behaviour a task reaches changed
-(`circular-rules`, `max-depth-reached`, `nothing-built`, `->` refused in map and
-target selectors, a target `attr(cttl)`, a relative `select()` crossing a ref):
-a probe runs agents, which wait for the user's go; it's due at the next parking
-or the Closing task.
+**Pick up here:** ctt: Map and Target Cases: the Closing tasks next, after the
+refactoring agent's report. No grammar probe at this parking, though behaviour a
+task reaches changed (`circular-rules`, `max-depth-reached`, `nothing-built`,
+`->` refused in map and target selectors, a target `attr(cttl)`, a relative
+`select()` crossing a ref): a probe runs agents, which wait for the user's go;
+it's due at the next parking or the Closing task.
 
 ## ctt: Map and Target Cases
 
@@ -19,11 +19,6 @@ source. `01-tree`, `02-schema` and `11-target` lack nothing found.
 
 ### Closing
 
-- [ ] **Baked coverage:** the coverage sheets' map and target lines go live
-  where they now run, each `// waits for:` line narrowed to what still waits.
-- [ ] **Agent docs gap:** what this item's cases make live on map and target
-  rules in the agents' pages (`cttt help language`, `target`), and `unbuilt`
-  narrowed, as the last two items did.
 - [ ] **Gate probes:** the iteration's gate per
   [specific.md](.agents/specific.md)'s Parking, read-only agent probes, each on
   a few groups of pages in [lang/](lang/README.md) and their cases in

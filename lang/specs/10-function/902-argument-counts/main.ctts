@@ -36,6 +36,6 @@
   outer { codes: keys("x"); }          /* a literal too */
   outer { name: first(attr(codes), word); }   /* a bare word, not text */
   outer { name: first(attr(codes), null); }   /* null is JSON's, never in a call */
-  outer { name: first(attr(codes), inner); }  /* a node type, not text */
-  outer { name: attr(name, inner); }
+  outer { name: first(attr(codes), child); }  /* a node type, not text */
+  outer { name: attr(name, child); }
 }

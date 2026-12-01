@@ -148,8 +148,7 @@ module Ctt::Layers
       warned = Set({Position, Int32}).new
       warnings = [] of Unseen
       @steps.each do |step|
-        reads = reads(step)
-        reads.each do |written|
+        reads(step).each do |written|
           read = reached(written, step)
           editors = @editing[read.id]? || next
           editor = editors.find do |edit|

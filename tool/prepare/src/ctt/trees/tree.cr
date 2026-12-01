@@ -89,7 +89,6 @@ module Ctt::Trees
     getter wrong_references : Array(CrossLinks::WrongReference)
     getter dangling_references : Array(CrossLinks::DanglingReference)
     getter schema : Schemas::Schema
-    getter? rooted : Bool
     property source = ""
 
     def initialize(

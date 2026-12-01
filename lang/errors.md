@@ -125,8 +125,9 @@ class { aliases: "Sale", "Purchase"; }
 A call that fails: given too many or too few arguments, or one of a type the
 schema already shows, as the rules compile, as is `append()` or `remove()` on an
 attribute that isn't a list; given a value only the tree shows, such as a
-[hash](collection.md#hash) entry's key that's missing, as it runs. The message
-names the call and the value.
+[hash](collection.md#hash) entry's key that's missing, or a target rule's
+`select()` not starting at `:root` on a loaded node, which has no source, as it
+runs. The message names the call and the value.
 
 ```css
 class { codes: keys(attr(name)); }
@@ -134,6 +135,7 @@ class { note: remove("Sale"); }
 class { note: append("Sale"); }
 class { texts: attr(label) "x"; }
 class { copy: attr(id of attr(label)); }
+@target { page { title: attr(id of first(select(> method))); } }
 ```
 
 ```text
@@ -142,11 +144,12 @@ main.ctts:2:15: error: 'remove()' takes items out of a list, and 'note' isn't on
 main.ctts:3:15: error: 'append()' adds items to a list, and 'note' isn't one [call-failed]
 main.ctts:4:16: error: 'attr(label)' gives no key on class 'Order', which has no 'label' [call-failed]
 main.ctts:5:26: error: 'attr()' takes a node after 'of', not a string [call-failed]
+main.ctts:6:42: error: 'select()' can't start on page 'Orders', a loaded node with no source; start it at :root [call-failed]
 ```
 
-Give the function what its [section](function.md) says it takes, here a hash
-and a list, a key text, a fallback giving it where the attribute may be missing,
-and a node after `of`:
+Give the function what its [section](function.md) says it takes, here a hash and
+a list, a key text, a fallback giving it where the attribute may be missing, a
+node after `of`, and `:root` to start a loaded node's `select()`:
 
 ```css
 class { codes: keys(attr(texts)); }
@@ -154,6 +157,7 @@ class { aliases: remove("Sale"); }
 class { aliases: append("Sale"); }
 class { texts: attr(label, attr(id)) "x"; }
 class { copy: attr(id of first(select(> method))); }
+@target { page { title: attr(id of first(select(:root class method))); } }
 ```
 
 ## `circular-rules`

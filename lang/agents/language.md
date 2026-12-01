@@ -78,9 +78,10 @@ unbuilt` what isn't built. The full spec wins on any conflict.
 - A schema's top level, or a schema file's root properties, are the root's
   attributes; a tree with no schema is `missing-schema`.
 - A node's ID is `id`, or what `@config { source-id: "name"; }` names,
-  `target-id` on the target; a tree's hash entry holding another ID than its
-  key is `id-mismatch`. A ref ID joins ancestors' IDs, `Order/Cancel`; a node
-  without an ID gets a generated one.
+  `target-id` on the target; a tree's hash entry holding another ID than its key
+  is `id-mismatch`. A ref ID joins ancestors' IDs, `Order/Cancel`; a node
+  without an ID gets a generated one, but the root, which has none: `attr(id)`
+  on it gives none.
 - A node's parent is a shadow attribute named after its type:
   `parameter[method#approve]`; only `->` walks it, `parameter::method -> method`.
 - A target schema holds no mark or ref, `source-only-attribute`.
@@ -122,6 +123,12 @@ Anything after a value is `selector-on-value`: `.entity([rank#order])`.
   alone; two strings side by side are a hash entry.
 - A wrong type is `type-mismatch`; several values on a single attribute
   `too-many-values`.
+- `::x { content: ...; }` gives what `x: ...;` gives,
+  `type::note { content: "n"; }` being `type { note: "n"; }`. On an entry, a new
+  key replaces it where the entry holding that key stands; no value or `none`
+  drops it, `empty` empties it, keeping its key, and `auto` keeps it.
+  `content()` reads the entry as earlier rules left it, so `content: content();`
+  changes nothing.
 
 ## Functions
 
@@ -154,11 +161,11 @@ Anything after a value is `selector-on-value`: `.entity([rank#order])`.
   entries: a hash keeps their keys, `texts: select(::texts > #a);`, a value
   takes their values. Found nodes to an attribute owning child nodes are
   `fill-outside-map`.
-- `attr()` reads as earlier rules left it; `keys()` takes a hash or nodes;
-  `key()` and `value()` an entry or a node; `first(list, default)` and
-  `last(...)`, the default `none` too. A list where one value goes gives its one
-  item, none when empty, more `too-many-values`. A wrong argument is
-  `call-failed`.
+- `attr()` reads as earlier rules left it, in a rule on a pseudo-node or an
+  entry the node holding it; `keys()` takes a hash or nodes; `key()` and
+  `value()` an entry or a node; `first(list, default)` and `last(...)`, the
+  default `none` too. A list where one value goes gives its one item, none when
+  empty, more `too-many-values`. A wrong argument is `call-failed`.
 - `@config { --app-title: "Shop"; }` is read as `var(--app-title)`.
 
 ## Export

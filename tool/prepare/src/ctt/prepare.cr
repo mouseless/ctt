@@ -1,14 +1,10 @@
-require "./trees/tree_pair"
-
 module Ctt
   record Prepared,
     program : Transforming::Program,
     source : Trees::Tree,
     target : Trees::Tree,
     exports : Array(Exports::ExportEntry),
-    sheet_count : Int32 do
-    include Trees::TreePair
-  end
+    sheet_count : Int32
 
   class Prepare
     @errors = [] of Error

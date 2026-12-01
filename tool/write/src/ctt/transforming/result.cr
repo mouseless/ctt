@@ -6,6 +6,8 @@ module Ctt::Transforming
   end
 
   class Result
+    getter replay : Replay?
+
     def export(name : Trees::TreeName) : JSON::Any
       exported = name.tree(self)
       schema = exported.schema

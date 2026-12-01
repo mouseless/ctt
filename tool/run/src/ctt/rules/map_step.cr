@@ -5,16 +5,16 @@ module Ctt::Rules
       if value.kind.empty?
         node.attach(attribute.key, [] of Trees::Attachment, replace: true)
 
-        return state.history.record(node, self, Transforming::Action::Edit, mapped: true)
+        return record_mapped(state, node, Transforming::Action::Edit)
       end
       if value.kind.null?
         state.requests.withdraw_mapped(node, attribute.key)
         node.detach(attribute.key)
 
-        return state.history.record(node, self, Transforming::Action::Remove, mapped: true)
+        return record_mapped(state, node, Transforming::Action::Remove)
       end
       if value.auto?
-        state.history.record(node, self, Transforming::Action::Add, mapped: true)
+        record_mapped(state, node, Transforming::Action::Add)
         return unless attribute.collection.single?
 
         return state.requests.ask_mapped(node, attribute.key, declaration.position)
@@ -36,10 +36,13 @@ module Ctt::Rules
       end
 
       node.attach(attribute.key, attachments, replace: attribute.collection.single?)
-      found_none(node, attribute) if attachments.empty?
-      state.history.record(node, self, Transforming::Action::Add, unchanged: true, mapped: true) if attachments.empty?
+      if attachments.empty?
+        found_none(node, attribute)
+        record_mapped(state, node, Transforming::Action::Add, unchanged: true)
+      end
+
       attachments.each do |attachment|
-        state.history.record(node, self, Transforming::Action::Add, attached: attachment, mapped: true)
+        record_mapped(state, node, Transforming::Action::Add, attached: attachment)
       end
       fill(node, attribute, state) if attribute.holds_values?
     end
@@ -53,12 +56,14 @@ module Ctt::Rules
     ) : Nil
       gone = value.args.flat_map { |argument| attachments(argument, context, state) || [] of Trees::Attachment }.to_set
       gone_values = gone.compact_map(&.value).to_set
-      held = node.attachments(attribute.key) || [] of Trees::Attachment
+      held = attached(node, attribute)
       taken = held.select { |attachment| gone?(attachment, gone, gone_values) }
-      node.attach(attribute.key, held - taken, replace: true)
+      kept = held - taken
+      node.attach(attribute.key, kept, replace: true)
       dropped = node.items(attribute.key).select { |item| item.attachment.try { |on| taken.includes?(on) } }
       state.tree.remove(dropped)
-      taken.each { |attachment| state.history.record(node, self, Transforming::Action::Remove, attached: attachment, mapped: true) }
+      found_none(node, attribute) if kept.empty? && !taken.empty?
+      taken.each { |attachment| record_mapped(state, node, Transforming::Action::Remove, attached: attachment) }
       fill(node, attribute, state) if attribute.holds_values?
     end
 
@@ -90,6 +95,18 @@ module Ctt::Rules
       found.nodes.map { |source| Trees::Attachment.new(source) }
     end
 
+    private def attached(node : Trees::Node, attribute : Attributes::Attribute) : Array(Trees::Attachment)
+      node.attachments(attribute.key) || [] of Trees::Attachment
+    end
+
+    private def record_mapped(
+      state : Transforming::RunState, node : Trees::Node, action : Transforming::Action,
+      unchanged : Bool = false,
+      attached : Trees::Attachment? = nil,
+    ) : Nil
+      state.history.record(node, self, action, unchanged: unchanged, attached: attached, mapped: true)
+    end
+
     private def found_none(node : Trees::Node, attribute : Attributes::Attribute) : Nil
       collection = attribute.collection
       return if collection.single? || node.json.has_key?(attribute.key)
@@ -103,7 +120,7 @@ module Ctt::Rules
       taken = [] of {Trees::Attachment, JSON::Any}
       state.requests.fill_again(node, attribute.key)
       state.requests.filled_by(node, attribute.key, declaration.position)
-      (node.attachments(attribute.key) || [] of Trees::Attachment).each_with_index(1) do |attachment, place|
+      attached(node, attribute).each_with_index(1) do |attachment, place|
         value = attachment.value
         next taken << {attachment, value} if value && Attributes::DataType.takes?(types, value)
 

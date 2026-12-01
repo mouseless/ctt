@@ -18,12 +18,14 @@
         - standing: true
           action: remove
           result: unchanged
-- command: cttt inspect map 'outer#order::tags'
+- command: cttt inspect map 'outer#kept::inners'
   expected:
   - nodes:
     - names:
-      - name: tags
+      - name: inners
         history:
         - standing: true
           action: remove
           result: applied
+          attachment:
+            node: Kept/L

@@ -54,8 +54,8 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 39
-  message: "'name' takes a string, not an inner"
+  message: "'name' takes a string, not a child"
 - code: type-mismatch
   file: main.ctts
   line: 40
-  message: "'name' takes a string, not an inner"
+  message: "'name' takes a string, not a child"

@@ -19,6 +19,7 @@ expected:
       - text: k
       children:
       - id: K
+      - id: L
     loose:
     - text: y
   target:
@@ -32,8 +33,7 @@ expected:
     - tags: []
       inners:
       - name: C
-    - tags:
-      - text: k
+    - tags: []
       inners:
       - name: K
     loose:

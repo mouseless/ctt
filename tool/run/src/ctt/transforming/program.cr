@@ -33,6 +33,11 @@ module Ctt::Transforming
       end
     end
 
+    getter custom_attributes : Hash(String, Syntax::CustomAttribute)
+    getter config : Hash(String, JSON::Any) do
+      custom_attributes.transform_values { |custom| Syntax::Value.json(custom.values) }
+    end
+
     def run(
       trees : Trees::TreeContainer,
       traced : Bool = false,

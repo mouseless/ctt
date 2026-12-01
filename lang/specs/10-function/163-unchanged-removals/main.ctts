@@ -1,5 +1,7 @@
 /* CASE: A removal finding nothing hits and changes nothing. */
 
+/* NOTE: no twin on purpose; two of its seven removals are a mark's and a ref's, which a target lacks. */
+
 @import source schema "../../source.schema.json";
 
 @source schema {

@@ -1,5 +1,9 @@
+require "./data_type"
+
 module Ctt::Attributes
-  struct BooleanType
+  struct BooleanType < DataType
+    NAME = Schemas::Schema::TYPE_BOOLEAN
+
     def name : String
       NAME
     end

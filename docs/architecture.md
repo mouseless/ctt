@@ -307,12 +307,12 @@ Each folder is one namespace, and sits in every shard that has a part of it:
 | --------------- | ----------------------------------- | - | -- | - | - | - |
 | `parsing/`      | the tokenizer and the parsers       | ● |    |   | ● |   |
 | `syntax/`       | what parsing gives: sheets, rules   | ● | ●  | ● | ● |   |
-| `diagnostics/`  | errors, warnings, next steps        | ● | ●  |   | ● |   |
+| `diagnostics/`  | errors, warnings, next steps        | ● | ●  | ● | ● |   |
 | `sheets/`       | sheets in require order, names      | ● | ●  | ● | ● |   |
 | `selectors/`    | simple selectors and their checks   | ● | ●  | ● |   |   |
 | `functions/`    | the functions, a file each          | ● | ●  | ● |   |   |
 | `declarations/` | a declaration's value and its step  | ● | ●  | ● |   |   |
-| `attributes/`   | values, marks, custom attributes    | ● | ●  | ● |   |   |
+| `attributes/`   | values, marks, custom attributes    |   | ●  | ● |   |   |
 | `schemas/`      | the schema, node types, its blocks  | ● | ●  |   |   |   |
 | `layers/`       | orders and the order warnings       | ● | ●  |   |   |   |
 | `trees/`        | trees, names, nodes, IDs, merges    | ● | ●  | ● | ● |   |
@@ -324,12 +324,12 @@ Each folder is one namespace, and sits in every shard that has a part of it:
 | `rules/`        | which rules hit; the map rules      |   | ●  | ● |   |   |
 | `transforming/` | compiler, program, run, result      |   | ●  | ● | ● |   |
 | `exports/`      | the export plan, the tree written   |   | ●  |   | ● |   |
-| `output/`       | answers and diagnostics as text     |   |    | ● | ● | ● |
+| `output/`       | answers and diagnostics as text     |   |    |   | ● | ● |
 | `cli/`          | options, arguments, commands        |   |    |   |   | ● |
 
 The columns are the shards: parse, prepare, run, write and cli. A mark low in a
-row is often small: Parse has a function's name, and Run has the one record of
-`output/` that an error's hint is made of.
+row is often small: Parse has a function's name, and Run's `diagnostics/` the
+question an error's hint is made of and the depth limit's error.
 
 `Position` and `Error` sit at Parse's root, `Project` and `Prepare` at
 Prepare's, `CLI` and `Help` at the command line's, with the extensions to

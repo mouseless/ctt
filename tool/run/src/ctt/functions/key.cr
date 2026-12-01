@@ -11,7 +11,7 @@ module Ctt::Functions
       end
       return Result.new unless result.nodes.size == 1
 
-      Result.new(result.nodes.first.id.text.presence.try { |text| JSON::Any.new(text) })
+      Result.new(result.nodes.first.id_value)
     end
   end
 end

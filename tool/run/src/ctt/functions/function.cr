@@ -12,7 +12,8 @@ module Ctt::Functions
     config : Hash(String, JSON::Any) = {} of String => JSON::Any,
     sourceless : Bool = false,
     holder : Trees::Node? = nil,
-    held : JSON::Any? = nil
+    held : JSON::Any? = nil,
+    loaded : Bool = false
   record Result,
     value : JSON::Any? = nil,
     nodes : Array(Trees::Node) = [] of Trees::Node,
@@ -36,10 +37,8 @@ module Ctt::Functions
   end
 
   def self.bare_value(result : Result) : JSON::Any?
-    return nil unless result.nodes.empty?
-
-    given = result.value || return nil
-    given unless given.raw.nil? || given.as_a?.try(&.empty?)
+    given = result.value
+    given if result.nodes.empty? && !blank?(given)
   end
 
   def self.key(written : Declarations::Value, context : Context) : String | Error
@@ -51,8 +50,7 @@ module Ctt::Functions
     result.error.try { |error| return error }
 
     given = result.value
-    empty = given.nil? || given.raw.nil? || given.as_a?.try(&.empty?)
-    if empty && (found = result.nodes.first?)
+    if blank?(given) && (found = result.nodes.first?)
       return KeyTypeError.new(written.position, written.to_s, "#{found.node_type.keyword} '#{found.shown_ref_id}'")
     end
     given = given || return nil
@@ -69,6 +67,10 @@ module Ctt::Functions
             end
 
     KeyTypeError.new(call.position, call.to_s, shown)
+  end
+
+  private def self.blank?(given : JSON::Any?) : Bool
+    given.nil? || given.raw.nil? || given.as_a?.try(&.empty?) || false
   end
 
   abstract struct Function

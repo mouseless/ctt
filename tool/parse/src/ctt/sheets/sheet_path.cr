@@ -1,7 +1,6 @@
 module Ctt::Sheets
   struct SheetPath
-    ANY  = "*"
-    DEEP = "**"
+    ANY = "*"
 
     def self.glob?(text : String) : Bool
       text.includes?(ANY)
