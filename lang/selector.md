@@ -2,12 +2,10 @@
 
 > [!WARNING]
 >
-> Not built yet: a family as a type selector, `->` across a relation, `~`, `::x`
-> but as a step to a child node, a ref, the parent or a hash's entries, or
-> ending a rule that gives `content`, positions but `::x(...)` keeping a list's,
-> `:is()`, `:not()`, `:has()`, `:target-is()`, `:target-not()`, `..x`, `:rel()`,
-> `:scope`, `#(...)`, computed operands, and `<`, `<=`, `>`, `>=` in an
-> attribute selector.
+> Not built yet: a family as a type selector, `->` across a relation, `::x` but
+> as a step to a child node, a ref, the parent or a hash's entries, or ending a
+> rule that gives `content`, `:target-is()`, `:target-not()`, `..x` and
+> `:rel()`.
 
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 
@@ -113,9 +111,7 @@ class.entity {
 A type selector names a node type of the tree the rule walks, `cttl` the [root
 node](tree.md)'s, while a schema's own `cttl` takes backticks. `*`, the
 universal selector, or none means any node: `.entity` is `*.entity`, while
-`:root` alone is the root node. With a type, `:root` is still a test, as CSS's
-`svg:root` is: `parent:root` is a parent that is the root, checked as a
-`parent`, and only `cttl` ever is, so it [hits no node](errors.md#no-hit).
+`:root` alone is the root node.
 
 A compound selector is never empty: it holds a type selector, `&`, a subtype
 selector or a pseudo-node at least.
@@ -166,8 +162,6 @@ and `:x` a pseudo-extension. Below, the uppercase words name:
 |             | [role](cross-link.md#roles)'s name                               |
 | `RELATION`  | a [relation](cross-link.md#relations)'s                          |
 | `ATTRIBUTE` | any attribute's                                                  |
-| `NAME`      | a pseudo-extension's; the table further down lists the           |
-|             | argument each takes                                              |
 
 ```text
 <subtype-selector> =
@@ -206,22 +200,12 @@ ATTRIBUTE ──┬────────────────────�
   ├─ true ────────────────┤
   ├─ false ───────────────┤
   ╰─ ( ── <value> ── ) ───╯
-
-<pseudo-extension> =
-: ── NAME ──┬───────────────────────────────┬──▶
-            ╰─ ( ── <pseudo-argument> ── ) ─╯
-
-<pseudo-argument> =
-──┬─ <selector-list> ───────────────────────────┬──▶
-  ├─ <attribute-selector> ──────────────────────┤
-  ╰─ NUMBER ──┬───────────────────────────┬─────╯
-              ╰─ of ── <selector-list> ───╯
 ```
 
-| Nonterminal       | Defined in                           |
-| ----------------- | ------------------------------------ |
-| `<value>`         | [Declaration](declaration.md#values) |
-| `<selector-list>` | [Selector](#selector)                |
+| Nonterminal          | Defined in                              |
+| -------------------- | --------------------------------------- |
+| `<value>`            | [Declaration](declaration.md#values)    |
+| `<pseudo-extension>` | [Pseudo-extensions](#pseudo-extensions) |
 
 A name finds the tree name whose kebab case it is, as
 [Schema](schema.md#json-schema) kebab-cases a key, so `#order-line` finds
@@ -229,9 +213,11 @@ A name finds the tree name whose kebab case it is, as
 `HTTPServer` and `HttpServer`, both match `#http-server`, while backticks match
 one exactly.
 
-A [name](sheet.md#names) escapes a `.` as `\.`. `#(...)` takes a computed value,
-matched exactly, and a [generated ID](tree.md#id) is matched by a prefix of 6
-lowercase hex digits at least, but whole in backticks:
+A [name](sheet.md#names) escapes a `.` as `\.`. `#(...)` takes one computed
+value, matched exactly, a list being a [type mismatch](errors.md#type-mismatch)
+that [`:some()`](#some) matches an item at a time, and a [generated
+ID](tree.md#id) is matched by a prefix of 6 lowercase hex digits at least, but
+whole in backticks:
 
 ```css
 class#order-line                          /* OrderLine */
@@ -291,7 +277,8 @@ class[title~="x"]     /* error: ~= tests a list */
 class[aliases^="A"]   /* error: ^= compares one text, not a list */
 ```
 
-`(...)` computes the operand from the rule's node, as `#(...)` does a name:
+`(...)` computes the operand from the rule's node, one value, as `#(...)` does a
+name:
 
 ```css
 property[label=(attr(name))]   /* a property labelled with its own name */
@@ -359,62 +346,6 @@ Functions never select: a selector reads attributes, and a function only gives a
 value. Order is free within a compound selector; `.a.b` and several brackets
 mean "and", `:is(.a, .b)` "or".
 
-`:is()` and `:not()` take paths, as CSS's do: a complex selector inside one ends
-at the node, its ancestors leading down to it, while `:has()` starts at the
-node. As in CSS, a path never ends at a pseudo-node, a
-[syntax error](errors.md#syntax-error):
-
-```css
-parameter:is(class.entity method)     /* as class.entity method parameter */
-parameter:is(method#delete > *, #id)  /* a delete's, or any named id */
-parameter:not(class.entity method)    /* any but an entity's method's */
-method:is(class::methods)             /* error: ends at a pseudo-node */
-```
-
-### Pseudo-extensions
-
-Every short selector has a long form, a pseudo-extension, spaces allowed but not
-needed:
-
-| Short         | Long                   |
-| ------------- | ---------------------- |
-| `[id^="Get"]` | `:attr(id ^= "Get")`   |
-| `.entity`     | `:attr(entity)`        |
-| `..label`     | `:rel(label)`          |
-| `:method`     | `:source-type(method)` |
-
-The language's own pseudo-extensions win a short form, so `:root` is the tree's
-top node, while `:source-type(root)` reaches a node type named `root`. A
-pseudo-extension's argument depends on its name:
-
-| Pseudo-extension          | Takes                  | Matches                 |
-| ------------------------- | ---------------------- | ----------------------- |
-| `:attr(...)`              | an attribute selector, | as `[...]`              |
-|                           | spaces allowed         |                         |
-| `:rel(x)`                 | a relation's name      | as `..x`                |
-| `:is(...)`                | selectors, each ending | any of them             |
-|                           | at the node            |                         |
-| `:not(...)`               | selectors, each ending | none of them            |
-|                           | at the node            |                         |
-| `:has(...)`               | selectors, relative to | a node with a match     |
-|                           | the node               | under it                |
-| `:target-is(...)`         | selectors, each ending | as `:is()`, on the      |
-|                           | at the node            | target's ancestors      |
-| `:target-not(...)`        | selectors, each ending | as `:not()`, on the     |
-|                           | at the node            | target's ancestors      |
-| `:source-type(x)`, or     | a node type's name     | a target node whose     |
-| `:x`                      |                        | source is of that type  |
-| `:first-child`,           | nothing                | first or last in its    |
-| `:last-child`             |                        | list                    |
-| `:only-child`             | nothing                | alone in its list,      |
-|                           |                        | first and last at once  |
-| `:nth-child(n of S)`      | a number, `of`         | nth in its list, from 1 |
-|                           | selectors optional     |                         |
-| `:nth-last-child(n of S)` | a number, `of`         | nth in its list, from   |
-|                           | selectors optional     | its end                 |
-| `:root`, `:scope`         | nothing                | the tree's top node,    |
-|                           |                        | the rule's own          |
-
 ## Combinators
 
 ```text
@@ -445,6 +376,294 @@ parent::pointer -> parent   /* pointer: a ref */
 child::parent -> parent     /* the child's parent */
 parent#a -> parent          /* syntax-error: no ::x to cross */
 parent::box -> box          /* nothing-to-cross: box is a child node */
+```
+
+## Pseudo-extensions
+
+```text
+<pseudo-extension> =
+: ── NAME ──┬───────────────────────────────┬──▶
+            ╰─ ( ── <pseudo-argument> ── ) ─╯
+
+<pseudo-argument> =
+──┬─ <selector-list> ───────────────────────────┬──▶
+  ├─ <attribute-selector> ──────────────────────┤
+  ├─ <value> ── , ── <subtype-selectors> ───────┤
+  ╰─ NUMBER ──┬───────────────────────────┬─────╯
+              ╰─ of ── <selector-list> ───╯
+```
+
+| Nonterminal            | Defined in                              |
+| ---------------------- | --------------------------------------- |
+| `<selector-list>`      | [Selector](#selector)                   |
+| `<attribute-selector>` | [Subtype selectors](#subtype-selectors) |
+| `<subtype-selectors>`  | [Subtype selectors](#subtype-selectors) |
+| `<value>`              | [Declaration](declaration.md#values)    |
+
+`NAME` is a pseudo-extension's name, each below with the argument it takes.
+
+Every short selector has a long form, a pseudo-extension, spaces allowed but not
+needed:
+
+| Short         | Long                   |
+| ------------- | ---------------------- |
+| `[id^="Get"]` | `:attr(id ^= "Get")`   |
+| `.entity`     | `:attr(entity)`        |
+| `..label`     | `:rel(label)`          |
+| `:method`     | `:source-type(method)` |
+
+### `:attr()`
+
+`:attr(...)` is the long form of an attribute selector, `[...]`, and of an
+extension selector, `.x`, as `[x]`, spaces allowed:
+
+```css
+method:attr(id ^= "Get")   /* method[id^="Get"] */
+class:attr(entity)         /* class.entity */
+```
+
+### `:rel()`
+
+`:rel(x)` is the long form of `..x`, a node having the
+[relation](cross-link.md#relations) `x`:
+
+```css
+class:rel(label)   /* class..label */
+```
+
+### `:is()`
+
+`:is(...)` matches a node any of its selectors matches. It takes paths, as CSS's
+does: a complex selector inside it ends at the node, its ancestors leading down
+to it. As in CSS, a path never ends at a pseudo-node, a [syntax
+error](errors.md#syntax-error):
+
+```css
+parameter:is(class.entity method)     /* as class.entity method parameter */
+parameter:is(method#delete > *, #id)  /* a delete's, or any named id */
+method:is(class::methods)             /* error: ends at a pseudo-node */
+```
+
+### `:not()`
+
+`:not(...)` matches a node none of its selectors matches, each a path ending at
+the node, as `:is()`'s:
+
+```css
+parameter:not(class.entity method)    /* any but an entity's method's */
+method:not(.initializer, [is-static])  /* neither an initializer nor static */
+```
+
+### `:has()`
+
+`:has(...)` matches a node with a match under it: its selectors start at the
+node, as a nested rule's do, so they may start with `>` or `::x`:
+
+```css
+page:has(property#id)                 /* an Id property at any depth */
+method:has(> parameter.from-body)     /* a parameter of its own */
+class:has(::values(:nth-child(4)))    /* four values or more */
+```
+
+### `:some()`
+
+`:some(list, ...)` holds when its subtype selectors match the node for some item
+of the list, and `:every(list, ...)` when they do for every item, as
+JavaScript's `some()` and `every()` do. [`item()`](function.md#item) reads the
+item, and the list is computed from the rule's node, as `#(...)`'s value is:
+
+```css
+@config {
+  --command-names: "Execute", "Process";
+  --required-aliases: "Sale", "Deal";
+}
+
+method:some(var(--command-names), #(item()))                     /* Execute or Process */
+method:some(var(--command-names), [id$=(item())].public)         /* ending with either, and public */
+class:every(var(--required-aliases), [aliases~=(item())])        /* holding every alias */
+parameter:some(var(--command-names), :is(method#(item()) > *))   /* a parameter of either */
+```
+
+An empty list, or none, matches no node, as JavaScript's `[].some()` is false.
+The selectors test the node itself, as `::x(...)`'s do, so a type selector or a
+combinator in them is a [syntax error](errors.md#syntax-error): a path or an
+alternative goes through `:is()`, as above.
+
+### `:every()`
+
+`:every(list, ...)` takes what [`:some()`](#some) takes, and holds when its
+selectors match for every item; an empty list, or none, matches every node, as
+JavaScript's `[].every()` is true:
+
+```css
+class:every(var(--required-aliases), [aliases~=(item())])   /* holding every alias */
+```
+
+### `:nth-child()`
+
+`:nth-child(n)` matches the nth position, counting from 1, and `:nth-child(n of
+S)` the nth of those matching `S`, positions counting as
+[Pseudo-nodes](#pseudo-nodes) says:
+
+```css
+class > method:nth-child(2)   /* the second method */
+```
+
+### `:nth-last-child()`
+
+`:nth-last-child(n of S)` is [`:nth-child()`](#nth-child) counting from the
+list's end:
+
+```css
+class::methods(:nth-last-child(1))   /* the last method */
+```
+
+### `:first-child`
+
+`:first-child` is `:nth-child(1)`, the first position:
+
+```css
+class::keys(:first-child) -> property   /* the first key */
+```
+
+### `:last-child`
+
+`:last-child` is `:nth-last-child(1)`, the last position:
+
+```css
+class > method:last-child   /* the last method */
+```
+
+### `:only-child`
+
+`:only-child` is `:first-child` and `:last-child` at once, alone in its list:
+
+```css
+page-title::actions(:only-child)   /* the only action */
+```
+
+### `:root`
+
+`:root` is the tree's top node. With a type, it's still a test, as CSS's
+`svg:root` is: `parent:root` is a parent that is the root, checked as a
+`parent`, and only `cttl` ever is, so it [hits no node](errors.md#no-hit):
+
+```css
+:root { title: "Orders"; }   /* the top node */
+parent:root { flag: true; }  /* no-hit: a parent is never the root */
+```
+
+### `:scope`
+
+`:scope` is the rule's own node, and `&` the parent rule's, in a nested rule: in
+`method { parameter { } }`, `:scope` is the parameter, `&` the method. In a rule
+that isn't nested, `&` is `:scope`, as in CSS. A call reads `:scope`, so
+`select(:scope)` gives the node, on a target its source:
+
+```css
+@map { form-page--input-group { inputs: select(:scope); } }   /* the group's own source */
+```
+
+A nested rule's selector starts at the parent's node, a `>` stepping to a child
+only; any other starts at `:root`, so `> class` is `:root > class`, a top-level
+node.
+
+`&` may stand in any compound selector of a complex selector,
+[once](errors.md#double-ampersand), and puts the parent's selector there, as
+written, so a space matters: `&#hit` is `class.entity#hit`, and `& #hit` a
+`#hit` under it:
+
+```css
+class.entity {
+  > method { }            /* class.entity > method */
+  &.query { }             /* class.entity.query, the same compound selector */
+  &::ui-route { }         /* class.entity::ui-route */
+  module & { }            /* module class.entity */
+  module & > method { }   /* module class.entity > method */
+}
+```
+
+## Pseudo-extensions (Target Only)
+
+Every subtype selector of a target rule reads the node's
+[attached source](tree.md#target-tree), never the target node:
+
+```css
+button:method.initializer          /* its source is an initializer method */
+page:has(property#id)              /* its source has an Id property */
+page-title::actions(:only-child)   /* the only attachment */
+```
+
+A list's positions are the one part of the target a selector counts.
+
+A hash's entry holds no node, so `> #key` after a target hash finds an entry by
+its attachment's source, never by the entry's own key; an entry a target rule
+gives directly has no attachment, so no `#key` finds it:
+
+```css
+locale::texts > #menu   /* the entry attached to the source's menu entry */
+```
+
+A target selector names the target's node type, not its source's, so
+[`.x` on a value](errors.md#extension-selector),
+[selectors after one](errors.md#selector-on-value), `[x#y]`, and a matcher that
+can't match its attribute's [type](errors.md#type-mismatch), `[number="3"]`,
+warn per source type, as in a compound naming no type. Naming the source type,
+`:source-type(parent)[number="3"]`, makes each an error, as on the source.
+
+`:is()`, `:not()` and `:has()` read the source too, so
+`button:is(class.entity *)` holds when the button's source sits under an entity
+class, while [`:target-is()`](#target-is) and [`:target-not()`](#target-not)
+match the target node's own ancestors.
+
+No selector tests a target node's descendants or siblings, as they may come
+later in the build: there's no `:target-has()`, and `~` and `->` read the
+source. A target holds no ref, and `->` to the parent, `inner::outer -> outer`,
+would hit an outer for an inner below it. Inside `select()`, `->` crosses the
+source, as on a source rule.
+
+> [!IMPORTANT]
+>
+> `~` and `->` are for source nodes only. A target node is matched once, when
+> it's built, against its path and its source, so the target builds in one pass;
+> what grows around it later must not change that. On a target node either is a
+> build [error](errors.md#source-only-selector).
+
+### `:source-type()`
+
+`:source-type(x)`, or `:x` for short, matches a target node whose source is of
+type `x`. The language's own pseudo-extensions win the short form, so `:root` is
+the tree's top node, while `:source-type(root)` reaches a node type named
+`root`:
+
+```css
+button:method                 /* a button built on a method */
+button:source-type(method)    /* the same */
+```
+
+A source node, `select()` included, takes neither, an
+[error](errors.md#source-type-on-source): its type selector names its type.
+
+### `:target-is()`
+
+`:target-is(...)` matches its paths against the target node's own ancestors, as
+`:is()` does against its source's, each ancestor's subtype selectors still
+reading its source:
+
+```css
+button:target-is(page.entity *)  /* under a page whose source is an entity */
+```
+
+A source node takes neither it nor `:target-not()`, an
+[error](errors.md#target-only-selector), as it has no target ancestors.
+
+### `:target-not()`
+
+`:target-not(...)` is [`:target-is()`](#target-is) matching none, as `:not()` is
+`:is()`:
+
+```css
+button:target-not(form-page *)   /* a button outside a form page */
 ```
 
 ## Pseudo-nodes
@@ -518,89 +737,6 @@ property > ui-data:nth-child(2)                                                 
 class::methods(:nth-child(1 of .potential-action):nth-last-child(1 of .potential-action))   /* the only potential action */
 class:has(::values(:nth-child(4)))                                                          /* four values or more */
 ```
-
-## Scope
-
-`:scope` is the rule's own node, and `&` the parent rule's, in a nested rule: in
-`method { parameter { } }`, `:scope` is the parameter, `&` the method. In a rule
-that isn't nested, `&` is `:scope`, as in CSS. `:root` is the tree's top node.
-
-A nested rule's selector starts at the parent's node, a `>` stepping to a child
-only; any other starts at `:root`, so `> class` is `:root > class`, a top-level
-node.
-
-`&` may stand in any compound selector of a complex selector,
-[once](errors.md#double-ampersand), and puts the parent's selector there, as
-written, so a space matters: `&#hit` is `class.entity#hit`, and `& #hit` a
-`#hit` under it:
-
-```css
-class.entity {
-  > method { }            /* class.entity > method */
-  &.query { }             /* class.entity.query, the same compound selector */
-  &::ui-route { }         /* class.entity::ui-route */
-  module & { }            /* module class.entity */
-  module & > method { }   /* module class.entity > method */
-}
-```
-
-## On a target
-
-Every subtype selector of a target rule reads the node's
-[attached source](tree.md#target-tree), never the target node:
-
-```css
-button:method.initializer          /* its source is an initializer method */
-page:has(property#id)              /* its source has an Id property */
-page-title::actions(:only-child)   /* the only attachment */
-```
-
-A list's positions are the one part of the target a selector counts.
-
-A hash's entry holds no node, so `> #key` after a target hash finds an entry by
-its attachment's source, never by the entry's own key; an entry a target rule
-gives directly has no attachment, so no `#key` finds it:
-
-```css
-locale::texts > #menu   /* the entry attached to the source's menu entry */
-```
-
-A target selector names the target's node type, not its source's, so
-[`.x` on a value](errors.md#extension-selector),
-[selectors after one](errors.md#selector-on-value), `[x#y]`, and a matcher that
-can't match its attribute's [type](errors.md#type-mismatch), `[number="3"]`,
-warn per source type, as in a compound naming no type. Naming the source type,
-`:source-type(parent)[number="3"]`, makes each an error, as on the source.
-
-`:is()`, `:not()` and `:has()` read the source too, so
-`button:is(class.entity *)` holds when the button's source sits under an entity
-class. `:target-is()` and `:target-not()` match their paths against the target
-node's own ancestors instead, each ancestor's subtype selectors still reading
-its source:
-
-```css
-button:target-not(form-page *)   /* a button outside a form page */
-button:target-is(page.entity *)  /* under a page whose source is an entity */
-```
-
-No selector tests a target node's descendants or siblings, as they may come
-later in the build: there's no `:target-has()`, and `~` and `->` read the
-source. A target holds no ref, and `->` to the parent, `inner::outer -> outer`,
-would hit an outer for an inner below it. Inside `select()`, `->` crosses the
-source, as on a source rule.
-
-A source node, `select()` included, takes no
-[`:source-type()`](errors.md#source-type-on-source): its type selector names its
-type. Nor does it take
-[`:target-is()` or `:target-not()`](errors.md#target-only-selector), as it has
-no target ancestors.
-
-> [!IMPORTANT]
->
-> `~` and `->` are for source nodes only. A target node is matched once, when
-> it's built, against its path and its source, so the target builds in one pass;
-> what grows around it later must not change that. On a target node either is a
-> build [error](errors.md#source-only-selector).
 
 ---
 

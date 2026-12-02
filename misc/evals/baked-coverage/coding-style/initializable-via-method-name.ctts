@@ -11,8 +11,8 @@
 // }
 
 @source {
-  // waits for: #(...)
-  // method#(var(--initializer-names)) !infra { initializer: auto; }
+  // waits for: :some()
+  // method:some(var(--initializer-names), #(item())) !infra { initializer: auto; }
 
   // waits for: :not(), :has()
   // type.service[is-class]:not([is-abstract]):has(> method#with) !infra {

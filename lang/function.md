@@ -2,9 +2,9 @@
 
 > [!WARNING]
 >
-> Not built yet: `attr()` on a relation, `item()`, `move()`, the text
-> functions, `concat()`, `distinct()`, `insert()`, `join()`, `nth()`, `sort()`
-> and `without()`.
+> Not built yet: `attr()` on a relation, `move()`, the text functions,
+> `concat()`, `distinct()`, `insert()`, `join()`, `nth()`, `sort()` and
+> `without()`.
 
 A [value](declaration.md#values) can call a function. Functions are the
 language's own, and sheets never define them.
@@ -159,22 +159,6 @@ block, it's the file being [placed](import.md#placing-files).
 ```css
 @map    { :root { names: select(class::aliases); } }     /* an attachment per alias */
 @target { :root::names { content: kebab(content()); } }  /* "Sale Order" -> "sale-order" */
-```
-
-### `item()`
-
-```text
-<item-of> =
-item ── ( ── ) ──▶
-```
-
-`item()` gives the item a [`sort()`](#sort) key is reading, a node or a value.
-Everything else in the key reads as anywhere, a bare `attr(x)` still the rule's
-`content()`, and `item()` anywhere else [fails](errors.md#call-failed):
-
-```css
-sort(split("b.a", "."), item())                                       /* "a", "b" */
-sort(select(> property), attr(order of attr(ui-data of item()), 0))   /* by each one's order */
 ```
 
 ### `key()`
@@ -554,7 +538,7 @@ concat("row.", split("a.b", "."))    /* "row.", "a", "b" */
 ```
 
 A position counts from 1, as everywhere in CSS, so `nth(list, 1)` is the first
-item, as [`:nth-child(1)`](selector.md#pseudo-nodes) is the first position.
+item, as [`:nth-child(1)`](selector.md#nth-child) is the first position.
 
 ### `concat()`
 
@@ -628,6 +612,26 @@ insert(split("a/c", "/"), 2, "b")            /* "a", "b", "c" */
 insert(split("a/c", "/"), after("a"), "b")   /* the same */
 insert(split("a", "/"), 5, "b")              /* past the end: last, "a", "b" */
 insert(split("a", "/"), after("z"), "b")     /* an item the list lacks: last */
+```
+
+### `item()`
+
+```text
+<item-of> =
+item ── ( ── ) ──▶
+```
+
+<!-- TODO simplify this english  -->
+`item()` gives the item a [`sort()`](#sort) key is reading, or the one
+[`:some()` and `:every()`](selector.md#pseudo-extensions) test the node for, a
+node or a value. Everything else in the key or the selectors reads as anywhere,
+a bare `attr(x)` still the rule's `content()`, and `item()` anywhere else
+[fails](errors.md#call-failed) as the rules compile:
+
+```css
+sort(split("b.a", "."), item())                                       /* "a", "b" */
+sort(select(> property), attr(order of attr(ui-data of item()), 0))   /* by each one's order */
+method:some(var(--command-names), #(item()))                          /* named one of them */
 ```
 
 ### `join()`

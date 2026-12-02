@@ -19,11 +19,7 @@ today. A task needing an unbuilt part still writes it, commented out under a
 
 ## Selectors
 
-- `[rank>=1]`, `<`, `<=`, `>`; computed operands, `[label=(attr(name))]`, and a
-  computed name, `method#(var(--names))`.
-- `:is()`, `:not()`, `:has()`, `:scope`, `~`.
-- `:first-child`, `:last-child`, `:only-child`, `:nth-child()`.
-- Relations, `class..label`, `:rel(label)`; positions, `class::keys()`.
+- Relations, `class..label`, `:rel(label)`.
 - On targets: `:target-is()` and `:target-not()`.
 
 ## Declarations and functions

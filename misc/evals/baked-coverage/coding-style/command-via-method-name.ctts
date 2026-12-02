@@ -11,16 +11,16 @@
 // }
 
 @source {
-  // waits for: :not(), :has(), #(...)
+  // waits for: :not(), :has(), :some()
   // /* a type whose single action is Execute or Process is a command */
   // type[methods]:not(.transient.locatable):has(
-  //   > method#(var(--command-names)):not(.initializer)[is-public]:not([is-static], [is-special-name])
+  //   > method:some(var(--command-names), #(item())):not(.initializer)[is-public]:not([is-static], [is-special-name])
   // ) !infra +40 {
   //   command: auto;
   // }
 
-  // waits for: a command (the rule above), #(...)
-  // type.command method#(var(--command-names)) !infra +40 {
+  // waits for: a command (the rule above), :some()
+  // type.command method:some(var(--command-names), #(item())) !infra +40 {
   //   command-method: auto;
   // }
 

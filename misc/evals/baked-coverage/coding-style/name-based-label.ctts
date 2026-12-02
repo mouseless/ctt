@@ -9,8 +9,8 @@
 // }
 
 @source {
-  // waits for: :is(), #(...)
-  // property[is-public]:is([property-type#string], [property-type.primitive])#(var(--label-names)) !infra +10 {
+  // waits for: :is(), :some()
+  // property[is-public]:is([property-type#string], [property-type.primitive]):some(var(--label-names), #(item())) !infra +10 {
   //   label: auto;
   // }
 }

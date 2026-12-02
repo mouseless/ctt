@@ -253,6 +253,9 @@ operand         ::= STRING | NUMBER | "true" | "false" | "(" value ")" ;
 /* Which argument a pseudo-extension takes depends on its name:
      :has, :is, :not, :target-is,
      :target-not                        selector-list
+     :some, :every                      a value, the list, then `,` and
+                                        subtype-selectors, tested on the
+                                        node per item
      :attr                              attribute-selector, spaces allowed
      :rel                               NAME, read as a selector-list
      :source-type                       NAME
@@ -268,7 +271,8 @@ operand         ::= STRING | NUMBER | "true" | "false" | "(" value ")" ;
    leading down to it, never at a pseudo-node, as in CSS; the last two match
    the target's own ancestors. */
 pseudo-extension ::= ":" NAME [ "(" pseudo-argument ")" ] ;
-pseudo-argument ::= selector-list | attribute-selector | NUMBER [ "of" selector-list ] ;
+pseudo-argument ::= selector-list | attribute-selector | value "," subtype-selectors
+                    | NUMBER [ "of" selector-list ] ;
 
 /* An attribute itself, alone only for `content`, an export's `file` or a
    list's positions; the parentheses keep the positions whose node matches. */
@@ -316,7 +320,8 @@ var             ::= "var" "(" CUSTOM-NAME ")" ;
 /* `content()` reads what a rule reads from: a target's source, a source's own
    place, or an import's file. */
 content         ::= "content" "(" ")" ;
-/* `item()` reads the item a `sort()` key is on. */
+/* `item()` reads the item a `sort()` key is on, or the one `:some()` and
+   `:every()` test the node for. */
 item-of         ::= "item" "(" ")" ;
 /* `key()` reads a hash entry's key or a node's ID, `value()` a hash entry's
    value or the node itself. */

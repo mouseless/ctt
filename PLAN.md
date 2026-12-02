@@ -3,39 +3,17 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Selectors, planned with the user on 2026-12-02: Some and
-every spec, its first task: its three proposals and its "settle then" asked
-first, one at a time, then the pages written, no case or code before their
-review. No grammar probe at this parking: no code changed since 2026-12-02's
-runs, only sheets, pages and this plan.
+**Pick up here:** ctt: Selectors: Pseudo-extensions, its pages already written:
+the corpus first, its cases pending, then the code case by case. No grammar
+probe at this parking: no code changed since 2026-12-02's runs, only pages,
+cases renamed, sheets and this plan.
 
 ## ctt: Selectors
 
 What the domain and REST sheets lean on most ([selector.md](lang/selector.md)).
 
-### Tasks (11)
+### Tasks (10)
 
-- [ ] **Some and every spec:** the pages gain `:some(list, selectors)` and
-  `:every(list, selectors)`, a list never matched as one value: the first holds
-  when the selectors match for some item of the list, the second when they do
-  for every item, `item()` giving the item, `method:some(var(--command-names),
-  #(item()))`; JavaScript's words, as neither CSS nor Sass has one. Written once
-  every gap is closed, before any part is built:
-  [selector.md](lang/selector.md), its warning naming both as not built;
-  [function.md](lang/function.md#item), whose `item()` reads only a `sort()` key
-  today and fails anywhere else; [cttl.ebnf.md](lang/cttl.ebnf.md);
-  [unbuilt.md](lang/agents/unbuilt.md); and their lines in
-  `99-not-supported/080-selector-read`.
-  - settled: the two names, and a list handled where the reader sees it, never
-    by `#(...)` or `(...)` alone
-  - proposal: `#(...)` and `(...)` take one value, a list there a type mismatch
-  - proposal: the item is read by `item()`, the function `sort()`'s key reads
-  - proposal: an empty list, or none, matches no node in `:some()` and every
-    node in `:every()`
-  - settle then: the second argument, selectors each ending at the node, as
-    `:is()` takes, or subtype selectors only, as `::x(...)` takes
-  - the coverage sheets' three rules reading a list are rewritten with it, their
-    waiting lines naming `:some()`
 - [ ] **Pseudo-extensions:** `:not()`, `:has()` and `:is()`, as
   [Pseudo-extensions](lang/selector.md#pseudo-extensions) has them.
   - `:is()` and `:not()`: rolled, their lines dealt among `@source`, `@map` and
