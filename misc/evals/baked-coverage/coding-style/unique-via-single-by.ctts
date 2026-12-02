@@ -4,8 +4,8 @@
 @require "../layers";
 
 @source {
-  // waits for: rel(), :has(), #(...), the text functions
-  // type.entity[query-type:has(> method#(concat("single-by-", kebab(attr(name)))))] property !infra +30 {
+  // waits for: rel(), :has(), #(...)
+  // type.entity[query-type:has(> method#(concat("SingleBy", attr(name))))] property !infra +30 {
   //   unique: auto;
   // }
 }

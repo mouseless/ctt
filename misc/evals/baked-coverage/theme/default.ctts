@@ -25,9 +25,9 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, content, :is(), !default
+  // waits for: components.ctts, content, :target-is(), !default
   // :root::pages(:type) { content: simple-page; }   /* or tabbed-page, as its route says */
-  // :is(simple-page, tabbed-page):type !min { title: page-title; }
+  // :target-is(simple-page, tabbed-page):type !min { title: page-title; }
   // page-title:type !min {
   //   title: select(> #route-title);
   //   description: select(> #route-description);
@@ -161,8 +161,14 @@
 // waits for: components.ctts: a GET, DELETE or TRACE remote action with
 // a body fails the build, an `@error`
 
+// waits for: the text functions
+// /* a UI action publishes an event named after its method; the target copies
+//    it, so a source rule may rename it */
+// @source !theme {
+//   method > ui-action !min { event: kebab(attr(name of attr(method))); }
+// }
 @target !theme {
-  // waits for: components.ctts, :has(), the text functions
+  // waits for: components.ctts, :has(), :is()
   // *:method !min { data: remote; }
   // /* the query is always merged, so later rules add fragments to it */
   // remote:method !min {
@@ -188,21 +194,21 @@
   //   path: attr(route of attr(api-action));
   //   method: attr(http-method of attr(api-action));
   //   post-action: publish {
-  //     event: kebab(attr(name));
+  //     event: attr(event of attr(ui-action));
   //     data: context { key: "response"; }
   //   }
   // }
   // request:method:is([return-type#void], [return-type#task]) !min {
-  //   post-action: publish { event: kebab(attr(name)); }
+  //   post-action: publish { event: attr(event of attr(ui-action)); }
   // }
   // request:method:has(> parameter) { body: context { key: "model"; } }
 }
 
 @target !theme {
-  // waits for: components.ctts, :is(), #(...)
+  // waits for: components.ctts, :target-is(), #(...)
   // /* a locatable's actions on its own page take their params from the route */
   // page:type { --page-type: attr(name); }
-  // :is(simple-page, tabbed-page, form-page):type request:method[type#(var(--page-type))][type.locatable] {
+  // :target-is(simple-page, tabbed-page, form-page):type request:method[type#(var(--page-type))][type.locatable] {
   //   params: use-nuxt-route { property: "params"; }
   // }
 }
@@ -277,11 +283,10 @@
 //   }
 // }
 @target !theme {
-  // waits for: components.ctts, :not(), :has(), the text
-  // functions
+  // waits for: components.ctts, :not(), :has()
   // button:method !min { label: select(> #button); }
   // button:method:not(.ui-route):has(> parameter) !min {
-  //   action: publish { event: kebab(attr(name)); }
+  //   action: publish { event: attr(event of attr(ui-action)); }
   // }
   // button:method > button--dialog !min { header: select(> #dialog-header); }
   // button:method:not(:has(> parameter)) > button--dialog !min { submit: auto; }
@@ -407,12 +412,12 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, :not(), :is()
+  // waits for: components.ctts, :not(), :target-is()
   // /* a required select in a data panel, with no default, selects its first
   //    option itself */
   // data-panel::inputs > input:parameter:not([is-nullable], [default-value]) !global max {
   //   default-self-managed: true;
-  //   > :is(select, select-button) { auto-select-first: true; }
+  //   > :target-is(select, select-button) { auto-select-first: true; }
   // }
 }
 

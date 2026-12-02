@@ -139,6 +139,7 @@
   ui-action {
     hide-in-lists: boolean?;
     route-path-back: string?;
+    event: string?;   /* what it publishes; given by the theme, no baked attribute */
   }
 
   client-cache { type: string; }

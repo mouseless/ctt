@@ -2,36 +2,22 @@
 
 Prototyping; `v0.0.0` released on GitHub, from a `release/*` pull request.
 
-**Strategy.** Grow the language on baked's real conventions. Build the target
-end to end: its map rules, target rules and export. Only then go deeper, in the
-order that brings the most of the coverage check's rules to life: selectors,
-functions, then the rest. A heavy probe closes it: an agent builds real Vue
-pages for a fixed backend API, once with cttt and once without, and its result
-steers what comes after.
+**Strategy.** Grow the language on baked's real conventions until it holds
+everything baked needs, in the order that brings the most of the coverage
+check's rules to life: selectors, functions, then the rest. A heavy probe closes
+it: an agent builds real Vue pages for a fixed backend API, once with cttt and
+once without, and its result steers what comes after. Then release it and move
+baked onto ctt, fixing every gap found along the way; distribution waits until
+baked runs on it.
 
 This week's items are in [PLAN.md](PLAN.md), not here; every eval run adds its
 agent's spec gaps to the one in progress.
 
-## ctt: Selectors
-
-What the domain and REST sheets lean on most ([selector.md](lang/selector.md)):
-
-- `:not()`, `:has()` and `:is()`, as
-  [Pseudo-extensions](lang/selector.md#pseudo-extensions) has them
-- attribute selectors' range matchers (`[value>=100]`) and computed operands
-  (`[id$=(var(--command-suffix))]`)
-- `#(expr)`, the computed `#name`, a list matching any of its items: the coding
-  styles' name options read a custom attribute through it
-  (`method#(var(--initializer-names))`)
-- `:scope`, `~` (on source nodes only), and a list's positions: `:first-child`,
-  `:nth-child(n of S)` and the rest, inside `::x(...)`, which ctt: Target Rules
-  builds, and on a node too (`class > method:nth-child(2)`), an attribute that
-  isn't a list counting as a list of one
-
 ## ctt: Functions
 
-The text and list functions of [function.md](lang/function.md), its set first
-revised to cover most of what CSS and JavaScript have, named the way the
+The text and list functions of [function.md](lang/function.md), and of its tree
+functions `move()` and `item()`, the key `sort()` reads, its set first revised
+to cover most of what CSS and JavaScript have, named the way the
 [syntax](lang/README.md#about-the-syntax) says.
 `plural`, `singular` and the word split are ported from Humanizer 3.0.10 (MIT,
 baked's version or https://github.com/hrbrmstr/pluralize), its copyright and
@@ -46,26 +32,39 @@ values, one or more: a list function registers in `Functions::LISTS`, and
 A text function given a list applies to each item: built here, with the first
 text function, each one getting a case of it.
 
-Specced with ctt: Source Gaps, built here: `distinct(list)`;
-`without-words(text, words...)`, `GetSettings` less `Get` and `Set` giving
-`Settings`; and `insert(list, position, item)`, its position the one a layer's
-`index` takes, which gains a number then, counting from 1, past the end last.
+A key call giving several texts makes an entry for each
+([collection.md](lang/collection.md#child-nodes)): built here, with `split()`,
+its line leaving `99-not-supported/061-collection-check`.
+
+Specced, built here: `distinct(list)`; `without-words(text, words...)`,
+`GetSettings` less `Get` and `Set` giving `Settings`; and `insert(list,
+position, item)`, its position the one a layer's `index` takes, counting from 1,
+past the end last.
 
 - a probe gap (2 runs): a query page can't be expressed without `plural()`, and
   which nodes get a page is unsaid; map rules settle the latter, so check the
   probe's task against them
 - make `lang/specs/81-tabs` pass and take it out of `IGNORED_FIXTURES`: the last
-  item it needs, for its `distinct()`, after ctt: Target Rules and ctt:
-  Selectors' `:is()` and computed operands
+  item it needs, for its `distinct()`
 
 ## ctt: Source Rules Live
 
-With ctt: Selectors and ctt: Functions built, the coverage check's source rules
-run but those needing relations or a later item, tested with real runs:
+The coverage check's source rules run but those needing relations or a later
+item, tested with real runs:
 
-- the coverage check's rules that then run uncommented, each hitting a node of
-  its `model.json`, and its `tree.yml` extended
+- the coverage check's rules that then run uncommented, what ctt: Selectors and
+  ctt: Functions built included, as neither touches the sheets; each hits a node
+  of its `model.json`, its `// waits for:` line narrowed to what still waits,
+  and its `tree.yml` extended
+- the gaps met along the way fixed as they're met, a rule the pages don't back
+  or a page a real rule shows wrong: settled in the page first, then in the rule
+  or the code
+- the iteration's gate probes ([specific.md](.agents/specific.md#parking)), with
+  bug probes beside them, on what ctt: Selectors and ctt: Functions built too,
+  as neither runs them
 - then a grammar probe run
+- a bench run, `make bench`, its row and a note in [speed.md](docs/speed.md),
+  the first since those two items
 
 ## ctt: Build Relations
 
@@ -107,8 +106,9 @@ runs.
 - a misplaced `!default` on an at-rule or a rule points at the rule's start
   (`14-layer/906-order-syntax-errors`), while every other error points at its
   token: point it at the `!default` then
-- `!default` on a custom attribute waits for custom attributes, from ctt: Calls
-  in [PLAN.md](PLAN.md)
+- `!default` on a custom attribute, in a rule or `@config`, and on a setting,
+  `out-dir: "./build" !default;` ([config.md](lang/config.md)), set only if no
+  sheet set it yet; their lines leave `99-not-supported/160-config-read`
 
 ## ctt: JSON Values
 
@@ -116,10 +116,13 @@ The `json` type and its literal values, any JSON value: a literal too, and
 braces whose first token is a string, brackets, or `null`, a keyword, which only
 an attribute typed `json` takes ([declaration.md](lang/declaration.md),
 [attribute.md](lang/attribute.md#values)), for baked's free-form inline data;
-`empty` on it; and JSON given to a node's place, building the node from it
-([declaration.md](lang/declaration.md#from-json)). A `null` given stays a value,
-where `none` removes: `Values::None` owns the removal, and `ValueStep` still
-reads any other nil as one, which is what changes.
+`empty` on it; JSON given to a node's place, building the node from it
+([declaration.md](lang/declaration.md#from-json)); and JSON in a custom
+attribute, `--sample-data: [1, 2, 3];`, which a `json` attribute reads through
+`var()` ([config.md](lang/config.md)), its line leaving
+`99-not-supported/160-config-read`. A `null` given stays a value, where `none`
+removes: `Values::None` owns the removal, and `ValueStep` still reads any other
+nil as one, which is what changes.
 
 ## ctt: Unions and Enums
 
@@ -167,12 +170,11 @@ invalid JSON points at where it breaks, in a file or in place.
 ## ctt: Export Rules
 
 A tree's export by rules ([export.md](lang/export.md#tree)): `file` per node,
-once the language has `concat()` and `attr()` for their paths. `<options>` and
-`<tree-rules>` each get a parser of their own then, as two rules of
-[cttl.ebnf.md](lang/cttl.ebnf.md) read each; `ExportParser` skips their blocks
-until then. Specced with ctt: Source Gaps, built here: `::x` writes what it
-holds, its key left out, a list as an array, a hash as an object (export.md's
-File), `locale::texts` a locale's file.
+its path made with `concat()` and `attr()`. `<options>` and `<tree-rules>` each
+get a parser of their own, as two rules of [cttl.ebnf.md](lang/cttl.ebnf.md)
+read each; `ExportParser` skips their blocks until then. Specced, built here:
+`::x` writes what it holds, its key left out, a list as an array, a hash as an
+object (export.md's File), `locale::texts` a locale's file.
 
 ## ctt: Schema Exports
 
@@ -195,8 +197,7 @@ Families, in target and source schemas alike, as
 [cross-link.md](lang/cross-link.md),
 [extension.md](lang/extension.md#child-nodes) and
 [attribute.md](lang/attribute.md#values) have them. Cases in `02-schema`'s
-`2xx`; `lang/specs/82-families` passes with it, after ctt: Target Rules, ctt:
-Selectors' `:not()`, ctt: Unions and Enums' `|` and ctt: Any Child Nodes' `any`.
+`2xx`; `lang/specs/82-families` passes with it.
 
 ## ctt: More Targets
 
@@ -228,12 +229,11 @@ two runs too. Open:
 
 The UI sheet tested with real runs, as for the source: the exports write the
 playground's `*.page.json` and `locale.*.json` (baked's
-`ui/playground/.baked/`), in baked's new shape, on ctt: Target Rules' export.
+`ui/playground/.baked/`), in baked's new shape, on the built `@export target
+tree`.
 
 - make `lang/specs/80-locale` pass, the locale as baked writes it, and take it
-  out of `IGNORED_FIXTURES`; the last item it needs, it also waits for ctt:
-  Target Rules' place `:root::locales(:locale)`, ctt: Selectors' `#(...)`, the
-  text functions' `title()` and export rules
+  out of `IGNORED_FIXTURES`: the last item it needs
 
 ## ctt: Heavy Probe
 
@@ -256,6 +256,9 @@ subtrees and content-addressed exports first.
   on as a big project's memory grows unbounded: on B (2026-12-02,
   `GC_DONT_GC=1`), nodes built on 10,000 types saved 46 ms of 476 for 652 MB
   against 407, and on 1,000 types nothing, for 71 MB against 47.
+- compact output: an export written without indentation, how a sheet asks for it
+  to settle; writing took 130 ms of a 40 MB pretty-printed export's run
+  ([docs/speed.md](docs/speed.md#still-to-come))
 - additional: Incremental Evaluation
   - Between runs, coarse to fine: per file, per page, per node
     ([docs/speed.md](docs/speed.md#incremental-evaluation)).
@@ -346,7 +349,6 @@ install test on macOS and Linux, and it merges by itself once they pass
 
 ## ctt: Packages
 
-After the first release, with the repo public and moved to `mouseless`:
 Homebrew, winget and an apt repository, each pulling from the release's
 archives; anywhere else, the install script. Every ctt release ships them all:
 `publish.yml` updates each one in the same run as the GitHub release, never by
@@ -373,11 +375,10 @@ signing needed:
 
 ## editors: Editors
 
-After the first release, with the repo public: editor plugins, nvim, vim and
-vscode only, in `mouseless/editors`, one repo for every mouseless language, as
-`mouseless/homebrew-tap` is for packages; `misc/editors/` moves there.
-Guillemets joins it too, for `.guil.md` only: a generic name like `.template.md`
-would colour other projects' files.
+Editor plugins, nvim, vim and vscode only, in `mouseless/editors`, one repo for
+every mouseless language, as `mouseless/homebrew-tap` is for packages;
+`misc/editors/` moves there. Guillemets joins it too, for `.guil.md` only: a
+generic name like `.template.md` would colour other projects' files.
 
 Its vim and nvim folders sit at its root, each language's files beside the
 others', so a plugin manager needs no extra config; `tree-sitter-cttl/` and
@@ -449,8 +450,8 @@ where it's used (import, export, inspect).
 `string**` a list of lists, `string*#` a hash of lists, `string###` a hash of
 hashes of hashes, `string*#*###*`; the JSON nests the same way, `[["a"]]`,
 `{ "a": { "b": "x" } }`, a schema file nesting `items` and
-`additionalProperties`. It stacks the one-level hashes and hash addresses of
-ctt: Source Gaps.
+`additionalProperties`. It stacks the one-level hashes and hash addresses, both
+built.
 
 Addresses, settled 2026-11-18: each `#` of a type is a `>` step and `*` none,
 so `string*#*###*` is `::x > #a > #b > #c > #d`; a list is no level, its items'
@@ -628,8 +629,9 @@ attributes (`ui-route`'s `path` and `title`) under it? Not needed yet.
 
 `--query <selector>`; `--lint` (unmatched rules, always-losing declarations,
 `!override` overuse); a diff between two rule sets; a rule's reason (its
-comment) in every message about it. `--format` to format the `.ctts` files like
-a css file (will reuse whatever already exists)
+comment) in every message about it. `cttt format` to format the `.ctts` files
+like a css file (will reuse whatever already exists), `--format` being the
+output's ([tool.md](docs/tool.md#options))
 
 ## ctt: External Refs
 

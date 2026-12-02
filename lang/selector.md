@@ -121,11 +121,12 @@ A compound selector is never empty: it holds a type selector, `&`, a subtype
 selector or a pseudo-node at least.
 
 A type selector naming a [family](schema.md#family) behaves exactly as `:is()`
-of its members, a member family's own included:
+of its members, a member family's own included, and on a target as
+`:target-is()` of them, `:is()` reading the source there:
 
 ```css
-panel { visible: true; }            /* :is(data-panel, data-container) */
-page > panel.list { title: "x"; }   /* page > :is(data-panel, data-container).list */
+panel { visible: true; }            /* :target-is(data-panel, data-container) */
+page > panel.list { title: "x"; }   /* page > :target-is(data-panel, data-container).list */
 ```
 
 `&` is the parent rule's node, as [scope](#scope) says. A type selector before

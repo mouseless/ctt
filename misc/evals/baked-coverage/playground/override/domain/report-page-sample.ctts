@@ -23,8 +23,8 @@
   // remote:method[type#report-page-sample] !override {
   //   headers: { "Authorization": "token-admin-ui" };
   // }
-  // input:is(:type#report-page-sample :method#with :parameter):not([is-nullable])::content !override { content: select; }
-  // input:is(:type#report-page-sample :method#get-first :parameter#count)::content !override { content: select; }
+  // input:is(type#report-page-sample method#with parameter):not([is-nullable])::content !override { content: select; }
+  // input:is(type#report-page-sample method#get-first parameter#count)::content !override { content: select; }
   // tabbed-page:type#report-page-sample::tabs > tab#single-value !override { icon: icon { icon-class: "pi-box"; } }
   // tabbed-page:type#report-page-sample::tabs > tab#data-table !override { icon: icon { icon-class: "pi-table"; } }
   // tabbed-page:type#report-page-sample::inputs > input:parameter#required !override { default: none; }

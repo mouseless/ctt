@@ -523,6 +523,11 @@ lang/specs/00-sheet/902-unclosed-rule/
   target to sit on, so `#name` finds it as any source ID: a member's `groups`
   (`id` the name, `key` what it groups) or its `aliases`, the member its parent.
   A position never carries a key of its own.
+- In the coverage sheets, a convention that tests a value its component already
+  holds, a publish event still being its default, is written on the source, as
+  no selector reads a target node's own attribute: the value becomes a source
+  fact, `event` on `ui-action`, which a source rule gives and later source rules
+  change, and target rules only copy it, `attr(event of attr(ui-action))`.
 - `misc/editors/nvim/` is a temporary, regex-only Neovim syntax: a keyword or
   symbol added to [lang/cttl.ebnf.md](../lang/cttl.ebnf.md) goes into
   `syntax/ctts.vim` too. Check it with `nvim --headless --clean -n`, printing

@@ -80,18 +80,15 @@
   // }
 }
 
-@target !theme {
-  // waits for: components.ctts, computed operands, the text
-  // functions
-  // /* under a data table's actions, a publish event named after its method takes
-  //    its type's name first */
-  // data-table::actions button:method > publish[event=(kebab(attr(name)))] {
-  //   event: concat(kebab(attr(name of attr(type))), ":", kebab(attr(name)));
-  // }
-  // data-table::actions request:method > publish[event=(kebab(attr(name)))] {
-  //   event: concat(kebab(attr(name of attr(type))), ":", kebab(attr(name)));
-  // }
-}
+// waits for: :not(), the text functions
+// /* an action a data table shows in its rows publishes under its type's name, so
+//    two tables' actions don't collide; baked renames it only under a table's
+//    actions, here it follows the method wherever it shows */
+// @source !theme {
+//   method.ui-action:not(.ui-action([hide-in-lists]), .initializer, .api-action([http-method="GET"])) > ui-action {
+//     event: concat(kebab(attr(name of attr(type of attr(method)))), ":", kebab(attr(name of attr(method))));
+//   }
+// }
 
 @map !theme {
   // waits for: components.ctts, positions, the text functions
@@ -102,11 +99,11 @@
   // }
 }
 @target !theme {
-  // waits for: components.ctts, positions, the text functions
+  // waits for: components.ctts, positions
   // data-table:method { reactions: auto; }
   // reactions::reload(:method) {
   //   content: on {
-  //     event: concat(kebab(attr(name of attr(type))), ":", kebab(attr(name)));
+  //     event: attr(event of attr(ui-action));
   //   }
   // }
 }
