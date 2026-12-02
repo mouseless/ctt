@@ -4,7 +4,7 @@ module Ctt::Sheets
   struct Naming
     CUSTOM_PREFIX = "--"
     HINT_DISTANCE = 2
-    KEBAB_ROOM = 4
+    KEBAB_ROOM    = 4
 
     @@ids = {} of String => Int32
     @@written = {} of String => Int32
