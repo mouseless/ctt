@@ -6,6 +6,16 @@ module Ctt::Schemas
     exact : Bool = false do
     def_equals_and_hash @name, @id_name, @attributes, @exact
 
+    getter keyword_id : Int32 = 0
+
+    def initialize(
+      @name : String, @id_name : String,
+      @attributes : Hash(String, Attributes::Attribute) = {} of String => Attributes::Attribute,
+      @exact : Bool = false,
+    )
+      @keyword_id = keyword.naming.id
+    end
+
     def id_attribute_key : String?
       attribute_key(id_name)
     end

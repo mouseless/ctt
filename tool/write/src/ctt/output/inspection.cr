@@ -28,13 +28,13 @@ module Ctt::Output
       return nil if question.id || question.location
 
       found = question.selector.match(REF_ID_THEN_SELECTOR) || return nil
-      source = by_ref_id(found[1]).first? || return nil
       begin
         parse_selector(question.selector, PLACE_SELECTOR)
 
         return nil
       rescue Diagnostics::SheetError
       end
+      source = by_ref_id(found[1]).first? || return nil
 
       own = question.rule_kind == Transforming::Result::RULE_KIND_SOURCE ? compounds(source) : target_compound(source)
       own.try { |selector| Answer.new(question, [] of NodeAnswer).copy_with(hint: question.copy_with(selector: selector + found[2])) }

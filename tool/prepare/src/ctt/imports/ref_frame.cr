@@ -3,6 +3,7 @@ module Ctt::Imports
     alias Item = {Hash(String, JSON::Any), Int32?, String?}
     alias Ref = {holder: Hash(String, JSON::Any), owner: String, key: String, values: Array(String), single: Bool}
     alias Rewrite = {node: Trees::Node, ref: Ref, kept: Array(String)}
+    alias Framing = {JsonText, Hash(String, JSON::Any), Schemas::NodeType, Bool}
 
     def self.write(rewrite : Rewrite) : Nil
       node, ref, kept = rewrite[:node], rewrite[:ref], rewrite[:kept]

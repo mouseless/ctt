@@ -28,12 +28,12 @@ module Ctt::Trees
 
       node = Node.new(node_type, object, name, owner, attribute, item)
       node.roots = roots if owner.root?
-      block.try { |position| node.blocks << position }
+      block.try { |position| node.add_block(position) }
       node.built = true
       node.built_by = building_rank
       node.attachment = attachment
       node.index = nodes.size
-      owner.children << node
+      owner.adopt(node)
       owner.children_changed
       nodes << node
       @index.try(&.add(node))

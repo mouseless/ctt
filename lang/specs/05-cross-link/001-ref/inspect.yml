@@ -26,6 +26,13 @@
         - action: add
           result: missed
           expected: expected [pointer.marked] but it has no pointer
+- command: cttt inspect source 'Marked/n' --id
+  expected:
+  - nodes:
+    - node: Marked/n
+- command: cttt inspect source 'Marked/m' --id
+  expected:
+  - nodes: []
 - command: cttt inspect map 'outer::to-marked-by' --misses
   expected:
   - nodes:

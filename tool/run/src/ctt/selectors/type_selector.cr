@@ -1,7 +1,7 @@
 module Ctt::Selectors
   struct TypeSelector
     def matches?(node : Trees::Node) : Bool
-      node.node_type_id == id
+      node.keyword_id == id
     end
 
     def failure(node : Trees::Node) : Miss

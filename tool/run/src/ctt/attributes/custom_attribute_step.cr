@@ -18,7 +18,7 @@ module Ctt::Attributes
 
       value = given.value || return
       node.set_custom(name, value, state.tree.building_rank)
-      state.history.record(node, self, Transforming::Action::Edit, value.to_json)
+      state.history.record(node, self, Transforming::Action::Edit, value)
     end
 
     private def entries(values : Array(Declarations::Value), context : Functions::Context) : Functions::Result

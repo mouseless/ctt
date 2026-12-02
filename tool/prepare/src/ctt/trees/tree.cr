@@ -20,7 +20,8 @@ module Ctt::Trees
       declared(object, node_type)
       fill(object, node_type)
       node = Node.new(node_type, object, name, owner, attribute, item)
-      node.children.concat(children(object, node_type, schema, node, name))
+      held = children(object, node_type, schema, node, name)
+      node.children = held unless held.empty?
 
       node
     end

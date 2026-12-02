@@ -1,7 +1,12 @@
 module Ctt::Trees
   class Node
-    @numbers = {} of String => Int32
-    @counts = {} of String => {Array(JSON::Any), Hash(JSON::Any, Int32)}
+    NO_BLOCKS = [] of Position
+    NO_CUSTOM = {} of String => JSON::Any
+
+    @numbers : Hash(String, Int32)? = nil
+    @counts : Hash(String, {Array(JSON::Any), Hash(JSON::Any, Int32)})? = nil
+    @blocks : Array(Position)? = nil
+    @custom : Hash(String, JSON::Any)? = nil
     @attachments : Hash(String, Array(Attachment))? = nil
     @tried : Set({String, Attachment})? = nil
     @detached : Set(String)? = nil
@@ -9,18 +14,28 @@ module Ctt::Trees
     @fills : Hash(String, Hash(Attachment, {String, JSON::Any}))? = nil
 
     getter tree_name : TreeName
-    getter node_type_id : Int32 { node_type.keyword.naming.id }
-    getter blocks = [] of Position
-    getter custom = {} of String => JSON::Any
     property? removed = false
     property? built = false
     property? halted = false
     property attachment : Attachment? = nil
     property built_rank = -1
     property built_by = -1
+    delegate keyword_id, to: node_type
+
+    def blocks : Array(Position)
+      @blocks || NO_BLOCKS
+    end
+
+    def add_block(position : Position) : Nil
+      (@blocks ||= [] of Position) << position
+    end
+
+    def custom : Hash(String, JSON::Any)
+      @custom || NO_CUSTOM
+    end
 
     def set_custom(name : String, value : JSON::Any, rank : Int32) : Nil
-      custom[name] = value
+      (@custom ||= {} of String => JSON::Any)[name] = value
       return if rank < 0
 
       custom_ranks = @custom_ranks ||= {} of String => Array({Int32, JSON::Any})
@@ -100,18 +115,19 @@ module Ctt::Trees
     end
 
     def next_number(attribute : String) : Int32
-      number = @numbers[attribute]? || numbered(attribute)
-      @numbers[attribute] = number + 1
+      numbers = @numbers ||= {} of String => Int32
+      number = numbers[attribute]? || numbered(attribute)
+      numbers[attribute] = number + 1
 
       number
     end
 
     def keep_numbers(attribute : String) : Nil
-      @numbers[attribute] ||= numbered(attribute)
+      (@numbers ||= {} of String => Int32)[attribute] ||= numbered(attribute)
     end
 
     def restart_numbers(attribute : String) : Nil
-      @numbers.delete(attribute)
+      @numbers.try(&.delete(attribute))
     end
 
     private def numbered(attribute : String) : Int32
@@ -144,10 +160,11 @@ module Ctt::Trees
 
     def holds?(name : String, value : JSON::Any) : Bool
       list = name.naming.value_in(json).try(&.as_a?) || return false
-      counted = @counts[name]?
+      counts = @counts ||= {} of String => {Array(JSON::Any), Hash(JSON::Any, Int32)}
+      counted = counts[name]?
       unless counted && counted[0].same?(list)
         counted = {list, list.tally}
-        @counts[name] = counted
+        counts[name] = counted
       end
 
       counted[1].has_key?(value)
@@ -165,10 +182,12 @@ module Ctt::Trees
       return unless key == node_type.id_attribute_key
 
       @given_id_key = given_id.naming.id
+      forget_ref_ids
       owner.try(&.children_changed)
     end
 
     def write_attribute(attribute_key : String, value : JSON::Any?) : Nil
+      forget_ref_ids if attribute_key == node_type.id_attribute_key
       return json.delete(attribute_key) && nil if value.nil?
 
       json[attribute_key] = value
@@ -178,6 +197,7 @@ module Ctt::Trees
       attribute_key = node_type.id_attribute_key || return
       json[attribute_key] = JSON::Any.new(id)
       @given_id_key = id.naming.id
+      forget_ref_ids
       owner.try(&.children_changed)
     end
 
@@ -197,7 +217,7 @@ module Ctt::Trees
       return false if node_type.attribute_key(name)
 
       owner = self.owner || return false
-      owner.node_type_id == name.naming.id || owner.node_type.named_inline?(name)
+      owner.keyword_id == name.naming.id || owner.node_type.named_inline?(name)
     end
 
     def related(attribute_key : String) : Array(Node)

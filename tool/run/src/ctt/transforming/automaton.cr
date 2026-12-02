@@ -2,6 +2,8 @@ module Ctt::Transforming
   class Automaton
     alias Prefix = {Int32, Int32}
 
+    NO_PREFIXES = Set(Prefix).new
+
     record State, id : Int32, matched : Set(Prefix), open : Set(Prefix)
 
     @selectors = [] of Syntax::Selector
@@ -14,12 +16,14 @@ module Ctt::Transforming
     end
 
     def enter(node : Trees::Node, parent : State?) : State
-      open = parent.try(&.open.dup) || Set(Prefix).new
+      open = parent.try(&.open) || NO_PREFIXES
+      copied = false
       matched = Set(Prefix).new
       parent.try &.matched.each do |prefix|
         selector, at = prefix
         next unless holds?(@selectors[selector].compounds[at], node)
 
+        open, copied = open.dup, true unless copied
         open << prefix
         step(prefix, node, Syntax::Child, matched)
       end

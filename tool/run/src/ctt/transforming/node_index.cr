@@ -21,13 +21,13 @@ module Ctt::Transforming
       @nodes = nodes.dup
       @by_name = nodes.group_by { |node| NodeIndex.name_key(node) }
       @by_name.delete(UNNAMED)
-      @by_node_type = nodes.group_by(&.node_type_id)
+      @by_node_type = nodes.group_by(&.keyword_id)
     end
 
     def add(node : Trees::Node) : Nil
       @nodes << node
       file_name(NodeIndex.name_key(node), node)
-      file(@by_node_type, node.node_type_id, node)
+      file(@by_node_type, node.keyword_id, node)
     end
 
     def rename(node : Trees::Node, was : Int32) : Nil
@@ -40,7 +40,7 @@ module Ctt::Transforming
         @removed << gone.object_id
         name = NodeIndex.name_key(gone)
         @stale_names << name unless name == UNNAMED
-        @stale_types << gone.node_type_id
+        @stale_types << gone.keyword_id
       end
     end
 

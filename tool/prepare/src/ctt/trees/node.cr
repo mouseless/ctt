@@ -1,20 +1,25 @@
 module Ctt::Trees
   class Node
+    NO_NODES = [] of Node
+
     @shown_ids : Hash(String, String)? = nil
     @children_by_key : Hash(Int32, Array(Node))? = nil
     @generated : Id?
+    @ref_id : String? = nil
     @links : CrossLinks::Links? = nil
+    @children : Array(Node)? = nil
+    @roots : Array(Node)? = nil
 
     getter node_type : Schemas::NodeType
     getter json : Hash(String, JSON::Any)
     property owner : Node?
     getter attribute : String?
     getter item : Int32?
-    property children = [] of Node
     property? root = false
     getter given_id_key : Int32
     property index = 0
-    property roots = [] of Node
+    setter children : Array(Node)?
+    setter roots : Array(Node)?
 
     delegate link, to: links
 
@@ -25,6 +30,18 @@ module Ctt::Trees
       @item : Int32? = nil,
     )
       @given_id_key = given_id.naming.id
+    end
+
+    def children : Array(Node)
+      @children || NO_NODES
+    end
+
+    def roots : Array(Node)
+      @roots || NO_NODES
+    end
+
+    def adopt(child : Node) : Nil
+      (@children ||= [] of Node) << child
     end
 
     def given_id : String
@@ -54,7 +71,14 @@ module Ctt::Trees
     def ref_id : String
       return "" if root?
 
-      Id.joined(owner.try(&.ref_id), id.quoted)
+      @ref_id ||= Id.joined(owner.try(&.ref_id), id.quoted)
+    end
+
+    def forget_ref_ids : Nil
+      return unless @ref_id
+
+      @ref_id = nil
+      children.each(&.forget_ref_ids)
     end
 
     def shown_ref_id : String

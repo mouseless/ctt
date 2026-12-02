@@ -105,6 +105,8 @@ Reading and running:
 
 |      Run | Parse      | Rules    | Inspect | Misses   | Load     | List     |
 | -------: | ---------- | -------- | ------- | -------- | -------- | -------- |
+|       #2 | 2.7–2.8 µs | 12–13 ms | 3 ms    | 27–47 ms | 3–16 ms  | 14–22 ms |
+| 26-12-02 | 2.4–3.0 µs | 13–16 ms | 3–4 ms  | 31–54 ms | 4–18 ms  | 14–22 ms |
 |       #2 | 2.2–2.5 µs | 10–16 ms | 2 ms    | 21–33 ms | 6–17 ms  | 11–18 ms |
 | 26-11-27 | 2.2 µs     | 14 ms    | 2 ms    | 26–37 ms | 4–19 ms  | 15–20 ms |
 |       #2 | 2.5 µs     | 14–16 ms | 2 ms    | 25–43 ms | 5–20 ms  | 14–23 ms |
@@ -118,18 +120,20 @@ Reading and running:
 
 Changing and building:
 
-|      Run | Compile    | Clear  | Keyed    | Sibling | Root | Target |
-| -------: | ---------- | ------ | -------- | ------- | ---- | ------ |
-|       #2 | 92–94 ms   | 5–7 ms | 11–12 ms | 5 ms    | 4 ms | —      |
-| 26-11-27 | 94 ms      | 7 ms   | 13 ms    | 5 ms    | 6 ms | —      |
-|       #2 | 101–103 ms | 7–8 ms | 13–21 ms | 5–6 ms  | 5 ms | —      |
-| 26-11-26 | 157–167 ms | 6–7 ms | 14–15 ms | 6–7 ms  | 5 ms | —      |
-| 26-11-24 | 152 ms     | 7 ms   | 19 ms    | 5 ms    | 5 ms | —      |
-|       #3 | 118–122 ms | 5 ms   | 11–15 ms | —       | —    | —      |
-|       #2 | 113–130 ms | 5–6 ms | 11–15 ms | —       | —    | —      |
-| 26-11-23 | 103–104 ms | 5–6 ms | 15–16 ms | —       | —    | —      |
-|       #2 | —          | —      | —        | —       | —    | —      |
-| 26-11-13 | —          | —      | —        | —       | —    | —      |
+|      Run | Compile    | Clear  | Keyed    | Sibling | Root   | Target    |
+| -------: | ---------- | ------ | -------- | ------- | ------ | --------- |
+|       #2 | 102–103 ms | 6 ms   | 16–18 ms | 5–7 ms  | 4–5 ms | 79–134 ms |
+| 26-12-02 | 104–110 ms | 7 ms   | 14 ms    | 5 ms    | 5 ms   | 88–182 ms |
+|       #2 | 92–94 ms   | 5–7 ms | 11–12 ms | 5 ms    | 4 ms   | —         |
+| 26-11-27 | 94 ms      | 7 ms   | 13 ms    | 5 ms    | 6 ms   | —         |
+|       #2 | 101–103 ms | 7–8 ms | 13–21 ms | 5–6 ms  | 5 ms   | —         |
+| 26-11-26 | 157–167 ms | 6–7 ms | 14–15 ms | 6–7 ms  | 5 ms   | —         |
+| 26-11-24 | 152 ms     | 7 ms   | 19 ms    | 5 ms    | 5 ms   | —         |
+|       #3 | 118–122 ms | 5 ms   | 11–15 ms | —       | —      | —         |
+|       #2 | 113–130 ms | 5–6 ms | 11–15 ms | —       | —      | —         |
+| 26-11-23 | 103–104 ms | 5–6 ms | 15–16 ms | —       | —      | —         |
+|       #2 | —          | —      | —        | —       | —      | —         |
+| 26-11-13 | —          | —      | —        | —       | —      | —         |
 
 ### Notes
 
@@ -166,6 +170,41 @@ compiling 153 to 156 against 156 to 157, the misses 34 to 70 against 37 to 56.
 The target built 110,000 nodes on 10,000 types in 132 to 160 ms with `auto`
 implied or written, and 176 to 193 with target rules giving values, ten times
 its 1,000 types' 13 to 18 ms.
+
+B-2026-12-02-2: on B, two runs of every bench, against B-2026-12-02, after seven
+more fixes the hot paths showed: inspect parsing a selector before looking it up
+as a ref ID, a node's containers made as first written, a value written as JSON
+only for a history, the target walk's lighter situations and fewer copies, a
+node's ref ID kept, a kebab form without regexes, and the binary starting on a
+256 MB heap, which the benches, not starting through it, leave out. `inspect
+source 'type#type4 method#method4'` read 0.07 ms against 1.1, loading the list
+with generated IDs 2.8 to 3.2 against 3.9 to 4.7, compiling 102 to 103 against
+104 to 110. The target built 10,000 types in 79 ms with `auto` implied against
+88, 87 to 88 with values given against 108 to 120, 122 to 126 with nodes built
+on every action against 155 to 182. The keyed build read 16 to 18 against 14,
+but 40 runs in one process read 12.2 at best against 13.9 before the fixes: a
+one-shot reading moves with where a collection lands. The misses read alike, and
+the walk still hashes a built node's situation twice, into and out of its path.
+Run as `cttt` on 10,000 types, nodes built on every action, the larger heap took
+the run to 149 to 162 ms against 172 to 181, the peak memory 310 MB either way
+against 407 before the fixes; on 1,000 types 53 MB against 36, on 100 types 10.8
+against 9.2.
+
+B-2026-12-02: on B, two runs of every bench, against B-2026-11-27-2, after
+profiling A-2026-11-30-2's slowdowns and fixing three: refs read per text
+skipped for a tree from one file, a node type's ID held on the node type, and
+the tried set taking an attachment a target rule built on only on an error. Best
+of 15 against the code before them, back to back: compiling 108 ms against 127,
+loading the list 4.0 against 14.1 with generated IDs and 17.5 against 21.5 with
+given ones, the keyed build 13.0 against 14.4; nodes built on every action, 134
+against 140, best of 5. Against B-2026-11-27-2, compiling read 104 to 110
+against 92 to 94, the keyed build 14 against 11 to 12, the misses 31 to 54
+against 21 to 33; A-2026-11-28's code, built and run the same day, read 95 to
+106, 12 to 13 and 27 to 41, best of 15, so most of it came before that code,
+untraced. Since it, the misses' `type#type3::dangerous` read 33 against 27, and
+`inspect source 'type#type4 method#method4'` 1.1 against 0.3, untraced. The
+target built 10,000 types in 88 ms with `auto` implied, 108 to 120 with values
+given, 155 to 182 with nodes built on every action.
 
 B-2026-11-27-2: on B, two runs of every bench, against B-2026-11-27, after the
 split into a shard per stage and the design fixes under it. Nothing slowed.
@@ -453,6 +492,10 @@ first.
 It pays only on a large target: a small subtree builds faster than a fiber
 starts, so it stays on its parent's fiber. It's switched on once the map and
 target benches show the build's share of a run.
+
+The collector takes a third of a target build on B, and 9 to 14% more goes to
+zeroing what was just allocated; a parallel build splits neither, and its
+marking already runs on 3 helper threads. So cutting allocation comes first.
 
 ### Content-addressed exports
 

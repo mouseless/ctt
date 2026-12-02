@@ -33,7 +33,7 @@ module Ctt::Imports
 
       errors = [] of Error
       read = [] of {JsonText, JSON::Any}
-      frames = [] of RefFrame
+      framings = [] of RefFrame::Framing
       trees.each do |input, folder|
         placement = input.placement
         next if placement && Diagnostics::Collecting.collect(errors) { check_wildcards(input, placement) }.nil?
@@ -42,9 +42,7 @@ module Ctt::Imports
           json = Diagnostics::Collecting.collect(errors) { text.parse } || next
           content = json.as_h?
           framed = placement ? content_type(placement, schema.root, schema) : schema.root
-          if content && framed
-            frames << RefFrame.new(text, content, framed, schema, placed: !placement.nil?)
-          end
+          framings << {text, content, framed, !placement.nil?} if content && framed
 
           if placement
             keyless = [] of Trees::TreeIdCheck::Keyless
@@ -60,6 +58,7 @@ module Ctt::Imports
       Errors.fail(files_first(errors))
       return treeless(schema) if read.empty?
 
+      frames = ref_frames(framings, read.size, schema)
       first = read.first[0].shown
       merged = read.first[1]
       read[1..].each do |text, json|
@@ -78,6 +77,12 @@ module Ctt::Imports
       @warnings.concat(dangling_references(tree, read.first[0]))
 
       tree
+    end
+
+    private def ref_frames(framings : Array(RefFrame::Framing), texts : Int32, schema : Schemas::Schema) : Array(RefFrame)
+      return [] of RefFrame if texts == 1 && framings.none? { |_, _, _, placed| placed }
+
+      framings.map { |text, content, node_type, placed| RefFrame.new(text, content, node_type, schema, placed) }
     end
 
     private def relink(tree : Trees::Tree, frames : Array(RefFrame)) : Nil

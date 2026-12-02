@@ -45,7 +45,7 @@ module Ctt::Attributes
       history.start_attribute(node, name)
       state.earlier.keep(node, attribute_key) { node.json[attribute_key]? }
       node.edit_attribute(name, given)
-      history.record(node, self, action(value, !single), value.to_json)
+      history.record(node, self, action(value, !single), value)
     end
 
     private def attached_list(attribute : Attribute) : AttachedListError
@@ -111,7 +111,7 @@ module Ctt::Attributes
       given = attribute.collection.hash? ? JSON::Any.new(filled.to_h) : JSON::Any.new(values)
       state.history.start_attribute(node, name)
       node.edit_attribute(name, given)
-      state.history.record(node, self, Transforming::Action::Edit, given.to_json)
+      state.history.record(node, self, Transforming::Action::Edit, given)
     end
 
     private def no_empty(attribute : Attribute) : NoEmptyValueError
@@ -234,7 +234,7 @@ module Ctt::Attributes
     ) : Nil
       history.start_attribute(node, name)
       action = value.try(&.raw.nil?) ? Transforming::Action::Remove : action(nil)
-      history.record(node, self, action, value.try(&.to_json), unchanged: true)
+      history.record(node, self, action, value, unchanged: true)
     end
 
     def auto_value(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : JSON::Any?
@@ -255,7 +255,7 @@ module Ctt::Attributes
       state.history.start_attribute(node, name)
       state.earlier.keep(node, attribute_key) { node.json[attribute_key]? }
       node.edit_attribute(name, removed)
-      state.history.record(node, self, Transforming::Action::Remove, removed.to_json)
+      state.history.record(node, self, Transforming::Action::Remove, removed)
     end
 
     def empty_value(attribute : Attribute) : JSON::Any?

@@ -252,6 +252,10 @@ Any run under 100 ms on the reference machine (i9-11900H, 8 cores / 16 threads,
 still to try are in [docs/speed.md](docs/speed.md), the target's memoized
 subtrees and content-addressed exports first.
 
+- GC off for a one-shot run, on in guest mode, a memory ceiling turning it back
+  on as a big project's memory grows unbounded: on B (2026-12-02,
+  `GC_DONT_GC=1`), nodes built on 10,000 types saved 46 ms of 476 for 652 MB
+  against 407, and on 1,000 types nothing, for 71 MB against 47.
 - additional: Incremental Evaluation
   - Between runs, coarse to fine: per file, per page, per node
     ([docs/speed.md](docs/speed.md#incremental-evaluation)).
@@ -308,6 +312,9 @@ What carries over from the dropped plugin design:
   `components.ctts`, are baked's, never cttt's.
 - A process that stays up pays off with watch and incremental evaluation
   ([docs/speed.md](docs/speed.md)).
+- Answering several `inspect --misses` questions on one run, it keeps the
+  replay's copy of the tree from before the run and that copy's node index,
+  built anew for every question today.
 
 Open: what the parent and cttt exchange (a run's inputs, its exports,
 inspect's answers), and whether one process serves one run or many.

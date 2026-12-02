@@ -124,7 +124,7 @@ module Ctt::Extensions
         if existing = keyed(node, attribute_key, key)
           renew(existing, state)
           give_key(existing, key, state.tree) if existing.id.generated?
-          existing.blocks << entry.position
+          existing.add_block(entry.position)
           built = existing
         else
           next sourceless(node, state) if state.read_root
@@ -242,28 +242,30 @@ module Ctt::Extensions
       attachments.each do |attachment|
         next unless place.nil? || place.keeps?(attachment)
 
-        node.tried << {attribute_key, attachment}
-        key = attached_key(entry, node, attachment, state)
-        next state.errors << key if key.is_a?(Error)
-        if key && !given.add?(key)
-          next state.errors << Trees::DuplicateIdError.new(at, attribute_key.naming.kebab, key)
+        written = attached_key(entry, node, attachment, state)
+        key = written.as?(String)
+        error = written.as?(Error)
+        if key
+          error ||= Trees::DuplicateIdError.new(at, attribute_key.naming.kebab, key) unless given.add?(key)
+          error ||= Trees::GeneratedIdError.new(at, node_type.keyword, key) unless node_type.id_attribute_key
+          error ||= taken(node, attribute_key, key, at)
         end
-        next state.errors << Trees::GeneratedIdError.new(at, node_type.keyword, key) if key && !node_type.id_attribute_key
-        if clash = taken(node, attribute_key, key, at)
-          next state.errors << clash
+        if error
+          node.tried << {attribute_key, attachment}
+          next state.errors << error
         end
 
         if existing = built_from[attachment]? || keyed(node, attribute_key, key)
           renew(existing, state)
           existing.attachment = attachment
-          existing.blocks << entry.position
+          existing.add_block(entry.position)
           give_key(existing, key, state.tree)
           next state.history.record(node, self, Transforming::Action::Add, built: existing)
         end
 
         single = node.node_type.attribute_named(name).try(&.collection.single?) || false
         built = state.tree.build(node_type, node, attribute_key, (entry.position unless single), attachment: attachment)
-        built.blocks << entry.position if single
+        built.add_block(entry.position) if single
         give_key(built, key || attachment.key, state.tree)
         state.history.record(node, self, Transforming::Action::Add, built: built)
       end

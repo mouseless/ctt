@@ -64,7 +64,7 @@ module Ctt::Transforming
 
     def record(
       node : Trees::Node, step : Declarations::Step, action : Action,
-      value : String? = nil,
+      value : String | JSON::Any | Nil = nil,
       unchanged : Bool = false,
       attached : Trees::Attachment? = nil,
       built : Trees::Node? = nil,
@@ -72,7 +72,8 @@ module Ctt::Transforming
     ) : Nil
       return unless recording?
 
-      entry = HistoryLine.new(action, step.name, step.rule, step.order, step.paths(node), value, unchanged: unchanged,
+      shown = value.is_a?(JSON::Any) ? value.to_json : value
+      entry = HistoryLine.new(action, step.name, step.rule, step.order, step.paths(node), shown, unchanged: unchanged,
         written: (written(step.declaration.value) unless attached), attached: attached, built: built, mapped: mapped)
       log(node, entry)
     end

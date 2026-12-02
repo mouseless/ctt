@@ -2,7 +2,7 @@ module Ctt::Transforming
   class Program
     DEFAULT_MAX_DEPTH = 1000
 
-    alias Situation = {String, Trees::Attachment?, Int32, Int32, Hash(String, JSON::Any)}
+    alias Situation = {Int32, Trees::Attachment?, Int32, Int32, Hash(String, JSON::Any)}
 
     private class Walk
       getter path = Set(Situation).new
@@ -153,8 +153,11 @@ module Ctt::Transforming
       run_on(node, entered, walk, walk.implied, floor)
       build_required(node, walk.state)
       below = node.custom.empty? ? inherited : inherited.merge(node.custom)
-      node.children.dup.each do |child|
-        visit(child, entered, walk, floor, depth + 1, below) unless child.removed? || walk.stopped?
+      children = node.children
+      unless children.empty?
+        children.dup.each do |child|
+          visit(child, entered, walk, floor, depth + 1, below) unless child.removed? || walk.stopped?
+        end
       end
       run_on(node, entered, walk, walk.configuring, floor) unless walk.stopped?
       walk.path.delete(situation) if situation
@@ -166,7 +169,7 @@ module Ctt::Transforming
       floor : Int32,
       inherited : Hash(String, JSON::Any),
     ) : Situation
-      {node.node_type.keyword, node.attachment, entered.id, floor, inherited}
+      {node.keyword_id, node.attachment, entered.id, floor, inherited}
     end
 
     private def circle(node : Trees::Node, walk : Walk) : Nil
