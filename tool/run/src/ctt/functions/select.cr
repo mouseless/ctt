@@ -23,9 +23,10 @@ module Ctt::Functions
     end
 
     private def started(call : Declarations::Value, context : Context) : Array(Syntax::Selector)
-      return call.selectors unless context.on_value
+      selectors = call.selectors.map(&.bound(context.copy_with(selecting: true)))
+      return selectors unless context.on_value
 
-      call.selectors.select(&.compounds.first.root?)
+      selectors.select(&.compounds.first.root?)
     end
 
     private def tree_place(found : Trees::Attachment) : {Int32, Int32, Int32}

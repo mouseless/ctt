@@ -1,4 +1,4 @@
-/* CASE: A compound is never empty, ends at `::x`, which `->` needs. */
+/* CASE: A compound is never empty, ends at `::x`, which `->` needs, `:is()` refuses. */
 
 /* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
 
@@ -9,10 +9,12 @@
   parent, { flag: true; }                /* a list's empty last item */
   , parent { flag: true; }               /* nor its first */
   parent::children.x { flag: true; }     /* nothing after ::children */
+  parent:is(cttl::parents) { flag: true; }   /* a path in :is() ends at the node */
 }
 
 @map {
   outer#a -> outer { inners: select(> child); }   /* no ::x before -> */
+  outer:not(cttl::parents) { inners: select(> child); }   /* in :not() too */
 }
 
 @target {

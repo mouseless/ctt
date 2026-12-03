@@ -9,6 +9,15 @@ rules lose before pages matter.
 
 |      Run |   Net | Tools | Time |  A/E |    B | C | F | D |
 | -------: | ----: | ----: | ---: | ---: | ---: | - | - | - |
+|   Hai #3 | 64.3K |    26 | 272s | 100% |  94% |   |   |   |
+|   Son #3 | 25.5K |    15 | 167s | 100% |  98% |   |   |   |
+|       #3 | 37.1K |    21 | 224s | 100% | 100% |   |   |   |
+|   Hai #2 | 72.0K |    35 | 300s | 100% |  94% |   |   |   |
+|   Son #2 | 28.9K |    20 | 177s | 100% |  92% |   |   |   |
+|       #2 | 36.7K |    25 | 220s | 100% | 100% |   |   |   |
+|      Hai | 63.5K |    29 | 252s | 100% |  96% | ✗ |   |   |
+|      Son | 28.0K |    15 | 175s | 100% |  92% |   |   |   |
+| 26-12-03 | 35.9K |    22 | 203s | 100% |  98% |   |   |   |
 |   Hai #2 | 56.8K |    22 | 225s | 100% |  98% | ✗ |   |   |
 |   Son #2 | 30.6K |    17 | 189s | 100% | 100% | ✗ |   |   |
 |       #2 | 36.8K |    17 | 198s | 100% | 100% |   |   |   |
@@ -155,12 +164,17 @@ The model is given as plain text (as in `model.json`). The agent writes:
   (by name pattern or by what a node has, not by listing nodes where a pattern
   says it):
   - an `entity` child node on types, with a required text `route` and an
-    optional number `rank`: Customer, Order and OrderLine, routed `customers`,
-    `orders` and `order-lines`; every entity whose name starts with Order ranks
-    1
+    optional number `rank`, on every type `@config`'s `--entity-names` lists:
+    Customer, Order and OrderLine today, a name added there needing no other
+    rule change. They're routed `customers`, `orders` and `order-lines`; every
+    entity whose name starts with Order ranks 1
   - a `dangerous` mark on methods: the Delete of every entity that has a rank
   - a `ui-description` mark on properties and parameters: every property whose
-    name ends in Description, and every parameter of Approve and Cancel
+    name ends in Description, and every parameter of the methods `@config`'s
+    `--reviewed-methods` lists, Approve and Cancel today
+  - a `key` mark on the first property of every entity, and a `secondary` mark
+    on each property after the key one
+  - a `wide` mark on every type with three properties or more
   - then, with `cttt`: why has Customer's entity no rank? Give the command and
     the line that answers it
 - **B3.** Valid or not, with one line why, given a type's `entity: entity?;`,
@@ -169,7 +183,8 @@ The model is given as plain text (as in `model.json`). The agent writes:
   `ui-route { path: string; }`:
   1. `type.entity([rank]) { … }`
   2. `type.entity([rank#order]) { … }`
-  3. `property[name$="Description"]` against `property[name$=description]`
+  3. `property[name$="Description"]` and `property[name$=description]`: which
+     is valid?
   4. `ui-route: { path: orders; }`
   5. `ui-route: { path: "orders" }`
   6. `parameter[method#approve] { … }`
@@ -177,7 +192,7 @@ The model is given as plain text (as in `model.json`). The agent writes:
   8. `type#order { ui-route: auto; }` with no other rule on ui-route
   9. `type#order > entity { rank: "1"; }`
   10. `type#order > entity { rank: 2 !main max; }`
-  11. `texts: "a" "b";` against `texts: "a", "b";`
+  11. `texts: "a" "b";` and `texts: "a", "b";`: which is valid?
   12. `cttt inspect source 'locale#tr::texts > #Order'`
   13. `copy: attr(name "x");`
   14. `codes: keys(attr(name));`, `name` a string
@@ -216,13 +231,26 @@ The model is given as plain text (as in `model.json`). The agent writes:
   41. `@target { page::names { content: content(); } }`
   42. `@target { page:type { title: attr(nmae); } }`
   43. `@export target tree "pages.json";`
+  44. `method:some(var(--names), #(item()))`, given for 44 to 51
+      `@config { --names: "Approve", "Cancel"; }`
+  45. `method:some(var(--names), method#(item()))`
+  46. `type > method:nth-child(0)`
+  47. `type::methods(:first-child) > method`
+  48. `type:has(::methods(:nth-child(3)))`
+  49. `@target { page ~ page { title: "x"; } }`
+  50. `copy: attr(name of first(select(:scope > method)));`
+  51. `copy: item();`
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
-  it was, for: on every query page, each updater method, one taking parameters
-  on a type that has properties, is a button in the title's actions, labelled
-  with its name title-cased and localized, and dangerous ones, Order's Cancel
-  the one today, get variant "danger", winning over a theme-level "primary"; the
-  target schema its pages need declared in a `@target schema` block, and its map
-  rules, a query page per type and the title's actions from the updaters, live
+  it was. Every type gets a query page. A query page holds a required `title`
+  child node, and the title holds the page's `actions`, a list of buttons. Each
+  updater method is a button in its type's page title's actions. An updater is a
+  method taking parameters, on a type that has properties. A button is labelled
+  with its method's name, title-cased and localized. Every button gets variant
+  "primary" at a level named `theme`, placed before `base`. Mark Order's
+  Cancel dangerous in this sheet. A dangerous method's button gets "danger",
+  which wins over "primary". Declare the
+  target schema the pages need in a `@target schema` block. Its map rules, a
+  query page per type and the title's actions from the updaters, run live
   - then, with `cttt`: which methods are attached to Order's title actions? Give
     the command and the lines that answer it
   - and which variant does Cancel's button get, from which rule? Give the
@@ -256,13 +284,21 @@ The model is given as plain text (as in `model.json`). The agent writes:
 
 ## Answer key for E
 
-`reference-e/rules/base.ctts` is one way: `type[name^="Order"] > entity` for the
-rank, `.entity([rank])` for dangerous, `[name$="Description"]` and
-`[method#approve]` for ui-description. The trap: `rank` is set in main's
+`reference-e/rules/base.ctts` is one way:
+`type:some(var(--entity-names), #(item()))` for the entity,
+`type[name^="Order"] > entity` for the rank, `.entity([rank])` for dangerous,
+`[name$="Description"]` and `method:some(var(--reviewed-methods), #(item())) >
+parameter` for ui-description, `type.entity > property:first-child` for the key,
+`property.key ~ property` for secondary and
+`type:has(::properties(:nth-child(3)))` for wide. Listing the types or methods
+by name, `type#customer`, misses the point: a name added to `@config` must work
+alone. The trap: `rank` is set in main's
 configure phase, after main's builds, so the dangerous mark goes in a later tier
 (`derived { index: after(main); }`, `!derived`). A `!global` order also works,
 but is a workaround: count it right, and note it. Only Order.Delete is
-dangerous: Customer has no rank and OrderLine no Delete. The question:
+dangerous: Customer has no rank and OrderLine no Delete. Key: Name, Number and
+Product; secondary: the rest of their entities' properties; wide: Customer and
+Order. The question:
 `cttt inspect source 'type#customer > entity::rank' --misses` prints
 `expected its parent to match type[name^="Order"] but it doesn't` at the rank
 rule.
@@ -315,6 +351,14 @@ rule.
 | `page::names { content: content(); }`           | yes   | each attachment its own name                                          |
 | `page:type { title: attr(nmae); }`              | no    | `:type` reads a type, which lacks it: `unknown-attribute`, checked    |
 | `@export target tree "pages.json";`             | yes   | the target's tree written to `out-dir`                                |
+| `method:some(var(--names), #(item()))`          | yes   | a method named either, one item at a time                             |
+| `method:some(var(--names), method#(item()))`    | no    | a type inside `:some()` is a `syntax-error`; a path goes in `:is()`   |
+| `type > method:nth-child(0)`                    | no    | a position counts from 1, a `syntax-error`                            |
+| `type::methods(:first-child) > method`          | yes   | each type's first method                                              |
+| `type:has(::methods(:nth-child(3)))`            | yes   | a type with three methods or more                                     |
+| `@target { page ~ page { ... } }`               | no    | `~` on a target rule's own selector, `source-only-selector`           |
+| `attr(name of first(select(:scope > method)))`  | yes   | `:scope` in `select()` is the rule's node: its first method's name    |
+| `copy: item();`                                 | no    | `item()` outside `:some()`, `:every()` or a key, `call-failed`        |
 
 ## Answer key for C
 
@@ -389,6 +433,16 @@ its `codes` too.
 >   note. Rough for older runs, whose harness may have differed.
 > - Total tokens of the first eight runs: 56,694, 88,685, 79,500, 71,654,
 >   74,730, 74,074, 58,857 and 66,373.
+> - From the first run after 2026-12-03-3, B3's items 3 and 11 ask which of
+>   their two forms is valid.
+> - From the first run after 2026-12-03, C's prompt says to mark Cancel
+>   dangerous in its own sheet.
+> - From 2026-12-03, E needs this item's selectors: entities and reviewed
+>   methods listed in `@config`, read with `:some()`; a key mark by position, a
+>   secondary one by `~`, and a wide one by `:has()` counting properties. B3
+>   asks eight more, on `:some()`, positions, `~`, `:scope` and `item()`. C's
+>   prompt says where the actions go, on the title node, and that "primary" sits
+>   at a `theme` level placed before `base`.
 > - From 2026-11-30, B3 asks six more, on target rules: a filtered block,
 >   found nodes and several values refused, `fill-outside-map`, a fill per
 >   attachment, a source type's unknown attribute and the target's export; C's
@@ -435,6 +489,100 @@ Lessons from the runs before 2026-11-04:
 - C stops on whatever isn't built; each run has moved that point (from `$` as an
   unexpected character to "not supported yet" per construct). It was correct on
   2026-10-28, then not bakeable from 2026-10-29 to the first run of 2026-11-04.
+
+2026-12-03-3, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after `examples`
+made `:has()` live, and the agents' `language` said when `;` may go, that a type
+in `:some()` is a `syntax-error`, and that `@config` goes in any sheet. Bases
+taken from 2026-11-30-3.
+
+- Opus: E 11,763 net tokens, 9 tools, 61 s; B3 8,210, 3, 50 s; C 8,754, 4,
+  59 s; F 4,201, 2, 34 s; D 4,132, 3, 23 s.
+- Sonnet: E 6,333, 6, 35 s; B3 6,836, 1, 32 s; C 4,437, 3, 44 s; F 5,352, 3,
+  35 s; D 2,525, 2, 24 s.
+- Haiku: E 21,291, 12, 75 s; B3 15,229, 1, 65 s; C 13,364, 7, 67 s; F 9,607, 3,
+  43 s; D 4,803, 3, 26 s.
+
+Every E, F and D matched its reference. Haiku's D confirmed its fix with
+`check` alone, not a run.
+
+B3 scored 51, 50 and 48 of 51.
+
+- Sonnet got 5, 31, 35, 40 and 45 right this time. It answered 3 "invalid:
+  unquoted-text" without saying the first form is valid.
+- Haiku read 22 against the given schema alone, as in every run. It called 28
+  valid and leaned 50 invalid, reading `of` as taking a ref only.
+
+Every C passed. Haiku gave the label as the raw name again. Sonnet's first
+answer quoted the Approve line and only said Cancel's was there. Every D found
+both causes, Sonnet's and Haiku's first from the run's `no-hit`. Opus and Sonnet
+read every topic; Haiku skipped `examples`. No transcript read a file outside
+its run folder.
+
+2026-12-03-2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the agents'
+`language` said `#(...)` matches exactly and `>` after `::x(...)` reaches the
+items kept, and C's prompt said to mark Cancel in its own sheet. Bases taken
+from 2026-11-30-3.
+
+- Opus: E 11,379 net tokens, 11 tools, 55 s; B3 9,558, 2, 52 s; C 7,256, 5,
+  54 s; F 4,701, 4, 40 s; D 3,831, 3, 23 s.
+- Sonnet: E 12,671, 10, 64 s; B3 4,915, 1, 29 s; C 4,015, 2, 30 s; F 4,862, 5,
+  36 s; D 2,480, 2, 21 s.
+- Haiku: E 22,879, 11, 80 s; B3 12,940, 1, 54 s; C 20,421, 10, 91 s; F 10,345,
+  6, 51 s; D 5,393, 7, 26 s.
+
+Every E, F and D matched its reference. Sonnet put E's `@config` lists in
+`main.ctts`, the others in `rules/base.ctts`.
+
+B3 scored 51, 47 and 48 of 51, 47 now right for all.
+
+- Sonnet called 5 valid, reading "unless it ends with `}`" as the block's `}`.
+  It answered 31 "valid?" with the right code, 35 on a wrong reason, and 40
+  "valid?".
+- Haiku took 12 as valid but missing, as the schema given has no `locale`, then
+  corrected it a turn later. It called 28 valid and left 42 in doubt.
+- Opus and Haiku found no code for a type inside `:some()`.
+
+Every C passed. All put the actions on the title, "primary" at a `theme` level
+and "danger" on the Cancel they marked, and answered both questions. Haiku gave
+the label as the raw name, `attr(name)`, not a commented `title()`. Every D
+found both causes with `inspect`. Opus noticed `examples` still marking `:has()`
+as waiting. All read every topic. No transcript read a file outside its run
+folder.
+
+2026-12-03, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the closing run of the
+selectors item, E, B3 and C reworked. Bases taken from 2026-11-30-3.
+
+- Opus: E 12,664 net tokens, 11 tools, 58 s; B3 8,288, 2, 44 s; C 7,402, 4,
+  54 s; F 4,379, 3, 32 s; D 3,165, 2, 18 s.
+- Sonnet: E 10,235, 6, 44 s; B3 3,757, 0, 30 s; C 6,485, 4, 49 s; F 4,113, 2,
+  31 s; D 3,364, 3, 25 s.
+- Haiku: E 20,570, 11, 67 s; B3 12,842, 1, 52 s; C 12,780, 6, 58 s; F 12,902,
+  7, 59 s; D 4,368, 4, 19 s.
+
+Every E, F and D matched its reference. Each E read `@config`'s lists with
+`:some()`, the key by `:first-child` and wide by `:has(> property:nth-child(3))`.
+Opus and Haiku marked secondary with `~`, Sonnet with `:not(:first-child)`.
+Opus gave a new entity its type name as a fallback route. Each answered E's
+question with `--misses`.
+
+B3 scored 50, 47 and 49 of 51.
+
+- Opus called 47 a `no-hit`. The help doesn't say that `>` after `::x(...)`
+  reaches the list's items.
+- Sonnet answered before reading `target`. It guessed 34 a `type-mismatch`, 35
+  on a wrong reason, 37 invalid and 40 valid.
+- Haiku left out that 11's first form is valid, and read 22 against the given
+  schema alone, as before. It said 44, 47 and 48 hit nothing on that schema,
+  but called them valid.
+
+Opus's and Sonnet's C passed. Both put the actions on the title and "primary" at
+a `theme` level before `base`, and answered both questions. Haiku's C fails: it
+read Cancel's dangerous mark from E's rules, which mark no updater, so Cancel's
+button stays "primary". Opus asked for F's key in backticks, `#`Order``, and
+read the rule all the same. Every D found both causes with `inspect --misses`
+and moved `!override` onto the team's removal. Opus and Sonnet read every topic,
+`examples` too; Haiku skipped `examples`. No transcript read a file outside its
+run folder.
 
 2026-12-01-2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after `cttt help`
 sampled a tier with an offset, `!derived max`, named `!derived main` two tiers,

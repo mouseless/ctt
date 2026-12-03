@@ -1,0 +1,50 @@
+/* CASE: `<`, `<=`, `>` and `>=` compare numbers. */
+
+/* NOTE: no twin on purpose; one matcher reads a source node and a target node's source. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    rank: number?;
+    below: mark?;
+    at-most: mark?;
+    ranged: mark?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    at-least: boolean?;
+    above-by: hit*;
+  }
+
+  hit;
+}
+
+@source tree {
+  "parents": [
+    { "id": "Low", "rank": 1 },
+    { "id": "Mid", "rank": 2.5 },
+    { "id": "High", "rank": 3 },
+    { "id": "Unranked" }
+  ]
+}
+
+@source {
+  parent[rank<2.5] { below: auto; }           /* Low */
+  parent[rank<=2.5] { at-most: auto; }        /* Low and Mid */
+  parent[rank>=1][rank<3] { ranged: auto; }   /* Low and Mid: a range, as media queries write it */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+
+  outer[rank>1] { above-by: select(:root > parent); }   /* Mid and High */
+}
+
+@target {
+  outer[rank>=2.5] { at-least: true; }   /* Mid and High: the source's rank */
+}

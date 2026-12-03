@@ -1,5 +1,6 @@
 module Ctt::Functions
   alias Entry = {String, JSON::Any}
+  alias Listed = JSON::Any | Trees::Node
 
   record Context,
     node : Trees::Node,
@@ -15,7 +16,57 @@ module Ctt::Functions
     held : JSON::Any? = nil,
     loaded : Bool = false,
     rank : Int32? = nil,
-    on_value : Bool = false
+    on_value : Bool = false,
+    selecting : Bool = false,
+    item : Listed? = nil,
+    applying : Applying? = nil do
+    def testing(node : Trees::Node) : Context
+      Context.new(
+        node,
+        ampersand,
+        earlier,
+        root,
+        index,
+        config: config,
+        rank: rank,
+        item: item,
+        applying: applying || Applying.new(self),
+      )
+    end
+
+    def self.judging(
+      node : Trees::Node,
+      config : Hash(String, JSON::Any) = {} of String => JSON::Any,
+      rank : Int32? = nil,
+    ) : Context
+      read = node.attachment.try(&.anchor) || node
+
+      Context.new(read, read, Earlier.new, top(read), config: config, holder: (node if node.attachment), rank: rank)
+    end
+
+    def self.top(node : Trees::Node) : Trees::Node
+      top = node
+      while owner = top.owner
+        top = owner
+      end
+
+      top
+    end
+
+    def at_top : Context
+      top = Context.top(node.attachment.try(&.anchor) || node)
+
+      Context.new(top, top, earlier, top, index, config: config, rank: rank)
+    end
+  end
+
+  class Applying
+    getter context : Context
+
+    def initialize(@context : Context)
+    end
+  end
+
   record Result,
     value : JSON::Any? = nil,
     nodes : Array(Trees::Node) = [] of Trees::Node,

@@ -5,12 +5,12 @@ module Ctt::Declarations
     end
 
     def given_by(
-      step : Attributes::ValueStep,
+      declaration : Attributes::ValueDeclaration,
       node : Trees::Node,
       attribute : Attributes::Attribute,
       state : Transforming::RunState,
     ) : JSON::Any?
-      step.written(node, attribute, state)
+      declaration.written(node, attribute, state)
     end
   end
 end

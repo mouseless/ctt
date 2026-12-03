@@ -23,30 +23,42 @@ module Ctt::Layers
 
     def self.attribute_reads(rule : Syntax::Rule) : Array(Read)
       found = [] of Read
-      rule.selectors.each do |selector|
-        selector.compounds.each_with_index do |compound, at|
-          if !rule.block && (part = compound.pseudo_node) && at < selector.compounds.size - 1
-            found << Read.new(part.position, "#{PSEUDO_NODE}#{part.name}", part.name.naming.id, compound_types(compound))
-          end
-          types = nil
-          typed = false
-          compound.simple_selectors.each do |simple_selector|
-            next unless reads?(simple_selector)
-
-            types, typed = compound_types(compound), true unless typed
-            on = simple_selector.is_a?(Selectors::AttributeNodeSelector) ? nil : types
-            reads(simple_selector, simple_selector, "").each { |read| found << read.copy_with(types: on) }
-          end
-        end
-      end
+      rule.selectors.each { |selector| selector_reads(selector, !rule.block, found) }
 
       found
     end
 
-    def self.reads?(rule : Syntax::Rule) : Bool
-      rule.selectors.any? do |selector|
-        selector.compounds.any? { |compound| compound.simple_selectors.any? { |simple| reads?(simple) } }
+    private def self.selector_reads(
+      selector : Syntax::Selector,
+      steps : Bool,
+      found : Array(Read),
+      ending_types : Array(Int32)? = nil,
+    ) : Nil
+      selector.compounds.each_with_index do |compound, at|
+        last = at == selector.compounds.size - 1
+        if steps && (part = compound.pseudo_node) && !last
+          found << Read.new(part.position, "#{PSEUDO_NODE}#{part.name}", part.name.naming.id, compound_types(compound))
+        end
+        types = compound_types(compound) || (ending_types if last)
+        compound.simple_selectors.each do |simple_selector|
+          if simple_selector.is_a?(Selectors::LogicalSelector) && simple_selector.paths?
+            simple_selector.selectors.each { |path| selector_reads(path, steps, found, types) }
+            next
+          end
+          next unless reads?(simple_selector)
+
+          on = simple_selector.is_a?(Selectors::AttributeNodeSelector) ? nil : types
+          reads(simple_selector, simple_selector, "").each { |read| found << read.copy_with(types: on) }
+        end
       end
+    end
+
+    def self.reads?(rule : Syntax::Rule) : Bool
+      rule.selectors.any? { |selector| reads?(selector) }
+    end
+
+    private def self.reads?(selector : Syntax::Selector) : Bool
+      selector.compounds.any? { |compound| compound.simple_selectors.any? { |simple| reads?(simple) } }
     end
 
     def self.value_reads(
@@ -94,6 +106,10 @@ module Ctt::Layers
       simple_selector.simple_selectors.any? { |inner| reads?(inner) }
     end
 
+    private def self.reads?(simple_selector : Selectors::LogicalSelector) : Bool
+      simple_selector.paths? && simple_selector.selectors.any? { |path| reads?(path) }
+    end
+
     private def self.reads?(simple_selector : Selectors::SimpleSelector) : Bool
       false
     end
@@ -134,51 +150,51 @@ module Ctt::Layers
       [] of Read
     end
 
-    @editing : Hash(Int32, Array(Declarations::Step))
+    @editing : Hash(Int32, Array(Declarations::Declaration))
 
     def initialize(
-      @steps : Array(Declarations::Step),
+      @declarations : Array(Declarations::Declaration),
       @selectors : Selectors::SelectorChecker? = nil,
       @custom_only : Bool = false,
     )
-      @editing = @steps.group_by(&.name_id)
+      @editing = @declarations.group_by(&.name_id)
     end
 
     def warnings : Array(Diagnostics::Diagnostic)
       warned = Set({Position, Int32}).new
       warnings = [] of Unseen
-      @steps.each do |step|
-        reads(step).each do |written|
-          read = reached(written, step)
+      @declarations.each do |declaration|
+        reads(declaration).each do |written|
+          read = reached(written, declaration)
           editors = @editing[read.id]? || next
           editor = editors.find do |edit|
-            edit.rule != step.rule && unseen?(step, edit) &&
+            edit.rule != declaration.rule && unseen?(declaration, edit) &&
               overlap?(read.types, OrderWarnings.subject_types(edit.rule))
           end
           next unless editor && warned.add?({read.position, read.id})
 
-          warnings << Unseen.new(step.sequence, read.position, unseen_warning(read, step, editor))
+          warnings << Unseen.new(declaration.sequence, read.position, unseen_warning(read, declaration, editor))
         end
       end
 
       in_written_order(warnings)
     end
 
-    private def reads(step : Declarations::Step) : Array(Read)
-      values = OrderWarnings.value_reads(step.declaration.values, OrderWarnings.subject_types(step.rule))
+    private def reads(declaration : Declarations::Declaration) : Array(Read)
+      values = OrderWarnings.value_reads(declaration.syntax.values, OrderWarnings.subject_types(declaration.rule))
       return values.select(&.text.naming.custom?) if @custom_only
 
-      OrderWarnings.attribute_reads(step.rule) + values
+      OrderWarnings.attribute_reads(declaration.rule) + values
     end
 
     private def in_written_order(warnings : Array(Unseen)) : Array(Diagnostics::Diagnostic)
       warnings.sort_by { |unseen| {unseen.sequence, unseen.at.line, unseen.at.column} }.map(&.warning)
     end
 
-    private def reached(read : Read, step : Declarations::Step) : Read
+    private def reached(read : Read, declaration : Declarations::Declaration) : Read
       selectors = @selectors || return read
       schema = selectors.schema
-      named = step.rule.selectors.first?.try { |selector| selectors.named_type_of(selector) }
+      named = declaration.rule.selectors.first?.try { |selector| selectors.named_type_of(selector) }
       if through = read.through
         reached = Functions.given(through, Functions::Checking.new(named, selectors)).try(&.node)
         type = reached.try { |keyword| schema.node_type(keyword) }
@@ -206,13 +222,13 @@ module Ctt::Layers
 
     private def unseen_warning(
       read : Read,
-      step : Declarations::Step,
-      editor : Declarations::Step,
+      declaration : Declarations::Declaration,
+      editor : Declarations::Declaration,
     ) : Diagnostics::Diagnostic
       verb = verb(editor)
-      advice = if editor.key == step.key
+      advice = if editor.key == declaration.key
                  "later at the same order; give one of them an order to say which runs first"
-               elsif step.custom_attribute?
+               elsif declaration.custom_attribute?
                  "after this custom attribute, in the #{editor.phase.try(&.build?) ? "build" : "configure"} phase; " \
                  "set it in a later tier"
                else
@@ -224,7 +240,7 @@ module Ctt::Layers
       Diagnostics::Diagnostic.at(read.position, Diagnostics::Diagnostic::SEVERITY_WARNING, text, code: CODE)
     end
 
-    private def verb(editor : Declarations::Step) : String
+    private def verb(editor : Declarations::Declaration) : String
       type = editor.attribute_type || return SETS
       return EDITS if editor.function
       return UNMARKS if type.mark? && editor.value.try { |value| value.raw.nil? || value.raw == false }
@@ -238,7 +254,7 @@ module Ctt::Layers
       read.any? { |type| written.includes?(type) }
     end
 
-    private def unseen?(reader : Declarations::Step, editor : Declarations::Step) : Bool
+    private def unseen?(reader : Declarations::Declaration, editor : Declarations::Declaration) : Bool
       return editor.sequence > reader.sequence if editor.key == reader.key
 
       return false if reader.tier.nil? || reader.tier != editor.tier

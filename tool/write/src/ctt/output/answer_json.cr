@@ -27,7 +27,7 @@ module Ctt::Output
         @json.field("nodes") { @json.array { answer.nodes.each { |found| node_json(found) } } }
         @json.field "truncated", true if answer.stopped
         answer.unreached.try { |why| unreached_json(why) }
-        @json.field "hint", answer.hint.try { |step| NextStepText.new(step).to_s }
+        @json.field "hint", answer.hint.try { |hint| NextStepText.new(hint).to_s }
       end
     end
 

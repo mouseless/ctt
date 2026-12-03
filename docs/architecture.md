@@ -47,7 +47,7 @@ its own part:
 a type selector    as written                   matches a node
 a function         its name     check, given    evaluate
 a value                         form, check     evaluate
-a step                          order, values   runs on a node
+a declaration                   order, values   runs on a node
 a node                          ID, children    edit, attach    found by ref ID
 a result                                        trees, checks   inspect, export
 ```
@@ -180,26 +180,28 @@ node of its own, outside the node list. A hash of child nodes is the one
 exception to "as read": inside a run it's a list, each key the node's ID, and
 only the export turns it back.
 
-`Compiler` checks every rule against the schema and turns each declaration into
-a step, placed by its order, then by where it's written. It compiles each tree's
-rules apart: the source's, and the target's map and target rules, whose
-selectors are checked on the target schema while their calls are checked on the
-source's:
+`Compiler` checks every rule against the schema. It turns each written
+declaration into a `Declaration`, placed by its order, then by where it's
+written. It compiles each tree's rules apart: the source's, and the target's map
+and target rules. Their selectors are checked on the target schema, and their
+calls on the source's:
 
 ```text
-class#order { note: "sold"; }   ─▶   Step: edit note on what class#order finds, M~B+0000
+class#order { note: "sold"; }   ─▶   Declaration: edit note on what class#order finds, M~B+0000
 ```
 
-A step here is only its order and its value; what it does to a node is Run's
-part. A call says what it gives as the rules are checked, its `Given`: nodes,
-values, or either. Each checker judges the `Given` against what the attribute
-takes, so a node where data goes fails the same way whichever call gave it.
+A declaration here is only its order and its value; what it does to a node is
+Run's part. A call says what it gives as the rules are checked, its `Given`:
+nodes, values, or either. Each checker judges the `Given` against what the
+attribute takes, so a node where data goes fails the same way whichever call
+gave it.
 
 ## Run
 
-Run applies the source's steps to the source, then the target's to the target,
-and gives a `Result`: the trees and its checks. Each step gets its `run` here:
-it edits a value, gives a mark, builds a child node, or links refs.
+Run applies the source's declarations to the source, then the target's to the
+target, and gives a `Result`: the trees and its checks. Each declaration gets
+its `run` here: it edits a value, gives a mark, builds a child node, or links
+refs.
 
 A selector's simple selectors get their matching here, and can also say why a
 node doesn't match, so a miss is explained by the code that matches. What a
@@ -208,15 +210,15 @@ found from where the call stands, stepping from the left, so `>` reads only
 children and never the subtree. One search serves a rule's candidates, a call's
 `select()` and an inspection's nodes alike.
 
-The source's steps run in order, each over all its hits. The target is walked
-depth first, node by node: entering a node, its build steps run, then its
-required children are built on the source its map rules gave, then each child's
-subtree, then the node's configure steps.
+The source's declarations run in order, each over all its hits. The target is
+walked depth first, node by node: entering a node, its build declarations run,
+then its required children are built on the source its map rules gave, then each
+child's subtree, then the node's configure declarations.
 
-A block renewing a child stamps it with its step's place in the run order, and
-the walk skips, on that child and below it, every target rule placed before it.
-So a later tier's renewal drops what an earlier tier's rules give the child, as
-on the source, though those rules reach the child after its parent.
+A block renewing a child stamps it with its declaration's place in the run
+order, and the walk skips, on that child and below it, every target rule placed
+before it. So a later tier's renewal drops what an earlier tier's rules give the
+child, as on the source, though those rules reach the child after its parent.
 
 One automaton matches every target selector top-down on that walk. A node's
 state holds the selector prefixes matching at it and those open below it, built
@@ -229,21 +231,22 @@ attributes it inherits. A built node repeating an ancestor's would build the
 same without end, so its path stops there as a circle; a built node deeper than
 the limit stops the whole target build.
 
-A map step attaches what its `select()` reaches to a target attribute: a node, a
-value or a hash's entry, each an `Attachment` holding its anchor, the source
-node, and a value's or entry's attribute, place and value. A build step builds a
-node per node attachment, the node then holding it; a value's attachment fills a
-list of its type. On the target, a selector's simple selectors, but type, root
-and item, match the anchor, and a call reads from it.
+A map declaration attaches what its `select()` reaches to a target attribute: a
+node, a value or a hash's entry, each an `Attachment` holding its anchor, the
+source node, and a value's or entry's attribute, place and value. A build
+declaration builds a node per node attachment, the node then holding it; a
+value's attachment fills a list of its type. On the target, a selector's simple
+selectors, but type, root and item, match the anchor, and a call reads from it.
 
 Prepare compiles each declaration's values once, a form each: a literal, a call
 bound to its function, an entry, a block, `auto`, `empty` or `none`. A call
 evaluates to nodes, a value, or the error that stopped it, read on each node as
-earlier steps left it, and each form gives a value step its value its own way.
-The run collects the rules' errors as they come, and the checks at its end: each
-rule hit a node, every required attribute has a value, every value's attachment
-and every `auto` a map rule asked for is filled, and every building declaration
-on the target built on some node, as the target builds nothing without a source.
+earlier declarations left it, and each form gives a value declaration its value
+its own way. The run collects the rules' errors as they come, and the checks at
+its end: each rule hit a node, every required attribute has a value, every
+value's attachment and every `auto` a map rule asked for is filled, and every
+building declaration on the target built on some node, as the target builds
+nothing without a source.
 
 For an inspection, the run also records a history: a line per change, with its
 rule, order, value and action. Other runs record nothing.
@@ -311,7 +314,7 @@ Each folder is one namespace, and sits in every shard that has a part of it:
 | `sheets/`       | sheets in require order, names      | ● | ●  | ● | ● |   |
 | `selectors/`    | simple selectors and their checks   | ● | ●  | ● |   |   |
 | `functions/`    | the functions, a file each          | ● | ●  | ● |   |   |
-| `declarations/` | a declaration's value and its step  | ● | ●  | ● |   |   |
+| `declarations/` | a declaration and its values        | ● | ●  | ● |   |   |
 | `attributes/`   | values, marks, custom attributes    |   | ●  | ● |   |   |
 | `schemas/`      | the schema, node types, its blocks  | ● | ●  |   |   |   |
 | `layers/`       | orders and the order warnings       | ● | ●  |   |   |   |

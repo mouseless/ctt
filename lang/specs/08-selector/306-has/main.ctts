@@ -1,0 +1,79 @@
+/* CASE: `:has()` matches a node with a match under it. */
+
+/* NOTE: no twin on purpose; one search reads from a source node and from a target node's source. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    deep: mark?;
+    own: mark?;
+    stepped: mark?;
+    two-steps: mark?;
+    nested-has: mark?;
+    several: mark?;
+  }
+
+  child {
+    nested: child?;
+    under-deep: mark?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    own: boolean?;
+    either-by: hit*;
+    picked: boolean?;
+  }
+
+  hit;
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Own",
+      "children": [
+        { "id": "Hit" }
+      ]
+    },
+    {
+      "id": "Deep",
+      "children": [
+        { "id": "Other", "nested": { "id": "Hit" } }
+      ]
+    },
+    {
+      "id": "None",
+      "children": [
+        { "id": "Other" }
+      ]
+    }
+  ]
+}
+
+@source {
+  parent:has(child#hit) { deep: auto; }                /* Own and Deep: at any depth */
+  parent:has(> child#hit) { own: auto; }               /* Own alone: a child of its own */
+  parent:has(::children > #other) { stepped: auto; }   /* Deep and None: from its own attribute */
+
+  parent:has(> child > child[id="Hit"]) { two-steps: auto; }          /* Deep: two child steps */
+  parent:has(> child:has(> #hit)) { nested-has: auto; }               /* Deep: a :has() inside */
+  parent:not(#own):has(> #other):has(child #hit) { several: auto; }   /* Deep: three on one compound */
+  child[parent:has(> child > child)] { under-deep: auto; }            /* Deep/Other: on the node its parent is */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+
+  outer:has(> #hit, child child) { either-by: select(:root > parent); }   /* Own and Deep: a list */
+}
+
+@target {
+  outer:has(> child#hit) { own: true; }   /* Own alone: the source's own children */
+
+  outer:parent:not(#own):has(> #other) { picked: true; }   /* Deep and None: beside :parent */
+}

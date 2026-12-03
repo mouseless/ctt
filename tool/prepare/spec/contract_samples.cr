@@ -18,6 +18,13 @@ module ContractSamples
     end
   end
 
+  def self.operands : Array(Ctt::Syntax::Value)
+    literals + [
+      Ctt::Syntax::Value.new(Ctt::Syntax::ValueKind::Null, Ctt::Syntax::Value::WORD_NONE, POSITION),
+      Ctt::Syntax::Value.new(Ctt::Syntax::ValueKind::Empty, "empty", POSITION),
+    ]
+  end
+
   def self.written(literal : Ctt::Syntax::Value) : String
     literal.to_json_any.to_json
   end

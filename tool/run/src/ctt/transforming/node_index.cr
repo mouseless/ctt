@@ -95,7 +95,7 @@ module Ctt::Transforming
       true
     end
 
-    private def owner?(combinator : Syntax::Cross) : Bool
+    private def owner?(combinator : Syntax::Cross | Syntax::Sibling) : Bool
       false
     end
 

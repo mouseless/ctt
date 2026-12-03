@@ -95,7 +95,7 @@
 
     /* the type's methods carrying the group's ID as their tab name */
     &::tabs > tab {
-      contents: select(& > method[tab-name=(attr(id))]);
+      contents: select(& > method[tab-name=scope(attr(id))]);
     }
   }
 }

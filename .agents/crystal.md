@@ -76,7 +76,7 @@ not another language's conventions.
   required parameters together on the next line, each optional one on a line of
   its own, a block parameter last, then the `)` (`Project#run`); a `*` stays
   where it stands, on its own line (`Paint#style`), and required parameters too
-  long for one line go one per line (`Step#initialize`).
+  long for one line go one per line (`Declaration#initialize`).
 - **Hard rule: no comments in code**, in `src`, `spec` and `bench` alike, not
   even a trailing one, but `# TEMP` and `# NOTE` markers. A fact the code
   doesn't show goes into a name: a method, a parameter, a constant.

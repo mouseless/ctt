@@ -1,0 +1,7 @@
+expected:
+- code: syntax-error
+  line: 8
+  message: "':nth-child()' counts from 1, not 0"
+- code: syntax-error
+  line: 9
+  message: "':nth-last-child()' counts from 1, not -1"

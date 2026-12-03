@@ -2,6 +2,10 @@ module Ctt::Syntax
   record Selector, compounds : Array(Compound), text : String do
     CONTENT = "content"
 
+    def computed? : Bool
+      compounds.any?(&.computed?)
+    end
+
     def nested_in(parent : Selector) : Selector
       if index = compounds.index(&.ampersand)
         placed = parent.placed_at(compounds[index])
@@ -13,6 +17,20 @@ module Ctt::Syntax
       held = parent.compounds.last.copy_with(pseudo_node: compounds.first.pseudo_node)
 
       Selector.new(parent.compounds[0...-1] + [held] + compounds[1..], "#{parent.text}#{text}")
+    end
+
+    def scoped : Selector
+      Selector.new(compounds.map(&.at_top), text)
+    end
+
+    def at_top : Selector
+      index = compounds.index(&.ampersand) || return self
+      at = compounds[index]
+      root = Selectors::RootSelector.new(Selectors::RootSelector::NAME, at.ampersand.not_nil!)
+      placed = compounds.dup
+      placed[index] = at.copy_with(simple_selectors: [root] + at.simple_selectors, ampersand: nil)
+
+      Selector.new(placed, text)
     end
 
     private def written_at(index : Int32, parent : Selector) : String

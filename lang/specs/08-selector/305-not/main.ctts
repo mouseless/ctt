@@ -1,0 +1,112 @@
+/* CASE: `:not()` matches a node none of its paths ends at. */
+
+/* NOTE: no twin on purpose; one subtype selector reads a source node and a target node's source. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    unflagged: mark?;
+    without-neither: mark?;
+    all-unflagged: mark?;
+    kept: mark?;
+  }
+
+  child {
+    unflagged-path: mark?;
+    neither: mark?;
+    ends-elsewhere: mark?;
+    not-listed: mark?;
+    not-neither: mark?;
+    none-of-three: mark?;
+    not-plain-other: mark?;
+    typed: mark?;
+    listed: mark?;
+    not-under-plain: mark?;
+    not-under-flagged: mark?;
+    under-unflagged: mark?;
+    outside: mark?;
+    several: mark?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    inners: inner*;
+    unflagged-by: hit*;
+    others-by: hit*;
+    plain-by: hit*;
+    names: string*;
+  }
+
+  inner {
+    unflagged-path: boolean?;
+    crossed-by: hit*;
+  }
+
+  hit;
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Flagged",
+      "flag": true,
+      "children": [
+        { "id": "Listed" },
+        { "id": "Other" }
+      ]
+    },
+    {
+      "id": "Plain",
+      "children": [
+        { "id": "Listed" },
+        { "id": "Other" }
+      ]
+    }
+  ]
+}
+
+@source {
+  child:not(parent[flag] > *) { unflagged-path: auto; }          /* Plain's two */
+  child:not(parent#plain > #other, #listed) { neither: auto; }   /* Flagged/Other alone */
+  child:not(parent) { ends-elsewhere: auto; }                    /* every child: the path ends at a parent */
+
+  child:not(#listed) { not-listed: auto; }                                 /* both Others: one ID */
+  child:not(.neither) { not-neither: auto; }                               /* all but Flagged/Other: one extension */
+  parent:not([flag]) { unflagged: auto; }                                  /* Plain: one attribute */
+  child:not([unflagged-path], .neither, #other) { none-of-three: auto; }   /* Flagged/Listed: a list of tests */
+  child:not(#other.unflagged-path) { not-plain-other: auto; }              /* all but Plain/Other: two tests of one compound */
+  child.unflagged-path:not(child#listed) { typed: auto; }                  /* Plain/Other: a typed compound */
+  child:not(.neither, parent#plain child#other) { listed: auto; }          /* both Listed: a test and a path */
+  child:not(.parent(#plain)) { not-under-plain: auto; }                    /* Flagged's two: an extension's own tests */
+  child:not([parent[flag]]) { not-under-flagged: auto; }                   /* Plain's two: a ref's own tests */
+  parent:not([flag]) > child { under-unflagged: auto; }                    /* Plain's two: on an earlier compound */
+
+  parent:not(:has(> child.neither)) { without-neither: auto; }              /* Plain: a :has() inside */
+  parent:not(:has(> child:not(.unflagged-path))) { all-unflagged: auto; }   /* Plain: a :not() inside that */
+  parent:not([flag], :has(> #missing)) { kept: auto; }                      /* Plain: a :has() in its list */
+  child:not(:is(parent[flag] *, #other)) { outside: auto; }                 /* Plain/Listed: an :is() inside */
+  child:not(#other).unflagged-path:not(.neither) { several: auto; }         /* Plain/Listed: two on one compound */
+}
+
+@map {
+  :root { built: select(parent); }     /* an outer per parent */
+  outer { inners: select(> child); }   /* an inner per child */
+
+  outer:not([flag]) { unflagged-by: select(:root > parent); }   /* Plain: a compound alone tests the node */
+
+  outer { others-by: select(> child:not(#listed)); }                        /* its Other: at select()'s end */
+  outer { plain-by: select(:root parent:not([flag])::children > *); }       /* Plain's two: before a pseudo-node */
+  inner { crossed-by: select(::parent -> parent:not([flag]) > #listed); }   /* Plain/Listed, for Plain's: after -> */
+  outer { names: select(> child); }                                         /* a name per child */
+}
+
+@target {
+  inner:not(parent[flag] > *) { unflagged-path: true; }   /* Plain's two: the path walks the source */
+
+  outer[flag]::names { content: "flagged"; }
+  outer:not([flag])::names { content: "plain"; }   /* Plain's two: before a pseudo-node */
+}

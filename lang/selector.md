@@ -199,12 +199,15 @@ ATTRIBUTE ──┬────────────────────�
   ├─ NUMBER ──────────────┤
   ├─ true ────────────────┤
   ├─ false ───────────────┤
-  ╰─ ( ── <value> ── ) ───╯
+  ├─ none ────────────────┤
+  ├─ empty ───────────────┤
+  ╰─ <call> ──────────────╯
 ```
 
 | Nonterminal          | Defined in                              |
 | -------------------- | --------------------------------------- |
 | `<value>`            | [Declaration](declaration.md#values)    |
+| `<call>`             | [Function](function.md)                 |
 | `<pseudo-extension>` | [Pseudo-extensions](#pseudo-extensions) |
 
 A name finds the tree name whose kebab case it is, as
@@ -232,14 +235,18 @@ method#(var(--initializer-names))         /* With, from a custom attribute */
 
 > [!NOTE]
 >
-> Inside `#(...)` and a computed operand, `:scope` is still the rule's node, so
-> `attr()`, `var()` and `select()` read it, not the node being tested,
-> and on a target its source, as `attr()` always does. In a rule's own selector,
-> the rule's node is the one it applies to, its last compound selector:
+> Inside `#(...)` and a computed operand, `attr()` and `var()` read the node
+> being tested, and on a target its source, as `attr()` always does, so a
+> selector means the same nested or flat, in `:has()` and `select()` too.
+> [`current()`](function.md#current) reads the rule's node instead, the last
+> compound selector of the rule's own, and [`scope()`](function.md#scope) reads
+> at `:scope`, the rule's node in `select()`:
 >
 > ```css
+> class:has(> method#(attr(name of current())))   /* a method named as the class */
+>
 > class.entity {
->   queried-by: first(select(:root class#(plural(attr(name)))));   /* Orders, for Order */
+>   queried-by: first(select(:root class#(scope(plural(attr(name))))));   /* Orders, for Order */
 > }
 > ```
 
@@ -266,9 +273,10 @@ characters, not words. `~=` matches a list holding the value, as CSS's matches a
 word in a list of them.
 
 `<`, `<=`, `>` and `>=` compare numbers. A missing or null attribute fails
-every matcher, and one that can't match the attribute's type is a
-[type mismatch](errors.md#type-mismatch) as the rules compile; in a compound
-selector naming no type, a warning, skipping each node type where it can't:
+every matcher, but `=` with `none`, and one that can't match the attribute's
+type is a [type mismatch](errors.md#type-mismatch) as the rules compile; in a
+compound selector naming no type, a warning, skipping each node type where it
+can't:
 
 ```css
 class[rank="3"]       /* error: rank is a number, never a string */
@@ -277,11 +285,30 @@ class[title~="x"]     /* error: ~= tests a list */
 class[aliases^="A"]   /* error: ^= compares one text, not a list */
 ```
 
-`(...)` computes the operand from the rule's node, one value, as `#(...)` does a
-name:
+A call computes the operand from the node being tested, one value, as `#(...)`
+does an ID, and one reading the attribute it's compared with is a
+[warning](errors.md#self-comparing-operand):
 
 ```css
-property[label=(attr(name))]   /* a property labelled with its own name */
+property[label=attr(name)]            /* a property labelled with its own name */
+class[label=attr(name)] > property    /* a property of a class labelled so */
+```
+
+`none` and `empty` match what an attribute lacks. `[x=none]` matches a missing
+or null attribute, which `:not([x])` can't tell from `false`, `0` or `""`.
+`[x=empty]` matches its type's empty value, the one `empty` gives in a
+[declaration](declaration.md#auto-none-and-empty). `~=` matches a list holding
+an empty item, or a null one in a list of `json`.
+
+Any other use is a [type mismatch](errors.md#type-mismatch), as it never
+matches or always does:
+
+```css
+property[label=none]    /* no label, or a null one */
+class[aliases=empty]    /* no aliases: [] */
+class[aliases~=empty]   /* an empty alias among them: "" */
+class[title^=empty]     /* error: always matches */
+class[rank<none]        /* error: never matches */
 ```
 
 `[x]` is truthiness, as in JavaScript but for lists and hashes. Presence, CSS's
@@ -359,6 +386,9 @@ method.initializer ~ method      ~ reaches later siblings
 it lands, `*` for any. A child is a node an attribute holds, alone or as a
 list's item, so `class > property` reaches the items of `properties`. A space
 never crosses refs or relations, so nothing walks in circles.
+
+`~` reaches the later items of the same list, as positions count one list at a
+time: `method#create ~ *` is the methods after create, never a property.
 
 `->` crosses a node's [parent](tree.md#parent) as it does a ref, so a selector
 starting at a node reaches what its parent holds:
@@ -439,9 +469,9 @@ to it. As in CSS, a path never ends at a pseudo-node, a [syntax
 error](errors.md#syntax-error):
 
 ```css
-parameter:is(class.entity method)     /* as class.entity method parameter */
-parameter:is(method#delete > *, #id)  /* a delete's, or any named id */
-method:is(class::methods)             /* error: ends at a pseudo-node */
+parameter:is(class.entity method > *)  /* as class.entity method > parameter */
+parameter:is(method#delete > *, #id)   /* a delete's, or any named id */
+method:is(class::methods)              /* error: ends at a pseudo-node */
 ```
 
 ### `:not()`
@@ -450,8 +480,8 @@ method:is(class::methods)             /* error: ends at a pseudo-node */
 the node, as `:is()`'s:
 
 ```css
-parameter:not(class.entity method)    /* any but an entity's method's */
-method:not(.initializer, [is-static])  /* neither an initializer nor static */
+parameter:not(class.entity method > *)  /* any but an entity's method's */
+method:not(.initializer, [is-static])   /* neither an initializer nor static */
 ```
 
 ### `:has()`
@@ -470,7 +500,8 @@ class:has(::values(:nth-child(4)))    /* four values or more */
 `:some(list, ...)` holds when its subtype selectors match the node for some item
 of the list, and `:every(list, ...)` when they do for every item, as
 JavaScript's `some()` and `every()` do. [`item()`](function.md#item) reads the
-item, and the list is computed from the rule's node, as `#(...)`'s value is:
+item, and the list is computed from the node being tested, as `#(...)`'s value
+is:
 
 ```css
 @config {
@@ -479,8 +510,8 @@ item, and the list is computed from the rule's node, as `#(...)`'s value is:
 }
 
 method:some(var(--command-names), #(item()))                     /* Execute or Process */
-method:some(var(--command-names), [id$=(item())].public)         /* ending with either, and public */
-class:every(var(--required-aliases), [aliases~=(item())])        /* holding every alias */
+method:some(var(--command-names), [id$=item()].public)           /* ending with either, and public */
+class:every(var(--required-aliases), [aliases~=item()])          /* holding every alias */
 parameter:some(var(--command-names), :is(method#(item()) > *))   /* a parameter of either */
 ```
 
@@ -496,17 +527,18 @@ selectors match for every item; an empty list, or none, matches every node, as
 JavaScript's `[].every()` is true:
 
 ```css
-class:every(var(--required-aliases), [aliases~=(item())])   /* holding every alias */
+class:every(var(--required-aliases), [aliases~=item()])   /* holding every alias */
 ```
 
 ### `:nth-child()`
 
-`:nth-child(n)` matches the nth position, counting from 1, and `:nth-child(n of
-S)` the nth of those matching `S`, positions counting as
-[Pseudo-nodes](#pseudo-nodes) says:
+`:nth-child(n)` matches the nth position, counting from 1, so 0 or less is a
+[syntax error](errors.md#syntax-error), and `:nth-child(n of S)` the nth of those
+matching `S`, positions counting as [Pseudo-nodes](#pseudo-nodes) says:
 
 ```css
 class > method:nth-child(2)   /* the second method */
+class > method:nth-child(0)   /* syntax-error: positions count from 1 */
 ```
 
 ### `:nth-last-child()`
@@ -555,14 +587,21 @@ parent:root { flag: true; }  /* no-hit: a parent is never the root */
 
 ### `:scope`
 
-`:scope` is the rule's own node, and `&` the parent rule's, in a nested rule: in
-`method { parameter { } }`, `:scope` is the parameter, `&` the method. In a rule
-that isn't nested, `&` is `:scope`, as in CSS. A call reads `:scope`, so
-`select(:scope)` gives the node, on a target its source:
+In a rule's selector, `:scope` is the tree's top node, as `:root` is.
+
+In [`select()`](function.md#select), it's the rule's node, on a target its
+source.
+
+A `:has()` keeps it, as CSS's does, so it's the top node in a rule's `:has()`
+and the rule's node in one inside `select()`, never the node `:has()` tests:
 
 ```css
 @map { form-page--input-group { inputs: select(:scope); } }   /* the group's own source */
+type { holders: select(:root > namespace:has(:scope)); }        /* the namespaces holding the type */
 ```
+
+`&` is the parent rule's node, in a nested rule: in `method { parameter { } }`,
+`&` is the method. In a rule that isn't nested, `&` is `:scope`, as in CSS.
 
 A nested rule's selector starts at the parent's node, a `>` stepping to a child
 only; any other starts at `:root`, so `> class` is `:root > class`, a top-level
@@ -654,8 +693,9 @@ reading its source:
 button:target-is(page.entity *)  /* under a page whose source is an entity */
 ```
 
-A source node takes neither it nor `:target-not()`, an
-[error](errors.md#target-only-selector), as it has no target ancestors.
+A map rule takes both, as a target rule does: its node is a target node, its
+ancestors built before it. A source node takes neither it nor `:target-not()`,
+an [error](errors.md#target-only-selector), as it has no target ancestors.
 
 ### `:target-not()`
 

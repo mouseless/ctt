@@ -1,7 +1,13 @@
 module Ctt::Selectors
   struct AttributeNodeSelector
+    def bound(context : Functions::Context) : SimpleSelector
+      return self unless computed?
+
+      AttributeNodeSelector.new(name, position, simple_selectors.map(&.bound(context)), form)
+    end
+
     def matches?(node : Trees::Node) : Bool
-      node.related(name).any? { |target| simple_selectors.all?(&.matches?(target)) }
+      node.related(name).any? { |target| simple_selectors.all?(&.at(target).matches?(target)) }
     end
 
     def failure(node : Trees::Node) : Miss
@@ -19,8 +25,9 @@ module Ctt::Selectors
       return miss.text(" but no item of its #{path} passes") if targets.size > 1
 
       target = targets.first
-      failed = simple_selectors.find { |simple_selector| !simple_selector.matches?(target) }
+      failed = simple_selectors.map(&.at(target)).find { |simple_selector| !simple_selector.matches?(target) }
       return failed.tested(miss, path, target) if failed.is_a?(AttributeReader)
+      return failed.held_failure(miss, path, target) if failed.is_a?(IdSelector)
 
       miss.text(" but its #{path} is ").value(target.label)
     end

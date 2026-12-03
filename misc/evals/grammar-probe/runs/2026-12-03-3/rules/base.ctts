@@ -1,0 +1,53 @@
+@config {
+  --entity-names: "Customer", "Order", "OrderLine";
+  --reviewed-methods: "Approve", "Cancel";
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  type {
+    entity: entity?;
+    wide: mark?;
+  }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property {
+    ui-description: mark?;
+    key: mark?;
+    secondary: mark?;
+  }
+  parameter { ui-description: mark?; }
+}
+
+@source {
+  /* every type @config names is an entity */
+  type:some(var(--entity-names), #(item())) { entity: auto; }
+
+  type#customer > entity { route: "customers"; }
+  type#order > entity { route: "orders"; }
+  type#order-line > entity { route: "order-lines"; }
+
+  /* entities named Order... come first */
+  type[name^="Order"] > entity { rank: 1; }
+
+  property[name$="Description"] { ui-description: auto; }
+
+  /* parameters of reviewed methods get a UI description */
+  method:some(var(--reviewed-methods), #(item())) > parameter { ui-description: auto; }
+
+  type.entity property:first-child { key: auto; }
+  property.key ~ property { secondary: auto; }
+
+  type:has(::properties(:nth-child(3))) { wide: auto; }
+}
+
+@source !derived {
+  /* deleting a ranked entity is dangerous */
+  type.entity([rank]) method#delete { dangerous: auto; }
+}

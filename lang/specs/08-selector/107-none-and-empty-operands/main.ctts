@@ -1,0 +1,59 @@
+/* CASE: `none` and `empty` match what an attribute lacks. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    label: string?;
+    aliases: string*;
+    rank: number?;
+    no-label: mark?;
+    blank-label: mark?;
+    no-aliases: mark?;
+    empty-alias: mark?;
+    zero-rank: mark?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    no-label: boolean?;
+    blank-label: boolean?;
+    no-label-by: hit*;
+    empty-alias-by: hit*;
+  }
+
+  hit;
+}
+
+@source tree {
+  "parents": [
+    { "id": "Labelled", "label": "x", "aliases": ["a"], "rank": 1 },
+    { "id": "Blank", "label": "", "aliases": [], "rank": 0 },
+    { "id": "Nulled", "label": null, "aliases": ["", "b"] },
+    { "id": "Missing" }
+  ]
+}
+
+@source {
+  parent[label=none] { no-label: auto; }          /* Nulled, Missing: not Blank's "" */
+  parent[label=empty] { blank-label: auto; }      /* Blank */
+  parent[aliases=empty] { no-aliases: auto; }     /* Blank: not Missing, holding none */
+  parent[aliases~=empty] { empty-alias: auto; }   /* Nulled: "" among them */
+  parent[rank=empty] { zero-rank: auto; }         /* Blank: 0 */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+
+  outer[label=none] { no-label-by: select(:root > parent); }
+  outer[aliases~=empty] { empty-alias-by: select(:root > parent); }
+}
+
+@target {
+  outer[label=none] { no-label: true; }      /* on the outer's source */
+  outer[label=empty] { blank-label: true; }
+}

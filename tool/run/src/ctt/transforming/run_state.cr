@@ -32,16 +32,16 @@ module Ctt::Transforming
       read_root.try { |root| node.attachment.try(&.anchor) || root } || node
     end
 
-    def context(step : Declarations::Step, node : Trees::Node) : Functions::Context
-      loaded = !read_root.nil? && node.attachment.nil? && !step.is_a?(Rules::MapStep)
+    def context(declaration : Declarations::Declaration, node : Trees::Node) : Functions::Context
+      loaded = !read_root.nil? && node.attachment.nil? && !declaration.is_a?(Rules::MapDeclaration)
 
       rank = tree.building_rank if read_root
 
-      context(node, step.rule.ampersand(node)).copy_with(loaded: loaded, rank: rank)
+      context(node, declaration.rule.ampersand(node, context(node))).copy_with(loaded: loaded, rank: rank)
     end
 
-    def placed_context(step : Declarations::Step, node : Trees::Node) : Functions::Context
-      context(step, node).copy_with(place: step.declaration.place.try(&.attribute))
+    def placed_context(declaration : Declarations::Declaration, node : Trees::Node) : Functions::Context
+      context(declaration, node).copy_with(place: declaration.syntax.place.try(&.attribute))
     end
   end
 end

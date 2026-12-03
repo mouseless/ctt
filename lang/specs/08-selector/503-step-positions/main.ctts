@@ -1,0 +1,114 @@
+/* CASE: `::x(...)` keeps the positions it names. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    tags: string*;
+    first-tags: string*;
+    last-tags: string*;
+    box: box?;
+    picks: ref(child)*;
+    many-tags: mark?;
+    many-children: mark?;
+    few-tags: mark?;
+  }
+
+  child {
+    id: string;
+    kept: boolean?;
+    parts: part*;
+    first: mark?;
+    only: mark?;
+    last-kept: mark?;
+    picked-first: mark?;
+    picked-last-kept: mark?;
+  }
+
+  box {
+    only: mark?;
+  }
+
+  part {
+    id: string;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    inners: inner*;
+    heads: head*;
+    picked: pick*;
+    many-tags: boolean?;
+    many-children: boolean?;
+    last-id: string?;
+    first-tags: string*;
+  }
+
+  inner {
+    parts: part*;
+    last: boolean?;
+    second: boolean?;
+  }
+
+  head;
+  pick;
+
+  part {
+    second: boolean?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "children": [
+        { "id": "One" },
+        { "id": "Two", "kept": true, "parts": [{ "id": "P" }, { "id": "Q" }] },
+        { "id": "Three", "kept": true },
+        { "id": "Four" }
+      ],
+      "tags": ["a", "b", "c"],
+      "box": {},
+      "picks": ["A/Three", "A/One"]
+    },
+    { "id": "B", "children": [{ "id": "Solo" }], "tags": ["x"] }
+  ]
+}
+
+@source {
+  parent::children(:first-child) > child { first: auto; }                    /* One and Solo */
+  parent::children(:only-child) > child { only: auto; }                      /* Solo */
+  parent::children(:nth-last-child(1 of [kept])) > child { last-kept: auto; }   /* Three */
+  parent::box(:only-child) > box { only: auto; }                             /* not a list: a list of one */
+  parent:has(::tags(:nth-child(3))) { many-tags: auto; }                     /* A: three values or more */
+  parent:not(:has(::tags(:nth-child(3)))) { few-tags: auto; }                /* B */
+  parent:has(::children(:nth-child(4))) { many-children: auto; }             /* A: four children or more */
+  parent::picks(:first-child) -> child { picked-first: auto; }               /* Three: the first ref, not the first child */
+  parent::picks(:nth-last-child(1 of [kept])) -> child { picked-last-kept: auto; }   /* Three: One isn't kept */
+  parent { first-tags: select(::tags(:first-child)); }                       /* a value list's first: a, x */
+  parent { last-tags: select(::tags(:last-child)); }                         /* counted from its end: c, x */
+}
+
+@map {
+  :root { built: select(parent); }                                   /* an outer per parent */
+  outer { inners: select(> child[kept]); }                           /* Two's and Three's */
+  outer { heads: select(::children(:first-child) > child); }         /* One's and Solo's: inside select() */
+  outer { picked: select(::picks(:first-child) -> child); }          /* Three's: before -> inside select() */
+  outer::inners(:first-child) > inner { parts: select(> part); }     /* Two's: first as attached */
+}
+
+@target {
+  outer::inners(:last-child) > inner { last: true; }                 /* Three's: last as attached, not in the source */
+  outer::inners(:nth-child(2)) > inner { second: true; }             /* Three's */
+  outer:has(::tags(:nth-child(3))) { many-tags: true; }              /* A's: :has() reads the source */
+  outer:has(::children(:nth-child(4))) { many-children: true; }      /* A's: on a list of nodes */
+  outer::inners(:first-child) > inner::parts(:nth-child(2)) > part { second: true; }   /* Q's: two positions down one path */
+  outer { last-id: attr(id of first(select(::children(:last-child) > child))); }   /* Four and Solo: inside select() */
+  outer { first-tags: select(::tags(:first-child)); }                                /* a, x: from its source */
+}

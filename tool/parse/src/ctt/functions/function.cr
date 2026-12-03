@@ -8,6 +8,9 @@ module Ctt::Functions
     Attr::NAME    => Attr.new.as(Function),
     Keys::NAME    => Keys.new.as(Function),
     Content::NAME => Content.new.as(Function),
+    Current::NAME => Current.new.as(Function),
+    Scope::NAME   => Scope.new.as(Function),
+    Item::NAME    => Item.new.as(Function),
     Key::NAME     => Key.new.as(Function),
     Value::NAME   => Value.new.as(Function),
     Var::NAME     => Var.new.as(Function),
@@ -19,6 +22,7 @@ module Ctt::Functions
     "plural", "singular", "words", "split", "replace", "replace-all",
     "concat", "join", "first", "last", "nth", "without", "keys", "rel", "opposite",
     "content", "item", "key", "value", "move", "insert", "sort", "distinct", "without-words",
+    "current", "scope",
   }
 
   abstract struct Function; end

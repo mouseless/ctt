@@ -4,16 +4,20 @@ module Ctt::Parsing
   class SelectorListParser
     include RegisteredParser
 
-    UNBUILT_COMBINATORS = {TokenKind::Tilde}
-    COMBINATORS         = {
+    COMBINATORS = {
       TokenKind::Greater => ->(_position : Position) { Syntax::Child.new.as(Syntax::Combinator) },
       TokenKind::Arrow   => ->(position : Position) { Syntax::Cross.new(position).as(Syntax::Combinator) },
+      TokenKind::Tilde   => ->(position : Position) { Syntax::Sibling.new(position).as(Syntax::Combinator) },
     }
 
     @custom_places = false
 
     def parse : Array(Syntax::Selector)
       @custom_places = false
+      parse_list
+    end
+
+    def parse_list : Array(Syntax::Selector)
       cursor.separated { parse_complex_selector }
     end
 
@@ -23,10 +27,6 @@ module Ctt::Parsing
       compounds = [parse_compound_selector(first)]
       loop do
         current = cursor.current
-        if current.kind.in?(UNBUILT_COMBINATORS)
-          raise Diagnostics::NotSupportedError.new(current.position, current.text)
-        end
-
         if combinator = COMBINATORS[current.kind]?
           if current.kind.arrow? && compounds.last.pseudo_node.nil?
             recovery.keeping { raise ExpectedPseudoNodeError.new(current.position) }

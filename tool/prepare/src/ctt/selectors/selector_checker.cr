@@ -20,6 +20,9 @@ module Ctt::Selectors
     property read_source : Schemas::Schema? = nil
     getter warnings = [] of Diagnostics::Diagnostic
     getter attached_sources = Functions::AttachedSources.new
+    @current : Schemas::NodeType? = nil
+    @selecting = false
+    @item : Functions::Given? = nil
 
     def initialize(@schema : Schemas::Schema)
       @node_types = @schema.keywords.to_set
@@ -30,32 +33,35 @@ module Ctt::Selectors
         hash = selector.compounds[-2]?.try(&.pseudo_node)
         if hash && Functions::Ending.new(selector).value_entries?(self)
           rule.declarations
-            .find { |declaration| declaration.property != Syntax::Declaration::CONTENT }
-            .try do |declaration|
+            .find { |syntax| syntax.property != Syntax::Declaration::CONTENT }
+            .try do |syntax|
               place = "#{hash.name} > #{selector.compounds.last}"
-              raise PlaceAttributeError.new(declaration.position, place, declaration.property)
+              raise PlaceAttributeError.new(syntax.position, place, syntax.property)
             end
         end
 
         selector.compounds.last.pseudo_node.try do |part|
           rule.declarations
-            .find { |declaration| declaration.property != Syntax::Declaration::CONTENT }
-            .try do |declaration|
-              raise PlaceAttributeError.new(declaration.position, part.name, declaration.property)
+            .find { |syntax| syntax.property != Syntax::Declaration::CONTENT }
+            .try do |syntax|
+              raise PlaceAttributeError.new(syntax.position, part.name, syntax.property)
             end
 
           raise Diagnostics::NotSupportedError.new(part.position, "::#{part.name}")
         end
 
         check_target_reads(selector) if read_source
-        check_selector(selector)
+        check_selector(selector, current: named_type_of(selector))
       end
     end
 
     private def check_target_reads(selector : Syntax::Selector) : Nil
-      cross = selector.compounds.find(&.combinator.is_a?(Syntax::Cross)).try(&.combinator.as(Syntax::Cross)) || return
-
-      raise SourceOnlySelectorError.new(cross.position, "->")
+      selector.compounds.each do |compound|
+        case combinator = compound.combinator
+        when Syntax::Cross   then raise SourceOnlySelectorError.new(combinator.position, "->")
+        when Syntax::Sibling then raise SourceOnlySelectorError.new(combinator.position, "~")
+        end
+      end
     end
 
     def given_on(rule : Syntax::Rule, & : Schemas::NodeType -> T?) : T? forall T
@@ -101,7 +107,7 @@ module Ctt::Selectors
       attribute.node_type if attribute.attribute_type.ref?
     end
 
-    private def reached(attribute : Attributes::Attribute, combinator : Syntax::Descendant) : String?
+    private def reached(attribute : Attributes::Attribute, combinator : Syntax::Descendant | Syntax::Sibling) : String?
       nil
     end
 
@@ -118,7 +124,7 @@ module Ctt::Selectors
       schema : Schemas::Schema,
       owner : Schemas::NodeType,
       name : String,
-      combinator : Syntax::Child | Syntax::Descendant,
+      combinator : Syntax::Child | Syntax::Descendant | Syntax::Sibling,
     ) : Schemas::NodeType?
       nil
     end
@@ -134,12 +140,177 @@ module Ctt::Selectors
       end
     end
 
-    def check_selector(selector : Syntax::Selector, scope : Schemas::NodeType? = nil) : Nil
+    def check_selector(
+      selector : Syntax::Selector,
+      scope : Schemas::NodeType? = nil,
+      current : Schemas::NodeType? = scope,
+      selecting : Bool = false,
+    ) : Nil
+      outer = @current
+      outer_selecting = @selecting
+      @current = current
+      @selecting = selecting
       selector.compounds.each_with_index do |compound, at|
         check_node_types(compound.simple_selectors)
+        check_operands(compound.simple_selectors, node_type_of(selector, at))
         check_attributes(compound)
         check_step(selector, at)
         check_cross(selector, at, scope)
+        check_paths(compound)
+        check_counted_values(selector, at)
+        check_items(selector, at)
+      end
+      @current = outer
+      @selecting = outer_selecting
+    end
+
+    private def check_operands(
+      simple_selectors : Array(Selectors::SimpleSelector),
+      tested : Schemas::NodeType?,
+    ) : Nil
+      simple_selectors.each do |simple_selector|
+        if simple_selector.is_a?(Selectors::AttributeNodeSelector)
+          check_operands(simple_selector.simple_selectors, tested.try { |node_type| related(node_type, simple_selector.name) })
+        elsif simple_selector.is_a?(Selectors::AttributeSelector) && simple_selector.computed?
+          simple_selector.expected.try { |operand| check_operand(simple_selector, operand, tested) }
+        elsif simple_selector.is_a?(Selectors::ComputedIdSelector)
+          check_name(simple_selector, tested)
+        end
+      end
+    end
+
+    private def check_operand(
+      simple_selector : Selectors::AttributeSelector,
+      operand : Syntax::Value,
+      tested : Schemas::NodeType?,
+    ) : Nil
+      Functions.check(Declarations::Value.of(operand), operand_checking(tested))
+      return unless self_comparing?(simple_selector, operand)
+
+      warn(SelfComparingOperandError.new(operand.position, simple_selector.to_s, simple_selector.name))
+    end
+
+    private def check_name(simple_selector : Selectors::ComputedIdSelector, tested : Schemas::NodeType?) : Nil
+      value = Declarations::Value.of(simple_selector.value)
+      checking = operand_checking(tested)
+      Functions.check(value, checking)
+      given = value.given(checking) || return
+      return if given.shape.value? && given.node.nil?
+
+      raise Attributes::TypeMismatchError.new(
+        simple_selector.value.position,
+        Selectors::ComputedIdSelector::TEXT,
+        [Schemas::Schema::TYPE_STRING],
+        given.shown,
+      )
+    end
+
+    private def self_comparing?(simple_selector : Selectors::AttributeSelector, operand : Syntax::Value) : Bool
+      return false unless operand.text == Functions::Attr::NAME && operand.from.empty? && operand.args.size == 1
+
+      operand.args.first.text.naming.same?(simple_selector.name)
+    end
+
+    private def operand_checking(tested : Schemas::NodeType?) : Functions::Checking
+      source = read_source || return Functions::Checking.new(tested, self, current: @current, testing: true, selecting: @selecting, item: @item)
+
+      Functions::Checking.new(nil, source_checker(source), read_tree: Trees::TreeName::Source.new, item: @item)
+    end
+
+    private def source_checker(source : Schemas::Schema) : SelectorChecker
+      SelectorChecker.new(source).tap { |checker| checker.custom_attributes = custom_attributes }
+    end
+
+    private def check_items(selector : Syntax::Selector, at : Int32) : Nil
+      compound = selector.compounds[at]
+      compound.simple_selectors.each do |simple_selector|
+        tested = simple_selector.as?(Selectors::ItemsSelector) || next
+        list = Declarations::Value.of(tested.list)
+        checking = operand_checking(node_type_of(selector, at))
+        Functions.check(list, checking)
+
+        outer = @item
+        @item = list.given(checking).try(&.item) || Functions::Given.either
+        rest = compound.simple_selectors.reject(Selectors::ItemsSelector) + tested.simple_selectors
+        compounds = selector.compounds.dup
+        compounds[at] = compound.copy_with(simple_selectors: rest)
+        check_selector(selector.copy_with(compounds: compounds), current: @current, selecting: @selecting)
+        @item = outer
+      end
+    end
+
+    private def check_counted_values(selector : Syntax::Selector, at : Int32) : Nil
+      compound = selector.compounds[at]
+      node_type = node_type_of(selector, at)
+      parts = compound.simple_selectors.compact_map(&.as?(Selectors::HasSelector)).flat_map do |has|
+        has.selectors.compact_map { |path| path.compounds.first.pseudo_node if path.compounds.first.simple_selectors.empty? }
+      end
+      compound.pseudo_node.try { |part| parts << part } unless at == 0 && compound.simple_selectors.empty?
+      parts.each do |part|
+        schema = read_source || (@schema unless node_type)
+        next counted_error(node_type, part).try { |error| raise error } unless schema
+
+        schema.node_types.each_value { |each_type| counted_error(each_type, part, " on #{each_type.keyword}").try { |error| warn(error) } }
+      end
+    end
+
+    private def counted_error(
+      node_type : Schemas::NodeType?,
+      part : Syntax::PseudoNode,
+      on : String = "",
+    ) : Ctt::Error?
+      counted = part.simple_selectors.find { |simple| simple.as?(Selectors::PositionSelector).try(&.of) } || return nil
+      attribute = node_type.try(&.attribute_named(part.name)) || return nil
+      held, list = attribute.shown_value || return nil
+
+      SelectorOnValueError.new(counted.position, part.name, held + on, list)
+    end
+
+    private def check_paths(compound : Syntax::Compound) : Nil
+      compound.simple_selectors.each do |simple_selector|
+        paths, ending = case simple_selector
+                        when Selectors::LogicalSelector  then {simple_selector.selectors, simple_selector.paths?}
+                        when Selectors::PositionSelector then {simple_selector.of || next, true}
+                        else                                  next
+                        end
+
+        checker = read_source.try { |source| source_checker(source) } || self
+        paths.each do |path|
+          checker.check_selector(
+            ending ? ending_on(path, compound) : path,
+            current: @current,
+            selecting: @selecting,
+          )
+        end
+        @warnings.concat(checker.warnings - @warnings) unless checker.same?(self)
+      end
+    end
+
+    private def ending_on(path : Syntax::Selector, node : Syntax::Compound) : Syntax::Selector
+      last = path.compounds.last
+      return path if last.root? || SelectorChecker.node_type_of(last) != ANY_NODE_TYPE
+
+      name = node_type_name(node)
+      unless name
+        read_source.try { |source| check_on_source(source, last.simple_selectors) }
+
+        return path
+      end
+
+      typed = last.copy_with(simple_selectors: [TypeSelector.new(name, last.position)] + last.simple_selectors)
+
+      Syntax::Selector.new(path.compounds[0...-1] + [typed], path.text)
+    end
+
+    private def node_type_name(compound : Syntax::Compound) : String?
+      unless read_source
+        name = SelectorChecker.node_type_of(compound)
+
+        return name == ANY_NODE_TYPE || compound.root? ? nil : name
+      end
+
+      compound.simple_selectors.each do |simple_selector|
+        return simple_selector.name if simple_selector.is_a?(TypeSelector) && simple_selector.pseudo?
       end
     end
 
@@ -311,10 +482,11 @@ module Ctt::Selectors
       return nil unless attribute.holds_values?
 
       data_type = attribute.data_type || return nil
-      check = MatcherCheck.new(attribute, data_type, simple_selector.matcher, expected)
+      given = Functions.given(expected, operand_checking(node_type)) if simple_selector.computed?
+      check = MatcherCheck.new(attribute, data_type, simple_selector.matcher, expected, given)
       given = check.mismatch || return nil
 
-      MatcherMismatchError.new(expected.position, simple_selector.name, check.held + on, simple_selector.matcher.text, given)
+      MatcherMismatchError.new(expected.position, simple_selector.name, check.held + on, simple_selector.matcher.text, given, check.always?)
     end
 
     private def value_error(

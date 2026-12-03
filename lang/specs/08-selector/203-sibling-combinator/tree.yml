@@ -1,0 +1,23 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: A
+      children:
+      - id: One
+      - id: Two
+        kept: true
+        afterOne: true
+      - id: Three
+        afterKept: true
+        afterOne: true
+      - id: Four
+        afterKept: true
+        afterOne: true
+      others:
+      - id: Five
+      later: [A/Three, A/Four]
+  target:
+    built:
+    - inners: [{}, {}]
+      later: Three

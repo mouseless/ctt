@@ -1,0 +1,46 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Order
+      label: order
+      plural: Orders
+      pair: Orders
+      children:
+      - id: Order
+        underNamesake: true
+      namedChild: true
+      twin: Orders
+      kin: Orders
+      paired: true
+    - id: Orders
+      label: Orders
+      children:
+      - id: Order
+      selfNamed: true
+    - id: Item
+      label: Kid
+      children:
+      - id: Kid
+      wanted: true
+    - id: Deep
+      label: Inner
+      children:
+      - id: Outer
+        nested:
+          id: Inner
+      deepNamed: true
+  target:
+    built:
+    - inners: [{}]
+      twinBy: [{}]
+    - inners: [{}]
+      selfNamed: true
+      selfNamedBy: [{}, {}, {}, {}]
+      twinBy: []
+    - inners:
+      - labelledByOuter: true
+      wanted: true
+      twinBy: []
+    - inners: [{}]
+      twinBy: []

@@ -25,7 +25,7 @@
   // }
   // /* on a locatable's own page, a column pointing back to it hides */
   // page:type { --page-type: attr(name); }
-  // page:type data-table data-table--column:property[property-type#(var(--page-type))][property-type.locatable] {
+  // page:type data-table data-table--column:property[property-type#(current(var(--page-type)))][property-type.locatable] {
   //   hidden: true;
   // }
   // /* a column's content shows its property's type (theme/theme.ctts), so

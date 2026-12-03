@@ -7,7 +7,17 @@ module Ctt::Parsing
     ATTR        = "attr"
     SOURCE_TYPE = "source-type"
 
-    UNBUILT_PSEUDO = {"scope", "first-child", "last-child", "only-child"}
+    LOGICAL_SELECTORS = {
+      Selectors::IsSelector::NAME => ->(position : Position, selectors : Array(Syntax::Selector)) do
+        Selectors::IsSelector.new(position, selectors).as(Selectors::LogicalSelector)
+      end,
+      Selectors::NotSelector::NAME => ->(position : Position, selectors : Array(Syntax::Selector)) do
+        Selectors::NotSelector.new(position, selectors).as(Selectors::LogicalSelector)
+      end,
+      Selectors::HasSelector::NAME => ->(position : Position, selectors : Array(Syntax::Selector)) do
+        Selectors::HasSelector.new(position, selectors).as(Selectors::LogicalSelector)
+      end,
+    }
 
     def start? : Bool
       kind = cursor.current.kind
@@ -20,7 +30,9 @@ module Ctt::Parsing
       return @parsers.attribute_selector.parse(marker) if marker.kind.left_bracket?
 
       if marker.kind.hash? && cursor.attached?(TokenKind::LeftParen)
-        raise Diagnostics::NotSupportedError.new(marker.position, "#(…)")
+        value = cursor.parenthesized(Selectors::ComputedIdSelector::TEXT) { @parsers.value.parse }
+
+        return Selectors::ComputedIdSelector.new(marker.position, value)
       end
 
       name = @parsers.token.attached_name(marker)
@@ -52,17 +64,82 @@ module Ctt::Parsing
     private def parse_pseudo_extension(marker : Token, name : Token) : Selectors::SimpleSelector
       if cursor.attached?(TokenKind::LeftParen)
         return parse_source_type(marker) if name.text == SOURCE_TYPE
+        return parse_counted(marker, name) if name.text.in?(Selectors::PositionSelector::COUNTED)
+        Selectors::ItemsSelector::NAMES[name.text]?.try { |items| return parse_items(marker, name, items) }
+        LOGICAL_SELECTORS[name.text]?.try { |logical| return parse_logical(marker, name, logical) }
         raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}()") unless name.text == ATTR
 
         cursor.advance
 
         return @parsers.attribute_selector.parse(marker, TokenKind::RightParen)
       end
-      raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}") if UNBUILT_PSEUDO.includes?(name.text)
+      if name.text.in?(Selectors::PositionSelector::NAMES)
+        return Selectors::PositionSelector.named(name.text, marker.position)
+      end
       return Selectors::RootSelector.new(name.text, marker.position) if name.text == Selectors::RootSelector::NAME
+      return Selectors::ScopeSelector.new(marker.position) if name.text == Selectors::ScopeSelector::NAME
 
       Selectors::TypeSelector.new(name.text, marker.position, pseudo: true)
     end
+
+    private def parse_logical(
+      marker : Token,
+      name : Token,
+      logical : Position, Array(Syntax::Selector) -> Selectors::LogicalSelector,
+    ) : Selectors::SimpleSelector
+      selectors = cursor.parenthesized(name.text) { @parsers.selector_list.parse_list }
+      parsed = logical.call(marker.position, selectors)
+      return parsed unless parsed.paths?
+
+      selectors.each do |selector|
+        part = selector.compounds.last.pseudo_node || next
+        recovery.keeping { raise PathEndError.new(part.position, ":#{name.text}()") }
+      end
+
+      parsed
+    end
+
+    private def parse_counted(marker : Token, name : Token) : Selectors::SimpleSelector
+      count, of = cursor.parenthesized(name.text) do
+        number = cursor.expect(TokenKind::Number, "a position's number")
+        unless number.text.to_i?.try(&.>= 1)
+          recovery.keeping { raise PositionFromOneError.new(number.position, name.text, number.text) }
+        end
+        listed = cursor.word?(Selectors::PositionSelector::OF) ? (cursor.advance; @parsers.selector_list.parse_list) : nil
+
+        {number.text.to_i? || 0, listed}
+      end
+
+      Selectors::PositionSelector.counted(name.text, marker.position, count, of)
+    end
+
+    private def parse_items(
+      marker : Token,
+      name : Token,
+      items : Position, Syntax::Value, Array(Selectors::SimpleSelector) -> Selectors::ItemsSelector,
+    ) : Selectors::SimpleSelector
+      list, simple_selectors = cursor.parenthesized(name.text) do
+        value = @parsers.value.parse
+        cursor.expect(TokenKind::Comma) unless cursor.current.kind.right_paren?
+        refuse_path(name)
+        tested = parse_subtype_selectors
+        refuse_path(name)
+        raise ExpectedError.new(cursor.current.position, AFTER_LIST, cursor.describe(cursor.current)) if tested.empty?
+
+        {value, tested}
+      end
+
+      items.call(marker.position, list, simple_selectors)
+    end
+
+    private def refuse_path(name : Token) : Nil
+      return unless cursor.current.kind.in?(PATH_STARTS)
+
+      raise ItemsShapeError.new(cursor.current.position, name.text)
+    end
+
+    AFTER_LIST  = "a selector after the list"
+    PATH_STARTS = {TokenKind::Name, TokenKind::Star, TokenKind::Greater, TokenKind::Arrow, TokenKind::Tilde, TokenKind::DoubleColon}
 
     private def parse_source_type(marker : Token) : Selectors::SimpleSelector
       type = cursor.parenthesized(SOURCE_TYPE) { cursor.expect(TokenKind::Name, "a node type's name") }

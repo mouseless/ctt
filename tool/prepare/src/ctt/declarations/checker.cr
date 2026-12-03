@@ -1,17 +1,17 @@
 module Ctt::Declarations
   abstract struct Checker
     getter rule : Syntax::Rule
-    getter declaration : Syntax::Declaration
+    getter syntax : Syntax::Declaration
     getter selectors : Selectors::SelectorChecker
     getter reads : Selectors::SelectorChecker
     getter values : Array(Value)
 
     def initialize(
-      @rule : Syntax::Rule, @declaration : Syntax::Declaration, @selectors : Selectors::SelectorChecker,
+      @rule : Syntax::Rule, @syntax : Syntax::Declaration, @selectors : Selectors::SelectorChecker,
       reads : Selectors::SelectorChecker? = nil,
     )
       @reads = reads || @selectors
-      @values = @declaration.values.map { |value| Value.of(value) }
+      @values = @syntax.values.map { |value| Value.of(value) }
     end
 
     def value : Value
@@ -30,7 +30,7 @@ module Ctt::Declarations
       return nil unless owners.all?(&.==(owner))
 
       sources = selectors.attached_sources
-      place = declaration.place
+      place = syntax.place
       return sources.of_node_type(owner) unless place && attached?(place)
 
       key = selectors.schema.node_type(owner).try(&.attribute_named(place.attribute)).try(&.key) || return nil
@@ -38,7 +38,7 @@ module Ctt::Declarations
     end
 
     private def source_type : Schemas::NodeType?
-      place = declaration.place
+      place = syntax.place
       return attached_type(place) if place && attached?(place)
 
       names = rule.selectors.map do |selector|

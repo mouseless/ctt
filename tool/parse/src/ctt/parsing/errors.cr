@@ -19,6 +19,12 @@ module Ctt::Parsing
     message: "expected #{expected}, found #{found}"
   sheet_error ExpectedPseudoNodeError < Diagnostics::SyntaxError,
     message: "expected '::x' before '->', the attribute it crosses"
+  sheet_error PathEndError < Diagnostics::SyntaxError, pseudo_extension : String,
+    message: "'#{pseudo_extension}' takes paths ending at the node"
+  sheet_error ItemsShapeError < Diagnostics::SyntaxError, pseudo_extension : String,
+    message: "':#{pseudo_extension}()' tests the node itself; a type or a path goes through ':is()'"
+  sheet_error PositionFromOneError < Diagnostics::SyntaxError, pseudo_extension : String, given : String,
+    message: "':#{pseudo_extension}()' counts from 1, not #{given}"
 
   abstract class InvalidExportPathError < Diagnostics::SheetError
     CODE = "invalid-export-path"

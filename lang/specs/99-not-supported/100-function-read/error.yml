@@ -10,19 +10,16 @@ expected:
   message: "'concat()' is not supported yet"
 - code: not-supported
   line: 16
-  message: "'item()' is not supported yet"
-- code: not-supported
-  line: 17
   message: "'move()' is not supported yet"
 - code: not-supported
-  line: 18
+  line: 17
   message: "'without-words()' is not supported yet"
 - code: not-supported
-  line: 19
+  line: 18
   message: "'distinct()' is not supported yet"
 - code: not-supported
-  line: 20
+  line: 19
   message: "'insert()' is not supported yet"
 - code: not-supported
-  line: 21
+  line: 20
   message: "'sort()' is not supported yet"

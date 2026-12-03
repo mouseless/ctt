@@ -4,7 +4,11 @@ module Ctt::Functions
     selectors : Selectors::SelectorChecker,
     place : Syntax::ContentPlace? = nil,
     read_tree : Trees::TreeName? = nil,
-    attached : Given? = nil do
+    attached : Given? = nil,
+    current : Schemas::NodeType? = nil,
+    testing : Bool = false,
+    selecting : Bool = false,
+    item : Given? = nil do
     def schema : Schemas::Schema
       selectors.schema
     end
@@ -71,7 +75,7 @@ module Ctt::Functions
 
   abstract struct ListFunction
     abstract def check(
-      declaration : Syntax::Declaration,
+      syntax : Syntax::Declaration,
       call : Declarations::Value,
       attribute : Attributes::Attribute,
       checking : Checking,

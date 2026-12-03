@@ -1,0 +1,13 @@
+/* CASE: `:some()` takes a list, then selectors on the node itself. */
+
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
+@import source schema "../../source.schema.json";
+
+@config { --names: "A", "B"; }
+
+@source {
+  parent:some(var(--names), child) { flag: true; }      /* a type selector */
+  parent:every(var(--names), > child) { flag: true; }   /* a combinator */
+  parent:some(var(--names)) { flag: true; }             /* no selector after the list */
+}

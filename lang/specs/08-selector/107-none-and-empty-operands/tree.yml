@@ -1,0 +1,30 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Labelled
+      label: x
+      aliases: [a]
+      rank: 1
+    - id: Blank
+      label: ""
+      aliases: []
+      rank: 0
+      blankLabel: true
+      noAliases: true
+      zeroRank: true
+    - id: Nulled
+      aliases: ["", b]
+      noLabel: true
+      emptyAlias: true
+    - id: Missing
+      noLabel: true
+  target:
+    built:
+    - {}
+    - blankLabel: true
+    - noLabel: true
+      noLabelBy: [{}, {}, {}, {}]
+      emptyAliasBy: [{}, {}, {}, {}]
+    - noLabel: true
+      noLabelBy: [{}, {}, {}, {}]

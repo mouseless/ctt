@@ -102,15 +102,14 @@ Out, `.ctt/source.json`:
   /* ids stay out of tables */
   property#id { hidden: auto; }
 
-  // waits for: :has()
-  // /* types with an id are entities */
-  // type:has(> property#id) { entity: auto; }
+  /* types with an id are entities */
+  type:has(> property#id) { entity: auto; }
 
   /* deleting an entity can't be undone */
   type.entity method#delete { dangerous: auto; }
 }
 
-// waits for: a node type given to a `node`, :not()
+// waits for: a node type given to a `node`
 // @map {
 //   /* a page per entity */
 //   :root { pages: select(type.entity); }
@@ -136,13 +135,13 @@ Out, `.ctt/source.json`:
 @export target tree "pages.json";
 ```
 
-Out today, `.ctt/source.json`: only `Id` is hidden, as `.entity` waits for
-`:has()`; `.ctt/pages.json` is `{}`, as its map and target rules wait.
+Out today, `.ctt/source.json`: `Id` is hidden, Order is an entity and its
+`Delete` dangerous. `.ctt/pages.json` is `{}`, as its map and target rules wait.
 
 ```json
 {
   "types": [
-    { "id": "Order", "properties": [{ "id": "Id", "hidden": true }, { "id": "Total" }], "methods": [{ "id": "Delete" }, { "id": "Cancel" }] },
+    { "id": "Order", "entity": true, "properties": [{ "id": "Id", "hidden": true }, { "id": "Total" }], "methods": [{ "id": "Delete", "dangerous": true }, { "id": "Cancel" }] },
     { "id": "Customer", "methods": [{ "id": "Delete" }] }
   ]
 }

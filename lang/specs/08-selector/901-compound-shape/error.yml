@@ -12,8 +12,14 @@ expected:
   line: 11
   message: "expected '{', found '.'"
 - code: syntax-error
-  line: 15
+  line: 12
+  message: "':is()' takes paths ending at the node"
+- code: syntax-error
+  line: 16
   message: "expected '::x' before '->', the attribute it crosses"
 - code: syntax-error
-  line: 19
+  line: 17
+  message: "':not()' takes paths ending at the node"
+- code: syntax-error
+  line: 21
   message: "expected '::x' before '->', the attribute it crosses"

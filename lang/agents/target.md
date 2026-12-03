@@ -53,7 +53,9 @@ Map and target rules, built from the source; `cttt help language` has the rest.
   when every source type declaring `x` agrees, and `content()` by what map rules
   attach; else it's judged running. `page:type`, short for `:source-type(type)`,
   matches a page whose source is a type, in a filter too: `::actions(:method)`.
-  `::x(.y)` keeps the items passing. A target rule's `select()` on a loaded
+  `::x(.y)` keeps the items passing. On a target node, a position counts its
+  attachments as map rules attached them. `:scope` and `scope()` in `select()`
+  read the node's source. A target rule's `select()` on a loaded
   node, which has no source, starts only at `:root`, any other start
   `call-failed`. A path reads from the outside in: `page::title` is a page's
   own, `page ::title` any below a page, and a path not starting at `:root`

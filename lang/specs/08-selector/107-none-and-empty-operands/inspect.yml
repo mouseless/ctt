@@ -1,0 +1,20 @@
+- command: cttt inspect source 'parent::no-label' --misses
+  expected:
+  - nodes:
+    - node: Labelled
+      names:
+      - name: no-label
+        history:
+        - action: add
+          result: missed
+          expected: 'expected [label=none] but label is "x"'
+- command: cttt inspect source 'parent::empty-alias' --misses
+  expected:
+  - nodes:
+    - node: Labelled
+      names:
+      - name: empty-alias
+        history:
+        - action: add
+          result: missed
+          expected: 'expected [aliases~=empty] but aliases is ["a"]'

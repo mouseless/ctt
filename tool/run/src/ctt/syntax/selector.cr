@@ -7,6 +7,18 @@ module Ctt::Syntax
       compounds.last.matches?(node) && unmatched(compounds.size - 1, node, from).nil?
     end
 
+    def bound(context : Functions::Context) : Selector
+      return self unless computed?
+
+      copy_with(compounds: compounds.map(&.bound(context)))
+    end
+
+    def structural : Selector
+      return self unless computed?
+
+      copy_with(compounds: compounds.map(&.structural))
+    end
+
     def crosses? : Bool
       compounds.any?(&.combinator.is_a?(Cross))
     end
@@ -16,8 +28,33 @@ module Ctt::Syntax
 
       at = unmatched(compounds.size - 1, node) || return nil
       target = at == 0 ? ROOT : compounds[at - 1].to_s
+      unplaced(at, node, target).try { |miss| return miss }
+      uncrossed(at, node, target).try { |miss| return miss }
 
       miss(target, compounds[at].combinator)
+    end
+
+    private def unplaced(at : Int32, node : Trees::Node, target : String) : Selectors::Miss?
+      return nil unless at == compounds.size - 1 && at > 0 && compounds[at].combinator.is_a?(Child)
+
+      compound = compounds[at - 1]
+      part = compound.pseudo_node || return nil
+      owner = node.owner || return nil
+      return nil unless compound.matches?(owner) && node.attribute.try(&.naming.same?(part.name))
+
+      position = part.simple_selectors.compact_map(&.as?(Selectors::PositionSelector)).find { |found| !found.matches?(node) }
+      position.try(&.placed(Selectors::Miss.new.text("expected ").value(target).text(" to hold it"), node))
+    end
+
+    private def uncrossed(at : Int32, node : Trees::Node, target : String) : Selectors::Miss?
+      return nil unless at == compounds.size - 1 && at > 0 && compounds[at].combinator.is_a?(Cross)
+
+      compound = compounds[at - 1]
+      part = compound.pseudo_node || return nil
+      referrer = node.crossed_from(part.name).find { |found| compound.matches?(found) } || return nil
+      listed = crossed_list(part, referrer, node)
+      position = positions(part).find { |found| !found.matches?(node, listed) }
+      position.try(&.placed(Selectors::Miss.new.text("expected ").value(target).text(" to point at it"), node, listed))
     end
 
     private def miss(target : String, combinator : Descendant) : Selectors::Miss
@@ -26,6 +63,10 @@ module Ctt::Syntax
 
     private def miss(target : String, combinator : Child) : Selectors::Miss
       Selectors::Miss.new.text("expected its parent to match ").value(target).text(" but it doesn't")
+    end
+
+    private def miss(target : String, combinator : Sibling) : Selectors::Miss
+      Selectors::Miss.new.text("expected an earlier sibling to match ").value(target).text(" but none does")
     end
 
     private def miss(target : String, combinator : Cross) : Selectors::Miss
@@ -49,7 +90,7 @@ module Ctt::Syntax
 
     private def unmatched_root(
       node : Trees::Node,
-      combinator : Descendant | Cross,
+      combinator : Descendant | Cross | Sibling,
       from : Trees::Node?,
     ) : Int32?
       first = compounds.first
@@ -102,13 +143,49 @@ module Ctt::Syntax
       unmatched = index
       part = compound.pseudo_node || return unmatched
       node.crossed_from(part.name).each do |referrer|
-        next unless compound.matches?(referrer)
+        next unless compound.matches?(referrer) && placed?(part, referrer, node)
 
         unmatched = unmatched(index - 1, referrer, from)
         return nil unless unmatched
       end
 
       unmatched
+    end
+
+    private def unmatched_before(
+      index : Int32,
+      node : Trees::Node,
+      combinator : Sibling,
+      from : Trees::Node?,
+    ) : Int32?
+      compound = compounds[index - 1]
+      unmatched = index
+      node.siblings.each do |sibling|
+        break if sibling.same?(node)
+        next unless compound.matches?(sibling)
+
+        unmatched = unmatched(index - 1, sibling, from)
+        return nil unless unmatched
+      end
+
+      unmatched
+    end
+
+    private def placed?(part : PseudoNode, referrer : Trees::Node, node : Trees::Node) : Bool
+      positions = positions(part)
+      return true if positions.empty?
+
+      listed = crossed_list(part, referrer, node)
+      positions.all?(&.matches?(node, listed))
+    end
+
+    private def positions(part : PseudoNode) : Array(Selectors::PositionSelector)
+      part.simple_selectors.compact_map(&.as?(Selectors::PositionSelector))
+    end
+
+    private def crossed_list(part : PseudoNode, referrer : Trees::Node, node : Trees::Node) : Array(Trees::Node)
+      listed = referrer.referenced(part.name)
+      listed.empty? ? node.siblings : listed
     end
 
     private def holds?(compound : Compound, node : Trees::Node) : Bool

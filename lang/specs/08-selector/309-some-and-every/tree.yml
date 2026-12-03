@@ -1,0 +1,59 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Execute
+      aliases: [Go, Run]
+      children:
+      - id: Run
+        underCommand: true
+        namedRequired: true
+        underAllRequired: true
+      - id: Stop
+        underCommand: true
+        underAllRequired: true
+      commanded: true
+      aliased: true
+      aliasOfChild: true
+      childNamed: true
+      allRequired: true
+      hasRequiredChild: true
+      hasOtherChild: true
+      pickedCommand: true
+      pickedAllRequired: true
+    - id: Process
+      aliases: []
+      children: []
+      commanded: true
+      onlySelfAliased: true
+      childrenAliased: true
+      nested: true
+    - id: MyProcess
+      public: true
+      children: []
+      publicCommand: true
+      pickedCommand: true
+      onlySelfAliased: true
+      childrenAliased: true
+      nested: true
+    - id: Other
+      aliases: [Other]
+      children: []
+      selfAliased: true
+      aliased: true
+      onlySelfAliased: true
+      childrenAliased: true
+      nested: true
+  target:
+    built:
+    - commanded: true
+      allRequired: true
+      commandedBy: [{}, {}, {}, {}]
+      allRequiredBy: [{}, {}, {}, {}]
+    - commanded: true
+      onlySelfAliased: true
+      commandedBy: [{}, {}, {}, {}]
+    - onlySelfAliased: true
+    - selfAliased: true
+      onlySelfAliased: true
+      selfAliasedBy: [{}, {}, {}, {}]

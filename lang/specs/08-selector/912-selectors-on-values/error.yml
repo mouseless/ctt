@@ -90,18 +90,71 @@ expected:
   line: 63
   severity: warning
   message: "'rank' is a number on child, so '=' never matches a string"
-- code: extension-selector
+- code: type-mismatch
+  line: 64
+  message: "'number' is a number, so '=' never matches a string"
+- code: type-mismatch
+  line: 65
+  message: "'text' is a string, so '<' never matches it"
+- code: type-mismatch
+  line: 66
+  message: "'number' is a number, so '>=' never matches a string"
+- code: type-mismatch
+  line: 67
+  message: "'text' is a string, so '=' never matches a list"
+- code: type-mismatch
+  line: 68
+  message: "'number' is a number, so '=' never matches a string"
+- code: type-mismatch
+  line: 69
+  message: "'text' is a string, so '^=' always matches empty"
+- code: type-mismatch
+  line: 70
+  message: "'number' is a number, so '<' never matches none"
+- code: type-mismatch
   line: 71
+  message: "'boolean' is a boolean, so '=' never matches empty"
+- code: type-mismatch
+  line: 72
+  message: "'#(...)' takes a string, not a list"
+- code: selector-on-value
+  line: 73
+  message: "'texts' is a list of strings, not nodes; selectors after it test nothing"
+- code: extension-selector
+  line: 81
   severity: warning
   message: "'text' is a string on parent; '[text]' tests its value"
 - code: selector-on-value
-  line: 72
+  line: 82
   severity: warning
   message: "'marked' is a mark on parent, not a node; selectors after it test nothing"
 - code: type-mismatch
-  line: 73
+  line: 83
   severity: warning
   message: "'number' is a number on parent, so '=' never matches a string"
 - code: type-mismatch
-  line: 74
+  line: 84
   message: "'number' is a number, so '=' never matches a string"
+- code: type-mismatch
+  line: 85
+  severity: warning
+  message: "'number' is a number on parent, so '=' never matches a string"
+- code: type-mismatch
+  line: 86
+  message: "'rank' is a number, so '=' never matches a string"
+- code: type-mismatch
+  line: 87
+  severity: warning
+  message: "'text' is a string on parent, so '<' never matches it"
+- code: type-mismatch
+  line: 88
+  severity: warning
+  message: "'text' is a string on parent, so '=' never matches a list"
+- code: type-mismatch
+  line: 89
+  severity: warning
+  message: "'text' is a string on parent, so '$=' always matches empty"
+- code: selector-on-value
+  line: 90
+  severity: warning
+  message: "'texts' is a list of strings on parent, not nodes; selectors after it test nothing"

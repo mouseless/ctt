@@ -13,7 +13,6 @@
   parent { name: plural("order"); }
   parent { name: title("orders"); }
   parent { aliases: concat("a", "b"); }
-  parent { name: item(); }
   parent { aliases: move(#a, first); }
   parent { name: without-words("a b", "b"); }
   parent { aliases: distinct("a"); }

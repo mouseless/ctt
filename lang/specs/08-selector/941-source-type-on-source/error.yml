@@ -15,5 +15,11 @@ expected:
   line: 20
   message: "'->' reads the source only; it can't select a target node"
 - code: source-only-selector
-  line: 24
+  line: 21
+  message: "'~' reads the source only; it can't select a target node"
+- code: source-only-selector
+  line: 25
   message: "'->' reads the source only; it can't select a target node"
+- code: source-only-selector
+  line: 26
+  message: "'~' reads the source only; it can't select a target node"

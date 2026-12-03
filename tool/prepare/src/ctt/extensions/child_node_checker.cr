@@ -14,7 +14,7 @@ module Ctt::Extensions
     private def held_attribute : Attributes::Attribute?
       schema = selectors.schema
       selectors.given_on(rule) do |node_type|
-        attribute = node_type.attribute_named(declaration.property) || next
+        attribute = node_type.attribute_named(syntax.property) || next
         next unless attribute.attribute_type.node_type?
 
         attribute if schema.node_type(attribute)
@@ -43,19 +43,19 @@ module Ctt::Extensions
       if value.kind.call?
         function = value.checked_list || Functions.unbuilt(value)
         if function.is_a?(Functions::Remove) && checking.read_tree && Functions::Remove.finds?(value)
-          raise FillOutsideMapError.new(value.position, declaration.property, value.text, removes: true)
+          raise FillOutsideMapError.new(value.position, syntax.property, value.text, removes: true)
         end
 
-        return function.check(declaration, value, held_attribute.not_nil!, checking)
+        return function.check(syntax, value, held_attribute.not_nil!, checking)
       end
 
       values.each { |each| check_key(each, child) }
-      return if declaration.values.all? { |each| entry?(each, child) }
+      return if syntax.values.all? { |each| entry?(each, child) }
       return if value.checked_auto? || value.kind.null? || value.kind.empty?
 
       raise Attributes::TypeMismatchError.new(
         value.position,
-        declaration.property,
+        syntax.property,
         [child.keyword],
         value.describe,
       )
@@ -73,13 +73,13 @@ module Ctt::Extensions
 
         raise Attributes::TypeMismatchError.new(
           type.position,
-          declaration.property,
+          syntax.property,
           [child.keyword],
           type.text.naming.article,
         )
       end
 
-      key = ChildNodeStep.key_of(value) || return
+      key = ChildNodeDeclaration.key_of(value) || return
       return if child.id_attribute_key
 
       raise Trees::GeneratedIdError.new(key.position, child.keyword, key.kind.call? ? key.to_s : key.text)
@@ -102,7 +102,7 @@ module Ctt::Extensions
       given : Functions::Given?,
     ) : Nil
       if given.nil? || given.reaches_nodes?
-        raise FillOutsideMapError.new(call.position, declaration.property, call.text)
+        raise FillOutsideMapError.new(call.position, syntax.property, call.text)
       end
       raise Diagnostics::NotSupportedError.new(call.position, SEVERAL_KEYS) if given.shape.list?
     end

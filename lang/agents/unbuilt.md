@@ -34,8 +34,8 @@ today. A task needing an unbuilt part still writes it, commented out under a
   `sentence()`, `uppercase()`, `lowercase()`, `plural()`, `singular()`,
   `words()`, `split()`, `without-words()`, `replace()`, `replace-all()`,
   `concat()`, `join()`.
-- Lists: `nth()`, `distinct()`, `insert()`, `without()`, `sort()`, `item()`,
-  `move()`.
+- Lists: `nth()`, `distinct()`, `insert()`, `without()`, `sort()` and its
+  key's `item()`, `move()`.
 - A key call giving several texts, an entry each:
   `tags: split("new.sale", ".");`.
 

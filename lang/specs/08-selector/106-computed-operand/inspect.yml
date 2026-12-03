@@ -1,0 +1,28 @@
+- command: cttt inspect source 'parent::self-labelled' --misses
+  expected:
+  - nodes:
+    - node: Same
+      names:
+      - name: self-labelled
+        rules: 1
+    - node: Kept
+      names:
+      - name: self-labelled
+        history:
+        - action: add
+          result: missed
+          expected: 'expected [label="Kept"] but label is "Kid"'
+    - node: Deep
+      names:
+      - name: self-labelled
+        history:
+        - action: add
+          result: missed
+          expected: 'expected [label="Deep"] but label is "Inner"'
+    - node: Bare
+      names:
+      - name: self-labelled
+        history:
+        - action: add
+          result: missed
+          expected: 'expected [label="Bare"] but label is missing'

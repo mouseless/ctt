@@ -1,0 +1,13 @@
+expected:
+- code: self-comparing-operand
+  line: 33
+  message: "'[id=attr(id)]' compares 'id' with itself"
+- code: self-comparing-operand
+  line: 34
+  message: "'[id$=attr(id)]' compares 'id' with itself"
+- code: self-comparing-operand
+  line: 41
+  message: "'[id=attr(id)]' compares 'id' with itself"
+- code: self-comparing-operand
+  line: 45
+  message: "'[id=attr(id)]' compares 'id' with itself"

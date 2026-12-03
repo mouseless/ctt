@@ -13,10 +13,12 @@ module Ctt::Parsing
       optional : Bool = false,
     ) : Array(Syntax::Rule)
       first = cursor.current
-      selectors = @parsers.selector_list.parse
+      selectors = @parsers.selector_list.parse.map(&.scoped)
       if parent
         recovery.keeping { check_ampersand_types(selectors, parent.selectors) }
         selectors = parent.selectors.flat_map { |outer| selectors.map(&.nested_in(outer)) }
+      else
+        selectors = selectors.map(&.at_top)
       end
 
       order, default, marker = read_suffix

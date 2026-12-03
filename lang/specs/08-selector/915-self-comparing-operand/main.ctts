@@ -1,0 +1,46 @@
+/* CASE: An operand reading its own attribute warns. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    flag: boolean?;
+    children: child*;
+  }
+
+  child {
+    id: string;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    inners: inner*;
+    flag: boolean?;
+  }
+
+  inner;
+}
+
+@source tree {
+  "parents": [{ "id": "Kept", "children": [{ "id": "Kept" }, { "id": "Other" }] }]
+}
+
+@source {
+  parent[id=attr(id)] { flag: true; }                             /* warns: always */
+  parent:has(> child[id$=attr(id)]) { flag: true; }               /* warns: in :has() too */
+  parent:has(> child[id=current(attr(id))]) { flag: true; }       /* the parent's ID: no warning */
+  parent[id=attr(id of first(select(> child)))] { flag: true; }   /* another node: no warning */
+}
+
+@map {
+  :root { built: select(parent); }
+  outer { inners: select(> child[id=attr(id)]); }   /* warns: in select(), each child */
+}
+
+@target {
+  outer[id=attr(id)] { flag: true; }   /* warns: on the outer's source */
+}

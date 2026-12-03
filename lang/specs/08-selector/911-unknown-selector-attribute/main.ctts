@@ -44,6 +44,9 @@
   :root[parnts] { parents: auto; }         /* nor does the root */
   parent[api-url] { ranked: auto; }        /* apiUrl or apiURL */
   parent::sub-item > * { rank: 1; }        /* a step: subItem or subITEM */
+  parent:is([rnak]) { ranked: auto; }      /* inside :is(), on the parent */
+  parent:has(> child[rnak]) { ranked: auto; }   /* :has() names its own type */
+  parent:nth-child(1 of [rnak]) { ranked: auto; }   /* in of S, on the parent too */
 }
 
 @map {
@@ -54,4 +57,6 @@
 @target {
   outer[rnak] { ranked: true; }        /* no source node type has rnak */
   outer::sub-itm > * { rank: 1; }      /* a step: outer has no sub-itm */
+  outer:not([rnak]) { ranked: true; }  /* inside :not() too */
+  outer:nth-child(1 of [rnak]) { ranked: true; }   /* in of S, on the source too */
 }

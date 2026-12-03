@@ -81,7 +81,7 @@
     value: any;
   }
 
-  data-table {                                      /* baked's, extended */
+  data-table {                                      /* a package's, extended */
     type-override: string?;
     striped: boolean?;
   }

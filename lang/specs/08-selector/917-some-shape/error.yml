@@ -1,0 +1,10 @@
+expected:
+- code: syntax-error
+  line: 10
+  message: "':some()' tests the node itself; a type or a path goes through ':is()'"
+- code: syntax-error
+  line: 11
+  message: "':every()' tests the node itself; a type or a path goes through ':is()'"
+- code: syntax-error
+  line: 12
+  message: "expected a selector after the list, found ')'"

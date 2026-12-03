@@ -1,0 +1,22 @@
+- command: cttt inspect source 'child::either' --misses
+  expected:
+  - nodes:
+    - node: Flagged/Listed
+      names:
+      - name: either
+        rules: 1
+    - node: Flagged/Other
+      names:
+      - name: either
+        history:
+        - action: add
+          result: missed
+          expected: 'expected :is(parent#plain > #other, #listed) but none of its selectors matches'
+    - node: Plain/Listed
+      names:
+      - name: either
+        rules: 1
+    - node: Plain/Other
+      names:
+      - name: either
+        rules: 1

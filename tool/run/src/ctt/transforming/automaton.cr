@@ -74,7 +74,7 @@ module Ctt::Transforming
 
     private def add(selectors : Array(Syntax::Selector)) : Array(Int32)
       selectors.map do |selector|
-        @selectors << selector
+        @selectors << selector.structural
 
         @selectors.size - 1
       end

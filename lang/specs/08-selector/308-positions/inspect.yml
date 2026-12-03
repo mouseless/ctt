@@ -1,0 +1,51 @@
+- command: cttt inspect source 'child::second' --misses
+  expected:
+  - nodes:
+    - node: A/One
+      names:
+      - name: second
+        history:
+        - action: add
+          result: missed
+          expected: 'expected :nth-child(2) but it is 1 of 4'
+    - node: A/Two
+      names:
+      - name: second
+        rules: 1
+- command: cttt inspect source 'child::first-kept' --misses
+  expected:
+  - nodes:
+    - node: A/One
+      names:
+      - name: first-kept
+        history:
+        - action: add
+          result: missed
+          expected: 'expected :nth-child(1 of [kept]) but it doesn''t match [kept]'
+    - node: A/Two
+      names:
+      - name: first-kept
+        rules: 1
+    - node: A/Three
+      names:
+      - name: first-kept
+        history:
+        - action: add
+          result: missed
+          expected: 'expected :nth-child(1 of [kept]) but it is 2 of 2 [kept]'
+- command: cttt inspect target 'inner::first' --misses
+  expected:
+  - nodes:
+    - attachment:
+        node: A/Two
+      names:
+      - name: first
+        rules: 1
+    - attachment:
+        node: A/Three
+      names:
+      - name: first
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected :first-child but it is 2 of 3'

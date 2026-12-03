@@ -30,10 +30,11 @@ module Ctt::Functions
 
         given = owner.attribute_value(name) || next
         if hash = given.as_h?
-          hash.each { |found, value| yield Trees::Attachment.new(owner, held.key, value, key: found) }
+          pairs = hash.to_a
+          kept(pairs.size).each { |at| yield Trees::Attachment.new(owner, held.key, pairs[at][1], key: pairs[at][0]) }
         elsif list = given.as_a?
-          list.each_with_index { |value, at| yield Trees::Attachment.new(owner, held.key, value, index: at) }
-        else
+          kept(list.size).each { |at| yield Trees::Attachment.new(owner, held.key, list[at], index: at) }
+        elsif kept(1).any?
           yield Trees::Attachment.new(owner, held.key, given)
         end
       end
@@ -70,8 +71,16 @@ module Ctt::Functions
       return nodes.concat(owner.related(name)) unless attribute && attribute.holds_values?
 
       given = owner.attribute_value(name) || return
+      held = given.as_a? || given.as_h?.try(&.values) || [given]
 
-      values.concat(given.as_a? || given.as_h?.try(&.values) || [given])
+      values.concat(kept(held.size).map { |at| held[at] })
+    end
+
+    private def kept(size : Int32) : Array(Int32)
+      part = @selector.compounds.last.pseudo_node
+      return (0...size).to_a unless part
+
+      Selectors::PositionSelector.kept(part.simple_selectors, size)
     end
 
     private def search(selector : Syntax::Selector, context : Context) : Array(Trees::Node)

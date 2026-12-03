@@ -22,12 +22,12 @@
 //   }
 // }
 @map !theme {
-  // waits for: components.ctts, :not(), the list functions, a key call
+  // waits for: components.ctts, :not(), the list functions, a key call, scope()
   // giving several texts
   // tabbed-page:type {
   //   tabs: select(> group[key="tab"]);
   //   &::tabs > tab {
-  //     contents: select(& > method.api-action([http-method="GET"]):not(.initializer)[tab-name=(attr(id))]);
+  //     contents: select(& > method.api-action([http-method="GET"]):not(.initializer)[tab-name=scope(attr(id))]);
   //   }
   // }
 }

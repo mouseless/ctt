@@ -18,8 +18,10 @@
 
 @map {
   inner::outer -> outer { inners: select(> child); }   /* -> reads the source only */
+  outer ~ outer { inners: select(> child); }           /* ~ too */
 }
 
 @target {
   inner::outer -> outer { flag: true; }   /* an outer for an inner below it: never */
+  outer ~ outer { flag: true; }           /* later outers may come later in the build */
 }

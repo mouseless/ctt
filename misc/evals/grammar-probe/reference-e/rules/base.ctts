@@ -4,23 +4,40 @@
   }
 }
 
+@config {
+  --entity-names: "Customer", "Order", "OrderLine";
+  --reviewed-methods: "Approve", "Cancel";
+}
+
 @source schema {
-  type { entity: entity?; }
+  type {
+    entity: entity?;
+    wide: mark?;
+  }
   entity {
     route: string;
     rank: number?;
   }
   method { dangerous: mark?; }
-  property { ui-description: mark?; }
+  property {
+    ui-description: mark?;
+    key: mark?;
+    secondary: mark?;
+  }
   parameter { ui-description: mark?; }
 }
 
 @source {
-  type#customer { entity: { route: "customers"; } }
-  type#order { entity: { route: "orders"; } }
-  type#order-line { entity: { route: "order-lines"; } }
+  type:some(var(--entity-names), #(item())) { entity: auto; }
+  type#customer > entity { route: "customers"; }
+  type#order > entity { route: "orders"; }
+  type#order-line > entity { route: "order-lines"; }
   type[name^="Order"] > entity { rank: 1; }
   /* rank is configured in main, so this builds in a later tier */
   type.entity([rank]) method#delete !derived { dangerous: auto; }
-  property[name$="Description"], parameter[method#approve], parameter[method#cancel] { ui-description: auto; }
+  property[name$="Description"] { ui-description: auto; }
+  method:some(var(--reviewed-methods), #(item())) > parameter { ui-description: auto; }
+  type.entity > property:first-child { key: auto; }
+  property.key ~ property { secondary: auto; }
+  type:has(::properties(:nth-child(3))) { wide: auto; }
 }

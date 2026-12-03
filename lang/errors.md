@@ -962,11 +962,15 @@ them.
 
 It points at the selector, an [`attr()`](function.md#attr)'s attribute, a
 [`var()`](function.md#var)'s name, or a custom attribute's value, and names the
-rule giving the value, a block's by its `{`. A [`select()`](function.md#select)
-never warns, on purpose.
+rule giving the value, a block's by its `{`.
+
+A selector inside `:is()` or `:not()` reads as one written outside it, as
+`parent:is(.a, .b)` is `parent.a, parent.b`. A [`select()`](function.md#select)
+never warns, on purpose, nor does `:has()`, which searches as it does.
 
 ```css
 @source {
+  method:is(class.entity *) { dangerous: auto; }
   class.entity method#delete { dangerous: auto; }
   class#order { entity: auto; }
   class#order { ui-route: { path: "orders"; } }
@@ -981,12 +985,13 @@ never warns, on purpose.
 ```
 
 ```text
-main.ctts:2:8: warning: reads '.entity', which main.ctts:3:3 marks later at the same order; give one of them an order to say which runs first [reads-later]
-main.ctts:5:17: warning: reads 'path', which main.ctts:4:27 edits after this build, in the configure phase; build it in a later tier [reads-later]
-main.ctts:6:23: warning: reads 'note', which main.ctts:7:3 edits later at the same order; give one of them an order to say which runs first [reads-later]
-main.ctts:8:24: warning: reads 'note', which main.ctts:7:3 edits after this custom attribute, in the configure phase; set it in a later tier [reads-later]
-main.ctts:9:24: warning: reads '--name', which main.ctts:10:3 sets later at the same order; give one of them an order to say which runs first [reads-later]
-main.ctts:11:29: warning: reads 'entity', which main.ctts:3:3 marks after this custom attribute, in the build phase; set it in a later tier [reads-later]
+main.ctts:2:18: warning: reads '.entity', which main.ctts:4:3 marks later at the same order; give one of them an order to say which runs first [reads-later]
+main.ctts:3:8: warning: reads '.entity', which main.ctts:4:3 marks later at the same order; give one of them an order to say which runs first [reads-later]
+main.ctts:6:17: warning: reads 'path', which main.ctts:5:27 edits after this build, in the configure phase; build it in a later tier [reads-later]
+main.ctts:7:23: warning: reads 'note', which main.ctts:8:3 edits later at the same order; give one of them an order to say which runs first [reads-later]
+main.ctts:9:24: warning: reads 'note', which main.ctts:8:3 edits after this custom attribute, in the configure phase; set it in a later tier [reads-later]
+main.ctts:10:24: warning: reads '--name', which main.ctts:11:3 sets later at the same order; give one of them an order to say which runs first [reads-later]
+main.ctts:12:29: warning: reads 'entity', which main.ctts:4:3 marks after this custom attribute, in the build phase; set it in a later tier [reads-later]
 ```
 
 Give the reading rule a later order to see the write, or an earlier one when
@@ -997,6 +1002,7 @@ configure, a later tier ([Layer](layer.md#run-flow)):
 @layer { tier { derived { index: after(main); } } }
 
 @source {
+  method:is(class.entity *) !+10 { dangerous: auto; }
   class.entity method#delete !+10 { dangerous: auto; }
   class#order { entity: auto; }
   class#order { ui-route: { path: "orders"; } }
@@ -1107,11 +1113,12 @@ Give the role another name:
 
 ## `selector-on-value`
 
-Subtype selectors after an attribute holding a value, not a node, in `.x(...)`
-or `[x ...]`: a mark, a primitive, a list or a hash of either, or `json`
-([Selector](selector.md#subtype-selectors)). In a compound selector naming no
-type, it's a warning, an error in a production build, on each node type where
-`x` holds a value, which the rule skips, as it skips one lacking `x`.
+Subtype selectors after an attribute holding a value, not a node, in `.x(...)`,
+`[x ...]` or a position's `of S` in `::x(...)`: a mark, a primitive, a list or
+a hash of either, or `json` ([Selector](selector.md#subtype-selectors)). In a
+compound selector naming no type, it's a warning, an error in a production
+build, on each node type where `x` holds a value, which the rule skips, as it
+skips one lacking `x`.
 
 ```css
 class.entity([id="x"]) { note: "entity"; }
@@ -1134,6 +1141,31 @@ class.entity { note: "entity"; }
 class[keywords~="x"] { note: "tagged"; }
 class[rank] { note: "ranked"; }
 property[ui-data[visible]] { note: "visible"; }
+```
+
+## `self-comparing-operand`
+
+A warning, as the selector matches always or never, when an operand reads the
+attribute it's compared with: a bare [`attr()`](function.md#attr) there reads
+the node being tested ([Selector](selector.md#subtype-selectors)), so
+`[name=attr(name)]` compares a name with itself.
+
+```css
+class:has(> method[name=attr(name)]) { note: "x"; }
+property[label^=attr(label)] { note: "x"; }
+```
+
+```text
+main.ctts:1:25: warning: '[name=attr(name)]' compares 'name' with itself [self-comparing-operand]
+main.ctts:2:17: warning: '[label^=attr(label)]' compares 'label' with itself [self-comparing-operand]
+```
+
+Read the rule's node with [`current()`](function.md#current), or another
+attribute:
+
+```css
+class:has(> method[name=current(attr(name))]) { note: "x"; }
+property[label^=attr(name)] { note: "x"; }
 ```
 
 ## `source-only-attribute`
@@ -1244,6 +1276,7 @@ leaves open is one.
   class::--page { content: "x"; }
   class { rank: 99999999999999999999; }
   class#order -> class { entity: auto; }
+  method:is(class::methods) { dangerous: auto; }
   class {
 }
 ```
@@ -1272,6 +1305,7 @@ main.ctts:20:11: error: an attribute name joins its words with one '-', not '--'
 main.ctts:21:10: error: expected an attribute's name after '::', found '--page' [syntax-error]
 main.ctts:22:17: error: number '99999999999999999999' is out of range [syntax-error]
 main.ctts:23:15: error: expected '::x' before '->', the attribute it crosses [syntax-error]
+main.ctts:24:18: error: ':is()' takes paths ending at the node [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -1300,6 +1334,7 @@ Write what the message expects where it points:
   class { --page: "x"; }
   class { rank: 1000; }
   class::base -> class { entity: auto; }
+  method:is(class::methods > *) { dangerous: auto; }
   class {}
 }
 ```
@@ -1394,14 +1429,15 @@ A value of a type its attribute doesn't take:
   `label: first(select(method));` on a property ref
 - a hash entry's key the schema shows isn't text, `texts: attr(rank) "y";`
 - `empty` given to a boolean, an enum, a union or a single ref, which have no
-  empty value
+  empty value, or compared with one
 - a hash entry, two texts side by side, given to an attribute that isn't a
   hash, or a lone value or a list given to a hash, a schema block's
   [default](attribute.md#values) too
 - a tree whose root isn't an object, as `:root`
 - an attribute selector's matcher that can't match its attribute's type, or
-  its operand's ([Selector](selector.md#subtype-selectors)); in a compound
-  selector naming no type, a warning on each node type where it can't
+  its operand's, `none` and `empty` taking `=` and `~=` alone
+  ([Selector](selector.md#subtype-selectors)); in a compound selector naming no
+  type, a warning on each node type where it can't
 - a list given to `#(...)` or a computed operand, which take one value, while
   [`:some()`](selector.md#some) tests a list's items
 
@@ -1430,7 +1466,9 @@ class[rank="3"] { note: "x"; }
 class[title<3] { note: "x"; }
 class[title~="x"] { note: "x"; }
 class#(attr(aliases)) { note: "x"; }
-class[title=(attr(aliases))] { note: "x"; }
+class[title=attr(aliases)] { note: "x"; }
+class[title^=empty] { note: "x"; }
+class[rank<none] { note: "x"; }
 ```
 
 ```text
@@ -1453,6 +1491,8 @@ main.ctts:19:12: error: 'title' is a string, so '<' never matches it [type-misma
 main.ctts:20:12: error: 'title' is a string, so '~=' never matches it [type-mismatch]
 main.ctts:21:8: error: '#(...)' takes a string, not a list [type-mismatch]
 main.ctts:22:14: error: 'title' is a string, so '=' never matches a list [type-mismatch]
+main.ctts:23:14: error: 'title' is a string, so '^=' always matches empty [type-mismatch]
+main.ctts:24:12: error: 'rank' is a number, so '<' never matches none [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)), join texts
@@ -1481,7 +1521,9 @@ class[rank=3] { note: "x"; }
 class[rank<3] { note: "x"; }
 class[aliases~="x"] { note: "x"; }
 class:some(attr(aliases), #(item())) { note: "x"; }
-class:some(attr(aliases), [title=(item())]) { note: "x"; }
+class:some(attr(aliases), [title=item()]) { note: "x"; }
+class[title=empty] { note: "x"; }
+class[rank=none] { note: "x"; }
 ```
 
 ## `unexpected-character`

@@ -42,17 +42,17 @@ module Ctt::Transforming
       @rank = -1
     end
 
-    def reach(step : Declarations::Step, rank : Int32) : Nil
+    def reach(declaration : Declarations::Declaration, rank : Int32) : Nil
       return unless recording?
 
       @rank = rank
-      at = step.rule.position
-      _, first_name = @first_ranks[at] ||= {rank, step.name_id}
-      @later_name_ranks[{at, step.name_id}] ||= rank unless step.name_id == first_name
+      at = declaration.rule.position
+      _, first_name = @first_ranks[at] ||= {rank, declaration.name_id}
+      @later_name_ranks[{at, declaration.name_id}] ||= rank unless declaration.name_id == first_name
     end
 
-    def snapshot(step : Declarations::Step) : Nil
-      @snapshots.try(&.take(step))
+    def snapshot(declaration : Declarations::Declaration, state : RunState) : Nil
+      @snapshots.try(&.take(declaration, state))
     end
 
     def start_attribute(node : Trees::Node, name : String) : Nil
@@ -63,7 +63,7 @@ module Ctt::Transforming
     end
 
     def record(
-      node : Trees::Node, step : Declarations::Step, action : Action,
+      node : Trees::Node, declaration : Declarations::Declaration, action : Action,
       value : String | JSON::Any | Nil = nil,
       unchanged : Bool = false,
       attached : Trees::Attachment? = nil,
@@ -73,8 +73,8 @@ module Ctt::Transforming
       return unless recording?
 
       shown = value.is_a?(JSON::Any) ? value.to_json : value
-      entry = HistoryLine.new(action, step.name, step.rule, step.order, step.paths(node), shown, unchanged: unchanged,
-        written: (written(step.declaration.value) unless attached), attached: attached, built: built, mapped: mapped)
+      entry = HistoryLine.new(action, declaration.name, declaration.rule, declaration.order, declaration.paths(node), shown, unchanged: unchanged,
+        written: (written(declaration.syntax.value) unless attached), attached: attached, built: built, mapped: mapped)
       log(node, entry)
     end
 

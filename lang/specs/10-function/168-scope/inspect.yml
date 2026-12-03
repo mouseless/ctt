@@ -1,0 +1,14 @@
+- command: cttt inspect source 'parent::named-by-top' --misses
+  expected:
+  - nodes:
+    - node: Order
+      names:
+      - name: named-by-top
+        history:
+        - action: add
+          result: missed
+          expected: 'expected ID to be #`Orders` but it is #`Order`'
+    - node: Orders
+      names:
+      - name: named-by-top
+        rules: 1

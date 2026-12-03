@@ -1,0 +1,68 @@
+/* CASE: `:scope` is the top node, in `select()` the rule's. */
+
+@source schema {
+  scoped: boolean?;
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    nested: parent*;
+    top-level: boolean?;
+    itself: ref(parent)?;
+    kids: ref(child)*;
+    holder: ref(parent)?;
+    above-top: boolean?;
+  }
+
+  child {
+    id: string;
+  }
+}
+
+@target schema {
+  scoped: boolean?;
+  built: outer*;
+
+  outer {
+    selves: self*;
+    inners: inner*;
+    top-level: boolean?;
+    holder-id: string?;
+  }
+
+  self {
+    source-id: string?;
+  }
+
+  inner;
+}
+
+@source tree {
+  "parents": [
+    { "id": "A", "children": [{ "id": "Kid" }], "nested": [{ "id": "B" }] }
+  ]
+}
+
+@source {
+  :scope { scoped: true; }                    /* the top node, as :root */
+  :scope > parent { top-level: true; }        /* A: B is nested */
+  parent { itself: first(select(:scope)); }   /* in select(), the rule's node */
+  parent { kids: select(:scope > child); }    /* its children, as > child */
+
+  parent { holder: first(select(:root > parent:has(:scope))); }   /* B's: A, holding the rule's node */
+  parent:has(:scope > parent) !optional { above-top: true; }      /* never: the top node, not the parent tested */
+}
+
+@map {
+  :scope { built: select(parent); }           /* an outer per parent, A's and B's */
+  outer { selves: select(:scope); }           /* its own source */
+  outer { inners: select(:scope > child); }   /* its source's children */
+}
+
+@target {
+  :scope { scoped: true; }                    /* the target's top node */
+  :scope > outer { top-level: true; }         /* both outers: B's sits in built too */
+  outer > self { source-id: attr(id); }       /* the outer's own source */
+  outer { holder-id: attr(id of first(select(:root > parent:has(:scope)))); }   /* B's: A */
+}

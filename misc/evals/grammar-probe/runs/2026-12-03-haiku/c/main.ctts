@@ -1,0 +1,32 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@require "../rules/base.ctts";
+
+@layer {
+  level { theme { index: before(base); } }
+}
+
+@target schema {
+  pages: page*;
+  page { title: title; }
+  title { actions: button*; }
+  button { label: string?; variant: string?; }
+}
+
+@map {
+  :root { pages: select(type); }
+  page > title { actions: select(:scope:has(> property) > method:has(> parameter)); }
+}
+
+@target {
+  button { label: attr(name); }
+  button !theme { variant: "primary"; }
+  button.dangerous !optional { variant: "danger"; }
+}
+
+@export target tree "pages.json";

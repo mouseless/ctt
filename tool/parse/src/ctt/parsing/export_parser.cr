@@ -59,13 +59,13 @@ module Ctt::Parsing
     private def read_out_path : Syntax::SettingValue
       path = read_path
       text = path.text
-      steps = text.split('/')
+      parts = text.split('/')
       recovery.keeping do
-        raise ExportPathOutsideError.new(path.position, text) if text.starts_with?('/') || steps.includes?("..")
-        raise ExportPathDotError.new(path.position, text, steps.first == ".") if steps.includes?(".")
+        raise ExportPathOutsideError.new(path.position, text) if text.starts_with?('/') || parts.includes?("..")
+        raise ExportPathDotError.new(path.position, text, parts.first == ".") if parts.includes?(".")
         raise ExportPathGlobError.new(path.position, text) if Sheets::SheetPath.glob?(text)
-        raise ExportPathFileError.new(path.position, text) if steps.last.empty?
-        raise ExportPathEmptyPartError.new(path.position, text) if steps.includes?("")
+        raise ExportPathFileError.new(path.position, text) if parts.last.empty?
+        raise ExportPathEmptyPartError.new(path.position, text) if parts.includes?("")
       end
 
       Syntax::SettingValue.new(text, path.position, literal: true)

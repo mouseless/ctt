@@ -1,0 +1,45 @@
+@source schema {
+  type { entity: entity?; wide: mark?; }
+  entity { route: string; rank: number?; }
+  property { key: mark?; secondary: mark?; ui-description: mark?; }
+  parameter { ui-description: mark?; }
+  method { dangerous: mark?; }
+}
+
+@layer {
+  tier {
+    ranked { index: after(main); }
+    flagged { index: after(ranked); }
+  }
+}
+
+@source {
+  /* an entity is every type named in --entity-names */
+  type:some(var(--entity-names), #(item())) { entity: auto; }
+  type#customer > entity { route: "customers"; }
+  type#order > entity { route: "orders"; }
+  type#order-line > entity { route: "order-lines"; }
+
+  /* every property named ...Description is shown as ui description */
+  property[name$="Description"] { ui-description: auto; }
+
+  /* reviewed methods have their parameters described in the ui */
+  method:some(var(--reviewed-methods), #(item())) > parameter { ui-description: auto; }
+
+  /* the first property of an entity is its key, the rest secondary */
+  type.entity > property:first-child { key: auto; }
+  type.entity > property:not(:first-child) { secondary: auto; }
+
+  /* three properties or more make a type wide */
+  type:has(> property:nth-child(3)) { wide: auto; }
+}
+
+@source !ranked {
+  /* orders rank first */
+  type.entity[name^="Order"] > entity { rank: 1; }
+}
+
+@source !flagged {
+  /* an entity with a rank can't have its delete undone */
+  type.entity([rank]) > method#delete { dangerous: auto; }
+}

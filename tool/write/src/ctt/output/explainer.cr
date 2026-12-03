@@ -128,8 +128,8 @@ module Ctt::Output
       return NameAnswer.new(name, has, nil, lines, true) unless misses
 
       rules = traced_rules.select do |traced|
-        traced.rule.tries_node_type?(node) && traced.rule.declarations.any? do |declaration|
-          declaration.property.naming.same?(attribute_key) && touches?(declaration, key)
+        traced.rule.tries_node_type?(node) && traced.rule.declarations.any? do |syntax|
+          syntax.property.naming.same?(attribute_key) && touches?(syntax, key)
         end
       end
 
@@ -142,17 +142,17 @@ module Ctt::Output
       places = rule.try(&.declarations.compact_map(&.place).select(&.entries)) || return true
       return true if places.empty?
 
-      rule.not_nil!.declarations.any? do |declaration|
-        place = declaration.place || next false
-        written = declaration.value.key
+      rule.not_nil!.declarations.any? do |syntax|
+        place = syntax.place || next false
+        written = syntax.value.key
         place.key.nil? || place.key.try(&.key?(key)) || written.try { |named| named.kind.call? || named.text == key }
       end
     end
 
-    private def touches?(declaration : Syntax::Declaration, key : String) : Bool
-      return true unless declaration.value.kind.entry?
+    private def touches?(syntax : Syntax::Declaration, key : String) : Bool
+      return true unless syntax.value.kind.entry?
 
-      declaration.values.any? { |value| value.args.first.kind.call? || value.args.first.text == key }
+      syntax.values.any? { |value| value.args.first.kind.call? || value.args.first.text == key }
     end
 
     private def keyed(traced : Transforming::HistoryLine, key : String) : Transforming::HistoryLine?
@@ -379,9 +379,16 @@ module Ctt::Output
       miss.text(", not ").value(node.node_type.keyword)
     end
 
+    @config : Hash(String, JSON::Any)? = nil
+
+    private def config : Hash(String, JSON::Any)
+      @config ||= @custom_attributes.transform_values { |setting| Syntax::Value.json(setting.values) }
+    end
+
     private def misses(traced : Transforming::HistoryRule, node : Trees::Node, name : String) : Array(Line)
-      found = @judged.misses(traced.rule, node) || traced.rule.misses(node)
       rank = @history.rank(traced.rule, name)
+      found = @judged.misses(traced.rule, node) ||
+              traced.rule.misses(node, Functions::Context.judging(node, config, (rank if rank >= 0)))
 
       found.map { |index, failure| MissLine.new(traced.rule, traced.order, [index], failure, rank).as(Line) }
     end

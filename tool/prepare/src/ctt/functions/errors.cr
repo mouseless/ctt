@@ -24,6 +24,9 @@ module Ctt::Functions
     end
   end
 
+  sheet_error ItemOutsideError < CallFailedError,
+    message: "'item()' reads the item of a sort() key, :some() or :every(), and there's none here"
+
   sheet_error KeyOfError < CallFailedError, given : String,
     message: "'key()' takes a hash entry or a node, not #{given}"
 

@@ -1,0 +1,55 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: A
+      children:
+      - id: One
+        first: true
+      - id: Two
+        kept: true
+        parts:
+        - id: P
+        - id: Q
+      - id: Three
+        kept: true
+        lastKept: true
+        pickedFirst: true
+        pickedLastKept: true
+      - id: Four
+      tags: [a, b, c]
+      firstTags: [a]
+      lastTags: [c]
+      box:
+        only: true
+      picks: [A/Three, A/One]
+      manyTags: true
+      manyChildren: true
+    - id: B
+      children:
+      - id: Solo
+        first: true
+        only: true
+      tags: [x]
+      firstTags: [x]
+      lastTags: [x]
+      fewTags: true
+  target:
+    built:
+    - inners:
+      - parts:
+        - {}
+        - second: true
+      - last: true
+        second: true
+      heads: [{}]
+      picked: [{}]
+      manyTags: true
+      manyChildren: true
+      lastId: Four
+      firstTags: [a]
+    - inners: []
+      heads: [{}]
+      picked: []
+      lastId: Solo
+      firstTags: [x]

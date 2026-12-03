@@ -1,0 +1,13 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Kept
+      flag: true
+      children:
+      - id: Kept
+      - id: Other
+  target:
+    built:
+    - inners: [{}, {}]
+      flag: true

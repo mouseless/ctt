@@ -1,0 +1,21 @@
+- command: cttt inspect source 'parent::own' --misses
+  expected:
+  - nodes:
+    - node: Own
+      names:
+      - name: own
+        rules: 1
+    - node: Deep
+      names:
+      - name: own
+        history:
+        - action: add
+          result: missed
+          expected: 'expected :has(> child#hit) but nothing under it matches'
+    - node: None
+      names:
+      - name: own
+        history:
+        - action: add
+          result: missed
+          expected: 'expected :has(> child#hit) but nothing under it matches'

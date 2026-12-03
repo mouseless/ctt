@@ -61,6 +61,16 @@
   parent[marks~=1] { flag: true; }                 /* a list of string marks */
   parent.child([rank="1"]) { flag: true; }         /* nested */
   [rank="1"] { flag: true; }                       /* naming no type: a warning on child */
+  parent:not([number="3"]) { flag: true; }         /* inside :not(), on the parent */
+  parent[text<3] { flag: true; }                   /* < compares numbers */
+  parent[number>="3"] { flag: true; }              /* a number, never a string, by >= too */
+  parent[text=attr(texts)] { flag: true; }         /* a computed list, never one string */
+  parent[number=attr(text)] { flag: true; }        /* a computed string, never a number */
+  parent[text^=empty] { flag: true; }              /* empty starts every text */
+  parent[number<none] { flag: true; }              /* none is never less */
+  parent[boolean=empty] { flag: true; }            /* a boolean has no empty value */
+  parent#(attr(texts)) { flag: true; }             /* a computed list, never one ID */
+  parent:has(::texts(:nth-child(1 of [flag]))) { flag: true; }   /* of S on strings: it tests nothing */
 }
 
 @map {
@@ -72,4 +82,10 @@
   outer.marked([id="x"]) { flag: true; }             /* selectors after a mark: warns too */
   outer[number="3"] { flag: true; }                  /* a number, never a string: warns too */
   outer:source-type(parent)[number="3"] { flag: true; }   /* naming the source type: an error */
+  outer:is([number="3"]) { flag: true; }             /* inside :is(): warns per source type */
+  outer:has(> child[rank="1"]) { flag: true; }       /* :has() names its type: an error */
+  outer[text<3] { flag: true; }                      /* < on a string: warns per source type */
+  outer[text=attr(texts)] { flag: true; }            /* a computed list: warns too */
+  outer[text$=empty] { flag: true; }                 /* empty ends every text: warns too */
+  outer:has(::texts(:nth-child(1 of [flag]))) { flag: true; }   /* of S on strings: warns per source type */
 }

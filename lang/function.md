@@ -31,7 +31,7 @@ Calls are prefix and nest:
 title(attr(id of first(select(property#name))))
 │     │       │  │     └ source nodes, by selector
 │     │       │  └ one of them, none when nothing matches
-│     │       └ the node to read, :scope when left out
+│     │       └ the node to read, the rule's node when left out
 │     └ an attribute of a node
 └ a function of the result
 ```
@@ -81,7 +81,8 @@ attr ── ( ── NAME ──┬───────────────
 ```
 
 `attr()` reads a node's attribute, or the fallback when it has none. `of` names
-the node, `:scope` when left out:
+the node, the rule's node when left out, or in a selector the node being
+[tested](selector.md#subtype-selectors):
 
 ```css
 attr(id)                  /* the node's ID */
@@ -161,6 +162,30 @@ block, it's the file being [placed](import.md#placing-files).
 @target { :root::names { content: kebab(content()); } }  /* "Sale Order" -> "sale-order" */
 ```
 
+### `current()`
+
+```text
+<current> =
+current ── ( ──┬─────────────┬── ) ──▶
+               ╰── <value> ──╯
+```
+
+`current()` gives the rule's node, on a target its source, and `current(value)`
+reads its value there, a custom attribute included. In a selector, where a bare
+`attr()` or `var()` reads the node being
+[tested](selector.md#subtype-selectors), it reads the node the rule applies to:
+
+```css
+class:has(> method#(attr(name of current())))   /* a method named as the class */
+class:has(> method#(current(attr(name))))       /* the same */
+```
+
+Any other node is reached from either, as its [parent](tree.md#parent) is:
+
+```css
+type:has(> method#(attr(name of attr(type)))) > property   /* the method's type */
+```
+
 ### `key()`
 
 ```text
@@ -194,9 +219,9 @@ move ── ( ── <id> ── , ──┬── first ───────�
   ╰── # ── NAME ───╯
 ```
 
-`move()` moves an item of the list or hash rules fill to a position, the others
-keeping their order, as baked's `Move` does; one lacking the item stays as it
-is. It runs in its attribute's phase, and a target rule never takes it.
+`move()` moves an item of the list or hash rules fill to a position. The
+others keep their order. A list or hash lacking the item stays as it is. It
+runs in its attribute's phase, and a target rule never takes it.
 
 A string names an item by its value, a hash's entry by its key, or a node by its
 ID, exactly; `#` names a node as a selector's `#` does, so `#get-drafts` finds
@@ -264,6 +289,29 @@ Only strings, numbers, names, `select()` and `var()` go in it; `auto`, `none`,
 }
 ```
 
+### `scope()`
+
+```text
+<scope> =
+scope ── ( ──┬─────────────┬── ) ──▶
+             ╰── <value> ──╯
+```
+
+`scope()` gives the node at [`:scope`](selector.md#scope), and `scope(value)`
+reads its value there, where a bare
+`attr()` or `var()` would read the node being
+[tested](selector.md#subtype-selectors). Only `select()` narrows it: there,
+it's the rule's node, on a target its source, inside a `:has()` too; anywhere
+else, in a rule's selector or its block, it's the top node:
+
+```css
+type.locatable {
+  --plural-name: plural(attr(name));
+  query-type: first(select(::namespace > type#(scope(var(--plural-name)))));   /* Orders, for Order */
+  queried-by: first(select(::namespace > type#(plural(attr(name of scope())))));  /* the same */
+}
+```
+
 ### `select()`
 
 ```text
@@ -301,6 +349,7 @@ node, a ref or the [parent](tree.md#parent), gives those nodes:
 @source {
   class { codes: select(> method::code); }      /* each method's code; none for one without */
   class { codes: select(> method::aliases); }   /* every method's aliases, one flat list */
+  class { codes: select(> method::aliases(:first-child)); }   /* each method's first alias */
   class { title: select(> #page-title); }       /* its page-title entry's value */
   class { labels: select(::texts > *); }        /* texts' entries, keys kept */
   class { keys: select(::properties); }         /* its properties, as nodes */
@@ -371,7 +420,7 @@ error](errors.md#value-in-map).
 
 ```css
 @config {
-  --base-namespace: "Baked.Playground";
+  --base-namespace: "Shop.Api";
   --initializer-names: "With" !default;  /* unless a sheet set it already */
 }
 ```
@@ -602,10 +651,9 @@ insert ── ( ── <value> ── , ── <position> ── , ── <value
 | ------------ | ----------------- |
 | `<position>` | [Layer](layer.md) |
 
-`insert(list, position, item)` gives the list with the item at the position, as
-an entry's [index](layer.md) places it, and as baked's `GetRoute()` places a
-route's part: `first`, `last`, `before()` or `after()` an item, or a number
-counting from 1, as `nth()` does:
+`insert(list, position, item)` gives the list with the item at the position. The
+position is the one an entry's [index](layer.md) takes: `first`, `last`,
+`before()` or `after()` an item, or a number counting from 1, as `nth()` does:
 
 ```css
 insert(split("a/c", "/"), 2, "b")            /* "a", "b", "c" */
@@ -621,12 +669,16 @@ insert(split("a", "/"), after("z"), "b")     /* an item the list lacks: last */
 item ── ( ── ) ──▶
 ```
 
-<!-- TODO simplify this english  -->
-`item()` gives the item a [`sort()`](#sort) key is reading, or the one
-[`:some()` and `:every()`](selector.md#pseudo-extensions) test the node for, a
-node or a value. Everything else in the key or the selectors reads as anywhere,
-a bare `attr(x)` still the rule's `content()`, and `item()` anywhere else
-[fails](errors.md#call-failed) as the rules compile:
+`item()` gives the current item of a list. The item is a node or a value.
+
+- In a [`sort()`](#sort) key, it's the item the key reads.
+- In [`:some()` and `:every()`](selector.md#pseudo-extensions), it's the item
+  they test. When they nest, it's the innermost one's item.
+
+Other reads don't change. In a key, a bare `attr(x)` reads the rule's
+`content()`. In the selectors, it reads the node being tested.
+
+Anywhere else, `item()` [fails](errors.md#call-failed) when the rules compile:
 
 ```css
 sort(split("b.a", "."), item())                                       /* "a", "b" */

@@ -1,0 +1,49 @@
+- command: cttt inspect source 'child::first' --misses
+  expected:
+  - nodes:
+    - node: A/One
+      names:
+      - name: first
+        rules: 1
+    - node: A/Two
+      names:
+      - name: first
+        history:
+        - action: add
+          result: missed
+          expected: 'expected parent::children(:first-child) to hold it but it is 2 of 4'
+- command: cttt inspect source 'parent::many-tags' --misses
+  expected:
+  - nodes:
+    - node: A
+      names:
+      - name: many-tags
+        rules: 1
+    - node: B
+      names:
+      - name: many-tags
+        history:
+        - action: add
+          result: missed
+          expected: 'expected :has(::tags(:nth-child(3))) but tags holds 1 value'
+- command: cttt inspect source 'child::picked-first' --misses
+  expected:
+  - nodes:
+    - node: A/One
+      names:
+      - name: picked-first
+        history:
+        - action: add
+          result: missed
+          expected: 'expected parent::picks(:first-child) to point at it but it is 2 of 2'
+    - node: A/Two
+      names:
+      - name: picked-first
+        history:
+        - action: add
+          result: missed
+          expected: 'expected parent::picks(:first-child) to point at it but it doesn''t'
+    - node: A/Three
+      names:
+      - name: picked-first
+        rules: 1

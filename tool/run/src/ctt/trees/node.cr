@@ -243,6 +243,14 @@ module Ctt::Trees
       "#{node_type.keyword} #{shown_ref_id}"
     end
 
+    def siblings : Array(Node)
+      owner = self.owner || return [self]
+      name = attribute || return [self]
+      return [self] unless item
+
+      owner.items(name).reject(&.removed?)
+    end
+
     def descendants : Array(Node)
       nodes = [] of Node
       each_descendant { |node| nodes << node }

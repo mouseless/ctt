@@ -23,21 +23,18 @@ module Ctt::Parsing
       end
 
       matcher = read_attr_matcher(close)
-      operand = parse_operand(matcher)
+      computed = cursor.current.kind.name? && cursor.attached?(TokenKind::LeftParen, 1)
+      operand = computed ? @parsers.value.parse : parse_operand(matcher)
       cursor.expect(close)
 
-      Selectors::AttributeSelector.new(attribute_key.text, open.position, matcher, operand)
+      Selectors::AttributeSelector.new(attribute_key.text, open.position, matcher, operand, computed)
     end
 
     private def read_attr_matcher(close : TokenKind) : Selectors::AttributeMatcher
       token = cursor.current
-      if Selectors::AttributeSelector::RANGES.includes?(token.text)
-        raise Diagnostics::NotSupportedError.new(token.position, token.text)
-      end
-
       matcher = Selectors::AttributeMatcher.from_text?(token.text)
       unless matcher
-        expected = "'=', '^=', '$=', '*=', '~=' or '#{Punctuation::TEXTS[close]}'"
+        expected = "'#{Punctuation::TEXTS[close]}' or a matcher such as '#{Selectors::AttributeMatcher::Equal.text}'"
 
         raise ExpectedError.new(token.position, expected, cursor.describe(token))
       end
@@ -49,8 +46,6 @@ module Ctt::Parsing
 
     private def parse_operand(matcher : Selectors::AttributeMatcher) : Syntax::Value
       operand = @parsers.token.number_in_range(cursor.current)
-      raise Diagnostics::NotSupportedError.new(operand.position, "(…)") if operand.kind.left_paren?
-
       kind = case operand.kind
              when .text?   then Syntax::ValueKind::Text
              when .number? then Syntax::ValueKind::Number

@@ -140,15 +140,14 @@ The same idea as a whole sheet, a page per entity in the target:
   /* ids stay out of tables */
   property#id { hidden: auto; }
 
-  // waits for: :has()
-  // /* types with an id are entities */
-  // type:has(> property#id) { entity: auto; }
+  /* types with an id are entities */
+  type:has(> property#id) { entity: auto; }
 
   /* deleting an entity can't be undone */
   type.entity method#delete { dangerous: auto; }
 }
 
-// waits for: a node type given to a `node`, :not()
+// waits for: a node type given to a `node`
 // @map {
 //   /* a page per entity */
 //   :root { pages: select(type.entity); }
@@ -174,20 +173,20 @@ The same idea as a whole sheet, a page per entity in the target:
 @export target tree "pages.json";
 ```
 
-Today it hides `Id` alone, as `.entity` waits for `:has()`, so no `Delete` is
-dangerous yet:
+Today it hides `Id`, makes Order an entity and its `Delete` dangerous:
 
 ```json
 {
   "types": [
     {
       "id": "Order",
+      "entity": true,
       "properties": [
         { "id": "Id", "hidden": true },
         { "id": "Total" }
       ],
       "methods": [
-        { "id": "Delete" },
+        { "id": "Delete", "dangerous": true },
         { "id": "Cancel" }
       ]
     },
@@ -372,9 +371,9 @@ locale is built, so nothing is written.
 A page holds the key, `Order`, and the UI looks it up in its language's file at
 runtime, so a key with no translation shows as written.
 
-## Real baked features
+## Real app features
 
-Two existing baked features, rewritten as sheets. Both assume a base sheet that
+Two features of an existing app, rewritten as sheets. Both assume a base sheet that
 gives every node its default component and fills the optional actions column
 where a table has actions:
 

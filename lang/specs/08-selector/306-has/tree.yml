@@ -1,0 +1,31 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Own
+      deep: true
+      own: true
+      children:
+      - id: Hit
+    - id: Deep
+      deep: true
+      stepped: true
+      twoSteps: true
+      nestedHas: true
+      several: true
+      children:
+      - id: Other
+        underDeep: true
+        nested:
+          id: Hit
+    - id: None
+      stepped: true
+      children:
+      - id: Other
+  target:
+    built:
+    - own: true
+      eitherBy: [{}, {}, {}]
+    - eitherBy: [{}, {}, {}]
+      picked: true
+    - picked: true

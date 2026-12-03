@@ -5,7 +5,7 @@ module Ctt::Selectors
     NAME = "root"
 
     def to_s(io : IO) : Nil
-      io << ':' if name == NAME
+      io << ':' if name.in?(NAME, ScopeSelector::NAME)
       io << name
     end
   end

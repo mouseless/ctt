@@ -208,7 +208,7 @@
   // waits for: components.ctts, :target-is(), #(...)
   // /* a locatable's actions on its own page take their params from the route */
   // page:type { --page-type: attr(name); }
-  // :target-is(simple-page, tabbed-page, form-page):type request:method[type#(var(--page-type))][type.locatable] {
+  // :target-is(simple-page, tabbed-page, form-page):type request:method[type#(current(var(--page-type)))][type.locatable] {
   //   params: use-nuxt-route { property: "params"; }
   // }
 }
@@ -322,12 +322,12 @@
 //   }
 // }
 @map !theme {
-  // waits for: components.ctts, the text and list functions, a key call
-  // giving several texts
+  // waits for: components.ctts, scope(), the text and list functions, a key
+  // call giving several texts
   // form-page:method !min {
   //   sections: select(> group[key="section"]);
   //   &::sections > form-page--section {
-  //     input-groups: select(& > parameter[section-name=(attr(id))]);
+  //     input-groups: select(& > parameter[section-name=scope(attr(id))]);
   //   }
   // }
 }
@@ -528,15 +528,15 @@
 //   group[key="section"] { l: "section-title" attr(id); }
 // }
 @map !theme {
-  // waits for: components.ctts, content, positions, :not(), :has()
+  // waits for: components.ctts, content, positions, :not(), :has(), scope()
   // /* a section per section group, else one holding every child route; the
   //    index links every side-menu route */
   // menu-page:menu-route { sections: select(> group[key="section"]); }
   // menu-page:menu-route::sections > menu-page--section:group {
-  //   links: select(:root *.ui-route([parent-path=(attr(path of attr(ui-route of attr(menu-route))))][section=(attr(id))]));
+  //   links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route of attr(menu-route))))][section=scope(attr(id))]));
   // }
   // menu-page:menu-route:not(:has(> group[key="section"]))::sections > menu-page--section {
-  //   links: select(:root *.ui-route([parent-path=(attr(path of attr(ui-route)))]));
+  //   links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route)))]));
   // }
   // menu-page:menu-route#index::sections > menu-page--section {
   //   links: select(:root *.ui-route([side-menu]):not(menu-route#index));

@@ -4,12 +4,21 @@ module Ctt::Syntax
       selectors.any?(&.matches?(node))
     end
 
-    def ampersand(node : Trees::Node) : Trees::Node
+    def computed? : Bool
+      selectors.any?(&.computed?)
+    end
+
+    def matches?(node : Trees::Node, context : Functions::Context) : Bool
+      selectors.any?(&.bound(context).matches?(node))
+    end
+
+    def ampersand(node : Trees::Node, context : Functions::Context) : Trees::Node
       return node if parents.empty?
 
+      bound = parents.map(&.bound(context))
       current = node.as(Trees::Node?)
       while current
-        return current if parents.any?(&.matches?(current))
+        return current if bound.any?(&.matches?(current))
 
         current = current.owner
       end
@@ -17,8 +26,9 @@ module Ctt::Syntax
       node
     end
 
-    def misses(node : Trees::Node) : Array({Int32, Selectors::Miss})
-      if matches?(node)
+    def misses(node : Trees::Node, context : Functions::Context) : Array({Int32, Selectors::Miss})
+      judged = selectors.map(&.bound(context))
+      if judged.any?(&.matches?(node))
         place = declarations.first?.try(&.place)
         key = place.try(&.key) if place.try(&.entries)
         return [] of {Int32, Selectors::Miss} if key.nil? || place.nil? || place.reaches?(node)
@@ -26,7 +36,7 @@ module Ctt::Syntax
         return [{0, Selectors::Miss.new.text("expected an entry attached to ").value(key.to_s).text(" but it has none")}]
       end
 
-      selectors.map_with_index { |selector, index| selector.failure(node).try { |miss| {index, miss} } }.compact
+      judged.map_with_index { |selector, index| selector.failure(node).try { |miss| {index, miss} } }.compact
     end
   end
 end

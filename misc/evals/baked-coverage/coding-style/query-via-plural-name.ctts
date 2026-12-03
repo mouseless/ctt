@@ -6,12 +6,12 @@
 @require "../layers";
 
 @source {
-  // waits for: rel(), :not(), #(...)
+  // waits for: rel(), :not(), #(...), scope()
   // /* a locatable's query is its plural, in its namespace, unless that
   //    already queries something */
   // type.locatable !infra +30 {
   //   --plural-name: plural(attr(name));
-  //   query-type: first(select(::namespace > type#(var(--plural-name)):not(.query)));
+  //   query-type: first(select(::namespace > type#(scope(var(--plural-name))):not(.query)));
   // }
 
   // waits for: an api-action (binding/rest.ctts)

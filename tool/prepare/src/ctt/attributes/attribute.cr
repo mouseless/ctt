@@ -81,13 +81,13 @@ module Ctt::Attributes
       collection.hash? ? value.as_h?.try(&.values) : value.as_a?
     end
 
-    def empty_value(declaration : Syntax::Declaration) : JSON::Any
+    def empty_value(syntax : Syntax::Declaration) : JSON::Any
       return JSON::Any.new({} of String => JSON::Any) if collection.hash?
       return JSON::Any.new([] of JSON::Any) if collection.list?
 
       type = data_type || return JSON::Any.new({} of String => JSON::Any)
 
-      type.empty || raise NoEmptyValueError.new(declaration.value.position, declaration.property, type.name)
+      type.empty || raise NoEmptyValueError.new(syntax.value.position, syntax.property, type.name)
     end
   end
 end

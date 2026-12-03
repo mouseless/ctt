@@ -5,7 +5,7 @@
 
 @source {
   // waits for: rel(), :has(), #(...)
-  // type.entity[query-type:has(> method#(concat("SingleBy", attr(name))))] property !infra +30 {
+  // type.entity[query-type:has(> method#(concat("SingleBy", current(attr(name)))))] property !infra +30 {
   //   unique: auto;
   // }
 }

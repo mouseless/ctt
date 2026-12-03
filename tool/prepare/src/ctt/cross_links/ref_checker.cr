@@ -1,11 +1,11 @@
 module Ctt::CrossLinks
   struct RefChecker
-    getter declaration : Syntax::Declaration
+    getter syntax : Syntax::Declaration
     getter value : Declarations::Value
     getter selectors : Selectors::SelectorChecker
 
     def initialize(
-      @declaration : Syntax::Declaration,
+      @syntax : Syntax::Declaration,
       @value : Declarations::Value,
       @selectors : Selectors::SelectorChecker,
     )
@@ -13,26 +13,26 @@ module Ctt::CrossLinks
 
     def check(node_type : Schemas::NodeType, attribute : Attributes::Attribute, auto : Bool) : Nil
       if value.kind.empty? && attribute.collection.single?
-        raise Attributes::NoEmptyValueError.new(value.position, declaration.property, RefStep::TYPE)
+        raise Attributes::NoEmptyValueError.new(value.position, syntax.property, RefDeclaration::TYPE)
       end
       return if auto || value.kind.null? || value.kind.empty?
 
       pointed = attribute.node_type.not_nil!.naming.kebab
-      checking = Functions::Checking.new(node_type, selectors, declaration.place)
+      checking = Functions::Checking.new(node_type, selectors, syntax.place)
       if function = value.checked_list
-        return function.check(declaration, value, attribute, checking)
+        return function.check(syntax, value, attribute, checking)
       end
 
       if value.kind.call?
         Functions.check(value, checking)
         given = value.given(checking) || return
 
-        return given.check_ref(declaration, value, pointed, !selectors.schema.node_type(pointed).nil?)
+        return given.check_ref(syntax, value, pointed, !selectors.schema.node_type(pointed).nil?)
       end
 
       raise Attributes::TypeMismatchError.new(
         value.position,
-        declaration.property,
+        syntax.property,
         [pointed],
         value.describe,
       )

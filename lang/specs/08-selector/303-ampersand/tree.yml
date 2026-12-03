@@ -17,8 +17,7 @@ expected:
         id: Shared
   target:
     built:
-    - narrowed: true
-      listed: true
+    - listed: true
       inner:
         typedBy: [{}, {}, {}]
         stepped: true
@@ -26,6 +25,7 @@ expected:
     - box:
         inner:
           boxedBy: [{}, {}, {}]
-    - listed: true
+    - narrowed: true
+      listed: true
       inner:
         typedBy: [{}, {}, {}]

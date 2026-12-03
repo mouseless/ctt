@@ -1,0 +1,37 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@layer {
+  level { theme { index: before(base); } }
+}
+
+@source schema {
+  method { dangerous: mark?; }
+}
+
+@source {
+  type#order > method#cancel { dangerous: auto; }
+}
+
+@target schema {
+  pages: page*;
+  page { title: title; }
+  title { actions: button*; }
+  button { label: string?; variant: string?; }
+}
+
+@map {
+  :root { pages: select(type); }
+  page:has(> property) > title { actions: select(> method:has(> parameter)); }
+}
+
+@target {
+  button { label: attr(name); variant: "primary" !main theme; }
+  button.dangerous { variant: "danger"; }
+}
+
+@export target tree "pages.json";

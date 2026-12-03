@@ -7,7 +7,7 @@
   // waits for: :has(), computed operands, concat()
   // /* a type taking an IEntityContext of itself is an entity: a ref ID is
   //    never read, so the type's full name builds the context's name */
-  // type:has(> constructor > parameter[parameter-type[name=(concat("IEntityContext<", attr(full-name), ">"))]]) !infra {
+  // type:has(> constructor > parameter[parameter-type[name=concat("IEntityContext<", current(attr(full-name)), ">")]]) !infra {
   //   entity: auto;
   // }
 

@@ -1,0 +1,47 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: A
+      children:
+      - id: One
+        first: true
+      - id: Two
+        kept: true
+        parts:
+        - id: P
+        second: true
+        firstKept: true
+      - id: Three
+        kept: true
+        parts:
+        - id: Q
+        secondLast: true
+        lastKept: true
+      - id: Four
+        last: true
+      others:
+      - id: Five
+        first: true
+        last: true
+        only: true
+      box:
+        only: true
+    - id: B
+      children:
+      - id: Solo
+        first: true
+        last: true
+        only: true
+  target:
+    built:
+    - inners:
+      - parts: [{}]
+        first: true
+        firstKept: true
+      - second: true
+        lastKept: true
+      - last: true
+      lone:
+        only: true
+    - inners: []

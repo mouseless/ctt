@@ -9,10 +9,21 @@ module Ctt::Selectors
     end
 
     def failure(node : Trees::Node) : Miss
-      own = node.id
-      shown = own.generated? ? "##{node.shown_id}" : IdSelector.text(exact? ? own.text : own.text.naming.kebab, exact?)
+      Miss.new.text("expected ID to be ").value(to_s).text(" but it is ").value(shown(node))
+    end
 
-      Miss.new.text("expected ID to be ").value(to_s).text(" but it is ").value(shown)
+    def held_failure(miss : Miss, path : String, node : Trees::Node) : Miss
+      miss.text(" but its #{path}'s ID is ").value(shown(node)).text(", not ").value(to_s)
+    end
+
+    def self.shown(node : Trees::Node, exact : Bool = false) : String
+      own = node.id
+
+      own.generated? ? "##{node.shown_id}" : text(exact ? own.text : own.text.naming.kebab, exact)
+    end
+
+    private def shown(node : Trees::Node) : String
+      IdSelector.shown(node, exact?)
     end
 
     def entry_failure(key : String) : Miss

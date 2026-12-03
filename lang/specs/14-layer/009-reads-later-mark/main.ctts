@@ -6,10 +6,14 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
+  has-reader: mark?;
+
   parent {
     marked: mark?;
     unmarked: mark?;
     reader: mark?;
+    is-reader: mark?;
+    not-reader: mark?;
     other-reader: mark?;
     pointer: ref(parent)?;
     first: mark?;
@@ -26,9 +30,12 @@
 }
 
 @source {
-  parent.marked !optional { reader: auto; }   /* never sees the mark below */
+  parent.marked !optional { reader: auto; }           /* never sees the mark below */
+  parent:is(.marked) !optional { is-reader: auto; }   /* as parent.marked */
+  parent:not(.marked) { not-reader: auto; }           /* as parent.marked too */
 
   parent { pointer: first(select(parent.marked)); }   /* a select() never warns */
+  :root:has(> parent.marked) !optional { has-reader: auto; }   /* nor does :has() */
 
   parent { marked: auto; }
 

@@ -1,0 +1,61 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Flagged
+      flag: true
+      children:
+      - id: Listed
+        endsElsewhere: true
+        notNeither: true
+        noneOfThree: true
+        notPlainOther: true
+        listed: true
+        notUnderPlain: true
+      - id: Other
+        neither: true
+        endsElsewhere: true
+        notListed: true
+        notPlainOther: true
+        notUnderPlain: true
+    - id: Plain
+      unflagged: true
+      withoutNeither: true
+      allUnflagged: true
+      kept: true
+      children:
+      - id: Listed
+        unflaggedPath: true
+        endsElsewhere: true
+        notNeither: true
+        notPlainOther: true
+        listed: true
+        notUnderFlagged: true
+        underUnflagged: true
+        outside: true
+        several: true
+      - id: Other
+        unflaggedPath: true
+        endsElsewhere: true
+        notListed: true
+        notNeither: true
+        typed: true
+        notUnderFlagged: true
+        underUnflagged: true
+  target:
+    built:
+    - inners:
+      - crossedBy: []
+      - crossedBy: []
+      othersBy: [{}]
+      plainBy: [{}, {}]
+      names: [flagged, flagged]
+    - inners:
+      - unflaggedPath: true
+        crossedBy: [{}]
+      - unflaggedPath: true
+        crossedBy: [{}]
+      unflaggedBy: [{}, {}]
+      othersBy: [{}]
+      plainBy: [{}, {}]
+      names: [plain, plain]

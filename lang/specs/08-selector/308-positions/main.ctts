@@ -1,0 +1,104 @@
+/* CASE: Positions count a node's place in its list. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    others: child*;
+    box: box?;
+  }
+
+  child {
+    id: string;
+    kept: boolean?;
+    parts: part*;
+    first: mark?;
+    last: mark?;
+    only: mark?;
+    second: mark?;
+    second-last: mark?;
+    first-kept: mark?;
+    last-kept: mark?;
+  }
+
+  box {
+    only: mark?;
+    second: mark?;
+  }
+
+  part {
+    id: string;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    inners: inner*;
+    lone: lone?;
+  }
+
+  inner {
+    parts: part*;
+    first: boolean?;
+    last: boolean?;
+    second: boolean?;
+    first-kept: boolean?;
+    last-kept: boolean?;
+  }
+
+  lone {
+    only: boolean?;
+  }
+
+  part;
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "children": [
+        { "id": "One" },
+        { "id": "Two", "kept": true, "parts": [{ "id": "P" }] },
+        { "id": "Three", "kept": true, "parts": [{ "id": "Q" }] },
+        { "id": "Four" }
+      ],
+      "others": [{ "id": "Five" }],
+      "box": {}
+    },
+    { "id": "B", "children": [{ "id": "Solo" }] }
+  ]
+}
+
+@source {
+  parent > child:first-child { first: auto; }                 /* One, Five and Solo: one list at a time */
+  child:last-child { last: auto; }                            /* Four, Five and Solo */
+  child:only-child { only: auto; }                            /* Five and Solo */
+  child:nth-child(2) { second: auto; }                        /* Two */
+  child:nth-last-child(2) { second-last: auto; }              /* Three */
+  child:nth-child(1 of [kept]) { first-kept: auto; }          /* Two: the first kept */
+  child:nth-last-child(1 of [kept]) { last-kept: auto; }      /* Three: the last kept */
+  parent > box:only-child { only: auto; }                     /* not a list: a list of one */
+  box:nth-child(2) !optional { second: auto; }                /* never */
+}
+
+@map {
+  :root { built: select(parent); }                            /* an outer per parent */
+  outer { inners: select(> child:not(:first-child)); }       /* Two's, Three's and Four's; none for Solo */
+  outer { lone: first(select(> box)); }                       /* A's box */
+  outer > inner:first-child { parts: select(> part); }        /* Two's: first as attached, not in the source */
+}
+
+@target {
+  outer > inner:first-child { first: true; }                  /* Two's */
+  inner:last-child { last: true; }                            /* Four's */
+  inner:nth-child(2) { second: true; }                        /* Three's */
+  inner:nth-child(1 of [kept]) { first-kept: true; }          /* Two's: [kept] reads the source */
+  inner:nth-last-child(1 of [kept]) { last-kept: true; }      /* Three's */
+  outer:has(> box) { lone: auto; }                           /* built on A's box, its attachment */
+  outer > lone:only-child { only: true; }                     /* not a list: a list of one */
+}

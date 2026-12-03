@@ -124,7 +124,7 @@
     }
   }
 
-  &#plain {   /* not nested, & is the rule's own node */
+  & > #shared {   /* not nested, & is :scope: Shared's outer only */
     narrowed: true;
   }
 

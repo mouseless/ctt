@@ -82,3 +82,17 @@
         - action: edit
           result: missed
           expected: expected [pointer.marked] but it has no pointer
+- command: cttt inspect source 'parent::to-named' --misses
+  expected:
+  - nodes:
+    - node: ToMarked
+      names:
+      - name: to-named
+        history:
+        - action: add
+          result: missed
+          expected: "expected [pointer#to-marked] but its pointer's ID is #marked, not #to-marked"
+    - node: ToOther
+      names:
+      - name: to-named
+        rules: 1

@@ -9,5 +9,9 @@ module Ctt::Selectors
     end
 
     abstract def to_s(io : IO) : Nil
+
+    def computed? : Bool
+      false
+    end
   end
 end

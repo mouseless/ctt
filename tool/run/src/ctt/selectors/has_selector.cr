@@ -1,0 +1,66 @@
+module Ctt::Selectors
+  struct HasSelector
+    def matches?(node : Trees::Node) : Bool
+      selectors.any? { |selector| reached?(selector, node) }
+    end
+
+    def failure(node : Trees::Node) : Miss
+      miss = Miss.new.text("expected ").value(to_s)
+      counted(miss, node) || miss.text(" but nothing under it matches")
+    end
+
+    private def reached?(selector : Syntax::Selector, node : Trees::Node) : Bool
+      part = own_part(selector) || return reached(selector, node).any?
+      return node.related(part.name).any? { |found| holds?(part, found) } unless values?(node, part)
+
+      values = values(node, part) || return false
+      PositionSelector.kept(part.simple_selectors, values.size).any?
+    end
+
+    private def reached(selector : Syntax::Selector, node : Trees::Node) : Array(Trees::Node)
+      found = Search.new.from(selector, node)
+      first = selector.compounds.first
+      return found unless first.root? || first.scope?
+
+      found.select { |reached| below?(reached, node) }
+    end
+
+    private def below?(reached : Trees::Node, node : Trees::Node) : Bool
+      owner = reached.owner
+      while owner
+        return true if owner.same?(node)
+
+        owner = owner.owner
+      end
+
+      false
+    end
+
+    private def counted(miss : Miss, node : Trees::Node) : Miss?
+      part = selectors.size == 1 ? own_part(selectors.first) : nil
+      return nil unless part && values?(node, part)
+
+      size = values(node, part).try(&.size) || return miss.text(" but it has no #{part.name}")
+      miss.text(" but #{part.name} holds ").value("#{size}").text(size == 1 ? " value" : " values")
+    end
+
+    private def own_part(selector : Syntax::Selector) : Syntax::PseudoNode?
+      last = selector.compounds.last
+      last.pseudo_node if selector.compounds.size == 1 && last.simple_selectors.empty?
+    end
+
+    private def values?(node : Trees::Node, part : Syntax::PseudoNode) : Bool
+      node.node_type.attribute_named(part.name).try(&.holds_values?) || false
+    end
+
+    private def values(node : Trees::Node, part : Syntax::PseudoNode) : Array(JSON::Any)?
+      given = node.attribute_value(part.name) || return nil
+
+      given.as_a? || given.as_h?.try(&.values) || [given]
+    end
+
+    private def holds?(part : Syntax::PseudoNode, node : Trees::Node) : Bool
+      Syntax::Compound.new(part.simple_selectors, part.position).matches?(node)
+    end
+  end
+end

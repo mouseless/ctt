@@ -4,6 +4,7 @@ expected:
     parents:
     - id: Plain
       marked: true
+      notReader: true
       otherReader: true
       first: true
       third: true

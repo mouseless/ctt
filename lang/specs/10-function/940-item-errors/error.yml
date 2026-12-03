@@ -1,0 +1,22 @@
+expected:
+- code: call-failed
+  line: 11
+  message: "'item()' reads the item of a sort() key, :some() or :every(), and there's none here"
+- code: call-failed
+  line: 12
+  message: "'item()' reads the item of a sort() key, :some() or :every(), and there's none here"
+- code: call-failed
+  line: 13
+  message: "'item()' reads the item of a sort() key, :some() or :every(), and there's none here"
+- code: call-failed
+  line: 14
+  message: "'item()' reads the item of a sort() key, :some() or :every(), and there's none here"
+- code: call-failed
+  line: 15
+  message: "'item()' reads the item of a sort() key, :some() or :every(), and there's none here"
+- code: call-failed
+  line: 19
+  message: "'item()' reads the item of a sort() key, :some() or :every(), and there's none here"
+- code: call-failed
+  line: 23
+  message: "'item()' reads the item of a sort() key, :some() or :every(), and there's none here"

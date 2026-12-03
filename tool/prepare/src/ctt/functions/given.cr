@@ -52,6 +52,10 @@ module Ctt::Functions
       nodes(schema.node_type(attribute).try(&.keyword) || named)
     end
 
+    def item : Given
+      copy_with(shape: GivenShape::Value, several: false)
+    end
+
     def reaches_nodes? : Bool
       !node.nil? || either
     end
@@ -101,7 +105,7 @@ module Ctt::Functions
     end
 
     def check_ref(
-      declaration : Syntax::Declaration,
+      syntax : Syntax::Declaration,
       call : Declarations::Value,
       pointed : String,
       concrete : Bool,
@@ -110,7 +114,7 @@ module Ctt::Functions
       shown ||= node.try { |keyword| keyword.naming.article unless keyword == NODE || keyword == pointed || !concrete }
       return unless shown
 
-      raise Attributes::TypeMismatchError.new(call.position, declaration.property, [pointed], shown)
+      raise Attributes::TypeMismatchError.new(call.position, syntax.property, [pointed], shown)
     end
 
     def shown_misfit_nodes(held : String) : String?

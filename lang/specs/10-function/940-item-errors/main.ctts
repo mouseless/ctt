@@ -1,0 +1,24 @@
+/* CASE: `item()` outside `:some()`, `:every()` or a key fails. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent { name: string?; }
+}
+
+@source {
+  parent { name: item(); }                                          /* a block reads no item */
+  parent[id=item()] { name: "x"; }                                  /* nor a selector outside them */
+  parent#(item()) { name: "x"; }                                    /* nor #(...) */
+  parent:some(item(), [id]) { name: "x"; }                          /* nor :some()'s own list */
+  parent { name: attr(id of first(select(> child[id=item()]))); }   /* nor a select() in a block */
+}
+
+@map {
+  outer[id=item()] { inners: select(> child); }   /* a map rule's selector */
+}
+
+@target {
+  outer { flag: item(); }   /* a target rule's block */
+}

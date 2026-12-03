@@ -29,6 +29,7 @@
   parent { name: first(attr(codes), null); }   /* null is JSON's, never in a call */
   parent { name: first(attr(codes), child); }  /* a node type, not text */
   parent { name: attr(name, child); }
+  parent:some(attr(codes), [name=item(1)]) { name: "x"; }   /* item() takes none */
 }
 
 @target {

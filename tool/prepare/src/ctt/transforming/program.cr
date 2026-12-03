@@ -1,16 +1,16 @@
 module Ctt::Transforming
   class Program
-    getter source_steps : Array(Declarations::Step)
-    getter target_steps : Array(Declarations::Step)
+    getter source_declarations : Array(Declarations::Declaration)
+    getter target_declarations : Array(Declarations::Declaration)
     getter rules : Array(HistoryRule)
     getter warnings : Array(Diagnostics::Diagnostic)
 
     def initialize(
-      @source_steps : Array(Declarations::Step),
+      @source_declarations : Array(Declarations::Declaration),
       @rules : Array(HistoryRule),
       @warnings : Array(Diagnostics::Diagnostic),
       @custom_attributes = {} of String => Syntax::CustomAttribute,
-      @target_steps = [] of Declarations::Step,
+      @target_declarations = [] of Declarations::Declaration,
     )
     end
   end

@@ -1,43 +1,13 @@
 expected:
 - code: not-supported
   line: 6
-  message: "'#(…)' is not supported yet"
-- code: not-supported
-  line: 7
   message: "'..query' is not supported yet"
 - code: not-supported
-  line: 8
+  line: 7
   message: "':rel()' is not supported yet"
 - code: not-supported
-  line: 9
-  message: "':is()' is not supported yet"
-- code: not-supported
-  line: 10
-  message: "'~' is not supported yet"
-- code: not-supported
-  line: 11
-  message: "':scope' is not supported yet"
-- code: not-supported
-  line: 12
-  message: "':first-child' is not supported yet"
-- code: not-supported
-  line: 13
-  message: "'>=' is not supported yet"
-- code: not-supported
-  line: 14
-  message: "'<' is not supported yet"
-- code: not-supported
-  line: 15
-  message: "'(…)' is not supported yet"
-- code: not-supported
-  line: 16
-  message: "':not()' is not supported yet"
-- code: not-supported
-  line: 17
-  message: "':has()' is not supported yet"
-- code: not-supported
-  line: 18
+  line: 8
   message: "':target-is()' is not supported yet"
 - code: not-supported
-  line: 19
+  line: 9
   message: "':target-not()' is not supported yet"

@@ -1,0 +1,10 @@
+/* CASE: A position counts from 1. */
+
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
+@import source schema "../../source.schema.json";
+
+@source {
+  parent:nth-child(0) { flag: true; }          /* never a position */
+  parent:nth-last-child(-1) { flag: true; }    /* nor below it, from the end too */
+}

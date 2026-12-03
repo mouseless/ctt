@@ -1,0 +1,42 @@
+- command: cttt inspect source 'parent::commanded' --misses
+  expected:
+  - nodes:
+    - node: Execute
+      names:
+      - name: commanded
+        rules: 1
+    - node: MyProcess
+      names:
+      - name: commanded
+        history:
+        - action: add
+          result: missed
+          expected: 'expected :some(var(--command-names), #(item())) but no item matches'
+- command: cttt inspect source 'parent::all-required' --misses
+  expected:
+  - nodes:
+    - node: Execute
+      names:
+      - name: all-required
+        rules: 1
+    - node: Other
+      names:
+      - name: all-required
+        history:
+        - action: add
+          result: missed
+          expected: 'expected :every(var(--required-aliases), [aliases~=item()]) but "Go" doesn''t match'
+- command: cttt inspect source 'parent::children-aliased' --misses
+  expected:
+  - nodes:
+    - node: Execute
+      names:
+      - name: children-aliased
+        history:
+        - action: add
+          result: missed
+          expected: 'expected :every(select(> child), [aliases~=attr(id of item())]) but #stop doesn''t match'
+    - node: Process
+      names:
+      - name: children-aliased
+        rules: 1

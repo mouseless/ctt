@@ -18,7 +18,7 @@ module Ctt::Selectors
     def from(selector : Syntax::Selector, node : Trees::Node, ampersand : Trees::Node = node) : Array(Trees::Node)
       compounds = selector.compounds
       if compounds.first.root? && compounds.size > 1
-        root = @root || return [] of Trees::Node
+        root = @root || Functions::Context.top(node)
         return [] of Trees::Node unless compounds.first.matches?(root)
         first = compounds[1]
         reached = @index.try(&.reaching(first)) if first.combinator.is_a?(Syntax::Descendant)
@@ -29,6 +29,14 @@ module Ctt::Selectors
         frontier = reached.select { |found| !found.removed? && first.matches?(found) }
 
         return compounds[2..].reduce(frontier) { |found, step| step(found, step) }
+      end
+
+      if compounds.first.scope?
+        scope = compounds.first.find(ScopeSelector).try(&.node) || node
+        own = compounds.first.simple_selectors.reject(ScopeSelector)
+        return [] of Trees::Node unless own.all?(&.matches?(scope))
+
+        return steps(compounds[1..], scope, Syntax::Selector.new(compounds[1..], selector.text))
       end
 
       start = compounds.any?(&.ampersand) ? ampersand : node
@@ -55,7 +63,7 @@ module Ctt::Selectors
     end
 
     private def stepped?(step : Syntax::Compound, last : Bool) : Bool
-      return false if step.ampersand || step.combinator.is_a?(Syntax::Cross)
+      return false if step.ampersand || step.combinator.is_a?(Syntax::Cross | Syntax::Sibling)
 
       last || step.pseudo_node.nil?
     end

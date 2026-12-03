@@ -112,7 +112,7 @@
     content:
       content()
       first(
-        select(:root locale#(var(--locale))::texts > #(content())),
+        select(:root locale#(scope(var(--locale)))::texts > #(content())),
         content()
       );
   }

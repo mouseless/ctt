@@ -1,0 +1,51 @@
+@config {
+  --entity-names: "Customer", "Order", "OrderLine";
+  --reviewed-methods: "Approve", "Cancel";
+}
+
+/* reads rank, a configured value, so it runs in a later tier */
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  type {
+    entity: entity?;
+    wide: mark?;
+  }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  property {
+    key: mark?;
+    secondary: mark?;
+    ui-description: mark?;
+  }
+  parameter { ui-description: mark?; }
+  method { dangerous: mark?; }
+}
+
+@source {
+  /* routes are literal: no text function builds them yet */
+  type#customer { entity: { route: "customers"; } }
+  type#order { entity: { route: "orders"; } }
+  type#order-line { entity: { route: "order-lines"; } }
+
+  /* every entity whose name starts with Order */
+  type:some(var(--entity-names), [name=item()])[name^="Order"] > entity { rank: 1; }
+
+  /* deleting an entity that has a rank */
+  type:has(> entity[rank]) > method#delete !derived { dangerous: auto; }
+
+  /* descriptions, and the reviewed methods' parameters */
+  property[name$="Description"] { ui-description: auto; }
+  method:some(var(--reviewed-methods), [name=item()]) > parameter { ui-description: auto; }
+
+  /* keys, then the properties after it */
+  type:has(> entity) > property:first-child { key: auto; }
+  type:has(> entity) > property:first-child ~ property { secondary: auto; }
+
+  /* three properties or more */
+  type:has(> property:nth-child(3)) { wide: auto; }
+}

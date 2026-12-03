@@ -54,7 +54,7 @@ module Ctt::Output
         stopped = "(stopped at #{limit} #{limit == 1 ? "line" : "lines"}; narrow the selector or raise --limit)"
         lines << @paint.gray(stopped)
       end
-      answer.hint.try { |step| lines << "#{LAYOUT_INDENT}#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.new(step)}" }
+      answer.hint.try { |next_step| lines << "#{LAYOUT_INDENT}#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.new(next_step)}" }
 
       lines.join("\n")
     end
@@ -62,10 +62,10 @@ module Ctt::Output
     private def nothing(answer : Answer) : String
       note = answer.unreached.try { |why| unreached(why) } || @paint.gray(NOTE_NOTHING)
       text = "#{heading(answer.question.selector)}\n#{LAYOUT_INDENT}#{note}"
-      answer.hint.try do |step|
+      answer.hint.try do |next_step|
         hint = @paint.style(Diagnostics::Diagnostic::HINT, :cyan)
 
-        return "#{text}\n#{LAYOUT_INDENT}#{hint} #{NextStepText.new(step)}"
+        return "#{text}\n#{LAYOUT_INDENT}#{hint} #{NextStepText.new(next_step)}"
       end
 
       text

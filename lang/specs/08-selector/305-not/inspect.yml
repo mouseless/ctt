@@ -1,0 +1,28 @@
+- command: cttt inspect source 'child::neither' --misses
+  expected:
+  - nodes:
+    - node: Flagged/Listed
+      names:
+      - name: neither
+        history:
+        - action: add
+          result: missed
+          expected: 'expected :not(parent#plain > #other, #listed) but #listed matches'
+    - node: Flagged/Other
+      names:
+      - name: neither
+        rules: 1
+    - node: Plain/Listed
+      names:
+      - name: neither
+        history:
+        - action: add
+          result: missed
+          expected: 'expected :not(parent#plain > #other, #listed) but #listed matches'
+    - node: Plain/Other
+      names:
+      - name: neither
+        history:
+        - action: add
+          result: missed
+          expected: 'expected :not(parent#plain > #other, #listed) but parent#plain > #other matches'

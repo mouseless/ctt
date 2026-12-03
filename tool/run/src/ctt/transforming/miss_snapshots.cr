@@ -6,11 +6,12 @@ module Ctt::Transforming
       @misses = {} of {Position, Int32} => Array({Int32, Selectors::Miss})
     end
 
-    def take(step : Declarations::Step) : Nil
-      at = step.rule.position
-      return if @watched.empty? || !@changing.includes?(at) || !@taken.add?(at)
+    def take(declaration : Declarations::Declaration, state : RunState) : Nil
+      rule = declaration.rule
+      at = rule.position
+      return if @watched.empty? || !(@changing.includes?(at) || rule.computed?) || !@taken.add?(at)
 
-      @watched.each { |node| @misses[{at, node.index}] = step.rule.misses(node) }
+      @watched.each { |node| @misses[{at, node.index}] = rule.misses(node, state.context(declaration, node)) }
     end
 
     def misses(rule : Syntax::Rule, node : Trees::Node) : Array({Int32, Selectors::Miss})?

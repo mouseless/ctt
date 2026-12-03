@@ -5,34 +5,34 @@ module Ctt::Rules
       rule_kind : String?,
       written : Hash(String, Syntax::Selector) = {} of String => Syntax::Selector,
       hit : Set(String) = Set(String).new
-    private record Fit, rule : Syntax::Rule, declaration : Syntax::Declaration, fits : Bool
+    private record Fit, rule : Syntax::Rule, syntax : Syntax::Declaration, fits : Bool
 
     def initialize
       @rules = {} of Position => RuleHits
       @fits = {} of Position => Fit
     end
 
-    def fit(step : Declarations::Step, hits : Array(Trees::Node)) : Nil
-      return if step.rule.optional || step.rule.block || hits.empty? || step.custom_attribute?
+    def fit(declaration : Declarations::Declaration, hits : Array(Trees::Node)) : Nil
+      return if declaration.rule.optional || declaration.rule.block || hits.empty? || declaration.custom_attribute?
 
-      declaration = step.declaration
-      fits = hits.any?(&.node_type.attribute_key(declaration.property))
-      before = @fits[declaration.position]?.try(&.fits) || false
-      @fits[declaration.position] = Fit.new(step.rule, declaration, before || fits)
+      syntax = declaration.syntax
+      fits = hits.any?(&.node_type.attribute_key(syntax.property))
+      before = @fits[syntax.position]?.try(&.fits) || false
+      @fits[syntax.position] = Fit.new(declaration.rule, syntax, before || fits)
     end
 
-    def record(step : Declarations::Step, hits : Array(Trees::Node), tree_name : Trees::TreeName) : Nil
-      rule = step.rule
+    def record(declaration : Declarations::Declaration, hits : Array(Trees::Node), tree_name : Trees::TreeName) : Nil
+      rule = declaration.rule
       return if rule.optional || rule.block
 
-      rule_hits = @rules[rule.position] ||= RuleHits.new(rule, tree_name.inspected_as(step.is_a?(MapStep)))
+      rule_hits = @rules[rule.position] ||= RuleHits.new(rule, tree_name.inspected_as(declaration.is_a?(MapDeclaration)))
       rule.selectors.each { |selector| rule_hits.written[selector.text] ||= selector }
       return if hits.empty?
 
       if rule.selectors.size == 1
         rule_hits.hit << rule.selectors.first.text
       else
-        hits.each { |node| step.paths(node).each { |path| rule_hits.hit << rule.selectors[path].text } }
+        hits.each { |node| declaration.paths(node).each { |path| rule_hits.hit << rule.selectors[path].text } }
       end
     end
 
@@ -41,7 +41,7 @@ module Ctt::Rules
         NoHitError.new(rule_hits.rule.position, rule_hits.rule.text, rule_kind: rule_hits.rule_kind).as(Error)
       end
       unfit = @fits.values.reject(&.fits).map do |fit|
-        FitsNoNodeError.new(fit.declaration.position, fit.rule.text, fit.declaration.property).as(Error)
+        FitsNoNodeError.new(fit.syntax.position, fit.rule.text, fit.syntax.property).as(Error)
       end
 
       missed + unfit

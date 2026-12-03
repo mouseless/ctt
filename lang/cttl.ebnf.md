@@ -246,9 +246,10 @@ subtype-selectors ::= subtype-selector+ ;
    `[a.b]` is `[a[b]]`, and `[a.b#x]` is `[a#x.b]`. */
 attribute-selector ::= NAME [ attr-matcher operand | subtype-selectors ] ;
 attr-matcher    ::= "=" | "^=" | "$=" | "*=" | "~=" | "<" | "<=" | ">" | ">=" ;
-/* Text is always a STRING; `( value )` computes the operand, as `#( value )`
-   does a name. */
-operand         ::= STRING | NUMBER | "true" | "false" | "(" value ")" ;
+/* Text is always a STRING; a call computes the operand from the node being
+   tested, as `#( value )` does an ID; `none` and `empty` match what an
+   attribute lacks. */
+operand         ::= STRING | NUMBER | "true" | "false" | "none" | "empty" | call ;
 
 /* Which argument a pseudo-extension takes depends on its name:
      :has, :is, :not, :target-is,
@@ -299,7 +300,7 @@ item            ::= STRING | NUMBER | NAME ;
    A function's rule shows the arguments it takes; too many or too few still
    parse, and fail as `call-failed`. */
 call            ::= select | append | remove | move | attr | var | content | item-of | key
-                  | value-of
+                  | value-of | current | scope
                   | case | plural | singular | words | split | replace | replace-all
                   | without-words
                   | concat | join | first | last | nth | without | distinct | insert | keys
@@ -320,6 +321,10 @@ var             ::= "var" "(" CUSTOM-NAME ")" ;
 /* `content()` reads what a rule reads from: a target's source, a source's own
    place, or an import's file. */
 content         ::= "content" "(" ")" ;
+/* `current()` gives the rule's node and `scope()` the node at `:scope`; given
+   a value, each reads it there. */
+current         ::= "current" "(" [ value ] ")" ;
+scope           ::= "scope" "(" [ value ] ")" ;
 /* `item()` reads the item a `sort()` key is on, or the one `:some()` and
    `:every()` test the node for. */
 item-of         ::= "item" "(" ")" ;

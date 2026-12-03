@@ -6,7 +6,7 @@ module Ctt::Transforming
 
     private record Declared,
       rule : Syntax::Rule,
-      declaration : Syntax::Declaration,
+      syntax : Syntax::Declaration,
       outer : Layers::ResolvedOrder,
       types : Set(Attributes::AttributeType),
       held : {Schemas::NodeType, Bool}?,
@@ -16,7 +16,7 @@ module Ctt::Transforming
     @target : TreeRules
     @compiling : TreeRules
     @kind = Syntax::RulesKind::Source
-    @steps = [] of Declarations::Step
+    @compiled = [] of Declarations::Declaration
     @rules = [] of Transforming::HistoryRule
 
     def initialize(
@@ -36,57 +36,57 @@ module Ctt::Transforming
     end
 
     def compile : Transforming::Program
-      source_steps = compiled(@source)
-      order_warnings = Layers::OrderWarnings.new(source_steps, @source.selectors).warnings
+      source_declarations = compiled(@source)
+      order_warnings = Layers::OrderWarnings.new(source_declarations, @source.selectors).warnings
       attach_sources
-      target_steps = compiled(@target)
-      order_warnings += Layers::OrderWarnings.new(target_steps, @target.selectors, custom_only: true).warnings
+      target_declarations = compiled(@target)
+      order_warnings += Layers::OrderWarnings.new(target_declarations, @target.selectors, custom_only: true).warnings
       warnings = @bundle.warnings + @layers.warnings + @source.selectors.warnings + order_warnings +
                  @target.selectors.warnings
 
-      Transforming::Program.new(source_steps, @rules, warnings, @config, target_steps)
+      Transforming::Program.new(source_declarations, @rules, warnings, @config, target_declarations)
     end
 
     private def attach_sources : Nil
       read = Functions::Checking.new(nil, @source.selectors)
       @target.blocks.select(&.kind.map?).flat_map(&.rules).each do |rule|
-        rule.declarations.each do |declaration|
-          value = Declarations::Value.of(declaration.value)
+        rule.declarations.each do |syntax|
+          value = Declarations::Value.of(syntax.value)
           next unless value.reading.is_a?(Functions::Select)
 
           given = Diagnostics::Collecting.collect([] of Error) { value.given(read) }
-          rule.selectors.each { |selector| attach_source(selector, declaration, given) }
+          rule.selectors.each { |selector| attach_source(selector, syntax, given) }
         end
       end
     end
 
-    private def attach_source(selector : Syntax::Selector, declaration : Syntax::Declaration, given : Functions::Given?) : Nil
+    private def attach_source(selector : Syntax::Selector, syntax : Syntax::Declaration, given : Functions::Given?) : Nil
       owner = @target.selectors.named_type_of(selector) || return
-      attribute = owner.attribute_named(declaration.property) || return
+      attribute = owner.attribute_named(syntax.property) || return
 
       @target.selectors.attached_sources.attach(owner, attribute, given, @target.selectors.schema)
     end
 
-    private def compiled(tree_rules : TreeRules) : Array(Declarations::Step)
+    private def compiled(tree_rules : TreeRules) : Array(Declarations::Declaration)
       @compiling = tree_rules
-      @steps = [] of Declarations::Step
+      @compiled = [] of Declarations::Declaration
       blocks = [] of Int32
       tree_rules.blocks.each_with_index do |rules, block|
-        before = @steps.size
+        before = @compiled.size
         checking { collect(rules) }
-        (@steps.size - before).times { blocks << block }
+        (@compiled.size - before).times { blocks << block }
       end
 
-      written(@steps, blocks).sort_by! { |step| {step.key, step.sequence} }
+      written(@compiled, blocks).sort_by! { |compiled| {compiled.key, compiled.sequence} }
     end
 
-    private def written(steps : Array(Declarations::Step), blocks : Array(Int32)) : Array(Declarations::Step)
-      by_place = steps.each_with_index.to_a.sort_by do |step, index|
-        at = step.declaration.position
+    private def written(compiled : Array(Declarations::Declaration), blocks : Array(Int32)) : Array(Declarations::Declaration)
+      by_place = compiled.each_with_index.to_a.sort_by do |compiled, index|
+        at = compiled.syntax.position
         {blocks[index], at.line, at.column, index}
       end
 
-      by_place.map_with_index { |(step, _), sequence| step.with_sequence(sequence) }
+      by_place.map_with_index { |(compiled, _), sequence| compiled.with_sequence(sequence) }
     end
 
     private def changing?(rule : Syntax::Rule) : Bool
@@ -110,11 +110,11 @@ module Ctt::Transforming
 
       rule.declarations.first?.try(&.place).try { |place| @compiling.selectors.check_kept(rule, place) }
       order = rule.orders.reduce(base) { |outer, spec| @layers.resolve(outer, spec) }
-      opening = rule.declarations.first?.try { |declaration| declared(rule, declaration, order) }
+      opening = rule.declarations.first?.try { |syntax| declared(rule, syntax, order) }
       first = @layers.name(order, opening ? opening.phase : Layers::Phase::Build)
       @rules << Transforming::HistoryRule.new(rule, first, changing?(rule), @kind)
-      rule.declarations.each_with_index do |declaration, at|
-        checking { compile_declaration(at.zero? && opening ? opening : declared(rule, declaration, order)) }
+      rule.declarations.each_with_index do |syntax, at|
+        checking { compile_declaration(at.zero? && opening ? opening : declared(rule, syntax, order)) }
       end
     end
 
@@ -130,35 +130,35 @@ module Ctt::Transforming
 
     private def declared(
       rule : Syntax::Rule,
-      declaration : Syntax::Declaration,
+      syntax : Syntax::Declaration,
       order : Layers::ResolvedOrder,
     ) : Declared
-      custom = declaration.property.naming.custom?
-      types = custom ? Set(Attributes::AttributeType).new : attribute_types(rule, declaration)
-      held = Extensions::ChildNodeChecker.new(rule, declaration, @compiling.selectors, @compiling.reads).held unless custom
+      custom = syntax.property.naming.custom?
+      types = custom ? Set(Attributes::AttributeType).new : attribute_types(rule, syntax)
+      held = Extensions::ChildNodeChecker.new(rule, syntax, @compiling.selectors, @compiling.reads).held unless custom
 
-      Declared.new(rule, declaration, order, types, held, phase(custom, types, held))
+      Declared.new(rule, syntax, order, types, held, phase(custom, types, held))
     end
 
     private def compile_declaration(declared : Declared) : Nil
-      rule, declaration = declared.rule, declared.declaration
-      if declaration.property.naming.custom?
-        raise Rules::ValueInMapError.literal(declaration.value.position, declaration.value.to_s) if @kind.map?
+      rule, syntax = declared.rule, declared.syntax
+      if syntax.property.naming.custom?
+        raise Rules::ValueInMapError.literal(syntax.value.position, syntax.value.to_s) if @kind.map?
 
-        return custom_step(declared)
+        return custom_declaration(declared)
       end
 
-      return map_step(declared) if @kind.map?
+      return map_declaration(declared) if @kind.map?
 
-      declared.held.try { |child, _| return child_step(declared, child) }
+      declared.held.try { |child, _| return child_declaration(declared, child) }
 
-      checker = Attributes::ValueChecker.new(rule, declaration, @compiling.selectors, @compiling.reads)
+      checker = Attributes::ValueChecker.new(rule, syntax, @compiling.selectors, @compiling.reads)
       auto = checker.value.checked_auto?
       checker.check
       computed = auto || checker.computed?
-      given = written_json(declaration) unless computed
+      given = written_json(syntax) unless computed
 
-      add_step(declared, attribute_type(declared.types), given, auto)
+      add_declaration(declared, attribute_type(declared.types), given, auto)
     end
 
     private def attribute_type(types : Set(Attributes::AttributeType)) : Attributes::AttributeType
@@ -168,35 +168,35 @@ module Ctt::Transforming
       Attributes::AttributeType::DataType
     end
 
-    private def custom_step(declared : Declared) : Nil
-      Attributes::CustomAttributeChecker.new(declared.rule, declared.declaration, @compiling.selectors, @compiling.reads).check
-      add_step(declared, nil, nil, false)
+    private def custom_declaration(declared : Declared) : Nil
+      Attributes::CustomAttributeChecker.new(declared.rule, declared.syntax, @compiling.selectors, @compiling.reads).check
+      add_declaration(declared, nil, nil, false)
     end
 
-    private def map_step(declared : Declared) : Nil
-      checker = Rules::MapChecker.new(declared.rule, declared.declaration, @compiling.selectors, @compiling.reads)
+    private def map_declaration(declared : Declared) : Nil
+      checker = Rules::MapChecker.new(declared.rule, declared.syntax, @compiling.selectors, @compiling.reads)
       checker.check
-      add_step(declared, Attributes::AttributeType::NodeType, nil, false)
+      add_declaration(declared, Attributes::AttributeType::NodeType, nil, false)
       return unless declared.held.try(&.[1])
-      return add_step(declared, Attributes::AttributeType::NodeType, nil, true, implied: true) unless checker.keyword?
+      return add_declaration(declared, Attributes::AttributeType::NodeType, nil, true, implied: true) unless checker.keyword?
 
-      value = declared.declaration.value
+      value = declared.syntax.value
       cleared = JSON::Any.new(nil) if value.kind.null?
-      add_step(declared, Attributes::AttributeType::NodeType, cleared, value.auto?, implied: true)
+      add_declaration(declared, Attributes::AttributeType::NodeType, cleared, value.auto?, implied: true)
     end
 
-    private def child_step(declared : Declared, child : Schemas::NodeType) : Nil
-      declaration = declared.declaration
-      Extensions::ChildNodeChecker.new(declared.rule, declaration, @compiling.selectors, @compiling.reads).check(child)
-      value = declaration.value
+    private def child_declaration(declared : Declared, child : Schemas::NodeType) : Nil
+      syntax = declared.syntax
+      Extensions::ChildNodeChecker.new(declared.rule, syntax, @compiling.selectors, @compiling.reads).check(child)
+      value = syntax.value
       cleared = JSON::Any.new(nil) if value.kind.null?
-      add_step(declared, Attributes::AttributeType::NodeType, cleared, value.auto?)
+      add_declaration(declared, Attributes::AttributeType::NodeType, cleared, value.auto?)
     end
 
-    private def attribute_types(rule : Syntax::Rule, declaration : Syntax::Declaration) : Set(Attributes::AttributeType)
+    private def attribute_types(rule : Syntax::Rule, syntax : Syntax::Declaration) : Set(Attributes::AttributeType)
       found = Set(Attributes::AttributeType).new
       @compiling.selectors.given_on(rule) do |node_type|
-        node_type.attribute_named(declaration.property).try { |attribute| found << attribute.attribute_type }
+        node_type.attribute_named(syntax.property).try { |attribute| found << attribute.attribute_type }
 
         nil
       end
@@ -204,20 +204,20 @@ module Ctt::Transforming
       found
     end
 
-    private def add_step(
+    private def add_declaration(
       declared : Declared,
       attribute_type : Attributes::AttributeType?,
       value : JSON::Any?,
       auto : Bool,
       implied : Bool = false,
     ) : Nil
-      declaration = declared.declaration
+      syntax = declared.syntax
       phase = declared.phase
-      order = @layers.resolve(declared.outer, declaration.order)
-      name = declaration.property
+      order = @layers.resolve(declared.outer, syntax.order)
+      name = syntax.property
       fields = {
         rule:           declared.rule,
-        declaration:    declaration,
+        syntax:         syntax,
         attribute_type: attribute_type,
         phase:          phase,
         name:           name,
@@ -226,20 +226,20 @@ module Ctt::Transforming
         key:            @layers.value(order, phase),
         order:          @layers.name(order, phase),
         tier:           order.global ? nil : order.tier,
-        sequence:       @steps.size,
+        sequence:       @compiled.size,
         auto:           auto,
       }
-      @steps << (implied ? Extensions::ChildNodeStep.new(**fields) : step(attribute_type, declaration, fields))
+      @compiled << (implied ? Extensions::ChildNodeDeclaration.new(**fields) : declaration_of(attribute_type, syntax, fields))
     end
 
-    private def step(type : Attributes::AttributeType?, declaration : Syntax::Declaration, fields) : Declarations::Step
-      return Attributes::CustomAttributeStep.new(**fields) if type.nil?
-      return Rules::MapStep.new(**fields) if @kind.map?
-      return Extensions::ChildNodeStep.new(**fields) if type.node_type?
-      return CrossLinks::RefStep.new(**fields) if type.ref? && declaration.value.kind.call?
-      return Collections::EntryStep.new(**fields) if declaration.place.try(&.entries)
+    private def declaration_of(type : Attributes::AttributeType?, syntax : Syntax::Declaration, fields) : Declarations::Declaration
+      return Attributes::CustomAttributeDeclaration.new(**fields) if type.nil?
+      return Rules::MapDeclaration.new(**fields) if @kind.map?
+      return Extensions::ChildNodeDeclaration.new(**fields) if type.node_type?
+      return CrossLinks::RefDeclaration.new(**fields) if type.ref? && syntax.value.kind.call?
+      return Collections::EntryDeclaration.new(**fields) if syntax.place.try(&.entries)
 
-      Attributes::ValueStep.new(**fields)
+      Attributes::ValueDeclaration.new(**fields)
     end
 
     private def phase(
@@ -254,15 +254,15 @@ module Ctt::Transforming
       built ? Layers::Phase::Build : Layers::Phase::Configure
     end
 
-    private def written_json(declaration : Syntax::Declaration) : JSON::Any
-      value = declaration.value
+    private def written_json(syntax : Syntax::Declaration) : JSON::Any
+      value = syntax.value
 
-      Syntax::Value.json(value.kind.call? ? value.args : declaration.values)
+      Syntax::Value.json(value.kind.call? ? value.args : syntax.values)
     end
 
     private def placed(rule : Syntax::Rule) : Array(Syntax::Rule)
       return [rule] if rule.declarations.empty?
-      return [rule] unless rule.declarations.all? { |declaration| declaration.property == Syntax::Declaration::CONTENT }
+      return [rule] unless rule.declarations.all? { |syntax| syntax.property == Syntax::Declaration::CONTENT }
 
       pairs = [] of {Syntax::Selector, Syntax::ContentPlace}
       nodes = [] of Syntax::Selector
@@ -276,8 +276,8 @@ module Ctt::Transforming
 
       placed = pairs.group_by(&.[1]).map do |place, grouped|
         owners = grouped.map { |selector, _| Functions::Ending.new(selector).placed_owner(place) }
-        declarations = rule.declarations.map do |declaration|
-          declaration.copy_with(property: place.attribute, place: place)
+        declarations = rule.declarations.map do |syntax|
+          syntax.copy_with(property: place.attribute, place: place)
         end
 
         rule.copy_with(selectors: owners, declarations: declarations)

@@ -1,0 +1,40 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Flagged
+      flag: true
+      flagged: true
+      children:
+      - id: Listed
+        flaggedPath: true
+        either: true
+        listedOrFlagged: true
+        underFlagged: true
+        underFlaggedRef: true
+      - id: Other
+        flaggedPath: true
+        other: true
+        listedOrFlagged: true
+        underFlagged: true
+        underFlaggedRef: true
+    - id: Plain
+      plain: true
+      children:
+      - id: Listed
+        either: true
+        listedOrFlagged: true
+      - id: Other
+        either: true
+        other: true
+  target:
+    built:
+    - inners:
+      - flaggedPath: true
+      - flaggedPath: true
+        walkedBy: [{}, {}]
+      names: [flagged, flagged]
+    - inners:
+      - {}
+      - walkedBy: [{}, {}]
+      names: [plain, plain]

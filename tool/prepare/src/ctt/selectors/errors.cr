@@ -15,8 +15,8 @@ module Ctt::Selectors
   sheet_error ExtensionSelectorError, name : String, held : String,
     message: "'#{name}' is #{held}; '[#{name}]' tests its value"
   located_error MatcherMismatchError < Attributes::TypeMismatchError, name : String, held : String,
-    matcher : String, given : String,
-    message: "'#{name}' is #{held}, so '#{matcher}' never matches #{given}"
+    matcher : String, given : String, always : Bool = false,
+    message: "'#{name}' is #{held}, so '#{matcher}' #{always ? "always" : "never"} matches #{given}"
   sheet_error NothingToCrossError, name : String, held : String,
     message: "'->' crosses a ref, a relation or the parent; '#{name}' is #{held}"
   sheet_error PlaceAttributeError < Diagnostics::SheetError, place : String, attribute : String,
@@ -24,6 +24,8 @@ module Ctt::Selectors
     CODE = Attributes::UnknownAttributeError::CODE
   end
 
+  sheet_error SelfComparingOperandError, written : String, name : String,
+    message: "'#{written}' compares '#{name}' with itself"
   sheet_error SelectorOnValueError, name : String, held : String, list : Bool,
     message: "'#{name}' is #{held}, not #{list ? "nodes" : "a node"}; selectors after it test nothing"
   sheet_error SourceOnlySelectorError, combinator : String,

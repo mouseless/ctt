@@ -1,0 +1,90 @@
+/* CASE: `:is()` matches a node any of its paths ends at. */
+
+/* NOTE: no twin on purpose; one subtype selector reads a source node and a target node's source. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    flagged: mark?;
+    plain: mark?;
+  }
+
+  child {
+    flagged-path: mark?;
+    either: mark?;
+    ends-elsewhere: mark?;
+    other: mark?;
+    listed-or-flagged: mark?;
+    under-flagged: mark?;
+    under-flagged-ref: mark?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    inners: inner*;
+    names: string*;
+  }
+
+  inner {
+    flagged-path: boolean?;
+    walked-by: hit*;
+  }
+
+  hit;
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Flagged",
+      "flag": true,
+      "children": [
+        { "id": "Listed" },
+        { "id": "Other" }
+      ]
+    },
+    {
+      "id": "Plain",
+      "children": [
+        { "id": "Listed" },
+        { "id": "Other" }
+      ]
+    }
+  ]
+}
+
+@source {
+  child:is(parent[flag] > *) { flagged-path: auto; }           /* Flagged's two: the path ends at the child */
+  child:is(parent#plain > #other, #listed) { either: auto; }   /* Plain/Other, and both Listed */
+  child:is(parent) !optional { ends-elsewhere: auto; }         /* nothing: the path ends at a parent */
+
+  child:is([id="Other"], [id="Missing"]) { other: auto; }                           /* both Others: tests of one attribute */
+  child:is(#`Listed`, #missing, .flagged-path) { listed-or-flagged: auto; }         /* all but Plain/Other: IDs beside an extension */
+  child:is(.parent(#flagged), .parent(#none)) { under-flagged: auto; }              /* Flagged's two: one extension, different tests */
+  child:is([parent#none], [parent[flag][id$="ged"]]) { under-flagged-ref: auto; }   /* Flagged's two: a ref's nested tests */
+  parent:is(:not(:has(> #listed)), [flag]) { flagged: auto; }                       /* Flagged: a :not() inside */
+
+  parent {
+    &:not([flag]):is(:has(> #listed), #none) { plain: auto; }   /* Plain: after &, beside a :not() */
+  }
+}
+
+@map {
+  :root { built: select(parent); }     /* an outer per parent */
+  outer { inners: select(> child); }   /* an inner per child */
+
+  inner:is(parent child#other) { walked-by: select(:root > parent); }   /* both Others: a space walks down */
+
+  outer { names: select(> child); }   /* a name per child */
+}
+
+@target {
+  inner:is(parent[flag] > *) { flagged-path: true; }   /* Flagged's two: the path walks the source */
+
+  outer:is(:root parent[flag])::names { content: "flagged"; }   /* Flagged's two: a path, before a pseudo-node */
+  outer::names(:is(parent#plain > *)) { content: "plain"; }     /* Plain's two: in the pseudo-node's parentheses */
+}

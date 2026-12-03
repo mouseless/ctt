@@ -20,6 +20,10 @@ module Ctt::Selectors
       super(name, position)
     end
 
+    def computed? : Bool
+      simple_selectors.any?(&.computed?)
+    end
+
     def to_s(io : IO) : Nil
       if form.call?
         io << '.' << name << '('

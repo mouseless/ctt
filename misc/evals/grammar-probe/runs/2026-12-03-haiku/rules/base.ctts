@@ -1,0 +1,45 @@
+@config {
+  --entity-names: "Customer", "Order", "OrderLine";
+  --reviewed-methods: "Approve", "Cancel";
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  type { entity: entity?; wide: mark?; }
+  entity { route: string; rank: number?; }
+  method { dangerous: mark?; }
+  property { ui-description: mark?; key: mark?; secondary: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+@source {
+  /* every type named in --entity-names is an entity */
+  type:some(var(--entity-names), #(item())) {
+    entity: auto;
+  }
+
+  /* routes, one per entity name */
+  type[name="Customer"] > entity { route: "customers"; }
+  type[name="Order"] > entity { route: "orders"; }
+  type[name="OrderLine"] > entity { route: "order-lines"; }
+
+  /* an entity whose name starts with Order ranks 1 */
+  type.entity[name^="Order"] > entity { rank: 1; }
+
+  /* a dangerous Delete on every entity that has a rank, after ranks are set */
+  type.entity:has(> entity[rank]) > method#delete !derived { dangerous: true; }
+
+  /* ui-description on Description properties and reviewed method parameters */
+  property[name$="Description"] { ui-description: true; }
+  method:some(var(--reviewed-methods), [name=item()]) > parameter { ui-description: true; }
+
+  /* key and secondary properties on every entity */
+  type.entity > property:first-child { key: true; }
+  type.entity > property:first-child ~ property { secondary: true; }
+
+  /* wide types have three properties or more */
+  type:has(> property:nth-child(3)) { wide: true; }
+}

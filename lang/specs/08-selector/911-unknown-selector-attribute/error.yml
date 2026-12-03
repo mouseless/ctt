@@ -24,11 +24,26 @@ expected:
   line: 46
   message: "'sub-item' names two keys of parent; escape one in backticks: `subItem` or `subITEM`"
 - code: unknown-attribute
-  line: 51
+  line: 47
+  message: "parent has no attribute 'rnak'; did you mean 'rank'?"
+- code: unknown-attribute
+  line: 48
+  message: "child has no attribute 'rnak'; did you mean 'rank'?"
+- code: unknown-attribute
+  line: 49
+  message: "parent has no attribute 'rnak'; did you mean 'rank'?"
+- code: unknown-attribute
+  line: 54
   message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
-  line: 55
+  line: 58
   message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
-  line: 56
+  line: 59
   message: "outer has no attribute 'sub-itm'; did you mean 'sub-item'?"
+- code: unknown-attribute
+  line: 60
+  message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"
+- code: unknown-attribute
+  line: 61
+  message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"

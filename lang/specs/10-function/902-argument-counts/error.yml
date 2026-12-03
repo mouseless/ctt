@@ -37,25 +37,29 @@ expected:
   message: "'name' takes a string, not a child"
 - code: call-failed
   file: main.ctts
-  line: 35
-  message: "'keys()' takes one argument, not 2"
+  line: 32
+  message: "'item()' takes no arguments, not 1"
 - code: call-failed
   file: main.ctts
   line: 36
+  message: "'keys()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 37
   message: "'keys()' takes a hash or nodes, not a string"
 - code: unquoted-text
   file: main.ctts
-  line: 37
+  line: 38
   message: "expected a value, found 'word'; quote text, as in \"word\""
 - code: unquoted-text
   file: main.ctts
-  line: 38
+  line: 39
   message: "expected a value, found 'null'; quote text, as in \"null\""
 - code: type-mismatch
   file: main.ctts
-  line: 39
+  line: 40
   message: "'name' takes a string, not a child"
 - code: type-mismatch
   file: main.ctts
-  line: 40
+  line: 41
   message: "'name' takes a string, not a child"

@@ -3,7 +3,7 @@ module Ctt::Diagnostics
     HINT = "hint:"
 
     def hint_text : String?
-      hint.try { |step| Output::NextStepText.new(step).to_s }
+      hint.try { |hint| Output::NextStepText.new(hint).to_s }
     end
 
     def to_json(json : JSON::Builder) : Nil

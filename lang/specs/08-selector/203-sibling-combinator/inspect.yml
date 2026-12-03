@@ -1,0 +1,14 @@
+- command: cttt inspect source 'child::after-kept' --misses
+  expected:
+  - nodes:
+    - node: A/Two
+      names:
+      - name: after-kept
+        history:
+        - action: add
+          result: missed
+          expected: 'expected an earlier sibling to match child[kept] but none does'
+    - node: A/Three
+      names:
+      - name: after-kept
+        rules: 1

@@ -1,22 +1,22 @@
 module Ctt::Output
   struct NextStepText
-    def initialize(@step : Diagnostics::NextStep)
+    def initialize(@next_step : Diagnostics::NextStep)
     end
 
     def to_s(io : IO) : Nil
-      io << text(@step)
+      io << text(@next_step)
     end
 
-    private def text(step : Diagnostics::Question) : String
-      command(step)
+    private def text(next_step : Diagnostics::Question) : String
+      command(next_step)
     end
 
-    private def text(step : Diagnostics::AddSearchPath) : String
+    private def text(next_step : Diagnostics::AddSearchPath) : String
       "add a search path with --lib or CTT_LIB"
     end
 
-    private def text(step : Diagnostics::RaiseMaxDepth) : String
-      "cttt --max-depth #{step.depth}"
+    private def text(next_step : Diagnostics::RaiseMaxDepth) : String
+      "cttt --max-depth #{next_step.depth}"
     end
 
     private def command(question : Diagnostics::Question) : String

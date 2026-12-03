@@ -1,0 +1,28 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Low
+      rank: 1
+      below: true
+      atMost: true
+      ranged: true
+      children: []
+    - id: Mid
+      rank: 2.5
+      atMost: true
+      ranged: true
+      children: []
+    - id: High
+      rank: 3
+      children: []
+    - id: Unranked
+      children: []
+  target:
+    built:
+    - {}
+    - atLeast: true
+      aboveBy: [{}, {}, {}, {}]
+    - atLeast: true
+      aboveBy: [{}, {}, {}, {}]
+    - {}

@@ -10,7 +10,7 @@ module Ctt::Attributes
           checking = calls(selectors.named_type_of(selector))
           Functions.check(value, checking)
           keyword = value.given(checking).try(&.node) || next
-          raise CustomNodeError.new(value.position, declaration.property, keyword.naming.article)
+          raise CustomNodeError.new(value.position, syntax.property, keyword.naming.article)
         end
       end
     end
