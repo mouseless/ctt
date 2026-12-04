@@ -1,0 +1,63 @@
+/* CASE: `sort()` reorders the list or hash its attribute holds. */
+
+/* NOTE: twinned on @source and @map; a target rule sorts only values it gave, else 11-target's 923 fails. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    names: string*;
+    texts: string#;
+    picks: ref(child)*;
+  }
+
+  child { rank: number?; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    names: string*;
+    inners: inner*;
+  }
+
+  inner { from: string?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "names": ["b", "c", "a"],
+      "texts": { "b": "B", "a": "A" },
+      "picks": ["Parent/A", "Parent/B", "Parent/C", "Parent/D"],
+      "children": [
+        { "id": "A", "rank": 2 },
+        { "id": "B", "rank": 1 },
+        { "id": "C" },
+        { "id": "D", "rank": 1 }
+      ]
+    }
+  ]
+}
+
+@source {
+  parent { names: sort(item()); }                    /* texts: a, b, c */
+  parent { texts: sort(key(item())); }               /* a hash, by key: a, b */
+  parent { children: sort(attr(rank of item())); }   /* child nodes by number: B and D as they stood, A, then C with none */
+  parent { picks: sort(attr(rank of item())); }      /* refs, by the node each points at: B, D, A, C */
+}
+
+@map {
+  :root { built: select(parent); }                 /* an outer per parent */
+  outer { inners: select(> child#c); }             /* attached first */
+  outer { inners: select(> child:not(#c)); }
+  outer { inners: sort(attr(rank of item())); }    /* every attachment, the earlier rule's too: B, D, A, C */
+}
+
+@target {
+  outer { names: "c", "a"; }
+  outer { names: sort(item()); }   /* values it gave: a, c */
+  inner { from: attr(id); }        /* its source's ID */
+}

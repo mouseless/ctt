@@ -1,4 +1,4 @@
-/* CASE: A tree's key fails on types without IDs, hash or list. */
+/* CASE: A tree's key fails on ID-less types, hash or list. */
 
 @source schema {
   locales: locale#;

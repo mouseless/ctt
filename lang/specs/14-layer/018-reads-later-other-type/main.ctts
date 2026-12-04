@@ -1,4 +1,4 @@
-/* CASE: A later write warns only on node types the rule matches. */
+/* CASE: A later write warns only on types the rule matches. */
 
 /* NOTE: no twin on purpose; a map or target rule reads the source once every source rule has run,
    so no later write reaches it. */

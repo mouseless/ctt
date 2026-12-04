@@ -25,7 +25,7 @@ module Ctt::Functions
   end
 
   sheet_error ItemOutsideError < CallFailedError,
-    message: "'item()' reads the item of a sort() key, :some() or :every(), and there's none here"
+    message: "'item()' reads the item of a sort() or to-sorted() key, :some() or :every(), and there's none here"
 
   sheet_error KeyOfError < CallFailedError, given : String,
     message: "'key()' takes a hash entry or a node, not #{given}"
@@ -35,6 +35,9 @@ module Ctt::Functions
 
   sheet_error OfValueError < CallFailedError, given : String,
     message: "'attr()' takes a node after 'of', not #{given}"
+
+  sheet_error ReorderOnSingleError < CallFailedError, function : String, attribute : String,
+    message: "'#{function}()' reorders a list or a hash, and '#{attribute}' isn't one"
 
   sheet_error RemoveOnSingleError < CallFailedError, attribute : String,
     message: "'remove()' takes items out of a list, and '#{attribute}' isn't one"

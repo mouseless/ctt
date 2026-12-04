@@ -1,6 +1,6 @@
 module Ctt::Functions
   alias Entry = {String, JSON::Any}
-  alias Listed = JSON::Any | Trees::Node
+  alias Listed = JSON::Any | Trees::Node | Entry
 
   record Context,
     node : Trees::Node,
@@ -89,6 +89,12 @@ module Ctt::Functions
     Result.new(JSON::Any.new(values), nodes)
   end
 
+  def self.mismatch(call : Declarations::Value, argument : Declarations::Value, item : JSON::Any) : Result
+    shown = Attributes::DataType.shown(item)
+
+    Result.new(error: Attributes::TypeMismatchError.new(argument.position, "#{call.text}()", [Schemas::Schema::TYPE_STRING], shown))
+  end
+
   def self.bare_value(result : Result) : JSON::Any?
     given = result.value
     given if result.nodes.empty? && !blank?(given)
@@ -109,6 +115,23 @@ module Ctt::Functions
     given = given || return nil
 
     given.as_s? || key_error(written, context.node, given)
+  end
+
+  def self.keys(written : Declarations::Value, context : Context) : Array(String) | Error
+    result = written.evaluate(context)
+    result.error.try { |error| return error }
+
+    given = result.value
+    if blank?(given) && (found = result.nodes.first?)
+      return KeyTypeError.new(written.position, written.to_s, "#{found.node_type.keyword} '#{found.shown_ref_id}'")
+    end
+    given = given || return [] of String
+
+    (given.as_a? || [given]).compact_map do |item|
+      next if item.raw.nil?
+
+      item.as_s? || return key_error(written, context.node, item)
+    end
   end
 
   private def self.key_error(call : Declarations::Value, node : Trees::Node, given : JSON::Any) : Error

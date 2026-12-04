@@ -30,6 +30,7 @@
   parent { name: first(attr(codes), child); }  /* a node type, not text */
   parent { name: attr(name, child); }
   parent:some(attr(codes), [name=item(1)]) { name: "x"; }   /* item() takes none */
+  parent { name: article(attr(name), "extra"); }
   parent { name: camel(attr(name), "extra"); }
   parent { name: constant(attr(name), "extra"); }
   parent { name: kebab(attr(name), "extra"); }

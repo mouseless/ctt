@@ -1,4 +1,4 @@
-/* CASE: Merged trees can't hold two child nodes with one ID either. */
+/* CASE: Merged trees can't hold two child nodes sharing an ID. */
 
 /* NOTE: no target twin on purpose; the target's IDs go through the same check. */
 

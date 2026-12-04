@@ -1,0 +1,38 @@
+/* CASE: A move works wherever the sheets write one. */
+
+@require "../../layers";
+
+@import source schema "../../source.schema.json";
+
+@target schema {
+  built: outer*;
+
+  outer { inners: inner*; }
+
+  inner { groups: group*; }
+
+  group { from: string?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "children": [{ "id": "Id" }, { "id": "Name" }]
+    }
+  ]
+}
+
+@map {
+  :root { built: select(parent); }          /* an outer per parent */
+  outer { inners: select(:root parent); }   /* an inner per parent */
+  inner { groups: select(> child); }        /* Id, Name */
+}
+
+@map !derived override {
+  outer::inners(:first-child) > inner { groups: move(#name, first); }   /* two steps down, at an override: Name, Id */
+}
+
+@target {
+  group { from: attr(id); }   /* its source's ID */
+}

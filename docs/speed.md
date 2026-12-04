@@ -31,10 +31,11 @@ start; these choices are about structure, not tuning.
 
 ## Measured
 
-`make bench` runs six benches, each run on the machine its table gives, with a
-release build: `parse_bench.cr`, `run_bench.cr` (10,000 rules on 11,000 nodes),
-`inspect_bench.cr` on that tree, `list_bench.cr`, a list of 20,000 items with
-given or generated IDs, and `change_bench.cr`, compiling 10,000 rules and
+`make bench` runs seven benches, each run on the machine its table gives, with
+a release build: `parse_bench.cr`, `run_bench.cr` (10,000 rules on 11,000
+nodes), `inspect_bench.cr` on that tree, `list_bench.cr`, a list of 20,000 items
+with given or generated IDs, `function_bench.cr`, each list function in a rule
+over 10,000 and 20,000 values or nodes, and `change_bench.cr`, compiling 10,000 rules and
 changing a tree's shape, each timed with its prepare, which the others leave
 out, and `target_bench.cr`, map rules building a page per type and a button per
 method on 1,000 and 10,000 types, `auto` implied, written, or beside target
@@ -135,6 +136,20 @@ Changing and building:
 |       #2 | —          | —      | —        | —       | —      | —         |
 | 26-11-13 | —          | —      | —        | —       | —      | —         |
 
+Functions, on 20,000 items: Values is `concat()`, `join()`, `nth()`,
+`distinct()`, `without()`, `insert()` and `move()` on names; Nodes the last
+five on items; Sorts `to-sorted()` and `sort()` on both; Growth each time on
+20,000 items over its time on 10,000.
+
+|      Run | Values     | Nodes      | Sorts     | Growth   |
+| -------: | ---------- | ---------- | --------- | -------- |
+| 26-12-04 | 1.3–4.7 ms | 2.0–9.8 ms | 2.7–11 ms | 1.9–2.5× |
+
+B-2026-12-04: three runs of the first `function_bench.cr`. Every function grew
+with the list, none faster: twice the items took about twice the time, the
+sorts too. Nodes cost more than values, `distinct()`, `without()` and
+`to-sorted()` most.
+
 ### Utilities
 
 `make bench-utils` runs each utility's bench, apart from `make bench`. Only a
@@ -150,13 +165,18 @@ ASCII and not. Words is `words`; Cases the other nine cases; Plural is
 
 Wording, on B:
 
-|      Run | Words     | Cases       | Plural     | Others     | Long          |
-| -------: | --------- | ----------- | ---------- | ---------- | ------------- |
-|       #5 | 6.5–12 ms | 0.90–7.1 ms | 0.94–26 ms | 0.99–26 ms | 0.12–6.5 ms   |
-|       #4 | 6.6–16 ms | 0.88–10 ms  | 0.95–20 ms | 0.93–26 ms | 0.13–6.7 ms   |
-|       #3 | 14 ms     | 0.90–8.1 ms | 0.98–20 ms | 1.0–23 ms  | 0.16–6.2 ms   |
-|       #2 | 6.6–10 ms | 0.92–8.1 ms | 0.97–21 ms | 0.98–25 ms | 0.12–6.5 ms   |
-| 26-12-04 | 45–49 ms  | 73–137 ms   | 469–517 ms | 105–112 ms | 0.89 ms–5.1 s |
+|      Run | Words      | Cases       | Plural     | Others     | Long          |
+| -------: | ---------- | ----------- | ---------- | ---------- | ------------- |
+|       #6 | 6.4–9.9 ms | 0.88–8.4 ms | 0.93–17 ms | 1.2–23 ms  | 0.13–6.8 ms   |
+|       #5 | 6.5–12 ms  | 0.90–7.1 ms | 0.94–26 ms | 0.99–26 ms | 0.12–6.5 ms   |
+|       #4 | 6.6–16 ms  | 0.88–10 ms  | 0.95–20 ms | 0.93–26 ms | 0.13–6.7 ms   |
+|       #3 | 14 ms      | 0.90–8.1 ms | 0.98–20 ms | 1.0–23 ms  | 0.16–6.2 ms   |
+|       #2 | 6.6–10 ms  | 0.92–8.1 ms | 0.97–21 ms | 0.98–25 ms | 0.12–6.5 ms   |
+| 26-12-04 | 45–49 ms   | 73–137 ms   | 469–517 ms | 105–112 ms | 0.89 ms–5.1 s |
+
+B-2026-12-04-6: two runs against B-2026-12-04-5, closing ctt: Functions, no
+`Ctt::Wording` change between them. Every column sat within the run-to-run
+spread.
 
 B-2026-12-04-5: two runs against B-2026-12-04-3, after one `memoized` macro
 took the place of each function's own cache. It expands to the same lookup, so

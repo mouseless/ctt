@@ -1,0 +1,6 @@
+$ cttt inspect source 'parent::labels'
+[light-blue]parent Order[/]
+[green]+[/] [magenta]labels[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]sort(item())[/] parent → [gray link]main.ctts:19:3[/]
+    [gray bold]··INIT··[/] [yellow]~~~[/] [yellow]"b"[/]
+             [yellow]~~~[/] [yellow]"a"[/]

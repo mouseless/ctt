@@ -62,6 +62,7 @@ bench:
 		crystal run --release bench/run_bench.cr && \
 		crystal run --release bench/inspect_bench.cr && \
 		crystal run --release bench/list_bench.cr && \
+		crystal run --release bench/function_bench.cr && \
 		crystal run --release bench/change_bench.cr && \
 		crystal run --release bench/target_bench.cr)
 # Not part of bench: each utility's bench, run when one of its functions is
@@ -86,7 +87,7 @@ run: $(CTTT)
 		pick() { select show in "$$@"; do [[ -n $$show ]] && break; done; }; \
 		pick run check inspect help error; \
 		case $$show in \
-			inspect) printf '\n'; pick source map target attribute rule-misses id-hint unstyled;; \
+			inspect) printf '\n'; pick source map target attribute functions rule-misses id-hint unstyled;; \
 			error) printf '\n'; pick error syntax-error warning;; \
 		esac; \
 		[[ -n $$show ]] || exit 0; \
@@ -100,6 +101,7 @@ run: $(CTTT)
 		map) set -- inspect map '*' --misses;; \
 		target) set -- inspect target '*' --misses;; \
 		attribute) set -- inspect map 'page::columns' --misses;; \
+		functions) set -- inspect source 'type#order';; \
 		unstyled) set -- inspect source 'Order/Approve' --id --misses --limit 3; color=never;; \
 		rule-misses) set -- inspect source rules/routes.ctts:10:3 --misses 'type.entity';; \
 		id-hint) set -- inspect source 'Order/Cancel';; \

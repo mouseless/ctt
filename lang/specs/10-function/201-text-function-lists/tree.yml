@@ -12,6 +12,7 @@ expected:
         code: FirstWord
       - id: B
         code: LastWord
+      article: [a FirstWord, a LastWord]
       camel: [firstWord, lastWord]
       kebab: [first-word, last-word]
       pascal: [FirstWord, LastWord]

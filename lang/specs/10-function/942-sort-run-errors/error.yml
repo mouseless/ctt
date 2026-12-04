@@ -1,0 +1,7 @@
+expected:
+- code: call-failed
+  line: 20
+  message: "'to-sorted(select(> child), attr(label of item(), 0))' sorts by keys mixing numbers and texts"
+- code: call-failed
+  line: 21
+  message: "'sort(attr(label of item(), 0))' sorts by keys mixing numbers and texts"

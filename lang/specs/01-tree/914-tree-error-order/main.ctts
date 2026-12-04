@@ -1,4 +1,4 @@
-/* CASE: A tree's errors come in the order it lists what they're about. */
+/* CASE: A tree's errors follow the order of what they're about. */
 
 /* NOTE: no source twin on purpose; the source's trees go through the same checks. */
 

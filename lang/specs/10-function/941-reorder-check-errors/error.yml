@@ -1,0 +1,9 @@
+expected:
+- code: call-failed
+  file: main.ctts
+  line: 10
+  message: "'move()' reorders a list or a hash, and 'label' isn't one"
+- code: call-failed
+  file: main.ctts
+  line: 11
+  message: "'sort()' reorders a list or a hash, and 'label' isn't one"

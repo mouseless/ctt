@@ -25,6 +25,8 @@ module Ctt::Rules
 
       context = state.context(self, node)
       return remove(node, attribute, value, context, state) if value.list.is_a?(Functions::Remove)
+      reordering = value.list.as?(Functions::ReorderingFunction)
+      return reorder(node, attribute, reordering, value, context, state) if reordering
 
       attachments = attachments(value, context, state) || return
       if attribute.collection.single? && attachments.size > 1
@@ -70,6 +72,23 @@ module Ctt::Rules
       fill(node, attribute, state) if attribute.holds_values?
     end
 
+    private def reorder(
+      node : Trees::Node,
+      attribute : Attributes::Attribute,
+      reordering : Functions::ReorderingFunction,
+      value : Declarations::Value,
+      context : Functions::Context,
+      state : Transforming::RunState,
+    ) : Nil
+      held = attached(node, attribute)
+      sorted = reordering.attachments(held, value, context)
+      return state.errors << sorted if sorted.is_a?(Error)
+
+      node.attach(attribute.key, sorted, replace: true)
+      record_mapped(state, node, Transforming::Action::Edit, unchanged: sorted == held)
+      fill(node, attribute, state) if attribute.holds_values?
+    end
+
     private def gone?(
       attachment : Trees::Attachment,
       gone : Set(Trees::Attachment),
@@ -95,7 +114,31 @@ module Ctt::Rules
         return nil
       end
 
-      found.nodes.map { |source| Trees::Attachment.new(source) }
+      return found.nodes.map { |source| Trees::Attachment.new(source) } unless found.nodes.empty?
+
+      given = Functions.bare_value(found) || return [] of Trees::Attachment
+      kept_values(given.as_a? || [given], selected(value, context))
+    end
+
+    private def selected(value : Declarations::Value, context : Functions::Context) : Array(Trees::Attachment)
+      call = value
+      while call.kind.call?
+        function = call.reading
+        return function.attachments(call, context) if function.is_a?(Functions::Select)
+
+        call = call.args.first? || break
+      end
+
+      [] of Trees::Attachment
+    end
+
+    private def kept_values(values : Array(JSON::Any), found : Array(Trees::Attachment)) : Array(Trees::Attachment)
+      left = found.dup
+      values.compact_map do |item|
+        at = left.index { |attachment| attachment.value == item } || next
+
+        left.delete_at(at)
+      end
     end
 
     private def attached(node : Trees::Node, attribute : Attributes::Attribute) : Array(Trees::Attachment)

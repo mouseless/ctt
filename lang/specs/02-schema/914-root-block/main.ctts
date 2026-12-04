@@ -1,4 +1,4 @@
-/* CASE: The root's attributes go at a schema block's top level, never in `cttl { ... }`. */
+/* CASE: Root attributes go top-level in a schema block, never `cttl`. */
 
 /* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
 

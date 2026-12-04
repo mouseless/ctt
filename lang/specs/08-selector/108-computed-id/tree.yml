@@ -6,6 +6,10 @@ expected:
       label: order
       plural: Orders
       pair: Orders
+      texts:
+        Order: upper
+        order: lower
+      text: lower
       children:
       - id: Order
         underNamesake: true

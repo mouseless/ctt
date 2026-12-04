@@ -1,0 +1,25 @@
+@source schema {
+  type {
+    slug: string?;
+    label: string?;
+    fields: string*;
+    commands: string*;
+  }
+}
+
+@source {
+  /* a type reads its name as words */
+  type { label: title(attr(id)); }
+
+  /* an entity's slug is its name, kebab-cased and plural */
+  type.entity { slug: plural(kebab(attr(id))); }
+
+  /* an entity lists its fields in name order */
+  type.entity { fields: to-sorted(select(> property::id), item()); }
+
+  /* and its commands */
+  type.entity { commands: select(> method.command::id); }
+
+  /* cancel comes first */
+  type.entity { commands: move("Cancel", first); }
+}

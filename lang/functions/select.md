@@ -33,7 +33,8 @@ The source nodes it finds, in tree order.
 Ending on `::x`, it gives values instead, and on a
 [hash](../collection.md#hash)'s entry, entries, each its value where a value
 goes; an `x` holding nodes, a child node, a ref or the
-[parent](../tree.md#parent), gives those nodes.
+[parent](../tree.md#parent), gives those nodes. Where one value goes, finding
+no value or entry gives none.
 
 From a node, `> #key` reaches its entries in every hash and a child node with
 that ID, so the tree decides what it gives, and `::x` names the hash to settle

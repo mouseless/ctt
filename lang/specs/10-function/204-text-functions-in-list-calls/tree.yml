@@ -1,0 +1,16 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: OrderLine
+      name: Line
+      fullName: Root.Sales.Line
+      word: Item
+      parts: [first]
+      names: [GetUsers, Get]
+      actionNames: [""]
+      event: order-line:line
+      moreParts: [first, Items]
+      namespace: Sales
+      keptNames: [Users]
+      actions: [Items]

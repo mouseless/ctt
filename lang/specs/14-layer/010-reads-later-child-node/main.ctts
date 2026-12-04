@@ -1,4 +1,4 @@
-/* CASE: Reading a child node or a ref a later same-order rule gives warns. */
+/* CASE: Child nodes or refs read before their same-order build warn. */
 
 /* NOTE: no twin on purpose; a map or target rule reads the source once every source rule has run,
    so no later write reaches it. */

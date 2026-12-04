@@ -1,0 +1,73 @@
+/* CASE: Sorts work wherever the sheets write them. */
+
+@source schema {
+  methods: method*;
+  types: type*;
+
+  method {
+    id: string;
+    return-type: ref(type)?;
+  }
+
+  type {
+    id: string;
+    generic-type-arguments: ref(type)*;
+    properties: property*;
+    by-order: ref(property)*;
+  }
+
+  property {
+    id: string;
+    ui-data: ui-data?;
+  }
+
+  ui-data {
+    visible: boolean?;
+    order: number?;
+  }
+}
+
+@target schema {
+  fieldsets: fieldset*;
+
+  fieldset { fields: field*; }
+
+  field { from: string?; }
+}
+
+@source tree {
+  "methods": [
+    { "id": "Get", "returnType": "List" }
+  ],
+  "types": [
+    { "id": "List", "genericTypeArguments": ["Item", "Other"] },
+    {
+      "id": "Item",
+      "properties": [
+        { "id": "A", "uiData": { "visible": true, "order": 2 } },
+        { "id": "B", "uiData": { "visible": true } },
+        { "id": "C", "uiData": { "visible": true, "order": 1 } },
+        { "id": "D", "uiData": { "order": 0 } }
+      ]
+    },
+    { "id": "Other", "properties": [{ "id": "X", "uiData": { "visible": true } }] }
+  ]
+}
+
+@source {
+  type#item { by-order: to-sorted(select(> property), attr(order of attr(ui-data of item()), 0)); }   /* a default: B, D, C, A */
+}
+
+@map {
+  :root { fieldsets: select(method); }   /* a fieldset per method */
+  fieldset {
+    fields: to-sorted(
+      select(::return-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible])),
+      attr(order of attr(ui-data of item()))
+    );                                   /* Item's visible ones, B with no order last: C, A, B */
+  }
+}
+
+@target {
+  field { from: attr(id); }   /* its source's ID */
+}

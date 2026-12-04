@@ -1,4 +1,6 @@
-/* CASE: A hash's entries attach, key nodes, and get keys and values from target rules. */
+/* CASE: A hash's entries attach and key the nodes built. */
+
+/* NOTE: target rules give a hash's keys and values. */
 
 @source schema {
   parents: parent*;

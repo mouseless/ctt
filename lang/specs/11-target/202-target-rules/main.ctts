@@ -1,4 +1,4 @@
-/* CASE: A target rule's path reads from the outside in, hitting nodes however built. */
+/* CASE: Target rule paths read outside in, however nodes were built. */
 
 @import target schema "./target.schema.json";
 

@@ -1,4 +1,4 @@
-/* CASE: An optional rule, and those it covers, may hit or miss. */
+/* CASE: Optional rules, and those they cover, may hit or miss. */
 
 @source schema {
   parents: parent*;

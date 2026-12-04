@@ -1,4 +1,4 @@
-/* CASE: A call's `(` comes right after its name, its arguments comma-separated. */
+/* CASE: A call's `(` follows its name; arguments are comma-separated. */
 
 /* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
 

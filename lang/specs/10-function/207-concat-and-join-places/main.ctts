@@ -1,0 +1,107 @@
+/* CASE: `concat()` and `join()` work wherever a value stands. */
+
+@source schema {
+  parents: parent*;
+  joined: string?;
+
+  parent {
+    id: string;
+    name: string?;
+    full-name: string?;
+    label: ref(child)?;
+    key: ref(child)?;
+    base-route: string*;
+    route-parts: string*;
+    labels: string#;
+    children: child*;
+    row: string?;
+    five: string?;
+    footers: string#;
+    taken: string?;
+    route-param: string?;
+    route: string*;
+    path: string?;
+    interfaced: mark?;
+    single-by: mark?;
+  }
+
+  child {
+    id: string;
+    name: string?;
+    code: string?;
+    from: string?;
+    position: number?;
+    data: data?;
+  }
+
+  data { prop: string?; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer { contexts: context*; }
+
+  context {
+    id: string?;
+    prop: string?;
+  }
+}
+
+@config { --column-prop: "cell"; }
+
+@source tree {
+  "parents": [
+    {
+      "id": "Order",
+      "name": "Order",
+      "fullName": "Shop.Order",
+      "key": "Order/Id",
+      "baseRoute": ["Shop", "Sales"],
+      "routeParts": ["Orders", "{id}"],
+      "labels": { "header": "Title" },
+      "children": [
+        { "id": "Id", "name": "IEntityContext<Shop.Order>", "code": "id", "from": "route", "position": 1, "data": { "prop": "id" } },
+        { "id": "SingleByOrder" }
+      ]
+    },
+    {
+      "id": "Line",
+      "name": "Line",
+      "label": "Line/Code",
+      "key": "Line/Id",
+      "routeParts": ["Lines"],
+      "children": [
+        { "id": "Code", "data": { "prop": "code" } },
+        { "id": "Id", "data": { "prop": "id" } }
+      ]
+    }
+  ]
+}
+
+@source {
+  parent { row: concat("row.", var(--column-prop), ".", attr(prop of attr(data of attr(label, attr(key))))); }   /* four parts, through a ref: row.cell.id, row.cell.code */
+  parent { five: concat(attr(id), ".", attr(name), ".", var(--column-prop)); }   /* five parts: Order.Order.cell */
+  parent { footers: "footer" concat(attr(name), ".FooterLabel"); }               /* an entry's value: Order.FooterLabel */
+
+  parent {
+    --take-key: concat(attr(name), "Key");
+    taken: var(--take-key);   /* into a custom attribute: OrderKey */
+  }
+
+  parent { route-param: concat("{", attr(code of first(select(> child[from="route"][position=1]))), "}"); }   /* Order's: {id}; Line's: {} */
+  parent:has(> child[name=concat("IEntityContext<", current(attr(full-name)), ">")]) { interfaced: auto; }   /* Order */
+  parent:has(> child#(concat("SingleBy", current(attr(name))))) { single-by: auto; }                          /* Order */
+  parent { route: concat(kebab(attr(base-route)), attr(route-parts)); }               /* two lists: shop, sales, Orders, {id}; Line's alone */
+  parent { path: join(concat(kebab(attr(base-route)), attr(route-parts)), "/"); }     /* shop/sales/Orders/{id}; Lines */
+  :root { joined: join(words("GetUsers")); }                                          /* the page's sample: Get,Users */
+}
+
+@map {
+  :root { built: select(parent); }       /* an outer per parent */
+  outer { contexts: select(::labels); }  /* a context per entry */
+}
+
+@target {
+  context { prop: concat("row.", content()); }   /* the entry's value: row.Title */
+}

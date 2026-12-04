@@ -1,0 +1,58 @@
+/* CASE: Text functions feed custom attributes, computed names and each other. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    group: string?;
+    word: string?;
+    routes: string*;
+    dotted: string?;
+    action: string?;
+    names: string*;
+    children: child*;
+    twin: ref(parent)?;
+    short: string?;
+    short-names: string*;
+  }
+
+  child {
+    id: string;
+    path: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Order",
+      "group": "Line",
+      "word": "Item",
+      "routes": ["Item", "ItemList"],
+      "dotted": "first.second",
+      "action": "GetOrderLines",
+      "names": ["GetUsersById", "DeleteOrderNow"],
+      "children": [{ "id": "A" }]
+    },
+    { "id": "Orders" }
+  ]
+}
+
+@source {
+  parent {
+    --plural: plural(attr(id));
+    twin: first(select(:root > parent#(scope(var(--plural)))));   /* Order's: Orders; Orders' own, already plural */
+  }
+
+  parent { group: plural(attr(group)); }   /* rewriting what it reads: Lines */
+  parent { routes: replace-all(attr(routes), attr(word), plural(attr(word))); }   /* Items, ItemsList */
+
+  parent {
+    --path: split(attr(dotted), ".");
+    > child { path: var(--path); }   /* first, second */
+  }
+
+  parent { short: without-words(attr(action), "Get"); }   /* OrderLines */
+  parent { short-names: without-words(attr(names), "Get", "By", "Id", "Delete", "Now", "Set", "Clear"); }   /* Users, Order */
+}

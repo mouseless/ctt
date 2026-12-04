@@ -1,4 +1,4 @@
-/* CASE: Names are kebab-cased, a capital run before its last, nested `$defs` after both, backticked ones exact. */
+/* CASE: Names are kebab-cased: capital runs, nested `$defs`, backticked ones exact. */
 
 @import source schema "./source.schema.json";
 @import target schema "./target.schema.json";

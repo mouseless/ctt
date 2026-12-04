@@ -1,0 +1,44 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@source schema { method { dangerous: mark?; } }
+
+@target schema {
+  pages: query-page*;
+  query-page { title: page-title; }
+  page-title { actions: button*; }
+  button { label: string; variant: string?; }
+}
+
+/* Primary sits in theme, before base, so danger wins over it. */
+@layer {
+  level { theme { index: before(base); } }
+}
+
+/* Cancel on Order is dangerous. */
+@source { type#order method#cancel { dangerous: auto; } }
+
+@map {
+  :root { pages: select(type); }
+
+  /* Updaters: methods with parameters, on types with properties. */
+  query-page > page-title {
+    actions: select(:scope:has(> property) > method:has(> parameter));
+  }
+
+  /* Name order, then Cancel first. */
+  query-page > page-title { actions: sort(attr(name)); }
+  query-page > page-title { actions: move(#cancel, first); }
+}
+
+@target {
+  button { label: title(attr(name)); }
+  button { variant: "primary" !theme; }
+  button[dangerous] { variant: "danger"; }
+}
+
+@export target tree "pages.json";

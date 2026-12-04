@@ -1,0 +1,14 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      children: []
+      names: [Get, Users]
+      path: A.B
+      joined: Get/Users
+      split: A/B
+  target:
+    built:
+    - empty: GetUsers
+      comma: Get,Users

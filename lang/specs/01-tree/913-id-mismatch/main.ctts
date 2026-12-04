@@ -1,4 +1,4 @@
-/* CASE: A tree's hash entry holds its key as its ID, never another. */
+/* CASE: A tree's hash entry's ID is its key, never another. */
 
 /* NOTE: no source twin on purpose; the source's entries go through the same check. */
 

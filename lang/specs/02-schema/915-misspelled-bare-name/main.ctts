@@ -1,4 +1,4 @@
-/* CASE: A misspelled bare name declares a new node type; the error is where the type is used. */
+/* CASE: Misspelled bare names declare new types, failing where they're used. */
 
 @source schema {
   holder { kids: kid*; }   /* fails here */

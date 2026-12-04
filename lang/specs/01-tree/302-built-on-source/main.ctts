@@ -1,4 +1,4 @@
-/* CASE: Each attachment builds on its source, which target rules read; lists wait. */
+/* CASE: Attachments build on sources target rules read; lists wait. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";

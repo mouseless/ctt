@@ -1,4 +1,4 @@
-/* CASE: `auto`, `empty` and `none` work on what map rules fill, each row of auto. */
+/* CASE: `auto`, `empty` and `none` work on what map rules fill. */
 
 @source schema {
   parents: parent*;

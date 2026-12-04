@@ -1,4 +1,4 @@
-/* CASE: A target rule builds a node on each attachment, by block, key or type. */
+/* CASE: Target rules build on attachments by block, key or type. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";

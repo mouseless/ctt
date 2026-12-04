@@ -1,0 +1,20 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      codes: first.second
+      children:
+      - id: first
+      - id: second
+      typed:
+      - id: third
+        label: each
+      - id: fourth
+        label: each
+      twice:
+      - id: same
+        label: renewed
+      tags:
+      - id: new
+      - id: sale

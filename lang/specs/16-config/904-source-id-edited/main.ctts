@@ -1,4 +1,4 @@
-/* CASE: The attribute `source-id` or `target-id` names is read-only, as `id` is. */
+/* CASE: The attribute `source-id` or `target-id` names is read-only. */
 
 @config {
   source-id: "name";

@@ -1,4 +1,4 @@
-/* CASE: `attr()` reads earlier rules' writes, the source's on a target. */
+/* CASE: `attr()` reads earlier rules' writes, a block's node, the source's on a target. */
 
 @import source schema "../../source.schema.json";
 
@@ -19,7 +19,11 @@
     alias: string?;
   }
 
-  plain { copy: string?; }
+  plain {
+    copy: string?;
+    owner: string?;
+    own-id: string?;
+  }
 }
 
 @target schema {
@@ -47,7 +51,7 @@
   parent !+10 { called-fallback: attr(name, attr(id)); }   /* a call too */
   parent !+10 { none-fallback: attr(name, none); }        /* as attr(name): none on Unnamed */
 
-  parent { plain: {}; }
+  parent { plain: { owner: attr(id of attr(parent)); own-id: attr(id); } }   /* the block's node: plain */
   plain !+10 { copy: attr(id); }   /* a generated ID */
 
   parent { texts: "key-b" "value-b", "key-a" "value-a"; }

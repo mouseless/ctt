@@ -1,0 +1,44 @@
+/* CASE: `concat()` gives a text, or a list when given one. */
+
+/* NOTE: dealt between @source and @target, as one evaluation serves both; a map rule takes none, 11-target's 911. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    path: string?;
+    single: string*;
+    note: string?;
+    text: string?;
+    list: string*;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    one-item: string*;
+    skipped: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "path": "A.B", "single": ["only"] }
+  ]
+}
+
+@source {
+  parent { text: concat("row.", attr(id)); }           /* row.Parent */
+  parent { list: concat(split(attr(path), "."), "C"); }   /* a list: A, B, C */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { one-item: concat(attr(single), "-x"); }   /* a list of one item still a list: only, -x */
+  outer { skipped: concat("{", attr(note), "}"); }  /* the none skipped: {} */
+}

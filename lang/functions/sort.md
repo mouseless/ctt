@@ -29,6 +29,8 @@ None: it changes the list or hash its attribute holds, in place, as
 - [fill-outside-map](../errors.md#fill-outside-map), as the rule runs: in a
   target rule, on items map rules attached.
 - [call-failed](../errors.md#call-failed): keys mixing numbers and texts.
+- [call-failed](../errors.md#call-failed), as the rules are checked: an
+  attribute holding one value.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of
   arguments its syntax doesn't take.
 

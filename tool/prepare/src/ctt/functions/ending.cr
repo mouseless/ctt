@@ -8,16 +8,21 @@ module Ctt::Functions
       selector.compounds.size > 1
     end
 
+    def self.key?(simple_selector : Selectors::SimpleSelector?) : Bool
+      simple_selector.is_a?(Selectors::IdSelector) || simple_selector.is_a?(Selectors::ComputedIdSelector)
+    end
+
     getter owner : Syntax::Selector
     getter attribute : String?
-    getter key : Selectors::IdSelector?
+    getter key : Selectors::SimpleSelector?
     getter? every : Bool
 
     def initialize(@selector : Syntax::Selector)
       last = selector.compounds.last
       @attribute = last.pseudo_node.try(&.name)
       alone = last.simple_selectors.size == 1 && last.pseudo_node.nil? && last.combinator.is_a?(Syntax::Child)
-      @key = last.simple_selectors.first.as?(Selectors::IdSelector) if alone
+      first = last.simple_selectors.first?
+      @key = first if alone && Ending.key?(first)
       @every = @key.nil? && Ending.every_entry?(selector)
       @owner = @key || @every ? Syntax::Selector.new(selector.compounds[0...-1], selector.text) : selector
     end
@@ -97,7 +102,7 @@ module Ctt::Functions
       return [] of Syntax::ContentPlace unless value_entries?(selectors)
 
       names = hash_name.try { |name| [name] } || value_hashes(selectors)
-      names.map { |name| Syntax::ContentPlace.new(name, entries: true, key: key, loose: loose?) }
+      names.map { |name| Syntax::ContentPlace.new(name, entries: true, key: key.as?(Selectors::IdSelector), loose: loose?) }
     end
 
     def loose_every? : Bool
@@ -106,9 +111,9 @@ module Ctt::Functions
 
     def loose_key? : Bool
       last = @selector.compounds.last
-      id = last.simple_selectors.first?.as?(Selectors::IdSelector) if last.simple_selectors.size == 1
+      keyed = last.simple_selectors.size == 1 && Ending.key?(last.simple_selectors.first?)
 
-      @selector.compounds[-2]?.try(&.pseudo_node).nil? && !id.nil?
+      @selector.compounds[-2]?.try(&.pseudo_node).nil? && keyed
     end
 
     private def value_hashes(selectors : Selectors::SelectorChecker) : Array(String)

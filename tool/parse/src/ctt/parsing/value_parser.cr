@@ -19,6 +19,7 @@ module Ctt::Parsing
       @own_calls = {
         Functions::Select::NAME => ->(name : Token) { @parsers.select.parse(name) },
         Functions::Attr::NAME   => ->(name : Token) { parse_attr(name) },
+        Functions::Move::NAME   => ->(name : Token) { parse_move(name) },
         Functions::Var::NAME    => ->(name : Token) { parse_var(name) },
       }
     end
@@ -56,7 +57,13 @@ module Ctt::Parsing
 
       function = Functions[name.text]
       arguments = cursor.parenthesized(name.text) do
-        cursor.current.kind.right_paren? ? [] of Syntax::Value : cursor.separated { parse_argument(function) }
+        at = -1
+        cursor.current.kind.right_paren? ? [] of Syntax::Value : cursor.separated do
+          at += 1
+          next parse_argument(function) unless function.is_a?(Functions::Insert) && at == Functions::Insert::POSITION
+
+          parse_position { parse_argument(function) }
+        end
       end
 
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
@@ -106,6 +113,41 @@ module Ctt::Parsing
       end
 
       value
+    end
+
+    private def parse_move(name : Token) : Syntax::Value
+      arguments = cursor.parenthesized(name.text) do
+        item = parse_item
+        cursor.expect(TokenKind::Comma)
+
+        [item, parse_position { parse_item }]
+      end
+
+      Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
+    end
+
+    private def parse_item : Syntax::Value
+      return parse unless cursor.current.kind.hash?
+
+      marker = cursor.advance
+      id = @parsers.token.attached_name(marker)
+      Syntax::Value.new(Syntax::ValueKind::Name, Selectors::IdSelector.text(id.text, id.exact), marker.position, exact: id.exact)
+    end
+
+    private def parse_position(& : -> Syntax::Value) : Syntax::Value
+      token = cursor.current
+      return yield unless token.kind.name?
+
+      if call_ahead? && Functions::Positioning::NEIGHBOURS.includes?(token.text)
+        word = cursor.advance
+        neighbour = cursor.parenthesized(word.text) { [yield] }
+
+        return Syntax::Value.new(Syntax::ValueKind::Call, word.text, word.position, neighbour)
+      end
+      return yield unless Functions::Positioning::WORDS.includes?(token.text)
+
+      word = cursor.advance
+      Syntax::Value.new(Syntax::ValueKind::Name, word.text, word.position)
     end
 
     private def call_ahead? : Bool

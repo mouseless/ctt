@@ -1,4 +1,4 @@
-/* CASE: A target rule's check fails on what the source lacks or it can't take. */
+/* CASE: Target rule checks fail on what sources lack or misfit. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";

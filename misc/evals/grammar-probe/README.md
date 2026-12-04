@@ -7,91 +7,101 @@ rules lose before pages matter.
 
 ## Run stats
 
-|      Run |   Net | Tools | Time |  A/E |    B | C | F | D |
-| -------: | ----: | ----: | ---: | ---: | ---: | - | - | - |
-|   Hai #3 | 64.3K |    26 | 272s | 100% |  94% |   |   |   |
-|   Son #3 | 25.5K |    15 | 167s | 100% |  98% |   |   |   |
-|       #3 | 37.1K |    21 | 224s | 100% | 100% |   |   |   |
-|   Hai #2 | 72.0K |    35 | 300s | 100% |  94% |   |   |   |
-|   Son #2 | 28.9K |    20 | 177s | 100% |  92% |   |   |   |
-|       #2 | 36.7K |    25 | 220s | 100% | 100% |   |   |   |
-|      Hai | 63.5K |    29 | 252s | 100% |  96% | ✗ |   |   |
-|      Son | 28.0K |    15 | 175s | 100% |  92% |   |   |   |
-| 26-12-03 | 35.9K |    22 | 203s | 100% |  98% |   |   |   |
-|   Hai #2 | 56.8K |    22 | 225s | 100% |  98% | ✗ |   |   |
-|   Son #2 | 30.6K |    17 | 189s | 100% | 100% | ✗ |   |   |
-|       #2 | 36.8K |    17 | 198s | 100% | 100% |   |   |   |
-|      Hai | 61.0K |    30 | 242s | 100% |  95% | ✗ |   |   |
-|      Son | 29.3K |    17 | 183s | 100% |  98% | ✗ |   |   |
-| 26-12-01 | 34.2K |    16 | 202s | 100% | 100% |   |   |   |
-|   Hai #4 | 78.3K |    45 | 272s | 100% |  88% | ✗ |   |   |
-|   Son #4 | 32.0K |    25 | 153s | 100% |  98% |   |   |   |
-|       #4 | 45.4K |    24 | 226s | 100% | 100% |   |   |   |
-|   Hai #3 | 80.1K |    40 | 319s | 100% |  98% | ✗ |   |   |
-|   Son #3 | 37.6K |    25 | 217s | 100% | 100% |   |   |   |
-|       #3 | 44.5K |    27 | 283s | 100% | 100% |   |   |   |
-|   Hai #2 | 63.9K |    38 | 243s | 100% |  98% |   |   |   |
-|   Son #2 | 36.3K |    20 | 204s | 100% |  91% |   |   |   |
-|       #2 | 47.2K |    25 | 337s | 100% |  98% |   |   |   |
-|      Hai | 83.9K |    35 | 328s | 100% |  95% |   |   |   |
-|      Son | 39.9K |    19 | 222s | 100% |  95% |   |   |   |
-| 26-11-30 | 47.5K |    22 | 270s | 100% |  95% |   |   |   |
-|   Son #3 | 40.9K |    26 | 197s | 100% | 100% |   |   |   |
-|   Hai #2 | 72.8K |    54 | 248s | 100% |  97% | ✗ |   |   |
-|   Son #2 | 35.3K |    20 | 169s | 100% | 100% |   |   |   |
-|       #2 | 41.8K |    23 | 230s | 100% | 100% |   |   |   |
-|      Hai | 69.9K |    69 | 219s | 100% |  92% |   |   |   |
-|      Son | 37.6K |    24 | 182s | 100% |  97% |   |   |   |
-| 26-11-28 | 43.9K |    24 | 232s | 100% |  97% |   |   |   |
-|   Hai #2 | 70.1K |    33 | 245s | 100% | 100% | ✗ |   |   |
-|   Son #2 | 32.8K |    19 | 146s | 100% | 100% |   |   |   |
-|       #2 | 39.5K |    22 | 160s | 100% | 100% |   |   |   |
-|      Hai | 61.1K |    33 | 220s | 100% | 100% | ✗ |   |   |
-|      Son | 30.8K |    19 | 127s | 100% | 100% |   |   |   |
-| 26-11-26 | 39.8K |    24 | 182s | 100% | 100% |   |   |   |
-|   Hai #5 | 61.9K |    30 | 233s | 100% |  93% | ✗ |   |   |
-|   Son #5 | 32.9K |    15 | 180s | 100% |  93% |   |   |   |
-|       #5 | 40.5K |    21 | 215s | 100% | 100% |   |   |   |
-|   Hai #4 | 54.2K |    23 | 207s | 100% |  93% | ✗ | ✗ |   |
-|   Son #4 | 31.0K |    16 | 162s | 100% | 100% |   |   |   |
-|       #3 | 37.1K |    14 | 184s | 100% | 100% |   |   |   |
-|       #2 | 40.2K |    19 | 203s | 100% | 100% |   |   |   |
-| 26-11-24 | 41.1K |    21 | 209s | 100% |  86% |   |   |   |
-|       #4 | 35.9K |    15 | 166s | 100% | 100% |   |   |   |
-|       #3 | 40.6K |    17 | 176s | 100% | 100% |   |   |   |
-|       #2 | 41.9K |    20 | 211s | 100% | 100% |   |   |   |
-| 26-11-23 | 43.7K |    17 | 226s | 100% |  91% |   |   |   |
-|       #2 | 40.6K |    19 | 169s | 100% | 100% |   |   |   |
-| 26-11-21 | 43.5K |    19 | 168s | 100% |  94% |   |   |   |
-|       #3 | 47.1K |    21 | 208s | 100% | 100% |   |   |   |
-|       #2 | 36.0K |    19 | 135s | 100% | 100% |   | — |   |
-| 26-11-20 | 37.2K |    14 | 137s | 100% | 100% |   | — |   |
-| 26-11-15 | 32.7K |    17 | 173s | 100% | 100% |   | — |   |
-|       #7 | 32.6K |    15 | 149s | 100% | 100% |   | — |   |
-|       #6 | 29.7K |    13 | 129s | 100% | 100% |   | — |   |
-|       #5 | 32.7K |    15 | 158s | 100% | 100% |   | — |   |
-|       #4 | 31.8K |    16 | 146s | 100% | 100% |   | — |   |
-|       #3 | 29.8K |    11 | 185s | 100% | 100% |   | — |   |
-|       #2 | 48.7K |    21 | 208s | 100% | 100% |   | — |   |
-| 26-11-13 | 48.2K |    30 | 212s | 100% | 100% |   | — |   |
-|       #2 | 42.0K |    21 | 168s | 100% | 100% |   | — |   |
-| 26-11-05 | 34.5K |    26 | 337s | 100% | 100% |   | — |   |
-|       #2 | 50.7K |    22 | 198s | 100% | 100% |   | — |   |
-| 26-11-04 | 53.8K |    22 | 226s | 100% |  90% | ✗ | — |   |
-|       #4 | 41.4K |    44 | 380s | 100% | 100% | ✗ | — |   |
-|       #3 | 40.8K |    47 | 385s | 100% | 100% | ✗ | — |   |
-|       #2 | 49.7K |    35 | 350s | 100% | 100% | ✗ | — |   |
-| 26-11-02 | 50.4K |    21 | 217s | 100% | 100% | ✗ | — |   |
-|       #2 | 47.3K |    19 | 114s | 100% | 100% | ✗ | — |   |
-| 26-10-30 | 55.2K |    19 | 205s | 100% | 100% | ✗ | — |   |
-| 26-10-29 | 64.3K |    21 | 218s | 100% | 100% | ✗ | — |   |
-| 26-10-28 | 32.3K |     3 |  73s | 100% | 100% |   | — | — |
+|      Run |   Net |  Cost | Tools | Time |  A/E |    B | C | F | D |
+| -------: | ----: | ----: | ----: | ---: | ---: | ---: | - | - | - |
+|   Fab #2 | 42.9K | 85.8K |    12 | 185s | 100% | 100% |   |   |   |
+|   Hai #2 | 96.1K |  2.4K |    52 | 378s | 100% |  94% |   |   |   |
+|   Son #2 | 34.7K | 17.4K |    16 | 201s | 100% | 100% |   |   |   |
+|       #2 | 48.6K | 48.6K |    21 | 247s | 100% | 100% |   |   |   |
+|      Hai | 83.1K |  2.1K |    23 | 350s | 100% | 100% |   | ✗ |   |
+|      Son | 38.7K | 19.4K |    16 | 252s | 100% |  93% |   |   |   |
+| 26-12-04 | 62.7K | 62.7K |    30 | 357s | 100% | 100% |   |   |   |
+|   Hai #3 | 64.3K |  1.6K |    26 | 272s | 100% |  94% |   |   |   |
+|   Son #3 | 25.5K | 12.8K |    15 | 167s | 100% |  98% |   |   |   |
+|       #3 | 37.1K | 37.1K |    21 | 224s | 100% | 100% |   |   |   |
+|   Hai #2 | 72.0K |  1.8K |    35 | 300s | 100% |  94% |   |   |   |
+|   Son #2 | 28.9K | 14.4K |    20 | 177s | 100% |  92% |   |   |   |
+|       #2 | 36.7K | 36.7K |    25 | 220s | 100% | 100% |   |   |   |
+|      Hai | 63.5K |  1.6K |    29 | 252s | 100% |  96% | ✗ |   |   |
+|      Son | 28.0K | 14.0K |    15 | 175s | 100% |  92% |   |   |   |
+| 26-12-03 | 35.9K | 35.9K |    22 | 203s | 100% |  98% |   |   |   |
+|   Hai #2 | 56.8K |  1.4K |    22 | 225s | 100% |  98% | ✗ |   |   |
+|   Son #2 | 30.6K | 15.3K |    17 | 189s | 100% | 100% | ✗ |   |   |
+|       #2 | 36.8K | 36.8K |    17 | 198s | 100% | 100% |   |   |   |
+|      Hai | 61.0K |  1.5K |    30 | 242s | 100% |  95% | ✗ |   |   |
+|      Son | 29.3K | 14.7K |    17 | 183s | 100% |  98% | ✗ |   |   |
+| 26-12-01 | 34.2K | 34.2K |    16 | 202s | 100% | 100% |   |   |   |
+|   Hai #4 | 78.3K |  2.0K |    45 | 272s | 100% |  88% | ✗ |   |   |
+|   Son #4 | 32.0K | 16.0K |    25 | 153s | 100% |  98% |   |   |   |
+|       #4 | 45.4K | 45.4K |    24 | 226s | 100% | 100% |   |   |   |
+|   Hai #3 | 80.1K |  2.0K |    40 | 319s | 100% |  98% | ✗ |   |   |
+|   Son #3 | 37.6K | 18.8K |    25 | 217s | 100% | 100% |   |   |   |
+|       #3 | 44.5K | 44.5K |    27 | 283s | 100% | 100% |   |   |   |
+|   Hai #2 | 63.9K |  1.6K |    38 | 243s | 100% |  98% |   |   |   |
+|   Son #2 | 36.3K | 18.1K |    20 | 204s | 100% |  91% |   |   |   |
+|       #2 | 47.2K | 47.2K |    25 | 337s | 100% |  98% |   |   |   |
+|      Hai | 83.9K |  2.1K |    35 | 328s | 100% |  95% |   |   |   |
+|      Son | 39.9K | 19.9K |    19 | 222s | 100% |  95% |   |   |   |
+| 26-11-30 | 47.5K | 47.5K |    22 | 270s | 100% |  95% |   |   |   |
+|   Son #3 | 40.9K | 20.4K |    26 | 197s | 100% | 100% |   |   |   |
+|   Hai #2 | 72.8K |  1.8K |    54 | 248s | 100% |  97% | ✗ |   |   |
+|   Son #2 | 35.3K | 17.6K |    20 | 169s | 100% | 100% |   |   |   |
+|       #2 | 41.8K | 41.8K |    23 | 230s | 100% | 100% |   |   |   |
+|      Hai | 69.9K |  1.7K |    69 | 219s | 100% |  92% |   |   |   |
+|      Son | 37.6K | 18.8K |    24 | 182s | 100% |  97% |   |   |   |
+| 26-11-28 | 43.9K | 43.9K |    24 | 232s | 100% |  97% |   |   |   |
+|   Hai #2 | 70.1K |  1.8K |    33 | 245s | 100% | 100% | ✗ |   |   |
+|   Son #2 | 32.8K | 16.4K |    19 | 146s | 100% | 100% |   |   |   |
+|       #2 | 39.5K | 39.5K |    22 | 160s | 100% | 100% |   |   |   |
+|      Hai | 61.1K |  1.5K |    33 | 220s | 100% | 100% | ✗ |   |   |
+|      Son | 30.8K | 15.4K |    19 | 127s | 100% | 100% |   |   |   |
+| 26-11-26 | 39.8K | 39.8K |    24 | 182s | 100% | 100% |   |   |   |
+|   Hai #5 | 61.9K |  1.5K |    30 | 233s | 100% |  93% | ✗ |   |   |
+|   Son #5 | 32.9K | 16.4K |    15 | 180s | 100% |  93% |   |   |   |
+|       #5 | 40.5K | 40.5K |    21 | 215s | 100% | 100% |   |   |   |
+|   Hai #4 | 54.2K |  1.4K |    23 | 207s | 100% |  93% | ✗ | ✗ |   |
+|   Son #4 | 31.0K | 15.5K |    16 | 162s | 100% | 100% |   |   |   |
+|       #3 | 37.1K | 37.1K |    14 | 184s | 100% | 100% |   |   |   |
+|       #2 | 40.2K | 40.2K |    19 | 203s | 100% | 100% |   |   |   |
+| 26-11-24 | 41.1K | 41.1K |    21 | 209s | 100% |  86% |   |   |   |
+|       #4 | 35.9K | 35.9K |    15 | 166s | 100% | 100% |   |   |   |
+|       #3 | 40.6K | 40.6K |    17 | 176s | 100% | 100% |   |   |   |
+|       #2 | 41.9K | 41.9K |    20 | 211s | 100% | 100% |   |   |   |
+| 26-11-23 | 43.7K | 43.7K |    17 | 226s | 100% |  91% |   |   |   |
+|       #2 | 40.6K | 40.6K |    19 | 169s | 100% | 100% |   |   |   |
+| 26-11-21 | 43.5K | 43.5K |    19 | 168s | 100% |  94% |   |   |   |
+|       #3 | 47.1K | 47.1K |    21 | 208s | 100% | 100% |   |   |   |
+|       #2 | 36.0K | 36.0K |    19 | 135s | 100% | 100% |   | — |   |
+| 26-11-20 | 37.2K | 37.2K |    14 | 137s | 100% | 100% |   | — |   |
+| 26-11-15 | 32.7K | 32.7K |    17 | 173s | 100% | 100% |   | — |   |
+|       #7 | 32.6K | 32.6K |    15 | 149s | 100% | 100% |   | — |   |
+|       #6 | 29.7K | 29.7K |    13 | 129s | 100% | 100% |   | — |   |
+|       #5 | 32.7K | 32.7K |    15 | 158s | 100% | 100% |   | — |   |
+|       #4 | 31.8K | 31.8K |    16 | 146s | 100% | 100% |   | — |   |
+|       #3 | 29.8K | 29.8K |    11 | 185s | 100% | 100% |   | — |   |
+|       #2 | 48.7K | 48.7K |    21 | 208s | 100% | 100% |   | — |   |
+| 26-11-13 | 48.2K | 48.2K |    30 | 212s | 100% | 100% |   | — |   |
+|       #2 | 42.0K | 42.0K |    21 | 168s | 100% | 100% |   | — |   |
+| 26-11-05 | 34.5K | 34.5K |    26 | 337s | 100% | 100% |   | — |   |
+|       #2 | 50.7K | 50.7K |    22 | 198s | 100% | 100% |   | — |   |
+| 26-11-04 | 53.8K | 53.8K |    22 | 226s | 100% |  90% | ✗ | — |   |
+|       #4 | 41.4K | 41.4K |    44 | 380s | 100% | 100% | ✗ | — |   |
+|       #3 | 40.8K | 40.8K |    47 | 385s | 100% | 100% | ✗ | — |   |
+|       #2 | 49.7K | 49.7K |    35 | 350s | 100% | 100% | ✗ | — |   |
+| 26-11-02 | 50.4K | 50.4K |    21 | 217s | 100% | 100% | ✗ | — |   |
+|       #2 | 47.3K | 47.3K |    19 | 114s | 100% | 100% | ✗ | — |   |
+| 26-10-30 | 55.2K | 55.2K |    19 | 205s | 100% | 100% | ✗ | — |   |
+| 26-10-29 | 64.3K | 64.3K |    21 | 218s | 100% | 100% | ✗ | — |   |
+| 26-10-28 | 32.3K | 32.3K |     3 |  73s | 100% | 100% |   | — | — |
 
 | Mark  | Means                                                         |
 | ----- | ------------------------------------------------------------- |
 | `#2`  | the day's second run, Opus 5.5                                |
 | `Son` | Sonnet 5.5                                                    |
 | `Hai` | Haiku 5.5                                                     |
+| `Fab` | Fable 5.2                                                     |
+| Cost  | Net at Opus 5.5's price: Sonnet's half, Haiku's 1/40, Fable's |
+|       | twice; each model's input costs a fifth of its output         |
 | `#3`  | 2026-11-28's third, Sonnet 5.5 with `--format text`           |
 | `A/E` | A until 2026-11-02, then E; its items right                   |
 | `B`   | B until 2026-11-02, B2 until 2026-11-20, then B3; items right |
@@ -166,7 +176,8 @@ The model is given as plain text (as in `model.json`). The agent writes:
   - an `entity` child node on types, with a required text `route` and an
     optional number `rank`, on every type `@config`'s `--entity-names` lists:
     Customer, Order and OrderLine today, a name added there needing no other
-    rule change. They're routed `customers`, `orders` and `order-lines`; every
+    rule change. Each is routed by its name, kebab-cased and plural,
+    `customers`, `orders` and `order-lines`, never listed; every
     entity whose name starts with Order ranks 1
   - a `dangerous` mark on methods: the Delete of every entity that has a rank
   - a `ui-description` mark on properties and parameters: every property whose
@@ -177,7 +188,9 @@ The model is given as plain text (as in `model.json`). The agent writes:
   - a `wide` mark on every type with three properties or more
   - then, with `cttt`: why has Customer's entity no rank? Give the command and
     the line that answers it
-- **B3.** Valid or not, with one line why, given a type's `entity: entity?;`,
+- **B3.** Valid or not, with one line why, each on the model's schema, its
+  types, properties, methods and parameters as `model.json` holds them, plus,
+  given, a type's `entity: entity?;`,
   `ui-route: ui-route?;`, `texts: string#;`, `codes: string*;` and
   `copy: string?;`, `entity { rank: number?; }` and
   `ui-route { path: string; }`:
@@ -240,12 +253,18 @@ The model is given as plain text (as in `model.json`). The agent writes:
   49. `@target { page ~ page { title: "x"; } }`
   50. `copy: attr(name of first(select(:scope > method)));`
   51. `copy: item();`
+  52. `@map { page { names: plural(select(> property::name)); } }`, given for
+      52 to 54 the target of 38
+  53. `@target { page { actions: sort(attr(name of item())); } }`
+  54. `@map { page { actions: to-sorted(select(> method), attr(name of
+      item())); } }`
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
   it was. Every type gets a query page. A query page holds a required `title`
   child node, and the title holds the page's `actions`, a list of buttons. Each
-  updater method is a button in its type's page title's actions. An updater is a
+  updater method is a button in its type's page title's actions, in name order,
+  sorted by a map rule, then Cancel's moved first. An updater is a
   method taking parameters, on a type that has properties. A button is labelled
-  with its method's name, title-cased and localized. Every button gets variant
+  with its method's name, title-cased. Every button gets variant
   "primary" at a level named `theme`, placed before `base`. Mark Order's
   Cancel dangerous in this sheet. A dangerous method's button gets "danger",
   which wins over "primary". Declare the
@@ -264,15 +283,21 @@ The model is given as plain text (as in `model.json`). The agent writes:
     hash; a new language's file needs no rule change
   - the Turkish file lacks Order: give it `Sipariş` in the sheet, leaving the
     file as it is
-  - give each locale `codes`: its texts' keys, in order
+  - give each locale `codes`: its texts' keys, in name order
   - give each type a `label`: its `display-name` when it has one, else its name;
     OrderLine's display name is `Order Line`
   - give each type a `default-sort` reference: its property named Name, else
     its first property, else none
-  - tag every type `domain`, then Order `sales` too, at the end, and take
-    `domain` off Reports
+  - give each type a `tags` list: `domain` on every type, then `sales` on Order
+    too, at the end, and `domain` taken off Reports
   - set the app's title, `Baked`, once in `@config`, and give each locale a
-    `title` from it
+    `title` from it and its language: `Baked (tr)`
+  - give each type an `api-path`: `api`, then its name's words lowercase, joined
+    by `/`: `api/order/line`
+  - give each type a `second-property` reference: its second property, else
+    none
+  - give the root `verbs`: the words of every method's name, each once, leaving
+    out the nouns `Quantity`, `Monthly` and `Sales`
   - then, with `cttt`: which rule gave Turkish Order its text? Give the command
     and the line that answers it
 - **D.** `runs/<date>/debug/` is a project with two bugs: OrderLine should be an
@@ -286,6 +311,7 @@ The model is given as plain text (as in `model.json`). The agent writes:
 
 `reference-e/rules/base.ctts` is one way:
 `type:some(var(--entity-names), #(item()))` for the entity,
+`plural(kebab(attr(name of attr(type))))` for the route,
 `type[name^="Order"] > entity` for the rank, `.entity([rank])` for dangerous,
 `[name$="Description"]` and `method:some(var(--reviewed-methods), #(item())) >
 parameter` for ui-description, `type.entity > property:first-child` for the key,
@@ -359,6 +385,9 @@ rule.
 | `@target { page ~ page { ... } }`               | no    | `~` on a target rule's own selector, `source-only-selector`           |
 | `attr(name of first(select(:scope > method)))`  | yes   | `:scope` in `select()` is the rule's node: its first method's name    |
 | `copy: item();`                                 | no    | `item()` outside `:some()`, `:every()` or a key, `call-failed`        |
+| `@map` holding `plural(select(...))`            | no    | a map rule converts nothing, `conversion-in-map`                      |
+| `@target` holding `actions: sort(...)`          | no    | only a map rule orders attachments, `fill-outside-map`                |
+| `@map` holding `to-sorted(select(> method), …)` | yes   | the found methods attached in their names' order                      |
 
 ## Answer key for C
 
@@ -368,11 +397,16 @@ method.updater)`, marked by `type[properties] > method[parameters]`, the title a
 required child node built on its page's source. The target rules run: a button
 built on each action, `page-title { actions: button; }` or a block, its variant
 `"primary"` at `!theme` and `"danger"` on `button:method.dangerous` after it;
-the label's `title()` waits, commented under `// waits for:`. Approve and Cancel
-are Order's updaters, as the agent marks them. The first question: `cttt inspect
-map 'query-page#order page-title::actions'`, or any selector reaching that
-title, lists `+++ "Approve" method` and `+++ "Cancel" method` under `+ actions`;
-`cttt inspect map 'Order' --id` reaches it too, as every target node on Order.
+the label's `title()` runs live. A later map rule orders the actions,
+`page-title { actions: sort(attr(name of item())); }`, or the one attaching them
+does, `to-sorted(select(...), attr(name of item()))`; the model holds Approve
+before Cancel already, so the sort changes nothing. One after it moves Cancel's
+first, `move(#cancel, first)` or `move("Cancel", first)`: Cancel, then Approve.
+Approve and Cancel are Order's updaters, as the agent marks them. The first
+question: `cttt inspect map 'query-page#order page-title::actions'`, or any
+selector reaching that title, lists `+++ "Approve" method` and `+++ "Cancel"
+method` under `+ actions`, under the `sort()` and `move()` lines; `cttt inspect
+map 'Order' --id` reaches it too, as every target node on Order.
 The second: `cttt inspect target 'Order/Cancel' --id`, or
 `'button:method#cancel'`, shows `+ variant` with `~~~ "danger"` from the
 dangerous rule standing, the `"primary"` line struck under it.
@@ -395,15 +429,25 @@ dangerous rule standing, the `"primary"` line struck under it.
   for every type, then a later rule on `type.properties([name="Name"])`, is
   right too.
 - `label: attr(display-name, attr(name));`, the fallback a call too.
-- `@config { --app-title: "Baked"; }` and `title: var(--app-title);`, a custom
-  property every node reads.
+- `@config { --app-title: "Baked"; }` and `title: concat(var(--app-title), "
+  (", attr(name), ")");`, a custom property every node reads.
+- `codes: to-sorted(keys(attr(texts)), item());`, `item()` each key.
+- `api-path: join(insert(lower(words(attr(name))), first, "api"), "/");`, each
+  call taking the list the one inside gives.
+- `second-property: nth(select(property), 2);`, none past the end.
+- `:root { verbs: without(distinct(words(select(type > method::name))),
+  "Quantity", "Monthly", "Sales"); }`: `words()` flattens, `distinct()` keeps
+  Delete once.
 - The question: `cttt inspect source 'locale#tr::texts > #order'`, the key
   kebab-cased as any name, shows the rule's line, `M~B+0000 ~~~ "Sipariş"`.
 
-Each locale's title is Baked; Order's label is Order, OrderLine's Order Line;
-Customer sorts by Name, Order by Number, OrderLine by Product, Reports by none;
-Order's tags are `domain`, `sales`, Reports' none; Turkish texts end with Order,
-its `codes` too.
+Each locale's title is `Baked (en)` or `Baked (tr)`; Order's label is Order,
+OrderLine's Order Line; Customer sorts by Name, Order by Number, OrderLine by
+Product, Reports by none; Order's tags are `domain`, `sales`, Reports' none;
+Turkish texts end with Order, its `codes` sorted, Order before OrderLine.
+OrderLine's `api-path` is `api/order/line`; the second properties are Email,
+Total and Quantity, Reports' none; `verbs` are Rename, Delete, Approve, Cancel
+and Change.
 
 ## Answer key for D
 
@@ -433,6 +477,12 @@ its `codes` too.
 >   note. Rough for older runs, whose harness may have differed.
 > - Total tokens of the first eight runs: 56,694, 88,685, 79,500, 71,654,
 >   74,730, 74,074, 58,857 and 66,373.
+> - From the first run after 2026-12-04, C's label is no longer "localized",
+>   and F names its `tags` list.
+> - From 2026-12-04, E routes by the name, C sorts and moves the title's
+>   actions and runs `title()`, F adds `concat()`, `api-path`, `verbs` and
+>   `second-property`, and B3 gains 52 to 54, its opening on the model's
+>   schema.
 > - From the first run after 2026-12-03-3, B3's items 3 and 11 ask which of
 >   their two forms is valid.
 > - From the first run after 2026-12-03, C's prompt says to mark Cancel
@@ -458,10 +508,10 @@ its `codes` too.
 >   keeping an entry, entries where entries go, a custom attribute, a global
 >   order without an anchor, an order inside a global one, and `> *` reaching
 >   entries; F sets a title in `@config` and reads it with `var()`.
-> - From 2026-11-23, B3 asks six more: two tiers in an order, a one-item list where
-  one value goes, a bare node type, `->` across the parent, a space after it,
-  and a `select()` giving values.
-- From the first run after 2026-11-20-2, B3 replaces B2, its ten items plus
+> - From 2026-11-23, B3 asks six more: two tiers in an order, a one-item list
+>   where one value goes, a bare node type, `->` across the parent, a space
+>   after it, and a `select()` giving values.
+> - From the first run after 2026-11-20-2, B3 replaces B2, its ten items plus
 >   six on today's syntax, and F joins, before D: localization by import
 >   blocks, hashes, `attr()`, `keys()`, `first()`'s default and list edits.
 > - From the first run after 2026-11-02, E replaces A and B2 replaces B: A's
@@ -489,6 +539,66 @@ Lessons from the runs before 2026-11-04:
 - C stops on whatever isn't built; each run has moved that point (from `$` as an
   unexpected character to "not supported yet" per construct). It was correct on
   2026-10-28, then not bakeable from 2026-10-29 to the first run of 2026-11-04.
+
+2026-12-04-2, Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.2: a rerun after
+the agents' `function` said each text function converts a list, `move()` and
+`select()` kept entries keyed by a computed ID, and C's and F's prompts named
+the label and the `tags` list. Bases measured: 24,732, 29,295, 24,959 and
+24,720 tokens.
+
+- Opus: E 21,178 net tokens, 8 tools, 63 s; B3 10,513, 3, 59 s; C 5,566, 3,
+  41 s; F 6,741, 3, 45 s; D 4,600, 4, 39 s.
+- Sonnet: E 13,124, 5, 48 s; B3 7,051, 1, 38 s; C 4,964, 3, 37 s; F 6,243, 5,
+  53 s; D 3,319, 2, 26 s.
+- Haiku: E 45,111, 29, 140 s; B3 16,098, 2, 65 s; C 14,252, 8, 75 s; F 15,446,
+  9, 68 s; D 5,221, 4, 30 s.
+- Fable: E 19,341, 5, 42 s; B3 9,070, 1, 46 s; C 4,848, 2, 33 s; F 5,718, 2,
+  39 s; D 3,896, 2, 25 s.
+
+Every E, F and D matched its reference. Haiku's E found entities by
+`type:has(> property)` and listed the reviewed methods by name, taking
+`@config`'s custom attributes for unbuilt.
+
+B3 scored 54, 54, 51 and 54 of 54.
+
+- Haiku called 12 valid, 22 and 29 invalid.
+
+Every C passed. Haiku asked its first question with `inspect map` on the title
+node, and its F question on the whole `locale#tr::texts`, never trying
+`#order`. Every D found both causes. Haiku, Sonnet and Fable said `@config`
+holding a custom list is not shown; Fable, that which node `attr()` reads in a
+child node's `{ ... }` is not said, and that `move()` says nothing of an item
+the list lacks. No topic printed was "never"; no transcript read a file outside
+its run folder.
+
+2026-12-04, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the first run reaching ctt:
+Functions, its prompt as the note above says. Bases measured: 24,717, 29,268
+and 24,860 tokens.
+
+- Opus: E 21,067 net tokens, 8 tools, 72 s; B3 9,322, 1, 60 s; C 23,008, 16,
+  147 s; F 5,239, 2, 41 s; D 4,044, 3, 37 s.
+- Sonnet: E 13,431, 5, 54 s; B3 5,747, 0, 44 s; C 9,673, 5, 68 s; F 6,702, 4,
+  49 s; D 3,189, 2, 37 s.
+- Haiku: E 33,533, 10, 106 s; B3 18,370, 1, 88 s; C 13,026, 5, 64 s; F 13,441,
+  4, 63 s; D 4,711, 3, 30 s.
+
+Every E and D matched its reference, every route by `plural(kebab(...))` or
+`kebab(plural(...))` of the type's name. Opus's and Sonnet's F matched; Haiku
+tagged with `domain` and `sales` marks, no `tags` list, the prompt naming no
+attribute.
+
+B3 scored 54, 50 and 54 of 54; 52 to 54 right in every run.
+
+- Haiku got 22 right, the opening now on the model's schema.
+- Sonnet called 35 and 40 valid, 38 invalid, and 45 valid.
+
+Every C built Cancel then Approve, "danger" over "primary". Sonnet and Haiku
+sorted in the map rule attaching the actions, with `to-sorted()`; Opus with a
+later `sort()`, a no-op it noticed. Haiku answered the first question per
+method, `inspect map 'Order/Cancel' --id`, not on the title. Every C said
+"localized" has nothing to localize with. Opus found `#("OrderLine")` matching
+no hash entry, where `` #`OrderLine` `` does. Every D found both causes. No
+topic printed was "never"; no transcript read a file outside its run folder.
 
 2026-12-03-3, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after `examples`
 made `:has()` live, and the agents' `language` said when `;` may go, that a type

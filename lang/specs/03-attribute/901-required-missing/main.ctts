@@ -1,4 +1,4 @@
-/* CASE: A required attribute without a value at the end fails; inspect shows why. */
+/* CASE: A required attribute left unset fails; inspect shows why. */
 
 /* NOTE: no twin on purpose; one check finds a required attribute missing on either tree. */
 

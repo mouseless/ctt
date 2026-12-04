@@ -1,0 +1,61 @@
+/* CASE: `distinct(select(...))` keys an entry per text, with a block. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    route: route?;
+    children: child*;
+    groups: group*;
+    tabs: group*;
+    sections: group*;
+  }
+
+  child {
+    id: string;
+    section: string?;
+    tab: string?;
+    action: action?;
+    skipped: mark?;
+  }
+
+  action { verb: string?; }
+
+  route {
+    path: string?;
+    parent-path: string?;
+    section: string?;
+  }
+
+  group {
+    id: string?;
+    key: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "One",
+      "route": { "path": "/one" },
+      "children": [
+        { "id": "A", "section": "a", "tab": "first-tab", "action": { "verb": "GET" } },
+        { "id": "B", "section": "a", "tab": "first-tab", "action": { "verb": "GET" } },
+        { "id": "C", "section": "b", "tab": "second-tab", "action": { "verb": "POST" } },
+        { "id": "D", "tab": "third-tab", "action": { "verb": "GET" } }
+      ]
+    },
+    { "id": "Two", "route": { "parentPath": "/one", "section": "x" } },
+    { "id": "Three", "route": { "parentPath": "/one", "section": "x" } },
+    { "id": "Four", "route": { "parentPath": "/one", "section": "y" } }
+  ]
+}
+
+@source {
+  child#d { skipped: auto; }
+
+  parent { groups: distinct(select(> child::section)) { key: "section"; }; }   /* one step down: a, b */
+  parent { tabs: distinct(select(> child.action([verb="GET"]):not(.skipped)::tab)) { key: "tab"; }; }   /* its extension's test, and :not(): first-tab */
+  parent#one { sections: distinct(select(:root *.route([parent-path=scope(attr(path of attr(route)))]) > route::section)) { key: "route"; }; }   /* from :root, scope() in an operand: x, y */
+}

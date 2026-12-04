@@ -1,4 +1,4 @@
-/* CASE: A call giving a hash key must give one; the tree shows it lacks it. */
+/* CASE: A call giving a hash key must give one. */
 
 /* NOTE: no twin on purpose; this function runs the same code in a source rule and a target rule. */
 

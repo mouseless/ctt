@@ -1,0 +1,57 @@
+/* CASE: `to-sorted()` gives a list in its keys' order. */
+
+/* NOTE: twinned on @source, @map and @target; a map rule attaches what it gives after those already there. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    path: string?;
+    texts: string*;
+    by-rank: ref(child)*;
+  }
+
+  child { rank: number?; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    texts: string*;
+    inners: inner*;
+  }
+
+  inner { from: string?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "path": "b.c.a",
+      "children": [
+        { "id": "A", "rank": 2 },
+        { "id": "B", "rank": 1 },
+        { "id": "C" },
+        { "id": "D", "rank": 1 }
+      ]
+    }
+  ]
+}
+
+@source {
+  parent { texts: to-sorted(split(attr(path), "."), item()); }            /* texts by character: a, b, c */
+  parent { by-rank: to-sorted(select(> child), attr(rank of item())); }   /* numbers: B and D as they stand, A, then C with none */
+}
+
+@map {
+  :root { built: select(parent); }                                                 /* an outer per parent */
+  outer { inners: select(> child#c); }                                             /* attached first */
+  outer { inners: to-sorted(select(> child:not(#c)), attr(rank of item())); }     /* after it: B, D, A */
+}
+
+@target {
+  outer { texts: to-sorted(split(attr(path), "."), item()); }   /* the source's path: a, b, c */
+  inner { from: attr(id); }                                     /* its source's ID */
+}

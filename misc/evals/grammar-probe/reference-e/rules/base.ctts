@@ -29,9 +29,7 @@
 
 @source {
   type:some(var(--entity-names), #(item())) { entity: auto; }
-  type#customer > entity { route: "customers"; }
-  type#order > entity { route: "orders"; }
-  type#order-line > entity { route: "order-lines"; }
+  type > entity { route: plural(kebab(attr(name of attr(type)))); }
   type[name^="Order"] > entity { rank: 1; }
   /* rank is configured in main, so this builds in a later tier */
   type.entity([rank]) method#delete !derived { dangerous: auto; }

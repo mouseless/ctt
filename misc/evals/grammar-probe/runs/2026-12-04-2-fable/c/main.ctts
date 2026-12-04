@@ -1,0 +1,56 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@source schema {
+  method { dangerous: mark?; }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string;
+    variant: string?;
+  }
+}
+
+@layer {
+  level { theme { index: before(base); } }
+}
+
+@source {
+  /* a cancelled order can't be brought back */
+  type#order > method#cancel { dangerous: auto; }
+}
+
+@map {
+  /* every type gets a query page */
+  :root { pages: select(type); }
+
+  /* an updater takes parameters, on a type that has properties */
+  query-page > title { actions: select(:scope:has(> property) > method:has(> parameter)); }
+
+  /* buttons stand in name order */
+  query-page > title { actions: sort(attr(name of item())); }
+
+  /* cancelling comes first */
+  query-page > title { actions: move(#cancel, first); }
+}
+
+@target {
+  /* a button is labelled with its method's name */
+  button { label: title(attr(name)); }
+
+  /* the theme makes every button primary */
+  button !theme { variant: "primary"; }
+
+  /* a dangerous method's button warns */
+  button.dangerous { variant: "danger"; }
+}
+
+@export target tree "pages.json";

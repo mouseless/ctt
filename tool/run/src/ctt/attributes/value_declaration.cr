@@ -14,6 +14,9 @@ module Ctt::Attributes
       end
 
       attached(node, attribute, state).try { |attachments| return fill(node, attribute, attachments, state) }
+      reordering = function.as?(Functions::ReorderingFunction)
+      return reorder(node, attribute, reordering, state) if reordering
+
       history, errors = state.history, state.errors
       attribute_key = attribute.key
       single = attribute.collection.single?
@@ -46,6 +49,26 @@ module Ctt::Attributes
       state.earlier.keep(node, attribute_key) { node.json[attribute_key]? }
       node.edit_attribute(name, given)
       history.record(node, self, action(value, !single), value)
+    end
+
+    private def reorder(
+      node : Trees::Node,
+      attribute : Attribute,
+      reordering : Functions::ReorderingFunction,
+      state : Transforming::RunState,
+    ) : Nil
+      history = state.history
+      held = node.json[attribute.key]?
+      return unchanged(node, history) if held.nil? || held.raw.nil?
+
+      given = reordering.values_or_entries(held, compiled, state.context(self, node))
+      return state.errors << given if given.is_a?(Error)
+      return unchanged(node, history, given) if given.to_json == held.to_json
+
+      history.start_attribute(node, name)
+      state.earlier.keep(node, attribute.key) { held }
+      node.edit_attribute(name, given)
+      history.record(node, self, Transforming::Action::Edit, given)
     end
 
     private def attached_list(attribute : Attribute) : AttachedListError
@@ -181,6 +204,7 @@ module Ctt::Attributes
         given = result.value || return JSON::Any.new(nil)
         hash = given.as_h?
         return given if hash.nil? || attribute.collection.hash?
+        return JSON::Any.new(nil) if hash.empty? && attribute.collection.single?
 
         if attribute.collection.single? && result.entry.nil?
           errors << TypeMismatchError.new(

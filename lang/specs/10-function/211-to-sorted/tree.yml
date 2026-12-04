@@ -1,0 +1,24 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      path: b.c.a
+      children:
+      - id: A
+        rank: 2
+      - id: B
+        rank: 1
+      - id: C
+      - id: D
+        rank: 1
+      texts: [a, b, c]
+      byRank: [Parent/B, Parent/D, Parent/A, Parent/C]
+  target:
+    built:
+    - texts: [a, b, c]
+      inners:
+      - from: C
+      - from: B
+      - from: D
+      - from: A

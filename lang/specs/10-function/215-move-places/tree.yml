@@ -1,0 +1,14 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      children:
+      - id: Id
+      - id: Name
+  target:
+    built:
+    - inners:
+      - groups:
+        - from: Name
+        - from: Id

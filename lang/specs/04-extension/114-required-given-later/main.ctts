@@ -1,4 +1,4 @@
-/* CASE: A later rule fills what a block or `auto` left out. */
+/* CASE: A later rule fills what a block or `auto` omits. */
 
 @source schema {
   parents: parent*;

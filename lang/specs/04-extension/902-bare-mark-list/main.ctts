@@ -1,4 +1,4 @@
-/* CASE: A bare mark list takes a default; a mark hash, entries. */
+/* CASE: Bare mark lists take a default; mark hashes, entries. */
 
 /* NOTE: no twin on purpose; a target holds no mark. */
 

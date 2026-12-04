@@ -56,7 +56,9 @@ a to-many one's list.
 
 On a target node, `attr()` reads its [source](../tree.md#target-tree), which a
 loaded node lacks. In a rule on a [pseudo-node](../selector.md#pseudo-nodes) or
-a hash entry, it reads the node holding it.
+a hash entry, it reads the node holding it. In a child node's block, `{ ... }`,
+it reads that child node; its [parent](../tree.md#parent) is
+`attr(x of attr(type))`, by the parent's type.
 
 > [!NOTE]
 >
@@ -83,8 +85,9 @@ select(> method::id)                             /* each method's ID */
 ```
 
 ```css
-class::note { content: attr(id); }                    /* the class's ID */
-locale::texts > #old { content: "old" attr(note); }   /* the locale's note */
+class::note { content: attr(id); }                       /* the class's ID */
+locale::texts > #old { content: "old" attr(note); }      /* the locale's note */
+class { ui-data: { title: attr(id of attr(class)); } }   /* its class's ID */
 ```
 
 ```css

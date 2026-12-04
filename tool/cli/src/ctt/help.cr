@@ -10,9 +10,9 @@ module Ctt
       Topic.new("cross-link", doc("lang/cross-link.md"), nil),
       Topic.new("collection", doc("lang/collection.md"), nil),
       Topic.new("rule", doc("lang/rule.md"), nil),
-      Topic.new("selector", doc("lang/selector.md"), nil),
+      Topic.new("selector", doc("lang/selector.md"), doc("lang/agents/selector.md")),
       Topic.new("declaration", doc("lang/declaration.md"), nil),
-      Topic.new("function", doc("lang/function.md"), nil),
+      Topic.new("function", doc("lang/function.md"), doc("lang/agents/function.md")),
       Topic.new("target", doc("lang/target.md"), doc("lang/agents/target.md")),
       Topic.new("import", doc("lang/import.md"), nil),
       Topic.new("export", doc("lang/export.md"), nil),
@@ -28,6 +28,9 @@ module Ctt
     TOPICS_INDEX = "lang/README.md"
 
     SUBTOPIC_SEPARATOR = ' '
+
+    SECTION_HEADING = "## "
+    SECTION_NAME    = /`([^`]+)`/
 
     INDEX = doc("docs/README.md")
 
@@ -104,8 +107,50 @@ module Ctt
       TOPICS.find { |topic| topic.name == name }
     end
 
-    def self.parent?(name : String) : Bool
+    def self.parent?(name : String, agent : Bool) : Bool
+      return find(name).try { |topic| !section_names(topic).empty? } || false if agent
+
       TOPICS.any? { |topic| topic.parent == name }
+    end
+
+    def self.section_names(topic : Topic) : Array(String)
+      doc = topic.agent || return [] of String
+
+      agent_sections(doc).flat_map(&.[0])
+    end
+
+    def self.agent_section(parent : String, name : String) : String?
+      doc = find(parent).try(&.agent) || return nil
+      key = section_key(name)
+
+      agent_sections(doc).find { |names, _| names.includes?(key) }.try(&.[1])
+    end
+
+    def self.section_key(name : String) : String
+      name.lchop(':').chomp("()").downcase
+    end
+
+    private def self.agent_sections(doc : Doc) : Array({Array(String), String})
+      sections = [] of {Array(String), String}
+      fenced = false
+      doc.text.each_line(chomp: false) do |line|
+        fenced = !fenced if line.lstrip.starts_with?("```")
+        if !fenced && line.starts_with?(SECTION_HEADING)
+          sections << {heading_names(line.lchop(SECTION_HEADING).chomp), line}
+        elsif line.starts_with?("# ")
+          sections.clear
+        elsif last = sections.last?
+          sections[-1] = {last[0], last[1] + line}
+        end
+      end
+
+      sections
+    end
+
+    private def self.heading_names(title : String) : Array(String)
+      named = title.scan(SECTION_NAME).map { |found| section_key(found[1]) }
+
+      named.empty? ? [title.split.first.downcase] : named
     end
 
     def initialize(
@@ -116,6 +161,13 @@ module Ctt
 
     def render(name : String?) : String
       return @agent ? agent_index : index unless name
+
+      parent, separator, section = name.partition(SUBTOPIC_SEPARATOR)
+      if @agent && !separator.empty?
+        doc = Help.find(parent).not_nil!.agent.not_nil!
+
+        return convert(Doc.new(doc.path, Help.agent_section(parent, section).not_nil!))
+      end
 
       topic = Help.find(name).not_nil!
 
@@ -295,6 +347,7 @@ module Ctt
       docs.join('\n') do |name, doc|
         row = "  #{name.ljust(width)}  #{doc.text.lines.first.lchop("# ")}"
         subtopics = TOPICS.select { |topic| topic.parent == name && topic.doc(@agent) }.map(&.subtopic)
+        subtopics = Help.section_names(Help.find(name).not_nil!) if @agent
 
         subtopics.empty? ? row : "#{row}\n#{subtopic_list(name, subtopics)}"
       end
@@ -384,6 +437,8 @@ module Ctt
       topic = topic_at(path) || return
       name = topic.name
       if @agent && topic.agent && topic.human.try(&.path) == path
+        anchor = target.partition('#')[2]
+        return "'#{COMMAND_NAME} #{name}#{SUBTOPIC_SEPARATOR}#{Help.section_key(anchor)}'" if Help.agent_section(name, anchor)
         return unless path == TOPICS_INDEX
 
         name = "<topic>"

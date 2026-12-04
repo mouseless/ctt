@@ -232,11 +232,18 @@ describe "cttt help function <name>" do
     actual.output.should contain("('cttt help function singular')")
   end
 
-  it "refuses a function's page under an agent, as it does function" do
+  it "prints the agents' section naming the function under an agent" do
     actual = cli(["--agent", "help", "function", "plural"], scratch_dir)
 
+    actual.code.should eq(0)
+    actual.output.should start_with("## `plural()`, `singular()` and `article()`")
+  end
+
+  it "names a close section for an unknown one under an agent" do
+    actual = cli(["--agent", "help", "selector", "hass"], scratch_dir)
+
     actual.code.should eq(2)
-    actual.errors.should start_with("help topic 'function plural' is for people; agents read 'cttt help language'")
+    actual.errors.should contain("did you mean 'selector has'?")
   end
 
   it "searches no function page under an agent" do

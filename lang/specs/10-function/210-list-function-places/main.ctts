@@ -1,0 +1,71 @@
+/* CASE: List functions work wherever a value stands. */
+
+@require "../../layers";
+
+@source schema {
+  parents: parent*;
+  nth: string?;
+  first: string*;
+  last: string*;
+  after: string*;
+  before: string*;
+
+  parent {
+    id: string;
+    name: string?;
+    parts: string*;
+    kept: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Get", "name": "Get", "parts": ["users"] },
+    { "id": "Empty", "name": "" }
+  ]
+}
+
+@source {
+  :root { nth: nth(split("A.B.C", "."), 2); }                           /* the pages' samples: B */
+  :root { first: insert(split("a/c", "/"), first, "b"); }               /* b, a, c */
+  :root { last: insert(split("a/c", "/"), last, "b"); }                 /* a, c, b */
+  :root { after: insert(split("a/c", "/"), after("a"), "b"); }          /* a, b, c */
+  :root { before: insert(split("a/c", "/"), before("c"), "b"); }        /* a, b, c */
+
+  parent { kept: without(attr(name), ""); }   /* one text: Get's [Get], Empty's [] */
+}
+
+@source !derived max-5 {
+  parent#get {
+    --part1: "{a}";
+    parts: insert(attr(parts), 2, var(--part1));   /* users, {a} */
+  }
+}
+
+@source !derived max-4 {
+  parent#get {
+    --part2: "{b}";
+    parts: insert(attr(parts), 3, var(--part2));   /* reads the list max-5 left: users, {a}, {b} */
+  }
+}
+
+@source !derived max-3 {
+  parent#get {
+    --part3: "{c}";
+    parts: insert(attr(parts), 4, var(--part3));
+  }
+}
+
+@source !derived max-2 {
+  parent#get {
+    --part4: "{d}";
+    parts: insert(attr(parts), 5, var(--part4));
+  }
+}
+
+@source !derived max-1 {
+  parent#get {
+    --part5: "{e}";
+    parts: insert(attr(parts), 6, var(--part5));   /* users, {a}, {b}, {c}, {d}, {e} */
+  }
+}

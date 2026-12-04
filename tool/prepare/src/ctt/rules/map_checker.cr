@@ -13,7 +13,12 @@ module Ctt::Rules
       return if keyword?
 
       check_found(value)
+      check_converted(value)
       checking = calls(nil)
+      if reordering = value.list.as?(Functions::ReorderingFunction)
+        return attributes.each { |attribute| reordering.check(syntax, value, attribute, checking) }
+      end
+
       if removal?
         return value.args.each do |argument|
           check_found(argument)
@@ -35,6 +40,12 @@ module Ctt::Rules
 
     private def check_found(given : Declarations::Value) : Nil
       raise ValueInMapError.literal(given.position, given.to_s) unless found?(given)
+    end
+
+    private def check_converted(given : Declarations::Value) : Nil
+      raise ConversionInMapError.new(given.position, given.text) if given.reading.is_a?(Functions::ConvertingFunction)
+
+      (given.args + given.from).each { |argument| check_converted(argument) }
     end
 
     private def found?(given : Declarations::Value) : Bool

@@ -1,0 +1,12 @@
+/* CASE: `sort()` and `move()` reorder a list or a hash only. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent { label: string?; }
+}
+
+@source {
+  parent { label: move("x", first); }   /* one value */
+  parent { label: sort(item()); }
+}

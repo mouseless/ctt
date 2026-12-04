@@ -1,0 +1,37 @@
+/* CASE: Key calls make an entry per text, none for none. */
+
+/* NOTE: no twin on purpose; a target rule keys each attachment by one text, else 11-target's 923 fails. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    codes: string?;
+    missing: string?;
+    children: child*;
+    typed: child*;
+    twice: child*;
+    none: child*;
+    tags: child*;
+  }
+
+  child {
+    id: string?;
+    label: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "codes": "first.second" }
+  ]
+}
+
+@source {
+  parent { children: split(attr(codes), "."); }                           /* first and second, in order */
+  parent { typed: split("third.fourth", ".") child { label: "each"; }; }  /* the type and block go to both */
+  parent { twice: split("same.same", ".") { label: "renewed"; }; }        /* one entry, renewed */
+  parent { none: split(attr(missing), "."); }                             /* none: no entry */
+  parent { tags: split("new.sale", "."); }                                /* the page's sample: new and sale */
+}

@@ -1,4 +1,6 @@
-/* CASE: A custom attribute is set before its tier's builds and reads what earlier tiers left. */
+/* CASE: A custom attribute is set before its tier's builds. */
+
+/* NOTE: it reads what earlier tiers left. */
 
 @require "../../layers";
 

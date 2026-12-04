@@ -1,4 +1,4 @@
-/* CASE: A build or custom attribute reading its tier's later phase warns. */
+/* CASE: Builds or custom attributes reading their tier's later phase warn. */
 
 /* NOTE: no twin on purpose; a map or target rule reads the source once every source rule has run,
    so no later write reaches it. */

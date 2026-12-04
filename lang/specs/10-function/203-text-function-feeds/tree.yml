@@ -1,0 +1,19 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Order
+      group: Lines
+      word: Item
+      routes: [Items, ItemsList]
+      dotted: first.second
+      action: GetOrderLines
+      names: [GetUsersById, DeleteOrderNow]
+      children:
+      - id: A
+        path: [first, second]
+      twin: Orders
+      short: OrderLines
+      shortNames: [Users, Order]
+    - id: Orders
+      twin: Orders

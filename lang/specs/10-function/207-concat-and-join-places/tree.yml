@@ -1,0 +1,52 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Order
+      name: Order
+      fullName: Shop.Order
+      key: Order/Id
+      baseRoute: [Shop, Sales]
+      routeParts: [Orders, "{id}"]
+      labels: { header: Title }
+      children:
+      - id: Id
+        name: IEntityContext<Shop.Order>
+        code: id
+        from: route
+        position: 1
+        data: { prop: id }
+      - id: SingleByOrder
+      interfaced: true
+      singleBy: true
+      row: row.cell.id
+      five: Order.Order.cell
+      footers: { footer: Order.FooterLabel }
+      taken: OrderKey
+      routeParam: "{id}"
+      route: [shop, sales, Orders, "{id}"]
+      path: shop/sales/Orders/{id}
+    - id: Line
+      name: Line
+      label: Line/Code
+      key: Line/Id
+      routeParts: [Lines]
+      children:
+      - id: Code
+        data: { prop: code }
+      - id: Id
+        data: { prop: id }
+      row: row.cell.code
+      five: Line.Line.cell
+      footers: { footer: Line.FooterLabel }
+      taken: LineKey
+      routeParam: "{}"
+      route: [Lines]
+      path: Lines
+    joined: Get,Users
+  target:
+    built:
+    - contexts:
+      - id: header
+        prop: row.Title
+    - contexts: []

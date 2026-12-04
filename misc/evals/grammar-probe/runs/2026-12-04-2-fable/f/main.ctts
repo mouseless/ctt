@@ -1,0 +1,79 @@
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* a locale per language file, keyed by its language */
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@source schema {
+  locales: locale#;
+  verbs: string*;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    second-property: ref(property)?;
+    tags: string*;
+    api-path: string?;
+  }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source {
+  /* the Turkish file lacks Order */
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  /* a locale is titled with the app's title and its language */
+  locale { title: concat(var(--app-title), " (", attr(name), ")"); }
+
+  /* a compound name reads better spaced */
+  type#order-line { display-name: "Order Line"; }
+
+  /* a type sorts by its name property, else by its first one */
+  type { default-sort: first(select(> property#name), first(select(> property))); }
+
+  /* a type's second property, when it has one */
+  type { second-property: nth(select(> property), 2); }
+
+  /* every type belongs to the domain */
+  type { tags: "domain"; }
+
+  /* orders are sales too */
+  type#order { tags: append("sales"); }
+
+  /* reports are no domain type */
+  type#reports { tags: remove("domain"); }
+
+  /* an API path is api, then the name's words */
+  type { api-path: join(insert(lower(words(attr(name))), first, "api"), "/"); }
+
+  /* the verbs methods use, their nouns left out */
+  :root { verbs: without(distinct(words(select(method::name))), "Quantity", "Monthly", "Sales"); }
+}
+
+@source !derived {
+  /* a locale's codes are its texts' keys, in name order */
+  locale { codes: to-sorted(keys(attr(texts)), item()); }
+
+  /* a type is labelled with its display name, else its name */
+  type { label: attr(display-name, attr(name)); }
+}
+
+@export source tree "model.baked.json";

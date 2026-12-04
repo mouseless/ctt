@@ -232,6 +232,9 @@ subtrees and content-addressed exports first.
   `.theme/.output/public` over SFTP to `/var/www/ctt.mouseless.codes` on the
   server, removing files no longer there (mouseless.org's `deploy.yml` uses
   `wangyucode/sftp-upload-action`, its password in a secret).
+  - user's note: ask for a logo that discussed in another session
+  - keep the website very simple (like vim's, go's or crystal's page)
+    - except that use mouseless brand
 - To discuss when the time comes: how CI logs into the server, for this site
   and the apt repository alike: as mouseless.org does, `root` with a password,
   or with an SSH deploy key limited to the upload folders.

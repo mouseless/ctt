@@ -1,4 +1,4 @@
-/* CASE: Mark lists and hashes take values and defaults in the build. */
+/* CASE: Mark lists and hashes take values and defaults when built. */
 
 @import source schema "../../source.schema.json";
 

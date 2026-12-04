@@ -1,4 +1,4 @@
-/* CASE: `auto`, `none`, `empty` and calls stand alone; `auto` never in a call. */
+/* CASE: `auto`, `none`, `empty` and calls stand alone, `auto` outside calls. */
 
 /* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
 

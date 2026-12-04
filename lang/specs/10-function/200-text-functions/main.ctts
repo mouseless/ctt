@@ -8,6 +8,8 @@
   parent {
     label: string?;
     note: string?;
+    article-user: string?;
+    article-xml: string?;
     camel: string?;
     kebab: string?;
     pascal: string?;
@@ -24,6 +26,7 @@
   built: outer*;
 
   outer {
+    article-hour: string?;
     constant: string?;
     lower: string?;
     plural: string?;
@@ -43,6 +46,8 @@
 }
 
 @source {
+  parent { article-user: article("user"); }                    /* a user: by its sound */
+  parent { article-xml: article("XML"); }                      /* an XML: letter by letter */
   parent { camel: camel(attr(id)); }                           /* lastWord */
   parent { kebab: kebab(attr(id)); }                           /* last-word */
   parent { pascal: pascal(attr(label)); }                      /* FirstSecondWords */
@@ -59,6 +64,7 @@
 }
 
 @target {
+  outer { article-hour: article("hour"); }                     /* an hour: a silent h */
   outer { constant: constant(attr(id)); }                      /* the source's ID: LAST_WORD */
   outer { lower: lower(attr(id)); }                            /* lastword */
   outer { plural: plural(attr(id)); }                          /* LastWords */

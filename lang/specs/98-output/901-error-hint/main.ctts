@@ -1,4 +1,4 @@
-/* CASE: An error hints at inspecting the node or rule behind it. */
+/* CASE: An error hints at inspecting its node or rule. */
 
 @source schema {
   parents: parent*;

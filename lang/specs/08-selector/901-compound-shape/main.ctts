@@ -1,6 +1,6 @@
-/* CASE: A compound is never empty, ends at `::x`, which `->` needs, `:is()` refuses. */
+/* CASE: A compound is never empty and ends at `::x`. */
 
-/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+/* NOTE: `->` needs `::x`, and `:is()` refuses it. No twin on purpose; one parser reads this syntax for every tree and kind. */
 
 @import source schema "../../source.schema.json";
 

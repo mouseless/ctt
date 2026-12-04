@@ -16,6 +16,8 @@
     pair: ref(parent)?;
     paired: mark?;
     deep-named: mark?;
+    texts: string#;
+    text: string?;
   }
 
   child {
@@ -49,7 +51,11 @@
 
 @source tree {
   "parents": [
-    { "id": "Order", "label": "order", "plural": "Orders", "pair": "Orders", "children": [{ "id": "Order" }] },
+    {
+      "id": "Order", "label": "order", "plural": "Orders", "pair": "Orders",
+      "texts": { "Order": "upper", "order": "lower" },
+      "children": [{ "id": "Order" }]
+    },
     { "id": "Orders", "label": "Orders", "children": [{ "id": "Order" }] },
     { "id": "Item", "label": "Kid", "children": [{ "id": "Kid" }] },
     { "id": "Deep", "label": "Inner", "children": [{ "id": "Outer", "nested": { "id": "Inner" } }] }
@@ -60,6 +66,7 @@
   parent#(attr(label)) { self-named: auto; }                       /* Orders: exactly, so not Order by "order" */
   parent:has(> child#(current(attr(id)))) { named-child: auto; }   /* Order: a child with its ID */
   parent#(var(--wanted)) { wanted: auto; }                         /* Item */
+  parent { text: select(::texts > #(attr(label))); }                /* Order's: lower, its key exactly */
   parent { twin: first(select(:root > parent#(scope(attr(plural))))); }   /* Order's: Orders */
 
   parent {

@@ -1,4 +1,4 @@
-/* CASE: A ref to a node a renew drops below its parent is dropped too. */
+/* CASE: Refs to nodes a renew drops are dropped too. */
 
 @source schema {
   parents: parent*;

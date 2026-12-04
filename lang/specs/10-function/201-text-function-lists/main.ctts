@@ -1,4 +1,4 @@
-/* CASE: A text function given a list converts each item; `words()` and `split()` flatten. */
+/* CASE: A text function converts each item; `words()` and `split()` flatten. */
 
 /* NOTE: dealt between @source and @target, as one evaluation serves both; each kind takes a list attribute and a select() ending on ::x. */
 
@@ -10,6 +10,7 @@
     labels: string*;
     plurals: string*;
     paths: string*;
+    article: string*;
     camel: string*;
     kebab: string*;
     pascal: string*;
@@ -55,6 +56,7 @@
 }
 
 @source {
+  parent { article: article(attr(names)); }                                  /* a FirstWord, a LastWord */
   parent { camel: camel(attr(names)); }                                      /* firstWord, lastWord */
   parent { kebab: kebab(select(> child::code)); }                            /* first-word, last-word */
   parent { pascal: pascal(attr(labels)); }                                   /* FirstWord, LastWord */

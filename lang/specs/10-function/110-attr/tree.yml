@@ -10,6 +10,8 @@ expected:
       calledFallback: first
       noneFallback: first
       plain:
+        owner: Named
+        ownId: x8d60ef782c4cc0ac
         copy: x8d60ef782c4cc0ac
       texts:
         key-b: value-b
@@ -32,6 +34,8 @@ expected:
       ownCopy: none
       calledFallback: Unnamed
       plain:
+        owner: Unnamed
+        ownId: x7d80e46a57c7fb00
         copy: x7d80e46a57c7fb00
       texts:
         key-b: value-b

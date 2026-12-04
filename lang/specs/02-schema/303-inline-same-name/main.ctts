@@ -1,4 +1,4 @@
-/* CASE: Inline types of one name, in different types, are different types. */
+/* CASE: Same-named inline types in different types are different types. */
 
 /* NOTE: no map twin on purpose; 302 names a target's inline types. */
 

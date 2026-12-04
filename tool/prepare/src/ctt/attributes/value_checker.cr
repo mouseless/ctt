@@ -86,6 +86,7 @@ module Ctt::Attributes
 
         function.check(syntax, value, attribute, checking)
       end
+      return if value.list.is_a?(Functions::ReorderingFunction)
 
       if attribute.collection.hash?
         loose = auto || syntax.place.try(&.loose)

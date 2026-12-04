@@ -85,4 +85,4 @@ Inline code, `@source`, keeps its backticks.
 **Related:**
 
 - Rule ('cttt help rule')
-- Functions ('cttt help function')
+- Functions ('cttt help function select')

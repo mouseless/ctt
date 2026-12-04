@@ -1,4 +1,4 @@
-/* CASE: An inline type's parent is named by its last word, or whole. */
+/* CASE: Inline parents are named by their last word, or whole. */
 
 @import source schema "./source.schema.json";
 @import target schema "./target.schema.json";

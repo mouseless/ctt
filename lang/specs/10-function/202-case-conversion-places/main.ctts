@@ -1,0 +1,77 @@
+/* CASE: A case conversion works wherever a value stands. */
+
+@require "../../layers";
+
+@source schema {
+  parents: parent*;
+  snake: string?;
+  constant: string?;
+  sentence: string?;
+  upper: string?;
+  lower: string?;
+  words: string*;
+  singular: string?;
+
+  parent {
+    id: string;
+    label: string?;
+    next: ref(parent)?;
+    parts: string*;
+    children: child*;
+    far-label: string?;
+    first-part: string?;
+    replaced: string?;
+    titles: string#;
+    camel-child: mark?;
+  }
+
+  child {
+    id: string;
+    parts: string*;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer { label: string?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "near-one",
+      "label": "near one",
+      "next": "middle-one",
+      "parts": ["FirstPart", "SecondPart"],
+      "children": [{ "id": "middleOne", "parts": ["first-word", "second-word"] }]
+    },
+    { "id": "middle-one", "label": "middle one", "next": "far-one" },
+    { "id": "far-one", "label": "far one" }
+  ]
+}
+
+@source {
+  :root { snake: snake("GetUsers"); }          /* the pages' samples: get_users */
+  :root { constant: constant("orderLine"); }   /* ORDER_LINE */
+  :root { sentence: sentence("OrderLine"); }   /* Order line */
+  :root { upper: upper("get-users"); }         /* GET-USERS */
+  :root { lower: lower("GetUsers"); }          /* getusers */
+  :root { words: words("GetUsers"); }          /* Get, Users */
+  :root { singular: singular("People"); }      /* Person */
+
+  parent { far-label: camel(attr(label of attr(next of attr(next)))); }   /* near-one's: farOne, two refs away */
+  parent { first-part: pascal(first(attr(parts of first(select(> child))))); }   /* near-one's: FirstWord */
+  parent { replaced: title(replace(attr(id), "-", "_")); }       /* near_one: Near One */
+  parent { titles: "field" title(attr(label)), "header" title(attr(label)); }   /* two entries */
+  parent:has(> child#(camel(current(attr(label of attr(next)))))) { camel-child: auto; }   /* near-one: its child is middleOne */
+  parent !derived { parts: kebab(attr(parts)); }                 /* a later tier rewriting it: first-part, second-part */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { label: title(attr(id)); }   /* the source's ID: Near One */
+}

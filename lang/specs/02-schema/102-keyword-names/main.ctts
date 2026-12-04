@@ -1,4 +1,4 @@
-/* CASE: A backticked name is never a keyword, as a type or a value. */
+/* CASE: Backticked names are never keywords, as types or values. */
 
 @source schema {
   parents: parent*;

@@ -52,9 +52,10 @@ module Ctt::Functions
         next unless attribute.collection.hash? && attribute.holds_values?
 
         attribute_key = attribute.key
+        id = key.try(&.at(node)).as?(Selectors::IdSelector)
 
         node.json[attribute_key]?.try(&.as_h?).try &.each do |found, value|
-          yield Trees::Attachment.new(node, attribute_key, value, key: found) if every? || key.try(&.key?(found))
+          yield Trees::Attachment.new(node, attribute_key, value, key: found) if every? || id.try(&.key?(found))
         end
       end
     end

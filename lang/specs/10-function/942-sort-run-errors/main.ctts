@@ -1,0 +1,22 @@
+/* CASE: Sort keys mixing numbers and texts fail as rules run. */
+
+/* NOTE: no twin on purpose; one evaluation serves every kind. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent { sorted: ref(child)*; }
+
+  child { label: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "children": [{ "id": "A", "label": "a" }, { "id": "B" }] }
+  ]
+}
+
+@source {
+  parent { sorted: to-sorted(select(> child), attr(label of item(), 0)); }   /* A's text, B's 0 */
+  parent { children: sort(attr(label of item(), 0)); }                       /* the same, in place */
+}

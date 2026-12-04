@@ -20,10 +20,16 @@ module Ctt::Transforming
     standing : Bool = false,
     attached : Trees::Attachment? = nil,
     built : Trees::Node? = nil,
-    mapped : Bool = false
+    mapped : Bool = false do
+    REORDERING_CALLS = {Functions::Move::NAME, Functions::Sort::NAME}
+
+    def reorders? : Bool
+      written.try { |text| REORDERING_CALLS.any? { |call| text.starts_with?("#{call}(") } } || false
+    end
+  end
 
   class History
-    WRITTEN_CALLS = {Functions::Append::NAME, Functions::Remove::NAME}
+    WRITTEN_CALLS = {Functions::Append::NAME, Functions::Move::NAME, Functions::Remove::NAME, Functions::Sort::NAME}
 
     def self.init(name : String, value : JSON::Any?) : HistoryLine?
       value.try { |held| HistoryLine.new(Action::Init, name, nil, nil, [] of Int32, held.to_json) }

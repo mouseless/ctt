@@ -5,6 +5,8 @@ expected:
     - id: LastWord
       children: []
       label: first second words
+      articleUser: a user
+      articleXml: an XML
       camel: lastWord
       kebab: last-word
       pascal: FirstSecondWords
@@ -15,7 +17,8 @@ expected:
       withoutWords: Word
   target:
     built:
-    - constant: LAST_WORD
+    - articleHour: an hour
+      constant: LAST_WORD
       lower: lastword
       plural: LastWords
       replaceAll: first-second-words

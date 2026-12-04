@@ -1,4 +1,4 @@
-/* CASE: A snake_case key and a camelCase one of one kebab name are ambiguous. */
+/* CASE: Snake_case and camelCase keys of one kebab name are ambiguous. */
 
 @source schema {
   parents: parent*;

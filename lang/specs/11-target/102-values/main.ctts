@@ -1,4 +1,4 @@
-/* CASE: A map rule attaches values, an item each, which target rules fill. */
+/* CASE: Map rules attach values, an item each, target rules fill. */
 
 @source schema {
   parents: parent*;

@@ -1,33 +1,7 @@
 /* CASE: A tabbed page has a tab per action tab name. */
 
 @require "../layers";
-
-@source schema {
-  classes: class*;
-
-  class {
-    id: string;
-    methods: method*;
-  }
-
-  method {
-    id: string;
-  }
-}
-
-@source tree {
-  "classes": [
-    {
-      "id": "Orders",
-      "methods": [
-        { "id": "GetPending" },
-        { "id": "GetShipped" },
-        { "id": "GetDrafts" },
-        { "id": "GetSummary" }
-      ]
-    }
-  ]
-}
+@require "./sheets/model";
 
 @source schema {
   class {
@@ -45,23 +19,20 @@
 }
 
 @source {
-  method:is(#get-pending, #get-drafts) {
+  method#get-pending {
     tab-name: "open";
   }
 
-  method#get-shipped {
+  method:is(#get-shipped, #get-drafts) {
     tab-name: "closed";
   }
+}
 
-  /* drafts move from open to closed */
-  method#get-drafts !override {
-    tab-name: "closed";
-  }
-
-  /* a tab group per tab name, in the order its methods first carry it */
-  class !derived {
+@source !derived {
+  /* a tab group per tab name, a name met again renewing its group */
+  class {
     groups:
-      distinct(select(> method::tab-name)) {
+      select(> method::tab-name) {
         key: "tab";
       }
     ;

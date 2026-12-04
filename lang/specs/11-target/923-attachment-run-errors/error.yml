@@ -1,57 +1,69 @@
 expected:
 - code: required-missing
   file: main.ctts
-  line: 27
+  line: 28
   message: "outer 'Parent' is missing 'need', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 50
+  line: 53
   message: "outer 'Parent' is missing a value at 'nested' 1, but this map rule requires it"
 - code: required-missing
   file: main.ctts
-  line: 51
+  line: 54
   message: "outer 'Parent' is missing a value at 'tags' 1, but this map rule requires it"
 - code: duplicate-id
   file: main.ctts
-  line: 55
+  line: 59
   message: "'rows' can't hold 'k', which 'one' holds"
 - code: required-missing
   file: main.ctts
-  line: 59
+  line: 63
   message: "outer 'Parent' is missing a value at 'cut' 1, but this map rule requires it"
 - code: fill-outside-map
   file: main.ctts
-  line: 66
+  line: 72
   message: "'nested' holds what map rules attached; a target rule fills each, not the list"
 - code: fill-outside-map
   file: main.ctts
-  line: 67
+  line: 73
   message: "'tags' holds what map rules attached; a target rule fills each, not the hash"
 - code: fill-outside-map
   file: main.ctts
-  line: 68
+  line: 74
   message: "'spots' holds what map rules attached; a target rule fills each, not the list"
 - code: duplicate-id
   file: main.ctts
-  line: 69
+  line: 75
   message: "'keyed' already has an item 'twin'"
 - code: call-failed
   file: main.ctts
-  line: 70
+  line: 76
+  message: "'split(\"x.y\", \".\")' gives a key, which takes text, not a list"
+- code: call-failed
+  file: main.ctts
+  line: 77
   message: "'first(select(> child))' gives a key, which takes text, not child 'Parent/Child'"
 - code: generated-id
   file: main.ctts
-  line: 72
+  line: 79
   message: "tag declares no ID, so it can't take the key 'k'"
 - code: generated-id
   file: main.ctts
-  line: 73
+  line: 80
   message: "tag declares no ID, so it can't take the key 'k'"
 - code: no-hit
   file: main.ctts
-  line: 74
+  line: 81
   message: "'outer::filtered(#zz)' hits no node"
 - code: nothing-built
   file: main.ctts
-  line: 75
+  line: 82
   message: "'need' builds nothing, as none of the nodes 'outer' hits has a source for it"
+- code: fill-outside-map
+  file: main.ctts
+  line: 84
+  message: "'moved' holds what map rules attached; a target rule fills each, not the list"
+- code: fill-outside-map
+  file: main.ctts
+  line: 85
+  message: "'sorted' holds what map rules attached; a target rule fills each, not the list"

@@ -316,7 +316,7 @@ module Ctt::Output
     end
 
     private def last_write?(entry : Transforming::HistoryLine, values : Bool) : Bool
-      EMPTIED.includes?(entry.value) || (values && entry.action.edit?)
+      EMPTIED.includes?(entry.value) || (values && entry.action.edit? && !entry.reorders?)
     end
 
     private def traced_rules : Array(Transforming::HistoryRule)

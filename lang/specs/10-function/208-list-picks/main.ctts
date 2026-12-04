@@ -1,0 +1,70 @@
+/* CASE: `nth()`, `distinct()` and `without()` pick from values or nodes. */
+
+/* NOTE: values dealt between @source and @target, @map attaching them too; nodes twinned on @source and @map, which attaches what a call gives. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    path: string?;
+    nth: string?;
+    distinct: string*;
+    second: ref(child)?;
+    kept: ref(child)*;
+    others: ref(child)*;
+  }
+
+  child { label: string?; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    without: string*;
+    past-end: string?;
+    second: inner?;
+    kept: inner*;
+    others: inner*;
+    labels: string*;
+    picked: string*;
+  }
+
+  inner { from: string?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "path": "A.B.A",
+      "children": [{ "id": "A", "label": "x" }, { "id": "B", "label": "y" }, { "id": "C", "label": "x" }]
+    }
+  ]
+}
+
+@source {
+  parent { nth: nth(split(attr(path), "."), 2); }                        /* B */
+  parent { distinct: distinct(split(attr(path), ".")); }                  /* A, B */
+  parent { second: nth(select(> child), 2); }                            /* a node: B */
+  parent { kept: distinct(select(> child)); }                            /* A, B, C */
+  parent { others: without(select(> child), first(select(> child))); }   /* B, C */
+}
+
+@map {
+  :root { built: select(parent); }                                       /* an outer per parent */
+  outer { second: nth(select(> child), 2); }                             /* an inner on B */
+  outer { kept: distinct(select(> child)); }                             /* on A, B, C */
+  outer { others: without(select(> child), first(select(> child))); }    /* on B, C */
+  outer { labels: distinct(select(> child::label)); }                    /* values: on x, y */
+  outer { picked: without(select(> child::label), "y"); }                /* on A's x, C's x */
+}
+
+@target {
+  outer { without: without(split(attr(path), "."), "A"); }   /* the source's path: B */
+  outer { past-end: nth(split(attr(path), "."), 5); }        /* none past the end: unset */
+  outer { second: auto; }                                    /* builds the single one on B */
+  outer::labels { content: content(); }                      /* each its value */
+  outer::picked { content: content(); }
+  inner { from: attr(id); }                                  /* its source's ID */
+}

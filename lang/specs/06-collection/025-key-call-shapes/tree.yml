@@ -1,0 +1,53 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: One
+      route:
+        path: /one
+      children:
+      - id: A
+        section: a
+        tab: first-tab
+        action:
+          verb: GET
+      - id: B
+        section: a
+        tab: first-tab
+        action:
+          verb: GET
+      - id: C
+        section: b
+        tab: second-tab
+        action:
+          verb: POST
+      - id: D
+        tab: third-tab
+        action:
+          verb: GET
+        skipped: true
+      groups:
+      - id: a
+        key: section
+      - id: b
+        key: section
+      tabs:
+      - id: first-tab
+        key: tab
+      sections:
+      - id: x
+        key: route
+      - id: y
+        key: route
+    - id: Two
+      route:
+        parentPath: /one
+        section: x
+    - id: Three
+      route:
+        parentPath: /one
+        section: x
+    - id: Four
+      route:
+        parentPath: /one
+        section: y

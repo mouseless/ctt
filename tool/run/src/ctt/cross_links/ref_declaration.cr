@@ -13,6 +13,8 @@ module Ctt::CrossLinks
       node_type = attribute.node_type.not_nil!.naming.kebab
       value = compiled
       context = state.placed_context(self, node)
+      reordering = value.list.as?(Functions::ReorderingFunction)
+      return reorder(node, attribute_key, reordering, context, state) if reordering
       return remove(node, attribute_key, context, state.history) if value.list
 
       result = value.evaluate(context)
@@ -32,6 +34,21 @@ module Ctt::CrossLinks
       given = list ? JSON::Any.new(ids) : (ids.first? || JSON::Any.new(nil))
       edit = RefEdit.new(targets, given, Transforming::Action::Edit, node.json[attribute_key]? == given, given.to_json)
 
+      write(node, attribute_key, edit, state.history)
+    end
+
+    private def reorder(
+      node : Trees::Node,
+      attribute_key : String,
+      reordering : Functions::ReorderingFunction,
+      context : Functions::Context,
+      state : Transforming::RunState,
+    ) : Nil
+      held = node.referenced(attribute_key)
+      sorted = reordering.reordered(held, compiled, context)
+      return state.errors << sorted if sorted.is_a?(Error)
+
+      edit = RefEdit.new(sorted, JSON::Any.new(Links.ref_ids(sorted)), Transforming::Action::Edit, sorted == held)
       write(node, attribute_key, edit, state.history)
     end
 

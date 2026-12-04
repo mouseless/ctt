@@ -1,0 +1,78 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@source schema {
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+  }
+  method {
+    updater: mark?;
+    dangerous: mark?;
+  }
+}
+
+@target schema {
+  pages: query-page*;
+  query-page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string#;
+    variant: string?;
+  }
+}
+
+@layer {
+  level { theme { index: before(base); } }
+}
+
+@source {
+  /* an updater takes parameters, on a type that has properties */
+  type:has(> property) > method:has(> parameter) { updater: auto; }
+
+  /* cancelling an order can't be undone */
+  type#order > method#cancel { dangerous: auto; }
+}
+
+@map {
+  /* a query page per type */
+  :root { pages: select(type); }
+
+  /* a title's actions are its type's updaters */
+  query-page > title { actions: select(> method.updater); }
+
+  /* actions in name order */
+  query-page > title { actions: sort(attr(name of item())); }
+
+  /* cancel comes first */
+  title:has(> method#cancel.updater) { actions: move(#cancel, first); }
+
+  /* a label per locale */
+  button { label: select(:root::locales > locale); }
+}
+
+@target {
+  /* a button reads its method's name */
+  button { --name: attr(name); }
+
+  /* a label per locale: the name title-cased; a per-key lookup in the
+     locale's texts can't be written today, `#(...)` matching no entry */
+  button::label { content: key(content()) title(var(--name)); }
+
+  /* buttons are primary by theme */
+  button !theme { variant: "primary"; }
+
+  /* a dangerous method's button warns */
+  button.dangerous { variant: "danger"; }
+}
+
+@export target tree "pages.json";

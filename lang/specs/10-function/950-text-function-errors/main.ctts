@@ -1,4 +1,6 @@
-/* CASE: A text function given a number or nodes fails; a target rule's call is checked on the source's schema. */
+/* CASE: A text function takes no number, node or hash. */
+
+/* NOTE: a target rule's call is checked on the source's schema. */
 
 @import source schema "../../source.schema.json";
 
@@ -7,6 +9,7 @@
     count: number?;
     name: string?;
     names: string*;
+    texts: string#;
   }
 }
 
@@ -22,6 +25,8 @@
 @source {
   parent { name: kebab(attr(count)); }        /* a number */
   parent { names: words(select(> child)); }   /* nodes */
+  parent { name: kebab(attr(texts)); }        /* a hash */
+  parent { name: article(attr(count)); }      /* a number, to article() */
 }
 
 @map {
@@ -31,4 +36,5 @@
 @target {
   outer { name: plural(attr(count)); }            /* the source's number */
   outer { names: split(select(> child), "."); }   /* the source's nodes */
+  outer { name: article(attr(count)); }           /* the source's number, to article() */
 }

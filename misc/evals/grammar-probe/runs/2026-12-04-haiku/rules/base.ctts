@@ -1,0 +1,67 @@
+@config {
+  --entity-names: "Customer", "Order", "OrderLine";
+  --reviewed-methods: "Approve", "Cancel";
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  type {
+    entity: entity?;
+    wide: mark?;
+  }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  property {
+    ui-description: mark?;
+    key: mark?;
+    secondary: mark?;
+  }
+  parameter { ui-description: mark?; }
+  method { dangerous: mark?; }
+}
+
+@source {
+  /* listed types are persisted, routed by their plural kebab name */
+  type:some(var(--entity-names), #(item())) {
+    entity: { route: kebab(plural(attr(name of attr(type)))); }
+  }
+
+  /* orders come first */
+  type:some(var(--entity-names), #(item()))[name^="Order"] > entity {
+    rank: 1;
+  }
+
+  /* deleting a ranked entity can't be undone; reads rank, so runs later */
+  type:has(> entity[rank]) > method[name="Delete"] !derived {
+    dangerous: auto;
+  }
+
+  /* descriptions are shown as text in the UI */
+  property[name$="Description"] {
+    ui-description: auto;
+  }
+
+  /* parameters of the reviewed methods are shown as text too */
+  method:some(var(--reviewed-methods), [name=item()]) > parameter {
+    ui-description: auto;
+  }
+
+  /* the first property keys an entity, the rest are secondary; reads entity, so runs later */
+  type.entity > property:first-child !derived {
+    key: auto;
+  }
+
+  type.entity > property:first-child ~ property !derived {
+    secondary: auto;
+  }
+
+  /* three properties or more is a wide type */
+  type:has(> property:nth-child(3)) {
+    wide: auto;
+  }
+}

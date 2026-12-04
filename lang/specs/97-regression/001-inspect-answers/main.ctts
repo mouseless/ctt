@@ -1,4 +1,4 @@
-/* CASE: Answers inspect got wrong: a root's single child, loaded nodes, hash entries, misses, ref IDs. */
+/* CASE: Inspect answers it once got wrong stay right. */
 
 @import source schema "../../source.schema.json";
 

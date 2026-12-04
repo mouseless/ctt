@@ -1,0 +1,26 @@
+@source schema {
+  classes: class*;
+
+  class {
+    id: string;
+    methods: method*;
+  }
+
+  method {
+    id: string;
+  }
+}
+
+@source tree {
+  "classes": [
+    {
+      "id": "Orders",
+      "methods": [
+        { "id": "GetPending" },
+        { "id": "GetShipped" },
+        { "id": "GetDrafts" },
+        { "id": "GetSummary" }
+      ]
+    }
+  ]
+}

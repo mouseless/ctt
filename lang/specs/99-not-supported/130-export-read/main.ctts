@@ -1,4 +1,4 @@
-/* CASE: Schema exports and tree export rules aren't built yet, on either tree. */
+/* CASE: Schema exports and tree export rules aren't built yet. */
 
 @import source schema "../../source.schema.json";
 

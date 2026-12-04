@@ -1,4 +1,4 @@
-/* CASE: `:some()` and `:every()` test the node per item of a list. */
+/* CASE: `:some()` and `:every()` test the node per list item. */
 
 @import source schema "../../source.schema.json";
 

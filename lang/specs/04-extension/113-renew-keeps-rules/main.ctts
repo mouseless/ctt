@@ -1,4 +1,4 @@
-/* CASE: Renewing a child node drops what it holds; configure values come after. */
+/* CASE: Renewing a child node empties it; configure values come after. */
 
 @require "../../layers";
 

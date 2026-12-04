@@ -1,0 +1,6 @@
+$ cttt inspect source 'parent::labels'
+parent Order
++ labels
+    M~B+0000 ~~~ move("a", first) - parent -> main.ctts:19:3
+    ··INIT·· ~~~ "b"
+             ~~~ "a"

@@ -3,6 +3,7 @@
 @target schema {
   page {
     title: string?;
+    commands: string?;
     columns: column*;
   }
   column { title: string?; }
@@ -17,14 +18,20 @@
 
   /* a customer's description is too long for a column */
   page#customer { columns: remove(select(> property#description)); }
+
+  /* a customer's email comes first */
+  page#customer { columns: move(#email, first); }
 }
 
 @target {
-  /* a page is titled after its type */
-  page { title: attr(id); }
+  /* a page is titled after its type, in words and plural */
+  page { title: plural(title(attr(id))); }
 
-  /* a column is titled after its property */
-  column { title: attr(id); }
+  /* a page lists its commands in one line */
+  page { commands: join(select(> method.command::id), ", "); }
+
+  /* a column is titled after its property, in words */
+  column { title: sentence(attr(id)); }
 
   /* an order's number column reads as a number sign */
   page#order column#number !+10 { title: "#"; }

@@ -32,8 +32,11 @@ Map and target rules, built from the source; `cttt help language` has the rest.
   filling one attribute add theirs, a source reached twice attached once; a
   single attribute keeps the last rule's. It takes `auto`, on a single attribute
   asking for an attachment; `empty`, dropping every attachment; `none`, removing
-  the attribute; and `remove(select(...))`, taking out the attachments matching,
-  a value by its value. Any other literal, a custom attribute set or read, or a
+  the attribute; `remove(select(...))`, taking out the attachments matching,
+  a value by its value; and `sort(key)` and `move(item, position)`, reordering
+  them. `to-sorted()`, `nth()`, `distinct()` or `without()` around a `select()`
+  attaches what it gives; a text or list conversion is
+  `conversion-in-map`. Any other literal, a custom attribute set or read, or a
   map rule on a single value is `value-in-map`.
 - `auto` is implied on a list's or a hash's attachments. On a node it builds a
   node; on an entry, a node keyed by the entry's key, a type declaring no ID
@@ -65,7 +68,8 @@ Map and target rules, built from the source; `cttt help language` has the rest.
   value, never the entry as an earlier target rule left it; a block or a type
   name builds a node on each,
   `page::actions(:method.dangerous) { content: button { ... }; }`. Several
-  values, found nodes or a `remove()` given to what map rules attached are
+  values, found nodes, a `remove()`, `sort()` or `move()` given to what map
+  rules attached are
   `fill-outside-map`. A custom attribute read before a later same-order target
   rule sets it is `reads-later`. A node type given to a `node` or a family
   doesn't run yet.

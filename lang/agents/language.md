@@ -1,6 +1,7 @@
 # Language
 
-What's built, in short; `cttt help target` has map and target rules, `cttt help
+What's built, in short; `cttt help selector` has selectors, `cttt help
+function` functions, `cttt help target` map and target rules, `cttt help
 unbuilt` what isn't built. The full spec wins on any conflict.
 
 ## A sheet
@@ -59,8 +60,7 @@ unbuilt` what isn't built. The full spec wins on any conflict.
 - Kebab-case; an uppercase letter is `unexpected-character`, `#Order` too. A
   name finds the tree name that kebab-cases to it: `#order-line` finds
   `OrderLine` and `order_line`, `#order` the key `Order`; backticks match
-  exactly. A run writes
-  keys camelCase.
+  exactly. A run writes keys camelCase.
 - A keyword as a name takes backticks, only where the grammar expects the
   keyword: `` held: `string`?; `` is the node type `string`.
 - Text is always quoted: `path: "orders";`, `[name$="Description"]`; a bare
@@ -92,60 +92,6 @@ unbuilt` what isn't built. The full spec wins on any conflict.
   `parameter::method > parameter` matches nothing.
 - A target schema holds no mark or ref, `source-only-attribute`.
 
-## Selectors
-
-| Selector                           | Matches                                    |
-| ---------------------------------- | ------------------------------------------ |
-| `type`, `*`, `:root`               | a node type, any node, the top node        |
-| `#order`, `.entity`                | an ID; a truthy mark or a present child    |
-| `#(attr(plural))`                  | the ID a call gives, matched exactly       |
-| `.ui-route([path="orders"])`       | a child node passing the inside            |
-| `[name="Order"]`, `^=`, `$=`, `*=` | equals, starts, ends, contains             |
-| `[aliases~="Sale"]`                | a list holding the value                   |
-| `[rank]`, `[rank=3]`               | truthy, not `[]`; numbers, booleans bare   |
-| `[rank>=2][rank<5]`                | a range of numbers                         |
-| `[label=attr(id)]`                 | an operand a call gives                    |
-| `[label=none]`, `[aliases=empty]`  | missing or null; the type's empty value    |
-| `parameter[method[type#order]]`    | across a child, a ref or the parent; nests |
-| `a b`, `a > b`                     | any depth; one step to a child node        |
-| `a ~ b`                            | a later item of the same list              |
-| `::texts > #key`, `type > *`       | a hash's entry; `> *` reaches entries too  |
-| `a::x -> b`                        | across a ref, or to the parent             |
-| `a, b`, `& > x`                    | either; the parent rule's node, nested     |
-| `:is(a, b)`, `:not(a)`             | any of them; none of them                  |
-| `:has(> a)`                        | a node below matching                      |
-| `:scope`                           | the top node; in `select()`, the rule's    |
-| `:first-child`, `:last-child`      | the first or last of its list              |
-| `:only-child`                      | alone in its list                          |
-| `:nth-child(2)`                    | the second of its list                     |
-| `:nth-last-child(2)`               | the second from its list's end             |
-| `:nth-child(1 of [kept])`          | the first of those matching `[kept]`       |
-| `::tags(:first-child)`             | the list's first item, a value too         |
-| `:some(var(--a), #(item()))`       | some item of the list passes               |
-| `:every(var(--a), [x~=item()])`    | every item of the list passes              |
-
-- Anything after a value is `selector-on-value`: `.entity([rank#order])`.
-- In `#(...)` and an operand, `attr()` and `var()` read the node being tested.
-  `current()` reads the rule's node. `scope()` reads the top node, and in
-  `select()` the rule's node. An operand reading the attribute it's compared
-  with warns `self-comparing-operand`.
-- A top-level `&` is `:scope`. A `:has()` keeps `:scope`: it doesn't move to the
-  node `:has()` tests.
-- `~` reaches only the same list: `method#create ~ *` is the methods after
-  create, never a property. `~` and `->` work on the source and in `select()`.
-  In a map or target rule's own selector they're `source-only-selector`.
-- A position counts from 1 in the node's own list. An attribute that isn't a
-  list is a list of one. `:nth-child(0)` is a `syntax-error`. `of S` on a list
-  of values is `selector-on-value`.
-- `:has(::tags(:nth-child(3)))` holds when `tags` has three items or more.
-- `>` after `::x` or `::x(...)` reaches the items kept:
-  `type::methods(:first-child) > method` is each type's first method.
-- `:some()` and `:every()` take a list, then subtype selectors for the node
-  itself. A type or a path goes inside `:is()`, else it's a `syntax-error`.
-  `item()` reads the item, the innermost when they nest. An empty list matches
-  no node for `:some()` and every node for `:every()`. `item()` anywhere else is
-  `call-failed`.
-
 ## Declarations
 
 | Declaration                            | Effect                                     |
@@ -172,46 +118,6 @@ unbuilt` what isn't built. The full spec wins on any conflict.
   drops it, `empty` empties it, keeping its key, and `auto` keeps it.
   `content()` reads the entry as earlier rules left it, so `content: content();`
   changes nothing.
-
-## Functions
-
-```cttl
-@source schema {
-  type {
-    labels: string#;
-    label: string?;
-    names: string*;
-    first: ref(method)?;
-    copy: string?;
-  }
-  method { owner: string?; }
-}
-
-@source {
-  type { labels: "short" "S"; }
-  type::labels > * { content: key(content()) value(content()); }   /* each entry rewritten */
-  type { label: select(::labels > #short); }             /* an entry's value, "S" */
-  type { names: select(> method::id); }                  /* values */
-  type { names: remove(select(> method#delete::id)); }   /* taken out */
-  type { first: first(select(> method)); }               /* a node, for a ref */
-  type { copy: attr(id of attr(first), "none"); }        /* another node's; the fallback on none */
-  method { --owner: attr(id of attr(type)); }            /* a custom attribute, from the parent */
-  method { owner: var(--owner); }                        /* own, an ancestor's, @config's */
-}
-```
-
-- `select()` gives nodes in tree order from the rule's node; on entries,
-  entries: a hash keeps their keys, `texts: select(::texts > #a);`, a value
-  takes their values. Found nodes to an attribute owning child nodes are
-  `fill-outside-map`.
-- `attr(x of n)` reads node `n`'s `x`: a ref, the parent, or a node found,
-  `attr(name of first(select(> method)))`.
-- `attr()` reads as earlier rules left it, in a rule on a pseudo-node or an
-  entry the node holding it; `keys()` takes a hash or nodes; `key()` and
-  `value()` an entry or a node; `first(list, default)` and `last(...)`, the
-  default `none` too. A list where one value goes gives its one item, none when
-  empty, more `too-many-values`. A wrong argument is `call-failed`.
-- `@config { --app-title: "Shop"; }` is read as `var(--app-title)`.
 
 ## Export
 
@@ -252,7 +158,8 @@ glob's by file name. Built in: tier `main`, level `base`.
 
 ## Config and errors
 
-`@config { source-id: "name"; out-dir: "out"; }`, in any sheet. A run reports
-every error with its code, file, line and column, stopping after the first stage
-with one; `cttt check` runs no rules. A rule must hit a node, else `no-hit`. When a rule doesn't
-do what you expect, ask `cttt inspect`.
+`@config { source-id: "name"; out-dir: "out"; }`, in any sheet; a `--x: ...;`
+there is a custom attribute every node reads with `var()`. A run reports every
+error with its code, file, line and column, stopping after the first stage with
+one; `cttt check` runs no rules. A rule must hit a node, else `no-hit`. When a
+rule doesn't do what you expect, ask `cttt inspect`.

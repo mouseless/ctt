@@ -1,4 +1,4 @@
-/* CASE: An answer shows values, a call's too, rule writes, misses and attachments, a target rule's fill. */
+/* CASE: An answer shows values, writes, misses, attachments and fills. */
 
 @source schema {
   parents: parent*;

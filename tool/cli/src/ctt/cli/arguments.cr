@@ -36,14 +36,23 @@ module Ctt
       end
 
       private def help_arguments(rest : Array(String), agent : Bool) : Nil
-        raise HelpArgumentsError.new(rest.size) if rest.size > 2 || (rest.size == 2 && !Help.parent?(rest.first))
+        raise HelpArgumentsError.new(rest.size) if rest.size > 2 || (rest.size == 2 && !Help.parent?(rest.first, agent))
 
         name = rest.join(Help::SUBTOPIC_SEPARATOR).presence || return
+        return @topic = agent_section(rest.first, rest.last, name) if agent && rest.size == 2
+
         topic = Help.find(name)
         raise UnknownTopicError.new(name, Help.names(agent)) unless topic && (agent || topic.human)
         raise PeopleTopicError.new(name) if agent && !topic.agent
 
         @topic = name
+      end
+
+      private def agent_section(parent : String, section : String, name : String) : String
+        return name if Help.agent_section(parent, section)
+
+        names = Help.section_names(Help.find(parent).not_nil!).map { |each| "#{parent}#{Help::SUBTOPIC_SEPARATOR}#{each}" }
+        raise UnknownTopicError.new(name, names)
       end
 
       private def reject_extra(rest : Array(String)) : Nil

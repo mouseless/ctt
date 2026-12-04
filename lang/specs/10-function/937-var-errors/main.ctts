@@ -1,4 +1,4 @@
-/* CASE: `var()` of an unset name, or a node in one, fails. */
+/* CASE: `var()` of an unset name, or holding a node, fails. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";

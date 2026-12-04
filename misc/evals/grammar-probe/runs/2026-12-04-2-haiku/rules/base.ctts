@@ -1,0 +1,55 @@
+/* Schema additions. The shape is the model's: types, properties, methods,
+   parameters. */
+@source schema {
+  type {
+    entity: entity?;
+    wide: mark?;
+  }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property {
+    key: mark?;
+    secondary: mark?;
+    ui-description: mark?;
+  }
+  parameter { ui-description: mark?; }
+}
+
+/* Rank is configured, so a rule that reads it runs in a later tier. */
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+/* The Delete of every entity that has a rank. */
+@source !derived {
+  type:has(> entity[rank]) > method[name="Delete"] { dangerous: auto; }
+}
+
+/* An entity is a type with properties. --entity-names is not built, so the
+   test is by what the node has. Route is the kebab-cased, plural name. */
+@source {
+  type:has(> property) {
+    entity: auto;
+  }
+
+  /* The route is the type's name, kebab-cased and plural. */
+  type:has(> property) > entity { route: plural(kebab(attr(name of first(select(::type -> type))))); }
+
+  /* Every entity whose name starts with Order. */
+  type[name^="Order"] > entity { rank: 1; }
+
+  /* Properties named ...Description, and parameters of the reviewed methods.
+     --reviewed-methods is not built, so Approve and Cancel are listed here. */
+  property[name$="Description"] { ui-description: auto; }
+  method:is([name="Approve"], [name="Cancel"]) > parameter { ui-description: auto; }
+
+  /* Key is the first property of each entity; each later property is secondary. */
+  type:has(> property) > property:first-child { key: auto; }
+  type:has(> property) > property:not(:first-child) { secondary: auto; }
+
+  /* Types with three or more properties. */
+  type:has(> property:nth-child(3)) { wide: auto; }
+}

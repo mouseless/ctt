@@ -2,8 +2,6 @@ require "../declarations/checker"
 
 module Ctt::Extensions
   struct ChildNodeChecker < Declarations::Checker
-    SEVERAL_KEYS = "a key call giving several texts"
-
     def held : {Schemas::NodeType, Bool}?
       held_attribute.try do |attribute|
         child = selectors.schema.node_type(attribute) || return nil
@@ -104,7 +102,6 @@ module Ctt::Extensions
       if given.nil? || given.reaches_nodes?
         raise FillOutsideMapError.new(call.position, syntax.property, call.text)
       end
-      raise Diagnostics::NotSupportedError.new(call.position, SEVERAL_KEYS) if given.shape.list?
     end
   end
 end

@@ -1,0 +1,43 @@
+/* CASE: `join()` gives one text, its separator between the items. */
+
+/* NOTE: dealt between @source and @target, as one evaluation serves both; a map rule takes none, 11-target's 911. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    names: string*;
+    path: string?;
+    joined: string?;
+    split: string?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    empty: string?;
+    comma: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "names": ["Get", "Users"], "path": "A.B" }
+  ]
+}
+
+@source {
+  parent { joined: join(attr(names), "/"); }            /* a list attribute: Get/Users */
+  parent { split: join(split(attr(path), "."), "/"); }  /* on a split(): A/B */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { empty: join(attr(names), ""); }   /* the source's list, joined by "": GetUsers */
+  outer { comma: join(attr(names)); }       /* no separator: Get,Users */
+}

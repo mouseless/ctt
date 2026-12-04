@@ -1,0 +1,37 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: near-one
+      label: near one
+      next: middle-one
+      parts: [first-part, second-part]
+      children:
+      - id: middleOne
+        parts: [first-word, second-word]
+      camelChild: true
+      farLabel: farOne
+      firstPart: FirstWord
+      replaced: Near One
+      titles: { field: Near One, header: Near One }
+    - id: middle-one
+      label: middle one
+      next: far-one
+      replaced: Middle One
+      titles: { field: Middle One, header: Middle One }
+    - id: far-one
+      label: far one
+      replaced: Far One
+      titles: { field: Far One, header: Far One }
+    snake: get_users
+    constant: ORDER_LINE
+    sentence: Order line
+    upper: GET-USERS
+    lower: getusers
+    words: [Get, Users]
+    singular: Person
+  target:
+    built:
+    - label: Near One
+    - label: Middle One
+    - label: Far One

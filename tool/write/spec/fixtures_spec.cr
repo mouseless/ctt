@@ -2,13 +2,7 @@ require "./spec_helper"
 
 SPECS_ROOT       = Path[__DIR__].parent.parent.parent / "lang" / "specs"
 IGNORED_FIXTURES = Set{
-  "10-function/200-text-functions",
-  "10-function/201-text-function-lists",
-  "10-function/902-argument-counts",
-  "10-function/950-text-function-errors",
-  "11-target/911-map-check-errors",
   "80-locale",
-  "81-tabs",
   "82-families",
 }
 

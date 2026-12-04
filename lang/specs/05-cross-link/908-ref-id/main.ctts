@@ -1,4 +1,4 @@
-/* CASE: An ID declared as a ref fails at the type it names. */
+/* CASE: A ref-typed ID fails at the type it names. */
 
 @source schema {
   parents: parent*;

@@ -90,6 +90,8 @@ module Ctt::Extensions
       end
 
       value = compiled
+      reordering = value.list.as?(Functions::ReorderingFunction)
+      return reorder(node, attribute_key, reordering, state) if reordering
       return remove(node, attribute_key, state) if value.list
       if value.kind.empty? || value.kind.null?
         filtered = node.attachments(attribute_key) if syntax.place.try(&.kept)
@@ -112,29 +114,39 @@ module Ctt::Extensions
         end
 
         written = ChildNodeDeclaration.key_of(entry)
-        computed = written.try(&.kind.call?) || false
-        key = computed ? Functions.key?(written.not_nil!, state.context(node)) : written.try(&.text)
-        next if computed && key.nil?
-        next state.errors << key if key.is_a?(Error)
+        keys = written.try { |call| Functions.keys(call, state.context(node)) if call.kind.call? }
+        keys ||= [written.try(&.text)]
+        next state.errors << keys if keys.is_a?(Error)
 
-        if error = taken(node, attribute_key, key, ChildNodeDeclaration.key_of(entry).try(&.position))
-          next state.errors << error
-        end
-
-        if existing = keyed(node, attribute_key, key)
-          renew(existing, state)
-          give_key(existing, key, state.tree) if existing.id.generated?
-          existing.add_block(entry.position)
-          built = existing
-        else
-          next sourceless(node, state) if state.read_root
-
-          built = state.tree.build(node_type, node, attribute_key, entry.position)
-          give_key(built, key, state.tree)
-        end
-
-        history.record(node, self, Transforming::Action::Add, built: built)
+        keys.each { |key| add_entry(node, attribute_key, node_type, entry, key, state) }
       end
+    end
+
+    private def add_entry(
+      node : Trees::Node,
+      attribute_key : String,
+      node_type : Schemas::NodeType,
+      entry : Declarations::Value,
+      key : String?,
+      state : Transforming::RunState,
+    ) : Nil
+      if error = taken(node, attribute_key, key, ChildNodeDeclaration.key_of(entry).try(&.position))
+        return state.errors << error
+      end
+
+      if existing = keyed(node, attribute_key, key)
+        renew(existing, state)
+        give_key(existing, key, state.tree) if existing.id.generated?
+        existing.add_block(entry.position)
+        built = existing
+      else
+        return sourceless(node, state) if state.read_root
+
+        built = state.tree.build(node_type, node, attribute_key, entry.position)
+        give_key(built, key, state.tree)
+      end
+
+      state.history.record(node, self, Transforming::Action::Add, built: built)
     end
 
     private def sourceless(node : Trees::Node, state : Transforming::RunState) : Nil
@@ -313,6 +325,22 @@ module Ctt::Extensions
       return key.text unless key.kind.call?
 
       Functions.key(key, state.context(node))
+    end
+
+    private def reorder(
+      node : Trees::Node,
+      attribute_key : String,
+      reordering : Functions::ReorderingFunction,
+      state : Transforming::RunState,
+    ) : Nil
+      if state.read_root && node.attachments(attribute_key).try(&.empty?) == false
+        return state.errors << Attributes::AttachedListError.new(syntax.value.position, name, "list")
+      end
+
+      moved = reordering.reorder_children(node, attribute_key, compiled, state.context(self, node))
+      return state.errors << moved if moved.is_a?(Error)
+
+      state.history.record(node, self, Transforming::Action::Edit, unchanged: !moved)
     end
 
     private def remove(node : Trees::Node, attribute_key : String, state : Transforming::RunState) : Nil

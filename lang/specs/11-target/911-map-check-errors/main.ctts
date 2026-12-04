@@ -1,4 +1,4 @@
-/* CASE: A map rule gives no literal, custom attribute, primitive or converted value. */
+/* CASE: Map rules give no literals, custom attributes, primitives or conversions. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
@@ -17,6 +17,10 @@
   outer { inners: first(select(> child)); }   /* nodes a call gives: fine */
   outer { --from-map: "M"; }        /* a custom attribute: only a target rule sets one */
   outer { inners: var(--names); }   /* or reads one */
+  outer { names: article(select(::id)); }                           /* article() */
+  outer { names: concat(select(::id), "x"); }                       /* concat() */
+  outer { names: join(select(::id)); }                              /* join() */
+  outer { names: insert(select(::id), last, "x"); }                 /* insert() */
   outer { names: kebab(select(::id)); }                             /* a case conversion */
   outer { names: plural(select(::id)); }                            /* plural() */
   outer { names: replace(select(::id), "found", "replacement"); }   /* replace() */

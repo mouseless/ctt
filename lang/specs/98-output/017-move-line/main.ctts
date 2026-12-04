@@ -1,0 +1,20 @@
+/* CASE: A `move()` shows as its call, reordering. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    labels: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Order", "labels": ["b", "a"] }
+  ]
+}
+
+@source {
+  parent { labels: move("a", first); }
+}

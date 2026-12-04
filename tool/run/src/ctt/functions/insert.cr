@@ -1,0 +1,22 @@
+module Ctt::Functions
+  struct Insert
+    def evaluate(call : Declarations::Value, context : Context) : Result
+      given, position, item = call.args
+      result = given.evaluate(context)
+      return result if result.error
+
+      added = item.evaluate(context)
+      return added if added.error
+
+      list = Functions.bare_value(result).try { |value| value.as_a? || [value] } || [] of JSON::Any
+      value = added.value || return Result.new(JSON::Any.new(list))
+      at = place(position, list.size, context) do |neighbour|
+        found = neighbour.evaluate(context)
+        found.error || list.index(found.value)
+      end
+      return Result.new(error: at) if at.is_a?(Error)
+
+      Result.new(JSON::Any.new(list.dup.insert(at, value)))
+    end
+  end
+end

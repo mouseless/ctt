@@ -1,0 +1,44 @@
+/* CASE: Text functions nest in `concat()` and `without()`. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    name: string?;
+    full-name: string?;
+    word: string?;
+    parts: string*;
+    names: string*;
+    action-names: string*;
+    event: string?;
+    more-parts: string*;
+    namespace: string?;
+    kept-names: string*;
+    actions: string*;
+  }
+}
+
+@config { --base: "Root"; }
+
+@source tree {
+  "parents": [
+    {
+      "id": "OrderLine",
+      "name": "Line",
+      "fullName": "Root.Sales.Line",
+      "word": "Item",
+      "parts": ["first"],
+      "names": ["GetUsers", "Get"],
+      "actionNames": [""]
+    }
+  ]
+}
+
+@source {
+  parent { event: concat(kebab(attr(id)), ":", kebab(attr(name))); }   /* order-line:line */
+  parent { more-parts: concat(attr(parts), plural(attr(word))); }      /* a list: first, Items */
+  parent { namespace: replace(replace(attr(full-name), concat(".", attr(name)), ""), concat(var(--base), "."), ""); }   /* Sales */
+  parent { kept-names: without(without-words(attr(names), "Get"), ""); }   /* Users; Get's "" taken out */
+  parent { actions: concat(plural(attr(word)), without(attr(action-names), "")); }   /* a text and an emptied list: Items */
+}

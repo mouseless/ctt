@@ -1,0 +1,24 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      names: [a, b, c]
+      texts: { a: A, b: B }
+      picks: [Parent/B, Parent/D, Parent/A, Parent/C]
+      children:
+      - id: B
+        rank: 1
+      - id: D
+        rank: 1
+      - id: A
+        rank: 2
+      - id: C
+  target:
+    built:
+    - names: [a, c]
+      inners:
+      - from: B
+      - from: D
+      - from: A
+      - from: C

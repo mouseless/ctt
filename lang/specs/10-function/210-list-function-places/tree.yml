@@ -1,0 +1,16 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Get
+      name: Get
+      parts: [users, "{a}", "{b}", "{c}", "{d}", "{e}"]
+      kept: [Get]
+    - id: Empty
+      name: ""
+      kept: []
+    nth: B
+    first: [b, a, c]
+    last: [a, c, b]
+    after: [a, b, c]
+    before: [a, b, c]

@@ -124,8 +124,9 @@ class { aliases: "Sale", "Purchase"; }
 
 A call that fails as the rules compile: given too many or too few arguments, or
 one of a type the schema already shows, as is `append()` or `remove()` on an
-attribute that isn't a list, or `item()` outside a `sort()` or `to-sorted()` key,
-`:some()` or `:every()`.
+attribute that isn't a list, `sort()` or `move()` on one holding a single
+value, or `item()` outside a `sort()` or `to-sorted()` key, `:some()` or
+`:every()`.
 
 A call that fails as it runs: given a value only the tree shows, such as a
 [hash](collection.md#hash) entry's key that's missing, or a target rule's

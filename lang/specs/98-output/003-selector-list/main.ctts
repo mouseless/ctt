@@ -1,4 +1,4 @@
-/* CASE: A selector list shows order and location once, on every pass. */
+/* CASE: A selector list shows order and location once per pass. */
 
 @source schema {
   parents: parent*;
