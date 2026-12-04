@@ -73,6 +73,7 @@ camel(attr(default-value))   /* none on a node with no default-value */
 
 | Function                                        | Gives                                |
 | ----------------------------------------------- | ------------------------------------ |
+| [`article()`](functions/article.md)             | a text with `a` or `an` before it    |
 | [`camel()`](functions/camel.md)                 | a text in camel case                 |
 | [`constant()`](functions/constant.md)           | a text in constant case              |
 | [`kebab()`](functions/kebab.md)                 | a text in kebab case                 |

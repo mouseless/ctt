@@ -1,4 +1,4 @@
-.PHONY: format build test coverage bench run init fix-owners
+.PHONY: format build test coverage bench bench-utils run init fix-owners
 SHELL := /bin/bash
 FILE ?= file_name
 OWNER ?= $(shell whoami)
@@ -64,6 +64,12 @@ bench:
 		crystal run --release bench/list_bench.cr && \
 		crystal run --release bench/change_bench.cr && \
 		crystal run --release bench/target_bench.cr)
+# Not part of bench: each utility's bench, run when one of its functions is
+# added or changed.
+bench-utils:
+	@for bench in $(IMPL)/utils/*/bench/*_bench.cr; do \
+		(cd $${bench%/bench/*} && crystal run --release bench/$${bench##*/}) || exit 1; \
+	done
 # make run: a menu on a terminal, its shows styled; make run SHOW=<show>
 # COLOR=auto|always|never ARGS=... runs one directly, as make run alone does
 # without a terminal. The inspect shows, on the examples: source, every name of

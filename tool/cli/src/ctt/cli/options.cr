@@ -33,6 +33,16 @@ module Ctt
 
       ENV_GUEST = "CTT_GUEST"
 
+      HELP_WIDTH  = 80
+      HELP_COLUMN = 37
+      HELP_BANNER = "Usage: cttt [<entry>] [run] [options]\n" +
+                    "       cttt [<entry>] inspect <rule-kind> <selector> [options]\n" +
+                    "       cttt [<entry>] check [options]\n" +
+                    "       cttt help [<topic> [<name>]]\n" +
+                    "The entry is a sheet, or a folder with #{Project::ENTRY}; the current folder\n" +
+                    "by default.\n\n" +
+                    "Every command:"
+
       @mode = MODE_DEV
       @color : String?
       @format : String?
@@ -98,15 +108,15 @@ module Ctt
 
       private def build_parser : OptionParser
         OptionParser.new do |options|
-          options.banner = Usage::BANNER
+          options.banner = HELP_BANNER
           every_command(options)
           options.separator("\n#{COMMAND_RUN}:")
-          options.on(OPTION_DRY, Usage.described("Run in full but write nothing; say what would be written")) do
+          options.on(OPTION_DRY, described("Run in full but write nothing; say what would be written")) do
             scoped(OPTION_DRY) { @dry = true }
           end
           options.on(
             "#{OPTION_MAX_DEPTH} N",
-            Usage.described(
+            described(
               "Fail a target build deeper than N levels; for inspect too " \
               "(default: #{Transforming::Program::DEFAULT_MAX_DEPTH})",
             ),
@@ -114,11 +124,11 @@ module Ctt
 
           inspect_options(options)
           options.separator("\n#{COMMAND_HELP}:")
-          options.on("#{OPTION_SEARCH} WORDS", Usage.described("Print only the sections holding every word")) do |words|
+          options.on("#{OPTION_SEARCH} WORDS", described("Print only the sections holding every word")) do |words|
             scoped(OPTION_SEARCH) { @search = words }
           end
 
-          options.separator(Usage.environment)
+          options.separator(environment)
           options.invalid_option { |option| raise UnknownOptionError.new(option) }
           options.missing_option { |option| raise MissingValueError.new(option) }
           options.unknown_args { |before_dash, after_dash| @positionals.concat(before_dash + after_dash) }
@@ -128,51 +138,51 @@ module Ctt
       private def every_command(options : OptionParser) : Nil
         options.on(
           "--lib DIR",
-          Usage.described(
+          described(
             "Search DIR for imports and src paths not starting with ./, ../ or /; " \
             "repeats, before #{Workspace::ENV_LIBS}",
           ),
         ) { |dir| @libs << dir }
         options.on(
           "--mode development|production",
-          Usage.described("Production fails on warnings; dev and prod for short (default: development)"),
+          described("Production fails on warnings; dev and prod for short (default: development)"),
         ) { |mode| @mode = mode }
         options.on(
           "--format text|json|yaml",
-          Usage.described(
+          described(
             "Text, or one document with files, dry, diagnostics and answers; yml for yaml (default: text)",
           ),
         ) { |format| @format = format }
         options.on(
           "--color auto|always|never",
-          Usage.described("Style output; auto styles a terminal (default: auto)"),
+          described("Style output; auto styles a terminal (default: auto)"),
         ) { |color| @color = color }
         options.on(
           "--agent",
-          Usage.described("Run for an agent: --format yaml --color never, unless given; see Environment"),
+          described("Run for an agent: --format yaml --color never, unless given; see Environment"),
         ) { @agent = true }
         options.on(
           "--human",
-          Usage.described("Run for a person, even under an agent: no --agent preset, the people's docs"),
+          described("Run for a person, even under an agent: no --agent preset, the people's docs"),
         ) { @human = true }
         options.on(
           "--timings",
-          Usage.described("Print each stage's time on stderr: parse, prepare, run, write"),
+          described("Print each stage's time on stderr: parse, prepare, run, write"),
         ) { @timings = true }
         options.on(
           "--guest",
-          Usage.described("Talk to the parent process over JSON, as #{ENV_GUEST}=1 does (not supported yet)"),
+          described("Talk to the parent process over JSON, as #{ENV_GUEST}=1 does (not supported yet)"),
         ) { @unsupported << "--guest" }
-        options.on("-h", "--help", Usage.described("Show this help")) { @help = true }
-        options.on("--version", Usage.described("Print cttt's version")) { @version = true }
+        options.on("-h", "--help", described("Show this help")) { @help = true }
+        options.on("--version", described("Print cttt's version")) { @version = true }
       end
 
       private def inspect_options(options : OptionParser) : Nil
         options.separator("\n#{COMMAND_INSPECT}:")
         options.on(
           "#{OPTION_MISSES} [SELECTOR]",
-          Usage.described("Add the rules that missed, and what each expected, to what hit; " \
-                          "with SELECTOR, only on the nodes it matches"),
+          described("Add the rules that missed, and what each expected, to what hit; " \
+                    "with SELECTOR, only on the nodes it matches"),
         ) do |selector|
           scoped(OPTION_MISSES) do
             @misses = true
@@ -181,11 +191,11 @@ module Ctt
         end
         options.on(
           OPTION_ID,
-          Usage.described("Read <selector> as a ref ID, as headings print it"),
+          described("Read <selector> as a ref ID, as headings print it"),
         ) { scoped(OPTION_ID) { @id = true } }
         options.on(
           "#{OPTION_LIMIT} N",
-          Usage.described("Stop the answer at N lines (default: #{Output::Explainer::LIMIT})"),
+          described("Stop the answer at N lines (default: #{Output::Explainer::LIMIT})"),
         ) { |count| scoped(OPTION_LIMIT) { @limit = limit(count) } }
       end
 
@@ -210,6 +220,38 @@ module Ctt
         return if choices.includes?(value)
 
         raise UnknownChoiceError.new(option, noun, value, choices)
+      end
+
+      private def described(text : String) : String
+        lines = [""]
+        text.split(' ').each do |word|
+          lines << "" if !lines.last.empty? && lines.last.size + 1 + word.size > HELP_WIDTH - HELP_COLUMN
+          lines[-1] = lines.last.empty? ? word : "#{lines.last} #{word}"
+        end
+
+        lines.join('\n')
+      end
+
+      private def environment : String
+        variables = {
+          Workspace::ENV_LIBS          => "Search paths after --lib, split like PATH",
+          Reporter::ENV_LINK_FORMAT    => "How locations link, with {host}, {path}, {line} and {column}",
+          Agent::ENV_AGENT             => "1 turns --agent on, 0 keeps it off, as --human does",
+          Agent::ENV_ANY_AGENT         => "Set by an agent, with its name: turns --agent on",
+          Agent::ENV_AGENTS.join(", ") => "Set by those agents: turn --agent on",
+          ENV_GUEST                    => "1 is --guest (not supported yet)",
+          Reporter::ENV_NO_COLOR       => "Any value: no colours, as --color never",
+        }
+
+        "\nEnvironment:\n" + variables.join('\n') { |name, text| variable(name, text) }
+      end
+
+      private def variable(name : String, text : String) : String
+        head = "    #{name}"
+        text = described(text).gsub('\n', "\n" + " " * HELP_COLUMN)
+        return "#{head}\n#{" " * HELP_COLUMN}#{text}" if head.size >= HELP_COLUMN - 1
+
+        head.ljust(HELP_COLUMN) + text
       end
     end
   end

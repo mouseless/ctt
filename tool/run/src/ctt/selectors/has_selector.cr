@@ -41,7 +41,7 @@ module Ctt::Selectors
       return nil unless part && values?(node, part)
 
       size = values(node, part).try(&.size) || return miss.text(" but it has no #{part.name}")
-      miss.text(" but #{part.name} holds ").value("#{size}").text(size == 1 ? " value" : " values")
+      miss.text(" but #{part.name} holds ").value("#{size}").text(" #{"value".wording.inflected(size)}")
     end
 
     private def own_part(selector : Syntax::Selector) : Syntax::PseudoNode?

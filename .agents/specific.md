@@ -197,9 +197,34 @@ other four's paths from where it stands, as Shards reads a nested shard's `../`
 from the top folder.
 
 Beside the five stacked shards sit the utilities, a shard each in `utils/`:
-`utils/wording/` (`ctt_wording`, `Ctt::Wording`). A utility keeps a stage's
-layout but knows nothing of the language. The stage that needs one names it by
-`path:`, and `shard.override.yml` gives its path too.
+`utils/wording/` (`ctt_wording`, `Ctt::Wording`, read as `text.wording.kebab`,
+as `String#naming` is). A utility keeps a stage's layout but knows nothing of
+the language. The stage that needs one names it by `path:`, and
+`shard.override.yml` gives its path too. A utility has a `bench/`
+too, as its functions run once per value; `utils/wording/` memoizes each by its
+text. A work item that adds or changes a utility's function runs the utilities'
+benches, `make bench-utils`, before and after, timing that function and every
+one calling it. A function it adds gets its own lines in its bench. The times
+stay where they were, or as near as the change allows, and the item says why
+any one grew, its run recorded in [speed.md](../docs/speed.md). Other items
+leave them: `make bench` doesn't run them.
+
+`plural` and `singular` are ported from Humanizer 3.0.10, as the shard's
+`NOTICE` says, and matched it on every word of `/usr/share/dict/words` when
+built. Updating to a later Humanizer needs the .NET SDK, the `Humanizer.Core`
+package of that version, and that word list. The update takes these steps:
+
+1. Dump `Vocabularies.Default` by reflection, its private `plurals`,
+   `singulars` and `uncountables`, and write them into `vocabulary.cr` in the
+   same order, `$1` becoming `\\1`.
+2. Port any change to Humanizer's `Pluralize`, `Singularize` and `ApplyRules`,
+   the rules applying the vocabulary.
+3. Run both over the list's single words, Humanizer's with
+   `inputIsKnownToBeSingular` and `inputIsKnownToBePlural` false. Every
+   difference must be a departure the unit specs hold: an all-caps word keeping
+   its case, and the `-man` words taking an `s`.
+4. Bring the version up to date in `NOTICE`, this paragraph and
+   [utils.md](../docs/utils.md), and run `make bench-utils`.
 
 Every shard keeps the same layout: one folder and namespace per concern, with
 `Project`, `Prepare`, `Position`, `Error`, and the `String#naming` and

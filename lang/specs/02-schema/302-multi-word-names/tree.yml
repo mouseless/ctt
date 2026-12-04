@@ -13,6 +13,10 @@ expected:
     holders:
     - kids:
       - name: block
+    items:
+    - id: A
+      title: t
+      note: n
   target:
     dataTables:
     - id: Orders

@@ -51,7 +51,7 @@ module Ctt::Output
       end
 
       answer.stopped.try do |limit|
-        stopped = "(stopped at #{limit} #{limit == 1 ? "line" : "lines"}; narrow the selector or raise --limit)"
+        stopped = "(stopped at #{"line".wording.counted(limit)}; narrow the selector or raise --limit)"
         lines << @paint.gray(stopped)
       end
       answer.hint.try { |next_step| lines << "#{LAYOUT_INDENT}#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.new(next_step)}" }

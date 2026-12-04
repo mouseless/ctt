@@ -1,0 +1,15 @@
+/* CASE: A snake_case key and a camelCase one of one kebab name are ambiguous. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    `order_line`: string?;
+    `orderLine`: string?;
+  }
+}
+
+@source {
+  parent { order-line: "x"; }   /* order_line or orderLine */
+}

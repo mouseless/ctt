@@ -1,4 +1,4 @@
-/* CASE: Names are kebab-cased, nested `$defs` after both, backticked ones exact. */
+/* CASE: Names are kebab-cased, a capital run before its last, nested `$defs` after both, backticked ones exact. */
 
 @import source schema "./source.schema.json";
 @import target schema "./target.schema.json";
@@ -17,6 +17,8 @@
 
   holder { kids: holder--kid*; }
   holder--kid { name: string?; }   /* a block's own, after both */
+
+  ui-data { note: string?; }   /* adds to the file's UIData */
 }
 
 @target schema {
@@ -44,7 +46,8 @@
     { "id": "Orders", "fullName": "tree", "members": [{ "typeName": "tree" }] }
   ],
   "things": [{}],
-  "holders": [{ "kids": [{}] }]
+  "holders": [{ "kids": [{}] }],
+  "items": [{ "id": "A", "title": "t" }]
 }
 
 @target tree {
@@ -66,6 +69,8 @@
   `Odd Type` { flag: true; }
 
   holder--kid { name: "block"; }
+
+  ui-data { note: "n"; }   /* the file's UIData: a capital run before its last */
 }
 
 @map {

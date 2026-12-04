@@ -25,7 +25,7 @@ module Ctt
     plain_error NoEntryInFolderError, UsageError, folder : String, message: "No #{Project::ENTRY} in '#{folder}'"
     plain_error NoSheetError, UsageError, given : String, message: "No sheet '#{given}'"
     plain_error UnknownChoiceError, UsageError, option : String, noun : String, value : String, choices : Array(String),
-      message: "#{option}: unknown #{noun} '#{value}'; use #{choices[...-1].join(", ")} or #{choices.last}"
+      message: "#{option}: unknown #{noun} '#{value}'; use #{Ctt::Wording.listed(choices, "or")}"
     plain_error UnknownOptionError, UsageError, option : String, message: "Unknown option: #{option}"
     plain_error NoSectionError, Exception, words : String, message: "no help section holds '#{words}'"
     plain_error PeopleTopicError, UsageError, topic : String,

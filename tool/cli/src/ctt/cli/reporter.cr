@@ -80,7 +80,7 @@ module Ctt
       end
 
       def count(number : Int32, noun : String) : String
-        "#{number} #{noun}#{number == 1 ? "" : "s"}"
+        noun.wording.counted(number)
       end
 
       def usage(message : String?) : Int32

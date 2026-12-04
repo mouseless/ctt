@@ -2,6 +2,6 @@ $ cttt inspect map 'row'
 ::built > outer#hashed::rows > row#greeting
  L.. entry Hashed::texts > #greeting
   (no rules hit; --misses shows why)
-::built > outer#hashed::rows > row#`Order Line`
- L.. entry Hashed::texts > #`Order Line`
+::built > outer#hashed::rows > row#order-line
+ L.. entry Hashed::texts > #order-line
   (no rules hit; --misses shows why)

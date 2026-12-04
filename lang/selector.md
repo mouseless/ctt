@@ -210,11 +210,11 @@ ATTRIBUTE ──┬────────────────────�
 | `<call>`             | [Function](function.md)                 |
 | `<pseudo-extension>` | [Pseudo-extensions](#pseudo-extensions) |
 
-A name finds the tree name whose kebab case it is, as
+A name finds the tree name whose [kebab case](functions/kebab.md) it is, as
 [Schema](schema.md#json-schema) kebab-cases a key, so `#order-line` finds
-`OrderLine` and `#orderline` doesn't. Two tree names of one kebab case,
-`HTTPServer` and `HttpServer`, both match `#http-server`, while backticks match
-one exactly.
+`OrderLine` and `order_line`, and `#orderline` doesn't. Two tree names of one
+kebab case, `HTTPServer` and `HttpServer`, both match `#http-server`, while
+backticks match one exactly.
 
 A [name](sheet.md#names) escapes a `.` as `\.`. `#(...)` takes one computed
 value, matched exactly, a list being a [type mismatch](errors.md#type-mismatch)
@@ -744,7 +744,8 @@ key, or a child node with that ID:
 
 ```css
 locale::texts > #greeting       /* the entry keyed greeting */
-locale::texts > #`Order Line`   /* a key holding a space */
+locale::texts > #`Order Line`   /* a key holding a space, exactly */
+locale::texts > #order-line     /* the same key, by its kebab case */
 class > #page-title             /* page-title, in any hash the class has */
 ```
 

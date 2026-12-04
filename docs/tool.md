@@ -9,11 +9,12 @@ cttt check                             # check the sheets only: fast, for every 
 cttt inspect source Order --id         # what Order got, and why
 cttt --mode production                 # fail on warnings, for CI
 cttt help rule                         # a doc, from the binary
+cttt help function plural              # a function's page
 cttt help --search "unquoted text"     # only the sections holding these words
 ```
 
 ```text
-cttt help [<topic>] [--search <words>]
+cttt help [<topic> [<name>]] [--search <words>]
 cttt [<entry>] [run] [--dry] [options]
 cttt [<entry>] inspect <rule-kind> <selector> [--id] [--misses [<selector>]] [--limit <n>] [options]
 cttt [<entry>] check [options]
@@ -26,8 +27,10 @@ name. `check` parses and checks the sheets and schemas without importing trees
 or running rules, and `inspect` explains a run ([inspect.md](inspect.md)). A
 command word is always the command: `./run` for a folder named `run`.
 
-`help` prints a doc, carried in the binary; alone, it lists them. It prints the
-markdown as a terminal shows it, in colour as `inspect` does:
+`help` prints a doc, carried in the binary; alone, it lists them. Each
+function's page is a topic of its own, `function` then its name, as Go's `go
+help mod tidy` is. It prints the markdown as a terminal shows it, in colour as
+`inspect` does:
 
 | Markdown              | Printed                | In colour                |
 | --------------------- | ---------------------- | ------------------------ |

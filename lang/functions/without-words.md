@@ -25,8 +25,10 @@ without-words(text, words...)
 
 The text without those of its [words](words.md), the rest as written, where
 `replace-all()` takes out any match: `GetSettings` less `Get` and `Set` is
-`Settings`, not `tings`, as `Set` isn't one of its words. Every word gone gives
-`""`. A list gives a list, and none gives none.
+`Settings`, not `tings`, as `Set` isn't one of its words. The separators after
+a word go with it, or those before it when it's last: `get-settings-list` less
+`settings` is `get-list`. Every word gone gives `""`. A list gives a list, and
+none gives none.
 
 ## Errors
 

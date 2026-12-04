@@ -24,8 +24,10 @@ module Ctt
       Topic.new("inspect", doc("docs/inspect.md"), doc("docs/agents/inspect.md")),
       Topic.new("examples", doc("lang/examples/README.md"), doc("lang/agents/examples.md")),
       Topic.new("unbuilt", nil, doc("lang/agents/unbuilt.md")),
-    ]
+    ] + subtopics("function", "lang/function.md", "functions")
     TOPICS_INDEX = "lang/README.md"
+
+    SUBTOPIC_SEPARATOR = ' '
 
     INDEX = doc("docs/README.md")
 
@@ -64,10 +66,34 @@ module Ctt
       def doc(agent : Bool) : Doc?
         agent ? @agent : @human
       end
+
+      def parent : String?
+        parent, separator, _ = @name.partition(SUBTOPIC_SEPARATOR)
+
+        parent unless separator.empty?
+      end
+
+      def subtopic : String
+        @name.partition(SUBTOPIC_SEPARATOR)[2]
+      end
     end
 
     macro doc(path)
       Doc.new({{ path }}, {{ read_file(__DIR__ + "/../../../../" + path) }})
+    end
+
+    macro subtopics(parent, path, folder)
+      {% names = [] of StringLiteral %}
+      {% for part in read_file(__DIR__ + "/../../../../" + path).split("](#{folder.id}/")[1..] %}
+        {% name = part.split(".md")[0] %}
+        {% names << name unless names.includes?(name) %}
+      {% end %}
+      {% pages = path.split("/")[0..-2].join("/") + "/" + folder %}
+      [
+        {% for name in names.sort %}
+          Topic.new("{{ parent.id }}#{SUBTOPIC_SEPARATOR}{{ name.id }}", doc({{ "#{pages.id}/#{name.id}.md" }}), nil),
+        {% end %}
+      ]
     end
 
     def self.names(agent : Bool) : Array(String)
@@ -76,6 +102,10 @@ module Ctt
 
     def self.find(name : String) : Topic?
       TOPICS.find { |topic| topic.name == name }
+    end
+
+    def self.parent?(name : String) : Bool
+      TOPICS.any? { |topic| topic.parent == name }
     end
 
     def initialize(
@@ -259,10 +289,27 @@ module Ctt
     end
 
     private def topic_list : String
-      docs = TOPICS.compact_map { |topic| topic.doc(@agent).try { |doc| {topic.name, doc} } }
+      docs = TOPICS.compact_map { |topic| topic.doc(@agent).try { |doc| {topic.name, doc} } unless topic.parent }
       width = docs.max_of(&.[0].size)
 
-      docs.join('\n') { |name, doc| "  #{name.ljust(width)}  #{doc.text.lines.first.lchop("# ")}" }
+      docs.join('\n') do |name, doc|
+        row = "  #{name.ljust(width)}  #{doc.text.lines.first.lchop("# ")}"
+        subtopics = TOPICS.select { |topic| topic.parent == name && topic.doc(@agent) }.map(&.subtopic)
+
+        subtopics.empty? ? row : "#{row}\n#{subtopic_list(name, subtopics)}"
+      end
+    end
+
+    private def subtopic_list(name : String, subtopics : Array(String)) : String
+      label = "    #{name} <name>  "
+      lines = [label]
+      subtopics.each_with_index do |subtopic, at|
+        word = at < subtopics.size - 1 ? "#{subtopic}," : subtopic
+        lines << " " * label.size if lines.last.size + word.size > WIDTH
+        lines[-1] += lines.last.ends_with?(' ') ? word : " #{word}"
+      end
+
+      lines.join('\n')
     end
 
     private def agent_index : String

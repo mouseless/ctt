@@ -3,3 +3,7 @@ version: 0.0.0
 license: AGPL-3.0-only
 
 crystal: ">= 1.22.0"
+
+dependencies:
+  ctt_wording:
+    path: ../utils/wording

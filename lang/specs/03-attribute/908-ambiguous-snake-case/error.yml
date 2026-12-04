@@ -1,0 +1,4 @@
+expected:
+- code: ambiguous-name
+  line: 14
+  message: "'order-line' names two keys of parent; escape one in backticks: `order_line` or `orderLine`"

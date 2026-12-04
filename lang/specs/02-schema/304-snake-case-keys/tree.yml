@@ -1,0 +1,6 @@
+match: exact
+expected:
+  source:
+    order_lines:
+    - id: first
+      unit_price: 3

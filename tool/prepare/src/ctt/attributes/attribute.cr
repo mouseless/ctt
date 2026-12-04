@@ -74,7 +74,7 @@ module Ctt::Attributes
 
       primitive = data_type.try(&.name) || return nil
 
-      {list ? "#{several} #{primitive}s" : primitive.naming.article, list}
+      {list ? "#{several} #{primitive.wording.plural}" : primitive.naming.article, list}
     end
 
     def values_in(value : JSON::Any) : Array(JSON::Any)?

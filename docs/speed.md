@@ -135,6 +135,44 @@ Changing and building:
 |       #2 | —          | —      | —        | —       | —      | —         |
 | 26-11-13 | —          | —      | —        | —       | —      | —         |
 
+### Utilities
+
+`make bench-utils` runs each utility's bench, apart from `make bench`. Only a
+work item adding or changing a utility's function runs them, and adds its row
+here.
+
+`wording_bench.cr` calls each `Ctt::Wording` function 200,000 times, on 6 names
+repeated and on 10,000 distinct ones. It runs `words`, `kebab`, `title`,
+`plural` and `without_words` (less 1,002 words) on one text of 40,000 words,
+ASCII and not. Words is `words`; Cases the other nine cases; Plural is
+`plural`, `singular`, `inflected` and `counted`; Others the rest; Long the
+40,000-word text.
+
+Wording, on B:
+
+|      Run | Words     | Cases       | Plural     | Others     | Long          |
+| -------: | --------- | ----------- | ---------- | ---------- | ------------- |
+|       #5 | 6.5–12 ms | 0.90–7.1 ms | 0.94–26 ms | 0.99–26 ms | 0.12–6.5 ms   |
+|       #4 | 6.6–16 ms | 0.88–10 ms  | 0.95–20 ms | 0.93–26 ms | 0.13–6.7 ms   |
+|       #3 | 14 ms     | 0.90–8.1 ms | 0.98–20 ms | 1.0–23 ms  | 0.16–6.2 ms   |
+|       #2 | 6.6–10 ms | 0.92–8.1 ms | 0.97–21 ms | 0.98–25 ms | 0.12–6.5 ms   |
+| 26-12-04 | 45–49 ms  | 73–137 ms   | 469–517 ms | 105–112 ms | 0.89 ms–5.1 s |
+
+B-2026-12-04-5: two runs against B-2026-12-04-3, after one `memoized` macro
+took the place of each function's own cache. It expands to the same lookup, so
+every memoized function timed as before; the rest moved within the run-to-run
+spread.
+
+B-2026-12-04-2: against B-2026-12-04, the first build of `Ctt::Wording`, whose
+Others timed `without_words` alone. Splitting by character index was quadratic
+on a non-ASCII text: its words took 3.1 s on 40,000 words, now 1.4 ms on byte
+offsets. `without_words` checked every character against every cut: 1.5 s on
+the ASCII text, 5.1 s on the other, now 1 ms in one pass. Each case, `plural`,
+`singular`, `article`, `words` and `without_words` is memoized by its text, and
+the rules by the word they change: 469 to 517 ms of regular expressions became
+1 to 3 ms. The rest are left as they are: each costs about what a key built of
+its arguments would, or calls one memoized.
+
 ### Notes
 
 A-2026-11-30-2: on A, two runs of every bench, against A-2026-11-30, after
@@ -420,6 +458,9 @@ In [ROADMAP.md](../ROADMAP.md):
   `:not(:has())` is that set's complement. Cache the set per argument, invalid
   once an attribute it reads changes, as rules already know what they read for
   the order warnings.
+- **Wording's caches:** `Ctt::Wording`'s memo caches live as long as the
+  process. A process that stays up (watch, guest mode) clears them per run, and
+  parallel subtrees keep them per thread.
 - **`:is()`:** each alternative in its own index bucket, a rule's candidates
   their union; a path inside it matches right to left against the ancestors.
   Bloom filters, as browsers use for both, don't pay on a tree this shallow.

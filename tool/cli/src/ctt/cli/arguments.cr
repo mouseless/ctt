@@ -36,9 +36,9 @@ module Ctt
       end
 
       private def help_arguments(rest : Array(String), agent : Bool) : Nil
-        raise HelpArgumentsError.new(rest.size) if rest.size > 1
+        raise HelpArgumentsError.new(rest.size) if rest.size > 2 || (rest.size == 2 && !Help.parent?(rest.first))
 
-        name = rest.first? || return
+        name = rest.join(Help::SUBTOPIC_SEPARATOR).presence || return
         topic = Help.find(name)
         raise UnknownTopicError.new(name, Help.names(agent)) unless topic && (agent || topic.human)
         raise PeopleTopicError.new(name) if agent && !topic.agent

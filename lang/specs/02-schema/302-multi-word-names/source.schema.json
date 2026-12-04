@@ -1,8 +1,10 @@
 {
   "properties": {
-    "classTypes": { "type": "array", "items": { "$ref": "#/$defs/ClassType" } }
+    "classTypes": { "type": "array", "items": { "$ref": "#/$defs/ClassType" } },
+    "items": { "type": "array", "items": { "$ref": "#/$defs/UIData" } }
   },
   "$defs": {
+    "UIData": { "properties": { "id": { "type": "string" }, "title": { "type": "string" } } },
     "ClassType": {
       "properties": {
         "id": { "type": "string" },

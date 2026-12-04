@@ -16,7 +16,7 @@ module Ctt::Functions
 
     def self.counted(arguments : Range(Int32, Int32)) : String
       least = COUNT_WORDS[arguments.begin]
-      noun = arguments.begin == 1 ? "argument" : "arguments"
+      noun = "argument".wording.inflected(arguments.begin)
       return "at least #{least} #{noun}" if arguments.end == Function::MANY
       return "#{least} #{noun}" if arguments.size == 1
 

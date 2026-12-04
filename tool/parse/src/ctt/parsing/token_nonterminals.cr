@@ -72,7 +72,7 @@ module Ctt::Parsing
       unless words.includes?(word.text)
         quoted = words.map { |text| "'#{text}'" }
         other.try { |also| quoted << also }
-        listed = quoted.size > 1 ? "#{quoted[...-1].join(", ")} or #{quoted.last}" : quoted.first
+        listed = Ctt::Wording.listed(quoted, "or")
 
         raise ExpectedError.new(word.position, listed, "'#{word.text}'")
       end

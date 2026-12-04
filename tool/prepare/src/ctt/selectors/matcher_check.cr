@@ -15,7 +15,7 @@ module Ctt::Selectors
       single = @attribute.collection.single?
       return single ? "#{name.naming.article} mark" : "#{several} #{name} marks" if @attribute.attribute_type.mark?
 
-      single ? name.naming.article : "#{several} #{name}s"
+      single ? name.naming.article : "#{several} #{name.wording.plural}"
     end
 
     def always? : Bool

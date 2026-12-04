@@ -1,0 +1,11 @@
+/* CASE: A snake_case key is found by its kebab name: `order_line` is `order-line`. */
+
+@import source schema "./source.schema.json";
+
+@source tree {
+  "order_lines": [{ "id": "first" }]
+}
+
+@source {
+  order-line { unit-price: 3; }   /* the file's order_line, its unit_price */
+}

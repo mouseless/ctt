@@ -184,7 +184,7 @@ describe "cttt help" do
 
   it "carries every doc a topic stands for" do
     lang = DOCS.parent / "lang"
-    patterns = [lang / "*.md", lang / "agents" / "*.md", DOCS / "agents" / "*.md"].map(&.to_posix.to_s)
+    patterns = [lang / "*.md", lang / "agents" / "*.md", lang / "functions" / "*.md", DOCS / "agents" / "*.md"].map(&.to_posix.to_s)
     files = Dir.glob(patterns).map { |file| Path[file].to_posix.to_s }.reject(&.ends_with?(".ebnf.md")) +
             ["tool.md", "inspect.md", "../lang/examples/README.md"].map { |name| (DOCS / name).expand.to_posix.to_s }
     carried = Ctt::Help::TOPICS.flat_map do |topic|
@@ -192,5 +192,70 @@ describe "cttt help" do
     end
 
     files.sort.should eq(carried.sort)
+  end
+end
+
+describe "cttt help function <name>" do
+  it "prints a function's page as a topic of its own" do
+    actual = cli(["--human", "help", "function", "plural"], scratch_dir)
+
+    actual.code.should eq(0)
+    actual.output.should start_with("# `plural()`\n")
+  end
+
+  it "turns function.md's links to the pages into those topics" do
+    actual = cli(["--human", "help", "function"], scratch_dir)
+
+    actual.output.should contain("'cttt help function plural'")
+    actual.output.should_not contain("functions/plural.md")
+  end
+
+  it "turns a page's links to its siblings into those topics" do
+    actual = cli(["--human", "help", "function", "singular"], scratch_dir)
+
+    actual.output.should contain("'cttt help function plural'")
+    actual.output.should contain("'cttt help function'")
+  end
+
+  it "lists the function topics under function" do
+    actual = cli(["--human", "help"], scratch_dir)
+
+    actual.output.should match(/^  function +Function\n +function <name> +append, article, attr, /m)
+    actual.output.should contain(" plural, ")
+    actual.output.should_not match(/^  function plural /m)
+  end
+
+  it "reaches the pages with --search, each under its topic" do
+    actual = cli(["--human", "help", "--search", "last word singular"], scratch_dir)
+
+    actual.code.should eq(0)
+    actual.output.should contain("('cttt help function singular')")
+  end
+
+  it "refuses a function's page under an agent, as it does function" do
+    actual = cli(["--agent", "help", "function", "plural"], scratch_dir)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("help topic 'function plural' is for people; agents read 'cttt help language'")
+  end
+
+  it "searches no function page under an agent" do
+    actual = cli(["--agent", "help", "--search", "last word singular"], scratch_dir)
+
+    actual.output.should_not contain("('cttt help function ")
+  end
+
+  it "names a close function topic for an unknown one" do
+    actual = cli(["--human", "help", "function", "plurl"], scratch_dir)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("unknown help topic 'function plurl'; did you mean 'function plural'?\n")
+  end
+
+  it "takes a second word only after a topic holding subtopics" do
+    actual = cli(["--human", "help", "rule", "plural"], scratch_dir)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("help takes one topic, not 2\n")
   end
 end

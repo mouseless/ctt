@@ -58,7 +58,8 @@ unbuilt` what isn't built. The full spec wins on any conflict.
 
 - Kebab-case; an uppercase letter is `unexpected-character`, `#Order` too. A
   name finds the tree name that kebab-cases to it: `#order-line` finds
-  `OrderLine`, `#order` the key `Order`; backticks match exactly. A run writes
+  `OrderLine` and `order_line`, `#order` the key `Order`; backticks match
+  exactly. A run writes
   keys camelCase.
 - A keyword as a name takes backticks, only where the grammar expects the
   keyword: `` held: `string`?; `` is the node type `string`.

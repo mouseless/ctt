@@ -4,7 +4,7 @@ module Ctt::Sheets
   struct Naming
     CUSTOM_PREFIX = "--"
     HINT_DISTANCE = 2
-    KEBAB_ROOM    = 4
+    NESTED        = "--"
 
     @@ids = {} of String => Int32
     @@written = {} of String => Int32
@@ -14,23 +14,7 @@ module Ctt::Sheets
     end
 
     def kebab : String
-      @@kebabs[@name] ||= kebabed
-    end
-
-    private def kebabed : String
-      String.build(@name.bytesize + KEBAB_ROOM) do |io|
-        previous = '\0'
-        @name.each_char_with_index do |char, at|
-          if char.ascii_uppercase?
-            after_word = previous.ascii_lowercase? || previous.ascii_number?
-            word_after_capitals = previous.ascii_uppercase? && @name[at + 1]?.try(&.ascii_lowercase?)
-            io << '-' if after_word || word_after_capitals
-          end
-
-          io << char
-          previous = char
-        end
-      end.downcase
+      @@kebabs[@name] ||= @name.split(NESTED).join(NESTED, &.wording.kebab)
     end
 
     def custom? : Bool

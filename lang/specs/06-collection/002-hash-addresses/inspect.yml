@@ -18,7 +18,7 @@
   - nodes:
     - node: Hashed
       names:
-      - name: "texts > #`Order Line`"
+      - name: "texts > #order-line"
         history:
         - standing: true
           action: init

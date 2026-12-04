@@ -301,9 +301,9 @@ item            ::= STRING | NUMBER | NAME ;
    parse, and fail as `call-failed`. */
 call            ::= append | attr | content | current | item-of | key | move | remove | scope
                   | select | sort | value-of | var
-                  | camel | constant | kebab | lower | pascal | plural | replace
-                  | replace-all | sentence | singular | snake | split | title | upper
-                  | without-words | words
+                  | article | camel | constant | kebab | lower | pascal | plural
+                  | replace | replace-all | sentence | singular | snake | split | title
+                  | upper | without-words | words
                   | concat | distinct | first | insert | join | keys | last | nth
                   | to-sorted | without
                   | NAME "(" [ value ( "," value )* ] ")" ;
@@ -338,6 +338,7 @@ var             ::= "var" "(" CUSTOM-NAME ")" ;
 
 /* Text functions */
 
+article         ::= "article" "(" value ")" ;
 camel           ::= "camel" "(" value ")" ;
 constant        ::= "constant" "(" value ")" ;
 kebab           ::= "kebab" "(" value ")" ;
