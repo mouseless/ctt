@@ -40,23 +40,6 @@ runs.
 - a `rel()` in a target schema fails as a `ref()` does
   ([cross-link.md](lang/cross-link.md)), a line in that error's case
 
-## ctt: Defaults
-
-`!default` on a declaration, editing only if still empty
-([declaration.md](lang/declaration.md)).
-
-- the parser already reads it (`TokenNonterminals#read_suffix`) and raises "not
-  supported"; the run skips a value, a mark or a child node that's already
-  there, in the places `auto` does, the history showing `unchanged`
-- settle "still empty" first: missing only, as `auto` reads it, so a tree's `""`
-  stays (the lean), or `""`, `0` and `[]` too
-- a misplaced `!default` on an at-rule or a rule points at the rule's start
-  (`14-layer/906-order-syntax-errors`), while every other error points at its
-  token: point it at the `!default` then
-- `!default` on a custom attribute, in a rule or `@config`, and on a setting,
-  `out-dir: "./build" !default;` ([config.md](lang/config.md)), set only if no
-  sheet set it yet; their lines leave `99-not-supported/160-config-read`
-
 ## ctt: JSON Values
 
 The `json` type and its literal values, any JSON value: a literal too, and
