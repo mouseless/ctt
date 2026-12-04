@@ -77,7 +77,7 @@ left out, and the fix.
 ## `ambiguous-name`
 
 A name in a rule, in a declaration, a selector, a `::x` step or an
-[`attr()`](function.md#attr), matching two keys of a node type, as they
+[`attr()`](functions/attr.md), matching two keys of a node type, as they
 kebab-case alike: `apiUrl` and `apiURL` are both `api-url`.
 
 ```json
@@ -124,8 +124,8 @@ class { aliases: "Sale", "Purchase"; }
 
 A call that fails as the rules compile: given too many or too few arguments, or
 one of a type the schema already shows, as is `append()` or `remove()` on an
-attribute that isn't a list, or `item()` outside a `sort()` key, `:some()` or
-`:every()`.
+attribute that isn't a list, or `item()` outside a `sort()` or `to-sorted()` key,
+`:some()` or `:every()`.
 
 A call that fails as it runs: given a value only the tree shows, such as a
 [hash](collection.md#hash) entry's key that's missing, or a target rule's
@@ -149,13 +149,13 @@ main.ctts:3:15: error: 'append()' adds items to a list, and 'note' isn't one [ca
 main.ctts:4:16: error: 'attr(label)' gives no key on class 'Order', which has no 'label' [call-failed]
 main.ctts:5:26: error: 'attr()' takes a node after 'of', not a string [call-failed]
 main.ctts:6:42: error: 'select()' can't start on page 'Orders', a loaded node with no source; start it at :root [call-failed]
-main.ctts:7:15: error: 'item()' reads the item of a sort() key, :some() or :every(), and there's none here [call-failed]
+main.ctts:7:15: error: 'item()' reads the item of a sort() or to-sorted() key, :some() or :every(), and there's none here [call-failed]
 ```
 
 Give the function what its [section](function.md) says it takes, here a hash and
 a list, a key text, a fallback giving it where the attribute may be missing, a
 node after `of`, `:root` to start a loaded node's `select()`, and `item()` in a
-`sort()` key:
+`sort()` or `to-sorted()` key:
 
 ```css
 class { codes: keys(attr(texts)); }
@@ -164,7 +164,7 @@ class { aliases: append("Sale"); }
 class { texts: attr(label, attr(id)) "x"; }
 class { copy: attr(id of first(select(> method))); }
 @target { page { title: attr(id of first(select(:root class method))); } }
-class { aliases: sort(attr(aliases), item()); }
+class { aliases: sort(item()); }
 ```
 
 ## `circular-rules`
@@ -207,6 +207,27 @@ closing the loop:
   box box box { inner: none; }   /* three deep, then no more */
   panel { table: auto; }
 }
+```
+
+## `conversion-in-map`
+
+A [map rule](target.md#map-rules) calling a function that converts what
+`select()` finds: a text function, `concat()`, `join()` or `insert()`. A map
+rule only picks and orders what it finds.
+
+```css
+@map { page { names: kebab(select(class::aliases)); } }
+```
+
+```text
+main.ctts:1:22: error: a map rule only picks and orders what select() finds, and kebab() converts it; convert it in a target rule [conversion-in-map]
+```
+
+Convert it in a target rule:
+
+```css
+@map { page { names: select(class::aliases); } }
+@target { page::names { content: kebab(content()); } }
 ```
 
 ## `dangling-ref`
@@ -401,14 +422,17 @@ remove them; only a [map rule](target.md#map-rules) fills an attribute with
 nodes found elsewhere.
 
 So is a target rule giving several values to a list or a hash whose items map
-rules attached, as the rule runs: a target rule fills each attachment, never
-the list or the hash.
+rules attached, or reordering them with [`move()`](functions/move.md) or
+[`sort()`](functions/sort.md), as the rule runs: a target rule fills each
+attachment, never the list or the hash.
 
 ```css
 class#invoice { methods: select(:root class#order > method); }
 class::methods { content: content(); }
 @target { page { sections: remove(select(> section)); } }
-@target { page { sizes: 5, 10; } }   /* sizes: number*, its items attached */
+@target { page { sizes: 5, 10; } }                  /* sizes: number*, its items attached */
+@target { page { labels: move("Name", first); } }   /* labels: string*, its items attached */
+@target { page { sizes: sort(item()); } }
 @target { page { names: remove(select(::id)); } }   /* names: string* */
 ```
 
@@ -417,12 +441,14 @@ main.ctts:1:26: error: 'methods' builds its methods; select() gives existing one
 main.ctts:2:27: error: 'methods' builds its methods; content() gives existing ones [fill-outside-map]
 main.ctts:3:28: error: 'sections' builds its sections; remove() takes out existing ones [fill-outside-map]
 main.ctts:4:25: error: 'sizes' holds what map rules attached; a target rule fills each, not the list [fill-outside-map]
-main.ctts:5:25: error: 'names' fills its values; remove() takes out found ones [fill-outside-map]
+main.ctts:5:26: error: 'labels' holds what map rules attached; a target rule fills each, not the list [fill-outside-map]
+main.ctts:6:25: error: 'sizes' holds what map rules attached; a target rule fills each, not the list [fill-outside-map]
+main.ctts:7:25: error: 'names' fills its values; remove() takes out found ones [fill-outside-map]
 ```
 
-Point at them with a [ref](cross-link.md#references), drop a rule giving a
-place its own nodes, which changes nothing, or a target removal, and fill each
-attachment:
+Point at them with a [ref](cross-link.md#references), drop a rule giving a place
+its own nodes, which changes nothing, or a target removal, and fill each
+attachment. Move and sort in a map rule:
 
 ```css
 @source schema { class { approvals: ref(method)*; } }
@@ -430,6 +456,8 @@ attachment:
 @source { class#invoice { approvals: select(:root class#order > method); } }
 
 @target { page::sizes { content: 5; } }
+
+@map { page { labels: move("Name", first); sizes: sort(item()); } }
 ```
 
 ## `generated-id`
@@ -960,12 +988,12 @@ its tier edits, since configures run after the tier's builds, and a custom
 property reading a mark or a child node its tier builds, since it's set before
 them.
 
-It points at the selector, an [`attr()`](function.md#attr)'s attribute, a
-[`var()`](function.md#var)'s name, or a custom attribute's value, and names the
+It points at the selector, an [`attr()`](functions/attr.md)'s attribute, a
+[`var()`](functions/var.md)'s name, or a custom attribute's value, and names the
 rule giving the value, a block's by its `{`.
 
 A selector inside `:is()` or `:not()` reads as one written outside it, as
-`parent:is(.a, .b)` is `parent.a, parent.b`. A [`select()`](function.md#select)
+`parent:is(.a, .b)` is `parent.a, parent.b`. A [`select()`](functions/select.md)
 never warns, on purpose, nor does `:has()`, which searches as it does.
 
 ```css
@@ -1146,7 +1174,7 @@ property[ui-data[visible]] { note: "visible"; }
 ## `self-comparing-operand`
 
 A warning, as the selector matches always or never, when an operand reads the
-attribute it's compared with: a bare [`attr()`](function.md#attr) there reads
+attribute it's compared with: a bare [`attr()`](functions/attr.md) there reads
 the node being tested ([Selector](selector.md#subtype-selectors)), so
 `[name=attr(name)]` compares a name with itself.
 
@@ -1160,7 +1188,7 @@ main.ctts:1:25: warning: '[name=attr(name)]' compares 'name' with itself [self-c
 main.ctts:2:17: warning: '[label^=attr(label)]' compares 'label' with itself [self-comparing-operand]
 ```
 
-Read the rule's node with [`current()`](function.md#current), or another
+Read the rule's node with [`current()`](functions/current.md), or another
 attribute:
 
 ```css
@@ -1549,7 +1577,7 @@ class { title: "Order"; }
 
 ## `unknown-attribute`
 
-A declaration, a selector, a `::x` step or an [`attr()`](function.md#attr)
+A declaration, a selector, a `::x` step or an [`attr()`](functions/attr.md)
 naming an attribute the node type its selector names doesn't declare, but for a
 selector or an `attr()` on a shadow attribute, the [parent](tree.md#parent) or a
 generated [ID](tree.md#id); on a target, a selector or an `attr()` reads its

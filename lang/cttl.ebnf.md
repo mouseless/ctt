@@ -299,66 +299,75 @@ item            ::= STRING | NUMBER | NAME ;
    hint, not a syntax error.
    A function's rule shows the arguments it takes; too many or too few still
    parse, and fail as `call-failed`. */
-call            ::= select | append | remove | move | attr | var | content | item-of | key
-                  | value-of | current | scope
-                  | case | plural | singular | words | split | replace | replace-all
-                  | without-words
-                  | concat | join | first | last | nth | without | distinct | insert | keys
-                  | sort
+call            ::= append | attr | content | current | item-of | key | move | remove | scope
+                  | select | sort | value-of | var
+                  | camel | constant | kebab | lower | pascal | plural | replace
+                  | replace-all | sentence | singular | snake | split | title | upper
+                  | without-words | words
+                  | concat | distinct | first | insert | join | keys | last | nth
+                  | to-sorted | without
                   | NAME "(" [ value ( "," value )* ] ")" ;
-select          ::= "select" "(" selector-list ")" ;
 append          ::= "append" "(" ( item | var ) ( "," ( item | var ) )* ")" ;
-remove          ::= "remove" "(" ( item | select | var ) ( "," ( item | select | var ) )* ")" ;
+attr            ::= "attr" "(" NAME [ "of" value ] [ "," value ] ")" ;
+/* `content()` reads what a rule reads from: a target's source, a source's own
+   place, or an import's file. */
+content         ::= "content" "(" ")" ;
+/* `current()` gives the rule's node; given a value, it reads it there. */
+current         ::= "current" "(" [ value ] ")" ;
+/* `item()` reads the item a `sort()` or `to-sorted()` key is on, or the one
+   `:some()` and `:every()` test the node for. */
+item-of         ::= "item" "(" ")" ;
+/* `key()` reads a hash entry's key or a node's ID. */
+key             ::= "key" "(" value ")" ;
 /* `move()`'s places are a position's, an item named the same way. */
 move            ::= "move" "(" id "," ( "first" | "last"
                     | ( "after" | "before" ) "(" id ")" | INDEX ) ")" ;
 /* An item by its value, key or ID, exactly, or a node by `#` as a selector
    finds it: `#get-drafts`. */
 id              ::= STRING | "#" NAME ;
-attr            ::= "attr" "(" NAME [ "of" value ] [ "," value ] ")" ;
+remove          ::= "remove" "(" ( item | select | var ) ( "," ( item | select | var ) )* ")" ;
+/* `scope()` gives the node at `:scope`; given a value, it reads it there. */
+scope           ::= "scope" "(" [ value ] ")" ;
+select          ::= "select" "(" selector-list ")" ;
+/* `sort(key)`: the key read per item, `item()` giving it. */
+sort            ::= "sort" "(" value ")" ;
+/* `value()` reads a hash entry's value or the node itself. */
+value-of        ::= "value" "(" value ")" ;
 /* `var(--name)` reads a custom attribute, as CSS does. */
 var             ::= "var" "(" CUSTOM-NAME ")" ;
-/* `content()` reads what a rule reads from: a target's source, a source's own
-   place, or an import's file. */
-content         ::= "content" "(" ")" ;
-/* `current()` gives the rule's node and `scope()` the node at `:scope`; given
-   a value, each reads it there. */
-current         ::= "current" "(" [ value ] ")" ;
-scope           ::= "scope" "(" [ value ] ")" ;
-/* `item()` reads the item a `sort()` key is on, or the one `:some()` and
-   `:every()` test the node for. */
-item-of         ::= "item" "(" ")" ;
-/* `key()` reads a hash entry's key or a node's ID, `value()` a hash entry's
-   value or the node itself. */
-key             ::= "key" "(" value ")" ;
-value-of        ::= "value" "(" value ")" ;
 
 /* Text functions */
 
-case            ::= ( "kebab" | "snake" | "camel" | "pascal" | "constant" | "title"
-                    | "sentence" | "uppercase" | "lowercase" ) "(" value ")" ;
+camel           ::= "camel" "(" value ")" ;
+constant        ::= "constant" "(" value ")" ;
+kebab           ::= "kebab" "(" value ")" ;
+lower           ::= "lower" "(" value ")" ;
+pascal          ::= "pascal" "(" value ")" ;
 plural          ::= "plural" "(" value ")" ;
-singular        ::= "singular" "(" value ")" ;
-words           ::= "words" "(" value ")" ;
-split           ::= "split" "(" value "," value ")" ;
 replace         ::= "replace" "(" value "," value "," value ")" ;
 replace-all     ::= "replace-all" "(" value "," value "," value ")" ;
+sentence        ::= "sentence" "(" value ")" ;
+singular        ::= "singular" "(" value ")" ;
+snake           ::= "snake" "(" value ")" ;
+split           ::= "split" "(" value "," value ")" ;
+title           ::= "title" "(" value ")" ;
+upper           ::= "upper" "(" value ")" ;
 without-words   ::= "without-words" "(" value ( "," value )+ ")" ;
+words           ::= "words" "(" value ")" ;
 
 /* List functions */
 
 concat          ::= "concat" "(" value ( "," value )* ")" ;
-join            ::= "join" "(" value [ "," value ] ")" ;
+distinct        ::= "distinct" "(" value ")" ;
 first           ::= "first" "(" value [ "," value ] ")" ;
+insert          ::= "insert" "(" value "," position "," value ")" ;
+join            ::= "join" "(" value [ "," value ] ")" ;
+keys            ::= "keys" "(" value ")" ;
 last            ::= "last" "(" value [ "," value ] ")" ;
 nth             ::= "nth" "(" value "," value ")" ;
+/* `to-sorted(list, key)`: the key read per item, `item()` giving it. */
+to-sorted       ::= "to-sorted" "(" value "," value ")" ;
 without         ::= "without" "(" value ( "," value )+ ")" ;
-distinct        ::= "distinct" "(" value ")" ;
-insert          ::= "insert" "(" value "," position "," value ")" ;
-keys            ::= "keys" "(" value ")" ;
-/* `sort(list, key)`: the key read per item, `item()` giving it. */
-sort            ::= "sort" "(" value "," value ")" ;
-
 /* Tokens */
 
 /* Every word starts with a letter: `order-v2`, `data-table--column`.

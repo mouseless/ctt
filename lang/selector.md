@@ -238,8 +238,8 @@ method#(var(--initializer-names))         /* With, from a custom attribute */
 > Inside `#(...)` and a computed operand, `attr()` and `var()` read the node
 > being tested, and on a target its source, as `attr()` always does, so a
 > selector means the same nested or flat, in `:has()` and `select()` too.
-> [`current()`](function.md#current) reads the rule's node instead, the last
-> compound selector of the rule's own, and [`scope()`](function.md#scope) reads
+> [`current()`](functions/current.md) reads the rule's node instead, the last
+> compound selector of the rule's own, and [`scope()`](functions/scope.md) reads
 > at `:scope`, the rule's node in `select()`:
 >
 > ```css
@@ -452,13 +452,33 @@ method:attr(id ^= "Get")   /* method[id^="Get"] */
 class:attr(entity)         /* class.entity */
 ```
 
-### `:rel()`
+### `:every()`
 
-`:rel(x)` is the long form of `..x`, a node having the
-[relation](cross-link.md#relations) `x`:
+`:every(list, ...)` takes what [`:some()`](#some) takes, and holds when its
+selectors match for every item; an empty list, or none, matches every node, as
+JavaScript's `[].every()` is true:
 
 ```css
-class:rel(label)   /* class..label */
+class:every(var(--required-aliases), [aliases~=item()])   /* holding every alias */
+```
+
+### `:first-child`
+
+`:first-child` is `:nth-child(1)`, the first position:
+
+```css
+class::keys(:first-child) -> property   /* the first key */
+```
+
+### `:has()`
+
+`:has(...)` matches a node with a match under it: its selectors start at the
+node, as a nested rule's do, so they may start with `>` or `::x`:
+
+```css
+page:has(property#id)                 /* an Id property at any depth */
+method:has(> parameter.from-body)     /* a parameter of its own */
+class:has(::values(:nth-child(4)))    /* four values or more */
 ```
 
 ### `:is()`
@@ -474,6 +494,14 @@ parameter:is(method#delete > *, #id)   /* a delete's, or any named id */
 method:is(class::methods)              /* error: ends at a pseudo-node */
 ```
 
+### `:last-child`
+
+`:last-child` is `:nth-last-child(1)`, the last position:
+
+```css
+class > method:last-child   /* the last method */
+```
+
 ### `:not()`
 
 `:not(...)` matches a node none of its selectors matches, each a path ending at
@@ -482,52 +510,6 @@ the node, as `:is()`'s:
 ```css
 parameter:not(class.entity method > *)  /* any but an entity's method's */
 method:not(.initializer, [is-static])   /* neither an initializer nor static */
-```
-
-### `:has()`
-
-`:has(...)` matches a node with a match under it: its selectors start at the
-node, as a nested rule's do, so they may start with `>` or `::x`:
-
-```css
-page:has(property#id)                 /* an Id property at any depth */
-method:has(> parameter.from-body)     /* a parameter of its own */
-class:has(::values(:nth-child(4)))    /* four values or more */
-```
-
-### `:some()`
-
-`:some(list, ...)` holds when its subtype selectors match the node for some item
-of the list, and `:every(list, ...)` when they do for every item, as
-JavaScript's `some()` and `every()` do. [`item()`](function.md#item) reads the
-item, and the list is computed from the node being tested, as `#(...)`'s value
-is:
-
-```css
-@config {
-  --command-names: "Execute", "Process";
-  --required-aliases: "Sale", "Deal";
-}
-
-method:some(var(--command-names), #(item()))                     /* Execute or Process */
-method:some(var(--command-names), [id$=item()].public)           /* ending with either, and public */
-class:every(var(--required-aliases), [aliases~=item()])          /* holding every alias */
-parameter:some(var(--command-names), :is(method#(item()) > *))   /* a parameter of either */
-```
-
-An empty list, or none, matches no node, as JavaScript's `[].some()` is false.
-The selectors test the node itself, as `::x(...)`'s do, so a type selector or a
-combinator in them is a [syntax error](errors.md#syntax-error): a path or an
-alternative goes through `:is()`, as above.
-
-### `:every()`
-
-`:every(list, ...)` takes what [`:some()`](#some) takes, and holds when its
-selectors match for every item; an empty list, or none, matches every node, as
-JavaScript's `[].every()` is true:
-
-```css
-class:every(var(--required-aliases), [aliases~=item()])   /* holding every alias */
 ```
 
 ### `:nth-child()`
@@ -550,28 +532,21 @@ list's end:
 class::methods(:nth-last-child(1))   /* the last method */
 ```
 
-### `:first-child`
-
-`:first-child` is `:nth-child(1)`, the first position:
-
-```css
-class::keys(:first-child) -> property   /* the first key */
-```
-
-### `:last-child`
-
-`:last-child` is `:nth-last-child(1)`, the last position:
-
-```css
-class > method:last-child   /* the last method */
-```
-
 ### `:only-child`
 
 `:only-child` is `:first-child` and `:last-child` at once, alone in its list:
 
 ```css
 page-title::actions(:only-child)   /* the only action */
+```
+
+### `:rel()`
+
+`:rel(x)` is the long form of `..x`, a node having the
+[relation](cross-link.md#relations) `x`:
+
+```css
+class:rel(label)   /* class..label */
 ```
 
 ### `:root`
@@ -589,7 +564,7 @@ parent:root { flag: true; }  /* no-hit: a parent is never the root */
 
 In a rule's selector, `:scope` is the tree's top node, as `:root` is.
 
-In [`select()`](function.md#select), it's the rule's node, on a target its
+In [`select()`](functions/select.md), it's the rule's node, on a target its
 source.
 
 A `:has()` keeps it, as CSS's does, so it's the top node in a rule's `:has()`
@@ -621,6 +596,31 @@ class.entity {
   module & > method { }   /* module class.entity > method */
 }
 ```
+
+### `:some()`
+
+`:some(list, ...)` holds when its subtype selectors match the node for some item
+of the list, and `:every(list, ...)` when they do for every item, as
+JavaScript's `some()` and `every()` do. [`item()`](functions/item.md) reads the
+item, and the list is computed from the node being tested, as `#(...)`'s value
+is:
+
+```css
+@config {
+  --command-names: "Execute", "Process";
+  --required-aliases: "Sale", "Deal";
+}
+
+method:some(var(--command-names), #(item()))                     /* Execute or Process */
+method:some(var(--command-names), [id$=item()].public)           /* ending with either, and public */
+class:every(var(--required-aliases), [aliases~=item()])          /* holding every alias */
+parameter:some(var(--command-names), :is(method#(item()) > *))   /* a parameter of either */
+```
+
+An empty list, or none, matches no node, as JavaScript's `[].some()` is false.
+The selectors test the node itself, as `::x(...)`'s do, so a type selector or a
+combinator in them is a [syntax error](errors.md#syntax-error): a path or an
+alternative goes through `:is()`, as above.
 
 ## Pseudo-extensions (Target Only)
 

@@ -42,13 +42,13 @@
   // waits for: components.ctts, rel(), content, :not(), the
   // text and list functions
   // data-table:method[return-type..list-property] !-10 {
-  //   columns: sort(
+  //   columns: to-sorted(
   //     select(::return-type -> type::list-property -> property::property-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible])),
   //     attr(order of attr(ui-data of item()))
   //   );
   // }
   // data-table:method::footer-template > data-table--footer {
-  //   columns: sort(
+  //   columns: to-sorted(
   //     select(::return-type -> type > property.ui-data([visible]):not(.list-of)),
   //     attr(order of attr(ui-data of item()))
   //   );

@@ -9,6 +9,7 @@
 | [examples/]    | What do real baked features | When a feature is rewritten |
 |                | look like as sheets?        |                             |
 | [cttl.ebnf.md] | What is valid syntax?       | When the syntax changes     |
+| [utils.md]     | What does each utility do?  | When a utility changes      |
 
 ## Tool
 
@@ -42,7 +43,7 @@
 |             |                                | built, one full with the rest  |
 |             |                                | commented                      |
 | when needed | [lang/agents/unbuilt.md]       | what isn't built yet: targets, |
-|             |                                | functions and more             |
+|             |                                | relations and more             |
 | never       | [tool.md], [inspect.md]        | people: the same, as text      |
 | never       | [lang/cttl.ebnf.md]            | the full grammar;              |
 |             |                                | the first row has it short     |
@@ -59,6 +60,7 @@ See [../README.md](../README.md) at the repo root for a quick start.
 [lang/]: ../lang/README.md
 [examples/]: ../lang/examples/README.md
 [cttl.ebnf.md]: ../lang/cttl.ebnf.md
+[utils.md]: utils.md
 [tool.md]: tool.md
 [inspect.md]: inspect.md
 [architecture.md]: architecture.md

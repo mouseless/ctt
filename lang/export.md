@@ -146,7 +146,7 @@ read back.
 With rules, each rule writes every node it matches, with everything below it. On
 the target, its selectors read each node's
 [attached source](tree.md#target-tree), as map and target rules do, and its
-values read [custom attributes](function.md#var) as the build set them:
+values read [custom attributes](functions/var.md) as the build set them:
 
 ```css
 @target {

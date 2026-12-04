@@ -152,12 +152,14 @@ never its ref ID: `"x34c24c" child`. A configure shows the value it gave, a list
 or a hash an item per line, an entry as its key and value. A value the sheet
 writes as a word shows as written:
 
-| Sheet         | Line              | Does                    |
-| ------------- | ----------------- | ----------------------- |
-| `none`        | `--- none`        | removes the attribute   |
-| `empty`       | `~~~ empty`       | empties it              |
-| `remove("d")` | `--- remove("d")` | takes items out, a call |
-| `append("d")` | `+++ append("d")` | adds items, a call      |
+| Sheet              | Line                   | Does                    |
+| ------------------ | ---------------------- | ----------------------- |
+| `none`             | `--- none`             | removes the attribute   |
+| `remove("d")`      | `--- remove("d")`      | takes items out, a call |
+| `append("d")`      | `+++ append("d")`      | adds items, a call      |
+| `empty`            | `~~~ empty`            | empties it              |
+| `move("d", first)` | `~~~ move("d", first)` | reorders, a call        |
+| `sort(item())`     | `~~~ sort(item())`     | reorders, a call        |
 
 In plain output, ` - ` parts a value from the selector after it, as yellow alone
 does on a terminal: `~~~ "orders" - class#order`.
@@ -263,7 +265,7 @@ A path past 80 columns keeps the root's attribute and its node's `#id`, then
 
 ## Custom attributes
 
-A node's answer lists a [custom attribute](../lang/function.md#var) only where a
+A node's answer lists a [custom attribute](../lang/functions/var.md) only where a
 rule sets it on that node, as it lists an attribute, with the rules' lines.
 
 Asked for by name, an inherited one says where it comes from, as a browser's

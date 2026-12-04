@@ -1,0 +1,59 @@
+# `insert()`
+
+`insert()` gives a list with an item at a position.
+
+## Syntax
+
+```text
+<insert> =
+insert ── ( ── <value> ── , ── <position> ── , ── <value> ── ) ──▶
+```
+
+| Nonterminal  | Defined in           |
+| ------------ | -------------------- |
+| `<position>` | [Layer](../layer.md) |
+
+```css
+insert(list, position, item)
+```
+
+## Parameters
+
+- `list`: the list.
+- `<position>`: the one an entry's [index](../layer.md) takes: `first`, `last`,
+  `before()` or `after()` an item, or a number counting from 1, as `nth()` does.
+- `item`: the item to put there.
+
+## Return value
+
+The list with the item at the position. A number past the end, or an item the
+list lacks, puts it last.
+
+## Errors
+
+- [conversion-in-map](../errors.md#conversion-in-map), as the rules are checked:
+  a call in a map rule.
+- [call-failed](../errors.md#call-failed), as the rules are checked: a count of
+  arguments its syntax doesn't take.
+
+## Description
+
+A source rule and a target rule take it in any value. A map rule never does, as
+it only picks and orders what `select()` finds.
+
+## Examples
+
+```css
+insert(split("a/c", "/"), 2, "b")            /* "a", "b", "c" */
+insert(split("a/c", "/"), after("a"), "b")   /* the same */
+insert(split("a", "/"), 5, "b")              /* past the end: last, "a", "b" */
+insert(split("a", "/"), after("z"), "b")     /* an item the list lacks: last */
+```
+
+---
+
+**Related:**
+
+- [Function](../function.md)
+- [List functions](../function.md#list-functions)
+- [`move()`](move.md)

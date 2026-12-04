@@ -81,12 +81,12 @@ does; its value is source nodes, an attachment for each:
 An attachment is a slot a map rule gives a target attribute, one per anchor, the
 source node, value or hash entry its value reaches, attached to it. A target
 rule, or [`auto`](#auto), fills it with a node or a value attached to the same
-anchor, which its selectors and [`content()`](function.md#content) read.
+anchor, which its selectors and [`content()`](functions/content.md) read.
 
 Which attributes take attachments, and how each is built, is in
 [Transformation](transformation.md#child-nodes).
 
-[`select()`](function.md#select)'s selectors are relative to the target node's
+[`select()`](functions/select.md)'s selectors are relative to the target node's
 source; one starting with `:root`, or on a node with no source, searches from
 the source's root.
 
@@ -99,6 +99,24 @@ filling one attribute add their attachments, a source reached twice getting one.
 A single attribute takes one attachment: a later rule's replaces an earlier
 one's, as a later value does. `page-title { actions: ... }` fills every
 attachment, and `::actions(:method) { content: ... }` fills some.
+
+Around `select()`, a map rule takes a function that keeps the found items as
+they are: [`distinct()`](functions/distinct.md),
+[`first()`](functions/first.md), [`last()`](functions/last.md),
+[`nth()`](functions/nth.md), [`to-sorted()`](functions/to-sorted.md) and
+[`without()`](functions/without.md). What it gives is added after what's
+attached. An item reached again keeps its place.
+[`sort(key)`](functions/sort.md) orders the whole list. A function converting
+the items is a [`conversion-in-map`](errors.md#conversion-in-map): a text
+function, `concat()`, `insert()` or `join()`.
+
+```css
+@map {
+  data-table { columns: select(> property#id); }                               /* Id */
+  data-table { columns: to-sorted(select(> property), attr(id of item())); }   /* Id, then Name and Total */
+  data-table { columns: sort(attr(order of item(), 0)); }                      /* all three, by order */
+}
+```
 
 A value given to attachments runs once on each, its calls reading that
 attachment's source: `cols: key(content()) col;` keys each col by its own
@@ -123,11 +141,11 @@ removes the attribute. Any other literal [fails](errors.md#value-in-map).
 
 ### Values
 
-A map rule gives values too, as [`select()`](function.md#select) ending on a
+A map rule gives values too, as [`select()`](functions/select.md) ending on a
 pseudo-node does: an attachment per value, attached to it as a target node is to
 its source, and empty until a target rule fills it, with [`auto`](#auto) or
 [`content`](declaration.md#content), reading it through
-[`content()`](function.md#content).
+[`content()`](functions/content.md).
 
 A value's attachment still empty when the run ends is an
 [error](errors.md#required-missing). In a target hash, a value keys by itself,
@@ -149,8 +167,8 @@ an entry by its key, `auto` implied, and attachments giving one key merge, as a
 }
 
 @target {
-  locale::texts { content: content() lowercase(content()); }   /* { "Invoice": "invoice" } */
-  locale::names { content: content(); }                        /* ["Invoice", "Invoice"] */
+  locale::texts { content: content() lower(content()); }   /* { "Invoice": "invoice" } */
+  locale::names { content: content(); }                    /* ["Invoice", "Invoice"] */
 }
 ```
 
@@ -159,7 +177,7 @@ an entry by its key, `auto` implied, and attachments giving one key merge, as a
 A map rule turns a [hash](collection.md#hash) into nodes, and nodes into a hash.
 A hash given to a node list makes an attachment per entry, attached to it, where
 [`auto`](#auto) builds a node keyed by the entry's key, its ID, and
-[`content()`](function.md#content) reads its value. Nodes given to a hash make
+[`content()`](functions/content.md) reads its value. Nodes given to a hash make
 an attachment per node, attached to it, and a target rule gives each its key and
 value:
 
@@ -289,7 +307,7 @@ A rule reaching a node hits what's there however it got there, built in place or
 by another rule, whenever it's built.
 
 Where a target rule's `select()` starts, a loaded node included, is
-[`select()`](function.md#select)'s.
+[`select()`](functions/select.md)'s.
 
 In a target rule, a [call](function.md) reads the source, so the node types it
 names are the source's, like `method` here:

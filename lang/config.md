@@ -45,7 +45,7 @@ second one, `out-dir: "out" "again"`, is a [syntax error](errors.md#syntax-error
 
 A custom attribute takes any literal, a list of them, hash entries, each a text
 and its value, or JSON, braces or brackets, for a `json`-typed attribute to read
-through [`var()`](function.md#var). `empty` is an empty list, `none` clears it,
+through [`var()`](functions/var.md). `empty` is an empty list, `none` clears it,
 and `var()` takes another custom attribute's value.
 
 ```css
@@ -81,13 +81,13 @@ class { --owner: attr(name); }   /* the class's name */
 | `target-id`        |                    |                             |
 | `out-dir`          | `"./.ctt"`, next   | [Export](export.md#paths)   |
 |                    | to the entry sheet |                             |
-| `--name`, a custom | none               | [Function](function.md#var) |
+| `--name`, a custom | none               | [Function](functions/var.md) |
 | property           |                    |                             |
 
 A setting's last value in require order wins; one given `!default` is set only
 if no sheet has set it yet, as in Sass, so a package marks its defaults and an
 app's `@config` overrides them, wherever it stands
-([Function](function.md#var)):
+([Function](functions/var.md)):
 
 ```css
 @config { out-dir: "./build" !default; }   /* a package's default */

@@ -38,6 +38,8 @@ Docs, each owning one kind of fact, in precedence order:
   table right below the railroad, `| Nonterminal | Defined in |`, never in
   prose; in [function.md](../lang/function.md), only `<call>`'s and `select()`'s
   have one.
+- [docs/utils.md](../docs/utils.md): the utilities, a section each: what
+  each is and does, its details being its unit specs.
 - [docs/tool.md](../docs/tool.md): the command line and its output.
 - [docs/inspect.md](../docs/inspect.md): `inspect`'s answers, as text.
 - [lang/agents/](../lang/agents/) and [docs/agents/](../docs/agents/): the agent
@@ -118,14 +120,27 @@ right below that sample, then what rules give it and an `### Example`.
 Rules span five pages: [rule.md](../lang/rule.md) (the at-rules, blocks,
 nesting), [selector.md](../lang/selector.md),
 [declaration.md](../lang/declaration.md) (values, phases, building child nodes),
-[function.md](../lang/function.md) (calls, a section per function headed in
-backticks, e.g. `` ## `select()` ``, each with its railroad and example, text
-and list functions as `###` under a `## Text functions` and a
-`## List functions` stating their rule; `var()` and `add()` holding custom
-properties) and [target.md](../lang/target.md) (map and target rules).
+[function.md](../lang/function.md) (calls, and a table of contents of
+`lang/functions/`, a page per function headed in backticks, e.g.
+`functions/select.md`'s `` # `select()` ``, grouped in tables under `## Tree
+functions`, `## Text functions` and `## List functions`, the last two stating
+their rule; `var()` and `add()` holding custom properties) and
+[target.md](../lang/target.md) (map and target rules).
 [layer.md](../lang/layer.md) orders them, and
 [transformation.md](../lang/transformation.md) holds the run's two passes, the
 target's depth-first build and how each kind of child node is built.
+
+A function's page reads as MDN's reference pages do. A line under its heading
+says what it gives, then `##` headings, in this order: Syntax, its railroad, the
+table of nonterminals defined elsewhere if any, and a line per form of the call;
+Parameters, a bullet per argument, what it takes; Return value, what it gives in
+words, never linking [docs/utils.md](../docs/utils.md), which help doesn't
+carry; Errors, a bullet per error, linking its section, when it comes and what
+causes it; Description, where it goes, which rule kinds and selectors take it
+and which don't, and any other rule; Examples, calls or a sheet using it. A rule
+a group of functions shares stays in the group's opening in function.md, and
+each page links there. A page ends with `---`, `**Related:**`, Function and its
+other links.
 
 [errors.md](../lang/errors.md) holds a section per error or warning, headed by
 its code in backticks and sorted by it, e.g. `` ## `unknown-name` ``. A doc
@@ -180,6 +195,11 @@ its types, and `spec/`, the specs of its own code; `cli/` has `bench/`, the
 benchmark, too. `tool/` names `cli/`, and its `shard.override.yml` gives the
 other four's paths from where it stands, as Shards reads a nested shard's `../`
 from the top folder.
+
+Beside the five stacked shards sit the utilities, a shard each in `utils/`:
+`utils/wording/` (`ctt_wording`, `Ctt::Wording`). A utility keeps a stage's
+layout but knows nothing of the language. The stage that needs one names it by
+`path:`, and `shard.override.yml` gives its path too.
 
 Every shard keeps the same layout: one folder and namespace per concern, with
 `Project`, `Prepare`, `Position`, `Error`, and the `String#naming` and
@@ -427,7 +447,10 @@ lang/specs/00-sheet/902-unclosed-rule/
   `Output::NextStepText` words for the command line.
 - Unit specs cover only what the corpus can't observe, such as how `cttt help`
   converts a doc; what a case can check end to end is a case, a tokenizer's
-  detail too (`00-sheet/401-names`).
+  detail too (`00-sheet/401-names`). A utility is the exception: a conversion's
+  every edge is a unit spec in its shard (`utils/wording/spec/`). The corpus
+  keeps how a function meets the language: its usages, its errors, nested
+  calls.
 - `tool/cli/spec/cli/` covers the command line only, a file per command (`run`,
   `inspect`, `check`, `help`) and one per shared concern (`arguments`, `format`,
   `agent`, `search_paths`, `guest`, `diagnostics`): arguments, commands,

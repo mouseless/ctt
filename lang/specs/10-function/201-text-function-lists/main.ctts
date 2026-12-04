@@ -1,0 +1,81 @@
+/* CASE: A text function given a list converts each item; `words()` and `split()` flatten. */
+
+/* NOTE: dealt between @source and @target, as one evaluation serves both; each kind takes a list attribute and a select() ending on ::x. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    names: string*;
+    labels: string*;
+    plurals: string*;
+    paths: string*;
+    camel: string*;
+    kebab: string*;
+    pascal: string*;
+    replace: string*;
+    sentence: string*;
+    snake: string*;
+    title: string*;
+    without-words: string*;
+  }
+
+  child { code: string?; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    constant: string*;
+    lower: string*;
+    plural: string*;
+    replace-all: string*;
+    singular: string*;
+    split: string*;
+    upper: string*;
+    words: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "names": ["FirstWord", "LastWord"],
+      "labels": ["first word", "last word"],
+      "plurals": ["FirstWords", "LastWords"],
+      "paths": ["first.second", "third"],
+      "children": [
+        { "id": "A", "code": "FirstWord" },
+        { "id": "B", "code": "LastWord" }
+      ]
+    }
+  ]
+}
+
+@source {
+  parent { camel: camel(attr(names)); }                                      /* firstWord, lastWord */
+  parent { kebab: kebab(select(> child::code)); }                            /* first-word, last-word */
+  parent { pascal: pascal(attr(labels)); }                                   /* FirstWord, LastWord */
+  parent { replace: replace(select(> child::code), "First", "Replaced"); }   /* ReplacedWord, LastWord as it was */
+  parent { sentence: sentence(attr(names)); }                                /* First word, Last word */
+  parent { snake: snake(select(> child::code)); }                            /* first_word, last_word */
+  parent { title: title(select(> child::code)); }                            /* First Word, Last Word */
+  parent { without-words: without-words(attr(names), "Word"); }              /* First, Last */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { constant: constant(select(> child::code)); }                       /* FIRST_WORD, LAST_WORD */
+  outer { lower: lower(attr(names)); }                                       /* firstword, lastword */
+  outer { plural: plural(select(> child::code)); }                           /* FirstWords, LastWords */
+  outer { replace-all: replace-all(attr(labels), " ", "-"); }                /* first-word, last-word */
+  outer { singular: singular(attr(plurals)); }                               /* FirstWord, LastWord */
+  outer { split: split(attr(paths), "."); }                                  /* flat: first, second, third */
+  outer { upper: upper(select(> child::code)); }                             /* FIRSTWORD, LASTWORD */
+  outer { words: words(select(> child::code)); }                             /* flat: First, Word, Last, Word */
+}

@@ -9,7 +9,7 @@
   // waits for: components.ctts, content, :has(), :scope, the list
   // functions
   // simple-page:type:has(> property.ui-data) !-10 { contents: select(:scope); }
-  // fieldset:type { fields: sort(select(> property.ui-data([visible])), attr(order of attr(ui-data of item()))); }
+  // fieldset:type { fields: to-sorted(select(> property.ui-data([visible])), attr(order of attr(ui-data of item()))); }
 }
 @target !theme {
   // waits for: components.ctts, content, :has(), :scope, the list

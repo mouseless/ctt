@@ -63,7 +63,8 @@ answers:
   `has`: whether the node has it after the run.
 - `history`: newest first. The first `standing: true` entry won; an entry it
   overrode, and every miss, has `standing: false`. On a list, edits add up:
-  `append()` and `remove()` leave the entries before them standing.
+  `append()`, `move()`, `remove()` and `sort()` leave the entries before them
+  standing.
 - `action`: `add`, `remove`, `edit` (with `value`), or `init` for what the tree
   had. `result`: `applied`, `unchanged` (often a removal ordered too early) or
   `missed`, with `expected` judged as the node was when the rule ran.

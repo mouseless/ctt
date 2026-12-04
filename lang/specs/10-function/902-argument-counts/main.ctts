@@ -30,6 +30,22 @@
   parent { name: first(attr(codes), child); }  /* a node type, not text */
   parent { name: attr(name, child); }
   parent:some(attr(codes), [name=item(1)]) { name: "x"; }   /* item() takes none */
+  parent { name: camel(attr(name), "extra"); }
+  parent { name: constant(attr(name), "extra"); }
+  parent { name: kebab(attr(name), "extra"); }
+  parent { name: lower(attr(name), "extra"); }
+  parent { name: pascal(attr(name), "extra"); }
+  parent { name: plural(attr(name), "extra"); }
+  parent { name: replace(attr(name), "found"); }       /* no replacement */
+  parent { name: replace-all(attr(name), "found"); }   /* the same */
+  parent { name: sentence(attr(name), "extra"); }
+  parent { name: singular(attr(name), "extra"); }
+  parent { name: snake(attr(name), "extra"); }
+  parent { codes: split(attr(name)); }                 /* no separator */
+  parent { name: title(attr(name), "extra"); }
+  parent { name: upper(attr(name), "extra"); }
+  parent { name: without-words(attr(name)); }          /* no word */
+  parent { codes: words(attr(name), "extra"); }
 }
 
 @target {

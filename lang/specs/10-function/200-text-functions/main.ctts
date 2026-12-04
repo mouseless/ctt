@@ -1,0 +1,71 @@
+/* CASE: Each text function converts a text, and none gives none. */
+
+/* NOTE: dealt between @source and @target, as one evaluation serves both; a map rule takes none, 11-target's 911. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    label: string?;
+    note: string?;
+    camel: string?;
+    kebab: string?;
+    pascal: string?;
+    replace: string?;
+    sentence: string?;
+    snake: string?;
+    title: string?;
+    without-words: string?;
+    from-none: string?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    constant: string?;
+    lower: string?;
+    plural: string?;
+    replace-all: string?;
+    singular: string?;
+    split: string*;
+    upper: string?;
+    words: string*;
+    from-none: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "LastWord", "label": "first second words" }
+  ]
+}
+
+@source {
+  parent { camel: camel(attr(id)); }                           /* lastWord */
+  parent { kebab: kebab(attr(id)); }                           /* last-word */
+  parent { pascal: pascal(attr(label)); }                      /* FirstSecondWords */
+  parent { replace: replace(attr(label), " ", "-"); }          /* the first space only */
+  parent { sentence: sentence(attr(id)); }                     /* Last word */
+  parent { snake: snake(attr(id)); }                           /* last_word */
+  parent { title: title(attr(id)); }                           /* Last Word */
+  parent { without-words: without-words(attr(id), "Last"); }   /* Word */
+  parent { from-none: kebab(attr(note)); }                     /* none: unset */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { constant: constant(attr(id)); }                      /* the source's ID: LAST_WORD */
+  outer { lower: lower(attr(id)); }                            /* lastword */
+  outer { plural: plural(attr(id)); }                          /* LastWords */
+  outer { replace-all: replace-all(attr(label), " ", "-"); }   /* every space */
+  outer { singular: singular(attr(label)); }                   /* its last word */
+  outer { split: split(attr(label), " "); }                    /* a list */
+  outer { upper: upper(attr(id)); }                            /* LASTWORD */
+  outer { words: words(attr(id)); }                            /* a list */
+  outer { from-none: plural(attr(note)); }                     /* none: unset */
+}

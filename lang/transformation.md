@@ -22,7 +22,7 @@ The target tree is built whole, depth first from its root, each node in the
 
 1. A node's type is known on entering it, from its schema or from a target rule
    on its parent.
-2. Its [custom attributes](function.md#var) are set, each before its tier's
+2. Its [custom attributes](functions/var.md) are set, each before its tier's
    builds, for its later rules and every node under it to read.
 3. The [map rules](target.md#map-rules) matching it give its attributes
    attachments, from source nodes or [values](target.md#values), on any node at
@@ -49,16 +49,15 @@ what an earlier tier gave the child, as
 ```
 
 Target rules read only the fixed source and custom attributes, never a target
-attribute, so the steps above give the same result node by node, which
-[speed](../docs/speed.md#target-build) relies on. A rule ordered after other
-nodes' rules, such as `!global max`, runs once they're done.
+attribute, so the steps above give the same result node by node, which speed
+relies on. A rule ordered after other nodes' rules, such as `!global max`, runs
+once they're done.
 
 > [!NOTE]
 >
 > The run matches every map and target selector top-down, through one
 > automaton: entering a node, it steps its parent's state by the node's own
-> facts, read from its source, and reaches the rules that apply
-> ([speed](../docs/speed.md#top-down-matching)).
+> facts, read from its source, and reaches the rules that apply.
 
 `:root` is attached to the source tree's root, so a target with no map rules is
 built on it alone: every single child node takes it, lists stay missing, and

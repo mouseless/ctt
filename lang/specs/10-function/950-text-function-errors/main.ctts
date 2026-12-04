@@ -1,0 +1,34 @@
+/* CASE: A text function given a number or nodes fails; a target rule's call is checked on the source's schema. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    count: number?;
+    name: string?;
+    names: string*;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    name: string?;
+    names: string*;
+  }
+}
+
+@source {
+  parent { name: kebab(attr(count)); }        /* a number */
+  parent { names: words(select(> child)); }   /* nodes */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { name: plural(attr(count)); }            /* the source's number */
+  outer { names: split(select(> child), "."); }   /* the source's nodes */
+}

@@ -25,11 +25,17 @@ tool/
   run/        the rules onto the trees
   prepare/    sheets, schemas and trees into a program
   parse/      a sheet's text into syntax
+  utils/      utilities beside the stages, a shard each
 ```
 
 Each shard names only the one below it, by `path:` in its `shard.yml`. `tool/`
 ties them together as a solution does its projects and holds no code: its
 `shard.yml` carries the version and the binary's target, and names `cli/`.
+
+A utility sits beside the stack, in `utils/`: Wording, in `utils/wording/`,
+converts a text word by word. It's a shard as a stage is, with its own
+`shard.yml`, `src/` and `spec/`, but it knows nothing of the language. The
+stage that needs it names it by `path:`, and its unit specs hold its details.
 
 Three rules keep this shape.
 

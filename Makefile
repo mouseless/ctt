@@ -9,7 +9,7 @@ SETUP_SCRIPT_URL := $(SETUP_SCRIPT_REPO)/$(SETUP_SCRIPT_COMMIT)/claude/setup-cla
 SETUP_SCRIPT_SHA256 := 672571d8412c65d8dbeb429346c25e5a4a751398814c33411cfb9f345e057e21
 SETUP_SCRIPT := .tmp/scripts/setup-claudedev-sandbox.sh
 IMPL := tool
-SHARDS := parse prepare run write cli
+SHARDS := utils/wording parse prepare run write cli
 CTTT := $(IMPL)/bin/cttt
 # The docs count too: cttt help carries them in the binary.
 SOURCES := $(shell find $(IMPL) -name .claude -prune -o -name lib -prune -o -path '*/src/*' -name '*.cr' -print) \
@@ -25,13 +25,14 @@ format:
 		(cd $(IMPL)/$$shard && crystal tool format $$(ls -d src spec bench 2>/dev/null)) || exit 1; \
 	done
 # make build: the one binary. make build EACH=1 first builds each shard alone
-# and runs its own specs, where a lower shard naming an upper one fails.
+# and runs its own specs, where a lower shard naming an upper one fails. A
+# utility, utils/<name>, is a shard as a stage is, built and checked first.
 build:
 	@if [[ -n '$(EACH)' ]]; then \
 		for shard in $(SHARDS); do \
 			echo "== $$shard"; \
 			(cd $(IMPL)/$$shard && (shards check -q || shards install -q) && \
-				crystal build --no-codegen src/ctt_$$shard.cr && crystal spec) || exit 1; \
+				crystal build --no-codegen src/ctt_$${shard##*/}.cr && crystal spec) || exit 1; \
 		done; \
 	fi
 	@(cd $(IMPL) && shards build)

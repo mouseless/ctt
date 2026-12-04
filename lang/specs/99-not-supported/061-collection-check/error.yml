@@ -1,4 +1,0 @@
-expected:
-- code: not-supported
-  line: 6
-  message: "'a key call giving several texts' is not supported yet"

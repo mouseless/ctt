@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: lists of relations, and a key call giving several texts.
+> Not built yet: lists of relations.
 
 A collection holds several items in one [attribute](attribute.md): values,
 marks, child nodes or references, its kind written after the attribute's type,
@@ -85,8 +85,8 @@ a list keeping them in order and a hash keying each:
 
 A list of values' last write wins, as a single value's does ([Layer](layer.md)):
 a rule's values replace it, in the order written, a value given twice kept
-twice, as a list is a list, not a set. [`append()`](function.md#append) adds
-values at the end instead, [`remove()`](function.md#remove) takes every match
+twice, as a list is a list, not a set. [`append()`](functions/append.md) adds
+values at the end instead, [`remove()`](functions/remove.md) takes every match
 out, and `empty` empties the list.
 
 A list of [child nodes](#child-nodes) or [references](#references) is a map
@@ -146,13 +146,13 @@ A text alone is no entry: a hash takes entries, and any other attribute
 call [fails](errors.md#call-failed), none included.
 
 A selector reaches an entry by its key, `::texts > #greeting`
-([Selector](selector.md#pseudo-nodes)), and [`keys()`](function.md#keys) gives a
+([Selector](selector.md#pseudo-nodes)), and [`keys()`](functions/keys.md) gives a
 hash's keys.
 
-A hash, read by [`attr()`](function.md#attr), [`var()`](function.md#var) or a
-[`select()`](function.md#select) ending on its entries, reads as itself where a
+A hash, read by [`attr()`](functions/attr.md), [`var()`](functions/var.md) or a
+[`select()`](functions/select.md) ending on its entries, reads as itself where a
 hash goes, and as its values, in order, where a list goes, in
-[`append()`](function.md#append) and [`remove()`](function.md#remove) too. Where
+[`append()`](functions/append.md) and [`remove()`](functions/remove.md) too. Where
 one value goes, it's a [type mismatch](errors.md#type-mismatch), even with one
 entry:
 
@@ -164,7 +164,7 @@ class { title: attr(texts); }                   /* type-mismatch: title: string?
 ```
 
 A hash entry reads as itself where a hash entry goes, and as its value where a
-value goes; [`key()`](function.md#key) and [`value()`](function.md#value) give
+value goes; [`key()`](functions/key.md) and [`value()`](functions/value.md) give
 either one:
 
 ```css
@@ -257,7 +257,7 @@ class#order { ui-data: "main"; tags: "main"; }   /* error: ui-data holds main */
 
 A rule edits an entry by selecting it, and a source rule or a
 [map rule](target.md#map-rules), whose lists hold source nodes as `select()`
-gives them, [removes](function.md#remove) one; a target rule never removes one:
+gives them, [removes](functions/remove.md) one; a target rule never removes one:
 
 ```css
 class#order tag#new { text: "Newer"; }             /* edits one */

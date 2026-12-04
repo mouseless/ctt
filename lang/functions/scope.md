@@ -1,0 +1,54 @@
+# `scope()`
+
+`scope()` gives the node at [`:scope`](../selector.md#scope).
+
+## Syntax
+
+```text
+<scope> =
+scope ── ( ──┬─────────────┬── ) ──▶
+             ╰── <value> ──╯
+```
+
+```css
+scope()
+scope(var(--plural-name))
+```
+
+## Parameters
+
+- `<value>`: optional, a value read at that node.
+
+## Return value
+
+The node at `:scope`; with a value, that value read there.
+
+## Errors
+
+- [call-failed](../errors.md#call-failed), as the rules are checked: a count of
+  arguments its syntax doesn't take.
+
+## Description
+
+It reads where a bare `attr()` or `var()` would read the node being
+[tested](../selector.md#subtype-selectors). Only `select()` narrows it: there,
+it's the rule's node, on a target its source, inside a `:has()` too; anywhere
+else, in a rule's selector or its block, it's the top node.
+
+## Examples
+
+```css
+type.locatable {
+  --plural-name: plural(attr(name));
+  query-type: first(select(::namespace > type#(scope(var(--plural-name)))));   /* Orders, for Order */
+  queried-by: first(select(::namespace > type#(plural(attr(name of scope())))));  /* the same */
+}
+```
+
+---
+
+**Related:**
+
+- [Function](../function.md)
+- [Selector](../selector.md)
+- [`current()`](current.md)

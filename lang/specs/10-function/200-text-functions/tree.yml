@@ -1,0 +1,25 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: LastWord
+      children: []
+      label: first second words
+      camel: lastWord
+      kebab: last-word
+      pascal: FirstSecondWords
+      replace: first-second words
+      sentence: Last word
+      snake: last_word
+      title: Last Word
+      withoutWords: Word
+  target:
+    built:
+    - constant: LAST_WORD
+      lower: lastword
+      plural: LastWords
+      replaceAll: first-second-words
+      singular: first second word
+      split: [first, second, words]
+      upper: LASTWORD
+      words: [Last, Word]

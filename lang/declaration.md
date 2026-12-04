@@ -4,12 +4,11 @@
 >
 > Not built yet: `!default`, `content` giving a `node` its type on the target,
 > JSON values, and every value but literals, `auto`, `none`, `empty`, commas, a
-> hash's entries, a child node's `{ ... }`, key or type name, and the calls
-> [Function](function.md) counts as built.
+> hash's entries, a child node's `{ ... }`, key or type name, and calls.
 
 A declaration in a [rule](rule.md) gives an attribute a value, its type deciding
 what the value can be ([Attribute](attribute.md)), or sets a custom attribute,
-`--name`, for [`var()`](function.md#var): a value, a list, entries or JSON,
+`--name`, for [`var()`](functions/var.md): a value, a list, entries or JSON,
 never a node. `!default` and an order go before the `;`, or before a node's `{`.
 
 A call giving nodes to a custom attribute, `attr(class)` or a `select()` not
@@ -115,7 +114,7 @@ entry as it is, and a node is added as any declaration adds one.
 
 A hash's entry given a new key is replaced by it, taking the place of an entry
 already holding that key, or dropped when given no value, as `none` drops it.
-[`content()`](function.md#content) reads what the rule reads from, so only a
+[`content()`](functions/content.md) reads what the rule reads from, so only a
 function of it changes anything:
 
 ```css

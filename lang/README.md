@@ -166,7 +166,7 @@ The target tree it builds, a page with a table:
 - [Rule](rule.md): transforms a tree, or maps the source into the target
 - [Selector](selector.md): which nodes a rule picks
 - [Declaration](declaration.md): what a rule gives them, built or configured
-- [Function](function.md): calls, a section per function
+- [Function](function.md): calls, a page per function
 - [Target](target.md): map and target rules, and how the target is built
 - [Import](import.md): a tree's schema and data, from files
 - [Export](export.md): a tree written to files
@@ -175,7 +175,6 @@ The target tree it builds, a page with a table:
   the target
 - [Config](config.md): a run's settings and custom attributes
 - [Errors](errors.md): what a run reports when a sheet is wrong
-- [Grammar](cttl.ebnf.md): the syntax, in W3C EBNF drawn as railroads
 - [Examples](examples/README.md): bigger sheets, real app features rewritten
 
 ## About the Syntax
@@ -188,5 +187,6 @@ language invents a name only where none has one.
 CSS comes first wherever it fits, and the language departs from it where CSS's
 word names something a tree doesn't have, such as an element or a class: a type
 selector names a node type, not an element type, and `.x` is an extension
-selector. [Selector](selector.md) lists each departure, and
-[Attribute](attribute.md) the one word CSS lacks, the attribute type.
+selector. [Selector](selector.md) and [Function](function.md)'s pages list each
+departure, and [Attribute](attribute.md) the one word CSS lacks, the attribute
+type.

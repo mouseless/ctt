@@ -20,7 +20,7 @@
   // waits for: families, content, rel(), :not(), the list
   // functions, !default
   // data-table:method !-10 {
-  //   columns: sort(
+  //   columns: to-sorted(
   //     select(::return-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible])),
   //     attr(order of attr(ui-data of item()))
   //   );

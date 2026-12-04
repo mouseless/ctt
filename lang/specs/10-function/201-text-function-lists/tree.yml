@@ -1,0 +1,32 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      names: [FirstWord, LastWord]
+      labels: [first word, last word]
+      plurals: [FirstWords, LastWords]
+      paths: [first.second, third]
+      children:
+      - id: A
+        code: FirstWord
+      - id: B
+        code: LastWord
+      camel: [firstWord, lastWord]
+      kebab: [first-word, last-word]
+      pascal: [FirstWord, LastWord]
+      replace: [ReplacedWord, LastWord]
+      sentence: [First word, Last word]
+      snake: [first_word, last_word]
+      title: [First Word, Last Word]
+      withoutWords: [First, Last]
+  target:
+    built:
+    - constant: [FIRST_WORD, LAST_WORD]
+      lower: [firstword, lastword]
+      plural: [FirstWords, LastWords]
+      replaceAll: [first-word, last-word]
+      singular: [FirstWord, LastWord]
+      split: [first, second, third]
+      upper: [FIRSTWORD, LASTWORD]
+      words: [First, Word, Last, Word]

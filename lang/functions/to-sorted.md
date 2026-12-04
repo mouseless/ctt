@@ -1,0 +1,53 @@
+# `to-sorted()`
+
+`to-sorted()` gives a list in its keys' order, as JavaScript's `toSorted()` does.
+
+## Syntax
+
+```text
+<to-sorted> =
+to-sorted ── ( ── <value> ── , ── <value> ── ) ──▶
+```
+
+```css
+to-sorted(list, key)
+```
+
+## Parameters
+
+- `list`: the list.
+- `key`: read once per item, [`item()`](item.md) giving it.
+
+## Return value
+
+The list in its keys' order, ascending. Numbers compare as numbers and texts by
+character. Items with equal keys keep their order, and an item whose key is none
+goes last.
+
+## Errors
+
+- [call-failed](../errors.md#call-failed): a list mixing numbers and texts.
+- [call-failed](../errors.md#call-failed), as the rules are checked: a count of
+  arguments its syntax doesn't take.
+
+## Description
+
+A source rule and a target rule take it in any value. A map rule takes it around
+`select()`, as it keeps the items found as they are.
+
+## Examples
+
+```css
+to-sorted(split("b.c.a", "."), item())                                     /* "a", "b", "c" */
+to-sorted(select(> property), attr(order of attr(ui-data of item()), 0))   /* -10 first, the rest as they stand */
+to-sorted(select(> property), attr(order of attr(ui-data of item())))      /* those without an order last */
+```
+
+---
+
+**Related:**
+
+- [Function](../function.md)
+- [List functions](../function.md#list-functions)
+- [`item()`](item.md)
+- [`sort()`](sort.md)

@@ -1,9 +1,11 @@
 dependencies:
-  ctt_write:
-    path: write
-  ctt_run:
-    path: run
-  ctt_prepare:
-    path: prepare
   ctt_parse:
     path: parse
+  ctt_prepare:
+    path: prepare
+  ctt_run:
+    path: run
+  ctt_wording:
+    path: utils/wording
+  ctt_write:
+    path: write

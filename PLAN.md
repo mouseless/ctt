@@ -3,11 +3,10 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Functions, planned and its gaps settled with the user on
-2026-12-04: Spec Gaps first, each task written into its page as it says, then a
-stop for review; then the corpus, its cases pending, and a stop; no code before.
-No grammar probe at this parking: no code changed since 2026-12-03's runs, only
-this plan.
+**Pick up here:** ctt: Functions: Text functions' cases are written and pending
+(10-function's 200, 201, 950 and 902's lines, 11-target's 911 lines), awaiting
+review; no code before. No grammar probe at this parking: no code changed since
+2026-12-03's runs.
 
 ## ctt: Functions
 
@@ -22,113 +21,12 @@ list of values, one or more, and calling it. The corpus still has cases per
 function, for how it meets the language: its usages, its errors, nested calls.
 It holds no edge of a conversion.
 
-### Spec Gaps (14)
+### Spec Gaps
 
 Every gap is settled with the user. Each task is one settlement, written into
 the page it names exactly as said, nothing around it reworded, and no page
 naming Humanizer. The pages first, then a stop for review; then the corpus, its
 new cases pending, and a stop; no code before.
-
-- [ ] **Plural and singular:** in [function.md](lang/function.md#plural), the
-  page's rule stands, the text's last word made plural, the rest as written. It
-  gains the rule's edges, a sample each: an irregular word counts only as the
-  whole last word (`SalesPerson` gives `SalesPeople`, `German` gives `Germans`);
-  an uncountable last word stays (`OrderStaff`); a last word already plural
-  stays (`Children`), and for `singular()` one already singular (`Status`); the
-  words are the split's, so `order-line` gives `order-lines`.
-- [ ] **The nine cases:** in [function.md](lang/function.md)'s Case conversions,
-  one split serves the seven that split, the one the section states. It gains a
-  table, `GetHTMLPage2` through all nine: `get-html-page2`, `get_html_page2`,
-  `getHTMLPage2`, `GetHTMLPage2`, `GET_HTML_PAGE2`, `Get HTML Page2`, `Get HTML
-  page2`, `GETHTMLPAGE2`, `gethtmlpage2`, in the railroad's order. So a capital
-  run is one word, keeping its capitals wherever the case keeps any, but as
-  `camel()`'s first word (`HTMLPage` gives `htmlPage`), and a digit stays with
-  the word before it. `upper()` and `lower()` change letters only and split
-  nothing, as CSS's `text-transform` does: `upper("get-users")` gives
-  `"GET-USERS"` and `lower("GetUsers")` `"getusers"`.
-- [ ] **Upper and lower:** `uppercase()` and `lowercase()` become `upper()` and
-  `lower()`, losing their case suffix, as `kebab()` and `title()` have none, so
-  a call chain stays short. Renamed in [function.md](lang/function.md)'s
-  railroad and its `attr()` note's sample, [cttl.ebnf.md](lang/cttl.ebnf.md)'s
-  `case` rule and [target.md](lang/target.md)'s `lowercase(content())` sample.
-  This departs from CSS's `text-transform: uppercase`, so it gets a row in a
-  `CSS`, `Here`, `Why` table in the Case conversions section, as
-  [selector.md](lang/selector.md) lists its departures, the reason the short
-  chain. [README.md](lang/README.md#about-the-syntax) names Function beside
-  Selector where it says who lists departures.
-- [ ] **Title's small words:** in [function.md](lang/function.md)'s Case
-  conversions, `title()` keeps these lower unless first: a, an, the, and, as,
-  but, if, nor, or, so, yet, at, by, for, in, of, off, on, to, up, via.
-  `ActionsAsButtons` gives `Actions as Buttons`, and `AsButtons` gives `As
-  Buttons`. Only `title()` has the list.
-- [ ] **Back from a lowercase text:** in [function.md](lang/function.md)'s Case
-  conversions, a kebab, snake or camel text holds no acronym, so
-  `title("get-html-page")` gives `Get Html Page`, never `Get HTML Page`; one
-  sentence and that sample.
-- [ ] **None given:** in [function.md](lang/function.md)'s Text functions'
-  opening, a text function given none gives none, so
-  `camel(attr(default-value))` on a node with no `default-value` leaves its
-  attribute unset.
-- [ ] **Concat:** in [function.md](lang/function.md#concat), `concat()` gives a
-  list when any argument is a list, one of a single item too, and one text
-  otherwise; a none among its arguments is skipped. Samples: `concat("row.",
-  attr(id))` gives `"row.Name"`; `concat(split("A.B", "."), "C")` gives three
-  items; `concat(kebab(attr(base-route)), attr(route-parts))` with no
-  `base-route` gives `route-parts` alone; `concat("{", attr(code), "}")` with no
-  `code` gives `"{}"`.
-- [ ] **Join:** in [function.md](lang/function.md#join), a separator left out is
-  `","`, as JavaScript's `join` has it, where the section says none today. Its
-  sample `join(words("GetUsers"))` becomes `"Get,Users"`, and `join(list, "")`
-  joins with nothing.
-- [ ] **Sort and to-sorted:** JavaScript's pair. In
-  [function.md](lang/function.md), today's `sort()` section under List functions
-  becomes `to-sorted(list, key)`, its text kept. A new `sort()` section goes
-  under Tree functions: `sort(key)` sorts the list or hash its attribute holds,
-  in place, as `move()` moves in it; the key is read per item through `item()`,
-  ordered as `to-sorted()` orders; it runs in its attribute's phase and never
-  takes a list. `item()`'s section names both keys.
-  [cttl.ebnf.md](lang/cttl.ebnf.md) gets `sort` with one value, a `to-sorted`
-  rule with today's two, and its two comments brought along. In
-  [errors.md](lang/errors.md#call-failed), `item()`'s message and fix name both
-  keys; the seven lines of `10-function/940-item-errors` follow at the corpus
-  stop. The coverage sheets' four commented `sort(select(...), key)` rules
-  become `to-sorted()`: `ux/properties-as-fieldset.ctts`,
-  `ux/list-is-data-table.ctts` and two in
-  `ux/object-with-list-is-data-table.ctts`.
-- [ ] **A map rule's functions:** in [target.md](lang/target.md#map-rules), a
-  paragraph and a sample. Around `select()` a map rule takes a function keeping
-  the found items as they are: `first()`, `last()`, `nth()`, `to-sorted()`,
-  `distinct()` and `without()`. What it gives is added after what's attached,
-  and an item reached again keeps its place: after a rule attaching `Id`, a
-  `to-sorted()` giving `Id`, `Name`, `Total` leaves `Id` first and adds the
-  other two in their order. `sort(key)` orders the whole list. A function
-  converting the items, a text function, `concat()`, `join()` or `insert()`, is
-  an error.
-- [ ] **Conversion in map:** `conversion-in-map`, a new section in
-  [errors.md](lang/errors.md), in its place by code and in the page's one-sample
-  form. Faulty: `@map { page { names: kebab(select(class::aliases)); } }`.
-  Message, a proposal, final when it's built: `a map rule only picks and orders
-  what select() finds, and kebab() converts it; convert it in a target rule`,
-  pointing at the call. Fix: the map rule gives `select(class::aliases)`, and a
-  target rule `page::names { content: kebab(content()); }`. `value-in-map` stays
-  as it is.
-- [ ] **Move and sort in a target rule:** [function.md](lang/function.md#move)
-  says a target rule never takes `move()`. It becomes `remove("text")`'s rule,
-  for `move()` and `sort(key)` both: a target rule reorders a list of values it
-  gave its items, and on what map rules attached it's a
-  [fill-outside-map](lang/errors.md#fill-outside-map) as the rule runs. That
-  section's sample gains a line for each, melted in, worded as its `'sizes'
-  holds what map rules attached` line is.
-- [ ] **Inspect:** `move()` and `sort(key)` are an `edit`, `unchanged` when
-  nothing moved. [inspect.md](docs/inspect.md)'s table of words gains a row
-  each, `~~~ move("d", first)` and `~~~ sort(item())`, "reorders, a call". [Its
-  agent version](docs/agents/inspect.md) names them where it says `append()` and
-  `remove()` leave the entries before them standing.
-- [ ] **Read as built:** [function.md](lang/function.md)'s warning goes down to
-  `attr()` on a relation, and [collection.md](lang/collection.md)'s to lists of
-  relations. At the corpus stop, `99-not-supported`'s `100-function-read` and
-  `061-collection-check` go whole, each holding only this item's lines.
-  [unbuilt.md](lang/agents/unbuilt.md) waits for Closing's Agent docs gap.
 
 ### Wording Shard
 
@@ -139,12 +37,7 @@ stages and knowing nothing of the language, named by the stage that needs it.
 nine cases, `plural`, `singular`, `without-words`, `replace`, `replace-all` and
 `split`. Each task writes its logic with its unit specs.
 
-- [ ] **The shard:** its place in the `Makefile`'s `SHARDS`,
-  `shard.override.yml` and CI's build of each shard;
-  [specific.md](.agents/specific.md)'s Stack and
-  [architecture.md](docs/architecture.md)'s shape keep their five stacked shards
-  and gain utilities beside them.
-- [ ] **Unit spec rule:** [specific.md](.agents/specific.md)'s rule on unit
+- [x] **Unit spec rule:** [specific.md](.agents/specific.md)'s rule on unit
   specs gains its exception: a conversion's every edge is a unit spec in the
   shard, and the corpus keeps how a function meets the language.
 - [ ] **Existing wording's logic:** the shard starts with the logic the code
@@ -174,21 +67,51 @@ nine cases, `plural`, `singular`, `without-words`, `replace`, `replace-all` and
   included, and a word per rule. It checks `plural`, `singular` and `title`'s
   small words; the words where the page's rule departs from Humanizer are listed
   apart, each with its reason.
-- [ ] **Word split and cases:** as the page has them: one split, the one
-  `Sheets::Naming#kebab` has today, and every word in its case; `title` keeps
-  Humanizer's small words lower unless first (a, an, the, and, as, but, if, nor,
-  or, so, yet, at, by, for, in, of, off, on, to, up, via), the reference table
-  checking it on every name.
-- [ ] **Plural and singular:** as the page has them: the text's last word, an
-  irregular or uncountable one counting as a whole word, a word already in the
-  form asked for staying as it is. Humanizer 3.0.10 (MIT) gives only the English
-  rules, its 20 plural and 26 singular rules, 28 irregular pairs and 48
-  uncountables; its copyright and licence notice kept in the file.
+- [ ] **Word split and cases:** one split, the one `Sheets::Naming#kebab` has
+  today: a word ends where the case changes, or a `-`, `_` or space comes; a
+  capital run is one word; a digit stays with the word before it. Every word in
+  its case: `kebab` lowercase, joined by `-`; `snake` lowercase, joined by `_`;
+  `camel` joined, each capitalized but the first, which is lowercase, a capital
+  run too; `pascal` joined, each capitalized; `constant` uppercase, joined by
+  `_`; `title` capitalized, joined by spaces, small words lowercase unless
+  first, and only `title` has them; `sentence` the first capitalized and the
+  rest lowercase, joined by spaces; a capital run keeping its capitals wherever
+  the case keeps any; `upper` and `lower` changing letters only, splitting
+  nothing. A kebab, snake or camel text holds no acronym, so a case made from it
+  has none. The reference table checks it on every name. Its unit specs hold:
+  `GetHTMLPage2` through all nine, `get-html-page2`, `get_html_page2`,
+  `getHTMLPage2`, `GetHTMLPage2`, `GET_HTML_PAGE2`, `Get HTML Page2`, `Get HTML
+  page2`, `GETHTMLPAGE2`, `gethtmlpage2`, in the railroad's order;
+  `camel("HTMLPage")` giving `htmlPage`; `upper("get-users")` giving
+  `"GET-USERS"` and `lower("GetUsers")` `"getusers"`; `title` keeping
+  Humanizer's small words lower unless first, a, an, the, and, as, but, if, nor,
+  or, so, yet, at, by, for, in, of, off, on, to, up, via, `ActionsAsButtons`
+  giving `Actions as Buttons` and `AsButtons` `As Buttons`;
+  `title("get-html-page")` giving `Get Html Page`, never `Get HTML Page`.
+- [ ] **Plural and singular:** the text's last word made plural or singular, the
+  rest as written, the words being the split's; an irregular or uncountable one
+  counting only as the whole last word, an uncountable one staying; a word
+  already in the form asked for staying as it is. Humanizer 3.0.10 (MIT) gives
+  only the English rules, its 20 plural and 26 singular rules, 28 irregular
+  pairs and 48 uncountables; its copyright and licence notice kept in the file.
+  Its unit specs hold: `SalesPerson` giving `SalesPeople`, `German` `Germans`;
+  `OrderStaff` staying; `Children` staying, and for `singular` `Status`;
+  `order-line` giving `order-lines`.
 - [ ] **The other conversions:** the logic under `without-words`, `replace`,
-  `replace-all` and `split`, as [function.md](lang/function.md) has them.
+  `replace-all` and `split`, as their pages in [function.md](lang/function.md)
+  have them.
 
-### Functions (13)
+### Functions (14)
 
+- [ ] **Help topics:** each page in `lang/functions/` a `cttt help` topic of its
+  own, named `function/<name>` (`cttt help function/plural`), so function.md's
+  links turn into those commands and `--search` reaches the pages; `cttt help`'s
+  list of topics shows them under `function`. The agent docs keep their place
+  and style, [language.md](lang/agents/language.md) and
+  [unbuilt.md](lang/agents/unbuilt.md) holding the functions as they do, updated
+  as they're built; the pages get no agent version, so under an agent help
+  refuses them, as it does `function`. A code step, before the functions
+  themselves.
 - [ ] **Text functions:** the case conversions, `words()`, `plural()`,
   `singular()`, `replace()`, `replace-all()`, `split()` and `without-words()`,
   each calling `Ctt::Wording`; a text function given a list applies to each
@@ -302,7 +225,7 @@ nine cases, `plural`, `singular`, `without-words`, `replace`, `replace-all` and
 - [ ] **Sort:** `to-sorted(list, key)`, a sorted copy, and `sort(key)`, sorting
   the list its attribute holds, a `ListFunction` beside `append()` and
   `remove()`; `item()` reading either key's item
-  ([function.md](lang/function.md#item)), as it already reads `:some()` and
+  ([item.md](lang/functions/item.md)), as it already reads `:some()` and
   `:every()`'s.
   - `to-sorted()`: twinned on `@source`, `@map` and `@target`: the key is read
     per item, on values and on nodes, and a map rule adds what it gives as

@@ -1,0 +1,13 @@
+expected:
+- code: type-mismatch
+  line: 23
+  message: "'kebab()' takes a string, not a number"
+- code: type-mismatch
+  line: 24
+  message: "'words()' takes a string, not a child"
+- code: type-mismatch
+  line: 32
+  message: "'plural()' takes a string, not a number"
+- code: type-mismatch
+  line: 33
+  message: "'split()' takes a string, not a child"

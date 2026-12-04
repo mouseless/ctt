@@ -118,7 +118,7 @@ Out, `.ctt/source.json`:
 //   query-page table { columns: select(property:not(.hidden)); }
 // }
 
-// waits for: a node type given to a `node`, the text functions
+// waits for: a node type given to a `node`
 // @target {
 //   /* every page is a query page */
 //   page { component: query-page; }

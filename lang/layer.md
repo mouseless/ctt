@@ -57,7 +57,7 @@ index ── : ── <position> ── ; ──▶
 }
 ```
 
-An index is a position, as [`insert()`](function.md#insert)'s is: `first`,
+An index is a position, as [`insert()`](functions/insert.md)'s is: `first`,
 `last`, `after()` or `before()` another entry, or a whole number from 1, its
 place among the entries placed so far, past the end last. An entry with no
 index goes last.
@@ -208,7 +208,7 @@ node's included, `class.entity([rank])`:
 }
 ```
 
-A [custom attribute](function.md#var) has no phase: it's set before its tier's
+A [custom attribute](functions/var.md) has no phase: it's set before its tier's
 builds, read or not, so both phases see it, and it reads what earlier tiers
 left, never a mark its own tier builds nor a value it configures; one reading
 either [warns](errors.md#reads-later):

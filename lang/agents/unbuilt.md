@@ -30,14 +30,6 @@ today. A task needing an unbuilt part still writes it, commented out under a
 - `attr()` on a relation gives the far node, as on a
   ref; a custom attribute's JSON value, `--data: [1, 2];`, and `!default` on
   one.
-- Text: `kebab()`, `snake()`, `camel()`, `pascal()`, `constant()`, `title()`,
-  `sentence()`, `uppercase()`, `lowercase()`, `plural()`, `singular()`,
-  `words()`, `split()`, `without-words()`, `replace()`, `replace-all()`,
-  `concat()`, `join()`.
-- Lists: `nth()`, `distinct()`, `insert()`, `without()`, `sort()` and its
-  key's `item()`, `move()`.
-- A key call giving several texts, an entry each:
-  `tags: split("new.sale", ".");`.
 
 ## Targets
 

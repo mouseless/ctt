@@ -41,25 +41,89 @@ expected:
   message: "'item()' takes no arguments, not 1"
 - code: call-failed
   file: main.ctts
+  line: 33
+  message: "'camel()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 34
+  message: "'constant()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 35
+  message: "'kebab()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
   line: 36
-  message: "'keys()' takes one argument, not 2"
+  message: "'lower()' takes one argument, not 2"
 - code: call-failed
   file: main.ctts
   line: 37
+  message: "'pascal()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 38
+  message: "'plural()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 39
+  message: "'replace()' takes three arguments, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 40
+  message: "'replace-all()' takes three arguments, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 41
+  message: "'sentence()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 42
+  message: "'singular()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 43
+  message: "'snake()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 44
+  message: "'split()' takes two arguments, not 1"
+- code: call-failed
+  file: main.ctts
+  line: 45
+  message: "'title()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 46
+  message: "'upper()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 47
+  message: "'without-words()' takes at least two arguments, not 1"
+- code: call-failed
+  file: main.ctts
+  line: 48
+  message: "'words()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 52
+  message: "'keys()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 53
   message: "'keys()' takes a hash or nodes, not a string"
 - code: unquoted-text
   file: main.ctts
-  line: 38
+  line: 54
   message: "expected a value, found 'word'; quote text, as in \"word\""
 - code: unquoted-text
   file: main.ctts
-  line: 39
+  line: 55
   message: "expected a value, found 'null'; quote text, as in \"null\""
 - code: type-mismatch
   file: main.ctts
-  line: 40
+  line: 56
   message: "'name' takes a string, not a child"
 - code: type-mismatch
   file: main.ctts
-  line: 41
+  line: 57
   message: "'name' takes a string, not a child"

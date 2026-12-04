@@ -1,0 +1,81 @@
+# `move()`
+
+`move()` moves an item of the list or hash rules fill to a position.
+
+## Syntax
+
+```text
+<move> =
+move ── ( ── <id> ── , ──┬── first ────────────────────┬── ) ──▶
+                         ├── last ─────────────────────┤
+                         ├── after ── ( ── <id> ── ) ──┤
+                         ├── before ── ( ── <id> ── ) ─┤
+                         ╰── INDEX ────────────────────╯
+
+<id> =
+──┬── STRING ──────┬──▶
+  ╰── # ── NAME ───╯
+```
+
+```css
+move("en", first)
+move(#name, after(#id))
+```
+
+## Parameters
+
+- `<id>`: the item. A string names an item by its value, a hash's entry by its
+  key, or a node by its ID, exactly; `#` names a node as a selector's `#` does,
+  so `#get-drafts` finds `GetDrafts`. A map rule's list holds source nodes, so
+  its items go by their source's ID.
+- the position: [`insert()`](insert.md)'s, `first`, `last`, `after()` or
+  `before()` another item, named the same way, or a number counting from 1, past
+  the end last. An `after()` or `before()` naming an item the list lacks puts it
+  last.
+
+## Return value
+
+None: it changes the list or hash its attribute holds. The others keep their
+order. A list or hash lacking the item stays as it is.
+
+## Errors
+
+- [fill-outside-map](../errors.md#fill-outside-map), as the rule runs: in a
+  target rule, on items map rules attached.
+- [call-failed](../errors.md#call-failed), as the rules are checked: a count of
+  arguments its syntax doesn't take.
+
+## Description
+
+It runs in its attribute's phase. A source or a map rule takes it.
+
+A target rule's `move()` reorders a list of values it gave its items. On items
+map rules attached, it's a [fill-outside-map](../errors.md#fill-outside-map) as
+the rule runs.
+
+## Examples
+
+```css
+@source {
+  locale { aliases: move("en", first); }           /* "en" first */
+  locale { texts: move("Invoice", first); }        /* the Invoice entry first */
+  class { properties: move(#name, after(#id)); }   /* Name right after Id */
+}
+
+@map {
+  tab { contents: move(#get-drafts, before(#get-shipped)); }   /* drafts before shipped */
+}
+
+@target {
+  page { names: "Name", "Id"; }
+  page { names: move("Id", first); }   /* "Id" first, a list it gave */
+}
+```
+
+---
+
+**Related:**
+
+- [Function](../function.md)
+- [Collection](../collection.md)
+- [`insert()`](insert.md)
