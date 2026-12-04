@@ -11,3 +11,5 @@ expected:
     - id: B
       marked: true
       rank: 2
+      tag:
+        rank: 3

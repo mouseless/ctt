@@ -6,7 +6,9 @@
 
 @source {
   // waits for: ui-data (theme/default.ctts)
-  // property.label > ui-data !infra { order: -10; }
+  // property.label > ui-data !infra {
+  //   order: -10;
+  // }
 }
 
 @target !theme {

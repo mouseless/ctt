@@ -5,17 +5,31 @@
 @require "../abstractions";
 
 @source {
-  // waits for: <, <=, >, >= in an attribute selector
-  // type[is-enum][name$="Status"] enum-value[value>=100][value<200] { severity: { level: "info"; } }
-  // type[is-enum][name$="Status"] enum-value[value>=200][value<300] { severity: { level: "success"; } }
-  // type[is-enum][name$="Status"] enum-value[value>=400][value<500] { severity: { level: "warn"; } }
-  // type[is-enum][name$="Status"] enum-value[value>=500][value<600] { severity: { level: "danger"; } }
+  type[is-enum][name$="Status"] enum-value[value>=100][value<200] {
+    severity: {
+      level: "info";
+    }
+  }
+  type[is-enum][name$="Status"] enum-value[value>=200][value<300] {
+    severity: {
+      level: "success";
+    }
+  }
+  type[is-enum][name$="Status"] enum-value[value>=400][value<500] {
+    severity: {
+      level: "warn";
+    }
+  }
+  type[is-enum][name$="Status"] enum-value[value>=500][value<600] {
+    severity: {
+      level: "danger";
+    }
+  }
 
-  // waits for: :is(), the dump's underlyingType
-  // property:is(
-  //   [property-type[is-enum][name$="Status"]],
-  //   [property-type[underlying-type[is-enum][name$="Status"]]]
-  // ) {
-  //   status: auto;
-  // }
+  property:is(
+    [property-type[is-enum][name$="Status"]],
+    [property-type[underlying-type[is-enum][name$="Status"]]]
+  ) {
+    status: auto;
+  }
 }

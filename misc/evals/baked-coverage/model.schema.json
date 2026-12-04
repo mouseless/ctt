@@ -47,7 +47,7 @@
       }
     },
     "Type": {
-      "$comment": "TypeModel and its build levels. Every type the domain references is here; non-domain ones (string, List<Baked.Playground.Orm.Parent>) stop at the metadata level, so they have no constructors, properties or methods: those arrays have no default, and [methods] is baked's TryGetMembers. Its namespace is its owner, so the namespace field is the owner filter: [namespace#orm].",
+      "$comment": "TypeModel and its build levels. Every type the domain references is here; non-domain ones (string, List<Baked.Playground.Orm.Parent>) stop at the metadata level, so they have no constructors, properties or methods: those arrays have no default, and :not([methods=none]) is baked's TryGetMembers, [methods] failing on an empty list. Its namespace is its owner, so the namespace field is the owner filter: [namespace#orm].",
       "type": "object",
       "required": [
         "name"
@@ -128,6 +128,11 @@
             "$type": "Type"
           },
           "default": []
+        },
+        "underlyingType": {
+          "$comment": "Nullable.GetUnderlyingType: the type a nullable wraps, on a nullable only",
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
         },
         "baseType": {
           "$ref": "#/$defs/$Ref",

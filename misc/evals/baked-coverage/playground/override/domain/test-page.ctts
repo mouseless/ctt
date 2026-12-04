@@ -7,17 +7,36 @@
 
 @target !theme {
   // waits for: TestPage in model.json; its route, as SetTypeRoute gives it:
-  // type#test-page { ui-route: { path: "/test-page"; } }
+  // type#test-page {
+  //   ui-route: {
+  //     path: "/test-page";
+  //   }
+  // }
   // waits for: components.ctts, content
-  // :root::pages(:type#test-page) !override { content: tabbed-page { path: "test-page"; } }
-  // tabbed-page:type#test-page > page-title !override { title: "Test Page"; }
-  // tabbed-page:type#test-page !override { tabs: "default" tab; }   /* one tab, keyed default */
+  // :root::pages(:type#test-page) !override {
+  //   content: tabbed-page {
+  //     path: "test-page";
+  //   }
+  // }
+  // tabbed-page:type#test-page > page-title !override {
+  //   title: "Test Page";
+  // }
+  // /* one tab, keyed default */
+  // tabbed-page:type#test-page !override {
+  //   tabs: "default" tab;
+  // }
   // ::contents > content:method#get-data[type#test-page] !override {
   //   narrow: true;
-  //   &::content { content: text { max-length: 20; } }
+  //   &::content {
+  //     content: text {
+  //       max-length: 20;
+  //     }
+  //   }
   // }
 }
 @map !theme {
   // waits for: TestPage in model.json; its route, as SetTypeRoute gives it:
-  // tabbed-page:type#test-page::tabs > tab !override { contents: select(> method#get-data); }
+  // tabbed-page:type#test-page::tabs > tab !override {
+  //   contents: select(> method#get-data);
+  // }
 }

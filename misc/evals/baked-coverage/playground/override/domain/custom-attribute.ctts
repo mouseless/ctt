@@ -8,6 +8,8 @@
   type#record property#text,
   type#class method#method,
   type#method-samples method#built-in-type-parameters parameter#string !override {
-    custom: { value: "FROM CONVENTION"; }
+    custom: {
+      value: "FROM CONVENTION";
+    }
   }
 }

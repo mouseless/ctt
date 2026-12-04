@@ -101,9 +101,9 @@ rules name from other types.
   (`Locatable.QueryType`, `Query.LocatableType`) is one relation: a `locatable`
   may stand alone, a `query` never. An attribute is named apart where baked's
   name would be the ID or a parent's attribute: `ApiAction`'s Name and Method
-  are `action-name` and `http-method`, `ApiParameter`'s Name `parameter-name`.
-  Rules turn the dump's `customAttributes`, what the source declares, into
-  marks.
+  are `action-name` and `http-method`, `ApiParameter`'s Name `parameter-name`,
+  and `NamespaceAttribute` is `module`. Rules turn the dump's
+  `customAttributes`, what the source declares, into marks.
 - **Assignability.** `IsAssignableTo` is an attribute selector on the dump's
   lists, `[base-types#task]` or `[interfaces#i-enumerable]`, and an attribute's
   arguments are its child node's attributes, so selectors need nothing more.

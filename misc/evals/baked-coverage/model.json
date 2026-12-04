@@ -20,7 +20,11 @@
           "name": "DateTime",
           "isPublic": true,
           "isValueType": true,
-          "isSealed": true
+          "isSealed": true,
+          "interfaces": [
+            "System/IParsable<System.DateTime>",
+            "System/IParsable<TSelf>"
+          ]
         },
         {
           "name": "Guid?",
@@ -55,6 +59,28 @@
           "isPublic": true,
           "isValueType": true,
           "isGenericType": true
+        },
+        {
+          "name": "IParsable<int>",
+          "isPublic": true,
+          "isInterface": true,
+          "isAbstract": true,
+          "isGenericType": true,
+          "genericTypeDefinition": "System/IParsable<TSelf>",
+          "genericTypeArguments": [
+            "int"
+          ]
+        },
+        {
+          "name": "IParsable<System.DateTime>",
+          "isPublic": true,
+          "isInterface": true,
+          "isAbstract": true,
+          "isGenericType": true,
+          "genericTypeDefinition": "System/IParsable<TSelf>",
+          "genericTypeArguments": [
+            "System/DateTime"
+          ]
         }
       ],
       "namespaces": [
@@ -86,6 +112,8 @@
                     "object"
                   ],
                   "interfaces": [
+                    "System/Collections/Generic/IEnumerable<Baked.Playground.Orm.Parent>",
+                    "System/Collections/Generic/IEnumerable<T>",
                     "System/Collections/IEnumerable"
                   ]
                 },
@@ -107,6 +135,75 @@
                   "isPublic": true,
                   "isClass": true,
                   "isGenericType": true
+                },
+                {
+                  "name": "List<string>",
+                  "isPublic": true,
+                  "isClass": true,
+                  "isGenericType": true,
+                  "genericTypeDefinition": "System/Collections/Generic/List<T>",
+                  "genericTypeArguments": [
+                    "string"
+                  ],
+                  "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
+                  "interfaces": [
+                    "System/Collections/Generic/IEnumerable<string>",
+                    "System/Collections/Generic/IEnumerable<T>",
+                    "System/Collections/IEnumerable"
+                  ]
+                },
+                {
+                  "name": "IEnumerable<T>",
+                  "isPublic": true,
+                  "isInterface": true,
+                  "isAbstract": true,
+                  "isGenericType": true,
+                  "isGenericTypeDefinition": true
+                },
+                {
+                  "name": "IEnumerable<Baked.Playground.Orm.Parent>",
+                  "isPublic": true,
+                  "isInterface": true,
+                  "isAbstract": true,
+                  "isGenericType": true,
+                  "genericTypeDefinition": "System/Collections/Generic/IEnumerable<T>",
+                  "genericTypeArguments": [
+                    "Baked/Playground/Orm/Parent"
+                  ],
+                  "interfaces": [
+                    "System/Collections/IEnumerable"
+                  ]
+                },
+                {
+                  "name": "IEnumerable<string>",
+                  "isPublic": true,
+                  "isInterface": true,
+                  "isAbstract": true,
+                  "isGenericType": true,
+                  "genericTypeDefinition": "System/Collections/Generic/IEnumerable<T>",
+                  "genericTypeArguments": [
+                    "string"
+                  ],
+                  "interfaces": [
+                    "System/Collections/IEnumerable"
+                  ]
+                },
+                {
+                  "name": "IEnumerable<System.DateTime>",
+                  "isPublic": true,
+                  "isInterface": true,
+                  "isAbstract": true,
+                  "isGenericType": true,
+                  "genericTypeDefinition": "System/Collections/Generic/IEnumerable<T>",
+                  "genericTypeArguments": [
+                    "System/DateTime"
+                  ],
+                  "interfaces": [
+                    "System/Collections/IEnumerable"
+                  ]
                 }
               ]
             }
@@ -168,6 +265,28 @@
               ]
             },
             {
+              "name": "IEntityContext<Baked.Playground.Orm.Entity>",
+              "isPublic": true,
+              "isInterface": true,
+              "isAbstract": true,
+              "isGenericType": true,
+              "genericTypeDefinition": "Baked/Orm/IEntityContext<TEntity>",
+              "genericTypeArguments": [
+                "Baked/Playground/Orm/Entity"
+              ]
+            },
+            {
+              "name": "IEntityContext<Baked.Playground.Orm.Child>",
+              "isPublic": true,
+              "isInterface": true,
+              "isAbstract": true,
+              "isGenericType": true,
+              "genericTypeDefinition": "Baked/Orm/IEntityContext<TEntity>",
+              "genericTypeArguments": [
+                "Baked/Playground/Orm/Child"
+              ]
+            },
+            {
               "name": "IEntityContext<TEntity>",
               "isPublic": true,
               "isInterface": true,
@@ -221,6 +340,30 @@
                       "returnType": "void",
                       "declaringType": "Baked/Playground/Business/Class",
                       "parameters": []
+                    },
+                    {
+                      "name": "AbstractMethod",
+                      "isPublic": true,
+                      "isVirtual": true,
+                      "returnType": "void",
+                      "declaringType": "Baked/Playground/Business/Class",
+                      "baseDefinition": {
+                        "declaringType": "Baked/Playground/Business/Abstract",
+                        "isPublic": true,
+                        "isVirtual": true
+                      }
+                    },
+                    {
+                      "name": "GetHashCode",
+                      "isPublic": true,
+                      "isVirtual": true,
+                      "returnType": "int",
+                      "declaringType": "Baked/Playground/Business/Class",
+                      "baseDefinition": {
+                        "declaringType": "object",
+                        "isPublic": true,
+                        "isVirtual": true
+                      }
                     }
                   ]
                 },
@@ -275,6 +418,26 @@
                           "parameterType": "System/DateTime"
                         }
                       ]
+                    },
+                    {
+                      "name": "BuiltInTypeListParameters",
+                      "isPublic": true,
+                      "returnType": "void",
+                      "declaringType": "Baked/Playground/Business/MethodSamples",
+                      "parameters": [
+                        {
+                          "name": "strings",
+                          "parameterType": "System/Collections/Generic/List<string>"
+                        },
+                        {
+                          "name": "ints",
+                          "parameterType": "int[]"
+                        },
+                        {
+                          "name": "dateTimes",
+                          "parameterType": "System/Collections/Generic/IEnumerable<System.DateTime>"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -282,7 +445,23 @@
                   "name": "Abstract",
                   "isPublic": true,
                   "isClass": true,
-                  "isAbstract": true
+                  "isAbstract": true,
+                  "methods": [
+                    {
+                      "name": "VirtualMethod",
+                      "isPublic": true,
+                      "isVirtual": true,
+                      "returnType": "void",
+                      "declaringType": "Baked/Playground/Business/Abstract"
+                    },
+                    {
+                      "name": "AbstractMethod",
+                      "isPublic": true,
+                      "isVirtual": true,
+                      "returnType": "void",
+                      "declaringType": "Baked/Playground/Business/Abstract"
+                    }
+                  ]
                 },
                 {
                   "name": "IInterface",
@@ -407,6 +586,12 @@
                   ],
                   "properties": [
                     {
+                      "name": "Id",
+                      "propertyType": "Baked/Business/Id",
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
                       "name": "Name",
                       "propertyType": "string",
                       "isPublic": true,
@@ -419,7 +604,7 @@
                     },
                     {
                       "name": "Status",
-                      "propertyType": "Baked/Playground/Orm/EntityStatus?",
+                      "propertyType": "Baked/Playground/Orm/ActiveStatus?",
                       "isPublic": true,
                       "isAutoProperty": true
                     },
@@ -638,7 +823,8 @@
                   "genericTypeDefinition": "System/Nullable<T>",
                   "genericTypeArguments": [
                     "Baked/Playground/Orm/EntityStatus"
-                  ]
+                  ],
+                  "underlyingType": "Baked/Playground/Orm/EntityStatus"
                 },
                 {
                   "name": "Entity",
@@ -647,6 +833,18 @@
                   "baseType": "object",
                   "baseTypes": [
                     "object"
+                  ],
+                  "constructors": [
+                    {
+                      "name": ".ctor",
+                      "isPublic": true,
+                      "parameters": [
+                        {
+                          "name": "_context",
+                          "parameterType": "Baked/Orm/IEntityContext<Baked.Playground.Orm.Entity>"
+                        }
+                      ]
+                    }
                   ],
                   "properties": [
                     {
@@ -681,6 +879,12 @@
                       "name": "FlagsEnum",
                       "propertyType": "Baked/Playground/Orm/FlagsEnumeration?",
                       "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "Status",
+                      "propertyType": "Baked/Playground/Orm/EntityStatus",
                       "isPublic": true,
                       "isAutoProperty": true
                     },
@@ -738,8 +942,54 @@
                   "baseTypes": [
                     "object"
                   ],
+                  "constructors": [
+                    {
+                      "name": ".ctor",
+                      "isPublic": true,
+                      "parameters": [
+                        {
+                          "name": "_context",
+                          "parameterType": "Baked/Orm/IEntityContext<Baked.Playground.Orm.Child>"
+                        }
+                      ]
+                    }
+                  ],
                   "customAttributes": [
                     "Baked/Authorization/AllowAnonymous"
+                  ],
+                  "properties": [
+                    {
+                      "name": "Id",
+                      "propertyType": "Baked/Business/Id",
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "Name",
+                      "propertyType": "string",
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "Parent",
+                      "propertyType": "Baked/Playground/Orm/Parent",
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "InternalParent",
+                      "propertyType": "Baked/Playground/Orm/Parent",
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "ParentWrapper",
+                      "propertyType": "Baked/Playground/Orm/ParentWrapper",
+                      "isPublic": true
+                    },
+                    {
+                      "name": "Title",
+                      "propertyType": "string"
+                    }
                   ],
                   "methods": [
                     {
@@ -774,10 +1024,32 @@
                   ]
                 },
                 {
+                  "name": "ActiveStatus",
+                  "isPublic": true,
+                  "isValueType": true,
+                  "isEnum": true,
+                  "isSealed": true,
+                  "enumValues": [
+                    {
+                      "name": "Passive",
+                      "value": 0
+                    },
+                    {
+                      "name": "Active",
+                      "value": 200
+                    }
+                  ]
+                },
+                {
                   "name": "ActiveStatus?",
                   "isPublic": true,
                   "isValueType": true,
-                  "isGenericType": true
+                  "isGenericType": true,
+                  "genericTypeDefinition": "System/Nullable<T>",
+                  "genericTypeArguments": [
+                    "Baked/Playground/Orm/ActiveStatus"
+                  ],
+                  "underlyingType": "Baked/Playground/Orm/ActiveStatus"
                 },
                 {
                   "name": "Enumeration?",
@@ -1011,7 +1283,11 @@
     {
       "name": "int",
       "isPublic": true,
-      "isValueType": true
+      "isValueType": true,
+      "interfaces": [
+        "System/IParsable<int>",
+        "System/IParsable<TSelf>"
+      ]
     },
     {
       "name": "int?",
@@ -1021,12 +1297,20 @@
       "genericTypeDefinition": "System/Nullable<T>",
       "genericTypeArguments": [
         "int"
-      ]
+      ],
+      "underlyingType": "int"
     },
     {
       "name": "void",
       "isPublic": true,
       "isValueType": true
+    },
+    {
+      "name": "int[]",
+      "isPublic": true,
+      "isClass": true,
+      "isArray": true,
+      "elementType": "int"
     }
   ]
 }

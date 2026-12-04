@@ -7,10 +7,9 @@
 @require "../layers";
 
 @source {
-  // waits for: :not()
-  // type.allow-anonymous method:not(.require-user) !infra {
-  //   allow-anonymous: auto;
-  // }
+  type.allow-anonymous method:not(.require-user) !infra {
+    allow-anonymous: auto;
+  }
 
   // waits for: :not(), JSON values
   // /* a node reads as its JSON, so the method gets a copy of its type's */

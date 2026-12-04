@@ -23,15 +23,31 @@
   // remote:method[type#report-page-sample] !override {
   //   headers: { "Authorization": "token-admin-ui" };
   // }
-  // input:is(type#report-page-sample method#with parameter):not([is-nullable])::content !override { content: select; }
-  // input:is(type#report-page-sample method#get-first parameter#count)::content !override { content: select; }
-  // tabbed-page:type#report-page-sample::tabs > tab#single-value !override { icon: icon { icon-class: "pi-box"; } }
-  // tabbed-page:type#report-page-sample::tabs > tab#data-table !override { icon: icon { icon-class: "pi-table"; } }
-  // tabbed-page:type#report-page-sample::inputs > input:parameter#required !override { default: none; }
+  // input:is(type#report-page-sample method#with parameter):not([is-nullable])::content !override {
+  //   content: select;
+  // }
+  // input:is(type#report-page-sample method#get-first parameter#count)::content !override {
+  //   content: select;
+  // }
+  // tabbed-page:type#report-page-sample::tabs > tab#single-value !override {
+  //   icon: icon {
+  //     icon-class: "pi-box";
+  //   }
+  // }
+  // tabbed-page:type#report-page-sample::tabs > tab#data-table !override {
+  //   icon: icon {
+  //     icon-class: "pi-table";
+  //   }
+  // }
+  // tabbed-page:type#report-page-sample::inputs > input:parameter#required !override {
+  //   default: none;
+  // }
   // tabbed-page:type#report-page-sample::tabs(:first-child) > tab::contents(:nth-child(2)) > content,
   // tabbed-page:type#report-page-sample::tabs(:first-child) > tab::contents(:nth-child(3)) > content !override {
   //   narrow: true;
-  //   > data-panel { collapsed: true; }
+  //   > data-panel {
+  //     collapsed: true;
+  //   }
   // }
   // tabbed-page:type#report-page-sample::tabs(:nth-child(2)) > tab::contents(:nth-child(2)) > content > data-panel !override {
   //   collapsed: true;

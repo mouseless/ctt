@@ -7,8 +7,8 @@
   type {
     /* reflection baked's own .NET schema will bring (domain-assemblies.ctts) */
     task: mark?;
-    // waits for: a name; NamespaceAttribute's `namespace` is the type's parent
-    // namespace: mark(string)?;
+    /* NamespaceAttribute, named apart: `namespace` is the type's parent */
+    module: module?;
     service: mark?;
     scoped: mark?;
     transient: mark?;
@@ -80,6 +80,8 @@
     id: string;
     key: string;
   }
+
+  module { value: string?; }
 
   severity { level: string; }
 

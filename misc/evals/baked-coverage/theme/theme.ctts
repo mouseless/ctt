@@ -15,6 +15,10 @@
   // waits for: components.ctts, content
   // data-table--column:property::content,
   // fieldset--field:property::content,
-  // dialog:property::content { content: first(select(::property-type -> *)); }
-  // input:parameter::content { content: first(select(::parameter-type -> *)); }
+  // dialog:property::content {
+  //   content: first(select(::property-type -> *));
+  // }
+  // input:parameter::content {
+  //   content: first(select(::parameter-type -> *));
+  // }
 }

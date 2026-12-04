@@ -9,10 +9,18 @@
 @target !theme {
   // waits for: components.ctts, content, positions, :not(), :has()
   // :target-is()
-  // input::content(:type[is-enum]:not(:has(::enum-values(:nth-child(4))))) { content: select-button; }
-  // input::content(:type[is-enum]:has(::enum-values(:nth-child(4)))) { content: select; }
-  // input::content(:type[is-enum].flags:not(:has(::enum-values(:nth-child(4))))) !+1 { content: multi-select-button; }
-  // input::content(:type[is-enum].flags:has(::enum-values(:nth-child(4)))) !+1 { content: multi-select; }
+  // input::content(:type[is-enum]:not(:has(::enum-values(:nth-child(4))))) {
+  //   content: select-button;
+  // }
+  // input::content(:type[is-enum]:has(::enum-values(:nth-child(4)))) {
+  //   content: select;
+  // }
+  // input::content(:type[is-enum].flags:not(:has(::enum-values(:nth-child(4))))) !+1 {
+  //   content: multi-select-button;
+  // }
+  // input::content(:type[is-enum].flags:has(::enum-values(:nth-child(4)))) !+1 {
+  //   content: multi-select;
+  // }
   //
   // input > :target-is(select, select-button, multi-select, multi-select-button):type[is-enum] {
   //   option-label: "label";

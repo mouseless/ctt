@@ -11,7 +11,9 @@
   // /* a service class with a public instance method is a controller, in a
   //    group of its own name (the KDL's file) */
   // type.service[is-class]:not([is-abstract], [is-generic-type]):has(> method[is-public]:not([is-static], [is-special-name])) !infra +10 {
-  //   api-controller: { group-name: attr(name of attr(type)); }
+  //   api-controller: {
+  //     group-name: attr(name of attr(type));
+  //   }
   // }
 
   // waits for: :not(), :has()
@@ -30,18 +32,26 @@
 
   // waits for: a parameter of a bindable type (use-built-in-types.ctts)
   // method > parameter[parameter-type.bindable] !max {
-  //   api-parameter: { parameter-name: attr(name of attr(parameter)); }
+  //   api-parameter: {
+  //     parameter-name: attr(name of attr(parameter));
+  //   }
   // }
 
   // waits for: an api-action (the action rule above)
   // /* AutoHttpMethodConvention */
-  // api-action[action-name^="Get"] !infra { http-method: "GET"; }
+  // api-action[action-name^="Get"] !infra {
+  //   http-method: "GET";
+  // }
   // api-action[action-name^="Update"],
   // api-action[action-name^="Change"],
-  // api-action[action-name^="Set"] !infra { http-method: "PATCH"; }
+  // api-action[action-name^="Set"] !infra {
+  //   http-method: "PATCH";
+  // }
   // api-action[action-name^="Delete"],
   // api-action[action-name^="Remove"],
-  // api-action[action-name^="Clear"] !infra { http-method: "DELETE"; }
+  // api-action[action-name^="Clear"] !infra {
+  //   http-method: "DELETE";
+  // }
 
   // waits for: :is(); written later, it wins over PATCH at the same order
   // api-action:is([action-name="Update"], [action-name="Change"], [action-name="Set"]) !infra {
@@ -69,31 +79,45 @@
   //    kebab-cased, each route parameter put in at its position, in position
   //    order, and the base route before them, joined; positions 1 to 5, two
   //    levels of sub-resources, and an app needing more adds its own */
-  // api-action !api-route max-6 { route-parts: kebab(attr(route-parts)); }
+  // api-action !api-route max-6 {
+  //   route-parts: kebab(attr(route-parts));
+  // }
   // method:has(> parameter.api-parameter([from="route"][route-position=1])) !api-route max-5 {
   //   --rp1: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=1]))), "}");
   //
-  //   > api-action { route-parts: insert(attr(route-parts), 2, var(--rp1)); }
+  //   > api-action {
+  //     route-parts: insert(attr(route-parts), 2, var(--rp1));
+  //   }
   // }
   // method:has(> parameter.api-parameter([from="route"][route-position=2])) !api-route max-4 {
   //   --rp2: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=2]))), "}");
   //
-  //   > api-action { route-parts: insert(attr(route-parts), 3, var(--rp2)); }
+  //   > api-action {
+  //     route-parts: insert(attr(route-parts), 3, var(--rp2));
+  //   }
   // }
   // method:has(> parameter.api-parameter([from="route"][route-position=3])) !api-route max-3 {
   //   --rp3: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=3]))), "}");
   //
-  //   > api-action { route-parts: insert(attr(route-parts), 4, var(--rp3)); }
+  //   > api-action {
+  //     route-parts: insert(attr(route-parts), 4, var(--rp3));
+  //   }
   // }
   // method:has(> parameter.api-parameter([from="route"][route-position=4])) !api-route max-2 {
   //   --rp4: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=4]))), "}");
   //
-  //   > api-action { route-parts: insert(attr(route-parts), 5, var(--rp4)); }
+  //   > api-action {
+  //     route-parts: insert(attr(route-parts), 5, var(--rp4));
+  //   }
   // }
   // method:has(> parameter.api-parameter([from="route"][route-position=5])) !api-route max-1 {
   //   --rp5: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=5]))), "}");
   //
-  //   > api-action { route-parts: insert(attr(route-parts), 6, var(--rp5)); }
+  //   > api-action {
+  //     route-parts: insert(attr(route-parts), 6, var(--rp5));
+  //   }
   // }
-  // api-action !api-route max { route: join(concat(kebab(attr(base-route)), attr(route-parts)), "/"); }
+  // api-action !api-route max {
+  //   route: join(concat(kebab(attr(base-route)), attr(route-parts)), "/");
+  // }
 }

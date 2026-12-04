@@ -8,45 +8,60 @@
 @source {
   /* reflection baked's own .NET schema will bring, as marks so rules needn't
      repeat it: a type IsAssignableTo<Task>(), and a method returning one */
-  type#task, type[base-types#task] !infra min { task: auto; }
-  method[return-type.task] !infra min { async: auto; }
+  type#task, type[base-types#task] !infra min {
+    task: auto;
+  }
+  method[return-type.task] !infra min {
+    async: auto;
+  }
 
   /* an attribute the source declares is the dump's customAttributes, and a
      rule marks it, as [AllowAnonymous] on Child; a convention reading only
      declared ones reads the list */
-  type[custom-attributes#allow-anonymous] !global min { allow-anonymous: auto; }
+  type[custom-attributes#allow-anonymous] !global min {
+    allow-anonymous: auto;
+  }
 
-  // waits for: a name for NamespaceAttribute (abstractions.ctts),
-  // the text functions
-  // /* the namespace below the base namespace, the app's --base-namespace
-  //    (main.ctts); outside it, the whole namespace. A type right in the base
-  //    keeps its namespace, where baked writes "". A ref ID is never read, so
-  //    the namespace comes out of the type's full name */
-  // type !infra {
-  //   namespace: {
-  //     value: replace(replace(attr(full-name of attr(type)), concat(".", attr(name of attr(type))), ""), concat(var(--base-namespace), "."), "");
-  //   }
-  // }
+  /* each namespace's full name, from the namespaces holding it: a ref ID is
+     never read, and a generic type's full name isn't its namespace's */
+  :root > namespace {
+    --namespace: attr(name);
+  }
+  namespace namespace {
+    --namespace: concat(var(--namespace), ".", attr(name));
+  }
 
-  // waits for: :not(), :has()
-  // /* public reference types of the domain are services, records excluded */
-  // type[is-public][methods]:not(
-  //   [is-value-type],
-  //   [is-generic-type-parameter],
-  //   [is-generic-method-parameter],
-  //   [is-generic-type-definition],
-  //   [interfaces#i-enumerable],
-  //   :has(> method[name="<Clone>$"])
-  // ) !infra {
-  //   service: auto;
-  // }
+  /* the namespace below the base namespace, the app's --base-namespace
+     (main.ctts); outside it, the whole namespace. A type right in the base
+     keeps its namespace, where baked writes "", and one at the root has none,
+     where baked writes System */
+  type !infra {
+    module: {
+      value: replace(var(--namespace), concat(var(--base-namespace), "."), "");
+    }
+  }
 
-  // waits for: :not()
-  // /* methods declared, or first declared, outside a service */
-  // method[declaring-type]:not([declaring-type.service]) !infra {
-  //   external: auto;
-  // }
-  // method[base-definition[declaring-type]]:not([base-definition[declaring-type.service]]) !infra {
-  //   external: auto;
-  // }
+  /* public reference types of the domain are services, records excluded; a
+     type has members when it has methods, an empty list too */
+  type[is-public]:not(
+    [methods=none],
+    [is-value-type],
+    [is-generic-type-parameter],
+    [is-generic-method-parameter],
+    [is-generic-type-definition],
+    [interfaces#i-enumerable],
+    :has(> method[name="<Clone>$"])
+  ) !infra {
+    service: auto;
+  }
+
+  /* methods declared, or first declared, outside a service */
+  method[declaring-type]:not([declaring-type.service]) !infra {
+    external: auto;
+  }
+  method[base-definition[declaring-type]]:not(
+    [base-definition[declaring-type.service]]
+  ) !infra {
+    external: auto;
+  }
 }

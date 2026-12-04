@@ -53,7 +53,9 @@
   // /* UseRootPathAsGroupNameForSingleMethodNonLocatablesConvention */
   // type.command:not(.locatable) !infra {
   //   --root-path: pascal(first(attr(route-parts of first(select(> method > api-action)))));
-  //   > api-controller { group-name: var(--root-path); }
+  //   > api-controller {
+  //     group-name: var(--root-path);
+  //   }
   // }
 
   // waits for: API parameter facts (the invoked parameters are the REST

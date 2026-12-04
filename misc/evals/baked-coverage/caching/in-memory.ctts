@@ -8,5 +8,7 @@
 
 @target !theme {
   // waits for: components.ctts
-  // remote:method.client-cache([type="application"]) { client-cache: "application"; }
+  // remote:method.client-cache([type="application"]) {
+  //   client-cache: "application";
+  // }
 }

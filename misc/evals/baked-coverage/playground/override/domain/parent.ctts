@@ -6,8 +6,12 @@
 @require "../../../components";
 
 @source {
-  type#parent property#surname !override { label: auto; }
-  type#parent method#remove-child !theme override { ui-action: none; }
+  type#parent property#surname !override {
+    label: auto;
+  }
+  type#parent method#remove-child !theme override {
+    ui-action: none;
+  }
 }
 
 // waits for: API values that aren't members (the API target): a Locate action, and the
@@ -15,12 +19,18 @@
 
 @map !theme {
   // waits for: components.ctts
-  // page-title:type#parent !override { actions: remove(select(> method#add-child)); }
-  // simple-page:type#parent !override { contents: select(> method#add-child); }
+  // page-title:type#parent !override {
+  //   actions: remove(select(> method#add-child));
+  // }
+  // simple-page:type#parent !override {
+  //   contents: select(> method#add-child);
+  // }
 }
 @target !theme {
   // waits for: components.ctts
-  // ::contents > content:method#add-child[type#parent] !override { side: true; }
+  // ::contents > content:method#add-child[type#parent] !override {
+  //   side: true;
+  // }
 }
 
 @target !override {

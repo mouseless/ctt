@@ -6,8 +6,12 @@
 @require "../layers";
 
 @source {
-  // waits for: :not()
-  // type[is-value-type][interfaces#`IParsable<TSelf>`]:not([is-enum], namespace#system type) !infra {
-  //   primitive: auto;
-  // }
+  /* a type at the root is a C# keyword's, int or bool, all in System */
+  type[is-value-type][interfaces#`IParsable<TSelf>`]:not(
+    [is-enum],
+    namespace#system type,
+    :root > type
+  ) !infra {
+    primitive: auto;
+  }
 }

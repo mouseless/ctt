@@ -5,7 +5,9 @@
 @source {
   // waits for: an api-action and an api-parameter (binding/rest.ctts), and
   // OverrideSamples in model.json
-  // type#override-samples method#update-route > api-action { http-method: "POST"; }
+  // type#override-samples method#update-route > api-action {
+  //   http-method: "POST";
+  // }
   //
   // type#override-samples method#parameter parameter#parameter > api-parameter {
   //   parameter-name: "id";
@@ -13,7 +15,9 @@
   //   route-position: 2;
   // }
   //
-  // type#override-samples method#request-class > api-action { use-request-class-for-body: false; }
+  // type#override-samples method#request-class > api-action {
+  //   use-request-class-for-body: false;
+  // }
 
   // waits for: an api-action (binding/rest.ctts), and OverrideSamples in
   // model.json

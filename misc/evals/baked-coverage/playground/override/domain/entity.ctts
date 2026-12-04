@@ -5,7 +5,9 @@
 @require "../../../components";
 
 @source {
-  type#entity property#unique !override { label: auto; }
+  type#entity property#unique !override {
+    label: auto;
+  }
 
   type#entity property#dynamic,
   type#entity property#guid,

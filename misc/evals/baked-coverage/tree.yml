@@ -2,12 +2,20 @@ expected:
   source:
     types:
     - name: object
+      module:
+        value: null
       bindable: true
     - name: string
+      bindable: true
     - name: bool
     - name: int
+      primitive: null
+      bindable: true
     - name: "int?"
+      bindable: true
     - name: void
+    - name: "int[]"
+      bindable: true
     namespaces:
     - name: System
       namespaces:
@@ -16,7 +24,19 @@ expected:
         - name: Generic
           types:
           - name: "List<Baked.Playground.Orm.Parent>"
+            bindable: true
           - name: "List<T>"
+            module:
+              value: System.Collections.Generic
+            service: null
+          - name: "List<string>"
+            bindable: true
+          - name: "IEnumerable<T>"
+            bindable: null
+          - name: "IEnumerable<string>"
+            bindable: true
+          - name: "IEnumerable<System.DateTime>"
+            bindable: true
         types:
         - name: IEnumerable
       - name: Threading
@@ -29,6 +49,8 @@ expected:
             task: true
       types:
       - name: "Nullable<T>"
+      - name: DateTime
+        bindable: true
     - name: Baked
       namespaces:
       - name: Orm
@@ -41,22 +63,53 @@ expected:
         - name: Business
           types:
           - name: Class
+            module:
+              value: Business
+            service: true
             custom:
               value: FROM CONVENTION
             methods:
             - name: Method
+              external: null
               custom:
                 value: FROM CONVENTION
+            - name: AbstractMethod
+              external: null
+            - name: GetHashCode
+              external: true
+          - name: MethodSamples
+            methods:
+            - name: BuiltInTypeParameters
+              parameters:
+              - name: string
+                notNull: true
+                required: true
+            - name: BuiltInTypeListParameters
+              parameters:
+              - name: strings
+                notNull: true
+                required: true
+              - name: ints
+                notNull: true
+                required: true
+              - name: dateTimes
+                notNull: true
+                required: true
+          - name: Abstract
+            service: true
         - name: CodingStyle
           namespaces:
           - name: LocateViaId
             types:
             - name: ILocatable
+              module:
+                value: CodingStyle.LocateViaId
               locatable:
                 isAsync: false
         - name: Communication
           types:
           - name: IGitHubClient
+            service: true
             client: true
             methods:
             - name: GetPullRequests
@@ -64,14 +117,26 @@ expected:
         - name: Lifetime
           types:
           - name: ScopedContext
+            service: true
+            scoped: true
             constructors:
             - name: .ctor
             methods:
             - name: ToString
+              external: true
           - name: AbstractContext
+            service: true
+            scoped: null
         - name: Orm
           types:
           - name: Parent
+            module:
+              value: Orm
+            service: true
+            entity: true
+            bindable: true
+            locatable:
+              isAsync: false
             uiRoute:
               path: "/parents/[id]"
             constructors:
@@ -79,20 +144,37 @@ expected:
               parameters:
               - name: _context
             properties:
+            - name: Id
+              idProperty:
+                routeName: id
+              column: true
             - name: Name
+              idProperty: null
+              status: null
+              column: true
+              foreignKey: null
             - name: Surname
               label: true
+              column: null
             - name: Status
+              status: true
+              column: true
             - name: Description
               uiDescription: true
             methods:
             - name: With
+              external: null
               parameters:
               - name: name
+                notNull: true
+                required: true
                 inputGroupName: name
             - name: Update
+              allowAnonymous: null
               parameters:
               - name: name
+                notNull: null
+                required: null
                 inputGroupName: name
               - name: surname
                 inputGroupName: surname
@@ -110,7 +192,10 @@ expected:
                 inputGroupName: child
             - name: Delete
             - name: ToString
+              external: true
           - name: Parents
+            service: true
+            entity: null
             constructors:
             - name: .ctor
               parameters:
@@ -119,6 +204,8 @@ expected:
             - name: By
               parameters:
               - name: name
+                notNull: true
+                required: null
                 inputGroupName: name
               - name: asc
                 inputGroupName: asc
@@ -129,32 +216,71 @@ expected:
               - name: skip
                 inputGroupName: skip
           - name: ParentDto
+            service: null
+            bindable: true
             methods:
             - name: "<Clone>$"
+              external: true
           - name: EntityStatus
+            bindable: true
             enumValues:
             - name: Default
+              severity: null
             - name: Info
+              severity:
+                level: info
             - name: Success
+              severity:
+                level: success
             - name: Warning
+              severity:
+                level: warn
             - name: Error
+              severity:
+                level: danger
           - name: "EntityStatus?"
+            bindable: true
           - name: Entity
+            service: true
+            entity: true
+            bindable: true
+            locatable:
+              isAsync: false
             uiRoute:
               path: "/entities/[id]"
             properties:
             - name: Unique
               label: true
             - name: Dynamic
+            - name: Status
+              status: true
+              column: true
             methods:
             - name: UpdateString
               parameters:
               - name: string
                 inputGroupName: string
           - name: Child
+            service: true
+            entity: true
+            bindable: true
+            locatable:
+              isAsync: false
             allowAnonymous: true
+            properties:
+            - name: Parent
+              column: true
+              foreignKey: true
+            - name: InternalParent
+              column: true
+              foreignKey: true
+            - name: ParentWrapper
+              column: null
+            - name: Title
+              column: null
             methods:
             - name: Update
+              allowAnonymous: true
               parameters:
               - name: name
                 inputGroupName: name
@@ -162,18 +288,32 @@ expected:
                 inputGroupName: parent
               - name: parentWrapper
                 inputGroupName: parentWrapper
+          - name: ActiveStatus
+            bindable: true
+            enumValues:
+            - name: Passive
+              severity: null
+            - name: Active
+              severity:
+                level: success
+          - name: "ActiveStatus?"
+            bindable: true
         - name: Theme
           types:
           - name: FormSample
+            service: true
             allowAnonymous: true
             methods:
             - name: NewParent
+              allowAnonymous: true
               uiRoute:
                 path: "/form-sample/parents/new"
               parameters:
               - name: surname
+                required: true
                 inputGroupName: surname
               - name: name
+                required: null
                 inputGroupName: name
               - name: role
                 inputGroupName: role
@@ -183,8 +323,9 @@ expected:
                 inputGroupName: description
                 uiDescription: true
             - name: GetParents
+              allowAnonymous: true
               queryMethod:
-                allParametersAreOptional: false
+                allParametersAreOptional: true
               parameters:
               - name: name
                 inputGroupName: name
@@ -202,3 +343,7 @@ expected:
       - name: Business
         types:
         - name: Id
+          module:
+            value: Baked.Business
+          primitive: null
+          bindable: true

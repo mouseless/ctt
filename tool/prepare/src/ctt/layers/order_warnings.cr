@@ -169,7 +169,7 @@ module Ctt::Layers
           editors = @editing[read.id]? || next
           editor = editors.find do |edit|
             edit.rule != declaration.rule && unseen?(declaration, edit) &&
-              overlap?(read.types, OrderWarnings.subject_types(edit.rule))
+              overlap?(read.types, written_types(edit.rule))
           end
           next unless editor && warned.add?({read.position, read.id})
 
@@ -178,6 +178,17 @@ module Ctt::Layers
       end
 
       in_written_order(warnings)
+    end
+
+    private def written_types(rule : Syntax::Rule) : Array(Int32)?
+      named = OrderWarnings.subject_types(rule)
+      return named if named || !rule.block
+
+      selectors = @selectors || return nil
+      held = rule.selectors.map { |selector| selectors.named_type_of(selector) }
+      return nil if held.any?(&.nil?)
+
+      held.compact.map(&.keyword.naming.id).uniq
     end
 
     private def reads(declaration : Declarations::Declaration) : Array(Read)

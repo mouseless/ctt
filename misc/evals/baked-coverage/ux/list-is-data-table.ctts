@@ -14,7 +14,9 @@
   // panel:method[return-type[interfaces#i-enumerable]]::content {
   //   content: data-table;
   // }
-  // data-table:method { actions: auto; }
+  // data-table:method {
+  //   actions: auto;
+  // }
 }
 @map !theme {
   // waits for: families, content, rel(), :not(), the list

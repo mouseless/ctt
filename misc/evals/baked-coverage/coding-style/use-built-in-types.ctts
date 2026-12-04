@@ -6,18 +6,24 @@
 @require "../layers";
 
 @source {
-  // waits for: :is()
-  // type:is([is-enum], #uri, #string, [interfaces#`IParsable<TSelf>`]) !infra min {
-  //   bindable: auto;
-  // }
+  /* enums, Uri, string and IParsable<> types bind from a route or a query */
+  type:is([is-enum], #uri, #string, [interfaces#`IParsable<TSelf>`]) !infra min {
+    bindable: auto;
+  }
 
-  // waits for: a bindable argument (the rule above); the first generic
-  // argument, as any argument
-  // type[is-generic-type][interfaces#`IEnumerable<T>`][generic-type-arguments.bindable] !infra +20 {
-  //   bindable: auto;
-  // }
+  /* an IEnumerable<> of a bindable type, the first generic argument read as
+     any argument; IsAssignableTo holds for IEnumerable<T> itself too, by its
+     generic definition */
+  type[is-generic-type]:is(
+    [generic-type-definition#`IEnumerable<T>`],
+    [interfaces#`IEnumerable<T>`]
+  )[generic-type-arguments.bindable] !infra +20 {
+    bindable: auto;
+  }
 
-  // waits for: an array of a bindable type in model.json; the playground's are
-  // of string and int, bindable once the :is() rule above runs
-  // type[is-array][element-type.bindable] !infra +20 { bindable: auto; }
+  /* an array of a bindable type; both are at +20 in baked, this one added
+     second, so it runs after the rule above */
+  type[is-array][element-type.bindable] !infra +21 {
+    bindable: auto;
+  }
 }

@@ -26,13 +26,20 @@
 
 @target !theme {
   // waits for: components.ctts, content, :target-is(), !default
-  // :root::pages(:type) { content: simple-page; }   /* or tabbed-page, as its route says */
-  // :target-is(simple-page, tabbed-page):type !min { title: page-title; }
+  // /* or tabbed-page, as its route says */
+  // :root::pages(:type) {
+  //   content: simple-page;
+  // }
+  // :target-is(simple-page, tabbed-page):type !min {
+  //   title: page-title;
+  // }
   // page-title:type !min {
   //   title: select(> #route-title);
   //   description: select(> #route-description);
   // }
-  // page page-title:type.ui-route([icon]) { icon: avatar; }
+  // page page-title:type.ui-route([icon]) {
+  //   icon: avatar;
+  // }
   // page page-title::icon > avatar {
   //   icon: attr(icon of attr(ui-route)) !default;
   //   size: "large" !default;
@@ -41,8 +48,12 @@
 
 @target !theme {
   // waits for: components.ctts, :not(), the text functions
-  // ::contents > content:method !min { key: kebab(attr(name)); }
-  // nav-link:type.ui-route !min { path: attr(path of attr(ui-route)); }
+  // ::contents > content:method !min {
+  //   key: kebab(attr(name));
+  // }
+  // nav-link:type.ui-route !min {
+  //   path: attr(path of attr(ui-route));
+  // }
 }
 @map !theme {
   // waits for: components.ctts, :not(), the text functions
@@ -54,19 +65,25 @@
 @target !theme {
   // waits for: components.ctts, the text functions, !default
   // /* with more than one tab, a tab is titled by its group's ID, the tab name */
-  // tabbed-page::tabs > tab !global max { title: title(replace(attr(id), "-", "_")) !default; }
+  // tabbed-page::tabs > tab !global max {
+  //   title: title(replace(attr(id), "-", "_")) !default;
+  // }
 }
 
 // waits for: components.ctts, the text and
 // list functions
 // /* an enum's data is its values, each labeled Type.Value, localized */
 // @source !theme {
-//   enum-value { l: "label" concat(attr(name of attr(type)), ".", attr(name)); }
+//   enum-value {
+//     l: "label" concat(attr(name of attr(type)), ".", attr(name));
+//   }
 // }
 @target !theme {
   // waits for: components.ctts, the text and
   // list functions
-  // *:type[is-enum] !min { options: inline; }
+  //  *:type[is-enum] !min {
+  //   options: inline;
+  // }
   // *:type[is-enum] > inline::value > *:enum-value !min {
   //   label: select(> #label);
   //   value: camel(attr(name));
@@ -75,7 +92,9 @@
 @map !theme {
   // waits for: components.ctts, the text and
   // list functions
-  // *:type[is-enum] > inline !min { value: select(> enum-value); }
+  //  *:type[is-enum] > inline !min {
+  //   value: select(> enum-value);
+  // }
 }
 
 @target !theme {
@@ -99,7 +118,9 @@
    the position. */
 @source {
   // waits for: ui-data (the rule below)
-  // property.id-property > ui-data !infra { visible: false; }
+  // property.id-property > ui-data !infra {
+  //   visible: false;
+  // }
 
   // waits for: the text functions
   // property[is-public] !infra -10 {
@@ -114,12 +135,28 @@
   // waits for: components.ctts, content, positions, :is(); a nullable
   // enum, primitive or locatable struct is Nullable<T>, its argument read
   // through the dump's underlyingType
-  // :property::content(:is(#string, #guid, #`Guid?`, #mail-address, .locatable, .primitive)) !min { content: text; }
-  // :property::content(:type[is-enum]) !min { content: tag; }
-  // :property::content(:is(#uri)) !min { content: text-link; }
-  // :property::content(:is(#bool, #`bool?`)) !min { content: check; }
-  // :property::content(:is(#date-only, #`DateOnly?`)) !min { content: date { format: "dd-MM-yyyy"; } }
-  // :property::content(:is(#date-time, #`DateTime?`)) !min { content: date { format: "dd-MM-yyyy HH:mm:ss"; } }
+  // :property::content(:is(#string, #guid, #`Guid?`, #mail-address, .locatable, .primitive)) !min {
+  //   content: text;
+  // }
+  // :property::content(:type[is-enum]) !min {
+  //   content: tag;
+  // }
+  // :property::content(:is(#uri)) !min {
+  //   content: text-link;
+  // }
+  // :property::content(:is(#bool, #`bool?`)) !min {
+  //   content: check;
+  // }
+  // :property::content(:is(#date-only, #`DateOnly?`)) !min {
+  //   content: date {
+  //     format: "dd-MM-yyyy";
+  //   }
+  // }
+  // :property::content(:is(#date-time, #`DateTime?`)) !min {
+  //   content: date {
+  //     format: "dd-MM-yyyy HH:mm:ss";
+  //   }
+  // }
 }
 
 @target !theme {
@@ -143,19 +180,25 @@
 @target !theme {
   // waits for: components.ctts, the text
   // functions
-  // data-table--column:property.ui-data !min { key: attr(prop of attr(ui-data)); }
+  // data-table--column:property.ui-data !min {
+  //   key: attr(prop of attr(ui-data));
+  // }
   // fieldset--field:property !min {
   //   key: camel(attr(name));
   //   label: select(> #field);
   // }
-  // dialog:property !min { header: select(> #dialog-header); }
+  // dialog:property !min {
+  //   header: select(> #dialog-header);
+  // }
 }
 
 /* Theme.Default, methods. A method's remote data and action go to its API
    route, the action's `route` (binding/rest.ctts). */
 @source {
   // waits for: an api-action (binding/rest.ctts)
-  // method.api-action !theme absolutemin { ui-action: auto; }
+  // method.api-action !theme absolutemin {
+  //   ui-action: auto;
+  // }
 }
 
 // waits for: components.ctts: a GET, DELETE or TRACE remote action with
@@ -165,11 +208,15 @@
 // /* a UI action publishes an event named after its method; the target copies
 //    it, so a source rule may rename it */
 // @source !theme {
-//   method > ui-action !min { event: kebab(attr(name of attr(method))); }
+//   method > ui-action !min {
+//     event: kebab(attr(name of attr(method)));
+//   }
 // }
 @target !theme {
   // waits for: components.ctts, :has(), :is()
-  // *:method !min { data: remote; }
+  //  *:method !min {
+  //   data: remote;
+  // }
   // /* the query is always merged, so later rules add fragments to it */
   // remote:method !min {
   //   path: attr(route of attr(api-action));
@@ -186,36 +233,55 @@
   //   };
   // }
   // remote:method[type.locatable] {
-  //   params: use-nuxt-route { property: "params"; }
+  //   params: use-nuxt-route {
+  //     property: "params";
+  //   }
   // }
   //
-  // *:method.ui-action !min { action: request; }
+  //  *:method.ui-action !min {
+  //   action: request;
+  // }
   // request:method !min {
   //   path: attr(route of attr(api-action));
   //   method: attr(http-method of attr(api-action));
   //   post-action: publish {
   //     event: attr(event of attr(ui-action));
-  //     data: context { key: "response"; }
+  //     data: context {
+  //       key: "response";
+  //     }
   //   }
   // }
   // request:method:is([return-type#void], [return-type#task]) !min {
-  //   post-action: publish { event: attr(event of attr(ui-action)); }
+  //   post-action: publish {
+  //     event: attr(event of attr(ui-action));
+  //   }
   // }
-  // request:method:has(> parameter) { body: context { key: "model"; } }
+  // request:method:has(> parameter) {
+  //   body: context {
+  //     key: "model";
+  //   }
+  // }
 }
 
 @target !theme {
   // waits for: components.ctts, :target-is(), #(...)
   // /* a locatable's actions on its own page take their params from the route */
-  // page:type { --page-type: attr(name); }
+  // page:type {
+  //   --page-type: attr(name);
+  // }
   // :target-is(simple-page, tabbed-page, form-page):type request:method[type#(current(var(--page-type)))][type.locatable] {
-  //   params: use-nuxt-route { property: "params"; }
+  //   params: use-nuxt-route {
+  //     property: "params";
+  //   }
   // }
 }
 
 @target !theme {
   // waits for: components.ctts, content
-  // :root::pages(:method) { content: form-page; }   /* as its route says */
+  // /* as its route says */
+  // :root::pages(:method) {
+  //   content: form-page;
+  // }
   // form-page:method !min {
   //   title: page-title;
   //   action: request;
@@ -228,7 +294,9 @@
 
 // waits for: components.ctts
 // @source !theme {
-//   method { l: "data-panel-title" attr(name); }
+//   method {
+//     l: "data-panel-title" attr(name);
+//   }
 // }
 @target !theme {
   // waits for: components.ctts
@@ -236,7 +304,9 @@
   //   title: select(> #data-panel-title);
   //   localize-title: true;
   // }
-  // data-container::actions > button !min { size: "small"; }
+  // data-container::actions > button !min {
+  //   size: "small";
+  // }
 }
 
 // waits for: components.ctts, composites, content, the
@@ -253,10 +323,14 @@
 @target !theme {
   // waits for: components.ctts, composites, content, the
   // list functions
-  // data-table:method !min { data: remote; }
+  // data-table:method !min {
+  //   data: remote;
+  // }
   // data-table:method::actions > data-table--column !min {
   //   key: "actions";
-  //   &::content { content: composite; }
+  //   &::content {
+  //     content: composite;
+  //   }
   // }
   // data-table:method !min {
   //   export-options: {
@@ -284,12 +358,20 @@
 // }
 @target !theme {
   // waits for: components.ctts, :not(), :has()
-  // button:method !min { label: select(> #button); }
-  // button:method:not(.ui-route):has(> parameter) !min {
-  //   action: publish { event: attr(event of attr(ui-action)); }
+  // button:method !min {
+  //   label: select(> #button);
   // }
-  // button:method > button--dialog !min { header: select(> #dialog-header); }
-  // button:method:not(:has(> parameter)) > button--dialog !min { submit: auto; }
+  // button:method:not(.ui-route):has(> parameter) !min {
+  //   action: publish {
+  //     event: attr(event of attr(ui-action));
+  //   }
+  // }
+  // button:method > button--dialog !min {
+  //   header: select(> #dialog-header);
+  // }
+  // button:method:not(:has(> parameter)) > button--dialog !min {
+  //   submit: auto;
+  // }
 }
 
 // waits for: components.ctts, content, :not(), the text
@@ -297,19 +379,29 @@
 // /* a non-GET action among the contents is a simple form, titled, with its
 //    parameters as inputs */
 // @source !theme {
-//   method { l: "form-title" title(attr(name)); }
+//   method {
+//     l: "form-title" title(attr(name));
+//   }
 // }
 @target !theme {
   // waits for: components.ctts, content, :not(), the text
   // functions
-  // ::contents > content:method:not(.api-action([http-method="GET"]))::content { content: simple-form; }
-  // simple-form:method !min { action: request; }
-  // ::contents > content > simple-form:method { title: select(> #form-title); }
+  // ::contents > content:method:not(.api-action([http-method="GET"]))::content {
+  //   content: simple-form;
+  // }
+  // simple-form:method !min {
+  //   action: request;
+  // }
+  // ::contents > content > simple-form:method {
+  //   title: select(> #form-title);
+  // }
 }
 @map !theme {
   // waits for: components.ctts, content, :not(), the text
   // functions
-  // simple-form:method !min { inputs: select(> parameter); }
+  // simple-form:method !min {
+  //   inputs: select(> parameter);
+  // }
 }
 
 // waits for: components.ctts, the text and list functions, a key call
@@ -318,7 +410,9 @@
 //    a list of input groups, as ux/actions-are-contents.ctts groups tabs */
 // @source !theme {
 //   method {
-//     groups: distinct(select(> parameter::section-name)) { key: "section"; };
+//     groups: distinct(select(> parameter::section-name)) {
+//       key: "section";
+//     };
 //   }
 // }
 @map !theme {
@@ -368,10 +462,18 @@
 @target !theme {
   // waits for: components.ctts, :is(), :not(), the text
   // functions
-  // input:parameter.api-parameter !min { name: attr(parameter-name of attr(api-parameter)); }
-  // input:parameter.api-parameter:not([is-nullable]) { required: true; }
-  // input:parameter.api-parameter { default: attr(default-value); }
-  // input:parameter.api-parameter[parameter-type[is-enum]] { default: camel(attr(default-value)); }
+  // input:parameter.api-parameter !min {
+  //   name: attr(parameter-name of attr(api-parameter));
+  // }
+  // input:parameter.api-parameter:not([is-nullable]) {
+  //   required: true;
+  // }
+  // input:parameter.api-parameter {
+  //   default: attr(default-value);
+  // }
+  // input:parameter.api-parameter[parameter-type[is-enum]] {
+  //   default: camel(attr(default-value));
+  // }
   // input:parameter:is([parameter-type#int], [parameter-type#`int?`], [parameter-type#long], [parameter-type#`long?`], [parameter-type#short], [parameter-type#`short?`], [parameter-type#decimal], [parameter-type#`decimal?`], [parameter-type#double], [parameter-type#`double?`], [parameter-type#float], [parameter-type#`float?`]) {
   //   numeric: true;
   // }
@@ -381,19 +483,35 @@
   // waits for: components.ctts
   // simple-form::inputs > input > *,
   // form-page input > * {
-  //   label: { show-optionality: true; }
+  //   label: {
+  //     show-optionality: true;
+  //   }
   // }
 }
 
 @target !theme {
   // waits for: components.ctts, content, positions, :is()
-  // input::content(:is(#string, .primitive)) !min { content: input-text; }
-  // input::content(:is(#int, #`int?`, #long, #`long?`)) !min { content: input-number; }
-  // input::content(:is(#decimal, #`decimal?`)) !min { content: input-money; }
-  // input::content(:is(#double, #`double?`)) !min { content: input-rate; }
-  // input::content(:is(#bool, #`bool?`)) !min { content: input-checkbox; }
-  // input::content(:is(#uri)) !min { content: input-url; }
-  // input::content(:is(#mail-address)) !min { content: input-mail-address; }
+  // input::content(:is(#string, .primitive)) !min {
+  //   content: input-text;
+  // }
+  // input::content(:is(#int, #`int?`, #long, #`long?`)) !min {
+  //   content: input-number;
+  // }
+  // input::content(:is(#decimal, #`decimal?`)) !min {
+  //   content: input-money;
+  // }
+  // input::content(:is(#double, #`double?`)) !min {
+  //   content: input-rate;
+  // }
+  // input::content(:is(#bool, #`bool?`)) !min {
+  //   content: input-checkbox;
+  // }
+  // input::content(:is(#uri)) !min {
+  //   content: input-url;
+  // }
+  // input::content(:is(#mail-address)) !min {
+  //   content: input-mail-address;
+  // }
   // input::content(:is(#date-only, #`DateOnly?`)) !min {
   //   content: input-date {
   //     format: "dd/mm/yy";
@@ -407,8 +525,12 @@
   // input:parameter[parameter-type#`bool?`]:is(.api-parameter([from="body"]), .api-parameter([from="form"])) > input-checkbox {
   //   indeterminate: true;
   // }
-  // input:parameter[is-nullable] > select { show-clear: true; }
-  // input:parameter[is-nullable] > select-button { allow-empty: true; }
+  // input:parameter[is-nullable] > select {
+  //   show-clear: true;
+  // }
+  // input:parameter[is-nullable] > select-button {
+  //   allow-empty: true;
+  // }
 }
 
 @target !theme {
@@ -417,7 +539,9 @@
   //    option itself */
   // data-panel::inputs > input:parameter:not([is-nullable], [default-value]) !global max {
   //   default-self-managed: true;
-  //   > :target-is(select, select-button) { auto-select-first: true; }
+  //   > :target-is(select, select-button) {
+  //     auto-select-first: true;
+  //   }
   // }
 }
 
@@ -476,11 +600,15 @@
   //     severity: "error";
   //   }
   // }
-  // error-page::safe-links > * { content: card-link; }
+  // error-page::safe-links > * {
+  //   content: card-link;
+  // }
 }
 @map !theme {
   // waits for: components.ctts, content
-  // error-page { safe-links: select(:root *.ui-route([error-safe-link])); }
+  // error-page {
+  //   safe-links: select(:root *.ui-route([error-safe-link]));
+  // }
 }
 
 @target !theme {
@@ -497,8 +625,12 @@
   //     };
   // }
   // layout#default {
-  //   side-menu: side-menu { routes: use-nuxt-route; }
-  //   header: header { routes: use-nuxt-route; }
+  //   side-menu: side-menu {
+  //     routes: use-nuxt-route;
+  //   }
+  //   header: header {
+  //     routes: use-nuxt-route;
+  //   }
   // }
   // side-menu::menu > side-menu--item {
   //   route: attr(path of attr(ui-route));
@@ -514,8 +646,12 @@
 }
 @map !theme {
   // waits for: components.ctts, :not()
-  // side-menu { menu: select(:root *.ui-route([side-menu])); }
-  // header { sitemap: select(:root *.ui-route:not(.ui-route([disabled]))); }
+  // side-menu {
+  //   menu: select(:root *.ui-route([side-menu]));
+  // }
+  // header {
+  //   sitemap: select(:root *.ui-route:not(.ui-route([disabled])));
+  // }
 }
 
 // waits for: components.ctts, content, positions, :not(), :has()
@@ -524,14 +660,20 @@
 //    the sections grouping routes as ux/actions-are-contents.ctts's tabs
 //    group actions */
 // @source !theme {
-//   :root { l: "filter-placeholder" "Filter"; }
-//   group[key="section"] { l: "section-title" attr(id); }
+//   :root {
+//     l: "filter-placeholder" "Filter";
+//   }
+//   group[key="section"] {
+//     l: "section-title" attr(id);
+//   }
 // }
 @map !theme {
   // waits for: components.ctts, content, positions, :not(), :has(), scope()
   // /* a section per section group, else one holding every child route; the
   //    index links every side-menu route */
-  // menu-page:menu-route { sections: select(> group[key="section"]); }
+  // menu-page:menu-route {
+  //   sections: select(> group[key="section"]);
+  // }
   // menu-page:menu-route::sections > menu-page--section:group {
   //   links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route of attr(menu-route))))][section=scope(attr(id))]));
   // }
@@ -544,11 +686,23 @@
 }
 @target !theme {
   // waits for: components.ctts, content, positions, :not(), :has()
-  // :root::pages(:menu-route) { content: menu-page; }
-  // menu-page:menu-route:not(:has(> group[key="section"])) { sections: { }; }
-  // menu-page--section:group { title: select(> #section-title); }
-  // menu-page--section > filterable.ui-route { title: select(> #route-title); }
-  // menu-page::sections > menu-page--section > filterable::content { content: card-link; }
+  // :root::pages(:menu-route) {
+  //   content: menu-page;
+  // }
+  // menu-page:menu-route:not(:has(> group[key="section"])) {
+  //   sections: {
+  //   }
+  //   ;
+  // }
+  // menu-page--section:group {
+  //   title: select(> #section-title);
+  // }
+  // menu-page--section > filterable.ui-route {
+  //   title: select(> #route-title);
+  // }
+  // menu-page::sections > menu-page--section > filterable::content {
+  //   content: card-link;
+  // }
   // card-link.ui-route {
   //   route: attr(path of attr(ui-route));
   //   title: select(> #route-title);
@@ -559,7 +713,9 @@
   // /* its header shows the route's title, description and icon; with
   //    sections, a filter publishes filter-changed, which the page listens
   //    to */
-  // menu-page:menu-route { header: page-title; }
+  // menu-page:menu-route {
+  //   header: page-title;
+  // }
   // menu-page:menu-route::header > page-title {
   //   localize-title: true;
   //   title: select(> #route-title);
@@ -571,13 +727,17 @@
   //     size: "large";
   //   }
   // }
-  // menu-page:menu-route:has(> group[key="section"]) { filter-event: "filter-changed"; }
+  // menu-page:menu-route:has(> group[key="section"]) {
+  //   filter-event: "filter-changed";
+  // }
   // menu-page:menu-route:has(> group[key="section"])::header > page-title {
   //   actions: filter {
   //     placeholder: select(:root > #filter-placeholder);
   //     action: publish {
   //       event: "filter-changed";
-  //       data: context { key: "model"; }
+  //       data: context {
+  //         key: "model";
+  //       }
   //     }
   //   }
   // }

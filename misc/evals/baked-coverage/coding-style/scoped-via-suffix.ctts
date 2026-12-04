@@ -4,8 +4,7 @@
 @require "../layers";
 
 @source {
-  // waits for: :not()
-  // type.service[is-class]:not([is-abstract])[name$="Context"] !infra {
-  //   scoped: auto;
-  // }
+  type.service[is-class]:not([is-abstract])[name$="Context"] !infra {
+    scoped: auto;
+  }
 }

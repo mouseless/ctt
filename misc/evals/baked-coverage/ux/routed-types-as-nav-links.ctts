@@ -9,8 +9,12 @@
 @target !theme {
   // waits for: components.ctts, content, positions, the drill (U5)
   // (theme/theme.ctts)
-  // data-table--column::content(:type.ui-route) { content: nav-link; }
-  // data-table--column:property.label[type.ui-route]::content !+10 { content: nav-link; }
+  // data-table--column::content(:type.ui-route) {
+  //   content: nav-link;
+  // }
+  // data-table--column:property.label[type.ui-route]::content !+10 {
+  //   content: nav-link;
+  // }
 }
 
 @target !theme {

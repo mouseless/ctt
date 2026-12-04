@@ -12,19 +12,29 @@
 @target !theme {
   // waits for: components.ctts, content, :not(), :has()
   // the list functions
-  // ::contents > content:method.query-method::content !-10 { content: data-container; }
-  // data-panel:method.query-method::content { content: data-container; }
+  // ::contents > content:method.query-method::content !-10 {
+  //   content: data-container;
+  // }
+  // data-panel:method.query-method::content {
+  //   content: data-container;
+  // }
   // input:parameter.paging !+10 {
   //   required: true;
   //   numeric: true;
   // }
-  // data-container data-table { virtual-scroller-options: none; }
+  // data-container data-table {
+  //   virtual-scroller-options: none;
+  // }
   // data-container data-table:method:has(> parameter.paging([role-option="skip"])) !+10 {
   //   paginator: none;
   //   data-length-context-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
   // }
-  // input:parameter.paging([role-option="skip"])::content !+10 { content: paginator; }
-  // input:parameter.paging([role-option="take"])::content !+10 { content: select; }
+  // input:parameter.paging([role-option="skip"])::content !+10 {
+  //   content: paginator;
+  // }
+  // input:parameter.paging([role-option="take"])::content !+10 {
+  //   content: select;
+  // }
   // /* the select's source is the parameter's type, so the input passes the key */
   // input:parameter.paging([role-option="take"]) {
   //   --take-key: concat(attr(name of attr(type of attr(method))), ":", attr(name of attr(method)), ":take");
@@ -35,14 +45,18 @@
   //   stateful: true;
   //   action: publish {
   //     page-context-key: var(--take-key);
-  //     data: context { key: "model"; }
+  //     data: context {
+  //       key: "model";
+  //     }
   //   }
   // }
 }
 @map !theme {
   // waits for: components.ctts, content, :not(), :has()
   // the list functions
-  // data-container:method { inputs: select(> parameter); }
+  // data-container:method {
+  //   inputs: select(> parameter);
+  // }
   // data-panel:method.query-method !+10 {
   //   inputs: remove(select(> parameter.paging, > parameter.sorting));
   // }

@@ -429,7 +429,9 @@
   //       inputs: input*;
   //     }
   //
-  //     validation { name: string | data; }
+  //     validation {
+  //       name: string | data;
+  //     }
   //   }
   //
   //   simple-page {

@@ -4,5 +4,7 @@
 @require "../../../layers";
 
 @source {
-  type#i-locatable !override { locatable: auto; }
+  type#i-locatable !override {
+    locatable: auto;
+  }
 }

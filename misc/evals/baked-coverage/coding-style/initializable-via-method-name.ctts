@@ -12,7 +12,9 @@
 
 @source {
   // waits for: :some()
-  // method:some(var(--initializer-names), #(item())) !infra { initializer: auto; }
+  // method:some(var(--initializer-names), #(item())) !infra {
+  //   initializer: auto;
+  // }
 
   // waits for: :not(), :has()
   // type.service[is-class]:not([is-abstract]):has(> method#with) !infra {
@@ -27,6 +29,8 @@
   // /* RemoveInitializerNameFromRouteConvention */
   // type.transient method.initializer !absolutemax {
   //   --initializer-name: attr(name);
-  //   > api-action { route-parts: remove(var(--initializer-name)); }
+  //   > api-action {
+  //     route-parts: remove(var(--initializer-name));
+  //   }
   // }
 }

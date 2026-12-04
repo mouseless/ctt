@@ -9,14 +9,22 @@
 // waits for: components.ctts, content, the text
 // functions, !default
 // @source !theme {
-//   method { l: "data-panel-title" attr(name); }
-//   method > parameter { l: "input" title(attr(name)); }
+//   method {
+//     l: "data-panel-title" attr(name);
+//   }
+//   method > parameter {
+//     l: "input" title(attr(name));
+//   }
 // }
 @target !theme {
   // waits for: components.ctts, content, the text
   // functions, !default
-  // ::contents > content:method::content { content: data-panel; }
-  // data-panel:method { title: select(> #data-panel-title); }
+  // ::contents > content:method::content {
+  //   content: data-panel;
+  // }
+  // data-panel:method {
+  //   title: select(> #data-panel-title);
+  // }
   // data-panel::inputs > input > *:parameter {
   //   label: {
   //     mode: "float";

@@ -13,9 +13,13 @@
   // }
 
   // waits for: rel(), :not()
-  // property.list-of > ui-data !infra { visible: false; }
+  // property.list-of > ui-data !infra {
+  //   visible: false;
+  // }
   // /* baked clears these from a component convention, so for every use */
-  // type..list-property property.ui-data:not(.list-of) > ui-data { label: none; }
+  // type..list-property property.ui-data:not(.list-of) > ui-data {
+  //   label: none;
+  // }
 }
 
 @target !theme {
@@ -32,7 +36,9 @@
   //     prop: concat("data.", camel(attr(name of attr(list-property of attr(return-type)))));
   //   }
   // }
-  // data-table:method[return-type..list-property] { footer-template: auto; }
+  // data-table:method[return-type..list-property] {
+  //   footer-template: auto;
+  // }
   // data-table::footer-template data-table--column !+10 {
   //   title: none;
   //   exportable: none;

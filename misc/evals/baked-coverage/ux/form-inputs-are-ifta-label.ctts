@@ -8,7 +8,9 @@
 // waits for: components.ctts, the text functions
 // !default
 // @source !theme {
-//   method > parameter { l: "input" title(attr(name)); }
+//   method > parameter {
+//     l: "input" title(attr(name));
+//   }
 // }
 @target !theme {
   // waits for: components.ctts, the text functions

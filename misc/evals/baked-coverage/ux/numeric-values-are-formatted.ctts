@@ -9,7 +9,13 @@
   // data-table--column:property:is([property-type#int], [property-type#`int?`], [property-type#long], [property-type#`long?`], [property-type#double], [property-type#`double?`], [property-type#decimal], [property-type#`decimal?`]) {
   //   align-right: true;
   // }
-  // :property::content(:is(#int, #`int?`, #long, #`long?`)) { content: number; }
-  // :property::content(:is(#decimal, #`decimal?`)) { content: money; }
-  // :property::content(:is(#double, #`double?`)) { content: rate; }
+  // :property::content(:is(#int, #`int?`, #long, #`long?`)) {
+  //   content: number;
+  // }
+  // :property::content(:is(#decimal, #`decimal?`)) {
+  //   content: money;
+  // }
+  // :property::content(:is(#double, #`double?`)) {
+  //   content: rate;
+  // }
 }

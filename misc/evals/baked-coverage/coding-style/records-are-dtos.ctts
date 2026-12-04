@@ -4,6 +4,7 @@
 @require "../layers";
 
 @source {
-  // waits for: :has()
-  // type:has(> method[name="<Clone>$"]) !infra { bindable: auto; }
+  type:has(> method[name="<Clone>$"]) !infra {
+    bindable: auto;
+  }
 }

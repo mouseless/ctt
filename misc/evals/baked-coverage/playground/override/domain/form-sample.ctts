@@ -7,8 +7,12 @@
 
 @source {
   // waits for: a ui-action (theme/default.ctts)
-  // type#form-sample method#new-parent > ui-action !override { route-path-back: "/form-sample"; }
-  // type#parent method[name*="Child"] > ui-action !override { hide-in-lists: true; }
+  // type#form-sample method#new-parent > ui-action !override {
+  //   route-path-back: "/form-sample";
+  // }
+  // type#parent method[name*="Child"] > ui-action !override {
+  //   hide-in-lists: true;
+  // }
 
   type#form-sample method#get-parents,
   type#form-sample method#get-parents-role !infra {
@@ -24,9 +28,13 @@
   //   }
   // }
   // form-page:method#new-parent[type#form-sample] !override {
-  //   validations: { name: "useFormSampleValidation"; }
+  //   validations: {
+  //     name: "useFormSampleValidation";
+  //   }
   // }
-  // form-page:method#new-parent[type#form-sample] form-page--input-group !override { wide: true; }
+  // form-page:method#new-parent[type#form-sample] form-page--input-group !override {
+  //   wide: true;
+  // }
 }
 
 @map !theme {

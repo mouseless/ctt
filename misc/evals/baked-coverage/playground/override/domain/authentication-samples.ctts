@@ -5,5 +5,7 @@
 @source {
   // waits for: an api-action (binding/rest.ctts), and AuthenticationSamples
   // in model.json
-  // type#authentication-samples method#form-post-authenticate > api-action { use-form: true; }
+  // type#authentication-samples method#form-post-authenticate > api-action {
+  //   use-form: true;
+  // }
 }

@@ -12,16 +12,34 @@
 
 @source {
   /* SetTypeRoute, SetMethodRoute */
-  type#form-sample { ui-route: { path: "/form-sample"; } }
-  type#entity { ui-route: { path: "/entities/[id]"; } }
-  type#parent { ui-route: { path: "/parents/[id]"; } }
-  type#form-sample method#new-parent { ui-route: { path: "/form-sample/parents/new"; } }
+  type#form-sample {
+    ui-route: {
+      path: "/form-sample";
+    }
+  }
+  type#entity {
+    ui-route: {
+      path: "/entities/[id]";
+    }
+  }
+  type#parent {
+    ui-route: {
+      path: "/parents/[id]";
+    }
+  }
+  type#form-sample method#new-parent {
+    ui-route: {
+      path: "/form-sample/parents/new";
+    }
+  }
 }
 
 // waits for: components.ctts
 // /* CSV export settings */
 // @source !theme {
-//   :root { l: "export-label" "Export as CSV"; }
+//   :root {
+//     l: "export-label" "Export as CSV";
+//   }
 // }
 @target !theme {
   // waits for: components.ctts
@@ -48,8 +66,12 @@
 
 @target !theme {
   // waits for: components.ctts, content
-  // data-panel:method[return-type#string]::content { content: text; }
-  // text:method { max-length: 100; }
+  // data-panel:method[return-type#string]::content {
+  //   content: text;
+  // }
+  // text:method {
+  //   max-length: 100;
+  // }
   // data-panel:method[return-type#string] > text {
   //   type-override: "MyText";
   //   something-extra: "this is extra!";

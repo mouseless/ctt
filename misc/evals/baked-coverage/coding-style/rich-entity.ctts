@@ -4,18 +4,18 @@
 @require "../layers";
 
 @source {
-  // waits for: :has(), computed operands, concat()
-  // /* a type taking an IEntityContext of itself is an entity: a ref ID is
-  //    never read, so the type's full name builds the context's name */
-  // type:has(> constructor > parameter[parameter-type[name=concat("IEntityContext<", current(attr(full-name)), ">")]]) !infra {
-  //   entity: auto;
-  // }
+  /* a type taking an IEntityContext of itself is an entity: the context's
+     generic argument is the type, matched by its ID */
+  type:has(
+    > constructor > parameter[parameter-type[generic-type-definition#`IEntityContext<TEntity>`][generic-type-arguments#(current(attr(name)))]]
+  ) !infra {
+    entity: auto;
+  }
 
-  // waits for: an entity (the rule above)
-  // type.entity !infra {
-  //   bindable: auto;
-  //   locatable: auto;
-  // }
+  type.entity !infra {
+    bindable: auto;
+    locatable: auto;
+  }
 
   // waits for: :not(), :has(); baked takes any overload
   // /* an entity's initializer is an action when its method binds */

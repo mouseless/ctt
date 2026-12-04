@@ -5,7 +5,10 @@
 @require "../layers";
 
 @source {
-  // waits for: an entity (coding-style/rich-entity.ctts)
-  // type.entity property[is-auto-property] !infra { column: auto; }
-  // type.entity property.column[property-type.entity] !infra { foreign-key: auto; }
+  type.entity property[is-auto-property] !infra {
+    column: auto;
+  }
+  type.entity property.column[property-type.entity] !infra {
+    foreign-key: auto;
+  }
 }

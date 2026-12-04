@@ -18,7 +18,9 @@
 //    carry it; each tab holds the actions carrying its ID */
 // @source !theme {
 //   type {
-//     groups: distinct(select(> method.api-action([http-method="GET"]):not(.initializer)::tab-name)) { key: "tab"; };
+//     groups: distinct(select(> method.api-action([http-method="GET"]):not(.initializer)::tab-name)) {
+//       key: "tab";
+//     };
 //   }
 // }
 @map !theme {

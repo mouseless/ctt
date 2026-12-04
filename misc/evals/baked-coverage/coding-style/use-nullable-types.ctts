@@ -5,14 +5,16 @@
 @require "../layers";
 
 @source {
-  // waits for: a bindable argument (use-built-in-types.ctts)
-  // type[generic-type-definition#`Nullable<T>`][generic-type-arguments.bindable] !infra min {
-  //   bindable: auto;
-  // }
+  type[generic-type-definition#`Nullable<T>`][generic-type-arguments.bindable] !infra min {
+    bindable: auto;
+  }
 
-  // waits for: :not()
-  // method > parameter:not([is-nullable]) !infra min { not-null: auto; }
-  // method > parameter:not([is-optional], [is-nullable]) !infra { required: auto; }
+  method > parameter:not([is-nullable]) !infra min {
+    not-null: auto;
+  }
+  method > parameter:not([is-optional], [is-nullable]) !infra {
+    required: auto;
+  }
 
   // waits for: the REST API sheet: RequiredParametersAreRequiredInApiModel
   // makes a required parameter required in the API, the KDL's required=#true

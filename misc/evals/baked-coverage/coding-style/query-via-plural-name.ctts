@@ -30,21 +30,28 @@
   // }
 
   // waits for: rel()
-  // type.query method#by !infra +40 { query-method: auto; }
-
-  // waits for: :not(), :has()
-  // method:not(:has(> parameter:not([is-optional]))) > query-method !infra {
-  //   all-parameters-are-optional: true;
+  // type.query method#by !infra +40 {
+  //   query-method: auto;
   // }
+
+  method:not(:has(> parameter:not([is-optional]))) > query-method !infra {
+    all-parameters-are-optional: true;
+  }
+
+  // waits for: a searchText parameter; baked's playground has none
   // method:has(> parameter#search-text) > query-method !infra {
   //   primary-parameter-name: "searchText";
   // }
 
   method.query-method > parameter#take !infra +40 {
-    paging: { role-option: "take"; }
+    paging: {
+      role-option: "take";
+    }
   }
   method.query-method > parameter#skip !infra +40 {
-    paging: { role-option: "skip"; }
+    paging: {
+      role-option: "skip";
+    }
   }
   method.query-method > parameter#sort !infra +40 {
     sorting: auto;

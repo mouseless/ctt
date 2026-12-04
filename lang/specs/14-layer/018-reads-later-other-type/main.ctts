@@ -19,6 +19,11 @@
     id: string;
     marked: mark?;
     rank: number?;
+    tag: tag?;
+  }
+
+  tag {
+    rank: number?;
   }
 }
 
@@ -33,8 +38,13 @@
 
 @source {
   parent.marked { seen: auto; }    /* other's marked below isn't parent's */
-  parent[rank] { ranked: auto; }   /* nor is other's rank */
+  parent[rank] { ranked: auto; }   /* nor is other's rank, nor tag's */
   .marked { seen: auto; }          /* naming no type, it reads other's marked: warns */
   other { marked: auto; }
   other { rank: 2; }
+  other {
+    tag: {
+      rank: 3;   /* tag's, edited in the configure phase */
+    }
+  }
 }
