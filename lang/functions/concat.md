@@ -18,12 +18,12 @@ concat("row.", attr(id))
 
 ## Parameters
 
-- `<value>`: a text or a list, one or more; a none among them is skipped.
+- `<value>`: a text or a list, one or more. A none among them is skipped.
 
 ## Return value
 
-A list when any argument is a list, one of a single item too, and one text
-otherwise, the arguments in a row. Texts never join side by side without it.
+The arguments in a row. It's a list when any argument is a list, even one of a
+single item. Otherwise it's one text. Texts never join side by side without it.
 
 ## Errors
 
@@ -38,6 +38,12 @@ A source rule and a target rule take it in any value. A map rule never does, as
 it only picks and orders what `select()` finds.
 
 A selector takes it in `#(...)` and a computed operand.
+
+> [!NOTE]
+>
+> JavaScript's `concat` turns a number or a null into text. A string's `concat`
+> takes a list as text, too. Here only texts go in, and a none is skipped. Any
+> list makes the result a list.
 
 ## Examples
 

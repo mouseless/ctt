@@ -21,9 +21,10 @@ None.
 
 On the target, what a node's or [attachment](../target.md#map-rules)'s source
 holds: a value, a node or a [hash](../collection.md#hash) entry. On the source,
-the node or pseudo-node the rule is on. A hash entry reads as its value where a
-value goes. In an import block, it's the file being
-[placed](../import.md#placing-files).
+the node or pseudo-node the rule is on.
+
+A hash entry reads as its value where a value goes. In an import block, it's the
+file being [placed](../import.md#placing-files).
 
 ## Errors
 

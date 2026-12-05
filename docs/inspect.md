@@ -1,7 +1,7 @@
 # Inspect
 
-`cttt inspect` explains a run: what hit a node, what it overrode, and with
-`--misses`, what didn't hit and why. It writes nothing.
+`cttt inspect` explains a run. It shows what hit a node and what it overrode.
+With `--misses`, it shows what didn't hit and why. It writes nothing.
 
 ```text
 cttt inspect <rule-kind> <selector> [--id] [--misses [<selector>]] [--limit <n>]
@@ -15,9 +15,9 @@ The selector:
   `'method#cancel::dangerous'`.
 - A child node's attribute is the child node's: `'class#order ui-route::path'`.
 - A hash's entry is its own: `'class#order::l > #page-title'`.
-- `'*'` heads every node with its type, so it also shows a tree's node types;
-  quote it, or the shell expands it.
-- It's one selector, not a comma list: run it once per selector.
+- `'*'` heads every node with its type, so it also shows a tree's node types.
+  Quote it, or the shell expands it.
+- It's one selector, not a comma list. Run it once per selector.
 
 ## The source
 
@@ -61,7 +61,7 @@ cttt inspect map rules/map.ctts:5:3 --misses                # why one map rule a
 ```
 
 With `--id`, the ref ID is a source node's, as `#x` on the target reads the
-source's ID: the answer shows each target node attached to that node.
+source's ID. The answer shows each target node attached to that node.
 
 A map answer, which [Reading an answer](#reading-an-answer) explains:
 
@@ -85,7 +85,7 @@ cttt inspect target rules/ui.ctts:20:3                # what one target rule tou
 ```
 
 `--id` takes a source node's ref ID, as on the map. A loaded node has no source,
-so its type asks for it: `cttt inspect target 'menu'`.
+so ask for it by its type: `cttt inspect target 'menu'`.
 
 A target answer, which [Reading an answer](#reading-an-answer) explains:
 
@@ -114,7 +114,7 @@ method Order/Cancel                     ← the node: type, ref ID
   └ struck: overridden by the line above it
 ```
 
-Lines are newest first; the top one won. Each reads:
+Lines are newest first, and the top one won. Each reads:
 
 ```text
 M±O+0000 --- none - class#order method#cancel -> rules/overrides.ctts:3:3
@@ -127,10 +127,10 @@ M±O+0000 --- none - class#order method#cancel -> rules/overrides.ctts:3:3
              ! nothing changed           ← what went wrong
 ```
 
-A rule giving several items, child nodes or a list's values, gets a line per
-item, in the order it gave them. Its order, selector, location and reason show
-once, on the first, and each next line only its mark and item, as a selector
-list's misses do:
+A rule that gives several items, child nodes or a list's values, gets a line
+per item, in the order it gave them. Its order, selector, location and reason
+show once, on the first. Each next line shows only its mark and item, as a
+selector list's misses do:
 
 ```text
 + children
@@ -142,15 +142,17 @@ list's misses do:
 ```
 
 Under its line, a rule says why it exists after an `i`, and what went wrong
-after a `!`. On a terminal only the marks have colour, `i` cyan and `!` yellow;
-their text is gray italics, values bold, so the rule's line stays the brightest.
+after a `!`. On a terminal only the marks have colour: `i` cyan and `!` yellow.
+Their text is gray italics, with values bold, so the rule's line stays the
+brightest.
+
 In a heading's ref ID, a generated ID and its dot are gray too, so a given one
 stands out.
 
-A build shows the child node it built by its own ID, quoted, then its node type,
-never its ref ID: `"x34c24c" child`. A configure shows the value it gave, a list
-or a hash an item per line, an entry as its key and value. A value the sheet
-writes as a word shows as written:
+A build shows the child node it built by its own ID, quoted, then its node type.
+It never shows the ref ID: `"x34c24c" child`. A configure shows the value it
+gave. A list or a hash shows an item per line, and an entry its key and value.
+A value the sheet writes as a word shows as written:
 
 | Sheet              | Line                   | Does                    |
 | ------------------ | ---------------------- | ----------------------- |
@@ -161,8 +163,8 @@ writes as a word shows as written:
 | `move("d", first)` | `~~~ move("d", first)` | reorders, a call        |
 | `sort(item())`     | `~~~ sort(item())`     | reorders, a call        |
 
-In plain output, ` - ` parts a value from the selector after it, as yellow alone
-does on a terminal: `~~~ "orders" - class#order`.
+In plain output, ` - ` parts a value from the selector after it. On a terminal,
+yellow alone does that: `~~~ "orders" - class#order`.
 
 One attribute's history ends with what the tree had:
 
@@ -175,8 +177,8 @@ ui-route Order/xd70be5
   X ··INIT·· ~~~ "ord" X                ← what the tree had
 ```
 
-The root heads its answer `cttl`, its node type, in `inspect source ':root'`
-and `inspect map ':root'` alike.
+The root heads its answer with `cttl`, its node type. That's the same in
+`inspect source ':root'` and `inspect map ':root'`.
 
 | Line or note                         | Means                                 |
 | ------------------------------------ | ------------------------------------- |
@@ -201,14 +203,14 @@ and `inspect map ':root'` alike.
 | `! nothing changed`                  | it hit, but changed nothing: often a  |
 |                                      | `none` ordered too early              |
 
-A note names as a message does, an attribute quoted and a node type bare, each
-bold on a terminal.
+A note names things as a message does: an attribute quoted, and a node type
+bare. Each is bold on a terminal.
 
 ### Map and target answers
 
 A map or target answer heads a target node instead, then lists its attributes
-as a source one does. A map answer's line shows what its rule attached, yellow,
-where a source line shows its value:
+as a source one does. A map answer's line shows what its rule attached, in
+yellow, where a source line shows its value:
 
 ```text
 ::pages > page#orders::content > data-table#list
@@ -221,8 +223,8 @@ where a source line shows its value:
                  └ the attachment: its source node's ID, then node type
 ```
 
-A rule attaching several gets a line for each, in the order it attached them,
-shortened as [Reading an answer](#reading-an-answer) shows:
+A rule that attaches several gets a line for each, in the order it attached
+them. The lines are shortened as [Reading an answer](#reading-an-answer) shows:
 
 ```text
 + pages
@@ -244,16 +246,18 @@ One to a value names the value, then the list it's in:
     M±B+0000 +++ "Sale" in Orders::aliases - page -> rules/map.ctts:6:3
 ```
 
-Its heading is the target node's path from the root, as a selector; the node's
-attached source follows on a line of its own, after `L..`, a dotted corner on a
-terminal, none on a loaded node, which is headed as a source node is, by its
-type and ref ID.
+Its heading is the target node's path from the root, as a selector. The node's
+attached source follows on a line of its own, after `L..` (a dotted corner on a
+terminal). A loaded node has none. It's headed as a source node is, by its type
+and ref ID.
 
-Each `#x` is a source node's ID, as in any target selector: the path names only
-given ones, and its last step always names its own source's, a generated one
-shortened as in [More](#more), 6 hex digits at least, e.g. `data-table#x5e7a01`.
-A node built on a hash's entry goes by the entry's key, `row#greeting`, and one
-built on a value by its type alone, `spot`.
+Each `#x` is a source node's ID, as in any target selector. The path names only
+given ones, but its last step always names its own source's ID. A generated one
+is shortened to at least 6 hex digits, as in [More](#more):
+`data-table#x5e7a01`.
+
+A node built on a hash's entry goes by the entry's key: `row#greeting`. One
+built on a value goes by its type alone: `spot`.
 
 A path past 80 columns keeps the root's attribute and its node's `#id`, then
 `...`, then the last attribute and its node:
@@ -265,12 +269,13 @@ A path past 80 columns keeps the root's attribute and its node's `#id`, then
 
 ## Custom attributes
 
-A node's answer lists a [custom attribute](../lang/functions/var.md) only where a
-rule sets it on that node, as it lists an attribute, with the rules' lines.
+A node's answer lists a [custom attribute](../lang/functions/var.md) only where
+a rule sets it on that node. It's listed as an attribute is, with the rules'
+lines.
 
 Asked for by name, an inherited one says where it comes from, as a browser's
-DevTools do: `inherited from` the ancestor, then that ancestor's lines, or
-`inherited from @config`, then its line:
+DevTools do. It shows `inherited from` the ancestor, then that ancestor's lines.
+Or it shows `inherited from @config`, then its line:
 
 ```text
 $ cttt inspect target 'page#orders button:method::--page-name'
@@ -281,8 +286,8 @@ $ cttt inspect target 'page#orders button:method::--page-name'
     M·B+0000 ~~~ "orders" - page -> rules/pages.ctts:1:1
 ```
 
-An `@config` value is set before every rule, as the tree's are, so its line
-takes the `··INIT··` slot, `@config` standing for a selector:
+An `@config` value is set before every rule, as the tree's are. So its line
+takes the `··INIT··` slot, with `@config` where a selector would stand:
 
 ```text
 $ cttt inspect source 'method#cancel::--base'
@@ -322,8 +327,8 @@ $ cttt inspect map 'page#order-line::columns' --misses
 > A node written in place or imported has no source, so a selector reading the
 > source misses it: `expected ID to be #order-lines but it has no source`.
 
-A rule naming no type skips a node whose type lacks the attribute, and the
-miss says which types have it:
+A rule that names no type skips a node whose type lacks the attribute. The miss
+says which types have it:
 
 ```text
 $ cttt inspect source '#cancel' --misses
@@ -333,18 +338,21 @@ method Order/Cancel
                  ! entity is on class, not method
 ```
 
-A miss is judged as the node was when its rule ran, not as it ends up. Inspect
-answers a run whose only errors come at its end, a rule hitting no node or a
-required attribute left without a value, so it can show why.
+A miss is judged as the node was when its rule ran, not as it ends up.
 
-A hash's entry, `'class#order::l > #page-title'`, misses as its hash does, but
-only by the rules naming its key or giving the hash whole, `empty`, `none` or
-`auto`: a rule naming other keys never touches it.
+Inspect answers a run whose only errors come at its end, so it can show why.
+Those errors are a rule that hits no node, or a required attribute left without
+a value.
+
+A hash's entry, `'class#order::l > #page-title'`, misses as its hash does. But
+only the rules that name its key count, or that give the hash whole with
+`empty`, `none` or `auto`. A rule that names other keys never touches it.
 
 A rule's location with `--misses` explains that rule against every node it could
-reach, each with why it missed: every node of its type, or, for a rule naming no
-type, every node whose type has an attribute it gives. They come in the order
-the rule ran and tested them, nothing ranked. A
+reach, each with why it missed. Those are every node of its type. For a rule
+that names no type, they're every node whose type has an attribute it gives.
+
+They come in the order the rule ran and tested them, nothing ranked. A
 [`no-hit`](../lang/errors.md#no-hit) error hints at it:
 
 ```text
@@ -361,8 +369,8 @@ class OrderLine
                  ! expected ID to be #order-lines but it is #order-line
 ```
 
-An answer to a ref ID given as a selector hints at the selector it means, and
-at `--id`:
+When a ref ID is given as a selector, the answer hints at the selector it
+means, and at `--id`:
 
 ```text
 $ cttt inspect source 'Customer > child'
@@ -371,12 +379,12 @@ Customer > child
   hint: cttt inspect source 'parent#customer > child'
 ```
 
-A location where no rule starts is an error, `no rule starts here`, and so is a
-rule whose block holds only nested rules, which aren't a rule of their own:
+A location where no rule starts is an error: `no rule starts here`. So is a rule
+whose block holds only nested rules, which aren't a rule of their own:
 `no rule starts here; its block holds only nested rules`.
 
 A selector after `--misses` narrows where misses are explained, as `:is()`
-would, while hits still follow the first argument: `'*' --misses 'class#order'`
+would. Hits still follow the first argument. So `'*' --misses 'class#order'`
 shows every node's hits, and misses only on `class#order`.
 
 ## Reading an order
@@ -391,10 +399,16 @@ M ± B +0000
 └─────── tier's first letter: M main, D derived
 ```
 
-Compared left to right: a later tier always wins, then configure over build over
-set, then the later level, then the higher offset; equal orders go by sheet,
-then line. A global order reads `G`, its end, `AN` absolutemin, `MN` min, `MX`
-max, `AX` absolutemax, and its shift.
+Orders compare left to right:
+
+1. a later tier always wins
+2. then configure over build over set
+3. then the later level
+4. then the higher offset
+5. equal orders go by sheet, then line
+
+A global order reads `G`, then its end, then its shift. The ends are `AN`
+absolutemin, `MN` min, `MX` max and `AX` absolutemax.
 
 | Order      | Written as              |
 | ---------- | ----------------------- |
@@ -427,11 +441,13 @@ tag Order/x8c01e4                       ← one with a generated ID, shortened t
 (stopped at 1000 lines; narrow the selector or raise --limit)
 ```
 
-`--format json` and `yaml` keep generated IDs whole, and give each line its
-`action`, as its mark: `add` for `+++`, `remove` for `---`, `edit` for `~~~`, a
-miss's what the rule meant to do.
+`--format json` and `yaml` keep generated IDs whole. They give each line its
+`action`, as its mark: `add` for `+++`, `remove` for `---`, `edit` for `~~~`. A
+miss's action is what the rule meant to do.
 
-The limit counts a rule's lines, not the messages under them. Each selector of a
-comma list gets its own miss line and warning; the rule's order, location and
-reason show once, on the first. Plain output shows only the selector a line is
-about. With `--misses`, names that only missed follow the rest.
+The limit counts a rule's lines, not the messages under them.
+
+Each selector of a comma list gets its own miss line and warning. The rule's
+order, location and reason show once, on the first. Plain output shows only the
+selector a line is about. With `--misses`, names that only missed follow the
+rest.

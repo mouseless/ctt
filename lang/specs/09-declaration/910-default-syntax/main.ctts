@@ -1,0 +1,12 @@
+/* CASE: `!default` twice, or with no node before it, is a syntax error. */
+
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
+@import source schema "../../source.schema.json";
+
+@source {
+  parent { flag: true !default !default; }
+  parent { children: child !default !default; }   /* a bare node's too */
+  parent { children: !default; }
+  parent { flag: !default; }   /* the same for a value */
+}

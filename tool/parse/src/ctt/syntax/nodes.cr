@@ -23,8 +23,8 @@ module Ctt::Syntax
   record Require, path : String, position : Position
 
   record ConfigBlock, settings : Array(Setting), custom_attributes : Array(CustomAttribute) = [] of CustomAttribute
-  record CustomAttribute, name : String, position : Position, values : Array(Value)
-  record Setting, name : String, position : Position, value : SettingValue
+  record CustomAttribute, name : String, position : Position, values : Array(Value), default : Position? = nil
+  record Setting, name : String, position : Position, value : SettingValue, default : Position? = nil
   record SettingValue, text : String, position : Position, literal : Bool = false, given : String? = nil
 
   record Export, tree : TreeName, path : SettingValue

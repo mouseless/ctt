@@ -22,7 +22,7 @@ module Ctt::Parsing
       end
 
       order, default, marker = read_suffix
-      recovery.keeping { raise DefaultPlacementError.new(first.position) if default }
+      default.try { |at| recovery.keeping { raise DefaultPlacementError.new(at) } }
 
       rules = [] of Syntax::Rule
       orders = (parent.try(&.orders) || [] of Syntax::OrderSpec) + [order].compact

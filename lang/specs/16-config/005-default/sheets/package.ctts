@@ -1,0 +1,6 @@
+@config {
+  source-id: "name";
+  --plain-first: "package";
+  --default-first: "package" !default;
+  --both: "package" !default;
+}

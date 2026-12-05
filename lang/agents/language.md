@@ -104,6 +104,7 @@ unbuilt` what isn't built. The full spec wins on any conflict.
 | `texts: "key" "value";`                | a hash entry; a list there `type-mismatch` |
 | `label: attr(title, attr(name));`      | the attribute, or the fallback             |
 | `type > * { content: "k" "v"; }`       | each entry given a key and a value         |
+| `title: "Untitled" !default;`          | given only where it has no value           |
 
 - A rule naming no type gives only to types having the attribute; an attribute,
   or a name `attr()` reads, that no type it hits has is `unknown-attribute`. A
@@ -118,6 +119,11 @@ unbuilt` what isn't built. The full spec wins on any conflict.
   drops it, `empty` empties it, keeping its key, and `auto` keeps it.
   `content()` reads the entry as earlier rules left it, so `content: content();`
   changes nothing.
+- `!default` gives only where the attribute has none; a tree's `""`, `0`, `[]`
+  or `false` stays. It reads in run order. A keyed write goes per key, a keyless
+  node by the list; `append()` then makes the list, `remove()` does nothing. In
+  `@config` a plain value wins wherever it stands, and of two defaults the first
+  in require order. A rule's custom attribute takes it where `var()` gives none.
 
 ## Export
 

@@ -2,14 +2,15 @@
 
 > [!IMPORTANT]
 >
-> Layers are for advanced builds, where sheets are reused across several, such
-> as a package's sheets and an app overriding them. A build of its own sheets
-> needs none: every rule runs at `main base`, and the one written later wins.
+> Layers are for advanced builds that reuse sheets across several builds, such
+> as a package's sheets and an app that overrides them. A build of its own
+> sheets needs none. Every rule runs at `main base`, and the one written later
+> wins.
 
-Tiers and levels are layers, defined as a matrix, like CSS's; an
+Tiers and levels are layers, defined as a matrix like CSS's. An
 [order](#orders) places each declaration in them. `main` and `base` are built
-in; `@layer` adds the rest, a tier or a level by the axis it's under, each
-placed by its `index`:
+in, and `@layer` adds the rest. Each entry is a tier or a level by the axis it's
+under, and its `index` places it:
 
 ```text
 <layer> =
@@ -57,16 +58,17 @@ index ── : ── <position> ── ; ──▶
 }
 ```
 
-An index is a position, as [`insert()`](functions/insert.md)'s is: `first`,
-`last`, `after()` or `before()` another entry, or a whole number from 1, its
-place among the entries placed so far, past the end last. An entry with no
-index goes last.
+An index is a position, as [`insert()`](functions/insert.md)'s is. It's
+`first`, `last`, or `after()` or `before()` another entry. It can also be a
+whole number from 1: the place among the entries placed so far, where one past
+the end means last. An entry with no index goes last.
 
-Any sheet adds to either axis, in require order, and can place the built-in
+Any sheet adds to either axis, in require order. It can place the built-in
 entries too: `main { index: after(vendor); }`. Defining an entry again is
-allowed, and the last definition wins. Each index places its entry once, in
-require order, among the entries placed so far: of two `after(main)`, the later
-stands right after `main`.
+allowed, and the last definition wins.
+
+Each index places its entry once, in require order, among the entries placed so
+far. So of two `after(main)`, the later stands right after `main`.
 
 An `after()` or `before()` naming no entry placed so far
 [warns](errors.md#missing-index-entry), and the entry goes last. A name on both
@@ -74,10 +76,12 @@ axes is an [error](errors.md#layer-on-both-axes).
 
 ## Orders
 
-An order is a tier, a level and an offset, in that order, each optional but
-one at least, separated by spaces, written after `!`; two tiers, two levels or
-a level before its tier is an [error](errors.md#invalid-order). Below, `NAME`
-is a tier or a level, built in or `@layer`'s, and `NUMBER` a whole number:
+An order is written after `!`: a tier, a level and an offset, in that order,
+separated by spaces. Each is optional, but one is needed. Two tiers, two levels
+or a level before its tier is an [error](errors.md#invalid-order).
+
+Below, `NAME` is a tier or a level, built in or from `@layer`. `NUMBER` is a
+whole number:
 
 ```text
 <order> =
@@ -101,8 +105,11 @@ is a tier or a level, built in or `@layer`'s, and `NUMBER` a whole number:
   ╰─ - ─╯
 ```
 
-An order goes on an at-rule or a rule before its `{`, on a declaration at its
-end, before the `;`, and on a node before its `{`:
+An order goes in these places:
+
+- on an at-rule or a rule, before its `{`
+- on a declaration at its end, before the `;`
+- on a node, before its `{`
 
 ```css
 @source !derived {
@@ -127,12 +134,14 @@ end, before the `;`, and on a node before its `{`:
 > [!NOTE]
 >
 > `!default` and `!optional` aren't orders, and each comes before the order:
-> `!default` assigns only if the attribute is still empty, `title: "x" !default
-> !derived max;`, and `!optional` lets a [rule](rule.md#optional-rules) miss,
-> `class#draft !optional !derived { ... }`.
+>
+> - [`!default`](declaration.md#default) gives only where the attribute has
+>   none: `title: "x" !default !derived max;`
+> - `!optional` lets a [rule](rule.md#optional-rules) miss:
+>   `class#draft !optional !derived { ... }`
 
-Within each level, offsets run, `min`, `max`, `absolutemin` and `absolutemax`
-being its anchors:
+Offsets run within each level. `min`, `max`, `absolutemin` and `absolutemax`
+are its anchors:
 
 ```text
 absolutemin   min          0          max   absolutemax
@@ -141,10 +150,12 @@ absolutemin   min          0          max   absolutemax
 
 A name alone is a tier or a level by its axis: `!main`, `!override`. `min`,
 `max`, `absolutemin`, `absolutemax`, `global`, `default` and `optional` are
-[reserved](errors.md#reserved-layer-name), so `max-5` is max minus 5, never a
-name. An order past its level's bounds, such as `max+11`, is an
+[reserved](errors.md#reserved-layer-name). So `max-5` is max minus 5, never a
+name.
+
+An order past its level's bounds, such as `max+11`, is an
 [error](errors.md#order-out-of-bounds). A global order runs over one range of
-the same width, -5000 to +5000, so `!global min+20000` is past it too.
+the same width, -5000 to +5000. So `!global min+20000` is past it too.
 
 ### Defaults
 
@@ -156,18 +167,18 @@ Each order takes the parts it leaves out from the one around it:
 - a rule from its at-rule
 - an at-rule from `main` and `base`
 
-In `@source !derived { class { rank: 1 !+10; } }`, `rank` is `!derived +10`, and
-a rule with no order anywhere is `!main base`.
+In `@source !derived { class { rank: 1 !+10; } }`, `rank` is `!derived +10`. A
+rule with no order anywhere is `!main base`.
 
-A global order gives nothing to the orders inside it: one there is a global
-order again, `!global max-5`, and a tier, a level or a shift alone is an
+A global order gives nothing to the orders inside it. An order there is a global
+order again, as in `!global max-5`. A tier, a level or a shift alone there is an
 [error](errors.md#invalid-order).
 
 ### Within a rule
 
-Orders differ within a rule, its blocks and nested rules taking theirs as
-[above](#defaults), and an attribute given twice in one is no error: the later
-to [run](#run-flow) wins, by order, then as written:
+Orders can differ within a rule, as its blocks and nested rules take theirs
+[above](#defaults). An attribute given twice in one rule is no error. The later
+to [run](#run-flow) wins, by order and then as written:
 
 ```css
 class !+20 {
@@ -182,10 +193,13 @@ class !+20 {
 
 ## Phases
 
-A phase is a step of a tier: a build decides what exists, and a configure edits
-what exists. A declaration's attribute type puts it in one, a mark, a child
-node, a ref or a relation in the build and a primitive in the configure. Each
-tier builds, then configures, before the next tier starts:
+A phase is a step of a tier. A build decides what exists, and a configure edits
+what exists. A declaration's attribute type puts it in one:
+
+- a mark, a child node, a ref or a relation goes in the build
+- a primitive goes in the configure
+
+Each tier builds, then configures, before the next tier starts:
 
 ```text
          tier main                       tier derived
@@ -194,9 +208,9 @@ tier builds, then configures, before the next tier starts:
 └─────────┘     └───────────┘     └─────────┘     └───────────┘
 ```
 
-So a later tier's builds see an earlier tier's values, and a build that reads a
-configured value goes in a later tier, one its selector reads too, a child
-node's included, `class.entity([rank])`:
+So a later tier's builds see an earlier tier's values. A build that reads a
+configured value goes in a later tier. That includes a value its selector reads,
+even a child node's, as in `class.entity([rank])`:
 
 ```css
 @layer { tier { derived { index: after(main); } } }
@@ -208,10 +222,10 @@ node's included, `class.entity([rank])`:
 }
 ```
 
-A [custom attribute](functions/var.md) has no phase: it's set before its tier's
-builds, read or not, so both phases see it, and it reads what earlier tiers
-left, never a mark its own tier builds nor a value it configures; one reading
-either [warns](errors.md#reads-later):
+A [custom attribute](functions/var.md) has no phase. It's set before its tier's
+builds, whether it's read or not, so both phases see it. It reads what earlier
+tiers left. It never reads a mark its own tier builds or a value it configures,
+and one that does [warns](errors.md#reads-later):
 
 ```css
 class { --label: attr(rank); }   /* warns: rank is configured in main, after it */
@@ -220,9 +234,10 @@ class { --kind: attr(entity); }  /* warns: entity is built in main, after it */
 
 ### Build
 
-A build gives a mark, a list of marks too, `remove()` on it included, a child
-node, a reference or a relation a value, `auto` or `none`, and a built node its
-ID, its key. [Map rules](target.md#map-rules) build too.
+A build gives a value, `auto` or `none` to a mark, a child node, a reference or
+a relation. That includes a list of marks and `remove()` on it. A build also
+gives a built node its ID, which is its key. [Map rules](target.md#map-rules)
+build too.
 
 ```css
 class#order {
@@ -234,8 +249,8 @@ class#order {
 
 ### Configure
 
-A configure gives a primitive its value, in a built node's block too, all but
-its ID.
+A configure gives a primitive its value, in a built node's block too. A built
+node's ID is the one exception.
 
 ```css
 class#order {
@@ -249,9 +264,9 @@ class#order {
 Every declaration in a [pass](transformation.md) sorts into one list, by its
 [order](#orders), then by where it's written, and the later one wins.
 
-An order places a declaration by tier, then [phase](#phases), then level: each
-tier builds, then configures, before the next tier starts, and each phase runs
-its levels in turn. A custom attribute has no phase, and sorts before its tier's
+An order places a declaration by tier, then [phase](#phases), then level. Each
+tier builds, then configures, before the next tier starts. Each phase runs its
+levels in turn. A custom attribute has no phase, and sorts before its tier's
 builds:
 
 ```text
@@ -283,27 +298,28 @@ builds:
 ▼         a tier's levels, in order
 ```
 
-A global order ignores tiers, phases and levels and takes an anchor, the pass's
-ends: `!global absolutemin` the very first, `!global min` 10 after it. A global
-offset can't go past `absolutemax` or before `absolutemin`, an
+A global order ignores tiers, phases and levels. It takes an anchor at the
+pass's ends: `!global absolutemin` is the very first, and `!global min` is 10
+after it. A global offset past `absolutemax` or before `absolutemin` is an
 [error](errors.md#order-out-of-bounds).
 
 > [!IMPORTANT]
 >
-> On equal orders, the one read later wins, as the sheets read: a required sheet
-> where its `@require` stands, so a rule after the `@require` wins over it, and
-> one before loses. With a glob require, that's file names: give a rule that
-> must win the order that says so (`!override`, `!+10`).
+> On equal orders, the one read later wins, in the order the sheets are read. A
+> required sheet is read where its `@require` stands. So a rule after the
+> `@require` wins over it, and one before loses. With a glob require, that's
+> file name order. Give a rule that must win the order that says so
+> (`!override`, `!+10`).
 
 > [!WARNING]
 >
-> A rule never sees what another rule writes later at the same order, nor a
-> build what a configure in its tier edits; the run
+> A rule never sees what another rule writes later at the same order. A build
+> never sees what a configure in its tier edits. In both cases the run
 > [warns](errors.md#reads-later) at the selector. Any other order between two
-> rules says which runs first, and never warns, but for that build.
+> rules says which runs first, and never warns, except for that build.
 >
-> A later write warns only on a node type the read reaches: the one a selector
-> tests, or the node an `attr()` reads, the parent in
+> A later write warns only on a node type the read reaches. That's the type a
+> selector tests, or the node an `attr()` reads, such as the parent in
 > `attr(name of attr(parent))`:
 >
 > ```css
@@ -318,7 +334,7 @@ offset can't go past `absolutemax` or before `absolutemin`, an
 > other { marked: auto; }
 > ```
 >
-> Nor does a rule see its own writes: it tests every node it may hit before it
+> Nor does a rule see its own writes. It tests every node it may hit before it
 > writes to any.
 
 ---

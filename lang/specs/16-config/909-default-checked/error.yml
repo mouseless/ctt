@@ -1,0 +1,7 @@
+expected:
+- code: type-mismatch
+  line: 7
+  message: "'out-dir' takes a string, not a number"
+- code: unquoted-text
+  line: 8
+  message: "expected a value, found 'build'; quote text, as in \"build\""

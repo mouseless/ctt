@@ -15,35 +15,43 @@ var(--page-name)
 
 ## Parameters
 
-- `CUSTOM-NAME`: the custom attribute, a name starting with `--`.
+- `CUSTOM-NAME`: the custom attribute's name, which starts with `--`.
 
 ## Return value
 
-Its value: a value, a list or hash entries. One a sheet sets, but not on the
-node or an ancestor, or sets to `none`, reads none, as `attr()` of a missing
-attribute does.
+Its value: a value, a list or hash entries. It reads none where neither the
+node nor an ancestor sets it, or where it's set to `none`. That's what `attr()`
+gives for a missing attribute.
 
 ## Errors
 
-- [unknown-name](../errors.md#unknown-name), as the rules compile: a name no
-  sheet sets, in a rule or `@config`, so a typo never reads as nothing.
-- [type-mismatch](../errors.md#type-mismatch): a value not suiting its
-  attribute, `@config`'s as the rules compile, as a literal's is, and a rule's
-  as it runs, on each node holding it.
+- [unknown-name](../errors.md#unknown-name), as the rules compile: a name that
+  no rule or `@config` sets. So a typo never reads as nothing.
+- [type-mismatch](../errors.md#type-mismatch): a value that doesn't suit its
+  attribute. `@config`'s is checked as the rules compile, as a literal's is. A
+  rule's is checked as it runs, on each node that holds it.
 - [value-in-map](../errors.md#value-in-map): a map rule setting or reading one.
 
 ## Description
 
-A rule sets one on its nodes, e.g. `--page-name: attr(id);`, and
-[`@config`](../config.md) on every node.
+A rule sets one on its nodes, as in `--page-name: attr(id);`.
+[`@config`](../config.md) sets one on every node.
 
-Its descendants inherit it, as in CSS, unless they set their own; refs and
-relations pass nothing on. It's never exported. On a target, where a node's own
-attributes are never read, it passes values down to target rules alone, as a map
-rule only maps.
+A node's descendants inherit it as in CSS, unless they set their own. Refs and
+relations pass nothing on, and it's never exported. On a target, a node's own
+attributes are never read. So it passes values down to target rules only, since
+a map rule only maps.
 
-`!default` sets it only if no sheet has yet, as in Sass, so a package marks its
-defaults and an app's `@config` overrides them, wherever it stands.
+In `@config`, `!default` sets it only if no sheet has set it yet, as in Sass. So
+a package marks its defaults, and an app's `@config` overrides them wherever it
+stands. In a rule, [`!default`](../declaration.md#default) sets it only where
+`var()` gives none on the node.
+
+> [!NOTE]
+>
+> CSS's `var()` takes a fallback after a comma, and a name that nothing sets
+> reads as nothing. Here it takes the name alone. A name that nothing sets is an
+> [error](../errors.md#unknown-name), so a typo never reads as nothing.
 
 ## Examples
 

@@ -16,13 +16,13 @@ pascal(attr(id))
 
 ## Parameters
 
-- `<value>`: a text, or a list of texts, each converted as every [text
-  function](../function.md#text-functions) converts a list.
+- `<value>`: a text or a list of texts. A list is converted as every
+  [text function](../function.md#text-functions) converts one.
 
 ## Return value
 
-The text in Pascal case: its words, as [`words()`](words.md) splits them,
-joined, each capitalized. A list gives a list, and none gives none.
+The text in Pascal case. Its words, as [`words()`](words.md) splits them, are
+capitalized and joined. A list gives a list, and none gives none.
 
 ## Errors
 

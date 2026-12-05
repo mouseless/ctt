@@ -20,7 +20,8 @@ module Ctt::Transforming
     standing : Bool = false,
     attached : Trees::Attachment? = nil,
     built : Trees::Node? = nil,
-    mapped : Bool = false do
+    mapped : Bool = false,
+    kept : Bool = false do
     REORDERING_CALLS = {Functions::Move::NAME, Functions::Sort::NAME}
 
     def reorders? : Bool
@@ -75,12 +76,14 @@ module Ctt::Transforming
       attached : Trees::Attachment? = nil,
       built : Trees::Node? = nil,
       mapped : Bool = false,
+      kept : Bool = false,
     ) : Nil
       return unless recording?
 
       shown = value.is_a?(JSON::Any) ? value.to_json : value
       entry = HistoryLine.new(action, declaration.name, declaration.rule, declaration.order, declaration.paths(node), shown, unchanged: unchanged,
-        written: (written(declaration.syntax.value) unless attached), attached: attached, built: built, mapped: mapped)
+        written: (written(declaration.syntax.value) unless attached), attached: attached, built: built, mapped: mapped,
+        kept: kept)
       log(node, entry)
     end
 

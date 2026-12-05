@@ -1,12 +1,13 @@
 # Language Specification
 
 A rule sheet (`.ctts`) is a CSS-like file that transforms a source tree into a
-target tree: what an application has into what a generator needs. Rules pick
-nodes as CSS picks elements, and a later rule overrides an earlier one.
+target tree. It turns what an application has into what a generator needs.
+Rules pick nodes as CSS picks elements, and a later rule overrides an earlier
+one.
 
 > [!WARNING]
 >
-> Not everything here is built yet; each doc starts by naming what isn't.
+> Not everything here is built yet. Each doc starts by naming what isn't.
 
 How a run gets from a source tree to a target tree:
 
@@ -22,7 +23,7 @@ target file ◀─┼─┼─ export ◀─ tree ◀─ rules ◀─┘  │ �
               └───────────────────────────────────┘
 ```
 
-A source tree, one class:
+A source tree with one class:
 
 ```json
 {
@@ -40,7 +41,7 @@ A source tree, one class:
 ```
 
 <details>
-<summary>Its schema, <code>domain.schema.json</code>, before the sheet adds to it</summary>
+<summary>The schema it starts from: <code>domain.schema.json</code></summary>
 
 ```json
 {
@@ -94,7 +95,7 @@ The sheet that runs on it:
   /* a page per class */
   :root { pages: select(class); }
 
-  /* each query page's table, its source the page's class */
+  /* a query page's table reads its page's class */
   query-page table { columns: select(property:not(.hidden)); }
 }
 
@@ -112,7 +113,7 @@ The sheet that runs on it:
 @export target tree "pages.json";
 ```
 
-The target tree it builds, a page with a table:
+The target tree it builds holds a page with a table:
 
 ```json
 {
@@ -134,7 +135,7 @@ The target tree it builds, a page with a table:
 ```
 
 <details>
-<summary>Its schema, <code>pages.schema.json</code>, before the sheet adds to it</summary>
+<summary>The schema it starts from: <code>pages.schema.json</code></summary>
 
 ```json
 {
@@ -156,37 +157,41 @@ The target tree it builds, a page with a table:
 ## Key Concepts
 
 - [Sheet](sheet.md): a `.ctts` file, like the one above
-- [Tree](tree.md): JSON data made of nodes, the source in and the target out
-- [Schema](schema.md): a tree's shape, what its nodes and attributes may be
+- [Tree](tree.md): JSON data made of nodes. The source goes in and the target
+  comes out.
+- [Schema](schema.md): a tree's shape: what its nodes and attributes may be
 - [Attribute](attribute.md): a node's named value
-- [Extension](extension.md): marks and child nodes, extending the tree
-- [Cross-link](cross-link.md): references and relations, linking nodes across
+- [Extension](extension.md): marks and child nodes that extend the tree
+- [Cross-link](cross-link.md): references and relations that link nodes across
   the tree
-- [Collection](collection.md): lists, several items in one attribute
+- [Collection](collection.md): lists that hold several items in one attribute
 - [Rule](rule.md): transforms a tree, or maps the source into the target
 - [Selector](selector.md): which nodes a rule picks
-- [Declaration](declaration.md): what a rule gives them, built or configured
-- [Function](function.md): calls, a page per function
+- [Declaration](declaration.md): what a rule gives them, in a build or a
+  configure
+- [Function](function.md): calls, with a page per function
 - [Target](target.md): map and target rules, and how the target is built
 - [Import](import.md): a tree's schema and data, from files
 - [Export](export.md): a tree written to files
 - [Layer](layer.md): which rule runs first, and which one wins
-- [Transformation](transformation.md): how a run builds the source tree, then
-  the target
+- [Transformation](transformation.md): how a run builds the source tree and
+  then the target
 - [Config](config.md): a run's settings and custom attributes
 - [Errors](errors.md): what a run reports when a sheet is wrong
-- [Examples](examples/README.md): bigger sheets, real app features rewritten
+- [Examples](examples/README.md): bigger sheets that rewrite real app features
 
 ## About the Syntax
 
-Words come from CSS where it has one for the thing, otherwise from CSS's
-ecosystem, the DOM and Sass, then from JavaScript, kebab-cased: `append()` is
-the DOM's and Sass's, and `replace-all()` JavaScript's `replaceAll`. The
-language invents a name only where none has one.
+Words come from CSS where it has one for the thing. Otherwise they come from
+CSS's ecosystem (the DOM and Sass), then from JavaScript, kebab-cased. So
+`append()` is the DOM's and Sass's, and `replace-all()` is JavaScript's
+`replaceAll`. The language invents a name only where none has one.
 
-CSS comes first wherever it fits, and the language departs from it where CSS's
-word names something a tree doesn't have, such as an element or a class: a type
-selector names a node type, not an element type, and `.x` is an extension
-selector. [Selector](selector.md) and [Function](function.md)'s pages list each
-departure, and [Attribute](attribute.md) the one word CSS lacks, the attribute
-type.
+CSS comes first wherever it fits. The language departs from it only where CSS's
+word names something a tree doesn't have, such as an element or a class. So a
+type selector names a node type, not an element type, and `.x` is an extension
+selector.
+
+The [Selector](selector.md) and [Function](function.md) pages list each
+departure. [Attribute](attribute.md) covers the one word CSS lacks: the
+attribute type.

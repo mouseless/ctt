@@ -2,11 +2,14 @@
 
 > [!WARNING]
 >
-> Not built yet: `node`, `any`, an attribute typed with a family, and JSON on a
-> child node.
+> Not built yet:
+>
+> - `node` and `any`
+> - an attribute typed with a family
+> - JSON on a child node
 
-Marks and child nodes are [attributes](attribute.md) that extend the tree, and
-so decide what a [selector](selector.md) can match.
+Marks and child nodes are [attributes](attribute.md) that extend the tree. So
+they decide what a [selector](selector.md) can match.
 
 `TYPE` is a node type's [name](sheet.md#names):
 
@@ -44,7 +47,7 @@ mark ──┬──────────────────────
 > [!WARNING]
 >
 > Marks belong to the source tree alone, as a selector on a target node reads
-> its source: a target schema declaring one is a build
+> its source. A target schema that declares one is a build
 > [error](errors.md#source-only-attribute).
 >
 > ```css
@@ -83,39 +86,43 @@ mark ──┬──────────────────────
 }
 ```
 
-A `$Mark` without a `default` or a `type` is `mark(true)`, and one with a
-`default` and no `type` takes the default's type, as a block's literal does:
-`hidden` is `mark(false)`.
+A `$Mark` without a `default` or a `type` is `mark(true)`. One with a `default`
+and no `type` takes the default's type, as a block's literal does. So `hidden`
+is `mark(false)`.
 
-`$Mark` is one of the language's own types, `$defs` it knows by name, prefixed
-with `$`, never node types themselves. A property refers to one by `$ref`, with
-its type and default beside it as plain JSON Schema keywords, `type` and
-`default`.
+`$Mark` is one of the language's own types. These are `$defs` it knows by name,
+prefixed with `$`, and never node types themselves. A property refers to one by
+`$ref`. Its type and default sit beside it as the plain JSON Schema keywords
+`type` and `default`.
 
 > [!NOTE]
 >
 > The `$` types belong to the language, so a file needn't define them in its
-> `$defs`. A file also read by other JSON Schema tools defines them itself, for
-> those tools; the language reads them by name either way.
+> `$defs`. A file that other JSON Schema tools also read defines them itself,
+> for those tools. The language reads them by name either way.
 
 </details>
 
 `mark` alone is `mark(true)`: `true` marks it and `false` unmarks it. A literal
-gives a mark its default and its type, and `mark(string)`, `mark(number)` and
-`mark(boolean)` a type with no default. A mark most nodes lack is optional,
-`mark?`, missing until a rule gives it. Several literals are a collection's
-default, as an [attribute's](attribute.md#values) are: `mark("a", "b")`,
-taking no `?`. Anything else in the parentheses, `mark(json)` or `mark(method)`,
-is a [syntax error](errors.md#syntax-error), as a mark holds a primitive.
+gives a mark its default and its type. `mark(string)`, `mark(number)` and
+`mark(boolean)` give a type with no default.
+
+A mark most nodes lack is optional (`mark?`), and missing until a rule gives it.
+Several literals are a collection's default, as an
+[attribute's](attribute.md#values) are. So `mark("a", "b")` takes no `?`.
+
+A mark holds a primitive. So anything else in the parentheses is a
+[syntax error](errors.md#syntax-error), such as `mark(json)` or `mark(method)`.
 
 Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked. A mark
-selects while it's [truthy](selector.md#subtype-selectors): `0`, `""` and an
-empty list or hash of marks don't.
+selects while it's [truthy](selector.md#subtype-selectors). So `0`, `""` and an
+empty list or hash of marks don't select.
 
 `keywords` above is a [list](collection.md#marks) of marks.
 
-Rules give marks in the [build phase](declaration.md#phases), so a configure in
-the same tier, and any rule in a later tier, can already select `.entity`.
+Rules give marks in the [build phase](declaration.md#phases). So a configure in
+the same tier can already select `.entity`, and so can any rule in a later
+tier.
 
 ### Example
 
@@ -132,13 +139,14 @@ the same tier, and any rule in a later tier, can already select `.entity`.
 }
 ```
 
-The tree stores a mark as `"entity": true`, and one holding a value as its
-value.
+The tree stores a mark as `"entity": true`. It stores a mark that holds a value
+as that value.
 
 ## Child nodes
 
 A child node adds a branch under its node. Its attribute is typed with its node
-type, or with `node`, which takes a node of any type, the rule naming which:
+type, or with `node`. A `node` attribute takes a node of any type, and the rule
+names which:
 
 ```css
 @source schema {
@@ -176,17 +184,17 @@ type, or with `node`, which takes a node of any type, the rule naming which:
 ```
 
 `$Node` is another of the language's own `$` types, as `$Mark` is
-([Marks](#marks)); `dialect: plain` writes it as `{ "type": "object" }`.
+([Marks](#marks)). `dialect: plain` writes it as `{ "type": "object" }`.
 
 </details>
 
 An attribute typed with a node type takes `{ ... }`, its node type's name or
-JSON; a `node` one takes a node type, `badge` or `badge { ... }`. A key before
-either gives the node its ID, `"main" { ... }` or `"main" badge`, as
-[Collection](collection.md#child-nodes) shows.
+JSON. A `node` attribute takes a node type, as in `badge` or `badge { ... }`. A
+key before either gives the node its ID, as in `"main" { ... }` or
+`"main" badge`. [Collection](collection.md#child-nodes) shows more.
 
 An attribute typed with a [family](schema.md#family) works as a `node` one
-does, but takes only its members, a node of another type being a
+does, but takes only the family's members. A node of another type is a
 [type mismatch](errors.md#type-mismatch):
 
 ```css
@@ -204,18 +212,19 @@ does, but takes only its members, a node of another type being a
 }
 ```
 
-`auto` builds the child node as its type gives it, defaults filled in, so a
-required attribute with no default must come from a later rule, as `auto` asks
-one for it, or it's an [error](errors.md#required-missing) at the end. The
-tree's own children build the same way, e.g. `properties: property*`.
+`auto` builds the child node as its type gives it, with its defaults filled in.
+A required attribute with no default must then come from a later rule, as `auto`
+asks one for it. Otherwise it's an [error](errors.md#required-missing) at the
+end. The tree's own children build the same way, as in `properties: property*`.
 
-A block builds it with what the block gives alone, its ID its key or, left out,
-generated, and its [parent](tree.md#parent) set, one
-[renewing](declaration.md#a-single-child-node) a child node keeping its ID: `{}`
-builds an empty node, and a required attribute the block leaves out is an
+A block builds the child node with only what the block gives. Its ID is its
+key, or generated when there's none. Its [parent](tree.md#parent) is set. A
+block [renewing](declaration.md#a-single-child-node) a child node keeps its ID.
+
+`{}` builds an empty node. A required attribute that the block leaves out is an
 [error](errors.md#required-missing) at the end.
 
-A rule selecting a child node edits it, on nodes that have it; a space walks
+A rule that selects a child node edits it, on nodes that have it. A space walks
 into it:
 
 ```css
@@ -228,8 +237,8 @@ into it:
 `class.entity property#id > ui-data` and
 `class.entity property#id::ui-data > ui-data` say the same.
 
-`any` takes any value: a literal, JSON, or a node of any type, written with
-its type as `node` takes one:
+`any` takes any value: a literal, JSON, or a node of any type. A node is
+written with its type, as `node` takes one:
 
 ```css
 @source schema {
@@ -246,7 +255,7 @@ its type as `node` takes one:
 <details>
 <summary>JSON Schema</summary>
 
-`$Any`, another of the language's own `$` types:
+`$Any` is another of the language's own `$` types:
 
 ```json
 { "$defs": { "Inline": { "properties": { "value": { "$ref": "#/$defs/$Any" } } } } }
@@ -273,15 +282,14 @@ its type as `node` takes one:
 }
 ```
 
-The tree stores a child node as its object, and one in a `node`, `any` or
-family attribute carries its type, e.g.
-`{ "$type": "Badge", "text": "entity" }`.
+The tree stores a child node as its object. One in a `node`, `any` or family
+attribute carries its type, as in `{ "$type": "Badge", "text": "entity" }`.
 
 > [!IMPORTANT]
 >
 > Read from a tree, an object in an `any` attribute is a node when it maps to
-> one, its `$type` naming a node type and the rest fitting it, and JSON
-> otherwise.
+> one. That means its `$type` names a node type and the rest fits it. Otherwise
+> the object is JSON.
 
 ---
 

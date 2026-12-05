@@ -1,59 +1,69 @@
 # Grammar
 
-The language's syntax, in W3C EBNF, drawn as railroads by mermaid's
-`railroad-ebnf-beta` (v11.16.0 and later), the tokens last. What a construct
-means, which at-rule allows it, whether a name exists and what an attribute can
-hold live in the language pages ([lang/](README.md)) and are checked after
-parsing.
+This is the language's syntax in W3C EBNF, with the tokens last. Mermaid's
+`railroad-ebnf-beta` (v11.16.0 and later) draws it as railroads. The
+[language pages](README.md) cover what's checked after parsing:
 
-An optional part is written `[ ... ]`, as ISO EBNF writes it, where W3C writes a
-`?` after it: mermaid reads two of those in one rule as an ISO special sequence.
-A token's character class is a quoted name, such as `"a-z"` or
-`"any but line end"`, as mermaid draws no class.
+- what a construct means
+- which at-rule allows it
+- whether a name exists
+- what an attribute can hold
 
-Between tokens, whitespace and comments are skipped, except where a rule names
-`WS`, in two places, before a call's `(`, and after a selector's marker:
+An optional part is written `[ ... ]`, as in ISO EBNF. W3C writes a `?` after
+it instead, but mermaid reads two of those in one rule as an ISO special
+sequence. Mermaid draws no character class either. So a token's class is a
+quoted name, such as `"a-z"` or `"any but line end"`.
+
+Between tokens, whitespace and comments are skipped. Whitespace matters only in
+the places below, and a rule names `WS` where it's required:
 
 - Between two compound selectors, whitespace is the descendant combinator:
   `page.query ::title` is not `page.query::title`.
-- A `:` that assigns is followed by whitespace; a `:` that starts a
-  pseudo-extension never is. `entity: auto;` is a declaration,
-  `entity:auto { ... }` a rule, and `rows:5;` an error.
+- A `:` that assigns is followed by whitespace, and a `:` that starts a
+  pseudo-extension never is. So `entity: auto;` is a declaration,
+  `entity:auto { ... }` is a rule, and `rows:5;` is an error.
 - A call's `(` follows its name with no whitespace, as CSS's function token
-  does: `attr(name)` is a call, and `attr (name)` an error, `mark()`, `ref()`,
-  `after()` and `match()` too.
-- A name follows `#`, `.` and `::` with no whitespace, as in CSS: `class#order`
-  is an ID selector, and `class# order` an error.
+  does. So `attr(name)` is a call and `attr (name)` is an error. The same holds
+  for `mark()`, `ref()`, `after()` and `match()`.
+- A name follows `#`, `.` and `::` with no whitespace, as in CSS. So
+  `class#order` is an ID selector and `class# order` is an error.
 
 ```mermaid
 railroad-ebnf-beta
 title "Grammar"
 
+/* These comments are context for agents, not for people: mermaid draws none of
+   them. People learn the language from the spec pages and the docs, where each
+   construct is explained. */
+
 /* Sheet */
 
-/* Every statement is an at-rule, as in CSS, at the top level only. Any other
-   AT-KEYWORD parses, its block skipped, and is a build error with a "did you
-   mean" hint, not a syntax error. */
+/* Every statement is an at-rule at the top level only, as in CSS. Any other
+   AT-KEYWORD parses and its block is skipped. It's a build error with a "did
+   you mean" hint, not a syntax error. */
 sheet           ::= ( require | config | layer | import | schema | tree | rules
                     | export | other )* ;
 other           ::= AT-KEYWORD PRELUDE ( ";" | block ) ;
 require         ::= "@require" path ";" ;
-/* A path is relative to the sheet (`./`, `../`) or absolute (`/`); with
-   neither, it's searched for, as @import's and src paths are. `*` and `**`
+/* A path is relative to the sheet (`./`, `../`) or absolute (`/`). A path
+   with neither is searched for, as @import's and src paths are. `*` and `**`
    glob files and folders. */
 path            ::= STRING ;
 
-/* Settings and custom attributes, the latter set for every node. Every
-   setting ends with ';', the last one too; commas separate a custom
-   property's values, and `!default` sets one only if no sheet has. */
+/* Settings and custom attributes. A custom attribute here is set for every
+   node. Every setting ends with ';', the last one too. Commas separate a
+   custom attribute's values. `!default` sets one only if no sheet has set it
+   yet. */
 config          ::= "@config" "{" ( setting ";" )* "}" ;
-/* A setting's NAME is source-id, target-id or out-dir; any other parses, and
-   is a build error with a "did you mean" hint, not a syntax error. Its value
-   parses as any item, a string checked later, as a declaration's is. */
+/* A setting's NAME is source-id, target-id or out-dir. Any other parses, and
+   it's a build error with a "did you mean" hint, not a syntax error. Its value
+   parses as any item. Whether it's a string is checked later, as for a
+   declaration. */
 setting         ::= ( NAME ":" WS item | CUSTOM-NAME ":" WS custom-values ) [ DEFAULT ] ;
-/* JSON stands alone, never in a list; `empty` is an empty list, `none` clears
-   it, `var()` takes another one's value; a STRING and a literal side by side
-   are a hash entry. Anything else is a syntax error: @config has no node. */
+/* JSON stands alone, never in a list. `empty` is an empty list and `none`
+   clears it. `var()` takes another one's value. A STRING and a literal side by
+   side are a hash entry. Anything else is a syntax error, since @config has no
+   node. */
 custom-values   ::= literal ( "," literal )* | STRING literal ( "," STRING literal )* | "empty"
                   | "none" | var | JSON-OBJECT | JSON-ARRAY ;
 
@@ -62,31 +72,34 @@ layer           ::= "@layer" "{" ( axis entries )* "}" ;
 axis            ::= "tier" | "level" ;
 entries         ::= "{" ( NAME "{" [ index ] "}" )* "}" ;
 index           ::= "index" ":" WS position ";" ;
-/* A place in a list: first, last, after() or before() an item it holds, or a
-   number, counting from 1, past the end last; an entry's index or insert()'s. */
+/* A place in a list, for an entry's index or insert(). It's first, last, or
+   after() or before() an item the list holds. A number counts from 1, and one
+   past the end means last. */
 position        ::= "first" | "last" | ( "after" | "before" ) "(" value ")" | INDEX ;
 
 /* Trees */
 
-/* @import and @export take the tree as a prelude, `@import source { ... }`,
-   or as inner blocks, `@import { source { ... } target { ... } }`. A single
-   entry has a one-line form, its braces and colon dropped:
+/* @import and @export take the tree as a prelude, as in
+   `@import source { ... }`. Or they take it as inner blocks, as in
+   `@import { source { ... } target { ... } }`. A single entry has a one-line
+   form without braces and colon:
    `@import source schema "./source.schema.json";`. */
 import          ::= "@import" ( tree-name imports | "{" ( tree-name imports )* "}" ) ;
 tree-name       ::= "source" | "target" ;
 imports         ::= file-kind files file-end | "{" ( file-kind ":" WS files file-end )* "}" ;
 file-kind       ::= "schema" | "tree" ;
 files           ::= path ( "," path )* ;
-/* A placement goes only after a tree's files: it places each file it reads,
-   `match(n)` the key, the nth wildcard's match, and `content()` the file. */
+/* A placement goes only after a tree's files and places each file it reads.
+   `match(n)` gives the key: the nth wildcard's match. `content()` gives the
+   file. */
 file-end        ::= ";" | placement ;
 placement       ::= "{" ( NAME ":" WS placed )* "}" ;
 placed          ::= [ match ] ( "content" "(" ")" ";" | placement ) ;
 match           ::= "match" "(" NUMBER ")" ;
 
-/* @export writes a schema to a path or with options, and a tree to a path
-   or by rules giving `file`; its paths are inside @config's out-dir, with no
-   `.`, `..`, leading `/` or glob. */
+/* @export writes a schema to a path or with options. It writes a tree to a
+   path, or by rules that give `file`. Its paths are inside @config's out-dir.
+   They take no `.`, `..`, leading `/` or glob. */
 export          ::= "@export" ( tree-name exports | "{" ( tree-name exports )* "}" ) ;
 exports         ::= file-kind out-path ";" | "schema" options | "tree" tree-rules
                   | "{" export-entry* "}" ;
@@ -101,153 +114,162 @@ tree            ::= ( "@source" | "@target" ) "tree" JSON-OBJECT ;
 
 /* Schema */
 
-/* A schema in place: block syntax, or JSON Schema when the first token is a
-   STRING, the whole block then JSON. */
+/* A schema in place, in block syntax. When the first token is a STRING, the
+   whole block is JSON Schema instead. */
 schema          ::= ( "@source" | "@target" ) "schema" ( top-block | JSON-OBJECT ) ;
 /* Only a schema's top level declares families. */
 top-block       ::= "{" ( attribute | node-type | family )* "}" ;
 schema-block    ::= "{" ( attribute | node-type )* "}" ;
-/* A node type is a block of its attributes; one written inside another
+/* A node type is a block of its attributes. One written inside another
    belongs to it, and rules name it after both: `column` inside `data-table` is
-   `data-table--column`. A bare name, `number;`, adds nothing: it takes the
-   kind its name has elsewhere, else it's an empty node type, inline inside
-   another's block. */
+   `data-table--column`. A bare name such as `number;` adds nothing. It takes
+   the kind its name has elsewhere. Otherwise it's an empty node type, inline
+   inside another's block. */
 node-type       ::= NAME ( schema-block | ";" ) ;
-/* A family is a set of node types: one defined in it keeps its own name, and
-   a bare name is a node type defined elsewhere or another family, whose
+/* A family is a set of node types. A node type defined in it keeps its own
+   name. A bare name is a node type defined elsewhere, or another family whose
    members count too. Families and node types share one namespace. */
 family          ::= NAME "family" ( "{" node-type* "}" | ";" ) ;
 /* A question mark after the type makes it optional. An attribute's NAME joins
-   its words with `-` only, here and wherever it's named: `--` is kept as the
-   separator of a nested node type's name. */
+   its words with `-` only, wherever it's named. `--` is kept to separate a
+   nested node type's name. */
 attribute       ::= NAME ":" WS ( attribute-type [ "?" | collection ]
                     | defaults [ collection ] ) ";" ;
 /* `*` makes a list, `#` a hash. */
 collection      ::= "*" | "#" ;
-/* `a | b` is a union. A literal alone is a default, typing the attribute. */
+/* `a | b` is a union. A literal alone is a default, and it types the
+   attribute. */
 attribute-type  ::= ( primitive | "json" | literal | enum | extension | cross-link )
                     ( "|" ( primitive | "json" | literal | enum | extension | cross-link ) )* ;
-/* Names, as CSS writes keywords; a rule gives one bare: `severity: high;`. */
+/* Names, as CSS writes keywords. A rule gives one bare: `severity: high;`. */
 enum            ::= "enum" "(" NAME ( "," NAME )* ")" ;
 /* Only configured, never built. */
 primitive       ::= "string" | "number" | "integer" | "boolean" ;
 literal         ::= STRING | NUMBER | "true" | "false" ;
-/* A collection's default, as a rule writes it: several literals a list's,
-   entries a hash's, the first literal typing the items. */
+/* A collection's default, as a rule writes it. Several literals are a list's
+   and entries are a hash's. The first literal types the items. */
 defaults        ::= literal ( "," literal )+ | STRING literal ( "," STRING literal )* ;
 /* Built: a mark, a node type's NAME for a child node, or `node` for a child
-   node of any type; `any` takes any value, a literal, JSON or a node of any
+   node of any type. `any` takes any value: a literal, JSON or a node of any
    type. */
 extension       ::= mark | NAME | "node" | "any" ;
-/* A mark holds a primitive; `mark` alone is `mark(true)`, and a literal,
-   `mark(false)` or `mark("x")`, is its default, typing it; several are a
-   collection's, so a `?` after them is a syntax error. */
+/* A mark holds a primitive, and `mark` alone is `mark(true)`. A literal is
+   its default and types it, as in `mark(false)` or `mark("x")`. Several
+   literals are a collection's default, so a `?` after them is a syntax
+   error. */
 mark            ::= "mark" [ "(" ( primitive | literal | defaults ) ")" ] ;
 cross-link      ::= ref | rel ;
 /* A reference names the far end's node type, a family, or `node`. */
 ref             ::= "ref" "(" ( NAME | "node" ) ")" ;
-/* A relation names the far end's node type, a family, or `node`, and its
-   role; `opposite(attribute, role)`, right after it, names its way back, the
-   multiplier coming last, never on a family's or `node`'s far end. */
+/* A relation names its role and the far end's node type, a family or `node`.
+   `opposite(attribute, role)` right after it names its way back. The
+   multiplier comes last. A far end that's a family or `node` takes no
+   `opposite()`. */
 rel             ::= "rel" "(" ( NAME | "node" ) role ")" [ opposite ] ;
 opposite        ::= "opposite" "(" NAME role ")" ;
 role            ::= [ "," NAME ] ;
 
 /* Rules */
 
-/* @source, @map and @target hold their tree's rules; an order after the
-   at-rule covers every rule inside: `@source !derived { ... }`. `!optional`,
-   before the order, lets the rules it covers miss, as an order covers them. */
+/* @source, @map and @target hold their tree's rules. An order after the
+   at-rule covers every rule inside: `@source !derived { ... }`. `!optional`
+   goes before the order. It lets the rules it covers miss, covering them as an
+   order does. */
 rules           ::= ( "@source" | "@map" | "@target" ) [ OPTIONAL ] [ order ] "{" rule* "}" ;
 rule            ::= selector-list [ OPTIONAL ] [ order ] block ;
 /* A declaration ends with ';', the last one in a block too:
-   `{ entity: auto; }`. Only a node, ending with '}', needs none:
+   `{ entity: auto; }`. Only a node needs none, as it ends with '}':
    `ui-data: { ... }`. A ';' after a '}' or another ';' is an empty
-   declaration, skipped. */
+   declaration, and it's skipped. */
 block           ::= "{" ( declaration | rule | error | ";" )* "}" ;
 
-/* Fails the build on every node the rule matches, its text the message, once
-   every rule of its pass has run. */
+/* Fails the build on every node the rule matches, with its text as the
+   message. It fails once every rule of its pass has run. */
 error           ::= "@error" STRING ";" ;
 
-/* Parts are a tier, a level and an offset, in that order, each optional but
-   one at least: `!derived override max-5`, `!+10`; a global order takes an
-   anchor, `!global absolutemin`, `!global max-5`. Tier and level names are
-   built in (main, base) or @layer's. `!default` is DEFAULT and `!optional`
-   OPTIONAL, never an order. */
+/* An order's parts are a tier, a level and an offset, in that order. Each is
+   optional, but one is needed: `!derived override max-5`, `!+10`. A global
+   order takes an anchor: `!global absolutemin`, `!global max-5`. Tier and
+   level names are built in (main, base) or come from @layer. `!default` is
+   DEFAULT and `!optional` is OPTIONAL. Neither is an order. */
 order           ::= "!" ( "global" ANCHORED | NAME [ NAME ] [ OFFSET ] | OFFSET ) ;
 
-/* A custom attribute, `--page-name: attr(id);`, is for `var()` in the rules
-   below; it's never exported. Rules take JSON for an attribute typed `json`,
-   whose value is literal JSON: braces whose first token is a STRING, or
-   brackets; and for a node, built from it. `{}` is a node. `!default` gives a
-   value only if the attribute is still empty. */
+/* A custom attribute such as `--page-name: attr(id);` is for `var()` in the
+   rules below. It's never exported. Rules take literal JSON for an attribute
+   typed `json`: braces whose first token is a STRING, or brackets. They take
+   it for a node too, which is built from it. `{}` is a node. `!default` gives
+   a value only where the attribute has none. A keyed write checks it by key. */
 declaration     ::= NAME ":" WS
                     ( ( values | entries | json ) [ DEFAULT ] [ order ] ";" | nodes )
                   | custom-attribute ;
 /* A custom attribute holds a value, a list, entries or JSON, never a node. */
 custom-attribute ::= CUSTOM-NAME ":" WS ( values | entries | json ) [ DEFAULT ] [ order ] ";" ;
-/* Any JSON value, for a json attribute; a literal alone parses as a value,
-   its type deciding it's JSON. */
+/* Any JSON value, for a json attribute. A literal alone parses as a value,
+   and its attribute's type decides it's JSON. */
 json            ::= JSON-OBJECT | JSON-ARRAY | literal | "null" ;
-/* A hash's entries, each a key, then its value: `"page-title" "Order"`. An
-   entry adds its key, or renews it; the hash keeps the others. */
+/* A hash's entries. Each is a key, then its value: `"page-title" "Order"`.
+   An entry adds its key or renews it, and the hash keeps the others. */
 entries         ::= entry ( "," entry )* ;
 entry           ::= key ( item | call ) ;
 nodes           ::= node ( "," node )* ;
-/* A node, built, then configured by its block: `{ ... }` in an attribute that
-   names its type, `data-table { ... }` in one that allows any. A key, text or a
-   call giving text, goes first and gives it its ID, as a `Map` entry's key, a
-   call giving several texts an entry each: `"new" { ... }`, `"main" badge;`. A
-   key alone, `"new"`, or a type alone, `tag`, parses as a value, which a child
-   node's attribute reads as an empty node. `!default` and the order go before
-   '{'; `!default` builds it only if the attribute is still empty. A JSON
-   object, or a call giving one, builds a node as the tree reads JSON. */
-node            ::= [ key ] [ NAME ] [ DEFAULT ] [ order ] block | key [ NAME ] | NAME ;
+/* A node is built, then configured by its block. `{ ... }` goes in an
+   attribute that names its type, and `data-table { ... }` in one that allows
+   any. A key goes first and gives the node its ID, as a `Map` entry's key
+   does: `"new" { ... }`, `"main" badge;`. The key is text or a call that gives
+   text. A call that gives several texts makes an entry for each. A key alone
+   (`"new"`) or a type alone (`tag`) parses as a value. A child node's
+   attribute reads it as an empty node. `!default` and the order go after the
+   key and type, before '{', ',' or ';'. `!default` builds the node only where
+   the list lacks its key. A node with no key is built only where the
+   attribute has none. A JSON object, or a call that gives one, builds a node
+   as the tree reads JSON. */
+node            ::= [ key ] [ NAME ] [ DEFAULT ] [ order ] block
+                  | key [ NAME ] [ DEFAULT ] [ order ]
+                  | NAME [ DEFAULT ] [ order ] ;
 key             ::= STRING | call ;
 
 /* Selectors */
 
-/* As in CSS, a selector list holds complex selectors, a complex selector is
-   compound selectors joined by combinators, and a compound selector is a type
+/* As in CSS, a selector list holds complex selectors. A complex selector is
+   compound selectors joined by combinators. A compound selector is a type
    selector and its subtype selectors. */
 selector-list   ::= complex-selector ( "," complex-selector )* ;
-/* A selector inside `select()`, `:has()` or a nested rule is relative: none
-   or a space walks descendants, `>` steps to a child, and a first compound
-   selector of only `::x` is the starting node's own attribute. */
+/* A selector inside `select()`, `:has()` or a nested rule is relative. No
+   combinator or a space walks descendants, and `>` steps to a child. A first
+   compound selector of only `::x` is the starting node's own attribute. */
 complex-selector ::= [ ">" ] compound-selector ( combinator compound-selector )* ;
-/* `>` steps into a child, `->` crosses a ref, a relation or the parent, `~`
-   reaches later siblings, a space walks descendants. `->` follows a compound
-   selector ending in `::x`, the attribute it crosses. */
+/* `>` steps into a child, and a space walks descendants. `~` reaches later
+   siblings. `->` crosses a ref, a relation or the parent. It follows a
+   compound selector ending in `::x`, the attribute it crosses. */
 combinator      ::= WS | [ WS ] ( ">" | "->" | "~" ) [ WS ] ;
 
-/* A compound selector is never empty. Its type selector, a NAME, names a node
-   type, or a family, as `:is()` of its members; `cttl` names the root node's;
-   left out, it is `*`, the universal selector. `&` stands in one
-   compound selector of a complex selector at most. */
+/* A compound selector is never empty. Its type selector is a NAME for a node
+   type or a family. A family reads as `:is()` of its members, and `cttl`
+   names the root node's type. A type selector left out is `*`, the universal
+   selector. `&` stands in one compound selector of a complex selector at
+   most. */
 compound-selector ::= ( ( NAME | "*" | "cttl" ) [ "&" ] | "&" ) subtype-selector* [ pseudo-node ]
                     | subtype-selector+ [ pseudo-node ]
                     | pseudo-node ;
 
-/* The extension selector `.x` is `[x]`, a mark, a child node, a ref, the
-   parent or a role; `..x` is `:rel(x)`. `.x(subtype-selectors)` is
-   `[x subtype-selectors]`: a child
-   node, one item of a list, or the node a ref points at, passing every one of
-   its subtype selectors. Every short selector has a long form, a
-   pseudo-extension: `[x ...]` and `.x` are `:attr(x ...)`, `..x` is
-   `:rel(x)`. */
+/* The extension selector `.x` is `[x]`, for a mark, a child node, a ref, the
+   parent or a role. `..x` is `:rel(x)`. `.x(subtype-selectors)` is
+   `[x subtype-selectors]`. It matches where a child node, one item of a list
+   or the node a ref points at passes every one of its subtype selectors.
+   Every short selector has a long form as a pseudo-extension. `[x ...]` and
+   `.x` are `:attr(x ...)`, and `..x` is `:rel(x)`. */
 subtype-selector ::= "#" NAME | "#(" value ")" | "." NAME [ "(" subtype-selectors ")" ]
                     | ".." NAME | "[" attribute-selector "]" | pseudo-extension ;
 subtype-selectors ::= subtype-selector+ ;
 
-/* An attribute compared to a value, or an attribute holding a node, selected
-   as one, brackets included: `[property-type[is-enum]]`. Its subtype
-   selectors test that node, in any order, as a compound selector's do:
-   `[a.b]` is `[a[b]]`, and `[a.b#x]` is `[a#x.b]`. */
+/* An attribute compared to a value, or an attribute that holds a node. That
+   node is selected as one, brackets included: `[property-type[is-enum]]`. Its
+   subtype selectors test the node in any order, as a compound selector's do.
+   So `[a.b]` is `[a[b]]`, and `[a.b#x]` is `[a#x.b]`. */
 attribute-selector ::= NAME [ attr-matcher operand | subtype-selectors ] ;
 attr-matcher    ::= "=" | "^=" | "$=" | "*=" | "~=" | "<" | "<=" | ">" | ">=" ;
-/* Text is always a STRING; a call computes the operand from the node being
-   tested, as `#( value )` does an ID; `none` and `empty` match what an
+/* Text is always a STRING. A call computes the operand from the node being
+   tested, as `#( value )` does an ID. `none` and `empty` match what an
    attribute lacks. */
 operand         ::= STRING | NUMBER | "true" | "false" | "none" | "empty" | call ;
 
@@ -266,38 +288,43 @@ operand         ::= STRING | NUMBER | "true" | "false" | "none" | "empty" | call
      :only-child, :root, :scope,
      a node type's name                 none
    A node type's name is short for `:source-type(NAME)`, on a target node
-   only; a pseudo-extension of the language's own wins it, so `:source-type(root)`
-   reaches a node type named `root`. A complex selector inside `:is()`,
-   `:not()`, `:target-is()` or `:target-not()` ends at the node, its ancestors
-   leading down to it, never at a pseudo-node, as in CSS; the last two match
-   the target's own ancestors. */
+   only. A pseudo-extension of the language's own wins over it, so
+   `:source-type(root)` reaches a node type named `root`. A complex selector
+   inside `:is()`, `:not()`, `:target-is()` or `:target-not()` ends at the
+   node, as in CSS. Its ancestors lead down to it, and it never ends at a
+   pseudo-node. The last two match the target's own ancestors. */
 pseudo-extension ::= ":" NAME [ "(" pseudo-argument ")" ] ;
 pseudo-argument ::= selector-list | attribute-selector | value "," subtype-selectors
                     | NUMBER [ "of" selector-list ] ;
 
-/* An attribute itself, alone only for `content`, an export's `file` or a
-   list's positions; the parentheses keep the positions whose node matches. */
+/* An attribute itself. It stands alone only for `content`, an export's
+   `file` or a list's positions. The parentheses keep the positions whose node
+   matches. */
 pseudo-node     ::= "::" NAME [ "(" subtype-selectors ")" ] ;
 
 /* Values */
 
-/* `auto`, `none`, `empty` and a call stand alone; a list's items are
+/* `auto`, `none`, `empty` and a call stand alone. A list's items are
    strings, numbers and other names, `true` and `false` among them. `auto`
-   goes only to a declaration: in a call it means nothing, a syntax error. */
+   goes only to a declaration. In a call it means nothing, so it's a syntax
+   error. */
 values          ::= value | "auto" | item ( "," item )+ ;
 value           ::= item | "none" | "empty" | call ;
 /* A NAME but `auto`, `none` and `empty`, which stand alone. */
 item            ::= STRING | NUMBER | NAME ;
 
-/* Calls are prefix: `title(attr(id))`. Two texts side by side are a hash entry,
-   never joined: `concat()` or `join()` joins them. Most calls take values;
-   those taking anything else have their own rule: `select()` takes selectors,
-   `append()` items and `var()`, `remove()` items, `select()` and `var()`,
-   `move()` an item by text or ID, then where it goes, and `attr()` an
-   attribute's name, `of` a node, then a fallback, `none` the same as none. Any
-   other NAME parses as a call, and is a build error with a "did you mean"
+/* Calls are prefix: `title(attr(id))`. Two texts side by side are a hash
+   entry, never joined. `concat()` or `join()` joins them.
+   Most calls take values. Those that take anything else have their own rule:
+     select()     selectors
+     append()     items and `var()`
+     remove()     items, `select()` and `var()`
+     move()       an item by text or ID, then where it goes
+     attr()       an attribute's name, then `of` a node, then a fallback; a
+                  `none` fallback is the same as none
+   Any other NAME parses as a call. It's a build error with a "did you mean"
    hint, not a syntax error.
-   A function's rule shows the arguments it takes; too many or too few still
+   A function's rule shows the arguments it takes. Too many or too few still
    parse, and fail as `call-failed`. */
 call            ::= append | attr | content | current | item-of | key | move | remove | scope
                   | select | sort | value-of | var
@@ -312,24 +339,27 @@ attr            ::= "attr" "(" NAME [ "of" value ] [ "," value ] ")" ;
 /* `content()` reads what a rule reads from: a target's source, a source's own
    place, or an import's file. */
 content         ::= "content" "(" ")" ;
-/* `current()` gives the rule's node; given a value, it reads it there. */
+/* `current()` gives the rule's node. Given a value, it reads the value
+   there. */
 current         ::= "current" "(" [ value ] ")" ;
 /* `item()` reads the item a `sort()` or `to-sorted()` key is on, or the one
    `:some()` and `:every()` test the node for. */
 item-of         ::= "item" "(" ")" ;
 /* `key()` reads a hash entry's key or a node's ID. */
 key             ::= "key" "(" value ")" ;
-/* `move()`'s places are a position's, an item named the same way. */
+/* `move()` takes the places a position takes, and names an item the same
+   way. */
 move            ::= "move" "(" id "," ( "first" | "last"
                     | ( "after" | "before" ) "(" id ")" | INDEX ) ")" ;
-/* An item by its value, key or ID, exactly, or a node by `#` as a selector
+/* An item by its exact value, key or ID. Or a node by `#`, as a selector
    finds it: `#get-drafts`. */
 id              ::= STRING | "#" NAME ;
 remove          ::= "remove" "(" ( item | select | var ) ( "," ( item | select | var ) )* ")" ;
-/* `scope()` gives the node at `:scope`; given a value, it reads it there. */
+/* `scope()` gives the node at `:scope`. Given a value, it reads the value
+   there. */
 scope           ::= "scope" "(" [ value ] ")" ;
 select          ::= "select" "(" selector-list ")" ;
-/* `sort(key)`: the key read per item, `item()` giving it. */
+/* `sort(key)` reads the key per item, and `item()` gives the item. */
 sort            ::= "sort" "(" value ")" ;
 /* `value()` reads a hash entry's value or the node itself. */
 value-of        ::= "value" "(" value ")" ;
@@ -366,15 +396,17 @@ join            ::= "join" "(" value [ "," value ] ")" ;
 keys            ::= "keys" "(" value ")" ;
 last            ::= "last" "(" value [ "," value ] ")" ;
 nth             ::= "nth" "(" value "," value ")" ;
-/* `to-sorted(list, key)`: the key read per item, `item()` giving it. */
+/* `to-sorted(list, key)` reads the key per item, and `item()` gives the
+   item. */
 to-sorted       ::= "to-sorted" "(" value "," value ")" ;
 without         ::= "without" "(" value ( "," value )+ ")" ;
 /* Tokens */
 
 /* Every word starts with a letter: `order-v2`, `data-table--column`.
    A backslash makes the next character part of a name, as in CSS:
-   `order\.line`. Backticks write a name exactly as the tree does, never a
-   keyword: `` `OrderLine` ``, `` `List<T>` ``, a backtick in it doubled. */
+   `order\.line`. Backticks write a name exactly as the tree does, and it's
+   never a keyword: `` `OrderLine` ``, `` `List<T>` ``. A backtick inside is
+   doubled. */
 NAME            ::= ( "a-z" | ESCAPED ) ( "a-z0-9" | ESCAPED )*
                     ( ( "-" | "--" ) ( "a-z" | ESCAPED ) ( "a-z0-9" | ESCAPED )* )*
                   | "`" ( "any but backtick or line end" | "``" )+ "`" ;
@@ -399,7 +431,7 @@ JSON-OBJECT     ::= "{" [ STRING ":" JSON-VALUE ( "," STRING ":" JSON-VALUE )* ]
 JSON-ARRAY      ::= "[" [ JSON-VALUE ( "," JSON-VALUE )* ] "]" ;
 JSON-VALUE      ::= JSON-OBJECT | JSON-ARRAY | STRING | NUMBER | "true" | "false" | "null" ;
 
-/* An anchor with its shift is one token: `max-5` is max minus 5, never a
+/* An anchor with its shift is one token. `max-5` is max minus 5 and never a
    name, since the words are reserved. An offset past its level's bounds
    (`absolutemin-5`, `min-11`, `max+11`, `absolutemax+5`) is an error. */
 OFFSET          ::= ANCHORED | SHIFT ;

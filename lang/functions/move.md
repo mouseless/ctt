@@ -24,19 +24,19 @@ move(#name, after(#id))
 
 ## Parameters
 
-- `<id>`: the item. A string names an item by its value, a hash's entry by its
-  key, or a node by its ID, exactly; `#` names a node as a selector's `#` does,
-  so `#get-drafts` finds `GetDrafts`. A map rule's list holds source nodes, so
-  its items go by their source's ID.
-- the position: [`insert()`](insert.md)'s, `first`, `last`, `after()` or
-  `before()` another item, named the same way, or a number counting from 1, past
-  the end last. An `after()` or `before()` naming an item the list lacks puts it
-  last.
+- `<id>`: the item. A string names it exactly: an item by its value, a hash's
+  entry by its key, or a node by its ID. `#` names a node as a selector's `#`
+  does, so `#get-drafts` finds `GetDrafts`. A map rule's list holds source
+  nodes, so its items go by their source's ID.
+- the position, as [`insert()`](insert.md) takes it: `first`, `last`,
+  `after()` or `before()` another item, or a number counting from 1. The other
+  item is named the same way. A number past the end puts it last. So does an
+  `after()` or `before()` that names an item the list lacks.
 
 ## Return value
 
 None: it changes the list or hash its attribute holds. The others keep their
-order. A list or hash lacking the item stays as it is.
+order. A list or hash that lacks the item stays as it is.
 
 ## Errors
 

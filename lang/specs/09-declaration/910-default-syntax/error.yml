@@ -1,0 +1,13 @@
+expected:
+- code: syntax-error
+  line: 8
+  message: "one '!default' is enough; this is the second"
+- code: syntax-error
+  line: 9
+  message: "one '!default' is enough; this is the second"
+- code: syntax-error
+  line: 10
+  message: "expected a value before '!default'"
+- code: syntax-error
+  line: 11
+  message: "expected a value before '!default'"

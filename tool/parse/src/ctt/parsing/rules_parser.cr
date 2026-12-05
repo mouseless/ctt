@@ -15,7 +15,7 @@ module Ctt::Parsing
     def parse : Syntax::Rules
       at_rule = cursor.advance
       order, default, optional = read_suffix
-      recovery.keeping { raise DefaultPlacementError.new(at_rule.position) if default }
+      default.try { |at| recovery.keeping { raise DefaultPlacementError.new(at) } }
 
       open = cursor.expect(TokenKind::LeftBrace)
       Syntax::Rules.new(KINDS[at_rule.text], at_rule.position, order, rules_in(open, !optional.nil?))

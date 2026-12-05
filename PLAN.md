@@ -3,8 +3,8 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Source Rules Live: Defaults, its pages and a stop for
-review; then its cases, pending, and a stop; no code before.
+**Pick up here:** ctt: Source Rules Live: Sheets Live, After Defaults, Options
+next.
 
 ## ctt: Source Rules Live
 
@@ -21,98 +21,6 @@ baked's exports in `../baked`. A `// waits for:` line left names only what still
 waits. A gap met, a rule the pages don't back or a page a real rule shows wrong,
 is settled in the page first, then in the rule or the code, its case pending and
 reviewed before code.
-
-### Defaults (8)
-
-`!default`, brought from ROADMAP so the sheets' options run as written. Where it
-stands, read on 2026-12-04:
-
-- No page owns its rule. [declaration.md](lang/declaration.md) has its syntax
-  and one line on a block; [layer.md](lang/layer.md)'s note has one phrase;
-  [config.md](lang/config.md) and [var()](lang/functions/var.md) say
-  `@config`'s.
-- The parser reads it (`TokenNonterminals#read_suffix`) and refuses it in four
-  places: a declaration, a node, a setting, a custom attribute.
-- The run has a struct per kind: value, child node, ref, entry, map, custom
-  attribute. `auto` on a child node already skips one that's there, recording
-  `unchanged`. `Prepare#configured` keeps `@config`'s last custom attribute by
-  name; `Config::Settings` applies settings in order.
-- The sheets use four shapes: a list in `@config`; a value in a source rule; a
-  value, a call's and a block's, in a target rule; a `select()` in a map rule.
-
-Its gaps are settled with the user, in Its section. The pages first, on Opus,
-and a stop; then the cases, pending, and a stop; no code before.
-
-- [ ] **None, not empty:** settled with the user on 2026-12-04: `!default`
-  gives only where the attribute has none, as `auto` reads it. A value that's
-  empty, a tree's `""`, `0` or `[]`, stays. The pages say "still empty" or
-  "only if empty" today: [declaration.md](lang/declaration.md),
-  [layer.md](lang/layer.md) and [cttl.ebnf.md](lang/cttl.ebnf.md)'s comments
-  say none.
-- [ ] **Its section:** [declaration.md](lang/declaration.md) gains a
-  `!default` section, the rule's owner, with a sample for a tree's `""`.
-  [layer.md](lang/layer.md)'s note, [config.md](lang/config.md) and
-  [var()](lang/functions/var.md) link to it, keeping only their own part. It
-  says what the user settled on 2026-12-04:
-  - it's read as the declaration runs, in run order: an earlier declaration's
-    value makes it skip, a later plain one still wins over it. Sample: `title:
-    "A";`, then `title: "B" !default;` at `!+10`, skipped, then `title: "C";`
-    at `!+20`, which wins.
-  - a list of values is given where the attribute has none: `aliases: "en",
-    "fr" !default;` fills a locale with no `aliases`, and leaves one holding
-    `[]` or `"tr"` as it is.
-  - a keyed write is per key, as each adds to what's there: a hash entry,
-    `texts: "Order" "Commande" !default;`, and a list's node, `tags: "new"
-    !default { text: "New"; };`, are given where the hash or list lacks that
-    key, whatever else it holds, and skipped where it has it. It stays where
-    the syntax has it. On entries it covers the whole declaration, each entry
-    checked by its own key: `texts: "Order" "Commande", "Invoice" "Facture"
-    !default;` skips Order where it's there and gives Invoice where it isn't.
-    On nodes each carries its own, before its `{`, as its order does.
-  - a bare node takes it too, after its key and type, before its `,` or `;`,
-    then its order: `tags: "new" !default !override;`, `tags: tag !default;`.
-    The parser reads an order there today, `tags: "new" !override;`, which
-    the railroad doesn't show: its `<node>` gains both on the two bare forms.
-  - a node without a key has no key to check, so it's given where the list
-    has none, as a list of values is, and skipped where it holds anything, a
-    `[]` too: `tags: !default { text: "Sale"; };`, `tags: tag !default { ...
-    };`, `tags: tag !default;`. The head reads key, type, `!default`, order,
-    each optional; `tags: !default;` alone names no node, a syntax error.
-  - a rule's custom attribute, `--x: "a" !default;`, is given where `var(--x)`
-    gives none on that node; an ancestor's or `@config`'s counts as a value.
-  - a map rule's, `text: select(> #input) !default;`, attaches where nothing
-    is attached yet. A target rule's gives where the target node has none, a
-    block on attachments per attachment not yet built on.
-  - `!default` twice is a syntax error, as a second order is.
-  - `inspect` shows a skipped one as `unchanged`, as `auto`'s skip.
-- [ ] **Cases:** pending, then reviewed:
-  - `09-declaration`: a value, a mark, a ref, a list, a child node's block,
-    each on a node with none and on one with a value, a tree's `""` among
-    them; skipped after an earlier declaration, overridden by a later one;
-    its twin in `@map` and `@target`, the sheets' three shapes there
-  - the keyed writes, per key, and `!default` twice; a bare
-    node's `!default`, and its order, which runs today with no case; a
-    keyless node's, with and without its type, on a list with none, with `[]`
-    and with an item; `tags: !default;`
-  - `16-config`: a custom attribute's and `out-dir`'s, the default before and
-    after the plain one, across two sheets; a rule's custom attribute
-  - `98-output`: `inspect` on a skipped one
-- [ ] **Parse:** the four refusals go; `Syntax::Declaration`,
-  `Syntax::CustomAttribute` and `Syntax::Setting` carry the mark.
-- [ ] **On a declaration:** each kind's struct skips where its attribute has a
-  value, recording `unchanged`: value, mark, ref, child node, entry, then map
-  and target.
-- [ ] **On a custom attribute and a setting:** `Prepare#configured` and
-  `Config::Settings` keep a plain one over a default, wherever each stands; a
-  rule's custom attribute as settled.
-- [ ] **Misplaced:** a `!default` on an at-rule or a rule points at the
-  `!default`, as every other error points at its token; today it points at
-  the rule's start (`14-layer/906-order-syntax-errors`).
-- [ ] **Read as built:** the warnings of [declaration.md](lang/declaration.md)
-  and [config.md](lang/config.md) lose `!default`, and
-  [unbuilt.md](lang/agents/unbuilt.md) its two mentions. The agents'
-  `language` says it. `99-not-supported/090-declaration-read` loses its line,
-  `160-config-read` its two.
 
 ### Sheets Live, After Defaults
 

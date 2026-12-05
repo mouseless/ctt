@@ -22,13 +22,13 @@ attr(label, attr(id))     /* its label, or its ID without one */
 
 ## Parameters
 
-- `NAME`: the attribute. `attr(x)` reads the attribute named `x`, so `attr(id)`
-  is the ID only while [`source-id`](../tree.md#id) is `id`, as by default:
-  under `source-id: "name"` it's `attr(name)`, and [`key()`](key.md) gives the
-  ID either way.
-- `of <value>`: the node, the rule's node when left out, or in a selector the
+- `NAME`: the attribute. `attr(x)` reads the attribute named `x`. So `attr(id)`
+  is the ID only while [`source-id`](../tree.md#id) is `id`, as by default.
+  Under `source-id: "name"` it's `attr(name)`. [`key()`](key.md) gives the ID
+  either way.
+- `of <value>`: the node. Left out, it's the rule's node, or in a selector the
   node being [tested](../selector.md#subtype-selectors). It takes one node, as
-  anywhere one value goes; [`select()`](select.md) ending on `::x` reads a
+  anywhere one value goes. [`select()`](select.md) ending on `::x` reads a
   list's.
 - `<value>` after the comma: the fallback, given when the node has none.
 
@@ -38,13 +38,13 @@ The attribute's value, as the rules that ran before it left it. With no value
 and no fallback, none.
 
 On a [ref](../cross-link.md#references), a
-[relation](../cross-link.md#relations) or the parent, the node it points at, or
-a to-many one's list.
+[relation](../cross-link.md#relations) or the parent, it gives the node pointed
+at. A to-many one gives its list.
 
 ## Errors
 
 - [unknown-attribute](../errors.md#unknown-attribute): an attribute the node
-  type lacks, but for a shadow one: the [parent](../tree.md#parent), or a
+  type lacks. A shadow one is fine: the [parent](../tree.md#parent) or a
   generated ID.
 - [too-many-nodes](../errors.md#too-many-nodes), as the rule runs: more than one
   node given to `of`.
@@ -56,15 +56,16 @@ a to-many one's list.
 
 On a target node, `attr()` reads its [source](../tree.md#target-tree), which a
 loaded node lacks. In a rule on a [pseudo-node](../selector.md#pseudo-nodes) or
-a hash entry, it reads the node holding it. In a child node's block, `{ ... }`,
-it reads that child node; its [parent](../tree.md#parent) is
-`attr(x of attr(type))`, by the parent's type.
+a hash entry, it reads the node that holds it.
+
+In a child node's block (`{ ... }`), it reads that child node. Its
+[parent](../tree.md#parent) is `attr(x of attr(type))`, by the parent's type.
 
 > [!NOTE]
 >
 > `attr()` reads an attribute as the rules that ran before it left it, in
-> [run order](../layer.md#run-flow), never its own rule's write, so a rule giving
-> the attribute it reads rewrites it in place, a list too:
+> [run order](../layer.md#run-flow). It never reads its own rule's write. So a
+> rule that gives the attribute it reads rewrites it in place, a list too:
 >
 > ```css
 > @source {
@@ -72,6 +73,12 @@ it reads that child node; its [parent](../tree.md#parent) is
 >   locale !+10 { aliases: lower(attr(aliases)); }   /* "en-gb", "en" */
 > }
 > ```
+
+> [!NOTE]
+>
+> CSS's `attr()` reads only the element's own attribute. Here `of` reads another
+> node's. A ref, a relation or the parent gives the node it points at, which CSS
+> has no way to give.
 
 ## Examples
 

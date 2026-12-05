@@ -184,7 +184,7 @@ describe "cttt help" do
 
   it "carries every doc a topic stands for" do
     lang = DOCS.parent / "lang"
-    patterns = [lang / "*.md", lang / "agents" / "*.md", lang / "functions" / "*.md", DOCS / "agents" / "*.md"].map(&.to_posix.to_s)
+    patterns = [lang / "*.md", lang / "agents" / "*.md", lang / "functions" / "*.md", lang / "selectors" / "*.md", DOCS / "agents" / "*.md"].map(&.to_posix.to_s)
     files = Dir.glob(patterns).map { |file| Path[file].to_posix.to_s }.reject(&.ends_with?(".ebnf.md")) +
             ["tool.md", "inspect.md", "../lang/examples/README.md"].map { |name| (DOCS / name).expand.to_posix.to_s }
     carried = Ctt::Help::TOPICS.flat_map do |topic|
@@ -192,6 +192,21 @@ describe "cttt help" do
     end
 
     files.sort.should eq(carried.sort)
+  end
+end
+
+describe "cttt help selector <name>" do
+  it "prints a pseudo-extension's page as a topic of its own" do
+    actual = cli(["--human", "help", "selector", "has"], scratch_dir)
+
+    actual.code.should eq(0)
+    actual.output.should start_with("# `:has()`\n")
+  end
+
+  it "lists the pseudo-extension topics under selector" do
+    actual = cli(["--human", "help"], scratch_dir)
+
+    actual.output.should match(/^  selector +Selector\n +selector <name> +attr, every, /m)
   end
 end
 

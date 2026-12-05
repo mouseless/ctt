@@ -21,7 +21,7 @@ split(text, separator)
 
 ## Return value
 
-The parts between each separator, a list. Given a list, it flattens, as every
+A list of the parts between each separator. Given a list, it flattens, as every
 [text function](../function.md#text-functions) does. None gives none.
 
 ## Errors

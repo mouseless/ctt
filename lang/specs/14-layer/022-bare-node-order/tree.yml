@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      tags:
+      - id: early
+      - id: kept
+      - id: late

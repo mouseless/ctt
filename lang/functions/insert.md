@@ -26,8 +26,8 @@ insert(list, position, item)
 
 ## Return value
 
-The list with the item at the position. A number past the end, or an item the
-list lacks, puts it last.
+The list with the item at the position. A number past the end puts it last. So
+does `before()` or `after()` an item the list lacks.
 
 ## Errors
 

@@ -23,14 +23,17 @@ cttt [<entry>] check [options]
 ```
 
 `run`, the default, writes what the sheets' [`@export`](../lang/export.md)s
-name. `check` parses and checks the sheets and schemas without importing trees
-or running rules, and `inspect` explains a run ([inspect.md](inspect.md)). A
-command word is always the command: `./run` for a folder named `run`.
+name. `check` parses and checks the sheets and schemas, without importing trees
+or running rules. `inspect` explains a run ([inspect.md](inspect.md)).
 
-`help` prints a doc, carried in the binary; alone, it lists them. Each
-function's page is a topic of its own, `function` then its name, as Go's `go
-help mod tidy` is. It prints the markdown as a terminal shows it, in colour as
-`inspect` does:
+A command word is always the command. Write `./run` for a folder named `run`.
+
+`help` prints a doc, carried in the binary. Alone, it lists them.
+
+Each function's page is a topic of its own: `function`, then its name. So is
+each pseudo-extension's: `selector`, then its name. That's how Go's
+`go help mod tidy` works. It prints the markdown as a terminal shows it, in
+colour as `inspect` does:
 
 | Markdown              | Printed                | In colour                |
 | --------------------- | ---------------------- | ------------------------ |
@@ -53,8 +56,8 @@ help mod tidy` is. It prints the markdown as a terminal shows it, in colour as
 | warning   | `!`  | yellow                 |
 | caution   | `x`  | red                    |
 
-Under an agent, `help` prints only the agents' docs, as plain markdown,
-`unbuilt` among them, and refuses a person's topic; `--human` prints it:
+Under an agent, `help` prints only the agents' docs, as plain markdown.
+`unbuilt` is among them. It refuses a person's topic, which `--human` prints:
 
 ```text
 $ cttt help selector
@@ -63,9 +66,9 @@ help topic 'selector' is for people; agents read 'cttt help language', and 'cttt
 ```
 
 `--search` prints only the sections, heading to heading, that hold every word,
-case aside, across the topics the reader can open, or in the topic given. Each
-comes under its topic and heading, with the command printing the whole topic; no
-section holding the words is an error, exit 1:
+case aside. It searches the topics the reader can open, or the topic given. Each
+section comes under its topic and heading, with the command that prints the
+whole topic. When no section holds the words, it's an error, exit 1:
 
 ```text
 $ cttt help --search "unquoted text"
@@ -74,8 +77,8 @@ $ cttt help --search "unquoted text"
 Text without quotes, in an attribute selector or as a value, ...
 ```
 
-Several sections running past 3,000 characters print as their headings alone,
-each with its command, so a word more narrows them:
+When several sections run past 3,000 characters, they print as their headings
+alone, each with its command. A word more narrows them:
 
 ```text
 $ cttt help --search "custom attribute"
@@ -87,13 +90,13 @@ $ cttt help --search "custom attribute"
 ...
 ```
 
-`@require` and `@import` paths not starting with `./`, `../` or `/` are looked
-up in each `--lib`, then `CTT_LIB` (split like `PATH`).
+`@require` and `@import` paths that don't start with `./`, `../` or `/` are
+looked up in each `--lib`, then `CTT_LIB` (split like `PATH`).
 
 ## Install
 
 `misc/install/install.sh` installs `cttt` from the repository's GitHub releases,
-or uninstalls it; `install.ps1`, beside it, does the same on Windows:
+or uninstalls it. `install.ps1`, beside it, does the same on Windows:
 
 ```sh
 misc/install/install.sh                             # the latest release, into ~/.local/bin
@@ -164,16 +167,20 @@ main.ctts:13:3: error: page 'Order' is missing 'path', but the schema requires i
 ```
 
 Every problem reads `file:line:col: severity: message [code]`, as gcc and clang
-print theirs, so an editor's quickfix list reads it; "did you mean" ends the
-message when a name is close, and the code names its section in
-[errors](../lang/errors.md). Below it comes the line it points at, a `^` under
-its column, as rustc shows it, its gutter gray and the `^` bold; `--format json`
-and `yaml` leave it out. A run reports every error it finds, and with any error
-it writes nothing. The same input always prints the same output.
+print theirs. So an editor's quickfix list reads it. "Did you mean" ends the
+message when a name is close. The code names its section in
+[errors](../lang/errors.md).
 
-A run prints a line per file it writes, `wrote`, or `would write` with `--dry`,
-the first 7 only, then `(... 3 more)` for the rest; `--format json` and `yaml`
-list every file.
+Below it comes the line it points at, with a `^` under its column, as rustc
+shows it. The gutter is gray and the `^` bold. `--format json` and `yaml` leave
+it out.
+
+A run reports every error it finds, and with any error it writes nothing. The
+same input always prints the same output.
+
+A run prints a line per file it writes: `wrote`, or `would write` with `--dry`.
+It prints the first 7 only, then `(... 3 more)` for the rest. `--format json`
+and `yaml` list every file.
 
 | Exit | Meaning                                                         |
 | ---- | --------------------------------------------------------------- |
@@ -181,13 +188,14 @@ list every file.
 | 1    | a build error, a file cttt couldn't write, or a warning in prod |
 | 2    | a usage error: an unknown option or value, no entry sheet       |
 
-A usage error prints the usage after its message, but under an agent, where the
-message stands alone.
+A usage error prints the usage after its message. Under an agent, the message
+stands alone.
 
 ## Colour and links
 
-On a terminal, output is coloured and every location is a link, unless `TERM` is
-`dumb` or `NO_COLOR` is set; `--color` overrides. `CTT_HYPERLINK` sets the link,
-`file://{host}{path}` by default: `vscode://file{path}:{line}:{column}` opens
-the exact spot. Without colour, `->` stands for `→` and `X ... X` marks struck
-lines.
+On a terminal, output is coloured and every location is a link. That's off when
+`TERM` is `dumb` or `NO_COLOR` is set, and `--color` overrides both.
+
+`CTT_HYPERLINK` sets the link, `file://{host}{path}` by default.
+`vscode://file{path}:{line}:{column}` opens the exact spot. Without colour, `->`
+stands for `→`, and `X ... X` marks struck lines.

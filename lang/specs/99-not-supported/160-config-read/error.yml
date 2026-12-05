@@ -1,10 +1,4 @@
 expected:
 - code: not-supported
   line: 4
-  message: "'!default' is not supported yet"
-- code: not-supported
-  line: 5
   message: "'[…]' is not supported yet"
-- code: not-supported
-  line: 6
-  message: "'!default' is not supported yet"

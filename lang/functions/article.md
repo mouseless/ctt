@@ -16,14 +16,15 @@ article(attr(name))
 
 ## Parameters
 
-- `<value>`: a text, or a list of texts, each converted as every [text
-  function](../function.md#text-functions) converts a list.
+- `<value>`: a text or a list of texts. A list is converted as every
+  [text function](../function.md#text-functions) converts one.
 
 ## Return value
 
-The text with `a` or `an` before it, by how its first [word](words.md) sounds,
-not by its first letter: `a user`, `an hour`. An all-caps first word is read
-letter by letter: `an XML`, `a URL`. A list gives a list, and none gives none.
+The text with `a` or `an` before it. It goes by how its first [word](words.md)
+sounds, not by its first letter: `a user`, `an hour`. An all-caps first word is
+read letter by letter: `an XML`, `a URL`. A list gives a list, and none gives
+none.
 
 ## Errors
 

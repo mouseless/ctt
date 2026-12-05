@@ -4,17 +4,17 @@
 >
 > Not built yet: `@error`.
 
-A rule transforms a tree, or maps the source into the target: its
-[selectors](selector.md) pick nodes, as CSS picks elements, and its
+A rule transforms a tree, or maps the source into the target. Its
+[selectors](selector.md) pick nodes as CSS picks elements, and its
 [declarations](declaration.md) give their attributes values. There are no `if`s:
 types and other tests live in the selector.
 
-Values can call the language's [functions](function.md), and map and target
-rules have a page of their own, [Target](target.md).
+Values can call the language's [functions](function.md). Map and target rules
+have a page of their own, [Target](target.md).
 
-`@source`, `@map` and `@target` hold the rules, an [order](layer.md#orders)
-after the at-rule covering every rule inside, and a block holds declarations
-and nested rules:
+`@source`, `@map` and `@target` hold the rules. An [order](layer.md#orders)
+after the at-rule covers every rule inside. A block holds declarations and
+nested rules:
 
 ```text
 <rules> =
@@ -59,15 +59,17 @@ and nested rules:
 | `@target` | transform the target tree                | the target |
 
 Map and target rules see the source tree once every source rule has run
-([Transformation](transformation.md)). Their selectors, `#x`, `.x` and `[x]`,
-read a target node's source, so on a node with none, written in place or
-imported, they never match, and its type alone selects it
+([Transformation](transformation.md)). Their `#x`, `.x` and `[x]` selectors
+read a target node's source.
+
+A node written in place or imported has no source, so they never match it. Only
+its type selects it
 ([Transformation](transformation.md#in-place-and-imported-nodes)).
 
 ## Nested rules
 
-A nested rule only selects, its selector relative to its parent, as in CSS
-nesting:
+A nested rule only selects, and its selector is relative to its parent, as in
+CSS nesting:
 
 ```css
 class.entity {
@@ -89,8 +91,8 @@ class#order, class#line {
 }                                       /* class#line method, class#line property */
 ```
 
-Each nested rule is a rule of its own, and declarations and nested rules count
-in the order they're written, so of two on an attribute in the same
+Each nested rule is a rule of its own. Declarations and nested rules count in
+the order they're written. So of two on an attribute in the same
 [order](layer.md#run-flow), the later wins:
 
 ```css
@@ -100,8 +102,8 @@ class {
 }
 ```
 
-In a node's `{ ... }`, a nested rule selects from the node the block builds, the
-one its attribute holds, at any depth, and its `&` is that node:
+In a node's `{ ... }`, a nested rule selects from the node the block builds:
+the one its attribute holds, at any depth. Its `&` is that node:
 
 ```css
 class.entity {
@@ -115,14 +117,14 @@ class.entity {
 
 ## Optional rules
 
-A rule must hit a node when it runs, else the build [fails](errors.md#no-hit),
-so a misspelled `#name` never passes unnoticed; each selector of its list must
-too, else it [warns](errors.md#no-hit).
+A rule must hit a node when it runs, or the build [fails](errors.md#no-hit). So
+a misspelled `#name` never passes unnoticed. Each selector of its list must hit
+too, or it [warns](errors.md#no-hit).
 
-`!optional`, after a rule's selectors, marks one that may miss, its selectors
-with it. It covers what an [order](layer.md#defaults) does: on an at-rule, every
-rule inside, so a package's sheet can opt out whole; on a rule, its nested rules
-too:
+`!optional` after a rule's selectors marks a rule that may miss, with its
+selectors. It covers what an [order](layer.md#defaults) does. On an at-rule it
+covers every rule inside, so a package's sheet can opt out whole. On a rule it
+covers its nested rules too:
 
 ```css
 @source !optional {                       /* a package's: any rule may miss */
@@ -136,7 +138,7 @@ too:
 }
 ```
 
-It ends at the `{`, not at a comma, so a selector meant to miss goes in a rule
+It ends at the `{`, not at a comma. So a selector meant to miss goes in a rule
 of its own:
 
 ```css
@@ -144,14 +146,14 @@ class#order { visible: true; }
 class#draft !optional { visible: true; }  /* may miss, class#order not */
 ```
 
-A rule with an empty block runs nothing, so it never fails for hitting no node;
-it [warns](errors.md#empty-block) instead.
+A rule with an empty block runs nothing, so it never fails for hitting no node.
+It [warns](errors.md#empty-block) instead.
 
 ## Error
 
-`@error` fails the build on every node its rule matches, in a node's `{ ... }`
-the node the block builds, with its text as the
-[message](errors.md#declared-error), as Sass's `@error` does:
+`@error` fails the build on every node its rule matches, as Sass's `@error`
+does. In a node's `{ ... }`, that's the node the block builds. Its text is the
+[message](errors.md#declared-error):
 
 ```text
 <error> =
@@ -164,9 +166,9 @@ method.api-action([http-method="GET"]):has(> parameter.from-body) {
 }
 ```
 
-It checks the tree as its pass leaves it, once every rule of the pass has run,
-so it takes no [order](layer.md#orders), and one around it doesn't move it. It
-gives no attribute, so `error` stays an attribute's name like any other.
+It checks the tree as its pass leaves it, once every rule of the pass has run.
+So it takes no [order](layer.md#orders), and an order around it doesn't move it.
+It gives no attribute, so `error` stays an attribute's name like any other.
 
 ---
 

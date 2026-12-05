@@ -16,8 +16,8 @@ plural(attr(name))
 
 ## Parameters
 
-- `<value>`: a text, or a list of texts, each converted as every [text
-  function](../function.md#text-functions) converts a list.
+- `<value>`: a text or a list of texts. A list is converted as every
+  [text function](../function.md#text-functions) converts one.
 
 ## Return value
 

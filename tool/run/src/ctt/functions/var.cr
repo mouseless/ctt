@@ -1,14 +1,23 @@
 module Ctt::Functions
   struct Var
     def evaluate(call : Declarations::Value, context : Context) : Result
-      name = call.args.first.text
+      found(Var.read(call.args.first.text, context))
+    end
+
+    def self.read(name : String, context : Context) : JSON::Any?
+      held = held(name, context)
+
+      held unless held.try(&.raw.nil?)
+    end
+
+    private def self.held(name : String, context : Context) : JSON::Any?
       node = (context.holder || context.node).as(Trees::Node?)
       while node
-        node.custom_before(name, context.rank).try { |value| return found(value) }
+        node.custom_before(name, context.rank).try { |value| return value }
         node = node.owner
       end
 
-      found(context.config[name]?)
+      context.config[name]?
     end
 
     private def found(value : JSON::Any?) : Result

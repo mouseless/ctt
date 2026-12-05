@@ -2,14 +2,15 @@
 
 > [!WARNING]
 >
-> Not built yet: a line and column for an error inside a schema or tree file, so
-> it points at the file, and inside a tree written in place, so it points at its
-> `{`. Invalid JSON points at where it breaks, in a file or in place.
+> Not built yet: a line and column for an error inside a schema or tree file,
+> pointing at the file. Inside a tree written in place, the error doesn't point
+> at its `{` yet either. Invalid JSON points at where it breaks, in a file or in
+> place.
 
-Every error below fails the build, pointing at the rule. A warning uses the same
-format: a development build (`--mode development`, the default) reports it and
-goes on, and a production build (`--mode production`) fails on it. A run
-stopping on an error still reports the warnings found before it.
+Every error below fails the build and points at the rule. A warning uses the
+same format. A development build (`--mode development`, the default) reports it
+and goes on. A production build (`--mode production`) fails on it. A run that
+stops on an error still reports the warnings found before it.
 
 A build runs in stages, and stops after the first one with an error:
 
@@ -38,12 +39,12 @@ A build runs in stages, and stops after the first one with an error:
 
 > [!NOTE]
 >
-> [`cttt check`](../docs/tool.md) skips stage 3 and stops after stage 4: it
+> [`cttt check`](../docs/tool.md) skips stage 3 and stops after stage 4. It
 > compiles the rules against the schema alone, so their errors come without the
 > tree.
 
-Each stage goes on past a mistake and reports every error at once, each with
-its code, then the line it points at, a `^` under its column:
+Each stage goes on past a mistake and reports every error at once. Each error
+shows its code, then the line it points at, with a `^` under its column:
 
 ```text
 $ cttt
@@ -55,9 +56,9 @@ main.ctts:5:17: error: method has no attribute 'dangeros'; did you mean 'dangero
   |                 ^
 ```
 
-A node missing a [required](#required-missing) attribute is followed by a hint,
-the [`cttt inspect`](../docs/inspect.md) command showing it, by its ref ID, or a
-target node's by its source's:
+A node missing a [required](#required-missing) attribute is followed by a hint.
+The hint is the [`cttt inspect`](../docs/inspect.md) command that shows the node
+by its ref ID. A target node is shown by its source's:
 
 ```text
 main.ctts:12:5: error: held 'Order/xa0d529' is missing 'path', but the schema requires it [required-missing]
@@ -66,19 +67,19 @@ main.ctts:12:5: error: held 'Order/xa0d529' is missing 'path', but the schema re
   hint: cttt inspect source 'Order/xa0d529::path' --id --misses
 ```
 
-The errors of a stage come in an order a run keeps: a schema or tree file's
-first, in the order the file lists what they're about, then the sheets' in
-require order, each sheet's by line. While reading, a sheet's missing requires
-follow what reading it finds, and the sheets it requires follow it.
+The errors of a stage come in an order a run keeps. A schema or tree file's come
+first, in the order the file lists what they're about. Then come the sheets', in
+require order, and each sheet's by line. While reading, a sheet's missing
+requires follow what reading it finds, and the sheets it requires follow it.
 
-Each section below shows faulty code, the message it gets, its line and `^`
-left out, and the fix.
+Each section below shows faulty code and the message it gets, without its line
+and `^`. Then it shows the fix.
 
 ## `ambiguous-name`
 
-A name in a rule, in a declaration, a selector, a `::x` step or an
-[`attr()`](functions/attr.md), matching two keys of a node type, as they
-kebab-case alike: `apiUrl` and `apiURL` are both `api-url`.
+A name in a rule that matches two keys of a node type, as they kebab-case
+alike: `apiUrl` and `apiURL` are both `api-url`. The name may be in a
+declaration, a selector, a `::x` step or an [`attr()`](functions/attr.md).
 
 ```json
 { "$defs": { "Class": { "properties": { "apiUrl": { "type": "string" }, "apiURL": { "type": "string" } } } } }
@@ -103,7 +104,7 @@ class[`apiURL`] { title: "x"; }
 
 ## `bracket-list`
 
-A list in brackets: lists take commas only. On a list attribute not typed
+A list in brackets, where lists take commas only. On a list attribute not typed
 `json`, brackets are this error, not `type-mismatch`.
 
 ```css
@@ -122,16 +123,17 @@ class { aliases: "Sale", "Purchase"; }
 
 ## `call-failed`
 
-A call that fails as the rules compile: given too many or too few arguments, or
-one of a type the schema already shows, as is `append()` or `remove()` on an
-attribute that isn't a list, `sort()` or `move()` on one holding a single
-value, or `item()` outside a `sort()` or `to-sorted()` key, `:some()` or
-`:every()`.
+A call that fails as the rules compile. It got too many or too few arguments,
+or one of a wrong type the schema already shows. These fail that way:
 
-A call that fails as it runs: given a value only the tree shows, such as a
-[hash](collection.md#hash) entry's key that's missing, or a target rule's
-`select()` not starting at `:root` on a loaded node, which has no source. The
-message names the call and the value.
+- `append()` or `remove()` on an attribute that isn't a list
+- `sort()` or `move()` on an attribute that holds a single value
+- `item()` outside a `sort()` or `to-sorted()` key, `:some()` or `:every()`
+
+A call can also fail as it runs, given a value only the tree shows. A missing
+[hash](collection.md#hash) entry's key fails that way. So does a target rule's
+`select()` that doesn't start at `:root` on a loaded node, which has no source.
+The message names the call and the value.
 
 ```css
 class { codes: keys(attr(name)); }
@@ -153,10 +155,14 @@ main.ctts:6:42: error: 'select()' can't start on page 'Orders', a loaded node wi
 main.ctts:7:15: error: 'item()' reads the item of a sort() or to-sorted() key, :some() or :every(), and there's none here [call-failed]
 ```
 
-Give the function what its [section](function.md) says it takes, here a hash and
-a list, a key text, a fallback giving it where the attribute may be missing, a
-node after `of`, `:root` to start a loaded node's `select()`, and `item()` in a
-`sort()` or `to-sorted()` key:
+Give the function what its [section](function.md) says it takes. Here that's:
+
+- a hash and a list
+- a key text
+- a fallback where the attribute may be missing
+- a node after `of`
+- `:root` to start a loaded node's `select()`
+- `item()` in a `sort()` or `to-sorted()` key
 
 ```css
 class { codes: keys(attr(texts)); }
@@ -170,11 +176,13 @@ class { aliases: sort(item()); }
 
 ## `circular-rules`
 
-Target rules building without end, found as the target is built
-([Transformation](transformation.md#circular-rules)): a node standing where an
-ancestor stood, its type, its source and its rules the same, so it would build
-the same again below. It points at the declaration building the node; that path
-builds no further, and the run goes on.
+Target rules that build without end, found as the target is built
+([Transformation](transformation.md#circular-rules)). A node stands where an
+ancestor stood, with the same type, source and rules. So it would build the same
+again below.
+
+The error points at the declaration that builds the node. That path builds no
+further, and the run goes on.
 
 ```css
 @target schema {
@@ -199,8 +207,8 @@ main.ctts:12:9: error: 'inner' builds a box as the one above it did, without end
 main.ctts:14:11: error: 'panel' builds a panel as the one above it did, without end [circular-rules]
 ```
 
-End each build, as a rule deeper down giving `none` does, or drop the rule
-closing the loop:
+End each build, as a rule deeper down that gives `none` does. Or drop the rule
+that closes the loop:
 
 ```css
 @target {
@@ -212,7 +220,7 @@ closing the loop:
 
 ## `conversion-in-map`
 
-A [map rule](target.md#map-rules) calling a function that converts what
+A [map rule](target.md#map-rules) that calls a function to convert what
 `select()` finds: a text function, `concat()`, `join()` or `insert()`. A map
 rule only picks and orders what it finds.
 
@@ -233,8 +241,8 @@ Convert it in a target rule:
 
 ## `dangling-ref`
 
-A warning, as the run drops the ref: a tree's ref naming no node in the tree,
-checked as the tree loads, before any rule runs.
+A warning, as the run drops the ref. A tree's ref names no node in the tree.
+It's checked as the tree loads, before any rule runs.
 
 ```json
 { "classes": [{ "id": "Order", "label": "Order/nmae" }] }
@@ -248,7 +256,7 @@ Name a node the tree holds, or leave the ref out.
 
 ## `declared-error`
 
-A rule's [`@error`](rule.md#error) matched a node; the message is the rule's
+A rule's [`@error`](rule.md#error) matched a node. The message is the rule's
 own, after the node it matched.
 
 ```css
@@ -266,8 +274,8 @@ action's body parameter.
 
 ## `double-ampersand`
 
-`&` twice in a selector: it stands for the parent rule's node once
-([Selector](selector.md#scope)).
+`&` twice in a selector. It stands for the parent rule's node once
+([Selector](selector.md#nesting)).
 
 ```css
 class { & > & { rank: 1; } }
@@ -285,11 +293,10 @@ class { & > method { rank: 1; } }
 
 ## `duplicate-id`
 
-Two child nodes of one node with one ID, in one list or across its attributes,
-as a ref ID would name both, so a ref couldn't point at one
-([Collection](collection.md#child-nodes)): a tree loading them, as
-overloads might be, or a key a rule gives that another attribute's child node
-holds.
+Two child nodes of one node with one ID, in one list or across its attributes.
+A ref ID would name both, so a ref couldn't point at one
+([Collection](collection.md#child-nodes)). A tree may load them, as overloads
+might be. Or a rule gives a key that another attribute's child node holds.
 
 ```json
 {
@@ -309,7 +316,7 @@ source.json: error: 'tags' can't hold 'main', which 'ui-data' holds [duplicate-i
 source.json: error: 'methods' already has an item 'Cancel' [duplicate-id]
 ```
 
-Give each child node its own ID, e.g. an overload its index:
+Give each child node its own ID, such as an overload its index:
 
 ```json
 {
@@ -326,8 +333,8 @@ Give each child node its own ID, e.g. an overload its index:
 
 ## `empty-block`
 
-A warning, as the rule does nothing, when its block is empty: it never runs, so
-it never fails for [hitting no node](#no-hit), and a misspelled selector there
+A warning, as the rule does nothing when its block is empty. It never runs, so
+it never fails for [hitting no node](#no-hit). A misspelled selector there
 passes unnoticed:
 
 ```css
@@ -368,13 +375,13 @@ Give it a member, in this sheet or a later one:
 
 ## `extension-selector`
 
-An extension selector, `.x`, on primitive data, a primitive, a list or a hash of
-them or `json`, which `[x]` tests, or on a relation's side, which `..x` selects
-([Cross-link](cross-link.md#reading)).
+An extension selector (`.x`) on primitive data, which `[x]` tests. Primitive
+data is a primitive, a list or a hash of them, or `json`. The same holds on a
+relation's side, which `..x` selects ([Cross-link](cross-link.md#reading)).
 
-In a compound selector naming no type, it's a warning, an error in a production
-build, on each node type where `x` holds a value or is a relation's side, which
-the rule skips, as it skips one lacking `x`.
+In a compound selector that names no type, it's a warning on each node type
+where `x` holds a value or is a relation's side. A production build fails on it.
+The rule skips those types, as it skips one that lacks `x`.
 
 ```css
 class.rank { note: "ranked"; }
@@ -398,7 +405,7 @@ class.size { note: "sized"; }
 
 ## `family-conflict`
 
-A name declared both as a family and as a node type, as they share one
+A name declared both as a family and as a node type. They share one
 namespace.
 
 ```css
@@ -416,16 +423,18 @@ Rename one of them.
 
 ## `fill-outside-map`
 
-A source or target rule giving existing nodes, a `select()`'s, an `attr()`'s or
-a `content()`'s, to an attribute that owns child nodes, or a target rule's
-`remove(select(...))`, as the rules are checked. Rules build child nodes or
-remove them; only a [map rule](target.md#map-rules) fills an attribute with
-nodes found elsewhere.
+A source or target rule that gives existing nodes to an attribute owning child
+nodes. The nodes come from a `select()`, an `attr()` or a `content()`. A target
+rule's `remove(select(...))` fails the same way. It's found as the rules are
+checked.
 
-So is a target rule giving several values to a list or a hash whose items map
-rules attached, or reordering them with [`move()`](functions/move.md) or
-[`sort()`](functions/sort.md), as the rule runs: a target rule fills each
-attachment, never the list or the hash.
+Rules build child nodes or remove them. Only a [map rule](target.md#map-rules)
+fills an attribute with nodes found elsewhere.
+
+A target rule fails the same way as it runs when it gives several values to a
+list or hash whose items map rules attached. Reordering them with
+[`move()`](functions/move.md) or [`sort()`](functions/sort.md) fails too. A
+target rule fills each attachment, never the list or the hash.
 
 ```css
 class#invoice { methods: select(:root class#order > method); }
@@ -447,9 +456,12 @@ main.ctts:6:25: error: 'sizes' holds what map rules attached; a target rule fill
 main.ctts:7:25: error: 'names' fills its values; remove() takes out found ones [fill-outside-map]
 ```
 
-Point at them with a [ref](cross-link.md#references), drop a rule giving a place
-its own nodes, which changes nothing, or a target removal, and fill each
-attachment. Move and sort in a map rule:
+The fixes:
+
+- point at the nodes with a [ref](cross-link.md#references)
+- drop a rule that gives a place its own nodes, which changes nothing
+- drop a target removal, and fill each attachment
+- move and sort in a map rule
 
 ```css
 @source schema { class { approvals: ref(method)*; } }
@@ -463,7 +475,7 @@ attachment. Move and sort in a map rule:
 
 ## `generated-id`
 
-A key given to a node type declaring no ID, whose IDs are all
+A key given to a node type that declares no ID, so its IDs are all
 [generated](tree.md):
 
 ```css
@@ -481,7 +493,7 @@ A key given to a node type declaring no ID, whose IDs are all
 main.ctts:7:23: error: tag declares no ID, so it can't take the key 'new' [generated-id]
 ```
 
-A tree's hash keys it too, `badges: tag#;`, its error at the tree:
+A tree's hash keys it too, as in `badges: tag#;`, with the error at the tree:
 
 ```css
 @source tree { "classes": [{ "id": "Order", "badges": { "sale": {} } }] }
@@ -491,7 +503,8 @@ A tree's hash keys it too, `badges: tag#;`, its error at the tree:
 main.ctts:1:14: error: tag declares no ID, so it can't take the key 'sale' [generated-id]
 ```
 
-Leave the rule's key out, or declare the ID, `tag { id: string; text: string?; }`:
+Leave the rule's key out, or declare the ID as in
+`tag { id: string; text: string?; }`:
 
 ```css
 @source {
@@ -501,8 +514,8 @@ Leave the rule's key out, or declare the ID, `tag { id: string; text: string?; }
 
 ## `id-edited`
 
-A declaration giving a node's ID, in a rule or in a block. A node gets its ID
-only from its key, when it's built ([Declaration](declaration.md#build)).
+A declaration that gives a node's ID, in a rule or in a block. A node gets its
+ID only from its key, when it's built ([Declaration](declaration.md#build)).
 
 ```css
 class#order { id: "Purchase"; }
@@ -514,7 +527,7 @@ main.ctts:1:15: error: 'id' is the node's ID and can't be given [id-edited]
 main.ctts:2:23: error: 'id' is the node's ID and can't be given [id-edited]
 ```
 
-Change the ID in the tree it comes from, or give it as the key a rule builds the
+Change the ID in the tree it comes from. Or give it as the key a rule builds the
 node with:
 
 ```css
@@ -523,8 +536,8 @@ class#order { tags: "new"; }
 
 ## `id-mismatch`
 
-A tree's hash entry holding an ID other than its key: in a hash of child nodes,
-the key is the node's ID ([Collection](collection.md#child-nodes)).
+A tree's hash entry that holds an ID other than its key. In a hash of child
+nodes, the key is the node's ID ([Collection](collection.md#child-nodes)).
 
 ```css
 @source tree { "locales": { "en": { "id": "tr" } } }
@@ -543,8 +556,12 @@ Leave the ID out of the entry, or give it the key:
 
 ## `invalid-order`
 
-An order whose names don't fit once the layers are known: two tiers, two levels,
-a level before its tier, or a tier, a level or a shift inside a global order.
+An order whose names don't fit once the layers are known:
+
+- two tiers or two levels
+- a level before its tier
+- a tier, a level or a shift inside a global order
+
 The run reports it with [`unknown-name`](#unknown-name), as it compiles the
 rules.
 
@@ -562,13 +579,13 @@ main.ctts:3:17: error: the tier goes before the level [invalid-order]
 main.ctts:4:30: error: an order inside a global one is global too [invalid-order]
 ```
 
-Write a tier, then a level: `!derived infra`; inside a global order, a global
-one: `!global max+5`.
+Write a tier, then a level: `!derived infra`. Inside a global order, write a
+global one: `!global max+5`.
 
 ## `invalid-export-path`
 
-An export path naming no file, or with `.`, `..`, an empty part, a leading `/`
-or a glob. Export paths name a file inside `@config`'s `out-dir`
+An export path that names no file, or holds `.`, `..`, an empty part, a leading
+`/` or a glob. Export paths name a file inside `@config`'s `out-dir`
 ([Export](export.md#paths)).
 
 ```css
@@ -589,8 +606,8 @@ main.ctts:5:21: error: 'pages/' names no file [invalid-export-path]
 main.ctts:6:21: error: 'pages//a.json' has an empty part [invalid-export-path]
 ```
 
-Name the file inside `out-dir`, and set `out-dir` ([Config](config.md)) to move
-every export:
+Name the file inside `out-dir`. To move every export, set `out-dir`
+([Config](config.md)):
 
 ```css
 @export source tree "pages.json";
@@ -598,10 +615,10 @@ every export:
 
 ## `invalid-json`
 
-A tree, in a file or written in place, that isn't valid JSON, at the line and
-column where it stops being valid. A number out of range is a
-[syntax error](#syntax-error) instead, in JSON as in a sheet, reported as the
-tree loads, beside the others.
+A tree, in a file or written in place, that isn't valid JSON. It points at the
+line and column where the JSON stops being valid. A number out of range is a
+[syntax error](#syntax-error) instead, in JSON as in a sheet. It's reported as
+the tree loads, beside the others.
 
 ```json
 { "classes": [{ "id": "Order" },] }
@@ -611,7 +628,7 @@ tree loads, beside the others.
 source.json:1:33: error: unexpected token ']' [invalid-json]
 ```
 
-Correct the file; a trailing comma, as here, is the usual cause:
+Correct the file. A trailing comma, as here, is the usual cause:
 
 ```json
 { "classes": [{ "id": "Order" }] }
@@ -619,10 +636,12 @@ Correct the file; a trailing comma, as here, is the usual cause:
 
 ## `invalid-type`
 
-A type the language refuses, in a schema block or file: a hash of refs or
-relations, keyed by ref ID as a list already; an ID declared as anything but a
-string; or a schema file's `$Mark` typed as an object or an array, as a mark
-holds a primitive, which a block refuses as a [syntax error](#syntax-error).
+A type the language refuses, in a schema block or file:
+
+- a hash of refs or relations, since a list is already keyed by ref ID
+- an ID declared as anything but a string
+- a schema file's `$Mark` typed as an object or an array, as a mark holds a
+  primitive; a block refuses that as a [syntax error](#syntax-error)
 
 ```css
 @source schema {
@@ -682,11 +701,13 @@ Rename one of them:
 
 ## `max-depth-reached`
 
-A target build going deeper than a limit, 1000 levels by default, a circle
-[`circular-rules`](#circular-rules) can't see
-([Transformation](transformation.md#depth-limit)). It points at the declaration
-building the node past the limit, and the target's build stops there, every
-error found until then still reported. The hint raises the limit.
+A target build that goes deeper than a limit, 1000 levels by default. It's a
+circle that [`circular-rules`](#circular-rules) can't see
+([Transformation](transformation.md#depth-limit)).
+
+It points at the declaration that builds the node past the limit. The target's
+build stops there, and every error found until then is still reported. The hint
+raises the limit.
 
 ```css
 @target {
@@ -713,9 +734,9 @@ End the build sooner, or raise the limit where a tree is that deep:
 
 ## `missing-file`
 
-A `@require`, or a path in `@import`, naming no file, or a schema's glob
-matching none. A path starting with `./`, `../` or `/` is relative to the sheet;
-any other is looked up in each `--lib`, then `CTT_LIB`
+A `@require`, or a path in `@import`, that names no file. A schema's glob that
+matches none fails too. A path that starts with `./`, `../` or `/` is relative
+to the sheet. Any other is looked up in each `--lib`, then `CTT_LIB`
 ([Sheet](sheet.md#paths)).
 
 ```css
@@ -729,7 +750,7 @@ main.ctts:2:10: error: no file 'acme/theme' in the search paths [missing-file]
   hint: add a search path with --lib or CTT_LIB
 ```
 
-Correct the path, relative to the sheet, or add the search path holding it:
+Correct the path, relative to the sheet. Or add the search path that holds it:
 
 ```css
 @require "./theme/base.ctts";
@@ -737,8 +758,8 @@ Correct the path, relative to the sheet, or add the search path holding it:
 
 ## `missing-index-entry`
 
-A warning: a layer's `index` `after()` or `before()` naming no entry placed so
-far, one defined later included. The entry goes last.
+A warning: a layer's `index` names no entry placed so far in `after()` or
+`before()`. An entry defined later counts as not placed. The entry goes last.
 
 ```css
 @layer { tier { derived { index: after(mian); } } }
@@ -756,9 +777,9 @@ Correct the name, or define the entry it names:
 
 ## `missing-node-type`
 
-A required `node`, an optional one given `auto`, or an item of a list of `node`,
-no target rule gives a node type
-([Transformation](transformation.md#child-nodes)).
+No target rule gives a node type to a `node` attribute
+([Transformation](transformation.md#child-nodes)). That attribute is a required
+`node`, an optional one given `auto`, or an item of a list of `node`.
 
 ```css
 @target schema {
@@ -797,7 +818,7 @@ Import its schema, or write it in `@source schema` ([Schema](schema.md)):
 
 ## `missing-wildcard`
 
-`match(n)` in a tree import's [placement](import.md#placing-files) naming a
+`match(n)` in a tree import's [placement](import.md#placing-files) names a
 wildcard its pattern lacks:
 
 ```css
@@ -810,7 +831,7 @@ wildcard its pattern lacks:
 main.ctts:2:12: error: 'match(2)' names wildcard 2, but './locale.*.json' has 1 [missing-wildcard]
 ```
 
-Count the pattern's wildcards, `*` and `**`, from 1:
+Count the pattern's wildcards (`*` and `**`) from 1:
 
 ```css
 @import source tree "./locale.*.json" {
@@ -820,7 +841,7 @@ Count the pattern's wildcards, `*` and `**`, from 1:
 
 ## `no-hit`
 
-Something hitting no node when it runs, so a misspelled `#name` never passes
+Something that hits no node when it runs. So a misspelled `#name` never passes
 unnoticed ([Rule](rule.md#optional-rules)):
 
 | What hits no node                    | Is      | Points at    |
@@ -830,8 +851,8 @@ unnoticed ([Rule](rule.md#optional-rules)):
 | hitting, the other selectors hiding  |         |              |
 | its typo                             |         |              |
 
-Each is followed by a hint, the [`cttt inspect`](../docs/inspect.md) command
-showing why the rule missed each node it could reach:
+Each is followed by a hint: the [`cttt inspect`](../docs/inspect.md) command
+that shows why the rule missed each node it could reach:
 
 ```css
 @source {
@@ -856,8 +877,8 @@ main.ctts:8:3: error: 'page#ordr' hits no node [no-hit]
   hint: cttt inspect map main.ctts:8:3 --misses
 ```
 
-Fix the selector, or mark a rule meant to miss `!optional`, with a selector
-meant to miss in a rule of its own:
+Fix the selector, or mark a rule meant to miss `!optional`. A selector meant to
+miss goes in a rule of its own:
 
 ```css
 @source {
@@ -873,21 +894,24 @@ meant to miss in a rule of its own:
 
 ## `not-supported`
 
-A part of the language not built yet, as each page's warning lists, pointing at
-the start of that part. It's reported where it's read: a sheet's while
-[reading](#errors) (stage 1), a schema file's while loading it (stage 2), and
-one only the schema tells apart when compiling the rules (stage 4).
+A part of the language not built yet, as each page's warning lists. It points
+at the start of that part. It's reported where it's read:
+
+- a sheet's while [reading](#errors) (stage 1)
+- a schema file's while loading it (stage 2)
+- one only the schema tells apart, when compiling the rules (stage 4)
 
 Leave the part out until it's built.
 
 ## `nothing-built`
 
-A declaration building a child node that builds none on any node its rule hits,
-as the target never builds a node without a source
-([Transformation](transformation.md#child-nodes)): a list's item takes its own,
-from a map rule's attachment, and a single child node its parent's, which a
-loaded node lacks. A required node left unbuilt so is also
-[`required-missing`](#required-missing) at the end.
+A declaration that builds a child node, but builds none on any node its rule
+hits. The target never builds a node without a source
+([Transformation](transformation.md#child-nodes)).
+
+A list's item takes its own source, from a map rule's attachment. A single child
+node takes its parent's, which a loaded node lacks. A required node left unbuilt
+this way is also [`required-missing`](#required-missing) at the end.
 
 ```css
 @target schema {
@@ -911,8 +935,8 @@ main.ctts:12:11: error: 'boxes' builds nothing, as none of the nodes ':root' hit
 main.ctts:13:11: error: 'panel' builds nothing, as none of the nodes 'outer' hits has a source for it [nothing-built]
 ```
 
-Give the node a source, a map rule's attachment, or mark a rule meant to build
-nothing on some trees `!optional`, the declaration in a rule of its own:
+Give the node a source, a map rule's attachment. Or mark a rule meant to build
+nothing on some trees `!optional`, with the declaration in a rule of its own:
 
 ```css
 @map { :root { boxes: select(class); outers: select(class); } }
@@ -921,13 +945,13 @@ nothing on some trees `!optional`, the declaration in a rule of its own:
 
 ## `nothing-to-cross`
 
-`->` after an attribute holding nothing it can cross: a child node, a mark, a
+`->` after an attribute that holds nothing it can cross: a child node, a mark, a
 primitive, a list or a hash of any of them, or `json`. It crosses a ref, a
 relation or the parent ([Selector](selector.md#combinators)).
 
-In a compound selector naming no type, it's a warning, an error in a production
-build, on each node type where `x` holds nothing to cross, which the rule skips,
-as it skips one lacking `x`.
+In a compound selector that names no type, it's a warning on each node type
+where `x` holds nothing to cross. A production build fails on it. The rule skips
+those types, as it skips one that lacks `x`.
 
 ```css
 class::ui-data -> ui-data { visible: false; }
@@ -941,8 +965,8 @@ main.ctts:2:13: error: '->' crosses a ref, a relation or the parent; 'rank' is a
 main.ctts:3:9: warning: '->' crosses a ref, a relation or the parent; 'size' is a number on method [nothing-to-cross]
 ```
 
-Step into a child node with `>`, test a value with `[x]`, or name the type where
-`x` is a ref:
+Step into a child node with `>`, or test a value with `[x]`. Or name the type
+where `x` is a ref:
 
 ```css
 class::ui-data > ui-data { visible: false; }
@@ -952,8 +976,9 @@ class::size -> * { note: "sized"; }
 
 ## `order-out-of-bounds`
 
-An order past its level's bounds, -5000 to +5000, or a global one past
-the global range's, the same width: past `absolutemax`, before `absolutemin`.
+An order past its level's bounds, -5000 to +5000. A global order fails past the
+global range's bounds, which have the same width: past `absolutemax` or before
+`absolutemin`.
 
 ```css
 class { rank: 1 !max+11; }
@@ -967,7 +992,7 @@ main.ctts:2:25: error: 'max+11' goes past absolutemax, the last order of all [or
 main.ctts:3:25: error: 'min+20000' goes past absolutemax, the last order of all [order-out-of-bounds]
 ```
 
-Stay inside the level, up to its bounds; to come after all of it, use a later
+Stay inside the level, up to its bounds. To come after all of it, use a later
 level or tier instead ([Layer](layer.md)):
 
 ```css
@@ -984,18 +1009,18 @@ A warning, as the rule never sees the value, when a rule reads:
 - an attribute that one edits later
 - a custom attribute that one sets later
 
-So is a build, or a custom attribute, reading an attribute that a configure in
-its tier edits, since configures run after the tier's builds, and a custom
-property reading a mark or a child node its tier builds, since it's set before
-them.
+A build or a custom attribute warns too when it reads an attribute that a
+configure in its tier edits, since configures run after the tier's builds. So
+does a custom attribute that reads a mark or a child node its tier builds, since
+it's set before them.
 
-It points at the selector, an [`attr()`](functions/attr.md)'s attribute, a
-[`var()`](functions/var.md)'s name, or a custom attribute's value, and names the
-rule giving the value, a block's by its `{`.
+It points at the read: the selector, an [`attr()`](functions/attr.md)'s
+attribute, a [`var()`](functions/var.md)'s name, or a custom attribute's value.
+It names the rule that gives the value, a block's by its `{`.
 
 A selector inside `:is()` or `:not()` reads as one written outside it, as
 `parent:is(.a, .b)` is `parent.a, parent.b`. A [`select()`](functions/select.md)
-never warns, on purpose, nor does `:has()`, which searches as it does.
+never warns, on purpose. Nor does `:has()`, which searches as `select()` does.
 
 ```css
 @source {
@@ -1024,8 +1049,8 @@ main.ctts:12:29: warning: reads 'entity', which main.ctts:4:3 marks after this c
 ```
 
 Give the reading rule a later order to see the write, or an earlier one when
-reading first is the intent; for a build or a custom attribute reading a
-configure, a later tier ([Layer](layer.md#run-flow)):
+reading first is the intent. A build or a custom attribute that reads a
+configure needs a later tier ([Layer](layer.md#run-flow)):
 
 ```css
 @layer { tier { derived { index: after(main); } } }
@@ -1047,19 +1072,25 @@ configure, a later tier ([Layer](layer.md#run-flow)):
 
 ## `required-missing`
 
-A required attribute still missing when the run ends, pointing at where it's
-declared, or an optional one an `auto` asked for, pointing at the declaration
-giving the `auto`; on the target, a required attribute no rule fills, or a
-value's [attachment](target.md#values) that neither [`auto`](target.md#auto) nor
-a target rule fills, pointing at the map rule giving it. An optional node's
-attachment no target rule builds is skipped
-([Transformation](transformation.md#an-optional-node-type)), no error.
+An attribute still missing when the run ends. It's one of these:
 
-The message names the node, or `cttl` for the tree's top, a mapped target node
-with no ID of its own by its source's, and what requires the attribute, the
-schema or the rule. A target node's hint names it by its source's
-ref ID, while a loaded one, with no source, goes by its type,
-`cttt inspect target 'page::path' --misses`.
+- a required attribute, pointing at where it's declared
+- an optional one an `auto` asked for, pointing at the declaration that gives
+  the `auto`
+- on the target, a required attribute no rule fills
+- on the target, a value's [attachment](target.md#values) that neither
+  [`auto`](target.md#auto) nor a target rule fills, pointing at the map rule
+  that gives it
+
+An optional node's attachment that no target rule builds is skipped, with no
+error ([Transformation](transformation.md#an-optional-node-type)).
+
+The message names the node, or `cttl` for the tree's top. A mapped target node
+with no ID of its own goes by its source's. The message also names what requires
+the attribute: the schema or the rule.
+
+A target node's hint names it by its source's ref ID. A loaded one has no
+source, so it goes by its type: `cttt inspect target 'page::path' --misses`.
 
 ```css
 @target schema {
@@ -1086,7 +1117,7 @@ main.ctts:11:16: error: cttl is missing a value at 'sizes' 1, but this map rule 
   hint: cttt inspect target ':root::sizes' --misses
 ```
 
-Give it in a rule, `auto` with a default in its schema, or the value itself:
+Give it in a rule: `auto` with a default in its schema, or the value itself:
 
 ```css
 @target { :root { title: "Pages"; } }
@@ -1098,7 +1129,7 @@ Give it in a rule, `auto` with a default in its schema, or the value itself:
 ## `reserved-layer-name`
 
 A tier or a level named `min`, `max`, `absolutemin`, `absolutemax`, `global`,
-`default` or `optional`, the words orders use ([Layer](layer.md#orders)).
+`default` or `optional`. Orders use these words ([Layer](layer.md#orders)).
 
 ```css
 @layer { tier { max { index: last; } } }
@@ -1119,7 +1150,7 @@ Rename it:
 
 ## `role-conflict`
 
-A role sharing its relation's name on the same node type, or a far end's
+A role that shares its relation's name on the same node type. Or a far end's
 attribute of another type than the schema's ([Cross-link](cross-link.md#roles)).
 
 ```css
@@ -1142,12 +1173,14 @@ Give the role another name:
 
 ## `selector-on-value`
 
-Subtype selectors after an attribute holding a value, not a node, in `.x(...)`,
-`[x ...]` or a position's `of S` in `::x(...)`: a mark, a primitive, a list or
-a hash of either, or `json` ([Selector](selector.md#subtype-selectors)). In a
-compound selector naming no type, it's a warning, an error in a production
-build, on each node type where `x` holds a value, which the rule skips, as it
-skips one lacking `x`.
+Subtype selectors after an attribute that holds a value, not a node. They may be
+in `.x(...)`, `[x ...]` or a position's `of S` in `::x(...)`. The value is a
+mark, a primitive, a list or a hash of either, or `json`
+([Selector](selector.md#subtype-selectors)).
+
+In a compound selector that names no type, it's a warning on each node type
+where `x` holds a value. A production build fails on it. The rule skips those
+types, as it skips one that lacks `x`.
 
 ```css
 class.entity([id="x"]) { note: "entity"; }
@@ -1175,8 +1208,8 @@ property[ui-data[visible]] { note: "visible"; }
 ## `self-comparing-operand`
 
 A warning, as the selector matches always or never, when an operand reads the
-attribute it's compared with: a bare [`attr()`](functions/attr.md) there reads
-the node being tested ([Selector](selector.md#subtype-selectors)), so
+attribute it's compared with. A bare [`attr()`](functions/attr.md) there reads
+the node being tested ([Selector](selector.md#subtype-selectors)). So
 `[name=attr(name)]` compares a name with itself.
 
 ```css
@@ -1189,7 +1222,7 @@ main.ctts:1:25: warning: '[name=attr(name)]' compares 'name' with itself [self-c
 main.ctts:2:17: warning: '[label^=attr(label)]' compares 'label' with itself [self-comparing-operand]
 ```
 
-Read the rule's node with [`current()`](functions/current.md), or another
+Read the rule's node with [`current()`](functions/current.md), or read another
 attribute:
 
 ```css
@@ -1200,9 +1233,9 @@ property[label^=attr(name)] { note: "x"; }
 ## `source-only-attribute`
 
 A mark, a reference or a relation declared in a target schema, written in place
-or in a file; each belongs to the source tree alone, as a selector on a target
-reads its source. It's the only error the attribute gets: a hash of refs, or an
-unknown type on it, `"$type": "Nope"`, reports nothing more.
+or in a file. Each belongs to the source tree alone, as a selector on a target
+reads its source. It's the only error the attribute gets. A hash of refs, or an
+unknown type on it such as `"$type": "Nope"`, reports nothing more.
 
 ```css
 @target schema {
@@ -1218,7 +1251,7 @@ main.ctts:3:12: error: 'owner' is a reference, which only the source holds [sour
 main.ctts:4:14: error: 'visible' is a mark, which only the source holds [source-only-attribute]
 ```
 
-Leave the reference out of the target, and give a mark's value as a primitive:
+Leave the reference out of the target. Give a mark's value as a primitive:
 
 ```css
 @target schema {
@@ -1228,7 +1261,7 @@ Leave the reference out of the target, and give a mark's value as a primitive:
 
 ## `source-only-selector`
 
-`~` or `->` in a map or a target rule's own selector; each reads the source
+`~` or `->` in a map or target rule's own selector, as each reads the source
 only. Inside its `select()`, `->` crosses the source and passes.
 
 ```css
@@ -1241,8 +1274,8 @@ main.ctts:1:18: error: '~' reads the source only; it can't select a target node 
 main.ctts:2:18: error: '->' reads the source only; it can't select a target node [source-only-selector]
 ```
 
-Select on the source instead, such as a mark a source rule gives, or `:has()`,
-which reads it:
+Select on the source instead, such as by a mark a source rule gives. Or use
+`:has()`, which reads the source:
 
 ```css
 @target { button.updater { variant: "x"; } }
@@ -1251,7 +1284,7 @@ which reads it:
 
 ## `source-type-on-source`
 
-A `:source-type()` pseudo-extension, or its short form, such as `:method`, on a
+A `:source-type()` pseudo-extension, or its short form such as `:method`, on a
 source node, `select()` included. It matches a target node by its source's type.
 
 ```css
@@ -1270,16 +1303,19 @@ Name the type with a type selector:
 
 ## `syntax-error`
 
-A sheet that doesn't parse. The run skips to the next `;` or block and reads on,
-but a mistake found once a statement is read whole (a schema entry, a `@require`
-missing its `;`, a misplaced `!default` or `!optional`) skips nothing. With any
-syntax error, the run stops before checking what the sheets mean.
+A sheet that doesn't parse. The run skips to the next `;` or block and reads on.
+With any syntax error, the run stops before checking what the sheets mean.
 
-An unclosed `{`, string, backtick or comment points where it opens: `unclosed
-'{'`, `unclosed string`, ``unclosed '`'``, `unclosed comment`. A `{` takes the
-rest of the sheet as its block, each one left open an error. An unclosed string,
-backtick or comment ends its sheet: the errors before it stand, and nothing it
-leaves open is one.
+A mistake found once a statement is read whole skips nothing, though. Such
+mistakes are a schema entry, a `@require` missing its `;`, or a misplaced
+`!default` or `!optional`.
+
+An unclosed `{`, string, backtick or comment points where it opens:
+`unclosed '{'`, `unclosed string`, ``unclosed '`'``, `unclosed comment`. A `{`
+takes the rest of the sheet as its block, and each one left open is an error.
+
+An unclosed string, backtick or comment ends its sheet. The errors before it
+stand, and nothing it leaves open is one.
 
 ```css
 @import source tree "./source.json" { flag: "fixed"; }
@@ -1390,8 +1426,9 @@ Use `:is()`, which matches the source's ancestors:
 
 ## `too-many-nodes`
 
-A to-one ref or relation, a single target attribute a map rule fills,
-`attr()`'s `of`, or `key()`, given several nodes, at the rule, naming them.
+Several nodes given where one goes, at the rule, naming them. One goes in a
+to-one ref or relation, a single target attribute a map rule fills, `attr()`'s
+`of`, and `key()`.
 
 ```css
 @source {
@@ -1421,8 +1458,8 @@ Pick one with `first()`:
 
 ## `too-many-values`
 
-A list of more than one item where one value is expected, at the rule, naming
-the node.
+A list of more than one item where one value is expected. It points at the rule
+and names the node.
 
 ```css
 page { path: "orders", "sales"; }
@@ -1434,7 +1471,7 @@ main.ctts:1:14: error: 'path' takes one value, not 2, on page 'Order' [too-many-
 main.ctts:2:15: error: 'note' takes one value, not 2, on class 'Order' [too-many-values]
 ```
 
-Give one value, `first()` picking one of a list:
+Give one value. `first()` picks one of a list:
 
 ```css
 page { path: "orders"; }
@@ -1445,33 +1482,35 @@ class { note: first(attr(aliases)); }
 
 A value of a type its attribute doesn't take:
 
-- given by a rule, `remove()`'s included, a setting, or read from a tree
-- a custom attribute's, given by `var()`: `@config`'s as the rules compile, a
-  rule's as it runs, on each node holding it
-- nodes a call gives to an attribute holding data, or to a custom attribute,
-  which holds values only
+- given by a rule (`remove()`'s included) or a setting, or read from a tree
+- a custom attribute's, given by `var()`. `@config`'s is checked as the rules
+  compile, and a rule's as it runs, on each node that holds it
+- nodes a call gives to an attribute that holds data, or to a custom
+  attribute, which holds values only
 - JSON given to a single-value attribute neither typed `json` nor a node
 - a node's block given to an attribute holding data
-- a node type's name, before a block or after a key, not the list's own
+- a node type's name that isn't the list's own, before a block or after a
+  key
 - a node of a type outside the family its attribute names
 - a node of another type given to a ref, where the schema shows the type:
   `label: first(select(method));` on a property ref
-- a hash entry's key the schema shows isn't text, `texts: attr(rank) "y";`
+- a hash entry's key the schema shows isn't text: `texts: attr(rank) "y";`
 - `empty` given to a boolean, an enum, a union or a single ref, which have no
   empty value, or compared with one
-- a hash entry, two texts side by side, given to an attribute that isn't a
-  hash, or a lone value or a list given to a hash, a schema block's
+- a hash entry (two texts side by side) given to an attribute that isn't a
+  hash
+- a lone value or a list given to a hash, a schema block's
   [default](attribute.md#values) too
 - a tree whose root isn't an object, as `:root`
 - an attribute selector's matcher that can't match its attribute's type, or
-  its operand's, `none` and `empty` taking `=` and `~=` alone
-  ([Selector](selector.md#subtype-selectors)); in a compound selector naming no
-  type, a warning on each node type where it can't
-- a list given to `#(...)` or a computed operand, which take one value, while
-  [`:some()`](selector.md#some) tests a list's items
+  its operand's ([Selector](selector.md#subtype-selectors)). `none` and `empty`
+  take `=` and `~=` alone. In a compound selector that names no type, it's a
+  warning on each node type where the matcher can't match
+- a list given to `#(...)` or a computed operand, which take one value.
+  [`:some()`](selectors/some.md) tests a list's items instead
 
-The message names a value by its type, any number as a number, whether a sheet
-or a tree gives it; an integer given a fraction names the fraction.
+The message names a value by its type, and any number as a number, whether a
+sheet or a tree gives it. An integer given a fraction names the fraction.
 
 ```css
 column { width: "wide"; }
@@ -1524,7 +1563,7 @@ main.ctts:23:14: error: 'title' is a string, so '^=' always matches empty [type-
 main.ctts:24:12: error: 'rank' is a number, so '<' never matches none [type-mismatch]
 ```
 
-Give a value of the attribute's type ([Attribute](attribute.md)), join texts
+Give a value of the attribute's type ([Attribute](attribute.md)). Join texts
 with `concat()`, and test a list's items with `:some()`:
 
 ```css
@@ -1557,10 +1596,15 @@ class[rank=none] { note: "x"; }
 
 ## `unexpected-character`
 
-A character the language has no use for, e.g. `'`, an uppercase letter in a name
-outside backticks, a `-` starting a name, as in `-flag`, or a digit starting a
-word of one, as in `item-2`. It ends its sheet, as an unclosed string or comment
-does: the errors before it stand, and nothing it leaves open is one.
+A character the language has no use for:
+
+- `'`
+- an uppercase letter in a name outside backticks
+- a `-` that starts a name, as in `-flag`
+- a digit that starts a word of one, as in `item-2`
+
+It ends its sheet, as an unclosed string or comment does. The errors before it
+stand, and nothing it leaves open is one.
 
 ```css
 class { title: 'Order'; }
@@ -1579,17 +1623,19 @@ class { title: "Order"; }
 ## `unknown-attribute`
 
 A declaration, a selector, a `::x` step or an [`attr()`](functions/attr.md)
-naming an attribute the node type its selector names doesn't declare, but for a
-selector or an `attr()` on a shadow attribute, the [parent](tree.md#parent) or a
-generated [ID](tree.md#id); on a target, a selector or an `attr()` reads its
-source, so it fails only when no source node type declares the attribute. So
-does a `source-id` or `target-id` that no node type of its tree declares, but
-`id`.
+that names an attribute the selector's node type doesn't declare. A selector or
+an `attr()` on a shadow attribute is fine: the [parent](tree.md#parent) or a
+generated [ID](tree.md#id).
+
+On a target, a selector or an `attr()` reads its source. So it fails only when
+no source node type declares the attribute. A `source-id` or `target-id` that no
+node type of its tree declares fails too, except `id`.
 
 A rule ending on a pseudo-node, `::x`, has `content` only.
 
-A selector naming no type, `#order` or `*`, skips the nodes lacking it instead,
-though a step's attribute, or an `attr()`'s, must be some node type's.
+A selector that names no type, such as `#order` or `*`, skips the nodes that
+lack the attribute instead. A step's attribute, or an `attr()`'s, must still be
+some node type's.
 
 A declaration in such a rule must still fit one of the nodes it hits, checked as
 the rule runs, unless the rule is `!optional`.
@@ -1649,15 +1695,17 @@ Correct the spelling, or declare the attribute in the node type's
 
 ## `unknown-name`
 
-An at-rule, a node type, a data type, a tier, a level, a function or a setting
-that nothing defines, in a sheet or a schema file, or a custom attribute that no
-sheet sets. The message names the closest known one, when one is close, and for
-a node type also lists the schema's: its only one, all of a few, or the five
-closest of a schema with more, with how many it has in all.
+A name that nothing defines, in a sheet or a schema file. It's an at-rule, a
+node type, a data type, a tier, a level, a function or a setting. A custom
+attribute that no sheet sets fails too.
 
-A name is close within two edits, letters added, removed or changed; the
-closest are the fewest edits away, a tie in the schema's order. In a schema of
-seven node types:
+The message names the closest known one, when one is close. For a node type it
+also lists the schema's: its only one, all of a few, or the five closest of a
+schema with more. It says how many the schema has in all.
+
+A name is close within two edits: letters added, removed or changed. The
+closest are the fewest edits away, and a tie keeps the schema's order. In a
+schema of seven node types:
 
 ```css
 @source schema {
@@ -1678,7 +1726,7 @@ seven node types:
 @source { class { title: var(--titel); } }
 ```
 
-Each [stage](#errors) stops the run, so these come over several runs, a stage
+Each [stage](#errors) stops the run. So these come over several runs, a stage
 at a time:
 
 ```text
@@ -1690,8 +1738,8 @@ main.ctts:14:10: error: unknown tier or level 'derive' [unknown-name]
 main.ctts:16:30: error: unknown custom attribute '--titel'; did you mean '--title'? [unknown-name]
 ```
 
-Correct the spelling, or define the name: a node type in a [schema](schema.md),
-a tier or a level in [`@layer`](layer.md):
+Correct the spelling, or define the name. A node type goes in a
+[schema](schema.md), and a tier or a level in [`@layer`](layer.md):
 
 ```css
 @layer { tier { derived { index: after(main); } } }
@@ -1710,10 +1758,10 @@ a tier or a level in [`@layer`](layer.md):
 
 ## `unquoted-text`
 
-Text without quotes, in an attribute selector or as a value, alone or in a list:
-text is always quoted. It comes as the sheets are read where only a literal
-goes, an `@config` custom attribute, and as the rules compile where a name
-parses, a setting.
+Text without quotes, in an attribute selector or as a value, alone or in a list.
+Text is always quoted. Where only a literal goes, as in an `@config` custom
+attribute, the error comes as the sheets are read. Where a name parses, as in a
+setting, it comes as the rules compile.
 
 ```css
 method[id^=get] { dangerous: auto; }
@@ -1731,10 +1779,13 @@ method[id^="Get"] { dangerous: auto; }
 
 ## `value-in-map`
 
-A [map rule](target.md#map-rules) giving a literal, as it gives only what
-`select()` finds, or `auto`, `empty` and `none`; one on a single value, a
-primitive or `json`, which only a target rule fills, whatever it gives; or one
-setting or reading a custom attribute, as a map rule only maps.
+A [map rule](target.md#map-rules) that does what only a target rule does:
+
+- gives a literal, as it gives only what `select()` finds, `auto`, `empty` and
+  `none`
+- gives anything to a single value, a primitive or `json`, which only a target
+  rule fills
+- sets or reads a custom attribute, as a map rule only maps
 
 ```css
 @map { page { columns: "Name"; } }
@@ -1776,9 +1827,12 @@ Make `out-dir` writable, or set it elsewhere ([Config](config.md)).
 ## `wrong-node-type`
 
 A ref or a relation given a node of another type, or of a type outside the
-family it names, by a tree, or by a rule as it runs, where the schema can't tell
-the type before: a `select()` naming no type, a family, a parent of several
-types. Where it can, it's a [type mismatch](#type-mismatch) as the rules compile.
+family it names. A tree gives it, or a rule as it runs, where the schema can't
+tell the type before. That's a `select()` that names no type, a family, or a
+parent of several types.
+
+Where the schema can tell, it's a [type mismatch](#type-mismatch) as the rules
+compile.
 
 ```css
 class { label: first(select(#cancel)); }

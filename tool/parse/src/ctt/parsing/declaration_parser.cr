@@ -22,14 +22,16 @@ module Ctt::Parsing
       cursor.expect_assignment
       return parse_node(property.text, property) if !custom && (node_ahead? || block_in_list?)
 
+      current = cursor.current
+      raise ExpectedValueError.new(current.position, current.text.strip) if current.kind.order?
+
       values = parse_values
       order, default, optional = read_suffix
       optional.try { |marker| raise OptionalPlacementError.new(marker) }
-      default.try { |marker| raise Diagnostics::NotSupportedError.new(marker, "!default") }
 
       cursor.end_statement
 
-      Syntax::Declaration.new(property.text, values, property.position, order)
+      Syntax::Declaration.new(property.text, values, property.position, order, default: default)
     end
 
     def parse_custom_values : Array(Syntax::Value)
@@ -76,10 +78,10 @@ module Ctt::Parsing
 
     private def parse_node(property : String, at : Token) : Syntax::Declaration
       parts = parse_parts
-      order = node_order
-      return Syntax::Declaration.new(property, [block(parts)], at.position, order) if cursor.current.kind.left_brace?
+      order, default = node_suffix
+      return Syntax::Declaration.new(property, [block(parts, default)], at.position, order) if cursor.current.kind.left_brace?
 
-      bare = bare_node(parts)
+      bare = bare_node(parts, default)
       cursor.end_statement unless cursor.current.kind.comma?
 
       Syntax::Declaration.new(property, [bare], at.position, order)
@@ -87,31 +89,32 @@ module Ctt::Parsing
 
     def parse_next_node : {Syntax::Value, Syntax::OrderSpec?}
       parts = parse_parts
-      order = node_order
+      order, default = node_suffix
 
-      {cursor.current.kind.left_brace? ? block(parts) : bare_node(parts), order}
+      {cursor.current.kind.left_brace? ? block(parts, default) : bare_node(parts, default), order}
     end
 
-    private def node_order : Syntax::OrderSpec?
+    private def node_suffix : {Syntax::OrderSpec?, Position?}
       order, default, optional = read_suffix
       optional.try { |marker| raise OptionalPlacementError.new(marker) }
-      default.try { |marker| raise Diagnostics::NotSupportedError.new(marker, "!default") }
 
-      order
+      {order, default}
     end
 
     def end_node_list : Nil
       cursor.end_statement
     end
 
-    private def bare_node(parts : Array(Syntax::Value)) : Syntax::Value
+    private def bare_node(parts : Array(Syntax::Value), default : Position?) : Syntax::Value
       raise ExpectedError.new(cursor.current.position, "a node", cursor.describe(cursor.current)) if parts.empty?
 
-      key = parts.find { |part| part.kind.text? || part.kind.call? } || return parts.first
+      key = parts.find { |part| part.kind.text? || part.kind.call? } || return parts.first.copy_with(default: default)
       others = parts - [key]
-      return Syntax::Value.new(Syntax::ValueKind::Entry, key.text, key.position, [key] + others) if key.kind.call?
+      if key.kind.call?
+        return Syntax::Value.new(Syntax::ValueKind::Entry, key.text, key.position, [key] + others, default: default)
+      end
 
-      key.copy_with(args: others)
+      key.copy_with(args: others, default: default)
     end
 
     private def block_in_list? : Bool
@@ -138,8 +141,8 @@ module Ctt::Parsing
       parts
     end
 
-    private def block(parts : Array(Syntax::Value)) : Syntax::Value
-      Syntax::Value.new(Syntax::ValueKind::Block, "{…}", cursor.current.position, parts)
+    private def block(parts : Array(Syntax::Value), default : Position?) : Syntax::Value
+      Syntax::Value.new(Syntax::ValueKind::Block, "{…}", cursor.current.position, parts, default: default)
     end
 
     private def node_ahead? : Bool

@@ -2,13 +2,19 @@
 
 > [!WARNING]
 >
-> Not built yet: `rel()`, `opposite()`, `ref(node)` and a ref to a family.
+> Not built yet:
+>
+> - `rel()`
+> - `opposite()`
+> - `ref(node)`
+> - a ref to a family
 
 References and relations are [attributes](attribute.md) that link a node to
-others across the tree. A reference points one way, at one node; a relation may
-bind both of its ends, and mark the far end with a role. They decide what a
-[selector](selector.md) can cross or match. Rules give them in the
-[build phase](declaration.md#phases), before any configure:
+others across the tree. A reference points one way, at one node. A relation may
+bind both of its ends, and mark the far end with a role.
+
+They decide what a [selector](selector.md) can cross or match. Rules give them
+in the [build phase](declaration.md#phases), before any configure:
 
 ```text
 <cross-link> =
@@ -23,7 +29,7 @@ bind both of its ends, and mark the far end with a role. They decide what a
 
 > [!WARNING]
 >
-> Both belong to the source tree alone: a target schema declaring a reference or
+> Both belong to the source tree alone. A target schema declaring a reference or
 > a relation is a build [error](errors.md#source-only-attribute).
 >
 > ```css
@@ -34,8 +40,11 @@ bind both of its ends, and mark the far end with a role. They decide what a
 
 ## References
 
-`TYPE` is a node type's [name](sheet.md#names), a [family](schema.md#family)'s
-for a node of any of its members, or `node` for a node of any type:
+`TYPE` is one of these:
+
+- a node type's [name](sheet.md#names)
+- a [family](schema.md#family)'s name, for a node of any of its members
+- `node`, for a node of any type
 
 ```text
 <ref> =
@@ -72,29 +81,32 @@ ref ── ( ──┬─ TYPE ─┬── ) ──▶
 
 </details>
 
-A reference links to a node, holding its [ref ID](tree.md#ref-id), and takes a
-node, `first(select(...))`; [`attr()`](functions/attr.md) gives the node, not
-its ref ID. `->` crosses it (`class::sort-by -> property`), and
-a selector follows it, brackets nesting (`class[sort-by[id^="Created"]]`). A
-space never walks it.
+A reference links to a node and holds its [ref ID](tree.md#ref-id). It takes a
+node, as in `first(select(...))`. [`attr()`](functions/attr.md) gives the node,
+not its ref ID.
 
-A [list](collection.md#references) of references, `ref(class)*`, holds each
-node once.
+`->` crosses it, as in `class::sort-by -> property`. A selector follows it with
+nested brackets, as in `class[sort-by[id^="Created"]]`. A space never walks it.
 
-A ref's value is a ref ID, `Order/Cancel`, an ID holding a `/` in backticks
-([Tree](tree.md#ref-id)). A ref names one node, as a node's children each have
-their own ID [across its attributes](errors.md#duplicate-id), so a `ref(node)`
-holds a ref ID too, and its JSON Schema leaves out `$type`.
+A [list](collection.md#references) of references (`ref(class)*`) holds each node
+once.
 
-The run drops a ref naming no node, as if it were `none`, a tree's with a
-[warning](errors.md#dangling-ref), and so a ref to a node a rule takes out of
-the tree: a rule gives a ref only a node or `none`, which `first()` of no match
-gives, so no ref points nowhere. One naming a node of another type, in the tree
-or by a rule, is an [error](errors.md#wrong-node-type), never dropped.
+A ref's value is a ref ID, as in `Order/Cancel`. An ID holding a `/` goes in
+backticks ([Tree](tree.md#ref-id)). A ref names one node, since a node's
+children each have their own ID [across its attributes](errors.md#duplicate-id).
+So a `ref(node)` holds a ref ID too, and its JSON Schema leaves out `$type`.
+
+The run drops a ref naming no node, as if it were `none`. For a tree's ref, it
+gives a [warning](errors.md#dangling-ref). The run also drops a ref to a node
+that a rule takes out of the tree.
+
+A rule gives a ref only a node or `none`, and `first()` of no match gives
+`none`. So no ref points nowhere. A ref naming a node of another type is never
+dropped. In the tree or by a rule, it's an [error](errors.md#wrong-node-type).
 
 > [!TIP]
 >
-> A node given a new key is the same node, so a ref to it follows: re-keying box
+> A node given a new key is the same node, so a ref to it follows. Re-keying box
 > `m` to `n` turns `Order/m` into `Order/n`.
 
 ### Example
@@ -111,12 +123,15 @@ or by a rule, is an [error](errors.md#wrong-node-type), never dropped.
 }
 ```
 
-The tree stores a reference as the node's ref ID, e.g. `"sortBy": "Order/Id"`.
+The tree stores a reference as the node's ref ID, as in `"sortBy": "Order/Id"`.
 
 ## Relations
 
-`TYPE` is as in [References](#references), a node type or a family, `NAME` an
-attribute's [name](sheet.md#names), and `ROLE` a relation's far-end role:
+In the syntax below:
+
+- `TYPE` is a node type or a family, as in [References](#references)
+- `NAME` is an attribute's [name](sheet.md#names)
+- `ROLE` is a relation's far-end role
 
 ```text
 <rel> =
@@ -131,11 +146,16 @@ opposite ── ( ── NAME ── <role> ── ) ──▶
   ╰─ , ── ROLE ────╯
 ```
 
-A relation links a node to others, and its far end may get a role, an attribute
-of its own marking it. `rel(node-type, role)` names the far end's type, a family
-or `node`, and its role; `opposite(attribute, role)` names the attribute leading
-back, on the far end, and this end's role. So `opposite(queried-by, query)`
-marks the class holding `locates` `.query`:
+A relation links a node to others. Its far end may get a role: an attribute of
+its own that marks it.
+
+- `rel(node-type, role)` names the far end's type and its role. The type may
+  also be a family or `node`.
+- `opposite(attribute, role)` names the attribute on the far end that leads
+  back. It also names this end's role.
+
+So `opposite(queried-by, query)` marks the class holding `locates` with
+`.query`:
 
 ```css
 @source schema {
@@ -152,8 +172,8 @@ marks the class holding `locates` `.query`:
 
 > [!WARNING]
 >
-> A relation to a family or to `node` takes no `opposite()` yet: its way back
-> would land on every member, or every node type, and a family holds no
+> A relation to a family or to `node` takes no `opposite()` yet. Its way back
+> would land on every member, or on every node type. And a family holds no
 > attributes. It's [not supported](errors.md#not-supported).
 
 <details>
@@ -199,31 +219,37 @@ A `rel(node, role)` leaves out `$type`, as a `ref(node)` does:
 
 </details>
 
-A relation takes nodes, `select(...)`, or one, `first(select(...))`. The two
-ends of an opposite bind: writing either gives the other, and changing or
-removing one unbinds the old far end. One with a way back to a list is
-one-to-many: a part has one whole, so adding it to another whole's list, or
-writing its `part-of`, moves it.
+A relation takes nodes, as in `select(...)`. Or it takes one, as in
+`first(select(...))`.
 
-A to-many relation, `rel(...)*`, is a [list](collection.md#relations) of the
+The two ends of an opposite bind. Writing either gives the other. Changing or
+removing one unbinds the old far end.
+
+A relation with a way back to a list is one-to-many. A part has one whole. So
+adding it to another whole's list moves it, and so does writing its `part-of`.
+
+A to-many relation (`rel(...)*`) is a [list](collection.md#relations) of the
 nodes it reaches.
 
 A to-one given several nodes is an [error](errors.md#too-many-nodes) at the
-rule, naming them; write `first()` to pick one. A node of another type is an
-[error](errors.md#wrong-node-type) too. `first()` of no match is none, and a
-relation given none stays unset. A pair's writes sort as one list, by order,
-then where they're written; the last wins and unbinds what earlier ones bound.
+rule, and the error names them. Write `first()` to pick one. A node of another
+type is an [error](errors.md#wrong-node-type) too. `first()` of no match is
+none, and a relation given none stays unset.
+
+A pair's writes sort as one list: by order, then by where they're written. The
+last wins and unbinds what earlier ones bound.
 
 ### Roles
 
 The far end gets its role while the relation reaches it, or when a rule marks
-it: a mark, or a child node when a node type named after the role exists, e.g.
-`label { localized: true; }`.
+it. The role is a mark. It's a child node instead when a node type named after
+the role exists, as in `label { localized: true; }`.
 
-A role is writable: a rule may mark one with no relation, and edit its
-attributes as any node's; removing the relation leaves a mark a rule wrote. A
-rule's `none` on a far end the relation reaches sorts with the relation's write
-by order, the last winning.
+A role is writable. A rule may mark one with no relation, and edit its
+attributes as any node's. Removing the relation leaves a mark that a rule wrote.
+
+A rule's `none` on a far end that the relation reaches sorts with the relation's
+write by order. The last one wins.
 
 ```css
 @source {
@@ -232,10 +258,12 @@ by order, the last winning.
 }
 ```
 
-A role exists only when named: `opposite(parameter)` gives the property no role,
-so `property..parameter` is the way to tell it's bound. A role may share the
-relation's name on another node type, as `label: rel(property, label)?` does,
-but two cases are a build [error](errors.md#role-conflict):
+A role exists only when named. `opposite(parameter)` gives the property no role,
+so `property..parameter` is the way to tell it's bound.
+
+A role may share the relation's name on another node type, as
+`label: rel(property, label)?` does. But two cases are a build
+[error](errors.md#role-conflict):
 
 ```css
 @source schema {
@@ -246,7 +274,7 @@ but two cases are a build [error](errors.md#role-conflict):
 ```
 
 A far end declaring the role's name with the role's own type holds one
-attribute, which both the relation and rules write:
+attribute. Both the relation and rules write it:
 
 ```css
 @source schema {
@@ -257,11 +285,16 @@ attribute, which both the relation and rules write:
 
 ### Reading
 
-`::x ->` crosses a relation, `..x` has one, `[x[...]]` tests its far end, as a
-[reference's](#references) does, and `.role` on the far end is one; `.x` on the
-relation's side is an [error](errors.md#extension-selector).
-[`attr(x)`](functions/attr.md) gives the far end's node, or a to-many one's
-list, as a reference's does:
+These read a relation `x`:
+
+- `::x ->` crosses it
+- `..x` has one
+- `[x[...]]` tests its far end, as a [reference's](#references) does
+- `.role` on the far end is one
+
+`.x` on the relation's side is an [error](errors.md#extension-selector).
+[`attr(x)`](functions/attr.md) gives the far end's node, as a reference's does.
+On a to-many relation it gives the list:
 
 ```css
 class::label -> property   /* the property a class's label points to */
@@ -294,9 +327,9 @@ attr(id of attr(label))    /* on a class: its label's ID */
 }
 ```
 
-The tree stores a relation as the far end's ref ID, e.g.
-`"label": "Order/Code"`, or an array of them on a to-many. The far end stores
-its role as `true`, or an object when the role is a node.
+The tree stores a relation as the far end's ref ID, as in
+`"label": "Order/Code"`. On a to-many relation it stores an array of them. The
+far end stores its role as `true`, or as an object when the role is a node.
 
 ---
 

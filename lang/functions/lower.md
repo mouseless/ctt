@@ -16,8 +16,8 @@ lower(attr(id))
 
 ## Parameters
 
-- `<value>`: a text, or a list of texts, each converted as every [text
-  function](../function.md#text-functions) converts a list.
+- `<value>`: a text or a list of texts. A list is converted as every
+  [text function](../function.md#text-functions) converts one.
 
 ## Return value
 
@@ -39,11 +39,10 @@ A source rule and a target rule take it in any value. A selector takes it in
 `#(...)` and a computed operand. A map rule never does, as it only picks and
 orders what `select()` finds.
 
-It departs from CSS's word:
-
-| CSS                         | Here      | Why                      |
-| --------------------------- | --------- | ------------------------ |
-| `text-transform: lowercase` | `lower()` | a call chain stays short |
+> [!NOTE]
+>
+> CSS writes it as a property, `text-transform: lowercase`. Here it's a call,
+> so a call chain stays short.
 
 ## Examples
 

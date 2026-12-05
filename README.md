@@ -16,8 +16,8 @@ running sheets (`.ctts`) of cascading rules, in a CSS-like language of its own.
 
 ## Install
 
-The repository is private, so log in with the GitHub CLI once, `gh auth login`,
-then:
+The repository is private, so log in with the GitHub CLI once (`gh auth login`).
+Then:
 
 ```sh
 gh api repos/cihandeniz/ctt/contents/misc/install/install.sh \
@@ -29,14 +29,15 @@ gh api repos/cihandeniz/ctt/contents/misc/install/install.sh \
   -H "Accept: application/vnd.github.raw" | Out-String)))
 ```
 
-The script installs the latest release for the machine it runs on, into
-`~/.local/bin`, or `%LOCALAPPDATA%\Programs\cttt` on Windows. A version, another
-folder and uninstalling are in [docs/tool.md](docs/tool.md#install).
+The script installs the latest release for the machine it runs on. It goes into
+`~/.local/bin`, or `%LOCALAPPDATA%\Programs\cttt` on Windows.
+[docs/tool.md](docs/tool.md#install) covers a version, another folder and
+uninstalling.
 
 ## Intro
 
-A sheet imports a source tree, runs rules on it, maps it into a target tree and
-exports that:
+A sheet imports a source tree and runs rules on it. Then it maps it into a
+target tree and exports that:
 
 ```text
               ┌─ sheet ───────────────────────────┐
@@ -159,8 +160,8 @@ property Order/PlacedAt
     (no rules hit; --misses shows why)
 ```
 
-`cttt --help` lists every option, and `cttt help` the docs, carried in the
-binary.
+`cttt --help` lists every option. `cttt help` lists the docs, which are carried
+in the binary.
 
 ## By Agents, for Agents
 
@@ -171,7 +172,7 @@ binary.
 
 Run by an agent, `cttt` answers in YAML, one document per run, with no colours.
 It notices Claude Code, Cursor, Gemini CLI, Codex and Cline by the variables
-they set, and any agent setting `AGENT`; `--agent` asks for it anywhere, and
+they set, and any agent that sets `AGENT`. `--agent` asks for it anywhere, and
 `CTT_AGENT=0` turns it off.
 
 ```text
@@ -201,13 +202,13 @@ answers:
           reason: ids stay hidden
 ```
 
-`cttt help` gives an agent docs of its own, essentials instead of prose, and
+`cttt help` gives an agent docs of its own, with essentials instead of prose. It
 says which to read first.
 
 ## Development
 
 Building from source takes Crystal 1.22 or later and `make`, with no other
-dependencies; Crystal's [install page](https://crystal-lang.org/install/) covers
+dependencies. Crystal's [install page](https://crystal-lang.org/install/) covers
 every system:
 
 ```sh
@@ -227,8 +228,8 @@ make run                           # a menu of lang/examples/ runs
 ```
 
 An agent starts at [AGENTS.md](AGENTS.md) and reads the notes in
-[.agents/](.agents/): working habits, Crystal code style, this project's
-conventions, then the work in progress. Start each session with:
+[.agents/](.agents/). They cover working habits, Crystal code style and this
+project's conventions, then the work in progress. Start each session with:
 
 ```text
 warm up
@@ -236,9 +237,9 @@ warm up
 
 The agent reads them all and answers with the next step.
 
-Each change goes in two steps, and a person reviews each: specs and docs first,
-then code, one case at a time. The `lang/specs/` corpus holds the expected
-results for both.
+Each change goes in two steps, and a person reviews each. Specs and docs come
+first, then code, one case at a time. The `lang/specs/` corpus holds the
+expected results for both.
 
 ## Benchmarks
 
@@ -270,7 +271,7 @@ block in a sheet:
 
 The language optimizes runs, not JSON parsing, which a JSON import already does
 well. Your sheets may still hold trees of up to 10,000 nodes in place, at a
-minimal cost of 4 ms. Import a large or steady tree from JSON.
+cost of only 4 ms. Import a large or steady tree from JSON.
 
 ## License
 
@@ -280,5 +281,5 @@ Running CTT in a build puts no obligations on your project, and what it
 generates is yours. The license applies when you change CTT: share your changes,
 including when users reach your changed CTT over a network.
 
-The sheet syntax is modelled on CSS, as the W3C's CSS specifications define it;
+The sheet syntax is modelled on CSS, as the W3C's CSS specifications define it.
 CTT includes none of their text or code.

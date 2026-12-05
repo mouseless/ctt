@@ -44,6 +44,8 @@ module Ctt::Parsing
         when OrderSyntax::KEYWORD_DEFAULT
           if order
             recovery.keeping { raise DefaultAfterOrderError.new(token.position) }
+          elsif default
+            recovery.keeping { raise DefaultTwiceError.new(token.position) }
           else
             default = token.position
           end

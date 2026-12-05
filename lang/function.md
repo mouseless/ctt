@@ -3,8 +3,8 @@
 A [value](declaration.md#values) can call a function. Functions are the
 language's own, and sheets never define them.
 
-`cttt check` checks a call's name, its argument count and the argument types the
-schema shows, without the tree; a value only the tree gives
+`cttt check` checks a call without the tree: its name, its argument count and
+the argument types the schema shows. A value that only the tree gives
 [fails](errors.md#call-failed) as the rule runs:
 
 ```text
@@ -31,10 +31,10 @@ title(attr(id of first(select(property#name))))
 ```
 
 `append()`, `attr()`, `move()`, `remove()`, `select()` and `var()` take more
-than values, and each function's page shows its arguments, comma-separated as
-CSS's are: `attr(name "x")` is a [syntax error](errors.md#syntax-error).
+than values. Each function's page shows its arguments. Commas separate them, as
+in CSS, so `attr(name "x")` is a [syntax error](errors.md#syntax-error).
 
-Each function has a page of its own: its syntax, parameters, return value,
+Each function has a page of its own with its syntax, parameters, return value,
 errors and examples.
 
 ## Tree functions
@@ -57,7 +57,7 @@ errors and examples.
 ## Text functions
 
 A text function takes a text and gives one. Given a list, it applies to each
-item; lists never nest, so `words()` and `split()` flatten, as JavaScript's
+item. Lists never nest, so `words()` and `split()` flatten, as JavaScript's
 `flatMap` does:
 
 ```css
@@ -99,8 +99,8 @@ A list function takes a list whole, never item by item:
 concat("row.", split("a.b", "."))    /* "row.", "a", "b" */
 ```
 
-A position counts from 1, as everywhere in CSS, so `nth(list, 1)` is the first
-item, as [`:nth-child(1)`](selector.md#nth-child) is the first position.
+A position counts from 1, as everywhere in CSS. So `nth(list, 1)` is the first
+item, as [`:nth-child(1)`](selectors/nth-child.md) is the first position.
 
 | Function                                | Gives                             |
 | --------------------------------------- | --------------------------------- |

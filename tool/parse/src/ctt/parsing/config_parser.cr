@@ -21,10 +21,10 @@ module Ctt::Parsing
       name = @parsers.token.name
       cursor.expect_assignment
       value = parse_value
-      refuse_default
+      default = read_default
       cursor.end_statement
 
-      Syntax::Setting.new(name.text, name.position, value)
+      Syntax::Setting.new(name.text, name.position, value, default)
     end
 
     private def parse_custom : Syntax::CustomAttribute
@@ -32,10 +32,10 @@ module Ctt::Parsing
       cursor.expect_assignment
       values = @parsers.declaration.parse_custom_values
       values.each { |value| refuse_value(value) }
-      refuse_default
+      default = read_default
       cursor.end_statement
 
-      Syntax::CustomAttribute.new(name.text, name.position, values)
+      Syntax::CustomAttribute.new(name.text, name.position, values, default)
     end
 
     private def refuse_value(value : Syntax::Value) : Nil
@@ -45,11 +45,21 @@ module Ctt::Parsing
       raise ConfigValueError.new(value.position, value.kind.call? ? "#{value.text}()" : value.text)
     end
 
-    private def refuse_default : Nil
-      current = cursor.current
-      return unless current.kind.order? && current.text.strip == OrderSyntax::KEYWORD_DEFAULT
+    private def read_default : Position?
+      default = nil.as(Position?)
+      while default_ahead?
+        token = cursor.advance
+        recovery.keeping { raise DefaultTwiceError.new(token.position) } if default
+        default ||= token.position
+      end
 
-      raise Diagnostics::NotSupportedError.new(current.position, "!#{OrderSyntax::KEYWORD_DEFAULT}")
+      default
+    end
+
+    private def default_ahead? : Bool
+      current = cursor.current
+
+      current.kind.order? && current.text.strip == OrderSyntax::KEYWORD_DEFAULT
     end
 
     private def parse_value : Syntax::SettingValue

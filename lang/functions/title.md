@@ -16,13 +16,13 @@ title(attr(id))
 
 ## Parameters
 
-- `<value>`: a text, or a list of texts, each converted as every [text
-  function](../function.md#text-functions) converts a list.
+- `<value>`: a text or a list of texts. A list is converted as every
+  [text function](../function.md#text-functions) converts one.
 
 ## Return value
 
-The text in title case: its words, as [`words()`](words.md) splits them,
-capitalized, joined by spaces. A list gives a list, and none gives none.
+The text in title case. Its words, as [`words()`](words.md) splits them, are
+capitalized and joined by spaces. A list gives a list, and none gives none.
 
 ## Errors
 

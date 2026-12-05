@@ -1,0 +1,19 @@
+expected:
+  source:
+    parents:
+    - name: Named
+      page: named
+      alone: app
+      first: package
+      later: app
+      both: package
+      children:
+      - name: Kid
+        page: named
+        alone: app
+    - name: Plain
+      page: plain
+      alone: app
+      first: package
+      later: app
+      both: package

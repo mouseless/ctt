@@ -1,0 +1,37 @@
+expected:
+  source:
+    parents:
+    - id: Keyed
+      texts:
+        en: Order
+        fr: Commande
+      tags:
+      - id: new
+        text: tree
+      - id: hot
+        text: hot
+      badges:
+      - id: kept
+        text: tree
+    - id: Emptied
+      texts:
+        en: Default
+        fr: Commande
+      tags:
+      - id: new
+        text: block
+      - id: hot
+        text: hot
+      badges: []
+    - id: Bare
+      tags:
+      - id: old
+      - id: typed
+      badges:
+      - text: keyless
+    - id: Typed
+      badges:
+      - text: typed
+    - id: Plain
+      badges:
+      - {}

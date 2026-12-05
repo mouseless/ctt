@@ -133,7 +133,10 @@ Answer with the next action in one line. Then wait for the go.
   A done note is one line or nothing, never a list of what changed; reply only
   with what needs the user's decision.
 - **Plain English:** short sentences in everyday words, no stacked clauses or
-  set phrasing.
+  set phrasing. Never chain or wedge phrases between commas ("X, and Y, the Z
+  when W"). Split them into sentences or bullets. This holds for all prose:
+  replies, pages and plans. Don't chop into stubs either: each sentence still
+  reads on from the last.
 - **Ask only a real choice,** one with an alternative the user may pick, and
   only when truly blocked: no closing "should I...?" or "which one?". With no
   alternative, do it without comment.

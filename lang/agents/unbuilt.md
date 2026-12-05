@@ -24,12 +24,11 @@ today. A task needing an unbuilt part still writes it, commented out under a
 
 ## Declarations and functions
 
-- `@error "text";`, `!default`, JSON values; on the target, `content:` giving
+- `@error "text";`, JSON values; on the target, `content:` giving
   a type to an attribute typed `node` or a family, `content: query-page;` on
   `component: node;`, where a concrete type, `button*`, runs.
 - `attr()` on a relation gives the far node, as on a
-  ref; a custom attribute's JSON value, `--data: [1, 2];`, and `!default` on
-  one.
+  ref; a custom attribute's JSON value, `--data: [1, 2];`.
 
 ## Targets
 

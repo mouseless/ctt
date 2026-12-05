@@ -301,9 +301,10 @@ module Ctt::Output
 
     private def history_lines(entries : Array(Transforming::HistoryLine), list : Bool, values : Bool) : Array(Line)
       newest = entries.reverse
-      last = list ? newest.index { |entry| last_write?(entry, values) } || newest.size - 1 : 0
+      first = newest.index { |entry| !entry.kept } || 0
+      last = list ? newest.index { |entry| !entry.kept && last_write?(entry, values) } || newest.size - 1 : first
 
-      lines = newest.map_with_index { |entry, index| entry.copy_with(standing: index <= last).as(Line) }
+      lines = newest.map_with_index { |entry, index| entry.copy_with(standing: index <= last && !entry.kept).as(Line) }
 
       lines.chunk_while { |later, earlier| same_rule?(later, earlier) }.flat_map(&.reverse).to_a
     end

@@ -2,6 +2,14 @@ module Ctt::Extensions
   struct ChildNodeDeclaration
     EMPTIED = "[]"
 
+    def given?(node : Trees::Node, attribute : Attributes::Attribute) : Bool
+      attribute.collection.single? && super
+    end
+
+    def kept_action : Transforming::Action
+      Transforming::Action::Add
+    end
+
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       tree, index, history, errors = state.tree, state.index, state.history, state.errors
       attribute_key = attribute.key
@@ -40,6 +48,7 @@ module Ctt::Extensions
 
       if existing && !cleared
         renew(existing, state)
+        add_block(existing)
         give_key(existing, key, tree)
 
         return history.record(node, self, Transforming::Action::Add, built: existing)
@@ -51,9 +60,16 @@ module Ctt::Extensions
 
       drop([existing], state) if existing
       built = tree.build(node_type, node, attribute_key, filled: auto, attachment: source) unless cleared
-      built.try { |child| give_key(child, key, tree) }
+      built.try do |child|
+        add_block(child)
+        give_key(child, key, tree)
+      end
 
       history.record(node, self, built ? Transforming::Action::Add : Transforming::Action::Remove, built: built)
+    end
+
+    private def add_block(child : Trees::Node) : Nil
+      child.add_block(syntax.value.position) if syntax.value.kind.block?
     end
 
     private def give_key(child : Trees::Node, key : String?, tree : Trees::Tree) : Nil
@@ -118,8 +134,19 @@ module Ctt::Extensions
         keys ||= [written.try(&.text)]
         next state.errors << keys if keys.is_a?(Error)
 
-        keys.each { |key| add_entry(node, attribute_key, node_type, entry, key, state) }
+        keys.each do |key|
+          next keep(node, state) if kept?(node, attribute_key, entry, key)
+
+          add_entry(node, attribute_key, node_type, entry, key, state)
+        end
       end
+    end
+
+    private def kept?(node : Trees::Node, attribute_key : String, entry : Declarations::Value, key : String?) : Bool
+      return false unless entry.syntax.default || syntax.default
+      return node.json.has_key?(attribute_key) unless key
+
+      !keyed(node, attribute_key, key).nil?
     end
 
     private def add_entry(

@@ -5,7 +5,7 @@
 > Not built yet: target rules giving a node type to a `node` or a family.
 
 A run transforms in two passes. First the source rules build the source tree,
-to the end; then map and target rules build the target tree depth first, over a
+to the end. Then map and target rules build the target tree depth first, over a
 source tree that no longer changes.
 
 ## Source tree
@@ -16,30 +16,30 @@ it.
 
 ## Target tree
 
-The target tree is built whole, depth first from its root, each node in the
-[phases](declaration.md#phases) its attributes take, before any
-[export](export.md) runs, so an export's rules select on the finished tree:
+The target tree is built whole, depth first from its root, before any
+[export](export.md) runs. So an export's rules select on the finished tree. Each
+node is built in the [phases](declaration.md#phases) its attributes take:
 
 1. A node's type is known on entering it, from its schema or from a target rule
    on its parent.
 2. Its [custom attributes](functions/var.md) are set, each before its tier's
-   builds, for its later rules and every node under it to read.
-3. The [map rules](target.md#map-rules) matching it give its attributes
-   attachments, from source nodes or [values](target.md#values), on any node at
-   any depth, with a source or without.
+   builds. Its later rules and every node under it read them.
+3. The [map rules](target.md#map-rules) that match it give its attributes
+   attachments, from source nodes or [values](target.md#values). This works on
+   any node at any depth, with a source or without.
 4. Its [target rules](target.md#target-rules) build what the attachments of a
    node type's attributes hold: its child nodes, and their types. Each child
-   node is then built the same way, its whole subtree before the next one; a
+   node is then built the same way, its whole subtree before the next one. A
    value's attachment holds no node, so the build stops there.
 5. Its target rules configure its primitives, once its children are done.
 
-Orders work as on the source: each tier builds, then configures, and
+Orders work as on the source. Each tier builds, then configures, and
 `!global max` runs after everything ([Layer](layer.md#run-flow)). A custom
-property is set before its tier's builds, and an `@error` checks the whole
-target tree once it's built.
+attribute is set before its tier's builds. An `@error` checks the whole target
+tree once it's built.
 
-A block building or renewing a child node counts as the child's own rule: it
-runs with the child's other rules, tier by tier, so a later tier's block drops
+A block that builds or renews a child node counts as the child's own rule. It
+runs with the child's other rules, tier by tier. So a later tier's block drops
 what an earlier tier gave the child, as
 [on the source](declaration.md#a-single-child-node):
 
@@ -49,22 +49,22 @@ what an earlier tier gave the child, as
 ```
 
 Target rules read only the fixed source and custom attributes, never a target
-attribute, so the steps above give the same result node by node, which speed
-relies on. A rule ordered after other nodes' rules, such as `!global max`, runs
-once they're done.
+attribute. So the steps above give the same result node by node, and speed
+relies on that. A rule ordered after other nodes' rules, such as `!global max`,
+runs once they're done.
 
 > [!NOTE]
 >
 > The run matches every map and target selector top-down, through one
-> automaton: entering a node, it steps its parent's state by the node's own
-> facts, read from its source, and reaches the rules that apply.
+> automaton. Entering a node, it steps its parent's state by the node's own
+> facts, read from its source. That reaches the rules that apply.
 
-`:root` is attached to the source tree's root, so a target with no map rules is
-built on it alone: every single child node takes it, lists stay missing, and
+`:root` is attached to the source tree's root. So a target with no map rules is
+built on it alone. Every single child node takes it, lists stay missing, and
 target rules read it.
 
-The [README](README.md)'s sheet builds its target this way, the source on the
-left and each target node linked to its source. Entering `:root`:
+The [README](README.md)'s sheet builds its target this way. The source is on
+the left, and each target node is linked to its source. Entering `:root`:
 
 ```text
 :root   · · · · · · · · · · · · · :root   ← pages mapped to Order
@@ -74,7 +74,7 @@ left and each target node linked to its source. Entering `:root`:
    ╰─ property PlacedAt
 ```
 
-Entering `table`, the query page not configured yet:
+Entering `table`, with the query page not configured yet:
 
 ```text
 :root   · · · · · · · · · · · · · :root
@@ -86,7 +86,7 @@ Entering `table`, the query page not configured yet:
    ╰─ property PlacedAt
 ```
 
-Done, the query page configured last:
+Done, with the query page configured last:
 
 ```text
 :root   · · · · · · · · · · · · · :root
@@ -112,10 +112,10 @@ The same build, step by step:
 
 ### Circular rules
 
-Rules that build without end fail. A node standing where an ancestor stood, its
-type, its source and its rules the same, would build the same below it: the run
-reports [`circular-rules`](errors.md#circular-rules), builds nothing more on
-that path, and goes on with the rest.
+Rules that build without end fail. A node that stands where an ancestor stood,
+with the same type, source and rules, would build the same below it. The run
+reports [`circular-rules`](errors.md#circular-rules) and builds nothing more on
+that path. Then it goes on with the rest.
 
 ```css
 @target {
@@ -123,7 +123,8 @@ that path, and goes on with the rest.
 }
 ```
 
-A rule ending the build deeper down sets each level apart, so nothing fails:
+A rule that ends the build deeper down sets each level apart, so nothing
+fails:
 
 ```css
 @target {
@@ -134,10 +135,10 @@ A rule ending the build deeper down sets each level apart, so nothing fails:
 
 ### Depth limit
 
-A circle the check can't see still ends: a build going deeper than a limit
-fails, [`max-depth-reached`](errors.md#max-depth-reached), and the target's
-build stops there. The limit, 1000 levels by default, sits far above any real
-tree, and the command line raises or lowers it, here on the sheet above:
+A circle the check can't see still ends. A build that goes deeper than a limit
+fails with [`max-depth-reached`](errors.md#max-depth-reached), and the target's
+build stops there. The limit is 1000 levels by default, far above any real tree.
+The command line raises or lowers it, here on the sheet above:
 
 ```text
 $ cttt --max-depth 2
@@ -148,9 +149,9 @@ main.ctts:2:9: error: the build goes deeper than 2 levels [max-depth-reached]
 
 ## Child nodes
 
-The target never builds a node without a source: a list's item stands on a map
-rule's attachment, a single child node on its own or its parent's, and a
-declaration building on none of the nodes it hits is
+The target never builds a node without a source. A list's item stands on a map
+rule's attachment, and a single child node on its own or its parent's. A
+declaration that builds on none of the nodes it hits is
 [`nothing-built`](errors.md#nothing-built). Only a loaded node has no source.
 
 A node's attributes are built as its [schema](schema.md) says:
@@ -175,16 +176,16 @@ A node's attributes are built as its [schema](schema.md) says:
 |                                | its node type                             |
 
 An attribute typed with a [family](schema.md#family) builds as a `node` one
-does, a target rule giving one of its members.
+does. A target rule gives one of its members.
 
 Where no target rule gives one, [`auto`](target.md#auto) is implied on a list's
-or a hash's attachments and on a required, concrete node type; an optional node type, a
-`node` and a family wait for a target rule.
+or a hash's attachments. It's also implied on a required, concrete node type. An
+optional node type, a `node` and a family wait for a target rule.
 
 ### A primitive
 
-Never built: target rules configure it, once the node's children are done, and
-never given an attachment: a map rule on it is a
+Never built. Target rules configure it, once the node's children are done. It's
+never given an attachment, so a map rule on it is a
 [build error](errors.md#value-in-map).
 
 ```css
@@ -199,10 +200,12 @@ never given an attachment: a map rule on it is a
 
 ### A required node type
 
-Built by itself, its source the parent's unless a map rule maps another, as if
-`select(:scope)` filled it ([Tree](tree.md#target-tree)); the README's `table`
-takes its query page's source, `Order`. A map rule finding nothing leaves it
-unbuilt, [`required-missing`](errors.md#required-missing) at the end.
+Built by itself. Its source is the parent's unless a map rule maps another, as
+if `select(:scope)` filled it ([Tree](tree.md#target-tree)). The README's
+`table` takes its query page's source, `Order`.
+
+A map rule that finds nothing leaves it unbuilt. Then it's
+[`required-missing`](errors.md#required-missing) at the end.
 
 ```css
 @target schema {
@@ -238,8 +241,8 @@ Built as the node type a target rule gives.
 
 ### An optional node type
 
-Built only when a target rule gives it, `auto` or `{ ... }`; a map rule alone
-gives it a source, not the node.
+Built only when a target rule gives it, with `auto` or `{ ... }`. A map rule
+alone gives it a source, not the node.
 
 ```css
 @target schema {
@@ -259,8 +262,8 @@ gives it a source, not the node.
 
 ### An optional `node`
 
-Built only when a target rule gives it a node type, or `auto`, which asks for it
-and leaves the node type to another rule, as a required `node` does:
+Built only when a target rule gives it a node type, or `auto`. `auto` asks for
+it and leaves the node type to another rule, as a required `node` does:
 
 ```css
 @layer { tier { derived { index: after(main); } } }
@@ -298,8 +301,8 @@ Empty until map rules add its items, each a child node on its own source.
 
 ### A list of `node`
 
-As a list, each item needing its node type from a target rule, as a required
-`node` does; `::x(...)` picks the items by their source
+As a list, where each item needs its node type from a target rule, as a
+required `node` does. `::x(...)` picks the items by their source
 ([Target](target.md#target-rules)).
 
 ```css
@@ -322,27 +325,32 @@ As a list, each item needing its node type from a target rule, as a required
 
 > [!IMPORTANT]
 >
-> A required attribute no rule fills is an [error](errors.md#required-missing),
-> and so is a required `node`, or an item of a list of `node`, no target rule
-> gives a [node type](errors.md#missing-node-type).
+> A required attribute that no rule fills is an
+> [error](errors.md#required-missing). So is a required `node`, or an item of a
+> list of `node`, that no target rule gives a
+> [node type](errors.md#missing-node-type).
 
 ## In-place and imported nodes
 
-A target node written in place or imported, with `@target tree` or `@import
-target tree`, has no source ([Tree](tree.md#target-tree)), and the build goes on
-top of it, never merging by ID: a node built with a key renews a loaded one
-holding that ID, one built without stands beside it, and a loaded node no rule
-builds again keeps no source.
+A target node written in place or imported has no source
+([Tree](tree.md#target-tree)). It comes from `@target tree` or
+`@import target tree`. The build goes on top of it, never merging by ID:
 
-Map rules give its attributes attachments where its schema allows, each child
-built on one attached to its own source. A single child node no map rule fills
-has no source to take, so it isn't built: a target rule giving it is
-[`nothing-built`](errors.md#nothing-built), and a required one
-[`required-missing`](errors.md#required-missing). A `select()` on the loaded
-node searches from the source's root, as if it started with `:root`.
+- a node built with a key renews a loaded one that holds that ID
+- one built without a key stands beside it
+- a loaded node that no rule builds again keeps no source
 
-Target rules hit it too, but a selector testing the source, `#x`, `.x` or `[x]`,
-never matches it:
+Map rules give its attributes attachments where its schema allows. Each child is
+built on one, attached to its own source. A `select()` on the loaded node
+searches from the source's root, as if it started with `:root`.
+
+A single child node that no map rule fills has no source to take, so it isn't
+built. A target rule that gives it is
+[`nothing-built`](errors.md#nothing-built), and a required one is
+[`required-missing`](errors.md#required-missing).
+
+Target rules hit it too. But a selector that tests the source, such as `#x`,
+`.x` or `[x]`, never matches it:
 
 ```css
 @target schema {

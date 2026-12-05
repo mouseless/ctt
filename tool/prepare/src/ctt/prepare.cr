@@ -72,7 +72,7 @@ module Ctt
     end
 
     private def configured : Hash(String, Syntax::CustomAttribute)
-      given = @bundle.custom_attributes.to_h { |custom| {custom.name, custom} }
+      given = Config.standing(@bundle.custom_attributes, &.itself).to_h { |custom| {custom.name, custom} }
 
       given.transform_values { |custom| custom.copy_with(values: read_through(custom, given, Set{custom.name})) }
     end

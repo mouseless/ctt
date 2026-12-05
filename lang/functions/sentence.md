@@ -16,14 +16,14 @@ sentence(attr(id))
 
 ## Parameters
 
-- `<value>`: a text, or a list of texts, each converted as every [text
-  function](../function.md#text-functions) converts a list.
+- `<value>`: a text or a list of texts. A list is converted as every
+  [text function](../function.md#text-functions) converts one.
 
 ## Return value
 
-The text in sentence case: its words, as [`words()`](words.md) splits them, the
-first capitalized and the rest lowercase, joined by spaces. A list gives a list,
-and none gives none.
+The text in sentence case. Its words, as [`words()`](words.md) splits them, are
+joined by spaces. The first is capitalized and the rest lowercase. A list gives
+a list, and none gives none.
 
 ## Errors
 

@@ -24,7 +24,8 @@ module Ctt
       Topic.new("inspect", doc("docs/inspect.md"), doc("docs/agents/inspect.md")),
       Topic.new("examples", doc("lang/examples/README.md"), doc("lang/agents/examples.md")),
       Topic.new("unbuilt", nil, doc("lang/agents/unbuilt.md")),
-    ] + subtopics("function", "lang/function.md", "functions")
+    ] + subtopics("function", "lang/function.md", "functions") +
+             subtopics("selector", "lang/selector.md", "selectors")
     TOPICS_INDEX = "lang/README.md"
 
     SUBTOPIC_SEPARATOR = ' '

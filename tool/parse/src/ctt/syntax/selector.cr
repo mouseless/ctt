@@ -54,13 +54,13 @@ module Ctt::Syntax
       first.simple_selectors.empty? && first.combinator.is_a?(Descendant) && !first.pseudo_node.nil?
     end
 
-    def holding(attribute : String, block : Position) : Selector
+    def holding(attribute : String, block : Position, default : Bool = false) : Selector
       place = compounds.last.pseudo_node
-      return held_at(place, block) if place && attribute == CONTENT
+      return held_at(place, block, default) if place && attribute == CONTENT
 
       last = compounds.last.copy_with(pseudo_node: PseudoNode.new(attribute, compounds.last.position))
       held = Compound.new(
-        [Selectors::ItemSelector.new(block)] of Selectors::SimpleSelector,
+        [Selectors::ItemSelector.new(block, default)] of Selectors::SimpleSelector,
         last.position,
         combinator: Child.new,
       )
@@ -68,9 +68,9 @@ module Ctt::Syntax
       Selector.new(compounds[0...-1] + [last, held], "#{text}::#{attribute} > *")
     end
 
-    private def held_at(place : PseudoNode, block : Position) : Selector
+    private def held_at(place : PseudoNode, block : Position, default : Bool) : Selector
       held = Compound.new(
-        [Selectors::ItemSelector.new(block)] of Selectors::SimpleSelector,
+        [Selectors::ItemSelector.new(block, default)] of Selectors::SimpleSelector,
         compounds.last.position,
         combinator: Child.new,
       )

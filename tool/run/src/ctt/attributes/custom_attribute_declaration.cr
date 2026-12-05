@@ -2,6 +2,8 @@ module Ctt::Attributes
   struct CustomAttributeDeclaration
     def run(node : Trees::Node, state : Transforming::RunState) : Nil
       context = state.context(self, node)
+      return keep(node, state) if default? && Functions::Var.read(name, context)
+
       given = if compiled.kind.entry?
                 entries(values, context)
               elsif values.size == 1 && compiled.kind.call?

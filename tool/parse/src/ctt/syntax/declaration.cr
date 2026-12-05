@@ -4,7 +4,8 @@ module Ctt::Syntax
     values : Array(Value),
     position : Position,
     order : OrderSpec?,
-    place : ContentPlace? = nil do
+    place : ContentPlace? = nil,
+    default : Position? = nil do
     def value : Value
       values.first
     end

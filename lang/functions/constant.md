@@ -16,13 +16,13 @@ constant(attr(id))
 
 ## Parameters
 
-- `<value>`: a text, or a list of texts, each converted as every [text
-  function](../function.md#text-functions) converts a list.
+- `<value>`: a text or a list of texts. A list is converted as every
+  [text function](../function.md#text-functions) converts one.
 
 ## Return value
 
-The text in constant case: its words, as [`words()`](words.md) splits them,
-uppercase, joined by `_`. A list gives a list, and none gives none.
+The text in constant case. Its words, as [`words()`](words.md) splits them, go
+uppercase and are joined by `_`. A list gives a list, and none gives none.
 
 ## Errors
 

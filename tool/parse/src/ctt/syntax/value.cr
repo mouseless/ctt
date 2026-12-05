@@ -18,7 +18,8 @@ module Ctt::Syntax
     args : Array(Value) = [] of Value,
     selectors : Array(Selector) = [] of Selector,
     exact : Bool = false,
-    from : Array(Value) = [] of Value do
+    from : Array(Value) = [] of Value,
+    default : Position? = nil do
     OF = "of"
 
     WORD_AUTO = "auto"

@@ -1,5 +1,13 @@
 module Ctt::Rules
   struct MapDeclaration
+    def given?(node : Trees::Node, attribute : Attributes::Attribute) : Bool
+      node.attachments(attribute.key).try { |attachments| !attachments.empty? } || false
+    end
+
+    def kept_action : Transforming::Action
+      Transforming::Action::Add
+    end
+
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       value = compiled
       if value.kind.empty?

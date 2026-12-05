@@ -18,7 +18,8 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 15
-  message: "'!default' goes on declarations and custom attributes"
+  column: 6
+  message: "'!default' goes on declarations, nodes, settings and custom attributes"
 - code: syntax-error
   file: main.ctts
   line: 16
@@ -26,7 +27,8 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 17
-  message: "'!default' goes on declarations and custom attributes"
+  column: 9
+  message: "'!default' goes on declarations, nodes, settings and custom attributes"
 - code: syntax-error
   file: main.ctts
   line: 18

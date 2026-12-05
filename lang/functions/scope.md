@@ -1,6 +1,6 @@
 # `scope()`
 
-`scope()` gives the node at [`:scope`](../selector.md#scope).
+`scope()` gives the node at [`:scope`](../selectors/scope.md).
 
 ## Syntax
 
@@ -21,7 +21,7 @@ scope(var(--plural-name))
 
 ## Return value
 
-The node at `:scope`; with a value, that value read there.
+The node at `:scope`. With a value, it gives that value read there.
 
 ## Errors
 
@@ -31,9 +31,9 @@ The node at `:scope`; with a value, that value read there.
 ## Description
 
 It reads where a bare `attr()` or `var()` would read the node being
-[tested](../selector.md#subtype-selectors). Only `select()` narrows it: there,
-it's the rule's node, on a target its source, inside a `:has()` too; anywhere
-else, in a rule's selector or its block, it's the top node.
+[tested](../selector.md#subtype-selectors). Only `select()` narrows it. There
+it's the rule's node, or on a target its source, inside a `:has()` too.
+Anywhere else, in a rule's selector or its block, it's the top node.
 
 ## Examples
 

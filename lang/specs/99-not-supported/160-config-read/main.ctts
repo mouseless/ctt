@@ -1,7 +1,5 @@
-/* CASE: `!default` and JSON values in `@config` aren't built. */
+/* CASE: A JSON value in `@config` isn't built. */
 
 @config {
-  --defaulted: "a" !default;
   --data: [1];
-  out-dir: "./build" !default;   /* a setting's too */
 }

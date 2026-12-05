@@ -16,13 +16,12 @@ sort(key)
 
 ## Parameters
 
-- `key`: read once per item, [`item()`](item.md) giving it.
+- `key`: read once per item, which [`item()`](item.md) gives.
 
 ## Return value
 
-None: it changes the list or hash its attribute holds, in place, as
-[`move()`](move.md) moves in it. The items go in
-[`to-sorted()`](to-sorted.md)'s order.
+None: it changes the list or hash its attribute holds in place, as
+[`move()`](move.md) does. The items go in [`to-sorted()`](to-sorted.md)'s order.
 
 ## Errors
 
@@ -37,12 +36,19 @@ None: it changes the list or hash its attribute holds, in place, as
 ## Description
 
 It runs in its attribute's phase. A source or a map rule takes it. It never
-takes a list: it sorts the one its attribute holds, where
-[`to-sorted()`](to-sorted.md) gives a list sorted.
+takes a list, but sorts the one its attribute holds.
+[`to-sorted()`](to-sorted.md) gives a sorted list instead.
 
 A target rule's `sort()` reorders a list of values it gave its items. On items
 map rules attached, it's a [fill-outside-map](../errors.md#fill-outside-map) as
 the rule runs.
+
+> [!NOTE]
+>
+> JavaScript's `sort()` compares items as text unless a compare function is
+> given, so `10` comes before `9`. Here a key is read per item, and numbers
+> compare as numbers. Keys that mix numbers and texts
+> [fail](../errors.md#call-failed) instead of comparing as text.
 
 ## Examples
 

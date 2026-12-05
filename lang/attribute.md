@@ -2,12 +2,16 @@
 
 > [!WARNING]
 >
-> Not built yet: unions and enums, `json`, `empty` on `json`, and a schema file's
-> `$` types but `$Mark` and `$Ref`.
+> Not built yet:
+>
+> - unions and enums
+> - `json`
+> - `empty` on `json`
+> - a schema file's `$` types, except `$Mark` and `$Ref`
 
-An attribute is a node's named value, declared in its
-[node type](schema.md#node-type)'s block with its attribute type. Below, `NAME`
-is a [name](sheet.md#names):
+An attribute is a node's named value. It's declared with its attribute type in
+its [node type](schema.md#node-type)'s block. Below, `NAME` is a
+[name](sheet.md#names):
 
 ```text
 <attribute> =
@@ -39,8 +43,10 @@ NAME ── : ──┬─ <attribute-type> ──┬─────────
 
 > [!NOTE]
 >
-> An attribute type is a data type, `string` or a literal, or a node type, a
-> child node's or a ref's.
+> An attribute type is one of these:
+>
+> - a data type, as in `string` or a literal
+> - a node type: that of a child node or a ref
 
 ```css
 @source schema {
@@ -85,20 +91,21 @@ The `locale` node type, in a [schema file](schema.md#json-schema):
 }
 ```
 
-The tree stores each attribute under its key, and leaves out one given `none`. A
-rule writes a key in kebab case, found as [names](selector.md) are: the key in
-kebab case. A block's `ui-data` is the key `uiData`, as a file writes it, so the
-two merge.
+The tree stores each attribute under its key. It leaves out one given `none`.
 
-Two keys of one kebab case, `apiUrl` and `apiURL`, make the name
-[ambiguous](errors.md#ambiguous-name): backticks write one exactly,
-`` `apiURL` ``.
+A rule writes a key in kebab case. It's found as [names](selector.md) are: by
+the key in kebab case. So a block's `ui-data` is the key `uiData` as a file
+writes it, and the two merge.
+
+Two keys of one kebab case make the name
+[ambiguous](errors.md#ambiguous-name), as `apiUrl` and `apiURL` do. Backticks
+write one exactly, as in `` `apiURL` ``.
 
 ## Optional
 
-Without a multiplier, an attribute is required: it needs a value by the end of
-the run, or the run [fails](errors.md#required-missing), pointing to it. `?`
-makes it optional, none or one:
+Without a multiplier, an attribute is required. It needs a value by the end of
+the run. Otherwise the run [fails](errors.md#required-missing) and points to it.
+`?` makes it optional, so it takes none or one:
 
 ```css
 @source schema {
@@ -109,16 +116,16 @@ makes it optional, none or one:
 }
 ```
 
-In a schema file, an optional attribute is one its `required` leaves out, as
-`dir` in the `locale` node type's JSON Schema above. How `?` meets `auto` is
-under [Declaration](declaration.md#auto-none-and-empty).
+In a schema file, an optional attribute is one that its `required` leaves out.
+`dir` is one in the `locale` node type's JSON Schema above. How `?` meets `auto`
+is under [Declaration](declaration.md#auto-none-and-empty).
 
 ## Values
 
-`STRING` and `NUMBER` are literals, as JSON writes them, but a number takes no
+`STRING` and `NUMBER` are literals as JSON writes them. But a number takes no
 exponent, so `1e3` is a [syntax error](errors.md#syntax-error). The language
-transforms a model into another, metadata rather than data, and a model's
-numbers never need one:
+transforms one model into another: metadata rather than data. A model's numbers
+never need an exponent:
 
 ```text
 <primitive> =
@@ -142,8 +149,8 @@ numbers never need one:
     ╰────────── , ──────────╯
 ```
 
-An `integer` takes a number with no fraction, `2.0` too, as JSON Schema does,
-and refuses `2.5`; a `number` takes either.
+An `integer` takes a number with no fraction, as JSON Schema does. So it takes
+`2.0` too, and refuses `2.5`. A `number` takes either.
 
 ```css
 @source schema {
@@ -177,9 +184,9 @@ and refuses `2.5`; a `number` takes either.
 }
 ```
 
-A `default` is the literal: filled in on load where a property in `required`
-lacks a value, and otherwise what `auto` gives. A family among a union's types
-is a `$ref` to it:
+A `default` is the literal. It's filled in on load where a property in
+`required` lacks a value. Otherwise it's what `auto` gives. A family among a
+union's types is a `$ref` to it:
 
 ```json
 "title": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Data" }] }
@@ -187,17 +194,23 @@ is a `$ref` to it:
 
 </details>
 
-These types only configure: rules give them values in the [configure
-phase](declaration.md#phases), after the builds. Each takes a value of its type.
+These types only configure. Rules give them values in the
+[configure phase](declaration.md#phases), after the builds. Each takes a value
+of its type.
 
-A literal alone is a default. A required attribute starts with it, filled in on
-load and in a node `auto` builds; an optional one starts missing. A number works
-as a string does, its literal declaring a `number`, and a boolean literal as any
-other literal.
+A literal alone is a default. A required attribute starts with it. It's filled
+in on load, and in a node that `auto` builds. An optional one starts missing.
 
-Literals, as a rule writes them, are a collection's default: values a list's,
-entries a hash's. `*` or `#` may follow, and a lone literal needs it. A
-block's collection is optional, so only `auto` gives the default:
+A number works as a string does, and its literal declares a `number`. A boolean
+literal works as any other literal.
+
+Literals are a collection's default, written as a rule writes them:
+
+- values are a list's default
+- entries are a hash's default
+
+`*` or `#` may follow, and a lone literal needs it. A block's collection is
+optional, so only `auto` gives the default:
 
 ```css
 @source schema {
@@ -214,11 +227,11 @@ block's collection is optional, so only `auto` gives the default:
 }
 ```
 
-The first literal types the items, so another of a different type is a
+The first literal types the items. So another of a different type is a
 [type mismatch](errors.md#type-mismatch), as a rule's would be.
 
-`enum()` lists names, as CSS writes keywords, and a rule gives one bare, e.g.
-`severity: high;`; a name outside the list is a
+`enum()` lists names as CSS writes keywords. A rule gives one bare, as in
+`severity: high;`. A name outside the list is a
 [type mismatch](errors.md#type-mismatch):
 
 ```text
@@ -228,18 +241,23 @@ enum ── ( ──┬─ NAME ─┬── ) ──▶
            ╰── , ───╯
 ```
 
-`|` joins types into a union, which may hold a [family](schema.md#family), a
-member given with its type as a `node` attribute takes one
+`|` joins types into a union. A union may hold a [family](schema.md#family).
+Its member is then given with its type, as a `node` attribute takes one
 ([Extension](extension.md#child-nodes)):
 
 ```css
 page { title: string | data; }   /* a text, or a member of the data family */
 ```
 
-`json` holds free-form data no node type describes, so no selector walks into
-it. It takes any JSON value, as [declarations](declaration.md) write it, or what
-a function gives: an object, an array, a string, a number, a boolean, or
-`null`, JSON's own null, which `none` isn't, as `none` removes the attribute:
+`json` holds free-form data that no node type describes, so no selector walks
+into it. It takes any JSON value, as [declarations](declaration.md) write it or
+as a function gives it:
+
+- an object or an array
+- a string, a number or a boolean
+- `null`, JSON's own null
+
+`none` isn't JSON's null, since `none` removes the attribute:
 
 ```css
 badge {
@@ -251,13 +269,15 @@ badge {
 ```
 
 `null` on any attribute but a `json` one is a
-[type mismatch](errors.md#type-mismatch). In a schema file, a property with no
-`type`, `{}`, is `json` too, a `null` among a property's types makes it
-optional, as `?` does, and other types, `["string", "number"]`, are a union.
+[type mismatch](errors.md#type-mismatch). In a schema file:
 
-A `type` naming no type, `"strng"`, and a `$ref` to no `$def` are
-[unknown](errors.md#unknown-name), as in a block, and an array with no `items`
-is `json`:
+- a property with no `type` is `json` too, as in `{}`
+- a `null` among a property's types makes it optional, as `?` does
+- other types are a union, as in `["string", "number"]`
+
+As in a block, a `type` that names no type is [unknown](errors.md#unknown-name),
+as `"strng"` is. So is a `$ref` to no `$def`. An array with no `items` is
+`json`:
 
 ```text
 "typo": { "type": "strng" },              /* unknown-name: did you mean string? */

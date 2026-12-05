@@ -1,0 +1,38 @@
+/* CASE: A `!default` that finds a value changes nothing, and says so. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    title: string?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer { title: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Given", "title": "Tree" }
+  ]
+}
+
+@source {
+  /* a package's title */
+  parent { title: "Untitled" !default; }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { title: "Given"; }
+
+  /* a package's title */
+  outer { title: "Untitled" !default; }
+}

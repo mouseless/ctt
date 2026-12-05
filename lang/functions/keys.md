@@ -28,6 +28,11 @@ does. `keys(nodes)` gives each node's ID, as [`key()`](key.md) gives it.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of
   arguments its syntax doesn't take.
 
+> [!NOTE]
+>
+> JavaScript's `Object.keys` puts keys that read as whole numbers first, in
+> ascending order. Here every key keeps the order it came in.
+
 ## Examples
 
 ```css

@@ -1,0 +1,89 @@
+/* CASE: `!default` gives a value only where the attribute has none. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    title: string?;
+    note: string?;
+    sealed: mark?;
+    pointer: ref(parent)?;
+    aliases: string*;
+    codes: string*;
+    box: box?;
+  }
+
+  box {
+    id: string;
+    content: string?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    title: string?;
+    label: string?;
+    box: box?;
+    twin: twin;                      /* required: built on its own */
+  }
+
+  box { content: string?; }
+
+  twin { name: string?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Given",
+      "title": "Tree",
+      "sealed": false,
+      "pointer": "Given",
+      "aliases": ["tree"],
+      "codes": ["tree"],
+      "box": { "id": "B", "content": "tree" }
+    },
+    { "id": "Emptied", "title": "", "aliases": [], "codes": [] },
+    { "id": "Missing" }
+  ]
+}
+
+@source {
+  parent {
+    title: "Untitled" !default;                              /* Missing only: Emptied keeps "" */
+    sealed: true !default;                                   /* Emptied and Missing: Given's false is a value */
+    pointer: first(select(:root parent#missing)) !default;   /* Emptied and Missing */
+    aliases: "a", "b" !default;                              /* Missing only: Emptied keeps [] */
+    codes: remove("tree") !default;                          /* nothing: only a missing list takes it */
+    codes: append("x") !default;                             /* Missing only, as a value */
+    box: !default { content: "block"; }                      /* Emptied and Missing */
+  }
+
+  parent#given { note: "first"; }
+  parent { note: "default" !default; }   /* skipped on Given: the rule above ran first */
+  parent#emptied { note: "later"; }      /* wins over the default */
+}
+
+@map {
+  :root { built: select(parent); }                           /* an outer per parent */
+
+  outer#given { twin: select(:root parent#missing); }
+  outer { twin: select(:root parent#emptied) !default; }     /* attaches only where none is */
+}
+
+@target {
+  twin { name: key(content()); }           /* its source's ID */
+
+  outer#given { title: "first"; }
+  outer { title: "Untitled" !default; }    /* a value: skipped on Given */
+  outer#emptied { title: "later"; }        /* wins over the default */
+
+  outer#missing { label: "given"; }
+  outer { label: key(content()) !default; }   /* a call's: skipped on Missing */
+
+  outer#given { box: { content: "given"; } }
+  outer { box: !default { content: "block"; } }   /* a block's: skipped on Given */
+}

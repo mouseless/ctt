@@ -1,12 +1,12 @@
 # Examples
 
 Sheets in the language of the pages in [lang/](../README.md). The first two run
-today, on one source tree: what's built, then the full sheet, its unbuilt parts
-commented out, each under a `// waits for:` line. The rest waits for a node
-type given to a `node` and relations.
+today, on one source tree. One shows what's built. The other is the full sheet,
+with its unbuilt parts commented out, each under a `// waits for:` line. The
+rest waits for a node type given to a `node`, and for relations.
 
-The sheets and trees below are this page's own: the project in this folder,
-with its own `main.ctts` and `source.json`, is a separate one.
+The sheets and trees below are this page's own. The project in this folder is a
+separate one, with its own `main.ctts` and `source.json`.
 
 The source tree both import, `source.json`:
 
@@ -173,7 +173,7 @@ The same idea as a whole sheet, a page per entity in the target:
 @export target tree "pages.json";
 ```
 
-Today it hides `Id`, makes Order an entity and its `Delete` dangerous:
+Today it hides `Id`. It makes Order an entity, and its `Delete` dangerous:
 
 ```json
 {
@@ -202,9 +202,12 @@ Today it hides `Id`, makes Order an entity and its `Delete` dangerous:
 
 ## Every at-rule
 
-One sheet using every at-rule: classes with an ID are entities, each queried by
-the class named after its plural; a query's page lists its entity's updater
-methods as action buttons, and those buttons get labels.
+One sheet that uses every at-rule:
+
+- classes with an ID are entities
+- each entity is queried by the class named after its plural
+- a query's page lists its entity's updater methods as action buttons
+- those buttons get labels
 
 ```css
 @require "./base.ctts";          /* shared rules, in sheets of their own */
@@ -283,10 +286,11 @@ methods as action buttons, and those buttons get labels.
 
 ## Locale
 
-A shared sheet writing the target's locale, a file per language, each holding
-every text the app gives to localize: a key with no translation holds itself, so
-a new one shows in the diff, ready to translate. An app keeps it next to its
-entry sheet, or takes it from a package on a
+A shared sheet that writes the target's locale, a file per language. Each file
+holds every text the app gives to localize. A key with no translation holds
+itself, so a new one shows in the diff, ready to translate.
+
+An app keeps the sheet next to its entry sheet, or takes it from a package on a
 [search path](../sheet.md#search-paths).
 
 ```css
@@ -333,8 +337,8 @@ entry sheet, or takes it from a package on a
 }
 ```
 
-An app requires it and gives each text it localizes as an `l`, read where it's
-shown:
+An app requires it and gives each text it localizes as an `l`. The text is read
+where it's shown:
 
 ```css
 @require "./locale.ctts";
@@ -364,18 +368,18 @@ The run writes `locale.fr.json`:
 { "Order": "Commande", "Invoice": "Invoice" }
 ```
 
-Every `l` is a key in each language's file, its translation there, else
-itself; `Customer`, which no `l` gives, drops out. With no locale file, no
+Every `l` is a key in each language's file. It holds its translation there,
+else itself. `Customer`, which no `l` gives, drops out. With no locale file, no
 locale is built, so nothing is written.
 
-A page holds the key, `Order`, and the UI looks it up in its language's file at
+A page holds the key, `Order`. The UI looks it up in its language's file at
 runtime, so a key with no translation shows as written.
 
 ## Real app features
 
-Two features of an existing app, rewritten as sheets. Both assume a base sheet that
-gives every node its default component and fills the optional actions column
-where a table has actions:
+Two features of an existing app, rewritten as sheets. Both assume a base sheet.
+It gives every node its default component. It also fills the optional actions
+column where a table has actions:
 
 ```css
 column:property { component: text; }
@@ -383,11 +387,10 @@ data-table:method { actions: action-column; }
 ```
 
 Without it, the column and dialog content they edit would render
-missing-component placeholders, and the actions column rules would match
-nothing.
+missing-component placeholders. The actions column rules would match nothing.
 
 Both also use a `theme` tier and an `infra` level, defined as in
-[Layer](../layer.md), and name nodes by `name`,
+[Layer](../layer.md). They name nodes by `name`, with
 `@config { source-id: "name"; }`. The component dump names a table's column
 `column`, a node type of its own, not an inline one.
 
@@ -494,9 +497,13 @@ Both also use a `theme` tier and an `infra` level, defined as in
 ```
 
 DataTableDefaults now covers everything except the export schema and three
-imperative parts with no sheet form yet: reloading on action events, event
-scoping, and the locatable label lookup. They wait for rules and functions that
-can express them.
+imperative parts with no sheet form yet:
 
-`ui-data`, `ui-action` (an action's `icon` among its attributes) and `label`
-come from a domain sheet; `return-type` and `property-type` are refs.
+- reloading on action events
+- event scoping
+- the locatable label lookup
+
+They wait for rules and functions that can express them.
+
+`ui-data`, `ui-action` and `label` come from a domain sheet. An action's `icon`
+is among `ui-action`'s attributes. `return-type` and `property-type` are refs.

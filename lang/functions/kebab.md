@@ -16,13 +16,13 @@ kebab(attr(id))
 
 ## Parameters
 
-- `<value>`: a text, or a list of texts, each converted as every [text
-  function](../function.md#text-functions) converts a list.
+- `<value>`: a text or a list of texts. A list is converted as every
+  [text function](../function.md#text-functions) converts one.
 
 ## Return value
 
-The text in kebab case: its words, as [`words()`](words.md) splits them,
-lowercase, joined by `-`. A list gives a list, and none gives none.
+The text in kebab case. Its words, as [`words()`](words.md) splits them, go
+lowercase and are joined by `-`. A list gives a list, and none gives none.
 
 ## Errors
 

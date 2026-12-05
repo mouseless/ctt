@@ -248,8 +248,13 @@ module Ctt::Attributes
 
     private def adding(node : Trees::Node, attribute_key : String, value : JSON::Any) : JSON::Any
       held = node.json[attribute_key]?.try(&.as_h?) || {} of String => JSON::Any
+      return JSON::Any.new(value.as_h.merge(held)) if default?
 
       JSON::Any.new(held.merge(value.as_h))
+    end
+
+    def given?(node : Trees::Node, attribute : Attribute) : Bool
+      !attribute.collection.hash? && super
     end
 
     private def unchanged(

@@ -1,0 +1,52 @@
+/* CASE: A keyed `!default` goes by key; a keyless node's by the list. */
+
+/* NOTE: no twin on purpose; map and target write entries and nodes with the source's code. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    texts: string#;
+    tags: tag*;
+    badges: tag*;
+  }
+
+  tag {
+    id: string;
+    text: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Keyed",
+      "texts": { "en": "Order" },
+      "tags": [{ "id": "new", "text": "tree" }],
+      "badges": [{ "id": "kept", "text": "tree" }]
+    },
+    { "id": "Emptied", "badges": [] },
+    { "id": "Bare" },
+    { "id": "Typed" },
+    { "id": "Plain" }
+  ]
+}
+
+@source {
+  parent#keyed, parent#emptied {
+    texts: "en" "Default", "fr" "Commande" !default;   /* each by its key: Keyed keeps en */
+    tags: "new" !default { text: "block"; }, "hot" { text: "hot"; };   /* new where it's missing */
+  }
+
+  parent#bare {
+    tags: "old" !default;          /* a key alone */
+    tags: "typed" tag !default;    /* a key and a type */
+    tags: "old" !default { text: "skipped"; }   /* old is there now */
+  }
+
+  parent:not(#typed, #plain) { badges: !default { text: "keyless"; }; }   /* Bare only: Keyed has one, Emptied [] */
+  parent#typed { badges: tag !default { text: "typed"; }; }                /* its type named */
+  parent#plain { badges: tag !default; }                                   /* a bare type, an empty tag */
+  parent { badges: tag !default; }                                         /* skipped: each has some now */
+}

@@ -1,0 +1,9 @@
+/* CASE: A `!default` setting is checked even where a plain one wins. */
+
+/* NOTE: no twin on purpose; settings hold for every tree and kind. */
+
+@config {
+  out-dir: "./out";
+  out-dir: 5 !default;       /* gives way to ./out, still a type-mismatch */
+  out-dir: build !default;   /* the same for unquoted text */
+}

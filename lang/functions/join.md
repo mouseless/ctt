@@ -18,12 +18,12 @@ join(list, separator)
 ## Parameters
 
 - `list`: the list.
-- `separator`: optional, put between its items; `","` when left out, as
+- `separator`: optional, put between its items. Left out, it's `","`, as
   JavaScript's `join` has it.
 
 ## Return value
 
-One text, the separator between the list's items.
+One text, with the separator between the list's items.
 
 ## Errors
 
@@ -36,6 +36,11 @@ One text, the separator between the list's items.
 
 A source rule and a target rule take it in any value. A map rule never does, as
 it only picks and orders what `select()` finds.
+
+> [!NOTE]
+>
+> JavaScript's `join` turns each item into text, and a null into `""`. Here only
+> texts go in, and a none is skipped, so no separator stands for it.
 
 ## Examples
 

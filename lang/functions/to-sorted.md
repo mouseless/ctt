@@ -1,6 +1,7 @@
 # `to-sorted()`
 
-`to-sorted()` gives a list in its keys' order, as JavaScript's `toSorted()` does.
+`to-sorted()` gives a list in its keys' order, as JavaScript's `toSorted()`
+does.
 
 ## Syntax
 
@@ -16,7 +17,7 @@ to-sorted(list, key)
 ## Parameters
 
 - `list`: the list.
-- `key`: read once per item, [`item()`](item.md) giving it.
+- `key`: read once per item, which [`item()`](item.md) gives.
 
 ## Return value
 
@@ -34,6 +35,13 @@ goes last.
 
 A source rule and a target rule take it in any value. A map rule takes it around
 `select()`, as it keeps the items found as they are.
+
+> [!NOTE]
+>
+> JavaScript's `toSorted()` compares items as text unless a compare function is
+> given, so `10` comes before `9`. Here a key is read per item, and numbers
+> compare as numbers. Keys that mix numbers and texts
+> [fail](../errors.md#call-failed) instead of comparing as text.
 
 ## Examples
 

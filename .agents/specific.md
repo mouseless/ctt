@@ -93,7 +93,7 @@ the pages, case by case per [lang/cttl.ebnf.md](../lang/cttl.ebnf.md), never
 ahead of a construct.
 
 Pages prefer paragraphs, one context each, to bullets, and samples and visuals
-to prose, never dropping a rule: an example for every rule. A paragraph of 6
+to prose, never dropping a rule: an example for every rule. A paragraph of 5
 lines or more is too long: split it by context, or show it as a sample, a table
 or a list.
 
@@ -129,6 +129,16 @@ their rule; `var()` and `add()` holding custom properties) and
 [layer.md](../lang/layer.md) orders them, and
 [transformation.md](../lang/transformation.md) holds the run's two passes, the
 target's depth-first build and how each kind of child node is built.
+
+`lang/selectors/` holds a page per pseudo-extension, e.g. `selectors/has.md`'s
+`` # `:has()` ``, listed in tables under selector.md's `## Pseudo-extensions`
+and `## Pseudo-extensions (Target Only)`. It reads as a function's page does,
+with no Return value. `&` and nesting stay in selector.md's `## Nesting`.
+
+A function or pseudo-extension that CSS has too, but that behaves differently
+here, ends its Description with a `> [!NOTE]` that says how CSS differs. One
+that CSS lacks needs none. A JavaScript-inspired function does the same where it
+drifts from JavaScript.
 
 A function's page reads as MDN's reference pages do. A line under its heading
 says what it gives, then `##` headings, in this order: Syntax, its railroad, the

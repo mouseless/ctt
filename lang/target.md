@@ -5,10 +5,11 @@
 > Not built yet: target rules giving a node type to a `node` or a family.
 
 Map rules give the target tree attachments, each attached to its
-[anchor](#map-rules), and target rules build what each holds and transform it,
-the [tree](tree.md#target-tree) attaching each target node to its source. How
-the two build the target together is in
-[Transformation](transformation.md#target-tree).
+[anchor](#map-rules). Target rules build what each holds and transform it. The
+[tree](tree.md#target-tree) attaches each target node to its source.
+
+[Transformation](transformation.md#target-tree) shows how the two build the
+target together.
 
 From this source tree:
 
@@ -61,7 +62,7 @@ build this target tree:
 ## Map rules
 
 A map rule names a target node and the attribute of it to fill, as a target rule
-does; its value is source nodes, an attachment for each:
+does. Its value is source nodes, with an attachment for each:
 
 ```css
 @map {
@@ -78,35 +79,46 @@ does; its value is source nodes, an attachment for each:
 }
 ```
 
-An attachment is a slot a map rule gives a target attribute, one per anchor, the
-source node, value or hash entry its value reaches, attached to it. A target
-rule, or [`auto`](#auto), fills it with a node or a value attached to the same
-anchor, which its selectors and [`content()`](functions/content.md) read.
+An attachment is a slot a map rule gives a target attribute, one per anchor. The
+anchor is the source node, value or hash entry its value reaches, and the slot
+is attached to it.
+
+A target rule, or [`auto`](#auto), fills it with a node or a value attached to
+the same anchor. Its selectors and [`content()`](functions/content.md) read that
+anchor.
 
 Which attributes take attachments, and how each is built, is in
 [Transformation](transformation.md#child-nodes).
 
 [`select()`](functions/select.md)'s selectors are relative to the target node's
-source; one starting with `:root`, or on a node with no source, searches from
-the source's root.
+source. One that starts with `:root`, or one on a node with no source, searches
+from the source's root.
 
-Only a map rule fills an attribute with nodes that exist already; a target rule
+Only a map rule fills an attribute with nodes that exist already. A target rule
 builds its child nodes, and giving it found ones
 [fails](errors.md#fill-outside-map).
 
-A map rule writes nothing: it gives target rules what to loop over, so rules
-filling one attribute add their attachments, a source reached twice getting one.
-A single attribute takes one attachment: a later rule's replaces an earlier
-one's, as a later value does. `page-title { actions: ... }` fills every
-attachment, and `::actions(:method) { content: ... }` fills some.
+A map rule writes nothing. It gives target rules what to loop over. So rules
+that fill one attribute add their attachments, and a source reached twice gets
+one. A single attribute takes one attachment, so a later rule's replaces an
+earlier one's, as a later value does.
+
+`page-title { actions: ... }` fills every attachment, and
+`::actions(:method) { content: ... }` fills some.
 
 Around `select()`, a map rule takes a function that keeps the found items as
-they are: [`distinct()`](functions/distinct.md),
-[`first()`](functions/first.md), [`last()`](functions/last.md),
-[`nth()`](functions/nth.md), [`to-sorted()`](functions/to-sorted.md) and
-[`without()`](functions/without.md). What it gives is added after what's
-attached. An item reached again keeps its place.
-[`sort(key)`](functions/sort.md) orders the whole list. A function converting
+they are:
+
+- [`distinct()`](functions/distinct.md)
+- [`first()`](functions/first.md) and [`last()`](functions/last.md)
+- [`nth()`](functions/nth.md)
+- [`to-sorted()`](functions/to-sorted.md)
+- [`without()`](functions/without.md)
+
+What it gives is added after what's attached. An item reached again keeps its
+place.
+
+[`sort(key)`](functions/sort.md) orders the whole list. A function that converts
 the items is a [`conversion-in-map`](errors.md#conversion-in-map): a text
 function, `concat()`, `insert()` or `join()`.
 
@@ -118,39 +130,45 @@ function, `concat()`, `insert()` or `join()`.
 }
 ```
 
-A value given to attachments runs once on each, its calls reading that
-attachment's source: `cols: key(content()) col;` keys each col by its own
+A value given to attachments runs once on each, and its calls read that
+attachment's source. So `cols: key(content()) col;` keys each col by its own
 member, as `content()` gives each in turn.
 
 A map rule also takes `auto`, `empty` and `none`, as a source rule does
-([Declaration](declaration.md#auto-none-and-empty)), its value an attachment.
-On a single attribute, `auto` asks for one, so an optional one waits for a map
-rule to fill it, unless a later `none` cancels it. On a list or a hash, it gives
-its default, else empty, and asks nothing, as on the source.
+([Declaration](declaration.md#auto-none-and-empty)). Its value is an attachment.
 
-`empty` drops every attachment, a single attribute left with none, and `none`
+On a single attribute, `auto` asks for one. So an optional one waits for a map
+rule to fill it, unless a later `none` cancels it. On a list or a hash, `auto`
+gives its default, else empty, and asks nothing, as on the source.
+
+`empty` drops every attachment, so a single attribute is left with none. `none`
 removes the attribute. Any other literal [fails](errors.md#value-in-map).
 
 > [!NOTE]
 >
-> Of values, a map rule fills only a list or a hash; while no map rule attached
-> any, a target rule gives it its items directly, as on the source. A map rule
-> on a single value, a primitive or `json`, is a
-> [build error](errors.md#value-in-map), as a target rule fills it from its
-> node's own source.
+> Of values, a map rule fills only a list or a hash. While no map rule has
+> attached any, a target rule gives it its items directly, as on the source.
+>
+> A map rule on a single value, a primitive or `json`, is a
+> [build error](errors.md#value-in-map). A target rule fills it from its node's
+> own source.
 
 ### Values
 
-A map rule gives values too, as [`select()`](functions/select.md) ending on a
-pseudo-node does: an attachment per value, attached to it as a target node is to
-its source, and empty until a target rule fills it, with [`auto`](#auto) or
-[`content`](declaration.md#content), reading it through
+A map rule gives values too, as [`select()`](functions/select.md) that ends on a
+pseudo-node does. It gives an attachment per value, attached to it as a target
+node is to its source.
+
+The attachment stays empty until a target rule fills it, with [`auto`](#auto) or
+[`content`](declaration.md#content). The rule reads it through
 [`content()`](functions/content.md).
 
 A value's attachment still empty when the run ends is an
-[error](errors.md#required-missing). In a target hash, a value keys by itself,
-an entry by its key, `auto` implied, and attachments giving one key merge, as a
-[hash](collection.md#hash)'s entries do; a list keeps one item per attachment:
+[error](errors.md#required-missing).
+
+In a target hash, `auto` is implied. A value keys by itself, and an entry by its
+key. Attachments that give one key merge, as a [hash](collection.md#hash)'s
+entries do. A list keeps one item per attachment:
 
 ```css
 @source {
@@ -175,11 +193,13 @@ an entry by its key, `auto` implied, and attachments giving one key merge, as a
 ### Hashes
 
 A map rule turns a [hash](collection.md#hash) into nodes, and nodes into a hash.
-A hash given to a node list makes an attachment per entry, attached to it, where
-[`auto`](#auto) builds a node keyed by the entry's key, its ID, and
-[`content()`](functions/content.md) reads its value. Nodes given to a hash make
-an attachment per node, attached to it, and a target rule gives each its key and
-value:
+
+A hash given to a node list makes an attachment per entry, attached to it. There
+[`auto`](#auto) builds a node whose ID is the entry's key.
+[`content()`](functions/content.md) reads the entry's value.
+
+Nodes given to a hash make an attachment per node, attached to it. A target rule
+gives each its key and value:
 
 ```css
 @target schema {
@@ -200,14 +220,15 @@ value:
 }
 ```
 
-A hash a map rule fills with no attachment, e.g. a language with no text, is
-written `{}`, as a list a map rule finds nothing for is `[]`.
+A hash that a map rule fills with no attachment is written `{}`, such as a
+language with no text. In the same way, a list a map rule finds nothing for is
+`[]`.
 
 ### `auto`
 
 A target rule's [`auto`](declaration.md#auto-none-and-empty) on attachments
-builds what each holds from its source, and is implied where no target rule
-gives one, on a list's or a hash's attachments
+builds what each holds from its source. It's implied on a list's or a hash's
+attachments where no target rule gives one
 ([Transformation](transformation.md#child-nodes)):
 
 | Attachment    | From       | `auto`                                       |
@@ -222,12 +243,12 @@ gives one, on a list's or a hash's attachments
 |               | else       |                                              |
 
 A built node's ID is its key, else a generated one, as on the source
-([Tree](tree.md#id)). Built from an entry, it leaves the entry's value unplaced,
-as nothing says which attribute takes it, and a node type declaring no ID takes
-no key, an [error](errors.md#generated-id).
+([Tree](tree.md#id)). A node built from an entry leaves the entry's value
+unplaced, as nothing says which attribute takes it. A node type that declares no
+ID takes no key, or it's an [error](errors.md#generated-id).
 
-A value of another type, a number from a string or a hash from nodes, gets
-nothing: a target rule fills its attachment, else it's
+A value of another type gets nothing, such as a number from a string or a hash
+from nodes. A target rule fills its attachment. Otherwise it's
 [`required-missing`](errors.md#required-missing) at the end, as any value's
 attachment still empty is.
 
@@ -251,7 +272,7 @@ attachment still empty is.
 ```
 
 Where an attribute has no attachments, `auto` works as on the source
-([Declaration](declaration.md#auto-none-and-empty)), each kind its own way. A
+([Declaration](declaration.md#auto-none-and-empty)), each kind in its own way. A
 single value takes its default:
 
 ```css
@@ -259,17 +280,17 @@ single value takes its default:
 @target { page { size: auto; } }   /* 10 */
 ```
 
-A list of values no map rule names takes its default, else stays empty:
+A list of values that no map rule names takes its default, else stays empty:
 
 ```css
 @target schema { page { sizes: 1, 2*; } }
 @target { page { sizes: auto; } }   /* [1, 2] */
 ```
 
-A single child node no map rule names is built with its defaults, standing on
-its parent's source. One a map rule names but leaves with no attachment, as
-`footer: empty` does, has no source to stand on: `auto` builds nothing, and the
-run reports [`nothing-built`](errors.md#nothing-built).
+A single child node that no map rule names is built with its defaults, standing
+on its parent's source. One that a map rule names but leaves with no attachment
+has no source to stand on, as `footer: empty` does. Then `auto` builds nothing,
+and the run reports [`nothing-built`](errors.md#nothing-built).
 
 ```css
 @map { page { footer: empty; } }
@@ -300,16 +321,16 @@ A list of child nodes gets an item per attachment, so with none it stays empty:
 ```
 
 A path reads from the outside in. `page::title` is page's own attribute, while
-`page ::title`, with a space, is any `::title` below a page; a path not starting
-at `:root` matches anywhere.
+`page ::title` with a space is any `::title` below a page. A path that doesn't
+start at `:root` matches anywhere.
 
-A rule reaching a node hits what's there however it got there, built in place or
-by another rule, whenever it's built.
+A rule that reaches a node hits what's there however it got there, built in
+place or by another rule, whenever it's built.
 
-Where a target rule's `select()` starts, a loaded node included, is
-[`select()`](functions/select.md)'s.
+[`select()`](functions/select.md) says where a target rule's `select()` starts,
+on a loaded node too.
 
-In a target rule, a [call](function.md) reads the source, so the node types it
+In a target rule, a [call](function.md) reads the source. So the node types it
 names are the source's, like `method` here:
 
 ```css
@@ -317,9 +338,9 @@ page { first: attr(id of first(select(> method))); }
 ```
 
 [`cttt check`](../docs/tool.md) knows what `attr(x)` gives when every source
-node type declaring `x` declares it alike, and what `content()` gives by what
-[map rules](#map-rules) attach. One whose types differ, a node on one and a
-value on another, is judged as the rule runs:
+node type that declares `x` declares it alike. It knows what `content()` gives
+by what [map rules](#map-rules) attach. Where the types differ, such as a node
+on one and a value on another, the call is judged as the rule runs:
 
 ```css
 @source schema { class { pick: method?; } method { pick: string?; } }
@@ -327,7 +348,7 @@ value on another, is judged as the rule runs:
 ```
 
 Data and action types (`context`, `request`, ...) come from the component
-dump, `components.ctts`, like any other; the language names none.
+dump, `components.ctts`, like any other. The language names none.
 
 ---
 

@@ -18,11 +18,12 @@ first(list, default)
 ## Parameters
 
 - `list`: the list.
-- `default`: optional, given when the list is empty; none without one.
+- `default`: optional, given when the list is empty. Without one, it's none.
 
 ## Return value
 
-The list's first item, or, when it's empty, the default, none without one.
+The list's first item. When the list is empty, it gives the default, or none
+without one.
 
 ## Errors
 
@@ -31,9 +32,9 @@ The list's first item, or, when it's empty, the default, none without one.
 
 ## Description
 
-Where one value is expected, a list gives its one item, none when empty, and
-more [fail](../errors.md#too-many-values), as C#'s `SingleOrDefault()` does;
-`first()` takes one of many.
+Where one value is expected, a list gives its one item, or none when it's
+empty. More items [fail](../errors.md#too-many-values), as C#'s
+`SingleOrDefault()` does. `first()` takes one of many.
 
 A source rule and a target rule take it in any value. A map rule takes it around
 `select()`, as it keeps the items found as they are.

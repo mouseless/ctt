@@ -1,0 +1,51 @@
+expected:
+  source:
+    parents:
+    - id: Given
+      title: Tree
+      note: first
+      sealed: false
+      pointer: Given
+      aliases: [tree]
+      codes: [tree]
+      box:
+        id: B
+        content: tree
+    - id: Emptied
+      title: ""
+      note: later
+      sealed: true
+      pointer: Missing
+      aliases: []
+      codes: []
+      box:
+        content: block
+    - id: Missing
+      title: Untitled
+      note: default
+      sealed: true
+      pointer: Missing
+      aliases: [a, b]
+      codes: [x]
+      box:
+        content: block
+  target:
+    built:
+    - title: first
+      label: Given
+      box:
+        content: given
+      twin:
+        name: Missing
+    - title: later
+      label: Emptied
+      box:
+        content: block
+      twin:
+        name: Emptied
+    - title: Untitled
+      label: given
+      box:
+        content: block
+      twin:
+        name: Emptied

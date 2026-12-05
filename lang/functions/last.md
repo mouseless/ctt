@@ -18,11 +18,12 @@ last(list, default)
 ## Parameters
 
 - `list`: the list.
-- `default`: optional, given when the list is empty; none without one.
+- `default`: optional, given when the list is empty. Without one, it's none.
 
 ## Return value
 
-The list's last item, or, when it's empty, the default, none without one.
+The list's last item. When the list is empty, it gives the default, or none
+without one.
 
 ## Errors
 

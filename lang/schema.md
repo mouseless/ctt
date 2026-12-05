@@ -2,16 +2,20 @@
 
 > [!WARNING]
 >
-> Not built yet: families, and several imported schemas merging; the last one
-> wins instead. A schema block can't hold inline JSON Schema, a node type
-> written inside another, unions, enums, `json`, `node`, `any` or relations yet,
-> nor a schema file a `$ref` into another file.
+> Not built yet:
+>
+> - families
+> - several imported schemas merging: the last one wins instead
+> - in a schema block: inline JSON Schema, a node type written inside another,
+>   unions, enums, `json`, `node`, `any` and relations
+> - in a schema file: a `$ref` into another file
 
 A schema is a tree's shape: its node types, and the attributes each type's nodes
-have. This page covers node types, families and schema files, leaving attribute
-types to [Attribute](attribute.md), [Extension](extension.md) and
-[Cross-link](cross-link.md). In a sheet, `@source schema` and `@target schema`
-write one in place:
+have. This page covers node types, families and schema files. Attribute types
+are on [Attribute](attribute.md), [Extension](extension.md) and
+[Cross-link](cross-link.md).
+
+In a sheet, `@source schema` and `@target schema` write one in place:
 
 ```text
 <schema> =
@@ -50,11 +54,12 @@ write one in place:
 }
 ```
 
-A block holds [attributes](attribute.md) and [node types](#node-type), and a
-schema's top level [families](#family) too.
-`JSON-SCHEMA` is inline JSON Schema, the block then starting with a string;
-either form writes the same JSON Schema a [schema file](#json-schema) holds. A
-block counts wherever it stands, after the rules using it too.
+A block holds [attributes](attribute.md) and [node types](#node-type). A
+schema's top level holds [families](#family) too. `JSON-SCHEMA` is inline JSON
+Schema, and then the block starts with a string. Either form writes the same
+JSON Schema a [schema file](#json-schema) holds.
+
+A block counts wherever it stands, even after the rules that use it.
 
 > [!NOTE]
 >
@@ -64,13 +69,13 @@ block counts wherever it stands, after the rules using it too.
 > ```
 >
 > A schema can also be [imported](import.md) from a file. Several schemas,
-> imported or written, merge in require order, and within a sheet in the order
-> they're written, by key, and an attribute declared again takes its latest
-> declaration whole: its type, and whether it's required.
+> imported or written, merge by key. They merge in require order, and within a
+> sheet in the order they're written. An attribute declared again takes its
+> latest declaration whole: its type, and whether it's required.
 
 ## Node type
 
-A node type is a name and its block, `NAME` being a [name](sheet.md#names):
+A node type is a name and its block. `NAME` is a [name](sheet.md#names):
 
 ```text
 <node-type> =
@@ -90,17 +95,17 @@ data-table {
 }
 ```
 
-A bare name adds nothing: it takes the kind its name has elsewhere, a node
-type or a [family](#family), and is otherwise an empty node type. Inside a node
-type's block, it's an inline one:
+A bare name adds nothing. It takes the kind its name has elsewhere, a node type
+or a [family](#family). Otherwise it's an empty node type. Inside a node type's
+block, it's an inline one:
 
 ```css
 paginator;                 /* as paginator { }, unless declared elsewhere */
 data-table { check; }      /* data-table--check */
 ```
 
-A misspelled bare name so declares a new node type, which no error catches
-there; what goes wrong is reported where the type is used.
+So a misspelled bare name declares a new node type, and no error catches it
+there. What goes wrong is reported where the type is used.
 
 <details>
 <summary>JSON Schema</summary>
@@ -113,13 +118,13 @@ A `$def` with no properties:
 
 </details>
 
-A node type can be written inline, inside the one holding it, as `column` is
-above. It then belongs to that type, and rules always name it after both, e.g.
-`data-table--column`, never `column` alone: a name means the same node type
-wherever it's written, and another type's `column` is a different one.
+A node type can be written inline inside the one holding it, as `column` is
+above. It then belongs to that type, and rules always name it after both, as in
+`data-table--column`. They never name it `column` alone. A name means the same
+node type wherever it's written, and another type's `column` is a different one.
 
-So a block may name it so at the top level too, adding to it as writing it
-inside does, a file's `DataTable/$defs/Column` included:
+So a block may use that name at the top level too. That adds to the type as
+writing it inside does. A file's `DataTable/$defs/Column` counts the same:
 
 ```css
 @target schema {
@@ -129,7 +134,7 @@ inside does, a file's `DataTable/$defs/Column` included:
 
 Attributes at a block's top level belong to the root, as `pages` does in the
 `@target` schema at the top. `cttl { ... }` there is a
-[syntax error](errors.md#syntax-error), not the root's block; a node type of the
+[syntax error](errors.md#syntax-error), not the root's block. A node type of the
 schema's own named `cttl` takes backticks:
 
 ```css
@@ -142,8 +147,8 @@ schema's own named `cttl` takes backticks:
 ## Family
 
 A family names a set of node types, its members, as CSS's `font-family` names a
-set of fonts. `family` after its name declares one, in a source or target
-schema, at its top level only:
+set of fonts. `family` after its name declares one. It goes in a source or
+target schema, at its top level only:
 
 ```text
 <family> =
@@ -175,8 +180,8 @@ NAME ── family ──┬─ { ──┬────────────�
 <details>
 <summary>JSON Schema</summary>
 
-A `$def` holding only a `oneOf` of its members' `$ref`s, a member's own
-`$def` written at the top level:
+A `$def` that holds only a `oneOf` of its members' `$ref`s. A member's own
+`$def` is written at the top level:
 
 ```json
 {
@@ -193,14 +198,16 @@ A `$def` holding only a `oneOf` of its members' `$ref`s, a member's own
 
 </details>
 
-A node type defined in a family keeps its own name, `data-panel`, and a block
-inside it stays inline, e.g. `data-table--column`. A bare name is a node type
-defined elsewhere, or another family, whose members then count as this one's.
+A node type defined in a family keeps its own name, such as `data-panel`. A
+block inside it stays inline, as in `data-table--column`. A bare name is a node
+type defined elsewhere, or another family whose members then count as this
+one's.
+
 Families and node types share one namespace, so a name is
 [one or the other](errors.md#family-conflict).
 
-Blocks merge by key, as node types do, so a later sheet adds members, and a
-node type sits in every family naming it:
+Blocks merge by key, as node types do. So a later sheet adds members, and a node
+type sits in every family that names it:
 
 ```css
 @target schema {
@@ -208,10 +215,12 @@ node type sits in every family naming it:
 }
 ```
 
-A family is membership only: it holds no attributes, its members inherit
-nothing, and no family is defined in it, another one taking part only by its
-bare name. Its block may stay empty, `component family { }` as
-`component family;`, but a family still empty once every sheet merges is an
+A family is membership only. It holds no attributes, and its members inherit
+nothing. No family is defined in it: another family takes part only by its bare
+name.
+
+Its block may stay empty, so `component family { }` is the same as
+`component family;`. But a family still empty once every sheet merges is an
 [error](errors.md#empty-family).
 
 ## JSON Schema
@@ -219,12 +228,16 @@ bare name. Its block may stay empty, `component family { }` as
 A schema file is a [JSON Schema](https://json-schema.org/) document that says
 what a block says.
 
-Every `$def` is read as a node type, but the language's own `$` ones, a
-[family](#family), and one nested in a type's `$defs` as its inline type. The document's own properties are
-the root's attributes, and [Attribute](attribute.md) shows how each type is
-written.
+Every `$def` is read as a node type, with these exceptions:
 
-A node type's name is its key, kebab-cased, so a block's `class` adds to a
+- the language's own `$` ones
+- a [family](#family)
+- one nested in a type's `$defs`, read as its inline type
+
+The document's own properties are the root's attributes.
+[Attribute](attribute.md) shows how each type is written.
+
+A node type's name is its key, kebab-cased. So a block's `class` adds to a
 file's `Class`:
 
 | Key                      | Node type                                      |
@@ -260,9 +273,9 @@ The `data-table` node type above, as a file:
 }
 ```
 
-A top-level `$def` holding only a `oneOf` of `$ref`s is a
-[family](#family), each `$ref` a member, a node type or another family, and a
-[schema export](export.md#schema) writes a family so.
+A top-level `$def` that holds only a `oneOf` of `$ref`s is a
+[family](#family). Each `$ref` is a member: a node type or another family. A
+[schema export](export.md#schema) writes a family this way.
 
 A schema of types, their properties and methods, abridged:
 

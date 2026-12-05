@@ -1,4 +1,5 @@
 require "../diagnostics/collecting"
+require "./standing"
 
 module Ctt::Config
   class Settings
@@ -29,7 +30,10 @@ module Ctt::Config
         SETTING_OUT_DIR   => ->(setting : Syntax::Setting, folder : Path) { apply_out_dir(setting, folder) },
       }
 
-      settings.each { |setting, folder| checking { apply(setting, folder) } }
+      standing = Config.standing(settings, &.[0])
+      settings.each do |setting, folder|
+        checking { standing.includes?({setting, folder}) ? apply(setting, folder) : applier(setting) }
+      end
     end
 
     def check_ids(source : Schemas::Schema, target : Schemas::Schema) : Nil
@@ -51,10 +55,14 @@ module Ctt::Config
     end
 
     private def apply(setting : Syntax::Setting, folder : Path) : Nil
+      applier(setting).call(setting, folder)
+    end
+
+    private def applier(setting : Syntax::Setting) : Proc(Syntax::Setting, Path, Nil)
       applier = @appliers[setting.name]? || raise UnknownSettingError.new(setting.position, setting.name)
       check_string(setting)
 
-      applier.call(setting, folder)
+      applier
     end
 
     private def check_string(setting : Syntax::Setting) : Nil

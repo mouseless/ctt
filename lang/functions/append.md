@@ -24,15 +24,15 @@ append(var(--extra-aliases))
 ## Parameters
 
 - `<item>`: a string, a number or a name, of the list's item type.
-- `<var>`: a [`var()`](var.md), its value added as the others are.
+- `<var>`: a [`var()`](var.md). Its value is added as the others are.
 
-Only strings, numbers, names and `var()` go in it; `auto`, `none`, `empty` and
+Only strings, numbers, names and `var()` go in it. `auto`, `none`, `empty` and
 any other call stand alone.
 
 ## Return value
 
-None: it changes the list its attribute holds. The values go at the end, keeping
-what's there, and a node lacking the list gets one.
+None: it changes the list its attribute holds. The values go at the end, and
+what's there stays. A node that lacks the list gets one.
 
 ## Errors
 
@@ -45,7 +45,7 @@ what's there, and a node lacking the list gets one.
 
 ## Description
 
-It runs in its attribute's phase, the build for a list of marks.
+It runs in its attribute's phase. For a list of marks, that's the build.
 
 ## Examples
 

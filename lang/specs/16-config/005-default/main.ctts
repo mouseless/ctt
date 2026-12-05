@@ -1,0 +1,57 @@
+/* CASE: A `!default` setting or custom attribute gives way to a plain one, wherever it stands. */
+
+@require "./sheets/package";
+
+@config {
+  source-id: "copy" !default;           /* the package's name stays */
+  --plain-first: "app" !default;        /* the package's stays */
+  --default-first: "app";               /* wins over the package's default */
+  --alone: "app" !default;              /* no sheet sets it plain */
+  --both: "app" !default;               /* the package's default came first */
+}
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    name: string;
+    copy: string?;
+    children: child*;
+    page: string?;
+    alone: string?;
+    first: string?;
+    later: string?;
+    both: string?;
+  }
+
+  child {
+    name: string;
+    page: string?;
+    alone: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "name": "Named", "copy": "Other", "children": [{ "name": "Kid" }] },
+    { "name": "Plain", "copy": "Else" }
+  ]
+}
+
+@source {
+  parent#named { --page: "named"; }       /* by name, the ID */
+  parent { --page: "plain" !default; }    /* Plain only: Named has its own */
+  child { --page: "child" !default; }     /* skipped: Kid inherits Named's */
+  parent { --alone: "rule" !default; }    /* skipped: @config gives it */
+
+  parent, child {
+    page: var(--page);
+    alone: var(--alone);
+  }
+
+  parent {
+    first: var(--plain-first);
+    later: var(--default-first);
+    both: var(--both);
+  }
+}

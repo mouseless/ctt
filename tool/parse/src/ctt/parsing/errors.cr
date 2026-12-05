@@ -8,15 +8,18 @@ module Ctt::Parsing
   sheet_error BracketListError, message: "a list takes no brackets; separate its values with commas"
   sheet_error DeclarationOutsideRuleError < Diagnostics::SyntaxError, message: "a declaration goes in a rule's block"
   sheet_error DefaultAfterOrderError < Diagnostics::SyntaxError, message: "'!default' goes before the order"
+  sheet_error DefaultTwiceError < Diagnostics::SyntaxError, message: "one '!default' is enough; this is the second"
   sheet_error SchemaPlacementError < Diagnostics::SyntaxError, message: "a schema import takes no block"
   sheet_error RootBlockError < Diagnostics::SyntaxError,
     message: "'cttl' is the root: its attributes go at the block's top level"
   sheet_error DefaultPlacementError < Diagnostics::SyntaxError,
-    message: "'!default' goes on declarations and custom attributes"
+    message: "'!default' goes on declarations, nodes, settings and custom attributes"
   sheet_error DoubleAmpersandError, message: "'&' stands once in a selector"
 
   sheet_error ExpectedError < Diagnostics::SyntaxError, expected : String, found : String,
     message: "expected #{expected}, found #{found}"
+  sheet_error ExpectedValueError < Diagnostics::SyntaxError, suffix : String,
+    message: "expected a value before '!#{suffix}'"
   sheet_error ExpectedPseudoNodeError < Diagnostics::SyntaxError,
     message: "expected '::x' before '->', the attribute it crosses"
   sheet_error PathEndError < Diagnostics::SyntaxError, pseudo_extension : String,

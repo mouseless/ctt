@@ -16,14 +16,14 @@ words(select(method::id))
 
 ## Parameters
 
-- `<value>`: a text, or a list of texts, each converted as every [text
-  function](../function.md#text-functions) converts a list.
+- `<value>`: a text or a list of texts. A list is converted as every
+  [text function](../function.md#text-functions) converts one.
 
 ## Return value
 
-The text's words, a list. A name's words are where its case changes, or a `-`,
-`_` or space comes. Given a list, it flattens, as every [text
-function](../function.md#text-functions) does. None gives none.
+A list of the text's words. A name's words split where its case changes, or
+where a `-`, `_` or space comes. Given a list, it flattens, as every
+[text function](../function.md#text-functions) does. None gives none.
 
 ## Errors
 

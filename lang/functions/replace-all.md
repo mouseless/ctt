@@ -40,6 +40,11 @@ A source rule and a target rule take it in any value. A selector takes it in
 `#(...)` and a computed operand. A map rule never does, as it only picks and
 orders what `select()` finds.
 
+> [!NOTE]
+>
+> JavaScript's `replace` and `replaceAll` read `$&`, `$1` and the like in the
+> new text. Here the new text goes in as written.
+
 ## Examples
 
 ```css

@@ -19,7 +19,7 @@ value(content())
 
 ## Return value
 
-`value(entry)` gives the entry's value, what the hash entry reads as where a
+`value(entry)` gives the entry's value. That's what the entry reads as where a
 value goes, so `content()` there is short for `value(content())`. `value(node)`
 gives the node itself, as `key(node)` gives its ID.
 

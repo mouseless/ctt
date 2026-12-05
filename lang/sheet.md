@@ -1,8 +1,9 @@
 # Sheet
 
-A sheet is a `.ctts` file. A run starts from one entry sheet, `main.ctts` unless
-the command line names another, and reads every sheet it requires; sheets are
-its only input. Each statement is an at-rule, at the top level, in any order:
+A sheet is a `.ctts` file. A run starts from one entry sheet, which is
+`main.ctts` unless the command line names another. It reads every sheet that
+sheet requires, and sheets are its only input. Each statement is an at-rule at
+the top level, in any order:
 
 ```text
 <sheet> =
@@ -35,7 +36,7 @@ AT-KEYWORD ── PRELUDE ──┬─ ; ───────┬──▶
 | `<export>`  | [Export](export.md)   |
 | `<block>`   | [Rule](rule.md)       |
 
-Any other at-rule, `<other>`, parses and has its block skipped, and is a build
+Any other at-rule (`<other>`) parses and has its block skipped. It's a build
 [error](errors.md#unknown-name), with a "did you mean" hint when a known
 at-rule's name is close. A typical entry sheet:
 
@@ -74,7 +75,7 @@ at-rule's name is close. A typical entry sheet:
 
 > [!IMPORTANT]
 >
-> Every at-rule may stand in any sheet, `@export` included, and a run with no
+> Every at-rule may stand in any sheet, `@export` included. A run with no
 > `@export` writes nothing.
 
 This page covers requires, paths, comments and names. The other at-rules have
@@ -101,7 +102,7 @@ pages of their own: [Config](config.md), [Layer](layer.md), [Import](import.md),
 ```
 
 A require applies right where it stands, depth first, as Crystal's `require`
-does, and reads each sheet once, so cycles end by themselves:
+does. It reads each sheet once, so cycles end by themselves:
 
 ```text
 main.ctts
@@ -117,11 +118,14 @@ sheet declares is visible from every other, wherever it stands.
 ### Search paths
 
 A path that isn't relative or absolute, such as `@acme/theme`, is looked up in
-each `--lib` folder the [command line](../docs/tool.md) gives, then in each
-folder of `CTT_LIB`, split like `PATH`, in that order; the first match wins.
-Packages of shared sheets and schemas live there, apart from the project, as
-JavaScript packages live in `node_modules` and an `import "lodash"` finds them
-there.
+these folders, in order, and the first match wins:
+
+- each `--lib` folder the [command line](../docs/tool.md) gives
+- each folder of `CTT_LIB`, which is split like `PATH`
+
+Packages of shared sheets and schemas live there, apart from the project. That's
+how JavaScript packages live in `node_modules`, where `import "lodash"` finds
+them.
 
 ```sh
 # one path
@@ -154,12 +158,13 @@ CTT_LIB=~/ctt-lib:/opt/ctt cttt            # several folders, split like PATH
 @import source tree "./modules/**";                /* every file below modules/ */
 ```
 
-A path starting with `./`, `../` or `/` is relative to the sheet it's written
-in, or absolute; any other is looked up in the [search paths](#search-paths). A
-path naming no file is a build [error](errors.md#missing-file).
+A path that starts with `./` or `../` is relative to the sheet it's written in,
+and one that starts with `/` is absolute. Any other is looked up in the
+[search paths](#search-paths). A path that names no file is a build
+[error](errors.md#missing-file).
 
-A glob takes every file it matches, sorted by path as text, and matching nothing
-takes nothing, but for a schema import, where it's a build
+A glob takes every file it matches, sorted by path as text. A glob that matches
+nothing takes nothing. For a schema import, though, that's a build
 [error](errors.md#missing-file):
 
 ```text
@@ -178,10 +183,10 @@ So `sheets/later/b.ctts` comes before `sheets/z.ctts`.
   ╰─ // ── TEXT ── line end ─╯
 ```
 
-Comments are CSS's `/* ... */`, or `//` up to the line's end. The comment on
-the line above a rule, blank lines between too, becomes that rule's reason,
-which [`inspect`](../docs/inspect.md) shows, and a block's values take the one
-above their own line; a long one goes on several lines inside one `/* ... */`:
+Comments are CSS's `/* ... */`, or `//` up to the line's end. The comment above
+a rule becomes that rule's reason, even with blank lines between.
+[`inspect`](../docs/inspect.md) shows it. A block's values take the comment
+above their own line. A long one goes on several lines inside one `/* ... */`:
 
 ```css
 @source {
@@ -201,9 +206,9 @@ above their own line; a long one goes on several lines inside one `/* ... */`:
 
 ## Names
 
-A name is kebab-case: lowercase words of letters and digits, each starting with
-a letter, joined by `-`. `--` is kept as a separator: it joins a nested node
-type to the one holding it, so an attribute's name never takes it:
+A name is kebab-case: lowercase words of letters and digits joined by `-`. Each
+word starts with a letter. `--` is kept as a separator that joins a nested node
+type to the one holding it. So an attribute's name never takes it:
 
 ```css
 order-line           /* words joined by - */
@@ -211,9 +216,9 @@ order-v2             /* a digit in a word, never starting one */
 data-table--column   /* -- separates: column, nested in data-table */
 ```
 
-A `\` makes the next character part of a name, as in CSS, and backticks write
-one exactly as the tree does, never a keyword, as Kotlin and Swift escape
-theirs, a backtick in it doubled, as MySQL writes one:
+A `\` makes the next character part of a name, as in CSS. Backticks write a
+name exactly as the tree does, and it's never a keyword, as Kotlin and Swift
+escape theirs. A backtick inside is doubled, as MySQL writes one:
 
 ```css
 order\.line   /* a dot inside a name */
@@ -240,12 +245,12 @@ class#`orderline` !optional { entity: auto; }   /* finds no OrderLine */
 
 > [!NOTE]
 >
-> A rule must hit a node, else the build [fails](errors.md#no-hit); one meant to
-> miss, as this one, says so with [`!optional`](rule.md#optional-rules).
+> A rule must hit a node, or the build [fails](errors.md#no-hit). One meant to
+> miss, as this one is, says so with [`!optional`](rule.md#optional-rules).
 
-A custom attribute's name is a name after `--`, as in CSS, e.g.
-`--base-namespace`. How a name meets the tree's keys, `ui-route` as `uiRoute`,
-is under [Attribute](attribute.md#example).
+A custom attribute's name is a name after `--`, as in CSS: `--base-namespace`.
+[Attribute](attribute.md#example) shows how a name meets the tree's keys, such
+as `ui-route` for `uiRoute`.
 
 ---
 

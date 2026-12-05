@@ -26,11 +26,13 @@ module Ctt::Parsing
         next unless last.kind.block? || cursor.current.kind.comma?
 
         reason = comment || (rule.reason if declaration.position.line == rule.position.line)
-        parse(node_rule(rule, declaration, reason), rules) if last.kind.block?
+        parse(node_rule(rule, declaration, reason, default: !last.default.nil?), rules) if last.kind.block?
         while cursor.accept?(TokenKind::Comma)
           last, order = @parsers.declaration.parse_next_node
           declaration.values << last
-          parse(node_rule(rule, declaration, reason, order || declaration.order), rules) if last.kind.block?
+          if last.kind.block?
+            parse(node_rule(rule, declaration, reason, order || declaration.order, !last.default.nil?), rules)
+          end
         end
         @parsers.declaration.end_node_list unless last.kind.block?
       end
@@ -41,8 +43,9 @@ module Ctt::Parsing
       declaration : Syntax::Declaration,
       reason : String?,
       order : Syntax::OrderSpec? = declaration.order,
+      default : Bool = false,
     ) : Syntax::Rule
-      held = rule.selectors.map(&.holding(declaration.property, cursor.current.position))
+      held = rule.selectors.map(&.holding(declaration.property, cursor.current.position, default))
       orders = rule.orders + [order].compact
 
       Syntax::Rule.new(

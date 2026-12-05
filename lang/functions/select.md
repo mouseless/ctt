@@ -21,7 +21,7 @@ select(::texts > *)
 
 ## Parameters
 
-- `<selector-list>`: the nodes to find, from `:scope`; `:root` and `&` start
+- `<selector-list>`: the nodes to find, from `:scope`. `:root` and `&` start
   elsewhere. On a target node, `:scope` or `&` starts from its
   [source](../tree.md#target-tree). On a loaded one, which has none, a map rule
   starts from the source's root, and a target rule only at `:root`.
@@ -30,23 +30,25 @@ select(::texts > *)
 
 The source nodes it finds, in tree order.
 
-Ending on `::x`, it gives values instead, and on a
-[hash](../collection.md#hash)'s entry, entries, each its value where a value
-goes; an `x` holding nodes, a child node, a ref or the
-[parent](../tree.md#parent), gives those nodes. Where one value goes, finding
-no value or entry gives none.
+Ending on `::x`, it gives values instead. Ending on a
+[hash](../collection.md#hash)'s entry, it gives entries, each its value where a
+value goes. Where one value goes, finding no value or entry gives none.
+
+An `x` that holds nodes gives those nodes: a child node, a ref or the
+[parent](../tree.md#parent).
 
 From a node, `> #key` reaches its entries in every hash and a child node with
-that ID, so the tree decides what it gives, and `::x` names the hash to settle
+that ID. So the tree decides what it gives, and `::x` names the hash to settle
 it.
 
 ## Errors
 
 - [call-failed](../errors.md#call-failed), as the rule runs: a target rule's
-  start on a loaded node, but at `:root`.
+  start on a loaded node anywhere but `:root`.
 - [type-mismatch](../errors.md#type-mismatch): nodes and values from one list of
-  selectors, wherever either can't go; and as the rule runs, `> #key` reaching a
-  child node where a value goes.
+  selectors, wherever either can't go.
+- [type-mismatch](../errors.md#type-mismatch), as the rule runs: `> #key`
+  reaching a child node where a value goes.
 - [too-many-values](../errors.md#too-many-values), as the rule runs: `> #key`
   reaching entries in two hashes where one value goes.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of
@@ -55,12 +57,19 @@ it.
 ## Description
 
 A list of refs is a map keyed by ref ID
-([Cross-link](../cross-link.md#references)), so it merges what each rule gives,
-a node given twice kept once.
+([Cross-link](../cross-link.md#references)). So it merges what each rule gives,
+and keeps a node given twice once.
 
-It gives the nodes and values there when its rule runs, and a later rule
-changing them never [warns](../errors.md#reads-later), on purpose: acting on
-what's there, then adding to it, is a sheet's intent as often as not.
+It gives the nodes and values there when its rule runs. A later rule that
+changes them never [warns](../errors.md#reads-later), on purpose. To act on
+what's there and then add to it is a sheet's intent as often as not.
+
+> [!NOTE]
+>
+> JavaScript's `querySelectorAll` matches each selector against the whole
+> document, then keeps what lies under the element. So
+> `p.querySelectorAll("div span")` finds a span whose div sits above `p`. Here a
+> selector starts at `:scope`, so the whole path lies under the node.
 
 ## Examples
 

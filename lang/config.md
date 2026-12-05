@@ -2,12 +2,11 @@
 
 > [!WARNING]
 >
-> Not built yet: `!default` on a setting or a custom attribute, and a custom
-> attribute's JSON value.
+> Not built yet: a custom attribute's JSON value.
 
-`@config` holds a run's settings and its custom attributes, in any sheet, as
-declarations. Each setting is explained where it belongs; this page gathers them
-all. `CUSTOM-NAME` is a custom attribute's [name](sheet.md#names), `--` first:
+Any sheet may hold an `@config` with a run's settings and custom attributes.
+This page gathers the settings that other pages explain. `CUSTOM-NAME` is a
+custom attribute's [name](sheet.md#names), which starts with `--`:
 
 ```text
 <config> =
@@ -38,15 +37,24 @@ all. `CUSTOM-NAME` is a custom attribute's [name](sheet.md#names), `--` first:
 | `<item>`    | [Declaration](declaration.md#values) |
 | `<literal>` | [Attribute](attribute.md#values)     |
 
-Every setting takes a string, checked with the rules as a declaration's value
-is: bare text is [`unquoted-text`](errors.md#unquoted-text), and another type a
-[`type-mismatch`](errors.md#type-mismatch). A setting takes one value, so a
-second one, `out-dir: "out" "again"`, is a [syntax error](errors.md#syntax-error).
+Every setting takes a string. It's checked with the rules, as a declaration's
+value is:
 
-A custom attribute takes any literal, a list of them, hash entries, each a text
-and its value, or JSON, braces or brackets, for a `json`-typed attribute to read
-through [`var()`](functions/var.md). `empty` is an empty list, `none` clears it,
-and `var()` takes another custom attribute's value.
+- bare text is [`unquoted-text`](errors.md#unquoted-text)
+- another type is a [`type-mismatch`](errors.md#type-mismatch)
+
+A setting takes one value. A second one is a
+[syntax error](errors.md#syntax-error), as in `out-dir: "out" "again"`.
+
+A custom attribute takes one of these:
+
+- a literal, or a list of them
+- hash entries: each is a text and its value
+- JSON in braces or brackets, for a `json`-typed attribute to read through
+  [`var()`](functions/var.md)
+
+`empty` gives an empty list. `none` clears it. `var()` takes another custom
+attribute's value.
 
 ```css
 @config {
@@ -62,9 +70,9 @@ and `var()` takes another custom attribute's value.
 }
 ```
 
-Bare text is [`unquoted-text`](errors.md#unquoted-text), as anywhere, and
-anything else a [syntax error](errors.md#syntax-error): `@config` has no node,
-so a call reading one belongs in a rule's custom attribute:
+Bare text is [`unquoted-text`](errors.md#unquoted-text) here too. Anything
+else is a [syntax error](errors.md#syntax-error). `@config` has no node, so a
+call that reads one belongs in a rule's custom attribute:
 
 ```css
 @config {
@@ -84,18 +92,18 @@ class { --owner: attr(name); }   /* the class's name */
 | `--name`, a custom | none               | [Function](functions/var.md) |
 | property           |                    |                             |
 
-A setting's last value in require order wins; one given `!default` is set only
-if no sheet has set it yet, as in Sass, so a package marks its defaults and an
-app's `@config` overrides them, wherever it stands
-([Function](functions/var.md)):
+A setting's last value in require order wins. One given `!default` is set only
+if no sheet has set it yet, as in Sass. So a package marks its defaults, and an
+app's `@config` overrides them wherever it stands. A rule's
+[`!default`](declaration.md#default) reads in run order instead:
 
 ```css
 @config { out-dir: "./build" !default; }   /* a package's default */
-@config { out-dir: "./out"; }              /* the app's: it wins, wherever it stands */
+@config { out-dir: "./out"; }              /* the app's wins wherever it stands */
 ```
 
-An unknown setting is a [build error](errors.md#unknown-name), with a "did you
-mean" hint when a setting's name is close.
+An unknown setting is a [build error](errors.md#unknown-name). When its name is
+close to a setting's, the error gives a "did you mean" hint.
 
 ---
 

@@ -4,9 +4,9 @@
 >
 > Not built yet: lists of relations.
 
-A collection holds several items in one [attribute](attribute.md): values,
-marks, child nodes or references, its kind written after the attribute's type,
-a list keeping them in order and a hash keying each:
+A collection holds several items in one [attribute](attribute.md). They may be
+values, marks, child nodes or references. Its kind is written after the
+attribute's type. A list keeps the items in order, and a hash keys each:
 
 ```text
 <collection> =
@@ -81,16 +81,18 @@ a list keeping them in order and a hash keying each:
 
 ### List
 
-`*` makes a list, none or more.
+`*` makes a list of none or more.
 
-A list of values' last write wins, as a single value's does ([Layer](layer.md)):
-a rule's values replace it, in the order written, a value given twice kept
-twice, as a list is a list, not a set. [`append()`](functions/append.md) adds
-values at the end instead, [`remove()`](functions/remove.md) takes every match
-out, and `empty` empties the list.
+A list of values' last write wins, as a single value's does ([Layer](layer.md)).
+A rule's values replace it in the order written. A value given twice is kept
+twice, since a list isn't a set. Instead of replacing it:
+
+- [`append()`](functions/append.md) adds values at the end
+- [`remove()`](functions/remove.md) takes every match out
+- `empty` empties the list
 
 A list of [child nodes](#child-nodes) or [references](#references) is a map
-instead, keyed by ID: a rule's write adds to it, never replacing it.
+instead, keyed by ID. A rule's write adds to it and never replaces it.
 
 ```css
 @source {
@@ -103,34 +105,36 @@ instead, keyed by ID: a rule's write adds to it, never replacing it.
 }
 ```
 
-A schema file requiring a list starts it with its `default`, else `[]`, and
+A schema file requiring a list starts it with its `default`, or else `[]`.
 `auto` gives the same. A block's list is optional, so only `auto` gives its
-[default](attribute.md#values), `aliases: "en", "en-GB";`. A list of child
+[default](attribute.md#values), as in `aliases: "en", "en-GB";`. A list of child
 nodes is written by its entries instead, as [below](#child-nodes).
 
-A schema file's `default` inside `items` fills nothing, as a list holds no
-empty item, an entry's inside `additionalProperties` neither; a `$Mark` item
-takes only its type from it, as a single [`$Mark`](extension.md#marks) does.
+A schema file's `default` inside `items` fills nothing, as a list holds no empty
+item. An entry's `default` inside `additionalProperties` fills nothing either. A
+`$Mark` item takes only its type from it, as a single
+[`$Mark`](extension.md#marks) does.
 
 ### Hash
 
-`#` makes a hash, none or more entries, each a key and its value. The tree holds
-it as a JSON object, not an array, its keys as written, in the order they came,
-a `/` among them too:
+`#` makes a hash of none or more entries. Each entry is a key and its value. The
+tree holds a hash as a JSON object, not an array. It keeps the keys as written
+and in the order they came. That holds for a key with a `/` too:
 
 ```json
 { "id": "fr", "texts": { "Order Line": "Ligne de commande", "eu/tr": "Satir" } }
 ```
 
-A schema file declares a hash as an object, its `additionalProperties` the
-entries' type, and one requiring it starts it with its `default`, else `{}`.
-`auto` gives the same, `empty` gives `{}`, and `none` removes it. A block's
-[default](attribute.md#values) is entries, `texts: "hi" "Hello";`, which only
-`auto` gives.
+A schema file declares a hash as an object. Its `additionalProperties` is the
+entries' type. A file requiring a hash starts it with its `default`, or else
+`{}`. `auto` gives the same, and `empty` gives `{}`. `none` removes it.
 
-A rule writes a hash by its [entries](declaration.md), each a key, then its
-value, commas between them. An entry adds its key, or renews it where it
-stands, and the hash keeps every other: a rule never replaces it whole.
+A block's [default](attribute.md#values) is entries, as in
+`texts: "hi" "Hello";`. Only `auto` gives it.
+
+A rule writes a hash by its [entries](declaration.md). Each is a key, then its
+value, with commas between entries. An entry adds its key, or renews it where it
+stands. The hash keeps every other key, so a rule never replaces it whole.
 
 ```css
 @source {
@@ -141,20 +145,22 @@ stands, and the hash keeps every other: a rule never replaces it whole.
 }
 ```
 
-A text alone is no entry: a hash takes entries, and any other attribute
-[refuses](errors.md#type-mismatch) one. A key a call gives must be text, or the
-call [fails](errors.md#call-failed), none included.
+A text alone is no entry. A hash takes entries, and any other attribute
+[refuses](errors.md#type-mismatch) one. A key that a call gives must be text, or
+the call [fails](errors.md#call-failed). None fails it too.
 
-A selector reaches an entry by its key, `::texts > #greeting`
-([Selector](selector.md#pseudo-nodes)), and [`keys()`](functions/keys.md) gives a
+A selector reaches an entry by its key, as in `::texts > #greeting`
+([Selector](selector.md#pseudo-nodes)). [`keys()`](functions/keys.md) gives a
 hash's keys.
 
-A hash, read by [`attr()`](functions/attr.md), [`var()`](functions/var.md) or a
-[`select()`](functions/select.md) ending on its entries, reads as itself where a
-hash goes, and as its values, in order, where a list goes, in
-[`append()`](functions/append.md) and [`remove()`](functions/remove.md) too. Where
-one value goes, it's a [type mismatch](errors.md#type-mismatch), even with one
-entry:
+A hash may be read by [`attr()`](functions/attr.md), [`var()`](functions/var.md)
+or a [`select()`](functions/select.md) ending on its entries. It reads as itself
+where a hash goes.
+
+Where a list goes, it reads as its values in order. That holds in
+[`append()`](functions/append.md) and [`remove()`](functions/remove.md) too.
+Where one value goes, it's a [type mismatch](errors.md#type-mismatch), even with
+one entry:
 
 ```css
 join(attr(texts), ", ")                         /* "Ligne, Facture" */
@@ -164,7 +170,7 @@ class { title: attr(texts); }                   /* type-mismatch: title: string?
 ```
 
 A hash entry reads as itself where a hash entry goes, and as its value where a
-value goes; [`key()`](functions/key.md) and [`value()`](functions/value.md) give
+value goes. [`key()`](functions/key.md) and [`value()`](functions/value.md) give
 either one:
 
 ```css
@@ -184,8 +190,8 @@ page::labels { content: content(); }                         /* the hash entry *
 ## Marks
 
 A rule gives marks in the [build phase](declaration.md#phases), in a collection
-too, so a configure in the same tier already selects by them, where a list or
-hash of values comes too late:
+too. So a configure in the same tier already selects by them. A list or hash of
+values comes too late for that:
 
 ```css
 class#order { keywords: "sale"; }               /* a build */
@@ -208,9 +214,10 @@ A list of [marks](extension.md#marks) takes a default as a list of values does:
 
 ### Hash
 
-A hash of marks takes entries as its default, `mark("menu" "sale")`, so `mark#`
-and `mark(false)#` are a [type mismatch](errors.md#type-mismatch), as `3#` is. A
-rule writes it by entries, as a hash of values, in the build phase:
+A hash of marks takes entries as its default, as in `mark("menu" "sale")`. So
+`mark#` and `mark(false)#` are a [type mismatch](errors.md#type-mismatch), as
+`3#` is. A rule writes it by entries in the build phase, as it writes a hash of
+values:
 
 ```css
 class#order { labels: "menu" "sale"; }   /* adds menu, keeps the others */
@@ -222,10 +229,15 @@ class.labels { title: "On sale"; }       /* a configure, same tier: sees it */
 ### List
 
 A list of [child nodes](extension.md#child-nodes) is an ordered map, as
-JavaScript's `Map` is: each entry keyed by its node's ID, in the order entries
-came, and still a JSON array in the tree. An entry's key comes first, text or a
-call giving text, then its node type's name, which a `node` or family list
-needs, then its block, each optional but one:
+JavaScript's `Map` is. Each entry is keyed by its node's ID, in the order
+entries came. In the tree it's still a JSON array.
+
+An entry has up to three parts, in this order. Each is optional, but an entry
+needs at least one:
+
+- its key: text, or a call giving text
+- its node type's name, which a `node` or family list needs
+- its block
 
 ```css
 class#order { tags: "new" { text: "New"; }; }         /* adds new, or renews it */
@@ -234,30 +246,32 @@ class#order { tags: { text: "Sale"; }, tag; }         /* adds two, their IDs gen
 page { actions: "save" button { label: "Save"; }; }   /* a node list: the key, then the type */
 ```
 
-A key call giving several texts makes an entry for each, in order, as a list of
-values takes a call's values, and one giving none makes none:
+A key call giving several texts makes an entry for each, in order. That's how a
+list of values takes a call's values. A key call giving none makes none:
 
 ```css
 class#order { tags: split("new.sale", "."); }   /* adds new and sale */
 ```
 
-A rule's write adds entries to the list, never replacing it. A key the list
+A rule's write adds entries to the list and never replaces it. A key the list
 holds renews that entry, as a block [renews](declaration.md#a-single-child-node)
-a single child node, one given twice in a declaration too. A key goes only to a
-node type declaring an ID, [never](errors.md#generated-id) one whose IDs are all
-generated, and an ID inside a block is an [error](errors.md#id-edited).
+a single child node. So does a key given twice in one declaration.
 
-A node's children each have their own ID, across all its attributes, as an HTML
-page's `id`s do, so a ref ID names one node: a key another attribute's child
-node holds is a [duplicate](errors.md#duplicate-id), never a renewal:
+A key goes only to a node type declaring an ID. It
+[never](errors.md#generated-id) goes to one whose IDs are all generated. An ID
+inside a block is an [error](errors.md#id-edited).
+
+A node's children each have their own ID across all its attributes, as an HTML
+page's `id`s do. So a ref ID names one node. A key that another attribute's
+child node holds is a [duplicate](errors.md#duplicate-id), never a renewal:
 
 ```css
 class#order { ui-data: "main"; tags: "main"; }   /* error: ui-data holds main */
 ```
 
-A rule edits an entry by selecting it, and a source rule or a
-[map rule](target.md#map-rules), whose lists hold source nodes as `select()`
-gives them, [removes](functions/remove.md) one; a target rule never removes one:
+A rule edits an entry by selecting it. A source rule or a [map
+rule](target.md#map-rules) [removes](functions/remove.md) one. Their lists hold
+source nodes as `select()` gives them. A target rule never removes one:
 
 ```css
 class#order tag#new { text: "Newer"; }             /* edits one */
@@ -266,9 +280,9 @@ class#order { tags: remove(select(> tag#new)); }   /* takes it out */
 
 ### Hash
 
-A hash of child nodes, `tag#`, changes only the export: rules write, key and
-select it as a list of them, while its JSON is an object keyed by each node's
-ID, given or generated, which the node leaves out:
+A hash of child nodes (`tag#`) changes only the export. Rules write, key and
+select it as a list of them. But its JSON is an object keyed by each node's ID,
+given or generated. The node itself leaves that ID out:
 
 ```css
 class#order {
@@ -288,19 +302,21 @@ class#order {
 }
 ```
 
-A tree's hash, too, keys only a node type declaring an ID; on one declaring
-none, its keys are [`generated-id`](errors.md#generated-id). An entry may hold
-its key as its ID too, but another ID is an [error](errors.md#id-mismatch): the
+A tree's hash also keys only a node type declaring an ID. On one declaring none,
+its keys are [`generated-id`](errors.md#generated-id). An entry may hold its key
+as its ID too. But another ID is an [error](errors.md#id-mismatch), since the
 key is the ID.
 
 ## References
 
 ### List
 
-A list of [references](cross-link.md#references), `ref(class)*`, is an ordered
-map keyed by the ref ID of the node each item names, each node once, a tree
-naming one twice too: `->` crosses each, and a selector on it matches when one
-item passes, as on any list ([Selector](selector.md#subtype-selectors)):
+A list of [references](cross-link.md#references) (`ref(class)*`) is an ordered
+map. It's keyed by the ref ID of the node each item names. It holds each node
+once, even when a tree names one twice.
+
+`->` crosses each item. A selector on the list matches when one item passes, as
+on any list ([Selector](selector.md#subtype-selectors)):
 
 ```css
 class[interfaces#i-enumerable] { enumerable: auto; }   /* one of them is IEnumerable */
@@ -308,29 +324,30 @@ class#order { interfaces: select(class.entity); }      /* Entity, Auditable */
 class#order { interfaces: select(class.base); }        /* Base joins: Entity, Auditable, Base */
 ```
 
-A rule's write adds the nodes it names to the list, each once, never replacing
-it, as `Base` joins above; `empty` clears it.
+A rule's write adds the nodes it names to the list, each once. It never replaces
+the list, as `Base` joins above. `empty` clears it.
 
-The run drops a ref naming no node, as if it were `none`; a list drops only the
-item, and stays, empty if that was its last.
+The run drops a ref naming no node, as if it were `none`. A list drops only the
+item. It stays, and is empty if that was its last.
 
 ### Hash
 
-There's no hash of references: `ref(class)#` is an
-[error](errors.md#invalid-type), as a list of them is keyed by ref ID already.
+There's no hash of references. `ref(class)#` is an
+[error](errors.md#invalid-type), since a list of them is keyed by ref ID
+already.
 
 ## Relations
 
 ### List
 
-A to-many [relation](cross-link.md#relations), `rel(...)*`, is an ordered map
-keyed by the ref ID of each node it reaches, as a list of
-[references](#references) is: each node once, a node given twice kept once.
+A to-many [relation](cross-link.md#relations) (`rel(...)*`) is an ordered map.
+Like a list of [references](#references), it's keyed by the ref ID of each node
+it reaches. It holds each node once, and keeps a node given twice only once.
 
 ### Hash
 
-There's no hash of relations: `rel(...)#` is an [error](errors.md#invalid-type),
-as one of references is.
+There's no hash of relations. `rel(...)#` is an [error](errors.md#invalid-type),
+as a hash of references is.
 
 ---
 

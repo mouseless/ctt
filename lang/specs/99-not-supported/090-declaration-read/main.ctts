@@ -4,13 +4,11 @@
 
 @source schema {
   parent {
-    name: string?;
     single: child?;
   }
 }
 
 @source {
   parent { single: { "id": "x" }; }
-  parent { name: "x" !default; }
   parent { @error "x"; }
 }
