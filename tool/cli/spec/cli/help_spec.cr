@@ -90,12 +90,12 @@ describe "cttt help" do
     actual.output.should contain("Attribute")
   end
 
-  it "tells an agent what to read first, when needed and never" do
+  it "tells an agent what to read first, by section, when stuck and never" do
     actual = cli(["--agent", "help"], scratch_dir)
 
     actual.output.should match(/^\| first +\| 'cttt help language' +\|/m)
-    actual.output.should match(/^\| when needed +\| 'cttt help unbuilt' +\|/m)
-    actual.output.should match(/^\| when needed +\| 'cttt help examples' +\|/m)
+    actual.output.should match(/^\| when stuck +\| 'cttt help unbuilt' +\|/m)
+    actual.output.should match(/^\| when stuck +\| 'cttt help examples' +\|/m)
     actual.output.should_not contain("people: the same, as text")
     actual.output.should_not contain("cttl.ebnf.md")
   end
@@ -105,7 +105,7 @@ describe "cttt help" do
 
     actual.code.should eq(0)
     actual.output.should contain("## errors: `unquoted-text` ('cttt help errors')\n")
-    actual.output.should contain("## selector: Subtype selectors ('cttt help selector')\n")
+    actual.output.should contain("## selector attr: Matchers ('cttt help selector attr')\n")
   end
 
   it "searches only the docs an agent opens" do
@@ -117,7 +117,7 @@ describe "cttt help" do
   end
 
   it "searches the one topic given" do
-    actual = cli(["help", "selector", "--search", "unquoted text"], scratch_dir)
+    actual = cli(["help", "selector", "--search", "attached source"], scratch_dir)
 
     actual.output.scan(/^## (\w[\w-]*):/m).map(&.[1]).uniq.should eq(["selector"])
   end
@@ -133,10 +133,10 @@ describe "cttt help" do
   end
 
   it "prints one section whole, however long" do
-    actual = cli(["help", "selector", "--search", "unquoted text"], scratch_dir)
+    actual = cli(["help", "selector", "--search", "attached source"], scratch_dir)
 
-    actual.output.should start_with("## selector: Subtype selectors ('cttt help selector')\n")
-    actual.output.should contain("Text is always quoted")
+    actual.output.should start_with("## selector: Target selectors ('cttt help selector')\n")
+    actual.output.should contain("A target node is matched once")
   end
 
   it "says when no section holds the words" do
@@ -203,10 +203,10 @@ describe "cttt help selector <name>" do
     actual.output.should start_with("# `:has()`\n")
   end
 
-  it "lists the pseudo-extension topics under selector" do
+  it "lists the selector page topics under selector" do
     actual = cli(["--human", "help"], scratch_dir)
 
-    actual.output.should match(/^  selector +Selector\n +selector <name> +attr, every, /m)
+    actual.output.should match(/^  selector +Selector\n +selector <name> +attr, child, cross, /m)
   end
 end
 
@@ -251,7 +251,7 @@ describe "cttt help function <name>" do
     actual = cli(["--agent", "help", "function", "plural"], scratch_dir)
 
     actual.code.should eq(0)
-    actual.output.should start_with("## `plural()`, `singular()` and `article()`")
+    actual.output.should start_with("## `plural` `singular` `article`")
   end
 
   it "names a close section for an unknown one under an agent" do

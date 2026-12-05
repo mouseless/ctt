@@ -167,6 +167,8 @@ Every warning a rule raises can be allowed:
 - [empty-block](errors.md#empty-block): the rule's block is empty.
 - [extension-selector](errors.md#extension-selector): `.x` on a type where `x`
   holds a value.
+- [missing-item](errors.md#missing-item): `move()`, or a position in `move()`
+  or `insert()`, names an item the list lacks.
 - [no-hit](errors.md#no-hit): one of its selectors hits no node.
 - [nothing-to-cross](errors.md#nothing-to-cross): `->` on a type where `x`
   holds nothing to cross.

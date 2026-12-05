@@ -33,26 +33,28 @@
 |             |                                | built, syntax too              |
 | first       | [agents/tool.md]               | running cttt, and the YAML it  |
 |             |                                | prints                         |
-| first       | `cttt help --search <words>`   | before printing any whole      |
-|             |                                | topic                          |
-| when needed | [agents/inspect.md]            | a rule that doesn't do what    |
+| a section   | [agents/inspect.md]            | a rule that doesn't do what    |
 |             |                                | you expect                     |
-| when needed | [lang/agents/selector.md]      | any selector beyond a type, an |
+| a section   | [lang/agents/selector.md]      | any selector beyond a type, an |
 |             |                                | ID or a mark                   |
-| when needed | [lang/agents/function.md]      | any call: text and list        |
+| a section   | [lang/agents/function.md]      | any call: text and list        |
 |             |                                | functions, sorts, `attr()`     |
-| when needed | [lang/agents/target.md]        | any `@map` or `@target` rule,  |
+| a section   | [lang/agents/target.md]        | any `@map` or `@target` rule,  |
 |             |                                | and their answers              |
-| when needed | [lang/agents/examples.md]      | whole sheets, in and out: one  |
+| when stuck  | [lang/agents/examples.md]      | whole sheets, in and out: one  |
 |             |                                | built, one full with the rest  |
 |             |                                | commented                      |
-| when needed | [lang/agents/unbuilt.md]       | what isn't built yet: targets, |
+| when stuck  | [lang/agents/unbuilt.md]       | what isn't built yet: targets, |
 |             |                                | relations and more             |
 | never       | [tool.md], [inspect.md]        | people: the same, as text      |
 | never       | [lang/cttl.ebnf.md]            | the full grammar;              |
 |             |                                | the first row has it short     |
 | never       | [architecture.md], [speed.md]  | building cttt itself, not      |
 |             |                                | using it                       |
+
+Of a topic read by section, print only the section a task needs, never the
+whole topic: `cttt help selector has`. `cttt help` lists each topic's section
+names, and `cttt help --search <words>` finds the sections holding them.
 
 What isn't built fails with "not supported yet", so don't plan a sheet that must
 run today around it.

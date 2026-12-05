@@ -9,17 +9,22 @@ module Ctt::Selectors
     @expected_json : JSON::Any?
 
     getter matcher : AttributeMatcher
-    getter expected : Syntax::Value?
+    @expected : Box(Syntax::Value)?
     getter? computed : Bool
 
     def initialize(
       name : String, position : Position,
       @matcher : AttributeMatcher = AttributeMatcher::Equal,
-      @expected : Syntax::Value? = nil,
+      expected : Syntax::Value? = nil,
       @computed : Bool = false,
     )
       super(name, position)
-      @expected_json = @expected.try(&.to_json_any)
+      @expected = expected.try { |value| Box.new(value) }
+      @expected_json = expected.try(&.to_json_any)
+    end
+
+    def expected : Syntax::Value?
+      @expected.try(&.object)
     end
 
     def to_s(io : IO) : Nil

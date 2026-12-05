@@ -20,15 +20,15 @@ module Ctt::Selectors
       end
     end
 
-    @context : Functions::Context? = nil
+    @context : Box(Functions::Context)? = nil
 
-    protected setter context : Functions::Context?
+    protected setter context : Box(Functions::Context)?
 
     def bound(context : Functions::Context) : SimpleSelector
       return self unless computed?
 
       copy = dup
-      copy.context = context
+      copy.context = Box.new(context)
 
       copy
     end
@@ -91,7 +91,7 @@ module Ctt::Selectors
     end
 
     private def judged(node : Trees::Node) : AttributeSelector?
-      context = @context || return nil
+      context = @context.try(&.object) || return nil
       operand = expected || return nil
       given = Declarations::Value.of(operand).evaluate(context.testing(node)).value
 

@@ -64,4 +64,4 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 28
-  message: "only empty-block, extension-selector, no-hit, nothing-built, nothing-to-cross, reads-later, selector-on-value, self-comparing-operand and unknown-attribute can be allowed, not 'flag'"
+  message: "only empty-block, extension-selector, missing-item, no-hit, nothing-built, nothing-to-cross, reads-later, selector-on-value, self-comparing-operand and unknown-attribute can be allowed, not 'flag'"

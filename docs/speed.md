@@ -65,6 +65,8 @@ Reading and running:
 
 |      Run | Parse      | Rules    | Inspect | Misses   | Load     | List     |
 | -------: | ---------- | -------- | ------- | -------- | -------- | -------- |
+|       #2 | 3.5–4.4 µs | 18 ms    | 10 ms   | 38–67 ms | 7–31 ms  | 22–39 ms |
+| 26-12-06 | 4.8–5.8 µs | 27 ms    | 13 ms   | 47–78 ms | 8–31 ms  | 24–39 ms |
 |       #2 | 3.6–3.9 µs | 18 ms    | 4 ms    | 34–72 ms | 30–63 ms | 18–44 ms |
 | 26-11-30 | 3.4–3.7 µs | 16–19 ms | 4 ms    | 34–71 ms | 26–36 ms | 17–52 ms |
 | 26-11-28 | 3.3–3.6 µs | 18–22 ms | 3 ms    | 34–70 ms | 7–25 ms  | 27–33 ms |
@@ -85,6 +87,8 @@ Changing and building:
 
 |      Run | Compile    | Clear    | Keyed    | Sibling | Root   | Target     |
 | -------: | ---------- | -------- | -------- | ------- | ------ | ---------- |
+|       #2 | 183 ms     | 17 ms    | 28 ms    | 8 ms    | 8 ms   | 151–321 ms |
+| 26-12-06 | 252 ms     | 13 ms    | 47 ms    | 16 ms   | 14 ms  | 151–228 ms |
 |       #2 | 173–175 ms | 8 ms     | 31 ms    | 7–8 ms  | 7 ms   | 131–276 ms |
 | 26-11-30 | 172–176 ms | 8 ms     | 30 ms    | 7 ms    | 7 ms   | 181–257 ms |
 | 26-11-28 | 153–156 ms | 9–19 ms  | 17–28 ms | 7 ms    | 6–7 ms | 132–193 ms |
@@ -100,6 +104,41 @@ Changing and building:
 | 26-11-21 | —          | —        | —        | —       | —      | —          |
 | 26-11-15 | —          | —        | —        | —       | —      | —          |
 | 26-11-02 | —          | —        | —        | —       | —      | —          |
+
+Functions, on 20,000 items, as under B:
+
+|      Run | Values     | Nodes      | Sorts      | Growth   |
+| -------: | ---------- | ---------- | ---------- | -------- |
+|       #2 | 1.9–4.0 ms | 3.6–29 ms  | 3.5–14 ms  | 0.5–6.6× |
+| 26-12-06 | 2.1–4.8 ms | 3.9–17 ms  | 7.4–19 ms  | 0.9–5.3× |
+
+Trees, as under B:
+
+|      Run | File 10k | Block 10k | File 100k | Block 100k |
+| -------: | -------- | --------- | --------- | ---------- |
+|       #2 | 8.4 ms   | 13 ms     | 79 ms     | 127 ms     |
+| 26-12-06 | 7.5 ms   | 13 ms     | 98 ms     | 141 ms     |
+
+A-2026-12-06-2: one run of every bench, after the slowdown's fixes. ctt:
+Selectors grew a simple selector from 144 to 392 bytes, as three kinds held a
+whole function context or value; they hold it boxed now, 96 bytes, and a rule's
+selectors are rebuilt only when they hold a scope. Against A-2026-12-06, back to
+A-2026-11-30-2's: the run of 10,000 rules 18 ms against 27, parsing 3.5 to 4.4
+µs a rule against 4.8 to 5.8, compiling 183 against 252, Keyed 28 against 47,
+Sibling and Root 8 against 14 to 16. `inspect source 'method'` read 10 ms,
+against 13 and 4; it reads 4 or 10 to 12 at any commit since A-2026-11-30-2,
+unchanged by the fixes. Clear read 17 against 13, where a rerun read 8 that day.
+The target's attached values took 321 ms against at most 228, not traced; at
+1,000 types the target read as before ctt: Selectors. `distinct()` on nodes grew
+6.6 times with twice the items, as on B. The rest read alike.
+
+A-2026-12-06: one run of every bench, the first on A since A-2026-11-30-2, and
+the first of `function_bench.cr` and `tree_bench.cr` there. Against it, past the
+run-to-run third: `inspect source 'method'` 13 ms against 4, compiling 252
+against 173 to 175, the run of 10,000 rules 27 against 18, Sibling and Root 14
+to 16 against 7, Clear 13 against 8, Keyed 47 against 31, and parsing 4.8 to 5.8
+µs a rule against 3.6 to 3.9. It agrees with B-2026-12-05's slowdown, which
+`inspect` led there too. The rest read alike.
 
 ### B
 

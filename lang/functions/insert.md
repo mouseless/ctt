@@ -27,10 +27,13 @@ insert(list, position, item)
 ## Return value
 
 The list with the item at the position. A number past the end puts it last. So
-does `before()` or `after()` an item the list lacks.
+does `before()` or `after()` an item the list lacks, and the run
+[warns](../errors.md#missing-item).
 
 ## Errors
 
+- [missing-item](../errors.md#missing-item), a warning, as the rule runs: an
+  item that `before()` or `after()` names, which the list lacks.
 - [conversion-in-map](../errors.md#conversion-in-map), as the rules are checked:
   a call in a map rule.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of
@@ -47,7 +50,7 @@ it only picks and orders what `select()` finds.
 insert(split("a/c", "/"), 2, "b")            /* "a", "b", "c" */
 insert(split("a/c", "/"), after("a"), "b")   /* the same */
 insert(split("a", "/"), 5, "b")              /* past the end: last, "a", "b" */
-insert(split("a", "/"), after("z"), "b")     /* an item the list lacks: last */
+insert(split("a", "/"), after("z"), "b")     /* an item the list lacks: last, missing-item */
 ```
 
 ---

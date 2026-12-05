@@ -1,4 +1,4 @@
-/* CASE: `move()` moves one item in the list or hash its attribute holds. */
+/* CASE: `move()` moves one item of a list or hash, warning on one it lacks. */
 
 /* NOTE: twinned on @source and @map; a target rule moves only values it gave, else 11-target's 923 fails. */
 
@@ -56,8 +56,8 @@
   parent { before: move("c", before("b")); }      /* a, c, b */
   parent { at: move("a", 2); }                    /* counts from 1: b, a, c */
   parent { past: move("a", 9); }                  /* past the end, last: b, c, a */
-  parent { lacking: move("a", after("z")); }      /* a neighbour it lacks puts it last: b, c, a */
-  parent { missing: move("z", first); }           /* an item it lacks: as it stands */
+  parent { lacking: move("a", after("z")); }      /* a neighbour it lacks puts it last: b, c, a, missing-item */
+  parent { missing: move("z", first); }           /* an item it lacks: as it stands, missing-item */
   parent { texts: move("b", first); }             /* an entry by its key: b, a */
   parent { children: move("GetDrafts", first); }  /* a node by its ID, exactly */
   parent { children: move(#name, before(#id)); }  /* by #, as a selector names it: GetDrafts, Name, Id */
@@ -68,6 +68,7 @@
   :root { built: select(parent); }             /* an outer per parent */
   outer { inners: select(> child); }           /* Id, Name, GetDrafts */
   outer { inners: move(#get-drafts, first); }  /* by its source's ID: GetDrafts, Id, Name */
+  outer { inners: move(#gone, first); }        /* an item it lacks: as it stands, missing-item */
 }
 
 @target {

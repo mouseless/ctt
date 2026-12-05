@@ -1,18 +1,18 @@
 module Ctt::Selectors
   struct ComputedIdSelector
-    @context : Functions::Context? = nil
+    @context : Box(Functions::Context)? = nil
 
-    protected setter context : Functions::Context?
+    protected setter context : Box(Functions::Context)?
 
     def bound(context : Functions::Context) : SimpleSelector
       copy = dup
-      copy.context = context
+      copy.context = Box.new(context)
 
       copy
     end
 
     def at(node : Trees::Node) : SimpleSelector
-      context = @context || return self
+      context = @context.try(&.object) || return self
       name = Declarations::Value.of(value).evaluate(context.testing(node)).value.try(&.as_s?) || return self
 
       IdSelector.new(name, position, exact: true)

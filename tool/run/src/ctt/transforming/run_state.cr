@@ -8,7 +8,8 @@ module Ctt::Transforming
     earlier : Functions::Earlier,
     config : Hash(String, JSON::Any) = {} of String => JSON::Any,
     read_root : Trees::Node? = nil,
-    read_index : NodeIndex? = nil do
+    read_index : NodeIndex? = nil,
+    missing : Functions::MissingItems = Functions::MissingItems.new do
     def context(
       node : Trees::Node,
       ampersand : Trees::Node = node,
@@ -25,6 +26,7 @@ module Ctt::Transforming
         sourceless: !read_root.nil? && node.attachment.nil?,
         holder: (node if read_root),
         on_value: !read_root.nil? && !node.attachment.try(&.value).nil?,
+        missing: missing,
       )
     end
 

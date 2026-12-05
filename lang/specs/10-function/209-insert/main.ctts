@@ -1,4 +1,4 @@
-/* CASE: `insert()` puts an item at a position. */
+/* CASE: `insert()` puts an item at a position, warning on a missing neighbour. */
 
 /* NOTE: dealt between @source and @target, as one evaluation serves both; a map rule takes none, 11-target's 911. */
 
@@ -44,5 +44,5 @@
 @target {
   outer { number: insert(split(attr(path), "/"), 2, "b"); }            /* a, b, c */
   outer { past-end: insert(split(attr(path), "/"), 5, "b"); }          /* last: a, c, b */
-  outer { lacking: insert(split(attr(path), "/"), after("z"), "b"); }  /* last: a, c, b */
+  outer { lacking: insert(split(attr(path), "/"), after("z"), "b"); }  /* last: a, c, b, missing-item */
 }

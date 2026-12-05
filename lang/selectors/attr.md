@@ -6,27 +6,211 @@
 
 ```text
 <attr> =
-:attr ── ( ── <attribute-selector> ── ) ──▶
+──┬─ :attr ── ( ── <attribute-selector> ── ) ────────────┬──▶
+  ├─ [ ── <attribute-selector> ── ] ─────────────────────┤
+  ╰─ . ── EXTENSION ──┬──────────────────────────────────┤
+                      ╰─ ( ── <subtype-selectors> ── ) ──╯
+
+<attribute-selector> =
+ATTRIBUTE ──┬────────────────────────────────┬──▶
+            ├─ <attr-matcher> ── <operand> ──┤
+            ╰─ <subtype-selectors> ──────────╯
+
+<attr-matcher> =
+──┬─ = ──┬──▶
+  ├─ ^= ─┤
+  ├─ $= ─┤
+  ├─ *= ─┤
+  ├─ ~= ─┤
+  ├─ < ──┤
+  ├─ <= ─┤
+  ├─ > ──┤
+  ╰─ >= ─╯
+
+<operand> =
+──┬─ STRING ──────────────┬──▶
+  ├─ NUMBER ──────────────┤
+  ├─ true ────────────────┤
+  ├─ false ───────────────┤
+  ├─ none ────────────────┤
+  ├─ empty ───────────────┤
+  ╰─ <call> ──────────────╯
 ```
 
-| Nonterminal            | Defined in                                            |
-| ---------------------- | ----------------------------------------------------- |
-| `<attribute-selector>` | [Subtype selectors](../selector.md#subtype-selectors) |
+| Nonterminal           | Defined in                                            |
+| --------------------- | ----------------------------------------------------- |
+| `<subtype-selectors>` | [Subtype selectors](../selector.md#subtype-selectors) |
+| `<call>`              | [Function](../function.md)                            |
 
 ```css
 :attr(x)
 :attr(x ^= "Get")
+[x]
+[x^="Get"]
+.x
+.x(selectors)
 ```
 
 ## Parameters
 
 - `<attribute-selector>`: what `[...]` holds. Spaces are allowed around its
   matcher.
+- `ATTRIBUTE`: any attribute's name.
+- `EXTENSION`: a [mark](../extension.md#marks)'s,
+  [child node](../extension.md#child-nodes)'s,
+  [ref](../cross-link.md#references)'s, [parent](../tree.md#parent)'s or
+  [role](../cross-link.md#roles)'s name.
+
+## Errors
+
+- [type-mismatch](../errors.md#type-mismatch), as the rules compile: a matcher
+  that can't match the attribute's type, or its operand's.
+- [unquoted-text](../errors.md#unquoted-text): text without quotes.
+- [extension-selector](../errors.md#extension-selector): `.x` on primitive data
+  or a relation.
+- [selector-on-value](../errors.md#selector-on-value): subtype selectors after
+  an attribute that holds a value.
+- [unknown-attribute](../errors.md#unknown-attribute): a subtype selector after
+  `x` naming what `x`'s node type lacks.
+- [self-comparing-operand](../errors.md#self-comparing-operand), a warning: an
+  operand that reads the attribute it's compared with.
+
+In a compound selector that names no type, a type mismatch, an extension
+selector and a selector on a value are warnings instead.
 
 ## Description
 
 `:attr(...)` is the long form of an attribute selector, `[...]`. It's also the
 long form of an extension selector: `.x` is `[x]`, so it's `:attr(x)`.
+
+### Matchers
+
+An attribute selector compares an attribute to a value, or tests it:
+
+```css
+method[id^="Get"]                 /* starts with */
+property[id$="Description"]       /* ends with */
+class[id*="Order"]                /* contains */
+class[id="Order"]                 /* is, exactly: case and all */
+class[aliases~="Sale"]            /* a list holding it */
+class[abstract=false]             /* numbers and booleans are bare */
+class[rank]                       /* truthy */
+[value>=100][value<200]           /* a range, as media queries write it */
+class.entity                      /* has the mark, as [entity] */
+property[ui-data[visible]]        /* its child node's attribute */
+parameter[method#update]          /* its parent: a parameter of update */
+property[property-type[is-enum]]  /* across a ref */
+```
+
+Text is always quoted, and unquoted text is an
+[error](../errors.md#unquoted-text). It's compared as written. The matchers
+`^=`, `$=` and `*=` compare characters, not words. `~=` matches a list that
+holds the value, as CSS's matches a word in a list of them.
+
+`<`, `<=`, `>` and `>=` compare numbers. A missing or null attribute fails every
+matcher except `=` with `none`. A matcher that can't match the attribute's type
+is a [type mismatch](../errors.md#type-mismatch) as the rules compile.
+
+In a compound selector that names no type, it's a warning instead. It then skips
+each node type where it can't match:
+
+```css
+class[rank="3"]       /* error: rank is a number, never a string */
+class[title<3]        /* error: < compares numbers */
+class[title~="x"]     /* error: ~= tests a list */
+class[aliases^="A"]   /* error: ^= compares one text, not a list */
+```
+
+A call computes one operand value from the node being tested, as
+[`#(...)`](id.md) does an ID. A call that reads the attribute it's compared with
+is a [warning](../errors.md#self-comparing-operand):
+
+```css
+property[label=attr(name)]            /* a property labelled with its own name */
+class[label=attr(name)] > property    /* a property of a class labelled so */
+```
+
+`none` and `empty` match what an attribute lacks. `[x=none]` matches a missing
+or null attribute, which `:not([x])` can't tell from `false`, `0` or `""`.
+`[x=empty]` matches its type's empty value, the one `empty` gives in a
+[declaration](../declaration.md#auto-none-and-empty).
+
+`~=` with them matches a list that holds an empty item, or a null one in a list
+of `json`.
+
+Any other use is a [type mismatch](../errors.md#type-mismatch), since it never
+matches or always does:
+
+```css
+property[label=none]    /* no label, or a null one */
+class[aliases=empty]    /* no aliases: [] */
+class[aliases~=empty]   /* an empty alias among them: "" */
+class[title^=empty]     /* error: always matches */
+class[rank<none]        /* error: never matches */
+```
+
+### Truthiness
+
+`[x]` is truthiness, as in JavaScript except for lists and hashes. Presence,
+CSS's meaning, wouldn't do, since the schema's defaults fill required attributes
+in:
+
+```css
+[x]   /* fails: missing, null, false, 0, "", an empty list or hash */
+      /* passes: anything else, a child node with no attributes too */
+```
+
+### Extension selector
+
+`.x`, an extension selector, tests an extension: a mark or a child node. It also
+tests anything else that holds a node: a ref, the parent or a role. It's `[x]`
+on any of them.
+
+On primitive data it's an [error](../errors.md#extension-selector). Primitive
+data is a primitive, a list or a hash of them, or `json`. A relation is an error
+too. In a compound selector that names no type, it's a warning instead. It then
+skips each node type where `x` holds a value or is a relation's side.
+
+`.x(subtype-selectors)` is `[x subtype-selectors]`, and `[a.b]` is `[a[b]]`, as
+`.b` allows. That works on a mark, a child node, a ref, the parent or a role:
+
+```css
+class.entity                             /* a mark that's truthy */
+property.ui-data                         /* a child node that's there */
+property.owner                           /* a ref pointing at a node */
+method.api-action([http-method="GET"])   /* a child node, or one item of a list, passing */
+property.owner(.entity)                  /* the node a ref points at, passing */
+```
+
+### Selectors on the node it holds
+
+In `[x ...]`, the subtype selectors after `x` test the node it holds or points
+at. They test it in any order, as a compound selector's do. So `[a.b#x]` is
+`[a#x.b]`, and `#x` tests `a`'s node, not `b`'s.
+
+They're checked against the node type `x` holds, as a selector that names that
+type is. So `parent.child([rnak])` is an [error](../errors.md#unknown-attribute)
+when `child` has no `rnak`.
+
+A matcher compares `x` itself, so it follows `x` alone. A selector on what `x`'s
+node holds nests in brackets:
+
+```css
+property[owner.entity#order]       /* an owner, #order, that has .entity */
+property[ui-data[path="orders"]]   /* its ui-data's path, not [ui-data.path="orders"] */
+parameter[method[class#order]]     /* its method's parent, at any depth */
+```
+
+A mark, a primitive, or a list or hash of either holds a value, not a node. So
+subtype selectors after it are an [error](../errors.md#selector-on-value). In a
+compound selector that names no type, they're a warning instead.
+`[keywords~="sale"]` tests a list of marks, and `[rank]` tests a number:
+
+```css
+class.entity([id="x"])        /* error: entity is a mark */
+class[rank.ranked]            /* error: rank is a number */
+class.ui-data([rank#order])   /* error: rank is a number, inside parentheses too */
+```
 
 ## Examples
 
@@ -41,4 +225,5 @@ class:attr(entity)         /* class.entity */
 
 - [Selector](../selector.md)
 - [Subtype selectors](../selector.md#subtype-selectors)
+- [ID selector](id.md)
 - [`:rel()`](rel.md)

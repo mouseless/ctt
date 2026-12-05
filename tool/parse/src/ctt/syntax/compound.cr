@@ -20,7 +20,15 @@ module Ctt::Syntax
       simple_selectors.any?(Selectors::ScopeSelector)
     end
 
+    def scoping? : Bool
+      simple_selectors.any? do |simple_selector|
+        simple_selector.is_a?(Selectors::ScopeSelector | Selectors::LogicalSelector | Selectors::ItemsSelector)
+      end
+    end
+
     def at_top : Compound
+      return self unless scoping?
+
       copy_with(simple_selectors: simple_selectors.map do |simple_selector|
         case simple_selector
         when Selectors::ScopeSelector

@@ -10,7 +10,8 @@ module Ctt::Functions
 
       list = Functions.bare_value(result).try { |value| value.as_a? || [value] } || [] of JSON::Any
       value = added.value || return Result.new(JSON::Any.new(list))
-      at = place(position, list.size, context) do |neighbour|
+      moved = value.as_s? || value.to_json
+      at = place(position, list.size, context, moved, listed: true) do |neighbour|
         found = neighbour.evaluate(context)
         found.error || list.index(found.value)
       end

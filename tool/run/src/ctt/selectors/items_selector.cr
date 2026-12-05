@@ -2,19 +2,19 @@ module Ctt::Selectors
   abstract struct ItemsSelector
     alias Tested = {Functions::Listed, Bool}
 
-    @context : Functions::Context? = nil
+    @context : Box(Functions::Context)? = nil
 
-    protected setter context : Functions::Context?
+    protected setter context : Box(Functions::Context)?
 
     def bound(context : Functions::Context) : SimpleSelector
       copy = dup
-      copy.context = context
+      copy.context = Box.new(context)
 
       copy
     end
 
     private def tested(node : Trees::Node) : Iterator(Tested)
-      context = @context || return ([] of Tested).each
+      context = @context.try(&.object) || return ([] of Tested).each
 
       items(node, context).each.map { |item| {item, holds?(item, node, context)}.as(Tested) }
     end

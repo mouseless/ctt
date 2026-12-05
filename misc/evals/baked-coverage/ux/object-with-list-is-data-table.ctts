@@ -7,12 +7,12 @@
 @require "../components";
 
 @source {
-  // waits for: rel(), :not()
+  // waits for: rel()
   // type !infra {
   //   list-property: first(select(> property.ui-data([visible])[property-type.enumerable]:not([property-type#string])));
   // }
 
-  // waits for: rel(), :not()
+  // waits for: rel()
   // property.list-of > ui-data !infra {
   //   visible: false;
   // }

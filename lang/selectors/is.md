@@ -32,7 +32,7 @@ node, and its ancestors lead down to it. As in CSS, a path never ends at a
 pseudo-node.
 
 On a target, it reads the source, as every
-[target selector](../selector.md#pseudo-extensions-target-only) does.
+[target selector](../selector.md#target-selectors) does.
 [`:target-is()`](target-is.md) matches the target node's own ancestors instead.
 
 ## Examples

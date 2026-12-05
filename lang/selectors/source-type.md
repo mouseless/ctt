@@ -45,5 +45,5 @@ button:source-type(method)    /* the same */
 **Related:**
 
 - [Selector](../selector.md)
-- [Target pseudo-extensions](../selector.md#pseudo-extensions-target-only)
+- [Target selectors](../selector.md#target-selectors)
 - [Target](../target.md)

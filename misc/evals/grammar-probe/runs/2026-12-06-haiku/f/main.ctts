@@ -1,0 +1,68 @@
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@export source tree "model.baked.json";
+
+@source schema {
+  verbs: string*;
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+    api-path: string?;
+    second-property: ref(property)?;
+  }
+}
+
+@source {
+  /* the Turkish file lacks Order */
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  /* codes: the texts' keys, in name order */
+  locale { codes: to-sorted(keys(attr(texts)), item()); }
+
+  /* title: the app title and the language */
+  locale { title: concat(var(--app-title), " (", attr(name), ")"); }
+
+  type#order-line { display-name: "Order Line"; }
+  type { label: attr(display-name, attr(name)); }
+
+  /* default sort: the property named Name, else the first, else none */
+  type {
+    default-sort: first(select(> property[name="Name"]), first(select(> property)));
+  }
+
+  /* tags: domain on every type, sales on Order last, domain off Reports */
+  type { tags: append("domain"); }
+  type#order { tags: append("sales"); }
+  type#reports { tags: remove("domain"); }
+
+  type { api-path: join(concat("api", lower(words(attr(name)))), "/"); }
+  type { second-property: nth(select(> property), 2); }
+
+  /* the verbs in method names, without the nouns */
+  :root {
+    verbs: without(distinct(words(select(method::name))), "Quantity", "Monthly", "Sales");
+  }
+}
+
+@require "./rules/*";

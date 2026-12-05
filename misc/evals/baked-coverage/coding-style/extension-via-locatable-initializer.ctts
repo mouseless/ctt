@@ -5,7 +5,7 @@
 @require "../layers";
 
 @source {
-  // waits for: rel(), :not(), :has(), ->
+  // waits for: rel()
   // /* the locatable among its initializer's parameter types */
   // type[is-class]:not([is-abstract]):has(> property.id-property) !infra +20 {
   //   locatable-extension: first(select(::initializer -> method > parameter::parameter-type -> type.locatable));

@@ -1,0 +1,56 @@
+/* names that get an entity, and methods whose parameters are reviewed */
+@config {
+  --entity-names: "Customer", "Order", "OrderLine";
+  --reviewed-methods: "Approve", "Cancel";
+}
+
+@source schema {
+  type {
+    entity: entity?;
+    wide: mark?;
+  }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  property {
+    key: mark?;
+    secondary: mark?;
+    ui-description: mark?;
+  }
+  method { dangerous: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+/* rank is configured, so this reads it in a tier after main */
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source !derived {
+  /* a ranked entity's Delete can't be undone */
+  type:has(> entity[rank]) > method[name="Delete"] { dangerous: auto; }
+}
+
+@source {
+  /* every listed entity is routed by its kebab-cased, plural name */
+  type:some(var(--entity-names), [name=item()]) {
+    entity: auto { route: plural(kebab(attr(name of attr(type)))); }
+  }
+
+  /* names starting with Order rank 1 */
+  type:some(var(--entity-names), [name=item()])[name^="Order"] {
+    entity: auto { rank: 1; }
+  }
+
+  /* the first property is the key, the rest are secondary */
+  type:some(var(--entity-names), [name=item()]) > property:first-child { key: auto; }
+  type:some(var(--entity-names), [name=item()]) > property:first-child ~ property { secondary: auto; }
+
+  /* descriptions and reviewed methods' parameters are shown in the UI */
+  property[name$="Description"] { ui-description: auto; }
+  method:some(var(--reviewed-methods), [name=item()]) > parameter { ui-description: auto; }
+
+  /* three or more properties makes a wide type */
+  type:has(> property:nth-child(3)) { wide: auto; }
+}

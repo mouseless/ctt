@@ -27,9 +27,8 @@ attr(label, attr(id))     /* its label, or its ID without one */
   Under `source-id: "name"` it's `attr(name)`. [`key()`](key.md) gives the ID
   either way.
 - `of <value>`: the node. Left out, it's the rule's node, or in a selector the
-  node being [tested](../selector.md#subtype-selectors). It takes one node, as
-  anywhere one value goes. [`select()`](select.md) ending on `::x` reads a
-  list's.
+  node being [tested](../selectors/id.md). It takes one node, as anywhere one
+  value goes. [`select()`](select.md) ending on `::x` reads a list's.
 - `<value>` after the comma: the fallback, given when the node has none.
 
 ## Return value

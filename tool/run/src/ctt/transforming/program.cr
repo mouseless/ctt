@@ -49,14 +49,23 @@ module Ctt::Transforming
       rules_hit = Rules::Hits.new
       source_index = source.index
       requests = Requests.new
-      source_errors = execute(source_declarations, source, source_index, history, requests, rules_hit)
-      target_errors, stopped = build_target(trees, source_index, history, requests, rules_hit, max_depth)
+      missing = Functions::MissingItems.new
+      source_errors = execute(
+        source_declarations,
+        source,
+        source_index,
+        history,
+        requests,
+        rules_hit,
+        missing: missing,
+      )
+      target_errors, stopped = build_target(trees, source_index, history, requests, rules_hit, max_depth, missing)
       checks = RunChecks.new(
         trees,
         requests,
         source_errors + target_errors,
         rules_hit.misses,
-        rules_hit.warnings,
+        rules_hit.warnings + missing.warnings,
         stopped,
       )
 
@@ -70,6 +79,7 @@ module Ctt::Transforming
       requests : Requests,
       rules_hit : Rules::Hits,
       max_depth : Int32,
+      missing : Functions::MissingItems,
     ) : {Array(Error), Bool}
       target = trees.target
       source_root = trees.source.root_node
@@ -86,6 +96,7 @@ module Ctt::Transforming
         source_root,
         source_index,
         max_depth,
+        missing,
       )
     end
 
@@ -99,6 +110,7 @@ module Ctt::Transforming
       read_root : Trees::Node?,
       read_index : NodeIndex,
       max_depth : Int32,
+      missing : Functions::MissingItems,
     ) : {Array(Error), Bool}
       state = RunState.new(
         tree,
@@ -110,6 +122,7 @@ module Ctt::Transforming
         config,
         read_root,
         read_index,
+        missing,
       )
       declarations.each_with_index do |declaration, rank|
         history.reach(declaration, rank)
@@ -234,6 +247,7 @@ module Ctt::Transforming
         state.history.reach(declaration, rank)
         state.tree.building_rank = rank
         declaration.run(node, state)
+        state.missing.settle(declaration, node)
         state.tree.building_rank = -1
       end
     end
@@ -259,6 +273,7 @@ module Ctt::Transforming
       rules_hit : Rules::Hits? = nil,
       read_root : Trees::Node? = nil,
       read_index : NodeIndex? = nil,
+      missing : Functions::MissingItems = Functions::MissingItems.new,
     ) : Array(Error)
       errors = [] of Error
       state = RunState.new(
@@ -271,6 +286,7 @@ module Ctt::Transforming
         config,
         read_root,
         read_index,
+        missing,
       )
       running = nil
       declarations.each_with_index do |declaration, rank|
@@ -286,7 +302,10 @@ module Ctt::Transforming
           rules_hit.fit(declaration, reached)
         end
 
-        hits.each { |node| declaration.run(node, state) }
+        hits.each do |node|
+          declaration.run(node, state)
+          state.missing.settle(declaration, node)
+        end
       end
 
       tree.nodes.each(&.write_referenced_ids)

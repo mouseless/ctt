@@ -20,6 +20,8 @@ module Ctt::Syntax
     end
 
     def scoped : Selector
+      return self unless compounds.any?(&.scoping?)
+
       Selector.new(compounds.map(&.at_top), text)
     end
 

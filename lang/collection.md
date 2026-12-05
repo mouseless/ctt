@@ -316,7 +316,7 @@ map. It's keyed by the ref ID of the node each item names. It holds each node
 once, even when a tree names one twice.
 
 `->` crosses each item. A selector on the list matches when one item passes, as
-on any list ([Selector](selector.md#subtype-selectors)):
+on any list ([`:attr()`](selectors/attr.md#extension-selector)):
 
 ```css
 class[interfaces#i-enumerable] { enumerable: auto; }   /* one of them is IEnumerable */

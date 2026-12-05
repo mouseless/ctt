@@ -31,15 +31,19 @@ move(#name, after(#id))
 - the position, as [`insert()`](insert.md) takes it: `first`, `last`,
   `after()` or `before()` another item, or a number counting from 1. The other
   item is named the same way. A number past the end puts it last. So does an
-  `after()` or `before()` that names an item the list lacks.
+  `after()` or `before()` that names an item the list lacks, and the run
+  [warns](../errors.md#missing-item).
 
 ## Return value
 
 None: it changes the list or hash its attribute holds. The others keep their
-order. A list or hash that lacks the item stays as it is.
+order. A list or hash that lacks the item stays as it is, and the run
+[warns](../errors.md#missing-item).
 
 ## Errors
 
+- [missing-item](../errors.md#missing-item), a warning, as the rule runs: an
+  item the list lacks, or one that `after()` or `before()` names.
 - [fill-outside-map](../errors.md#fill-outside-map), as the rule runs: in a
   target rule, on items map rules attached.
 - [call-failed](../errors.md#call-failed), as the rules are checked: an
@@ -62,6 +66,7 @@ the rule runs.
   locale { aliases: move("en", first); }           /* "en" first */
   locale { texts: move("Invoice", first); }        /* the Invoice entry first */
   class { properties: move(#name, after(#id)); }   /* Name right after Id */
+  locale#fr { aliases: move("en", first); }        /* missing-item: no en */
 }
 
 @map {

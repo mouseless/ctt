@@ -1,5 +1,9 @@
 # `:target-not()`
 
+> [!WARNING]
+>
+> Not built yet: `:target-not()`.
+
 `:target-not()` matches a target node whose own ancestors match none of its
 paths.
 
@@ -45,4 +49,4 @@ button:target-not(form-page *)   /* a button outside a form page */
 - [Selector](../selector.md)
 - [`:target-is()`](target-is.md)
 - [`:not()`](not.md)
-- [Target pseudo-extensions](../selector.md#pseudo-extensions-target-only)
+- [Target selectors](../selector.md#target-selectors)

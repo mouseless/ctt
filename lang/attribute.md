@@ -93,8 +93,8 @@ The `locale` node type, in a [schema file](schema.md#json-schema):
 
 The tree stores each attribute under its key. It leaves out one given `none`.
 
-A rule writes a key in kebab case. It's found as [names](selector.md) are: by
-the key in kebab case. So a block's `ui-data` is the key `uiData` as a file
+A rule writes a key in kebab case. It's found as [names](selectors/id.md) are:
+by the key in kebab case. So a block's `ui-data` is the key `uiData` as a file
 writes it, and the two merge.
 
 Two keys of one kebab case make the name

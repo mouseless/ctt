@@ -775,6 +775,34 @@ Correct the name, or define the entry it names:
 @layer { tier { derived { index: after(main); } } }
 ```
 
+## `missing-item`
+
+A warning, as the rule still runs: [`move()`](functions/move.md) names an item
+the list lacks, or `after()` or `before()` names one, in `move()` or
+[`insert()`](functions/insert.md). The list stays as it is, or the item goes
+last. It's checked on each node the rule hits.
+
+```css
+class { aliases: move("Sale", first); }
+class#order { aliases: move("Deal", after("Sale")); }
+class#order { title: join(insert(attr(aliases), before("Sale"), "New"), " "); }
+```
+
+```text
+main.ctts:1:23: warning: no item 'Sale' in 'aliases' on class 'Order', so nothing moves [missing-item]
+main.ctts:2:43: warning: no item 'Sale' in 'aliases' on class 'Order', so 'Deal' goes last [missing-item]
+main.ctts:3:56: warning: no item 'Sale' in the list on class 'Order', so 'New' goes last [missing-item]
+```
+
+Name an item the list holds, or only the nodes that hold it. A rule meant to
+miss on some nodes takes [`!allow-missing-item`](rule.md#allowed-codes):
+
+```css
+class[aliases~="Sale"] { aliases: move("Sale", first); }
+class#order !allow-missing-item { aliases: move("Deal", after("Sale")); }
+class#order !allow-missing-item { title: join(insert(attr(aliases), before("Sale"), "New"), " "); }
+```
+
 ## `missing-node-type`
 
 No target rule gives a node type to a `node` attribute
@@ -950,7 +978,7 @@ of its own:
 
 `->` after an attribute that holds nothing it can cross: a child node, a mark, a
 primitive, a list or a hash of any of them, or `json`. It crosses a ref, a
-relation or the parent ([Selector](selector.md#combinators)).
+relation or the parent ([Cross combinator](selectors/cross.md)).
 
 In a compound selector that names no type, it's a warning on each node type
 where `x` holds nothing to cross. A production build fails on it. The rule skips
@@ -1190,7 +1218,7 @@ Give the role another name:
 Subtype selectors after an attribute that holds a value, not a node. They may be
 in `.x(...)`, `[x ...]` or a position's `of S` in `::x(...)`. The value is a
 mark, a primitive, a list or a hash of either, or `json`
-([Selector](selector.md#subtype-selectors)).
+([`:attr()`](selectors/attr.md#selectors-on-the-node-it-holds)).
 
 In a compound selector that names no type, it's a warning on each node type
 where `x` holds a value. A production build fails on it. The rule skips those
@@ -1223,8 +1251,8 @@ property[ui-data[visible]] { note: "visible"; }
 
 A warning, as the selector matches always or never, when an operand reads the
 attribute it's compared with. A bare [`attr()`](functions/attr.md) there reads
-the node being tested ([Selector](selector.md#subtype-selectors)). So
-`[name=attr(name)]` compares a name with itself.
+the node being tested ([ID selector](selectors/id.md)). So `[name=attr(name)]`
+compares a name with itself.
 
 ```css
 class:has(> method[name=attr(name)]) { note: "x"; }
@@ -1390,7 +1418,7 @@ main.ctts:23:15: error: expected '::x' before '->', the attribute it crosses [sy
 main.ctts:24:18: error: ':is()' takes paths ending at the node [syntax-error]
 main.ctts:25:18: error: '!allow-no-hit' goes before the order [syntax-error]
 main.ctts:26:26: error: '!allow-no-hit' goes on at-rules and rules [syntax-error]
-main.ctts:27:9: error: only empty-block, extension-selector, no-hit, nothing-built, nothing-to-cross, reads-later, selector-on-value, self-comparing-operand and unknown-attribute can be allowed, not 'entity' [syntax-error]
+main.ctts:27:9: error: only empty-block, extension-selector, missing-item, no-hit, nothing-built, nothing-to-cross, reads-later, selector-on-value, self-comparing-operand and unknown-attribute can be allowed, not 'entity' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -1525,10 +1553,10 @@ A value of a type its attribute doesn't take:
 - a lone value or a list given to a hash, a schema block's
   [default](attribute.md#values) too
 - a tree whose root isn't an object, as `:root`
-- an attribute selector's matcher that can't match its attribute's type, or
-  its operand's ([Selector](selector.md#subtype-selectors)). `none` and `empty`
-  take `=` and `~=` alone. In a compound selector that names no type, it's a
-  warning on each node type where the matcher can't match
+- an attribute selector's matcher that can't match its attribute's type, or its
+  operand's ([`:attr()`](selectors/attr.md#matchers)). `none` and `empty` take
+  `=` and `~=` alone. In a compound selector that names no type, it's a warning
+  on each node type where the matcher can't match
 - a list given to `#(...)` or a computed operand, which take one value.
   [`:some()`](selectors/some.md) tests a list's items instead
 

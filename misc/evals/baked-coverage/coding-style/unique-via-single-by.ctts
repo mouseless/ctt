@@ -4,7 +4,7 @@
 @require "../layers";
 
 @source {
-  // waits for: rel(), :has(), #(...)
+  // waits for: rel()
   // type.entity[query-type:has(> method#(concat("SingleBy", current(attr(name)))))] property !infra +30 {
   //   unique: auto;
   // }

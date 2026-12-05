@@ -6,7 +6,7 @@
 @require "../layers";
 
 @source {
-  // waits for: rel(), :not(), #(...), scope()
+  // waits for: rel()
   // /* a locatable's query is its plural, in its namespace, unless that
   //    already queries something */
   // type.locatable !infra +30 {
@@ -19,7 +19,7 @@
     http-method: "GET";
   }
 
-  // waits for: rel(), the text and list functions
+  // waits for: rel()
   // /* RemoveFromRouteConvention: By drops from a query's By... routes */
   // type.query method[name$="By"] > api-action !infra {
   //   route-parts: without(without-words(attr(route-parts), "By"), "");

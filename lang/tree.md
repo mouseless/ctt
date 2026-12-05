@@ -170,8 +170,8 @@ unknown:
 ```
 
 A selector's `#cancel` finds a node by its own ID. A given ID matches as
-[names](selector.md) match. A generated one matches only by a prefix of at least
-6 lowercase hex digits. `[id="Cancel"]` matches an ID's text exactly:
+[names](selectors/id.md) match. A generated one matches only by a prefix of at
+least 6 lowercase hex digits. `[id="Cancel"]` matches an ID's text exactly:
 
 ```css
 method#cancel            /* Cancel, cancel */

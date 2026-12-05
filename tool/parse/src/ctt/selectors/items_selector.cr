@@ -2,7 +2,7 @@ require "./simple_selector"
 
 module Ctt::Selectors
   abstract struct ItemsSelector < SimpleSelector
-    getter list : Syntax::Value
+    @list : Box(Syntax::Value)
     getter simple_selectors : Array(SimpleSelector)
     protected setter simple_selectors : Array(SimpleSelector)
 
@@ -15,8 +15,13 @@ module Ctt::Selectors
       end,
     }
 
-    def initialize(name : String, position : Position, @list : Syntax::Value, @simple_selectors : Array(SimpleSelector))
+    def initialize(name : String, position : Position, list : Syntax::Value, @simple_selectors : Array(SimpleSelector))
       super(name, position)
+      @list = Box.new(list)
+    end
+
+    def list : Syntax::Value
+      @list.object
     end
 
     def computed? : Bool

@@ -1,0 +1,10 @@
+expected:
+- code: missing-item
+  line: 59
+  message: "no item 'z' in 'lacking' on parent 'Parent', so 'a' goes last"
+- code: missing-item
+  line: 60
+  message: "no item 'z' in 'missing' on parent 'Parent', so nothing moves"
+- code: missing-item
+  line: 71
+  message: "no item '#gone' in 'inners' on outer 'Parent', so nothing moves"

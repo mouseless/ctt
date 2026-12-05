@@ -12,39 +12,27 @@
 > cases are pending" and "Next: drop the comments, wrap the line, then tick the
 > gap." fail.
 
-Reusable as-is across any repo; a language's rules and the project's own live in
-their own files under `.agents/`.
+Reusable across any repo; a language's rules and the project's own live in their
+own files under `.agents/`.
 
 ## Docs and tracking
 
-Durable knowledge lives in four places, each holding a different kind of fact:
-
 - [AGENTS.md](../AGENTS.md) and `.agents/*.md`: how to work here.
-- The architecture doc: how it's built, the code as a whole. Shape and decisions
-  only, with a diagram wherever structure is easier seen than read; it restates
-  neither the behaviour spec nor the code: no method lists, no rules a
-  function's body already says. No project state either: nothing about what
-  isn't built yet or what's next. Rewrite sections in place.
-- [PLAN.md](../PLAN.md): the week's items, in order, the first in progress,
-  read on every cold start; work comes from here, one item at a time, each
-  planned when it starts. Its "Pick up here" names the next action exactly: the
-  step, the bulk, and whether its specs or its code come next. A done item is
-  dropped and the next one starts; the user brings the next week's items.
-- [ROADMAP.md](../ROADMAP.md): the backlog, every item not yet in PLAN, read
-  before picking or proposing the next item; propose an item when found. A part
-  of an item already built is taken out of its text.
+- The architecture doc: the code's shape and decisions, diagrams where structure
+  reads better seen. It restates neither the spec nor the code, and holds no
+  project state. Rewrite sections in place.
+- [PLAN.md](../PLAN.md): the week's items in order, the first in progress, each
+  planned when it starts. "Pick up here" names the next action exactly: the
+  step, and whether specs or code come next. A done item is dropped; the user
+  brings the next week's.
+- [ROADMAP.md](../ROADMAP.md): every item not in PLAN, read before picking or
+  proposing one. A preamble (status, strategy), then items in working order,
+  each group closed by its milestone, the first group current. A built part
+  leaves an item's text.
 
-Both hold actionable work only, never a changelog; refer to an item by its
-title, never a number. These are working files; never link them from a README or
-docs site. A task built is ticked (`[x]`) and the pick-up line moved in the same
-step, before reporting done, then the work stops for review; the ticked task
-stays while the user reviews. When the user says "ok" to it, a plain "ok" too,
-remove it at once; an unticked one looks unfinished.
-
-[ROADMAP.md](../ROADMAP.md) has a preamble (status, strategy), then items in
-working order, each group closed by the milestone it leads to; the first group
-is the current milestone, its items run top to bottom. The [PLAN.md](../PLAN.md)
-items keep the same form:
+PLAN and ROADMAP hold actionable work only, never a changelog, and no README or
+docs site links them. An item is referred to by title. Items take this form, an
+item for another repo naming it and written for its reader:
 
 ```markdown
 ## <repo>: <Title In Title Case>
@@ -58,204 +46,143 @@ milestone: <name>
 ---
 ```
 
-An item for another repo names that repo and is written for its reader (see
-"Writing for another repo or reader").
+A task is one thing to develop, such as a warning, never a step of its TDD
+loop; separate things are separate tasks, never bullets under one; its text is
+the thing alone. A built task is ticked (`[x]`) and the pick-up line moved
+before the stop for review. After any review stop, "ok" accepts it, removes a
+ticked task, and I stop so the user commits; "next", "cont" or "go" starts what
+follows. A section of more than 7 tasks carries their count in its heading,
+`### 01-tree Tasks (9)`.
 
-A section of more than 7 tasks in [PLAN.md](../PLAN.md) carries their count in
-its heading, `### 01-tree Tasks (9)`, ticked ones included, updated with every
-task added or removed; one of 7 or fewer carries none.
+A new task or item needs the user's yes; the pick-up line and an item's state
+don't. What needs remembering goes there, precise enough to act on, never into a
+reply or a list for the user to double-check.
 
-Write three dots, `...`, never the ellipsis character. Every `.md` file is
-hard-wrapped at 80 columns, filled greedily, but for fenced code, tables and
-headings; reflow a whole paragraph when editing it. Tables ignore the width but
-are column-aligned: every cell padded to its column's widest, the `---` row
-matching. Refer to another `.md` file with a markdown link, never as code.
+Every `.md` file is hard-wrapped at 80 columns, filled greedily, but for code,
+tables and headings; reflow a whole paragraph when editing it. Tables ignore the
+width but are column-aligned. Write `...`, never the ellipsis character. Refer
+to another `.md` file with a markdown link, never as code.
 
 ## Cold start
 
-Read in full every file [AGENTS.md](../AGENTS.md) lists for a cold start (not
-[ROADMAP.md](../ROADMAP.md)) and what the project's file names as its cold
-start; a doc it links elsewhere is a reference. Then, from the repo's root, run
-`git -c safe.directory='*' status --short` and
-`git -c safe.directory='*' log -3`, never plain `git` (see "Sandbox ownership").
-Answer with the next action in one line. Then wait for the go.
+Read in full every file [AGENTS.md](../AGENTS.md) lists, and what the project's
+file adds; a doc they link is a reference. Then, from the repo's root, read git
+(see "Git"), answer with the next action in one line, and wait for the go.
 
 ## Working habits
 
-- **Never manage the user.** Plain facts and answers only: no soothing,
-  reassuring, validating, reframing or praising the user's point, and no
-  promises about future behaviour.
-- **Ask before acting,** and never spawn an agent unasked.
-- **Weigh an instruction before acting on it.** Check it against what's decided
-  and what it depends on; if it undoes a decision, skips a dependency or clashes
-  with a rule, object first, in a line, and wait. Doing what's clear comes after
-  this check, never instead of it.
-- **TDD, one case at a time:** the smallest next case, minimal code to pass it,
-  the full suite, then a real refactor before moving on. Stop for the case's
-  author's review. Urgency never licenses a fix before a failing test proves
-  it's needed.
-- **Edge cases on the way are in scope:** TDD starts from the cases a task
-  names, and an edge case the same behaviour must get right (one long section a
-  cap would cut, a pattern matching only the first line) gets its own failing
-  case and fix, one at a time, without asking. Anything that broadens the scope
-  or changes a spec is flagged and waits for the user.
-- **A redesign spanning several cases gets a checkpoint before any code:**
-  rewrite spec, tests and docs, confirm red against the old code, mark every
-  touched case pending so the suite is green, and stop for review. Track the
-  milestone in [PLAN.md](../PLAN.md), not in spec comments.
-- **Specs, then code, never at once,** even when told to fix all: a bulk is two
-  steps, each stopped for review. Specs: cases and docs only, run against the
-  old code, every failing case left pending; one that already passes stays on.
-  Code, after the go ("cont" or "next" after the specs step is this go, never
-  the next bulk's): case by case per TDD, each taken off pending as it goes
-  green. A finding needing code waits for its specs' review.
-- **No failing specs at commit time:** unimplemented cases are pending, so the
-  suite is green after either step. A case left unimplemented because something
-  is undecided says what in [ROADMAP.md](../ROADMAP.md).
-- **"reviewed" alone means: grep the touched files for `TODO` first.** The user
-  reviews with inline `# TODO ...` notes; address each, delete it, and rerun the
-  suite.
-- **After a broad rewrite, rename or migration, audit for leftovers** before
-  reporting done: grep the tree for the old pattern and cross-check
-  [PLAN.md](../PLAN.md) and [ROADMAP.md](../ROADMAP.md).
-- **Try every change on the real binary** once the suite passes: build it and
-  run it where a user would, error paths and exit codes included.
-- **Prove new test machinery fails.** After changing how specs compare (a
-  matcher, a runner, a generated fixture), break a case on purpose, see it go
-  red, then restore it.
-- **Before proposing a task, a design or a gap, search the docs and
-  [ROADMAP.md](../ROADMAP.md) for an earlier decision** and build on it; never
-  re-propose what's settled.
-- **"What do you think" or "first give me..." means propose and stop;** act only
-  after the answer.
-- **Short replies, a hard rule:** no option tables, recaps, cost paragraphs or
-  numbered lists of open points unless asked. Do what is clear without comment.
-  A done note is one line or nothing, never a list of what changed; reply only
-  with what needs the user's decision.
-- **Plain English:** short sentences in everyday words, no stacked clauses or
-  set phrasing. Never chain or wedge phrases between commas ("X, and Y, the Z
-  when W"). Split them into sentences or bullets. This holds for all prose:
-  replies, pages and plans. Don't chop into stubs either: each sentence still
-  reads on from the last.
-- **Ask only a real choice,** one with an alternative the user may pick, and
-  only when truly blocked: no closing "should I...?" or "which one?". With no
-  alternative, do it without comment.
-- **One point per message,** in plain sentences: no bold labels, nested bullets
-  or headings. Asked what's open, the whole list is that one point (see "Gaps
-  and decisions"). A plain "ok" acknowledges; "next", "cont" or "go" is the
-  go-ahead. When work comes in bulks, stop after each for review.
-- **Design talk weighs, never pushes:** lay out what each option gives and
-  costs, evenly; explore an alternative the user floats on its own merits first;
-  give no verdict or lean unless asked, and never close with a question.
+- **Never manage the user:** plain facts only, no soothing, validating,
+  reframing, praise or promises.
+- **Weigh an instruction first:** if it undoes a decision, skips a dependency or
+  clashes with a rule, object in a line and wait.
+- **Ask before acting, and only a real choice,** one with an alternative, when
+  truly blocked; never close with "should I...?". With no alternative, do it
+  without comment. Never spawn an agent unasked. "What do you think" or "first
+  give me..." means propose and stop.
 - **Planning is not editing:** while a change is being worked out, touch no repo
-  file, [PLAN.md](../PLAN.md) and [ROADMAP.md](../ROADMAP.md) included. An
-  agreeable remark is not a decision, and "so?", "yes" or "ok" is not a go: when
-  a point settles, say in a line what the write would be and wait for "write
-  it", "go" or "do it"; never mark anything decided on your own.
-- **Keep the whole in view:** designing toward a use case, first fix one
-  end-to-end sample, its input and output, as the frame. Every local design
-  shows as a change to it, judged by whether it makes the sample run, and a gap
-  counts only if the sample hits it; never explore a piece on its own.
-- **Settle, don't reopen:** when the user proposes a fix for an open point, take
-  the reading that makes the sample work, apply it, and close the point in a
-  line; never answer a fix with a new problem. Count an issue once: a shortcut
-  is one issue, not one per place it covers.
-- **Review one at a time:** reviewing [PLAN.md](../PLAN.md),
-  [ROADMAP.md](../ROADMAP.md) or a list of calls, go in file order, one change
-  per message as a small diff or sample, and wait: "ok" applies it, "next" moves
-  on; never skip ahead or fold two into one. While reviewing a list of calls,
-  each one shows what was chosen, instead of what, and where; once settled it
-  leaves [PLAN.md](../PLAN.md). An instruction ("separate them") is done without
-  comment, never re-answered as a question.
-- **Show, don't tell:** settle a finding or a design point with a small code
-  sample, the input and what it gives, and a line or two of prose at most.
-- **Split, don't cut:** split a paragraph grown too long; shorten it only when
-  every fact it states stays.
-- **Explain before naming:** before offering names for something, say plainly
-  what it stands for, with a sample from the repo, then a few options, weighed
-  evenly. No word with two meanings in the language or the docs.
-- **Move, then rewrite:** a file both moved and rewritten goes in two steps, the
-  pure move first (git pairs it as a rename), then stop for the user to stage
-  it, then the rewrite. Say "renamed only; stage it and I'll rewrite".
-- **Notes, not reports:** what needs remembering goes into [PLAN.md](../PLAN.md)
-  or [ROADMAP.md](../ROADMAP.md), precise enough to act on, not into the reply;
-  never hand the user a list to double-check. A new task or item in either,
-  findings and probe gaps included, needs the user's yes first; updating the
-  pick-up line or an item's state doesn't.
-- **Read git before the next step,** with the cold start's two commands:
-  unstaged is still under the user's review, staged is reviewed, a clean tree is
-  committed. Don't start new edits while the user is mid-review, and never
-  mention it.
-- **Writing for another repo or reader** (a backlog item, a note): only what
-  that reader needs, as simply as possible, none of this repo's internals.
+  file, PLAN and ROADMAP included. "so?", "yes" or "ok" is no go: when a point
+  settles, say in a line what the write would be and wait for "write it", "go"
+  or "do it".
+- **Before proposing, search the docs and ROADMAP** for an earlier decision and
+  build on it.
+- **Design talk weighs, never pushes:** what each option gives and costs,
+  evenly; a floated alternative explored on its merits; no verdict unless asked.
+- **Keep the whole in view:** fix one end-to-end sample first, its input and
+  output; every local design is a change to it, and a gap counts only if the
+  sample hits it.
+- **Settle, don't reopen:** take the user's fix in the reading that makes the
+  sample work and close the point; never answer a fix with a new problem. A
+  shortcut is one issue, not one per place.
+- **Short and plain:** do what's clear without comment; reply only with what
+  needs a decision, a done note one line or nothing. No tables, recaps or lists
+  of open points unless asked. One point per message, no bold labels, nested
+  bullets or headings. Short everyday sentences, never phrases chained between
+  commas ("X, and Y, the Z when W"), nor chopped into stubs; in pages and plans
+  too.
+- **Show, don't tell:** settle a point with a small sample, its input and
+  output, and a line or two of prose.
+- **Split, don't cut:** shorten a paragraph only when every fact stays.
+- **Explain before naming:** say what it stands for, with a repo sample, then a
+  few options weighed evenly. No word with two meanings.
+- **Review one at a time:** reviewing PLAN, ROADMAP or a list of calls, go in
+  file order, one change per message as a small diff, and wait: "ok" applies,
+  "next" moves on. Each call shows what was chosen, instead of what, and where.
+  An instruction ("separate them") is done, never re-asked.
+- **Move, then rewrite:** a file both moved and rewritten goes in two steps: the
+  pure move, a stop for the user to stage it ("renamed only; stage it and I'll
+  rewrite"), then the rewrite.
+- **Writing for another repo or reader:** only what that reader needs, none of
+  this repo's internals.
 - **A platform never changes the spec:** a failure on one OS means the code or a
-  test assumes another OS (a path separator, a permission, a line ending); fix
-  that assumption. A spec built for one OS isn't a gap.
-- **Sandbox ownership:** the repo belongs to the user, so plain `git` fails with
-  "dubious ownership"; always use `git -c safe.directory='*' <command>`, never a
-  persisted `git config` write. Change files in place: rewrite the open file
-  (Python's `open(path, "w")`), never through a tool that writes a new file over
-  it, as `sed -i` and an editor tool's write may. A file you create, or one that
-  lost its group, goes to `claudedev`, group-writable (`chgrp claudedev`,
-  `chmod g+w`).
+  test assumes another (a path separator, a permission, a line ending).
+
+## TDD
+
+- **One case at a time:** the smallest next case, minimal code, the full suite,
+  then a real refactor. Urgency never licenses a fix before a failing test.
+- **Edge cases the same behaviour must get right are in scope:** each gets its
+  failing case and fix, without asking. What broadens the scope or changes a
+  spec waits for the user.
+- **Specs, then code, never at once,** even when told to fix all, each stopped
+  for review. Specs: cases and docs only, run against the old code, every
+  failing case pending, one that passes left on. Code: case by case, each taken
+  off pending as it goes green. A redesign spanning cases gets the same
+  checkpoint, red confirmed before it, its milestone tracked in PLAN, never in
+  spec comments.
+- **No failing specs at commit time:** a case left unimplemented because
+  something is undecided says what in ROADMAP.
+- **"reviewed" alone:** grep the touched files for the user's `# TODO ...`
+  notes, address and delete each, rerun the suite.
+- **After a broad rewrite, rename or migration,** grep for the old pattern and
+  cross-check PLAN and ROADMAP before reporting done.
+- **Try every change on the real binary,** error paths and exit codes included.
+- **Prove new test machinery fails:** break a case on purpose, see it red,
+  restore it.
 
 ## Gaps and decisions
 
-A design item's tasks are gaps, taken top to bottom, one at a time.
+A design item's tasks are gaps, taken top to bottom.
 
-- A gap is a kind, not an instance: before speccing one, lay out every shape it
-  takes (each filter, each depth, a list) and spec them together. Report every
-  gap found that passes the judgement below, however often. A gap is something
-  the spec or plan leaves undecided; a choice the conventions settle is not one.
-- Judge a gap before raising it: a real case (a fixture, a real sheet or
-  command) or the spec's own text hits it, it does harm when hit (a wrong
-  answer, a silent pass, a crash), and fixing it makes sense. Drop the rest
-  silently, a speculative or rare cosmetic edge included; rank what's raised by
-  harm, never a trivial slip beside a structural problem.
-- A gap closes with a decision: it leaves the gap list, and its decisions become
-  tasks under Built now (changing what's built: spec and code) or Spec now,
-  built later (spec only, the code coming with the ROADMAP item named). Split
-  them by spec work, not by decision: one gap gives a few tasks, never many.
-- A later decision may change or cancel those tasks, so none is applied until
-  every gap is closed, unless the user says so.
-- The lists must shrink: a gap that spawns many gaps isn't solved.
-- A gap of the current task stays in it; one about something else goes under
-  Gaps along the way, taken after the tasks, the same way.
-- A Spec now task: write the spec, then its line in the ROADMAP item named,
-  stopping after either for review; a commit is the review. A ROADMAP line
-  points at the pages, never restating them, only adding what no page says
-  (cases, settle-then questions, build notes). Tick the task (`[x]`) once
-  it's finished, and take it out of PLAN only once both are reviewed: no step
-  ever builds on unreviewed code or prose.
-- Before the user decides, check the decision for gaps and name any at once.
-- Record a decision as the user gave it, marking what the user didn't say as a
-  proposal. A point the user holds stays out of the talk until brought back.
+- A gap is something the spec or plan leaves undecided, never a choice the
+  conventions settle. It's a kind: lay out every shape it takes and spec them
+  together.
+- Raise a gap only when a real case or the spec's text hits it, it does harm (a
+  wrong answer, a silent pass, a crash), and a fix makes sense; drop the rest
+  silently. Rank by harm. Name a gap at once, never leave it as a remark.
+- Asked what's open, list every gap noticed so far, a line each; the question
+  isn't a call to look for new ones. "none" is a full answer.
+- A gap closes with a decision, which becomes tasks under Built now (spec and
+  code) or Spec now, built later (spec, the code with the ROADMAP item named):
+  a few per gap, split by spec work. None is applied until every gap closes,
+  unless the user says so. A gap spawning many gaps isn't solved.
+- A gap of the current task stays in it; another goes under Gaps along the way.
+- A Spec now task: the spec, then its line in the ROADMAP item, each stopped for
+  review. The line points at the pages, adding only what no page says.
+- Before the user decides, check the decision for gaps. Record it as given,
+  marking what the user didn't say as a proposal. A point the user holds stays
+  out of the talk until brought back.
 
-Every gap noticed goes into [PLAN.md](../PLAN.md) the moment it's noticed, or
-is named to the user at once; never left as a remark in chat. Asked what's
-open, list every gap noticed so far, recorded or not, a line each, in one reply;
-the question isn't a call to look for new ones. Drop what the docs or a decision
-already settle: "none" is a full answer.
-
-## Parking (ending a session)
+## Parking
 
 1. Run the suite and the formatter's check; never park on red.
-2. Update [PLAN.md](../PLAN.md): what's left of its item and where to pick up.
-   Propose findings for [ROADMAP.md](../ROADMAP.md); an accepted tradeoff or
-   known limitation with no follow-up goes in the behaviour or architecture doc
-   as a plain fact instead.
-3. Update the architecture doc with any structural change: current shape only.
-4. Record durable conventions and decisions in the project's file, or in the
-   language's or this one if not project-specific. These files,
-   [PLAN.md](../PLAN.md) and [ROADMAP.md](../ROADMAP.md) are all a cold start
-   gets; nothing load-bearing lives only in chat.
+2. Update PLAN: what's left and where to pick up. Propose findings for ROADMAP;
+   an accepted limitation with no follow-up goes into the behaviour or
+   architecture doc as a fact.
+3. Update the architecture doc with any structural change.
+4. Record durable conventions in the project's file, or the language's or this
+   one: nothing load-bearing lives only in chat.
 5. End with the next action in a line.
 
 ## Git
 
-Read-only `git` and `gh` commands are fine. Never run a `git` command that
-writes: the user handles all of git, so don't prepare commands or remind them of
-pending work. A `gh` command that writes is public the moment it runs: draft it
-and let the user apply it unless they've said otherwise. `gh` is
-unauthenticated: use the public REST API via `curl` for read-only lookups, and
-for a private repo ask the user to paste what's needed.
+The user handles all of git: run read-only `git` only, as
+`git -c safe.directory='*' <command>` (plain `git` fails on ownership), never a
+writing one, and never prepare commands or remind of pending work. Read
+`status --short` and `log -3` before the next step: unstaged is under review,
+staged is reviewed, clean is committed; don't start edits mid-review, and never
+mention it. A `gh` command that writes is drafted for the user; `gh` is
+unauthenticated, so use the REST API via `curl` for read-only lookups.
+
+Change files in place (Python's `open(path, "w")`), never through a tool that
+writes a new file over one, as `sed -i` may. A file you create, or one that lost
+its group, goes to `claudedev`, group-writable (`chgrp claudedev`, `chmod g+w`).

@@ -13,43 +13,34 @@ sheets and a JSON source tree in, JSON out; it never loads C#.
 
 Docs, each owning one kind of fact, in precedence order:
 
-- the pages in [lang/](../lang/README.md): behaviour, over this file, one file
-  per concept.
-- [lang/cttl.ebnf.md](../lang/cttl.ebnf.md): syntax, in W3C EBNF, one mermaid
-  `railroad-ebnf-beta` block drawing every rule, a comment heading each section,
-  the tokens last, a character class as a quoted name (`"a-z"`). Mermaid ends
-  every rule with ` ;` and writes an optional part `[ ... ]`, never a postfix
-  `?`: it pairs two `?` in a rule into an ISO special sequence, swallowing
-  what's between. Syntax changes edit it first.
+- the pages in [lang/](../lang/README.md): behaviour, over this file, a file per
+  concept.
+- [lang/cttl.ebnf.md](../lang/cttl.ebnf.md): syntax, edited first, in W3C EBNF:
+  one mermaid `railroad-ebnf-beta` block, a comment heading each section, tokens
+  last, a character class as a quoted name (`"a-z"`). An optional part is
+  `[ ... ]`, never a postfix `?`, which mermaid pairs into an ISO special
+  sequence.
 - The ASCII railroads in `lang/`, drawn from the grammar, one per keyword, in
-  its concept's file, before the samples it explains; otherwise the grammar and
-  the pages never restate each other. Both change in one edit, each nonterminal
-  named alike and drawn with the same structure: a railroad of its own is a rule
-  of its own. A railroad naming what the grammar lacks means the grammar is
-  behind; after a change, compare their names.
-- A railroad starts at its first token, or `──` when it opens on a branch, and
-  ends with `──▶`. Its first line names it, `<nonterminal> =`; it refers to
-  others in angle brackets, as CSS's value definition syntax does; keywords stay
-  bare, and what the writer fills in is uppercase, as in the grammar (`NAME`,
-  `TYPE`, `STRING`), spelled out in [sheet.md](../lang/sheet.md)'s Names; its
-  corners are round (`╭ ╮ ╰ ╯`). Only a loop has arrows: `▲` on its left
-  vertical, where it climbs back, and `▼` on its right, where it leaves, each
-  right under the main line. A nonterminal defined elsewhere is linked in a
-  table right below the railroad, `| Nonterminal | Defined in |`, never in
-  prose; in [function.md](../lang/function.md), only `<call>`'s and `select()`'s
-  have one.
-- [docs/utils.md](../docs/utils.md): the utilities, a section each: what
-  each is and does, its details being its unit specs.
-- [docs/tool.md](../docs/tool.md): the command line and its output.
-- [docs/inspect.md](../docs/inspect.md): `inspect`'s answers, as text.
+  its concept's page before the samples it explains. A railroad of its own is a
+  rule of its own, named alike and drawn alike, and both change in one edit;
+  after a change, compare their names. Otherwise the grammar and the pages never
+  restate each other.
+- A railroad starts at its first token, or `──` on a branch, and ends `──▶`. Its
+  first line is `<nonterminal> =`; others go in angle brackets, keywords bare,
+  what the writer fills in uppercase (`NAME`, `TYPE`, `STRING`, spelled out in
+  [sheet.md](../lang/sheet.md)'s Names); corners round (`╭ ╮ ╰ ╯`). Only a loop
+  has arrows, `▲` where it climbs back and `▼` where it leaves, right under the
+  main line. A nonterminal defined elsewhere is linked in a
+  `| Nonterminal | Defined in |` table right below, never in prose; in
+  [function.md](../lang/function.md), only `<call>`'s and `select()`'s have one.
+- [docs/utils.md](../docs/utils.md): a section per utility, what it does; its
+  details are its unit specs.
+- [docs/tool.md](../docs/tool.md): the command line and its output;
+  [docs/inspect.md](../docs/inspect.md): `inspect`'s answers as text.
 - [lang/agents/](../lang/agents/) and [docs/agents/](../docs/agents/): the agent
-  version of a doc that has one, beside it
-  ([language.md](../lang/agents/language.md), [tool.md](../docs/agents/tool.md),
-  [inspect.md](../docs/agents/inspect.md),
-  [examples.md](../lang/agents/examples.md)), and
-  [unbuilt.md](../lang/agents/unbuilt.md), an agent-only topic.
-- [docs/architecture.md](../docs/architecture.md): how it's built.
-- [docs/speed.md](../docs/speed.md): the target build's speed work, not built
+  docs, below.
+- [docs/architecture.md](../docs/architecture.md): how it's built;
+  [docs/speed.md](../docs/speed.md): the target build's speed work, not built
   yet.
 
 Settle a spec ambiguity in its owning doc with the code change; don't patch
@@ -67,12 +58,11 @@ build for what the tool does ("the run warns", never "cttt warns"); commands,
 `.ctts` files and titles keep it. Docs prose writes "ID" and "ref ID" (a node's
 IDs joined with `.`), never "id" or "full id"; code keeps `id`.
 
-Naming a language construct: CSS's word if CSS has one, else JavaScript's,
-kebab-cased; the language invents only what neither has (the user's rule, in
-[lang/README.md](../lang/README.md)). Check it before proposing a function,
-selector or keyword. Where CSS's word is named after something a tree lacks, the
-tree's counterpart replaces that part (element to node, class to extension:
-`pseudo-node`, `pseudo-extension`, `subtype selector`), each listed in
+Naming a construct: CSS's word, else JavaScript's, kebab-cased; the language
+invents only what neither has ([lang/README.md](../lang/README.md)). Check
+before proposing a function, selector or keyword. Where CSS's word names
+something a tree lacks, the tree's counterpart replaces that part
+(`pseudo-node`, `pseudo-extension`, `subtype selector`), each in
 [selector.md](../lang/selector.md)'s table of departures. Where a word alone is
 ambiguous, say "node type" or "data type", in messages too.
 
@@ -83,14 +73,10 @@ topics (`tool/cli/src/ctt/help.cr`) keep that order, a topic per page. Prose
 calls them docs or pages, never concepts. A new concept gets its page, its
 bullet and its topic.
 
-Each page stands alone. It opens with what of it isn't built yet, which building
-a construct takes off, and no other doc lists it, [README.md](../lang/README.md)
-and [errors.md](../lang/errors.md) included; anything unbuilt says "not
-supported yet". It holds its
-concept's details only, naming another and linking there, and ends with a `---`
-line, `**Related:**` and links to the pages it touches. The parser grows with
-the pages, case by case per [lang/cttl.ebnf.md](../lang/cttl.ebnf.md), never
-ahead of a construct.
+Each page stands alone. It opens with what of it isn't built yet, which no other
+doc lists, and anything unbuilt says "not supported yet". It holds its concept's
+details only, linking others, and ends with `---`, `**Related:**` and its links.
+The parser grows with the pages, case by case, never ahead of a construct.
 
 Pages prefer paragraphs, one context each, to bullets, and samples and visuals
 to prose, never dropping a rule: an example for every rule. A paragraph of 5
@@ -117,40 +103,38 @@ relations in [cross-link.md](../lang/cross-link.md), a section per type with its
 railroad and its schema sample, its JSON Schema in a collapsed `<details>` block
 right below that sample, then what rules give it and an `### Example`.
 
-Rules span five pages: [rule.md](../lang/rule.md) (the at-rules, blocks,
-nesting), [selector.md](../lang/selector.md),
-[declaration.md](../lang/declaration.md) (values, phases, building child nodes),
-[function.md](../lang/function.md) (calls, and a table of contents of
-`lang/functions/`, a page per function headed in backticks, e.g.
-`functions/select.md`'s `` # `select()` ``, grouped in tables under `## Tree
+Rules span five pages: [rule.md](../lang/rule.md) (at-rules, blocks, nesting),
+[selector.md](../lang/selector.md), [declaration.md](../lang/declaration.md)
+(values, phases, building child nodes), [function.md](../lang/function.md) and
+[target.md](../lang/target.md) (map and target rules);
+[layer.md](../lang/layer.md) orders them,
+[transformation.md](../lang/transformation.md) holds the two passes and how the
+target builds. function.md is the table of contents of `lang/functions/`, a page
+per function headed in backticks (`` # `select()` ``), in tables under `## Tree
 functions`, `## Text functions` and `## List functions`, the last two stating
-their rule; `var()` and `add()` holding custom properties) and
-[target.md](../lang/target.md) (map and target rules).
-[layer.md](../lang/layer.md) orders them, and
-[transformation.md](../lang/transformation.md) holds the run's two passes, the
-target's depth-first build and how each kind of child node is built.
+their rule.
 
 `lang/selectors/` holds a page per pseudo-extension, e.g. `selectors/has.md`'s
-`` # `:has()` ``, listed in tables under selector.md's `## Pseudo-extensions`
-and `## Pseudo-extensions (Target Only)`. It reads as a function's page does,
-with no Return value. `&` and nesting stay in selector.md's `## Nesting`.
+`` # `:has()` ``, a page per combinator, e.g. `child.md`'s `# Child combinator`,
+and `id.md`, the ID selector's. A shorthand's rules live on its long form's
+page: `[...]` and `.x` on `attr.md`, matchers included, `..x` on `rel.md`, `:x`
+on `source-type.md`. Each section of selector.md opens with the table of its
+pages; the pseudo-extensions' one marks the target-only ones. A page reads as a
+function's page does, with no Return value. Nesting, pseudo-nodes and the
+target rules, `## Target selectors`, stay in selector.md.
 
 A function or pseudo-extension that CSS has too, but that behaves differently
 here, ends its Description with a `> [!NOTE]` that says how CSS differs. One
 that CSS lacks needs none. A JavaScript-inspired function does the same where it
 drifts from JavaScript.
 
-A function's page reads as MDN's reference pages do. A line under its heading
-says what it gives, then `##` headings, in this order: Syntax, its railroad, the
-table of nonterminals defined elsewhere if any, and a line per form of the call;
-Parameters, a bullet per argument, what it takes; Return value, what it gives in
-words, never linking [docs/utils.md](../docs/utils.md), which help doesn't
-carry; Errors, a bullet per error, linking its section, when it comes and what
-causes it; Description, where it goes, which rule kinds and selectors take it
-and which don't, and any other rule; Examples, calls or a sheet using it. A rule
-a group of functions shares stays in the group's opening in function.md, and
-each page links there. A page ends with `---`, `**Related:**`, Function and its
-other links.
+A function's page reads as MDN's do: a line saying what it gives, then `##`
+Syntax (railroad, its table, a line per form), Parameters (a bullet each),
+Return value (in words, never linking [docs/utils.md](../docs/utils.md), which
+help doesn't carry), Errors (a bullet each, linked, when and why), Description
+(where it goes, which rule kinds and selectors take it) and Examples; then
+`---`, `**Related:**`, Function and other links. A rule a group shares stays in
+the group's opening in function.md, each page linking there.
 
 [errors.md](../lang/errors.md) holds a section per error or warning, headed by
 its code in backticks and sorted by it, e.g. `` ## `unknown-name` ``. A doc
@@ -171,19 +155,18 @@ a noun: `type 'Order' is missing 'path'`. The root is shown by its node type,
 `cttl`, as browsers' tools show `html`; `:root` stays its selector only: `cttl
 is missing 'title'`.
 
-A doc gets an agent version, in an `agents/` folder, where agents need other
-content: YAML instead of text, essentials instead of prose, no visuals, sheets
-fenced as ```` ```cttl ````. The human doc carries nothing only agents use, and
-the two change together. [lang/agents/language.md](../lang/agents/language.md)
-is the spec's short form, built constructs only, with its own syntax summary in
-place of the EBNF; [lang/agents/unbuilt.md](../lang/agents/unbuilt.md) the rest,
-in short, its samples fenced ```` ```cttl unbuilt ````: building a construct
-moves it from there to [language.md](../lang/agents/language.md), its sample
-into a ```` ```cttl ```` block. `tool/cli/spec/agent_docs_spec.cr` runs each
-agent doc's ```` ```cttl ```` blocks, joined into one sheet, on the examples'
-schema and a small tree, failing on any error or warning. Split another doc only
-with the user's go. Under an agent, `cttt help` refuses a topic with no agent
-version.
+A doc gets an agent version, in an `agents/` folder beside it, where agents
+need other content: YAML instead of text, essentials, no visuals, sheets
+fenced ```` ```cttl ````. The human doc carries nothing only agents use, and
+both change together. [lang/agents/language.md](../lang/agents/language.md) is
+the spec's short form, built constructs only, its own syntax summary in place of
+the EBNF;
+[unbuilt.md](../lang/agents/unbuilt.md) holds the rest, samples fenced
+```` ```cttl unbuilt ````, and building a construct moves it to language.md.
+`tool/cli/spec/agent_docs_spec.cr` runs each agent doc's ```` ```cttl ````
+blocks as one sheet on the examples' schema, failing on any diagnostic. Split
+another doc only with the user's go. Under an agent, `cttt help` refuses a topic
+with no agent version.
 
 **Cold start** adds [docs/architecture.md](../docs/architecture.md), read after
 [PLAN.md](../PLAN.md). The repo is `github.com/cihandeniz/ctt`, private.
@@ -195,29 +178,22 @@ The repo is laid out by product: `lang/` the language (its pages,
 the shard, `docs/` the tool's docs, `misc/` what is neither (`editors/`,
 `evals/`, `install/`).
 
-Crystal 1.22, no dependencies. `tool/` ties its shards together, as a solution
-does its projects, and holds no code of its own: `shard.yml` with the version
-and the `cttt` target, and `cttt.cr` starting the binary. Its code is a local
-shard per stage, `parse/`, `prepare/`, `run/` and `write/`, and `cli/`, the
-command line, on top (`ctt_parse` to `ctt_cli`), each naming the one below it by
-`path:` in its `shard.yml`, with `src/ctt_<name>.cr`, its library, `src/ctt/`,
-its types, and `spec/`, the specs of its own code; `cli/` has `bench/`, the
-benchmark, too. `tool/` names `cli/`, and its `shard.override.yml` gives the
-other four's paths from where it stands, as Shards reads a nested shard's `../`
-from the top folder.
+Crystal 1.22, no dependencies. `tool/` ties the shards together and holds no
+code: `shard.yml` (the version, the `cttt` target), `cttt.cr` and
+`shard.override.yml`, giving the other shards' paths, as Shards reads a nested
+`../` from the top. A local shard per stage, `parse/`, `prepare/`, `run/`,
+`write/`, and `cli/` on top (`ctt_parse` to `ctt_cli`), each naming the one
+below by `path:`, with `src/ctt_<name>.cr`, `src/ctt/` and `spec/`; `cli/` has
+`bench/` too.
 
-Beside the five stacked shards sit the utilities, a shard each in `utils/`:
-`utils/wording/` (`ctt_wording`, `Ctt::Wording`, read as `text.wording.kebab`,
-as `String#naming` is). A utility keeps a stage's layout but knows nothing of
-the language. The stage that needs one names it by `path:`, and
-`shard.override.yml` gives its path too. A utility has a `bench/`
-too, as its functions run once per value; `utils/wording/` memoizes each by its
-text. A work item that adds or changes a utility's function runs the utilities'
-benches, `make bench-utils`, before and after, timing that function and every
-one calling it. A function it adds gets its own lines in its bench. The times
-stay where they were, or as near as the change allows, and the item says why
-any one grew, its run recorded in [speed.md](../docs/speed.md). Other items
-leave them: `make bench` doesn't run them.
+Utilities sit beside them, a shard each in `utils/`: `utils/wording/`
+(`ctt_wording`, `Ctt::Wording`, read as `text.wording.kebab`, memoized by text).
+A utility keeps a stage's layout but knows nothing of the language; a stage
+names it by `path:`. Its `bench/` runs under `make bench-utils`, never
+`make bench`: an item adding or changing a utility's function runs it before and
+after, timing that function and its callers, a new function getting its own
+lines; any time that grew is explained, the run recorded in
+[speed.md](../docs/speed.md).
 
 `plural` and `singular` are ported from Humanizer 3.0.10, as the shard's
 `NOTICE` says, and matched it on every word of `/usr/share/dict/words` when

@@ -244,19 +244,19 @@ expected results for both.
 ## Benchmarks
 
 `make bench` times each stage on generated projects, with a release build.
-The latest run, on 2026-12-05, used Linux on Apple silicon with 4 cores and
-15 GB:
+The latest run, on 2026-12-06, used an i9-11900H with 8 cores, 16 threads and
+32 GB:
 
 | Bench                                         | Time (avg.) |
 | --------------------------------------------- | ----------: |
-| Parsing, per rule                             |      3.2 µs |
-| 10,000 rules on 11,000 nodes                  |       19 ms |
-| `inspect source 'method'` there               |        9 ms |
-| Its three `--misses` questions                |       41 ms |
-| Loading 20,000 items                          |       11 ms |
-| Compiling 10,000 rules                        |      119 ms |
-| A target of 10,000 pages, a button per method |      129 ms |
-| List functions on 20,000 items                |      2.8 ms |
+| Parsing, per rule                             |      3.9 µs |
+| 10,000 rules on 11,000 nodes                  |       18 ms |
+| `inspect source 'method'` there               |       10 ms |
+| Its three `--misses` questions                |       49 ms |
+| Loading 20,000 items                          |       19 ms |
+| Compiling 10,000 rules                        |      183 ms |
+| A target of 10,000 pages, a button per method |      212 ms |
+| List functions on 20,000 items                |      6.4 ms |
 
 [speed.md](docs/speed.md) keeps every run and says what each bench does.
 
@@ -267,7 +267,7 @@ block in a sheet:
 
 |   Nodes |   Size | JSON file | Sheet block |
 | ------: | -----: | --------: | ----------: |
-|  10,000 | 488 KB |    5.3 ms |      9.3 ms |
+|  10,000 | 488 KB |    8.4 ms |       13 ms |
 
 The language optimizes runs, not JSON parsing, which a JSON import already does
 well. Your sheets may still hold trees of up to 10,000 nodes in place, at a

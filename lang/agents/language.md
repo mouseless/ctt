@@ -1,8 +1,9 @@
 # Language
 
-What's built, in short; `cttt help selector` has selectors, `cttt help
-function` functions, `cttt help target` map and target rules, `cttt help
-unbuilt` what isn't built. The full spec wins on any conflict.
+What's built, in short; selectors, functions, and map and target rules are in
+`cttt help selector <name>`, `cttt help function <name>` and
+`cttt help target <name>`, one section each. The full spec wins on any
+conflict.
 
 ## A sheet
 
@@ -41,7 +42,8 @@ unbuilt` what isn't built. The full spec wins on any conflict.
 ```
 
 - `main.ctts` is the entry; at-rules go in any order and sheet, all read before
-  a rule runs. `@require "./x";` reads `x.ctts`, `*` a folder's sheets.
+  a rule runs. `@require "./x";` reads `x.ctts`, `*` a folder's sheets. A path
+  is relative to the sheet writing it: `c/main.ctts` imports `../source.json`.
 - `@source schema { ... }` adds to the schema, `@source tree { ... }` is JSON in
   place; `@target` does the same for the target. A tree import's block places
   each file: `@import source tree "./l.*.json" { locales: match(1) { texts:
@@ -68,17 +70,17 @@ unbuilt` what isn't built. The full spec wins on any conflict.
 
 ## Schema and tree
 
-| Type                    | Holds           | A rule gives it                                    |
-| ----------------------- | --------------- | -------------------------------------------------- |
-| `string`, `number`, ... | a value         | a literal, `auto`, `none`, `empty`                 |
-| `mark`                  | a mark, `.x`    | `auto`, `true`, `false`                            |
-| a node type             | a child node    | `auto`, `{ ... }`, `auto { ... }`, `empty`, `none` |
-| `ref(type)`             | a ref to a node | `first(select(...))`, `none`                       |
-| `x*`                    | a list          | items, `append()`, `remove()`                      |
-| `x#`                    | a hash, keyed   | entries, `"key" "value"`                           |
+- `string`, `number`, ...: a value; a rule gives a literal, `auto`, `none`,
+  `empty`.
+- `mark`: a mark, `.x`; `auto`, `true`, `false`.
+- a node type: a child node; `auto`, `{ ... }`, `auto { ... }`, `empty`, `none`.
+- `ref(type)`: a ref to a node; `first(select(...))`, `none`.
+- `x*`: a list; items, `append()`, `remove()`.
+- `x#`: a hash, keyed; entries, `"key" "value"`.
 
 - A required attribute needs a value by the run's end, else `required-missing`;
-  `auto` gives the default, a child node's built with its defaults.
+  `auto` gives the default, a child node's built with its defaults. One with no
+  default stays missing, for a later rule to give.
 - A schema's top level, or a schema file's root properties, are the root's
   attributes; a tree with no schema is `missing-schema`.
 - A node's ID is `id`, or what `@config { source-id: "name"; }` names,
@@ -94,24 +96,26 @@ unbuilt` what isn't built. The full spec wins on any conflict.
 
 ## Declarations
 
-| Declaration                            | Effect                                     |
-| -------------------------------------- | ------------------------------------------ |
-| `entity: auto;`                        | a mark, or a value's default               |
-| `ui-route: { path: "o"; }`             | builds or renews the child node            |
-| `ui-data: auto { prop: "o"; }`         | builds it with its defaults, or edits it   |
-| `tags: "new" { ... };`                 | adds or renews the item keyed `new`        |
-| `aliases: "a", "b";`                   | replaces a list                            |
-| `aliases: append("a");`, `remove("a")` | adds at the end, takes out                 |
-| `texts: "key" "value";`                | a hash entry; a list there `type-mismatch` |
-| `label: attr(title, attr(name));`      | the attribute, or the fallback             |
-| `type > * { content: "k" "v"; }`       | each entry given a key and a value         |
-| `title: "Untitled" !default;`          | given only where it has no value           |
+- `entity: auto;`: a mark, or a value's default.
+- `ui-route: { path: "o"; }`: builds or renews the child node.
+- `ui-data: auto { prop: "o"; }`: builds it with its defaults, or edits it.
+- `tags: "new" { ... };`: adds or renews the item keyed `new`.
+- `aliases: "a", "b";`: replaces a list.
+- `aliases: append("a");`, `remove("a")`: adds at the end, takes out.
+- `texts: "a" "A", "b" "B";`: hash entries, commas between; a list there
+  `type-mismatch`.
+- `label: attr(title, attr(name));`: the attribute, or the fallback.
+- `type > * { content: "k" "v"; }`: each entry given a key and a value.
+- `title: "Untitled" !default;`: given only where it has no value.
 
 - A rule naming no type gives only to types having the attribute; an attribute,
   or a name `attr()` reads, that no type it hits has is `unknown-attribute`. A
   `{ ... }` on an existing child node renews it, dropping all but its ID.
   `{ ... }` and a bare type build it empty, its required defaults missing;
   `auto { ... }` builds it with them and keeps an existing one, editing it.
+  Inside it, `attr()` reads that child node, its parent by
+  `attr(x of attr(type))`:
+  `entity: auto { route: kebab(attr(name of attr(type))); }`.
 - Commas make a list, no brackets; a call among the items gives its value, a
   list spreading, as `aliases: "a", upper(attr(name));`. `auto`, `none`,
   `empty`, `append()`, `move()`, `remove()` and `sort()` stand alone; two
@@ -130,6 +134,9 @@ unbuilt` what isn't built. The full spec wins on any conflict.
   node by the list; `append()` then makes the list, `remove()` does nothing. In
   `@config` a plain value wins wherever it stands, and of two defaults the first
   in require order. A rule's custom attribute takes it where `var()` gives none.
+- `!default` goes before the order, `title: "x" !default !derived;`, and on a
+  node before its `{`, `ui-route: !default { path: "x"; }`; alone, naming no
+  node, it's a `syntax-error`.
 
 ## Export
 
@@ -140,7 +147,8 @@ unbuilt` what isn't built. The full spec wins on any conflict.
 
 The later declaration wins. They sort by tier, then phase, then level, then
 offset, then sheet and line: a required sheet where its `@require` stands, a
-glob's by file name. Built in: tier `main`, level `base`.
+glob's by file name. Built in: tier `main`, level `base`; any other is declared
+in `@layer` first, as below.
 
 ```cttl
 @layer {
@@ -158,8 +166,9 @@ glob's by file name. Built in: tier `main`, level `base`.
 - Marks, child nodes and refs build; other values configure, after their tier's
   builds. A custom attribute has no phase: it's set before its tier's builds. A
   rule reading a configured value, `[rank]` or `attr(rank)`, goes in a later
-  tier, else `reads-later`. A rule that reads first on purpose takes
-  `!allow-reads-later`, not an offset that only silences it.
+  tier, else `reads-later`: `type.entity([rank]) > method !derived { ... }`. A
+  rule that reads first on purpose takes `!allow-reads-later`, not an offset
+  that only silences it.
 - `!tier level offset`, each optional, goes before a rule's `{` or a
   declaration's `;`: `!derived`, `!derived override`, `!derived max`; two tiers,
   `!derived main`, are `invalid-order`. Offsets: `+10`, `min`, `max`, `max-5`.
@@ -169,11 +178,11 @@ glob's by file name. Built in: tier `main`, level `base`.
 - `index: first | last | after(x) | before(x) | 2;` places a tier or a level.
 - `!optional` lets a rule hit no node. `!allow-<code>` silences one code for a
   rule, before the order: any warning a rule raises (`empty-block`,
-  `extension-selector`, `no-hit`, `nothing-to-cross`, `reads-later`,
-  `selector-on-value`, `self-comparing-operand`), or the errors `no-hit`,
-  `unknown-attribute` and `nothing-built`, which `!optional` stands for. On an
-  at-rule it covers its rules, on a rule its nested ones; on a declaration it's
-  a `syntax-error`.
+  `extension-selector`, `missing-item`, `no-hit`, `nothing-to-cross`,
+  `reads-later`, `selector-on-value`, `self-comparing-operand`), or the errors
+  `no-hit`, `unknown-attribute` and `nothing-built`, which `!optional` stands
+  for. On an at-rule it covers its rules, on a rule its nested ones; on a
+  declaration it's a `syntax-error`.
 
 ## Config and errors
 

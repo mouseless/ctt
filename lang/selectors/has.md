@@ -28,7 +28,7 @@
 [`:scope`](scope.md) stays what it is outside, as in CSS.
 
 On a target, it reads the node's source, as every
-[target selector](../selector.md#pseudo-extensions-target-only) does.
+[target selector](../selector.md#target-selectors) does.
 
 > [!NOTE]
 >

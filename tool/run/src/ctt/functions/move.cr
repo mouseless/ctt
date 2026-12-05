@@ -3,15 +3,21 @@ module Ctt::Functions
     def order(items : Array(Listed), call : Declarations::Value, context : Context) : Array(Int32) | Error
       item, position = call.args
       kept = items.each_index.to_a
-      from = kept.find { |index| names?(items[index], item) } || return kept
+      from = kept.find { |index| names?(items[index], item) } || return lacking(item, kept, context)
       kept.delete(from)
 
-      at = place(position, kept.size, context) do |neighbour|
+      at = place(position, kept.size, context, item.text, listed: false) do |neighbour|
         kept.index { |index| names?(items[index], neighbour) }
       end
       return at if at.is_a?(Error)
 
       kept.insert(at, from)
+    end
+
+    private def lacking(item : Declarations::Value, kept : Array(Int32), context : Context) : Array(Int32)
+      context.missing.try(&.report(item.position, item.text, nil, listed: false))
+
+      kept
     end
 
     private def names?(listed : Listed, item : Declarations::Value) : Bool

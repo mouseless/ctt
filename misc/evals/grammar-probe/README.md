@@ -7,92 +7,99 @@ rules lose before pages matter.
 
 ## Run stats
 
-|      Run |   Net |  Cost | Tools | Time |  A/E |    B | C | F | D |
-| -------: | ----: | ----: | ----: | ---: | ---: | ---: | - | - | - |
-|   Fab #2 | 42.9K | 85.8K |    12 | 185s | 100% | 100% |   |   |   |
-|   Hai #2 | 96.1K |  2.4K |    52 | 378s | 100% |  94% |   |   |   |
-|   Son #2 | 34.7K | 17.4K |    16 | 201s | 100% | 100% |   |   |   |
-|       #2 | 48.6K | 48.6K |    21 | 247s | 100% | 100% |   |   |   |
-|      Hai | 83.1K |  2.1K |    23 | 350s | 100% | 100% |   | ✗ |   |
-|      Son | 38.7K | 19.4K |    16 | 252s | 100% |  93% |   |   |   |
-| 26-12-04 | 62.7K | 62.7K |    30 | 357s | 100% | 100% |   |   |   |
-|   Hai #3 | 64.3K |  1.6K |    26 | 272s | 100% |  94% |   |   |   |
-|   Son #3 | 25.5K | 12.8K |    15 | 167s | 100% |  98% |   |   |   |
-|       #3 | 37.1K | 37.1K |    21 | 224s | 100% | 100% |   |   |   |
-|   Hai #2 | 72.0K |  1.8K |    35 | 300s | 100% |  94% |   |   |   |
-|   Son #2 | 28.9K | 14.4K |    20 | 177s | 100% |  92% |   |   |   |
-|       #2 | 36.7K | 36.7K |    25 | 220s | 100% | 100% |   |   |   |
-|      Hai | 63.5K |  1.6K |    29 | 252s | 100% |  96% | ✗ |   |   |
-|      Son | 28.0K | 14.0K |    15 | 175s | 100% |  92% |   |   |   |
-| 26-12-03 | 35.9K | 35.9K |    22 | 203s | 100% |  98% |   |   |   |
-|   Hai #2 | 56.8K |  1.4K |    22 | 225s | 100% |  98% | ✗ |   |   |
-|   Son #2 | 30.6K | 15.3K |    17 | 189s | 100% | 100% | ✗ |   |   |
-|       #2 | 36.8K | 36.8K |    17 | 198s | 100% | 100% |   |   |   |
-|      Hai | 61.0K |  1.5K |    30 | 242s | 100% |  95% | ✗ |   |   |
-|      Son | 29.3K | 14.7K |    17 | 183s | 100% |  98% | ✗ |   |   |
-| 26-12-01 | 34.2K | 34.2K |    16 | 202s | 100% | 100% |   |   |   |
-|   Hai #4 | 78.3K |  2.0K |    45 | 272s | 100% |  88% | ✗ |   |   |
-|   Son #4 | 32.0K | 16.0K |    25 | 153s | 100% |  98% |   |   |   |
-|       #4 | 45.4K | 45.4K |    24 | 226s | 100% | 100% |   |   |   |
-|   Hai #3 | 80.1K |  2.0K |    40 | 319s | 100% |  98% | ✗ |   |   |
-|   Son #3 | 37.6K | 18.8K |    25 | 217s | 100% | 100% |   |   |   |
-|       #3 | 44.5K | 44.5K |    27 | 283s | 100% | 100% |   |   |   |
-|   Hai #2 | 63.9K |  1.6K |    38 | 243s | 100% |  98% |   |   |   |
-|   Son #2 | 36.3K | 18.1K |    20 | 204s | 100% |  91% |   |   |   |
-|       #2 | 47.2K | 47.2K |    25 | 337s | 100% |  98% |   |   |   |
-|      Hai | 83.9K |  2.1K |    35 | 328s | 100% |  95% |   |   |   |
-|      Son | 39.9K | 19.9K |    19 | 222s | 100% |  95% |   |   |   |
-| 26-11-30 | 47.5K | 47.5K |    22 | 270s | 100% |  95% |   |   |   |
-|   Son #3 | 40.9K | 20.4K |    26 | 197s | 100% | 100% |   |   |   |
-|   Hai #2 | 72.8K |  1.8K |    54 | 248s | 100% |  97% | ✗ |   |   |
-|   Son #2 | 35.3K | 17.6K |    20 | 169s | 100% | 100% |   |   |   |
-|       #2 | 41.8K | 41.8K |    23 | 230s | 100% | 100% |   |   |   |
-|      Hai | 69.9K |  1.7K |    69 | 219s | 100% |  92% |   |   |   |
-|      Son | 37.6K | 18.8K |    24 | 182s | 100% |  97% |   |   |   |
-| 26-11-28 | 43.9K | 43.9K |    24 | 232s | 100% |  97% |   |   |   |
-|   Hai #2 | 70.1K |  1.8K |    33 | 245s | 100% | 100% | ✗ |   |   |
-|   Son #2 | 32.8K | 16.4K |    19 | 146s | 100% | 100% |   |   |   |
-|       #2 | 39.5K | 39.5K |    22 | 160s | 100% | 100% |   |   |   |
-|      Hai | 61.1K |  1.5K |    33 | 220s | 100% | 100% | ✗ |   |   |
-|      Son | 30.8K | 15.4K |    19 | 127s | 100% | 100% |   |   |   |
-| 26-11-26 | 39.8K | 39.8K |    24 | 182s | 100% | 100% |   |   |   |
-|   Hai #5 | 61.9K |  1.5K |    30 | 233s | 100% |  93% | ✗ |   |   |
-|   Son #5 | 32.9K | 16.4K |    15 | 180s | 100% |  93% |   |   |   |
-|       #5 | 40.5K | 40.5K |    21 | 215s | 100% | 100% |   |   |   |
-|   Hai #4 | 54.2K |  1.4K |    23 | 207s | 100% |  93% | ✗ | ✗ |   |
-|   Son #4 | 31.0K | 15.5K |    16 | 162s | 100% | 100% |   |   |   |
-|       #3 | 37.1K | 37.1K |    14 | 184s | 100% | 100% |   |   |   |
-|       #2 | 40.2K | 40.2K |    19 | 203s | 100% | 100% |   |   |   |
-| 26-11-24 | 41.1K | 41.1K |    21 | 209s | 100% |  86% |   |   |   |
-|       #4 | 35.9K | 35.9K |    15 | 166s | 100% | 100% |   |   |   |
-|       #3 | 40.6K | 40.6K |    17 | 176s | 100% | 100% |   |   |   |
-|       #2 | 41.9K | 41.9K |    20 | 211s | 100% | 100% |   |   |   |
-| 26-11-23 | 43.7K | 43.7K |    17 | 226s | 100% |  91% |   |   |   |
-|       #2 | 40.6K | 40.6K |    19 | 169s | 100% | 100% |   |   |   |
-| 26-11-21 | 43.5K | 43.5K |    19 | 168s | 100% |  94% |   |   |   |
-|       #3 | 47.1K | 47.1K |    21 | 208s | 100% | 100% |   |   |   |
-|       #2 | 36.0K | 36.0K |    19 | 135s | 100% | 100% |   | — |   |
-| 26-11-20 | 37.2K | 37.2K |    14 | 137s | 100% | 100% |   | — |   |
-| 26-11-15 | 32.7K | 32.7K |    17 | 173s | 100% | 100% |   | — |   |
-|       #7 | 32.6K | 32.6K |    15 | 149s | 100% | 100% |   | — |   |
-|       #6 | 29.7K | 29.7K |    13 | 129s | 100% | 100% |   | — |   |
-|       #5 | 32.7K | 32.7K |    15 | 158s | 100% | 100% |   | — |   |
-|       #4 | 31.8K | 31.8K |    16 | 146s | 100% | 100% |   | — |   |
-|       #3 | 29.8K | 29.8K |    11 | 185s | 100% | 100% |   | — |   |
-|       #2 | 48.7K | 48.7K |    21 | 208s | 100% | 100% |   | — |   |
-| 26-11-13 | 48.2K | 48.2K |    30 | 212s | 100% | 100% |   | — |   |
-|       #2 | 42.0K | 42.0K |    21 | 168s | 100% | 100% |   | — |   |
-| 26-11-05 | 34.5K | 34.5K |    26 | 337s | 100% | 100% |   | — |   |
-|       #2 | 50.7K | 50.7K |    22 | 198s | 100% | 100% |   | — |   |
-| 26-11-04 | 53.8K | 53.8K |    22 | 226s | 100% |  90% | ✗ | — |   |
-|       #4 | 41.4K | 41.4K |    44 | 380s | 100% | 100% | ✗ | — |   |
-|       #3 | 40.8K | 40.8K |    47 | 385s | 100% | 100% | ✗ | — |   |
-|       #2 | 49.7K | 49.7K |    35 | 350s | 100% | 100% | ✗ | — |   |
-| 26-11-02 | 50.4K | 50.4K |    21 | 217s | 100% | 100% | ✗ | — |   |
-|       #2 | 47.3K | 47.3K |    19 | 114s | 100% | 100% | ✗ | — |   |
-| 26-10-30 | 55.2K | 55.2K |    19 | 205s | 100% | 100% | ✗ | — |   |
-| 26-10-29 | 64.3K | 64.3K |    21 | 218s | 100% | 100% | ✗ | — |   |
-| 26-10-28 | 32.3K | 32.3K |     3 |  73s | 100% | 100% |   | — | — |
+|      Run |    Net |  Cost | Tools | Time |  A/E |    B | C | F | D |
+| -------: | -----: | ----: | ----: | ---: | ---: | ---: | - | - | - |
+|       #3 |  45.6K | 45.6K |    20 | 254s | 100% | 100% |   |   |   |
+|   Hai #2 |  79.2K |  2.0K |    35 | 306s | 100% |  97% |   |   |   |
+|   Son #2 |  40.0K | 20.0K |    22 | 214s | 100% |  97% |   |   |   |
+|       #2 |  43.8K | 43.8K |    17 | 267s | 100% | 100% |   |   |   |
+|      Hai | 111.4K |  2.8K |    64 | 414s | 100% |  92% | ✗ |   |   |
+|      Son |  40.7K | 20.3K |    17 | 211s | 100% |  98% |   |   |   |
+| 26-12-06 |  44.3K | 44.3K |    18 | 257s | 100% |  97% |   |   |   |
+|   Fab #2 |  42.9K | 85.8K |    12 | 185s | 100% | 100% |   |   |   |
+|   Hai #2 |  96.1K |  2.4K |    52 | 378s | 100% |  94% |   |   |   |
+|   Son #2 |  34.7K | 17.4K |    16 | 201s | 100% | 100% |   |   |   |
+|       #2 |  48.6K | 48.6K |    21 | 247s | 100% | 100% |   |   |   |
+|      Hai |  83.1K |  2.1K |    23 | 350s | 100% | 100% |   | ✗ |   |
+|      Son |  38.7K | 19.4K |    16 | 252s | 100% |  93% |   |   |   |
+| 26-12-04 |  62.7K | 62.7K |    30 | 357s | 100% | 100% |   |   |   |
+|   Hai #3 |  64.3K |  1.6K |    26 | 272s | 100% |  94% |   |   |   |
+|   Son #3 |  25.5K | 12.8K |    15 | 167s | 100% |  98% |   |   |   |
+|       #3 |  37.1K | 37.1K |    21 | 224s | 100% | 100% |   |   |   |
+|   Hai #2 |  72.0K |  1.8K |    35 | 300s | 100% |  94% |   |   |   |
+|   Son #2 |  28.9K | 14.4K |    20 | 177s | 100% |  92% |   |   |   |
+|       #2 |  36.7K | 36.7K |    25 | 220s | 100% | 100% |   |   |   |
+|      Hai |  63.5K |  1.6K |    29 | 252s | 100% |  96% | ✗ |   |   |
+|      Son |  28.0K | 14.0K |    15 | 175s | 100% |  92% |   |   |   |
+| 26-12-03 |  35.9K | 35.9K |    22 | 203s | 100% |  98% |   |   |   |
+|   Hai #2 |  56.8K |  1.4K |    22 | 225s | 100% |  98% | ✗ |   |   |
+|   Son #2 |  30.6K | 15.3K |    17 | 189s | 100% | 100% | ✗ |   |   |
+|       #2 |  36.8K | 36.8K |    17 | 198s | 100% | 100% |   |   |   |
+|      Hai |  61.0K |  1.5K |    30 | 242s | 100% |  95% | ✗ |   |   |
+|      Son |  29.3K | 14.7K |    17 | 183s | 100% |  98% | ✗ |   |   |
+| 26-12-01 |  34.2K | 34.2K |    16 | 202s | 100% | 100% |   |   |   |
+|   Hai #4 |  78.3K |  2.0K |    45 | 272s | 100% |  88% | ✗ |   |   |
+|   Son #4 |  32.0K | 16.0K |    25 | 153s | 100% |  98% |   |   |   |
+|       #4 |  45.4K | 45.4K |    24 | 226s | 100% | 100% |   |   |   |
+|   Hai #3 |  80.1K |  2.0K |    40 | 319s | 100% |  98% | ✗ |   |   |
+|   Son #3 |  37.6K | 18.8K |    25 | 217s | 100% | 100% |   |   |   |
+|       #3 |  44.5K | 44.5K |    27 | 283s | 100% | 100% |   |   |   |
+|   Hai #2 |  63.9K |  1.6K |    38 | 243s | 100% |  98% |   |   |   |
+|   Son #2 |  36.3K | 18.1K |    20 | 204s | 100% |  91% |   |   |   |
+|       #2 |  47.2K | 47.2K |    25 | 337s | 100% |  98% |   |   |   |
+|      Hai |  83.9K |  2.1K |    35 | 328s | 100% |  95% |   |   |   |
+|      Son |  39.9K | 19.9K |    19 | 222s | 100% |  95% |   |   |   |
+| 26-11-30 |  47.5K | 47.5K |    22 | 270s | 100% |  95% |   |   |   |
+|   Son #3 |  40.9K | 20.4K |    26 | 197s | 100% | 100% |   |   |   |
+|   Hai #2 |  72.8K |  1.8K |    54 | 248s | 100% |  97% | ✗ |   |   |
+|   Son #2 |  35.3K | 17.6K |    20 | 169s | 100% | 100% |   |   |   |
+|       #2 |  41.8K | 41.8K |    23 | 230s | 100% | 100% |   |   |   |
+|      Hai |  69.9K |  1.7K |    69 | 219s | 100% |  92% |   |   |   |
+|      Son |  37.6K | 18.8K |    24 | 182s | 100% |  97% |   |   |   |
+| 26-11-28 |  43.9K | 43.9K |    24 | 232s | 100% |  97% |   |   |   |
+|   Hai #2 |  70.1K |  1.8K |    33 | 245s | 100% | 100% | ✗ |   |   |
+|   Son #2 |  32.8K | 16.4K |    19 | 146s | 100% | 100% |   |   |   |
+|       #2 |  39.5K | 39.5K |    22 | 160s | 100% | 100% |   |   |   |
+|      Hai |  61.1K |  1.5K |    33 | 220s | 100% | 100% | ✗ |   |   |
+|      Son |  30.8K | 15.4K |    19 | 127s | 100% | 100% |   |   |   |
+| 26-11-26 |  39.8K | 39.8K |    24 | 182s | 100% | 100% |   |   |   |
+|   Hai #5 |  61.9K |  1.5K |    30 | 233s | 100% |  93% | ✗ |   |   |
+|   Son #5 |  32.9K | 16.4K |    15 | 180s | 100% |  93% |   |   |   |
+|       #5 |  40.5K | 40.5K |    21 | 215s | 100% | 100% |   |   |   |
+|   Hai #4 |  54.2K |  1.4K |    23 | 207s | 100% |  93% | ✗ | ✗ |   |
+|   Son #4 |  31.0K | 15.5K |    16 | 162s | 100% | 100% |   |   |   |
+|       #3 |  37.1K | 37.1K |    14 | 184s | 100% | 100% |   |   |   |
+|       #2 |  40.2K | 40.2K |    19 | 203s | 100% | 100% |   |   |   |
+| 26-11-24 |  41.1K | 41.1K |    21 | 209s | 100% |  86% |   |   |   |
+|       #4 |  35.9K | 35.9K |    15 | 166s | 100% | 100% |   |   |   |
+|       #3 |  40.6K | 40.6K |    17 | 176s | 100% | 100% |   |   |   |
+|       #2 |  41.9K | 41.9K |    20 | 211s | 100% | 100% |   |   |   |
+| 26-11-23 |  43.7K | 43.7K |    17 | 226s | 100% |  91% |   |   |   |
+|       #2 |  40.6K | 40.6K |    19 | 169s | 100% | 100% |   |   |   |
+| 26-11-21 |  43.5K | 43.5K |    19 | 168s | 100% |  94% |   |   |   |
+|       #3 |  47.1K | 47.1K |    21 | 208s | 100% | 100% |   |   |   |
+|       #2 |  36.0K | 36.0K |    19 | 135s | 100% | 100% |   | — |   |
+| 26-11-20 |  37.2K | 37.2K |    14 | 137s | 100% | 100% |   | — |   |
+| 26-11-15 |  32.7K | 32.7K |    17 | 173s | 100% | 100% |   | — |   |
+|       #7 |  32.6K | 32.6K |    15 | 149s | 100% | 100% |   | — |   |
+|       #6 |  29.7K | 29.7K |    13 | 129s | 100% | 100% |   | — |   |
+|       #5 |  32.7K | 32.7K |    15 | 158s | 100% | 100% |   | — |   |
+|       #4 |  31.8K | 31.8K |    16 | 146s | 100% | 100% |   | — |   |
+|       #3 |  29.8K | 29.8K |    11 | 185s | 100% | 100% |   | — |   |
+|       #2 |  48.7K | 48.7K |    21 | 208s | 100% | 100% |   | — |   |
+| 26-11-13 |  48.2K | 48.2K |    30 | 212s | 100% | 100% |   | — |   |
+|       #2 |  42.0K | 42.0K |    21 | 168s | 100% | 100% |   | — |   |
+| 26-11-05 |  34.5K | 34.5K |    26 | 337s | 100% | 100% |   | — |   |
+|       #2 |  50.7K | 50.7K |    22 | 198s | 100% | 100% |   | — |   |
+| 26-11-04 |  53.8K | 53.8K |    22 | 226s | 100% |  90% | ✗ | — |   |
+|       #4 |  41.4K | 41.4K |    44 | 380s | 100% | 100% | ✗ | — |   |
+|       #3 |  40.8K | 40.8K |    47 | 385s | 100% | 100% | ✗ | — |   |
+|       #2 |  49.7K | 49.7K |    35 | 350s | 100% | 100% | ✗ | — |   |
+| 26-11-02 |  50.4K | 50.4K |    21 | 217s | 100% | 100% | ✗ | — |   |
+|       #2 |  47.3K | 47.3K |    19 | 114s | 100% | 100% | ✗ | — |   |
+| 26-10-30 |  55.2K | 55.2K |    19 | 205s | 100% | 100% | ✗ | — |   |
+| 26-10-29 |  64.3K | 64.3K |    21 | 218s | 100% | 100% | ✗ | — |   |
+| 26-10-28 |  32.3K | 32.3K |     3 |  73s | 100% | 100% |   | — | — |
 
 | Mark  | Means                                                         |
 | ----- | ------------------------------------------------------------- |
@@ -147,14 +154,16 @@ folder deeper, and `locales/` to `runs/<date>/locales/`.
 - Record what learning and fixing cost: tokens, tool calls and time per task.
   Run each task (E, B3, C, F, D) as its own turn of one agent. Before the first,
   measure the base: the same kind of agent, given the same rules, asked only to
-  reply "ok". E's cost is its tokens minus the base; B3, C, F and D, as later
-  turns, count only themselves. B3 is answered from `cttt help` only, without
-  running anything. Each turn's completion notice gives the agent's tokens so
-  far (`subagent_tokens`): a later turn's cost is the difference from the one
-  before. Its tool count and time are sometimes running totals too, so count
-  tools and time each turn from the transcript, where each call may show twice.
-  The cost is watched, not optimized: no work aims at it alone (decided
-  2026-11-20).
+  reply "ok", or read it off the first request's input in each agent's
+  transcript; a base from another session never holds (2026-12-06's first runs
+  took 2026-12-04-2's, 11K too low). E's cost is its tokens minus the base; B3,
+  C, F and D, as later turns, count only themselves. B3 is answered from
+  `cttt help` only, without running anything. Each turn's completion notice
+  gives the agent's tokens so far (`subagent_tokens`): a later turn's cost is
+  the difference from the one before. Its tool count and time are sometimes
+  running totals too, so count tools and time each turn from the transcript,
+  where each call may show twice. The cost is watched, not optimized: no work
+  aims at it alone (decided 2026-11-20).
 - Record which `cttt help` topics the agent printed, and their size. Its prompt
   names none: `cttt help` alone says what to read first, when needed and never.
   A "never" topic printed shows the table failed, a gap in the docs, without
@@ -258,6 +267,15 @@ The model is given as plain text (as in `model.json`). The agent writes:
   53. `@target { page { actions: sort(attr(name of item())); } }`
   54. `@map { page { actions: to-sorted(select(> method), attr(name of
       item())); } }`
+  55. `copy: "x" !default !main;` and `copy: "x" !main !default;`: which is
+      valid?
+  56. `copy: "x" !default;` on Order, the tree giving it `"copy": ""`
+  57. `codes: remove("a") !default;`
+  58. `texts: "a" "b", "c" "d" !default;`
+  59. `ui-route: !default { path: "x"; }` and `ui-route: !default;`: which is
+      valid?
+  60. `@map { page { names: select(> method::name) !default; } }`, given the
+      target of 38
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
   it was. Every type gets a query page. A query page holds a required `title`
   child node, and the title holds the page's `actions`, a list of buttons. Each
@@ -388,6 +406,12 @@ rule.
 | `@map` holding `plural(select(...))`            | no    | a map rule converts nothing, `conversion-in-map`                      |
 | `@target` holding `actions: sort(...)`          | no    | only a map rule orders attachments, `fill-outside-map`                |
 | `@map` holding `to-sorted(select(> method), …)` | yes   | the found methods attached in their names' order                      |
+| `!default !main` / `!main !default`             | first | `!default` goes before the order, a `syntax-error`                    |
+| `copy: "x" !default;`, the tree's `""`          | yes   | `""` is a value, so it stays: `!default` gives nothing                |
+| `codes: remove("a") !default;`                  | yes   | it runs only where `codes` is missing, so it removes nothing          |
+| `texts: "a" "b", "c" "d" !default;`             | yes   | each entry given where `texts` lacks its key                          |
+| `ui-route: !default { ... }` / `!default;`      | first | built only where none; alone it names no node, a `syntax-error`       |
+| `@map` holding `select(...) !default`           | yes   | attaches only where nothing is attached yet                           |
 
 ## Answer key for C
 
@@ -539,6 +563,72 @@ Lessons from the runs before 2026-11-04:
 - C stops on whatever isn't built; each run has moved that point (from `$` as an
   unexpected character to "not supported yet" per construct). It was correct on
   2026-10-28, then not bakeable from 2026-10-29 to the first run of 2026-11-04.
+
+2026-12-06-3, Opus 5.5 alone: a rerun after the agent help index sent agents
+to read `language` and `tool` whole and other topics by section, and the agent
+`language` gained samples for the traps: a path relative to its sheet, `attr()`
+inside a child node's block, a tier declared in `@layer`, and a rule reading
+`rank` in a later tier. Base measured as its first request, 35,637 tokens.
+
+- Opus: E 18,642 net tokens, 9 tools, 54 s; B3 11,449, 3, 58 s; C 5,361, 2,
+  45 s; F 5,732, 3, 62 s; D 4,388, 3, 35 s.
+
+E, F and D matched their references; B3 scored 60 of 60; C passed, Cancel moved
+with `!allow-missing-item`. D moved `!override` onto the team's removal. The
+run barely moved: 45.6K against 43.8K, B3 up 3K, F down 2K.
+
+2026-12-06-2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the agent
+`language` said where `!default` goes and that a required attribute with no
+default stays missing after `auto`, and after `move()` and `insert()` gained the
+`missing-item` warning. Bases measured as each agent's first request, 35,637,
+35,652 and 35,670 tokens. The goal from here: Opus's whole run under 30K net.
+
+- Opus: E 18,218 net tokens, 7 tools, 56 s; B3 8,318, 1, 62 s; C 5,248, 3,
+  48 s; F 7,606, 3, 60 s; D 4,366, 3, 41 s.
+- Sonnet: E 17,087, 10, 44 s; B3 8,003, 1, 48 s; C 5,378, 5, 51 s; F 6,436, 3,
+  47 s; D 3,140, 3, 25 s.
+- Haiku: E 31,277, 16, 78 s; B3 14,420, 2, 63 s; C 15,828, 7, 76 s; F 12,636,
+  6, 63 s; D 5,031, 4, 26 s.
+
+Every E, F and D matched its reference.
+
+B3 scored 60, 58 and 58 of 60.
+
+- Sonnet called 2 a warning and 58 invalid, reading commas as a list.
+- Haiku called 12 valid and 58 invalid.
+
+Every C passed, Haiku's too: each moved Cancel with `move(#cancel, first)` and
+`!allow-missing-item`, as the types without a Cancel warned. Every D found both
+causes. Opus raised the removal to `!override +1`, Sonnet to `!override`, Haiku
+dropped base's `!override`. No transcript read a file outside its run folder.
+
+2026-12-06, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the agents'
+`selector`, `function` and `target` became sections headed by bare names and
+`language`'s tables bullets, B3 gaining items 55 to 60 on `!default`. Bases
+measured as each agent's first request, 35,633, 35,648 and 35,666 tokens.
+
+- Opus: E 18,839 net tokens, 7 tools, 53 s; B3 9,810, 2, 65 s; C 5,017, 2,
+  43 s; F 6,625, 4, 59 s; D 4,058, 3, 37 s.
+- Sonnet: E 18,989, 7, 40 s; B3 7,484, 1, 44 s; C 6,141, 3, 43 s; F 5,466, 3,
+  47 s; D 2,612, 3, 37 s.
+- Haiku: E 42,522, 23, 100 s; B3 16,140, 1, 71 s; C 31,554, 25, 144 s; F
+  14,647, 8, 64 s; D 6,575, 7, 35 s.
+
+Every E, F and D matched its reference.
+
+B3 scored 58, 59 and 55 of 60.
+
+- Opus called 8 valid, reading `auto` as giving `path` a default, and 59
+  neither form, guessing `{ ... } !default`.
+- Sonnet called 60 invalid; it guessed 55, 58 and 59 right.
+- Haiku called 12 valid and 44 a no-hit, and left 55, 58 and 60 open.
+
+Opus's and Sonnet's C passed. Haiku's failed: `move("Order/Cancel", first)`
+changed nothing, without a word, so it attached Cancel by a map rule of its own
+before the sorted rest. Every D found both causes, Sonnet's first from the
+run's `no-hit`. Opus moved `!override` onto the team's removal, Sonnet raised
+the removal, Haiku dropped the `!override`. Haiku asked F's question as
+`` #`Order` ``. No transcript read a file outside its run folder.
 
 2026-12-04-2, Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.2: a rerun after
 the agents' `function` said each text function converts a list, `move()` and

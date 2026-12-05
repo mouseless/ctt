@@ -1,5 +1,9 @@
 # `:target-is()`
 
+> [!WARNING]
+>
+> Not built yet: `:target-is()`.
+
 `:target-is()` matches a target node by its own ancestors.
 
 ## Syntax
@@ -49,4 +53,4 @@ button:target-is(page.entity *)  /* under a page whose source is an entity */
 - [Selector](../selector.md)
 - [`:target-not()`](target-not.md)
 - [`:is()`](is.md)
-- [Target pseudo-extensions](../selector.md#pseudo-extensions-target-only)
+- [Target selectors](../selector.md#target-selectors)

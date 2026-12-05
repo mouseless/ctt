@@ -115,7 +115,7 @@ A mark holds a primitive. So anything else in the parentheses is a
 [syntax error](errors.md#syntax-error), such as `mark(json)` or `mark(method)`.
 
 Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked. A mark
-selects while it's [truthy](selector.md#subtype-selectors). So `0`, `""` and an
+selects while it's [truthy](selectors/attr.md#truthiness). So `0`, `""` and an
 empty list or hash of marks don't select.
 
 `keywords` above is a [list](collection.md#marks) of marks.

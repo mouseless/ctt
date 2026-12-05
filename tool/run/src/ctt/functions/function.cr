@@ -19,7 +19,8 @@ module Ctt::Functions
     on_value : Bool = false,
     selecting : Bool = false,
     item : Listed? = nil,
-    applying : Applying? = nil do
+    applying : Applying? = nil,
+    missing : MissingItems? = nil do
     def testing(node : Trees::Node) : Context
       Context.new(
         node,

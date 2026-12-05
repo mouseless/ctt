@@ -33,9 +33,9 @@ read there.
 ## Description
 
 In a selector, a bare `attr()` or `var()` reads the node being
-[tested](../selector.md#subtype-selectors). There `current()` reads the node the
-rule applies to. Any other node is reached from either, as its
-[parent](../tree.md#parent) is.
+[tested](../selectors/id.md). There `current()` reads the node the rule applies
+to. Any other node is reached from either, as its [parent](../tree.md#parent)
+is.
 
 ## Examples
 

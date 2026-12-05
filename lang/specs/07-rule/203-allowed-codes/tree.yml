@@ -5,6 +5,7 @@ expected:
     - id: Hit
       note: later
       label: loaded
+      tags: [a]
       flag: true
   target:
     built:

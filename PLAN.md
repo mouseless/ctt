@@ -3,58 +3,62 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Source Rules Live: Closing next. No grammar probe at
-this parking: Closing's runs after the agent docs cut, and covers `auto { ... }`
-and calls in lists too.
+**Pick up here:** ctt: Build Relations: Leftovers' gate probes next.
 
-## ctt: Source Rules Live
+## ctt: Build Relations
 
-The coverage check's source rules run, in
-[misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md), but those
-needing relations or a later item. Its map and target rules stay as they are:
-`components.ctts` waits for families, unions and `json`.
+Build `rel()` and `opposite()` and test the source rules they free with real
+runs.
 
-Each Sheets Live task, before Defaults or after, goes the same way. A rule is
-uncommented and run by `make test`'s `baked-coverage`. It hits a node of
-`model.json`; a member a rule names that the slice lacks is added, as baked's
-playground has it. `tree.yml` gains what the rule gives, checked by hand against
-baked's exports in `../baked`. A `// waits for:` line left names only what still
-waits. A gap met, a rule the pages don't back or a page a real rule shows wrong,
-is settled in the page first, then in the rule or the code, its case pending and
-reviewed before code.
+### Leftovers
+
+- gate probes first: the iteration's gate
+  ([specific.md](.agents/specific.md#parking)), with bug probes beside them, on
+  what ctt: Selectors, ctt: Functions and ctt: Source Rules Live built, as none
+  ran them; findings reported first, fixes as specs, then code
+
+### To plan w/ Fable
+
+- relations and their roles, `rel(node, role)` too, per
+  [cross-link.md](lang/cross-link.md#relations)
+- reading them: `::x ->`, `..x` and `.role`
+  ([cross-link.md](lang/cross-link.md#reading)), and `:rel()`
+  ([selector.md](lang/selector.md)); `attr()` giving the far node, or a list,
+  as a ref's, `attr(id of attr(label))`, with its case beside
+  `10-function/111-attr-of`
+- `label`, `id-property` and `initializer` are attributes in baked, but the
+  coverage sheets reach them as roles, so the node playing the part needs no
+  selecting: one-way relations, as its `abstractions.ctts` declares them
+  (`label: rel(property, label)?;`)
+- every rule of the check's domain and REST sheets live but those waiting for a
+  later item, its `tree.yml` holding baked's result for the model slice, and
+  cttt's output carrying the values of the playground's KDL exports those rules
+  give
+- done with its trace, as marks have: per rule, hit or the first failing
+  part; per declaration, won or lost to which rule, with file:line, order and
+  reason; and `inspect source` reading it
+- migrate coverage sheets to use relations where possible
+- a `rel()` in a target schema fails as a `ref()` does
+  ([cross-link.md](lang/cross-link.md)), a line in that error's case
+- a ref against the current node: `coding-style/rich-entity.ctts` finds an
+  entity's context by name and module. Baked compares the type itself,
+  `.Model == c.Type`. No selector tests that a ref points at the current node;
+  `[generic-type-arguments=current()]` matches nothing.
+- types before properties: `coding-style/name-based-label.ctts` stays at
+  `+20`, baked's `+10`. Baked settles a type before a property reads it at the
+  same order. CTT runs same-order rules in sheet order. Only the sheet's
+  comment says so.
 
 ### Closing
 
-- [ ] improve selector.md by moving what might belong to selectors/ pages to
-  there and keep the selector.md minimal
-  - shorthand versions should move to their long version, e.g., `[]` ->
-    `:attr()`
-  - the page list per section should go up in the section to catch it quickly
-  - merge target only and both pseudo extensions into one section, keep the
-    target only info in the table as well as in the corresponding page
-  - the prose of target-only section of pseudo-extensions can go under a
-    subsection under pseudo-extensions section
-  - make the combinators have their own page like others
-  - the id format deserves its own page as well
-  - operators as well
-  - and finally the pseudo nodes on a different page as well
-  - that's my findings, you may do your own evaluation as well
-- [ ] **What still waits:** every `// waits for:` line of a source rule, read
-  once more: each names `rel()`, `opposite()`, JSON values, `@error` or
-  the API target, nothing built. The coverage
-  [README](misc/evals/baked-coverage/README.md) says what runs now.
-- [ ] **Agent docs cut:** the agents' `selector` and `function` cut down:
-  their split from `language` raised the tokens an agent reads (grammar probe
-  2026-12-04).
-- [ ] **Grammar probe:** a run after the cut, B3 gaining items on `!default`,
-  its gaps proposed here.
-- [ ] **Bench run:** `make bench`, its row and a note in
-  [speed.md](docs/speed.md), the first since those two items.
-- [ ] **Slowdown:** B-2026-12-05 in [speed.md](docs/speed.md), against
-  B-2026-12-02-2: `inspect source 'method'` 9 ms against 3, three times,
-  past the run-to-run third; compiling 119 ms against 102 to 103, the target
-  92 to 157 against 79 to 134, within it. Rerun first, then trace what grew,
-  inspect first; ctt: Selectors and ctt: Functions came between.
+<!-- TODO place the classic closing tasks here -->
+
+- addition to bench run:
+  - B's `inspect source 'method'`: a bench run on B, as B-2026-12-05 read 9 ms
+    against 3 at B-2026-12-02-2; on A it was noise ([speed.md](docs/speed.md))
+  - inspect on A: `inspect source 'method'` read 10 ms in A-2026-12-06-2,
+    against 4 in A-2026-11-30-2; it reads 4 or 10 to 12 at any commit since, so
+    trace it ([speed.md](docs/speed.md))
 
 ---
 
