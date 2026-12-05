@@ -1,14 +1,14 @@
 /* Attributes from Baked.Abstractions and the features, as baked's
-   conventions place them: one without properties a mark, one with them a
-   child node. A method attribute goes on the method group. */
+   conventions place them: one without properties a mark, one whose single
+   property is a text it always holds a string mark, and the rest a child
+   node. A method attribute goes on the method group. */
 @require "./model";
+@require "./layers";
 
 @source schema {
   type {
-    /* reflection baked's own .NET schema will bring (domain-assemblies.ctts) */
-    task: mark?;
     /* NamespaceAttribute, named apart: `namespace` is the type's parent */
-    module: module?;
+    module: mark(string)?;
     service: mark?;
     scoped: mark?;
     transient: mark?;
@@ -23,7 +23,7 @@
     require-user: require-user?;
     api-controller: api-controller?;
     ui-route: ui-route?;
-    custom: custom?;
+    custom: mark(string)?;
     flags: mark?;
     locatable: locatable?;
     groups: group*;
@@ -38,12 +38,10 @@
     id-property: id-property?;
     ui-data: ui-data?;
     ui-description: mark?;
-    custom: custom?;
+    custom: mark(string)?;
   }
 
   method {
-    /* reflection baked's own .NET schema will bring (domain-assemblies.ctts) */
-    async: mark?;
     external: mark?;
     initializer: mark?;
     query-method: query-method?;
@@ -53,8 +51,8 @@
     api-action: api-action?;
     ui-route: ui-route?;
     ui-action: ui-action?;
-    client-cache: client-cache?;
-    custom: custom?;
+    client-cache: mark(string)?;
+    custom: mark(string)?;
     tab-name: "default";
     groups: group*;
   }
@@ -62,16 +60,16 @@
   parameter {
     section-name: "default";
     input-group-name: string?;
-    paging: paging?;
+    paging: mark(string)?;
     sorting: mark?;
     not-null: mark?;
     required: mark?;
     api-parameter: api-parameter?;
     ui-description: mark?;
-    custom: custom?;
+    custom: mark(string)?;
   }
 
-  enum-value { severity: severity?; }
+  enum-value { severity: mark(string)?; }
 
   /* baked's Group names a member's tab, section and input group; here each
      is an attribute, and a group is a type's tab or a method's section, its
@@ -81,16 +79,10 @@
     key: string;
   }
 
-  module { value: string?; }
-
-  severity { level: string; }
-
   query-method {
     all-parameters-are-optional: false;
     primary-parameter-name: string?;
   }
-
-  paging { role-option: string; }
 
   require-user {
     claims: string*;
@@ -144,10 +136,6 @@
     event: string?;   /* what it publishes; given by the theme, no baked attribute */
   }
 
-  client-cache { type: string; }
-
-  custom { value: string?; }
-
   /* an end of the relation below; it may stand alone, as baked's Locatable
      does before a query is found */
   locatable { is-async: false; }
@@ -194,4 +182,17 @@
   method { aliases: alias*; }
   parameter { aliases: alias*; }
   alias { id: string; }
+}
+
+/* Baked.Orm's IEntityContext<>, as a mark so rules needn't repeat it */
+@source schema {
+  type { entity-context: mark?; }
+}
+
+@source {
+  /* a type IsAssignableTo(typeof(IEntityContext<>)); no type in the slice
+     implements it, so its interfaces aren't read */
+  type[generic-type-definition#`IEntityContext<TEntity>`] !infra min {
+    entity-context: auto;
+  }
 }

@@ -3,13 +3,8 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Source Rules Live: Sheets Live, Before Defaults is done;
-its JCs and gaps wait for the user's review under Judgement Calls and Gaps. Then
-Defaults: its pages and a stop for review; its cases, pending, and a stop; no
-code before. No grammar probe at this parking: the only built change since
-2026-12-04-2 is the reads-later fix (a child node block's write no longer warns
-on another type's attribute of its name), which no probe task reaches; the
-agents' help gaps fixed after it wait for Closing's run.
+**Pick up here:** ctt: Source Rules Live: Defaults, its pages and a stop for
+review; then its cases, pending, and a stop; no code before.
 
 ## ctt: Source Rules Live
 
@@ -26,61 +21,6 @@ baked's exports in `../baked`. A `// waits for:` line left names only what still
 waits. A gap met, a rule the pages don't back or a page a real rule shows wrong,
 is settled in the page first, then in the rule or the code, its case pending and
 reviewed before code.
-
-### Judgement Calls and Gaps (13)
-
-Met while making the sheets live, for the user's review in this file; the work
-goes on past each.
-
-- [ ] **JC, `[methods]`:** the service rule tests members with
-  `:not([methods=none])`, inside its `:not()`. `[x]` is truthiness, so an empty
-  method list failed `[methods]`, where baked's `TryGetMembers` asks only
-  whether members exist. `model.schema.json`'s note said `[methods]` and now
-  says this.
-- [ ] **JC, `module`'s value:** joined from the namespace nodes above the type,
-  a custom attribute each namespace sets, not cut out of `fullName`: a generic
-  type's reflection full name (``List`1[[...]]``) isn't its namespace and name,
-  and the slice gives no `fullName`. A type at the root has none, where baked
-  writes System; one right in the base keeps it, where baked writes `""`; both
-  said in the rule's comment.
-- [ ] **JC, `IEnumerable<>`:** the rule reads
-  `:is([generic-type-definition#`IEnumerable<T>`], [interfaces#...])`, not
-  the interfaces alone. Baked's `IsAssignableTo` holds for a type whose generic
-  definition is `IEnumerable<T>`, so `IEnumerable<DateTime>` is bindable; its
-  interfaces don't hold `IEnumerable<T>`.
-- [ ] **JC, the array rule's order:** `!infra +21`, where baked has +20 for
-  both. reads-later asked which runs first; baked adds the `IEnumerable<>` rule
-  first, so the array rule goes after it.
-- [ ] **JC, `primitive` and root types:** `:root > type` joins the rule's
-  `:not()`. The slice's root types are C# keywords' (`int`, `bool`), all in
-  System. Once `int` had `IParsable<>`, as in .NET, it was marked primitive.
-- [ ] **Gap, the slice:** `BuiltInTypeListParameters` and its types were added
-  (`List<string>`, `int[]`, `IEnumerable<DateTime>`), and `IParsable<>` on
-  `int` and `DateTime`. `bool` still lacks it, so it isn't bindable as in
-  baked; no rule reads it yet.
-- [ ] **JC, one-liners:** every one-line rule in the coverage sheets, live or
-  commented, is now a block, nested blocks too. Schema and layer declarations
-  stay on one line, and so do JSON values.
-- [ ] **JC, `entity`:** the context's generic argument is matched by the
-  type's ID, `[generic-type-arguments#(current(attr(name)))]`, not by a name
-  built from `fullName`. The slice gives no `fullName`. Two types of one name
-  in two namespaces would both match; the playground has none.
-- [ ] **Gap, the slice:** `Entity` and `Child` got their `IEntityContext<>`
-  constructors, `Parent` its `Id` property, and `List<Parent>` its
-  `IEnumerable<>` interfaces, as the playground has them. `List<Parent>` is
-  now bindable, as in baked.
-- [ ] **Gap, the slice:** `Parent.Status` was `EntityStatus?`; the playground
-  has `ActiveStatus?`, now in the slice with `ActiveStatus` (Passive 0, Active
-  200). `Entity.Status`, an `EntityStatus`, was added, so both `status` arms
-  hit. `underlyingType` is in `model.schema.json`, on `EntityStatus?`, `int?`
-  and `ActiveStatus?`; the other nullables stay stubs.
-- [ ] **Gap, the slice:** `Child`'s properties, the internal ones too:
-  `InternalParent` gets a column and a foreign key, as `child.kdl` has it.
-- [ ] **Gap, `searchText`:** the `primary-parameter-name` rule waits again: no
-  parameter in baked's playground is named `searchText`.
-- [ ] **JC, `allParametersAreOptional`:** `tree.yml` now expects `true` on
-  FormSample's GetParents, whose four parameters are optional. The `false`
-  before was only the default, held while the edit waited.
 
 ### Defaults (8)
 
@@ -253,6 +193,11 @@ reads its actions. In this order.
   its gaps proposed here.
 - [ ] **Bench run:** `make bench`, its row and a note in
   [speed.md](docs/speed.md), the first since those two items.
+- [ ] **Slowdown:** B-2026-12-05 in [speed.md](docs/speed.md), against
+  B-2026-12-02-2: `inspect source 'method'` 9 ms against 3, three times,
+  past the run-to-run third; compiling 119 ms against 102 to 103, the target
+  92 to 157 against 79 to 134, within it. Rerun first, then trace what grew,
+  inspect first; ctt: Selectors and ctt: Functions came between.
 
 ---
 

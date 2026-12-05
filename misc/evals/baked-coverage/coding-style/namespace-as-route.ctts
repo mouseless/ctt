@@ -7,8 +7,8 @@
   // /* UseNamespaceForBaseRouteConvention: the namespace's segments go before
   //    every action's route; route positions count in route-parts only, so
   //    none moves */
-  // type.module([value]) !max {
-  //   --base-route: split(attr(value of attr(module)), ".");
+  // type.module !max {
+  //   --base-route: split(attr(module), ".");
   //
   //   method > api-action {
   //     base-route: var(--base-route);

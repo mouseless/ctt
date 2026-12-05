@@ -3,6 +3,7 @@
    converters and the schema filter are C# and runtime. */
 @require "../model";
 @require "../abstractions";
+@require "../reflection";
 @require "../layers";
 
 @source {
@@ -12,18 +13,16 @@
   }
 
   /* an IEnumerable<> of a bindable type, the first generic argument read as
-     any argument; IsAssignableTo holds for IEnumerable<T> itself too, by its
-     generic definition */
-  type[is-generic-type]:is(
-    [generic-type-definition#`IEnumerable<T>`],
-    [interfaces#`IEnumerable<T>`]
-  )[generic-type-arguments.bindable] !infra +20 {
+     any argument; .enumerable stands for IsAssignableTo(typeof(IEnumerable<>)),
+     as the playground has no generic type that is an IEnumerable but no
+     IEnumerable<> */
+  type[is-generic-type].enumerable[generic-type-arguments.bindable] !infra +20 {
     bindable: auto;
   }
 
   /* an array of a bindable type; both are at +20 in baked, this one added
      second, so it runs after the rule above */
-  type[is-array][element-type.bindable] !infra +21 {
+  type[is-array][element-type.bindable] !infra +30 {
     bindable: auto;
   }
 }

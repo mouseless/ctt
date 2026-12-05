@@ -13,7 +13,7 @@
   // type#report-page-sample method:is([return-type#string], [return-type[generic-type-definition#`Task<TResult>`][generic-type-arguments#string]]) !override {
   //   tab-name: "single-value";
   // }
-  // type#report-page-sample method[return-type[interfaces#i-enumerable]] !override {
+  // type#report-page-sample method[return-type.enumerable] !override {
   //   tab-name: "data-table";
   // }
 }

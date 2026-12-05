@@ -38,20 +38,17 @@
     all-parameters-are-optional: true;
   }
 
-  // waits for: a searchText parameter; baked's playground has none
-  // method:has(> parameter#search-text) > query-method !infra {
-  //   primary-parameter-name: "searchText";
-  // }
+  /* a query method's primary parameter; baked's playground has none named
+     searchText, so FormSample's GetParents takes one in the slice alone */
+  method:has(> parameter#search-text) > query-method !infra {
+    primary-parameter-name: "searchText";
+  }
 
   method.query-method > parameter#take !infra +40 {
-    paging: {
-      role-option: "take";
-    }
+    paging: "take";
   }
   method.query-method > parameter#skip !infra +40 {
-    paging: {
-      role-option: "skip";
-    }
+    paging: "skip";
   }
   method.query-method > parameter#sort !infra +40 {
     sorting: auto;

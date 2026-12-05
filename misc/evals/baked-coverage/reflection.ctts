@@ -1,0 +1,59 @@
+/* Reflection baked's own .NET schema will bring, as marks and values so
+   rules needn't repeat it. Its rules run in a tier of their own, before every
+   feature's, as baked reads reflection before any convention. */
+@require "./model";
+@require "./abstractions";
+
+@layer {
+  tier {
+    reflection { index: before(main); }
+  }
+}
+
+@source schema {
+  type {
+    task: mark?;
+    enumerable: mark?;
+    system: mark?;
+  }
+  method {
+    async: mark?;
+  }
+}
+
+@source !reflection {
+  /* a type IsAssignableTo<Task>(), and a method returning one */
+  type#task, type[base-types#task] {
+    task: auto;
+  }
+  method[return-type.task] {
+    async: auto;
+  }
+
+  /* a type IsAssignableTo<IEnumerable>() */
+  type#i-enumerable, type[interfaces#i-enumerable] {
+    enumerable: auto;
+  }
+
+  /* a type whose namespace starts with System; a type at the root is a C#
+     keyword's, int or bool, all in System */
+  :root > type, namespace#system type {
+    system: auto;
+  }
+
+  /* each namespace's full name, from the namespaces holding it: a ref ID is
+     never read, and a generic type's full name isn't its namespace's */
+  :root > namespace {
+    --namespace: attr(name);
+  }
+  namespace namespace {
+    --namespace: concat(var(--namespace), ".", attr(name));
+  }
+
+  /* an attribute the source declares is the dump's customAttributes, and a
+     rule marks it, as [AllowAnonymous] on Child; a convention reading only
+     declared ones reads the list */
+  type[custom-attributes#allow-anonymous] {
+    allow-anonymous: auto;
+  }
+}

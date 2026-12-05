@@ -472,8 +472,9 @@ class::keys(:first-child) -> property   /* the first key */
 
 ### `:has()`
 
-`:has(...)` matches a node with a match under it: its selectors start at the
-node, as a nested rule's do, so they may start with `>` or `::x`:
+`:has(...)` matches a node with a match under it, ref walks included: its
+selectors start at the node, as a nested rule's do, so they may start with `>`
+or `::x`:
 
 ```css
 page:has(property#id)                 /* an Id property at any depth */

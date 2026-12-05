@@ -11,7 +11,7 @@
   // functions, !default
   // /* columns go by their ui-data's order, a label's -10 first
   //    (ux/labels-are-frozen.ctts) */
-  // panel:method[return-type[interfaces#i-enumerable]]::content {
+  // panel:method[return-type.enumerable]::content {
   //   content: data-table;
   // }
   // data-table:method {

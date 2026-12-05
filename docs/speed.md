@@ -31,16 +31,19 @@ start; these choices are about structure, not tuning.
 
 ## Measured
 
-`make bench` runs seven benches, each run on the machine its table gives, with
-a release build: `parse_bench.cr`, `run_bench.cr` (10,000 rules on 11,000
-nodes), `inspect_bench.cr` on that tree, `list_bench.cr`, a list of 20,000 items
-with given or generated IDs, `function_bench.cr`, each list function in a rule
-over 10,000 and 20,000 values or nodes, and `change_bench.cr`, compiling 10,000 rules and
-changing a tree's shape, each timed with its prepare, which the others leave
-out, and `target_bench.cr`, map rules building a page per type and a button per
-method on 1,000 and 10,000 types, `auto` implied, written, or beside target
-rules giving values, building a button on every action or on one in ten, or
-filling a list of names attached beside them.
+`make bench` runs eight benches, each run on the machine its table gives, with a
+release build: `parse_bench.cr`, `run_bench.cr` (10,000 rules on 11,000 nodes),
+`inspect_bench.cr` on that tree, `list_bench.cr`, a list of 20,000 items with
+given or generated IDs, `function_bench.cr`, each list function in a rule over
+10,000 and 20,000 values or nodes, and `change_bench.cr`, compiling 10,000
+rules, changing a tree's shape and a `:has()` crossing a ref on 2,000 items, a
+`select()` across a ref to an ID on each, each timed with its prepare, which the
+others leave out, and `target_bench.cr`, map rules building a page per type and
+a button per method on 1,000 and 10,000 types, `auto` implied, written, or
+beside target rules giving values, building a button on every action or on one
+in ten, or filling a list of names attached beside them, and `tree_bench.cr`,
+loading one tree of 1,000, 10,000 and 100,000 nodes from a JSON file and from a
+`@source tree` block.
 
 Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 `inspect source 'method'` there, cut at 1,000 lines, and Misses its three
@@ -106,6 +109,7 @@ Reading and running:
 
 |      Run | Parse      | Rules    | Inspect | Misses   | Load     | List     |
 | -------: | ---------- | -------- | ------- | -------- | -------- | -------- |
+| 26-12-05 | 2.7–3.9 µs | 19 ms    | 9 ms    | 31–49 ms | 3–19 ms  | 15–16 ms |
 |       #2 | 2.7–2.8 µs | 12–13 ms | 3 ms    | 27–47 ms | 3–16 ms  | 14–22 ms |
 | 26-12-02 | 2.4–3.0 µs | 13–16 ms | 3–4 ms  | 31–54 ms | 4–18 ms  | 14–22 ms |
 |       #2 | 2.2–2.5 µs | 10–16 ms | 2 ms    | 21–33 ms | 6–17 ms  | 11–18 ms |
@@ -123,6 +127,7 @@ Changing and building:
 
 |      Run | Compile    | Clear  | Keyed    | Sibling | Root   | Target    |
 | -------: | ---------- | ------ | -------- | ------- | ------ | --------- |
+| 26-12-05 | 119 ms     | 6 ms   | 12 ms    | 6 ms    | 6 ms   | 92–157 ms |
 |       #2 | 102–103 ms | 6 ms   | 16–18 ms | 5–7 ms  | 4–5 ms | 79–134 ms |
 | 26-12-02 | 104–110 ms | 7 ms   | 14 ms    | 5 ms    | 5 ms   | 88–182 ms |
 |       #2 | 92–94 ms   | 5–7 ms | 11–12 ms | 5 ms    | 4 ms   | —         |
@@ -141,9 +146,33 @@ Functions, on 20,000 items: Values is `concat()`, `join()`, `nth()`,
 five on items; Sorts `to-sorted()` and `sort()` on both; Growth each time on
 20,000 items over its time on 10,000.
 
-|      Run | Values     | Nodes      | Sorts     | Growth   |
-| -------: | ---------- | ---------- | --------- | -------- |
-| 26-12-04 | 1.3–4.7 ms | 2.0–9.8 ms | 2.7–11 ms | 1.9–2.5× |
+|      Run | Values     | Nodes      | Sorts      | Growth   |
+| -------: | ---------- | ---------- | ---------- | -------- |
+| 26-12-05 | 1.1–2.8 ms | 2.1–4.9 ms | 2.1–6.6 ms | 1.1–6.1× |
+| 26-12-04 | 1.3–4.7 ms | 2.0–9.8 ms | 2.7–11 ms  | 1.9–2.5× |
+
+Trees, `tree_bench.cr` on 10,000 and 100,000 nodes: File is loading the tree
+from a JSON file, Block from a `@source tree` block, each its parse and prepare.
+
+|      Run | File 10k | Block 10k | File 100k | Block 100k |
+| -------: | -------- | --------- | --------- | ---------- |
+| 26-12-05 | 5.3 ms   | 9.3 ms    | 61 ms     | 98 ms      |
+
+B-2026-12-05: one run of every bench, the first since ctt: Selectors and ctt:
+Functions, and the first of `tree_bench.cr`. A file loaded 1.6 to 1.8 times as
+fast as a block: prepare parses the same JSON either way, and only a block is
+read by the tokenizer first, as one token to find its end, 41 ms on 4.9 MB. That
+stays: the tokenizer is the language's own, and a JSON reader in it would only
+repeat what a JSON import already does. Against B-2026-12-02-2,
+`inspect source 'method'` read 9 ms against 3, compiling 119 against 102 to 103,
+and the target 92 to 157 against 79 to 134; not traced yet. The rest read alike.
+Later that day, `change_bench.cr` gained a `:has()` crossing a ref on each of
+2,000 items: 4.7 s, as the search walked the whole tree back from every node for
+each item, then 4.4 to 4.9 ms once it stepped across the ref. Stepping made a
+`select()` across a ref to an ID, `:root item::pal -> #item0` on each of 2,000
+items, take 2.1 s, every item visited per call, where the index had found item0
+first; with a given ID at its end, `select()` starts from the index again: 5.8
+ms.
 
 B-2026-12-04: three runs of the first `function_bench.cr`. Every function grew
 with the list, none faster: twice the items took about twice the time, the

@@ -31,8 +31,12 @@ saying what it waits for.
   it, [layers.ctts](layers.ctts) declares the tiers and levels the features
   order rules by.
 - [abstractions.ctts](abstractions.ctts) declares Baked.Abstractions' attributes
-  in the source schema: one with no properties is a mark, one with properties a
-  child node; and the groups and aliases a target drills under.
+  in the source schema: one with no properties is a mark, one whose single
+  property is a text it always holds a string mark, the rest a child node; and
+  the groups and aliases a target drills under.
+- [reflection.ctts](reflection.ctts) gives what baked reads by reflection and
+  the dump lacks, as marks and values (`task`, `enumerable`, a namespace's full
+  name), in a `reflection` tier before every feature's.
 - [components.ctts](components.ctts) declares every component baked's generated
   UI uses, with every prop it sets, and requires [data.ctts](data.ctts) and
   [actions.ctts](actions.ctts), the data and action types they take, and
@@ -88,7 +92,8 @@ rules name from other types.
   the `theme` tier, which map and target rules take. Both sort by base (tier),
   extension (phase), then level. `Add` and `Configure` are the build and
   configure phases, never written. `Order.At.Infra + 30` is `!infra +30`,
-  `Order.At.Global.Min` is `!global min`.
+  `Order.At.Global.Min` is `!global min`. Reflection, which baked reads before
+  any convention, is the `reflection` tier, before `main`.
 - **Options.** A feature's name options are custom attributes its sheet sets
   `!default` (`--command-names`), read with `#(var(...))`; an app's `@config`
   overrides them. Suffixes stay literals in selectors: an app changes one with a
@@ -104,9 +109,10 @@ rules name from other types.
   are `action-name` and `http-method`, `ApiParameter`'s Name `parameter-name`,
   and `NamespaceAttribute` is `module`. Rules turn the dump's
   `customAttributes`, what the source declares, into marks.
-- **Assignability.** `IsAssignableTo` is an attribute selector on the dump's
-  lists, `[base-types#task]` or `[interfaces#i-enumerable]`, and an attribute's
-  arguments are its child node's attributes, so selectors need nothing more.
+- **Assignability.** `IsAssignableTo` is a mark a rule gives from the dump's
+  lists, `.task` from `[base-types#task]` and `.enumerable` from
+  `[interfaces#i-enumerable]`, and an attribute's arguments are its child
+  node's attributes, or a string mark's value, so selectors need nothing more.
 - **Data shaped for a reader** stays on the members it describes:
   StatusEnumViaSuffix's `Severities` is a `severity` on each enum value.
 - **Component resolution.** baked tries a property's component, then its type's.

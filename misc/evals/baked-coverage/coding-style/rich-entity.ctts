@@ -5,9 +5,9 @@
 
 @source {
   /* a type taking an IEntityContext of itself is an entity: the context's
-     generic argument is the type, matched by its ID */
+     generic argument is the type, matched by its ID and its module */
   type:has(
-    > constructor > parameter[parameter-type[generic-type-definition#`IEntityContext<TEntity>`][generic-type-arguments#(current(attr(name)))]]
+    > constructor > parameter::parameter-type -> .entity-context[generic-type-arguments#(current(attr(name)))[module=current(attr(module))]]
   ) !infra {
     entity: auto;
   }

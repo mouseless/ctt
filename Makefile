@@ -64,7 +64,8 @@ bench:
 		crystal run --release bench/list_bench.cr && \
 		crystal run --release bench/function_bench.cr && \
 		crystal run --release bench/change_bench.cr && \
-		crystal run --release bench/target_bench.cr)
+		crystal run --release bench/target_bench.cr && \
+		crystal run --release bench/tree_bench.cr)
 # Not part of bench: each utility's bench, run when one of its functions is
 # added or changed.
 bench-utils:

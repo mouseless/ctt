@@ -9,7 +9,7 @@
 @source {
   // waits for: rel(), :not()
   // type !infra {
-  //   list-property: first(select(> property.ui-data([visible])[property-type[interfaces#i-enumerable]]:not([property-type#string])));
+  //   list-property: first(select(> property.ui-data([visible])[property-type.enumerable]:not([property-type#string])));
   // }
 
   // waits for: rel(), :not()

@@ -61,6 +61,17 @@
           "isGenericType": true
         },
         {
+          "name": "IParsable<bool>",
+          "isPublic": true,
+          "isInterface": true,
+          "isAbstract": true,
+          "isGenericType": true,
+          "genericTypeDefinition": "System/IParsable<TSelf>",
+          "genericTypeArguments": [
+            "bool"
+          ]
+        },
+        {
           "name": "IParsable<int>",
           "isPublic": true,
           "isInterface": true,
@@ -1176,6 +1187,13 @@
                           "isOptional": true,
                           "isNullable": true,
                           "defaultValue": 0
+                        },
+                        {
+                          "name": "searchText",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
                         }
                       ]
                     },
@@ -1278,7 +1296,11 @@
     {
       "name": "bool",
       "isPublic": true,
-      "isValueType": true
+      "isValueType": true,
+      "interfaces": [
+        "System/IParsable<bool>",
+        "System/IParsable<TSelf>"
+      ]
     },
     {
       "name": "int",

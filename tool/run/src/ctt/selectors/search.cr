@@ -20,6 +20,10 @@ module Ctt::Selectors
       if compounds.first.root? && compounds.size > 1
         root = @root || Functions::Context.top(node)
         return [] of Trees::Node unless compounds.first.matches?(root)
+
+        index = @index
+        return crossed(index, selector, root) if index && selector.crosses? && narrow?(compounds.last)
+
         first = compounds[1]
         reached = @index.try(&.reaching(first)) if first.combinator.is_a?(Syntax::Descendant)
         return steps(compounds[1..], root, selector) unless reached
@@ -28,7 +32,7 @@ module Ctt::Selectors
 
         frontier = reached.select { |found| !found.removed? && first.matches?(found) }
 
-        return compounds[2..].reduce(frontier) { |found, step| step(found, step) }
+        return follow(frontier, compounds, 2, selector)
       end
 
       if compounds.first.scope?
@@ -51,21 +55,44 @@ module Ctt::Selectors
     ) : Array(Trees::Node)
       return walk(selector, from) unless stepped_all?(steps)
 
-      steps.reduce([from]) { |frontier, step| step(frontier, step) }
+      follow([from], steps, crossed_from_start?(steps) ? 1 : 0, selector)
+    end
+
+    private def follow(
+      frontier : Array(Trees::Node),
+      steps : Array(Syntax::Compound),
+      first : Int32,
+      selector : Syntax::Selector,
+    ) : Array(Trees::Node)
+      (first...steps.size).reduce(frontier) do |found, at|
+        step = steps[at]
+        step.combinator.is_a?(Syntax::Cross) ? cross(found, steps[at - 1], step, selector) : step(found, step)
+      end
+    end
+
+    private def crossed_from_start?(steps : Array(Syntax::Compound)) : Bool
+      first = steps.first? || return false
+
+      first.simple_selectors.empty? && !first.pseudo_node.nil? && steps[1]?.try(&.combinator.is_a?(Syntax::Cross)) || false
     end
 
     private def stepped_all?(steps : Array(Syntax::Compound)) : Bool
-      steps.each_with_index.all? { |step, at| stepped?(step, at == steps.size - 1) }
+      steps.each_with_index.all? { |step, at| stepped?(step, at, steps[at + 1]?) }
+    end
+
+    private def narrow?(compound : Syntax::Compound) : Bool
+      !compound.find(IdSelector).nil?
     end
 
     private def bare?(compound : Syntax::Compound) : Bool
       compound.simple_selectors.empty? && compound.pseudo_node.nil?
     end
 
-    private def stepped?(step : Syntax::Compound, last : Bool) : Bool
-      return false if step.ampersand || step.combinator.is_a?(Syntax::Cross | Syntax::Sibling)
+    private def stepped?(step : Syntax::Compound, at : Int32, following : Syntax::Compound?) : Bool
+      return false if step.ampersand || step.combinator.is_a?(Syntax::Sibling)
+      return false if at == 0 && step.combinator.is_a?(Syntax::Cross)
 
-      last || step.pseudo_node.nil?
+      following.nil? || step.pseudo_node.nil? || following.combinator.is_a?(Syntax::Cross)
     end
 
     private def step(frontier : Array(Trees::Node), step : Syntax::Compound) : Array(Trees::Node)
@@ -81,6 +108,23 @@ module Ctt::Selectors
       frontier.size > 1 ? found.uniq! : found
     end
 
+    private def cross(
+      frontier : Array(Trees::Node),
+      crossed : Syntax::Compound,
+      step : Syntax::Compound,
+      selector : Syntax::Selector,
+    ) : Array(Trees::Node)
+      part = crossed.pseudo_node || return [] of Trees::Node
+      found = [] of Trees::Node
+      frontier.each do |node|
+        node.crossed_to(part.name).each do |target|
+          found << target if !target.removed? && step.matches?(target) && selector.placed?(part, node, target)
+        end
+      end
+
+      found.uniq!
+    end
+
     private def candidates(node : Trees::Node, step : Syntax::Compound) : Array(Trees::Node)
       id = step.find(IdSelector)
       return node.children if id.nil? || id.exact? || id.prefix?
@@ -92,8 +136,9 @@ module Ctt::Selectors
       index = @index
       return crossed(index, selector, from) if index && selector.crosses?
 
+      walked = selector.crosses? ? @root || Functions::Context.top(from) : from
       found = [] of Trees::Node
-      from.each_descendant { |node| found << node if !node.removed? && selector.matches?(node, from) }
+      walked.each_descendant { |node| found << node if !node.removed? && selector.matches?(node, from) }
 
       found
     end

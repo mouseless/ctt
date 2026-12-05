@@ -1,4 +1,4 @@
-/* CASE: `:has()` matches a node with a match under it. */
+/* CASE: `:has()` matches a node with a match reached from it. */
 
 /* NOTE: no twin on purpose; one search reads from a source node and from a target node's source. */
 
@@ -6,12 +6,14 @@
 
 @source schema {
   parent {
+    pointer: ref(parent)?;
     deep: mark?;
     own: mark?;
     stepped: mark?;
     two-steps: mark?;
     nested-has: mark?;
     several: mark?;
+    crossed: mark?;
   }
 
   child {
@@ -42,6 +44,7 @@
     },
     {
       "id": "Deep",
+      "pointer": "Own",
       "children": [
         { "id": "Other", "nested": { "id": "Hit" } }
       ]
@@ -59,6 +62,7 @@
   parent:has(child#hit) { deep: auto; }                /* Own and Deep: at any depth */
   parent:has(> child#hit) { own: auto; }               /* Own alone: a child of its own */
   parent:has(::children > #other) { stepped: auto; }   /* Deep and None: from its own attribute */
+  parent:has(::pointer -> #own) { crossed: auto; }     /* Deep: across a ref */
 
   parent:has(> child > child[id="Hit"]) { two-steps: auto; }          /* Deep: two child steps */
   parent:has(> child:has(> #hit)) { nested-has: auto; }               /* Deep: a :has() inside */

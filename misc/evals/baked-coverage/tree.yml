@@ -2,13 +2,14 @@ expected:
   source:
     types:
     - name: object
-      module:
-        value: null
+      module: null
       bindable: true
     - name: string
       bindable: true
     - name: bool
+      bindable: true
     - name: int
+      system: true
       primitive: null
       bindable: true
     - name: "int?"
@@ -26,19 +27,21 @@ expected:
           - name: "List<Baked.Playground.Orm.Parent>"
             bindable: true
           - name: "List<T>"
-            module:
-              value: System.Collections.Generic
+            module: System.Collections.Generic
             service: null
           - name: "List<string>"
+            enumerable: true
             bindable: true
           - name: "IEnumerable<T>"
             bindable: null
           - name: "IEnumerable<string>"
             bindable: true
           - name: "IEnumerable<System.DateTime>"
+            enumerable: true
             bindable: true
         types:
         - name: IEnumerable
+          enumerable: true
       - name: Threading
         namespaces:
         - name: Tasks
@@ -50,12 +53,15 @@ expected:
       types:
       - name: "Nullable<T>"
       - name: DateTime
+        system: true
+        primitive: null
         bindable: true
     - name: Baked
       namespaces:
       - name: Orm
         types:
         - name: "IEntityContext<Baked.Playground.Orm.Parent>"
+          entityContext: true
         - name: "IEntityContext<TEntity>"
         - name: "IQueryContext<Baked.Playground.Orm.Parent>"
       - name: Playground
@@ -63,16 +69,13 @@ expected:
         - name: Business
           types:
           - name: Class
-            module:
-              value: Business
+            module: Business
             service: true
-            custom:
-              value: FROM CONVENTION
+            custom: FROM CONVENTION
             methods:
             - name: Method
               external: null
-              custom:
-                value: FROM CONVENTION
+              custom: FROM CONVENTION
             - name: AbstractMethod
               external: null
             - name: GetHashCode
@@ -102,8 +105,7 @@ expected:
           - name: LocateViaId
             types:
             - name: ILocatable
-              module:
-                value: CodingStyle.LocateViaId
+              module: CodingStyle.LocateViaId
               locatable:
                 isAsync: false
         - name: Communication
@@ -130,8 +132,7 @@ expected:
         - name: Orm
           types:
           - name: Parent
-            module:
-              value: Orm
+            module: Orm
             service: true
             entity: true
             bindable: true
@@ -227,17 +228,13 @@ expected:
             - name: Default
               severity: null
             - name: Info
-              severity:
-                level: info
+              severity: info
             - name: Success
-              severity:
-                level: success
+              severity: success
             - name: Warning
-              severity:
-                level: warn
+              severity: warn
             - name: Error
-              severity:
-                level: danger
+              severity: danger
           - name: "EntityStatus?"
             bindable: true
           - name: Entity
@@ -294,8 +291,7 @@ expected:
             - name: Passive
               severity: null
             - name: Active
-              severity:
-                level: success
+              severity: success
           - name: "ActiveStatus?"
             bindable: true
         - name: Theme
@@ -326,6 +322,7 @@ expected:
               allowAnonymous: true
               queryMethod:
                 allParametersAreOptional: true
+                primaryParameterName: searchText
               parameters:
               - name: name
                 inputGroupName: name
@@ -334,16 +331,13 @@ expected:
                 sorting: true
               - name: take
                 inputGroupName: take
-                paging:
-                  roleOption: take
+                paging: take
               - name: skip
                 inputGroupName: skip
-                paging:
-                  roleOption: skip
+                paging: skip
       - name: Business
         types:
         - name: Id
-          module:
-            value: Baked.Business
+          module: Baked.Business
           primitive: null
           bindable: true

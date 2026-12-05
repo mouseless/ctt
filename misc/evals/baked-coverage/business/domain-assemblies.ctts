@@ -3,42 +3,16 @@
    and service registration are runtime. */
 @require "../model";
 @require "../abstractions";
+@require "../reflection";
 @require "../layers";
 
 @source {
-  /* reflection baked's own .NET schema will bring, as marks so rules needn't
-     repeat it: a type IsAssignableTo<Task>(), and a method returning one */
-  type#task, type[base-types#task] !infra min {
-    task: auto;
-  }
-  method[return-type.task] !infra min {
-    async: auto;
-  }
-
-  /* an attribute the source declares is the dump's customAttributes, and a
-     rule marks it, as [AllowAnonymous] on Child; a convention reading only
-     declared ones reads the list */
-  type[custom-attributes#allow-anonymous] !global min {
-    allow-anonymous: auto;
-  }
-
-  /* each namespace's full name, from the namespaces holding it: a ref ID is
-     never read, and a generic type's full name isn't its namespace's */
-  :root > namespace {
-    --namespace: attr(name);
-  }
-  namespace namespace {
-    --namespace: concat(var(--namespace), ".", attr(name));
-  }
-
   /* the namespace below the base namespace, the app's --base-namespace
      (main.ctts); outside it, the whole namespace. A type right in the base
      keeps its namespace, where baked writes "", and one at the root has none,
      where baked writes System */
   type !infra {
-    module: {
-      value: replace(var(--namespace), concat(var(--base-namespace), "."), "");
-    }
+    module: replace(var(--namespace), concat(var(--base-namespace), "."), "");
   }
 
   /* public reference types of the domain are services, records excluded; a
@@ -49,7 +23,7 @@
     [is-generic-type-parameter],
     [is-generic-method-parameter],
     [is-generic-type-definition],
-    [interfaces#i-enumerable],
+    .enumerable,
     :has(> method[name="<Clone>$"])
   ) !infra {
     service: auto;

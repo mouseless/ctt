@@ -25,21 +25,21 @@
   // data-container data-table {
   //   virtual-scroller-options: none;
   // }
-  // data-container data-table:method:has(> parameter.paging([role-option="skip"])) !+10 {
+  // data-container data-table:method:has(> parameter[paging="skip"]) !+10 {
   //   paginator: none;
   //   data-length-context-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
   // }
-  // input:parameter.paging([role-option="skip"])::content !+10 {
+  // input:parameter[paging="skip"]::content !+10 {
   //   content: paginator;
   // }
-  // input:parameter.paging([role-option="take"])::content !+10 {
+  // input:parameter[paging="take"]::content !+10 {
   //   content: select;
   // }
   // /* the select's source is the parameter's type, so the input passes the key */
-  // input:parameter.paging([role-option="take"]) {
+  // input:parameter[paging="take"] {
   //   --take-key: concat(attr(name of attr(type of attr(method))), ":", attr(name of attr(method)), ":take");
   // }
-  // input:parameter.paging([role-option="take"]) > select !+10 {
+  // input:parameter[paging="take"] > select !+10 {
   //   options: [10, 20, 50, 100];
   //   show-clear: none;
   //   stateful: true;
@@ -74,7 +74,7 @@
   //   --length-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
   //   --take-key: concat(attr(name of attr(type)), ":", attr(name), ":take");
   // }
-  // data-container:method:has(> parameter.paging([role-option="take"])) paginator {
+  // data-container:method:has(> parameter[paging="take"]) paginator {
   //   length: context {
   //     key: "page";
   //     prop: var(--length-key);
@@ -84,7 +84,7 @@
   //     prop: var(--take-key);
   //   }
   // }
-  // data-container:method:not(:has(> parameter.paging([role-option="take"]))) paginator {
+  // data-container:method:not(:has(> parameter[paging="take"])) paginator {
   //   length: context {
   //     key: "page";
   //     prop: var(--length-key);
@@ -104,7 +104,7 @@
   //     }
   //   }
   // }
-  // data-container:method:has(> parameter.paging([role-option="take"])) paginator {
+  // data-container:method:has(> parameter[paging="take"]) paginator {
   //   reactions: {
   //     reload: when {
   //       prop: var(--take-key);

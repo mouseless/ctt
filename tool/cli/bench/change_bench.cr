@@ -13,7 +13,7 @@ SCHEMA = <<-CTTS
     type { id: string; entity: mark?; methods: method*; }
     method { id: string; dangerous: mark?; }
     list { id: string; items: item*; }
-    item { id: string?; kids: kid*; buddy: ref(item)?; }
+    item { id: string?; kids: kid*; buddy: ref(item)?; pal: ref(item)?; crossing: mark?; }
     kid { id: string; }
   }
   CTTS
@@ -48,6 +48,7 @@ def tree_json : String
                 SIBLING.times do |item|
                   json.object do
                     json.field("id", "Item#{item}")
+                    json.field("pal", "Named/Item#{(item + 1) % SIBLING}")
                     json.field("kids") do
                       json.array { 5.times { |kid| json.object { json.field("id", "Kid#{kid}") } } }
                     end
@@ -75,6 +76,8 @@ File.write(folder / "source.json", tree_json)
 
 SIBLING_RULE = "  list#named { > item { buddy: first(select(& > item#item0)); } }\n"
 ROOT_RULE    = "  list#named { > item { buddy: first(select(:root item#item0)); } }\n"
+CROSS_RULE   = "  list#named > item:has(::pal -> item) { crossing: auto; }\n"
+TO_ID_RULE   = "  list#named > item { buddy: first(select(:root item::pal -> #item0)); }\n"
 
 reads = String.build do |io|
   RULES.times do |index|
@@ -88,6 +91,8 @@ end
   "build a keyed child on #{ITEMS} items without an ID"   => "  item { kids: \"first\" {}; }\n",
   "select a sibling by & on #{SIBLING} items"             => SIBLING_RULE,
   "select from :root on #{SIBLING} items"                 => ROOT_RULE,
+  "cross a ref in :has() on #{SIBLING} items"             => CROSS_RULE,
+  "select across a ref to an ID on #{SIBLING} items"      => TO_ID_RULE,
 }.each do |label, rules|
   File.write(folder / "main.ctts", "#{SCHEMA}\n\n@import source tree \"./source.json\";\n\n@source {\n#{rules}}\n")
   project = Ctt::Project.new((folder / "main.ctts").to_s)

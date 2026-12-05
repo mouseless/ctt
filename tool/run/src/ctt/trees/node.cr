@@ -158,6 +158,14 @@ module Ctt::Trees
       referring + held
     end
 
+    def crossed_to(name : String) : Array(Node)
+      referenced = referenced(name)
+      owner = self.owner
+      return referenced unless owner && parent?(name)
+
+      referenced + [owner]
+    end
+
     def holds?(name : String, value : JSON::Any) : Bool
       list = name.naming.value_in(json).try(&.as_a?) || return false
       counts = @counts ||= {} of String => {Array(JSON::Any), Hash(JSON::Any, Int32)}

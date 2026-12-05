@@ -240,6 +240,38 @@ Each change goes in two steps, and a person reviews each: specs and docs first,
 then code, one case at a time. The `lang/specs/` corpus holds the expected
 results for both.
 
+## Benchmarks
+
+`make bench` times each stage on generated projects, with a release build.
+The latest run, on 2026-12-05, used Linux on Apple silicon with 4 cores and
+15 GB:
+
+| Bench                                         | Time (avg.) |
+| --------------------------------------------- | ----------: |
+| Parsing, per rule                             |      3.2 µs |
+| 10,000 rules on 11,000 nodes                  |       19 ms |
+| `inspect source 'method'` there               |        9 ms |
+| Its three `--misses` questions                |       41 ms |
+| Loading 20,000 items                          |       11 ms |
+| Compiling 10,000 rules                        |      119 ms |
+| A target of 10,000 pages, a button per method |      129 ms |
+| List functions on 20,000 items                |      2.8 ms |
+
+[speed.md](docs/speed.md) keeps every run and says what each bench does.
+
+### Trees in JSON and in sheets
+
+A tree loads from a JSON file, `@import source tree`, or from a `@source tree`
+block in a sheet:
+
+|   Nodes |   Size | JSON file | Sheet block |
+| ------: | -----: | --------: | ----------: |
+|  10,000 | 488 KB |    5.3 ms |      9.3 ms |
+
+The language optimizes runs, not JSON parsing, which a JSON import already does
+well. Your sheets may still hold trees of up to 10,000 nodes in place, at a
+minimal cost of 4 ms. Import a large or steady tree from JSON.
+
 ## License
 
 Copyright (C) 2026 Mouseless - GC Brains. [AGPL-3.0-only](LICENSE).

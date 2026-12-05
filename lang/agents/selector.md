@@ -54,7 +54,7 @@ Selectors, in short; `cttt help language` has the rest. `cttt help selector
 | Selector               | Matches                                 |
 | ---------------------- | --------------------------------------- |
 | `:is(a, b)`, `:not(a)` | any of them; none of them               |
-| `:has(> a)`            | a node below matching                   |
+| `:has(> a)`            | a match below it, ref walks included    |
 | `:scope`               | the top node; in `select()`, the rule's |
 
 - A `:has()` keeps `:scope`: it doesn't move to the node `:has()` tests.

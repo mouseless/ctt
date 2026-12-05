@@ -8,11 +8,13 @@ expected:
       children:
       - id: Hit
     - id: Deep
+      pointer: Own
       deep: true
       stepped: true
       twoSteps: true
       nestedHas: true
       several: true
+      crossed: true
       children:
       - id: Other
         underDeep: true

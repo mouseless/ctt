@@ -3,14 +3,13 @@
    assembly are runtime and C#. */
 @require "../model";
 @require "../abstractions";
+@require "../reflection";
 @require "../layers";
 
 @source {
-  /* a type at the root is a C# keyword's, int or bool, all in System */
   type[is-value-type][interfaces#`IParsable<TSelf>`]:not(
     [is-enum],
-    namespace#system type,
-    :root > type
+    .system
   ) !infra {
     primitive: auto;
   }

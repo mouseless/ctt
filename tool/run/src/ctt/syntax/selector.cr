@@ -171,7 +171,7 @@ module Ctt::Syntax
       unmatched
     end
 
-    private def placed?(part : PseudoNode, referrer : Trees::Node, node : Trees::Node) : Bool
+    def placed?(part : PseudoNode, referrer : Trees::Node, node : Trees::Node) : Bool
       positions = positions(part)
       return true if positions.empty?
 
