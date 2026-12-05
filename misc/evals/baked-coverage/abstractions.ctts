@@ -73,9 +73,9 @@
 
   /* baked's Group names a member's tab, section and input group; here each
      is an attribute, and a group is a type's tab or a method's section, its
-     ID the name its members carry, its key what it groups */
+     ID, its name, the name its members carry, its key what it groups */
   group {
-    id: string;
+    name: string;
     key: string;
   }
 
@@ -102,7 +102,7 @@
      GetRoute() in baked, is an attribute, built from the others */
   api-action {
     action-name: string?;
-    http-method: string?;
+    http-method: "POST";
     route-parts: string*;
     base-route: string*;
     route: string?;
@@ -149,6 +149,7 @@
   method { l: string#; }
   parameter { l: string#; }
   enum-value { l: string#; }
+  group { l: string#; }
 }
 
 // waits for: rel(), opposite()

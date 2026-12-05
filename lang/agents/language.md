@@ -68,14 +68,14 @@ unbuilt` what isn't built. The full spec wins on any conflict.
 
 ## Schema and tree
 
-| Type                    | Holds               | A rule gives it                    |
-| ----------------------- | ------------------- | ---------------------------------- |
-| `string`, `number`, ... | a value             | a literal, `auto`, `none`, `empty` |
-| `mark`                  | a mark, `.x`        | `auto`, `true`, `false`            |
-| a node type             | a child node        | `auto`, `{ ... }`, `empty`, `none` |
-| `ref(type)`             | a ref to a node     | `first(select(...))`, `none`       |
-| `x*`                    | a list              | items, `append()`, `remove()`      |
-| `x#`                    | a hash, keyed       | entries, `"key" "value"`           |
+| Type                    | Holds           | A rule gives it                                    |
+| ----------------------- | --------------- | -------------------------------------------------- |
+| `string`, `number`, ... | a value         | a literal, `auto`, `none`, `empty`                 |
+| `mark`                  | a mark, `.x`    | `auto`, `true`, `false`                            |
+| a node type             | a child node    | `auto`, `{ ... }`, `auto { ... }`, `empty`, `none` |
+| `ref(type)`             | a ref to a node | `first(select(...))`, `none`                       |
+| `x*`                    | a list          | items, `append()`, `remove()`                      |
+| `x#`                    | a hash, keyed   | entries, `"key" "value"`                           |
 
 - A required attribute needs a value by the run's end, else `required-missing`;
   `auto` gives the default, a child node's built with its defaults.
@@ -98,6 +98,7 @@ unbuilt` what isn't built. The full spec wins on any conflict.
 | -------------------------------------- | ------------------------------------------ |
 | `entity: auto;`                        | a mark, or a value's default               |
 | `ui-route: { path: "o"; }`             | builds or renews the child node            |
+| `ui-data: auto { prop: "o"; }`         | builds it with its defaults, or edits it   |
 | `tags: "new" { ... };`                 | adds or renews the item keyed `new`        |
 | `aliases: "a", "b";`                   | replaces a list                            |
 | `aliases: append("a");`, `remove("a")` | adds at the end, takes out                 |
@@ -109,8 +110,13 @@ unbuilt` what isn't built. The full spec wins on any conflict.
 - A rule naming no type gives only to types having the attribute; an attribute,
   or a name `attr()` reads, that no type it hits has is `unknown-attribute`. A
   `{ ... }` on an existing child node renews it, dropping all but its ID.
-- Commas make a list, no brackets; `auto`, `none`, `empty` and a call stand
-  alone; two strings side by side are a hash entry.
+  `{ ... }` and a bare type build it empty, its required defaults missing;
+  `auto { ... }` builds it with them and keeps an existing one, editing it.
+- Commas make a list, no brackets; a call among the items gives its value, a
+  list spreading, as `aliases: "a", upper(attr(name));`. `auto`, `none`,
+  `empty`, `append()`, `move()`, `remove()` and `sort()` stand alone; two
+  strings side by side are a hash entry. `append()` and `remove()` take what a
+  list takes.
 - A wrong type is `type-mismatch`; several values on a single attribute
   `too-many-values`.
 - `::x { content: ...; }` gives what `x: ...;` gives,
@@ -152,7 +158,8 @@ glob's by file name. Built in: tier `main`, level `base`.
 - Marks, child nodes and refs build; other values configure, after their tier's
   builds. A custom attribute has no phase: it's set before its tier's builds. A
   rule reading a configured value, `[rank]` or `attr(rank)`, goes in a later
-  tier, else `reads-later`.
+  tier, else `reads-later`. A rule that reads first on purpose takes
+  `!allow-reads-later`, not an offset that only silences it.
 - `!tier level offset`, each optional, goes before a rule's `{` or a
   declaration's `;`: `!derived`, `!derived override`, `!derived max`; two tiers,
   `!derived main`, are `invalid-order`. Offsets: `+10`, `min`, `max`, `max-5`.
@@ -160,7 +167,13 @@ glob's by file name. Built in: tier `main`, level `base`.
   an order is global too: a tier, level or offset alone is `invalid-order`, as
   in `method !global min { dangerous: auto !override; }`.
 - `index: first | last | after(x) | before(x) | 2;` places a tier or a level.
-- `!optional` lets a rule hit no node.
+- `!optional` lets a rule hit no node. `!allow-<code>` silences one code for a
+  rule, before the order: any warning a rule raises (`empty-block`,
+  `extension-selector`, `no-hit`, `nothing-to-cross`, `reads-later`,
+  `selector-on-value`, `self-comparing-operand`), or the errors `no-hit`,
+  `unknown-attribute` and `nothing-built`, which `!optional` stands for. On an
+  at-rule it covers its rules, on a rule its nested ones; on a declaration it's
+  a `syntax-error`.
 
 ## Config and errors
 

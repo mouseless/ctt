@@ -3,15 +3,10 @@
 @require "../abstractions";
 
 @source {
-  // waits for: an api-action (binding/rest.ctts)
-  // /* UseNamespaceForBaseRouteConvention: the namespace's segments go before
-  //    every action's route; route positions count in route-parts only, so
-  //    none moves */
-  // type.module !max {
-  //   --base-route: split(attr(module), ".");
-  //
-  //   method > api-action {
-  //     base-route: var(--base-route);
-  //   }
-  // }
+  /* UseNamespaceForBaseRouteConvention: the namespace's segments go before
+     every action's route; route positions count in route-parts only, so
+     none moves */
+  type.module method > api-action !max {
+    base-route: split(attr(module of attr(type of attr(method))), ".");
+  }
 }

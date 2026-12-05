@@ -25,6 +25,7 @@ expected:
       picks: [A/Three, A/One]
       manyTags: true
       manyChildren: true
+      firstPickKept: true
     - id: B
       children:
       - id: Solo

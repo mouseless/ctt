@@ -1,0 +1,40 @@
+/* CASE: `!allow-` silences the selector warnings, as their types are skipped. */
+
+@source schema {
+  items: item*;
+  groups: group*;
+
+  item {
+    id: string;
+    size: number?;
+    link: number?;
+    data: string?;
+    linked: mark?;
+  }
+
+  group {
+    id: string;
+    size: mark?;
+    link: ref(item)?;
+    data: data?;
+    sized: mark?;
+    with-data: mark?;
+  }
+
+  data { id: string; }
+}
+
+@source tree {
+  "items": [
+    { "id": "Item", "size": 1, "link": 2, "data": "d" }
+  ],
+  "groups": [
+    { "id": "Group", "size": true, "link": "Item", "data": { "id": "d" } }
+  ]
+}
+
+@source {
+  .size !allow-extension-selector { sized: auto; }        /* size: a number on item */
+  *::link -> * !allow-nothing-to-cross { linked: auto; }  /* link: a number on item */
+  .data([id="d"]) !allow-selector-on-value { with-data: auto; }   /* data: a string on item */
+}

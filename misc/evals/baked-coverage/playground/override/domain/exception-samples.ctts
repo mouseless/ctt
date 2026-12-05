@@ -3,9 +3,7 @@
 @require "../../../abstractions";
 
 @source {
-  // waits for: an api-parameter (binding/rest.ctts), and ExceptionSamples in
-  // model.json
-  // type#exception-samples method#throw parameter#handled > api-parameter {
-  //   from: "query";
-  // }
+  type#exception-samples method#throw parameter#handled > api-parameter {
+    from: "query";
+  }
 }

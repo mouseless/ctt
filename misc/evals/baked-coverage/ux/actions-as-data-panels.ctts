@@ -6,8 +6,7 @@
 @require "../layers";
 @require "../components";
 
-// waits for: components.ctts, content, the text
-// functions, !default
+// waits for: components.ctts, as baked gives a text only with its component
 // @source !theme {
 //   method {
 //     l: "data-panel-title" attr(name);

@@ -16,13 +16,13 @@
      any argument; .enumerable stands for IsAssignableTo(typeof(IEnumerable<>)),
      as the playground has no generic type that is an IEnumerable but no
      IEnumerable<> */
-  type[is-generic-type].enumerable[generic-type-arguments.bindable] !infra +20 {
+  type[is-generic-type].enumerable[generic-type-arguments.bindable] !allow-reads-later !infra +20 {
     bindable: auto;
   }
 
   /* an array of a bindable type; both are at +20 in baked, this one added
-     second, so it runs after the rule above */
-  type[is-array][element-type.bindable] !infra +30 {
+     second, so it runs after the rule above, as here */
+  type[is-array][element-type.bindable] !infra +20 {
     bindable: auto;
   }
 }

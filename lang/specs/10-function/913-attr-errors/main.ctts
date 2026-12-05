@@ -45,4 +45,5 @@
   parent { texts: attr(rank) "y"; }         /* a number as a key */
   parent { texts: attr(flag) "z"; }         /* a boolean */
   parent { texts: attr(codes) "w"; }        /* a list */
+  parent { codes: 1, attr(name); }          /* a call among items too */
 }

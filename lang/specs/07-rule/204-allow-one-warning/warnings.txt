@@ -1,0 +1,6 @@
+main.ctts:22:3: warning: 'parent#hit' has an empty block [empty-block]
+22 |   parent#hit !allow-reads-later {}                  /* still empty-block */
+   |   ^
+main.ctts:20:42: warning: reads 'note', which main.ctts:21:3 edits later at the same order; give one of them an order to say which runs first [reads-later]
+20 |   parent#hit !allow-no-hit { label: attr(note); }   /* still reads-later */
+   |                                          ^

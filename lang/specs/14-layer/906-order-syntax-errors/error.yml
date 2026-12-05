@@ -53,3 +53,15 @@ expected:
   file: main.ctts
   line: 25
   message: "expected whitespace after ':'"
+- code: syntax-error
+  file: main.ctts
+  line: 26
+  message: "'!allow-no-hit' goes before the order"
+- code: syntax-error
+  file: main.ctts
+  line: 27
+  message: "'!allow-no-hit' goes on at-rules and rules"
+- code: syntax-error
+  file: main.ctts
+  line: 28
+  message: "only empty-block, extension-selector, no-hit, nothing-built, nothing-to-cross, reads-later, selector-on-value, self-comparing-operand and unknown-attribute can be allowed, not 'flag'"

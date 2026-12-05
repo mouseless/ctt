@@ -64,8 +64,10 @@ module Ctt::Parsing
   sheet_error OffsetWordLayerError < ReservedLayerNameError, name : String, message: "'#{name}' is reserved for offsets"
   sheet_error OrderWordLayerError < ReservedLayerNameError, name : String, message: "'#{name}' is reserved for orders"
   sheet_error OffsetLastError < Diagnostics::SyntaxError, message: "an offset ends an order"
-  sheet_error OptionalAfterOrderError < Diagnostics::SyntaxError, message: "'!optional' goes before the order"
-  sheet_error OptionalPlacementError < Diagnostics::SyntaxError, message: "'!optional' goes on at-rules and rules"
+  sheet_error MarkerAfterOrderError < Diagnostics::SyntaxError, marker : String, message: "'!#{marker}' goes before the order"
+  sheet_error MarkerPlacementError < Diagnostics::SyntaxError, marker : String, message: "'!#{marker}' goes on at-rules and rules"
+  sheet_error UnallowedCodeError < Diagnostics::SyntaxError, code : String,
+    message: "only #{Syntax::Rule::ALLOWED_CODES[..-2].join(", ")} and #{Syntax::Rule::ALLOWED_CODES.last} can be allowed, not '#{code}'"
   sheet_error OrderNamesError < Diagnostics::SyntaxError, message: "an order takes a tier and a level at most"
   sheet_error OrderOutOfBoundsError, word : String, global : Bool = false, past_end : Bool = true,
     message: OrderOutOfBoundsError.problem(word, global, past_end) do

@@ -1,4 +1,4 @@
-/* CASE: In `remove()` and `append()`, other values stand alone. */
+/* CASE: `remove()` and `append()` take what a list takes, nothing else. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
@@ -16,9 +16,8 @@
   parent { aliases: remove("Y", none); }
   parent { aliases: remove(empty); }
   parent { aliases: remove(remove("X")); }
-  parent { aliases: remove(title("X")); }
   parent { aliases: append(auto); }
-  parent { aliases: append(select(child)); }
+  parent { aliases: append(sort(item())); }
 }
 
 @target {
@@ -26,7 +25,6 @@
   outer { aliases: remove("Y", none); }
   outer { aliases: remove(empty); }
   outer { aliases: remove(remove("X")); }
-  outer { aliases: remove(title("X")); }
   outer { aliases: append(auto); }
-  outer { aliases: append(select(inner)); }
+  outer { aliases: append(sort(item())); }
 }

@@ -9,8 +9,7 @@
 @require "../data";
 @require "../actions";
 
-// waits for: components.ctts, content, positions, :not(), :has(), :is()
-// :target-not()
+// waits for: components.ctts, as baked gives a text only with its component
 // @source !theme {
 //   :root {
 //     l:
@@ -95,8 +94,8 @@
   // }
 }
 
-// waits for: components.ctts, content, a method's
-// ui-action (above)
+// waits for: components.ctts, as baked gives a text only with its component;
+// the back alias is what a form page's title drills under
 // /* a form page's title gets a back button for its own method, labeled Back,
 //    redirecting back; the method's alias named back stands in for it, as
 //    baked drills back under the method */

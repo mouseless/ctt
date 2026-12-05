@@ -1,0 +1,86 @@
+/* CASE: `!allow-` silences the code it names, covering rules as `!optional` does. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    note: string?;
+    label: string?;
+    flag: boolean?;
+    child: child?;
+  }
+
+  child {
+    path: string?;
+  }
+}
+
+@target schema {
+  built: outer*;
+  loaded: box*;
+
+  outer {
+    flag-by: hit*;
+  }
+
+  box {
+    id: string;
+    inner: inner?;
+  }
+
+  inner;
+  hit;
+}
+
+@source tree {
+  "parents": [
+    { "id": "Hit", "note": "loaded" }
+  ]
+}
+
+@target tree {
+  "loaded": [
+    { "id": "Loaded" }
+  ]
+}
+
+@source !allow-no-hit {
+  parent#missing { flag: true; }   /* no-hit, covered by its at-rule */
+}
+
+@source {
+  parent#hit {
+    flag: true;
+
+    child !allow-no-hit {          /* no-hit: Hit has none */
+      path: "allowed";
+    }
+  }
+
+  parent#hit, parent#hti !allow-no-hit { flag: true; }   /* no-hit's warning, on hti */
+
+  parent#gone !allow-no-hit {
+    child { path: "allowed"; }     /* covered by its parent */
+  }
+
+  #hit !allow-unknown-attribute { path: "allowed"; }      /* Hit has no path */
+  parent#hit !allow-reads-later { label: attr(note); }    /* the note as loaded */
+  parent#hit { note: "later"; }
+  parent#hit !allow-empty-block {}
+  parent[id=attr(id)] !allow-self-comparing-operand { flag: true; }   /* always true */
+}
+
+@map !allow-no-hit {
+  outer#missing { flag-by: select(:root > parent); }   /* covered by its at-rule */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  *::loaded > box, box#gone !allow-no-hit !allow-nothing-built {   /* two codes */
+    inner: {};                     /* Loaded has no source; gone hits nothing */
+  }
+}

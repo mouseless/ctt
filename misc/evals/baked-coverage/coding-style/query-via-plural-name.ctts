@@ -14,13 +14,10 @@
   //   query-type: first(select(::namespace > type#(scope(var(--plural-name))):not(.query)));
   // }
 
-  // waits for: an api-action (binding/rest.ctts)
-  // /* AutoHttpMethodConvention: By, FirstBy and SingleBy actions get */
-  // api-action[action-name^="By"],
-  // api-action[action-name^="FirstBy"],
-  // api-action[action-name^="SingleBy"] !infra -10 {
-  //   http-method: "GET";
-  // }
+  /* AutoHttpMethodConvention: By, FirstBy and SingleBy actions get */
+  api-action:is([action-name^="By"], [action-name^="FirstBy"], [action-name^="SingleBy"]) !infra -10 {
+    http-method: "GET";
+  }
 
   // waits for: rel(), the text and list functions
   // /* RemoveFromRouteConvention: By drops from a query's By... routes */

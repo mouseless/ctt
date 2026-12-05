@@ -1,0 +1,12 @@
+/* Baked.Playground.Application's DomainAssemblies(setNamespaceWhen: ...):
+   only types under CodingStyle.NamespaceAsRoute keep a module; after the
+   package's rule, which gives one to every type */
+@require "../model";
+@require "../abstractions";
+@require "../layers";
+
+@source {
+  type:not([module^="CodingStyle.NamespaceAsRoute"]) !infra {
+    module: none;
+  }
+}

@@ -7,8 +7,7 @@
 @require "../data";
 @require "../actions";
 
-// waits for: components.ctts, content, #(...)
-// the list functions, !default
+// waits for: components.ctts, as baked gives a text only with its component
 // @source !theme {
 //   property.ui-data {
 //     l: "column-title" attr(label of attr(ui-data));
@@ -86,7 +85,8 @@
   // }
 }
 
-// waits for: :not(), the text functions
+// waits for: components.ctts, as baked renames it only in a table's
+// actions
 // /* an action a data table shows in its rows publishes under its type's name, so
 //    two tables' actions don't collide; baked renames it only under a table's
 //    actions, here it follows the method wherever it shows */

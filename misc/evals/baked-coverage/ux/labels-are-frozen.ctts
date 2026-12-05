@@ -5,10 +5,10 @@
 @require "../components";
 
 @source {
-  // waits for: ui-data (theme/default.ctts)
-  // property.label > ui-data !infra {
-  //   order: -10;
-  // }
+  /* a label's data comes first */
+  property.label > ui-data !infra {
+    order: -10;
+  }
 }
 
 @target !theme {

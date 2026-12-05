@@ -7,7 +7,8 @@
 > - `content` giving a `node` its type on the target
 > - JSON values
 > - every other value: built are literals, `auto`, `none`, `empty`, commas, a
->   hash's entries, a child node's `{ ... }`, key or type name, and calls
+>   hash's entries, a child node's `{ ... }` or `auto { ... }`, key or type
+>   name, and calls
 
 A declaration in a [rule](rule.md) gives an attribute a value. The attribute's
 type decides what the value can be ([Attribute](attribute.md)).
@@ -57,7 +58,8 @@ CUSTOM-NAME ── : ── WS ──┬─ <values> ──┬──┬───
 
 <node> =
 ──┬─┬───────────┬──┬──────────┬──┬────────────┬──┬───────────┬── <block> ─┬──▶
-  │ ╰─ <key> ───╯  ╰─ TYPE ───╯  ╰─ !default ─╯  ╰─ <order> ─╯            │
+  │ ╰─ <key> ───╯  ├─ TYPE ───┤  ╰─ !default ─╯  ╰─ <order> ─╯            │
+  │                ╰─ auto ───╯                                           │
   ├─ <key> ──┬──────────┬──┬────────────┬──┬───────────┬──────────────────┤
   │          ╰─ TYPE ───╯  ╰─ !default ─╯  ╰─ <order> ─╯                  │
   ╰─ TYPE ──┬────────────┬──┬───────────┬─────────────────────────────────╯
@@ -97,6 +99,7 @@ class {
   label: "Order" !default !override;    /* !default, then <order> */
   tags: "new" { text: "New"; }, tag;    /* <nodes>: a key and a block, a TYPE */
   ui-data: { visible: false; }          /* <node> ending with }, no ; */
+  ui-data: auto { visible: false; }     /* <node> built as auto builds it */
 }
 ```
 
@@ -158,16 +161,20 @@ class::note, class::title { content: "sold"; }   /* class { note: "sold"; title:
 
 ```text
 <values> =
-──┬─ <value> ─────────────────────┬──▶
-  ├─ auto ────────────────────────┤
-  ╰─ <item> ──┬─ , ── <item> ─┬───╯
-              ▲               ▼
-              ╰───────────────╯
+──┬─ <value> ─────────────────────────┬──▶
+  ├─ auto ────────────────────────────┤
+  ╰─ <listed> ──┬─ , ── <listed> ─┬───╯
+                ▲                 ▼
+                ╰─────────────────╯
 
 <value> =
 ──┬─ <item> ───┬──▶
   ├─ none ─────┤
   ├─ empty ────┤
+  ╰─ <call> ───╯
+
+<listed> =
+──┬─ <item> ───┬──▶
   ╰─ <call> ───╯
 
 <item> =
@@ -197,11 +204,23 @@ Commas make a list with [no brackets](errors.md#bracket-list), as CSS writes
 `font-family`: `page-sizes: 5, 10, 25;`. A hash takes entries, never a list
 ([type mismatch](errors.md#type-mismatch)).
 
-`auto`, `none`, `empty` and a call stand alone, as CSS's `inherit` does. So one
-among a list's items is a [syntax error](errors.md#syntax-error):
+A call among a list's items gives its value in its place. A list spreads its
+items there, and none adds nothing, as in [`concat()`](functions/concat.md):
+
+```css
+class { aliases: "Sale", upper(attr(name)); }        /* "Sale", "ORDER" */
+class { aliases: attr(name), split(attr(note), ","); }
+```
+
+`auto`, `none` and `empty` stand alone, as CSS's `inherit` does. So do the calls
+that change a list instead of giving one: [`append()`](functions/append.md),
+[`move()`](functions/move.md), [`remove()`](functions/remove.md) and
+[`sort()`](functions/sort.md). One of them among a list's items is a
+[syntax error](errors.md#syntax-error):
 
 ```css
 class { aliases: "Sale", auto; }               /* error */
+class { aliases: "Sale", remove("X"); }        /* error */
 class { aliases: "Sale"; aliases: auto; }      /* two declarations */
 ```
 
@@ -443,6 +462,28 @@ class#order {
   > ui-data { visible: false; }   /* configure: its attributes */
 }
 ```
+
+`auto` before the block builds the node as [`auto`](#auto-none-and-empty)
+does, its defaults given. Then the block configures it:
+
+```css
+class#order {
+  ui-data: auto { prop: "order"; }
+}
+
+/* says the same, while class#order has no ui-data */
+class#order {
+  ui-data: auto;                  /* build: its defaults, visible among them */
+  > ui-data { prop: "order"; }    /* configure: its attributes */
+}
+```
+
+A node that has the child node keeps it, as `auto` gives only what's missing.
+So the block edits it and never renews it, unlike `{ ... }`.
+
+A `node` or a family has no type for `auto` to build. There `auto` asks for
+one, so `auto { ... }` is a [type mismatch](errors.md#type-mismatch). Write the
+type, as in `data-table { ... }`.
 
 Rules build child nodes and never take existing ones. On the source they enrich
 the tree: they build, renew or empty a node, but never move one. Only a

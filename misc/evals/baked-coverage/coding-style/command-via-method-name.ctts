@@ -5,58 +5,74 @@
 @require "../abstractions";
 @require "../layers";
 
-// waits for: !default on a custom attribute
-// @config {
-//   --command-names: "Execute", "Process" !default;
-// }
+@config {
+  --command-names: "Execute", "Process" !default;
+}
+
+@source schema {
+  type {
+    potential-actions: ref(method)*;
+  }
+
+  method {
+    has-command-name: mark?;
+  }
+}
 
 @source {
-  // waits for: :not(), :has(), :some()
-  // /* a type whose single action is Execute or Process is a command */
-  // type[methods]:not(.transient.locatable):has(
-  //   > method:some(var(--command-names), #(item())):not(.initializer)[is-public]:not([is-static], [is-special-name])
-  // ) !infra +40 {
-  //   command: auto;
-  // }
+  /* IsPotentialAction: a public instance method of the type's own, not an
+     initializer */
+  type[methods] !infra +40 {
+    potential-actions: select(> method:not(.external, .initializer)[is-public]:not([is-static], [is-special-name]));
+  }
 
-  // waits for: a command (the rule above), :some()
-  // type.command method:some(var(--command-names), #(item())) !infra +40 {
-  //   command-method: auto;
-  // }
+  method:some(var(--command-names), #(item())) !infra +40 {
+    has-command-name: auto;
+  }
 
-  // waits for: :not(), :has(), the REST API sheet, which gives api-controller
-  // /* a transient command whose own initializer doesn't bind has no
-  //    controller */
-  // type.command.transient:has(
-  //   > method.initializer:not(:has(> parameter:not([parameter-type.bindable])))
-  // ) !infra +40 {
-  //   api-controller: none;
-  // }
+  /* a type whose single action is Execute or Process is a command */
+  type[methods]:not(.transient.locatable):has(::potential-actions(:only-child.has-command-name)) !infra +40 {
+    command: auto;
+  }
 
-  // waits for: the text and list functions
-  // /* UseClassNameInsteadOfActionNamesConvention, and Execute, Process, Sync
-  //    and Create leave the route */
-  // method.command-method !infra -10 {
-  //   --action-name: attr(action-name of attr(api-action));
-  //   > api-action {
-  //     route-parts: remove(var(--action-name));
-  //     action-name: attr(name of attr(type of attr(method)));
-  //   }
-  // }
-  // method.command-method > api-action !infra {
-  //   route-parts: without(without-words(attr(route-parts), "Execute", "Process", "Sync", "Create"), "");
-  //   action-name: without-words(attr(action-name), "Execute", "Process", "Sync", "Create");
-  // }
+  type.command method.has-command-name !infra +40 {
+    command-method: auto;
+  }
 
-  // waits for: :not(), the text functions, the REST API sheet
-  // (api-controller)
-  // /* UseRootPathAsGroupNameForSingleMethodNonLocatablesConvention */
-  // type.command:not(.locatable) !infra {
-  //   --root-path: pascal(first(attr(route-parts of first(select(> method > api-action)))));
-  //   > api-controller {
-  //     group-name: var(--root-path);
-  //   }
-  // }
+  /* a transient command whose own initializer doesn't bind has no
+     controller */
+  type.command.transient:has(
+    > method.initializer:not(.external)[is-public]:not([is-static], [is-special-name]):has(
+      > parameter:not([parameter-type.bindable])
+    )
+  ) !infra +40 {
+    api-controller: none;
+  }
+
+  /* UseClassNameInsteadOfActionNamesConvention, baked's Infra - 10: the
+     method's name leaves the route, then the class names the action */
+  method.command-method > api-action !allow-reads-later !infra -10 {
+    route-parts: without(attr(route-parts), attr(action-name));
+  }
+  method.command-method > api-action !infra -10 {
+    action-name: attr(name of attr(type of attr(method)));
+  }
+
+  /* the command names, Sync and Create leave the route; baked's Infra,
+     after the verbs the REST sheet takes out; the initializers' POST route
+     comes later and holds none of them */
+  method.command-method > api-action !allow-reads-later !infra {
+    route-parts: without(without-words(attr(route-parts), var(--command-names), "Sync", "Create"), "");
+    action-name: without-words(attr(action-name), var(--command-names), "Sync", "Create");
+  }
+
+  /* UseRootPathAsGroupNameForSingleMethodNonLocatablesConvention: a
+     command's only action names its group by its first route part */
+  type.command:not(.locatable):has(
+    > method.api-action:nth-child(1 of .api-action):nth-last-child(1 of .api-action)
+  ) > api-controller !allow-reads-later !infra {
+    group-name: pascal(first(attr(route-parts of first(select(::type -> type > method > api-action)))));
+  }
 
   // waits for: API parameter facts (the invoked parameters are the REST
   // layer's)

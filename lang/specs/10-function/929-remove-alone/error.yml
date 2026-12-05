@@ -13,31 +13,25 @@ expected:
   message: "'remove()' stands alone, not in a list"
 - code: syntax-error
   line: 19
-  message: "'title()' stands alone, not in a list"
+  message: "'auto' stands alone, not in a list"
 - code: syntax-error
   line: 20
-  message: "'auto' stands alone, not in a list"
+  message: "'sort()' stands alone, not in a list"
 - code: syntax-error
-  line: 21
-  message: "'select()' stands alone, not in a list"
+  line: 24
+  message: "'auto' stands alone, not in a list"
 - code: syntax-error
   line: 25
-  message: "'auto' stands alone, not in a list"
-- code: syntax-error
-  line: 26
   message: "'none' stands alone, not in a list"
 - code: syntax-error
-  line: 27
+  line: 26
   message: "'empty' stands alone, not in a list"
 - code: syntax-error
-  line: 28
+  line: 27
   message: "'remove()' stands alone, not in a list"
 - code: syntax-error
-  line: 29
-  message: "'title()' stands alone, not in a list"
-- code: syntax-error
-  line: 30
+  line: 28
   message: "'auto' stands alone, not in a list"
 - code: syntax-error
-  line: 31
-  message: "'select()' stands alone, not in a list"
+  line: 29
+  message: "'sort()' stands alone, not in a list"

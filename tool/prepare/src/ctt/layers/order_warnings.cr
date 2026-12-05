@@ -164,6 +164,8 @@ module Ctt::Layers
       warned = Set({Position, Int32}).new
       warnings = [] of Unseen
       @declarations.each do |declaration|
+        next if declaration.rule.allows?(CODE)
+
         reads(declaration).each do |written|
           read = reached(written, declaration)
           editors = @editing[read.id]? || next

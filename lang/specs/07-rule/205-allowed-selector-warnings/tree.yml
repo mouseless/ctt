@@ -1,0 +1,17 @@
+match: exact
+expected:
+  source:
+    items:
+    - id: Item
+      size: 1
+      link: 2
+      data: d
+      linked: true
+    groups:
+    - id: Group
+      size: true
+      link: Item
+      data:
+        id: d
+      sized: true
+      withData: true

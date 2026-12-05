@@ -11,7 +11,7 @@ module Ctt::Selectors
 
     private def reached?(selector : Syntax::Selector, node : Trees::Node) : Bool
       part = own_part(selector) || return reached(selector, node).any?
-      return node.related(part.name).any? { |found| holds?(part, found) } unless values?(node, part)
+      return related?(node, part) unless values?(node, part)
 
       values = values(node, part) || return false
       PositionSelector.kept(part.simple_selectors, values.size).any?
@@ -59,8 +59,15 @@ module Ctt::Selectors
       given.as_a? || given.as_h?.try(&.values) || [given]
     end
 
-    private def holds?(part : Syntax::PseudoNode, node : Trees::Node) : Bool
-      Syntax::Compound.new(part.simple_selectors, part.position).matches?(node)
+    private def related?(node : Trees::Node, part : Syntax::PseudoNode) : Bool
+      related = node.related(part.name)
+      related.any? { |found| holds?(part, found, related) }
+    end
+
+    private def holds?(part : Syntax::PseudoNode, node : Trees::Node, list : Array(Trees::Node)) : Bool
+      positions, rest = part.simple_selectors.partition(PositionSelector)
+
+      Syntax::Compound.new(rest, part.position).matches?(node) && positions.all?(&.matches?(node, list))
     end
   end
 end

@@ -5,7 +5,7 @@
 @require "../layers";
 
 @source {
-  // waits for: rel(), :not(), :has(), #(...), the text functions
+  // waits for: rel(), the type's id-property
   // type.service.transient[is-class]:not([is-abstract]):has(> property.id-property):has(
   //   > method.initializer:has(> parameter#(camel(current(attr(name of attr(id-property))))))
   // ) !infra +10 {
@@ -14,19 +14,21 @@
   //   locatable: auto;
   // }
 
-  // waits for: :has()
+  // waits for: a resource (the rule above)
   // type.resource:has(> method.initializer.async) > locatable !infra +10 {
   //   is-async: true;
   // }
 
-  // waits for: :has()
+  // waits for: a resource (the rule above)
   // type.resource:has(> property[is-public]) method.initializer[is-public] !infra +20 {
   //   api-action: auto;
   // }
 
-  // waits for: the text functions, the REST API sheet (api-controller)
-  // /* ResourceUnderPluralGroupConvention; ResourceInitializerIsGetConvention */
-  // type.locatable > api-controller !infra {
-  //   group-name: plural(attr(group-name));
-  // }
+  /* ResourceUnderPluralGroupConvention */
+  type.locatable > api-controller !infra {
+    group-name: plural(attr(group-name));
+  }
+
+  // waits for: a resource (the rules above)
+  // ResourceInitializerIsGetConvention
 }

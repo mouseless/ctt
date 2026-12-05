@@ -19,6 +19,7 @@ module Ctt::Selectors
     property custom_attributes = Attributes::CustomAttributes.new
     property read_source : Schemas::Schema? = nil
     getter warnings = [] of Diagnostics::Diagnostic
+    property allowed = Set(String).new
     getter attached_sources = Functions::AttachedSources.new
     @current : Schemas::NodeType? = nil
     @selecting = false
@@ -275,6 +276,7 @@ module Ctt::Selectors
                         end
 
         checker = read_source.try { |source| source_checker(source) } || self
+        checker.allowed = allowed
         paths.each do |path|
           checker.check_selector(
             ending ? ending_on(path, compound) : path,
@@ -399,6 +401,8 @@ module Ctt::Selectors
     end
 
     private def warn(error : Ctt::Error) : Nil
+      return if allowed.includes?(error.diagnostic.code)
+
       warning = error.diagnostic.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_WARNING)
       @warnings << warning unless @warnings.includes?(warning)
     end

@@ -877,8 +877,9 @@ main.ctts:8:3: error: 'page#ordr' hits no node [no-hit]
   hint: cttt inspect map main.ctts:8:3 --misses
 ```
 
-Fix the selector, or mark a rule meant to miss `!optional`. A selector meant to
-miss goes in a rule of its own:
+Fix the selector, or mark a rule meant to miss `!optional` or
+[`!allow-no-hit`](rule.md#allowed-codes). A selector meant to miss goes in a rule
+of its own:
 
 ```css
 @source {
@@ -936,7 +937,9 @@ main.ctts:13:11: error: 'panel' builds nothing, as none of the nodes 'outer' hit
 ```
 
 Give the node a source, a map rule's attachment. Or mark a rule meant to build
-nothing on some trees `!optional`, with the declaration in a rule of its own:
+nothing on some trees `!optional` or
+[`!allow-nothing-built`](rule.md#allowed-codes), with the declaration in a rule
+of its own:
 
 ```css
 @map { :root { boxes: select(class); outers: select(class); } }
@@ -1067,6 +1070,17 @@ configure needs a later tier ([Layer](layer.md#run-flow)):
   class !+10 { --title: var(--name); }
   class { --name: "Order"; }
   class !derived { --is-entity: attr(entity); }
+}
+```
+
+A rule that reads first on purpose can say so with
+[`!allow-reads-later`](rule.md#allowed-codes) instead. Its run doesn't change: at
+the same order, it reads what stands before the later write.
+
+```css
+@source {
+  class !allow-reads-later { title: attr(note); }   /* the note as loaded */
+  class { note: "shipped"; }
 }
 ```
 
@@ -1308,7 +1322,7 @@ With any syntax error, the run stops before checking what the sheets mean.
 
 A mistake found once a statement is read whole skips nothing, though. Such
 mistakes are a schema entry, a `@require` missing its `;`, or a misplaced
-`!default` or `!optional`.
+`!default`, `!optional` or `!allow-`.
 
 An unclosed `{`, string, backtick or comment points where it opens:
 `unclosed '{'`, `unclosed string`, ``unclosed '`'``, `unclosed comment`. A `{`
@@ -1342,6 +1356,9 @@ stand, and nothing it leaves open is one.
   class { rank: 99999999999999999999; }
   class#order -> class { entity: auto; }
   method:is(class::methods) { dangerous: auto; }
+  class !derived !allow-no-hit { entity: auto; }
+  class { title: "Order" !allow-no-hit; }
+  class !allow-entity { entity: auto; }
   class {
 }
 ```
@@ -1371,6 +1388,9 @@ main.ctts:21:10: error: expected an attribute's name after '::', found '--page' 
 main.ctts:22:17: error: number '99999999999999999999' is out of range [syntax-error]
 main.ctts:23:15: error: expected '::x' before '->', the attribute it crosses [syntax-error]
 main.ctts:24:18: error: ':is()' takes paths ending at the node [syntax-error]
+main.ctts:25:18: error: '!allow-no-hit' goes before the order [syntax-error]
+main.ctts:26:26: error: '!allow-no-hit' goes on at-rules and rules [syntax-error]
+main.ctts:27:9: error: only empty-block, extension-selector, no-hit, nothing-built, nothing-to-cross, reads-later, selector-on-value, self-comparing-operand and unknown-attribute can be allowed, not 'entity' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -1400,6 +1420,9 @@ Write what the message expects where it points:
   class { rank: 1000; }
   class::base -> class { entity: auto; }
   method:is(class::methods > *) { dangerous: auto; }
+  class !allow-no-hit !derived { entity: auto; }
+  class !allow-no-hit { title: "Order"; }
+  class !allow-no-hit { entity: auto; }
   class {}
 }
 ```
@@ -1638,7 +1661,8 @@ lack the attribute instead. A step's attribute, or an `attr()`'s, must still be
 some node type's.
 
 A declaration in such a rule must still fit one of the nodes it hits, checked as
-the rule runs, unless the rule is `!optional`.
+the rule runs, unless the rule is `!optional` or
+[`!allow-unknown-attribute`](rule.md#allowed-codes).
 
 ```css
 @source {

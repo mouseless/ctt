@@ -6,16 +6,16 @@
 @require "../components";
 
 @source {
-  /* a parameter's name is camelCase: baked pascalizes it first */
+  /* a parameter's name is camelCase: baked pascalizes it first; no
+     parameter in the playground ends with Description */
   property[name$="Description"],
   method > parameter[name$="Description"],
-  method > parameter[name="description"] !infra {
+  method > parameter[name="description"] !allow-no-hit !infra {
     ui-description: auto;
   }
 }
 
-// waits for: components.ctts, content, the text
-// functions, !default
+// waits for: components.ctts, as baked gives a text only with its component
 // @source !theme {
 //   property.ui-description {
 //     l: "dialog-label" title(attr(name));

@@ -66,12 +66,11 @@
   // waits for: components.ctts, the text functions, !default
   // /* with more than one tab, a tab is titled by its group's ID, the tab name */
   // tabbed-page::tabs > tab !global max {
-  //   title: title(replace(attr(id), "-", "_")) !default;
+  //   title: title(replace(attr(name), "-", "_")) !default;
   // }
 }
 
-// waits for: components.ctts, the text and
-// list functions
+// waits for: components.ctts, as baked gives a text only with its component
 // /* an enum's data is its values, each labeled Type.Value, localized */
 // @source !theme {
 //   enum-value {
@@ -117,18 +116,19 @@
    drill (theme/theme.ctts, U5) puts the type at the content, so these filter
    the position. */
 @source {
-  // waits for: ui-data (the rule below)
-  // property.id-property > ui-data !infra {
-  //   visible: false;
-  // }
+  /* a public property's data, named and labeled after it; auto, so it starts
+     visible */
+  property[is-public] !infra -10 {
+    ui-data: auto {
+      prop: camel(attr(name of attr(property)));
+      label: title(attr(name of attr(property)));
+    }
+  }
 
-  // waits for: the text functions
-  // property[is-public] !infra -10 {
-  //   ui-data: {
-  //     prop: camel(attr(name of attr(property)));
-  //     label: title(attr(name of attr(property)));
-  //   }
-  // }
+  /* an id property's data is hidden */
+  property.id-property > ui-data !infra {
+    visible: false;
+  }
 }
 
 @target !theme {
@@ -168,8 +168,7 @@
   // }
 }
 
-// waits for: components.ctts, the text
-// functions
+// waits for: components.ctts, as baked gives a text only with its component
 // @source !theme {
 //   property {
 //     l:
@@ -195,23 +194,22 @@
 /* Theme.Default, methods. A method's remote data and action go to its API
    route, the action's `route` (binding/rest.ctts). */
 @source {
-  // waits for: an api-action (binding/rest.ctts)
-  // method.api-action !theme absolutemin {
-  //   ui-action: auto;
-  // }
+  /* an API action is a UI action */
+  method.api-action !theme absolutemin {
+    ui-action: auto;
+  }
 }
 
 // waits for: components.ctts: a GET, DELETE or TRACE remote action with
 // a body fails the build, an `@error`
 
-// waits for: the text functions
-// /* a UI action publishes an event named after its method; the target copies
-//    it, so a source rule may rename it */
-// @source !theme {
-//   method > ui-action !min {
-//     event: kebab(attr(name of attr(method)));
-//   }
-// }
+/* a UI action publishes an event named after its method; the target copies
+   it, so a source rule may rename it */
+@source !theme {
+  method > ui-action !min {
+    event: kebab(attr(name of attr(method)));
+  }
+}
 @target !theme {
   // waits for: components.ctts, :has(), :is()
   //  *:method !min {
@@ -292,7 +290,7 @@
   // }
 }
 
-// waits for: components.ctts
+// waits for: components.ctts, as baked gives a text only with its component
 // @source !theme {
 //   method {
 //     l: "data-panel-title" attr(name);
@@ -309,8 +307,7 @@
   // }
 }
 
-// waits for: components.ctts, composites, content, the
-// list functions
+// waits for: components.ctts, as baked gives a text only with its component
 // /* a data table's data is its method's; inline or computed data, where a
 //    rule adds one, wins over remote */
 // @source !theme {
@@ -343,8 +340,7 @@
   // }
 }
 
-// waits for: components.ctts, :not(), :has(), the text
-// functions
+// waits for: components.ctts, as baked gives a text only with its component
 // /* a button is titled by its method; with a form in its dialog it only
 //    publishes, as the form submits. A dialog shows the method's form, or
 //    its content when there is none (one of them, or the build fails), with a
@@ -374,8 +370,7 @@
   // }
 }
 
-// waits for: components.ctts, content, :not(), the text
-// functions
+// waits for: components.ctts, as baked gives a text only with its component
 // /* a non-GET action among the contents is a simple form, titled, with its
 //    parameters as inputs */
 // @source !theme {
@@ -404,24 +399,22 @@
   // }
 }
 
-// waits for: components.ctts, the text and list functions, a key call
-// giving several texts
-// /* a form page's sections group its parameters by their section name, each
-//    a list of input groups, as ux/actions-are-contents.ctts groups tabs */
-// @source !theme {
-//   method {
-//     groups: distinct(select(> parameter::section-name)) {
-//       key: "section";
-//     };
-//   }
-// }
+/* a form page's sections group its parameters by their section name, each
+   a list of input groups, as ux/actions-are-contents.ctts groups tabs */
+@source !theme {
+  method {
+    groups: distinct(select(> parameter::section-name)) {
+      key: "section";
+    };
+  }
+}
 @map !theme {
   // waits for: components.ctts, scope(), the text and list functions, a key
   // call giving several texts
   // form-page:method !min {
   //   sections: select(> group[key="section"]);
   //   &::sections > form-page--section {
-  //     input-groups: select(& > parameter[section-name=scope(attr(id))]);
+  //     input-groups: select(& > parameter[section-name=scope(attr(name))]);
   //   }
   // }
 }
@@ -429,8 +422,8 @@
   // waits for: components.ctts, the text and list functions, a key call
   // giving several texts
   // form-page::sections > form-page--section !min {
-  //   key: attr(id);
-  //   label: title(attr(id));
+  //   key: attr(name);
+  //   label: title(attr(name));
   // }
 }
 
@@ -554,7 +547,7 @@
    (theme/routes.ctts). severities.json is the UI's to gather from the model's
    severity attributes; the component exports are runtime. */
 
-// waits for: components.ctts, content
+// waits for: components.ctts, as baked gives a text only with its component
 // @source !theme {
 //   :root {
 //     l:
@@ -654,7 +647,7 @@
   // }
 }
 
-// waits for: components.ctts, content, positions, :not(), :has()
+// waits for: components.ctts, as baked gives a text only with its component
 // /* a menu page links its child routes as cards; the index links every
 //    side-menu route; with sections, each is titled and the links filter,
 //    the sections grouping routes as ux/actions-are-contents.ctts's tabs
@@ -664,7 +657,7 @@
 //     l: "filter-placeholder" "Filter";
 //   }
 //   group[key="section"] {
-//     l: "section-title" attr(id);
+//     l: "section-title" attr(name);
 //   }
 // }
 @map !theme {
@@ -675,7 +668,7 @@
   //   sections: select(> group[key="section"]);
   // }
   // menu-page:menu-route::sections > menu-page--section:group {
-  //   links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route of attr(menu-route))))][section=scope(attr(id))]));
+  //   links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route of attr(menu-route))))][section=scope(attr(name))]));
   // }
   // menu-page:menu-route:not(:has(> group[key="section"]))::sections > menu-page--section {
   //   links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route)))]));

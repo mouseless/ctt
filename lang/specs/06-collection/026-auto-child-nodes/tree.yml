@@ -1,0 +1,30 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Built
+      box:
+        prop: rule
+        visible: true
+        order: 0
+      tags:
+      - id: new
+        text: New
+        shown: true
+    - id: Kept
+      box:
+        prop: rule
+        visible: false
+        order: 0
+      tags:
+      - id: new
+        text: New
+        shown: false
+  target:
+    built:
+    - box:
+        prop: rule
+        visible: true
+    - box:
+        prop: rule
+        visible: true

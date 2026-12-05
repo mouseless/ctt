@@ -23,4 +23,7 @@
   outer { flag: true !main base !derived; }
   outer { flag: true !global derived; }
   outer !derived !optional { flag:true; }
+  outer !derived !allow-no-hit { flag: true; }
+  outer { flag: true !allow-no-hit; }
+  outer !allow-flag { flag: true; }
 }

@@ -6,13 +6,14 @@
 @require "../../../actions";
 
 @source {
-  // waits for: a ui-action (theme/default.ctts)
-  // type#form-sample method#new-parent > ui-action !override {
-  //   route-path-back: "/form-sample";
-  // }
-  // type#parent method[name*="Child"] > ui-action !override {
-  //   hide-in-lists: true;
-  // }
+  /* baked edits these at Override, and its output shows the theme's
+     ui-action there already: here they follow the theme's build */
+  type#form-sample method#new-parent > ui-action !theme override {
+    route-path-back: "/form-sample";
+  }
+  type#parent method[name*="Child"] > ui-action !theme override {
+    hide-in-lists: true;
+  }
 
   type#form-sample method#get-parents,
   type#form-sample method#get-parents-role !infra {

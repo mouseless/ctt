@@ -17,16 +17,15 @@
     locatable: auto;
   }
 
-  // waits for: :not(), :has(); baked takes any overload
-  // /* an entity's initializer is an action when its method binds */
-  // type.entity method.initializer[is-public]:not([is-static], [is-special-name], :has(> parameter:not([parameter-type.bindable]))) !infra +30 {
-  //   api-action: auto;
-  // }
+  /* an entity's initializer is an action when its method binds; baked
+     takes any overload */
+  type.entity method.initializer[is-public]:not([is-static], [is-special-name], :has(> parameter:not([parameter-type.bindable]))) !infra +30 {
+    api-action: auto;
+  }
 
-  // waits for: the text functions
-  // /* EntityInitializerIsPostConvention: configures what +30 added */
-  // type.entity method.initializer > api-action !infra {
-  //   http-method: "POST";
-  //   route-parts: plural(attr(name of attr(type of attr(method))));
-  // }
+  /* EntityInitializerIsPostConvention: configures what +30 added */
+  type.entity method.initializer > api-action !infra {
+    http-method: "POST";
+    route-parts: plural(attr(name of attr(type of attr(method))));
+  }
 }

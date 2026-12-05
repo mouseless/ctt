@@ -1,0 +1,13 @@
+expected:
+- code: no-hit
+  file: main.ctts
+  line: 41
+  message: "'parent#missing' hits no node"
+- code: unknown-attribute
+  file: main.ctts
+  line: 42
+  message: "none of the nodes '#hit' hits has 'path'"
+- code: nothing-built
+  file: main.ctts
+  line: 46
+  message: "'inner' builds nothing, as none of the nodes '*::loaded > box' hits has a source for it"

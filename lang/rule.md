@@ -18,14 +18,20 @@ nested rules:
 
 ```text
 <rules> =
-──┬─ @source ─┬──┬─────────────┬──┬───────────┬── { ──┬──────────────┬── } ──▶
-  ├─ @map ────┤  ╰─ !optional ─╯  ╰─ <order> ─╯       ╰─┬── <rule> ──┤
-  ╰─ @target ─╯                                         ▲            ▼
-                                                        ╰────────────╯
+──┬─ @source ─┬──┬───────────────┬──┬───────────┬── { ──┬──────────────┬── } ──▶
+  ├─ @map ────┤  ╰─┬─ <allow> ─┬─╯  ╰─ <order> ─╯       ╰─┬── <rule> ──┤
+  ╰─ @target ─╯    ▲           ▼                          ▲            ▼
+                   ╰───────────╯                          ╰────────────╯
 
 <rule> =
-<selector-list> ──┬─────────────┬──┬───────────┬── <block> ──▶
-                  ╰─ !optional ─╯  ╰─ <order> ─╯
+<selector-list> ──┬───────────────┬──┬───────────┬── <block> ──▶
+                  ╰─┬─ <allow> ─┬─╯  ╰─ <order> ─╯
+                    ▲           ▼
+                    ╰───────────╯
+
+<allow> =
+──┬─ !optional ─────────┬──▶
+  ╰─ !allow- ── CODE ───╯
 
 <block> =
 { ──┬───────────────────────┬── } ──▶
@@ -36,12 +42,13 @@ nested rules:
       ╰─────────────────────╯
 ```
 
-| Nonterminal       | Defined in                    |
-| ----------------- | ----------------------------- |
-| `<order>`         | [Layer](layer.md#orders)      |
-| `<selector-list>` | [Selector](selector.md)       |
-| `<declaration>`   | [Declaration](declaration.md) |
-| `<error>`         | [Error](#error)               |
+| Nonterminal       | Defined in                      |
+| ----------------- | ------------------------------- |
+| `<allow>`         | [Allowed codes](#allowed-codes) |
+| `<order>`         | [Layer](layer.md#orders)        |
+| `<selector-list>` | [Selector](selector.md)         |
+| `<declaration>`   | [Declaration](declaration.md)   |
+| `<error>`         | [Error](#error)                 |
 
 ```css
 @source {
@@ -148,6 +155,51 @@ class#draft !optional { visible: true; }  /* may miss, class#order not */
 
 A rule with an empty block runs nothing, so it never fails for hitting no node.
 It [warns](errors.md#empty-block) instead.
+
+### Allowed codes
+
+`!allow-` and a code silence that one code for the rule. It covers what
+`!optional` covers: an at-rule's rules, and a rule's nested rules. A rule may
+allow several codes, each with its own `!allow-`.
+
+Every warning a rule raises can be allowed:
+
+- [empty-block](errors.md#empty-block): the rule's block is empty.
+- [extension-selector](errors.md#extension-selector): `.x` on a type where `x`
+  holds a value.
+- [no-hit](errors.md#no-hit): one of its selectors hits no node.
+- [nothing-to-cross](errors.md#nothing-to-cross): `->` on a type where `x`
+  holds nothing to cross.
+- [reads-later](errors.md#reads-later): it reads a value that another rule
+  writes later.
+- [selector-on-value](errors.md#selector-on-value): subtype selectors after an
+  attribute that holds a value on some type.
+- [self-comparing-operand](errors.md#self-comparing-operand): an operand of its
+  selector compares the node with itself.
+
+So can three errors, the ones `!optional` covers. `!optional` is short for all
+three:
+
+- [no-hit](errors.md#no-hit): the rule hits no node.
+- [unknown-attribute](errors.md#unknown-attribute): a rule that names no type
+  hits nodes, but none has the attribute. A name that no node type has stays
+  an error.
+- [nothing-built](errors.md#nothing-built): no node the rule hits has a source
+  for its child node.
+
+A warning that no rule raises can't be allowed:
+[dangling-ref](errors.md#dangling-ref) comes from a tree, and
+[missing-index-entry](errors.md#missing-index-entry) from an `@layer`.
+
+```css
+class#draft !allow-no-hit { entity: auto; }       /* may hit no node */
+#order !allow-unknown-attribute { dir: "rtl"; }   /* may hit no node with dir */
+outer !allow-no-hit !allow-nothing-built { panel: {}; }
+outer !optional { panel: {}; }                    /* the same three at once */
+api-action !allow-reads-later { route-parts: kebab(attr(route-parts)); }
+```
+
+Any other code after `!allow-` is a [syntax error](errors.md#syntax-error).
 
 ## Error
 

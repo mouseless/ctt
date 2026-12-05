@@ -1,0 +1,15 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Order
+      note: a,b
+      aliases: [Y, ORDER, a, b]
+      codes: [x, a, b]
+    - id: Line
+      aliases: [Y, LINE]
+      codes: [x, line]
+  target:
+    loaded:
+    - id: Box
+      aliases: [a, b, z]

@@ -75,6 +75,10 @@ module Ctt::Attributes
       end
 
       checking = calls(named, syntax.place)
+      values.skip(1).select(&.kind.call?).each do |listed|
+        Functions.check(listed, checking)
+        check_call(listed, node_type, attribute) if listed.reading
+      end
       if value.reading
         Functions.check(value, checking)
         check_call(value, node_type, attribute)

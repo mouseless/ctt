@@ -8,14 +8,14 @@
 @require "../../../data";
 
 @source {
-  // waits for: :is() and ReportPageSample in model.json
-  // /* a string return, or a Task of one */
-  // type#report-page-sample method:is([return-type#string], [return-type[generic-type-definition#`Task<TResult>`][generic-type-arguments#string]]) !override {
-  //   tab-name: "single-value";
-  // }
-  // type#report-page-sample method[return-type.enumerable] !override {
-  //   tab-name: "data-table";
-  // }
+  /* a string return, or a Task of one */
+  type#report-page-sample method:is([return-type#string], [return-type[generic-type-definition#`Task<TResult>`][generic-type-arguments#string]]) !override {
+    tab-name: "single-value";
+  }
+  /* a list return, or a Task of one */
+  type#report-page-sample method:is([return-type.enumerable], [return-type[generic-type-definition#`Task<TResult>`][generic-type-arguments.enumerable]]) !override {
+    tab-name: "data-table";
+  }
 }
 
 @target !theme {

@@ -6,7 +6,7 @@ module Ctt::Parsing
     include RegisteredParser
     include TokenNonterminals
 
-    ALONE = {Syntax::ValueKind::Null, Syntax::ValueKind::Empty, Syntax::ValueKind::Call}
+    ALONE = {Syntax::ValueKind::Null, Syntax::ValueKind::Empty}
 
     BLOCK_ENDS = {TokenKind::LeftBrace, TokenKind::Semicolon, TokenKind::RightBrace, TokenKind::EndOfFile}
 
@@ -26,8 +26,8 @@ module Ctt::Parsing
       raise ExpectedValueError.new(current.position, current.text.strip) if current.kind.order?
 
       values = parse_values
-      order, default, optional = read_suffix
-      optional.try { |marker| raise OptionalPlacementError.new(marker) }
+      order, default, allowances = read_suffix
+      allowances.first?.try { |marker| raise MarkerPlacementError.new(marker.position, marker.text) }
 
       cursor.end_statement
 
@@ -70,7 +70,7 @@ module Ctt::Parsing
       return if values.size < 2
 
       values.each do |value|
-        next unless value.kind.in?(ALONE) || value.auto?
+        next unless value.kind.in?(ALONE) || value.auto? || (value.kind.call? && Functions::EDITING.includes?(value.text))
 
         raise StandAloneError.new(value.position, value.kind.call? ? "#{value.text}()" : value.text)
       end
@@ -95,8 +95,8 @@ module Ctt::Parsing
     end
 
     private def node_suffix : {Syntax::OrderSpec?, Position?}
-      order, default, optional = read_suffix
-      optional.try { |marker| raise OptionalPlacementError.new(marker) }
+      order, default, allowances = read_suffix
+      allowances.first?.try { |marker| raise MarkerPlacementError.new(marker.position, marker.text) }
 
       {order, default}
     end

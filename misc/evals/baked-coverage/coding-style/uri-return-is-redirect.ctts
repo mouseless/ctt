@@ -6,13 +6,12 @@
 @require "../layers";
 
 @source {
-  // waits for: :not(), :has(), an api-action (binding/rest.ctts), a
-  // Task<Uri> return
-  // method[return-type#uri]:not(:has(> parameter)) > api-action !infra {
-  //   http-method: "GET";
-  // }
-  // method[return-type#uri]:has(> parameter) > api-action !infra -10 {
-  //   http-method: "POST";   /* as a form */
-  //   use-form: true;
-  // }
+  /* a Uri return, awaited or not */
+  method:is([return-type#uri], .async[return-type[generic-type-arguments#uri]]):not(:has(> parameter)) > api-action !infra {
+    http-method: "GET";
+  }
+  method:is([return-type#uri], .async[return-type[generic-type-arguments#uri]]):has(> parameter) > api-action !infra -10 {
+    http-method: "POST";   /* as a form */
+    use-form: true;
+  }
 }

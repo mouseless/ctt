@@ -55,7 +55,7 @@ module Ctt::Parsing
         reason,
         orders,
         true,
-        optional: rule.optional,
+        allowed: rule.allowed,
       )
     end
 

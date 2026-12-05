@@ -9,6 +9,7 @@
   tier {
     api-route { index: after(main); }   /* Binding.Rest */
     theme { index: after(main); }       /* Theme.Default */
+    navigation { index: after(theme); } /* reads routes' final paths */
   }
   level {
     infra { index: before(base); }      /* Business */

@@ -16,6 +16,9 @@
     required: auto;
   }
 
-  // waits for: the REST API sheet: RequiredParametersAreRequiredInApiModel
-  // makes a required parameter required in the API, the KDL's required=#true
+  /* RequiredParametersAreRequiredInApiModelConvention: the KDL's
+     required=#true */
+  method > parameter.required > api-parameter !infra {
+    required: true;
+  }
 }

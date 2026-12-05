@@ -24,50 +24,52 @@
     name: string;
     menu: mark?;               /* builds a menu page */
     ui-route: ui-route;
+    groups: group*;
+    l: string#;
   }
 }
 
-// waits for: :not(), the text and list functions, scope()
-// @source !theme {
-//   /* a menu route's path is its name's, the index's / */
-//   menu-route:not(#index) {
-//     ui-route: {
-//       path: concat("/", attr(name of attr(menu-route)));
-//     }
-//   }
-//   menu-route#index {
-//     ui-route: {
-//       path: "/";
-//     }
-//   }
-//
-//   /* a route's title and description are locale keys, from its path; the
-//      index has no description */
-//   *.ui-route {
-//     l: "route-title" concat(attr(path of attr(ui-route)), ":Title");
-//   }
-//   *.ui-route:not(menu-route#index) {
-//     l: "route-description" concat(attr(path of attr(ui-route)), ":Description");
-//   }
-//   *.ui-route([disabled-reason]) {
-//     l: "disabled-reason" attr(disabled-reason of attr(ui-route));
-//   }
-//
-//   /* a root, unless dynamic, is in the side menu and a safe link */
-//   ui-route:not([parent-path], [path*="["]) {
-//     side-menu: true;
-//     error-safe-link: true;
-//   }
-//
-//   /* a section group per section its child routes carry, as a type's tab groups */
-//   *.ui-route {
-//     groups:
-//       distinct(select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route)))]) > ui-route::section)) {
-//         key: "section";
-//       }
-//     ;
-//   }
-// }
+@source !theme {
+  /* a menu route's path is its name's, the index's / */
+  menu-route:not(#index) {
+    ui-route: auto {
+      path: concat("/", attr(name of attr(menu-route)));
+    }
+  }
+  menu-route#index {
+    ui-route: auto {
+      path: "/";
+    }
+  }
+
+  /* a route's title and description are locale keys, from its path; the
+     index has no description */
+  *.ui-route {
+    l: "route-title" concat(attr(path of attr(ui-route)), ":Title");
+  }
+  *.ui-route:not(menu-route#index) {
+    l: "route-description" concat(attr(path of attr(ui-route)), ":Description");
+  }
+  *.ui-route([disabled-reason]) !optional {
+    l: "disabled-reason" attr(disabled-reason of attr(ui-route));
+  }
+
+  /* a root, unless dynamic, is in the side menu and a safe link; baked's
+     creator says root, here a later tier reads the final paths */
+  ui-route:not([parent-path], [path*="["]) !navigation {
+    side-menu: true;
+    error-safe-link: true;
+  }
+
+  /* a section group per section its child routes carry, as a type's tab groups */
+  *.ui-route !navigation {
+    groups:
+      distinct(select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route)))]) > ui-route::section)) {
+        key: "section";
+      }
+    ;
+  }
+}
 
 @target schema {
   // waits for: json, families (`component`)

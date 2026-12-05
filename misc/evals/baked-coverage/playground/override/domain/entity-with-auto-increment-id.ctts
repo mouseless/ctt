@@ -5,10 +5,8 @@
 @require "../../../layers";
 
 @source {
-  // waits for: an id-property (coding-style/type-based-id.ctts), and
-  // EntityWithAutoIncrementId in model.json
-  // type#entity-with-auto-increment-id property > id-property !override {
-  //   user-type: "IdIntUserType";
-  //   identifier-generator: "IdentityGenerator";
-  // }
+  type#entity-with-auto-increment-id property > id-property !override {
+    user-type: "IdIntUserType";
+    identifier-generator: "IdentityGenerator";
+  }
 }

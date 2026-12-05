@@ -194,7 +194,7 @@ module Ctt::Attributes
     ) : JSON::Any?
       first = compiled
       unless first.kind.entry?
-        result = first.evaluate(context)
+        result = listed? ? Functions.listed(values, context) : first.evaluate(context)
         if failure = result.error || data(result, attribute)
           errors << failure
 
@@ -326,7 +326,7 @@ module Ctt::Attributes
 
         return TypeMismatchError.new(syntax.value.position, syntax.property, attribute.data_type_names, shown)
       end
-      return nil unless syntax.value.kind.call?
+      return nil unless syntax.value.kind.call? || listed?
 
       result.value.try { |value| data_value(value, attribute) }
     end
@@ -353,6 +353,10 @@ module Ctt::Attributes
 
     private def computed? : Bool
       value.nil? && !auto
+    end
+
+    private def listed? : Bool
+      values.size > 1
     end
   end
 end

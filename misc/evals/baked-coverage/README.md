@@ -93,7 +93,15 @@ rules name from other types.
   extension (phase), then level. `Add` and `Configure` are the build and
   configure phases, never written. `Order.At.Infra + 30` is `!infra +30`,
   `Order.At.Global.Min` is `!global min`. Reflection, which baked reads before
-  any convention, is the `reflection` tier, before `main`.
+  any convention, is the `reflection` tier, before `main`. The `navigation`
+  tier, after `theme`, has no baked order: baked's router says root, child or
+  dynamic as it makes a route, while the side menu and the section groups read
+  the routes' final paths ([theme/routes.ctts](theme/routes.ctts)).
+- **Same order.** Conventions at one order run in the order baked adds them,
+  as rules at one order run in sheet order. A rule keeps baked's order even
+  when it reads what a later one writes: it takes `!allow-reads-later`, and
+  its comment says why the later write doesn't matter. An offset baked lacks
+  goes only where the result needs it, its comment saying why.
 - **Options.** A feature's name options are custom attributes its sheet sets
   `!default` (`--command-names`), read with `#(var(...))`; an app's `@config`
   overrides them. Suffixes stay literals in selectors: an app changes one with a

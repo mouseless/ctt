@@ -23,8 +23,13 @@ module Ctt::Syntax
 
     def type_name : Value?
       return args.last?.try { |last| last if last.kind.name? } if kind.entry?
+      return args.find { |arg| arg.kind.name? && !arg.auto? } if kind.block?
 
-      args.find(&.kind.name?) if kind.block? || kind.text?
+      args.find(&.kind.name?) if kind.text?
+    end
+
+    def auto_block? : Bool
+      kind.block? && args.any?(&.auto?)
     end
   end
 end

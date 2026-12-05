@@ -52,6 +52,8 @@ module Ctt::Functions
     "current", "scope",
   }
 
+  EDITING = {"append", "move", "remove", "sort"}
+
   abstract struct Function; end
 
   abstract struct ListFunction < Function

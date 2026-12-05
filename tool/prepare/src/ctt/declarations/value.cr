@@ -4,7 +4,7 @@ module Ctt::Declarations
     getter args : Array(Value)
     getter from : Array(Value)
 
-    delegate kind, text, position, selectors, null?, auto?, type_name, to: @syntax
+    delegate kind, text, position, selectors, null?, auto?, auto_block?, type_name, to: @syntax
 
     def self.of(syntax : Syntax::Value) : Value
       case syntax.kind

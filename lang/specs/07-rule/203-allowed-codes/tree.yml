@@ -1,0 +1,13 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Hit
+      note: later
+      label: loaded
+      flag: true
+  target:
+    built:
+    - {}
+    loaded:
+    - id: Loaded

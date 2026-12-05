@@ -579,7 +579,7 @@ lang/specs/00-sheet/902-unclosed-rule/
 - In the coverage sheets, a name baked drills under a model that the model lacks
   (a tab, a section, a form page's back button) becomes a source node for the
   target to sit on, so `#name` finds it as any source ID: a member's `groups`
-  (`id` the name, `key` what it groups) or its `aliases`, the member its parent.
+  (`name` the name, `key` what it groups) or its `aliases`, the member its parent.
   A position never carries a key of its own.
 - In the coverage sheets, a convention that tests a value its component already
   holds, a publish event still being its default, is written on the source, as

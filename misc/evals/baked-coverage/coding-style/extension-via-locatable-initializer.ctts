@@ -26,8 +26,7 @@
   //   locatable: auto;
   // }
 
-  // waits for: rel(), the text functions, the REST API sheet
-  // (api-controller)
+  // waits for: rel()
   // /* ExtensionsUnderLocatablesConvention,
   //    ExtensionsAreServedUnderLocatableRoutesConvention */
   // type..locatable-extension > api-controller !max {

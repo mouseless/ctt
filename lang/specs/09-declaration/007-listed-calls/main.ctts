@@ -1,0 +1,45 @@
+/* CASE: A list's items take calls, as `append()` and `remove()` do. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    note: string?;
+    aliases: string*;
+    codes: string*;
+  }
+}
+
+@target schema {
+  loaded: box*;
+
+  box {
+    id: string;
+    aliases: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Order", "note": "a,b" },
+    { "id": "Line" }
+  ]
+}
+
+@target tree {
+  "loaded": [
+    { "id": "Box" }
+  ]
+}
+
+@source {
+  parent { aliases: "Y", upper(attr(id)), split(attr(note), ","); }   /* a list spreads; none adds nothing */
+  parent { codes: "x", lower(attr(id)); }
+  parent#order { codes: append(split(attr(note), ",")); }
+  parent#order { codes: remove(lower(attr(id))); }
+}
+
+@target {
+  box { aliases: split("a.b", "."), "z"; }
+}

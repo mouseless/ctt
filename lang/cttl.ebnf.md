@@ -173,10 +173,13 @@ role            ::= [ "," NAME ] ;
 
 /* @source, @map and @target hold their tree's rules. An order after the
    at-rule covers every rule inside: `@source !derived { ... }`. `!optional`
-   goes before the order. It lets the rules it covers miss, covering them as an
-   order does. */
-rules           ::= ( "@source" | "@map" | "@target" ) [ OPTIONAL ] [ order ] "{" rule* "}" ;
-rule            ::= selector-list [ OPTIONAL ] [ order ] block ;
+   and `!allow-` go before the order. `!optional` lets the rules it covers
+   miss. `!allow-` silences one code for them: a warning a rule raises, or
+   no-hit, unknown-attribute or nothing-built. Both cover rules as an order
+   does. */
+rules           ::= ( "@source" | "@map" | "@target" ) allow* [ order ] "{" rule* "}" ;
+rule            ::= selector-list allow* [ order ] block ;
+allow           ::= OPTIONAL | ALLOW ;
 /* A declaration ends with ';', the last one in a block too:
    `{ entity: auto; }`. Only a node needs none, as it ends with '}':
    `ui-data: { ... }`. A ';' after a '}' or another ';' is an empty
@@ -191,7 +194,8 @@ error           ::= "@error" STRING ";" ;
    optional, but one is needed: `!derived override max-5`, `!+10`. A global
    order takes an anchor: `!global absolutemin`, `!global max-5`. Tier and
    level names are built in (main, base) or come from @layer. `!default` is
-   DEFAULT and `!optional` is OPTIONAL. Neither is an order. */
+   DEFAULT, `!optional` is OPTIONAL and `!allow-` is ALLOW. None is an
+   order. */
 order           ::= "!" ( "global" ANCHORED | NAME [ NAME ] [ OFFSET ] | OFFSET ) ;
 
 /* A custom attribute such as `--page-name: attr(id);` is for `var()` in the
@@ -214,7 +218,8 @@ entry           ::= key ( item | call ) ;
 nodes           ::= node ( "," node )* ;
 /* A node is built, then configured by its block. `{ ... }` goes in an
    attribute that names its type, and `data-table { ... }` in one that allows
-   any. A key goes first and gives the node its ID, as a `Map` entry's key
+   any. `{ ... }` builds it empty, and `auto { ... }` with its defaults, as
+   `auto` does. A key goes first and gives the node its ID, as a `Map` entry's key
    does: `"new" { ... }`, `"main" badge;`. The key is text or a call that gives
    text. A call that gives several texts makes an entry for each. A key alone
    (`"new"`) or a type alone (`tag`) parses as a value. A child node's
@@ -223,7 +228,7 @@ nodes           ::= node ( "," node )* ;
    the list lacks its key. A node with no key is built only where the
    attribute has none. A JSON object, or a call that gives one, builds a node
    as the tree reads JSON. */
-node            ::= [ key ] [ NAME ] [ DEFAULT ] [ order ] block
+node            ::= [ key ] [ NAME | "auto" ] [ DEFAULT ] [ order ] block
                   | key [ NAME ] [ DEFAULT ] [ order ]
                   | NAME [ DEFAULT ] [ order ] ;
 key             ::= STRING | call ;
@@ -304,12 +309,15 @@ pseudo-node     ::= "::" NAME [ "(" subtype-selectors ")" ] ;
 
 /* Values */
 
-/* `auto`, `none`, `empty` and a call stand alone. A list's items are
-   strings, numbers and other names, `true` and `false` among them. `auto`
-   goes only to a declaration. In a call it means nothing, so it's a syntax
-   error. */
-values          ::= value | "auto" | item ( "," item )+ ;
+/* `auto`, `none` and `empty` stand alone. A list's items are strings,
+   numbers and other names, `true` and `false` among them, and calls. A call
+   gives its value in its place, a list spreading its items. append(), move(),
+   remove() and sort() change a list, so they stand alone too: among items
+   they're a syntax error. `auto` goes only to a declaration. In a call it
+   means nothing, so it's a syntax error. */
+values          ::= value | "auto" | listed ( "," listed )+ ;
 value           ::= item | "none" | "empty" | call ;
+listed          ::= item | call ;
 /* A NAME but `auto`, `none` and `empty`, which stand alone. */
 item            ::= STRING | NUMBER | NAME ;
 
@@ -317,8 +325,9 @@ item            ::= STRING | NUMBER | NAME ;
    entry, never joined. `concat()` or `join()` joins them.
    Most calls take values. Those that take anything else have their own rule:
      select()     selectors
-     append()     items and `var()`
-     remove()     items, `select()` and `var()`
+     append()     items and calls, as a list takes them
+     remove()     items and calls, as a list takes them; `select()` takes
+                  out nodes too
      move()       an item by text or ID, then where it goes
      attr()       an attribute's name, then `of` a node, then a fallback; a
                   `none` fallback is the same as none
@@ -334,7 +343,7 @@ call            ::= append | attr | content | current | item-of | key | move | r
                   | concat | distinct | first | insert | join | keys | last | nth
                   | to-sorted | without
                   | NAME "(" [ value ( "," value )* ] ")" ;
-append          ::= "append" "(" ( item | var ) ( "," ( item | var ) )* ")" ;
+append          ::= "append" "(" listed ( "," listed )* ")" ;
 attr            ::= "attr" "(" NAME [ "of" value ] [ "," value ] ")" ;
 /* `content()` reads what a rule reads from: a target's source, a source's own
    place, or an import's file. */
@@ -354,7 +363,7 @@ move            ::= "move" "(" id "," ( "first" | "last"
 /* An item by its exact value, key or ID. Or a node by `#`, as a selector
    finds it: `#get-drafts`. */
 id              ::= STRING | "#" NAME ;
-remove          ::= "remove" "(" ( item | select | var ) ( "," ( item | select | var ) )* ")" ;
+remove          ::= "remove" "(" listed ( "," listed )* ")" ;
 /* `scope()` gives the node at `:scope`. Given a value, it reads the value
    there. */
 scope           ::= "scope" "(" [ value ] ")" ;
@@ -422,6 +431,7 @@ COMMENT         ::= "/" "*" ( "any but star" | "*"+ "any but star or slash" )* "
 WS              ::= ( "space, tab or line end" | COMMENT )+ ;
 DEFAULT         ::= "!default" ;
 OPTIONAL        ::= "!optional" ;
+ALLOW           ::= "!allow-" NAME ;
 
 /* An at-keyword is one token, as in CSS: `@source`, never `@` and a name. */
 AT-KEYWORD      ::= "@" NAME ;

@@ -10,7 +10,7 @@ module Ctt::Parsing
 
     def parse(
       parent : Syntax::Rule? = nil,
-      optional : Bool = false,
+      allowed : Set(String) = Set(String).new,
     ) : Array(Syntax::Rule)
       first = cursor.current
       selectors = @parsers.selector_list.parse.map(&.scoped)
@@ -21,7 +21,7 @@ module Ctt::Parsing
         selectors = selectors.map(&.at_top)
       end
 
-      order, default, marker = read_suffix
+      order, default, allowances = read_suffix
       default.try { |at| recovery.keeping { raise DefaultPlacementError.new(at) } }
 
       rules = [] of Syntax::Rule
@@ -34,11 +34,11 @@ module Ctt::Parsing
         first.comment,
         orders,
         parents: parents,
-        optional: optional || !marker.nil? || parent.try(&.optional) || false,
+        allowed: allowed + allowances.flat_map(&.codes).to_set + (parent.try(&.allowed) || Set(String).new),
       )
       errors = recovery.errors.size
       @parsers.block.parse(rule, rules)
-      warn_empty(rule) if rules.size == 1 && rule.declarations.empty? && recovery.errors.size == errors
+      warn_empty(rule) if rules.size == 1 && rule.declarations.empty? && recovery.errors.size == errors && !rule.allows?(EMPTY_BLOCK)
       rules[0] = rule.copy_with(only_nested: true) if rules.size > 1 && rule.declarations.empty?
 
       rules

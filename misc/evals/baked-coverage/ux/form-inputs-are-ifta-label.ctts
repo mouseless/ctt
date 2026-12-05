@@ -5,8 +5,7 @@
 @require "../layers";
 @require "../components";
 
-// waits for: components.ctts, the text functions
-// !default
+// waits for: components.ctts, as baked gives a text only with its component
 // @source !theme {
 //   method > parameter {
 //     l: "input" title(attr(name));

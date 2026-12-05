@@ -5,10 +5,8 @@
 @require "../../../layers";
 
 @source {
-  // waits for: an id-property (coding-style/type-based-id.ctts), and
-  // EntityWithAssignedId in model.json
-  // type#entity-with-assigned-id property > id-property !override {
-  //   user-type: "IdStringUserType";
-  //   identifier-generator: "Assigned";
-  // }
+  type#entity-with-assigned-id property > id-property !override {
+    user-type: "IdStringUserType";
+    identifier-generator: "Assigned";
+  }
 }

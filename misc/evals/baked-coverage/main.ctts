@@ -44,8 +44,9 @@
 
 // Ui: the UI layer, descriptors and reactions, runtime
 
-/* the app's own: Theme.Custom, which Program.cs names as the theme, then the
-   overrides, as OverrideFeature adds them */
+/* the app's own: DomainAssemblies' options and Theme.Custom, which Program.cs
+   names, then the overrides, as OverrideFeature adds them */
+@require "./playground/domain-assemblies";
 @require "./playground/theme/custom";
 
 // Override.DataAccess.Mappings: NHibernate column overrides, runtime

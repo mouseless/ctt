@@ -65,3 +65,7 @@ expected:
 - code: type-mismatch
   line: 47
   message: "'texts' takes a string, not a list"
+- code: type-mismatch
+  line: 48
+  column: 22
+  message: "'codes' takes a number, not a string"

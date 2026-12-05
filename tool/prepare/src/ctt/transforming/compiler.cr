@@ -106,6 +106,8 @@ module Ctt::Transforming
     end
 
     private def compile_rule(rule : Syntax::Rule, base : Layers::ResolvedOrder) : Nil
+      @compiling.selectors.allowed = rule.allowed
+      @compiling.reads.allowed = rule.allowed
       return unless selectors_fit?(rule)
 
       rule.declarations.first?.try(&.place).try { |place| @compiling.selectors.check_kept(rule, place) }

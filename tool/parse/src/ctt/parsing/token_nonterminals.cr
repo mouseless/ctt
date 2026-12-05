@@ -1,4 +1,6 @@
 module Ctt::Parsing
+  record Allowance, text : String, position : Position, codes : Array(String)
+
   module TokenNonterminals
     TREE_SOURCE = "source"
     TREE_TARGET = "target"
@@ -34,13 +36,14 @@ module Ctt::Parsing
       read_word(FILE_KINDS)
     end
 
-    private def read_suffix : {Syntax::OrderSpec?, Position?, Position?}
+    private def read_suffix : {Syntax::OrderSpec?, Position?, Array(Allowance)}
       order = nil.as(Syntax::OrderSpec?)
       default = nil.as(Position?)
-      optional = nil.as(Position?)
+      allowances = [] of Allowance
       while cursor.current.kind.order?
         token = cursor.advance
-        case token.text.strip
+        word = token.text.strip
+        case word
         when OrderSyntax::KEYWORD_DEFAULT
           if order
             recovery.keeping { raise DefaultAfterOrderError.new(token.position) }
@@ -49,11 +52,11 @@ module Ctt::Parsing
           else
             default = token.position
           end
-        when OrderSyntax::KEYWORD_OPTIONAL
+        when OrderSyntax::KEYWORD_OPTIONAL, .starts_with?(OrderSyntax::PREFIX_ALLOW)
           if order
-            recovery.keeping { raise OptionalAfterOrderError.new(token.position) }
+            recovery.keeping { raise MarkerAfterOrderError.new(token.position, word) }
           else
-            optional = token.position
+            allowance(word, token.position).try { |allowed| allowances << allowed }
           end
         else
           raise SecondOrderError.new(token.position) if order
@@ -63,7 +66,17 @@ module Ctt::Parsing
         end
       end
 
-      {order, default, optional}
+      {order, default, allowances}
+    end
+
+    private def allowance(word : String, at : Position) : Allowance?
+      return Allowance.new(word, at, Syntax::Rule::OPTIONAL_CODES) if word == OrderSyntax::KEYWORD_OPTIONAL
+
+      code = word.lchop(OrderSyntax::PREFIX_ALLOW)
+      return Allowance.new(word, at, [code]) if Syntax::Rule::ALLOWED_CODES.includes?(code)
+
+      recovery.keeping { raise UnallowedCodeError.new(at, code) }
+      nil
     end
 
     private def read_word(

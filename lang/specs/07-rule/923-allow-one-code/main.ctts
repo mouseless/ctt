@@ -1,0 +1,47 @@
+/* CASE: `!allow-` silences only the code it names. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    label: string?;
+    child: child?;
+  }
+
+  child {
+    path: string?;
+  }
+}
+
+@target schema {
+  loaded: box*;
+
+  box {
+    id: string;
+    inner: inner?;
+  }
+
+  inner;
+}
+
+@source tree {
+  "parents": [
+    { "id": "Hit" }
+  ]
+}
+
+@target tree {
+  "loaded": [
+    { "id": "Loaded" }
+  ]
+}
+
+@source {
+  parent#missing !allow-nothing-built { label: "x"; }   /* still no-hit */
+  #hit !allow-no-hit { path: "x"; }                     /* still unknown-attribute */
+}
+
+@target {
+  *::loaded > box !allow-no-hit { inner: {}; }          /* still nothing-built */
+}

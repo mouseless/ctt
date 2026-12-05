@@ -74,9 +74,13 @@ module Ctt::Functions
     entry : Entry? = nil
 
   def self.listed(call : Declarations::Value, context : Context) : Result
+    listed(call.args, context)
+  end
+
+  def self.listed(arguments : Array(Declarations::Value), context : Context) : Result
     values = [] of JSON::Any
     nodes = [] of Trees::Node
-    call.args.each do |argument|
+    arguments.each do |argument|
       result = argument.evaluate(context)
       return result if result.error
 

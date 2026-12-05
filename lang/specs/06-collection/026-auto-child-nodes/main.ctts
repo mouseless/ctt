@@ -1,0 +1,58 @@
+/* CASE: `auto { ... }` builds a child node with its defaults, then configures it. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    box: box?;
+    tags: tag*;
+  }
+
+  box {
+    prop: string?;
+    visible: true;
+    order: 0;
+  }
+
+  tag {
+    id: string?;
+    text: string?;
+    shown: true;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer { box: inner?; }
+
+  inner {
+    prop: string?;
+    visible: true;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Built" },
+    {
+      "id": "Kept",
+      "box": { "prop": "tree", "visible": false },
+      "tags": [{ "id": "new", "text": "tree", "shown": false }]
+    }
+  ]
+}
+
+@source {
+  parent { box: auto { prop: "rule"; } }          /* Kept keeps its box, edited */
+  parent { tags: "new" auto { text: "New"; } }    /* and its tag new */
+}
+
+@map {
+  :root { built: select(parent); }
+}
+
+@target {
+  outer { box: auto { prop: "rule"; } }
+}

@@ -5,7 +5,7 @@ module Ctt::Functions
     NAME = "append"
 
     def calls : Enumerable(String)
-      {"var"}
+      DESIGNED.reject { |name| EDITING.includes?(name) }
     end
   end
 end

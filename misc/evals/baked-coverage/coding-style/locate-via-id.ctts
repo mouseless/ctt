@@ -6,14 +6,11 @@
 @require "../abstractions";
 
 @source {
-  // waits for: :not(), the text and list functions
-  // /* TargetFromLocatorConvention: a locatable's actions route below it */
-  // type.locatable method:not(.initializer) > api-action !max -10 {
-  //   route-parts: concat(
-  //     plural(attr(name of attr(type of attr(method)))),
-  //     without(attr(action-name), "")   /* an empty name goes, so no trailing slash */
-  //   );
-  // }
+  /* TargetFromLocatorConvention: a locatable's actions route below it; an
+     empty name stays a part, so the route ends with a slash, as in baked */
+  type.locatable method:not(.initializer) > api-action !max-10 {
+    route-parts: plural(attr(name of attr(type of attr(method)))), attr(action-name);
+  }
 
   // waits for: API parameters that aren't members (the API target)
   // ReplaceTargetWithIdParameterConvention: a transient locatable's actions

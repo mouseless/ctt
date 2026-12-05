@@ -27,7 +27,7 @@ expected:
           - name: "List<Baked.Playground.Orm.Parent>"
             bindable: true
           - name: "List<T>"
-            module: System.Collections.Generic
+            module: null
             service: null
           - name: "List<string>"
             enumerable: true
@@ -69,18 +69,27 @@ expected:
         - name: Business
           types:
           - name: Class
-            module: Business
+            module: null
             service: true
+            singleton: true
             custom: FROM CONVENTION
+            apiController:
+              groupName: Class
             methods:
             - name: Method
               external: null
               custom: FROM CONVENTION
+              apiAction:
+                actionName: Method
+                httpMethod: POST
+                routeParts: [class, method]
+                route: class/method
             - name: AbstractMethod
               external: null
             - name: GetHashCode
               external: true
           - name: MethodSamples
+            singleton: true
             methods:
             - name: BuiltInTypeParameters
               parameters:
@@ -98,16 +107,220 @@ expected:
               - name: dateTimes
                 notNull: true
                 required: true
+            - name: SetSetting
+              apiAction:
+                actionName: Setting
+                httpMethod: PATCH
+                route: method-samples/setting
+              parameters:
+              - name: value
+                apiParameter:
+                  parameterName: value
           - name: Abstract
             service: true
+          - name: DocumentationSamples
+            methods:
+            - name: Route
+              apiAction:
+                httpMethod: POST
+                route: documentation-samples/route/{route}
+              parameters:
+              - name: route
+                apiParameter:
+                  from: route
+                  routePosition: 2
+          - name: OverrideSamples
+            methods:
+            - name: UpdateRoute
+              apiAction:
+                httpMethod: POST
+                route: override-samples/override/update-route
+            - name: Parameter
+              apiAction:
+                httpMethod: POST
+                route: override-samples/parameter/{id}
+              parameters:
+              - name: parameter
+                apiParameter:
+                  parameterName: id
+                  from: route
+                  routePosition: 2
+            - name: RequestClass
+              apiAction:
+                route: override-samples/request-class
+                useRequestClassForBody: false
         - name: CodingStyle
           namespaces:
+          - name: CommandViaMethodName
+            types:
+            - name: ClearCommanded
+              module: null
+              service: true
+              potentialActions: [Baked/Playground/CodingStyle/CommandViaMethodName/ClearCommanded/Execute]
+              transient: true
+              command: true
+              apiController:
+                groupName: Commanded
+              methods:
+              - name: With
+                initializer: true
+              - name: Execute
+                commandMethod: true
+                apiAction:
+                  actionName: Commanded
+                  httpMethod: DELETE
+                  route: commanded
+                parameters:
+                - name: executeParam
+                  apiParameter:
+                    from: query
+            - name: Commanded
+              module: null
+              service: true
+              transient: true
+              command: null
+              methods:
+              - name: With
+                initializer: true
+              - name: Method
+                commandMethod: null
+            - name: CommandWithEntity
+              module: null
+              service: true
+              transient: true
+              command: true
+              methods:
+              - name: With
+                initializer: true
+              - name: Execute
+                commandMethod: true
+            - name: DocumentationSamples
+              module: null
+              service: true
+              command: true
+              singleton: true
+              methods:
+              - name: Execute
+                commandMethod: true
+            - name: ExecuteCommanded
+              module: null
+              service: true
+              command: true
+              singleton: true
+              methods:
+              - name: Execute
+                commandMethod: true
+            - name: GetCommanded
+              module: null
+              service: true
+              potentialActions: [Baked/Playground/CodingStyle/CommandViaMethodName/GetCommanded/Execute]
+              command: true
+              singleton: true
+              apiController:
+                groupName: Commanded
+              methods:
+              - name: Execute
+                commandMethod: true
+                apiAction:
+                  actionName: Commanded
+                  httpMethod: GET
+                  route: commanded
+              - name: PrivateMethod
+                commandMethod: null
+            - name: NotRenderedCommand
+              module: null
+              service: true
+              transient: true
+              command: true
+              apiController: null
+              methods:
+              - name: With
+                initializer: true
+              - name: Execute
+                commandMethod: true
+            - name: UpdateCommanded
+              module: null
+              service: true
+              command: true
+              singleton: true
+              methods:
+              - name: Execute
+                commandMethod: true
+              - name: InternalMethod
+                commandMethod: null
           - name: LocateViaId
             types:
             - name: ILocatable
-              module: CodingStyle.LocateViaId
+              module: null
               locatable:
                 isAsync: false
+          - name: NamespaceAsRoute
+            types:
+            - name: RouteSample
+              module: CodingStyle.NamespaceAsRoute
+              methods:
+              - name: Method
+                apiAction:
+                  baseRoute: [CodingStyle, NamespaceAsRoute]
+                  route: coding-style/namespace-as-route/route-sample/method
+          - name: UriReturnIsRedirect
+            types:
+            - name: RedirectSamples
+              transient: true
+              apiController:
+                groupName: RedirectSamples
+              methods:
+              - name: With
+                initializer: true
+              - name: FormPost
+                apiAction:
+                  httpMethod: POST
+                  route: redirect-samples/form-post
+                  useForm: true
+              - name: FormPostAsync
+                async: true
+                apiAction:
+                  httpMethod: POST
+                  route: redirect-samples/form-post-async
+                  useForm: true
+              - name: Callback
+                apiAction:
+                  httpMethod: GET
+                  route: redirect-samples/callback
+              - name: CallbackAsync
+                async: true
+                apiAction:
+                  httpMethod: GET
+                  route: redirect-samples/callback-async
+          - name: TypeBasedId
+            types:
+            - name: EntityWithAssignedGuidId
+              entity: true
+              properties:
+              - name: Id
+                idProperty:
+                  routeName: id
+                  userType: IdGuidUserType
+                  identifierGenerator: Assigned
+            - name: EntityWithAutoIncrementId
+              entity: true
+              properties:
+              - name: PrimaryKey
+                idProperty:
+                  routeName: primaryKey
+                  userType: IdIntUserType
+                  identifierGenerator: IdentityGenerator
+            - name: EntityWithAssignedId
+              entity: true
+              properties:
+              - name: Id
+                idProperty:
+                  routeName: id
+                  userType: IdStringUserType
+                  identifierGenerator: Assigned
+              - name: Foreign
+                column: true
+                foreignKey: true
         - name: Communication
           types:
           - name: IGitHubClient
@@ -132,14 +345,24 @@ expected:
         - name: Orm
           types:
           - name: Parent
-            module: Orm
+            module: null
             service: true
+            transient: true
             entity: true
             bindable: true
             locatable:
               isAsync: false
             uiRoute:
               path: "/parents/[id]"
+              parentPath: "/form-sample"
+            l:
+              route-title: "/parents/[id]:Title"
+              route-description: "/parents/[id]:Description"
+            apiController:
+              groupName: Parents
+            groups:
+            - name: default
+              key: tab
             constructors:
             - name: .ctor
               parameters:
@@ -149,10 +372,20 @@ expected:
               idProperty:
                 routeName: id
               column: true
+              uiData:
+                prop: id
+                label: Id
+                visible: false
             - name: Name
               idProperty: null
               status: null
+              label: true
               column: true
+              uiData:
+                prop: name
+                label: Name
+                visible: true
+                order: -10
               foreignKey: null
             - name: Surname
               label: true
@@ -164,14 +397,27 @@ expected:
               uiDescription: true
             methods:
             - name: With
+              initializer: true
               external: null
+              apiAction:
+                actionName: With
+                httpMethod: POST
+                route: parents
+              groups:
+              - name: default
+                key: section
               parameters:
               - name: name
                 notNull: true
                 required: true
                 inputGroupName: name
             - name: Update
+              uiAction:
+                event: update
               allowAnonymous: null
+              apiAction:
+                httpMethod: PUT
+                route: parents/
               parameters:
               - name: name
                 notNull: null
@@ -183,19 +429,41 @@ expected:
                 inputGroupName: description
                 uiDescription: true
             - name: GetChildren
+              uiAction:
+                hideInLists: true
+              apiAction:
+                actionName: Children
+                httpMethod: GET
+                route: parents/children
             - name: AddChild
+              uiAction:
+                event: add-child
+                hideInLists: true
+              apiAction:
+                actionName: Children
+                httpMethod: POST
+                route: parents/children
               parameters:
               - name: name
                 inputGroupName: name
             - name: RemoveChild
+              apiAction:
+                actionName: Children
+                httpMethod: DELETE
+                route: "parents/children/{child}"
               parameters:
               - name: child
                 inputGroupName: child
+                apiParameter:
+                  from: route
+                  routePosition: 3
+                  required: true
             - name: Delete
             - name: ToString
               external: true
           - name: Parents
             service: true
+            singleton: true
             entity: null
             constructors:
             - name: .ctor
@@ -203,8 +471,14 @@ expected:
               - name: _context
             methods:
             - name: By
+              apiAction:
+                httpMethod: GET
+                route: parents/by
               parameters:
               - name: name
+                apiParameter:
+                  from: query
+                  required: null
                 notNull: true
                 required: null
                 inputGroupName: name
@@ -245,6 +519,10 @@ expected:
               isAsync: false
             uiRoute:
               path: "/entities/[id]"
+              parentPath: "/form-sample"
+            l:
+              route-title: "/entities/[id]:Title"
+              route-description: "/entities/[id]:Description"
             properties:
             - name: Unique
               label: true
@@ -265,14 +543,26 @@ expected:
               isAsync: false
             allowAnonymous: true
             properties:
+            - name: Name
+              label: true
             - name: Parent
               column: true
               foreignKey: true
+            - name: ParentInterface
+              uiData:
+                prop: parentInterface
+                label: Parent Interface
+                visible: false
             - name: InternalParent
               column: true
               foreignKey: true
+              uiData: null
             - name: ParentWrapper
               column: null
+              uiData:
+                prop: parentWrapper
+                label: Parent Wrapper
+                visible: false
             - name: Title
               column: null
             methods:
@@ -298,12 +588,31 @@ expected:
           types:
           - name: FormSample
             service: true
+            singleton: true
             allowAnonymous: true
+            uiRoute:
+              path: "/form-sample"
+              icon: pi pi-file-edit
+              sideMenu: true
+              errorSafeLink: true
+            l:
+              route-title: "/form-sample:Title"
+              route-description: "/form-sample:Description"
             methods:
             - name: NewParent
               allowAnonymous: true
               uiRoute:
                 path: "/form-sample/parents/new"
+                parentPath: "/form-sample"
+              l:
+                route-title: "/form-sample/parents/new:Title"
+                route-description: "/form-sample/parents/new:Description"
+              apiAction:
+                actionName: Parents
+                httpMethod: POST
+                route: form-sample/parents
+              uiAction:
+                routePathBack: "/form-sample"
               parameters:
               - name: surname
                 required: true
@@ -335,9 +644,151 @@ expected:
               - name: skip
                 inputGroupName: skip
                 paging: skip
+            - name: ClearParents
+              apiAction:
+                actionName: Parents
+                httpMethod: DELETE
+                route: form-sample/parents
+          - name: ReportPageSample
+            uiRoute:
+              path: "/report-page-sample"
+              icon: pi pi-file
+              sideMenu: true
+            groups:
+            - name: single-value
+              key: tab
+            - name: data-table
+              key: tab
+            methods:
+            - name: GetWide
+              tabName: single-value
+              apiAction:
+                httpMethod: GET
+                route: report-page-sample/wide
+            - name: GetFirst
+              tabName: data-table
+              apiAction:
+                httpMethod: GET
+                route: report-page-sample/first
+              parameters:
+              - name: count
+                apiParameter:
+                  from: query
+          - name: RouteParametersSample
+            uiRoute:
+              path: "/route-parameters-sample/[id]"
+              sideMenu: null
+            methods:
+            - name: GetItems
+              apiAction:
+                httpMethod: GET
+                route: route-parameters-sample/items
+        - name: Authentication
+          types:
+          - name: AuthenticationSamples
+            methods:
+            - name: FormPostAuthenticate
+              apiAction:
+                route: authentication-samples/form-post-authenticate
+                useForm: true
+        - name: ExceptionHandling
+          types:
+          - name: ExceptionSamples
+            methods:
+            - name: Throw
+              apiAction:
+                route: exception-samples/throw
+              parameters:
+              - name: handled
+                apiParameter:
+                  from: query
+            - name: GetHandled
+              apiAction:
+                httpMethod: GET
+                route: exception-samples/handled
+            - name: Handled
+              apiAction:
+                route: exception-samples/handled
+              parameters:
+              - name: text
+                apiParameter:
+                  parameterName: text
+                  required: null
+        - name: Caching
+          types:
+          - name: CacheSamples
+            uiRoute:
+              path: "/cache-samples"
+              icon: pi pi-database
+              sideMenu: true
+            methods:
+            - name: GetScoped
+              apiAction:
+                httpMethod: GET
+                route: cache-samples/scoped
+            - name: GetApplication
+              apiAction:
+                httpMethod: GET
+                route: cache-samples/application
       - name: Business
         types:
         - name: Id
-          module: Baked.Business
+          module: null
           primitive: null
           bindable: true
+    menuRoutes:
+    - name: index
+      menu: true
+      uiRoute:
+        path: "/"
+        icon: pi pi-home
+        sideMenu: true
+        errorSafeLink: true
+      l:
+        route-title: Home
+    - name: specs
+      menu: true
+      uiRoute:
+        path: "/specs"
+        icon: pi pi-list-check
+        sideMenu: true
+        errorSafeLink: true
+      l:
+        route-title: "/specs:Title"
+        route-description: "/specs:Description"
+      groups:
+      - name: Behavior
+        key: section
+      - name: Display
+        key: section
+      - name: Form
+        key: section
+      - name: Input
+        key: section
+      - name: Layout
+        key: section
+      - name: Page
+        key: section
+      - name: Plugins
+        key: section
+    - name: specs/await-loading
+      uiRoute:
+        path: "/specs/await-loading"
+        parentPath: "/specs"
+        icon: pi pi-microchip
+        section: Behavior
+      l:
+        route-title: "/specs/await-loading:Title"
+        route-description: "/specs/await-loading:Description"
+    - name: specs/input-text
+      uiRoute:
+        path: "/specs/input-text"
+        parentPath: "/specs"
+        icon: pi pi-microchip
+        section: Input
+    - name: specs/form-page
+      uiRoute:
+        path: "/specs/form-page"
+        parentPath: "/specs"
+        icon: pi pi-microchip
+        section: Page

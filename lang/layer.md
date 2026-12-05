@@ -133,12 +133,15 @@ An order goes in these places:
 
 > [!NOTE]
 >
-> `!default` and `!optional` aren't orders, and each comes before the order:
+> `!default`, `!optional` and `!allow-` aren't orders, and each comes before the
+> order:
 >
 > - [`!default`](declaration.md#default) gives only where the attribute has
 >   none: `title: "x" !default !derived max;`
 > - `!optional` lets a [rule](rule.md#optional-rules) miss:
 >   `class#draft !optional !derived { ... }`
+> - `!allow-` silences one [code](rule.md#allowed-codes) for a rule:
+>   `class#draft !allow-no-hit !derived { ... }`
 
 Offsets run within each level. `min`, `max`, `absolutemin` and `absolutemax`
 are its anchors:

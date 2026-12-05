@@ -18,6 +18,10 @@ agent's spec gaps to the one in progress.
 Build `rel()` and `opposite()` and test the source rules they free with real
 runs.
 
+- gate probes first: the iteration's gate
+  ([specific.md](.agents/specific.md#parking)), with bug probes beside them, on
+  what ctt: Selectors, ctt: Functions and ctt: Source Rules Live built, as none
+  ran them; findings reported first, fixes as specs, then code
 - relations and their roles, `rel(node, role)` too, per
   [cross-link.md](lang/cross-link.md#relations)
 - reading them: `::x ->`, `..x` and `.role`
@@ -39,6 +43,14 @@ runs.
 - migrate coverage sheets to use relations where possible
 - a `rel()` in a target schema fails as a `ref()` does
   ([cross-link.md](lang/cross-link.md)), a line in that error's case
+- a ref against the current node: `coding-style/rich-entity.ctts` finds an
+  entity's context by name and module. Baked compares the type itself,
+  `.Model == c.Type`. No selector tests that a ref points at the current node;
+  `[generic-type-arguments=current()]` matches nothing.
+- types before properties: `coding-style/name-based-label.ctts` stays at
+  `+20`, baked's `+10`. Baked settles a type before a property reads it at the
+  same order. CTT runs same-order rules in sheet order. Only the sheet's
+  comment says so.
 
 ## ctt: JSON Values
 
@@ -53,6 +65,12 @@ attribute, `--sample-data: [1, 2, 3];`, which a `json` attribute reads through
 `99-not-supported/160-config-read`. A `null` given stays a value, where `none`
 removes: `Values::None` owns the removal, and `ValueStep` still reads any other
 nil as one, which is what changes.
+
+- a list's type error, as a rule runs, points at the value that's wrong. Today
+  it points at the first value: the run joins the values, then checks the
+  list, as in `aliases: "a", var(--c);`, `--c` a rule's number. Check walks
+  the values one by one, each error at its own value. Keep that walk in one
+  place for both, not a copy in the run.
 
 ## ctt: Unions and Enums
 
@@ -75,6 +93,10 @@ schema's `node` attributes, a tree's `"$type"`, as [tree.md](lang/tree.md)'s and
 its type, a required, an optional or a listed one
 ([transformation.md](lang/transformation.md#child-nodes)), with
 [`missing-node-type`](lang/errors.md#missing-node-type).
+
+- `auto` and `auto { ... }` on a `node` are a `type-mismatch`, as
+  [declaration.md](lang/declaration.md#building-child-nodes) says: no type to
+  build. A line in that error's case.
 
 ## ctt: Schema Blocks
 
@@ -129,6 +151,10 @@ Families, in target and source schemas alike, as
 [attribute.md](lang/attribute.md#values) have them. Cases in `02-schema`'s
 `2xx`; `lang/specs/82-families` passes with it.
 
+- `auto` and `auto { ... }` on a family are a `type-mismatch`, as on a `node`
+  ([declaration.md](lang/declaration.md#building-child-nodes)). A line in that
+  error's case.
+
 ## ctt: More Targets
 
 UI is the first target schema; an API one (controllers, actions, parameters) and
@@ -164,6 +190,14 @@ tree`.
 
 - make `lang/specs/80-locale` pass, the locale as baked writes it, and take it
   out of `IGNORED_FIXTURES`: the last item it needs
+- settle where the `l` texts live. Baked gives a text only where it builds the
+  component. The coverage sheets give them on the source, to every member, so
+  111 of 144 aren't in `locale.en.json`. A source rule can't see the target.
+  So either target rules give them on the component node, or the locale export
+  takes only the texts a built component reads. No new syntax either way.
+  Two more wait on the same: `ux/data-table-defaults.ctts` renames an action's
+  event, and baked does it only in a table's actions. `ux/actions-as-buttons.ctts`
+  gives a `back` alias, for a form page's title only.
 
 ## ctt: Heavy Probe
 

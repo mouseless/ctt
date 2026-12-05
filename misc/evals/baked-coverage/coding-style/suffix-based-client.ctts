@@ -9,8 +9,7 @@
     client: auto;
   }
 
-  // waits for: the REST API sheet (api-controller)
-  // type[name$="Client"] !max {
-  //   api-controller: none;
-  // }
+  type[name$="Client"] !max {
+    api-controller: none;
+  }
 }

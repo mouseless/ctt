@@ -14,7 +14,7 @@ module Ctt::Extensions
       tree, index, history, errors = state.tree, state.index, state.history, state.errors
       attribute_key = attribute.key
       node_type = tree.schema.node_type(attribute) || return
-      state.requests.building(syntax.position, node) if state.read_root && !rule.optional
+      state.requests.building(syntax.position, node) if state.read_root && !rule.allows?(NothingBuiltError::CODE)
       values = syntax.values
       return list(node, attribute_key, node_type, state) unless attribute.collection.single?
 
@@ -30,6 +30,11 @@ module Ctt::Extensions
       existing = node.child(name)
       cleared = value.try(&.raw.nil?)
       return history.record(node, self, Transforming::Action::Add, unchanged: true) if auto && existing
+      if existing && compiled.auto_block?
+        add_block(existing)
+
+        return history.record(node, self, Transforming::Action::Add, unchanged: true)
+      end
 
       attached = node.attachments(attribute_key).try(&.last?) if auto
       return build_on(node, attribute_key, node_type, attached, state) if attached
@@ -59,7 +64,7 @@ module Ctt::Extensions
       return sourceless(node, state) if state.read_root && !cleared && source.nil?
 
       drop([existing], state) if existing
-      built = tree.build(node_type, node, attribute_key, filled: auto, attachment: source) unless cleared
+      built = tree.build(node_type, node, attribute_key, filled: auto || compiled.auto_block?, attachment: source) unless cleared
       built.try do |child|
         add_block(child)
         give_key(child, key, tree)
@@ -161,7 +166,14 @@ module Ctt::Extensions
         return state.errors << error
       end
 
-      if existing = keyed(node, attribute_key, key)
+      existing = keyed(node, attribute_key, key)
+      if existing && entry.auto_block?
+        existing.add_block(entry.position)
+
+        return keep(node, state)
+      end
+
+      if existing
         renew(existing, state)
         give_key(existing, key, state.tree) if existing.id.generated?
         existing.add_block(entry.position)
@@ -169,7 +181,7 @@ module Ctt::Extensions
       else
         return sourceless(node, state) if state.read_root
 
-        built = state.tree.build(node_type, node, attribute_key, entry.position)
+        built = state.tree.build(node_type, node, attribute_key, entry.position, filled: entry.auto_block?)
         give_key(built, key, state.tree)
       end
 
@@ -177,7 +189,7 @@ module Ctt::Extensions
     end
 
     private def sourceless(node : Trees::Node, state : Transforming::RunState) : Nil
-      state.requests.sourceless(syntax.position, node, syntax.property, rule.text) unless rule.optional
+      state.requests.sourceless(syntax.position, node, syntax.property, rule.text) unless rule.allows?(NothingBuiltError::CODE)
     end
 
     private def build_on(

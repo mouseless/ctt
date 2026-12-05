@@ -13,7 +13,8 @@ module Ctt::Rules
     end
 
     def fit(declaration : Declarations::Declaration, hits : Array(Trees::Node)) : Nil
-      return if declaration.rule.optional || declaration.rule.block || hits.empty? || declaration.custom_attribute?
+      return if declaration.rule.allows?(Attributes::UnknownAttributeError::CODE) || declaration.rule.block
+      return if hits.empty? || declaration.custom_attribute?
 
       syntax = declaration.syntax
       fits = hits.any?(&.node_type.attribute_key(syntax.property))
@@ -23,7 +24,7 @@ module Ctt::Rules
 
     def record(declaration : Declarations::Declaration, hits : Array(Trees::Node), tree_name : Trees::TreeName) : Nil
       rule = declaration.rule
-      return if rule.optional || rule.block
+      return if rule.allows?(NoHitError::CODE) || rule.block
 
       rule_hits = @rules[rule.position] ||= RuleHits.new(rule, tree_name.inspected_as(declaration.is_a?(MapDeclaration)))
       rule.selectors.each { |selector| rule_hits.written[selector.text] ||= selector }

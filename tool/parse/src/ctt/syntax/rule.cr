@@ -7,10 +7,20 @@ module Ctt::Syntax
     orders : Array(OrderSpec),
     block : Bool = false,
     parents : Array(Selector) = [] of Selector,
-    optional : Bool = false,
+    allowed : Set(String) = Set(String).new,
     only_nested : Bool = false do
+    OPTIONAL_CODES = ["no-hit", "nothing-built", "unknown-attribute"]
+    ALLOWED_CODES  = [
+      "empty-block", "extension-selector", "no-hit", "nothing-built", "nothing-to-cross",
+      "reads-later", "selector-on-value", "self-comparing-operand", "unknown-attribute",
+    ]
+
     def text : String
       selectors.map(&.text).join(", ")
+    end
+
+    def allows?(code : String) : Bool
+      allowed.includes?(code)
     end
   end
 end

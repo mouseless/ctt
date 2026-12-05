@@ -5,7 +5,7 @@ module Ctt::Functions
     NAME = "remove"
 
     def calls : Enumerable(String)
-      {"select", "var"}
+      DESIGNED.reject { |name| EDITING.includes?(name) }
     end
   end
 end

@@ -5,32 +5,25 @@
 @require "../abstractions";
 @require "../layers";
 
-// waits for: !default on a custom attribute
-// @config {
-//   --initializer-names: "With" !default;
-// }
+@config {
+  --initializer-names: "With" !default;
+}
 
 @source {
-  // waits for: :some()
-  // method:some(var(--initializer-names), #(item())) !infra {
-  //   initializer: auto;
-  // }
+  method:some(var(--initializer-names), #(item())) !infra {
+    initializer: auto;
+  }
 
-  // waits for: :not(), :has()
-  // type.service[is-class]:not([is-abstract]):has(> method#with) !infra {
-  //   transient: auto;
-  // }
+  type.service[is-class]:not([is-abstract]):has(> method#with) !infra {
+    transient: auto;
+  }
 
-  // waits for: the REST API sheet; AddInitializerParametersToQueryConvention
+  // waits for: the API target; AddInitializerParametersToQueryConvention
   // moves the initializer's parameters to the query string of every action
   // of a transient, non-locatable type
 
-  // waits for: a transient type (the rule above)
-  // /* RemoveInitializerNameFromRouteConvention */
-  // type.transient method.initializer !absolutemax {
-  //   --initializer-name: attr(name);
-  //   > api-action {
-  //     route-parts: remove(var(--initializer-name));
-  //   }
-  // }
+  /* RemoveInitializerNameFromRouteConvention */
+  type.transient method.initializer > api-action !absolutemax {
+    route-parts: without(attr(route-parts), attr(name of attr(method)));
+  }
 }

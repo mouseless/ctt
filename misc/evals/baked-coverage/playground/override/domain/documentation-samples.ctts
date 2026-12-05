@@ -3,10 +3,8 @@
 @require "../../../abstractions";
 
 @source {
-  // waits for: an api-parameter (binding/rest.ctts), and DocumentationSamples
-  // in model.json
-  // type#documentation-samples method#route parameter#route > api-parameter {
-  //   from: "route";
-  //   route-position: 2;
-  // }
+  type#documentation-samples method#route parameter#route > api-parameter {
+    from: "route";
+    route-position: 2;
+  }
 }
