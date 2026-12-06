@@ -4,4 +4,5 @@
 
 @source schema {
   parent { block-pointer: ref(parnt)?; }
+  parent { block-related: rel(parnt)?; }
 }

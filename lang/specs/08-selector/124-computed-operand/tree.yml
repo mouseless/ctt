@@ -8,6 +8,17 @@ expected:
       floor: 2
       selfLabelled: true
       aboveFloor: true
+      pointer: Same
+      pointers: [Same]
+      mate: Same
+      mates: [Kept, Same]
+      mated: true
+      listed: true
+      picks: [Same, Kept]
+      selfPointed: true
+      selfListed: true
+      selfMated: true
+      selfInMates: true
       children:
       - id: Other
         underSelfLabelled: true
@@ -16,6 +27,11 @@ expected:
       label: Kid
       rank: 1
       floor: 2
+      pointer: Same
+      mate: Same
+      other: Same
+      listed: true
+      mateIsOther: true
       children:
       - id: Kid
         namedByParent: true
@@ -42,6 +58,8 @@ expected:
       selfLabelledBy: [{}, {}, {}, {}]
       aboveFloorBy: [{}, {}, {}, {}]
       kidsBy: []
+      selfMated: true
+      selfInMates: true
     - inners:
       - namedByParent: true
         namedBy: [{}, {}, {}, {}]

@@ -4,10 +4,9 @@
 >
 > Not built yet:
 >
-> - `rel()`
-> - `opposite()`
+> - `rel(node, role)`
 > - `ref(node)`
-> - a ref to a family
+> - a ref or a relation to a family
 
 References and relations are [attributes](attribute.md) that link a node to
 others across the tree. A reference points one way, at one node. A relation may
@@ -270,8 +269,13 @@ A role may share the relation's name on another node type, as
   class { base: rel(class, base)?; }          /* the role shares its relation's name, on class */
   class { label: rel(property, label)?; }
   property { label: string?; }                /* the far end already has a label of another type */
+  class { locates: rel(class, locatable) opposite(queried-by, query)?; }
+  class { queried-by: string?; }              /* the way back too */
 }
 ```
+
+The second holds for the way back too: a far end declaring `queried-by:
+string?` under `opposite(queried-by, query)` is the same error.
 
 A far end declaring the role's name with the role's own type holds one
 attribute. Both the relation and rules write it:
@@ -330,6 +334,26 @@ attr(id of attr(label))    /* on a class: its label's ID */
 The tree stores a relation as the far end's ref ID, as in
 `"label": "Order/Code"`. On a to-many relation it stores an array of them. The
 far end stores its role as `true`, or as an object when the role is a node.
+
+A tree gives either end of a pair, or both when they agree, and loading binds
+them as a rule's write does. It needn't store a role: the far end of a tree's
+relation gets it.
+
+Two ends that disagree are an [error](errors.md#relation-conflict) as the trees
+load, and so is a part two wholes list.
+
+A role the tree's relation reaches is the relation's, so a rule removing the
+relation removes it. A `true` no relation reaches is a mark, as a rule's:
+
+```css
+@source tree {
+  "classes": [
+    { "id": "Order", "locates": "Orders" },   /* Orders gets queried-by and .locatable */
+    { "id": "Orders" },
+    { "id": "Invoice", "properties": [{ "id": "Code", "label": true }] }   /* a mark */
+  ]
+}
+```
 
 ---
 

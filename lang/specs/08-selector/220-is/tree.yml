@@ -5,6 +5,9 @@ expected:
     - id: Flagged
       flag: true
       flagged: true
+      pointer: Plain
+      mated: true
+      mateReached: true
       children:
       - id: Listed
         flaggedPath: true
@@ -20,6 +23,9 @@ expected:
         underFlaggedRef: true
     - id: Plain
       plain: true
+      mate: Flagged
+      pointerReached: true
+      hasMate: true
       children:
       - id: Listed
         either: true
@@ -34,7 +40,12 @@ expected:
       - flaggedPath: true
         walkedBy: [{}, {}]
       names: [flagged, flagged]
+      mateReached: true
+      reachedBy: [{}]
     - inners:
       - {}
       - walkedBy: [{}, {}]
       names: [plain, plain]
+      pointerReached: true
+      hasMate: true
+      matedBy: [{}]

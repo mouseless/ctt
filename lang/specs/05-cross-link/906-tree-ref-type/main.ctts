@@ -19,3 +19,11 @@
     { "id": "Q" }
   ]
 }
+
+@source schema {
+  parent { related: rel(child)?; }   /* a relation, as a ref */
+}
+
+@source tree {
+  "parents": [{ "id": "Q", "related": "Q" }]
+}

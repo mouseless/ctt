@@ -14,6 +14,11 @@ module Ctt::Selectors
 
   sheet_error ExtensionSelectorError, name : String, held : String,
     message: "'#{name}' is #{held}; '[#{name}]' tests its value"
+  sheet_error HeldNodeSelectorError < Diagnostics::SheetError, name : String, held : String, selector : String,
+    node_type : String,
+    message: "'#{name}' is #{held}; '#{selector}' selects #{node_type.naming.article} that has one" do
+    CODE = ExtensionSelectorError::CODE
+  end
   located_error MatcherMismatchError < Attributes::TypeMismatchError, name : String, held : String,
     matcher : String, given : String, always : Bool = false,
     message: "'#{name}' is #{held}, so '#{matcher}' #{always ? "always" : "never"} matches #{given}"

@@ -13,4 +13,10 @@
   property[is-public]:is([property-type#string], [property-type.primitive]):some(var(--label-names), #(item())) !infra +20 {
     label: auto;
   }
+
+  /* a type's labels: every labelled property, as LocatableTemplate reads them,
+     after every rule marking one, the playground's overrides included */
+  type:has(> property.label) !override max {
+    labels: select(> property.label);
+  }
 }

@@ -1,0 +1,26 @@
+/* CASE: A tree's pair disagreeing, or a part in two wholes, fails. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    mate: rel(child) opposite(mate-of)?;
+    parts: rel(child) opposite(part-of)*;
+  }
+
+  child { id: string; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "P",
+      "children": [{ "id": "A", "mateOf": "Q" }, { "id": "B" }],
+      "mate": "P/A",
+      "parts": ["P/B"]
+    },
+    { "id": "Q", "parts": ["P/B"] }
+  ]
+}

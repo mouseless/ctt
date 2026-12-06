@@ -1,9 +1,5 @@
 # `attr()`
 
-> [!WARNING]
->
-> Not built yet: `attr()` on a relation.
-
 `attr()` reads a node's attribute, or the fallback when it has none.
 
 ## Syntax

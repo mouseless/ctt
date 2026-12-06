@@ -413,6 +413,17 @@
                     "System/Threading/Tasks/Task",
                     "object"
                   ]
+                },
+                {
+                  "name": "Task<Baked.Playground.CodingStyle.ResourceViaIdInitializer.ResourceAsync>",
+                  "isPublic": true,
+                  "isClass": true,
+                  "isGenericType": true,
+                  "baseType": "System/Threading/Tasks/Task",
+                  "baseTypes": [
+                    "System/Threading/Tasks/Task",
+                    "object"
+                  ]
                 }
               ]
             }
@@ -1356,6 +1367,112 @@
                       ]
                     }
                   ]
+                },
+                {
+                  "name": "ExtensionViaLocatableInitializer",
+                  "types": [
+                    {
+                      "name": "EntityExtension",
+                      "isPublic": true,
+                      "isClass": true,
+                      "baseType": "object",
+                      "baseTypes": [
+                        "object"
+                      ],
+                      "constructors": [
+                        {
+                          "name": ".ctor",
+                          "isPublic": true
+                        }
+                      ],
+                      "properties": [
+                        {
+                          "name": "Id",
+                          "propertyType": "Baked/Business/Id",
+                          "isPublic": true
+                        }
+                      ],
+                      "methods": [
+                        {
+                          "name": "With",
+                          "returnType": "Baked/Playground/CodingStyle/ExtensionViaLocatableInitializer/EntityExtension",
+                          "declaringType": "Baked/Playground/CodingStyle/ExtensionViaLocatableInitializer/EntityExtension",
+                          "parameters": [
+                            {
+                              "name": "entity",
+                              "parameterType": "Baked/Playground/Orm/Entity"
+                            }
+                          ]
+                        },
+                        {
+                          "name": "IncrementInt32",
+                          "isPublic": true,
+                          "returnType": "System/Threading/Tasks/Task",
+                          "declaringType": "Baked/Playground/CodingStyle/ExtensionViaLocatableInitializer/EntityExtension"
+                        },
+                        {
+                          "name": "IncrementBy",
+                          "isPublic": true,
+                          "returnType": "System/Threading/Tasks/Task",
+                          "declaringType": "Baked/Playground/CodingStyle/ExtensionViaLocatableInitializer/EntityExtension",
+                          "parameters": [
+                            {
+                              "name": "other",
+                              "parameterType": "Baked/Playground/CodingStyle/ExtensionViaLocatableInitializer/EntityExtension"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "ResourceViaIdInitializer",
+                  "types": [
+                    {
+                      "name": "ResourceAsync",
+                      "isPublic": true,
+                      "isClass": true,
+                      "baseType": "object",
+                      "baseTypes": [
+                        "object"
+                      ],
+                      "constructors": [
+                        {
+                          "name": ".ctor",
+                          "isPublic": true
+                        }
+                      ],
+                      "properties": [
+                        {
+                          "name": "Id",
+                          "propertyType": "Baked/Business/Id",
+                          "isPublic": true,
+                          "isAutoProperty": true
+                        },
+                        {
+                          "name": "Name",
+                          "propertyType": "string",
+                          "isPublic": true,
+                          "isAutoProperty": true
+                        }
+                      ],
+                      "methods": [
+                        {
+                          "name": "With",
+                          "isPublic": true,
+                          "returnType": "System/Threading/Tasks/Task<Baked.Playground.CodingStyle.ResourceViaIdInitializer.ResourceAsync>",
+                          "declaringType": "Baked/Playground/CodingStyle/ResourceViaIdInitializer/ResourceAsync",
+                          "parameters": [
+                            {
+                              "name": "id",
+                              "parameterType": "Baked/Business/Id"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
                 }
               ]
             },
@@ -1804,6 +1921,29 @@
                           "parameterType": "int",
                           "isOptional": true,
                           "defaultValue": 5
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "Entities",
+                  "isPublic": true,
+                  "isClass": true,
+                  "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
+                  "properties": [],
+                  "methods": [
+                    {
+                      "name": "SingleByUnique",
+                      "returnType": "Baked/Playground/Orm/Entity",
+                      "declaringType": "Baked/Playground/Orm/Entities",
+                      "parameters": [
+                        {
+                          "name": "unique",
+                          "parameterType": "string"
                         }
                       ]
                     }
@@ -2744,6 +2884,51 @@
                       "declaringType": "Baked/Playground/Caching/CacheSamples",
                       "customAttributes": [
                         "Baked/Caching/ClientCache"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Ux",
+              "namespaces": [
+                {
+                  "name": "ObjectWithListIsDataTable",
+                  "types": [
+                    {
+                      "name": "ObjectWithListSample",
+                      "isPublic": true,
+                      "isClass": true,
+                      "baseType": "object",
+                      "baseTypes": [
+                        "object"
+                      ],
+                      "constructors": [
+                        {
+                          "name": ".ctor",
+                          "isPublic": true
+                        }
+                      ],
+                      "properties": [
+                        {
+                          "name": "Title",
+                          "propertyType": "string",
+                          "isPublic": true,
+                          "isAutoProperty": true
+                        },
+                        {
+                          "name": "Rows",
+                          "propertyType": "System/Collections/Generic/List<Baked.Playground.Theme.ReportRow>",
+                          "isPublic": true,
+                          "isAutoProperty": true
+                        },
+                        {
+                          "name": "Total",
+                          "propertyType": "int",
+                          "isPublic": true,
+                          "isAutoProperty": true
+                        }
                       ]
                     }
                   ]

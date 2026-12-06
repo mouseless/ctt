@@ -12,6 +12,7 @@ module Ctt::Layers
 
     PSEUDO_NODE = "::"
 
+    record Edit, declaration : Declarations::Declaration, types : Array(Int32)?, verb : String
     record Read,
       position : Position,
       text : String,
@@ -98,7 +99,9 @@ module Ctt::Layers
       types
     end
 
-    private def self.reads?(simple_selector : Selectors::ExtensionSelector | Selectors::AttributeSelector) : Bool
+    private def self.reads?(
+      simple_selector : Selectors::ExtensionSelector | Selectors::AttributeSelector | Selectors::RelSelector,
+    ) : Bool
       true
     end
 
@@ -122,6 +125,14 @@ module Ctt::Layers
       text = path.empty? ? ".#{simple_selector.name}" : "#{path}.#{simple_selector.name}"
 
       [Read.new(at.position, text, simple_selector.id)]
+    end
+
+    private def self.reads(
+      simple_selector : Selectors::RelSelector,
+      at : Selectors::SimpleSelector,
+      path : String,
+    ) : Array(Read)
+      [Read.new(at.position, "#{path}#{simple_selector}", simple_selector.id)]
     end
 
     private def self.reads(
@@ -150,14 +161,14 @@ module Ctt::Layers
       [] of Read
     end
 
-    @editing : Hash(Int32, Array(Declarations::Declaration))
+    @editing : Hash(Int32, Array(Edit))
 
     def initialize(
       @declarations : Array(Declarations::Declaration),
       @selectors : Selectors::SelectorChecker? = nil,
       @custom_only : Bool = false,
     )
-      @editing = @declarations.group_by(&.name_id)
+      @editing = editing
     end
 
     def warnings : Array(Diagnostics::Diagnostic)
@@ -168,10 +179,9 @@ module Ctt::Layers
 
         reads(declaration).each do |written|
           read = reached(written, declaration)
-          editors = @editing[read.id]? || next
-          editor = editors.find do |edit|
-            edit.rule != declaration.rule && unseen?(declaration, edit) &&
-              overlap?(read.types, written_types(edit.rule))
+          editor = @editing[read.id]?.try &.find do |edit|
+            edit.declaration.rule != declaration.rule && unseen?(declaration, edit.declaration) &&
+              overlap?(read.types, edit.types)
           end
           next unless editor && warned.add?({read.position, read.id})
 
@@ -180,6 +190,37 @@ module Ctt::Layers
       end
 
       in_written_order(warnings)
+    end
+
+    private def editing : Hash(Int32, Array(Edit))
+      edits = @declarations.flat_map do |declaration|
+        [{declaration.name_id, Edit.new(declaration, written_types(declaration.rule), verb(declaration))}] +
+          (@selectors.try { |selectors| far_ends(declaration, selectors) } || [] of {Int32, Edit})
+      end
+
+      edits.group_by(&.first).transform_values(&.map(&.last))
+    end
+
+    private def far_ends(
+      declaration : Declarations::Declaration,
+      selectors : Selectors::SelectorChecker,
+    ) : Array({Int32, Edit})
+      none = [] of {Int32, Edit}
+      return none unless declaration.attribute_type.try(&.ref?)
+
+      owner = declaration.rule.selectors.first?.try { |selector| selectors.named_type_of(selector) } || return none
+      attribute = owner.attribute_named(declaration.name) || return none
+      relation = attribute.relation || return none
+      far = selectors.schema.node_type(attribute) || return none
+      built = [{relation.role, far}, {relation.opposite, far}, {relation.opposite_role, owner}]
+
+      built.compact_map do |name, on|
+        name.try { |found| {found.naming.id, Edit.new(declaration, [on.keyword.naming.id], verb(on, found))} }
+      end
+    end
+
+    private def verb(node_type : Schemas::NodeType, name : String) : String
+      node_type.attribute_named(name).try { |attribute| VERBS[attribute.attribute_type]? } || EDITS
     end
 
     private def written_types(rule : Syntax::Rule) : Array(Int32)?
@@ -236,9 +277,9 @@ module Ctt::Layers
     private def unseen_warning(
       read : Read,
       declaration : Declarations::Declaration,
-      editor : Declarations::Declaration,
+      edit : Edit,
     ) : Diagnostics::Diagnostic
-      verb = verb(editor)
+      editor = edit.declaration
       advice = if editor.key == declaration.key
                  "later at the same order; give one of them an order to say which runs first"
                elsif declaration.custom_attribute?
@@ -248,7 +289,7 @@ module Ctt::Layers
                  "after this build, in the configure phase; build it in a later tier"
                end
 
-      text = "reads '#{read.text}', which #{editor.rule.position} #{verb} #{advice}"
+      text = "reads '#{read.text}', which #{editor.rule.position} #{edit.verb} #{advice}"
 
       Diagnostics::Diagnostic.at(read.position, Diagnostics::Diagnostic::SEVERITY_WARNING, text, code: CODE)
     end

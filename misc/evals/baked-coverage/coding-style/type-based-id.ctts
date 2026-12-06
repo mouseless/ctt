@@ -16,4 +16,9 @@
       route-name: camel(attr(name of attr(property)));
     }
   }
+
+  /* a type's id: its first id property, as FirstProperty<IdProperty>() reads it */
+  type:has(> property.id-property) !global min {
+    id-property: first(select(> property.id-property));
+  }
 }

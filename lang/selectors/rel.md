@@ -1,9 +1,5 @@
 # `:rel()`
 
-> [!WARNING]
->
-> Not built yet: `:rel()` and `..x`.
-
 `:rel()` matches a node that has a relation, as `..x` does.
 
 ## Syntax
@@ -22,6 +18,14 @@
 ## Parameters
 
 - `ATTRIBUTE`: the [relation](../cross-link.md#relations).
+
+## Errors
+
+- [unknown-attribute](../errors.md#unknown-attribute): `x` naming what the node
+  type lacks.
+- [extension-selector](../errors.md#extension-selector): `..x` on what isn't a
+  relation, a value, which `[x]` tests, or a ref, which `[x]` selects. In a
+  compound selector that names no type, it's a warning that skips those types.
 
 ## Description
 

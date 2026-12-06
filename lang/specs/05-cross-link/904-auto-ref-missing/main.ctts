@@ -21,3 +21,11 @@
     pointer: auto;
   }
 }
+
+@source schema {
+  parent { mate: rel(parent, mated)?; }
+}
+
+@source {
+  parent { mate: auto; }
+}

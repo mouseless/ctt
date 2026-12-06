@@ -5,6 +5,8 @@ expected:
     - id: Own
       deep: true
       own: true
+      mate: Deep
+      crossedRel: true
       children:
       - id: Hit
     - id: Deep
@@ -15,6 +17,8 @@ expected:
       nestedHas: true
       several: true
       crossed: true
+      mated: true
+      reachesMating: true
       children:
       - id: Other
         underDeep: true
@@ -28,6 +32,11 @@ expected:
     built:
     - own: true
       eitherBy: [{}, {}, {}]
+      crossedRel: true
+      crossedBy: [{}]
+      matingBy: [{}]
     - eitherBy: [{}, {}, {}]
       picked: true
+      crossed: true
+      reachesMating: true
     - picked: true

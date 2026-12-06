@@ -7,3 +7,11 @@ expected:
   file: main.ctts
   line: 34
   message: "'pointer' takes a child, not other 'Parent/X'"
+- code: too-many-nodes
+  file: main.ctts
+  line: 43
+  message: "'mate' takes one child, not 2: 'Parent/A', 'Parent/B'"
+- code: wrong-node-type
+  file: main.ctts
+  line: 44
+  message: "'mate' takes a child, not other 'Parent/X'"

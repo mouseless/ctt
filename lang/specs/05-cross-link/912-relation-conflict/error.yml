@@ -1,0 +1,9 @@
+expected:
+- code: relation-conflict
+  file: main.ctts
+  line: 16
+  message: "'mate' of 'P' reaches 'P/A', whose 'mate-of' names 'Q'"
+- code: relation-conflict
+  file: main.ctts
+  line: 16
+  message: "'parts' of 'Q' reaches 'P/B', whose 'part-of' names 'P'"

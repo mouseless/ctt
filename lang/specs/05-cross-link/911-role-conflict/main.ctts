@@ -1,0 +1,19 @@
+/* CASE: A role or way back clashing with an attribute fails. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    looped: rel(parent, looped)?;                        /* the role shares its relation's name */
+    pointer: rel(child, pointed)?;
+    mate: rel(child) opposite(mate-of)?;
+  }
+
+  child {
+    id: string;
+    pointed: string?;   /* the role's name, of another type */
+    mate-of: string?;   /* the way back's name, of another type */
+  }
+}

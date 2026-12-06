@@ -163,6 +163,23 @@ A value the sheet writes as a word shows as written:
 | `move("d", first)` | `~~~ move("d", first)` | reorders, a call        |
 | `sort(item())`     | `~~~ sort(item())`     | reorders, a call        |
 
+A relation's line is a ref's. The declaration giving or removing a relation is
+also the line under what it set up on the far end: its role, `+++` when reached
+and `---` when unbound, and its way back. Each shows that declaration's order,
+selector, location and reason.
+
+Here one rule's relation gives the role, and a later rule changing the relation
+strikes it:
+
+```text
+$ cttt inspect source Order/Name --id
+property Order/Name
+- label
+    M±B+0000 --- class#order -> rules/domain.ctts:5:3
+                 i labelled by its code instead
+  X M±B+0000 +++ class#order -> rules/domain.ctts:4:3 X
+```
+
 In plain output, ` - ` parts a value from the selector after it. On a terminal,
 yellow alone does that: `~~~ "orders" - class#order`.
 
@@ -326,6 +343,8 @@ $ cttt inspect map 'page#order-line::columns' --misses
 >
 > A node written in place or imported has no source, so a selector reading the
 > source misses it: `expected ID to be #order-lines but it has no source`.
+
+A miss on `..x` reads `expected [..label] but it has no label`.
 
 A rule that names no type skips a node whose type lacks the attribute. The miss
 says which types have it:

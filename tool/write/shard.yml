@@ -7,3 +7,6 @@ crystal: ">= 1.22.0"
 dependencies:
   ctt_run:
     path: ../run
+
+crystalline:
+  main: src/ctt_write.cr

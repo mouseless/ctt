@@ -1,0 +1,40 @@
+{
+  "properties": {
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" } }
+  },
+  "$defs": {
+    "Parent": {
+      "properties": {
+        "id": { "type": "string" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/Child" } },
+        "pointer": { "$ref": "#/$defs/$Rel", "$type": "Child", "$role": "pointed" },
+        "pointers": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/$Rel", "$type": "Child", "$role": "listed" }
+        },
+        "mate": {
+          "$ref": "#/$defs/$Rel",
+          "$type": "Child",
+          "$role": "mated",
+          "$opposite": ["mateOf", "mating"]
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/$Rel",
+            "$type": "Child",
+            "$role": "part",
+            "$opposite": ["partOf", "whole"]
+          }
+        },
+        "held": { "$ref": "#/$defs/$Rel", "$type": "Child", "$opposite": ["holder"] }
+      }
+    },
+    "Child": {
+      "properties": {
+        "id": { "type": "string" }
+      }
+    },
+    "$Rel": { "description": "the language's relation, defined for other tools" }
+  }
+}

@@ -15,11 +15,24 @@ module Ctt::Schemas
   located_error MarkOfNodeError < InvalidTypeError, attribute : String, node_type : String,
     message: "'#{attribute}' is a mark and takes a primitive or a literal, " \
              "not #{node_type.naming.article}"
-  located_error RefHashError < InvalidTypeError, attribute : String,
-    message: "'#{attribute}' is a hash of refs, which only a list holds"
-  located_error SourceOnlyAttributeError, attribute : String, kind : Attributes::AttributeType,
-    message: "'#{attribute}' is #{SourceOnlyAttributeError.shown(kind)}, which only the source holds" do
-    def self.shown(kind : Attributes::AttributeType) : String
+  located_error RefHashError < InvalidTypeError, attribute : String, relation : Bool,
+    message: "'#{attribute}' is a hash of #{relation ? "relations" : "refs"}, which only a list holds"
+
+  abstract class RoleConflictError < Error
+    CODE = "role-conflict"
+  end
+
+  located_error FarEndTypeError < RoleConflictError, attribute : String, shown : String, far_type : String,
+    giver : String, owner : String,
+    message: "'#{attribute}' is #{shown} on #{far_type}, and the #{giver} '#{attribute}' of #{owner} gives it"
+  located_error SelfRoleError < RoleConflictError, role : String, node_type : String,
+    message: "'#{role}' is both the relation and its role on #{node_type}"
+
+  located_error SourceOnlyAttributeError, attribute : String, kind : Attributes::AttributeType, relation : Bool,
+    message: "'#{attribute}' is #{SourceOnlyAttributeError.shown(kind, relation)}, which only the source holds" do
+    def self.shown(kind : Attributes::AttributeType, relation : Bool) : String
+      return "a relation" if relation
+
       case kind
       in .data_type? then "data"
       in .mark?      then "a mark"

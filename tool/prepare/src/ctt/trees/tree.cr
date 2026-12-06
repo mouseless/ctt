@@ -31,17 +31,22 @@ module Ctt::Trees
     )
       root.root = true
       roots.each(&.top=(root))
-      @nodes = roots.flat_map(&.self_and_descendants)
-      @nodes.each_with_index { |node, index| node.index = index }
-      @wrong_references, @dangling_references = CrossLinks::Links.resolve(@nodes)
+      @nodes = [] of Node
+      reindex
+      @wrong_references, @dangling_references = CrossLinks::ResolveRefs.new(@nodes).execute
     end
 
     def roots : Array(Node)
       root.children
     end
 
+    def reindex : Nil
+      @nodes = roots.flat_map(&.self_and_descendants)
+      @nodes.each_with_index { |node, index| node.index = index }
+    end
+
     def relink : Nil
-      @wrong_references, @dangling_references = CrossLinks::Links.resolve(@nodes)
+      @wrong_references, @dangling_references = CrossLinks::ResolveRefs.new(@nodes).execute
     end
   end
 end

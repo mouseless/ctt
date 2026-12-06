@@ -34,3 +34,12 @@
     pointer: first(select(#x));   /* naming no type: an other, found as it runs */
   }
 }
+
+@source schema {
+  parent { mate: rel(child, mated)?; }
+}
+
+@source {
+  parent { mate: select(child); }
+  parent { mate: first(select(#x)); }   /* naming no type: an other, found as it runs */
+}

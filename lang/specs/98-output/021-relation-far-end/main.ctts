@@ -1,0 +1,34 @@
+/* CASE: A relation's declaration shows under the far end's role too. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    label: rel(child, labelled)?;
+  }
+
+  child {
+    id: string;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Order",
+      "children": [
+        { "id": "Code" },
+        { "id": "Name" }
+      ]
+    }
+  ]
+}
+
+@source {
+  parent#order { label: first(select(child#name)); }
+
+  /* labelled by its code instead */
+  parent#order { label: first(select(child#code)); }
+}

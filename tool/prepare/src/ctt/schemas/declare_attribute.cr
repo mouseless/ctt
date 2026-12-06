@@ -44,8 +44,8 @@ module Ctt::Schemas
     end
 
     private def declare(type : Syntax::RefType) : Nil
-      refuse_source_only(type.position, Attributes::AttributeType::Ref)
-      @attribute.hash.try { |position| raise Schemas::RefHashError.new(position, @attribute.name) }
+      refuse_source_only(type.position, Attributes::AttributeType::Ref, type.relation)
+      @attribute.hash.try { |position| raise Schemas::RefHashError.new(position, @attribute.name, type.relation) }
       refuse_id(type.offset)
       node_type = @schema.node_type(type.node_type)
       raise Schemas::UnknownNodeTypeError.new(type.offset, type.node_type, @schema.keywords) unless node_type
@@ -53,7 +53,20 @@ module Ctt::Schemas
       items = [Schemas::Schema::REF_TYPE] if @attribute.list
       types = [items ? Schemas::Schema::TYPE_LIST : Schemas::Schema::REF_TYPE]
       default = EMPTY_LIST if @attribute.list
-      declare_attribute(types, default, items: items, ref: node_type.name)
+      declare_attribute(types, default, items: items, ref: node_type.name, relation: relation(type))
+    end
+
+    private def relation(type : Syntax::RefType) : Attributes::Relation?
+      return nil unless type.relation
+
+      role = type.role
+
+      Attributes::Relation.new(
+        role.try(&.name),
+        type.opposite.try(&.name),
+        type.opposite_role.try(&.name),
+        role.try(&.position) || type.position,
+      )
     end
 
     private def declare_value(
@@ -115,6 +128,7 @@ module Ctt::Schemas
       list : Bool = false,
       items : Array(String)? = nil,
       ref : String? = nil,
+      relation : Attributes::Relation? = nil,
     ) : Nil
       return if @before_file && @schema.declared?(@keyword, @attribute.name)
 
@@ -127,6 +141,8 @@ module Ctt::Schemas
         optional: @attribute.optional,
         default: default,
         required: required_at,
+        relation: relation,
+        declared: @attribute.position,
       )
 
       @schema.declare(@keyword, attribute)
@@ -147,8 +163,11 @@ module Ctt::Schemas
       Attributes::Collection::Single
     end
 
-    private def refuse_source_only(at : Position, kind : Attributes::AttributeType) : Nil
-      raise SourceOnlyAttributeError.new(at, @attribute.name, kind) unless @tree.holds?(kind)
+    private def refuse_source_only(
+      at : Position, kind : Attributes::AttributeType,
+      relation : Bool = false,
+    ) : Nil
+      raise SourceOnlyAttributeError.new(at, @attribute.name, kind, relation) unless @tree.holds?(kind)
     end
 
     private def refuse_id(at : Position) : Nil

@@ -14,6 +14,11 @@
     initializer: auto;
   }
 
+  /* a type's initializer: its method marked so, as Having<Initializer>().Single() reads it */
+  type:has(> method.initializer) !infra {
+    initializer: first(select(> method.initializer));
+  }
+
   type.service[is-class]:not([is-abstract]):has(> method#with) !infra {
     transient: auto;
   }
@@ -23,7 +28,7 @@
   // of a transient, non-locatable type
 
   /* RemoveInitializerNameFromRouteConvention */
-  type.transient method.initializer > api-action !absolutemax {
+  type.transient::initializer -> * > api-action !absolutemax {
     route-parts: without(attr(route-parts), attr(name of attr(method)));
   }
 }

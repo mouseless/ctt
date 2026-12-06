@@ -6,9 +6,11 @@
     "Parent": {
       "properties": {
         "id": { "type": "string" },
-        "owner": { "$ref": "#/$defs/$Ref" }
+        "owner": { "$ref": "#/$defs/$Ref" },
+        "related": { "$ref": "#/$defs/$Rel", "$role": "shown" }
       }
     },
-    "$Ref": { "description": "the language's ref, defined for other tools" }
+    "$Ref": { "description": "the language's ref, defined for other tools" },
+    "$Rel": { "description": "the language's relation, defined for other tools" }
   }
 }

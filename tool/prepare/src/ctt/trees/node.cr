@@ -1,7 +1,11 @@
 module Ctt::Trees
   alias NodeValue = Trees::Value | Node | Array(Node) | Refs
 
-  record Refs, nodes : Array(Node)
+  record Refs, nodes : Array(Node) do
+    def ids : Array(Trees::Value)
+      nodes.map { |node| Trees::Value.new(node.ref_id) }
+    end
+  end
 
   class Node
     NO_NODES = [] of Node
@@ -23,6 +27,7 @@ module Ctt::Trees
     property? root = false
     getter given_id_key : Int32
     property index = 0
+    property roles_given : Set(String)? = nil
     setter top : Node?
 
     def initialize(
@@ -56,12 +61,12 @@ module Ctt::Trees
     def []?(attribute_key : String) : Trees::Value?
       case held = values[attribute_key]?
       when Trees::Value then held
-      when Refs         then ref_ids(attribute_key, held.nodes)
+      when Refs         then ref_ids(attribute_key, held)
       end
     end
 
-    private def ref_ids(attribute_key : String, targets : Array(Node)) : Trees::Value?
-      ids = CrossLinks::Links.ref_ids(targets)
+    private def ref_ids(attribute_key : String, refs : Refs) : Trees::Value?
+      ids = refs.ids
       return ids.first? if node_type.attribute(attribute_key).try(&.collection.single?)
 
       Trees::Value.new(ids)
@@ -91,6 +96,31 @@ module Ctt::Trees
       values[attribute_key] = Refs.new(targets)
       id = attribute_key.naming.id
       targets.each { |target| (target.links.referrers[id] ||= [] of Node) << self }
+    end
+
+    def add_link(attribute_key : String, target : Node) : Nil
+      held = values[attribute_key]?.as?(Refs)
+      held ? held.nodes << target : (values[attribute_key] = Refs.new([target]))
+      (target.links.referrers[attribute_key.naming.id] ||= [] of Node) << self
+    end
+
+    def remove_link(attribute_key : String, target : Node) : Nil
+      held = values[attribute_key]?.as?(Refs) || return
+      held.nodes.delete(target)
+      target.links.referrers[attribute_key.naming.id]?.try(&.delete(self))
+      values.delete(attribute_key) if held.nodes.empty? && node_type.attribute(attribute_key).try(&.collection.single?)
+    end
+
+    def give_role(attribute_key : String) : Nil
+      (@roles_given ||= Set(String).new) << attribute_key
+    end
+
+    def role_given?(attribute_key : String) : Bool
+      @roles_given.try(&.includes?(attribute_key)) || false
+    end
+
+    def forget_role(attribute_key : String) : Nil
+      @roles_given.try(&.delete(attribute_key))
     end
 
     private def unlink(attribute_key : String) : Nil

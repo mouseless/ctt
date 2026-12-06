@@ -1,6 +1,16 @@
 expected:
-  code: required-missing
+- code: required-missing
   file: main.ctts
   line: 21
   severity: error
   message: "parent 'Asked' is missing 'pointer', but this rule requires it"
+- code: required-missing
+  file: main.ctts
+  line: 30
+  severity: error
+  message: "parent 'Given' is missing 'mate', but this rule requires it"
+- code: required-missing
+  file: main.ctts
+  line: 30
+  severity: error
+  message: "parent 'Asked' is missing 'mate', but this rule requires it"

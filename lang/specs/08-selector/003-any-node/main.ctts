@@ -118,3 +118,28 @@
   outer.rank !optional { flag: true; }          /* warns: rank is a number on valued */
   outer[item[open]] !optional { flag: true; }   /* warns: item is a string on valued */
 }
+
+@source schema {
+  parent {
+    mate: rel(parent, mated)?;
+    paired: mark?;
+  }
+
+  valued {
+    mate: number?;
+    paired: mark?;
+  }
+}
+
+@source {
+  .mate !optional { paired: auto; }    /* warns: mate is a relation on parent, a number on valued */
+  ..mate !optional { paired: auto; }   /* warns: mate is a number on valued, skipped */
+}
+
+@map {
+  outer..mate !optional { inners: select(> child); }   /* warns: mate is a number on valued */
+}
+
+@target {
+  outer..mate !optional { flag: true; }   /* warns: mate is a number on valued */
+}

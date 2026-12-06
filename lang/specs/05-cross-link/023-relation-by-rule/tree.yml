@@ -1,0 +1,153 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Given
+      children:
+      - id: A
+      - id: B
+        marked: true
+        pointed: true
+      pointer: Given/B
+    - id: Changed
+      children:
+      - id: A
+      - id: B
+        pointed: true
+      pointer: Changed/B
+    - id: Cleared
+      children:
+      - id: A
+    - id: Unmatched
+      children:
+      - id: A
+    - id: Featured
+      children:
+      - id: A
+        badge:
+          shown: true
+      featured: Featured/A
+    - id: Mated
+      children:
+      - id: A
+      - id: B
+        mated: true
+        mateOf: Mated
+      mate: Mated/B
+      mating: true
+    - id: Far
+      children:
+      - id: A
+        mated: true
+        mateOf: Far
+      mate: Far/A
+      mating: true
+    - id: Unmated
+      children:
+      - id: A
+    - id: Unbound
+      children:
+      - id: A
+    - id: Whole
+      children:
+      - id: A
+        part: true
+        partOf: Whole
+      - id: B
+        part: true
+        partOf: Whole
+      - id: C
+      parts: [Whole/A, Whole/B]
+      whole: true
+    - id: Kept
+      children:
+      - id: D
+        part: true
+        partOf: Taker
+      parts: []
+    - id: Taker
+      parts: [Kept/D]
+      whole: true
+    - id: Left
+      children:
+      - id: E
+        part: true
+        partOf: Right
+      parts: []
+    - id: Right
+      parts: [Left/E]
+      whole: true
+    - id: Early
+      children:
+      - id: A
+        mated: true
+        mateOf: Early
+      - id: B
+      mate: Early/A
+      mating: true
+    - id: Late
+      children:
+      - id: A
+      - id: B
+        mated: true
+        mateOf: Late
+      mate: Late/B
+      mating: true
+    - id: Same
+      children:
+      - id: A
+      - id: B
+        mated: true
+        mateOf: Same
+      mate: Same/B
+      mating: true
+    - id: Marked
+      children:
+      - id: A
+        pointed: true
+      - id: B
+        badge:
+          shown: false
+    - id: Stayed
+      children:
+      - id: A
+        pointed: true
+    - id: Taken
+      children:
+      - id: A
+    - id: Before
+      children:
+      - id: A
+        pointed: true
+      pointer: Before/A
+    - id: After
+      children:
+      - id: A
+      pointer: After/A
+    - id: Ordered
+      children:
+      - id: A
+      pointer: Ordered/A
+    - id: Loaded
+      children:
+      - id: A
+      - id: B
+        pointed: true
+    - id: Claimed
+      children:
+      - id: A
+        badge:
+          shown: true
+  target:
+    built:
+    - inners:
+      - {}
+      - mated: true
+      hasMate: true
+    wholes:
+    - inners:
+      - part: true
+      - part: true
+      - {}
+    - inners: []
+    - inners: []

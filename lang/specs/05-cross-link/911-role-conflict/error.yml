@@ -1,0 +1,13 @@
+expected:
+- code: role-conflict
+  file: main.ctts
+  line: 9
+  message: "'looped' is both the relation and its role on parent"
+- code: role-conflict
+  file: main.ctts
+  line: 16
+  message: "'pointed' is a string on child, and the role 'pointed' of parent gives it"
+- code: role-conflict
+  file: main.ctts
+  line: 17
+  message: "'mate-of' is a string on child, and the way back 'mate-of' of parent gives it"

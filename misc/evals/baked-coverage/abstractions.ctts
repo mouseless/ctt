@@ -152,28 +152,27 @@
   group { l: string#; }
 }
 
-// waits for: rel(), opposite()
-// /* The members playing a part, reached from their type as relations, each
-//    far end's role the attribute above: a property's label mark, its
-//    id-property node, a method's initializer mark. A rule may still give a
-//    role with no relation. Locatable.QueryType and Query.LocatableType are
-//    one relation, its ends query and locatable; a query always has its
-//    locatable, while a locatable may stand alone. */
-// @source schema {
-//   type {
-//     label: rel(property, label)?;
-//     id-property: rel(property, id-property)?;
-//     initializer: rel(method, initializer)?;
-//     query: mark?;
-//     query-type: rel(type, query) opposite(locatable-type, locatable)?;
-//     /* LocatableExtension.LocatableType, one way */
-//     locatable-extension: rel(type)?;
-//     /* ObjectWithList.ListPropertyName */
-//     list-property: rel(property, list-of)?;
-//   }
-//
-//   property { list-of: mark?; }
-// }
+/* The members playing a part, reached from their type as relations, each
+   far end's role the attribute above: a property's label mark, its
+   id-property node, a method's initializer mark. A rule may still give a
+   role with no relation. Locatable.QueryType and Query.LocatableType are
+   one relation, its ends query and locatable; a query always has its
+   locatable, while a locatable may stand alone. */
+@source schema {
+  type {
+    labels: rel(property, label)*;
+    id-property: rel(property, id-property)?;
+    initializer: rel(method, initializer)?;
+    query: mark?;
+    query-type: rel(type, query) opposite(locatable-type, locatable)?;
+    /* LocatableExtension.LocatableType, one way */
+    locatable-extension: rel(type)?;
+    /* ObjectWithList.ListPropertyName */
+    list-property: rel(property, list-of)?;
+  }
+
+  property { list-of: mark?; }
+}
 
 /* an alias is a member under another name, for a target to place it by, as
    baked drills a name under a member; the alias's parent is the member */

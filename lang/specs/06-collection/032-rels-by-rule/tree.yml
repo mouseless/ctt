@@ -1,0 +1,41 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Added
+      children:
+      - id: A
+        picked: true
+      - id: B
+        marked: true
+        picked: true
+      - id: C
+        marked: true
+        picked: true
+      picks: [Added/B, Added/C, Added/A]
+    - id: Emptied
+      children:
+      - id: A
+      picks: []
+    - id: Removed
+      children:
+      - id: A
+      - id: B
+        picked: true
+      picks: [Removed/B]
+    - id: Moved
+      children:
+      - id: A
+        picked: true
+      - id: B
+        picked: true
+      picks: [Moved/B, Moved/A]
+    - id: Sorted
+      children:
+      - id: A
+        rank: 2
+        picked: true
+      - id: B
+        rank: 1
+        picked: true
+      picks: [Sorted/B, Sorted/A]

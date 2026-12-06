@@ -25,6 +25,10 @@ module Ctt::Schemas
     REF_NODE_TYPE = "$type"
     REF_NODE      = "ref(node)"
     REF_TYPE      = "string"
+    REL_DEF       = "#/$defs/$Rel"
+    REL_ROLE      = "$role"
+    REL_OPPOSITE  = "$opposite"
+    REL_NODE      = "rel(node)"
 
     def self.from_json(json : JSON::Any, file : String, id : String, tree : Trees::TreeName) : Schema
       errors = [] of Error
@@ -108,7 +112,7 @@ module Ctt::Schemas
     def attribute_key(keyword : String?, name : String, exact : Bool) : String
       node_type = keyword ? define(keyword) : root
 
-      exact ? name : node_type.json_key(name)
+      exact ? name : node_type.value_key(name)
     end
 
     def declare(keyword : String?, attribute : Attributes::Attribute) : Nil

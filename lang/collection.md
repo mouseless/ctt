@@ -1,9 +1,5 @@
 # Collection
 
-> [!WARNING]
->
-> Not built yet: lists of relations.
-
 A collection holds several items in one [attribute](attribute.md). They may be
 values, marks, child nodes or references. Its kind is written after the
 attribute's type. A list keeps the items in order, and a hash keys each:

@@ -1,0 +1,49 @@
+/* CASE: A rule writes a to-many relation as a list, each item's role following it. */
+
+/* NOTE: no twin on purpose; a target holds no relation. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    picks: rel(child, picked)*;
+  }
+
+  child {
+    id: string;
+    marked: mark?;
+    rank: number?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Added",
+      "children": [{ "id": "A" }, { "id": "B", "marked": true }, { "id": "C", "marked": true }]
+    },
+    { "id": "Emptied", "children": [{ "id": "A" }], "picks": ["Emptied/A"] },
+    { "id": "Removed", "children": [{ "id": "A" }, { "id": "B" }], "picks": ["Removed/A", "Removed/B"] },
+    { "id": "Moved", "children": [{ "id": "A" }, { "id": "B" }], "picks": ["Moved/A", "Moved/B"] },
+    {
+      "id": "Sorted",
+      "children": [{ "id": "A", "rank": 2 }, { "id": "B", "rank": 1 }],
+      "picks": ["Sorted/A", "Sorted/B"]
+    }
+  ]
+}
+
+@source {
+  parent#added { picks: select(child.marked); }   /* B, C */
+  parent#added { picks: select(child); }   /* A joins; B and C kept once, each .picked */
+
+  parent#emptied { picks: empty; }   /* A loses .picked */
+
+  parent#removed { picks: remove(select(child#a)); }   /* A out, its role with it; B stays */
+
+  parent#moved { picks: move(#b, first); }   /* B, A, both keeping their role */
+
+  parent#sorted { picks: sort(attr(rank of item())); }   /* B, A */
+}

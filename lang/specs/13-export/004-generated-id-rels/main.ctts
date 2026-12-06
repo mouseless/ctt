@@ -1,0 +1,38 @@
+/* CASE: An export writes each relation kind, its pair and roles. */
+
+/* NOTE: no twin on purpose; one export writes both trees, and a target holds no relation. */
+
+@source schema {
+  classes: class*;
+
+  class {
+    id: string;
+    tags: tag*;
+    top: rel(tag, topped)?;                                   /* one-way to-one */
+    picks: rel(tag, picked)*;                                 /* one-way to-many */
+    pick: rel(tag, badge) opposite(picked-by, chooser)?;      /* one-to-one, its role a node */
+    groups: rel(tag, grouped) opposite(group-of, grouper)*;   /* one-to-many */
+  }
+
+  tag { text: string?; }
+  badge { shown: true; }
+}
+
+@source tree {
+  "classes": [
+    {
+      "id": "Order",
+      "tags": [
+        { "text": "a" },
+        { "text": "b", "pickedBy": "Order" },
+        { "text": "c", "groupOf": "Order" }
+      ],
+      "top": "Order/xb738f579b50293b0",
+      "picks": ["Order/xb738f579b50293b0", "Order/xb763d3f9a19f8d19"]
+    }
+  ]
+}
+
+@source {
+  class#order { tags: remove(select(> tag[text="a"])); }   /* b and c move up, their IDs exported by the relations */
+}

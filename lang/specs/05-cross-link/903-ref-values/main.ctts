@@ -25,3 +25,13 @@
     pointer: first(select(> child));   /* a child, where a parent goes */
   }
 }
+
+@source schema {
+  parent { mate: rel(child, mated)?; }
+}
+
+@source {
+  parent { mate: empty; }
+  parent { mate: "Other"; }
+  parent { mate: first(select(:root parent)); }   /* a parent, where a child goes */
+}

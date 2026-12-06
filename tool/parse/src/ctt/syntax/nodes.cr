@@ -73,7 +73,11 @@ module Ctt::Syntax
 
   record MarkType, held : String, default : Trees::Value?, position : Position, offset : Position,
     defaults : DefaultsType? = nil
-  record RefType, node_type : String, position : Position, offset : Position
+  record RefType, node_type : String, position : Position, offset : Position,
+    relation : Bool = false,
+    role : NamedType? = nil,
+    opposite : NamedType? = nil,
+    opposite_role : NamedType? = nil
 
   record LayerEntry, axis : String, name : String, position : Position, index : LayerIndex
 

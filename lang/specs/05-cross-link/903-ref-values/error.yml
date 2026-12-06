@@ -11,3 +11,15 @@ expected:
   file: main.ctts
   line: 25
   message: "'pointer' takes a parent, not a child"
+- code: type-mismatch
+  file: main.ctts
+  line: 34
+  message: "'mate' is a relation and has no empty value"
+- code: type-mismatch
+  file: main.ctts
+  line: 35
+  message: "'mate' takes a child, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 36
+  message: "'mate' takes a child, not a parent"

@@ -16,6 +16,13 @@ module Ctt::Imports
       Trees::Tree.new(root, @name, @schema)
     end
 
+    def child(owner : Trees::Node, attribute_key : String) : Trees::Node
+      attribute = owner.node_type.attribute(attribute_key).not_nil!
+      empty = JSON::Any.new({} of String => JSON::Any)
+
+      node(@schema.node_types[attribute.node_type.not_nil!], empty, owner, attribute_key, nil)
+    end
+
     private def node(
       node_type : Schemas::NodeType, json : JSON::Any, owner : Trees::Node?,
       attribute : String,

@@ -45,6 +45,7 @@ module Ctt::Schemas
         data_type: Attributes::DataType.first(typed),
         optional: typed.try(&.includes?(Schema::TYPE_NULL)) || false,
         default: property[Schema::KEY_DEFAULT]?.try(&.to_value),
+        declared: @file,
       )
       attribute = mark(attribute, property)
       unbuilt(attribute_key, property).try { |type| @errors << UnbuiltTypeError.new(@file, type) }
@@ -158,8 +159,8 @@ module Ctt::Schemas
     end
 
     private def reference(attribute : Attributes::Attribute, property : JSON::Any) : Attributes::Attribute
-      if hash_entry(property).try { |entry| ref?(entry) }
-        @errors << RefHashError.new(@file, attribute.key.naming.kebab)
+      if entry = hash_entry(property).try { |found| found if ref?(found) }
+        @errors << RefHashError.new(@file, attribute.key.naming.kebab, rel?(entry))
 
         return attribute
       end
@@ -170,7 +171,8 @@ module Ctt::Schemas
 
       node_type = ref[Schema::REF_NODE_TYPE]?.try(&.as_s?)
       unless node_type
-        @errors << UnbuiltTypeError.new(@file, "#{attribute.key.naming.kebab}: #{Schema::REF_NODE}")
+        any_node = rel?(ref) ? Schema::REL_NODE : Schema::REF_NODE
+        @errors << UnbuiltTypeError.new(@file, "#{attribute.key.naming.kebab}: #{any_node}")
 
         return attribute
       end
@@ -185,14 +187,34 @@ module Ctt::Schemas
       data_type = attribute.data_type
       data_type = Attributes::StringType.new if data_type.nil? || ref != property
 
-      attribute.copy_with(attribute_type: Attributes::AttributeType::Ref, node_type: node_type, data_type: data_type)
+      attribute.copy_with(
+        attribute_type: Attributes::AttributeType::Ref,
+        node_type: node_type,
+        data_type: data_type,
+        relation: relation(ref),
+      )
+    end
+
+    private def relation(ref : JSON::Any) : Attributes::Relation?
+      return nil unless rel?(ref)
+
+      opposite = ref[Schema::REL_OPPOSITE]?.try(&.as_a?) || [] of JSON::Any
+
+      Attributes::Relation.new(
+        ref[Schema::REL_ROLE]?.try(&.as_s?).try(&.naming.kebab),
+        opposite[0]?.try(&.as_s?).try(&.naming.kebab),
+        opposite[1]?.try(&.as_s?).try(&.naming.kebab),
+        @file,
+      )
     end
 
     private def source_only?(attribute_key : String, property : JSON::Any) : Bool
       kind = held_kind(property) || return false
       return false if @tree.holds?(kind)
 
-      @errors << SourceOnlyAttributeError.new(@file, attribute_key.naming.kebab, kind)
+      relation = rel?(property) || entry(property).try { |item| rel?(item) } || false
+      @errors << SourceOnlyAttributeError.new(@file, attribute_key.naming.kebab, kind, relation)
+
       true
     end
 
@@ -208,7 +230,11 @@ module Ctt::Schemas
     end
 
     private def ref?(json : JSON::Any) : Bool
-      json[Schema::KEY_REF]?.try(&.as_s?) == Schema::REF_DEF
+      json[Schema::KEY_REF]?.try(&.as_s?) == Schema::REF_DEF || rel?(json)
+    end
+
+    private def rel?(json : JSON::Any) : Bool
+      json[Schema::KEY_REF]?.try(&.as_s?) == Schema::REL_DEF
     end
 
     private def literal_type(value : JSON::Any) : String?
@@ -221,7 +247,7 @@ module Ctt::Schemas
 
     private def unbuilt(attribute_key : String, property : JSON::Any) : String?
       own = local_name(property) || entry(property).try { |item| local_name(item) }
-      built_in = [Schema::MARK_DEF, Schema::REF_DEF]
+      built_in = [Schema::MARK_DEF, Schema::REF_DEF, Schema::REL_DEF]
       return own if own && own.starts_with?('$') && !built_in.includes?("#{Schema::REF_LOCAL}#{own}")
 
       name = attribute_key.naming.kebab

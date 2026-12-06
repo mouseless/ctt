@@ -183,6 +183,10 @@ A node type holds an `Attribute` per key, as the language has it. It holds the
 attribute type, the collection, the data type, the default and whether it's
 required. Checks and the run fetch the attribute once and ask it.
 
+A relation is a ref attribute that also holds its role and its way back. Once
+the file and every block are read, each relation declares those on its far
+type, so the far end holds them as attributes of its own.
+
 `Schema` alone says whether a value fits a data type, so the tree's checks and
 the rules' agree.
 

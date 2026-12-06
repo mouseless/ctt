@@ -29,3 +29,18 @@ expected:
   line: 34
   severity: warning
   message: "reads 'pointer', which main.ctts:38:3 builds later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 40
+  severity: warning
+  message: "reads 'related', which main.ctts:46:3 builds later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 42
+  severity: warning
+  message: "reads '.pointed', which main.ctts:46:3 marks later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 44
+  severity: warning
+  message: "reads 'holder', which main.ctts:46:3 builds later at the same order; give one of them an order to say which runs first"

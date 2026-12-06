@@ -42,7 +42,7 @@
   /* a transient command whose own initializer doesn't bind has no
      controller */
   type.command.transient:has(
-    > method.initializer:not(.external)[is-public]:not([is-static], [is-special-name]):has(
+    ::initializer -> :not(.external)[is-public]:not([is-static], [is-special-name]):has(
       > parameter:not([parameter-type.bindable])
     )
   ) !infra +40 {

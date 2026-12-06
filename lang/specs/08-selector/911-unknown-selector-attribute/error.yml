@@ -47,3 +47,9 @@ expected:
 - code: unknown-attribute
   line: 61
   message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"
+- code: unknown-attribute
+  line: 65
+  message: "parent has no attribute 'rnak'; did you mean 'rank'?"
+- code: unknown-attribute
+  line: 66
+  message: "parent has no attribute 'rnak'; did you mean 'rank'?"

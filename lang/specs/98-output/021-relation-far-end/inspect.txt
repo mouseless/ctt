@@ -1,0 +1,10 @@
+$ cttt inspect source 'parent#order > child::labelled'
+child Order/Code
++ labelled
+    M±B+0000 +++ parent#order -> main.ctts:33:3
+                 i labelled by its code instead
+child Order/Name
+- labelled
+    M±B+0000 --- parent#order -> main.ctts:33:3
+                 i labelled by its code instead
+  X M±B+0000 +++ parent#order -> main.ctts:30:3 X

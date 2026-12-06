@@ -1,13 +1,7 @@
 expected:
 - code: not-supported
   line: 6
-  message: "'..query' is not supported yet"
-- code: not-supported
-  line: 7
-  message: "':rel()' is not supported yet"
-- code: not-supported
-  line: 8
   message: "':target-is()' is not supported yet"
 - code: not-supported
-  line: 9
+  line: 7
   message: "':target-not()' is not supported yet"

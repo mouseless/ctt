@@ -5,3 +5,6 @@ expected:
 - code: wrong-node-type
   line: 32
   message: "'mixed' takes a child, not other 'Parent/X'"
+- code: wrong-node-type
+  line: 40
+  message: "'picks' takes a child, not other 'Parent/X'"

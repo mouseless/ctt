@@ -100,6 +100,8 @@ class.entity                      /* has the mark, as [entity] */
 property[ui-data[visible]]        /* its child node's attribute */
 parameter[method#update]          /* its parent: a parameter of update */
 property[property-type[is-enum]]  /* across a ref */
+class[label=current()]            /* a node: its label is the current one */
+.entity-context[generic-type-arguments~=current()]  /* a type among another's generic arguments */
 ```
 
 Text is always quoted, and unquoted text is an
@@ -129,6 +131,20 @@ reads the attribute it's compared with is a
 ```css
 property[label=attr(name)]            /* a property labelled with its own name */
 class[label=attr(name)] > property    /* a property of a class labelled so */
+```
+
+On a to-one ref or relation, `=` takes a call giving a node, and so does `~=` on
+a list of them. They compare nodes, not IDs, as in `class[label=current()]`.
+
+A value against a ref, a node against an attribute holding values, a node type
+the ref never holds, `=` on a list and `~=` on a to-one are each a
+[type mismatch](../errors.md#type-mismatch) as the rules compile:
+
+```css
+class[label="Order/Name"]   /* error: a value against a ref */
+class[title=current()]      /* error: a node against a value */
+class[keys=current()]       /* error: = on a list */
+class[label~=current()]     /* error: ~= on a to-one */
 ```
 
 `none` and `empty` match what an attribute lacks. `[x=none]` matches a missing

@@ -19,3 +19,15 @@
   parent { note: attr(id of attr(children)); }   /* two children */
   child { peer: first(select(:root #parent)); }  /* naming no type, a parent, not a child */
 }
+
+@source schema {
+  parent { keys: rel(child, key)*; }
+}
+
+@source tree {
+  "parents": [{ "id": "Parent", "keys": ["Parent/A", "Parent/B"] }]
+}
+
+@source {
+  parent { note: attr(id of attr(keys)); }   /* a to-many relation reaching two */
+}

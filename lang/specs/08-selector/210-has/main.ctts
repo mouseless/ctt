@@ -81,3 +81,45 @@
 
   outer:parent:not(#own):has(> #other) { picked: true; }   /* Deep and None: beside :parent */
 }
+
+@source schema {
+  parent {
+    mate: rel(parent, mated)?;
+    crossed-rel: mark?;
+    reaches-mating: mark?;
+  }
+}
+
+@source tree {
+  "parents": [{ "id": "Own", "mate": "Deep" }]
+}
+
+@target schema {
+  outer {
+    crossed: boolean?;
+    crossed-rel: boolean?;
+    reaches-mating: boolean?;
+    crossed-by: hit*;
+    mating-by: hit*;
+  }
+}
+
+@source {
+  parent:has(::mate -> #deep) { crossed-rel: auto; }          /* Own: across a relation */
+  parent:has(::pointer -> ..mate) { reaches-mating: auto; }   /* Deep: its ref reaches Own, which has a mate */
+}
+
+@map {
+  outer#own { crossed-by: select(:root parent:has(::pointer -> #own)); }   /* Deep: in select() */
+  outer#own { mating-by: select(:root parent:has(::pointer -> ..mate)); }  /* Deep */
+}
+
+@target {
+  outer:has(::pointer -> #own) { crossed: true; }            /* Deep's: across the source's ref */
+  outer:has(::mate -> #deep) { crossed-rel: true; }          /* Own's: across its relation */
+  outer:has(::pointer -> ..mate) { reaches-mating: true; }   /* Deep's */
+}
+
+@source schema {
+  child { pointer: mark?; }   /* the ref's name on another type: a source :has() starts at parent; a target's warns */
+}

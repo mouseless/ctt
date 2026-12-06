@@ -1,0 +1,28 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      children:
+      - id: A
+        pointed: true
+        label:
+          localized: true
+        tagged: true
+        ownedBy: true
+        owner: P
+      pointer: P/A
+      labelled: P/A
+      tagger: P/A
+      owned: P/A
+  target:
+    built:
+    - inners:
+      - labelled: true
+        owned: true
+      owns: true
+    owners:
+    - inners:
+      - labelled: true
+        owned: true
+      owns: true

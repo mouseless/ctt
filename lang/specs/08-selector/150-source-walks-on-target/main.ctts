@@ -41,3 +41,27 @@
   outer:has(> child ~ child) { holds-later: true; }   /* A's */
   outer:has(::link -> #a) { linked: true; }           /* B's */
 }
+
+@source schema {
+  parent { mate: rel(parent, mated) opposite(mate-of, mating)?; }
+}
+
+@source tree {
+  "parents": [{ "id": "B", "mate": "A" }]
+}
+
+@target schema {
+  outer {
+    mated-to-a: boolean?;
+    has-mate: boolean?;
+    is-mated: boolean?;
+    bound-back: boolean?;
+  }
+}
+
+@target {
+  outer:has(::mate -> #a) { mated-to-a: true; }                    /* B's: across a relation */
+  outer:is(..mate) { has-mate: true; }                             /* B's */
+  outer:is(.mated) { is-mated: true; }                             /* A's: the role on the far end */
+  outer:has(::mate -> [mate-of=current()]) { bound-back: true; }   /* B's: A's way back names it */
+}

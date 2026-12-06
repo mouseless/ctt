@@ -11,3 +11,6 @@ dependencies:
 targets:
   cttt:
     main: cttt.cr
+
+crystalline:
+  main: cttt.cr

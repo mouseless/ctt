@@ -15,6 +15,10 @@ module Ctt::CrossLinks
 
   include ErrorMacros
 
+  located_error RelationConflictError, attribute : String, node : Trees::Node, target : Trees::Node,
+    opposite : String, named : Trees::Node,
+    message: "'#{attribute}' of '#{node.shown_ref_id}' reaches '#{target.shown_ref_id}', " \
+             "whose '#{opposite}' names '#{named.shown_ref_id}'"
   located_error WrongNodeTypeError, attribute : String, node_type : String, node : Trees::Node,
     message: "'#{attribute}' takes #{node_type.naming.article}, " \
              "not #{node.node_type.keyword} '#{node.shown_ref_id}'"

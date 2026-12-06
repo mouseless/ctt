@@ -6,9 +6,11 @@
     "Parent": {
       "properties": {
         "id": { "type": "string" },
-        "filePointer": { "$ref": "#/$defs/$Ref", "$type": "Parnt" }
+        "filePointer": { "$ref": "#/$defs/$Ref", "$type": "Parnt" },
+        "fileRelated": { "$ref": "#/$defs/$Rel", "$type": "Parnt" }
       }
     },
-    "$Ref": { "description": "the language's ref, defined for other tools" }
+    "$Ref": { "description": "the language's ref, defined for other tools" },
+    "$Rel": { "description": "the language's relation, defined for other tools" }
   }
 }

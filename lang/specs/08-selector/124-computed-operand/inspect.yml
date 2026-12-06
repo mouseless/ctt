@@ -26,3 +26,23 @@
         - action: add
           result: missed
           expected: 'expected [label="Bare"] but label is missing'
+- command: cttt inspect source 'parent#kept::self-mated' --misses
+  expected:
+  - nodes:
+    - node: Kept
+      names:
+      - name: self-mated
+        history:
+        - action: add
+          result: missed
+          expected: 'expected [mate=current()] but mate is Same, not Kept'
+- command: cttt inspect source 'parent#kept::self-in-mates' --misses
+  expected:
+  - nodes:
+    - node: Kept
+      names:
+      - name: self-in-mates
+        history:
+        - action: add
+          result: missed
+          expected: 'expected [mates~=current()] but it has no mates'

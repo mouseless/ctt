@@ -88,3 +88,44 @@
   outer:is(:root parent[flag])::names { content: "flagged"; }   /* Flagged's two: a path, before a pseudo-node */
   outer::names(:is(parent#plain > *)) { content: "plain"; }     /* Plain's two: in the pseudo-node's parentheses */
 }
+
+@source schema {
+  parent {
+    pointer: ref(parent)?;
+    mate: rel(parent, mated)?;
+    mate-reached: mark?;
+    pointer-reached: mark?;
+    has-mate: mark?;
+  }
+}
+
+@source tree {
+  "parents": [{ "id": "Flagged", "pointer": "Plain" }, { "id": "Plain", "mate": "Flagged" }]
+}
+
+@target schema {
+  outer {
+    mate-reached: boolean?;
+    pointer-reached: boolean?;
+    has-mate: boolean?;
+    reached-by: hit*;
+    mated-by: hit*;
+  }
+}
+
+@source {
+  parent:is(parent#plain::mate -> *) { mate-reached: auto; }           /* Flagged: across a relation */
+  parent:is(parent#flagged::pointer -> *) { pointer-reached: auto; }   /* Plain: across a ref */
+  parent:is(..mate, #none) { has-mate: auto; }                         /* Plain */
+}
+
+@map {
+  outer#flagged { reached-by: select(:root parent:is(parent#plain::mate -> *)); }   /* Flagged: in select() */
+  outer#plain { mated-by: select(:root parent:is(..mate)); }                        /* Plain */
+}
+
+@target {
+  outer:is(parent#plain::mate -> *) { mate-reached: true; }           /* Flagged's: the path walks the source */
+  outer:is(parent#flagged::pointer -> *) { pointer-reached: true; }   /* Plain's */
+  outer:is(..mate) { has-mate: true; }                                /* Plain's */
+}

@@ -59,8 +59,12 @@ module Ctt::Attributes
     ) : Nil
       state.history.start_attribute(node, name)
       state.earlier.keep(node, attribute_key) { held }
+      relation = node.node_type.attribute(attribute_key).try do |held|
+        CrossLinks::RelationWrite.new(node, held, self, state) if held.relation
+      end
       node.edit_attribute(name, given)
       state.history.record(node, self, action, shown)
+      relation.try(&.execute)
     end
 
     private def failed(errors : Array(Error), error : Error) : Nil

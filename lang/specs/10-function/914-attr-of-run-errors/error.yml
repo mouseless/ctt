@@ -8,3 +8,6 @@ expected:
 - code: wrong-node-type
   line: 20
   message: "'peer' takes a child, not parent 'Parent'"
+- code: too-many-nodes
+  line: 32
+  message: "'of' takes one child, not 2: 'Parent/A', 'Parent/B'"

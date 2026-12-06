@@ -1,0 +1,68 @@
+/* CASE: A relation declares its role and way back on its far type. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    pointer: rel(child, pointed)?;                     /* a role as a mark */
+    labelled: rel(child, label)?;                      /* a role as a node, as label is a node type */
+    tagger: rel(child, tagged)?;                       /* a role the far end declares too */
+    owned: rel(child, owned-by) opposite(owner)?;      /* a way back, with no role on this end */
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "P",
+      "children": [
+        { "id": "A", "pointed": true, "label": {}, "tagged": true, "ownedBy": true, "owner": "P" }
+      ],
+      "pointer": "P/A",
+      "labelled": "P/A",
+      "tagger": "P/A",
+      "owned": "P/A"
+    }
+  ]
+}
+
+@source schema {
+  child {                     /* the far type, declared after its relations */
+    id: string;
+    tagged: mark?;            /* the role's own type: one attribute */
+  }
+
+  label { localized: true; }  /* a role's node, with a default */
+}
+
+@target schema {
+  built: outer*;
+  owners: outer*;
+
+  outer {
+    inners: inner*;
+    owns: boolean?;
+  }
+
+  inner {
+    labelled: boolean?;
+    owned: boolean?;
+  }
+}
+
+@map {
+  :root {
+    built: select(parent);
+    owners: select(parent..owned);   /* the parents having the relation */
+  }
+
+  outer { inners: select(> child); }
+}
+
+@target {
+  outer..owned { owns: true; }            /* on the source's relation */
+  inner.label { labelled: true; }         /* the role, a node, on the far end */
+  inner[owner[id="P"]] { owned: true; }   /* across the way back */
+}

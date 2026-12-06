@@ -262,7 +262,7 @@ expected:
               - name: Method
                 apiAction:
                   baseRoute: [CodingStyle, NamespaceAsRoute]
-                  route: coding-style/namespace-as-route/route-sample/method
+                  route: coding-style/namespace-as-route/route-samples/method
           - name: UriReturnIsRedirect
             types:
             - name: RedirectSamples
@@ -312,6 +312,7 @@ expected:
                   identifierGenerator: IdentityGenerator
             - name: EntityWithAssignedId
               entity: true
+              resource: true
               properties:
               - name: Id
                 idProperty:
@@ -321,6 +322,41 @@ expected:
               - name: Foreign
                 column: true
                 foreignKey: true
+              methods:
+              - name: With
+                apiAction:
+                  httpMethod: GET
+                  route: entity-with-assigned-ids
+          - name: ExtensionViaLocatableInitializer
+            types:
+            - name: EntityExtension
+              bindable: true
+              locatableExtension: Baked/Playground/Orm/Entity
+              locatable:
+                isAsync: false
+              apiController:
+                groupName: Entities
+              methods:
+              - name: IncrementInt32
+                apiAction:
+                  httpMethod: POST
+                  route: entities/increment-int32
+              - name: IncrementBy
+                apiAction:
+                  httpMethod: POST
+                  route: entities/increment-by
+          - name: ResourceViaIdInitializer
+            types:
+            - name: ResourceAsync
+              resource: true
+              bindable: true
+              locatable:
+                isAsync: true
+              methods:
+              - name: With
+                apiAction:
+                  httpMethod: GET
+                  route: resource-asyncs
         - name: Communication
           types:
           - name: IGitHubClient
@@ -350,6 +386,10 @@ expected:
             transient: true
             entity: true
             bindable: true
+            labels: [Baked/Playground/Orm/Parent/Name, Baked/Playground/Orm/Parent/Surname]
+            idProperty: Baked/Playground/Orm/Parent/Id
+            initializer: Baked/Playground/Orm/Parent/With
+            queryType: Baked/Playground/Orm/Parents
             locatable:
               isAsync: false
             uiRoute:
@@ -462,6 +502,8 @@ expected:
             - name: ToString
               external: true
           - name: Parents
+            query: true
+            locatableType: Baked/Playground/Orm/Parent
             service: true
             singleton: true
             entity: null
@@ -473,7 +515,7 @@ expected:
             - name: By
               apiAction:
                 httpMethod: GET
-                route: parents/by
+                route: parents
               parameters:
               - name: name
                 apiParameter:
@@ -523,9 +565,11 @@ expected:
             l:
               route-title: "/entities/[id]:Title"
               route-description: "/entities/[id]:Description"
+            queryType: Baked/Playground/Orm/Entities
             properties:
             - name: Unique
               label: true
+              unique: true
             - name: Dynamic
             - name: Status
               status: true
@@ -535,6 +579,9 @@ expected:
               parameters:
               - name: string
                 inputGroupName: string
+          - name: Entities
+            query: true
+            locatableType: Baked/Playground/Orm/Entity
           - name: Child
             service: true
             entity: true
@@ -682,7 +729,7 @@ expected:
             - name: GetItems
               apiAction:
                 httpMethod: GET
-                route: route-parameters-sample/items
+                route: route-parameters-samples/items
         - name: Authentication
           types:
           - name: AuthenticationSamples
@@ -730,6 +777,26 @@ expected:
               apiAction:
                 httpMethod: GET
                 route: cache-samples/application
+        - name: Ux
+          namespaces:
+          - name: ObjectWithListIsDataTable
+            types:
+            - name: ObjectWithListSample
+              listProperty: Baked/Playground/Ux/ObjectWithListIsDataTable/ObjectWithListSample/Rows
+              properties:
+              - name: Title
+                uiData:
+                  visible: true
+                  label: null
+              - name: Rows
+                listOf: true
+                uiData:
+                  visible: false
+                  label: Rows
+              - name: Total
+                uiData:
+                  visible: true
+                  label: null
       - name: Business
         types:
         - name: Id

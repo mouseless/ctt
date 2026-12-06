@@ -9,6 +9,15 @@ expected:
   line: 103
   message: "'->' crosses a ref, a relation or the parent; 'crossed' is a number on valued"
 - code: extension-selector
+  line: 135
+  message: "'mate' is a relation on parent; '..mate' selects a parent that has one"
+- code: extension-selector
+  line: 135
+  message: "'mate' is a number on valued; '[mate]' tests its value"
+- code: extension-selector
+  line: 136
+  message: "'mate' is a number on valued; '[mate]' tests its value"
+- code: extension-selector
   line: 110
   message: "'rank' is a number on valued; '[rank]' tests its value"
 - code: selector-on-value
@@ -20,3 +29,9 @@ expected:
 - code: selector-on-value
   line: 119
   message: "'item' is a string on valued, not a node; selectors after it test nothing"
+- code: extension-selector
+  line: 140
+  message: "'mate' is a number on valued; '[mate]' tests its value"
+- code: extension-selector
+  line: 144
+  message: "'mate' is a number on valued; '[mate]' tests its value"

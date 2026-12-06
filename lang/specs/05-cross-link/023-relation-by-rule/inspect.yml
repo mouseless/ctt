@@ -1,0 +1,230 @@
+- command: cttt inspect source 'parent#changed > child::pointed'
+  expected:
+  - nodes:
+    - node: Changed/A
+      names:
+      - name: pointed
+        history:
+        - standing: true
+          action: remove
+          result: applied
+          rule:
+            line: 58
+        - standing: false
+          action: add
+          result: applied
+          rule:
+            line: 57
+    - node: Changed/B
+      names:
+      - name: pointed
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule:
+            line: 58
+- command: cttt inspect source 'Featured/A::badge' --id
+  expected:
+  - nodes:
+    - node: Featured/A
+      names:
+      - name: badge
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule:
+            line: 64
+- command: cttt inspect source 'Mated::mating' --id
+  expected:
+  - nodes:
+    - node: Mated
+      names:
+      - name: mating
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule:
+            line: 66
+- command: cttt inspect source 'parent#mated > child::mate-of'
+  expected:
+  - nodes:
+    - node: Mated/A
+      names:
+      - name: mate-of
+        history:
+        - standing: true
+          action: remove
+          result: applied
+          rule:
+            line: 67
+        - standing: false
+          action: edit
+          result: applied
+          value: Mated
+          rule:
+            line: 66
+    - node: Mated/B
+      names:
+      - name: mate-of
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: Mated
+          rule:
+            line: 67
+- command: cttt inspect source 'parent#mated > child::mated'
+  expected:
+  - nodes:
+    - node: Mated/A
+      names:
+      - name: mated
+        history:
+        - standing: true
+          action: remove
+          result: applied
+          rule:
+            line: 67
+        - standing: false
+          action: add
+          result: applied
+          rule:
+            line: 66
+    - node: Mated/B
+      names:
+      - name: mated
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule:
+            line: 67
+- command: cttt inspect source 'Far::mate' --id
+  expected:
+  - nodes:
+    - node: Far
+      names:
+      - name: mate
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: Far/A
+          rule:
+            line: 69
+- command: cttt inspect source 'Kept/D::part-of' --id
+  expected:
+  - nodes:
+    - node: Kept/D
+      names:
+      - name: part-of
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: Taker
+          rule:
+            line: 77
+        - standing: false
+          action: init
+          result: applied
+          value: Kept
+- command: cttt inspect source 'Kept::parts' --id
+  expected:
+  - nodes:
+    - node: Kept
+      names:
+      - name: parts
+        history:
+        - standing: true
+          action: remove
+          result: applied
+          value: Kept/D
+          rule:
+            line: 77
+        - standing: true
+          action: init
+          result: applied
+          value: [Kept/D]
+- command: cttt inspect source 'parent#before > child::pointed'
+  expected:
+  - nodes:
+    - node: Before/A
+      names:
+      - name: pointed
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule:
+            line: 102
+        - standing: false
+          action: remove
+          result: unchanged
+          rule:
+            line: 101
+- command: cttt inspect source 'parent#after > child::pointed'
+  expected:
+  - nodes:
+    - node: After/A
+      names:
+      - name: pointed
+        history:
+        - standing: true
+          action: remove
+          result: applied
+          rule:
+            line: 105
+        - standing: false
+          action: add
+          result: applied
+          rule:
+            line: 104
+- command: cttt inspect source 'parent#stayed > child::pointed'
+  expected:
+  - nodes:
+    - node: Stayed/A
+      names:
+      - name: pointed
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule:
+            line: 94
+- command: cttt inspect source 'parent#taken > child::pointed'
+  expected:
+  - nodes:
+    - node: Taken/A
+      names:
+      - name: pointed
+        history:
+        - standing: true
+          action: remove
+          result: applied
+          rule:
+            line: 99
+        - standing: false
+          action: add
+          result: applied
+          rule:
+            line: 98
+- command: cttt inspect source 'Loaded/A::pointed' --id
+  expected:
+  - nodes:
+    - node: Loaded/A
+      names:
+      - name: pointed
+        history:
+        - standing: true
+          action: remove
+          result: applied
+          rule:
+            line: 110
+        - standing: false
+          action: init
+          result: applied
+          value: true

@@ -12,7 +12,8 @@
         "refList": { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$type": "Page" } },
         "refHash": { "type": "object", "additionalProperties": { "$ref": "#/$defs/$Ref", "$type": "Page" } },
         "noType": { "$ref": "#/$defs/$Ref" },
-        "unknownType": { "$ref": "#/$defs/$Ref", "$type": "Nope" }
+        "unknownType": { "$ref": "#/$defs/$Ref", "$type": "Nope" },
+        "related": { "$ref": "#/$defs/$Rel", "$type": "Page" }
       },
       "$defs": {
         "Header": {
@@ -23,6 +24,7 @@
       }
     },
     "$Mark": { "description": "the language's mark, defined for other tools" },
-    "$Ref": { "description": "the language's ref, defined for other tools" }
+    "$Ref": { "description": "the language's ref, defined for other tools" },
+    "$Rel": { "description": "the language's relation, defined for other tools" }
   }
 }

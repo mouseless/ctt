@@ -1,0 +1,124 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      children:
+      - id: A
+        pointed: true
+        listed: true
+        reachedPointer: true
+        reachedListed: true
+        isPointed: true
+      - id: B
+        listed: true
+        mated: true
+        mateOf: P
+        part: true
+        partOf: P
+        reachedListed: true
+        reachedMate: true
+        mateOfP: true
+        mateOfId: P
+        hasWayBack: true
+      - id: C
+        part: true
+        partOf: P
+        holder: P
+      pointer: P/A
+      pointers: [P/A, P/B]
+      mate: P/B
+      mating: true
+      parts: [P/B, P/C]
+      whole: true
+      held: P/C
+      copied: [P/A, P/B]
+      pointerA: true
+      pointerId: A
+      reachedBack: true
+      isMating: true
+      hasPointer: true
+      hasPointers: true
+      holdsPart: true
+    - id: Given
+      children:
+      - id: A
+        listed: true
+        mated: true
+        mateOf: Given
+        hasWayBack: true
+      pointers: [Given/A]
+      mate: Given/A
+      mating: true
+      hasPointers: true
+    - id: Back
+      children:
+      - id: B
+        pointed: true
+        mated: true
+        mateOf: Back
+        hasWayBack: true
+      pointer: Back/B
+      mate: Back/B
+      mating: true
+      hasPointer: true
+    - id: Both
+      children:
+      - id: C
+        mated: true
+        mateOf: Both
+        hasWayBack: true
+      mate: Both/C
+      mating: true
+    - id: Listed
+      children:
+      - id: D
+        part: true
+        partOf: Listed
+      - id: E
+        part: true
+        partOf: Listed
+      parts: [Listed/D, Listed/E]
+      whole: true
+      noMate: true
+      holdsPart: true
+    - id: Part
+      children:
+      - id: G
+        part: true
+        partOf: Part
+      - id: F
+        pointed: true
+      parts: [Part/G]
+      whole: true
+      noMate: true
+      holdsPart: true
+  target:
+    built:
+    - inners:
+      - isPointed: true
+      - mateOfP: true
+        mateOfId: P
+        hasWayBack: true
+      - {}
+      pointerA: true
+      pointerId: A
+      isMating: true
+      walkedId: B
+      hasPointer: true
+      hasPointers: true
+    pointed:
+    - isPointed: true
+    backs:
+    - inners:
+      - isPointed: true
+      - mateOfP: true
+        mateOfId: P
+        hasWayBack: true
+      - {}
+      pointerA: true
+      pointerId: A
+      isMating: true
+      walkedId: B
+      hasPointer: true
+      hasPointers: true

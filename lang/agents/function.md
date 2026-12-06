@@ -50,8 +50,9 @@ item, none when empty, more `too-many-values`. A wrong argument is
 
 ## `attr` `var`
 
-- `attr(x of n)` reads node `n`'s `x`: a ref, the parent, or a node found,
-  `attr(name of first(select(> method)))`.
+- `attr(x of n)` reads node `n`'s `x`: a ref, a relation, the parent, or a
+  node found, `attr(name of first(select(> method)))`; a to-many gives the
+  list.
 - `attr()` reads as earlier rules left it; in a rule on a pseudo-node or an
   entry, the node holding it; in a child node's `{ ... }`, that child node.
 - `var(--x)` reads a custom attribute: the node's own, an ancestor's, or

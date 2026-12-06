@@ -174,7 +174,7 @@ module Ctt::Selectors
         check_attributes(compound)
         check_step(selector, at)
         check_cross(selector, at, scope)
-        check_paths(compound)
+        check_paths(selector, at)
         check_counted_values(selector, at)
         check_items(selector, at)
       end
@@ -287,7 +287,8 @@ module Ctt::Selectors
       SelectorOnValueError.new(counted.position, part.name, held + on, list)
     end
 
-    private def check_paths(compound : Syntax::Compound) : Nil
+    private def check_paths(selector : Syntax::Selector, at : Int32) : Nil
+      compound = selector.compounds[at]
       compound.simple_selectors.each do |simple_selector|
         paths, ending = case simple_selector
                         when Selectors::LogicalSelector  then {simple_selector.selectors, simple_selector.paths?}
@@ -297,9 +298,11 @@ module Ctt::Selectors
 
         checker = read_source.try { |source| source_checker(source) } || self
         checker.allowed = allowed
+        start = node_type_of(selector, at) if simple_selector.is_a?(Selectors::HasSelector) && !read_source
         paths.each do |path|
           checker.check_selector(
             ending ? ending_on(path, compound) : path,
+            start,
             current: @current,
             selecting: @selecting,
           )
@@ -434,7 +437,7 @@ module Ctt::Selectors
     ) : Nil
       simple_selectors.each do |simple_selector|
         if simple_selector.is_a?(Selectors::AttributeReader)
-          node_type.check_name(simple_selector.name, after(simple_selector.position, MARKER_SIZE))
+          node_type.check_name(simple_selector.name, after(simple_selector.position, marker_size(simple_selector)))
         end
 
         if simple_selector.is_a?(Selectors::AttributeNodeSelector)
@@ -449,7 +452,7 @@ module Ctt::Selectors
         next if schema.readable?(node_type, simple_selector.name, id: id)
 
         raise Attributes::UnknownAttributeError.new(
-          after(simple_selector.position, MARKER_SIZE),
+          after(simple_selector.position, marker_size(simple_selector)),
           node_type.keyword,
           simple_selector.name,
           schema.readable_names(node_type),
@@ -481,10 +484,40 @@ module Ctt::Selectors
       on : String = "",
     ) : Diagnostics::SheetError?
       attribute = node_type.attribute_named(simple_selector.name) || return nil
+      if attribute.relation
+        rel = Selectors::RelSelector.new(simple_selector.name, simple_selector.position)
+
+        return held_node_error(node_type, attribute, simple_selector, rel.to_s, on)
+      end
       return nil if attribute.extension?
 
       held, _ = attribute.shown_value || return nil
       ExtensionSelectorError.new(simple_selector.position, simple_selector.name, held + on)
+    end
+
+    private def value_error(
+      node_type : Schemas::NodeType, simple_selector : Selectors::RelSelector,
+      on : String = "",
+    ) : Diagnostics::SheetError?
+      attribute = node_type.attribute_named(simple_selector.name) || return nil
+      return nil if attribute.relation
+
+      name = simple_selector.name
+      held, _ = attribute.shown_value || return held_node_error(node_type, attribute, simple_selector, "[#{name}]", on)
+
+      ExtensionSelectorError.new(simple_selector.position, name, held + on)
+    end
+
+    private def held_node_error(
+      node_type : Schemas::NodeType,
+      attribute : Attributes::Attribute,
+      simple_selector : Selectors::SimpleSelector,
+      selector : String,
+      on : String,
+    ) : HeldNodeSelectorError
+      held = attribute.shown_held + on
+
+      HeldNodeSelectorError.new(simple_selector.position, simple_selector.name, held, selector, node_type.keyword)
     end
 
     private def value_error(
@@ -503,12 +536,18 @@ module Ctt::Selectors
     ) : Ctt::Error?
       expected = simple_selector.expected || return nil
       attribute = node_type.attribute_named(simple_selector.name) || return nil
+      given = Functions.given(expected, operand_checking(node_type)) if simple_selector.computed?
+      if attribute.attribute_type.ref?
+        shown = RefMatcherCheck.new(attribute, simple_selector.matcher, expected, given).mismatch || return nil
+        held = attribute.shown_held + on
+
+        return MatcherMismatchError.new(expected.position, simple_selector.name, held, simple_selector.matcher.text, shown)
+      end
       return nil unless attribute.holds_values?
 
       data_type = attribute.data_type || return nil
-      given = Functions.given(expected, operand_checking(node_type)) if simple_selector.computed?
       check = MatcherCheck.new(attribute, data_type, simple_selector.matcher, expected, given)
-      given = check.mismatch || return nil
+      given = given.try(&.node).try(&.naming.article) || check.mismatch || return nil
 
       MatcherMismatchError.new(expected.position, simple_selector.name, check.held + on, simple_selector.matcher.text, given, check.always?)
     end
@@ -517,6 +556,12 @@ module Ctt::Selectors
       node_type : Schemas::NodeType, simple_selector : Selectors::SimpleSelector,
       on : String = "",
     ) : Nil
+    end
+
+    private def marker_size(simple_selector : Selectors::SimpleSelector) : Int32
+      return MARKER_SIZE unless simple_selector.is_a?(Selectors::RelSelector)
+
+      simple_selector.long? ? ":#{Selectors::RelSelector::NAME}(".size : "..".size
     end
 
     private def related(node_type : Schemas::NodeType, name : String) : Schemas::NodeType?

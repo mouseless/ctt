@@ -18,8 +18,13 @@ Selectors, in short; `cttt help language` has the rest,
 - `[rank]`: truthy, not `[]`. `[rank>=2][rank<5]`: a range of numbers.
 - `[label=attr(id)]`: an operand a call gives; one reading the attribute it's
   compared with warns `self-comparing-operand`.
+- `[mate=current()]`, `[keys~=current()]`: a call giving a node, against a ref
+  or a relation; none never matches.
 - `[label=none]`, `[aliases=empty]`: missing or null; the type's empty value.
-- `.entity`: a truthy mark or a present child node.
+- `.entity`: a truthy mark or a present child node; on a relation it's
+  `extension-selector`.
+- `..label`, `:rel(label)`: a relation reaching a node; `.label` on its far end,
+  the role.
   `.ui-route([path="orders"])`: a child node passing the inside.
 - `parameter[method[type#order]]`: across a child node, a ref or the parent;
   nests.
@@ -28,8 +33,9 @@ Selectors, in short; `cttt help language` has the rest,
 
 ## `descendant` `child` `cross` `subsequent-sibling`
 
-- `a b`: any depth. `a > b`: one step to a child node. `a::x -> b`: across a
-  ref, or to the parent.
+- `a b`: any depth. `a > b`: one step to a child node. `a::x -> *`: across a
+  ref or a relation, or to the parent; the walk knows the type, so `*` or the
+  subtypes alone, `::label -> .key`.
 - `a ~ b`: a later item of the same list: `method#create ~ *` is the methods
   after create, never a property.
 - `~` and `->` work on the source and in `select()`; in a map or target rule's

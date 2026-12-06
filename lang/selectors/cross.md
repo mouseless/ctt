@@ -1,9 +1,5 @@
 # Cross combinator
 
-> [!WARNING]
->
-> Not built yet: `->` across a relation.
-
 `->`, the cross combinator, crosses a ref, a relation or the parent.
 
 ## Syntax

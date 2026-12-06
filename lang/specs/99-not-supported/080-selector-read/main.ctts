@@ -3,8 +3,6 @@
 @import source schema "../../source.schema.json";
 
 @source {
-  parent..query { flag: true; }
-  parent:rel(query) { flag: true; }
   parent:target-is(page) { flag: true; }
   parent:target-not(page) { flag: true; }
 }

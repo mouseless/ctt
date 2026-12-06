@@ -112,3 +112,47 @@
   outer { --label: attr(label); }
   outer > inner[id=current(var(--label))] { labelled-by-outer: true; }   /* Kept/Kid's: passed down the target */
 }
+
+@source schema {
+  parent {
+    pointer: ref(parent)?;
+    pointers: ref(parent)*;
+    mate: rel(parent, mated)?;
+    mates: rel(parent, listed)*;
+    other: ref(parent)?;
+    picks: ref(parent)*;
+    self-pointed: mark?;
+    self-listed: mark?;
+    self-mated: mark?;
+    self-in-mates: mark?;
+    mate-is-other: mark?;
+  }
+}
+
+@target schema {
+  outer {
+    self-mated: boolean?;
+    self-in-mates: boolean?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Same", "pointer": "Same", "pointers": ["Same"], "mate": "Same", "mates": ["Kept", "Same"] },
+    { "id": "Kept", "pointer": "Same", "mate": "Same", "other": "Same" }
+  ]
+}
+
+@source {
+  parent[pointer=current()] { self-pointed: auto; }            /* Same: a ref naming the node itself */
+  parent[pointers~=current()] { self-listed: auto; }           /* Same: a list of refs holding it */
+  parent[mate=current()] { self-mated: auto; }                 /* Same: a relation */
+  parent[mates~=current()] { self-in-mates: auto; }            /* Same: a to-many */
+  parent[mate=attr(other)] { mate-is-other: auto; }            /* Kept: another ref's node */
+  parent#same { picks: select(:root > parent[pointer=scope()]); }   /* inside select(): Same and Kept point at it */
+}
+
+@target {
+  outer[mate=current()] { self-mated: true; }                  /* Same's: on the source's relation */
+  outer[mates~=current()] { self-in-mates: true; }
+}

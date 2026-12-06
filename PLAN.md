@@ -4,13 +4,12 @@ This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
 **Pick up here:** ctt: Build Relations, planned and its gaps settled with the
-user on 2026-12-06: Spec Gaps first, starting at A tree's relations, each
-task written into its page as it says, then a stop for review; then the
-corpus, every case the sections below name written pending, and a stop; no
-code before. Then a section at a time: code and refactor per case, and a stop
-for code review when the section is done. No grammar probe at this parking:
-what changed since the last run is fixes and messages, and Closing runs one
-after the relations are built.
+user on 2026-12-06, its gaps written into the pages. A section at a time: its
+cases written pending at once, and a stop for review; then its code, case by
+case with a refactor after each, and a stop for code review. Closing is under
+way: the gate's lang-versus-corpus probe running. No grammar probe at this
+parking: what changed since the last run is fixes and messages, and Closing
+runs one after the relations are built.
 
 ## ctt: Build Relations
 
@@ -27,262 +26,25 @@ the one token the selector parser gains. A way back is always to-one, as
 many-to-many. `rel(node, role)` and a relation to a family wait for their
 items, as `ref(node)` and a ref to a family do.
 
-Cases take the corpus's own names (`parent`, `child`, `pointer`), a new type
-name asked of the user first. A relation is the source's alone, so a write has
-no target twin; a read is twinned in a map rule's and a target rule's selector.
-An existing case only gains lines; the two `99-not-supported` cases losing
-lines are named under Spec Gaps, for the user's go at the corpus stop.
-
-### Spec Gaps (8)
-
-Every gap is settled with the user. Each task is one settlement, written into
-the page it names exactly as said, nothing around it reworded. A message is a
-proposal, final when it's built.
-
-- [ ] **A tree's relations:** in [cross-link.md](lang/cross-link.md#example),
-  after the paragraph on what the tree stores. A tree gives either end of a
-  pair, or both when they agree, and loading binds them as a rule's write
-  does. It needn't store a role: the far end of a tree's relation gets it. Two
-  ends that disagree are an [error](lang/errors.md#relation-conflict) as the
-  trees load, and so is a part two wholes list. A role the tree's relation
-  reaches is the relation's, so a rule removing the relation removes it; a
-  `true` no relation reaches is a mark, as a rule's.
-- [ ] **Relation conflict:** `relation-conflict`, a new section in
-  [errors.md](lang/errors.md), in its place by code and in the page's
-  one-sample form. Faulty, a `@source tree` under `locates: rel(class,
-  locatable) opposite(queried-by, query)?`: `{ "id": "Order", "locates":
-  "Orders" }, { "id": "Orders", "queriedBy": "Invoice" }`. Message: `'locates'
-  of 'Order' reaches 'Orders', whose 'queried-by' names 'Invoice'`, at the
-  tree, as a tree's `wrong-node-type` is. Fix: the tree writes one end. Its
-  second cause in the opening sentence: a part listed by two wholes.
-- [ ] **Role conflict's far end:** [errors.md](lang/errors.md#role-conflict)'s
-  second sentence, "a far end's attribute of another type than the schema's",
-  gains its sample and message beside the first:
-  [cross-link.md](lang/cross-link.md#roles)'s `label: string?` on `property`,
-  and `'label' is a string on property, and the role 'label' of class gives it`.
-  It holds for the way back too, a line in each page: a far end declaring
-  `queried-by: string?` under `opposite(queried-by, query)` is the same error.
-- [ ] **`..x` on what isn't a relation:**
-  [errors.md](lang/errors.md#extension-selector) gains the mirror of `.x` on a
-  relation's side, two lines in its sample: `class..rank`, a number, `'rank'
-  is a number; '[rank]' tests its value`, and `class..owner`, a ref, `'owner'
-  is a ref; '[owner]' selects a class that has one`. With no type named it's a
-  warning that skips those types, as the page's other lines are.
-  [selectors/rel.md](lang/selectors/rel.md) gains an Errors section naming it
-  and `unknown-attribute`.
-- [ ] **A node as an operand:** in
-  [selectors/attr.md](lang/selectors/attr.md#matchers), `=` on a to-one ref or
-  relation and `~=` on a list of them take a call giving a node, and compare
-  nodes, not IDs: `class[label=current()]`, and
-  `.entity-context[generic-type-arguments~=current()]`, a type among another's
-  generic arguments, a line each in the matchers' sample and a paragraph after
-  the calls'. A value against a ref, a node against an attribute holding
-  values, a node type the ref never holds, `=` on a list and `~=` on a to-one
-  are each a `type-mismatch` as the rules compile, the page's Errors entry
-  saying "or its operand's" already. `none` and `empty` stay as they are.
-- [ ] **Reads later:** [errors.md](lang/errors.md#reads-later)'s first bullet
-  names a relation beside a ref, and a role a relation gives later counts as
-  the mark or child node it is: a line in its sample, `reads '.label', which
-  main.ctts:N:3 marks later at the same order`, the place being the relation's
-  declaration.
-- [ ] **Inspect:** [inspect.md](docs/inspect.md), after the paragraph on what a
-  build shows. A relation's line is a ref's. The declaration giving or
-  removing a relation is also the line under what it set up on the far end:
-  its role, `+++` when reached and `---` when unbound, and its way back, each
-  with that declaration's order, selector, location and reason. A sample: a
-  role given by one rule's relation, then struck by a later rule changing the
-  relation. A miss on `..x` reads `expected [..label] but it has no label`.
-  [Its agent version](docs/agents/inspect.md) says the same in a sentence.
-- [ ] **Read as built:** the warnings narrowed to what's left.
-  [cross-link.md](lang/cross-link.md)'s list becomes `rel(node, role)`,
-  `ref(node)`, and a ref or a relation to a family;
-  [schema.md](lang/schema.md)'s line loses "and relations";
-  [collection.md](lang/collection.md),
-  [selectors/rel.md](lang/selectors/rel.md),
-  [selectors/cross.md](lang/selectors/cross.md) and
-  [functions/attr.md](lang/functions/attr.md) lose theirs. At the corpus stop,
-  `99-not-supported/050-cross-link-read`'s line 7 becomes `parent { related:
-  rel(node, owner)*; }`, its message naming `rel(node)`, and
-  `080-selector-read` loses its `..query` and `:rel(query)` lines.
-  [unbuilt.md](lang/agents/unbuilt.md) waits for Closing's Agent docs gap.
-
-### Schema (4)
-
-`Syntax::RefType` and `Attributes::Attribute` gain the relation's facts (its
-role, its way back's name and role), with no `rel` type beside `ref` in either
-and `AttributeType::Ref` staying one member, so every `ref?` test serves a
-relation unasked.
-
-- [ ] **A relation in a schema block:** `rel` leaves
-  `SchemaBlockParser::UNBUILT_TYPES` and joins `@type_word_parsers` beside
-  `ref`, parsed as [cttl.ebnf.md](lang/cttl.ebnf.md)'s `rel`, `opposite` and
-  `role`; `rel(node ...)` is refused as `ref(node)` is. `declare(type :
-  Syntax::RefType)` declares it as it does a ref.
-  - a case declaring the page's four kinds and `rel(child) opposite(parent)?`
-    with no roles, its tree loaded and exported as given
-  - lines in existing cases: `rel(...)#` in `06-collection/901-hash-types`
-    (`invalid-type`), an unknown far type in
-    `05-cross-link/902-unknown-ref-type`, `rel()` in a target schema in
-    `05-cross-link/907-source-only-attribute`
-- [ ] **The far end's attributes:** once every schema block is read, each
-  relation declares on its far type its role, a mark, or a child node when a
-  node type named after the role exists; and with `opposite()` its way back, a
-  to-one relation carrying the mirrored facts, so this end's role lands on the
-  relation's own type the same way. A far end declaring the name with that
-  very type holds one attribute. Declared in any order, across blocks and
-  sheets, as `02-schema/003-declared-anywhere` has it.
-  - a case: a role as a mark, a role as a node with a default (`label {
-    localized: true; }`), a far end declaring its role's own type, an
-    `opposite()` with no role, the relation written in a block before its far
-    type's
-  - a new error case for `role-conflict`: the role sharing its relation's
-    name on one type, a far end's role of another type, a far end's way back
-    of another type
-- [ ] **A relation in a schema file:** `DefReader` reads `"$ref":
-  "#/$defs/$Rel"` with `$type`, `$role` and `$opposite`, single and as a
-  list's `items`, `$Rel` joining its built-in defs; one with no `$type` is not
-  supported, as `051-cross-link-load`'s `$Ref` is.
-  - a case mirroring the block's, its schema the page's JSON sample
-  - a line in `99-not-supported/051-cross-link-load` for `$Rel` with no `$type`
-- [ ] **Phase and order:** a relation's declaration is a build, as a ref's is
-  (`Compiler#phase`), and `OrderWarnings` counts it as building its role and
-  its way back on the far type.
-  - lines in `reads-later`'s case, as the gap says
-
-### Trees (2)
-
-- [ ] **Loading:** `Links.resolve` reads a relation's IDs as a ref's, so a
-  dangling one warns and another type's is a `wrong-node-type`, lines in
-  `05-cross-link/001-ref`'s kind of case and `906-tree-ref-type`. Then it
-  binds what the tree gave: each far end's role, each pair's other end.
-  - a case: a tree giving only the relation, only the way back, both agreeing,
-    a to-many list with a node twice, a role stored with no relation; its
-    `tree.yml` holding both ends and the roles
-  - a new error case for `relation-conflict`: a pair disagreeing, a part two
-    wholes list
-- [ ] **Export:** `TreeExport` writes a relation as the far end's ref ID, a
-  list as an array, both ends of a pair, and the role as `true` or its node's
-  object. Whatever isn't free from the ref's and the mark's code is built
-  here.
-  - a case in `13-export/` beside `003-generated-id-refs`: a relation, its
-    pair and a role that's a node, to a far end with a generated ID
-
-### Writing (5)
-
-`CrossLinks::RefDeclaration` stays the one declaration: after it links, a
-relation's set-up runs, through the node edits a rule's mark, child node and
-ref take, so the index, `Earlier` and the history follow with no code of their
-own.
-
-- [ ] **A one-way relation:** given, changed and removed; its far end's role
-  follows, a mark, or a child node built as `auto` builds one. `auto`, `none`
-  and `empty` as [declaration.md](lang/declaration.md#auto-none-and-empty) has
-  them, a to-one given several nodes and a node of another type.
-  - a case: give, change, `none`, `first()` of no match leaving it unset, a
-    role that's a node with its default
-  - lines in `903-ref-values`, `904-auto-ref-missing` and `905-ref-nodes`
-- [ ] **A to-many relation:** a write adds each node once, `empty` clears,
-  `remove()`, `move()` and `sort()` as a list of refs takes them; each item's
-  role follows it in and out.
-  - cases in `06-collection/` beside `030-refs` and `031-refs-by-rule`, and a
-    line in `931-ref-list-nodes`
-- [ ] **A pair:** writing either end gives the other; changing or removing one
-  unbinds the old far end, its role with it. The way back is a relation too,
-  so the same code serves a write from either side.
-  - a case: one-to-one given from each side, changed, removed, the page's
-    `queried-by` sample among them
-  - a case: one-to-many, a part added to another whole's list moving, and its
-    `part-of` written doing the same
-- [ ] **A pair's order:** a pair's writes sort as one list, by order, then by
-  where they're written; the last wins and unbinds what earlier ones bound.
-  The run order gives it, so this is its proof and whatever it finds.
-  - a case: the two ends written by rules at different orders, both ways
-    round, then at one order, the later in the sheet winning
-- [ ] **Roles by rule:** a rule marks a role with no relation and edits a
-  role's node; removing the relation leaves what a rule wrote, and takes what
-  only the relation, a rule's or a tree's, gave; a rule's `none` on a reached
-  far end sorts with the relation's write by order, the last winning.
-  - a case: the page's Roles sample; a mark by rule then a relation reaching
-    it then the relation removed; `none` before and after the relation's
-    write; a tree's role going with its relation
-
-### Reading (4)
-
-- [ ] **Across a relation:** `::x ->`, `[x[...]]` and `attr(x)`, the far node,
-  or the list on a to-many, `attr(id of attr(label))`; `.role` on the far end.
-  A ref's code serves each, so this is the cases and what they find, among
-  them `.x` on the relation's side: an `extension-selector` error, a warning
-  with no type named.
-  - a case in `05-cross-link/` beside `006-ref-walk`: the page's Reading
-    sample, from both ends of a pair
-  - a case in `10-function/` beside `111-attr-of`, and lines in
-    `914-attr-of-run-errors`
-  - lines in `08-selector/912-selectors-on-values` and `003-any-node`
-- [ ] **`..x` and `:rel(x)`:** `rel` leaves `SubtypeSelectorParser::NOT_BUILT`
-  and `..name` its refusal; both forms compile to one selector, matching a
-  node whose relation `x` reaches one. Its checks: `unknown-attribute`, and
-  the gap's `extension-selector` mirror.
-  - a case in `08-selector/` beside `127-attr-pseudo-extension`: both forms,
-    on a to-one, a to-many and a way back, inside `:not()` and `:has()`
-  - lines in `912-selectors-on-values` and `003-any-node`
-- [ ] **A node as an operand:** `=` and `~=` comparing nodes, as the gap says,
-  `MatcherCheck` taking a call that gives a node against a ref.
-  - a case in `08-selector/` beside `124-computed-operand`: `current()`,
-    `scope()` inside a `select()`, and `attr(x)` of another ref, on a ref, a
-    list of refs, a relation and a to-many
-  - a new error case for its five type mismatches
-- [ ] **From a target:** a map rule's and a target rule's selector reading the
-  source across a relation.
-  - lines in `08-selector/150-source-walks-on-target`: `::x ->`, `..x`,
-    `.role` and `[x=current()]`
-
-### Inspect (1)
-
-- [ ] **The trace:** as marks have it: per rule, hit or the first failing
-  part; per declaration, won or lost to which rule, with file:line, order and
-  reason; `inspect source` reading it. A relation's line is a ref's; its
-  declaration is the line under the far end's role and way back too.
-  - `inspect.yml` in the Writing cases: a relation, the role it gave and took,
-    a pair's two ends, a role a rule and a relation both gave
-  - `--misses` on `..x`, `.role` and `[x=current()]`
-
-### Coverage Sheets (4)
-
-`misc/evals/baked-coverage`, run by `make test`. A rule goes live only when it
-hits a member of `model.json`, and `tree.yml` gains what baked gives for that
-member, read from baked's C# and the playground's KDL exports, never from
-cttt's own output.
-
-- [ ] **The relations declared:** `abstractions.ctts`'s commented block goes
-  live as written. `label: mark?` and `id-property: id-property?` on
-  `property`, `initializer: mark?` on `method` and `locatable: locatable?` on
-  `type` stay: the far end declaring its role's own type.
-- [ ] **The relations given:** the rules marking a role stay as they are,
-  marking with no relation (`name-based-label.ctts`, `type-based-id.ctts`,
-  `initializable-via-method-name.ctts`). After each, a rule on the type gives
-  the relation from its marked member, `type { label: first(select(>
-  property.label)); }`, picking among several as baked's readers of that
-  attribute do, each rule proposed to the user before it's written.
-- [ ] **The rules freed:** every rule waiting only for `rel()` goes live:
-  `extension-via-locatable-initializer.ctts`'s first, third and fourth,
-  `unique-via-single-by.ctts`, `query-via-plural-name.ctts`'s three,
-  `resource-via-id-initializer.ctts`'s four, and
-  `ux/object-with-list-is-data-table.ctts`'s two source rules. One still
-  waiting says only what's left: the extension's `id-property` copy (JSON
-  values), `theme/default.ctts`'s `[id]` param (a ui-route's params), the map
-  and target rules (components). `type..locatable-extension([...])` isn't the
-  pages' syntax: it becomes `type[locatable-extension[...]]`.
-- [ ] **The sheets migrated:** where a live rule selects the member playing a
-  part from its type by the mark, the relation reaches it: `::label ->`,
-  `attr(label)`, `..id-property`. `coding-style/rich-entity.ctts` matches
-  `[generic-type-arguments~=current()]` in place of the name and the module.
-  `README.md`'s Layout and Scope follow what's live.
+Cases take the corpus's own names (`parent`, `child`, `pointer`). A relation is
+the source's alone, so a write has no target twin; a read is twinned in a map
+rule's and a target rule's selector. An existing case only gains lines.
+[unbuilt.md](lang/agents/unbuilt.md) waits for Closing's Agent docs gap.
 
 ### Closing
 
-- [ ] **Agent docs gap:** the relations this item built in the agents' pages
-  (`cttt help language`, `target`), and `unbuilt` narrowed, as the last items
-  did.
+- [ ] **Lang versus corpus:** the gate per
+  [specific.md](.agents/specific.md#parking): read-only agent probes, one at a
+  time, on relations alone and the refs they touch, in the pages of
+  [lang/](lang/README.md) (cross-link, selectors' `rel`, `attr` and `cross`,
+  errors, tree, inspect) and their cases in `lang/specs/`: a case
+  contradicting the spec, a decision a case relies on that the spec doesn't
+  state, and a rule of the pages no case checks, reporting only what a user
+  would hit; findings reported first and discussed, fixes after, as specs,
+  then code.
+- [ ] **Missing cases and bugs:** then a probe on the same scope finding
+  cases the build should have, without new specs, and the bugs they show;
+  findings first.
 - [ ] **Grammar probe:** a run per [its
   README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku, its
   tasks reaching the relations built; its gaps proposed for this item, its
@@ -456,6 +218,10 @@ A value's error inside a schema or tree file points at its line and column, and
 one inside a tree written in place at its `{` ([errors.md](lang/errors.md));
 invalid JSON points at where it breaks, in a file or in place.
 
+- a tree written in place points its errors at the first such tree's `{`, not
+  its own: `05-cross-link/906-tree-ref-type`'s `related` is at line 27 and
+  expects 16 until this item.
+
 ### To plan w/ Fable
 
 - today a schema file's error carries its file alone, as `DefReader`'s
@@ -535,6 +301,10 @@ runs:
   - inspect on A: `inspect source 'method'` read 10 ms in A-2026-12-06-2,
     against 4 in A-2026-11-30-2; it reads 4 or 10 to 12 at any commit since, so
     trace it ([speed.md](docs/speed.md))
+  - a relation's role taken back: `RelationWrite#reached_as?` scans every
+    referrer of the far end, so a node many refs reach pays that on each
+    unbind; time one reached by thousands, and key the role's givers by
+    attribute ID if it shows
 
 ### To plan w/ Fable
 

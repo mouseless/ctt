@@ -67,3 +67,7 @@ expected:
   file: main.ctts
   line: 28
   message: "'pairs' takes a string, not a hash entry"
+- code: invalid-type
+  file: main.ctts
+  line: 33
+  message: "'related' is a hash of relations, which only a list holds"

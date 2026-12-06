@@ -158,3 +158,38 @@ expected:
   line: 90
   severity: warning
   message: "'texts' is a list of strings on parent, not nodes; selectors after it test nothing"
+- code: extension-selector
+  line: 102
+  message: "'mate' is a relation; '..mate' selects a parent that has one"
+- code: extension-selector
+  line: 103
+  message: "'text' is a string; '[text]' tests its value"
+- code: extension-selector
+  line: 104
+  message: "'pointer' is a ref; '[pointer]' selects a parent that has one"
+- code: extension-selector
+  line: 105
+  message: "'number' is a number; '[number]' tests its value"
+- code: type-mismatch
+  line: 106
+  message: "'mate' is a relation, so '=' never matches a string"
+- code: type-mismatch
+  line: 107
+  message: "'text' is a string, so '=' never matches a parent"
+- code: type-mismatch
+  line: 108
+  message: "'kid' is a ref, so '=' never matches a parent"
+- code: type-mismatch
+  line: 109
+  message: "'pointers' is a list of refs, so '=' never matches a parent"
+- code: type-mismatch
+  line: 110
+  message: "'pointer' is a ref, so '~=' never matches it"
+- code: extension-selector
+  line: 114
+  severity: warning
+  message: "'mate' is a relation on parent; '..mate' selects a parent that has one"
+- code: extension-selector
+  line: 115
+  severity: warning
+  message: "'text' is a string on parent; '[text]' tests its value"

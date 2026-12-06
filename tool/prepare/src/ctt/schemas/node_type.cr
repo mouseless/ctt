@@ -21,10 +21,10 @@ module Ctt::Schemas
     end
 
     def id_key : String
-      json_key(id_name)
+      value_key(id_name)
     end
 
-    def json_key(name : String) : String
+    def value_key(name : String) : String
       attribute_key(name) || name.naming.camel
     end
 

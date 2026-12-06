@@ -20,7 +20,9 @@ module Ctt::Attributes
     data_type : DataType? = nil,
     optional : Bool = false,
     default : Trees::Value? = nil,
-    required : Position | String | Nil = nil do
+    required : Position | String | Nil = nil,
+    relation : Relation? = nil,
+    declared : Position | String | Nil = nil do
     def data_types : Array(DataType)
       data_type.try { |type| [type] } || [] of DataType
     end
@@ -42,15 +44,16 @@ module Ctt::Attributes
     end
 
     def shown_held : String
-      held, _ = shown_value || return shown_child_nodes
+      held, _ = shown_value || return shown_nodes
 
       held
     end
 
-    private def shown_child_nodes : String
-      return "a child node" if collection.single?
+    private def shown_nodes : String
+      word = attribute_type.ref? ? (relation ? "relation" : "ref") : "child node"
+      return "a #{word}" if collection.single?
 
-      "a #{collection.hash? ? "hash" : "list"} of child nodes"
+      "a #{collection.hash? ? "hash" : "list"} of #{word.wording.plural}"
     end
 
     def holds_values? : Bool

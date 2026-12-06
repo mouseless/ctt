@@ -36,6 +36,7 @@ module Ctt::Selectors
     end
 
     def matches?(node : Trees::Node) : Bool
+      reaching(node).try { |targets| return reached?(node, targets) } if computed?
       return judged(node).try(&.matches?(node)) || false if computed?
       expected.try { |operand| return lacking?(node, operand.kind.empty?) if operand.kind.null? || operand.kind.empty? }
 
@@ -59,6 +60,7 @@ module Ctt::Selectors
     end
 
     def failure(node : Trees::Node) : Miss
+      reaching(node).try { |targets| return unreached(node, targets) } if computed?
       judged(node).try { |literal| return literal.failure(node) } if computed?
       actual = value(node)
 
@@ -106,6 +108,38 @@ module Ctt::Selectors
       when Int64, Float64      then raw == 0
       else                          false
       end
+    end
+
+    private def reaching(node : Trees::Node) : Array(Trees::Node)?
+      attribute = node.node_type.attribute_named(name) || return nil
+      return nil unless attribute.attribute_type.ref?
+
+      context = @context.try(&.object) || return nil
+      operand = expected || return nil
+
+      Declarations::Value.of(operand).evaluate(context.testing(node)).nodes
+    end
+
+    private def unreached(node : Trees::Node, targets : Array(Trees::Node)) : Miss
+      miss = Miss.new.text("expected ").value(to_s)
+      held = node.referenced(name)
+      return miss.text(" but it has no #{name}") if held.empty?
+
+      miss.text(" but #{name} is ").value(shown(held))
+      targets.empty? ? miss : miss.text(", not ").value(shown(targets))
+    end
+
+    private def shown(nodes : Array(Trees::Node)) : String
+      nodes.join(", ", &.shown_ref_id)
+    end
+
+    private def reached?(node : Trees::Node, targets : Array(Trees::Node)) : Bool
+      return false if targets.empty?
+
+      held = node.referenced(name)
+      return targets.any? { |target| held.includes?(target) } if matcher.includes?
+
+      held.size == 1 && targets.size == 1 && held.first.same?(targets.first)
     end
 
     private def judged(node : Trees::Node) : AttributeSelector?

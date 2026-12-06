@@ -3,3 +3,7 @@ expected:
   file: source.schema.json
   line: null
   message: "'owner: ref(node)' is not supported yet"
+- code: not-supported
+  file: source.schema.json
+  line: null
+  message: "'related: rel(node)' is not supported yet"

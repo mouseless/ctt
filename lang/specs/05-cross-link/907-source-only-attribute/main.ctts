@@ -11,4 +11,5 @@
   }
 
   top: mark?;   /* the root's too, reported by line after page's */
+  page { related: rel(page)?; }
 }

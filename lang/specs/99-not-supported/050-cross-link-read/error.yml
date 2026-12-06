@@ -4,4 +4,4 @@ expected:
   message: "'ref(node)' is not supported yet"
 - code: not-supported
   line: 7
-  message: "'rel' is not supported yet"
+  message: "'rel(node)' is not supported yet"

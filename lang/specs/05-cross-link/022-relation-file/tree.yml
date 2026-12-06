@@ -1,0 +1,41 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      children:
+      - id: A
+        pointed: true
+        listed: true
+      - id: B
+        listed: true
+        mated: true
+        mateOf: P
+        part: true
+        partOf: P
+      - id: C
+        part: true
+        partOf: P
+        holder: P
+      pointer: P/A
+      pointers: [P/A, P/B]
+      mate: P/B
+      mating: true
+      parts: [P/B, P/C]
+      whole: true
+      held: P/C
+  target:
+    built:
+    - inners:
+      - {}
+      - part: true
+        mateOfP: true
+      - part: true
+      hasMate: true
+    listing:
+    - inners:
+      - {}
+      - part: true
+        mateOfP: true
+      - part: true
+      hasMate: true

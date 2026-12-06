@@ -68,16 +68,35 @@ module Ctt::Imports
       Errors.fail(errors)
 
       by_object = {} of UInt64 => Trees::Node if frames.any?(&.refs?)
+      reader = TreeReader.new(schema, @name, by_object)
       tree = begin
-        TreeReader.new(schema, @name, by_object).tree(merged).tap(&.source=(first.to_s))
+        reader.tree(merged).tap(&.source=(first.to_s))
       rescue error : ArgumentError
         raise Diagnostics::TreeError.new(first.to_s, error.message.to_s)
       end
       by_object.try { |objects| relink(tree, frames, objects) }
       @warnings.concat(dangling_references(tree, read.first[0]))
       Errors.fail(wrong_references(tree, read.first[0]))
+      Errors.fail(relation_conflicts(tree, reader, read.first[0]))
 
       tree
+    end
+
+    private def relation_conflicts(tree : Trees::Tree, reader : TreeReader, text : JsonText) : Array(Error)
+      at = text.origin || text.shown
+      binding = CrossLinks::BindRelations.new(tree.nodes) { |owner, attribute_key| reader.child(owner, attribute_key) }
+      conflicts = binding.execute
+      tree.reindex
+
+      conflicts.map do |conflict|
+        name = conflict.attribute.key.naming.kebab
+        opposite = conflict.attribute.relation.not_nil!.opposite.not_nil!
+        error = CrossLinks::RelationConflictError.new(
+          at, name, conflict.node, conflict.target, opposite, conflict.named,
+        )
+
+        error.ranked(listed_rank(tree, conflict.node, conflict.attribute)).as(Error)
+      end
     end
 
     private def ref_frames(framings : Array(RefFrame::Framing), texts : Int32, schema : Schemas::Schema) : Array(RefFrame)

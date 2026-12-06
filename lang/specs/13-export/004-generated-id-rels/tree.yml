@@ -1,0 +1,24 @@
+match: exact
+expected:
+  source:
+    classes:
+    - id: Order
+      tags:
+      - text: b
+        id: x013e01218075ad61
+        topped: true
+        picked: true
+        pickedBy: Order
+        badge:
+          shown: true
+      - text: c
+        id: xb738f579b50293b0
+        picked: true
+        groupOf: Order
+        grouped: true
+      top: Order/x013e01218075ad61
+      picks: [Order/x013e01218075ad61, Order/xb738f579b50293b0]
+      pick: Order/x013e01218075ad61
+      chooser: true
+      groups: [Order/xb738f579b50293b0]
+      grouper: true

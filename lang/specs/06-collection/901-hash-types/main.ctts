@@ -28,3 +28,7 @@
     pairs: "hi" "Hello"*;          /* an entry where values go */
   }
 }
+
+@source schema {
+  parent { related: rel(parent)#; }   /* a hash of relations, as of refs */
+}

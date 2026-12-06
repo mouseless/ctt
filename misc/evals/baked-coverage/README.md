@@ -53,8 +53,10 @@ saying what it waits for.
   comes when baked adopts cttt (2026-11-02).
 - Relations and positions aren't in baked; sheets use them where they make a
   convention smaller. `label`, `id-property` and `initializer` are attributes in
-  baked, but sheets reach the member playing that part as a relation, `::label
-  ->`.
+  baked, marked on the member as there, but a type reaches the member playing
+  that part as a relation, `::initializer -> *`, given beside the mark at the
+  order baked's readers see it: `labels` after every override, as only the
+  generated code reads them.
 - REST computations come from the language's functions, as cttt has no plugins
   (2026-11-15): an action's `route` is an attribute a tier after the conventions
   builds from its route parts ([binding/rest.ctts](binding/rest.ctts)).
@@ -72,7 +74,8 @@ The input is the .NET dump, assumed to exist: baked's domain model as
 [model.schema.json](model.schema.json) describes it, each deviation in a
 `$comment`. [model.json](model.json) is a slice of the playground (`Parent`,
 `Parents`, `ScopedContext` and the types they reference), plus the members live
-rules name from other types.
+rules name from other types, and a sample modelled on a baked feature where the
+playground has none (`ObjectWithListSample`).
 
 - A member's ID is its `name` (`source-id: "name"`), and a type's ref ID is
   baked's `CSharpFriendlyFullName`: `Baked.Playground.Orm.Parent`, `List<T>`,

@@ -7,19 +7,17 @@
 @require "../components";
 
 @source {
-  // waits for: rel()
-  // type !infra {
-  //   list-property: first(select(> property.ui-data([visible])[property-type.enumerable]:not([property-type#string])));
-  // }
+  type !infra {
+    list-property: first(select(> property.ui-data([visible])[property-type.enumerable]:not([property-type#string])));
+  }
 
-  // waits for: rel()
-  // property.list-of > ui-data !infra {
-  //   visible: false;
-  // }
-  // /* baked clears these from a component convention, so for every use */
-  // type..list-property property.ui-data:not(.list-of) > ui-data {
-  //   label: none;
-  // }
+  property.list-of > ui-data !infra {
+    visible: false;
+  }
+  /* baked clears these from a component convention, so for every use */
+  type..list-property property.ui-data:not(.list-of) > ui-data {
+    label: none;
+  }
 }
 
 @target !theme {

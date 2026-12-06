@@ -1,0 +1,53 @@
+/* CASE: A schema file declares a relation's four kinds. */
+
+@import source schema "./source.schema.json";
+
+@source tree {
+  "parents": [
+    {
+      "id": "P",
+      "children": [
+        { "id": "A", "pointed": true, "listed": true },
+        { "id": "B", "listed": true, "mated": true, "mateOf": "P", "part": true, "partOf": "P" },
+        { "id": "C", "part": true, "partOf": "P", "holder": "P" }
+      ],
+      "pointer": "P/A",
+      "pointers": ["P/A", "P/B"],
+      "mate": "P/B",
+      "mating": true,
+      "parts": ["P/B", "P/C"],
+      "whole": true,
+      "held": "P/C"
+    }
+  ]
+}
+
+@target schema {
+  built: outer*;
+  listing: outer*;
+
+  outer {
+    inners: inner*;
+    has-mate: boolean?;
+  }
+
+  inner {
+    part: boolean?;
+    mate-of-p: boolean?;
+  }
+}
+
+@map {
+  :root {
+    built: select(parent);
+    listing: select(parent..pointers);   /* the parents having the to-many */
+  }
+
+  outer { inners: select(> child); }
+}
+
+@target {
+  outer..mate { has-mate: true; }               /* on the source's relation */
+  inner.part { part: true; }                    /* the role on the far end */
+  inner[mate-of[id="P"]] { mate-of-p: true; }   /* across the way back */
+}

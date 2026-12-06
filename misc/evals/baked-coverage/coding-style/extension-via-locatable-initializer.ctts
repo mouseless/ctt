@@ -5,37 +5,32 @@
 @require "../layers";
 
 @source {
-  // waits for: rel()
-  // /* the locatable among its initializer's parameter types */
-  // type[is-class]:not([is-abstract]):has(> property.id-property) !infra +20 {
-  //   locatable-extension: first(select(::initializer -> method > parameter::parameter-type -> type.locatable));
-  // }
+  /* the locatable among its initializer's parameter types */
+  type[is-class]:not([is-abstract])..id-property !infra +20 {
+    locatable-extension: first(select(::initializer -> * > parameter::parameter-type -> .locatable));
+  }
 
-  // waits for: rel(), JSON values
+  // waits for: JSON values
   // /* its id property copies the locatable's, a node read as its JSON */
   // type..locatable-extension property !infra +20 {
   //   id-property: attr(id-property of attr(id-property of attr(locatable-extension of attr(type))));
   // }
-  // type..locatable-extension !infra +20 {
-  //   bindable: auto;
-  // }
+  /* bindable, and locatable as its locatable is: baked's Has<Locatable>()
+     reads a convention's attribute as a declared one */
+  type..locatable-extension !infra +20 {
+    bindable: auto;
+    locatable: auto;
+  }
 
-  // waits for: rel()
-  // /* only when the locatable declares [Locatable] in its source */
-  // type..locatable-extension([custom-attributes#locatable]) !infra +20 {
-  //   locatable: auto;
-  // }
-
-  // waits for: rel()
-  // /* ExtensionsUnderLocatablesConvention,
-  //    ExtensionsAreServedUnderLocatableRoutesConvention */
-  // type..locatable-extension > api-controller !max {
-  //   group-name: plural(attr(name of attr(locatable-extension of attr(type))));
-  // }
-  // type..locatable-extension method:not(.initializer) > api-action !max {
-  //   route-parts: concat(
-  //     plural(attr(name of attr(locatable-extension of attr(type of attr(method))))),
-  //     without(attr(action-name), "")   /* an empty name goes, so no trailing slash */
-  //   );
-  // }
+  /* ExtensionsUnderLocatablesConvention,
+     ExtensionsAreServedUnderLocatableRoutesConvention */
+  type..locatable-extension > api-controller !max {
+    group-name: plural(attr(name of attr(locatable-extension of attr(type))));
+  }
+  type..locatable-extension method:not(.initializer) > api-action !max {
+    route-parts: concat(
+      plural(attr(name of attr(locatable-extension of attr(type of attr(method))))),
+      without(attr(action-name), "")   /* an empty name goes, so no trailing slash */
+    );
+  }
 }

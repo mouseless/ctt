@@ -4,11 +4,13 @@ module Ctt::Parsing
   class SchemaBlockParser
     include RegisteredParser
 
-    UNBUILT_TYPES = ["json", "node", "any", "rel"]
+    UNBUILT_TYPES = ["json", "node", "any"]
 
-    WORD_MARK   = "mark"
-    WORD_REF    = "ref"
-    WORD_FAMILY = "family"
+    WORD_MARK     = "mark"
+    WORD_REF      = "ref"
+    WORD_REL      = "rel"
+    WORD_OPPOSITE = "opposite"
+    WORD_FAMILY   = "family"
 
     MARK_DEFAULT = Trees::Value.new(true)
 
@@ -18,6 +20,7 @@ module Ctt::Parsing
       @type_word_parsers = {
         WORD_MARK => -> { parse_mark.as(Syntax::AttributeType) },
         WORD_REF  => -> { parse_ref.as(Syntax::AttributeType) },
+        WORD_REL  => -> { parse_rel.as(Syntax::AttributeType) },
       }
     end
 
@@ -143,12 +146,44 @@ module Ctt::Parsing
 
     private def parse_ref : Syntax::RefType
       ref = cursor.advance
-      node_type = cursor.parenthesized(ref.text) { @parsers.token.name }
-      if UNBUILT_TYPES.includes?(node_type.text)
-        raise Diagnostics::NotSupportedError.new(ref.position, "#{ref.text}(#{node_type.text})")
-      end
+      node_type = cursor.parenthesized(ref.text) { far_type(ref) }
 
       Syntax::RefType.new(node_type.text, ref.position, node_type.position)
+    end
+
+    private def parse_rel : Syntax::RefType
+      rel = cursor.advance
+      node_type, role = cursor.parenthesized(rel.text) { {far_type(rel), parse_role} }
+      opposite, opposite_role = parse_opposite
+
+      Syntax::RefType.new(node_type.text, rel.position, node_type.position, true, role, opposite, opposite_role)
+    end
+
+    private def far_type(word : Token) : Token
+      node_type = @parsers.token.name
+      if UNBUILT_TYPES.includes?(node_type.text)
+        raise Diagnostics::NotSupportedError.new(word.position, "#{word.text}(#{node_type.text})")
+      end
+
+      node_type
+    end
+
+    private def parse_opposite : {Syntax::NamedType?, Syntax::NamedType?}
+      return {nil, nil} unless cursor.current.keyword == WORD_OPPOSITE
+
+      opposite = cursor.advance
+
+      cursor.parenthesized(opposite.text) { {named(@parsers.token.name), parse_role} }
+    end
+
+    private def parse_role : Syntax::NamedType?
+      named(@parsers.token.name) if cursor.accept?(TokenKind::Comma)
+    end
+
+    private def named(name : Token) : Syntax::NamedType
+      name = @parsers.token.attribute_name(name)
+
+      Syntax::NamedType.new(name.text, name.position, name.exact)
     end
 
     private def refuse_union : Nil

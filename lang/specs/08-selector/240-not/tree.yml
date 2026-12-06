@@ -4,6 +4,10 @@ expected:
     parents:
     - id: Flagged
       flag: true
+      pointer: Plain
+      mated: true
+      notPointerReached: true
+      noMate: true
       children:
       - id: Listed
         endsElsewhere: true
@@ -23,6 +27,8 @@ expected:
       withoutNeither: true
       allUnflagged: true
       kept: true
+      mate: Flagged
+      notMateReached: true
       children:
       - id: Listed
         unflaggedPath: true
@@ -50,6 +56,9 @@ expected:
       othersBy: [{}]
       plainBy: [{}, {}]
       names: [flagged, flagged]
+      notPointerReached: true
+      noMate: true
+      unmatedBy: [{}]
     - inners:
       - unflaggedPath: true
         crossedBy: [{}]
@@ -59,3 +68,5 @@ expected:
       othersBy: [{}]
       plainBy: [{}, {}]
       names: [plain, plain]
+      notMateReached: true
+      unreachedBy: [{}]

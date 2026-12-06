@@ -5,30 +5,31 @@
 @require "../layers";
 
 @source {
-  // waits for: rel(), the type's id-property
-  // type.service.transient[is-class]:not([is-abstract]):has(> property.id-property):has(
-  //   > method.initializer:has(> parameter#(camel(current(attr(name of attr(id-property))))))
-  // ) !infra +10 {
-  //   resource: auto;
-  //   bindable: auto;
-  //   locatable: auto;
-  // }
+  type.service.transient[is-class]:not([is-abstract])..id-property:has(
+    ::initializer -> :has(> parameter#(camel(current(attr(name of attr(id-property))))))
+  ) !infra +10 {
+    resource: auto;
+    bindable: auto;
+    locatable: auto;
+  }
 
-  // waits for: a resource (the rule above)
-  // type.resource:has(> method.initializer.async) > locatable !infra +10 {
-  //   is-async: true;
-  // }
+  type.resource:has(::initializer -> .async) > locatable !infra +10 {
+    is-async: true;
+  }
 
-  // waits for: a resource (the rule above)
-  // type.resource:has(> property[is-public]) method.initializer[is-public] !infra +20 {
-  //   api-action: auto;
-  // }
+  type.resource:has(> property[is-public])::initializer -> [is-public] !infra +20 {
+    api-action: auto;
+  }
 
   /* ResourceUnderPluralGroupConvention */
   type.locatable > api-controller !infra {
     group-name: plural(attr(group-name));
   }
 
-  // waits for: a resource (the rules above)
-  // ResourceInitializerIsGetConvention
+  /* ResourceInitializerIsGetConvention; its id parameter's route binding
+     waits for the API target */
+  type.resource::initializer -> * > api-action !infra +10 {
+    http-method: "GET";
+    route-parts: plural(attr(name of attr(type of attr(method))));
+  }
 }

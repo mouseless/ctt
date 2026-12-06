@@ -89,3 +89,28 @@
   outer[text$=empty] { flag: true; }                 /* empty ends every text: warns too */
   outer:has(::texts(:nth-child(1 of [flag]))) { flag: true; }   /* of S on strings: warns per source type */
 }
+
+@source schema {
+  parent {
+    mate: rel(parent, mated)?;
+    kid: ref(child)?;
+    pointers: ref(parent)*;
+  }
+}
+
+@source {
+  parent.mate { flag: true; }                  /* a relation's side: ..mate selects it */
+  parent..text { flag: true; }                 /* a value: [text] tests it */
+  parent..pointer { flag: true; }              /* a ref: [pointer] selects it */
+  parent:rel(number) { flag: true; }           /* the long form */
+  parent[mate="P"] { flag: true; }             /* a value against a relation */
+  parent[text=current()] { flag: true; }       /* a node against a value */
+  parent[kid=current()] { flag: true; }        /* a parent, which kid never holds */
+  parent[pointers=current()] { flag: true; }   /* = on a list */
+  parent[pointer~=current()] { flag: true; }   /* ~= on a to-one */
+}
+
+@target {
+  outer.mate { flag: true; }                   /* a relation's side: warns per source type */
+  outer..text { flag: true; }                  /* a value: warns too */
+}

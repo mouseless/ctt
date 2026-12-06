@@ -75,6 +75,12 @@ conflict.
 - `mark`: a mark, `.x`; `auto`, `true`, `false`.
 - a node type: a child node; `auto`, `{ ... }`, `auto { ... }`, `empty`, `none`.
 - `ref(type)`: a ref to a node; `first(select(...))`, `none`.
+- `rel(type, role)`: a ref whose far end gets `role` while reached, a mark, or
+  a child node when a node type is named after it; `opposite(back, role)` adds
+  the far end's way back, always to-one, and this end's role:
+  `parts: rel(class, part) opposite(part-of, whole)*;`. Writing either end
+  binds the other and unbinds the old one; a role a rule gave stays when the
+  relation goes. `rel(node, role)` and one to a family aren't built.
 - `x*`: a list; items, `append()`, `remove()`.
 - `x#`: a hash, keyed; entries, `"key" "value"`.
 
@@ -91,8 +97,9 @@ conflict.
 - A node's parent is a shadow attribute named after its type:
   `parameter[method#approve]`; only `->` walks it,
   `parameter::method -> method`; a space or `>` never does, so
-  `parameter::method > parameter` matches nothing.
-- A target schema holds no mark or ref, `source-only-attribute`.
+  `parameter::method > parameter` matches nothing. A type declaring an
+  attribute under its parent's name holds that one instead.
+- A target schema holds no mark, ref or relation, `source-only-attribute`.
 
 ## Declarations
 

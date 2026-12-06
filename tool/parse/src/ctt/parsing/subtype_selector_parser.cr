@@ -19,8 +19,8 @@ module Ctt::Parsing
       end,
     }
 
-    NOT_BUILT = {"rel", "target-is", "target-not"}
-    CALLED    = [ATTR, SOURCE_TYPE] + Selectors::PositionSelector::COUNTED.to_a + Selectors::ItemsSelector::NAMES.keys +
+    NOT_BUILT = {"target-is", "target-not"}
+    CALLED    = [ATTR, SOURCE_TYPE, Selectors::RelSelector::NAME] + Selectors::PositionSelector::COUNTED.to_a + Selectors::ItemsSelector::NAMES.keys +
                 LOGICAL_SELECTORS.keys + NOT_BUILT.to_a
     BARE              = Selectors::PositionSelector::NAMES.to_a + [Selectors::RootSelector::NAME, Selectors::ScopeSelector::NAME]
     PSEUDO_EXTENSIONS = CALLED.map { |name| ":#{name}()" } + BARE.map { |name| ":#{name}" }
@@ -43,7 +43,7 @@ module Ctt::Parsing
 
       name = @parsers.token.attached_name(marker)
       @parsers.token.attribute_name(name) if marker.kind.dot?
-      raise Diagnostics::NotSupportedError.new(marker.position, "..#{name.text}") if marker.kind.dot_dot?
+      return Selectors::RelSelector.new(name.text, marker.position) if marker.kind.dot_dot?
       return parse_pseudo_extension(marker, name) if marker.kind.colon?
       return Selectors::IdSelector.new(name.text, marker.position, name.exact) if marker.kind.hash?
       return Selectors::ExtensionSelector.new(name.text, marker.position) unless cursor.attached?(TokenKind::LeftParen)
@@ -73,6 +73,7 @@ module Ctt::Parsing
         return parse_counted(marker, name) if name.text.in?(Selectors::PositionSelector::COUNTED)
         Selectors::ItemsSelector::NAMES[name.text]?.try { |items| return parse_items(marker, name, items) }
         LOGICAL_SELECTORS[name.text]?.try { |logical| return parse_logical(marker, name, logical) }
+        return parse_rel(marker) if name.text == Selectors::RelSelector::NAME
         refuse_pseudo_extension(marker, name) unless name.text == ATTR
 
         cursor.advance
@@ -159,6 +160,12 @@ module Ctt::Parsing
 
     AFTER_LIST  = "a selector after the list"
     PATH_STARTS = {TokenKind::Name, TokenKind::Star, TokenKind::Greater, TokenKind::Arrow, TokenKind::Tilde, TokenKind::DoubleColon}
+
+    private def parse_rel(marker : Token) : Selectors::SimpleSelector
+      name = cursor.parenthesized(Selectors::RelSelector::NAME) { @parsers.token.attribute_name(cursor.advance) }
+
+      Selectors::RelSelector.new(name.text, marker.position, long: true)
+    end
 
     private def parse_source_type(marker : Token) : Selectors::SimpleSelector
       type = cursor.parenthesized(SOURCE_TYPE) { cursor.expect(TokenKind::Name, "a node type's name") }

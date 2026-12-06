@@ -14,6 +14,7 @@ module Ctt::Extensions
       tree, index, history, errors = state.tree, state.index, state.history, state.errors
       attribute_key = attribute.key
       node_type = tree.schema.node_type(attribute) || return
+      node.forget_role(attribute_key)
       state.requests.building(syntax.position, node) if state.read_root && !rule.allows?(NothingBuiltError::CODE)
       values = syntax.values
       return list(node, attribute_key, node_type, state) unless attribute.collection.single?

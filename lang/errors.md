@@ -384,21 +384,28 @@ Give it a member, in this sheet or a later one:
 An extension selector (`.x`) on primitive data, which `[x]` tests. Primitive
 data is a primitive, a list or a hash of them, or `json`. The same holds on a
 relation's side, which `..x` selects ([Cross-link](cross-link.md#reading)).
+Its mirror is `..x` on what isn't a relation: a value, which `[x]` tests, or a
+ref, which `[x]` selects.
 
 In a compound selector that names no type, it's a warning on each node type
-where `x` holds a value or is a relation's side. A production build fails on it.
-The rule skips those types, as it skips one that lacks `x`.
+where `x` holds a value or is a relation's side, or for `..x`, isn't a relation.
+A production build fails on it. The rule skips those types, as it skips one that
+lacks `x`.
 
 ```css
 class.rank { note: "ranked"; }
 class.label { note: "labelled"; }
+class..rank { note: "ranked"; }
+class..owner { note: "owned"; }
 .size { note: "sized"; }   /* size: a mark on class, a number on method */
 ```
 
 ```text
 main.ctts:1:6: error: 'rank' is a number; '[rank]' tests its value [extension-selector]
 main.ctts:2:6: error: 'label' is a relation; '..label' selects a class that has one [extension-selector]
-main.ctts:3:1: warning: 'size' is a number on method; '[size]' tests its value [extension-selector]
+main.ctts:3:6: error: 'rank' is a number; '[rank]' tests its value [extension-selector]
+main.ctts:4:6: error: 'owner' is a ref; '[owner]' selects a class that has one [extension-selector]
+main.ctts:5:1: warning: 'size' is a number on method; '[size]' tests its value [extension-selector]
 ```
 
 Write `[x]` or `..x`, or name the type where `x` is an extension:
@@ -406,6 +413,8 @@ Write `[x]` or `..x`, or name the type where `x` is an extension:
 ```css
 class[rank] { note: "ranked"; }
 class..label { note: "labelled"; }
+class[rank] { note: "ranked"; }
+class[owner] { note: "owned"; }
 class.size { note: "sized"; }
 ```
 
@@ -1045,9 +1054,13 @@ class { rank: 1 !global min+20; }
 
 A warning, as the rule never sees the value, when a rule reads:
 
-- a mark, a child node or a ref that a rule at the same order builds later
+- a mark, a child node, a ref or a relation that a rule at the same order
+  builds later
 - an attribute that one edits later
 - a custom attribute that one sets later
+
+A role a relation gives later counts as the mark or child node it is, at the
+relation's declaration.
 
 A build or a custom attribute warns too when it reads an attribute that a
 configure in its tier edits, since configures run after the tier's builds. So
@@ -1075,6 +1088,8 @@ never warns, on purpose. Nor does `:has()`, which searches as `select()` does.
   class { --title: var(--name); }
   class { --name: "Order"; }
   class { --is-entity: attr(entity); }
+  property.label { note: "labelled"; }
+  class#order { label: first(select(> property#name)); }
 }
 ```
 
@@ -1086,6 +1101,7 @@ main.ctts:7:23: warning: reads 'note', which main.ctts:8:3 edits later at the sa
 main.ctts:9:24: warning: reads 'note', which main.ctts:8:3 edits after this custom attribute, in the configure phase; set it in a later tier [reads-later]
 main.ctts:10:24: warning: reads '--name', which main.ctts:11:3 sets later at the same order; give one of them an order to say which runs first [reads-later]
 main.ctts:12:29: warning: reads 'entity', which main.ctts:4:3 marks after this custom attribute, in the build phase; set it in a later tier [reads-later]
+main.ctts:13:11: warning: reads '.label', which main.ctts:14:3 marks later at the same order; give one of them an order to say which runs first [reads-later]
 ```
 
 Give the reading rule a later order to see the write, or an earlier one when
@@ -1107,6 +1123,8 @@ configure needs a later tier ([Layer](layer.md#run-flow)):
   class !+10 { --title: var(--name); }
   class { --name: "Order"; }
   class !derived { --is-entity: attr(entity); }
+  property.label !+10 { note: "labelled"; }
+  class#order { label: first(select(> property#name)); }
 }
 ```
 
@@ -1118,6 +1136,38 @@ the same order, it reads what stands before the later write.
 @source {
   class !allow-reads-later { title: attr(note); }   /* the note as loaded */
   class { note: "shipped"; }
+}
+```
+
+## `relation-conflict`
+
+A tree's relation whose two ends disagree, or a part listed by two wholes. It's
+checked as the trees load ([Cross-link](cross-link.md#relations)). Here class
+holds `locates: rel(class, locatable) opposite(queried-by, query)?`:
+
+```json
+{
+  "classes": [
+    { "id": "Order", "locates": "Orders" },
+    { "id": "Orders", "queriedBy": "Invoice" },
+    { "id": "Invoice" }
+  ]
+}
+```
+
+```text
+source.json: error: 'locates' of 'Order' reaches 'Orders', whose 'queried-by' names 'Invoice' [relation-conflict]
+```
+
+Write one end, and loading binds the other:
+
+```json
+{
+  "classes": [
+    { "id": "Order", "locates": "Orders" },
+    { "id": "Orders" },
+    { "id": "Invoice" }
+  ]
 }
 ```
 
@@ -1203,22 +1253,35 @@ Rename it:
 
 A role that shares its relation's name on the same node type. Or a far end's
 attribute of another type than the schema's ([Cross-link](cross-link.md#roles)).
+It holds for the way back too: a far end declaring `queried-by: string?` under
+`opposite(queried-by, query)`.
 
 ```css
 @source schema {
   class { base: rel(class, base)?; }
+  class { label: rel(property, label)?; }
+  property { label: string?; }
+  class { locates: rel(class, locatable) opposite(queried-by, query)?; }
+  class { queried-by: string?; }
 }
 ```
 
 ```text
 main.ctts:2:28: error: 'base' is both the relation and its role on class [role-conflict]
+main.ctts:4:14: error: 'label' is a string on property, and the role 'label' of class gives it [role-conflict]
+main.ctts:6:11: error: 'queried-by' is a string on class, and the way back 'queried-by' of class gives it [role-conflict]
 ```
 
-Give the role another name:
+Give the role another name, and the far end's own attribute the role's type or
+another name:
 
 ```css
 @source schema {
   class { base: rel(class, base-type)?; }
+  class { label: rel(property, label)?; }
+  property { label: mark?; }
+  class { locates: rel(class, locatable) opposite(queried-by, query)?; }
+  class { query-text: string?; }
 }
 ```
 

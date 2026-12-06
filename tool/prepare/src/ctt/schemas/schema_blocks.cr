@@ -14,6 +14,8 @@ module Ctt::Schemas
         @before_file = at < written_before_file
         declare(nil, block)
       end
+
+      DeclareRelations.new(@schema, @errors).execute
     end
 
     private def declare(keyword : String?, block : Syntax::SchemaBlock) : Nil

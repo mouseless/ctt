@@ -60,3 +60,8 @@
   outer:not([rnak]) { ranked: true; }  /* inside :not() too */
   outer:nth-child(1 of [rnak]) { ranked: true; }   /* in of S, on the source too */
 }
+
+@source {
+  parent..rnak { ranked: auto; }       /* ..x too */
+  parent:rel(rnak) { ranked: auto; }   /* and its long form */
+}

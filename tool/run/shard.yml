@@ -7,3 +7,6 @@ crystal: ">= 1.22.0"
 dependencies:
   ctt_prepare:
     path: ../prepare
+
+crystalline:
+  main: src/ctt_run.cr

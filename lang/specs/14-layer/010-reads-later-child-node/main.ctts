@@ -36,4 +36,17 @@
   parent { held: {}; }
   held { path: "x"; }   /* a held's own rule, still read above */
   parent { pointer: first(select(:root > parent)); }
+
+  parent[related] !optional { reader: auto; }   /* a relation, a build too */
+
+  child.pointed !optional { noticed: auto; }   /* its role, a mark on the far end */
+
+  child[holder] !optional { noticed: auto; }   /* its way back, a build on the far end */
+
+  parent { related: first(select(> child)); }
+}
+
+@source schema {
+  parent { related: rel(child, pointed) opposite(holder)?; }
+  child { noticed: mark?; }
 }

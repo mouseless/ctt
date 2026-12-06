@@ -7,3 +7,6 @@ crystal: ">= 1.22.0"
 dependencies:
   ctt_wording:
     path: ../utils/wording
+
+crystalline:
+  main: src/ctt_parse.cr

@@ -235,6 +235,19 @@ class.cttl                                /* a top-level class */
 A space or `>` never walks it, as with a ref. So `child::parent child` matches
 nothing.
 
+> [!NOTE]
+>
+> A node type that declares an attribute under its parent's name holds that
+> attribute instead. Every selector and `attr()` reads the declared one, so the
+> parent can't be reached by that name:
+>
+> ```css
+> @source schema { child { parent: ref(parent)?; } }
+>
+> child[parent#q]          /* the parent the ref names, not the one holding it */
+> attr(id of attr(parent)) /* on a child: the ref's ID, or none without one */
+> ```
+
 An [inline type](schema.md)'s parent is named by its last word, or whole in
 backticks, since `--` joins no attribute's words:
 

@@ -113,7 +113,7 @@ module Ctt::Trees
     end
 
     def child(name : String) : Node?
-      held_child(node_type.json_key(name))
+      held_child(node_type.value_key(name))
     end
 
     def next_number(attribute : String) : Int32
@@ -153,7 +153,7 @@ module Ctt::Trees
     end
 
     def referenced(name : String) : Array(Node)
-      refs(node_type.json_key(name))
+      refs(node_type.value_key(name))
     end
 
     def referring(name : String) : Array(Node)
@@ -193,7 +193,8 @@ module Ctt::Trees
     end
 
     def edit_attribute(name : String, value : Trees::Value) : Nil
-      key = node_type.json_key(name)
+      key = node_type.value_key(name)
+      forget_role(key)
       if value.none?
         delete(key)
       else
@@ -227,11 +228,11 @@ module Ctt::Trees
     end
 
     def attribute_value(name : String) : Trees::Value?
-      self[node_type.json_key(name)]?.try { |value| value unless value.none? }
+      self[node_type.value_key(name)]?.try { |value| value unless value.none? }
     end
 
     def has_attribute?(name : String) : Bool
-      key = node_type.json_key(name)
+      key = node_type.value_key(name)
       return values.has_key?(key) if node_type.attribute(key).try(&.attribute_type.node_type?)
 
       !attribute_value(name).nil?
@@ -254,9 +255,9 @@ module Ctt::Trees
 
     def related(attribute_key : String) : Array(Node)
       id = attribute_key.naming.id
-      values[node_type.json_key(attribute_key)]?.as?(Refs).try { |held| return held.nodes }
+      values[node_type.value_key(attribute_key)]?.as?(Refs).try { |held| return held.nodes }
 
-      held = children_of(node_type.json_key(attribute_key))
+      held = children_of(node_type.value_key(attribute_key))
       return held unless held.empty?
 
       owner = self.owner
@@ -293,6 +294,7 @@ module Ctt::Trees
                               end
       end
       node = Node.new(node_type, copied, tree_name, owner, attribute, item)
+      node.roles_given = roles_given.dup
       copies[object_id] = node
       below = node unless root?
       values.each do |attribute_key, held|

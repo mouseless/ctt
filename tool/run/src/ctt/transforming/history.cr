@@ -87,6 +87,19 @@ module Ctt::Transforming
       log(node, entry)
     end
 
+    def record_far(
+      node : Trees::Node, declaration : Declarations::Declaration, near : Trees::Node,
+      subject : String, action : Action,
+      value : String? = nil,
+      built : Trees::Node? = nil,
+    ) : Nil
+      return unless recording?
+
+      paths = declaration.paths(near)
+
+      log(node, HistoryLine.new(action, subject, declaration.rule, declaration.order, paths, value, built: built))
+    end
+
     private def written(value : Syntax::Value) : String?
       case value.kind
       when .null?, .empty? then value.to_s

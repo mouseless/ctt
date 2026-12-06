@@ -1,0 +1,10 @@
+$ cttt inspect source 'parent#order > child::labelled'
+[light-blue]child Order/Code[/]
+[green]+[/] [magenta]labelled[/]
+    [gray bold]M±B+0000[/] [green]+++[/] parent#order → [gray link]main.ctts:33:3[/]
+                 [cyan bold]i[/] [gray italic]labelled by its code instead[/]
+[light-blue]child Order/Name[/]
+[red]-[/] [magenta]labelled[/]
+    [gray bold]M±B+0000[/] [red]---[/] parent#order → [gray link]main.ctts:33:3[/]
+                 [cyan bold]i[/] [gray italic]labelled by its code instead[/]
+    [gray strike]M±B+0000 +++ parent#order → [/][gray strike link]main.ctts:30:3[/]

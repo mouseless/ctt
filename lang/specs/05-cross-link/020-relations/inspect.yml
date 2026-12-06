@@ -1,0 +1,83 @@
+- command: cttt inspect source 'parent#listed::has-pointer' --misses
+  expected:
+  - nodes:
+    - node: Listed
+      names:
+      - name: has-pointer
+        history:
+        - action: add
+          result: missed
+          expected: expected ..pointer but it has no pointer
+- command: cttt inspect source 'parent#listed::has-pointers' --misses
+  expected:
+  - nodes:
+    - node: Listed
+      names:
+      - name: has-pointers
+        history:
+        - action: add
+          result: missed
+          expected: expected :rel(pointers) but it has no pointers
+- command: cttt inspect source 'P/C::is-pointed' --id --misses
+  expected:
+  - nodes:
+    - node: P/C
+      names:
+      - name: is-pointed
+        history:
+        - action: add
+          result: missed
+          expected: expected .pointed but it has .part
+- command: cttt inspect source 'parent..pointer::has-pointer'
+  expected:
+  - nodes:
+    - node: P
+      names:
+      - name: has-pointer
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule:
+            line: 151
+    - node: Back
+      names:
+      - name: has-pointer
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule:
+            line: 151
+- command: cttt inspect source 'parent:rel(pointers)::has-pointers'
+  expected:
+  - nodes:
+    - node: P
+      names:
+      - name: has-pointers
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule:
+            line: 152
+    - node: Given
+      names:
+      - name: has-pointers
+        history:
+        - standing: true
+          action: add
+          result: applied
+          rule:
+            line: 152
+- command: cttt inspect source 'parent#p::mate -> child::mated'
+  expected:
+  - nodes:
+    - node: P/B
+      names:
+      - name: mated
+        history:
+        - standing: true
+          action: init
+          result: applied
+          value: true

@@ -10,8 +10,8 @@ today. A task needing an unbuilt part still writes it, commented out under a
 
 - Attribute types: unions `number | "auto"`, enums `enum(low, high)`, `json`,
   `node`, `any`, families (`panel family { data-panel; }`) and
-  `ref(component)`, relations `rel(type, role)`, `ref(node)`; a schema file's
-  `$` types but `$Mark` and `$Ref`.
+  `ref(component)`, a relation to a family, `ref(node)` and `rel(node, role)`;
+  a schema file's `$` types but `$Mark`, `$Ref` and `$Rel`.
 - In a schema block: inline JSON Schema, a node type inside another
   (`data-table--column`).
 - Imported schemas merging by key; a single child node merging key by key.
@@ -19,7 +19,6 @@ today. A task needing an unbuilt part still writes it, commented out under a
 
 ## Selectors
 
-- Relations, `class..label`, `:rel(label)`.
 - On targets: `:target-is()` and `:target-not()`.
 
 ## Declarations and functions
@@ -27,8 +26,7 @@ today. A task needing an unbuilt part still writes it, commented out under a
 - `@error "text";`, JSON values; on the target, `content:` giving
   a type to an attribute typed `node` or a family, `content: query-page;` on
   `component: node;`, where a concrete type, `button*`, runs.
-- `attr()` on a relation gives the far node, as on a
-  ref; a custom attribute's JSON value, `--data: [1, 2];`.
+- A custom attribute's JSON value, `--data: [1, 2];`.
 
 ## Targets
 

@@ -7,3 +7,6 @@ crystal: ">= 1.22.0"
 dependencies:
   ctt_parse:
     path: ../parse
+
+crystalline:
+  main: src/ctt_prepare.cr

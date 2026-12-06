@@ -6,5 +6,9 @@ expected:
       - {}
       - afterOne: true
       holdsLater: true
+      isMated: true
     - inners: []
       linked: true
+      matedToA: true
+      hasMate: true
+      boundBack: true
