@@ -4,7 +4,9 @@ This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
 **Pick up here:** ctt: Build Relations: JSON Exit next, then the bench run;
-the rest planned step by step with the user.
+the rest planned step by step with the user. No grammar probe at this parking:
+what changed since the last run is fixes and messages, and Closing runs one
+after the relations are built.
 
 ## ctt: Build Relations
 

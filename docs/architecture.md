@@ -299,7 +299,8 @@ The result keeps only the trees, the history, the replay and the checks.
 Inspect's answers keep data and text apart. An explainer answers as records.
 One class renders them as text and another as JSON, so both carry the same data.
 Diagnostics get their text here too, and a hint gets its wording. Below this
-stage a hint is data, a question, never a command.
+stage a hint is data, a question, never a command. The command line adds the
+entry sheet and any `--lib` it was given, so a hint runs as printed.
 
 For misses, a replay runs the program again on a copy of the tree from before
 the run. As each rule runs, it snapshots why the rule missed, only on the nodes
