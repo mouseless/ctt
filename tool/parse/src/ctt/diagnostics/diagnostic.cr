@@ -6,7 +6,8 @@ module Ctt::Diagnostics
     column : Int32?,
     severity : String,
     problem : String,
-    hint : NextStep? = nil do
+    hint : NextStep? = nil,
+    rank : Int32 = 0 do
     SEVERITY_ERROR   = "error"
     SEVERITY_WARNING = "warning"
 

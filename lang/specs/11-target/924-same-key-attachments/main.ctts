@@ -1,0 +1,34 @@
+/* CASE: Two attachments with one key can't build two items of one node list. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    texts: string#;
+    notes: string#;
+  }
+}
+
+@target schema {
+  rows: row*;
+  lines: row*;
+
+  row { id: string; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "A", "texts": { "hi": "x" }, "notes": { "yo": "x" } },
+    { "id": "B", "texts": { "hi": "y" }, "notes": { "yo": "y" } }
+  ]
+}
+
+@map {
+  :root { rows: select(parent::texts > *); }    /* A's hi and B's hi, built by implied auto */
+  :root { lines: select(parent::notes > *); }
+}
+
+@target {
+  :root { lines: auto; }                        /* A's yo and B's yo, built by a rule */
+}

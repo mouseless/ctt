@@ -1,0 +1,25 @@
+/* CASE: `title()` gives a text in title case. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string?;
+    second: string?;
+    third: string?;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: title("OrderLine"); }                          /* "Order Line" */
+  parent { second: title("PlacedAt"); }                          /* "Placed at" */
+  parent { third: title("at-home"); }                            /* "At Home" */
+  parent { listed: title(split("OrderLine;OrderLine", ";")); }   /* a list gives a list */
+  parent { none: title(attr(missing)); }                         /* none gives none */
+}

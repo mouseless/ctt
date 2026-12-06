@@ -113,6 +113,40 @@ def answers_json(dir : Path, asked : Inquiry) : JSON::Any
   JSON.parse(JSON.build { |json| json.array { Ctt::Output::AnswerJson.new(json).write(answer(dir, asked)) } })
 end
 
+def hash_orders(run : Ctt::Transforming::Result, actual : JSON::Any, expected : JSON::Any) : Array(String)
+  found = [] of String
+  expected.as_h.each do |name, tree|
+    schema = Ctt::Trees::TreeName.parse?(name).try(&.tree(run).schema) || next
+    hash_orders(actual[name], tree, schema.root, schema, name, found)
+  end
+
+  found
+end
+
+def hash_orders(
+  actual : JSON::Any, expected : JSON::Any,
+  node_type : Ctt::Schemas::NodeType, schema : Ctt::Schemas::Schema,
+  path : String, found : Array(String),
+) : Nil
+  have = actual.as_h? || return
+  want = expected.as_h? || return
+  want.each do |key, value|
+    attribute = node_type.attribute(key) || next
+    held = have[key]? || next
+    child = schema.node_type(attribute)
+    if attribute.collection.hash?
+      got = held.as_h? || next
+      wanted = value.as_h? || next
+      found << "#{path}/#{key}: #{got.keys} for #{wanted.keys}" if got.keys != wanted.keys
+      child.try { |type| wanted.each { |entry, item| got[entry]?.try { |held_item| hash_orders(held_item, item, type, schema, "#{path}/#{key}/#{entry}", found) } } }
+    elsif child && (items = held.as_a?) && (patterns = value.as_a?)
+      items.zip?(patterns).each_with_index { |(item, pattern), at| pattern.try { |want_item| hash_orders(item, want_item, child, schema, "#{path}/#{key}/#{at}", found) } }
+    elsif child
+      hash_orders(held, value, child, schema, "#{path}/#{key}", found)
+    end
+  end
+end
+
 def matching(actual : JSON::Any, expectation : JSON::Any) : JSON::Any
   match = expectation["match"]?.try(&.as_s)
   return trimmed(actual, expectation["expected"]) unless match
@@ -200,10 +234,13 @@ describe "Fixtures" do
     if File.exists?(dir / "tree.yml")
       fixture(dir) do
         expectation = expectations(dir, "tree.yml")
+        run = run_case(dir)
+        expected = expectation["expected"]
 
-        actual = matching(trees(run_case(dir), expectation["expected"]), expectation)
+        actual = matching(trees(run, expected), expectation)
 
-        actual.should eq(expectation["expected"])
+        actual.should eq(expected)
+        hash_orders(run, actual, expected).should be_empty
       end
     else
       fixture(dir, "#{case_name(dir)} runs") { run_case(dir) }

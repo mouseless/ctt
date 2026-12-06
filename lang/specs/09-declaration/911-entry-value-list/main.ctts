@@ -1,0 +1,30 @@
+/* CASE: An entry's value is one value, so a list there fails. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    texts: string#;
+    aliases: string*;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    texts: string#;
+    aliases: string*;
+  }
+}
+
+@source {
+  parent { texts: "a" split("b.c", "."); }   /* a list, two values */
+  parent { texts: "a" attr(aliases); }       /* a list, however many it holds */
+}
+
+@target {
+  outer { texts: "a" split("b.c", "."); }    /* a list, two values */
+  outer { texts: "a" attr(aliases); }        /* a list, however many it holds */
+}

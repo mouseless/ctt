@@ -1,0 +1,63 @@
+- command: cttt inspect source 'parent::self-named' --misses
+  expected:
+  - nodes:
+    - node: Order
+      names:
+      - name: self-named
+        history:
+        - action: add
+          result: missed
+          expected: 'expected ID to be #`order` but it is #`Order`'
+    - node: Orders
+      names:
+      - name: self-named
+        rules: 1
+- command: cttt inspect source 'child::under-namesake' --misses
+  expected:
+  - nodes:
+    - node: Order/Order
+      names:
+      - name: under-namesake
+        rules: 1
+    - node: Orders/Order
+      names:
+      - name: under-namesake
+        history:
+        - action: add
+          result: missed
+          expected: 'expected [parent#(current(attr(id)))] but its parent''s ID is #`Orders`, not #`Order`'
+- command: cttt inspect target 'inner::labelled-by-outer' --misses
+  expected:
+  - nodes:
+    - attachment:
+        node: Order/Order
+      names:
+      - name: labelled-by-outer
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected ID to be #`order` but it is #`Order`'
+    - attachment:
+        node: Item/Kid
+      names:
+      - name: labelled-by-outer
+        rules: 1
+
+- command: cttt inspect source 'parent#(var(--wanted))::wanted'
+  expected:
+  - nodes:
+    - node: Item
+      names:
+      - name: wanted
+        history:
+        - action: add
+          result: applied
+- command: cttt inspect source 'parent#(attr(label))::self-named'
+  expected:
+  - nodes:
+    - node: Orders
+      names:
+      - name: self-named
+        history:
+        - action: add
+          result: applied

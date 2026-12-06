@@ -1,0 +1,21 @@
+/* CASE: `upper()` gives a text with every letter uppercase. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string?;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: upper("get-users"); }                          /* "GET-USERS" */
+  parent { listed: upper(split("get-users;get-users", ";")); }   /* a list gives a list */
+  parent { none: upper(attr(missing)); }                         /* none gives none */
+}

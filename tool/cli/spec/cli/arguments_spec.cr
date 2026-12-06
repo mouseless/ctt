@@ -112,6 +112,12 @@ describe "cttt arguments" do
     actual.output.should match(/^inspect:\n +--misses [^\n]*\n(?: [^\n]*\n)* +--id [^\n]*\n(?: [^\n]*\n)* +--limit N /m)
   end
 
+  it "says --lib searches @require and @import paths" do
+    actual = cli(["--help"], CLI_FIXTURES / "13-export" / "001-export-tree")
+
+    actual.output.should contain("Search DIR for @require and @import paths")
+  end
+
   it "asks for a mode it knows" do
     cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
 

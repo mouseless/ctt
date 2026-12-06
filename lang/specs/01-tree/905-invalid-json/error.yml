@@ -15,3 +15,7 @@ expected:
 - code: invalid-json
   line: 18
   message: "unexpected token ']'"
+- code: invalid-json
+  line: 21
+  column: 16
+  message: "unexpected character '/'"

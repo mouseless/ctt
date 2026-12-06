@@ -1,0 +1,13 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      ids: [B, A, C]
+      nums: [9, 10, 100]
+      children:
+      - id: A
+        rank: 2
+      - id: B
+        rank: 1
+      - id: C

@@ -1,0 +1,11 @@
+/* CASE: Digits in a schema file's keys join the word before them. */
+
+@import source schema "./source.schema.json";
+
+@source tree {
+  "ordersV2": [{ "line2": "tree" }]
+}
+
+@source {
+  order-v2 { line2: "rule"; }   /* the file's OrderV2 and its line2 */
+}

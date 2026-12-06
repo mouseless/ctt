@@ -1,0 +1,50 @@
+/* CASE: `insert()` puts an item at a position, warning on a missing neighbour. */
+
+/* NOTE: dealt between @source and @target, as one evaluation serves both; a map rule takes none, 11-target's 911. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    path: string?;
+    first: string*;
+    last: string*;
+    after: string*;
+    before: string*;
+    several: string*;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    number: string*;
+    past-end: string*;
+    lacking: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "path": "a/c" }
+  ]
+}
+
+@source {
+  parent { first: insert(split(attr(path), "/"), first, "b"); }        /* b, a, c */
+  parent { last: insert(split(attr(path), "/"), last, "b"); }          /* a, c, b */
+  parent { after: insert(split(attr(path), "/"), after("a"), "b"); }   /* a, b, c */
+  parent { before: insert(split(attr(path), "/"), before("a"), "b"); } /* b, a, c */
+  parent { several: insert(split(attr(path), "/"), 2, split("x.y", ".")); }   /* a list's items, never nested: a, x, y, c */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { number: insert(split(attr(path), "/"), 2, "b"); }            /* a, b, c */
+  outer { past-end: insert(split(attr(path), "/"), 5, "b"); }          /* last: a, c, b */
+  outer { lacking: insert(split(attr(path), "/"), after("z"), "b"); }  /* last: a, c, b, missing-item */
+}

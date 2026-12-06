@@ -1,0 +1,20 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Order
+      twinOf: Invoice
+      children:
+      - id: A
+      - id: B
+    - id: Invoice
+      children:
+      - id: B
+  target:
+    outers:
+    - plural: Orders
+      twin: Invoice
+      inners:
+      - from: B
+    - plural: Invoices
+      inners: []

@@ -125,7 +125,7 @@ The target tree it builds holds a page with a table:
         "table": {
           "columns": [
             { "title": "Total" },
-            { "title": "Placed At" }
+            { "title": "Placed at" }
           ]
         }
       }

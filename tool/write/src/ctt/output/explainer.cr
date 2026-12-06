@@ -280,7 +280,7 @@ module Ctt::Output
 
       values = !attribute.collection.single? && !attribute.attribute_type.node_type?
       entries = [Transforming::History.init(name, node.attribute_value(name))].compact if entries.empty? && loaded?(node) && untouched?(node, name)
-      lines = history_lines(entries, !attribute.collection.single?, values)
+      lines = attribute.collection.hash? ? hash_lines(entries) : history_lines(entries, !attribute.collection.single?, values)
       edited = attribute.attribute_type.data_type? || attribute.attribute_type.ref?
       unless misses
         rules = 0 if lines.empty? && (!untouched?(node, name) || unattached?(node, attribute))
@@ -309,11 +309,25 @@ module Ctt::Output
       lines.chunk_while { |later, earlier| same_rule?(later, earlier) }.flat_map(&.reverse).to_a
     end
 
+    private def hash_lines(entries : Array(Transforming::HistoryLine)) : Array(Line)
+      newest = entries.reverse
+      cleared = newest.index { |entry| written?(entry) && (entry.action.remove? || EMPTIED.includes?(entry.value)) }
+      last = cleared || newest.size - 1
+
+      lines = newest.map_with_index { |entry, index| entry.copy_with(standing: index <= last && written?(entry)).as(Line) }
+
+      lines.chunk_while { |later, earlier| same_rule?(later, earlier) }.flat_map(&.reverse).to_a
+    end
+
+    private def written?(entry : Transforming::HistoryLine) : Bool
+      !entry.kept && !entry.unchanged
+    end
+
     private def same_rule?(later : Line, earlier : Line) : Bool
       first = later.as?(Transforming::HistoryLine).try(&.rule) || return false
       second = earlier.as?(Transforming::HistoryLine).try(&.rule) || return false
 
-      first.position == second.position && later.order == earlier.order
+      first.position == second.position && later.order == earlier.order && later.rank == earlier.rank
     end
 
     private def last_write?(entry : Transforming::HistoryLine, values : Bool) : Bool

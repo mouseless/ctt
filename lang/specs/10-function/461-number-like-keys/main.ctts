@@ -1,0 +1,20 @@
+/* CASE: `keys()` keeps number-like keys in the order they came in. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    codes: string#;
+    names: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "codes": { "404": "Not found", "200": "OK" } }
+  ]
+}
+
+@source {
+  parent { names: keys(attr(codes)); }   /* 404, 200 */
+}

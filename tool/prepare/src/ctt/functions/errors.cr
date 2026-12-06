@@ -24,6 +24,9 @@ module Ctt::Functions
     end
   end
 
+  sheet_error SourceVarInSourceError < CallFailedError,
+    message: "'source-var()' reads a source's custom attribute in a target or a map rule; a source rule reads its own with var()"
+
   sheet_error ItemOutsideError < CallFailedError,
     message: "'item()' reads the item of a sort() or to-sorted() key, :some() or :every(), and there's none here"
 

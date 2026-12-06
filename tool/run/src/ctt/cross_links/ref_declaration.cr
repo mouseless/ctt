@@ -60,6 +60,7 @@ module Ctt::CrossLinks
     ) : Nil
       held = node.referenced(attribute_key)
       kept = held - compiled.evaluate(context).nodes
+      kept.reject! { |target| Functions::Remove.names?(compiled, target) }
       given = JSON::Any.new(Links.ref_ids(kept))
 
       edit = RefEdit.new(kept, given, Transforming::Action::Remove, kept.size == held.size)

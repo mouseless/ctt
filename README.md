@@ -131,7 +131,7 @@ tree of classes, shaped by `domain.schema.json`, into a target tree of pages.
       "title": "Orders",
       "columns": [
         { "title": "Total" },
-        { "title": "Placed At" }
+        { "title": "Placed at" }
       ]
     }
   ]

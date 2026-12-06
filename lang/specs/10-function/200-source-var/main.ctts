@@ -1,0 +1,49 @@
+/* CASE: `source-var()` reads a source's custom attribute in a target or a map rule. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    twin-of: string?;
+    children: child*;
+  }
+
+  child { id: string; }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    plural: string?;
+    twin: string?;
+    inners: inner*;
+  }
+
+  inner { from: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Order", "twinOf": "Invoice", "children": [{ "id": "A" }, { "id": "B" }] },
+    { "id": "Invoice", "children": [{ "id": "B" }] }
+  ]
+}
+
+@source {
+  parent { --plural: concat(attr(id), "s"); }
+  parent { --twin: attr(twin-of); }
+  parent#order { --keep: "B"; }
+}
+
+@map {
+  :root { outers: select(parent); }                             /* an outer per parent */
+  outer { inners: select(> child#(scope(source-var(--keep)))); }   /* Order's B: its source's --keep, scope() its node */
+}
+
+@target {
+  outer { plural: source-var(--plural); }   /* its source's: Orders, Invoices */
+  outer { twin: attr(id of first(select(:root > parent#(scope(source-var(--twin)))))); }   /* the parent named by its source's --twin: Invoice */
+  inner { from: attr(id); }                 /* its source's ID */
+}

@@ -9,6 +9,9 @@ expected:
       defaultInteger: 3
       defaultTrue: true
       defaultFalse: false
+      langs: [en, en-GB]
+      codes: [en]
+      greets: {hi: Hello, bye: Bye}
       children: []
     - id: Overridden
       defaultText: given

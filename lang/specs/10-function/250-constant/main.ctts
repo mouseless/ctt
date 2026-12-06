@@ -1,0 +1,21 @@
+/* CASE: `constant()` gives a text in constant case. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string?;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: constant("orderLine"); }                          /* "ORDER_LINE" */
+  parent { listed: constant(split("orderLine;orderLine", ";")); }   /* a list gives a list */
+  parent { none: constant(attr(missing)); }                         /* none gives none */
+}

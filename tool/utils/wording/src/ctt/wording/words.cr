@@ -24,7 +24,7 @@ struct Ctt::Wording
         start = nil
       elsif start.nil?
         start = at
-      elsif char.uppercase? && word_starts?(previous, reader.peek_next_char)
+      elsif char.uppercase? && word_starts?(previous, reader.peek_next_char) && !acronym_plural?(previous, at)
         spans << (start...at)
         start = at
       end
@@ -34,6 +34,17 @@ struct Ctt::Wording
     start.try { |from| spans << (from...@text.bytesize) }
 
     spans
+  end
+
+  private def acronym_plural?(previous : Char, at : Int32) : Bool
+    return false unless previous.uppercase?
+
+    ahead = Char::Reader.new(@text, at)
+    ahead.next_char
+    return false unless ahead.current_char == 's'
+
+    ahead.next_char
+    !ahead.has_next? || !ahead.current_char.lowercase?
   end
 
   private def word_starts?(previous : Char, following : Char) : Bool

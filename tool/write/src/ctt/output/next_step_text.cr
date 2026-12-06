@@ -1,5 +1,7 @@
 module Ctt::Output
   struct NextStepText
+    COMMAND = "cttt"
+
     def initialize(@next_step : Diagnostics::NextStep)
     end
 
@@ -15,16 +17,25 @@ module Ctt::Output
       "add a search path with --lib or CTT_LIB"
     end
 
+    private def text(next_step : Diagnostics::SearchHelp) : String
+      "#{COMMAND} help --search #{next_step.words}"
+    end
+
     private def text(next_step : Diagnostics::RaiseMaxDepth) : String
-      "cttt --max-depth #{next_step.depth}"
+      ([COMMAND, next_step.entry, "--max-depth", next_step.depth.to_s].compact + libs(next_step.libs)).join(' ')
     end
 
     private def command(question : Diagnostics::Question) : String
-      parts = ["cttt inspect", question.rule_kind, question.location ? question.selector : "'#{question.selector}'"]
+      parts = [COMMAND, question.entry, "inspect", question.rule_kind].compact
+      parts << (question.location ? question.selector : "'#{question.selector}'")
       parts << "--id" if question.id
       parts << "--misses" if question.misses
 
-      parts.join(' ')
+      (parts + libs(question.libs)).join(' ')
+    end
+
+    private def libs(dirs : Array(String)) : Array(String)
+      dirs.flat_map { |dir| ["--lib", dir] }
     end
   end
 end

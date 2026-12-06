@@ -1,0 +1,21 @@
+/* CASE: `singular()` gives a text with its last word singular. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string?;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: singular("People"); }                       /* "Person" */
+  parent { listed: singular(split("People;People", ";")); }   /* a list gives a list */
+  parent { none: singular(attr(missing)); }                   /* none gives none */
+}

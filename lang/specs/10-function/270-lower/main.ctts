@@ -1,0 +1,21 @@
+/* CASE: `lower()` gives a text with every letter lowercase. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string?;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: lower("GetUsers"); }                         /* "getusers" */
+  parent { listed: lower(split("GetUsers;GetUsers", ";")); }   /* a list gives a list */
+  parent { none: lower(attr(missing)); }                       /* none gives none */
+}

@@ -12,6 +12,8 @@
 
   outer {
     flag: boolean?;
+    first: boolean?;
+    last: boolean?;
     inner: inner?;
   }
 
@@ -40,5 +42,19 @@
     inner {
       path: "nested";
     }
+  }
+
+  :root {
+    outer:first-child {   /* a type and a pseudo-extension nest too: Nested */
+      first: true;
+    }
+
+    outer:not(#nested) {   /* Other */
+      flag: false;
+    }
+  }
+
+  :root::built(:last-child) {   /* a parent ending at ::x, a rule only by its nested one */
+    > outer { last: true; }     /* Other */
   }
 }

@@ -44,3 +44,6 @@ expected:
 - code: type-mismatch
   line: 54
   message: "'flag' takes a boolean, not null"
+- code: unknown-attribute
+  line: 58
+  message: "parent has no attribute 'Declared'; did you mean 'declared'?"

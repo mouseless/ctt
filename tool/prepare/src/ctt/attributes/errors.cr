@@ -24,6 +24,9 @@ module Ctt::Attributes
     end
   end
 
+  located_error KeyMismatchError < TypeMismatchError, attribute : String, given : String,
+    message: "a key of '#{attribute}' takes a string, not #{given}"
+
   located_error CustomNodeError < TypeMismatchError, attribute : String, given : String,
     message: "'#{attribute}' takes values, not #{given}"
 

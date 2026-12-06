@@ -1,0 +1,4 @@
+expected:
+- code: missing-item
+  line: 49
+  message: "no item 'z' in the list on outer 'Parent', so 'b' goes last"

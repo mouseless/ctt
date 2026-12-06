@@ -211,3 +211,15 @@
   col[enum-type#t] { hit: true; }                          /* hash entries too, under a multi-word type */
   outer[cttl] { top: true; }                               /* the source's parent, the root */
 }
+
+@source schema {
+  child {
+    parent-id: string?;
+    crossed: boolean?;
+  }
+}
+
+@source {
+  child { parent-id: attr(id of attr(parent)); }               /* its parent's ID: attr() reads the parent */
+  child::parent -> parent#hit > child { crossed: true; }        /* Hit's child nodes, across the parent as a ref */
+}

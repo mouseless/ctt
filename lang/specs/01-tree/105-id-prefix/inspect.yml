@@ -35,3 +35,20 @@
         - action: edit
           result: missed
           expected: "expected ID to be #x562f2f but it is #x3bb603"
+- command: cttt inspect source 'child::exact-prefix' --misses
+  expected:
+  - nodes:
+    - node: Parent/x562f2f596145ba5f
+      names:
+      - name: exact-prefix
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #`x562f2f` but it is #`x562f2f596145ba5f`"
+    - node: Parent/x3bb6036226cc3476
+      names:
+      - name: exact-prefix
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #`x562f2f` but it is #`x3bb6036226cc3476`"

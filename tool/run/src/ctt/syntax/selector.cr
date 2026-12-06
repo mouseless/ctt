@@ -172,6 +172,9 @@ module Ctt::Syntax
     end
 
     def placed?(part : PseudoNode, referrer : Trees::Node, node : Trees::Node) : Bool
+      tested = part.simple_selectors.reject(Selectors::PositionSelector)
+      return false unless tested.empty? || Compound.new(tested, part.position).matches?(node)
+
       positions = positions(part)
       return true if positions.empty?
 

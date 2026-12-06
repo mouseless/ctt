@@ -28,6 +28,7 @@ module Ctt::Declarations
       return unless kind.name?
       return if null?
       return if checking.schema.node_type(text)
+      return if Functions::Move.id_name(@syntax)
 
       check_quoted
     end

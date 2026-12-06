@@ -7,7 +7,7 @@ module Ctt::Functions
       result = given.evaluate(context)
       return result if result.error
 
-      value = Functions.bare_value(result) || return Result.new
+      value = Functions.listed_value(result) || return Result.new
       between = SEPARATOR
       if separator
         written = separator.evaluate(context)
@@ -17,7 +17,7 @@ module Ctt::Functions
         between = found.as_s? || return Functions.mismatch(call, separator, found)
       end
 
-      texts = (value.as_a? || [value]).reject(&.raw.nil?).map { |item| item.as_s? || return Functions.mismatch(call, given, item) }
+      texts = Functions.items(value).reject(&.raw.nil?).map { |item| item.as_s? || return Functions.mismatch(call, given, item) }
 
       Result.new(JSON::Any.new(texts.join(between)))
     end

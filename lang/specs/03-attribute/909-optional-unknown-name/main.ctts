@@ -1,0 +1,12 @@
+/* CASE: `!optional` and `!allow-unknown-attribute` never hide a name no node type has. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source {
+  #hit !optional { lable: "x"; }   /* a typo: no node type has lable */
+}
+
+@map {
+  #hit !allow-unknown-attribute { lable-by: select(:root > parent); }   /* nor lable-by */
+}

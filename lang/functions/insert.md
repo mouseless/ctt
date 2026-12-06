@@ -22,7 +22,8 @@ insert(list, position, item)
 - `list`: the list.
 - `<position>`: the one an entry's [index](../layer.md) takes: `first`, `last`,
   `before()` or `after()` an item, or a number counting from 1, as `nth()` does.
-- `item`: the item to put there.
+- `item`: the item to put there. A list puts its items there, in order, as
+  lists never nest.
 
 ## Return value
 
@@ -34,6 +35,8 @@ does `before()` or `after()` an item the list lacks, and the run
 
 - [missing-item](../errors.md#missing-item), a warning, as the rule runs: an
   item that `before()` or `after()` names, which the list lacks.
+- [type-mismatch](../errors.md#type-mismatch), as the rules are checked: nodes
+  as its list or item, as it takes values.
 - [conversion-in-map](../errors.md#conversion-in-map), as the rules are checked:
   a call in a map rule.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of

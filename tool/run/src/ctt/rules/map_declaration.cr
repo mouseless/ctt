@@ -70,7 +70,7 @@ module Ctt::Rules
       gone = value.args.flat_map { |argument| attachments(argument, context, state) || [] of Trees::Attachment }.to_set
       gone_values = gone.compact_map(&.value).to_set
       held = attached(node, attribute)
-      taken = held.select { |attachment| gone?(attachment, gone, gone_values) }
+      taken = held.select { |attachment| gone?(attachment, gone, gone_values) || named?(value, attachment) }
       kept = held - taken
       node.attach(attribute.key, kept, replace: true)
       dropped = node.items(attribute.key).select { |item| item.attachment.try { |on| taken.includes?(on) } }
@@ -78,6 +78,12 @@ module Ctt::Rules
       found_none(node, attribute) if kept.empty? && !taken.empty?
       taken.each { |attachment| record_mapped(state, node, Transforming::Action::Remove, attached: attachment) }
       fill(node, attribute, state) if attribute.holds_values?
+    end
+
+    private def named?(call : Declarations::Value, attachment : Trees::Attachment) : Bool
+      attachment.key.try { |key| return Functions::Remove.keys?(call, key) }
+
+      attachment.value.nil? && Functions::Remove.names?(call, attachment.anchor)
     end
 
     private def reorder(
@@ -187,12 +193,9 @@ module Ctt::Rules
       fills = node.fills(attribute.key)
       fills.clear
       state.requests.fill_again(node, attribute.key)
-      state.requests.filled_by(node, attribute.key, syntax.position)
-      attached(node, attribute).each_with_index(1) do |attachment, place|
+      attached(node, attribute).each do |attachment|
         value = attachment.value
-        next fills[attachment] = {attachment.key || value.as_s? || value.to_json, value} if value && Attributes::DataType.takes?(types, value)
-
-        state.requests.leave_unfilled(node, attribute.key, place, syntax.position)
+        fills[attachment] = {attachment.key || value.as_s? || value.to_json, value} if value && Attributes::DataType.takes?(types, value)
       end
 
       pairs = fills.values

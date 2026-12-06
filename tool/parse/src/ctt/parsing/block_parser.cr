@@ -45,7 +45,7 @@ module Ctt::Parsing
       order : Syntax::OrderSpec? = declaration.order,
       default : Bool = false,
     ) : Syntax::Rule
-      held = rule.selectors.map(&.holding(declaration.property, cursor.current.position, default))
+      held = rule.selectors.map(&.undefaulted.holding(declaration.property, cursor.current.position, default))
       orders = rule.orders + [order].compact
 
       Syntax::Rule.new(

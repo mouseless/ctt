@@ -43,7 +43,7 @@ expected:
   message: "'texts' takes hash entries, not a string"
 - code: type-mismatch
   line: 40
-  message: "'texts' takes a string, not a child"
+  message: "a key of 'texts' takes a string, not a child"
 - code: type-mismatch
   line: 41
   message: "'texts' takes a string, not a child"
@@ -58,13 +58,13 @@ expected:
   message: "'peer' takes a child, not a parent"
 - code: type-mismatch
   line: 45
-  message: "'texts' takes a string, not a number"
+  message: "a key of 'texts' takes a string, not a number"
 - code: type-mismatch
   line: 46
-  message: "'texts' takes a string, not a boolean"
+  message: "a key of 'texts' takes a string, not a boolean"
 - code: type-mismatch
   line: 47
-  message: "'texts' takes a string, not a list"
+  message: "a key of 'texts' takes a string, not a list"
 - code: type-mismatch
   line: 48
   column: 22

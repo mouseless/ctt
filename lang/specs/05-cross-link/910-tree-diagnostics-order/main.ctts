@@ -1,0 +1,21 @@
+/* CASE: A tree's errors and warnings come in the order the file lists what they're about. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    base: ref(parent)?;
+    pointer: ref(child)?;
+  }
+
+  child { id: string; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "children": [{ "id": "C" }], "base": "Nope", "pointer": "Q" },
+    { "id": "Q" }
+  ]
+}

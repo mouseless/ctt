@@ -1,0 +1,11 @@
+/* CASE: A snake_case ID is found by its kebab name. */
+
+@import source schema "./source.schema.json";
+
+@source tree {
+  "order_lines": [{ "id": "order_line" }, { "id": "other" }]
+}
+
+@source {
+  #order-line { unit-price: 5; }   /* order_line's: an ID by its kebab name */
+}

@@ -40,3 +40,7 @@
   outer { texts: append("x"); }   /* a hash isn't a list */
   outer { texts: remove("x"); }
 }
+
+@target {
+  outer { tags: remove(#x); }   /* a target rule never takes remove(#x) */
+}

@@ -1,0 +1,21 @@
+/* CASE: `sentence()` gives a text in sentence case. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string?;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: sentence("OrderLine"); }                          /* "Order line" */
+  parent { listed: sentence(split("OrderLine;OrderLine", ";")); }   /* a list gives a list */
+  parent { none: sentence(attr(missing)); }                         /* none gives none */
+}

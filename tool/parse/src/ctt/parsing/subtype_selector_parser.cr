@@ -19,6 +19,12 @@ module Ctt::Parsing
       end,
     }
 
+    NOT_BUILT = {"rel", "target-is", "target-not"}
+    CALLED    = [ATTR, SOURCE_TYPE] + Selectors::PositionSelector::COUNTED.to_a + Selectors::ItemsSelector::NAMES.keys +
+                LOGICAL_SELECTORS.keys + NOT_BUILT.to_a
+    BARE              = Selectors::PositionSelector::NAMES.to_a + [Selectors::RootSelector::NAME, Selectors::ScopeSelector::NAME]
+    PSEUDO_EXTENSIONS = CALLED.map { |name| ":#{name}()" } + BARE.map { |name| ":#{name}" }
+
     def start? : Bool
       kind = cursor.current.kind
 
@@ -67,7 +73,7 @@ module Ctt::Parsing
         return parse_counted(marker, name) if name.text.in?(Selectors::PositionSelector::COUNTED)
         Selectors::ItemsSelector::NAMES[name.text]?.try { |items| return parse_items(marker, name, items) }
         LOGICAL_SELECTORS[name.text]?.try { |logical| return parse_logical(marker, name, logical) }
-        raise Diagnostics::NotSupportedError.new(marker.position, ":#{name.text}()") unless name.text == ATTR
+        refuse_pseudo_extension(marker, name) unless name.text == ATTR
 
         cursor.advance
 
@@ -80,6 +86,19 @@ module Ctt::Parsing
       return Selectors::ScopeSelector.new(marker.position) if name.text == Selectors::ScopeSelector::NAME
 
       Selectors::TypeSelector.new(name.text, marker.position, pseudo: true)
+    end
+
+    def self.bare_typo?(name : String) : Bool
+      reach = name.size < 6 ? 1 : 2
+
+      BARE.any? { |bare| Levenshtein.distance(name, bare) <= reach }
+    end
+
+    private def refuse_pseudo_extension(marker : Token, name : Token) : NoReturn
+      called = ":#{name.text}()"
+      raise Diagnostics::NotSupportedError.new(marker.position, called) if name.text.in?(NOT_BUILT)
+
+      raise UnknownPseudoExtensionError.new(marker.position, called, PSEUDO_EXTENSIONS)
     end
 
     private def parse_logical(

@@ -7,6 +7,9 @@ expected:
   target:
     built:
     - flag: true
+      first: true
       inner:
         path: nested
-    - inner: {}
+    - flag: false
+      last: true
+      inner: {}

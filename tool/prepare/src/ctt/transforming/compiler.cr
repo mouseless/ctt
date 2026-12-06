@@ -29,7 +29,10 @@ module Ctt::Transforming
       source_blocks = @bundle.rules.select(&.kind.source?)
       properties = @bundle.rules.flat_map(&.rules).flat_map(&.declarations).map(&.property)
       ruled = properties.select { |name| name.naming.custom? }
-      custom_attributes = Attributes::CustomAttributes.new(ruled.to_set + @config.keys.to_set, ruled.to_set, @config)
+      source_ruled = source_blocks.flat_map(&.rules).flat_map(&.declarations).map(&.property).select(&.naming.custom?)
+      custom_attributes = Attributes::CustomAttributes.new(
+        ruled.to_set + @config.keys.to_set, ruled.to_set, @config, source_ruled.to_set + @config.keys.to_set,
+      )
       @source = TreeRules.new(source_blocks, source_schema, custom_attributes)
       @target = TreeRules.new(@bundle.rules.reject(&.kind.source?), target_schema, custom_attributes, @source.selectors)
       @compiling = @source
@@ -55,6 +58,9 @@ module Ctt::Transforming
           next unless value.reading.is_a?(Functions::Select)
 
           given = Diagnostics::Collecting.collect([] of Error) { value.given(read) }
+          if value.selectors.all? { |found| Functions::Ending.new(found).values_hash_ending?(read.selectors) }
+            given = given.try(&.copy_with(shape: Functions::GivenShape::Hash))
+          end
           rule.selectors.each { |selector| attach_source(selector, syntax, given) }
         end
       end
@@ -150,6 +156,7 @@ module Ctt::Transforming
         return custom_declaration(declared)
       end
 
+      refuse_unknown_name(declared)
       return map_declaration(declared) if @kind.map?
 
       declared.held.try { |child, _| return child_declaration(declared, child) }
@@ -195,10 +202,23 @@ module Ctt::Transforming
       add_declaration(declared, Attributes::AttributeType::NodeType, cleared, value.auto?)
     end
 
+    private def refuse_unknown_name(declared : Declared) : Nil
+      rule, syntax = declared.rule, declared.syntax
+      return unless declared.types.empty? && syntax.place.nil? && rule.allows?(Attributes::UnknownAttributeError::CODE)
+
+      selectors = @compiling.selectors
+      return unless rule.selectors.all? { |selector| selectors.named_type_of(selector).nil? }
+
+      names = selectors.schema.attribute_names
+      return if names.any?(&.naming.same?(syntax.property))
+
+      raise Selectors::AnyNodeTypeAttributeError.new(syntax.position, syntax.property, names)
+    end
+
     private def attribute_types(rule : Syntax::Rule, syntax : Syntax::Declaration) : Set(Attributes::AttributeType)
       found = Set(Attributes::AttributeType).new
       @compiling.selectors.given_on(rule) do |node_type|
-        node_type.attribute_named(syntax.property).try { |attribute| found << attribute.attribute_type }
+        node_type.attribute_named(syntax.property, syntax.exact).try { |attribute| found << attribute.attribute_type }
 
         nil
       end

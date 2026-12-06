@@ -1,12 +1,22 @@
 module Ctt::Syntax
   struct ContentPlace
-    def keeps?(attachment : Trees::Attachment) : Bool
+    def keeps?(attachments : Array(Trees::Attachment), at : Int32) : Bool
       part = kept || return true
+      attachment = attachments[at]
       key = attachment.held_key
       ids, others = key ? part.simple_selectors.partition(Selectors::IdSelector) : {[] of Selectors::SimpleSelector, part.simple_selectors}
       return false unless ids.all? { |id| id.as(Selectors::IdSelector).key?(key.not_nil!) }
 
+      positions, others = others.partition(Selectors::PositionSelector)
+      return false unless positions.all? { |position| placed?(position.as(Selectors::PositionSelector), attachments, at) }
+
       Compound.new(others, part.position).matches?(attachment.anchor)
+    end
+
+    private def placed?(position : Selectors::PositionSelector, attachments : Array(Trees::Attachment), at : Int32) : Bool
+      return position.at?(at, attachments.size) if attachments[at].attribute
+
+      position.matches?(attachments[at].anchor, attachments.map(&.anchor))
     end
 
     def reaches?(node : Trees::Node) : Bool
@@ -14,7 +24,7 @@ module Ctt::Syntax
         attribute_key = node.node_type.attribute_key(attribute) || return false
         attachments = node.attachments(attribute_key) || return true
 
-        return attachments.any? { |attachment| keeps?(attachment) }
+        return attachments.each_index.any? { |at| keeps?(attachments, at) }
       end
 
       key = self.key || return true

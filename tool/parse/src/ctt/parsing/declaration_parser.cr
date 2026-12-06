@@ -26,12 +26,13 @@ module Ctt::Parsing
       raise ExpectedValueError.new(current.position, current.text.strip) if current.kind.order?
 
       values = parse_values
+      values.each { |value| refuse_custom(value) } if custom
       order, default, allowances = read_suffix
       allowances.first?.try { |marker| raise MarkerPlacementError.new(marker.position, marker.text) }
 
       cursor.end_statement
 
-      Syntax::Declaration.new(property.text, values, property.position, order, default: default)
+      Syntax::Declaration.new(property.text, values, property.position, order, default: default, exact: property.exact)
     end
 
     def parse_custom_values : Array(Syntax::Value)
@@ -40,6 +41,10 @@ module Ctt::Parsing
       raise Diagnostics::NotSupportedError.new(current.position, "{…}") if current.kind.json?
 
       parse_values
+    end
+
+    private def refuse_custom(value : Syntax::Value) : Nil
+      raise CustomAutoError.new(value.position) if value.kind.name? && value.auto?
     end
 
     private def parse_values : Array(Syntax::Value)
@@ -79,12 +84,12 @@ module Ctt::Parsing
     private def parse_node(property : String, at : Token) : Syntax::Declaration
       parts = parse_parts
       order, default = node_suffix
-      return Syntax::Declaration.new(property, [block(parts, default)], at.position, order) if cursor.current.kind.left_brace?
+      return Syntax::Declaration.new(property, [block(parts, default)], at.position, order, exact: at.exact) if cursor.current.kind.left_brace?
 
       bare = bare_node(parts, default)
       cursor.end_statement unless cursor.current.kind.comma?
 
-      Syntax::Declaration.new(property, [bare], at.position, order)
+      Syntax::Declaration.new(property, [bare], at.position, order, exact: at.exact)
     end
 
     def parse_next_node : {Syntax::Value, Syntax::OrderSpec?}
@@ -195,13 +200,17 @@ module Ctt::Parsing
       while cursor.peek(offset).kind.dot? && cursor.peek(offset + 1).kind.name?
         offset += 2
       end
-      return false if cursor.peek(offset).kind.colon?
+      return false if cursor.peek(offset).kind.colon? && !pseudo_extension_ahead?(offset)
 
       until cursor.peek(offset).kind.in?(BLOCK_ENDS)
         offset += 1
       end
 
       cursor.peek(offset).kind.left_brace?
+    end
+
+    private def pseudo_extension_ahead?(offset : Int32) : Bool
+      !cursor.peek(offset).spaced && cursor.attached?(TokenKind::Name, offset + 1)
     end
 
     def declaration_ahead? : Bool

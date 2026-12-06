@@ -88,9 +88,10 @@ describe "cttt --format" do
     codes = JSON.parse(actual.output)["diagnostics"].as_a.map(&.["code"].as_s)
     codes.should eq([
       "call-failed", "type-mismatch", "call-failed", "unquoted-text", "type-mismatch", "type-mismatch", "type-mismatch",
-      "call-failed", "type-mismatch", "call-failed", "call-failed",
+      "call-failed", "type-mismatch", "call-failed", "type-mismatch",
       "call-failed", "type-mismatch", "call-failed", "unquoted-text", "fill-outside-map", "type-mismatch",
-      "fill-outside-map", "call-failed", "type-mismatch", "call-failed", "call-failed",
+      "fill-outside-map", "call-failed", "type-mismatch", "call-failed", "type-mismatch",
+      "fill-outside-map",
     ])
   end
 end

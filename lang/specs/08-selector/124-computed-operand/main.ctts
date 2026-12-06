@@ -1,0 +1,114 @@
+/* CASE: A call computes an operand from the node being tested. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    label: string?;
+    rank: number?;
+    floor: number?;
+    self-labelled: mark?;
+    above-floor: mark?;
+    deep-labelled: mark?;
+    both-unset: mark?;
+  }
+
+  child {
+    nested: child?;
+    named-by-parent: mark?;
+    under-self-labelled: mark?;
+    peer: ref(child)?;
+    kin: ref(child)?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    inners: inner*;
+    self-labelled: boolean?;
+    above-floor: boolean?;
+    self-labelled-by: hit*;
+    above-floor-by: hit*;
+    kids-by: hit*;
+  }
+
+  inner {
+    named-by-parent: boolean?;
+    named-by: hit*;
+    under-self-labelled: boolean?;
+    under-self-labelled-by: hit*;
+    labelled-by-outer: boolean?;
+    tested-twice: boolean?;
+  }
+
+  hit;
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Same",
+      "label": "Same",
+      "rank": 3,
+      "floor": 2,
+      "children": [{ "id": "Other" }]
+    },
+    {
+      "id": "Kept",
+      "label": "Kid",
+      "rank": 1,
+      "floor": 2,
+      "children": [{ "id": "Kid" }, { "id": "Other" }]
+    },
+    {
+      "id": "Deep",
+      "label": "Inner",
+      "children": [{ "id": "Outer", "nested": { "id": "Inner" } }]
+    },
+    { "id": "Bare" }
+  ]
+}
+
+@source {
+  parent[label=attr(id)] { self-labelled: auto; }                       /* Same: its label is its own ID */
+  parent[rank>=attr(floor)] { above-floor: auto; }                      /* Same: 3 to 2, a range matcher too */
+  parent[rank=attr(floor)] { both-unset: auto; }                       /* Deep and Bare: none compares as none */
+  parent[label=attr(id)] > child { under-self-labelled: auto; }         /* Same/Other: the parent read */
+  parent[label=current(attr(id))] > child { named-by-parent: auto; }    /* Kept/Kid: the rule's node read */
+
+  parent:has(> child > child[id=current(attr(label))]) { deep-labelled: auto; }   /* Deep: read two steps down */
+
+  parent[label=attr(id)] {
+    > child { peer: first(select(& > #other)); }   /* Same/Other's: the parent read, as flat, & is Same */
+  }
+
+  parent[label=current(attr(id))] {
+    > child { kin: first(select(& > #other)); }    /* Kept/Kid's: current() is the child, & is Kept */
+  }
+}
+
+@map {
+  :root { built: select(parent); }     /* an outer per parent */
+  outer { inners: select(> child); }   /* an inner per child */
+
+  outer[label=attr(id)] { self-labelled-by: select(:root > parent); }
+  outer[rank>=attr(floor)] { above-floor-by: select(:root > parent); }
+  outer[label=attr(id)] > inner { under-self-labelled-by: select(:root > parent); }
+  outer[label=current(attr(id))] > inner { named-by: select(:root > parent); }
+
+  outer { kids-by: select(& > child[id=scope(attr(label))]); }   /* Kept's Kid: in select(), after & */
+}
+
+@target {
+  outer[label=attr(id)] { self-labelled: true; }
+  outer[rank>=attr(floor)] { above-floor: true; }
+  outer[label=attr(id)] > inner { under-self-labelled: true; }        /* Same's: attr() reads the outer's source */
+  outer[label=current(attr(id))] > inner { named-by-parent: true; }    /* Kept/Kid's: the inner's source */
+
+  inner.parent([label=current(attr(id))][rank<attr(floor)]) { tested-twice: true; }   /* Kept/Kid: two in one extension */
+
+  outer { --label: attr(label); }
+  outer > inner[id=current(var(--label))] { labelled-by-outer: true; }   /* Kept/Kid's: passed down the target */
+}

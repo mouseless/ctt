@@ -252,4 +252,60 @@ describe "cttt run" do
       "  hint: cttt --max-depth 4\n",
     )
   end
+
+  it "names a given entry sheet in its hints" do
+    cwd = scratch_dir
+    File.write(cwd / "theme.ctts", <<-SHEET)
+      @source schema {
+        parents: parent*;
+        parent { id: string; note: string?; }
+      }
+
+      @source tree { "parents": [{ "id": "P" }] }
+
+      @source { parent#none { note: "x"; } }
+      SHEET
+
+    actual = cli(["./theme.ctts", "--dry"], cwd)
+
+    actual.errors.should contain("  hint: cttt ./theme.ctts inspect source theme.ctts:8:11 --misses\n")
+  end
+
+  it "names a given entry sheet in a deeper --max-depth hint" do
+    cwd = scratch_dir
+    File.write(cwd / "theme.ctts", <<-SHEET)
+      @source schema { parents: parent*; parent { id: string; } }
+
+      @target schema { boxes: box*; box { inner: box?; } }
+
+      @source tree { "parents": [{ "id": "P" }] }
+
+      @map { :root { boxes: select(parent); } }
+
+      @target { box { inner: auto; } box box box { inner: none; } }
+      SHEET
+
+    actual = cli(["./theme.ctts", "--dry", "--max-depth", "2"], cwd)
+
+    actual.errors.should contain("  hint: cttt ./theme.ctts --max-depth 4\n")
+  end
+
+  it "names a given --lib in its hints" do
+    cwd = scratch_dir
+    File.write(cwd / "theme.ctts", <<-SHEET)
+      @source schema {
+        parents: parent*;
+        parent { id: string; note: string?; }
+      }
+
+      @source tree { "parents": [{ "id": "P" }] }
+
+      @source { parent#none { note: "x"; } }
+      SHEET
+    Dir.mkdir_p(cwd / "shared")
+
+    actual = cli(["./theme.ctts", "--dry", "--lib", "shared"], cwd)
+
+    actual.errors.should contain("  hint: cttt ./theme.ctts inspect source theme.ctts:8:11 --misses --lib shared\n")
+  end
 end

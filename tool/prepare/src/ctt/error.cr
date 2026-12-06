@@ -41,7 +41,9 @@ module Ctt
       pending = warnings
       merged = [] of Diagnostics::Diagnostic
       errors.each do |error|
-        before, pending = pending.partition { |warning| warning.file == error.file && place(warning) < place(error) }
+        before, pending = pending.partition do |warning|
+          warning.file == error.file && {place(warning), warning.rank} < {place(error), error.rank}
+        end
         merged.concat(before) << error
       end
 

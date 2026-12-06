@@ -1,5 +1,7 @@
 /* CASE: Families name sets of node types, extended by later sheets. */
 
+@require "../layers";
+
 /* --- base sheet --- */
 
 @source schema {

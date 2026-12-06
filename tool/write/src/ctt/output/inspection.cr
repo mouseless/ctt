@@ -112,7 +112,7 @@ module Ctt::Output
     end
 
     private def on_selector(index : Transforming::NodeIndex) : {String?, Array(Trees::Node), Array(Trees::Attachment)}
-      selector = asked_selector
+      selector = computed(asked_selector)
       found = Selectors::Search.new(index).hits(selector)
 
       {selector.compounds.last.pseudo_node.try(&.name), found, entries(selector, index)}
@@ -215,6 +215,16 @@ module Ctt::Output
       judged : Transforming::History? = nil,
     ) : Explainer
       Explainer.new(@result.source, @result.history, judged || @result.history, @result.custom_attributes)
+    end
+
+    private def computed(selector : Syntax::Selector) : Syntax::Selector
+      return selector unless selector.computed?
+
+      source = @result.source
+      root = source.root_node || return selector
+      config = @result.replay.try(&.program.config) || {} of String => JSON::Any
+
+      selector.bound(Functions::Context.new(root, root, Functions::Earlier.new, root, source.index, config: config))
     end
 
     private def asked_selector : Syntax::Selector

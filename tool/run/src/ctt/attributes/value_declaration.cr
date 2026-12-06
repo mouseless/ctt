@@ -7,15 +7,18 @@ module Ctt::Attributes
     end
 
     private def give(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Nil
-      if listing_attached?(node, attribute, state)
-        state.requests.unfill(node, attribute.key, 1..(node.attachments(attribute.key).try(&.size) || 0))
-
-        return state.errors << attached_list(attribute)
-      end
+      return state.errors << attached_list(attribute) if listing_attached?(node, attribute, state)
 
       attached(node, attribute, state).try { |attachments| return fill(node, attribute, attachments, state) }
+      asked(node, attribute, state).try { |attachments| return fill_asked(node, attribute, attachments, state) }
+      return unchanged(node, state.history) if mapped_empty?(node, attribute, state)
+
+      part = syntax.place.try(&.kept)
+      return positioned(node, attribute, part, state) if part && attribute.holds_values? && attribute.collection.list?
+
       reordering = function.as?(Functions::ReorderingFunction)
       return reorder(node, attribute, reordering, state) if reordering
+      return remove_entries(node, attribute, state) if function.is_a?(Functions::Remove) && attribute.collection.hash?
 
       history, errors = state.history, state.errors
       attribute_key = attribute.key
@@ -59,7 +62,11 @@ module Ctt::Attributes
     ) : Nil
       history = state.history
       held = node.json[attribute.key]?
-      return unchanged(node, history) if held.nil? || held.raw.nil?
+      if held.nil? || held.raw.nil?
+        lacking(reordering, attribute, state.context(self, node)) if reordering.is_a?(Functions::Move)
+
+        return unchanged(node, history)
+      end
 
       given = reordering.values_or_entries(held, compiled, state.context(self, node))
       return state.errors << given if given.is_a?(Error)
@@ -69,6 +76,54 @@ module Ctt::Attributes
       state.earlier.keep(node, attribute.key) { held }
       node.edit_attribute(name, given)
       history.record(node, self, Transforming::Action::Edit, given)
+    end
+
+    private def remove_entries(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Nil
+      history = state.history
+      held = node.json[attribute.key]?.try(&.as_h?) || return unchanged(node, history)
+      kept = held.reject { |key, _| Functions::Remove.keys?(compiled, key) }
+      return unchanged(node, history) if kept.size == held.size
+
+      history.start_attribute(node, name)
+      state.earlier.keep(node, attribute.key) { JSON::Any.new(held) }
+      node.edit_attribute(name, JSON::Any.new(kept))
+      history.record(node, self, Transforming::Action::Remove, JSON::Any.new(kept))
+    end
+
+    private def positioned(
+      node : Trees::Node,
+      attribute : Attribute,
+      part : Syntax::PseudoNode,
+      state : Transforming::RunState,
+    ) : Nil
+      history = state.history
+      held = node.json[attribute.key]?.try(&.as_a?) || return unchanged(node, history)
+      kept = Selectors::PositionSelector.kept(part.simple_selectors, held.size)
+      return unchanged(node, history) if kept.empty?
+
+      return unchanged(node, history) if compiled.auto?
+
+      value = compiled.kind.null? ? JSON::Any.new(nil) : compiled.given_by(self, node, attribute, state) || return
+      values = value.as_a? || [value]
+      return state.errors << TooManyValuesError.new(syntax.value.position, name, values.size, node) if values.size > 1
+
+      given = held.dup
+      if (first = values.first?) && !first.raw.nil?
+        kept.each { |at| given[at] = first }
+      else
+        given = held.each_with_index.reject { |_, at| kept.includes?(at) }.map(&.[0]).to_a
+      end
+      return unchanged(node, history, value) if given == held
+
+      history.start_attribute(node, name)
+      state.earlier.keep(node, attribute.key) { JSON::Any.new(held) }
+      node.edit_attribute(name, JSON::Any.new(given))
+      history.record(node, self, Transforming::Action::Edit, value)
+    end
+
+    private def lacking(move : Functions::Move, attribute : Attribute, context : Functions::Context) : Nil
+      empty = attribute.collection.hash? ? {} of String => JSON::Any : [] of JSON::Any
+      move.values_or_entries(JSON::Any.new(empty), compiled, context)
     end
 
     private def attached_list(attribute : Attribute) : AttachedListError
@@ -107,29 +162,79 @@ module Ctt::Attributes
       place = syntax.place
       fills = node.fills(attribute.key)
       attachments.each_with_index do |attachment, index|
-        next unless place.nil? || place.keeps?(attachment)
+        next unless place.nil? || place.keeps?(attachments, index)
+        next if default? && node.rule_filled?(attribute.key, attachment)
 
         key = attachment.held_key || attachment.anchor.id.text
+        state.requests.filled(node, attribute.key, index + 1)
         next fills.delete(attachment) if compiled.kind.null?
         if compiled.kind.empty?
           empty = attribute.data_type.try(&.empty) || return state.errors << no_empty(attribute)
+          node.rule_filled(attribute.key, attachment)
           next fills[attachment] = {key, empty}
         end
 
         reading = context.copy_with(node: attachment.anchor, entry: attachment.entry, held: attachment.value, place: nil)
         pair = attached_value(key, attribute, reading, state)
+        node.rule_filled(attribute.key, attachment) if pair
         next fills[attachment] = pair if pair
 
-        return state.requests.unfill(node, attribute.key, (index + 1)..(index + 1))
+        fills.delete(attachment)
       end
-      state.requests.fill_again(node, attribute.key)
-      filled = [] of {String, JSON::Any}
-      attachments.each_with_index(1) do |attachment, place|
-        pair = fills[attachment]?
-        next filled << pair if pair
+      write_fills(node, attribute, attachments, fills, state)
+    end
 
-        state.requests.unfill(node, attribute.key, place..place)
+    private def mapped_empty?(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Bool
+      return false unless state.read_root && attribute.holds_values? && syntax.place
+
+      node.attachments(attribute.key).try(&.empty?) || false
+    end
+
+    private def asked(
+      node : Trees::Node,
+      attribute : Attribute,
+      state : Transforming::RunState,
+    ) : Array(Trees::Attachment)?
+      return nil unless state.read_root && attribute.holds_values? && compiled.auto? && function.nil?
+
+      attachments = node.attachments(attribute.key) || return nil
+      attachments unless attachments.empty?
+    end
+
+    private def fill_asked(
+      node : Trees::Node,
+      attribute : Attribute,
+      attachments : Array(Trees::Attachment),
+      state : Transforming::RunState,
+    ) : Nil
+      types = attribute.data_type_names
+      place = syntax.place
+      fills = node.fills(attribute.key)
+      default = attribute.default.try { |given| JSON.parse(given.to_json) }
+      attachments.each_with_index do |attachment, index|
+        next unless place.nil? || place.keeps?(attachments, index)
+        next if fills.has_key?(attachment)
+
+        value = attachment.value
+        key = attachment.key || value.try(&.as_s?) || attachment.anchor.id.text
+        next fills[attachment] = {key, value} if value && DataType.takes?(types, value)
+
+        fallback = default.try { |given| given.as_a?.try(&.first?) || given.as_h?.try(&.[key]?) }
+        next fills[attachment] = {key, fallback} if fallback
+
+        state.requests.leave_unfilled(node, attribute.key, index + 1, syntax.value.position)
       end
+      write_fills(node, attribute, attachments, fills, state)
+    end
+
+    private def write_fills(
+      node : Trees::Node,
+      attribute : Attribute,
+      attachments : Array(Trees::Attachment),
+      fills : Hash(Trees::Attachment, {String, JSON::Any}),
+      state : Transforming::RunState,
+    ) : Nil
+      filled = attachments.compact_map { |attachment| fills[attachment]? }
       values = filled.map(&.[1])
       given = attribute.collection.hash? ? JSON::Any.new(filled.to_h) : JSON::Any.new(values)
       state.history.start_attribute(node, name)
@@ -168,7 +273,7 @@ module Ctt::Attributes
         return nil
       end
 
-      pair = result.entry || {key, given || return nil}
+      pair = result.entry.try { |found| found unless found[1].raw.nil? } || {key, given || return nil}
       if mismatch = attribute.mismatch(pair[1], value.position, syntax)
         state.errors << mismatch
 
@@ -234,7 +339,7 @@ module Ctt::Attributes
         end
 
         key, held = result.entry || next
-        if mismatch = attribute.mismatch(held, entry.args.last.position, syntax)
+        if !held.raw.nil? && (mismatch = attribute.mismatch(held, entry.args.last.position, syntax))
           errors << mismatch
 
           return nil
@@ -248,13 +353,13 @@ module Ctt::Attributes
 
     private def adding(node : Trees::Node, attribute_key : String, value : JSON::Any) : JSON::Any
       held = node.json[attribute_key]?.try(&.as_h?) || {} of String => JSON::Any
-      return JSON::Any.new(value.as_h.merge(held)) if default?
+      merged = default? ? value.as_h.merge(held) : held.merge(value.as_h)
 
-      JSON::Any.new(held.merge(value.as_h))
+      JSON::Any.new(merged.reject { |_, given| given.raw.nil? })
     end
 
     def given?(node : Trees::Node, attribute : Attribute) : Bool
-      !attribute.collection.hash? && super
+      !attribute.collection.hash? && node.attachments(attribute.key).try(&.empty?) != false && super
     end
 
     private def unchanged(
@@ -279,6 +384,7 @@ module Ctt::Attributes
       attribute_key = attribute.key
       removed = JSON::Any.new(nil)
       state.requests.withdraw(node, attribute_key)
+      state.requests.fill_again(node, attribute_key)
       return unchanged(node, state.history, removed) unless node.json.has_key?(attribute_key)
 
       state.history.start_attribute(node, name)

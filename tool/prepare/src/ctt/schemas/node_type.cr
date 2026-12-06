@@ -61,6 +61,10 @@ module Ctt::Schemas
       attribute_key(name).try { |found| attributes[found] }
     end
 
+    def attribute_named(name : String, exact : Bool) : Attributes::Attribute?
+      exact ? attributes[name]? : attribute_named(name)
+    end
+
     def attribute_names : Array(String)
       attributes.keys.map { |attribute_key| attribute_key.naming.kebab }
     end

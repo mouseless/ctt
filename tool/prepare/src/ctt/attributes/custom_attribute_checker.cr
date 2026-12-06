@@ -4,6 +4,7 @@ module Ctt::Attributes
   struct CustomAttributeChecker < Declarations::Checker
     def check : Nil
       values.each do |value|
+        value.check_quoted
         next unless value.reading
 
         rule.selectors.each do |selector|

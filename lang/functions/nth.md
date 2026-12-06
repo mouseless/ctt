@@ -26,6 +26,10 @@ The list's nth item, none past its end.
 
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of
   arguments its syntax doesn't take.
+- [syntax-error](../errors.md#syntax-error): a written position that isn't a
+  whole number from 1, as `0`, `1.5` or `"a"`.
+- [call-failed](../errors.md#call-failed), as the rule runs: a computed
+  position that isn't a whole number from 1. A position of none gives none.
 
 ## Description
 

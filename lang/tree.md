@@ -111,7 +111,7 @@ an ID or gives it a default:
 
 ```text
 Order/tags/1 ─▶ FNV-1a, 64-bit ─▶ MurmurHash3's fmix64 ─▶ x013e01218075ad61
-│     │    └ its number in the list, if in one
+│     │    └ its number in the list or hash, if in one
 │     └ the attribute holding it, its key as the tree writes it
 └ the parent's ref ID, empty right under :root: /nodes/1
 ```
@@ -262,7 +262,8 @@ source.
 
 A single target node, not a list, gets its parent's source unless a map rule
 maps it to another. It isn't built under a loaded node, which has no source. A
-list stays missing until a map rule fills it, so the export leaves it out.
+list stays missing until a map rule fills it, so the export leaves it out. One
+with a schema default starts with it, as `inners: []`.
 
 Target rules select on these sources. Their subtype selectors, `#x` included,
 and `attr()` read the source, never the target node. A type selector names the
@@ -323,6 +324,9 @@ List items merge by ID, and the later one wins per attribute. An item with no
 ID given is added as new. A single child node merges key by key. So does a
 [hash](collection.md#hash), where the later wins per key. A hash of child nodes
 merges each node as a list item.
+
+Only separate trees merge. Within one tree, two items of a list with one ID are
+a [`duplicate-id`](errors.md#duplicate-id).
 
 ---
 

@@ -1,0 +1,58 @@
+/* CASE: `~` reaches the later items of the same list. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    others: child*;
+    later: ref(child)*;
+  }
+
+  child {
+    id: string;
+    kept: boolean?;
+    after-kept: mark?;
+    after-one: mark?;
+    next: ref(child)*;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    inners: inner*;
+    later: string?;
+  }
+
+  inner;
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "children": [{ "id": "One" }, { "id": "Two", "kept": true }, { "id": "Three" }, { "id": "Four" }],
+      "others": [{ "id": "Five" }]
+    }
+  ]
+}
+
+@source {
+  child[kept] ~ child { after-kept: auto; }        /* Three and Four: not Two itself, nor Five in others */
+  child#one ~ * { after-one: auto; }               /* Two, Three and Four: * stays in the list */
+  parent { later: select(> child[kept] ~ child); }   /* in select(): Three and Four */
+  child#two { next: select(:scope ~ child); }        /* from :scope, the rule's node: Three and Four */
+  child#three { next: select(& ~ *); }               /* & is :scope here: Four */
+}
+
+@map {
+  :root { built: select(parent); }                    /* an outer per parent */
+  outer { inners: select(> child[kept] ~ child); }   /* Three's and Four's: inside select() */
+}
+
+@target {
+  outer { later: attr(id of first(select(> child[kept] ~ child))); }   /* Three: inside select() */
+}

@@ -1,0 +1,9 @@
+expected:
+- code: duplicate-id
+  file: main.ctts
+  line: 28
+  message: "'rows' already has an item 'hi'"
+- code: duplicate-id
+  file: main.ctts
+  line: 33
+  message: "'lines' already has an item 'yo'"

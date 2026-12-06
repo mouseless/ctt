@@ -10,6 +10,7 @@ expected:
       values: ["1", "2"]
       copy: Base
       paired: v
+      names: [a, b]
   target:
     outers:
     - label: Base
@@ -20,3 +21,4 @@ expected:
       values: ["1", "2"]
       copy: Base
       paired: v
+      names: [a, b]

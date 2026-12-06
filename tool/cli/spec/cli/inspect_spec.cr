@@ -63,6 +63,13 @@ describe "cttt inspect" do
     )
   end
 
+  it "names a given entry in its --id hint" do
+    actual = cli(["98-output/009-id-hint", "inspect", "source", "Customer/Name"], CLI_FIXTURES)
+
+    actual.code.should eq(1)
+    actual.errors.should end_with("  hint: cttt 98-output/009-id-hint inspect source 'Customer/Name' --id\n")
+  end
+
   it "hints at --id on a target too, the ref ID being its source's" do
     cwd = CLI_FIXTURES / "09-declaration" / "004-node-content"
 
@@ -110,6 +117,15 @@ describe "cttt inspect" do
 
     actual.code.should eq(2)
     actual.errors.should start_with("inspect needs a selector, as in cttt inspect source 'class#order'\n")
+  end
+
+  it "inspects a rule by its location given as an absolute path" do
+    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
+
+    actual = cli(["inspect", "source", (cwd / "main.ctts").expand.to_s + ":17:3"], cwd)
+
+    actual.code.should eq(0)
+    actual.output.should contain("main.ctts:17:3")
   end
 
   it "inspects target rules by a selector, a ref ID with --id, or a rule's location" do

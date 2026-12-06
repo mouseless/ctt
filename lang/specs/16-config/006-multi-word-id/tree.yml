@@ -1,0 +1,13 @@
+match: exact
+expected:
+  source:
+    parents:
+    - displayName: Order
+      flag: true
+    - displayName: Invoice
+  target:
+    outers:
+    - displayName: Loaded
+      name: Second
+    - {}
+    - flag: true

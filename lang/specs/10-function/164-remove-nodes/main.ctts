@@ -9,6 +9,8 @@
     tags: tag*;
     children: child*;
     pointers: ref(child)*;
+    notes: note*;
+    labels: string#;
   }
 
   tag {
@@ -16,6 +18,10 @@
   }
 
   child {
+    id: string;
+  }
+
+  note {
     id: string;
   }
 }
@@ -28,6 +34,8 @@
     tags: tag*;
     inners: inner*;
     extras: tag*;
+    picks: inner*;
+    codes: string#;
   }
 
   tag {
@@ -69,6 +77,12 @@
   parent#bare { tags: remove(select(> tag)); }               /* lacking the list, it keeps lacking it */
   parent#mixed { tags: remove(select(> *)); }                /* the tag out; C, not a tag, stays */
   :root { loose: remove(select(> tag[text="x"])); }          /* out of a root list */
+  parent#bare { notes: "n1" {}, "n2" {}; }
+  parent#bare !+10 { notes: remove(#n1); }                   /* by #, the list's own item: n2 stays */
+  parent#bare { labels: "a" "A", "b" "B"; }
+  parent#bare !+10 { labels: remove(#a); }                   /* a hash's entry by its key: b stays */
+  parent#kept { pointers: select(> child); }
+  parent#kept !+10 { pointers: remove(#k); }                 /* by #, the ref to K out; K stays a child */
 }
 
 @map {
@@ -82,6 +96,11 @@
   outer#bare { extras: remove(select(> tag)); }            /* lacking the list, it keeps lacking it */
   outer#kept { tags: remove(select(> *)); }                /* the tag out; K, not a tag, stays an inner */
   :root { loose: remove(select(> tag[text="x"])); }        /* out of a root list */
+
+  outer { picks: select(> child); }
+  outer#mixed { picks: remove(#c); }                       /* by #, C's attachment out */
+  outer { codes: select(::labels > *); }
+  outer#bare { codes: remove(#b); }                        /* an entry's attachment by its key */
 }
 
 @target {

@@ -1,0 +1,9 @@
+expected:
+- code: syntax-error
+  line: 8
+  message: "a rule can't allow 'dangling-ref'"
+  hint: "cttt help --search 'codes a rule allows'"
+- code: syntax-error
+  line: 9
+  message: "a rule can't allow 'missing-index-entry'"
+  hint: "cttt help --search 'codes a rule allows'"

@@ -1,0 +1,7 @@
+expected:
+- code: unknown-name
+  line: 12
+  message: "unknown pseudo-extension ':frist-child'; did you mean ':first-child'?"
+- code: unknown-name
+  line: 13
+  message: "unknown pseudo-extension ':roots'; did you mean ':root'?"

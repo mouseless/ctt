@@ -1,0 +1,20 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Order
+      name: Cancel
+      children:
+      - id: Cancel
+      byNode: true
+      byValue: true
+      byVar: true
+    - id: Invoice
+      name: Pay
+      children:
+      - id: Cancel
+  target:
+    outers:
+    - from: Order
+      named: true
+    - from: Invoice

@@ -1,0 +1,16 @@
+/* CASE: `without()` gives the rest of a list. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string*;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: without(split("A.B", "."), "A"); }   /* "B" */
+}

@@ -1,0 +1,12 @@
+- command: cttt inspect source 'box::note'
+  expected:
+  - nodes:
+    - names:
+      - name: note
+        history:
+        - action: edit
+          result: applied
+          value: "n"
+          rule:
+            selectors: ["parent::box > *"]
+            reason: "the box's own reason"

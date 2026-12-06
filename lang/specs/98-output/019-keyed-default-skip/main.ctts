@@ -1,0 +1,21 @@
+/* CASE: A keyed `!default` that finds its key changes nothing, and the entries kept stand. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    texts: string#;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Given", "texts": { "a": "Tree" } }
+  ]
+}
+
+@source {
+  parent { texts: "b" "Other"; }               /* another key: both stand */
+  parent { texts: "a" "Untitled" !default; }   /* a held: struck alone */
+}

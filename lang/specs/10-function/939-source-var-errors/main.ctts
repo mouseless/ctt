@@ -1,0 +1,13 @@
+/* CASE: A source rule reads its own custom attributes with `var()`, never `source-var()`. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent { label: string?; }
+}
+
+@source {
+  parent { --name: attr(id); }
+  parent { label: source-var(--name); }                                  /* in a block */
+  parent { label: attr(id of first(select(> child#(source-var(--name))))); }   /* nor in its select() */
+}

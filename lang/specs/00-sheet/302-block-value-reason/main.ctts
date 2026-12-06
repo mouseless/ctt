@@ -1,0 +1,26 @@
+/* CASE: A child node's block takes the comment above its own line as its reason. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    box: box?;
+  }
+
+  box { note: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P" }
+  ]
+}
+
+@source {
+  // the parent's rule
+  parent {
+    // the box's own reason
+    box: { note: "n"; }
+  }
+}

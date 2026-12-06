@@ -10,6 +10,13 @@ module Ctt::Trees
       @index ||= Transforming::NodeIndex.new(nodes, root_node)
     end
 
+    def fill_defaults(node : Node) : Bool
+      before = node.json.size
+      Tree.fill(node.json, node.node_type)
+
+      node.json.size != before
+    end
+
     def build(
       node_type : Schemas::NodeType, owner : Node, attribute : String,
       block : Position? = nil,

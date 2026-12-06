@@ -43,7 +43,7 @@ module Ctt::Transforming
       end
       @requests.each_unfilled do |node, attribute_key, place, at|
         name = attribute_key.naming.kebab
-        errors << Attributes::RequiredMissingError.new(at, node, name, by_rule: true, place: place)
+        errors << Attributes::RequiredMissingError.new(at, node, name, by_rule: true, place: place, mapped: false)
       end
       @requests.each do |node, attribute_key, at|
         next if node.removed?

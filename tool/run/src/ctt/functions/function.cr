@@ -29,6 +29,7 @@ module Ctt::Functions
         root,
         index,
         config: config,
+        holder: holder,
         rank: rank,
         item: item,
         applying: applying || Applying.new(self),
@@ -100,13 +101,22 @@ module Ctt::Functions
     Result.new(error: Attributes::TypeMismatchError.new(argument.position, "#{call.text}()", [Schemas::Schema::TYPE_STRING], shown))
   end
 
+  def self.items(given : JSON::Any) : Array(JSON::Any)
+    given.as_a? || given.as_h?.try(&.values) || [given]
+  end
+
   def self.bare_value(result : Result) : JSON::Any?
     given = result.value
     given if result.nodes.empty? && !blank?(given)
   end
 
+  def self.listed_value(result : Result) : JSON::Any?
+    given = result.value
+    given if result.nodes.empty? && given && !given.raw.nil?
+  end
+
   def self.key(written : Declarations::Value, context : Context) : String | Error
-    key?(written, context) || NoKeyError.new(written.position, written.to_s, context.node, written.args.first.text)
+    key?(written, context) || NoKeyError.new(written.position, written.to_s, context.node, written.args.first?.try(&.text))
   end
 
   def self.key?(written : Declarations::Value, context : Context) : String | Error | Nil

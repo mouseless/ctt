@@ -32,6 +32,7 @@ module Ctt::Parsing
       cursor.expect_assignment
       values = @parsers.declaration.parse_custom_values
       values.each { |value| refuse_value(value) }
+      values.find(&.kind.entry?.!=(values.first.kind.entry?)).try { |mixed| raise MixedConfigValuesError.new(mixed.position) }
       default = read_default
       cursor.end_statement
 

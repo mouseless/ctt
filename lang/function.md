@@ -30,29 +30,35 @@ title(attr(id of first(select(property#name))))
 └ a function of the result
 ```
 
-`append()`, `attr()`, `move()`, `remove()`, `select()` and `var()` take more
-than values. Each function's page shows its arguments. Commas separate them, as
-in CSS, so `attr(name "x")` is a [syntax error](errors.md#syntax-error).
+`append()`, `attr()`, `move()`, `remove()`, `select()`, `source-var()` and
+`var()` take more than values. Each function's page shows its arguments. Commas
+separate them, as in CSS, so `attr(name "x")` is a
+[syntax error](errors.md#syntax-error).
+
+A call that gives none gives what [`none`](declaration.md#auto-none-and-empty)
+does: the attribute loses a value it had. So `title: attr(label);` drops a
+tree's title where `label` is missing.
 
 Each function has a page of its own with its syntax, parameters, return value,
 errors and examples.
 
 ## Tree functions
 
-| Function                            | Gives                              |
-| ----------------------------------- | ---------------------------------- |
-| [`append()`](functions/append.md)   | values added at the end of a list  |
-| [`attr()`](functions/attr.md)       | a node's attribute                 |
-| [`content()`](functions/content.md) | what a rule reads from             |
-| [`current()`](functions/current.md) | the rule's node                    |
-| [`key()`](functions/key.md)         | a hash entry's key, or a node's ID |
-| [`move()`](functions/move.md)       | an item moved to a position        |
-| [`remove()`](functions/remove.md)   | items taken out of a list          |
-| [`scope()`](functions/scope.md)     | the node at `:scope`               |
-| [`select()`](functions/select.md)   | source nodes, by selector          |
-| [`sort()`](functions/sort.md)       | a list or hash sorted in place     |
-| [`value()`](functions/value.md)     | a hash entry's value, or a node    |
-| [`var()`](functions/var.md)         | a custom attribute's value         |
+| Function                                  | Gives                              |
+| ----------------------------------------- | ---------------------------------- |
+| [`append()`](functions/append.md)         | values added at the end of a list  |
+| [`attr()`](functions/attr.md)             | a node's attribute                 |
+| [`content()`](functions/content.md)       | what a rule reads from             |
+| [`current()`](functions/current.md)       | the rule's node                    |
+| [`key()`](functions/key.md)               | a hash entry's key, or a node's ID |
+| [`move()`](functions/move.md)             | an item moved to a position        |
+| [`remove()`](functions/remove.md)         | items taken out of a list          |
+| [`scope()`](functions/scope.md)           | the node at `:scope`               |
+| [`select()`](functions/select.md)         | source nodes, by selector          |
+| [`sort()`](functions/sort.md)             | a list or hash sorted in place     |
+| [`source-var()`](functions/source-var.md) | a source's custom attribute        |
+| [`value()`](functions/value.md)           | a hash entry's value, or a node    |
+| [`var()`](functions/var.md)               | a custom attribute's value         |
 
 ## Text functions
 
@@ -65,10 +71,22 @@ kebab(words("GetUsers"))             /* "get", "users" */
 words(select(method::id))            /* GetUsers, SetName: "Get", "Users", "Set", "Name" */
 ```
 
-A text function given none gives none, so the attribute it fills stays unset:
+A text function given none gives none, so the attribute it fills loses its
+value:
 
 ```css
 camel(attr(default-value))   /* none on a node with no default-value */
+```
+
+A text all in capitals is constant case, so its words read lowercase. In any
+other text, a capital run is a word, an acronym, kept as written wherever the
+case keeps a capital:
+
+```css
+title("API")                  /* "Api": constant case */
+title("MyAPI")                /* "My API" */
+sentence("getHTTPResponse")   /* "Get HTTP response" */
+camel("UIData")               /* "uiData": the first word is lowercase */
 ```
 
 | Function                                        | Gives                                |

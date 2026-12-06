@@ -3,22 +3,10 @@ expected:
   file: main.ctts
   line: 28
   message: "outer 'Parent' is missing 'need', but the schema requires it"
-- code: required-missing
-  file: main.ctts
-  line: 53
-  message: "outer 'Parent' is missing a value at 'nested' 1, but this map rule requires it"
-- code: required-missing
-  file: main.ctts
-  line: 54
-  message: "outer 'Parent' is missing a value at 'tags' 1, but this map rule requires it"
 - code: duplicate-id
   file: main.ctts
   line: 59
   message: "'rows' can't hold 'k', which 'one' holds"
-- code: required-missing
-  file: main.ctts
-  line: 63
-  message: "outer 'Parent' is missing a value at 'cut' 1, but this map rule requires it"
 - code: fill-outside-map
   file: main.ctts
   line: 72
@@ -67,3 +55,7 @@ expected:
   file: main.ctts
   line: 85
   message: "'sorted' holds what map rules attached; a target rule fills each, not the list"
+- code: required-missing
+  file: main.ctts
+  line: 97
+  message: "outer 'Parent' is missing a value at 'asked' 1, but this rule requires it"

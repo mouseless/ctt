@@ -95,7 +95,7 @@ Done, with the query page configured last:
    │                          ╰ · · · · ╰─ table
    ├─ property Id .hidden                  │
    ├─ property Total · · · · · · · · · · · ├─ column "Total"
-   ╰─ property PlacedAt  · · · · · · · · · ╰─ column "Placed At"
+   ╰─ property PlacedAt  · · · · · · · · · ╰─ column "Placed at"
 ```
 
 The same build, step by step:

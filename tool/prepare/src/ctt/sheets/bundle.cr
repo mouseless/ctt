@@ -42,7 +42,7 @@ module Ctt::Sheets
     protected def read(path : Path) : Nil
       @read << path
       @sheet_count += 1
-      text = File.read(path)
+      text = File.read(path).lchop('\uFEFF')
       started = Time.instant
       shown = path.shown_from(@base)
       @sheets_read << shown

@@ -73,8 +73,8 @@ module Ctt::Imports
         raise Diagnostics::TreeError.new(first.to_s, error.message.to_s)
       end
       relink(tree, frames) if frames.any?(&.refs?)
-      Errors.fail(wrong_references(tree, read.first[0]))
       @warnings.concat(dangling_references(tree, read.first[0]))
+      Errors.fail(wrong_references(tree, read.first[0]))
 
       tree
     end
@@ -98,8 +98,13 @@ module Ctt::Imports
     private def dangling_references(tree : Trees::Tree, text : JsonText) : Array(Diagnostics::Diagnostic)
       at = text.origin || text.shown
       tree.dangling_references.map do |dangling|
-        CrossLinks::DanglingRefWarning.at(at, dangling.attribute.key.naming.kebab, dangling.ref_id)
+        warning = CrossLinks::DanglingRefWarning.at(at, dangling.attribute.key.naming.kebab, dangling.ref_id)
+        warning.copy_with(rank: listed_rank(tree, dangling.node, dangling.attribute))
       end
+    end
+
+    private def listed_rank(tree : Trees::Tree, node : Trees::Node, attribute : Attributes::Attribute) : Int32
+      (tree.nodes.index(node) || 0) * 1000 + (node.node_type.attributes.keys.index(attribute.key) || 0) + 1
     end
 
     private def files_first(errors : Array(Error)) : Array(Error)
@@ -113,7 +118,7 @@ module Ctt::Imports
       tree.wrong_references.map do |wrong|
         name = wrong.attribute.key.naming.kebab
         pointed = wrong.attribute.node_type.not_nil!.naming.kebab
-        CrossLinks::WrongNodeTypeError.new(at, name, pointed, wrong.target).as(Error)
+        CrossLinks::WrongNodeTypeError.new(at, name, pointed, wrong.target).ranked(listed_rank(tree, wrong.node, wrong.attribute)).as(Error)
       end
     end
 
@@ -276,7 +281,7 @@ module Ctt::Imports
       path : Path,
       captures : Array(String) = [] of String,
     ) : JsonText
-      JsonText.new(path.shown_from(@base), File.read(path), captures: captures)
+      JsonText.new(path.shown_from(@base), File.read(path).lchop('\uFEFF'), captures: captures)
     end
   end
 end

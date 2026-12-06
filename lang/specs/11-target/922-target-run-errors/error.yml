@@ -1,16 +1,4 @@
 expected:
-- code: required-missing
-  file: main.ctts
-  line: 49
-  message: "outer 'Parent' is missing a value at 'sizes' 1, but this map rule requires it"
-- code: required-missing
-  file: main.ctts
-  line: 50
-  message: "outer 'Parent' is missing a value at 'names' 1, but this map rule requires it"
-- code: required-missing
-  file: main.ctts
-  line: 51
-  message: "outer 'Parent' is missing a value at 'ids' 1, but this map rule requires it"
 - code: type-mismatch
   file: main.ctts
   line: 56

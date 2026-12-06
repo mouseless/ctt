@@ -28,6 +28,8 @@ module Ctt::Schemas
 
     def self.from_json(json : JSON::Any, file : String, id : String, tree : Trees::TreeName) : Schema
       errors = [] of Error
+      return empty(id).tap(&.errors.<<(SchemaRootError.new(file))) unless json.as_h?
+
       external(json).try { |ref| errors << UnbuiltRefError.new(file, ref) }
       defs = defs(json)
       names = defs.keys.select { |name| node_type?(name) }.to_set
@@ -55,6 +57,8 @@ module Ctt::Schemas
     ) : Hash(String, JSON::Any)
       found = {} of String => JSON::Any
       json[KEY_DEFS]?.try(&.as_h?).try &.each do |name, nested|
+        next unless nested.as_h?
+
         full = outer ? "#{outer}#{NAME_NESTED}#{name}" : name
         found[full] = nested
         found.merge!(defs(nested, full))

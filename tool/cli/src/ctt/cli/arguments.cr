@@ -32,7 +32,7 @@ module Ctt
         raise InspectSelectorError.new(rule_kind) if rest.empty?
         raise InspectArgumentsError.new(rest.size + 1) if rest.size > 1
 
-        @question = Diagnostics::Question.new(rule_kind, rest[0], options.id?, options.misses?, options.misses_selector)
+        @question = Diagnostics::Question.new(rule_kind, rest[0], options.id?, options.misses?, options.misses_selector, @entry, options.libs)
       end
 
       private def help_arguments(rest : Array(String), agent : Bool) : Nil

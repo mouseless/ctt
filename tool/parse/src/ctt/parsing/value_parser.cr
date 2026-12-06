@@ -17,10 +17,11 @@ module Ctt::Parsing
 
     def initialize(@parsers : ParserRegistry)
       @own_calls = {
-        Functions::Select::NAME => ->(name : Token) { @parsers.select.parse(name) },
-        Functions::Attr::NAME   => ->(name : Token) { parse_attr(name) },
-        Functions::Move::NAME   => ->(name : Token) { parse_move(name) },
-        Functions::Var::NAME    => ->(name : Token) { parse_var(name) },
+        Functions::Select::NAME    => ->(name : Token) { @parsers.select.parse(name) },
+        Functions::Attr::NAME      => ->(name : Token) { parse_attr(name) },
+        Functions::Move::NAME      => ->(name : Token) { parse_move(name) },
+        Functions::Var::NAME       => ->(name : Token) { parse_var(name) },
+        Functions::SourceVar::NAME => ->(name : Token) { parse_var(name) },
       }
     end
 
@@ -60,6 +61,7 @@ module Ctt::Parsing
         at = -1
         cursor.current.kind.right_paren? ? [] of Syntax::Value : cursor.separated do
           at += 1
+          refuse_count if function.is_a?(Functions::Nth) && at == Functions::Nth::POSITION
           next parse_argument(function) unless function.is_a?(Functions::Insert) && at == Functions::Insert::POSITION
 
           parse_position { parse_argument(function) }
@@ -67,6 +69,14 @@ module Ctt::Parsing
       end
 
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
+    end
+
+    private def refuse_count : Nil
+      token = cursor.current
+      return unless token.kind.number? || token.kind.text?
+      return if token.kind.number? && token.text.to_i?.try(&.>= 1)
+
+      raise ExpectedError.new(token.position, COUNTED, cursor.describe(token))
     end
 
     private def parse_attr(name : Token) : Syntax::Value
@@ -100,7 +110,12 @@ module Ctt::Parsing
 
     private def parse_argument(function : Functions::Function) : Syntax::Value
       token = cursor.current
+      return parse_item if function.is_a?(Functions::Remove) && token.kind.hash?
+
       list = function.as?(Functions::ListFunction)
+      if call_ahead? && Functions::EDITING.includes?(token.text) && !(list && list.calls.includes?(token.text))
+        raise StandAloneError.new(token.position, "#{token.text}()", list ? StandAloneError::LIST : StandAloneError::CALL)
+      end
       if list && call_ahead? && !list.calls.includes?(token.text) && Functions::DESIGNED.includes?(token.text)
         raise StandAloneError.new(token.position, "#{token.text}()")
       end
@@ -115,15 +130,26 @@ module Ctt::Parsing
       value
     end
 
+    MOVED      = "a string or '#' and a name"
+    POSITIONED = "first, last, after(), before() or a number"
+    COUNTED    = "a whole number from 1"
+
     private def parse_move(name : Token) : Syntax::Value
       arguments = cursor.parenthesized(name.text) do
-        item = parse_item
+        item = parse_moved
         cursor.expect(TokenKind::Comma)
 
-        [item, parse_position { parse_item }]
+        [item, parse_position { parse_moved }]
       end
 
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
+    end
+
+    private def parse_moved : Syntax::Value
+      token = cursor.current
+      return parse_item if token.kind.hash? || token.kind.text?
+
+      raise ExpectedError.new(token.position, MOVED, cursor.describe(token))
     end
 
     private def parse_item : Syntax::Value
@@ -136,7 +162,12 @@ module Ctt::Parsing
 
     private def parse_position(& : -> Syntax::Value) : Syntax::Value
       token = cursor.current
-      return yield unless token.kind.name?
+      if token.kind.number?
+        raise ExpectedError.new(token.position, COUNTED, cursor.describe(token)) unless token.text.to_i?.try(&.>= 1)
+
+        return parse
+      end
+      raise ExpectedError.new(token.position, POSITIONED, cursor.describe(token)) unless token.kind.name?
 
       if call_ahead? && Functions::Positioning::NEIGHBOURS.includes?(token.text)
         word = cursor.advance
@@ -144,7 +175,9 @@ module Ctt::Parsing
 
         return Syntax::Value.new(Syntax::ValueKind::Call, word.text, word.position, neighbour)
       end
-      return yield unless Functions::Positioning::WORDS.includes?(token.text)
+      unless Functions::Positioning::WORDS.includes?(token.text)
+        raise ExpectedError.new(token.position, POSITIONED, cursor.describe(token))
+      end
 
       word = cursor.advance
       Syntax::Value.new(Syntax::ValueKind::Name, word.text, word.position)

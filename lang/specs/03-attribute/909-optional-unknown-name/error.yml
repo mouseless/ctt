@@ -1,0 +1,7 @@
+expected:
+- code: unknown-attribute
+  line: 7
+  message: "no node type has an attribute 'lable'"
+- code: unknown-attribute
+  line: 11
+  message: "no node type has an attribute 'lable-by'"

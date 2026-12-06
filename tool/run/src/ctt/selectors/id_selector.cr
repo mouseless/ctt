@@ -19,7 +19,7 @@ module Ctt::Selectors
     def self.shown(node : Trees::Node, exact : Bool = false) : String
       own = node.id
 
-      own.generated? ? "##{node.shown_id}" : text(exact ? own.text : own.text.naming.kebab, exact)
+      own.generated? && !exact ? "##{node.shown_id}" : text(exact ? own.text : own.text.naming.kebab, exact)
     end
 
     private def shown(node : Trees::Node) : String

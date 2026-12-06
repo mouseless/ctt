@@ -1,0 +1,57 @@
+/* CASE: An ID setting names a multi-word attribute in either form. */
+
+@config {
+  source-id: "displayName";   /* as the tree writes its key */
+  target-id: "display-name";  /* as a rule names it */
+}
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    display-name: string;
+    flag: boolean?;
+  }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    display-name: string?;
+    name: string?;
+    flag: boolean?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "displayName": "Order" },
+    { "displayName": "Invoice" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "displayName": "Loaded", "name": "First" }
+  ]
+}
+
+/* merges by displayName */
+@target tree {
+  "outers": [
+    { "displayName": "Loaded", "name": "Second" }
+  ]
+}
+
+@source {
+  parent#order { flag: true; }   /* # finds it by displayName */
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent, beside the loaded one */
+}
+
+@target {
+  outer#invoice { flag: true; }   /* # finds it by its source's */
+}

@@ -12,6 +12,9 @@
     default-integer: 3;
     default-true: true;
     default-false: false;
+    langs: "en", "en-GB";
+    codes: "en"*;
+    greets: "hi" "Hello", "bye" "Bye";
   }
 }
 
@@ -48,6 +51,8 @@
   parent#fraction {
     default-integer: 1.5;   /* 3 declared a number, not an integer */
   }
+
+  parent#defaults { langs: auto; codes: auto; greets: auto; }   /* a collection's default only by auto: en, en-GB; en; hi, bye */
 }
 
 @map {

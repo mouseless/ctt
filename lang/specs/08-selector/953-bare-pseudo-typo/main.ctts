@@ -1,0 +1,18 @@
+/* CASE: A bare name close to a pseudo-extension is a typo, unless a node type has it. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  scopeds: scoped*;
+  scoped { id: string; }
+}
+
+@source {
+  parent:frist-child { flag: true; }   /* a typo, bare */
+  parent:roots { flag: true; }         /* nor a node type */
+}
+
+@target {
+  outer:scoped { flag: true; }         /* a source type, close to :scope, is no typo */
+}

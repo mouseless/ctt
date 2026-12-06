@@ -12,6 +12,7 @@ module Ctt::Trees
     @detached : Set(String)? = nil
     @custom_ranks : Hash(String, Array({Int32, JSON::Any}))? = nil
     @fills : Hash(String, Hash(Attachment, {String, JSON::Any}))? = nil
+    @ruled : Set({String, Attachment})? = nil
 
     getter tree_name : TreeName
     property? removed = false
@@ -93,6 +94,14 @@ module Ctt::Trees
     def fills(attribute : String) : Hash(Attachment, {String, JSON::Any})
       fills = @fills ||= {} of String => Hash(Attachment, {String, JSON::Any})
       fills[attribute] ||= {} of Attachment => {String, JSON::Any}
+    end
+
+    def rule_filled(attribute : String, attachment : Attachment) : Nil
+      (@ruled ||= Set({String, Attachment}).new) << {attribute, attachment}
+    end
+
+    def rule_filled?(attribute : String, attachment : Attachment) : Bool
+      @ruled.try(&.includes?({attribute, attachment})) || false
     end
 
     def detach(attribute : String) : Nil
@@ -240,6 +249,15 @@ module Ctt::Trees
       return [owner] if owner && parent?(attribute_key)
 
       [] of Node
+    end
+
+    def order_items(attribute : String, ordered : Array(Node)) : Nil
+      list = @children || return
+      slots = list.each_index.select { |index| list[index].attribute == attribute && list[index].item }.to_a
+      return unless slots.size == ordered.size
+
+      slots.each_with_index { |slot, at| list[slot] = ordered[at] }
+      children_changed
     end
 
     def children_changed : Nil

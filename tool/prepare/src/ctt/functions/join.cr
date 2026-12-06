@@ -1,7 +1,12 @@
 module Ctt::Functions
   struct Join
     def check(call : Declarations::Value, checking : Checking) : Nil
-      call.args.each { |argument| Functions.check(argument, checking) }
+      call.args.each do |argument|
+        Functions.check(argument, checking)
+        shown = argument.given(checking).try(&.shown_misfit_values(TextFunction::TEXT)) || next
+
+        raise Attributes::TypeMismatchError.new(argument.position, "#{call.text}()", [Schemas::Schema::TYPE_STRING], shown)
+      end
     end
 
     def given(call : Declarations::Value, checking : Checking) : Given?

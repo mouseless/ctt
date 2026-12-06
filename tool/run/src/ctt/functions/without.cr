@@ -12,12 +12,12 @@ module Ctt::Functions
         return left if left.error
 
         nodes.concat(left.nodes)
-        left.value.try { |value| values.concat(value.as_a? || [value]) }
+        left.value.try { |value| values.concat(Functions.items(value)) }
       end
       return Result.new(nodes: result.nodes - nodes) unless result.nodes.empty?
 
-      list = Functions.bare_value(result) || return Result.new
-      Result.new(JSON::Any.new((list.as_a? || [list]) - values))
+      list = Functions.listed_value(result) || return Result.new
+      Result.new(JSON::Any.new(Functions.items(list) - values))
     end
   end
 end

@@ -1,0 +1,5 @@
+$ cttt inspect source 'parent'
+parent Order
++ note
+    M~B+0000 ~~~ "b" - parent -> main.ctts:15:3
+  X M~B+0000 ~~~ "a" - parent -> main.ctts:15:3 X

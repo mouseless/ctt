@@ -1,0 +1,16 @@
+match: exact
+expected:
+  target:
+    pages:
+    - header: {text: H, size: m}
+      cols:
+      - {text: C, size: m}
+      marks:
+      - {text: first}
+      lead: {size: m}
+      second: {text: T, size: m}
+      ends:
+      - {text: E, size: m}
+      endsSome:
+      - {size: m}
+      - {size: m}

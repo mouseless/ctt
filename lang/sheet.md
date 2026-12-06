@@ -36,6 +36,9 @@ AT-KEYWORD ── PRELUDE ──┬─ ; ───────┬──▶
 | `<export>`  | [Export](export.md)   |
 | `<block>`   | [Rule](rule.md)       |
 
+A run skips a byte order mark at a file's start, a sheet's or a JSON file's,
+as editors on Windows may write one.
+
 Any other at-rule (`<other>`) parses and has its block skipped. It's a build
 [error](errors.md#unknown-name), with a "did you mean" hint when a known
 at-rule's name is close. A typical entry sheet:

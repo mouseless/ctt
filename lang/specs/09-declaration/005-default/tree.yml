@@ -11,6 +11,11 @@ expected:
       box:
         id: B
         content: tree
+        core:
+          note: "n"
+      kit:
+        content: given
+      relabel: d
     - id: Emptied
       title: ""
       note: later
@@ -20,6 +25,8 @@ expected:
       codes: []
       box:
         content: block
+      kit:
+        content: auto
     - id: Missing
       title: Untitled
       note: default
@@ -29,6 +36,9 @@ expected:
       codes: [x]
       box:
         content: block
+      kit:
+        content: auto
+      ordered: A
   target:
     built:
     - title: first
@@ -37,15 +47,27 @@ expected:
         content: given
       twin:
         name: Missing
+      rows:
+      - from: Emptied
+      texts: {en: E, fr: F}
+      tag: given
     - title: later
       label: Emptied
       box:
         content: block
       twin:
         name: Emptied
+      rows:
+      - from: Missing
+      texts: {en: X, fr: F}
+      tag: default
     - title: Untitled
       label: given
       box:
         content: block
       twin:
         name: Emptied
+      rows:
+      - from: Missing
+      texts: {en: X, fr: F}
+      tag: default

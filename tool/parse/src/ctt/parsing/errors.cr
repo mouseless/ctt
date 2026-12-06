@@ -3,6 +3,8 @@ require "../diagnostics/errors"
 module Ctt::Parsing
   include ErrorMacros
 
+  ALLOWED_SEARCH = "'codes a rule allows'"
+
   sheet_error AttributeDashesError < Diagnostics::SyntaxError,
     message: "an attribute name joins its words with one '-', not '#{TokenParser::SEPARATOR}'"
   sheet_error BracketListError, message: "a list takes no brackets; separate its values with commas"
@@ -67,7 +69,7 @@ module Ctt::Parsing
   sheet_error MarkerAfterOrderError < Diagnostics::SyntaxError, marker : String, message: "'!#{marker}' goes before the order"
   sheet_error MarkerPlacementError < Diagnostics::SyntaxError, marker : String, message: "'!#{marker}' goes on at-rules and rules"
   sheet_error UnallowedCodeError < Diagnostics::SyntaxError, code : String,
-    message: "only #{Syntax::Rule::ALLOWED_CODES[..-2].join(", ")} and #{Syntax::Rule::ALLOWED_CODES.last} can be allowed, not '#{code}'"
+    message: "a rule can't allow '#{code}'", hint: Diagnostics::SearchHelp.new(ALLOWED_SEARCH)
   sheet_error OrderNamesError < Diagnostics::SyntaxError, message: "an order takes a tier and a level at most"
   sheet_error OrderOutOfBoundsError, word : String, global : Bool = false, past_end : Bool = true,
     message: OrderOutOfBoundsError.problem(word, global, past_end) do
@@ -86,6 +88,8 @@ module Ctt::Parsing
   sheet_error SpaceAfterColonError < Diagnostics::SyntaxError, message: "expected whitespace after ':'"
   sheet_error ConfigValueError < Diagnostics::SyntaxError, value : String,
     message: "@config takes literals, entries, empty, none, var() or JSON, not '#{value}'"
+  sheet_error CustomAutoError < Diagnostics::SyntaxError, message: "a custom attribute has nothing for 'auto' to fill"
+  sheet_error MixedConfigValuesError < Diagnostics::SyntaxError, message: "@config takes literals or entries, not both"
   sheet_error StandAloneError < Diagnostics::SyntaxError, value : String, within : String = LIST,
     message: "'#{value}' stands alone, not in #{within}" do
     LIST = "a list"
@@ -99,4 +103,6 @@ module Ctt::Parsing
     message: "unknown at-rule '#{name}'#{name.naming.hint(names)}"
   sheet_error UnknownFunctionError < Diagnostics::UnknownNameError, name : String, names : Enumerable(String),
     message: "unknown function '#{name}'#{name.naming.hint(names)}"
+  sheet_error UnknownPseudoExtensionError < Diagnostics::UnknownNameError, name : String, names : Enumerable(String),
+    message: "unknown pseudo-extension '#{name}'#{name.naming.hint(names)}"
 end

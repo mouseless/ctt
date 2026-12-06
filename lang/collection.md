@@ -147,7 +147,8 @@ stands. The hash keeps every other key, so a rule never replaces it whole.
 
 A text alone is no entry. A hash takes entries, and any other attribute
 [refuses](errors.md#type-mismatch) one. A key that a call gives must be text, or
-the call [fails](errors.md#call-failed). None fails it too.
+the call [fails](errors.md#call-failed). None fails it too. An entry's value
+is one value, so a list there is a type mismatch.
 
 A selector reaches an entry by its key, as in `::texts > #greeting`
 ([Selector](selector.md#pseudo-nodes)). [`keys()`](functions/keys.md) gives a
@@ -271,7 +272,8 @@ class#order { ui-data: "main"; tags: "main"; }   /* error: ui-data holds main */
 
 A rule edits an entry by selecting it. A source rule or a [map
 rule](target.md#map-rules) [removes](functions/remove.md) one. Their lists hold
-source nodes as `select()` gives them. A target rule never removes one:
+source nodes as `select()` gives them. A target rule never removes one, though
+`empty` clears its list:
 
 ```css
 class#order tag#new { text: "Newer"; }             /* edits one */
@@ -319,9 +321,9 @@ once, even when a tree names one twice.
 on any list ([`:attr()`](selectors/attr.md#extension-selector)):
 
 ```css
-class[interfaces#i-enumerable] { enumerable: auto; }   /* one of them is IEnumerable */
-class#order { interfaces: select(class.entity); }      /* Entity, Auditable */
-class#order { interfaces: select(class.base); }        /* Base joins: Entity, Auditable, Base */
+class[interfaces#i-enumerable] { enumerable: auto; }      /* one of them is IEnumerable */
+class#order { interfaces: select(:root class.entity); }   /* Entity, Auditable */
+class#order { interfaces: select(:root class.base); }     /* Base joins: Entity, Auditable, Base */
 ```
 
 A rule's write adds the nodes it names to the list, each once. It never replaces

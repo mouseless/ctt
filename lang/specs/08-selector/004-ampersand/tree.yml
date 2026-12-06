@@ -1,0 +1,33 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Plain
+      pointer: Shared
+      child:
+        id: Marked
+        same: true
+        under: true
+    - id: Boxed
+      box:
+        child:
+          middle: true
+    - id: Shared
+      narrowed: true
+      pointed: true
+      child:
+        id: Shared
+  target:
+    built:
+    - listed: true
+      inner:
+        typedBy: [{}, {}, {}]
+        stepped: true
+        inBlock: true
+    - box:
+        inner:
+          boxedBy: [{}, {}, {}]
+    - narrowed: true
+      listed: true
+      inner:
+        typedBy: [{}, {}, {}]

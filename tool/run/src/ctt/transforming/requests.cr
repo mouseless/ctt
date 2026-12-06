@@ -3,7 +3,6 @@ module Ctt::Transforming
     @asked = {} of {Trees::Node, String} => Position
     @unfilled = {} of {Trees::Node, String, Int32} => Position
     @mapped = {} of {Trees::Node, String} => Position
-    @filled_by = {} of {Trees::Node, String} => Position
     @building = {} of Position => Set(Trees::Node)
     @sourceless = {} of Position => {Set(Trees::Node), String, String}
 
@@ -35,13 +34,8 @@ module Ctt::Transforming
       @unfilled[{node, attribute_key, place}] ||= at
     end
 
-    def filled_by(node : Trees::Node, attribute_key : String, at : Position) : Nil
-      @filled_by[{node, attribute_key}] ||= at
-    end
-
-    def unfill(node : Trees::Node, attribute_key : String, places : Range(Int32, Int32)) : Nil
-      at = @filled_by[{node, attribute_key}]? || return
-      places.each { |place| leave_unfilled(node, attribute_key, place, at) }
+    def filled(node : Trees::Node, attribute_key : String, place : Int32) : Nil
+      @unfilled.delete({node, attribute_key, place})
     end
 
     def fill_again(node : Trees::Node, attribute_key : String) : Nil

@@ -26,6 +26,13 @@ module Ctt::Syntax
       end
     end
 
+    def undefaulted : Compound
+      copy_with(simple_selectors: simple_selectors.map do |simple|
+        item = simple.as?(Selectors::ItemSelector)
+        item && item.default ? Selectors::ItemSelector.new(item.position).as(Selectors::SimpleSelector) : simple
+      end)
+    end
+
     def at_top : Compound
       return self unless scoping?
 

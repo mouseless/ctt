@@ -1,0 +1,8 @@
+{
+  "properties": {
+    "order_lines": { "type": "array", "items": { "$ref": "#/$defs/order_line" } }
+  },
+  "$defs": {
+    "order_line": { "properties": { "id": { "type": "string" }, "unit_price": { "type": "number" } } }
+  }
+}

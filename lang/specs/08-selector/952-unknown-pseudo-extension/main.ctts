@@ -1,0 +1,13 @@
+/* CASE: A pseudo-extension is one the language has. */
+
+/* NOTE: no twin on purpose; one parser reads selectors for every rule kind. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source {
+  parent:nth-chlid(2) { flag: true; }    /* a typo */
+  parent:hass(> child) { flag: true; }   /* a typo */
+  parent:first-child() { flag: true; }   /* takes no parentheses */
+  parent:where(#a) { flag: true; }       /* not one of the language */
+}

@@ -25,7 +25,7 @@ module Ctt
     def execute : Prepared
       source = load_tree(Trees::TreeName::Source.new, @settings.source_id)
       target = load_tree(Trees::TreeName::Target.new, @settings.target_id)
-      Errors.fail(files_first(@errors))
+      Errors.fail(files_first(@errors), @load_warnings)
       source_schema, source_tree = source.not_nil!
       target_schema, target_tree = target.not_nil!
       exports = Exports::ExportEntry.all(@bundle.exports, @settings.out_dir)
@@ -41,22 +41,26 @@ module Ctt
       @settings.check_ids(source_schema, target_schema)
       @project.timings[Project::STAGE_PARSE] = @bundle.parse_time
       @project.timings[Project::STAGE_PREPARE] = Time.instant - @started - @bundle.parse_time
-      Errors.fail(@errors + @settings.errors + compiler.errors, program.warnings)
+      Errors.fail(files_first(@errors + @settings.errors + compiler.errors), program.warnings)
 
       Prepared.new(program, source_tree, target_tree, exports, @bundle.sheet_count)
     end
 
     private def load_tree(name : Trees::TreeName, id : String) : {Schemas::Schema, Trees::Tree}?
       inputs = Imports::TreeInputs.new(name, @bundle.inputs(name), @base, @project.libs, id)
-      inputs.load(@with_tree).tap { @load_warnings.concat(inputs.warnings) }
-    rescue error : Error
-      @errors << error
+      begin
+        inputs.load(@with_tree)
+      rescue error : Error
+        @errors << error
 
-      nil
-    rescue failure : Errors
-      @errors.concat(failure.errors)
+        nil
+      rescue failure : Errors
+        @errors.concat(failure.errors)
 
-      nil
+        nil
+      ensure
+        @load_warnings.concat(inputs.warnings)
+      end
     end
 
     private def files_first(errors : Array(Error)) : Array(Error)

@@ -7,6 +7,7 @@ module Ctt::Syntax
     end
 
     def nested_in(parent : Selector) : Selector
+      parent = parent.undefaulted
       if index = compounds.index(&.ampersand)
         placed = parent.placed_at(compounds[index])
 
@@ -54,6 +55,12 @@ module Ctt::Syntax
       first = compounds.first
 
       first.simple_selectors.empty? && first.combinator.is_a?(Descendant) && !first.pseudo_node.nil?
+    end
+
+    def undefaulted : Selector
+      return self unless compounds.any? { |compound| compound.simple_selectors.any? { |simple| simple.as?(Selectors::ItemSelector).try(&.default) } }
+
+      Selector.new(compounds.map(&.undefaulted), text)
     end
 
     def holding(attribute : String, block : Position, default : Bool = false) : Selector

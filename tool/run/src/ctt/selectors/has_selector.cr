@@ -10,7 +10,7 @@ module Ctt::Selectors
     end
 
     private def reached?(selector : Syntax::Selector, node : Trees::Node) : Bool
-      part = own_part(selector) || return reached(selector, node).any?
+      part = own_part(selector) || return reached(selector, node).any? || entry?(selector, node)
       return related?(node, part) unless values?(node, part)
 
       values = values(node, part) || return false
@@ -23,6 +23,19 @@ module Ctt::Selectors
       return found unless first.root? || first.scope?
 
       found.select { |reached| below?(reached, node) }
+    end
+
+    private def entry?(selector : Syntax::Selector, node : Trees::Node) : Bool
+      ending = Functions::Ending.new(selector)
+      return false unless ending.entries?
+
+      owner = ending.owner
+      first = owner.compounds.first?
+      owners = first && (owner.compounds.size > 1 || !first.simple_selectors.empty?) ? reached(owner, node) : [node]
+      owners.any? do |found|
+        ending.each_entry(found) { return true }
+        false
+      end
     end
 
     private def below?(reached : Trees::Node, node : Trees::Node) : Bool

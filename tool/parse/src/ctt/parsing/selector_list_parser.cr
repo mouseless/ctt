@@ -28,7 +28,7 @@ module Ctt::Parsing
       loop do
         current = cursor.current
         if combinator = COMBINATORS[current.kind]?
-          if current.kind.arrow? && compounds.last.pseudo_node.nil?
+          if current.kind.arrow? && compounds.last.pseudo_node.nil? && compounds.last.ampersand.nil?
             recovery.keeping { raise ExpectedPseudoNodeError.new(current.position) }
           end
 

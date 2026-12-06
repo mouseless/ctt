@@ -139,7 +139,7 @@ module Ctt
         options.on(
           "--lib DIR",
           described(
-            "Search DIR for imports and src paths not starting with ./, ../ or /; " \
+            "Search DIR for @require and @import paths not starting with ./, ../ or /; " \
             "repeats, before #{Workspace::ENV_LIBS}",
           ),
         ) { |dir| @libs << dir }

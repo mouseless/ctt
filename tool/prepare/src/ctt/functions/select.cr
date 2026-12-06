@@ -1,7 +1,10 @@
 module Ctt::Functions
   struct Select
     def check(call : Declarations::Value, checking : Checking) : Nil
-      call.selectors.each { |selector| checking.selectors.check_selector(selector, checking.node_type, selecting: true) }
+      target_side = !checking.read_tree.nil? || checking.target_side
+      call.selectors.each do |selector|
+        checking.selectors.check_selector(selector, checking.node_type, selecting: true, item: checking.item, target_side: target_side)
+      end
     end
 
     def given(call : Declarations::Value, checking : Checking) : Given?

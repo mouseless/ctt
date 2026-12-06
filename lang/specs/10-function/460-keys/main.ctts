@@ -1,0 +1,39 @@
+/* CASE: `keys()` gives a hash's keys, or nodes' IDs, in order. */
+
+/* NOTE: no twin on purpose; this function runs the same code in a source rule and a target rule. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent { texts: string#; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    names: string*;
+    ids: string*;
+    entries: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "P",
+      "texts": { "b": "2", "a": "1" },
+      "children": [{ "id": "Second" }, { "id": "First" }]
+    }
+  ]
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { names: keys(attr(texts)); }     /* b, a: the hash's order */
+  outer { ids: keys(select(> child)); }   /* Second, First: the tree's order */
+  outer { entries: keys(select(::texts > *)); }   /* b, a: a select ending on entries reads as the hash */
+}

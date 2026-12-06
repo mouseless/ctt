@@ -7,9 +7,13 @@ fill.
 
 ```text
 <remove> =
-remove ── ( ──┬── <listed> ──┬── ) ──▶
-              ▲              ▼
-              ╰───── , ──────╯
+remove ── ( ──┬── <item> ──┬── ) ──▶
+              ▲            ▼
+              ╰──── , ─────╯
+
+<item> =
+──┬── <listed> ───┬──▶
+  ╰── # ── NAME ──╯
 ```
 
 | Nonterminal | Defined in                              |
@@ -18,6 +22,7 @@ remove ── ( ──┬── <listed> ──┬── ) ──▶
 
 ```css
 remove("Sale")
+remove(#new)
 remove(select(property#tenant-id))
 remove(var(--legacy-aliases))
 remove(upper(attr(name)))
@@ -29,9 +34,14 @@ remove(upper(attr(name)))
   number or a name, of the list's item type, or a call. A call's value is taken
   out as the others are, a list's items each.
 
-A [`select()`](select.md) takes out nodes too. One that names a type gives the
-list's nodes. One that names no type takes out only the list's items among its
-nodes. One that ends on `::x` or an entry takes out its values.
+`#` names a node by its ID, or a hash's entry by its key, as in
+[`move()`](move.md). It takes out the list's own item: `tags: remove(#new);` is
+short for `tags: remove(select(::tags > #new));`. On a list of nodes or a hash,
+a string is a type mismatch.
+
+A [`select()`](select.md) takes out nodes too. One that names a type gives the list's nodes. One
+that names no type takes out only the list's items among its nodes. One that
+ends on `::x` or an entry takes out its values.
 
 `auto`, `none` and `empty` stand alone, and so do `append()`, `move()`,
 `remove()` and `sort()`.
@@ -45,9 +55,9 @@ and every ref that points at it goes with it.
 ## Errors
 
 - [type-mismatch](../errors.md#type-mismatch): a value not of the list's item
-  type.
+  type, or a string on a list of nodes or a hash.
 - [fill-outside-map](../errors.md#fill-outside-map), as the rules are checked:
-  `remove(select(...))` in a target rule.
+  `remove(#x)` or `remove(select(...))` in a target rule.
 - [fill-outside-map](../errors.md#fill-outside-map), as the rule runs: a target
   rule's `remove("text")` on a list that map rules attached, as giving it
   values fails there.
@@ -60,7 +70,7 @@ and every ref that points at it goes with it.
 
 It runs in its attribute's phase. For a list of marks, that's the build.
 
-A source or a map rule takes `remove(select(...))`. Its list and `select()`'s
+A source or a map rule takes `remove(#x)` and `remove(select(...))`. Its list and `select()`'s
 nodes are both the source's. A target rule never does. A target rule's
 `remove("text")` takes values out of a list it gave its items.
 
@@ -69,6 +79,8 @@ nodes are both the source's. A target rule never does. A target rule's
 ```css
 @source {
   class#audit-log { keys: remove(select(property#tenant-id)); }   /* a node */
+  class#audit-log { keys: remove(#tenant-id); }                    /* the same, from the list */
+  locale { texts: remove(#greeting); }                             /* an entry by its key */
   class { aliases: remove("Sale"); }
   class { aliases: remove("Sale", "Purchase"); }
   class { aliases: remove(select(> method::code)); }               /* each method's code */

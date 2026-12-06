@@ -24,6 +24,7 @@ module Ctt::Selectors
     @current : Schemas::NodeType? = nil
     @selecting = false
     @item : Functions::Given? = nil
+    @target_side = false
 
     def initialize(@schema : Schemas::Schema)
       @node_types = @schema.keywords.to_set
@@ -42,6 +43,8 @@ module Ctt::Selectors
         end
 
         selector.compounds.last.pseudo_node.try do |part|
+          next if rule.declarations.empty?
+
           rule.declarations
             .find { |syntax| syntax.property != Syntax::Declaration::CONTENT }
             .try do |syntax|
@@ -52,8 +55,16 @@ module Ctt::Selectors
         end
 
         check_target_reads(selector) if read_source
-        check_selector(selector, current: named_type_of(selector))
+        check_selector(selector, current: current_of(selector))
       end
+    end
+
+    private def current_of(selector : Syntax::Selector) : Schemas::NodeType?
+      named = named_type_of(selector)
+      source = read_source || return named
+      keyword = named.try { |type| attached_sources.of_node_type(type.keyword).try(&.node) } || return nil
+
+      source.node_type(keyword)
     end
 
     private def check_target_reads(selector : Syntax::Selector) : Nil
@@ -146,11 +157,17 @@ module Ctt::Selectors
       scope : Schemas::NodeType? = nil,
       current : Schemas::NodeType? = scope,
       selecting : Bool = false,
+      item : Functions::Given? = nil,
+      target_side : Bool = @target_side,
     ) : Nil
       outer = @current
       outer_selecting = @selecting
+      outer_item = @item
+      outer_target_side = @target_side
       @current = current
       @selecting = selecting
+      @item = item if item
+      @target_side = target_side
       selector.compounds.each_with_index do |compound, at|
         check_node_types(compound.simple_selectors)
         check_operands(compound.simple_selectors, node_type_of(selector, at))
@@ -163,6 +180,8 @@ module Ctt::Selectors
       end
       @current = outer
       @selecting = outer_selecting
+      @item = outer_item
+      @target_side = outer_target_side
     end
 
     private def check_operands(
@@ -213,7 +232,8 @@ module Ctt::Selectors
     end
 
     private def operand_checking(tested : Schemas::NodeType?) : Functions::Checking
-      source = read_source || return Functions::Checking.new(tested, self, current: @current, testing: true, selecting: @selecting, item: @item)
+      source = read_source || return Functions::Checking.new(
+        tested, self, current: @current, testing: true, selecting: @selecting, item: @item, target_side: @target_side)
 
       Functions::Checking.new(nil, source_checker(source), read_tree: Trees::TreeName::Source.new, item: @item)
     end
@@ -516,14 +536,23 @@ module Ctt::Selectors
           if source = read_source
             next if source.keywords.includes?(name)
 
+            refuse_bare_typo(simple_selector)
             raise Schemas::UnknownNodeTypeError.new(simple_selector.position, name, source.keywords)
           end
           raise SourceTypeOnSourceError.new(simple_selector.position, name, simple_selector.to_s) if @node_types.includes?(name)
         end
         next if @node_types.includes?(simple_selector.name)
 
+        refuse_bare_typo(simple_selector) if simple_selector.pseudo?
         raise Schemas::UnknownNodeTypeError.new(simple_selector.position, simple_selector.name, @node_types)
       end
+    end
+
+    private def refuse_bare_typo(simple_selector : Selectors::TypeSelector) : Nil
+      name = simple_selector.name
+      return unless Parsing::SubtypeSelectorParser.bare_typo?(name)
+
+      raise Parsing::UnknownPseudoExtensionError.new(simple_selector.position, ":#{name}", Parsing::SubtypeSelectorParser::PSEUDO_EXTENSIONS)
     end
   end
 end

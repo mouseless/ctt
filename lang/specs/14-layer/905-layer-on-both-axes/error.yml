@@ -9,3 +9,8 @@ expected:
   line: 10
   severity: error
   message: "'early' is already a tier; a layer is a tier or a level, not both"
+- code: missing-index-entry
+  file: main.ctts
+  line: 14
+  severity: warning
+  message: "no tier 'compliance', so 'audit' goes last"

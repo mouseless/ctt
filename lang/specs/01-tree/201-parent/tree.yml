@@ -8,6 +8,8 @@ expected:
         id: Single
         byId: true
         byAnyType: true
+        parentId: Hit
+        crossed: true
         grandchild:
           byGrandparent: true
           byDottedParent: true
@@ -16,6 +18,8 @@ expected:
       - id: Child
         byId: true
         byAnyType: true
+        parentId: Hit
+        crossed: true
       shadows:
       - id: Shadow
         parent: Hit
@@ -25,6 +29,7 @@ expected:
       children:
       - id: Child
         byAttribute: true
+        parentId: Other
         grandchild:
           byTruthyParent: true
       shadows:

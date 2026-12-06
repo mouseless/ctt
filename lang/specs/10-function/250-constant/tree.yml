@@ -1,0 +1,7 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      first: "ORDER_LINE"
+      listed: ["ORDER_LINE", "ORDER_LINE"]

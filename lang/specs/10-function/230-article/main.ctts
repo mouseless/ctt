@@ -1,0 +1,29 @@
+/* CASE: `article()` gives a text with `a` or `an` before it. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string?;
+    second: string?;
+    third: string?;
+    fourth: string?;
+    fifth: string?;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: article("string"); }                     /* "a string" */
+  parent { second: article("integer"); }                   /* "an integer" */
+  parent { third: article("user"); }                       /* "a user" */
+  parent { fourth: article("hour"); }                      /* "an hour" */
+  parent { fifth: article("XMLFile"); }                    /* "an XMLFile" */
+  parent { listed: article(split("string;user", ";")); }   /* a list gives a list */
+  parent { none: article(attr(missing)); }                 /* none gives none */
+}

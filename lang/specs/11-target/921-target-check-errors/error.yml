@@ -105,3 +105,7 @@ expected:
   file: main.ctts
   line: 61
   message: "'title' takes a string, not a child"
+- code: unknown-attribute
+  file: main.ctts
+  line: 65
+  message: "parent has no attribute 'nme'"

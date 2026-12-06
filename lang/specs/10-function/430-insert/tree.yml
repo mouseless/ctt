@@ -1,0 +1,17 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      children: []
+      path: a/c
+      first: [b, a, c]
+      last: [a, c, b]
+      after: [a, b, c]
+      before: [b, a, c]
+      several: [a, x, y, c]
+  target:
+    built:
+    - number: [a, b, c]
+      pastEnd: [a, c, b]
+      lacking: [a, c, b]

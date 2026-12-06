@@ -28,3 +28,22 @@
   inner { --held: content(); }          /* its source, a child */
   outer { --kids: select(> child); }    /* select()'s nodes too */
 }
+
+@target {
+  inner { label: source-var(--nobody); }  /* no source rule sets it */
+}
+
+@target {
+  inner { --mine: "x"; }
+  inner { label: source-var(--mine); }    /* only a target rule sets it */
+}
+
+@config { --pairs: "a" "x", "b" "y"; }
+
+@source schema {
+  child { ranks: number#; }
+}
+
+@source {
+  child { ranks: var(--pairs); }   /* entries of strings where numbers go */
+}

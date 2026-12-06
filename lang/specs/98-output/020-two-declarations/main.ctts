@@ -1,0 +1,16 @@
+/* CASE: Two declarations of one attribute in one rule show as two lines, the later on top. */
+
+@source schema {
+  parents: parent*;
+  parent { id: string; note: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Order" }
+  ]
+}
+
+@source {
+  parent { note: "a"; note: "b"; }   /* b wins, a struck under it */
+}

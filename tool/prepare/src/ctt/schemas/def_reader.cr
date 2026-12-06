@@ -19,6 +19,9 @@ module Ctt::Schemas
     def read : NodeType
       refuse_family
       properties.each do |attribute_key, property|
+        next @errors << PropertyShapeError.new(@file, @name.naming.kebab, attribute_key.naming.kebab) unless property.as_h?
+        next @errors << UnbuiltTypeError.new(@file, "#{attribute_key}: items as a list") if property[Schema::KEY_ITEMS]?.try(&.as_a?)
+
         read(attribute_key, property).try { |attribute| @attributes[attribute_key] = attribute }
       end
 

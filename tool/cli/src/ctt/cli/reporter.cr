@@ -7,6 +7,7 @@ module Ctt
       getter output : IO
       getter errors : IO
       property document : Output::Document?
+      property entry : String?
 
       def initialize(@output : IO, @errors : IO, @options : Options, @cwd : String)
       end
@@ -30,19 +31,19 @@ module Ctt
 
       def failed(errors : Array(Error)) : Int32
         if document = @document
-          errors.each { |error| document.diagnostic(error.diagnostic) }
+          errors.each { |error| document.diagnostic(entered(error.diagnostic)) }
 
           return finish(document, EXIT_BUILD_ERROR)
         end
 
         paint = paint(@errors)
 
-        fail(errors.join('\n') { |error| Output::DiagnosticText.new(error.diagnostic, paint).to_s })
+        fail(errors.join('\n') { |error| Output::DiagnosticText.new(entered(error.diagnostic), paint).to_s })
       end
 
       def failed(failure : Errors) : Int32
         warnings = failure.warnings.map { |warning| shown(warning) }
-        diagnostics = Errors.by_line(failure.errors.map(&.diagnostic), warnings)
+        diagnostics = Errors.by_line(failure.errors.map { |error| entered(error.diagnostic) }, warnings)
         if document = @document
           diagnostics.each { |diagnostic| document.diagnostic(diagnostic) }
 
@@ -66,7 +67,21 @@ module Ctt
       end
 
       private def shown(warning : Diagnostics::Diagnostic) : Diagnostics::Diagnostic
+        warning = entered(warning)
         @options.prod? ? warning.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_ERROR) : warning
+      end
+
+      private def entered(diagnostic : Diagnostics::Diagnostic) : Diagnostics::Diagnostic
+        entry, libs = @entry, @options.libs
+        return diagnostic unless entry || !libs.empty?
+
+        hint = case found = diagnostic.hint
+               when Diagnostics::Question      then found.copy_with(entry: entry, libs: libs)
+               when Diagnostics::RaiseMaxDepth then found.copy_with(entry: entry, libs: libs)
+               else                                 found
+               end
+
+        diagnostic.copy_with(hint: hint)
       end
 
       def timings(stages : Hash(String, Time::Span)) : Nil

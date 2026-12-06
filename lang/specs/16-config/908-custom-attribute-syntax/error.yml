@@ -14,3 +14,9 @@ expected:
 - code: syntax-error
   line: 10
   message: "@config takes literals, entries, empty, none, var() or JSON, not 'first()'"
+- code: syntax-error
+  line: 14
+  message: "@config takes literals or entries, not both"
+- code: syntax-error
+  line: 15
+  message: "@config takes literals or entries, not both"

@@ -1,0 +1,21 @@
+/* CASE: `camel()` gives a text in camel case. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string?;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: camel("get-users"); }                          /* "getUsers" */
+  parent { listed: camel(split("get-users;get-users", ";")); }   /* a list gives a list */
+  parent { none: camel(attr(missing)); }                         /* none gives none */
+}

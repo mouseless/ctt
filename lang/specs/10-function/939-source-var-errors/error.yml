@@ -1,0 +1,7 @@
+expected:
+- code: call-failed
+  line: 11
+  message: "'source-var()' reads a source's custom attribute in a target or a map rule; a source rule reads its own with var()"
+- code: call-failed
+  line: 12
+  message: "'source-var()' reads a source's custom attribute in a target or a map rule; a source rule reads its own with var()"

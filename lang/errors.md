@@ -67,6 +67,10 @@ main.ctts:12:5: error: held 'Order/xa0d529' is missing 'path', but the schema re
   hint: cttt inspect source 'Order/xa0d529::path' --id --misses
 ```
 
+A hint runs as printed. A run given an entry sheet or `--lib`, as `cttt
+./theme.ctts --lib ../shared`, names them in each hint: `cttt ./theme.ctts
+inspect source ... --lib ../shared`.
+
 The errors of a stage come in an order a run keeps. A schema or tree file's come
 first, in the order the file lists what they're about. Then come the sheets', in
 require order, and each sheet's by line. While reading, a sheet's missing
@@ -222,7 +226,9 @@ that closes the loop:
 
 A [map rule](target.md#map-rules) that calls a function to convert what
 `select()` finds: a text function, `concat()`, `join()` or `insert()`. A map
-rule only picks and orders what it finds.
+rule only picks and orders what it finds. A `sort()` or `to-sorted()` key only
+orders, so it may convert: `to-sorted(select(> property), lower(attr(id of
+item())))`.
 
 ```css
 @map { page { names: kebab(select(class::aliases)); } }
@@ -642,6 +648,7 @@ A type the language refuses, in a schema block or file:
 - an ID declared as anything but a string
 - a schema file's `$Mark` typed as an object or an array, as a mark holds a
   primitive; a block refuses that as a [syntax error](#syntax-error)
+- a schema file's root, definition or property that isn't an object
 
 ```css
 @source schema {
@@ -939,8 +946,10 @@ hits. The target never builds a node without a source
 ([Transformation](transformation.md#child-nodes)).
 
 A list's item takes its own source, from a map rule's attachment. A single child
-node takes its parent's, which a loaded node lacks. A required node left unbuilt
-this way is also [`required-missing`](#required-missing) at the end.
+node takes its parent's, which a loaded node lacks. A block on a child that's
+already there renews it and builds nothing new, so it needs no source. A
+required node left unbuilt this way is also
+[`required-missing`](#required-missing) at the end.
 
 ```css
 @target schema {
@@ -1120,9 +1129,8 @@ An attribute still missing when the run ends. It's one of these:
 - an optional one an `auto` asked for, pointing at the declaration that gives
   the `auto`
 - on the target, a required attribute no rule fills
-- on the target, a value's [attachment](target.md#values) that neither
-  [`auto`](target.md#auto) nor a target rule fills, pointing at the map rule
-  that gives it
+- on the target, a value's [attachment](target.md#values) that a `content:
+  auto` asks for and can't fill, pointing at that rule
 
 An optional node's attachment that no target rule builds is skipped, with no
 error ([Transformation](transformation.md#an-optional-node-type)).
@@ -1146,6 +1154,7 @@ source, so it goes by its type: `cttt inspect target 'page::path' --misses`.
 }
 
 @map { :root { sizes: select(class::l > *); } }
+@target { :root::sizes { content: auto; } }
 ```
 
 ```text
@@ -1155,7 +1164,7 @@ main.ctts:3:3: error: cttl is missing 'title', but the schema requires it [requi
   hint: cttt inspect target ':root::title' --misses
 main.ctts:8:17: error: class 'Order' is missing 'sort-by', but this rule requires it [required-missing]
   hint: cttt inspect source 'Order::sort-by' --id --misses
-main.ctts:11:16: error: cttl is missing a value at 'sizes' 1, but this map rule requires it [required-missing]
+main.ctts:12:26: error: cttl is missing a value at 'sizes' 1, but this rule requires it [required-missing]
   hint: cttt inspect target ':root::sizes' --misses
 ```
 
@@ -1418,7 +1427,7 @@ main.ctts:23:15: error: expected '::x' before '->', the attribute it crosses [sy
 main.ctts:24:18: error: ':is()' takes paths ending at the node [syntax-error]
 main.ctts:25:18: error: '!allow-no-hit' goes before the order [syntax-error]
 main.ctts:26:26: error: '!allow-no-hit' goes on at-rules and rules [syntax-error]
-main.ctts:27:9: error: only empty-block, extension-selector, missing-item, no-hit, nothing-built, nothing-to-cross, reads-later, selector-on-value, self-comparing-operand and unknown-attribute can be allowed, not 'entity' [syntax-error]
+main.ctts:27:9: error: a rule can't allow 'entity' [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -1557,7 +1566,8 @@ A value of a type its attribute doesn't take:
   operand's ([`:attr()`](selectors/attr.md#matchers)). `none` and `empty` take
   `=` and `~=` alone. In a compound selector that names no type, it's a warning
   on each node type where the matcher can't match
-- a list given to `#(...)` or a computed operand, which take one value.
+- a list given to `#(...)`, a computed operand or a hash entry's value, which
+  take one value.
   [`:some()`](selectors/some.md) tests a list's items instead
 
 The message names a value by its type, and any number as a number, whether a
@@ -1748,8 +1758,8 @@ Correct the spelling, or declare the attribute in the node type's
 ## `unknown-name`
 
 A name that nothing defines, in a sheet or a schema file. It's an at-rule, a
-node type, a data type, a tier, a level, a function or a setting. A custom
-attribute that no sheet sets fails too.
+node type, a data type, a tier, a level, a function, a pseudo-extension or
+a setting. A custom attribute that no sheet sets fails too.
 
 The message names the closest known one, when one is close. For a node type it
 also lists the schema's: its only one, all of a few, or the five closest of a

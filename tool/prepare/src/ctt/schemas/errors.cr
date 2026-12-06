@@ -7,6 +7,9 @@ module Ctt::Schemas
     CODE = "invalid-type"
   end
 
+  located_error PropertyShapeError < InvalidTypeError, node_type : String, attribute : String,
+    message: "#{node_type}'s property '#{attribute}' must be an object"
+  located_error SchemaRootError < InvalidTypeError, message: "a schema file's root must be an object"
   located_error IdTypeError < InvalidTypeError, node_type : String, attribute : String,
     message: "#{node_type}'s ID '#{attribute}' must be a string"
   located_error MarkOfNodeError < InvalidTypeError, attribute : String, node_type : String,

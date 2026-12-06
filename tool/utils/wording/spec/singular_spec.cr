@@ -1,6 +1,21 @@
 require "./spec_helper"
 
 describe "Ctt::Wording#singular" do
+  it "keeps a ve ending that's no f" do
+    {
+      "Drives"    => "Drive",
+      "Curves"    => "Curve",
+      "nerves"    => "nerve",
+      "Reserves"  => "Reserve",
+      "sleeves"   => "sleeve",
+      "Knives"    => "Knife",
+      "Halves"    => "Half",
+      "Wolves"    => "Wolf",
+      "Codebases" => "Codebase",
+      "Analyses"  => "Analysis",
+    }.each { |text, expected| text.wording.singular.should eq expected }
+  end
+
   it "makes the last word singular, the rest as written" do
     {
       "OrderLines"         => "OrderLine",
@@ -18,6 +33,11 @@ describe "Ctt::Wording#singular" do
   it "follows English rules" do
     {
       "Lines"      => "Line",
+      "Taxes"      => "Tax",
+      "Canvases"   => "Canvas",
+      "Gases"      => "Gas",
+      "Canvas"     => "Canvas",
+      "Gas"        => "Gas",
       "Days"       => "Day",
       "Movies"     => "Movie",
       "Categories" => "Category",
@@ -97,6 +117,32 @@ describe "Ctt::Wording#singular" do
       "Caimans"   => "Caiman",
       "Caymans"   => "Cayman",
       "German"    => "German",
+    }.each { |text, expected| text.wording.singular.should eq expected }
+  end
+
+  it "drops the lowercase s off an acronym ending a mixed-case name, the S off constant case" do
+    {
+      "UserIDs"   => "UserID",
+      "OrderSKUs" => "OrderSKU",
+      "APIs"      => "API",
+      "UserID"    => "UserID",
+      "USER_APIS" => "USER_API",
+      "APIS"      => "API",
+    }.each { |text, expected| text.wording.singular.should eq expected }
+  end
+
+  it "knows more words" do
+    {
+      "Bonus"     => "Bonus",
+      "Bonuses"   => "Bonus",
+      "Census"    => "Census",
+      "Corpus"    => "Corpus",
+      "Genus"     => "Genus",
+      "Plus"      => "Plus",
+      "Octopuses" => "Octopus",
+      "Faxes"     => "Fax",
+      "Safes"     => "Safe",
+      "Software"  => "Software",
     }.each { |text, expected| text.wording.singular.should eq expected }
   end
 end

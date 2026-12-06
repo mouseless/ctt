@@ -1,0 +1,21 @@
+/* CASE: A tree's ref error still shows its dangling refs' warnings. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    pointer: ref(child)?;
+    base: ref(parent)?;
+  }
+
+  child { id: string; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "children": [{ "id": "C" }], "pointer": "Q", "base": "Nope" },
+    { "id": "Q" }
+  ]
+}

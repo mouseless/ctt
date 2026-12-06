@@ -38,9 +38,9 @@ Two tree names of one kebab case, `HTTPServer` and `HttpServer`, both match
 `#http-server`. Backticks match one exactly.
 
 A [name](../sheet.md#names) escapes a `.` as `\.`. `#(...)` takes one computed
-value and matches it exactly. A list there is a
-[type mismatch](../errors.md#type-mismatch), and [`:some()`](some.md) matches it
-an item at a time.
+value and matches it exactly, and none matches no node. A list there is a [type
+mismatch](../errors.md#type-mismatch), and [`:some()`](some.md) matches it an
+item at a time.
 
 A [generated ID](../tree.md#id) is matched by a prefix of at least 6 lowercase
 hex digits, or whole in backticks:
@@ -59,8 +59,12 @@ method#(var(--initializer-names))         /* With, from a custom attribute */
 > [!NOTE]
 >
 > Inside `#(...)` and a computed operand, `attr()` and `var()` read the node
-> being tested. On a target they read its source, as `attr()` always does. So a
+> being tested. On a target `attr()` reads its source, as it always does. So a
 > selector means the same nested or flat, in `:has()` and `select()` too.
+>
+> In a target rule, `var()` reads the target node's custom attribute instead,
+> wherever it stands. [`source-var()`](../functions/source-var.md) reads the
+> tested node's, in a target or a map rule.
 >
 > [`current()`](../functions/current.md) reads the rule's node instead: the last
 > compound selector of the rule's own. [`scope()`](../functions/scope.md) reads

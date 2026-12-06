@@ -1,0 +1,87 @@
+/* CASE: `scope()` reads the node at `:scope`. */
+
+@source schema {
+  main: string?;
+  parents: parent*;
+
+  parent {
+    id: string;
+    plural: string?;
+    children: child*;
+    child-named-by-top: mark?;
+    kid-holder: ref(parent)?;
+    twin: ref(parent)?;
+    twin-of: ref(parent)?;
+    kin: ref(parent)?;
+    via-var: ref(parent)?;
+    named-by-top: mark?;
+    named-by-top-node: mark?;
+    echoed: string?;
+  }
+
+  child {
+    id: string;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    twin-by: hit*;
+    twin: string?;
+    named-by-top: boolean?;
+    echoed: string?;
+    kid-holder: string?;
+    picked: string?;
+    by-source: string?;
+  }
+
+  hit;
+}
+
+@source tree {
+  "main": "Orders",
+  "parents": [
+    { "id": "Order", "plural": "Orders" },
+    { "id": "Orders" },
+    { "id": "Item", "children": [{ "id": "Orders" }] }
+  ]
+}
+
+@source {
+  parent { twin: first(select(:root > parent#(scope(attr(plural))))); }       /* Order's: Orders */
+  parent { twin-of: first(select(:root > parent[plural=scope(attr(id))])); }   /* Orders': Order */
+  parent { kin: first(select(:root > parent#(attr(plural of scope())))); }     /* Order's: Orders, the node itself */
+
+  parent {
+    --plural: attr(plural);
+    via-var: first(select(:root > parent#(scope(var(--plural)))));   /* Order's: Orders, a custom attribute */
+  }
+
+  parent#(scope(attr(main))) { named-by-top: auto; }               /* Orders: in a rule's selector, the top node */
+  parent#(attr(main of scope())) { named-by-top-node: auto; }      /* Orders */
+  parent { echoed: scope(attr(main)); }                            /* all: outside select(), the top node */
+
+  parent:has(> child#(scope(attr(main)))) { child-named-by-top: auto; }              /* Item: a :has() keeps the top node */
+  parent { kid-holder: first(select(:root > parent:has(> child#(scope(attr(plural)))))); }   /* Order's: Item, the rule's node */
+}
+
+@map {
+  :root { built: select(parent); }                                     /* an outer per parent */
+  outer { twin-by: select(:root > parent#(scope(attr(plural)))); }   /* Order's: Orders */
+}
+
+@target {
+  outer { twin: attr(id of first(select(:root > parent#(scope(attr(plural)))))); }   /* Order's: Orders */
+  outer#(scope(attr(main))) { named-by-top: true; }                                    /* Orders': the source's top node */
+  outer { echoed: scope(attr(main)); }                                                 /* all: the source's top node */
+  outer { kid-holder: attr(id of first(select(:root > parent:has(> child#(scope(attr(plural))))))); }   /* Order's: Item */
+
+  outer {
+    --wanted: "Item";
+    picked: attr(id of first(select(:root > parent#(scope(var(--wanted))))));   /* all: Item, as var() reads the target */
+  }
+
+  outer { by-source: attr(id of first(select(:root > parent#(scope(source-var(--plural)))))); }   /* Order's: Orders, at :scope */
+}

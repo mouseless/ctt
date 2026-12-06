@@ -20,13 +20,16 @@ module Ctt::Functions
       kept
     end
 
+    def self.id_selector(item : Declarations::Value) : Selectors::IdSelector?
+      Move.id_name(item.syntax).try { |id| Selectors::IdSelector.new(id, item.position, item.syntax.exact) }
+    end
+
     private def names?(listed : Listed, item : Declarations::Value) : Bool
-      id = Move.id_name(item.syntax)
+      id = Move.id_selector(item)
       case listed
-      in Trees::Node
-        id ? Selectors::IdSelector.new(id, item.position, item.syntax.exact).matches?(listed) : listed.id.text == item.text
-      in Entry     then id.nil? && listed[0] == item.text
-      in JSON::Any then id.nil? && listed.as_s? == item.text
+      in Trees::Node then id ? id.matches?(listed) : listed.id.text == item.text
+      in Entry       then id ? id.key?(listed[0]) : listed[0] == item.text
+      in JSON::Any   then id.nil? && listed.as_s? == item.text
       end
     end
   end

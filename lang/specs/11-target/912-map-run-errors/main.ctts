@@ -1,4 +1,4 @@
-/* CASE: Attachments fail where nothing can take or fill them. */
+/* CASE: Attachments fail where nothing can take them; one nothing fills is left out. */
 
 @source schema {
   parents: parent*;
@@ -41,7 +41,7 @@
 @map {
   :root {
     built: select(parent#first);
-    sizes: select(parent::id);   /* strings: nothing fills a number's attachment */
+    sizes: select(parent::id);   /* strings: nothing fills a number's attachment, so left out */
   }
 
   outer { held: select(:root > parent); }   /* one node, given two */
@@ -52,7 +52,7 @@
   outer { kept: none; }                      /* removes a required node */
   outer { spot: select(::aliases); }         /* one value, given two */
   outer {
-    labels: select(:root > parent#first);   /* a node: nothing fills a string's attachment */
+    labels: select(:root > parent#first);   /* a node: nothing fills a string's attachment, so left out */
     keyed: select(:root > parent#first);    /* nor a hash's */
   }
 }

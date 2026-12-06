@@ -283,7 +283,7 @@ module Ctt::Output
       rule = entry.rule || return false
       earlier = before.try(&.rule) || return false
 
-      earlier.position == rule.position && before.try(&.order) == entry.order
+      earlier.position == rule.position && before.try(&.order) == entry.order && before.try(&.rank) == entry.rank
     end
 
     private def history_text(entry : Transforming::HistoryLine, again : Bool) : String

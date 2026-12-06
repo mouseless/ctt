@@ -30,3 +30,12 @@ expected:
     blanked:
       a: ""
       b: "y"
+    firsts: [q, Second, First]
+    unplaced: []
+    zeroes: [0, 0, 0]
+    lowered: [x, second, first]
+    ranks: [0, 0, 0]
+    filled: [0, 0, 0]
+    unasked: []
+    empties: []
+    emptyTexts: {}

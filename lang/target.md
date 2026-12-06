@@ -163,8 +163,20 @@ The attachment stays empty until a target rule fills it, with [`auto`](#auto) or
 [`content`](declaration.md#content). The rule reads it through
 [`content()`](functions/content.md).
 
-A value's attachment still empty when the run ends is an
-[error](errors.md#required-missing).
+A list or a hash keeps an item only for an attachment that gets a value. One
+left empty is left out, as `content: none` leaves it. The schema can't require
+an item, so `content: auto`, or `auto` on the attribute, asks for each one it
+names: its own value where its type fits, else the first item of the schema's
+default. One it still can't fill is an [error](errors.md#required-missing):
+
+```css
+@target schema { page { sizes: number*; ranks: 0*; } }
+@map { page { sizes: select(> property::id); ranks: select(> property::id); } }
+@target {
+  page::ranks { content: auto; }                     /* strings: each its default, 0 */
+  page::sizes(:first-child) { content: auto; }       /* a string, and no default: required-missing */
+}
+```
 
 In a target hash, `auto` is implied. A value keys by itself, and an entry by its
 key. Attachments that give one key merge, as a [hash](collection.md#hash)'s
@@ -196,7 +208,8 @@ A map rule turns a [hash](collection.md#hash) into nodes, and nodes into a hash.
 
 A hash given to a node list makes an attachment per entry, attached to it. There
 [`auto`](#auto) builds a node whose ID is the entry's key.
-[`content()`](functions/content.md) reads the entry's value.
+[`content()`](functions/content.md) reads the entry's value. Given to a hash of
+values, each entry keeps its key, and [`key()`](functions/key.md) reads it.
 
 Nodes given to a hash make an attachment per node, attached to it. A target rule
 gives each its key and value:
@@ -222,7 +235,8 @@ gives each its key and value:
 
 A hash that a map rule fills with no attachment is written `{}`, such as a
 language with no text. In the same way, a list a map rule finds nothing for is
-`[]`.
+`[]`. A rule filling its attachments, as `locale::texts { content: ...; }`,
+finds none to fill and leaves it so.
 
 ### `auto`
 
@@ -297,7 +311,9 @@ and the run reports [`nothing-built`](errors.md#nothing-built).
 @target { page { header: auto; footer: auto; } }   /* footer: nothing-built */
 ```
 
-A list of child nodes gets an item per attachment, so with none it stays empty:
+A list of child nodes gets an item per attachment, but for one `content: none`
+drops. `content: auto` on one builds its node with the defaults, and gives a
+node built already the defaults it lacks. So with none it stays empty:
 
 ```css
 @target schema { page { rows: row*; } row; }

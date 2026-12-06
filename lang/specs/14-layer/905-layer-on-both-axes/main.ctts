@@ -10,3 +10,5 @@
     early { index: first; }
   }
 }
+
+@layer { tier { audit { index: after(compliance); } } }   /* its warning still shows */

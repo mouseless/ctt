@@ -25,7 +25,6 @@
 @source {
   parent { name: kebab(attr(count)); }        /* a number */
   parent { names: words(select(> child)); }   /* nodes */
-  parent { name: kebab(attr(texts)); }        /* a hash */
   parent { name: article(attr(count)); }      /* a number, to article() */
 }
 

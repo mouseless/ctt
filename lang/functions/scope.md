@@ -35,6 +35,10 @@ It reads where a bare `attr()` or `var()` would read the node being
 node, or on a target its source, inside a `:has()` too. Anywhere else, in a
 rule's selector or its block, it's the top node.
 
+In a target rule, `var()` reads the target node's custom attribute wherever it
+stands. So `scope(source-var(--x))` reads the custom attribute at `:scope`
+([`source-var()`](source-var.md)).
+
 ## Examples
 
 ```css

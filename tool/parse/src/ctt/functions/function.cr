@@ -32,6 +32,7 @@ module Ctt::Functions
     Singular::NAME     => Singular.new.as(Function),
     Snake::NAME        => Snake.new.as(Function),
     Sort::NAME         => Sort.new.as(Function),
+    SourceVar::NAME    => SourceVar.new.as(Function),
     Split::NAME        => Split.new.as(Function),
     Title::NAME        => Title.new.as(Function),
     ToSorted::NAME     => ToSorted.new.as(Function),
@@ -49,7 +50,7 @@ module Ctt::Functions
     "plural", "singular", "words", "split", "replace", "replace-all",
     "concat", "join", "first", "last", "nth", "without", "keys", "rel", "opposite",
     "content", "item", "key", "value", "move", "insert", "sort", "to-sorted", "distinct", "without-words",
-    "current", "scope",
+    "current", "scope", "source-var",
   }
 
   EDITING = {"append", "move", "remove", "sort"}

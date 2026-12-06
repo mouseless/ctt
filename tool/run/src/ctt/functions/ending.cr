@@ -26,7 +26,7 @@ module Ctt::Functions
 
       owners(context).each do |owner|
         held = owner.node_type.attribute_named(name)
-        next owner.related(name).each { |node| yield Trees::Attachment.new(node) } unless held && held.holds_values?
+        next related(owner, name).each { |node| yield Trees::Attachment.new(node) } unless held && held.holds_values?
 
         given = owner.attribute_value(name) || next
         if hash = given.as_h?
@@ -69,12 +69,23 @@ module Ctt::Functions
 
     private def read(owner : Trees::Node, name : String, values : Array(JSON::Any), nodes : Array(Trees::Node)) : Nil
       attribute = owner.node_type.attribute_named(name)
-      return nodes.concat(owner.related(name)) unless attribute && attribute.holds_values?
+      return nodes.concat(related(owner, name)) unless attribute && attribute.holds_values?
 
       given = owner.attribute_value(name) || return
       held = given.as_a? || given.as_h?.try(&.values) || [given]
 
       values.concat(kept(held.size).map { |at| held[at] })
+    end
+
+    private def related(owner : Trees::Node, name : String) : Array(Trees::Node)
+      found = owner.related(name)
+      part = @selector.compounds.last.pseudo_node || return found
+      tested = part.simple_selectors.reject(Selectors::PositionSelector)
+      kept = kept(found.size).map { |at| found[at] }
+      return kept if tested.empty?
+
+      compound = Syntax::Compound.new(tested, part.position)
+      kept.select { |node| compound.matches?(node) }
     end
 
     private def kept(size : Int32) : Array(Int32)

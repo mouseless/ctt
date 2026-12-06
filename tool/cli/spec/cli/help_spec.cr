@@ -100,6 +100,25 @@ describe "cttt help" do
     actual.output.should_not contain("cttl.ebnf.md")
   end
 
+  it "lists the codes a rule allows where an unallowed code's hint leads, for people and agents" do
+    cwd = project_with(<<-SHEET)
+      @source schema { parents: parent*; parent { id: string; flag: boolean?; } }
+
+      @source { parent !allow-flag { flag: true; } }
+      SHEET
+
+    hint = cli(["check"], cwd).errors[/hint: cttt help --search '([^']+)'/, 1]
+
+    [[] of String, ["--agent"]].each do |mode|
+      actual = cli(mode + ["help", "--search", hint], cwd)
+
+      actual.code.should eq(0)
+      ["empty-block", "no-hit", "self-comparing-operand", "type-mismatch", "nothing-built"].each do |code|
+        actual.output.should contain(code)
+      end
+    end
+  end
+
   it "prints the sections holding every word of --search, each under its topic" do
     actual = cli(["help", "--search", "unquoted text"], scratch_dir)
 

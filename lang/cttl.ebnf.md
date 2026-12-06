@@ -326,9 +326,10 @@ item            ::= STRING | NUMBER | NAME ;
    Most calls take values. Those that take anything else have their own rule:
      select()     selectors
      append()     items and calls, as a list takes them
-     remove()     items and calls, as a list takes them; `select()` takes
-                  out nodes too
-     move()       an item by text or ID, then where it goes
+     remove()     items and calls, as a list takes them; `#` and `select()`
+                  take out nodes and entries too
+     move()       a value by text, or a node or entry by `#`, then where it
+                  goes
      attr()       an attribute's name, then `of` a node, then a fallback; a
                   `none` fallback is the same as none
    Any other NAME parses as a call. It's a build error with a "did you mean"
@@ -336,7 +337,7 @@ item            ::= STRING | NUMBER | NAME ;
    A function's rule shows the arguments it takes. Too many or too few still
    parse, and fail as `call-failed`. */
 call            ::= append | attr | content | current | item-of | key | move | remove | scope
-                  | select | sort | value-of | var
+                  | select | sort | source-var | value-of | var
                   | article | camel | constant | kebab | lower | pascal | plural
                   | replace | replace-all | sentence | singular | snake | split | title
                   | upper | without-words | words
@@ -360,16 +361,20 @@ key             ::= "key" "(" value ")" ;
    way. */
 move            ::= "move" "(" id "," ( "first" | "last"
                     | ( "after" | "before" ) "(" id ")" | INDEX ) ")" ;
-/* An item by its exact value, key or ID. Or a node by `#`, as a selector
-   finds it: `#get-drafts`. */
+/* A list's value by its text. Or a node by its ID or an entry by its key,
+   by `#` as a selector finds it: `#get-drafts`. */
 id              ::= STRING | "#" NAME ;
-remove          ::= "remove" "(" listed ( "," listed )* ")" ;
+remove          ::= "remove" "(" removed ( "," removed )* ")" ;
+removed         ::= listed | "#" NAME ;
 /* `scope()` gives the node at `:scope`. Given a value, it reads the value
    there. */
 scope           ::= "scope" "(" [ value ] ")" ;
 select          ::= "select" "(" selector-list ")" ;
 /* `sort(key)` reads the key per item, and `item()` gives the item. */
 sort            ::= "sort" "(" value ")" ;
+/* `source-var(--name)` reads a source's custom attribute, as `var()` reads
+   one in a source rule. */
+source-var      ::= "source-var" "(" CUSTOM-NAME ")" ;
 /* `value()` reads a hash entry's value or the node itself. */
 value-of        ::= "value" "(" value ")" ;
 /* `var(--name)` reads a custom attribute, as CSS does. */

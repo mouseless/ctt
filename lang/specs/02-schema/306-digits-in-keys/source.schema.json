@@ -1,0 +1,8 @@
+{
+  "properties": {
+    "ordersV2": { "type": "array", "items": { "$ref": "#/$defs/OrderV2" } }
+  },
+  "$defs": {
+    "OrderV2": { "properties": { "line2": { "type": "string" } } }
+  }
+}

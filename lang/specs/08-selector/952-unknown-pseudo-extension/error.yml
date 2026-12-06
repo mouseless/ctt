@@ -1,0 +1,13 @@
+expected:
+- code: unknown-name
+  line: 9
+  message: "unknown pseudo-extension ':nth-chlid()'; did you mean ':nth-child()'?"
+- code: unknown-name
+  line: 10
+  message: "unknown pseudo-extension ':hass()'; did you mean ':has()'?"
+- code: unknown-name
+  line: 11
+  message: "unknown pseudo-extension ':first-child()'; did you mean ':first-child'?"
+- code: unknown-name
+  line: 12
+  message: "unknown pseudo-extension ':where()'"

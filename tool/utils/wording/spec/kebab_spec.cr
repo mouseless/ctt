@@ -1,6 +1,11 @@
 require "./spec_helper"
 
 describe "Ctt::Wording#kebab" do
+  it "keeps a plural acronym one word" do
+    "UserIDs".wording.kebab.should eq "user-ids"
+    "imageURLs".wording.kebab.should eq "image-urls"
+  end
+
   it "converts every case of OrderLine" do
     {
       "order-line" => "order-line",

@@ -20,6 +20,7 @@ module Ctt::Selectors
       if compounds.first.root? && compounds.size > 1
         root = @root || Functions::Context.top(node)
         return [] of Trees::Node unless compounds.first.matches?(root)
+        return walk(selector, root) if compounds.first.pseudo_node
 
         index = @index
         return crossed(index, selector, root) if index && selector.crosses? && narrow?(compounds.last)
@@ -39,11 +40,14 @@ module Ctt::Selectors
         scope = compounds.first.find(ScopeSelector).try(&.node) || node
         own = compounds.first.simple_selectors.reject(ScopeSelector)
         return [] of Trees::Node unless own.all?(&.matches?(scope))
+        return walk(selector, scope.owner || scope) if compounds.first.pseudo_node || sibling?(compounds[1]?)
 
         return steps(compounds[1..], scope, Syntax::Selector.new(compounds[1..], selector.text))
       end
 
       start = compounds.any?(&.ampersand) ? ampersand : node
+      return walk(pinned(selector, start), start.owner || start) if compounds.first.ampersand && sibling?(compounds[1]?)
+
       steps = compounds.first.ampersand && bare?(compounds.first) ? compounds[1..] : compounds
       steps(steps, start, selector)
     end
@@ -78,6 +82,18 @@ module Ctt::Selectors
 
     private def stepped_all?(steps : Array(Syntax::Compound)) : Bool
       steps.each_with_index.all? { |step, at| stepped?(step, at, steps[at + 1]?) }
+    end
+
+    private def pinned(selector : Syntax::Selector, start : Trees::Node) : Syntax::Selector
+      first = selector.compounds.first
+      scope = ScopeSelector.new(first.position).from(start)
+      placed = first.copy_with(simple_selectors: [scope.as(SimpleSelector)] + first.simple_selectors, ampersand: nil)
+
+      Syntax::Selector.new([placed] + selector.compounds[1..], selector.text)
+    end
+
+    private def sibling?(compound : Syntax::Compound?) : Bool
+      compound.try(&.combinator.is_a?(Syntax::Sibling)) || false
     end
 
     private def narrow?(compound : Syntax::Compound) : Bool

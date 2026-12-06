@@ -1,0 +1,21 @@
+/* CASE: `split()` gives the parts of a text between each separator. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string*;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: split("A.B", "."); }                    /* "A", "B" */
+  parent { listed: split(split("A.B;A.B", ";"), "."); }   /* a list flattens */
+  parent { none: split(attr(missing), "."); }             /* none gives none */
+}

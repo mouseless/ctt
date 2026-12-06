@@ -23,6 +23,10 @@ Its value: a value, a list or hash entries. It reads none where neither the
 node nor an ancestor sets it, or where it's set to `none`. That's what `attr()`
 gives for a missing attribute.
 
+One entry, as in `--pair: "k" "v";`, reads as an entry: its value where one
+value goes, as a [`select()`](select.md) ending on an entry gives. Two or more
+are a hash there, a [type mismatch](../errors.md#type-mismatch).
+
 ## Errors
 
 - [unknown-name](../errors.md#unknown-name), as the rules compile: a name that
@@ -42,10 +46,18 @@ relations pass nothing on, and it's never exported. On a target, a node's own
 attributes are never read. So it passes values down to target rules only, since
 a map rule only maps.
 
+In a target rule, it reads the target node's wherever it stands, `select()`
+included. A source's goes into a target or a map rule by
+[`source-var()`](source-var.md).
+
 In `@config`, `!default` sets it only if no sheet has set it yet, as in Sass. So
 a package marks its defaults, and an app's `@config` overrides them wherever it
 stands. In a rule, [`!default`](../declaration.md#default) sets it only where
 `var()` gives none on the node.
+
+A rule may change an inherited list too: [`append()`](append.md) and
+[`remove()`](remove.md) start from what `var()` gives on the node, as in
+`--names: remove("Process");`.
 
 > [!NOTE]
 >

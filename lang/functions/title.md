@@ -22,7 +22,9 @@ title(attr(id))
 ## Return value
 
 The text in title case. Its words, as [`words()`](words.md) splits them, are
-capitalized and joined by spaces. A list gives a list, and none gives none.
+capitalized and joined by spaces. A short article, conjunction or preposition
+after the first word stays lowercase, as `at`, `of` or `the`. A list gives a
+list, and none gives none.
 
 ## Errors
 
@@ -43,6 +45,8 @@ orders what `select()` finds.
 
 ```css
 title("OrderLine")   /* "Order Line" */
+title("PlacedAt")    /* "Placed at" */
+title("at-home")     /* "At Home": the first word stays capitalized */
 ```
 
 ---

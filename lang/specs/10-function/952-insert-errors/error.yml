@@ -1,0 +1,7 @@
+expected:
+- code: type-mismatch
+  line: 12
+  message: "'insert()' takes values, not a child"
+- code: type-mismatch
+  line: 13
+  message: "'insert()' takes values, not a child"

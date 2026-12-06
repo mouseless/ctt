@@ -1,0 +1,16 @@
+/* CASE: `distinct()` keeps each value of a list once, as JavaScript's `new Set()` does. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string*;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: distinct(split("A.B.A", ".")); }   /* "A", "B" */
+}

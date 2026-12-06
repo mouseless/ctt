@@ -7,6 +7,7 @@
     id: string;
     children: child*;
     tags: string*;
+    marks: string*;
     first-tags: string*;
     last-tags: string*;
     box: box?;
@@ -48,6 +49,7 @@
     many-children: boolean?;
     last-id: string?;
     first-tags: string*;
+    cols: col*;
   }
 
   inner {
@@ -62,6 +64,10 @@
   part {
     second: boolean?;
   }
+
+  col {
+    title: string?;
+  }
 }
 
 @source tree {
@@ -75,10 +81,11 @@
         { "id": "Four" }
       ],
       "tags": ["a", "b", "c"],
+      "marks": ["a", "b", "c"],
       "box": {},
       "picks": ["A/Three", "A/One"]
     },
-    { "id": "B", "children": [{ "id": "Solo" }], "tags": ["x"] }
+    { "id": "B", "children": [{ "id": "Solo" }], "tags": ["x"], "marks": ["x"] }
   ]
 }
 
@@ -95,6 +102,8 @@
   parent:has(::picks(:first-child[kept])) { first-pick-kept: auto; }         /* A: Three, the first ref, is kept; not the first child */
   parent { first-tags: select(::tags(:first-child)); }                       /* a value list's first: a, x */
   parent { last-tags: select(::tags(:last-child)); }                         /* counted from its end: c, x */
+  parent::marks(:nth-child(2)) { content: "B"; }                            /* only A's second: a, B, c */
+  parent::marks(:last-child) { content: none; }                             /* the last dropped: a, B and none of B's */
 }
 
 @map {
@@ -103,6 +112,7 @@
   outer { heads: select(::children(:first-child) > child); }         /* One's and Solo's: inside select() */
   outer { picked: select(::picks(:first-child) -> child); }          /* Three's: before -> inside select() */
   outer::inners(:first-child) > inner { parts: select(> part); }     /* Two's: first as attached */
+  outer { cols: select(> child); }                                   /* a col per child */
 }
 
 @target {
@@ -113,4 +123,6 @@
   outer::inners(:first-child) > inner::parts(:nth-child(2)) > part { second: true; }   /* Q's: two positions down one path */
   outer { last-id: attr(id of first(select(::children(:last-child) > child))); }   /* Four and Solo: inside select() */
   outer { first-tags: select(::tags(:first-child)); }                                /* a, x: from its source */
+  outer::cols(:last-child) { content: col { title: "last"; }; }     /* built first, it still counts last */
+  outer::cols(:first-child) { content: col { title: "first"; }; }   /* One's and Solo's */
 }

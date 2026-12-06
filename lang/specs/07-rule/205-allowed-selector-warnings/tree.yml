@@ -7,6 +7,7 @@ expected:
       link: 2
       data: d
       linked: true
+      matched: true
     groups:
     - id: Group
       size: true

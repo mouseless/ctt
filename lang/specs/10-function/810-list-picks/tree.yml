@@ -1,0 +1,33 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      path: A.B.A
+      children:
+      - id: A
+        label: x
+      - id: B
+        label: y
+      - id: C
+        label: x
+      nth: B
+      distinct: [A, B]
+      second: Parent/B
+      kept: [Parent/A, Parent/B, Parent/C]
+      others: [Parent/B, Parent/C]
+  target:
+    built:
+    - second:
+        from: B
+      kept:
+      - from: A
+      - from: B
+      - from: C
+      others:
+      - from: B
+      - from: C
+      without: [B]
+      withoutSeveral: [A]
+      labels: [x, y]
+      picked: [x, x]

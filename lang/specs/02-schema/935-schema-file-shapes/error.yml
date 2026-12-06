@@ -1,0 +1,10 @@
+expected:
+- code: not-supported
+  file: source.schema.json
+  message: "'tags: items as a list' is not supported yet"
+- code: invalid-type
+  file: source.schema.json
+  message: "class's property 'rank' must be an object"
+- code: invalid-type
+  file: target.schema.json
+  message: "a schema file's root must be an object"

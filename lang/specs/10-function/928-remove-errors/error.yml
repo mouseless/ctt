@@ -39,10 +39,10 @@ expected:
   file: main.ctts
   line: 26
   message: "'append()' adds items to a list, and 'texts' isn't one"
-- code: call-failed
+- code: type-mismatch
   file: main.ctts
   line: 27
-  message: "'remove()' takes items out of a list, and 'texts' isn't one"
+  message: "'texts' takes hash entries, not a string"
 - code: call-failed
   file: main.ctts
   line: 31
@@ -83,7 +83,11 @@ expected:
   file: main.ctts
   line: 40
   message: "'append()' adds items to a list, and 'texts' isn't one"
-- code: call-failed
+- code: type-mismatch
   file: main.ctts
   line: 41
-  message: "'remove()' takes items out of a list, and 'texts' isn't one"
+  message: "'texts' takes hash entries, not a string"
+- code: fill-outside-map
+  file: main.ctts
+  line: 45
+  message: "'tags' builds its tags; remove() takes out existing ones"

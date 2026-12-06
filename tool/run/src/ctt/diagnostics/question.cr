@@ -4,7 +4,9 @@ module Ctt::Diagnostics
     selector : String,
     id : Bool = false,
     misses : Bool = false,
-    misses_selector : String? = nil do
+    misses_selector : String? = nil,
+    entry : String? = nil,
+    libs : Array(String) = [] of String do
     include NextStep
   end
 end

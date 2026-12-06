@@ -1,0 +1,27 @@
+/* CASE: In `:has()`, a space never crosses a ref; `->` does. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    link: ref(parent)?;
+    deep: mark?;
+    crossed: mark?;
+  }
+
+  child { id: string; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Own", "children": [{ "id": "Hit" }] },
+    { "id": "Linking", "link": "Own", "children": [] }
+  ]
+}
+
+@source {
+  parent:has(child#hit) { deep: auto; }                    /* Own: not Linking, whose link a space doesn't cross */
+  parent:has(::link -> * > child#hit) { crossed: auto; }   /* Linking: across its link */
+}

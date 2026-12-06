@@ -7,16 +7,13 @@ expected:
   message: "'words()' takes a string, not a child"
 - code: type-mismatch
   line: 28
-  message: "'kebab()' takes a string, not a hash"
-- code: type-mismatch
-  line: 29
   message: "'article()' takes a string, not a number"
 - code: type-mismatch
-  line: 37
+  line: 36
   message: "'plural()' takes a string, not a number"
 - code: type-mismatch
-  line: 38
+  line: 37
   message: "'split()' takes a string, not a child"
 - code: type-mismatch
-  line: 39
+  line: 38
   message: "'article()' takes a string, not a number"

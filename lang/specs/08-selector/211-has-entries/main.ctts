@@ -1,0 +1,28 @@
+/* CASE: `:has()` reaches a hash's entries, as `>` does from the node. */
+
+/* NOTE: no twin on purpose; one search reads from a source node and from a target node's source. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    texts: string#;
+    greeted: mark?;
+    any-text: mark?;
+    ungreeted: mark?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Own", "texts": { "greeting": "hi" } },
+    { "id": "Bare", "texts": {} }
+  ]
+}
+
+@source {
+  parent:has(> #greeting) { greeted: auto; }           /* Own: an entry is a child too */
+  parent:has(::texts > *) { any-text: auto; }          /* Own: any entry of texts */
+  parent:not(:has(> #greeting)) { ungreeted: auto; }   /* Bare */
+}

@@ -55,7 +55,10 @@ at. A to-many one gives its list.
 
 On a target node, `attr()` reads its [source](../tree.md#target-tree), which a
 loaded node lacks. In a rule on a [pseudo-node](../selector.md#pseudo-nodes) or
-a hash entry, it reads the node that holds it.
+a hash entry, it reads the node that holds it. On a target attachment, it reads
+that attachment's source, as [map rules](../target.md#map-rules) attach it:
+`:root::locales(:locale) { content: attr(id) locale; }` keys each locale by its
+own.
 
 In a child node's block (`{ ... }`), it reads that child node. Its
 [parent](../tree.md#parent) is `attr(x of attr(type))`, by the parent's type.

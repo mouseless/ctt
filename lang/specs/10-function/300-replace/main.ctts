@@ -1,0 +1,21 @@
+/* CASE: `replace()` makes the first match in a text another text. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string?;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: replace("A.B.C", ".", "/"); }                      /* "A/B.C" */
+  parent { listed: replace(split("A.B.C;A.B.C", ";"), ".", "/"); }   /* a list gives a list */
+  parent { none: replace(attr(missing), ".", "/"); }                 /* none gives none */
+}

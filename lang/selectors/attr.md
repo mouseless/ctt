@@ -122,8 +122,9 @@ class[aliases^="A"]   /* error: ^= compares one text, not a list */
 ```
 
 A call computes one operand value from the node being tested, as
-[`#(...)`](id.md) does an ID. A call that reads the attribute it's compared with
-is a [warning](../errors.md#self-comparing-operand):
+[`#(...)`](id.md) does an ID. A call giving none compares as `none`. A call that
+reads the attribute it's compared with is a
+[warning](../errors.md#self-comparing-operand):
 
 ```css
 property[label=attr(name)]            /* a property labelled with its own name */

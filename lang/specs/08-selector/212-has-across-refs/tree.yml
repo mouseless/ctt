@@ -1,0 +1,12 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Own
+      children:
+      - id: Hit
+      deep: true
+    - id: Linking
+      link: Own
+      children: []
+      crossed: true

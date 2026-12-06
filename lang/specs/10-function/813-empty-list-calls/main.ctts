@@ -1,0 +1,30 @@
+/* CASE: An empty list stays a list through list and text functions. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    tags: string*;
+    kebabs: string*;
+    parts: string*;
+    kept: string*;
+    picked: string*;
+    sorted: string*;
+    joined: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "tags": [] }
+  ]
+}
+
+@source {
+  parent { kebabs: kebab(attr(tags)); }               /* [] */
+  parent { parts: split(attr(tags), "."); }           /* [] */
+  parent { kept: without(attr(tags), "x"); }          /* [] */
+  parent { picked: distinct(attr(tags)); }            /* [] */
+  parent { sorted: to-sorted(attr(tags), item()); }   /* [] */
+  parent { joined: join(attr(tags), "/"); }           /* one text: "" */
+}

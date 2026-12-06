@@ -9,8 +9,8 @@ module Ctt::Functions
         return nodes.is_a?(Error) ? Result.new(error: nodes) : Result.new(nodes: nodes)
       end
 
-      given = Functions.bare_value(result) || return Result.new
-      values = Sort.new.reordered(given.as_a? || [given], call, context)
+      given = Functions.listed_value(result) || return Result.new
+      values = Sort.new.reordered(Functions.items(given), call, context)
       values.is_a?(Error) ? Result.new(error: values) : Result.new(JSON::Any.new(values))
     end
   end

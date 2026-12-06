@@ -20,3 +20,12 @@ expected:
 - code: type-mismatch
   line: 29
   message: "'--kids' takes values, not a child"
+- code: unknown-name
+  line: 33
+  message: "unknown custom attribute '--nobody'"
+- code: unknown-name
+  line: 38
+  message: "unknown custom attribute '--mine'"
+- code: type-mismatch
+  line: 48
+  message: "'ranks' takes a number, not a string"

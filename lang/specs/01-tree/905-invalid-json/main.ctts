@@ -17,3 +17,5 @@
     { "id": "Listed" },
   ]
 }
+
+@target tree { /* no comment in JSON */ "outers": [] }

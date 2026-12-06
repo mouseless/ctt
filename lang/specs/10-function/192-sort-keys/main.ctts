@@ -1,0 +1,28 @@
+/* CASE: A `sort()` key may look a node up through `item()`, and numbers compare as numbers. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    ids: string*;
+    nums: number*;
+  }
+
+  child { rank: number?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "ids": ["A", "B", "C"],
+      "nums": [10, 9, 100],
+      "children": [{ "id": "A", "rank": 2 }, { "id": "B", "rank": 1 }, { "id": "C" }]
+    }
+  ]
+}
+
+@source {
+  parent { ids: sort(attr(rank of first(select(> child#(item()))))); }   /* by the child each names: B, A, C */
+  parent { nums: sort(item()); }                                         /* 9, 10, 100 */
+}

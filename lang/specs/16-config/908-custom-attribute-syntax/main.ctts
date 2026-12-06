@@ -9,3 +9,8 @@
   --asked: auto;
   --picked: first(var(--a));    /* var() alone */
 }
+
+@config {
+  --mixed: "a" "b", "c";        /* an entry, then a value */
+  --other: "a", "b" "c";        /* a value, then an entry */
+}

@@ -22,8 +22,9 @@ sentence(attr(id))
 ## Return value
 
 The text in sentence case. Its words, as [`words()`](words.md) splits them, are
-joined by spaces. The first is capitalized and the rest lowercase. A list gives
-a list, and none gives none.
+joined by spaces. The first is capitalized and the rest lowercase, but an
+[acronym](../function.md#text-functions) stays as written. A list gives a list,
+and none gives none.
 
 ## Errors
 

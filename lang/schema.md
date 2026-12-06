@@ -8,7 +8,8 @@
 > - several imported schemas merging: the last one wins instead
 > - in a schema block: inline JSON Schema, a node type written inside another,
 >   unions, enums, `json`, `node`, `any` and relations
-> - in a schema file: a `$ref` into another file
+> - in a schema file: a `$ref` into another file, and `items` as a list of
+>   schemas
 
 A schema is a tree's shape: its node types, and the attributes each type's nodes
 have. This page covers node types, families and schema files. Attribute types

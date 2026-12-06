@@ -1,0 +1,10 @@
+match: exact
+expected:
+  target:
+    built:
+    - inners:
+      - {}
+      - afterOne: true
+      holdsLater: true
+    - inners: []
+      linked: true

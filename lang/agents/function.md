@@ -56,6 +56,9 @@ item, none when empty, more `too-many-values`. A wrong argument is
   entry, the node holding it; in a child node's `{ ... }`, that child node.
 - `var(--x)` reads a custom attribute: the node's own, an ancestor's, or
   `@config`'s, a value or a list, `@config { --names: "Order", "Customer"; }`.
+  In a target rule it's the target node's, inside `select()` too;
+  `source-var(--x)` reads a source's there, as `var()` would in a source rule,
+  so `scope(source-var(--x))` is the rule's source's.
 
 ## `first` `last` `keys` `key` `value`
 
@@ -124,6 +127,7 @@ item, none when empty, more `too-many-values`. A wrong argument is
 
 - `move(item, position)` moves one item of the list or hash its attribute holds,
   in a source or map rule; positions as `insert()`'s.
-- A text names a value, an entry's key or a node's exact ID; `#name` names a
-  node as a selector does. A list or hash lacking the item stays as it is, and
+- A text names a list's value; `#name` names a node by its ID or an entry by
+  its key, as a selector does, and a text there is `type-mismatch`.
+  `remove(#name)` takes out the list's own item the same way. A list or hash lacking the item stays as it is, and
   the run warns `missing-item`; `!allow-missing-item` on a rule meant to miss.

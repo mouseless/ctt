@@ -1,0 +1,7 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      first: "GetUsers"
+      listed: ["GetUsers", "GetUsers"]

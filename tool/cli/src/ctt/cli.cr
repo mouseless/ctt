@@ -30,6 +30,7 @@ module Ctt
       return version if @options.version?
 
       arguments = Arguments.new(@options)
+      @reporter.entry = arguments.entry
       @options.check_mode
       return help_command(arguments) if arguments.command == COMMAND_HELP
 

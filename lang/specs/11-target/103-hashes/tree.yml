@@ -33,3 +33,10 @@ expected:
       noneFound: {}
       stamps:
       - owner: Hashed
+      texts:
+        greeting: Hello
+        Order Line: Line
+      loud:
+        greeting: HELLO
+        Order Line: LINE
+      sparse: [Line]

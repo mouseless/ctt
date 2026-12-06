@@ -1,0 +1,43 @@
+/* CASE: In a target rule, `~` and `->` inside `:is()` and `:has()` read the source. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    link: ref(parent)?;
+  }
+
+  child { id: string; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    inners: inner*;
+    holds-later: boolean?;
+    linked: boolean?;
+  }
+
+  inner { after-one: boolean?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "A", "children": [{ "id": "One" }, { "id": "Two" }] },
+    { "id": "B", "link": "A", "children": [] }
+  ]
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+  outer { inners: select(> child); }
+}
+
+@target {
+  inner:is(child#one ~ *) { after-one: true; }        /* Two's */
+  outer:has(> child ~ child) { holds-later: true; }   /* A's */
+  outer:has(::link -> #a) { linked: true; }           /* B's */
+}

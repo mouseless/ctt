@@ -60,3 +60,7 @@
   outer { title: attr(id of attr(text)); }  /* after of too: a text, not a node */
   outer { title: attr(id, attr(children)); }   /* and as a fallback */
 }
+
+@target {
+  outer:has(> child#(current(attr(nme)))) { title: "x"; }   /* current() reads its source: parent has no nme */
+}

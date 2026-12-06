@@ -1,0 +1,10 @@
+/* CASE: A warning that no rule raises can't be allowed. */
+
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
+@import source schema "../../source.schema.json";
+
+@source {
+  parent !allow-dangling-ref { flag: true; }           /* a tree raises it */
+  parent !allow-missing-index-entry { flag: true; }    /* an @layer raises it */
+}

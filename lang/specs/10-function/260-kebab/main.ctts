@@ -1,0 +1,21 @@
+/* CASE: `kebab()` gives a text in kebab case. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string?;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: kebab("GetUsers"); }                         /* "get-users" */
+  parent { listed: kebab(split("GetUsers;GetUsers", ";")); }   /* a list gives a list */
+  parent { none: kebab(attr(missing)); }                       /* none gives none */
+}

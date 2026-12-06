@@ -58,3 +58,11 @@
     flg: true;
   }
 }
+
+@source schema {
+  other { flg: boolean?; }   /* another type has flg, so a rule may name it */
+}
+
+@target schema {
+  other { flg: boolean?; flg-by: hit*; }
+}

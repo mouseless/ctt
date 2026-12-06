@@ -1,0 +1,11 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      first: "a string"
+      second: "an integer"
+      third: "a user"
+      fourth: "an hour"
+      fifth: "an XMLFile"
+      listed: ["a string", "a user"]

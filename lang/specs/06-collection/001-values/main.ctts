@@ -10,6 +10,7 @@
     codes: number*;
     unlisted: string*;   /* replaces the file's required list, so it's missing */
     written: string#;
+    dropped: string#;
     defaulted: number#;
     emptied: string#;
     removed: string#;
@@ -30,6 +31,7 @@
     codes: number*;
     unlisted: string*;   /* replaces the file's required list, so it's missing */
     written: string#;
+    dropped: string#;
     defaulted: number#;
     emptied: string#;
     removed: string#;
@@ -51,6 +53,7 @@
       "id": "Listed",
       "aliases": ["Tree"],
       "written": { "Spaced Key": "a", "with/slash": "b" },
+      "dropped": { "k": "v", "j": "w" },
       "emptied": { "key": "value" },
       "removed": { "key": "value" }
     }
@@ -88,6 +91,7 @@
   parent { written: "added" "c"; }                          /* adds a key, keeping the tree's */
   parent { written: "Spaced Key" "renewed", "two" "d"; }   /* renews one, adds another */
   parent { switches: "on" true; }   /* true is a value, never a node type */
+  parent { dropped: "k" first(attr(unlisted)); }   /* a call giving none drops the key: j stays */
 }
 
 @map {
@@ -98,6 +102,7 @@
   outer {   /* what the source tree holds, as a built outer starts with defaults alone */
     aliases: "Tree";
     written: "Spaced Key" "a", "with/slash" "b";
+    dropped: "k" "v", "j" "w";
     emptied: "key" "value";
     removed: "key" "value";
   }
@@ -132,4 +137,5 @@
   outer { written: "added" "c"; }                          /* adds a key, keeping the earlier ones */
   outer { written: "Spaced Key" "renewed", "two" "d"; }   /* renews one, adds another */
   outer { switches: "on" true; }   /* true is a value, never a node type */
+  outer { dropped: "k" first(attr(unlisted)); }    /* a call giving none drops the key: j stays */
 }

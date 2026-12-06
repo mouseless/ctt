@@ -62,7 +62,7 @@ module Ctt::Collections
     ) : Functions::Entry | Error | Nil
       result = written.evaluate(context)
       result.error.try { |error| return error }
-      result.entry.try { |entry| return entry }
+      result.entry.try { |entry| return entry unless entry[1].raw.nil? }
       return nil if written.kind.entry?
 
       given = result.value

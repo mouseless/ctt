@@ -1,0 +1,9 @@
+{
+  "properties": {
+    "tags": { "type": "array", "items": [{ "type": "string" }] },
+    "classes": { "type": "array", "items": { "$ref": "#/$defs/Class" } }
+  },
+  "$defs": {
+    "Class": { "properties": { "id": { "type": "string" }, "rank": 5 } }
+  }
+}

@@ -1,0 +1,22 @@
+- command: cttt inspect source 'parent::texts'
+  expected:
+  - nodes:
+    - node: Given
+      names:
+      - name: texts
+        history:
+        - standing: false
+          action: edit
+          result: unchanged
+          value: {a: Untitled}
+          rule:
+            line: 20
+        - standing: true
+          action: edit
+          result: applied
+          value: {b: Other}
+          rule:
+            line: 19
+        - standing: true
+          action: init
+          value: {a: Tree}

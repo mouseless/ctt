@@ -1,0 +1,48 @@
+/* CASE: `current()` reads the node the rule applies to, or on a target its source. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    name: string?;
+    children: child*;
+    by-node: mark?;
+    by-value: mark?;
+    by-var: mark?;
+  }
+
+  child { id: string; }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    from: string?;
+    named: boolean?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Order", "name": "Cancel", "children": [{ "id": "Cancel" }] },
+    { "id": "Invoice", "name": "Pay", "children": [{ "id": "Cancel" }] }
+  ]
+}
+
+@source {
+  parent { --wanted: attr(name); }
+  parent:has(> child#(attr(name of current()))) { by-node: auto; }   /* a child named as the parent: Order */
+  parent:has(> child#(current(attr(name)))) { by-value: auto; }      /* the same */
+  parent:has(> child#(current(var(--wanted)))) { by-var: auto; }     /* the parent's custom attribute, not the child's: Order */
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { from: attr(id of current()); }                                /* its source: Order, Invoice */
+  outer:has(> child#(current(attr(name)))) { named: true; }             /* its source's name, tested on its source's children: Order's */
+}

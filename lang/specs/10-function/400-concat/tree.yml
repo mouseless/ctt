@@ -1,0 +1,16 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      children: []
+      path: A.B
+      single: [only]
+      text: row.Parent
+      list: [A, B, C]
+      blank: []
+      noneLeft: []
+  target:
+    built:
+    - oneItem: [only, -x]
+      skipped: "{}"

@@ -10,6 +10,9 @@ expected:
       - id: A
       pointers: []
     - id: Bare
+      notes:
+      - id: n2
+      labels: {b: B}
     - id: Mixed
       tags: []
       children:
@@ -20,6 +23,7 @@ expected:
       children:
       - id: K
       - id: L
+      pointers: [Kept/L]
     loose:
     - text: y
   target:
@@ -28,13 +32,24 @@ expected:
       - text: c
       inners:
       - name: A
+      picks:
+      - name: A
+      codes: {}
     - tags: []
       inners: []
+      picks: []
+      codes: {}
     - tags: []
       inners:
       - name: C
+      picks: []
+      codes: {}
     - tags: []
       inners:
       - name: K
+      picks:
+      - name: K
+      - name: L
+      codes: {}
     loose:
     - text: y

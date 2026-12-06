@@ -1,0 +1,25 @@
+/* CASE: A root whose schema declares its ID has it, though no ref ID starts with it. */
+
+@source schema {
+  id: string;
+  title: string?;
+  found: string?;
+  parents: parent*;
+
+  parent {
+    id: string;
+    pointer: ref(parent)?;
+  }
+}
+
+@source tree {
+  "id": "App",
+  "parents": [
+    { "id": "Order", "pointer": "Order" }
+  ]
+}
+
+@source {
+  :root { title: attr(id, "untitled"); }   /* App, not untitled */
+  :root#app { found: "by #"; }             /* # finds it too */
+}

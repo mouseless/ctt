@@ -8,7 +8,8 @@ module Ctt::Functions
     current : Schemas::NodeType? = nil,
     testing : Bool = false,
     selecting : Bool = false,
-    item : Given? = nil do
+    item : Given? = nil,
+    target_side : Bool = false do
     def schema : Schemas::Schema
       selectors.schema
     end

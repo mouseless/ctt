@@ -1,0 +1,14 @@
+/* CASE: `insert()` takes values: no node as its list or item. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    names: string*;
+  }
+}
+
+@source {
+  parent { names: insert(select(> child), first, "x"); }        /* nodes as the list */
+  parent { names: insert(attr(names), last, select(> child)); }  /* nodes as the item */
+}

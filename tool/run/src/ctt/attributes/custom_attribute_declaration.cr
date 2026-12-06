@@ -6,6 +6,8 @@ module Ctt::Attributes
 
       given = if compiled.kind.entry?
                 entries(values, context)
+              elsif values.size == 1 && (list = compiled.list)
+                changed(list, context)
               elsif values.size == 1 && compiled.kind.call?
                 compiled.evaluate(context)
               else
@@ -23,13 +25,21 @@ module Ctt::Attributes
       state.history.record(node, self, Transforming::Action::Edit, value)
     end
 
+    private def changed(list : Functions::ListFunction, context : Functions::Context) : Functions::Result
+      given = compiled.evaluate(context)
+      return given if given.error || !given.nodes.empty?
+
+      held = Functions::Var.read(name, context).try { |value| Functions.items(value) }
+      Functions::Result.new(list.apply(held, given.value.try { |value| Functions.items(value) } || [] of JSON::Any))
+    end
+
     private def entries(values : Array(Declarations::Value), context : Functions::Context) : Functions::Result
       hash = {} of String => JSON::Any
       values.each do |entry|
         result = entry.evaluate(context)
         return result if result.error
 
-        result.entry.try { |key, value| hash[key] = value }
+        result.entry.try { |key, value| hash[key] = value unless value.raw.nil? }
       end
 
       Functions::Result.new(JSON::Any.new(hash))

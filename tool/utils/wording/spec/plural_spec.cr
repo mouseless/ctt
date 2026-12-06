@@ -15,6 +15,9 @@ describe "Ctt::Wording#plural" do
 
   it "follows English rules" do
     {
+      "Tax"       => "Taxes",
+      "Canvas"    => "Canvases",
+      "Gas"       => "Gases",
       "Line"      => "Lines",
       "Day"       => "Days",
       "Movie"     => "Movies",
@@ -97,6 +100,32 @@ describe "Ctt::Wording#plural" do
       "OrderGerman" => "OrderGermans",
       "GERMAN"      => "GERMANS",
       "Germans"     => "Germans",
+    }.each { |text, expected| text.wording.plural.should eq expected }
+  end
+
+  it "puts a lowercase s on an acronym ending a mixed-case name, not on constant case" do
+    {
+      "UserID"   => "UserIDs",
+      "OrderSKU" => "OrderSKUs",
+      "MyAPI"    => "MyAPIs",
+      "USER_API" => "USER_APIS",
+      "API"      => "APIS",
+    }.each { |text, expected| text.wording.plural.should eq expected }
+  end
+
+  it "knows more words" do
+    {
+      "Bonus"    => "Bonuses",
+      "Census"   => "Censuses",
+      "Corpus"   => "Corpuses",
+      "Plus"     => "Pluses",
+      "Safe"     => "Safes",
+      "Fax"      => "Faxes",
+      "Software" => "Software",
+      "Feedback" => "Feedback",
+      "Info"     => "Info",
+      "Research" => "Research",
+      "Advice"   => "Advice",
     }.each { |text, expected| text.wording.plural.should eq expected }
   end
 end

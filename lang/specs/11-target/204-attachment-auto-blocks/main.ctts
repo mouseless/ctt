@@ -1,0 +1,71 @@
+/* CASE: On map attachments, `auto { ... }` builds with the type's defaults, and a `!default` block skips what's built. */
+
+@source schema {
+  classes: class*;
+
+  class {
+    id: string;
+    summary: summary?;
+    props: prop*;
+  }
+
+  summary;
+  prop { id: string; }
+}
+
+@target schema {
+  pages: page*;
+
+  page {
+    header: header?;
+    cols: col*;
+    marks: tag*;
+    lead: col?;
+    second: col?;
+    ends: col*;
+    ends-some: col*;
+  }
+
+  header {
+    text: string?;
+    size: "m";
+  }
+
+  col {
+    text: string?;
+    size: "m";
+  }
+
+  tag { text: string?; }
+}
+
+@source tree {
+  "classes": [
+    { "id": "Order", "summary": {}, "props": [{ "id": "A" }] }
+  ]
+}
+
+@map {
+  :root { pages: select(class); }
+  page { header: select(::summary); cols: select(> prop); marks: select(> prop); }
+  page { lead: select(> prop#a); second: select(> prop#a); }
+  page { ends: select(> prop); }
+  page { ends-some: select(> prop, ::summary); }
+}
+
+@target {
+  page { header: auto { text: "H"; } }          /* built with its default size: m */
+  page { cols: auto { text: "C"; }; }           /* each col too */
+
+  page { marks: { text: "first"; }; }
+  page { marks: !default { text: "default"; }; }   /* built already: skipped */
+
+  page::lead(#a) { content: auto; }        /* a single node, built with its default size: m */
+  page { second: { text: "T"; } }          /* built without its defaults, */
+  page::second(#a) { content: auto; }      /* so auto adds size and keeps text */
+  page { ends: { text: "E"; }; }           /* a list built without defaults too, */
+  page::ends { content: auto; }            /* each gains its size */
+  page::ends-some(#a) { content: auto; }   /* A's alone asked for; the summary's built as auto implies */
+}
+
+@export target tree "target.json";

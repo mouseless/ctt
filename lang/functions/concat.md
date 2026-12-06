@@ -23,7 +23,8 @@ concat("row.", attr(id))
 ## Return value
 
 The arguments in a row. It's a list when any argument is a list, even one of a
-single item. Otherwise it's one text. Texts never join side by side without it.
+single item or an empty one. Otherwise it's one text, and none when every
+argument is none. Texts never join side by side without it.
 
 ## Errors
 

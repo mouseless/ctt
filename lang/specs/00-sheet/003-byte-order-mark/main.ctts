@@ -1,0 +1,8 @@
+﻿/* CASE: A sheet or a JSON file may start with a byte order mark. */
+
+@import source tree "./source.json";   /* starts with one too */
+
+@source schema {
+  parents: parent*;
+  parent { id: string; }
+}

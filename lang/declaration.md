@@ -15,7 +15,8 @@ type decides what the value can be ([Attribute](attribute.md)).
 
 A declaration can also set a custom attribute such as `--name` for
 [`var()`](functions/var.md). It holds a value, a list, entries or JSON, never a
-node.
+node. Bare text is [`unquoted-text`](errors.md#unquoted-text), and `auto`, with
+nothing to fill, is a [syntax error](errors.md#syntax-error).
 
 [`!default`](#default) and an order go before the `;` or a node's `{`. After a
 bare node, they go before its `,`.
@@ -215,12 +216,13 @@ class { aliases: attr(name), split(attr(note), ","); }
 `auto`, `none` and `empty` stand alone, as CSS's `inherit` does. So do the calls
 that change a list instead of giving one: [`append()`](functions/append.md),
 [`move()`](functions/move.md), [`remove()`](functions/remove.md) and
-[`sort()`](functions/sort.md). One of them among a list's items is a
-[syntax error](errors.md#syntax-error):
+[`sort()`](functions/sort.md). One of them among a list's items, or in a
+call, is a [syntax error](errors.md#syntax-error):
 
 ```css
 class { aliases: "Sale", auto; }               /* error */
 class { aliases: "Sale", remove("X"); }        /* error */
+class { title: join(append("X"), ", "); }      /* error */
 class { aliases: "Sale"; aliases: auto; }      /* two declarations */
 ```
 
@@ -425,8 +427,8 @@ attachments builds only on an attachment that nothing has built on yet:
 ```
 
 `!default` twice is a [syntax error](errors.md#syntax-error), as a second order
-is. `cttt inspect` shows a skipped one as `unchanged`, as it shows `auto`'s
-skip.
+is. `cttt inspect` shows a skipped one as `! nothing changed`, as it shows
+`auto`'s skip.
 
 ## Phases
 

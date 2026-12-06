@@ -6,6 +6,7 @@ expected:
       note: later
       label: loaded
       tags: [a]
+      picks: [b, a]
       flag: true
   target:
     built:

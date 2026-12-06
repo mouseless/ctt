@@ -20,3 +20,12 @@ expected:
 - code: syntax-error
   line: 29
   message: "'auto' stands alone, not in a call"
+- code: syntax-error
+  line: 33
+  message: "a custom attribute has nothing for 'auto' to fill"
+- code: syntax-error
+  line: 37
+  message: "'append()' stands alone, not in a call"
+- code: syntax-error
+  line: 38
+  message: "'sort()' stands alone, not in a call"

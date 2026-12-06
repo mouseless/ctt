@@ -11,22 +11,30 @@
     second: child?;
     picked: ref(child)?;
     items: child*;
+    choices: ref(child)*;
+    links: ref(child)*;
   }
 
   child {
+    id: string?;
     chosen: mark?;
     kept: boolean?;
     stepped: boolean?;
     walked: boolean?;
     nested: boolean?;
     ampersand: boolean?;
+    linked: boolean?;
     inner: child?;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "Parent", "first": {}, "second": { "inner": {} }, "items": [{ "chosen": true }, {}] }
+    {
+      "id": "Parent", "first": {}, "second": { "inner": {} },
+      "items": [{ "id": "Picked", "chosen": true }, { "id": "Other" }],
+      "links": ["Parent/Picked", "Parent/Other"]
+    }
   ]
 }
 
@@ -48,4 +56,6 @@
   parent { picked: first(select(::second > *)); }   /* in select() too: the parent's own second */
 
   parent::items(.chosen) > * { kept: true; }   /* only the items passing, never descending */
+  parent { choices: select(::items(.chosen)); }        /* ending on the step too: Picked */
+  parent::links(.chosen) -> child { linked: true; }   /* before ->: Picked, not Other */
 }

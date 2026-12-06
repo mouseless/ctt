@@ -4,7 +4,7 @@ struct Ctt::Wording
     {/s$/i, "s"},
     {/(ax|test)is$/i, "\\1es"},
     {/(octop|vir|alumn|fung|cact|foc|hippopotam|radi|stimul|syllab|nucle)us$/i, "\\1i"},
-    {/(alias|bias|iris|status|campus|apparatus|virus|walrus|trellis)$/i, "\\1es"},
+    {/(alias|bias|iris|status|campus|apparatus|virus|walrus|trellis|canvas|atlas|gas|bonus|census|corpus|genus|opus|lotus|plus)$/i, "\\1es"},
     {/(buffal|tomat|volcan|ech|embarg|her|mosquit|potat|torped|vet)o$/i, "\\1oes"},
     {/([dti])um$/i, "\\1a"},
     {/sis$/i, "ses"},
@@ -48,6 +48,7 @@ struct Ctt::Wording
     {/(c)love$/i, "\\1loves"},
     {/(v)alve$/i, "\\1alves"},
     {/(e)xplosive$/i, "\\1xplosives"},
+    {/([sc])afe$/i, "\\1afes"},
   ]
 
   SINGULARS = [
@@ -68,7 +69,7 @@ struct Ctt::Wording
     {/(shoe)s$/i, "\\1"},
     {/(cris|ax|test)es$/i, "\\1is"},
     {/(octop|vir|alumn|fung|cact|foc|hippopotam|radi|stimul|syllab|nucle)i$/i, "\\1us"},
-    {/(alias|bias|iris|status|campus|apparatus|virus|walrus|trellis)es$/i, "\\1"},
+    {/(alias|bias|iris|status|campus|apparatus|virus|walrus|trellis|canvas|atlas|gas|bonus|census|corpus|genus|opus|lotus|plus|octopus)es$/i, "\\1"},
     {/^(ox)en/i, "\\1"},
     {/(matr|d)ices$/i, "\\1ix"},
     {/(vert|ind)ices$/i, "\\1ex"},
@@ -105,6 +106,10 @@ struct Ctt::Wording
     {/(c)loves$/i, "\\1love"},
     {/(v)alves$/i, "\\1alve"},
     {/(e)xplosives$/i, "\\1xplosive"},
+    {/([tfwrl])axes$/i, "\\1ax"},
+    {/(bonus|census|corpus|genus|opus|lotus|plus|redis)$/i, "\\1"},
+    {/((?:dri|cur|ner|ser|groo|sto|sla|ca|gra|sha|slee|oli|sol|di|sa)ve)s$/i, "\\1"},
+    {/(base)s$/i, "\\1"},
   ]
 
   UNCOUNTABLES = Set{
@@ -112,6 +117,8 @@ struct Ctt::Wording
     "sheep", "deer", "aircraft", "oz", "tsp", "tbsp", "ml", "l", "water", "waters", "semen", "sperm", "bison", "grass",
     "hair", "mud", "elk", "luggage", "moose", "offspring", "salmon", "shrimp", "someone", "swine", "trout", "tuna",
     "corps", "scissors", "means", "mail", "pliers", "sheers", "clothes", "apparatus", "chassis", "debris", "metadata",
+    "software", "hardware", "middleware", "firmware", "feedback", "research", "info", "audio", "traffic", "knowledge",
+    "advice", "evidence",
   }
 
   LETTER_S = /\A[sS]+\z/

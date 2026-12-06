@@ -45,10 +45,15 @@ module Ctt::Rules
     private def check_converted(given : Declarations::Value) : Nil
       raise ConversionInMapError.new(given.position, given.text) if given.reading.is_a?(Functions::ConvertingFunction)
 
-      (given.args + given.from).each { |argument| check_converted(argument) }
+      return if given.list.is_a?(Functions::Sort)
+
+      arguments = given.reading.is_a?(Functions::ToSorted) ? given.args.first(1) : given.args
+      (arguments + given.from).each { |argument| check_converted(argument) }
     end
 
     private def found?(given : Declarations::Value) : Bool
+      return true if removal? && Functions::Move.id_name(given.syntax)
+
       given.kind.call? && given.text != Functions::Var::NAME
     end
 
@@ -56,7 +61,7 @@ module Ctt::Rules
       node_type = node_type || return nil
       node_type.check_name(syntax.property, syntax.position)
 
-      node_type.attribute_named(syntax.property) || raise Attributes::UnknownAttributeError.new(
+      node_type.attribute_named(syntax.property, syntax.exact) || raise Attributes::UnknownAttributeError.new(
         syntax.position,
         node_type.keyword,
         syntax.property,

@@ -1,0 +1,11 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Own
+      texts: {greeting: hi}
+      greeted: true
+      anyText: true
+    - id: Bare
+      texts: {}
+      ungreeted: true

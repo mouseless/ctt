@@ -23,7 +23,7 @@ module Ctt::Layers
     def initialize(entries : Array(Syntax::LayerEntry))
       errors = [] of Error
       entries.each { |entry| Diagnostics::Collecting.collect(errors) { place(entry) } }
-      Errors.fail(errors)
+      Errors.fail(errors, @warnings)
     end
 
     def resolve(base : ResolvedOrder, spec : Syntax::OrderSpec?) : ResolvedOrder

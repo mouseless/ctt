@@ -1,0 +1,21 @@
+/* CASE: `words()` gives a text's words. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string*;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: words("GetUsers"); }                         /* "Get", "Users" */
+  parent { listed: words(split("GetUsers;GetUsers", ";")); }   /* a list flattens */
+  parent { none: words(attr(missing)); }                       /* none gives none */
+}

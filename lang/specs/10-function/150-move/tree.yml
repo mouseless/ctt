@@ -1,0 +1,31 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      first: [c, a, b]
+      last: [b, c, a]
+      after: [b, a, c]
+      before: [a, c, b]
+      at: [b, a, c]
+      past: [b, c, a]
+      lacking: [b, c, a]
+      missing: [a, b, c]
+      texts: { b: B, a: A }
+      picks: [Parent/GetDrafts, Parent/Id, Parent/Name]
+      children:
+      - id: GetDrafts
+      - id: Name
+      - id: Id
+  target:
+    built:
+    - names: [b, a]
+      inners:
+      - from: GetDrafts
+      - from: Id
+      - from: Name
+      texts: { b: B, a: A }
+      kids:
+      - from: GetDrafts
+      - from: Id
+      - from: Name

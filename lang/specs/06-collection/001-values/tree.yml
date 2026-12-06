@@ -13,6 +13,7 @@ expected:
         with/slash: b
         added: c
         two: d
+      dropped: {j: w}
       switches:
         "on": true
       defaulted: {}
@@ -43,6 +44,7 @@ expected:
         with/slash: b
         added: c
         two: d
+      dropped: {j: w}
       switches:
         "on": true
       defaulted: {}

@@ -122,6 +122,17 @@ class.entity {
 }
 ```
 
+> [!WARNING]
+>
+> A nested rule is a rule of its own, so a skipped
+> [`!default`](declaration.md#default) block skips only its own declarations. A
+> rule nested in it still reaches the node found there:
+>
+> ```css
+> /* a class holding ui-data: title skipped, its inner noted */
+> class { ui-data: !default { title: "x"; > inner { note: "n"; } } }
+> ```
+
 ## Optional rules
 
 A rule must hit a node when it runs, or the build [fails](errors.md#no-hit). So
@@ -162,7 +173,7 @@ It [warns](errors.md#empty-block) instead.
 `!optional` covers: an at-rule's rules, and a rule's nested rules. A rule may
 allow several codes, each with its own `!allow-`.
 
-Every warning a rule raises can be allowed:
+These are the codes a rule allows. Every warning a rule raises can be allowed:
 
 - [empty-block](errors.md#empty-block): the rule's block is empty.
 - [extension-selector](errors.md#extension-selector): `.x` on a type where `x`
@@ -178,6 +189,8 @@ Every warning a rule raises can be allowed:
   attribute that holds a value on some type.
 - [self-comparing-operand](errors.md#self-comparing-operand): an operand of its
   selector compares the node with itself.
+- [type-mismatch](errors.md#type-mismatch): a matcher in a compound that names
+  no type can't match its attribute on some type.
 
 So can three errors, the ones `!optional` covers. `!optional` is short for all
 three:
@@ -201,7 +214,8 @@ outer !optional { panel: {}; }                    /* the same three at once */
 api-action !allow-reads-later { route-parts: kebab(attr(route-parts)); }
 ```
 
-Any other code after `!allow-` is a [syntax error](errors.md#syntax-error).
+Any other code after `!allow-` is a [syntax error](errors.md#syntax-error). Its
+hint, `cttt help --search 'codes a rule allows'`, finds this list.
 
 ## Error
 

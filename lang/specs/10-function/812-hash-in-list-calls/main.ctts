@@ -1,0 +1,36 @@
+/* CASE: A hash given to a list or text function reads as its values in order. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    texts: string#;
+    joined: string?;
+    second: string?;
+    picked: string*;
+    kept: string*;
+    sorted: string*;
+    added: string*;
+    loud: string*;
+    found: string?;
+    kebabs: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Parent", "texts": { "b": "Alpha", "a": "Beta" } }
+  ]
+}
+
+@source {
+  parent { joined: join(attr(texts), ", "); }                        /* Alpha, Beta */
+  parent { second: nth(attr(texts), 2); }                            /* Beta */
+  parent { picked: distinct(attr(texts)); }                          /* Alpha, Beta */
+  parent { kept: without(attr(texts), "Alpha"); }                    /* Beta */
+  parent { sorted: to-sorted(attr(texts), item()); }                 /* Alpha, Beta */
+  parent { added: insert(attr(texts), first, "Zeta"); }              /* Zeta, Alpha, Beta */
+  parent { loud: upper(select(::texts > *)); }                       /* ALPHA, BETA */
+  parent { found: join(select(::texts > *), "/"); }                  /* Alpha/Beta */
+  parent { kebabs: kebab(attr(texts)); }                             /* alpha, beta: attr() too */
+}

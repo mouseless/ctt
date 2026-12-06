@@ -11,6 +11,18 @@ describe "Ctt::Wording#words" do
     "GetHTMLPage2".wording.words.should eq ["Get", "HTML", "Page2"]
   end
 
+  it "keeps a plural acronym's s with it" do
+    "UserIDs".wording.words.should eq ["User", "IDs"]
+    "imageURLs".wording.words.should eq ["image", "URLs"]
+    "ListAPIs".wording.words.should eq ["List", "APIs"]
+    "APIsForUser".wording.words.should eq ["APIs", "For", "User"]
+    "IDs".wording.words.should eq ["IDs"]
+  end
+
+  it "still starts a word at a capital before a longer lowercase run" do
+    "XMLSchema".wording.words.should eq ["XML", "Schema"]
+  end
+
   it "keeps a run alone or at the end whole" do
     "XML".wording.words.should eq ["XML"]
     "ParseXML".wording.words.should eq ["Parse", "XML"]

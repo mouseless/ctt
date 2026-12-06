@@ -1,0 +1,18 @@
+/* CASE: `concat()` and `join()` take only texts: no number or node. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    rank: number?;
+    name: string?;
+    names: string*;
+  }
+}
+
+@source {
+  parent { name: concat("a", attr(rank)); }         /* a number */
+  parent { names: concat(select(> child), "x"); }   /* nodes */
+  parent { name: join(select(> child), ", "); }     /* nodes */
+  parent { name: join(attr(names), attr(rank)); }   /* a number as the separator */
+}

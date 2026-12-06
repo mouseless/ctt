@@ -37,5 +37,11 @@ module Ctt
 
   plain_error Error, Exception, @diagnostic : Diagnostics::Diagnostic, message: @diagnostic.to_s do
     getter diagnostic : Diagnostics::Diagnostic
+
+    def ranked(rank : Int32) : self
+      @diagnostic = @diagnostic.copy_with(rank: rank)
+
+      self
+    end
   end
 end

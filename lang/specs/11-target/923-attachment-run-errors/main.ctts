@@ -84,3 +84,15 @@
   outer { moved: move(#child, first); }             /* so does a move */
   outer { sorted: sort(item()); }                    /* reorders what its map rule attached */
 }
+
+@target schema {
+  outer { asked: number*; }
+}
+
+@map {
+  outer { asked: select(::text); }
+}
+
+@target {
+  outer::asked { content: auto; }   /* a string, and no default: auto can't fill it */
+}

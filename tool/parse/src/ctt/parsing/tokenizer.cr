@@ -218,8 +218,17 @@ module Ctt::Parsing
       return false unless peek == JSON_OPEN
 
       offset = 1
-      while peek(offset).try(&.whitespace?)
-        offset += 1
+      loop do
+        while peek(offset).try(&.whitespace?)
+          offset += 1
+        end
+        break unless peek(offset) == '/' && peek(offset + 1) == '*'
+
+        offset += 2
+        until peek(offset).nil? || (peek(offset) == '*' && peek(offset + 1) == '/')
+          offset += 1
+        end
+        offset += 2
       end
 
       peek(offset) == CHAR_QUOTE

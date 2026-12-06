@@ -5,8 +5,8 @@ module Ctt::Functions
       return result if result.error
       return Result.new(nodes: result.nodes.uniq) unless result.nodes.empty?
 
-      given = Functions.bare_value(result) || return Result.new
-      Result.new(JSON::Any.new((given.as_a? || [given]).uniq))
+      given = Functions.listed_value(result) || return Result.new
+      Result.new(JSON::Any.new(Functions.items(given).uniq))
     end
   end
 end

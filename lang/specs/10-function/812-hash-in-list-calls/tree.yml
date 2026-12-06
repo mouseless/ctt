@@ -1,0 +1,16 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      children: []
+      texts: {b: Alpha, a: Beta}
+      joined: Alpha, Beta
+      second: Beta
+      picked: [Alpha, Beta]
+      kept: [Beta]
+      sorted: [Alpha, Beta]
+      added: [Zeta, Alpha, Beta]
+      loud: [ALPHA, BETA]
+      found: Alpha/Beta
+      kebabs: [alpha, beta]

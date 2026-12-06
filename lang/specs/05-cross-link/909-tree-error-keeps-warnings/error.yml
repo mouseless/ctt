@@ -1,0 +1,11 @@
+expected:
+- code: wrong-node-type
+  file: main.ctts
+  line: 16
+  severity: error
+  message: "'pointer' takes a child, not parent 'Q'"
+- code: dangling-ref
+  file: main.ctts
+  line: 16
+  severity: warning
+  message: "'base' names no node, 'Nope', so it's dropped"

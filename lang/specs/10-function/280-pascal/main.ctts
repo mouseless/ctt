@@ -1,0 +1,21 @@
+/* CASE: `pascal()` gives a text in Pascal case. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string?;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: pascal("get-users"); }                          /* "GetUsers" */
+  parent { listed: pascal(split("get-users;get-users", ";")); }   /* a list gives a list */
+  parent { none: pascal(attr(missing)); }                         /* none gives none */
+}

@@ -18,6 +18,7 @@ expected:
         pickedLastKept: true
       - id: Four
       tags: [a, b, c]
+      marks: [a, B]
       firstTags: [a]
       lastTags: [c]
       box:
@@ -32,6 +33,7 @@ expected:
         first: true
         only: true
       tags: [x]
+      marks: []
       firstTags: [x]
       lastTags: [x]
       fewTags: true
@@ -49,8 +51,15 @@ expected:
       manyChildren: true
       lastId: Four
       firstTags: [a]
+      cols:
+      - title: first
+      - {}
+      - {}
+      - title: last
     - inners: []
       heads: [{}]
       picked: []
       lastId: Solo
       firstTags: [x]
+      cols:
+      - title: first

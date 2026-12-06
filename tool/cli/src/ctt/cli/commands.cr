@@ -43,12 +43,19 @@ module Ctt
         prepared = prepare(project) || return failure
         result = project.run(prepared, traced: true, max_depth: max_depth)
         @reporter.timings(project.timings)
-        answer = result.inspect(question, limit)
+        answer = result.inspect(located(question), limit)
         @reporter.document.try(&.answer(answer))
 
         @reporter.done(EXIT_SUCCESS) do
           @reporter.output.puts Output::AnswerText.new(@reporter.paint(@reporter.output)).render(answer)
         end
+      end
+
+      private def located(question : Diagnostics::Question) : Diagnostics::Question
+        at = question.location || return question
+        return question unless Path[at.file].absolute?
+
+        question.copy_with(selector: at.copy_with(file: @workspace.shown(at.file)).to_s)
       end
 
       private def prepare(

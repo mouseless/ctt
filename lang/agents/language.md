@@ -177,12 +177,13 @@ in `@layer` first, as below.
   in `method !global min { dangerous: auto !override; }`.
 - `index: first | last | after(x) | before(x) | 2;` places a tier or a level.
 - `!optional` lets a rule hit no node. `!allow-<code>` silences one code for a
-  rule, before the order: any warning a rule raises (`empty-block`,
-  `extension-selector`, `missing-item`, `no-hit`, `nothing-to-cross`,
-  `reads-later`, `selector-on-value`, `self-comparing-operand`), or the errors
-  `no-hit`, `unknown-attribute` and `nothing-built`, which `!optional` stands
-  for. On an at-rule it covers its rules, on a rule its nested ones; on a
-  declaration it's a `syntax-error`.
+  rule, before the order. The codes a rule allows: any warning a rule raises
+  (`empty-block`, `extension-selector`, `missing-item`, `no-hit`,
+  `nothing-to-cross`, `reads-later`, `selector-on-value`,
+  `self-comparing-operand`, a typeless matcher's `type-mismatch`), or the
+  errors `no-hit`, `unknown-attribute` and `nothing-built`, which `!optional`
+  stands for. On an at-rule it covers its
+  rules, on a rule its nested ones; on a declaration it's a `syntax-error`.
 
 ## Config and errors
 

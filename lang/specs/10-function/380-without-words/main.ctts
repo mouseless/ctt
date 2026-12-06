@@ -1,0 +1,23 @@
+/* CASE: `without-words()` gives a text without some of its words. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string?;
+    second: string?;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: without-words("GetSettings", "Get", "Set"); }                            /* "Settings" */
+  parent { second: without-words("Get", "Get"); }                                          /* "" */
+  parent { listed: without-words(split("GetSettings;GetSettings", ";"), "Get", "Set"); }   /* a list gives a list */
+  parent { none: without-words(attr(missing), "Get"); }                                    /* none gives none */
+}

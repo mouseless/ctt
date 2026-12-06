@@ -10,6 +10,7 @@
     link: number?;
     data: string?;
     linked: mark?;
+    matched: mark?;
   }
 
   group {
@@ -19,6 +20,7 @@
     data: data?;
     sized: mark?;
     with-data: mark?;
+    matched: mark?;
   }
 
   data { id: string; }
@@ -37,4 +39,5 @@
   .size !allow-extension-selector { sized: auto; }        /* size: a number on item */
   *::link -> * !allow-nothing-to-cross { linked: auto; }  /* link: a number on item */
   .data([id="d"]) !allow-selector-on-value { with-data: auto; }   /* data: a string on item */
+  [size=1] !allow-type-mismatch { matched: auto; }        /* size: a mark on group */
 }

@@ -7,17 +7,17 @@ module Ctt::Functions
       result = given.evaluate(context)
       return result if result.error
 
-      first = Functions.bare_value(result) || return Result.new
+      first = Functions.listed_value(result) || return Result.new
       arguments = [] of String
       rest.each do |argument|
         other = argument.evaluate(context)
         return other if other.error
 
         value = Functions.bare_value(other) || return Result.new
-        (value.as_a? || [value]).each { |item| arguments << (item.as_s? || return Functions.mismatch(call, argument, item)) }
+        Functions.items(value).each { |item| arguments << (item.as_s? || return Functions.mismatch(call, argument, item)) }
       end
 
-      list = first.as_a?
+      list = first.as_a? || first.as_h?.try(&.values)
       texts = [] of JSON::Any
       (list || [first]).each do |item|
         next if item.raw.nil?

@@ -34,6 +34,15 @@
   picked-sizes: number*;
   blanked: string#;
   unfound: string*;
+  firsts: string*;
+  unplaced: string*;
+  zeroes: number*;
+  lowered: string*;
+  ranks: 0*;
+  filled: 0*;
+  unasked: number*;
+  empties: string*;
+  empty-texts: string#;
 }
 
 @source tree {
@@ -70,6 +79,15 @@
     picked-sizes: select(parent::written > *);
     blanked: select(parent::written > *);
     unfound: select(parent#none::text);    /* no attachment */
+    firsts: select(parent::aliases);
+    unplaced: select(parent#none::aliases);
+    zeroes: select(parent::aliases);
+    lowered: select(parent::aliases);
+    ranks: select(parent::aliases);
+    filled: select(parent::aliases);
+    unasked: select(parent::aliases);
+    empties: select(parent#none::aliases);
+    empty-texts: select(parent#none::written > *);
   }
 
   :root { looped: select(parent::aliases); }   /* adds to what auto loops over, as a map rule writes nothing */
@@ -96,4 +114,15 @@
   :root::picked-sizes(#a) { content: 1; }                  /* no auto: each filter its own */
   :root::picked-sizes(#b) { content: 2; }
   :root::blanked(#a) { content: empty; }                   /* a's emptied, its key kept */
+  :root::firsts(:first-child) { content: "q"; }            /* the list's first, not every item of the one parent */
+  :root::unplaced(:first-child) !optional { content: "q"; }   /* no attachment: no first, so it stays [] */
+  :root::zeroes { content: 0 !default; }                   /* each empty attachment filled */
+  :root::lowered(:first-child) { content: "x"; }
+  :root::lowered { content: lower(content()) !default; }   /* the rest: auto implied isn't a rule's */
+  :root::ranks { content: auto; }                          /* strings into numbers: each its default, 0 */
+  :root { filled: auto; }                                  /* auto on the attribute asks for each too */
+  :root::unasked(:first-child) { content: auto; }          /* a string, no default: asked, */
+  :root::unasked(:first-child) { content: none; }          /* then dropped, so no error */
+  :root::empties { content: upper(content()); }            /* nothing found: none to fill, [] */
+  :root::empty-texts { content: content() "x"; }           /* nor {} */
 }

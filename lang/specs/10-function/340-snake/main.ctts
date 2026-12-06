@@ -1,0 +1,21 @@
+/* CASE: `snake()` gives a text in snake case. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    first: string?;
+    listed: string*;
+    missing: string?;
+    none: string?;
+  }
+}
+
+@source tree { "parents": [{ "id": "P" }] }
+
+@source {
+  parent { first: snake("GetUsers"); }                         /* "get_users" */
+  parent { listed: snake(split("GetUsers;GetUsers", ";")); }   /* a list gives a list */
+  parent { none: snake(attr(missing)); }                       /* none gives none */
+}

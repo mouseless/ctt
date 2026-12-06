@@ -45,7 +45,7 @@ module Ctt::Attributes
       end
 
       node_type.check_name(syntax.property, syntax.position)
-      attribute = node_type.attribute_named(syntax.property) || raise UnknownAttributeError.new(
+      attribute = node_type.attribute_named(syntax.property, syntax.exact) || raise UnknownAttributeError.new(
         syntax.position,
         node_type.keyword,
         syntax.property,
@@ -91,6 +91,7 @@ module Ctt::Attributes
         function.check(syntax, value, attribute, checking)
       end
       return if value.list.is_a?(Functions::ReorderingFunction)
+      return if value.list.is_a?(Functions::Remove) && attribute.collection.hash?
 
       if attribute.collection.hash?
         loose = auto || syntax.place.try(&.loose)
@@ -137,10 +138,15 @@ module Ctt::Attributes
 
       ([part] + part.fallbacks).each do |read|
         given = read.given(checking) || next
-        shown = given.node.try(&.naming.article) || (key_misfit(given) if key) || next
+        shown = given.node.try(&.naming.article) || (key ? key_misfit(given) : listed(given)) || next
+        raise KeyMismatchError.new(part.position, syntax.property, shown) if key
 
         raise TypeMismatchError.new(part.position, syntax.property, types, shown)
       end
+    end
+
+    private def listed(given : Functions::Given) : String?
+      "a list" if given.shape.list? || given.shape.hash?
     end
 
     private def key_misfit(given : Functions::Given) : String?
@@ -177,7 +183,8 @@ module Ctt::Attributes
       shown ||= given.shown_misfit(collection, types)
       return unless shown
 
-      raise Collections::EntriesExpectedError.new(call.position, syntax.property, shown) if collection.hash?
+      entries = given.shape.hash? || given.shape.entry?
+      raise Collections::EntriesExpectedError.new(call.position, syntax.property, shown) if collection.hash? && !entries
 
       raise TypeMismatchError.new(call.position, syntax.property, attribute.data_type_names, shown)
     end

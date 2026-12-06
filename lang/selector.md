@@ -401,8 +401,8 @@ later in the build. There's no `:target-has()`, and `~` and `->` read the
 source.
 
 A target holds no ref. And `->` to the parent, as in `inner::outer -> outer`,
-would hit an outer for an inner below it. Inside `select()`, `->` crosses the
-source, as on a source rule.
+would hit an outer for an inner below it. Inside `select()`, `~` and `->` read
+the source, as on a source rule.
 
 > [!IMPORTANT]
 >

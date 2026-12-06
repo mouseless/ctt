@@ -1,0 +1,33 @@
+/* CASE: `append()` and `remove()` on a custom attribute change the list it reads, inherited or its own. */
+
+@import source schema "../../source.schema.json";
+
+@config { --names: "Execute", "Process"; }
+
+@source schema {
+  parent {
+    names: string*;
+    own: string*;
+    fresh: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P" },
+    { "id": "Q" }
+  ]
+}
+
+@source {
+  parent#p { --names: remove("Process"); }   /* @config's, Process taken out: Execute */
+  parent#q { --names: append("Run"); }       /* @config's, Run added: Execute, Process, Run */
+  parent !+10 { names: var(--names); }
+
+  parent { --own: "x", "y"; }
+  parent !+10 { --own: remove("x"); }        /* its own: y */
+  parent !+20 { own: var(--own); }
+
+  parent { --fresh: remove("q") !default; }  /* nothing to take out: none */
+  parent !+10 { fresh: var(--fresh); }
+}

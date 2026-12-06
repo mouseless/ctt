@@ -3,14 +3,6 @@ expected:
   file: main.ctts
   line: 23
   message: "outer 'First' is missing 'kept', but the schema requires it"
-- code: required-missing
-  file: main.ctts
-  line: 44
-  message: "cttl is missing a value at 'sizes' 1, but this map rule requires it"
-- code: required-missing
-  file: main.ctts
-  line: 44
-  message: "cttl is missing a value at 'sizes' 2, but this map rule requires it"
 - code: too-many-nodes
   file: main.ctts
   line: 47
@@ -31,11 +23,3 @@ expected:
   file: main.ctts
   line: 53
   message: "'spot' takes one value, not 2, on outer 'First'"
-- code: required-missing
-  file: main.ctts
-  line: 55
-  message: "outer 'First' is missing a value at 'labels' 1, but this map rule requires it"
-- code: required-missing
-  file: main.ctts
-  line: 56
-  message: "outer 'First' is missing a value at 'keyed' 1, but this map rule requires it"

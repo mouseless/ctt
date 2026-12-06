@@ -13,6 +13,13 @@ module Ctt::Selectors
       copy
     end
 
+    def from(node : Trees::Node) : ScopeSelector
+      copy = dup
+      copy.node = node
+
+      copy
+    end
+
     def matches?(node : Trees::Node) : Bool
       @node.try(&.same?(node)) || false
     end

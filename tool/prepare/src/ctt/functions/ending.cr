@@ -61,6 +61,12 @@ module Ctt::Functions
       Given.values(types(owners, name), GivenShape::List)
     end
 
+    def values_hash_ending?(selectors : Selectors::SelectorChecker) : Bool
+      name = attribute || return false
+      owners = selectors.schema.node_types_for(selectors.named_type_of(@selector)).select(&.attribute_named(name))
+      !owners.empty? && owners.all? { |owner| owner.attribute_named(name).try { |held| held.collection.hash? && held.holds_values? } }
+    end
+
     private def linked(schema : Schemas::Schema, owner : Schemas::NodeType, name : String) : String?
       attribute = owner.attribute_named(name) || return schema.parent(owner, name).try(&.keyword)
 

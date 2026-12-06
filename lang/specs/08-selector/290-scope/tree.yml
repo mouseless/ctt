@@ -1,0 +1,32 @@
+match: exact
+expected:
+  source:
+    scoped: true
+    parents:
+    - id: A
+      children:
+      - id: Kid
+      nested:
+      - id: B
+        itself: A/B
+        kids: []
+        holder: A
+        firstKids: []
+        secondTops: []
+      topLevel: true
+      itself: A
+      kids: [A/Kid]
+      firstKids: [A/Kid]
+      secondTops: []
+  target:
+    scoped: true
+    built:
+    - selves:
+      - sourceId: A
+      inners: [{}]
+      topLevel: true
+    - selves:
+      - sourceId: B
+      inners: []
+      topLevel: true
+      holderId: A

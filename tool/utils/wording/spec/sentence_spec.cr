@@ -47,14 +47,15 @@ describe "Ctt::Wording#sentence" do
 
   it "converts the names lang/ discusses" do
     {
-      "GetUsers"   => "Get users",
-      "apiUrl"     => "Api url",
-      "apiURL"     => "Api URL",
-      "uiData"     => "Ui data",
-      "UIData"     => "UI data",
-      "XMLParser"  => "XML parser",
-      "OrderV2"    => "Order v2",
-      "Sale Order" => "Sale order",
+      "GetUsers"        => "Get users",
+      "apiUrl"          => "Api url",
+      "apiURL"          => "Api URL",
+      "uiData"          => "Ui data",
+      "UIData"          => "UI data",
+      "XMLParser"       => "XML parser",
+      "OrderV2"         => "Order v2",
+      "Sale Order"      => "Sale order",
+      "getHTTPResponse" => "Get HTTP response",
     }.each { |text, expected| text.wording.sentence.should eq expected }
   end
 

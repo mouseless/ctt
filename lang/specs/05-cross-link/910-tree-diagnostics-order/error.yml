@@ -1,0 +1,9 @@
+expected:
+- code: dangling-ref
+  line: 16
+  severity: warning
+  message: "'base' names no node, 'Nope', so it's dropped"
+- code: wrong-node-type
+  line: 16
+  severity: error
+  message: "'pointer' takes a child, not parent 'Q'"

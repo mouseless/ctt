@@ -1,6 +1,11 @@
 require "./spec_helper"
 
 describe "Ctt::Wording#title" do
+  it "keeps a small word lowercase after the first, as title.md shows" do
+    "PlacedAt".wording.title.should eq "Placed at"
+    "at-home".wording.title.should eq "At Home"
+  end
+
   it "converts every case of OrderLine" do
     {
       "order-line" => "Order Line",
@@ -71,6 +76,8 @@ describe "Ctt::Wording#title" do
       "XMLParser"  => "XML Parser",
       "OrderV2"    => "Order V2",
       "Sale Order" => "Sale Order",
+      "MyAPI"      => "My API",
+      "API"        => "Api",
     }.each { |text, expected| text.wording.title.should eq expected }
   end
 

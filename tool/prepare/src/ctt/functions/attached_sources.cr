@@ -2,9 +2,15 @@ module Ctt::Functions
   class AttachedSources
     def self.held(given : Given?) : Given?
       given = given || return nil
-      return nil if given.either || given.shape.entry? || given.shape.hash?
+      return nil if given.either
 
       node, values = given.node, given.values
+      if given.shape.entry? || given.shape.hash?
+        return Given.values(values, GivenShape::Entry) if values && node.nil?
+
+        return nil
+      end
+
       return Given.nodes(node) if node && values.nil?
 
       Given.values(values) if values && node.nil?

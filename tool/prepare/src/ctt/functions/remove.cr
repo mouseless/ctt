@@ -1,7 +1,7 @@
 module Ctt::Functions
   struct Remove
     def self.finds?(call : Declarations::Value) : Bool
-      call.args.any? { |argument| argument.kind.call? && argument.text == Select::NAME }
+      call.args.any? { |argument| argument.kind.call? && argument.text == Select::NAME || Move.id_name(argument.syntax) }
     end
 
     def check(
@@ -10,10 +10,13 @@ module Ctt::Functions
       attribute : Attributes::Attribute,
       checking : Checking,
     ) : Nil
-      raise RemoveOnSingleError.new(call.position, syntax.property) if attribute.collection.single? || attribute.collection.hash? && attribute.holds_values?
+      raise RemoveOnSingleError.new(call.position, syntax.property) if attribute.collection.single?
 
       names = attribute.item_names
       call.args.each do |argument|
+        next Move.check_named(syntax, argument, attribute) if Move.id_name(argument.syntax) || attribute.collection.hash? && !argument.kind.call?
+        raise RemoveOnSingleError.new(call.position, syntax.property) if attribute.collection.hash? && attribute.holds_values?
+
         argument.check_quoted
         next argument.check_literal(syntax, names) unless argument.kind.call?
 

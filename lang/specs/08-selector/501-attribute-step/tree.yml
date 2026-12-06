@@ -14,6 +14,10 @@ expected:
           walked: true
       picked: Parent/x752b712ddc8e8f7f
       items:
-      - chosen: true
+      - id: Picked
+        chosen: true
         kept: true
-      - {}
+        linked: true
+      - id: Other
+      links: [Parent/Picked, Parent/Other]
+      choices: [Parent/Picked]

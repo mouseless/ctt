@@ -1,0 +1,31 @@
+expected:
+- code: syntax-error
+  line: 12
+  message: "expected first, last, after(), before() or a number, found 'end'"
+- code: syntax-error
+  line: 13
+  message: "expected a string or '#' and a name, found 'attr'"
+- code: syntax-error
+  line: 14
+  message: "expected a string or '#' and a name, found 'b'"
+- code: syntax-error
+  line: 15
+  message: "expected first, last, after(), before() or a number, found 'nth'"
+- code: syntax-error
+  line: 16
+  message: "expected a whole number from 1, found '-1'"
+- code: syntax-error
+  line: 17
+  message: "expected a whole number from 1, found '1.5'"
+- code: syntax-error
+  line: 18
+  message: "expected a whole number from 1, found '0'"
+- code: syntax-error
+  line: 19
+  message: "expected a whole number from 1, found '0'"
+- code: syntax-error
+  line: 20
+  message: "expected a whole number from 1, found '1.5'"
+- code: syntax-error
+  line: 21
+  message: "expected a whole number from 1, found '\"a\"'"

@@ -10,3 +10,24 @@
   parent { label: move("x", first); }   /* one value */
   parent { label: sort(item()); }
 }
+
+@source schema {
+  parent { texts: string#; }
+}
+
+@target schema {
+  built: outer*;
+  outer { texts: string#; names: string*; }
+}
+
+@source {
+  parent { children: move("GetDrafts", first); }   /* a string names no node */
+}
+
+@map {
+  outer { texts: move("b", first); }               /* nor an entry */
+}
+
+@target {
+  outer { names: move(#a, first); }                /* and # names no value */
+}

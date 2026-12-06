@@ -1,0 +1,10 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      children: []
+      codes:
+        "404": Not found
+        "200": OK
+      names: ["404", "200"]

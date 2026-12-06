@@ -7,3 +7,15 @@ expected:
   file: main.ctts
   line: 11
   message: "'sort()' reorders a list or a hash, and 'label' isn't one"
+- code: type-mismatch
+  file: main.ctts
+  line: 24
+  message: "'children' takes a child, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 28
+  message: "'texts' takes hash entries, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 32
+  message: "'names' takes a string, not '#a'"

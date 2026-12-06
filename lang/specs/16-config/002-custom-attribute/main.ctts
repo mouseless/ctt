@@ -8,6 +8,7 @@
   --none: empty;   /* an empty list */
   --texts: "a" "1", "b" "2";   /* a hash */
   --pair: "k" "v";             /* a hash entry */
+  --names: "a", "b";          /* a list */
   --copy: var(--base);         /* another one's value */
   --cleared: "x";
   --cleared: none;             /* clears it */
@@ -21,6 +22,7 @@
     values: string*;
     copy: string?;
     paired: string?;
+    names: string*;
     cleared: string?;
   }
 }
@@ -33,6 +35,7 @@
     values: string*;
     copy: string?;
     paired: string?;
+    names: string*;
     cleared: string?;
   }
 }
@@ -51,6 +54,7 @@
     values: var(--texts);   /* its values, where a list goes */
     copy: var(--copy);
     paired: var(--pair);    /* its value, where one goes */
+    names: var(--names);    /* a list where a list goes */
     cleared: var(--cleared);   /* none: left out */
   }
 }
@@ -67,6 +71,7 @@
     values: var(--texts);   /* its values, where a list goes */
     copy: var(--copy);
     paired: var(--pair);    /* its value, where one goes */
+    names: var(--names);    /* a list where a list goes */
     cleared: var(--cleared);   /* none: left out */
   }
 }

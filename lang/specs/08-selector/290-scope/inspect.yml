@@ -1,0 +1,27 @@
+- command: cttt inspect source 'parent::top-level' --misses
+  expected:
+  - nodes:
+    - node: A
+      names:
+      - name: top-level
+        rules: 1
+    - node: A/B
+      names:
+      - name: top-level
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected its parent to match :scope but it doesn''t'
+- command: cttt inspect source ':scope > parent::top-level'
+  expected:
+  - nodes:
+    - node: A
+      names:
+      - name: top-level
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: true
+          rule:
+            selectors: [":scope > parent"]

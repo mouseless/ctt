@@ -27,6 +27,9 @@
     keyed-cols: col#;
     none-found: string#;
     stamps: stamp*;
+    texts: string#;
+    loud: string#;
+    sparse: string*;
   }
 
   row {
@@ -68,6 +71,9 @@
     keyed-cols: select(> member);
     none-found: select(::texts > #missing);    /* nothing: {} */
     stamps: select(::id);                      /* a stamp on a value, its ID */
+    texts: select(::texts);                    /* to a hash of values: each entry keeps its key */
+    loud: select(::texts);
+    sparse: select(::texts > *);
   }
 }
 
@@ -88,4 +94,7 @@
   outer::direct > #hi !optional { content: "hi" "Hey"; }   /* given directly: no #hi finds it */
 
   outer { keyed-cols: key(content()) col; }   /* keyed by each member's key, where cols take generated IDs */
+
+  outer::loud { content: key(content()) upper(content()); }   /* key() reads each entry's key */
+  outer::sparse { content: first(without(content(), "Hello")); }   /* Hello's gives none, left out: Line */
 }

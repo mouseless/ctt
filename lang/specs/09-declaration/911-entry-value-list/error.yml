@@ -1,0 +1,13 @@
+expected:
+- code: type-mismatch
+  line: 23
+  message: "'texts' takes a string, not a list"
+- code: type-mismatch
+  line: 24
+  message: "'texts' takes a string, not a list"
+- code: type-mismatch
+  line: 28
+  message: "'texts' takes a string, not a list"
+- code: type-mismatch
+  line: 29
+  message: "'texts' takes a string, not a list"
