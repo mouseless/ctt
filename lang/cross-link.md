@@ -101,7 +101,9 @@ that a rule takes out of the tree.
 
 A rule gives a ref only a node or `none`, and `first()` of no match gives
 `none`. So no ref points nowhere. A ref naming a node of another type is never
-dropped. In the tree or by a rule, it's an [error](errors.md#wrong-node-type).
+dropped. In the tree, or by a rule whose `select()` names no type, it's an
+[error](errors.md#wrong-node-type); where the schema shows the type, a
+[type mismatch](errors.md#type-mismatch) as the rules compile.
 
 > [!TIP]
 >
@@ -232,8 +234,8 @@ nodes it reaches.
 
 A to-one given several nodes is an [error](errors.md#too-many-nodes) at the
 rule, and the error names them. Write `first()` to pick one. A node of another
-type is an [error](errors.md#wrong-node-type) too. `first()` of no match is
-none, and a relation given none stays unset.
+type is an error too, as for a [ref](#references). `first()` of no match is
+none, and none unsets a relation, unbinding its far end.
 
 A pair's writes sort as one list: by order, then by where they're written. The
 last wins and unbinds what earlier ones bound.

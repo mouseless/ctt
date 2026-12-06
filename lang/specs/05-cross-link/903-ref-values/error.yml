@@ -23,3 +23,11 @@ expected:
   file: main.ctts
   line: 36
   message: "'mate' takes a child, not a parent"
+- code: type-mismatch
+  file: main.ctts
+  line: 44
+  message: "'partner-of' is a relation and has no empty value"
+- code: type-mismatch
+  file: main.ctts
+  line: 45
+  message: "'partner-of' takes a parent, not a child"

@@ -339,7 +339,7 @@ item            ::= STRING | NUMBER | NAME ;
 call            ::= append | attr | content | current | item-of | key | move | remove | scope
                   | select | sort | source-var | value-of | var
                   | article | camel | constant | kebab | lower | pascal | plural
-                  | replace | replace-all | sentence | singular | snake | split | title
+                  | replace | replace-all | sentence | singular | snake | split | to-title
                   | upper | without-words | words
                   | concat | distinct | first | insert | join | keys | last | nth
                   | to-sorted | without
@@ -361,9 +361,10 @@ key             ::= "key" "(" value ")" ;
    way. */
 move            ::= "move" "(" id "," ( "first" | "last"
                     | ( "after" | "before" ) "(" id ")" | INDEX ) ")" ;
-/* A list's value by its text. Or a node by its ID or an entry by its key,
-   by `#` as a selector finds it: `#get-drafts`. */
-id              ::= STRING | "#" NAME ;
+/* A list's value, or a node by its ID or an entry by its key, by `#` as a
+   selector finds it: `#get-drafts`. A call's values, a `select()`'s finds
+   too, move together. */
+id              ::= listed | "#" NAME ;
 remove          ::= "remove" "(" removed ( "," removed )* ")" ;
 removed         ::= listed | "#" NAME ;
 /* `scope()` gives the node at `:scope`. Given a value, it reads the value
@@ -395,7 +396,7 @@ sentence        ::= "sentence" "(" value ")" ;
 singular        ::= "singular" "(" value ")" ;
 snake           ::= "snake" "(" value ")" ;
 split           ::= "split" "(" value "," value ")" ;
-title           ::= "title" "(" value ")" ;
+to-title        ::= "title" "(" value ")" ;
 upper           ::= "upper" "(" value ")" ;
 without-words   ::= "without-words" "(" value ( "," value )+ ")" ;
 words           ::= "words" "(" value ")" ;

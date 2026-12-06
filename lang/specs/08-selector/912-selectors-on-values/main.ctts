@@ -114,3 +114,16 @@
   outer.mate { flag: true; }                   /* a relation's side: warns per source type */
   outer..text { flag: true; }                  /* a value: warns too */
 }
+
+@source schema {
+  parent {
+    mates: rel(parent)*;
+    kin: rel(child)?;
+  }
+}
+
+@source {
+  parent[kin=current()] { flag: true; }        /* a parent, which kin never reaches */
+  parent[mates=current()] { flag: true; }      /* = on a to-many */
+  parent[mate~=current()] { flag: true; }      /* ~= on a to-one */
+}

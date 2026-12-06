@@ -50,3 +50,14 @@
   parent { related: rel(child, pointed) opposite(holder)?; }
   child { noticed: mark?; }
 }
+
+@source {
+  parent..related !optional { reader: auto; } /* the relation, written from its far end below */
+  parent.holding !optional { reader: auto; }  /* this end's role, given by that write too */
+
+  child !optional { holder: first(select(:root > parent)); }   /* no child in the tree: the order alone warns */
+}
+
+@source schema {
+  parent { related: rel(child, pointed) opposite(holder, holding)?; }
+}

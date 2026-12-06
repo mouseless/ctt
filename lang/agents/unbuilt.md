@@ -14,7 +14,8 @@ today. A task needing an unbuilt part still writes it, commented out under a
   a schema file's `$` types but `$Mark`, `$Ref` and `$Rel`.
 - In a schema block: inline JSON Schema, a node type inside another
   (`data-table--column`).
-- Imported schemas merging by key; a single child node merging key by key.
+- Imported schemas merging by key; a single child node merging key by key. A
+  tree import's glob is built.
 - A line and column for an error inside a schema or tree file.
 
 ## Selectors

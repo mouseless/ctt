@@ -1,0 +1,4 @@
+expected:
+- code: missing-item
+  line: 25
+  message: "no item 'split(\"y/z\", \"/\")' in the list on parent 'P', so 'x' goes last"

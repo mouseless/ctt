@@ -193,3 +193,12 @@ expected:
   line: 115
   severity: warning
   message: "'text' is a string on parent; '[text]' tests its value"
+- code: type-mismatch
+  line: 126
+  message: "'kin' is a relation, so '=' never matches a parent"
+- code: type-mismatch
+  line: 127
+  message: "'mates' is a list of relations, so '=' never matches a parent"
+- code: type-mismatch
+  line: 128
+  message: "'mate' is a relation, so '~=' never matches it"

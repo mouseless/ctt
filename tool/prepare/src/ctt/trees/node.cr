@@ -111,6 +111,10 @@ module Ctt::Trees
       values.delete(attribute_key) if held.nodes.empty? && node_type.attribute(attribute_key).try(&.collection.single?)
     end
 
+    def unlink_all : Nil
+      values.each_key { |attribute_key| unlink(attribute_key) }
+    end
+
     def give_role(attribute_key : String) : Nil
       (@roles_given ||= Set(String).new) << attribute_key
     end

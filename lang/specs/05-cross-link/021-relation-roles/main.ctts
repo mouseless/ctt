@@ -10,6 +10,7 @@
     labelled: rel(child, label)?;                      /* a role as a node, as label is a node type */
     tagger: rel(child, tagged)?;                       /* a role the far end declares too */
     owned: rel(child, owned-by) opposite(owner)?;      /* a way back, with no role on this end */
+    kin: rel(child, kin)?;                             /* a role named as its relation, on another type */
   }
 }
 
@@ -18,12 +19,13 @@
     {
       "id": "P",
       "children": [
-        { "id": "A", "pointed": true, "label": {}, "tagged": true, "ownedBy": true, "owner": "P" }
+        { "id": "A", "pointed": true, "label": {}, "tagged": true, "ownedBy": true, "owner": "P", "kin": true }
       ],
       "pointer": "P/A",
       "labelled": "P/A",
       "tagger": "P/A",
-      "owned": "P/A"
+      "owned": "P/A",
+      "kin": "P/A"
     }
   ]
 }

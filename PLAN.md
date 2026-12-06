@@ -3,52 +3,7 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Build Relations, planned and its gaps settled with the
-user on 2026-12-06, its gaps written into the pages. A section at a time: its
-cases written pending at once, and a stop for review; then its code, case by
-case with a refactor after each, and a stop for code review. Closing is under
-way: the gate's lang-versus-corpus probe running. No grammar probe at this
-parking: what changed since the last run is fixes and messages, and Closing
-runs one after the relations are built.
-
-## ctt: Build Relations
-
-Build `rel()` and `opposite()` and test the source rules they free with real
-runs.
-
-A relation is a ref that sets up its far end in one go: the role there, a
-regular mark or child node, and with `opposite()` the ref leading back. The
-rest is a ref's. So nothing is written twice: a relation is a ref attribute
-carrying its role and its way back, and whatever reads, walks, loads, copies
-or exports a ref serves it as it stands. Only the set-up is new, and `..x`,
-the one token the selector parser gains. A way back is always to-one, as
-[cross-link.md](lang/cross-link.md#relations)'s four kinds have it: no
-many-to-many. `rel(node, role)` and a relation to a family wait for their
-items, as `ref(node)` and a ref to a family do.
-
-Cases take the corpus's own names (`parent`, `child`, `pointer`). A relation is
-the source's alone, so a write has no target twin; a read is twinned in a map
-rule's and a target rule's selector. An existing case only gains lines.
-[unbuilt.md](lang/agents/unbuilt.md) waits for Closing's Agent docs gap.
-
-### Closing
-
-- [ ] **Lang versus corpus:** the gate per
-  [specific.md](.agents/specific.md#parking): read-only agent probes, one at a
-  time, on relations alone and the refs they touch, in the pages of
-  [lang/](lang/README.md) (cross-link, selectors' `rel`, `attr` and `cross`,
-  errors, tree, inspect) and their cases in `lang/specs/`: a case
-  contradicting the spec, a decision a case relies on that the spec doesn't
-  state, and a rule of the pages no case checks, reporting only what a user
-  would hit; findings reported first and discussed, fixes after, as specs,
-  then code.
-- [ ] **Missing cases and bugs:** then a probe on the same scope finding
-  cases the build should have, without new specs, and the bugs they show;
-  findings first.
-- [ ] **Grammar probe:** a run per [its
-  README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku, its
-  tasks reaching the relations built; its gaps proposed for this item, its
-  answer key brought up to date.
+**Pick up here:** ctt: JSON Values next, to plan.
 
 ## ctt: JSON Values
 
@@ -301,10 +256,10 @@ runs:
   - inspect on A: `inspect source 'method'` read 10 ms in A-2026-12-06-2,
     against 4 in A-2026-11-30-2; it reads 4 or 10 to 12 at any commit since, so
     trace it ([speed.md](docs/speed.md))
-  - a relation's role taken back: `RelationWrite#reached_as?` scans every
-    referrer of the far end, so a node many refs reach pays that on each
-    unbind; time one reached by thousands, and key the role's givers by
-    attribute ID if it shows
+  - a relation's role taken back: `Roles#reached_as?` scans every referrer of
+    the far end, so a node many refs reach pays that on each unbind; time one
+    reached by thousands, and key the role's givers by attribute ID if it
+    shows
 
 ### To plan w/ Fable
 

@@ -44,8 +44,8 @@
 | when stuck  | [lang/agents/examples.md]      | whole sheets, in and out: one  |
 |             |                                | built, one full with the rest  |
 |             |                                | commented                      |
-| when stuck  | [lang/agents/unbuilt.md]       | what isn't built yet: targets, |
-|             |                                | relations and more             |
+| when stuck  | [lang/agents/unbuilt.md]       | what isn't built yet: `node`,  |
+|             |                                | families, JSON values and more |
 | never       | [tool.md], [inspect.md]        | people: the same, as text      |
 | never       | [lang/cttl.ebnf.md]            | the full grammar;              |
 |             |                                | the first row has it short     |

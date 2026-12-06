@@ -1,0 +1,40 @@
+@config { source-id: "name"; --title: "Baked"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@source schema {
+  type {
+    display-name: string?;
+    label: string;
+    tags: string*;
+    api-path: string;
+    default-sort: ref(property)?;
+    second-property: ref(property)?;
+    named: mark?;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+  }
+}
+
+@source {
+  type#order-line { display-name: "Order Line"; }
+
+  type {
+    label: attr(display-name, attr(name));
+    default-sort: first(select(property[name="Name"]), first(select(property), none));
+    second-property: nth(select(property), 2);
+    api-path: join(insert(lower(words(attr(name))), first, "api"), "/");
+    display: first(select(property[name="Name"]), first(select(property), none));
+    editors: select(> method:has(> parameter));
+    tags: "domain";
+  }
+
+  type[name="Order"] { tags: append("sales"); }
+  type:not(:has(> property)) { tags: remove("domain"); }
+  type:has(::display -> [name="Name"]) { named: auto; }
+}
+
+@export source tree "model.baked.json";

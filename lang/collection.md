@@ -341,6 +341,8 @@ already.
 A to-many [relation](cross-link.md#relations) (`rel(...)*`) is an ordered map.
 Like a list of [references](#references), it's keyed by the ref ID of each node
 it reaches. It holds each node once, and keeps a node given twice only once.
+A rule's write adds to it, and `empty` clears it, as on a list of references.
+A list whose last node moves to another stays, empty.
 
 ### Hash
 

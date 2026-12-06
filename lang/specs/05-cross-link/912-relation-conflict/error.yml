@@ -7,3 +7,7 @@ expected:
   file: main.ctts
   line: 16
   message: "'parts' of 'Q' reaches 'P/B', whose 'part-of' names 'P'"
+- code: relation-conflict
+  file: main.ctts
+  line: 16
+  message: "'mate' of 'Y' reaches 'X/C', whose 'mate-of' names 'X'"

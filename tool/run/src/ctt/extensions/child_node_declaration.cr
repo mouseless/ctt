@@ -57,7 +57,7 @@ module Ctt::Extensions
       taken(node, attribute_key, key, at).try { |error| return errors << error }
 
       if existing && !cleared
-        renew(existing, state)
+        renew(node, existing, state)
         add_block(existing)
         give_key(existing, key, tree)
 
@@ -68,7 +68,7 @@ module Ctt::Extensions
       source = node.attachment if unmapped
       return sourceless(node, state) if state.read_root && !cleared && source.nil?
 
-      drop([existing], state) if existing
+      drop(node, [existing], state) if existing
       built = tree.build(node_type, node, attribute_key, filled: auto || compiled.auto_block?, attachment: source) unless cleared
       built.try do |child|
         add_block(child)
@@ -88,13 +88,18 @@ module Ctt::Extensions
       tree.give_id(child, key)
     end
 
-    private def renew(child : Trees::Node, state : Transforming::RunState) : Nil
+    private def renew(node : Trees::Node, child : Trees::Node, state : Transforming::RunState) : Nil
       child.built_rank = state.tree.building_rank
       id = child.node_type.id_attribute_key
       held = child.children
+      writes = child.node_type.attributes.each_value.select(&.relation).map do |attribute|
+        CrossLinks::RelationWrite.new(child, attribute, self, state)
+      end.to_a
+      child.unlink_all
       child.values.select! { |key, _| key == id }
       child.children_changed
-      drop(held, state)
+      writes.each(&.execute)
+      drop(node, held, state)
     end
 
     private def list(
@@ -181,7 +186,7 @@ module Ctt::Extensions
       end
 
       if existing
-        renew(existing, state)
+        renew(node, existing, state)
         give_key(existing, key, state.tree) if existing.id.generated?
         existing.add_block(entry.position)
         built = existing
@@ -246,7 +251,7 @@ module Ctt::Extensions
               next state.errors << Trees::DuplicateIdError.new(at, attribute_key.naming.kebab, key)
             end
 
-            renew(loaded, state)
+            renew(node, loaded, state)
             loaded.attachment = attachment
             placed = true
             next state.history.record(node, self, Transforming::Action::Add, built: loaded)
@@ -334,7 +339,7 @@ module Ctt::Extensions
             next keep(node, state)
           end
 
-          renew(existing, state)
+          renew(node, existing, state)
           existing.attachment = attachment
           existing.add_block(entry.position)
           give_key(existing, key, state.tree)
@@ -413,7 +418,7 @@ module Ctt::Extensions
       context = state.context(self, node)
       items = node.items(attribute_key)
       taken = (items & compiled.evaluate(context).nodes) | items.select { |item| Functions::Remove.names?(compiled, item) }
-      drop(taken, state)
+      drop(node, taken, state)
 
       state.history.record(node, self, Transforming::Action::Remove, unchanged: taken.empty?)
     end
@@ -434,14 +439,14 @@ module Ctt::Extensions
         next drop_item(node, existing, state) unless compiled.kind.empty?
         next build_on(node, attribute_key, node_type, attachment, state, syntax.value.position, filled: false) unless existing
 
-        renew(existing, state)
+        renew(node, existing, state)
         state.history.record(node, self, Transforming::Action::Add, built: existing)
       end
       in_attachment_order(node, attribute_key, attachments)
     end
 
     private def drop_item(node : Trees::Node, existing : Trees::Node?, state : Transforming::RunState) : Nil
-      drop([existing], state) if existing
+      drop(node, [existing], state) if existing
       state.history.record(node, self, Transforming::Action::Remove, unchanged: existing.nil?)
     end
 
@@ -450,7 +455,7 @@ module Ctt::Extensions
       held = node.values[attribute_key]?.as?(Array(Trees::Node))
       unchanged = emptied ? held.try(&.empty?) == true : held.nil?
       unless unchanged
-        drop(node.items(attribute_key), state)
+        drop(node, node.items(attribute_key), state)
         node.restart_numbers(attribute_key)
         if emptied
           node.hold_items(attribute_key)
@@ -462,8 +467,9 @@ module Ctt::Extensions
       state.history.record(node, self, Transforming::Action::Remove, emptied ? EMPTIED : "null", unchanged: unchanged)
     end
 
-    private def drop(nodes : Enumerable(Trees::Node), state : Transforming::RunState) : Nil
-      state.tree.remove(nodes.to_a.dup)
+    private def drop(node : Trees::Node, nodes : Enumerable(Trees::Node), state : Transforming::RunState) : Nil
+      taken = nodes.to_a.dup
+      CrossLinks::Roles.new(node, self, state).release(taken) { state.tree.remove(taken) }
     end
   end
 end

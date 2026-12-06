@@ -15,3 +15,11 @@ expected:
   file: main.ctts
   line: 44
   message: "'mate' takes a child, not other 'Parent/X'"
+- code: too-many-nodes
+  file: main.ctts
+  line: 52
+  message: "'partner-of' takes one parent, not 3: 'Parent', 'Parent/A', 'Parent/B'"
+- code: wrong-node-type
+  file: main.ctts
+  line: 53
+  message: "'partner-of' takes a parent, not other 'Parent/X'"

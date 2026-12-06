@@ -1,0 +1,66 @@
+/* CASE: `move()` takes a call for its items and its neighbour, moving what it gives together. */
+
+/* NOTE: twinned on @source and @map; a target rule never takes `select()` in `move()`. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent { names: string*; codes: string*; texts: string#; picks: ref(child)*; }
+  child { key: mark?; audit: mark?; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer { inners: inner*; }
+
+  inner { from: string?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "children": [
+        { "id": "Id" },
+        { "id": "Name", "key": true },
+        { "id": "Total" },
+        { "id": "Code", "key": true },
+        { "id": "Stamp", "audit": true }
+      ],
+      "names": ["Id", "Name", "Total", "Code"],
+      "codes": ["a", "b", "c", "d"],
+      "texts": { "a": "A", "b": "B", "c": "C" },
+      "picks": ["Parent/Id", "Parent/Name", "Parent/Total", "Parent/Code"]
+    },
+    { "id": "Other", "children": [{ "id": "A" }, { "id": "B" }] }
+  ]
+}
+
+@source {
+  parent#parent { children: move(select(> child.key), first); }   /* together, in order: Name, Code, Id, Total, Stamp */
+  parent#parent { children: move(#id, after(select(> child.key))); }   /* after the last found: as it stands */
+  parent#parent { children: move(select(> child.audit), before(select(> child.key))); }   /* Stamp first */
+  parent#parent { names: move(select(> child.key::id), first); }   /* values a select() gives: Name, Code, Id, Total */
+  parent#parent { texts: move(select(::texts > #c), first); }   /* an entry by its key: c, a, b */
+  parent#parent { picks: move(select(child.key), last); }   /* no type: its items among them: Id, Total, Name, Code */
+  parent#other { children: move(select(> child.key), first); }   /* none found: as it stands, missing-item */
+  parent#other { children: move(#b, before(select(> child.key))); }   /* no neighbour: B last, missing-item */
+}
+
+@map {
+  :root { built: select(parent#parent); }
+  outer { inners: select(> child); }                            /* Stamp, Name, Code, Id, Total */
+  outer { inners: move(select(> child.key), last); }            /* by their sources: Stamp, Id, Total, Name, Code */
+  outer { inners: move(#id, before(select(> child.key))); }     /* Stamp, Total, Id, Name, Code */
+}
+
+@target {
+  inner { from: attr(id); }
+}
+
+@config { --firsts: "d", "c", "z"; }
+
+@source {
+  parent#parent { codes: move(var(--firsts), first); }   /* in the list's order, z skipped: c, d, a, b */
+}

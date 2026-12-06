@@ -21,11 +21,11 @@ expected:
     built:
     - names: [b, a]
       inners:
-      - from: GetDrafts
-      - from: Id
       - from: Name
+      - from: Id
+      - from: GetDrafts
       texts: { b: B, a: A }
       kids:
+      - from: Name
       - from: GetDrafts
       - from: Id
-      - from: Name

@@ -1,4 +1,4 @@
-/* CASE: A tree's pair disagreeing, or a part in two wholes, fails. */
+/* CASE: A tree's pair disagreeing, a part in two wholes, or a far end two owners reach, fails. */
 
 @source schema {
   parents: parent*;
@@ -21,6 +21,8 @@
       "mate": "P/A",
       "parts": ["P/B"]
     },
-    { "id": "Q", "parts": ["P/B"] }
+    { "id": "Q", "parts": ["P/B"] },
+    { "id": "X", "children": [{ "id": "C" }], "mate": "X/C" },
+    { "id": "Y", "mate": "X/C" }
   ]
 }

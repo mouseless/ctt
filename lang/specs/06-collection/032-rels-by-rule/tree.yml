@@ -39,3 +39,27 @@ expected:
         rank: 1
         picked: true
       picks: [Sorted/B, Sorted/A]
+    - id: Unparted
+      children:
+      - id: A
+      parts: []
+    - id: Unlisted
+      children:
+      - id: A
+      - id: B
+        part: true
+        partOf: Unlisted
+      parts: [Unlisted/B]
+      whole: true
+    - id: Ranked
+      children:
+      - id: A
+        rank: 2
+        part: true
+        partOf: Ranked
+      - id: B
+        rank: 1
+        part: true
+        partOf: Ranked
+      parts: [Ranked/B, Ranked/A]
+      whole: true

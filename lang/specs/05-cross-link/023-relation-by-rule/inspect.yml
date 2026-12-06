@@ -228,3 +228,19 @@
           action: init
           result: applied
           value: true
+- command: cttt inspect source 'Orphan/B::mated' --id
+  expected:
+  - nodes:
+    - node: Orphan/B
+      names:
+      - name: mated
+        history:
+        - standing: true
+          action: remove
+          result: applied
+          rule:
+            line: 179
+        - standing: false
+          action: init
+          result: applied
+          value: true

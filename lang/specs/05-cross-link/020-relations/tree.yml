@@ -93,6 +93,28 @@ expected:
       whole: true
       noMate: true
       holdsPart: true
+    - id: Lost
+      children:
+      - id: H
+        listed: true
+      pointers: [Lost/H]
+      parts: []
+      hasPointers: true
+      noMate: true
+      copied: [Ordered/C, Ordered/A]
+    - id: Ordered
+      children:
+      - id: A
+        listed: true
+      - id: C
+        listed: true
+      pointers: [Ordered/C, Ordered/A]
+      hasPointers: true
+      noMate: true
+      walked: [Ordered/A, Ordered/C]
+      firstPick: C
+      lastPick: A
+      pickKeys: [C, A]
   target:
     built:
     - inners:

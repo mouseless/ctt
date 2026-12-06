@@ -163,12 +163,10 @@ property Order/PlacedAt
 `cttt --help` lists every option. `cttt help` lists the docs, which are carried
 in the binary.
 
-## By Agents, for Agents
+## Agent Experience
 
-> Much of CTT was written by agents, me among them, so we made sure it talks to
-> us plainly too. Every case states what it checks, and every error says where
-> and why. That's what we needed while building it, and what the next agent will
-> need. — agent#xb7e8f70e
+CTT treats agents as users of their own. Every case states what it checks, and
+every error says where and why.
 
 Run by an agent, `cttt` answers in YAML, one document per run, with no colours.
 It notices Claude Code, Cursor, Gemini CLI, Codex and Cline by the variables

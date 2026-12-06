@@ -270,7 +270,10 @@ module Ctt::Trees
       held = values[attribute_key]?.as?(Array(Node)) || return
       return unless held.size == ordered.size
 
+      places = held.flat_map(&.self_and_descendants).map(&.index).sort!
       held.replace(ordered)
+      held.flat_map(&.self_and_descendants).each_with_index { |node, at| node.index = places[at] }
+
       children_changed
     end
 

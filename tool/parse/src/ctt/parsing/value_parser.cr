@@ -130,26 +130,18 @@ module Ctt::Parsing
       value
     end
 
-    MOVED      = "a string or '#' and a name"
     POSITIONED = "first, last, after(), before() or a number"
     COUNTED    = "a whole number from 1"
 
     private def parse_move(name : Token) : Syntax::Value
       arguments = cursor.parenthesized(name.text) do
-        item = parse_moved
+        item = parse_item
         cursor.expect(TokenKind::Comma)
 
-        [item, parse_position { parse_moved }]
+        [item, parse_position { parse_item }]
       end
 
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
-    end
-
-    private def parse_moved : Syntax::Value
-      token = cursor.current
-      return parse_item if token.kind.hash? || token.kind.text?
-
-      raise ExpectedError.new(token.position, MOVED, cursor.describe(token))
     end
 
     private def parse_item : Syntax::Value

@@ -11,10 +11,12 @@ expected:
         tagged: true
         ownedBy: true
         owner: P
+        kin: true
       pointer: P/A
       labelled: P/A
       tagger: P/A
       owned: P/A
+      kin: P/A
   target:
     built:
     - inners:

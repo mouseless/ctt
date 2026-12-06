@@ -1,0 +1,7 @@
+expected:
+- code: missing-item
+  line: 47
+  message: "no item 'select(> child.key)' in 'children' on parent 'Other', so nothing moves"
+- code: missing-item
+  line: 48
+  message: "no item 'select(> child.key)' in 'children' on parent 'Other', so '#b' goes last"

@@ -74,8 +74,8 @@ answers:
 - `unattached: true` (on `target`, with `--misses`): a list or hash with nothing
   attached to build on, the hint asking `inspect map` why.
 - A relation's entry is a ref's, and its declaration is also an entry under the
-  far end's role, `add` when reached and `remove` when unbound, and under its
-  way back; a miss on `..x` expects `[..label]`.
+  far end's role, `add` when reached and `remove` when unbound, under its way
+  back, and under the old whole's list when a part moves; a miss on `..x` expects `[..label]`.
 
 ## Order
 

@@ -1,12 +1,13 @@
 # Selector
 
 Selectors, in short; `cttt help language` has the rest,
-`cttt help selector <name>` one section.
+`cttt help selector <name>` one section, the names of one heading sharing it.
 
 ## `type` `id`
 
 - `type`, `*`, `:root`: a node type, any node, the top node.
-- `#order`: an ID. `#(attr(plural))`: the ID a call gives, matched exactly.
+- `#order`: an ID, kebab-case; `#Order` is `unexpected-character`.
+  `#(attr(plural))`: the ID a call gives, matched exactly.
 - In `#(...)` and an operand, `attr()` and `var()` read the node being tested,
   `current()` the rule's node, `scope()` the node at `:scope`.
 
@@ -23,13 +24,18 @@ Selectors, in short; `cttt help language` has the rest,
 - `[label=none]`, `[aliases=empty]`: missing or null; the type's empty value.
 - `.entity`: a truthy mark or a present child node; on a relation it's
   `extension-selector`.
-- `..label`, `:rel(label)`: a relation reaching a node; `.label` on its far end,
-  the role.
+- `..display`, `:rel(display)`: the node holding relation `display`, set; the
+  attribute is the relation's, never its role. `.displayed` on the far end is
+  the role: `type..display`, `property.displayed`; `property:rel(display)` is
+  `unknown-attribute`, the property holding no `display`.
   `.ui-route([path="orders"])`: a child node passing the inside.
 - `parameter[method[type#order]]`: across a child node, a ref or the parent;
   nests.
 - Anything after a value, `of S` on a list of values too, is
   `selector-on-value`: `.entity([rank#order])`.
+- `selector-on-value` and `extension-selector` are errors where the compound
+  names its type; one naming none, `*` or `[x]`, warns and skips the types
+  they'd fail on.
 
 ## `descendant` `child` `cross` `subsequent-sibling`
 

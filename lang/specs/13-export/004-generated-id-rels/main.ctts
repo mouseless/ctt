@@ -36,3 +36,12 @@
 @source {
   class#order { tags: remove(select(> tag[text="a"])); }   /* b and c move up, their IDs exported by the relations */
 }
+
+@source schema {
+  class { boxes: box*; }
+  box { kept: rel(tag) opposite(kept-by)?; }
+}
+
+@source {
+  class#order { boxes: auto { kept: first(select(:root class > tag[text="c"])); }; }   /* in a block, select() starts at the box */
+}

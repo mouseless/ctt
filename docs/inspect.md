@@ -165,8 +165,9 @@ A value the sheet writes as a word shows as written:
 
 A relation's line is a ref's. The declaration giving or removing a relation is
 also the line under what it set up on the far end: its role, `+++` when reached
-and `---` when unbound, and its way back. Each shows that declaration's order,
-selector, location and reason.
+and `---` when unbound, and its way back. A part moving to another whole shows
+it too, as a `---` in the old whole's list. Each shows that declaration's
+order, selector, location and reason.
 
 Here one rule's relation gives the role, and a later rule changing the relation
 strikes it:

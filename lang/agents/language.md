@@ -44,7 +44,8 @@ conflict.
 - `main.ctts` is the entry; at-rules go in any order and sheet, all read before
   a rule runs. `@require "./x";` reads `x.ctts`, `*` a folder's sheets. A path
   is relative to the sheet writing it: `c/main.ctts` imports `../source.json`.
-- `@source schema { ... }` adds to the schema, `@source tree { ... }` is JSON in
+- `@source schema { ... }` adds to the schema, an imported one too, in any
+  sheet; `@source tree { ... }` is JSON in
   place; `@target` does the same for the target. A tree import's block places
   each file: `@import source tree "./l.*.json" { locales: match(1) { texts:
   content(); } }` keys a hash of nodes by the first wildcard, their type
@@ -80,7 +81,8 @@ conflict.
   the far end's way back, always to-one, and this end's role:
   `parts: rel(class, part) opposite(part-of, whole)*;`. Writing either end
   binds the other and unbinds the old one; a role a rule gave stays when the
-  relation goes. `rel(node, role)` and one to a family aren't built.
+  relation goes. A to-one given several nodes is `too-many-nodes`.
+  `rel(node, role)` and one to a family aren't built.
 - `x*`: a list; items, `append()`, `remove()`.
 - `x#`: a hash, keyed; entries, `"key" "value"`.
 
@@ -127,10 +129,12 @@ conflict.
   list spreading, as `aliases: "a", upper(attr(name));`. `auto`, `none`,
   `empty`, `append()`, `move()`, `remove()` and `sort()` stand alone; two
   strings side by side are a hash entry. `append()` and `remove()` take what a
-  list takes.
+  list takes; `remove()` takes out every match.
 - A wrong type is `type-mismatch`; several values on a single attribute
-  `too-many-values`.
-- `::x { content: ...; }` gives what `x: ...;` gives,
+  `too-many-values`, several nodes `too-many-nodes`; a one-item list gives its
+  item.
+- `content` is a keyword, never an attribute: it names the item a block's on.
+  `::x { content: ...; }` gives what `x: ...;` gives,
   `type::note { content: "n"; }` being `type { note: "n"; }`. On an entry, a new
   key replaces it where the entry holding that key stands; no value or `none`
   drops it, `empty` empties it, keeping its key, and `auto` keeps it.

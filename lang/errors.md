@@ -247,7 +247,8 @@ Convert it in a target rule:
 
 ## `dangling-ref`
 
-A warning, as the run drops the ref. A tree's ref names no node in the tree.
+A warning, as the run drops the ref. A tree's ref or relation names no node in
+the tree.
 It's checked as the tree loads, before any rule runs.
 
 ```json
@@ -1615,11 +1616,11 @@ A value of a type its attribute doesn't take:
 - a node type's name that isn't the list's own, before a block or after a
   key
 - a node of a type outside the family its attribute names
-- a node of another type given to a ref, where the schema shows the type:
-  `label: first(select(method));` on a property ref
+- a node of another type given to a ref or a relation, where the schema shows
+  the type: `label: first(select(method));` on a property ref
 - a hash entry's key the schema shows isn't text: `texts: attr(rank) "y";`
-- `empty` given to a boolean, an enum, a union or a single ref, which have no
-  empty value, or compared with one
+- `empty` given to a boolean, an enum, a union, a single ref or a to-one
+  relation, which have no empty value, or compared with one
 - a hash entry (two texts side by side) given to an attribute that isn't a
   hash
 - a lone value or a list given to a hash, a schema block's

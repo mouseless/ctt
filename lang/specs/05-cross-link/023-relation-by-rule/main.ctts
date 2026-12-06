@@ -149,3 +149,60 @@
   parent#claimed > child { badge: auto; }   /* a rule gives the badge the relation built */
   parent#claimed { featured: none; }        /* so the badge stays */
 }
+
+@source tree {
+  "parents": [{ "id": "Stored", "children": [{ "id": "A", "pointed": true }], "pointer": "Stored/A" }]
+}
+
+@source {
+  parent#stored { pointer: none; }   /* the stored role is the tree's relation's: it goes */
+}
+
+@source tree {
+  "parents": [{ "id": "Missed", "children": [{ "id": "A" }], "featured": "Missed/A" }]
+}
+
+@source {
+  parent#missed { featured: first(select(child.marked)); }   /* no match gives none: it unsets it, the badge going */
+}
+
+@source tree {
+  "parents": [
+    { "id": "Emptied", "children": [{ "id": "A" }], "mate": "Emptied/A", "parts": ["Emptied/A"] },
+    { "id": "Orphan", "children": [{ "id": "A" }, { "id": "B" }] },
+    { "id": "Gone", "pointer": "Orphan/A", "mate": "Orphan/B" }
+  ]
+}
+
+@source {
+  parent#emptied { children: empty; }            /* its far ends removed: mating and whole go, parts stays empty */
+  :root { parents: remove(select(> #gone)); }    /* the owner removed: A's pointed and B's mated go */
+}
+
+@source tree {
+  "parents": [
+    { "id": "Robbed", "children": [{ "id": "A" }], "mate": "Robbed/A" },
+    { "id": "Robber" },
+    { "id": "Wed", "children": [{ "id": "C" }], "mate": "Wed/C" },
+    { "id": "Wooer", "children": [{ "id": "B" }] }
+  ]
+}
+
+@source {
+  parent#robber { mate: first(select(:root #robbed > #a)); }   /* taken from Robbed, losing mate and .mating */
+  parent#wooer > child#b { mate-of: first(select(:root #wed)); }   /* the way back takes Wed: C loses mate-of and .mated */
+}
+
+@source schema {
+  parent { box: box?; }
+  box { kept: rel(child, held) opposite(kept-by)?; }
+}
+
+@source tree {
+  "parents": [{ "id": "Renewed", "children": [{ "id": "A" }] }]
+}
+
+@source {
+  parent#renewed { box: auto { kept: first(select(:root #renewed > child)); }; }
+  parent#renewed !+10 { box: {}; }   /* renewing the box drops its relation: A loses held and kept-by */
+}

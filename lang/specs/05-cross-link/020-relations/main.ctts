@@ -160,3 +160,34 @@
   outer:rel(pointers) { has-pointers: true; }
   inner..mate-of { has-way-back: true; }
 }
+
+@source tree {
+  "parents": [
+    {
+      "id": "Lost",
+      "children": [{ "id": "H", "mateOf": "Nope", "partOf": "Nada" }],
+      "pointers": ["Lost/H", "Lost/Gone"],
+      "parts": ["Lost/Missing"]
+    },
+    { "id": "Ordered", "children": [{ "id": "A" }, { "id": "C" }], "pointers": ["Ordered/C", "Ordered/A"] }
+  ]
+}
+
+@source schema {
+  parent {
+    walked: ref(child)*;
+    first-pick: string?;
+    last-pick: string?;
+    pick-keys: string*;
+  }
+}
+
+@source {
+  parent#lost { copied: attr(pointers of first(select(:root #ordered))); }   /* another node's list, in its order: C, A */
+  parent#ordered {
+    first-pick: attr(id of first(attr(pointers)));   /* C */
+    last-pick: attr(id of last(attr(pointers)));     /* A */
+    pick-keys: keys(attr(pointers));                 /* C, A */
+    walked: select(::pointers -> *);                 /* a walk finds in tree order: A, C */
+  }
+}

@@ -3,12 +3,6 @@ expected:
   line: 12
   message: "expected first, last, after(), before() or a number, found 'end'"
 - code: syntax-error
-  line: 13
-  message: "expected a string or '#' and a name, found 'attr'"
-- code: syntax-error
-  line: 14
-  message: "expected a string or '#' and a name, found 'b'"
-- code: syntax-error
   line: 15
   message: "expected first, last, after(), before() or a number, found 'nth'"
 - code: syntax-error

@@ -1,0 +1,13 @@
+@source schema {
+  type {
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    named: mark?;
+  }
+}
+
+@source {
+  type { display: first(select(property#name), first(select(property))); }
+  type { editors: select(method[parameters]); }
+  type[display#name] { named: auto; }
+}

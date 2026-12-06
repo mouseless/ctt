@@ -4,6 +4,22 @@ module Ctt::Functions
       call.args.any? { |argument| argument.kind.call? && argument.text == Select::NAME || Move.id_name(argument.syntax) }
     end
 
+    def self.check_given(
+      syntax : Syntax::Declaration,
+      call : Declarations::Value,
+      given : Functions::Given,
+      attribute : Attributes::Attribute,
+    ) : Nil
+      shown = if attribute.holds_values?
+                given.shown_misfit_values(attribute.data_types)
+              else
+                given.shown_misfit_nodes(attribute.item_names.first)
+              end
+      return unless shown
+
+      raise Attributes::TypeMismatchError.new(call.position, syntax.property, attribute.item_names, shown)
+    end
+
     def check(
       syntax : Syntax::Declaration,
       call : Declarations::Value,
@@ -23,24 +39,8 @@ module Ctt::Functions
         Functions.check(argument, checking)
         given = argument.given(checking) || next
 
-        check_items(syntax, argument, given, attribute)
+        Remove.check_given(syntax, argument, given, attribute)
       end
-    end
-
-    private def check_items(
-      syntax : Syntax::Declaration,
-      call : Declarations::Value,
-      given : Functions::Given,
-      attribute : Attributes::Attribute,
-    ) : Nil
-      shown = if attribute.holds_values?
-                given.shown_misfit_values(attribute.data_types)
-              else
-                given.shown_misfit_nodes(attribute.item_names.first)
-              end
-      return unless shown
-
-      raise Attributes::TypeMismatchError.new(call.position, syntax.property, attribute.item_names, shown)
     end
 
     def arguments : Range(Int32, Int32)

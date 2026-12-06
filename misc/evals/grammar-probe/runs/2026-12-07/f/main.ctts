@@ -1,0 +1,85 @@
+@config {
+  source-id: "name";
+  --title: "Baked";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* each locale file, keyed by its language */
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@export source tree "model.baked.json";
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  locales: locale#;
+  verbs: string*;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+    api-path: string?;
+    second-property: ref(property)?;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    named: mark?;
+  }
+}
+
+@source {
+  /* the Turkish file lacks Order */
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  /* each locale is titled after the app and its language */
+  locale { title: concat(var(--title), " (", attr(name), ")"); }
+
+  type#order-line { display-name: "Order Line"; }
+
+  /* sort by Name, else by the first property */
+  type { default-sort: first(select(> property#name), first(select(> property))); }
+
+  /* every type is in the domain, Order in sales too, Reports out of the domain */
+  type { tags: "domain"; }
+  type#order { tags: append("sales"); }
+  type#reports { tags: remove("domain"); }
+
+  /* the API path follows the name's words */
+  type { api-path: concat("api/", replace-all(kebab(attr(name)), "-", "/")); }
+
+  type { second-property: first(select(> property:nth-child(2))); }
+
+  /* the verbs of every method's name, nouns left out */
+  :root { verbs: without(distinct(words(select(type > method::name))), "Quantity", "Monthly", "Sales"); }
+
+  /* a type displays its Name, else its first property */
+  type { display: first(select(> property#name), first(select(> property))); }
+
+  /* a method taking parameters edits its type */
+  type { editors: select(> method:has(> parameter)); }
+}
+
+@source !derived {
+  /* each locale's codes are its texts' keys, in name order */
+  locale { codes: to-sorted(keys(attr(texts)), item()); }
+
+  /* a type is labelled by its display name, else its name */
+  type { label: attr(display-name, attr(name)); }
+
+  /* a type displaying its Name is named */
+  type:has(::display -> #name) { named: auto; }
+}

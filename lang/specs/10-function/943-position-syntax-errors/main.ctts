@@ -10,8 +10,8 @@
 }
 
 @source { parent { aliases: move("a", end); } }                       /* no such position */
-@source { parent { aliases: move(attr(label), first); } }             /* a call as the item */
-@source { parent { aliases: move(b, first); } }                       /* a bare name as the item */
+@source { parent { aliases: move(attr(label), first); } }             /* a call as the item parses, as in remove() */
+@source { parent { aliases: move(b, first); } }                       /* and a bare name */
 @source { parent { aliases: insert(attr(aliases), nth(2), "x"); } }   /* a call as the position */
 @source { parent { aliases: move("a", -1); } }                        /* a count from the end */
 @source { parent { aliases: insert(attr(aliases), 1.5, "x"); } }      /* not a whole number */

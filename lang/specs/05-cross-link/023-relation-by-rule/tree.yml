@@ -138,6 +138,41 @@ expected:
       - id: A
         badge:
           shown: true
+    - id: Stored
+      children:
+      - id: A
+    - id: Missed
+      children:
+      - id: A
+    - id: Emptied
+      children: []
+      parts: []
+    - id: Orphan
+      children:
+      - id: A
+      - id: B
+    - id: Robbed
+      children:
+      - id: A
+        mated: true
+        mateOf: Robber
+    - id: Robber
+      mate: Robbed/A
+      mating: true
+    - id: Wed
+      children:
+      - id: C
+      mate: Wooer/B
+      mating: true
+    - id: Wooer
+      children:
+      - id: B
+        mated: true
+        mateOf: Wed
+    - id: Renewed
+      children:
+      - id: A
+      box: {}
   target:
     built:
     - inners:

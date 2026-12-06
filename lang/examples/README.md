@@ -3,7 +3,7 @@
 Sheets in the language of the pages in [lang/](../README.md). The first two run
 today, on one source tree. One shows what's built. The other is the full sheet,
 with its unbuilt parts commented out, each under a `// waits for:` line. The
-rest waits for a node type given to a `node`, and for relations.
+rest waits for a node type given to a `node`.
 
 The sheets and trees below are this page's own. The project in this folder is a
 separate one, with its own `main.ctts` and `source.json`.

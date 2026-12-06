@@ -35,3 +35,12 @@
   parent { mate: "Other"; }
   parent { mate: first(select(:root parent)); }   /* a parent, where a child goes */
 }
+
+@source schema {
+  parent { partner: rel(child) opposite(partner-of)?; }   /* the way back takes the same checks */
+}
+
+@source {
+  child { partner-of: empty; }
+  child { partner-of: first(select(:root child)); }   /* a child, where a parent goes */
+}

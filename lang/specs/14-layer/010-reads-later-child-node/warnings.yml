@@ -44,3 +44,13 @@ expected:
   line: 44
   severity: warning
   message: "reads 'holder', which main.ctts:46:3 builds later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 55
+  severity: warning
+  message: "reads '..related', which main.ctts:58:3 builds later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 56
+  severity: warning
+  message: "reads '.holding', which main.ctts:58:3 marks later at the same order; give one of them an order to say which runs first"

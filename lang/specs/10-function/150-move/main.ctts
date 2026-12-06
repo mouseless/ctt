@@ -68,8 +68,8 @@
 
 @map {
   :root { built: select(parent); }             /* an outer per parent */
-  outer { inners: select(> child); }           /* Id, Name, GetDrafts */
-  outer { inners: move(#get-drafts, first); }  /* by its source's ID: GetDrafts, Id, Name */
+  outer { inners: select(> child); }           /* as the source rules left them: GetDrafts, Name, Id */
+  outer { inners: move(#get-drafts, last); }   /* by its source's ID: Name, Id, GetDrafts */
   outer { inners: move(#gone, first); }        /* an item it lacks: as it stands, missing-item */
 }
 
@@ -87,5 +87,5 @@
   outer { texts: select(::texts > *); }
   outer { texts: move(#b, first); }              /* an entry's attachment by its key: b, a */
   outer { kids: select(> child); }
-  outer { kids: move(#`GetDrafts`, first); }     /* by its source's ID, exactly */
+  outer { kids: move(#`Name`, first); }          /* by its source's ID, exactly: Name, GetDrafts, Id */
 }

@@ -1,0 +1,41 @@
+@source {
+  /* every type named in --entity-names is an entity, routed by its name */
+  type:some(var(--entity-names), #(item())) {
+    entity: auto {
+      route: plural(kebab(attr(name of attr(type))));
+    }
+  }
+
+  /* entities whose name starts with Order rank 1 */
+  type:some(var(--entity-names), #(item())):is([name^="Order"]) > entity {
+    rank: 1;
+  }
+
+  /* the Delete of every entity that has a rank */
+  type:has(> entity[rank]) > method[name="Delete"] {
+    dangerous: auto;
+  }
+
+  /* descriptions, and parameters of the reviewed methods */
+  property[name$="Description"] {
+    ui-description: auto;
+  }
+
+  method:some(var(--reviewed-methods), [name=item()]) > parameter {
+    ui-description: auto;
+  }
+
+  /* key and secondary properties of entities */
+  type:has(> entity) > property:first-child {
+    key: auto;
+  }
+
+  type:has(> entity) > property:first-child ~ property {
+    secondary: auto;
+  }
+
+  /* types with three or more properties are wide */
+  type:has(> property:nth-child(3)) {
+    wide: auto;
+  }
+}

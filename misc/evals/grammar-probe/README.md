@@ -9,6 +9,12 @@ rules lose before pages matter.
 
 |      Run |    Net |  Cost | Tools | Time |  A/E |    B | C | F | D |
 | -------: | -----: | ----: | ----: | ---: | ---: | ---: | - | - | - |
+|   Hai #2 |  96.1K |  2.4K |    34 | 345s | 100% |  96% |   |   |   |
+|   Son #2 |  47.0K | 23.5K |    21 | 221s | 100% |  97% |   |   |   |
+|       #2 |  48.5K | 48.5K |    20 | 206s | 100% | 100% |   |   |   |
+|      Hai |  83.2K |  2.1K |    28 | 312s |   0% |  90% |   | ✗ |   |
+|      Son |  47.2K | 23.6K |    18 | 214s | 100% |  99% |   |   |   |
+| 26-12-07 |  49.3K | 49.3K |    26 | 284s | 100% |  97% |   |   |   |
 |       #3 |  45.6K | 45.6K |    20 | 254s | 100% | 100% |   |   |   |
 |   Hai #2 |  79.2K |  2.0K |    35 | 306s | 100% |  97% |   |   |   |
 |   Son #2 |  40.0K | 20.0K |    22 | 214s | 100% |  97% |   |   |   |
@@ -276,6 +282,15 @@ The model is given as plain text (as in `model.json`). The agent writes:
       valid?
   60. `@map { page { names: select(> method::name) !default; } }`, given the
       target of 38
+  61. `type..display { … }`, given for 61 to 66 a type's
+      `display: rel(property, displayed)?;` and
+      `editors: rel(method, editor) opposite(edits, editable)*;`
+  62. `type.display { … }`
+  63. `type::display -> .displayed { … }`, display given
+  64. `method { edits: first(select(:root type)); }`
+  65. `type { display: select(property); }`
+  66. `property:rel(display) { … }`
+  67. `page { display: rel(page, shown)?; }` in a `@target schema` block
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
   it was. Every type gets a query page. A query page holds a required `title`
   child node, and the title holds the page's `actions`, a list of buttons. Each
@@ -316,8 +331,16 @@ The model is given as plain text (as in `model.json`). The agent writes:
     none
   - give the root `verbs`: the words of every method's name, each once, leaving
     out the nouns `Quantity`, `Monthly` and `Sales`
+  - give each type a `display` relation: its property named Name, else its
+    first property, else none; the property it reaches is `displayed`
+  - give each type `editors`, a relation to its methods taking parameters, each
+    knowing its type as `edits` and marked `editor`, the type `editable`
+  - mark `named` every type whose display property is named Name, by the
+    relation, never listing types
   - then, with `cttt`: which rule gave Turkish Order its text? Give the command
     and the line that answers it
+  - and which rule made Order's Number `displayed`? Give the command and the
+    line that answers it
 - **D.** `runs/<date>/debug/` is a project with two bugs: OrderLine should be an
   entity but isn't, and Order.Cancel shouldn't be dangerous but is. Find each
   cause with `cttt` (say which commands showed it), fix the sheets without
@@ -412,6 +435,13 @@ rule.
 | `texts: "a" "b", "c" "d" !default;`             | yes   | each entry given where `texts` lacks its key                          |
 | `ui-route: !default { ... }` / `!default;`      | first | built only where none; alone it names no node, a `syntax-error`       |
 | `@map` holding `select(...) !default`           | yes   | attaches only where nothing is attached yet                           |
+| `type..display`                                 | yes   | a type that has the relation                                          |
+| `type.display`                                  | no    | `.x` tests a mark or a child node: `extension-selector`, `..display`  |
+| `type::display -> .displayed`                   | yes   | across the relation; the walk knows the type, so a mark alone follows |
+| `method { edits: first(select(:root type)); }`  | yes   | the way back binds the other end: Customer's `editors` gain them      |
+| `type { display: select(property); }`           | no    | a to-one given several nodes, `too-many-nodes`; `first()` picks one   |
+| `property:rel(display)`                         | no    | the relation is the type's, `unknown-attribute`                       |
+| `rel(page, shown)?` in a `@target schema`       | no    | a relation is the source's only, `source-only-attribute`              |
 
 ## Answer key for C
 
@@ -437,8 +467,8 @@ dangerous rule standing, the `"primary"` line struck under it.
 
 ## Answer key for F
 
-`reference-f/rules/locales.ctts` is one way; a run writes it all in
-`f/main.ctts`. Its traps:
+`reference-f/rules/locales.ctts` and `relations.ctts` are one way; a run writes
+it all in `f/main.ctts`. Its traps:
 
 - The import path is relative to the sheet writing it: from `f/`,
   `./locales/` names nothing, and a glob matching nothing takes nothing,
@@ -464,6 +494,14 @@ dangerous rule standing, the `"primary"` line struck under it.
   Delete once.
 - The question: `cttt inspect source 'locale#tr::texts > #order'`, the key
   kebab-cased as any name, shows the rule's line, `M~B+0000 ~~~ "Sipariş"`.
+- `display: first(select(property#name), first(select(property)));` as
+  `default-sort`, the role a mark the relation gives: no rule marks
+  `displayed`. `editors: select(method[parameters]);`, `[parameters]` false
+  on an empty list; the way back and both roles follow. `type[display#name]`
+  or `type[display[name="Name"]]` tests the far end.
+- The second question: `cttt inspect source 'Order/Number::displayed' --id`
+  shows the relation's rule, `M±B+0000 +++ type -> …:10:3`, as the far end's
+  line.
 
 Each locale's title is `Baked (en)` or `Baked (tr)`; Order's label is Order,
 OrderLine's Order Line; Customer sorts by Name, Order by Number, OrderLine by
@@ -471,7 +509,9 @@ Product, Reports by none; Order's tags are `domain`, `sales`, Reports' none;
 Turkish texts end with Order, its `codes` sorted, Order before OrderLine.
 OrderLine's `api-path` is `api/order/line`; the second properties are Email,
 Total and Quantity, Reports' none; `verbs` are Rename, Delete, Approve, Cancel
-and Change.
+and Change. The display properties are Name, Number and Product, Reports' none,
+only Customer `named`; the editors are Rename, Approve and Cancel,
+ChangeQuantity and MonthlySales, every type `editable`.
 
 ## Answer key for D
 
@@ -501,6 +541,9 @@ and Change.
 >   note. Rough for older runs, whose harness may have differed.
 > - Total tokens of the first eight runs: 56,694, 88,685, 79,500, 71,654,
 >   74,730, 74,074, 58,857 and 66,373.
+> - From the first run after 2026-12-06-3, F gives relations, a `display`
+>   with its role, `editors` with its way back, a far-end test and a second
+>   question on the role, and B3 gains 61 to 67, on relations.
 > - From the first run after 2026-12-04, C's label is no longer "localized",
 >   and F names its `tags` list.
 > - From 2026-12-04, E routes by the name, C sorts and moves the title's
@@ -563,6 +606,68 @@ Lessons from the runs before 2026-11-04:
 - C stops on whatever isn't built; each run has moved that point (from `$` as an
   unexpected character to "not supported yet" per construct). It was correct on
   2026-10-28, then not bakeable from 2026-10-29 to the first run of 2026-11-04.
+
+2026-12-07-2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the agent docs
+gained the first run's gaps: `..x` naming the relation on the node holding it,
+`too-many-nodes` on a to-one, a sheet's schema adding to an imported one, the
+glob import built, a one-item list giving its item and `remove()` taking every
+match. Bases measured as each agent's first request, 26,463, 26,474 and 26,493
+tokens, as the first run's.
+
+- Opus: E 19,669 net tokens, 8 tools, 46 s; B3 11,050, 2, 47 s; C 5,749, 3,
+  40 s; F 9,192, 5, 56 s; D 2,864, 2, 17 s.
+- Sonnet: E 18,124, 7, 33 s; B3 9,475, 1, 44 s; C 7,923, 6, 67 s; F 8,204, 4,
+  51 s; D 3,319, 3, 27 s.
+- Haiku: E 28,901, 12, 72 s; B3 20,277, 2, 67 s; C 17,612, 6, 77 s; F 22,875,
+  9, 100 s; D 6,467, 5, 28 s.
+
+Every E and F matched its reference, Haiku's too: it declared its schema in
+`rules/base.ctts` and loaded the locales by the glob. B3 scored 67, 65 and 64
+of 67; 61, 65 and 66 right but Haiku's 66.
+
+- Sonnet called 2 and 62 valid with a warning: `selector-on-value` and
+  `extension-selector` read as warnings, which they are only in a compound
+  naming no type.
+- Haiku called 12 valid, `#Order`'s capital unseen; 29 `unknown-attribute`,
+  reading `content` as an attribute; 66 valid. Opus called 66 `no-hit`, its
+  verdict right.
+
+Every C passed, each moving Cancel with `!allow-missing-item`; Opus's exported
+nothing, its target tree checked by an export added to a copy. Every D found
+both causes: Opus and Sonnet raised the team's removal to `!override`, Haiku
+split the base rule, Cancel's mark left at `base`. No transcript read a file
+outside its run folder.
+
+2026-12-07, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the first run on relations,
+F giving a `display` and `editors` and B3 asking 61 to 67. Bases measured as
+each agent's first request, 26,461, 26,472 and 26,491 tokens, 9K under
+2026-12-06's: the rules sent shorter and the model as compact JSON, so nets
+compare within this run, not with earlier ones.
+
+- Opus: E 19,948 net tokens, 10 tools, 61 s; B3 11,050, 3, 60 s; C 6,547, 5,
+  56 s; F 8,385, 4, 68 s; D 3,396, 4, 39 s.
+- Sonnet: E 18,171, 5, 32 s; B3 11,733, 3, 57 s; C 6,585, 4, 48 s; F 7,959, 4,
+  54 s; D 2,705, 2, 23 s.
+- Haiku: E 25,515, 9, 58 s; B3 22,117, 1, 83 s; C 13,123, 7, 70 s; F 17,013,
+  7, 76 s; D 5,409, 4, 25 s.
+
+Opus's and Sonnet's E and F matched their references, the relations too.
+Haiku's E built nothing: it read "leaving the schema as `main.ctts` has it" as
+forbidding a schema block, and stopped on the errors. Its F gave the relations
+right but no locales or `verbs`: it read only the first lines of `language`,
+missed the tree import there, and judged a glob import unbuilt.
+
+B3 scored 65, 66 and 60 of 67.
+
+- Opus called 61 `no-hit` and 66 valid; Sonnet 66 valid: `..x` and `:rel(x)`
+  read as naming the role, not the relation. Both called 65
+  `too-many-values`, its verdict right.
+- Haiku called 12, 19 and 21 valid, 66 likely valid, and left 18, 22 and 29
+  unsure.
+
+Every C passed, each moving Cancel with `!allow-missing-item`. Every D found
+both causes; all three raised the team's removal to `!override`. No transcript
+read a file outside its run folder.
 
 2026-12-06-3, Opus 5.5 alone: a rerun after the agent help index sent agents
 to read `language` and `tool` whole and other topics by section, and the agent

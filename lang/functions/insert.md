@@ -22,13 +22,15 @@ insert(list, position, item)
 - `list`: the list.
 - `<position>`: the one an entry's [index](../layer.md) takes: `first`, `last`,
   `before()` or `after()` an item, or a number counting from 1, as `nth()` does.
+  `before()` and `after()` take a value or a call, `var()` too, a list's
+  items each: after the last the list holds, before the first.
 - `item`: the item to put there. A list puts its items there, in order, as
   lists never nest.
 
 ## Return value
 
 The list with the item at the position. A number past the end puts it last. So
-does `before()` or `after()` an item the list lacks, and the run
+does `before()` or `after()` naming none of the list's items, and the run
 [warns](../errors.md#missing-item).
 
 ## Errors
@@ -54,6 +56,7 @@ insert(split("a/c", "/"), 2, "b")            /* "a", "b", "c" */
 insert(split("a/c", "/"), after("a"), "b")   /* the same */
 insert(split("a", "/"), 5, "b")              /* past the end: last, "a", "b" */
 insert(split("a", "/"), after("z"), "b")     /* an item the list lacks: last, missing-item */
+insert(split("a/b/c", "/"), after(var(--marks)), "x")   /* --marks "a", "b": after b */
 ```
 
 ---

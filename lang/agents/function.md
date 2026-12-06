@@ -115,7 +115,8 @@ item, none when empty, more `too-many-values`. A wrong argument is
 
 - `insert(list, position, item)` takes `first`, `last`, `after(x)`, `before(x)`
   or a number, else puts it last; an `after(x)` or `before(x)` naming no item
-  warns `missing-item`.
+  warns `missing-item`. `x` is a value or a call, its values each: after the
+  last held, before the first: `after(var(--marks))`.
 
 ## `to-sorted` `sort` `item`
 
@@ -126,9 +127,14 @@ item, none when empty, more `too-many-values`. A wrong argument is
 
 ## `move`
 
-- `move(item, position)` moves one item of the list or hash its attribute holds,
+- `move(item, position)` moves items of the list or hash its attribute holds,
   in a source or map rule; positions as `insert()`'s.
-- A text names a list's value; `#name` names a node by its ID or an entry by
-  its key, as a selector does, and a text there is `type-mismatch`.
-  `remove(#name)` takes out the list's own item the same way. A list or hash lacking the item stays as it is, and
-  the run warns `missing-item`; `!allow-missing-item` on a rule meant to miss.
+- The item, and `after()`'s or `before()`'s, is what `remove()` takes: a text
+  names a list's value; `#name` names a node by its ID or an entry by its key,
+  as a selector does, and a text there is `type-mismatch`; a call, `var()` or
+  `select()`, gives several, moving together in the list's order:
+  `move(select(> property.key), first)`,
+  `move(#total, before(select(> property.audit)))`.
+- A list or hash lacking every item stays as it is, and the run warns
+  `missing-item`; `!allow-missing-item` on a rule meant to miss. A map's
+  `select()` sees nodes in the order source rules left them.

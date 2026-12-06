@@ -1,0 +1,33 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      children:
+      - id: Stamp
+        audit: true
+      - id: Name
+        key: true
+      - id: Code
+        key: true
+      - id: Id
+      - id: Total
+      names: [Name, Code, Id, Total]
+      codes: [c, d, a, b]
+      texts:
+        c: C
+        a: A
+        b: B
+      picks: [Parent/Id, Parent/Total, Parent/Name, Parent/Code]
+    - id: Other
+      children:
+      - id: A
+      - id: B
+  target:
+    built:
+    - inners:
+      - from: Stamp
+      - from: Total
+      - from: Id
+      - from: Name
+      - from: Code
