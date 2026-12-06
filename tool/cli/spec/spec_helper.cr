@@ -3,8 +3,7 @@ require "file_utils"
 require "yaml"
 require "../src/ctt_cli"
 require "../../write/spec/styled"
-
-CLI_FIXTURES = Path[__DIR__].parent.parent.parent / "lang" / "specs"
+require "./sheets"
 
 agent_variables = Ctt::CLI::Agent::ENV_AGENTS + [Ctt::CLI::Agent::ENV_AGENT, Ctt::CLI::Agent::ENV_ANY_AGENT]
 agent_variables.each { |name| ENV.delete(name) }
@@ -31,21 +30,20 @@ def scratch_dir : Path
   dir
 end
 
-def project_from(fixture : String) : Path
-  root = scratch_dir
-  project = root / "group" / "case"
-  Dir.mkdir_p(project.parent)
-  FileUtils.cp_r((CLI_FIXTURES / fixture).to_s, project.to_s)
-  SHARED_FILES.each { |file| FileUtils.cp((CLI_FIXTURES / file).to_s, (root / file).to_s) }
+def project_of(files : Hash(String, String)) : Path
+  project = scratch_dir
+  files.each do |path, text|
+    Dir.mkdir_p((project / path).parent)
+    File.write(project / path, text)
+  end
 
   project
 end
 
-SHARED_FILES = ["source.schema.json", "target.schema.json", "layers.ctts"]
-
 def project_with(sheet : String) : Path
-  project = scratch_dir
-  File.write(project / "main.ctts", sheet)
+  project_of({"main.ctts" => sheet})
+end
 
-  project
+def export_project(folder : String = ".") : Path
+  project_of({"#{folder}/main.ctts" => EXPORT_SHEET, "#{folder}/sheets/exports.ctts" => EXPORTS_SHEET})
 end

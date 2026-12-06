@@ -91,3 +91,11 @@ expected:
   file: main.ctts
   line: 45
   message: "'tags' builds its tags; remove() takes out existing ones"
+- code: type-mismatch
+  file: main.ctts
+  line: 49
+  message: "'append()' takes values, not a child"
+- code: type-mismatch
+  file: main.ctts
+  line: 50
+  message: "'append()' takes values, not a child"

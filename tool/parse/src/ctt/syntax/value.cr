@@ -36,12 +36,16 @@ module Ctt::Syntax
       kind.name? && !exact && text == WORD_NULL
     end
 
-    def to_json_any : JSON::Any
+    def self.number(text : String) : Trees::Value
+      Trees::Value.new(text.includes?('.') ? text.to_f64 : text.to_i64)
+    end
+
+    def to_value : Trees::Value
       case kind
-      in .text?, .name?                            then JSON::Any.new(text)
-      in .number?                                  then JSON::Any.new(text.includes?('.') ? text.to_f64 : text.to_i64)
-      in .boolean?                                 then JSON::Any.new(BOOLEANS[text])
-      in .null?, .block?, .empty?, .call?, .entry? then JSON::Any.new(nil)
+      in .text?, .name?                            then Trees::Value.new(text)
+      in .number?                                  then Value.number(text)
+      in .boolean?                                 then Trees::Value.new(BOOLEANS[text])
+      in .null?, .block?, .empty?, .call?, .entry? then Trees::NONE
       end
     end
 

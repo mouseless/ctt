@@ -2,7 +2,7 @@ module Ctt::Transforming
   class Program
     DEFAULT_MAX_DEPTH = 1000
 
-    alias Situation = {Int32, Trees::Attachment?, Int32, Int32, Hash(String, JSON::Any)}
+    alias Situation = {Int32, Trees::Attachment?, Int32, Int32, Hash(String, Trees::Value)}
 
     private class Walk
       getter path = Set(Situation).new
@@ -34,8 +34,8 @@ module Ctt::Transforming
     end
 
     getter custom_attributes : Hash(String, Syntax::CustomAttribute)
-    getter config : Hash(String, JSON::Any) do
-      custom_attributes.transform_values { |custom| Syntax::Value.json(custom.values) }
+    getter config : Hash(String, Trees::Value) do
+      custom_attributes.transform_values { |custom| Syntax::Value.combined(custom.values) }
     end
 
     def run(
@@ -135,7 +135,7 @@ module Ctt::Transforming
       hits = Array.new(declarations.size) { [] of Trees::Node }
       automaton = Automaton.new(declarations.map(&.rule))
       walk = Walk.new(automaton, declarations, building, implied, configuring, state, hits, positions, max_depth)
-      tree.root_node.try { |root| visit(root, nil, walk, -1, 0, {} of String => JSON::Any) }
+      tree.root_node.try { |root| visit(root, nil, walk, -1, 0, {} of String => Trees::Value) }
       declarations.each_with_index do |declaration, rank|
         reached = entries_reached(declaration, hits[rank])
         rules_hit.record(declaration, reached, tree.name)
@@ -153,7 +153,7 @@ module Ctt::Transforming
       walk : Walk,
       renewed_at : Int32,
       depth : Int32,
-      inherited : Hash(String, JSON::Any),
+      inherited : Hash(String, Trees::Value),
     ) : Nil
       return stop(node, walk) if node.built? && depth > walk.max_depth
 
@@ -180,7 +180,7 @@ module Ctt::Transforming
       node : Trees::Node,
       entered : Automaton::State,
       floor : Int32,
-      inherited : Hash(String, JSON::Any),
+      inherited : Hash(String, Trees::Value),
     ) : Situation
       {node.keyword_id, node.attachment, entered.id, floor, inherited}
     end

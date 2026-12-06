@@ -1,7 +1,7 @@
 module Ctt::Attributes
   abstract struct DataType
-    def self.of(value : JSON::Any) : DataType?
-      case raw = value.raw
+    def self.of(value : Trees::Value?) : DataType?
+      case raw = value.try(&.raw)
       when Bool   then BooleanType.new
       when Int    then IntegerType.new
       when Float  then raw == raw.trunc ? IntegerType.new : NumberType.new
@@ -30,17 +30,21 @@ module Ctt::Attributes
       names.try &.each { |name| named(name).try { |found| return found } }
     end
 
-    def self.shown_refused(names : Array(String), value : JSON::Any) : String?
+    def self.shown_refused(names : Array(String), value : Trees::Value?) : String?
       names.each { |name| named(name).try(&.shown_refused(value)).try { |shown| return shown } }
     end
 
-    def self.takes?(names : Array(String), value : JSON::Any) : Bool
+    def self.takes?(names : Array(String), value : Trees::Value?) : Bool
       names.any? { |name| named(name).try(&.takes?(value)) }
     end
 
+    def takes?(value : JSON::Any | Trees::Value) : Bool
+      takes?(value.is_a?(JSON::Any) ? value.to_value : value.as(Trees::Value?))
+    end
+
     abstract def name : String
-    abstract def takes?(value : JSON::Any) : Bool
-    abstract def empty : JSON::Any?
+    abstract def takes?(value : Trees::Value?) : Bool
+    abstract def empty : Trees::Value?
 
     def numeric? : Bool
       false
@@ -50,7 +54,7 @@ module Ctt::Attributes
       false
     end
 
-    def shown_refused(value : JSON::Any) : String?
+    def shown_refused(value : Trees::Value?) : String?
       nil
     end
   end

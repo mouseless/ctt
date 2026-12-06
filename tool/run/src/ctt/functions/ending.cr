@@ -1,6 +1,6 @@
 module Ctt::Functions
   struct Ending
-    def reach(context : Context, values : Array(JSON::Any), nodes : Array(Trees::Node)) : Nil
+    def reach(context : Context, values : Array(Trees::Value), nodes : Array(Trees::Node)) : Nil
       if key || every?
         owners(context).each { |node| each_entry(node) { |entry| values << entry.value.not_nil! } }
         nodes.concat(search(@selector, context)) if loose? || every?
@@ -54,7 +54,7 @@ module Ctt::Functions
         attribute_key = attribute.key
         id = key.try(&.at(node)).as?(Selectors::IdSelector)
 
-        node.json[attribute_key]?.try(&.as_h?).try &.each do |found, value|
+        node[attribute_key]?.try(&.as_h?).try &.each do |found, value|
           yield Trees::Attachment.new(node, attribute_key, value, key: found) if every? || id.try(&.key?(found))
         end
       end
@@ -67,12 +67,12 @@ module Ctt::Functions
       search(owner, context)
     end
 
-    private def read(owner : Trees::Node, name : String, values : Array(JSON::Any), nodes : Array(Trees::Node)) : Nil
+    private def read(owner : Trees::Node, name : String, values : Array(Trees::Value), nodes : Array(Trees::Node)) : Nil
       attribute = owner.node_type.attribute_named(name)
       return nodes.concat(related(owner, name)) unless attribute && attribute.holds_values?
 
       given = owner.attribute_value(name) || return
-      held = given.as_a? || given.as_h?.try(&.values) || [given]
+      held = given.items || [given]
 
       values.concat(kept(held.size).map { |at| held[at] })
     end

@@ -8,16 +8,16 @@ module Ctt::Attributes
       NAME
     end
 
-    def takes?(value : JSON::Any) : Bool
-      value.raw.is_a?(String)
+    def takes?(value : Trees::Value?) : Bool
+      value.try(&.raw).is_a?(String)
     end
 
     def text? : Bool
       true
     end
 
-    def empty : JSON::Any?
-      JSON::Any.new("")
+    def empty : Trees::Value?
+      Trees::Value.new("")
     end
   end
 end

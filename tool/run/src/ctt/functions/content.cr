@@ -11,7 +11,7 @@ module Ctt::Functions
       attribute_key = attribute.key
       value = context.earlier.value(node, attribute_key) { node.attribute_value(place) }
 
-      Result.new(value.try { |held| held unless held.raw.nil? })
+      Result.new(value.try { |held| held unless held.none? })
     end
   end
 end

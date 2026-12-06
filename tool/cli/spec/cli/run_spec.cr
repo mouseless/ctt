@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "cttt run" do
   it "runs with the run command, as with none" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["run"], cwd)
 
@@ -11,7 +11,7 @@ describe "cttt run" do
   end
 
   it "runs the entry sheet given before the command" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["main.ctts", "run"], cwd)
 
@@ -20,7 +20,7 @@ describe "cttt run" do
   end
 
   it "writes nothing with --dry, saying what it would write" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["run", "--dry"], cwd)
 
@@ -30,35 +30,35 @@ describe "cttt run" do
   end
 
   it "fails with --dry as without it" do
-    cwd = CLI_FIXTURES / "16-config" / "901-unknown-setting"
+    cwd = project_with(ERROR_SHEET)
 
     actual = cli(["run", "--dry"], cwd)
 
     actual.code.should eq(1)
     actual.output.should eq("")
     actual.errors.should eq(
-      "main.ctts:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n" \
-      "4 |   out-dri: \"./out\";\n" \
+      "main.ctts:2:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n" \
+      "2 |   out-dri: \"./out\";\n" \
       "  |   ^\n",
     )
   end
 
   it "fails on a warning with --dry and --mode prod" do
-    cwd = project_from("14-layer/008-missing-index-entry")
+    cwd = project_with(WARNING_SHEET)
 
     actual = cli(["run", "--dry", "--mode", "prod"], cwd)
 
     actual.code.should eq(1)
     actual.errors.should eq(
-      "main.ctts:11:26: error: no tier 'dervied', so 'audit' goes last; " \
+      "main.ctts:9:26: error: no tier 'dervied', so 'audit' goes last; " \
       "did you mean 'derived'? [missing-index-entry]\n" \
-      "11 |     audit { index: after(dervied); }\n" \
-      "   |                          ^\n",
+      "9 |     audit { index: after(dervied); }\n" \
+      "  |                          ^\n",
     )
   end
 
   it "says dry in the JSON document" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["--format", "json", "--dry"], cwd)
 
@@ -67,7 +67,7 @@ describe "cttt run" do
   end
 
   it "writes each export to its path in out-dir, .ctt next to the entry sheet, from any sheet" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli([] of String, cwd)
 
@@ -76,7 +76,7 @@ describe "cttt run" do
   end
 
   it "writes into the out-dir @config sets, relative to its sheet" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
     File.write(
       cwd / "sheets" / "exports.ctts",
       "@config { out-dir: \"../out\"; }\n\n@export target tree \"target.json\";\n",
@@ -89,7 +89,7 @@ describe "cttt run" do
   end
 
   it "writes a file two exports name once" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
     File.write(cwd / "main.ctts", File.read(cwd / "main.ctts") + "\n@export source tree \"source.json\";\n")
 
     actual = cli([] of String, cwd)
@@ -116,18 +116,18 @@ describe "cttt run" do
   end
 
   it "writes the tree read last of two exports naming one file, a source and a target one" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
     File.write(cwd / "main.ctts", File.read(cwd / "main.ctts") + "\n@export target tree \"source.json\";\n")
 
     actual = cli([] of String, cwd)
 
     actual.output.should eq("wrote .ctt/source.json\nwrote .ctt/target.json\n")
-    JSON.parse(File.read(cwd / ".ctt" / "source.json")).should eq(JSON.parse(%({"outers": [{"flag": true, "inners": []}]})))
+    JSON.parse(File.read(cwd / ".ctt" / "source.json")).should eq(JSON.parse(%({"outers": [{"flag": true}]})))
   end
 
   {% unless flag?(:win32) %}
     it "creates files the group can write, so people sharing a project can rerun it" do
-      cwd = project_from("13-export/001-export-tree")
+      cwd = export_project
       umask = LibC.umask(0o002)
 
       begin
@@ -142,7 +142,7 @@ describe "cttt run" do
   {% end %}
 
   it "reports a file it can't write at its export, instead of crashing" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
     Dir.mkdir_p(cwd / ".ctt" / "source.json")
 
     actual = cli([] of String, cwd)
@@ -153,7 +153,7 @@ describe "cttt run" do
   end
 
   it "summarizes a run on stderr" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli([] of String, cwd)
 
@@ -161,7 +161,7 @@ describe "cttt run" do
   end
 
   it "prints each stage's time with --timings" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["--timings"], cwd)
 
@@ -169,7 +169,7 @@ describe "cttt run" do
   end
 
   it "styles a successful run on a terminal" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["--color", "always"], cwd)
 

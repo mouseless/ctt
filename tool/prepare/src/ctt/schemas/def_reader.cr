@@ -44,7 +44,7 @@ module Ctt::Schemas
         attribute_key,
         data_type: Attributes::DataType.first(typed),
         optional: typed.try(&.includes?(Schema::TYPE_NULL)) || false,
-        default: property[Schema::KEY_DEFAULT]?,
+        default: property[Schema::KEY_DEFAULT]?.try(&.to_value),
       )
       attribute = mark(attribute, property)
       unbuilt(attribute_key, property).try { |type| @errors << UnbuiltTypeError.new(@file, type) }
@@ -77,11 +77,11 @@ module Ctt::Schemas
       local_name(json).try { |name| name if @names.includes?(name) }
     end
 
-    private def empty_collection(property : JSON::Any, child : String?, listed : Bool) : JSON::Any?
+    private def empty_collection(property : JSON::Any, child : String?, listed : Bool) : Trees::Value?
       return unless child || listed
 
       kept_as_list = child || !hash_entry(property)
-      kept_as_list ? JSON::Any.new([] of JSON::Any) : JSON::Any.new({} of String => JSON::Any)
+      Trees::Value.new(kept_as_list ? [] of Trees::Value : {} of String => Trees::Value)
     end
 
     private def refuse_family : Nil
@@ -144,7 +144,7 @@ module Ctt::Schemas
           return data_type ? attribute.copy_with(data_type: data_type) : attribute
         end
 
-        attribute = attribute.copy_with(data_type: Attributes::BooleanType.new, default: JSON::Any.new(true))
+        attribute = attribute.copy_with(data_type: Attributes::BooleanType.new, default: Trees::Value.new(true))
       end
 
       item = entry(property) || return attribute

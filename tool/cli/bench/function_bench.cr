@@ -42,7 +42,6 @@ RULES = {
   {"without(), values", "list { names: without(attr(names), \"Name1\"); }"},
   {"without(), nodes", "list { picked: without(select(> item), first(select(> item))); }"},
   {"insert(), values", "list { names: insert(attr(names), after(\"Name1\"), \"new\"); }"},
-  {"insert(), nodes", "list { picked: insert(select(> item), first, last(select(> item))); }"},
   {"move(), values", "list { names: move(\"Name1\", last); }"},
   {"move(), nodes", "list { items: move(#item1, last); }"},
   {"to-sorted(), values", "list { names: to-sorted(attr(names), item()); }"},
@@ -70,6 +69,7 @@ def tree_json(size : Int32) : String
 end
 
 def measure(label : String, & : -> _) : Nil
+  GC.collect
   started = Time.instant
   yield
   printf "%-52s %10.2f ms\n", label, (Time.instant - started).total_milliseconds

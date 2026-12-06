@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "cttt check" do
   it "checks the sheets without writing, summarizing on stderr" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["check"], cwd)
 
@@ -13,25 +13,25 @@ describe "cttt check" do
   end
 
   it "fails check on a build error" do
-    cwd = CLI_FIXTURES / "16-config" / "901-unknown-setting"
+    cwd = project_with(ERROR_SHEET)
 
     actual = cli(["check"], cwd)
 
     actual.code.should eq(1)
     actual.errors.should eq(
-      "main.ctts:4:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n" \
-      "4 |   out-dri: \"./out\";\n" \
+      "main.ctts:2:3: error: unknown setting 'out-dri'; did you mean 'out-dir'? [unknown-name]\n" \
+      "2 |   out-dri: \"./out\";\n" \
       "  |   ^\n",
     )
   end
 
   it "checks without loading either tree" do
-    source = (CLI_FIXTURES / "source.schema.json").expand.to_posix
-    target = (CLI_FIXTURES / "target.schema.json").expand.to_posix
-    cwd = project_with(
-      %(@import source schema "#{source}";\n@import source tree "./missing.json";\n) \
-      %(@import target schema "#{target}";\n@import target tree "./missing.json";\n),
-    )
+    cwd = project_of({
+      "main.ctts" => %(@import source schema "./source.schema.json";\n@import source tree "./missing.json";\n) \
+                     %(@import target schema "./target.schema.json";\n@import target tree "./missing.json";\n),
+      "source.schema.json" => SOURCE_SCHEMA_JSON,
+      "target.schema.json" => TARGET_SCHEMA_JSON,
+    })
 
     checked = cli(["check"], cwd)
     run = cli([] of String, cwd)
@@ -50,7 +50,7 @@ describe "cttt check" do
   end
 
   it "prints check's document with --format json" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["check", "--format", "json"], cwd)
 

@@ -35,7 +35,7 @@ module Ctt::Selectors
       @given.try { |given| return computed_mismatch(given) }
       return (literal unless @expected.kind.number?) if @matcher.on_numbers?
 
-      operand = @expected.to_json_any
+      operand = @expected.to_value
       return nil if @data_type.takes?(operand)
 
       @data_type.shown_refused(operand) || literal
@@ -55,7 +55,7 @@ module Ctt::Selectors
       return @expected.text unless @matcher.on_items?
       return (@expected.text unless @data_type.empty) if @expected.kind.empty?
 
-      @expected.text unless @data_type.takes?(JSON::Any.new(nil))
+      @expected.text unless @data_type.takes?(Trees::NONE)
     end
 
     private def computed_mismatch(given : Functions::Given) : String?

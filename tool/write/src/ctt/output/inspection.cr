@@ -222,7 +222,7 @@ module Ctt::Output
 
       source = @result.source
       root = source.root_node || return selector
-      config = @result.replay.try(&.program.config) || {} of String => JSON::Any
+      config = @result.replay.try(&.program.config) || {} of String => Trees::Value
 
       selector.bound(Functions::Context.new(root, root, Functions::Earlier.new, root, source.index, config: config))
     end

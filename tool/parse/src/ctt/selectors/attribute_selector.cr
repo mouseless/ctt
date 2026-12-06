@@ -6,7 +6,7 @@ module Ctt::Selectors
   struct AttributeSelector < SimpleSelector
     include AttributeReader
 
-    @expected_json : JSON::Any?
+    @expected_value : Trees::Value?
 
     getter matcher : AttributeMatcher
     @expected : Box(Syntax::Value)?
@@ -20,7 +20,7 @@ module Ctt::Selectors
     )
       super(name, position)
       @expected = expected.try { |value| Box.new(value) }
-      @expected_json = expected.try(&.to_json_any)
+      @expected_value = expected.try(&.to_value)
     end
 
     def expected : Syntax::Value?

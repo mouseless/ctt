@@ -1,7 +1,7 @@
 module Ctt::Functions
   struct Append
-    def apply(held : Array(JSON::Any)?, values : Array(JSON::Any)) : JSON::Any?
-      JSON::Any.new((held || [] of JSON::Any) + values)
+    def apply(held : Array(Trees::Value)?, values : Array(Trees::Value)) : Array(Trees::Value)?
+      (held || [] of Trees::Value) + values
     end
 
     def action : Transforming::Action

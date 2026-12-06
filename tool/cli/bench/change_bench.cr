@@ -64,6 +64,7 @@ def tree_json : String
 end
 
 def measure(label : String, & : -> _) : Nil
+  GC.collect
   started = Time.instant
   yield
   printf "%-62s %10.2f ms\n", label, (Time.instant - started).total_milliseconds

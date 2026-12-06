@@ -10,7 +10,7 @@ module Ctt::Parsing
     WORD_REF    = "ref"
     WORD_FAMILY = "family"
 
-    MARK_DEFAULT = JSON::Any.new(true)
+    MARK_DEFAULT = Trees::Value.new(true)
 
     @type_word_parsers : Hash(String, Proc(Syntax::AttributeType))
 
@@ -156,11 +156,11 @@ module Ctt::Parsing
       raise Diagnostics::NotSupportedError.new(current.position, current.text) if current.kind.pipe?
     end
 
-    private def default(literal : Token) : {String, JSON::Any}
-      return {Schemas::Schema::TYPE_STRING, JSON::Any.new(literal.text)} if literal.kind.text?
-      return {Schemas::Schema::TYPE_BOOLEAN, JSON::Any.new(Syntax::Value::BOOLEANS[literal.text])} if literal.kind.name?
+    private def default(literal : Token) : {String, Trees::Value}
+      return {Schemas::Schema::TYPE_STRING, Trees::Value.new(literal.text)} if literal.kind.text?
+      return {Schemas::Schema::TYPE_BOOLEAN, Trees::Value.new(Syntax::Value::BOOLEANS[literal.text])} if literal.kind.name?
 
-      {Schemas::Schema::TYPE_NUMBER, JSON.parse(literal.text)}
+      {Schemas::Schema::TYPE_NUMBER, Syntax::Value.number(literal.text)}
     end
 
     private def literal?(token : Token) : Bool

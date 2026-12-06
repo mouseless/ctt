@@ -6,7 +6,7 @@ module Ctt::Transforming
     requests : Requests,
     errors : Array(Error),
     earlier : Functions::Earlier,
-    config : Hash(String, JSON::Any) = {} of String => JSON::Any,
+    config : Hash(String, Trees::Value) = {} of String => Trees::Value,
     read_root : Trees::Node? = nil,
     read_index : NodeIndex? = nil,
     missing : Functions::MissingItems = Functions::MissingItems.new do

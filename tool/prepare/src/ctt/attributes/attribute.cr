@@ -19,7 +19,7 @@ module Ctt::Attributes
     node_type : String? = nil,
     data_type : DataType? = nil,
     optional : Bool = false,
-    default : JSON::Any? = nil,
+    default : Trees::Value? = nil,
     required : Position | String | Nil = nil do
     def data_types : Array(DataType)
       data_type.try { |type| [type] } || [] of DataType
@@ -81,11 +81,11 @@ module Ctt::Attributes
       collection.hash? ? value.as_h?.try(&.values) : value.as_a?
     end
 
-    def empty_value(syntax : Syntax::Declaration) : JSON::Any
-      return JSON::Any.new({} of String => JSON::Any) if collection.hash?
-      return JSON::Any.new([] of JSON::Any) if collection.list?
+    def empty_value(syntax : Syntax::Declaration) : Trees::Value
+      return Trees::Value.new({} of String => Trees::Value) if collection.hash?
+      return Trees::Value.new([] of Trees::Value) if collection.list?
 
-      type = data_type || return JSON::Any.new({} of String => JSON::Any)
+      type = data_type || return Trees::Value.new({} of String => Trees::Value)
 
       type.empty || raise NoEmptyValueError.new(syntax.value.position, syntax.property, type.name)
     end

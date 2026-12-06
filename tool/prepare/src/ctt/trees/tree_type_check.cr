@@ -25,7 +25,7 @@ module Ctt::Trees
       ([@schema.root] + @schema.node_types.values).each do |node_type|
         defaults = node_type.attributes.each_value.compact_map do |attribute|
           default = attribute.default || next
-          {attribute.key, default} unless attribute.attribute_type.node_type?
+          {attribute.key, JSON.parse(default.to_json)} unless attribute.attribute_type.node_type?
         end
         check(defaults.to_h, node_type)
       end
@@ -91,18 +91,18 @@ module Ctt::Trees
     private def takes?(types : Array(String), value : JSON::Any) : Bool
       given = json_type(value) || return true
 
-      types.empty? || Attributes::DataType.takes?(types, value) || types.includes?(given)
+      types.empty? || Attributes::DataType.takes?(types, value.to_value) || types.includes?(given)
     end
 
     private def shown(value : JSON::Any, types : Array(String)) : String
       given = json_type(value) || return Schemas::Schema::TYPE_NULL
-      Attributes::DataType.shown_refused(types, value).try { |shown| return shown }
+      Attributes::DataType.shown_refused(types, value.to_value).try { |shown| return shown }
 
       (given == Schemas::Schema::TYPE_INTEGER ? Schemas::Schema::TYPE_NUMBER : given).naming.article
     end
 
     private def json_type(value : JSON::Any) : String?
-      Attributes::DataType.of(value).try(&.name) || case value.raw
+      Attributes::DataType.of(value.to_value).try(&.name) || case value.raw
       when Array then Schemas::Schema::TYPE_LIST
       when Hash  then Schemas::Schema::TYPE_HASH
       end

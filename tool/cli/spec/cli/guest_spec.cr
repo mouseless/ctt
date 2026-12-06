@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "cttt guest mode" do
   it "says --guest is not supported yet" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["--guest"], cwd)
 
@@ -12,7 +12,7 @@ describe "cttt guest mode" do
   end
 
   it "says CTT_GUEST is not supported yet" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
     ENV["CTT_GUEST"] = "1"
 
     actual = cli([] of String, cwd)

@@ -24,7 +24,7 @@ module Ctt::Imports
     end
 
     private def treeless(schema : Schemas::Schema) : Trees::Tree
-      Trees::Tree.from_json(JSON::Any.new({} of String => JSON::Any), schema, @name)
+      TreeReader.new(schema, @name).tree(JSON::Any.new({} of String => JSON::Any))
     end
 
     private def tree(schema : Schemas::Schema) : Trees::Tree
@@ -67,12 +67,13 @@ module Ctt::Imports
       end
       Errors.fail(errors)
 
+      by_object = {} of UInt64 => Trees::Node if frames.any?(&.refs?)
       tree = begin
-        Trees::Tree.from_json(merged, schema, @name).tap(&.source=(first.to_s))
+        TreeReader.new(schema, @name, by_object).tree(merged).tap(&.source=(first.to_s))
       rescue error : ArgumentError
         raise Diagnostics::TreeError.new(first.to_s, error.message.to_s)
       end
-      relink(tree, frames) if frames.any?(&.refs?)
+      by_object.try { |objects| relink(tree, frames, objects) }
       @warnings.concat(dangling_references(tree, read.first[0]))
       Errors.fail(wrong_references(tree, read.first[0]))
 
@@ -85,8 +86,7 @@ module Ctt::Imports
       framings.map { |text, content, node_type, placed| RefFrame.new(text, content, node_type, schema, placed) }
     end
 
-    private def relink(tree : Trees::Tree, frames : Array(RefFrame)) : Nil
-      by_object = tree.nodes.index_by(&.json.object_id)
+    private def relink(tree : Trees::Tree, frames : Array(RefFrame), by_object : Hash(UInt64, Trees::Node)) : Nil
       by_ref_id = tree.nodes.index_by(&.ref_id)
       rewrites = frames.flat_map(&.rewrites(by_object, by_ref_id, @warnings))
       return if rewrites.all? { |rewrite| rewrite[:kept] == rewrite[:ref][:values] }

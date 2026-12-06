@@ -2,20 +2,20 @@ module Ctt::Trees
   struct Attachment
     getter anchor : Node
     getter attribute : String?
-    getter value : JSON::Any?
+    getter value : Trees::Value?
     getter key : String?
     getter index : Int32?
 
     def initialize(
       @anchor : Node,
       @attribute : String? = nil,
-      @value : JSON::Any? = nil,
+      @value : Trees::Value? = nil,
       @key : String? = nil,
       @index : Int32? = nil,
     )
     end
 
-    def entry : {String, JSON::Any}?
+    def entry : {String, Trees::Value}?
       held = value || return nil
       named = key || return nil
 

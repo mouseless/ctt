@@ -1,6 +1,6 @@
 module Ctt::Functions
-  alias Entry = {String, JSON::Any}
-  alias Listed = JSON::Any | Trees::Node | Entry
+  alias Entry = {String, Trees::Value}
+  alias Listed = Trees::Value | Trees::Node | Entry
 
   record Context,
     node : Trees::Node,
@@ -10,10 +10,10 @@ module Ctt::Functions
     index : Transforming::NodeIndex? = nil,
     place : String? = nil,
     entry : Entry? = nil,
-    config : Hash(String, JSON::Any) = {} of String => JSON::Any,
+    config : Hash(String, Trees::Value) = {} of String => Trees::Value,
     sourceless : Bool = false,
     holder : Trees::Node? = nil,
-    held : JSON::Any? = nil,
+    held : Trees::Value? = nil,
     loaded : Bool = false,
     rank : Int32? = nil,
     on_value : Bool = false,
@@ -38,7 +38,7 @@ module Ctt::Functions
 
     def self.judging(
       node : Trees::Node,
-      config : Hash(String, JSON::Any) = {} of String => JSON::Any,
+      config : Hash(String, Trees::Value) = {} of String => Trees::Value,
       rank : Int32? = nil,
     ) : Context
       read = node.attachment.try(&.anchor) || node
@@ -70,17 +70,21 @@ module Ctt::Functions
   end
 
   record Result,
-    value : JSON::Any? = nil,
+    value : Trees::Value? = nil,
     nodes : Array(Trees::Node) = [] of Trees::Node,
     error : Error? = nil,
-    entry : Entry? = nil
+    entry : Entry? = nil do
+    def self.new(raw : Trees::Value::Type, nodes : Array(Trees::Node) = [] of Trees::Node, entry : Entry? = nil)
+      new(Trees::Value.new(raw), nodes, entry: entry)
+    end
+  end
 
   def self.listed(call : Declarations::Value, context : Context) : Result
     listed(call.args, context)
   end
 
   def self.listed(arguments : Array(Declarations::Value), context : Context) : Result
-    values = [] of JSON::Any
+    values = [] of Trees::Value
     nodes = [] of Trees::Node
     arguments.each do |argument|
       result = argument.evaluate(context)
@@ -88,31 +92,31 @@ module Ctt::Functions
 
       nodes.concat(result.nodes)
       given = result.value || next
-      spread = (given.as_a? || given.as_h?.try(&.values)) if argument.kind.call?
+      spread = given.items if argument.kind.call?
       spread ? values.concat(spread) : values << given
     end
 
-    Result.new(JSON::Any.new(values), nodes)
+    Result.new(values, nodes)
   end
 
-  def self.mismatch(call : Declarations::Value, argument : Declarations::Value, item : JSON::Any) : Result
+  def self.mismatch(call : Declarations::Value, argument : Declarations::Value, item : Trees::Value) : Result
     shown = Attributes::DataType.shown(item)
 
     Result.new(error: Attributes::TypeMismatchError.new(argument.position, "#{call.text}()", [Schemas::Schema::TYPE_STRING], shown))
   end
 
-  def self.items(given : JSON::Any) : Array(JSON::Any)
-    given.as_a? || given.as_h?.try(&.values) || [given]
+  def self.items(given : Trees::Value) : Array(Trees::Value)
+    given.items || [given]
   end
 
-  def self.bare_value(result : Result) : JSON::Any?
+  def self.bare_value(result : Result) : Trees::Value?
     given = result.value
     given if result.nodes.empty? && !blank?(given)
   end
 
-  def self.listed_value(result : Result) : JSON::Any?
+  def self.listed_value(result : Result) : Trees::Value?
     given = result.value
-    given if result.nodes.empty? && given && !given.raw.nil?
+    given if result.nodes.empty? && given && !given.none?
   end
 
   def self.key(written : Declarations::Value, context : Context) : String | Error
@@ -143,13 +147,13 @@ module Ctt::Functions
     given = given || return [] of String
 
     (given.as_a? || [given]).compact_map do |item|
-      next if item.raw.nil?
+      next if item.none?
 
       item.as_s? || return key_error(written, context.node, item)
     end
   end
 
-  private def self.key_error(call : Declarations::Value, node : Trees::Node, given : JSON::Any) : Error
+  private def self.key_error(call : Declarations::Value, node : Trees::Node, given : Trees::Value) : Error
     shown = case raw = given.raw
             when Int64, Float64 then "the number #{raw}"
             when Bool           then "the boolean #{raw}"
@@ -160,8 +164,8 @@ module Ctt::Functions
     KeyTypeError.new(call.position, call.to_s, shown)
   end
 
-  private def self.blank?(given : JSON::Any?) : Bool
-    given.nil? || given.raw.nil? || given.as_a?.try(&.empty?) || false
+  private def self.blank?(given : Trees::Value?) : Bool
+    given.nil? || given.none? || given.as_a?.try(&.empty?) || false
   end
 
   abstract struct Function
@@ -169,7 +173,7 @@ module Ctt::Functions
   end
 
   abstract struct ListFunction
-    abstract def apply(held : Array(JSON::Any)?, values : Array(JSON::Any)) : JSON::Any?
+    abstract def apply(held : Array(Trees::Value)?, values : Array(Trees::Value)) : Array(Trees::Value)?
     abstract def action : Transforming::Action
 
     def evaluate(call : Declarations::Value, context : Context) : Result

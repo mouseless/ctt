@@ -32,7 +32,7 @@ module Ctt::Transforming
   class History
     WRITTEN_CALLS = {Functions::Append::NAME, Functions::Move::NAME, Functions::Remove::NAME, Functions::Sort::NAME}
 
-    def self.init(name : String, value : JSON::Any?) : HistoryLine?
+    def self.init(name : String, value : Trees::Value?) : HistoryLine?
       value.try { |held| HistoryLine.new(Action::Init, name, nil, nil, [] of Int32, held.to_json) }
     end
 
@@ -71,7 +71,7 @@ module Ctt::Transforming
 
     def record(
       node : Trees::Node, declaration : Declarations::Declaration, action : Action,
-      value : String | JSON::Any | Nil = nil,
+      value : String | Trees::Value | Nil = nil,
       unchanged : Bool = false,
       attached : Trees::Attachment? = nil,
       built : Trees::Node? = nil,
@@ -80,7 +80,7 @@ module Ctt::Transforming
     ) : Nil
       return unless recording?
 
-      shown = value.is_a?(JSON::Any) ? value.to_json : value
+      shown = value.is_a?(Trees::Value) ? value.to_json : value
       entry = HistoryLine.new(action, declaration.name, declaration.rule, declaration.order, declaration.paths(node), shown, unchanged: unchanged,
         written: (written(declaration.syntax.value) unless attached), attached: attached, built: built, mapped: mapped,
         kept: kept)

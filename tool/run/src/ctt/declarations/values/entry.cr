@@ -7,7 +7,7 @@ module Ctt::Declarations::Values
       result = args.last.evaluate(context)
       return result if result.error
 
-      value = result.value || return Functions::Result.new(entry: {key, JSON::Any.new(nil)})
+      value = result.value || return Functions::Result.new(entry: {key, Trees::NONE})
 
       Functions::Result.new(value, entry: {key, value})
     end

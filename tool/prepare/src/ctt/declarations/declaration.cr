@@ -6,7 +6,7 @@ module Ctt::Declarations
     getter phase : Layers::Phase?
     getter name : String
     getter name_id : Int32
-    getter value : JSON::Any?
+    getter value : Trees::Value?
     getter key : Int64
     getter order : String
     getter tier : String?
@@ -21,7 +21,7 @@ module Ctt::Declarations
       @phase : Layers::Phase?,
       @name : String,
       @name_id : Int32,
-      @value : JSON::Any?,
+      @value : Trees::Value?,
       @key : Int64,
       @order : String,
       @tier : String?,

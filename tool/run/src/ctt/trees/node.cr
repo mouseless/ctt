@@ -1,20 +1,19 @@
 module Ctt::Trees
   class Node
     NO_BLOCKS = [] of Position
-    NO_CUSTOM = {} of String => JSON::Any
+    NO_CUSTOM = {} of String => Trees::Value
 
     @numbers : Hash(String, Int32)? = nil
-    @counts : Hash(String, {Array(JSON::Any), Hash(JSON::Any, Int32)})? = nil
+    @counts : Hash(String, {Array(Trees::Value), Hash(Trees::Value, Int32)})? = nil
     @blocks : Array(Position)? = nil
-    @custom : Hash(String, JSON::Any)? = nil
+    @custom : Hash(String, Trees::Value)? = nil
     @attachments : Hash(String, Array(Attachment))? = nil
     @tried : Set({String, Attachment})? = nil
     @detached : Set(String)? = nil
-    @custom_ranks : Hash(String, Array({Int32, JSON::Any}))? = nil
-    @fills : Hash(String, Hash(Attachment, {String, JSON::Any}))? = nil
+    @custom_ranks : Hash(String, Array({Int32, Trees::Value}))? = nil
+    @fills : Hash(String, Hash(Attachment, {String, Trees::Value}))? = nil
     @ruled : Set({String, Attachment})? = nil
 
-    getter tree_name : TreeName
     property? removed = false
     property? built = false
     property? halted = false
@@ -31,19 +30,19 @@ module Ctt::Trees
       (@blocks ||= [] of Position) << position
     end
 
-    def custom : Hash(String, JSON::Any)
+    def custom : Hash(String, Trees::Value)
       @custom || NO_CUSTOM
     end
 
-    def set_custom(name : String, value : JSON::Any, rank : Int32) : Nil
-      (@custom ||= {} of String => JSON::Any)[name] = value
+    def set_custom(name : String, value : Trees::Value, rank : Int32) : Nil
+      (@custom ||= {} of String => Trees::Value)[name] = value
       return if rank < 0
 
-      custom_ranks = @custom_ranks ||= {} of String => Array({Int32, JSON::Any})
-      (custom_ranks[name] ||= [] of {Int32, JSON::Any}) << {rank, value}
+      custom_ranks = @custom_ranks ||= {} of String => Array({Int32, Trees::Value})
+      (custom_ranks[name] ||= [] of {Int32, Trees::Value}) << {rank, value}
     end
 
-    def custom_before(name : String, rank : Int32?) : JSON::Any?
+    def custom_before(name : String, rank : Int32?) : Trees::Value?
       return custom[name]? unless rank
 
       written = @custom_ranks.try(&.[name]?) || return nil
@@ -69,7 +68,7 @@ module Ctt::Trees
     def keys_by_source(attribute : String, & : String -> Bool) : Set(String)
       found = Set(String).new
       attachments = attachments(attribute) || return found
-      keys = json[attribute]?.try(&.as_h?).try(&.keys) || return found
+      keys = self[attribute]?.try(&.as_h?).try(&.keys) || return found
       in_order = keys.size == attachments.size
       attachments.each_with_index do |attachment, index|
         source_key = attachment.key || attachment.anchor.id.text
@@ -91,9 +90,9 @@ module Ctt::Trees
       (attachments[attribute] ||= [] of Attachment).concat(given).uniq!
     end
 
-    def fills(attribute : String) : Hash(Attachment, {String, JSON::Any})
-      fills = @fills ||= {} of String => Hash(Attachment, {String, JSON::Any})
-      fills[attribute] ||= {} of Attachment => {String, JSON::Any}
+    def fills(attribute : String) : Hash(Attachment, {String, Trees::Value})
+      fills = @fills ||= {} of String => Hash(Attachment, {String, Trees::Value})
+      fills[attribute] ||= {} of Attachment => {String, Trees::Value}
     end
 
     def rule_filled(attribute : String, attachment : Attachment) : Nil
@@ -113,14 +112,8 @@ module Ctt::Trees
       @detached.try(&.includes?(attribute)) || false
     end
 
-    def items(attribute : String) : Array(Node)
-      children.select { |child| child.attribute == attribute && child.item }
-    end
-
     def child(name : String) : Node?
-      key = node_type.json_key(name)
-
-      children.find { |child| child.attribute == key && child.item.nil? }
+      held_child(node_type.json_key(name))
     end
 
     def next_number(attribute : String) : Int32
@@ -148,11 +141,19 @@ module Ctt::Trees
     end
 
     def write_referenced_ids : Nil
-      @links.try(&.write_referenced_ids)
+      return if removed?
+
+      values.each_value do |held|
+        next unless held.is_a?(Refs)
+
+        held.nodes.each do |target|
+          target.write_attribute(target.node_type.id_key, target.id.text) if target.id.generated? && !target.removed?
+        end
+      end
     end
 
     def referenced(name : String) : Array(Node)
-      @links.try(&.referenced(name)) || [] of Node
+      refs(node_type.json_key(name))
     end
 
     def referring(name : String) : Array(Node)
@@ -175,9 +176,9 @@ module Ctt::Trees
       referenced + [owner]
     end
 
-    def holds?(name : String, value : JSON::Any) : Bool
-      list = name.naming.value_in(json).try(&.as_a?) || return false
-      counts = @counts ||= {} of String => {Array(JSON::Any), Hash(JSON::Any, Int32)}
+    def holds?(name : String, value : Trees::Value) : Bool
+      list = value_named(name).try(&.as_a?) || return false
+      counts = @counts ||= {} of String => {Array(Trees::Value), Hash(Trees::Value, Int32)}
       counted = counts[name]?
       unless counted && counted[0].same?(list)
         counted = {list, list.tally}
@@ -187,13 +188,16 @@ module Ctt::Trees
       counted[1].has_key?(value)
     end
 
-    def edit_attribute(name : String, value : JSON::Any) : Nil
+    def edit_attribute(name : String, raw : Trees::Value::Type) : Nil
+      edit_attribute(name, Trees::Value.new(raw))
+    end
+
+    def edit_attribute(name : String, value : Trees::Value) : Nil
       key = node_type.json_key(name)
-      link(key, [] of Node) if node_type.attribute(key).try(&.attribute_type.ref?)
-      if value.raw.nil?
-        json.delete(key)
+      if value.none?
+        delete(key)
       else
-        json[key] = value
+        self[key] = value
       end
 
       return unless key == node_type.id_attribute_key
@@ -203,27 +207,38 @@ module Ctt::Trees
       owner.try(&.children_changed)
     end
 
-    def write_attribute(attribute_key : String, value : JSON::Any?) : Nil
-      forget_ref_ids if attribute_key == node_type.id_attribute_key
-      return json.delete(attribute_key) && nil if value.nil?
+    def write_attribute(attribute_key : String, raw : Trees::Value::Type) : Nil
+      write_attribute(attribute_key, Trees::Value.new(raw))
+    end
 
-      json[attribute_key] = value
+    def write_attribute(attribute_key : String, value : Trees::Value?) : Nil
+      forget_ref_ids if attribute_key == node_type.id_attribute_key
+      return delete(attribute_key) unless value
+
+      self[attribute_key] = value
     end
 
     def give_id(id : String) : Nil
       attribute_key = node_type.id_attribute_key || return
-      json[attribute_key] = JSON::Any.new(id)
+      self[attribute_key] = id
       @given_id_key = id.naming.id
       forget_ref_ids
       owner.try(&.children_changed)
     end
 
-    def attribute_value(name : String) : JSON::Any?
-      json[node_type.json_key(name)]?.try { |value| value unless value.raw.nil? }
+    def attribute_value(name : String) : Trees::Value?
+      self[node_type.json_key(name)]?.try { |value| value unless value.none? }
     end
 
-    def id_value : JSON::Any?
-      id.text.presence.try { |text| JSON::Any.new(text) }
+    def has_attribute?(name : String) : Bool
+      key = node_type.json_key(name)
+      return values.has_key?(key) if node_type.attribute(key).try(&.attribute_type.node_type?)
+
+      !attribute_value(name).nil?
+    end
+
+    def id_value : Trees::Value?
+      id.text.presence.try { |text| Trees::Value.new(text) }
     end
 
     def hash?(name : String) : Bool
@@ -239,10 +254,9 @@ module Ctt::Trees
 
     def related(attribute_key : String) : Array(Node)
       id = attribute_key.naming.id
-      @links.try(&.references[id]?).try { |targets| return targets }
+      values[node_type.json_key(attribute_key)]?.as?(Refs).try { |held| return held.nodes }
 
-      key = node_type.json_key(attribute_key)
-      held = children.select { |child| child.attribute == key }
+      held = children_of(node_type.json_key(attribute_key))
       return held unless held.empty?
 
       owner = self.owner
@@ -251,18 +265,58 @@ module Ctt::Trees
       [] of Node
     end
 
-    def order_items(attribute : String, ordered : Array(Node)) : Nil
-      list = @children || return
-      slots = list.each_index.select { |index| list[index].attribute == attribute && list[index].item }.to_a
-      return unless slots.size == ordered.size
+    def order_items(attribute_key : String, ordered : Array(Node)) : Nil
+      held = values[attribute_key]?.as?(Array(Node)) || return
+      return unless held.size == ordered.size
 
-      slots.each_with_index { |slot, at| list[slot] = ordered[at] }
+      held.replace(ordered)
       children_changed
     end
 
-    def children_changed : Nil
-      @shown_ids = nil
-      @children_by_key = nil
+    def remove_children(attribute_key : String, taken : Array(Node)) : Nil
+      case held = values[attribute_key]?
+      when Node
+        values.delete(attribute_key) if taken.any?(&.same?(held))
+      when Array(Node)
+        gone = taken.to_set(&.object_id)
+        held.reject! { |child| gone.includes?(child.object_id) }
+      end
+      children_changed
+    end
+
+    def copy(owner : Node?, copies : Hash(UInt64, Node)) : Node
+      copied = values.each_with_object({} of String => NodeValue) do |(attribute_key, held), kept|
+        kept[attribute_key] = case held
+                              when Trees::Value then held.clone
+                              when Refs         then held
+                              else                   Node::NO_NODES
+                              end
+      end
+      node = Node.new(node_type, copied, tree_name, owner, attribute, item)
+      copies[object_id] = node
+      below = node unless root?
+      values.each do |attribute_key, held|
+        case held
+        when Node        then copied[attribute_key] = held.copy(below, copies)
+        when Array(Node) then copied[attribute_key] = held.map(&.copy(below, copies))
+        end
+      end
+      node.children_changed
+
+      node
+    end
+
+    def copy_refs(copies : Hash(UInt64, Node)) : Nil
+      values.transform_values! do |held|
+        held.is_a?(Refs) ? Refs.new(held.nodes.compact_map { |target| copies[target.object_id]? }) : held
+      end
+    end
+
+    def value_named(name : String) : Trees::Value?
+      return self[name]? if values.has_key?(name)
+
+      id = name.naming.id
+      values.each_key.find { |attribute_key| attribute_key.naming.id == id }.try { |attribute_key| self[attribute_key]? }
     end
 
     def label : String

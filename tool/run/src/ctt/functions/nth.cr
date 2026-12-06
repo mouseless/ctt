@@ -8,9 +8,9 @@ module Ctt::Functions
       return at if at.error
 
       given = at.value || return Result.new
-      return Result.new if given.raw.nil?
+      return Result.new if given.none?
 
-      whole = given.as_i64? || given.as_f?.try { |number| number.to_i64 if number == number.to_i64 }
+      whole = given.as_i? || given.as_f?.try { |number| number.to_i64 if number == number.to_i64 }
       unless whole && whole >= 1
         return Result.new(error: PositionError.new(call.position, call.to_s, given.to_json, context.node))
       end

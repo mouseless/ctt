@@ -2,7 +2,7 @@ module Ctt::Collections
   struct EntryDeclaration
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       attribute_key = attribute.key
-      held = node.json[attribute_key]?.try(&.as_h?) || return
+      held = node[attribute_key]?.try(&.as_h?) || return
       place = syntax.place.not_nil!
       written = compiled
       context = state.context(self, node)
@@ -25,17 +25,17 @@ module Ctt::Collections
         rewritten[key] = entry
       end
 
-      shown = JSON::Any.new(rewritten.values.compact.to_h).to_json
-      write(node, attribute_key, JSON::Any.new(merged(held, rewritten)), shown, state.history)
+      shown = rewritten.values.compact.to_h.to_json
+      write(node, attribute_key, Trees::Value.new(merged(held, rewritten)), shown, state.history)
     end
 
     private def merged(
-      held : Hash(String, JSON::Any),
+      held : Hash(String, Trees::Value),
       rewritten : Hash(String, Functions::Entry?),
-    ) : Hash(String, JSON::Any)
+    ) : Hash(String, Trees::Value)
       renamed = rewritten.values.compact.to_h
       kept = held.keys.reject { |key| rewritten.has_key?(key) }.to_set
-      given = {} of String => JSON::Any
+      given = {} of String => Trees::Value
       held.each do |key, value|
         if rewritten.has_key?(key)
           named, held_value = rewritten[key] || next
@@ -49,7 +49,7 @@ module Ctt::Collections
     end
 
     private def emptied(key : String, attribute : Attributes::Attribute) : Functions::Entry | Error
-      type = attribute.data_type || return {key, JSON::Any.new({} of String => JSON::Any)}
+      type = attribute.data_type || return {key, Trees::Value.new({} of String => Trees::Value)}
       empty = type.empty || return Attributes::NoEmptyValueError.new(syntax.value.position, syntax.property, type.name)
 
       {key, empty}
@@ -62,11 +62,11 @@ module Ctt::Collections
     ) : Functions::Entry | Error | Nil
       result = written.evaluate(context)
       result.error.try { |error| return error }
-      result.entry.try { |entry| return entry unless entry[1].raw.nil? }
+      result.entry.try { |entry| return entry unless entry[1].none? }
       return nil if written.kind.entry?
 
       given = result.value
-      return nil if given.nil? || given.raw.nil?
+      return nil if given.nil? || given.none?
 
       given.as_h?.try { |pairs| return pairs.first if pairs.size == 1 }
 
@@ -77,7 +77,7 @@ module Ctt::Collections
     private def write(
       node : Trees::Node,
       attribute_key : String,
-      given : JSON::Any,
+      given : Trees::Value,
       shown : String,
       history : Transforming::History,
     ) : Nil
@@ -88,7 +88,7 @@ module Ctt::Collections
         Transforming::Action::Edit,
         shown,
         unchanged: true,
-      ) if node.json[attribute_key]? == given
+      ) if node[attribute_key]? == given
 
       node.edit_attribute(name, given)
       history.record(node, self, Transforming::Action::Edit, shown)

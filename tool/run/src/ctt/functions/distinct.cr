@@ -6,7 +6,7 @@ module Ctt::Functions
       return Result.new(nodes: result.nodes.uniq) unless result.nodes.empty?
 
       given = Functions.listed_value(result) || return Result.new
-      Result.new(JSON::Any.new(Functions.items(given).uniq))
+      Result.new(Functions.items(given).uniq)
     end
   end
 end

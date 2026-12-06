@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "cttt --format" do
   it "prints one JSON document with --format json" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["--format", "json"], cwd)
 
@@ -14,7 +14,7 @@ describe "cttt --format" do
   end
 
   it "prints the document as YAML with --format yaml, short lists inline" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["--format", "yaml", "--dry"], cwd)
 
@@ -23,13 +23,13 @@ describe "cttt --format" do
   end
 
   {
-    {"98-output/001-tree-values", ["inspect", "source", "parent", "--misses"]},
-    {"98-output/004-mark-notes", ["inspect", "source", "child::dangerous", "--misses"]},
-    {"05-cross-link/003-quoted-ref", ["inspect", "source", "`parents/[id]`", "--id"]},
-    {"14-layer/008-missing-index-entry", [] of String},
-  }.each do |fixture, args|
-    it "writes YAML holding exactly the JSON's data: #{fixture} #{args.join(" ")}" do
-      cwd = project_from(fixture)
+    {"values", VALUES_SHEET, ["inspect", "source", "parent", "--misses"]},
+    {"marks", MARKS_SHEET, ["inspect", "source", "child::dangerous", "--misses"]},
+    {"a quoted ID", QUOTED_SHEET, ["inspect", "source", "`parents/[id]`", "--id"]},
+    {"a warning", WARNING_SHEET, [] of String},
+  }.each do |name, sheet, args|
+    it "writes YAML holding exactly the JSON's data: #{name} #{args.join(" ")}" do
+      cwd = project_with(sheet)
       args += ["--dry"] if args.empty?
 
       json = cli(args + ["--format", "json"], cwd).output
@@ -40,7 +40,7 @@ describe "cttt --format" do
   end
 
   it "takes yml for yaml" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["--format", "yml", "--dry"], cwd)
 
@@ -48,7 +48,7 @@ describe "cttt --format" do
   end
 
   it "asks for a format it knows" do
-    cwd = CLI_FIXTURES / "13-export" / "001-export-tree"
+    cwd = export_project
 
     actual = cli(["--format", "xml"], cwd)
 
@@ -57,7 +57,7 @@ describe "cttt --format" do
   end
 
   it "puts warnings in the JSON document" do
-    cwd = project_from("14-layer/008-missing-index-entry")
+    cwd = project_with(WARNING_SHEET)
 
     actual = cli(["--format", "json"], cwd)
 
@@ -67,7 +67,7 @@ describe "cttt --format" do
   end
 
   it "puts an error in the JSON document, with exit code 1" do
-    cwd = project_from("03-attribute/901-required-missing")
+    cwd = project_with(REQUIRED_SHEET)
 
     actual = cli(["--format", "json"], cwd)
 
@@ -80,18 +80,12 @@ describe "cttt --format" do
   end
 
   it "puts every error in the JSON document" do
-    cwd = CLI_FIXTURES / "10-function" / "928-remove-errors"
+    cwd = project_with(ERRORS_SHEET)
 
     actual = cli(["--format", "json"], cwd)
 
     actual.code.should eq(1)
     codes = JSON.parse(actual.output)["diagnostics"].as_a.map(&.["code"].as_s)
-    codes.should eq([
-      "call-failed", "type-mismatch", "call-failed", "unquoted-text", "type-mismatch", "type-mismatch", "type-mismatch",
-      "call-failed", "type-mismatch", "call-failed", "type-mismatch",
-      "call-failed", "type-mismatch", "call-failed", "unquoted-text", "fill-outside-map", "type-mismatch",
-      "fill-outside-map", "call-failed", "type-mismatch", "call-failed", "type-mismatch",
-      "fill-outside-map",
-    ])
+    codes.should eq(["unquoted-text", "type-mismatch"])
   end
 end

@@ -76,7 +76,8 @@ end
   runs = 5
   elapsed = Time::Span.zero
   runs.times do
-    tree = Ctt::Trees::Tree.from_json(JSON.parse(tree_json(types)), schema, Ctt::Trees::TreeName::Source.new)
+    tree = Ctt::Imports::TreeReader.new(schema, Ctt::Trees::TreeName::Source.new).tree(JSON.parse(tree_json(types)))
+    GC.collect
     started = Time.instant
     program.run(SourceOnly.new(tree))
     elapsed += Time.instant - started

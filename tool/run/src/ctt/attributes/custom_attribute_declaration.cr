@@ -11,7 +11,7 @@ module Ctt::Attributes
               elsif values.size == 1 && compiled.kind.call?
                 compiled.evaluate(context)
               else
-                Functions::Result.new(Syntax::Value.json(syntax.values))
+                Functions::Result.new(Syntax::Value.combined(syntax.values))
               end
       given.error.try { |error| return state.errors << error }
       given.nodes.first?.try do |found|
@@ -30,19 +30,19 @@ module Ctt::Attributes
       return given if given.error || !given.nodes.empty?
 
       held = Functions::Var.read(name, context).try { |value| Functions.items(value) }
-      Functions::Result.new(list.apply(held, given.value.try { |value| Functions.items(value) } || [] of JSON::Any))
+      Functions::Result.new(list.apply(held, given.value.try { |value| Functions.items(value) } || [] of Trees::Value).try { |values| Trees::Value.new(values) })
     end
 
     private def entries(values : Array(Declarations::Value), context : Functions::Context) : Functions::Result
-      hash = {} of String => JSON::Any
+      hash = {} of String => Trees::Value
       values.each do |entry|
         result = entry.evaluate(context)
         return result if result.error
 
-        result.entry.try { |key, value| hash[key] = value unless value.raw.nil? }
+        result.entry.try { |key, value| hash[key] = value unless value.none? }
       end
 
-      Functions::Result.new(JSON::Any.new(hash))
+      Functions::Result.new(hash)
     end
   end
 end

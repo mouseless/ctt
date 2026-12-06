@@ -47,7 +47,7 @@ module Ctt::Transforming
       end
       @requests.each do |node, attribute_key, at|
         next if node.removed?
-        next if node.attribute_value(attribute_key)
+        next if node.has_attribute?(attribute_key)
 
         name = attribute_key.naming.kebab
         errors << Attributes::RequiredMissingError.new(at, node, name, by_rule: true)
@@ -59,13 +59,13 @@ module Ctt::Transforming
     private def required_in(tree : Trees::Tree, errors : Array(Error)) : Nil
       tree.root_node.try do |root|
         missing(errors, tree.schema.root, root) do |key|
-          tree.json[key]?.try { |value| !value.raw.nil? } || false
+          root.has_attribute?(key)
         end
       end
       tree.nodes.each do |node|
         next if node.removed? || node.halted?
 
-        missing(errors, node.node_type, node) { |key| !node.attribute_value(key).nil? }
+        missing(errors, node.node_type, node) { |key| node.has_attribute?(key) }
       end
     end
 

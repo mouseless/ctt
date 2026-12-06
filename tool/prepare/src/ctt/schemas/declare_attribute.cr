@@ -1,7 +1,7 @@
 module Ctt::Schemas
   class DeclareAttribute
-    EMPTY_LIST = JSON::Any.new([] of JSON::Any)
-    EMPTY_HASH = JSON::Any.new({} of String => JSON::Any)
+    EMPTY_LIST = Trees::Value.new([] of Trees::Value)
+    EMPTY_HASH = Trees::Value.new({} of String => Trees::Value)
     ENTRY      = "a hash entry"
 
     def initialize(
@@ -57,7 +57,7 @@ module Ctt::Schemas
     end
 
     private def declare_value(
-      primitive : String, default : JSON::Any?, at : Position,
+      primitive : String, default : Trees::Value?, at : Position,
       mark : Bool = false,
     ) : Nil
       collection = @attribute.list || hash?
@@ -68,20 +68,20 @@ module Ctt::Schemas
       declare_attribute(types, default || empty_collection, mark: mark, items: items)
     end
 
-    private def given(literal : Syntax::LiteralType) : JSON::Any?
+    private def given(literal : Syntax::LiteralType) : Trees::Value?
       return literal.default unless @attribute.list || hash?
 
       collected(Syntax::DefaultsType.new([Syntax::DefaultEntry.new(nil, literal)], literal.position))
     end
 
-    private def collected(defaults : Syntax::DefaultsType) : JSON::Any
+    private def collected(defaults : Syntax::DefaultsType) : Trees::Value
       primitive = defaults.primitive
-      return JSON::Any.new(defaults.entries.to_h { |entry| keyed(entry, primitive) }) if hash?
+      return Trees::Value.new(defaults.entries.to_h { |entry| keyed(entry, primitive) }) if hash?
 
-      JSON::Any.new(defaults.entries.map { |entry| item(entry, primitive) })
+      Trees::Value.new(defaults.entries.map { |entry| item(entry, primitive) })
     end
 
-    private def keyed(entry : Syntax::DefaultEntry, primitive : String) : {String, JSON::Any}
+    private def keyed(entry : Syntax::DefaultEntry, primitive : String) : {String, Trees::Value}
       key = entry.key
       unless key
         raise Attributes::TypeMismatchError.new(entry.value.position, @attribute.name, [collection_type], shown(entry.value))
@@ -90,7 +90,7 @@ module Ctt::Schemas
       {key.default.as_s, typed(entry.value, primitive)}
     end
 
-    private def item(entry : Syntax::DefaultEntry, primitive : String) : JSON::Any
+    private def item(entry : Syntax::DefaultEntry, primitive : String) : Trees::Value
       entry.key.try do |key|
         raise Attributes::TypeMismatchError.new(key.position, @attribute.name, [primitive], ENTRY)
       end
@@ -98,7 +98,7 @@ module Ctt::Schemas
       typed(entry.value, primitive)
     end
 
-    private def typed(literal : Syntax::LiteralType, primitive : String) : JSON::Any
+    private def typed(literal : Syntax::LiteralType, primitive : String) : Trees::Value
       return literal.default if literal.primitive == primitive
 
       raise Attributes::TypeMismatchError.new(literal.position, @attribute.name, [primitive], shown(literal))
@@ -109,7 +109,7 @@ module Ctt::Schemas
     end
 
     private def declare_attribute(
-      types : Array(String), default : JSON::Any?,
+      types : Array(String), default : Trees::Value?,
       mark : Bool = false,
       node : String? = nil,
       list : Bool = false,
@@ -175,7 +175,7 @@ module Ctt::Schemas
       hash? ? Schemas::Schema::TYPE_HASH : Schemas::Schema::TYPE_LIST
     end
 
-    private def empty_collection : JSON::Any?
+    private def empty_collection : Trees::Value?
       return EMPTY_HASH if hash?
 
       EMPTY_LIST if @attribute.list

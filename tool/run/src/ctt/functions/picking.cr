@@ -12,15 +12,15 @@ module Ctt::Functions
       or_default(picked_value(result.value), call, context)
     end
 
-    private def or_default(value : JSON::Any?, call : Declarations::Value, context : Context) : Result
+    private def or_default(value : Trees::Value?, call : Declarations::Value, context : Context) : Result
       return Result.new(value) if value
 
       call.args[1]?.try { |default| default.evaluate(context) } || Result.new
     end
 
-    private def picked_value(given : JSON::Any?) : JSON::Any?
+    private def picked_value(given : Trees::Value?) : Trees::Value?
       given = given || return nil
-      list = given.as_a? || given.as_h?.try(&.values) || return given
+      list = given.items || return given
 
       pick(list)
     end

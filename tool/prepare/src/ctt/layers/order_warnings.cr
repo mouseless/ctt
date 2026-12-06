@@ -256,7 +256,7 @@ module Ctt::Layers
     private def verb(editor : Declarations::Declaration) : String
       type = editor.attribute_type || return SETS
       return EDITS if editor.function
-      return UNMARKS if type.mark? && editor.value.try { |value| value.raw.nil? || value.raw == false }
+      return UNMARKS if type.mark? && editor.value.try { |value| value.none? || value == false }
 
       VERBS[type]? || EDITS
     end

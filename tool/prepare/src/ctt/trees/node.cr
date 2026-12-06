@@ -1,4 +1,8 @@
 module Ctt::Trees
+  alias NodeValue = Trees::Value | Node | Array(Node) | Refs
+
+  record Refs, nodes : Array(Node)
+
   class Node
     NO_NODES = [] of Node
 
@@ -8,23 +12,21 @@ module Ctt::Trees
     @ref_id : String? = nil
     @links : CrossLinks::Links? = nil
     @children : Array(Node)? = nil
-    @roots : Array(Node)? = nil
+    @top : Node? = nil
 
     getter node_type : Schemas::NodeType
-    getter json : Hash(String, JSON::Any)
+    getter tree_name : TreeName
+    getter values : Hash(String, NodeValue)
     property owner : Node?
     getter attribute : String?
     getter item : Int32?
     property? root = false
     getter given_id_key : Int32
     property index = 0
-    setter children : Array(Node)?
-    setter roots : Array(Node)?
-
-    delegate link, to: links
+    setter top : Node?
 
     def initialize(
-      @node_type : Schemas::NodeType, @json : Hash(String, JSON::Any), @tree_name : TreeName,
+      @node_type : Schemas::NodeType, @values : Hash(String, NodeValue), @tree_name : TreeName,
       @owner : Node? = nil,
       @attribute : String? = nil,
       @item : Int32? = nil,
@@ -33,19 +35,113 @@ module Ctt::Trees
     end
 
     def children : Array(Node)
-      @children || NO_NODES
+      @children ||= begin
+        several = [] of Node
+        single = [] of Node
+        node_type.attributes.each_key do |attribute_key|
+          case held = values[attribute_key]?
+          when Array(Node) then several.concat(held)
+          when Node        then single << held
+          end
+        end
+
+        several + single
+      end
     end
 
     def roots : Array(Node)
-      @roots || NO_NODES
+      @top.try(&.children) || NO_NODES
     end
 
-    def adopt(child : Node) : Nil
-      (@children ||= [] of Node) << child
+    def []?(attribute_key : String) : Trees::Value?
+      case held = values[attribute_key]?
+      when Trees::Value then held
+      when Refs         then ref_ids(attribute_key, held.nodes)
+      end
+    end
+
+    private def ref_ids(attribute_key : String, targets : Array(Node)) : Trees::Value?
+      ids = CrossLinks::Links.ref_ids(targets)
+      return ids.first? if node_type.attribute(attribute_key).try(&.collection.single?)
+
+      Trees::Value.new(ids)
+    end
+
+    def []=(attribute_key : String, value : Trees::Value) : Trees::Value
+      unlink(attribute_key)
+      values[attribute_key] = value
+    end
+
+    def []=(attribute_key : String, raw : Trees::Value::Type) : Trees::Value
+      self[attribute_key] = Trees::Value.new(raw)
+    end
+
+    def delete(attribute_key : String) : Nil
+      unlink(attribute_key)
+      held = values.delete(attribute_key)
+      children_changed if held.is_a?(Node | Array(Node))
+    end
+
+    def refs(attribute_key : String) : Array(Node)
+      values[attribute_key]?.as?(Refs).try(&.nodes) || NO_NODES
+    end
+
+    def link(attribute_key : String, targets : Array(Node)) : Nil
+      unlink(attribute_key)
+      values[attribute_key] = Refs.new(targets)
+      id = attribute_key.naming.id
+      targets.each { |target| (target.links.referrers[id] ||= [] of Node) << self }
+    end
+
+    private def unlink(attribute_key : String) : Nil
+      held = values[attribute_key]?.as?(Refs) || return
+      id = attribute_key.naming.id
+      held.nodes.each { |target| target.links.referrers[id]?.try(&.delete(self)) }
+    end
+
+    def items(attribute_key : String) : Array(Node)
+      values[attribute_key]?.as?(Array(Node)) || NO_NODES
+    end
+
+    def held_child(attribute_key : String) : Node?
+      values[attribute_key]?.as?(Node)
+    end
+
+    def children_of(attribute_key : String) : Array(Node)
+      case held = values[attribute_key]?
+      when Array(Node) then held
+      when Node        then [held]
+      else                  NO_NODES
+      end
+    end
+
+    def hold_items(attribute_key : String) : Array(Node)
+      held = values[attribute_key]?.as?(Array(Node))
+      return held if held
+
+      values[attribute_key] = [] of Node
+    end
+
+    def add_child(child : Node) : Nil
+      attribute_key = child.attribute.not_nil!
+      if child.item
+        hold_items(attribute_key) << child
+      else
+        values[attribute_key] = child
+      end
+      children_changed
+    end
+
+    def children_changed : Nil
+      @children = nil
+      @shown_ids = nil
+      @children_by_key = nil
     end
 
     def given_id : String
-      node_type.given_id(json) || ""
+      attribute_key = node_type.id_attribute_key || return ""
+
+      values[attribute_key]?.as?(Trees::Value).try(&.as_s?) || ""
     end
 
     def id : Id

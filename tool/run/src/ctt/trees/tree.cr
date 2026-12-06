@@ -11,10 +11,10 @@ module Ctt::Trees
     end
 
     def fill_defaults(node : Node) : Bool
-      before = node.json.size
-      Tree.fill(node.json, node.node_type)
+      before = node.values.size
+      Tree.fill(node.values, node.node_type)
 
-      node.json.size != before
+      node.values.size != before
     end
 
     def build(
@@ -23,25 +23,18 @@ module Ctt::Trees
       filled : Bool = false,
       attachment : Attachment? = nil,
     ) : Node
-      object = {} of String => JSON::Any
+      object = {} of String => NodeValue
       Tree.fill(object, node_type) if filled
-      if block
-        item = owner.next_number(attribute)
-        list = owner.json[attribute]?.try(&.as_a?) || [] of JSON::Any
-        owner.json[attribute] = JSON::Any.new(list << JSON::Any.new(object))
-      else
-        owner.json[attribute] = JSON::Any.new(object)
-      end
+      item = owner.next_number(attribute) if block
 
       node = Node.new(node_type, object, name, owner, attribute, item)
-      node.roots = roots if owner.root?
+      node.top = owner if owner.root?
       block.try { |position| node.add_block(position) }
       node.built = true
       node.built_by = building_rank
       node.attachment = attachment
       node.index = nodes.size
-      owner.adopt(node)
-      owner.children_changed
+      owner.add_child(node)
       nodes << node
       @index.try(&.add(node))
 
@@ -77,33 +70,27 @@ module Ctt::Trees
 
     private def detach(owner : Node, attribute : String, taken : Array(Node)) : Nil
       first = taken.first
-      owner.children.delete(first)
-      owner.children_changed
-      return owner.json.delete(attribute) unless first.item
+      return owner.remove_children(attribute, taken) unless first.item
 
+      owner.remove_children(attribute, [first])
       owner.keep_numbers(attribute)
-      gone = taken.to_set(&.object_id)
-      owner.children.reject! { |child| gone.includes?(child.object_id) }
-      entries = taken.to_set(&.json.object_id)
-      held = owner.json[attribute]?.try(&.as_a?)
-      held.try(&.reject! { |entry| entry.as_h?.try { |json| entries.includes?(json.object_id) } || false })
-      owner.restart_numbers(attribute) if held.try(&.empty?)
+      owner.remove_children(attribute, taken)
+      owner.restart_numbers(attribute) if owner.values[attribute]?.as?(Array(Node)).try(&.empty?)
     end
 
     def copy : Tree
       return Tree.empty(name, schema) unless rooted?
 
-      Tree.from_json(JSON.parse(json.to_json), schema, name).tap(&.source=(source))
+      copies = {} of UInt64 => Node
+      copied = root.copy(nil, copies)
+      copies.each_value(&.copy_refs(copies))
+      Tree.new(copied, name, schema).tap(&.source=(source))
     end
 
     def root_node : Node?
       return nil unless rooted?
 
-      @root_node ||= Node.new(schema.root, json, name).tap do |root|
-        root.root = true
-        root.children = roots
-        roots.each(&.owner = root)
-      end
+      @root_node ||= root.tap { |held| held.children.each(&.owner = held) }
     end
   end
 end

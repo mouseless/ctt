@@ -26,7 +26,11 @@ module ContractSamples
   end
 
   def self.written(literal : Ctt::Syntax::Value) : String
-    literal.to_json_any.to_json
+    literal.to_value.to_json
+  end
+
+  def self.json(literal : Ctt::Syntax::Value) : JSON::Any
+    JSON.parse(written(literal))
   end
 
   def self.type_of(literal : Ctt::Syntax::Value) : String

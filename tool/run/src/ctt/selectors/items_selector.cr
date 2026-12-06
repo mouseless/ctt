@@ -30,7 +30,7 @@ module Ctt::Selectors
       return result.nodes.map(&.as(Functions::Listed)) unless result.nodes.empty?
 
       value = result.value || return [] of Functions::Listed
-      return [] of Functions::Listed if value.raw.nil?
+      return [] of Functions::Listed if value.none?
 
       (value.as_a? || [value]).map(&.as(Functions::Listed))
     end

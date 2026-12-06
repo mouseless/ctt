@@ -8,7 +8,7 @@ module Ctt::Declarations
     end
 
     def given?(node : Trees::Node, attribute : Attributes::Attribute) : Bool
-      !node.attribute_value(name).nil?
+      node.has_attribute?(name)
     end
 
     abstract def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil

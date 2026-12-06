@@ -15,6 +15,7 @@ end
   source = sheet(rules)
   Ctt::Parsing::Parser.new(source, "warm.ctts").parse
   runs = 20
+  GC.collect
   started = Time.instant
   runs.times { Ctt::Parsing::Parser.new(source, "bench.ctts").parse }
   elapsed = (Time.instant - started) / runs

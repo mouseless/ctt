@@ -33,7 +33,7 @@ module Ctt::Syntax
         return !node.keys_by_source(attribute_key) { |found| key.key?(found) }.empty?
       end
 
-      node.json[attribute_key]?.try(&.as_h?).try(&.keys.any? { |found| key.key?(found) }) || false
+      node[attribute_key]?.try(&.as_h?).try(&.keys.any? { |found| key.key?(found) }) || false
     end
   end
 end

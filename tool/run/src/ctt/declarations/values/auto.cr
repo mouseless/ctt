@@ -5,7 +5,7 @@ module Ctt::Declarations::Values
       node : Trees::Node,
       attribute : Attributes::Attribute,
       state : Transforming::RunState,
-    ) : JSON::Any?
+    ) : Trees::Value?
       declaration.auto_value(node, attribute, state)
     end
   end

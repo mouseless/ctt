@@ -88,6 +88,7 @@ end
     elapsed = Time::Span.zero
     runs.times do
       prepared = project.prepare(folder.to_s)
+      GC.collect
       started = Time.instant
       prepared.program.run(prepared)
       elapsed += Time.instant - started

@@ -13,7 +13,15 @@ module Ctt::Functions
         argument.check_quoted
 
         argument.check_literal(syntax, names)
+        check_values(call, argument, checking)
       end
+    end
+
+    private def check_values(call : Declarations::Value, argument : Declarations::Value, checking : Checking) : Nil
+      Functions.check(argument, checking) if argument.kind.call?
+      node = argument.given(checking).try(&.node) || return
+
+      raise Attributes::CustomNodeError.new(argument.position, "#{call.text}()", node.naming.article)
     end
 
     def arguments : Range(Int32, Int32)

@@ -1,0 +1,83 @@
+module Ctt::Imports
+  class TreeReader
+    def initialize(
+      @schema : Schemas::Schema,
+      @name : Trees::TreeName,
+      @read : Hash(UInt64, Trees::Node)? = nil,
+    )
+    end
+
+    def tree(json : JSON::Any) : Trees::Tree
+      root_type = @schema.root
+      object = object(json, root_type)
+      root = Trees::Node.new(root_type, values(object, root_type), @name)
+      held(root, object, nil)
+
+      Trees::Tree.new(root, @name, @schema)
+    end
+
+    private def node(
+      node_type : Schemas::NodeType, json : JSON::Any, owner : Trees::Node?,
+      attribute : String,
+      item : Int32?,
+    ) : Trees::Node
+      object = object(json, node_type)
+      node = Trees::Node.new(node_type, values(object, node_type), @name, owner, attribute, item)
+      @read.try { |by_object| by_object[object.object_id] = node }
+      held(node, object, node)
+
+      node
+    end
+
+    private def object(json : JSON::Any, node_type : Schemas::NodeType) : Hash(String, JSON::Any)
+      object = json.as_h
+      object.reject! { |attribute_key, value| value.raw.nil? || !node_type.attributes.has_key?(attribute_key) }
+      Trees::Tree.defaults(node_type) { |attribute_key, value| object[attribute_key] ||= JSON.parse(value.to_json) }
+
+      object
+    end
+
+    private def values(object : Hash(String, JSON::Any), node_type : Schemas::NodeType) : Hash(String, Trees::NodeValue)
+      object.each_with_object({} of String => Trees::NodeValue) do |(attribute_key, value), values|
+        if node_type.attribute(attribute_key).try(&.attribute_type.node_type?)
+          values[attribute_key] = Trees::Node::NO_NODES
+        else
+          values[attribute_key] = value.to_value
+        end
+      end
+    end
+
+    private def held(node : Trees::Node, object : Hash(String, JSON::Any), owner : Trees::Node?) : Nil
+      node_type = node.node_type
+      values = node.values
+      object.each do |attribute_key, value|
+        attribute = node_type.attribute(attribute_key)
+        next unless attribute && attribute.attribute_type.node_type?
+
+        child = @schema.node_types[attribute.node_type.not_nil!]
+        if attribute.collection.single?
+          next values.delete(attribute_key) unless value.as_h?
+
+          values[attribute_key] = node(child, value, owner, attribute_key, nil)
+          next
+        end
+
+        items = attribute.collection.hash? ? listed(value, child) : value.as_a? || [] of JSON::Any
+        values[attribute_key] = items.map_with_index do |entry, index|
+          node(child, entry, owner, attribute_key, index + Trees::Id::FIRST_NUMBER)
+        end
+      end
+      node.children_changed
+    end
+
+    private def listed(value : JSON::Any, node_type : Schemas::NodeType) : Array(JSON::Any)
+      entries = value.as_h? || return value.as_a? || [] of JSON::Any
+      entries.compact_map do |key, entry|
+        node = entry.as_h? || next
+        node_type.id_attribute_key.try { |id| node[id] = JSON::Any.new(key) }
+
+        JSON::Any.new(node)
+      end
+    end
+  end
+end

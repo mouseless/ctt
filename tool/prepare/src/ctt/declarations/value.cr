@@ -102,7 +102,7 @@ module Ctt::Declarations
       raise Attributes::TypeMismatchError.new(position, declaration.property, types, describe) if kind.entry?
 
       given = literal_type || return
-      json = @syntax.to_json_any
+      json = @syntax.to_value
       return if Attributes::DataType.takes?(types, json)
 
       shown = Attributes::DataType.shown_refused(types, json) ? text : given.name.naming.article

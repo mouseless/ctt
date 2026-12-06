@@ -249,14 +249,14 @@ The latest run, on 2026-12-06, used an i9-11900H with 8 cores, 16 threads and
 
 | Bench                                         | Time (avg.) |
 | --------------------------------------------- | ----------: |
-| Parsing, per rule                             |      3.9 µs |
-| 10,000 rules on 11,000 nodes                  |       18 ms |
-| `inspect source 'method'` there               |       10 ms |
-| Its three `--misses` questions                |       49 ms |
-| Loading 20,000 items                          |       19 ms |
-| Compiling 10,000 rules                        |      183 ms |
-| A target of 10,000 pages, a button per method |      212 ms |
-| List functions on 20,000 items                |      6.4 ms |
+| Parsing, per rule                             |      4.0 µs |
+| 10,000 rules on 11,000 nodes                  |       20 ms |
+| `inspect source 'method'` there               |        5 ms |
+| Its three `--misses` questions                |       48 ms |
+| Loading 20,000 items                          |       23 ms |
+| Compiling 10,000 rules                        |      213 ms |
+| A target of 10,000 pages, a button per method |      205 ms |
+| List functions on 20,000 items                |      5.2 ms |
 
 [speed.md](docs/speed.md) keeps every run and says what each bench does.
 
@@ -267,7 +267,7 @@ block in a sheet:
 
 |   Nodes |   Size | JSON file | Sheet block |
 | ------: | -----: | --------: | ----------: |
-|  10,000 | 488 KB |    8.4 ms |       13 ms |
+|  10,000 | 488 KB |    8.7 ms |       13 ms |
 
 The language optimizes runs, not JSON parsing, which a JSON import already does
 well. Your sheets may still hold trees of up to 10,000 nodes in place, at a

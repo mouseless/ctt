@@ -16,26 +16,24 @@ module Ctt::Functions
       order.is_a?(Error) ? order : order.map { |index| items[index] }
     end
 
-    def values_or_entries(held : JSON::Any, call : Declarations::Value, context : Context) : JSON::Any | Error
+    def values_or_entries(held : Trees::Value, call : Declarations::Value, context : Context) : Trees::Value | Error
       if hash = held.as_h?
         entries = reordered(hash.to_a, call, context)
 
-        return entries.is_a?(Error) ? entries : JSON::Any.new(entries.to_h)
+        return entries.is_a?(Error) ? entries : Trees::Value.new(entries.to_h)
       end
 
       values = reordered(held.as_a, call, context)
-      values.is_a?(Error) ? values : JSON::Any.new(values)
+      values.is_a?(Error) ? values : Trees::Value.new(values)
     end
 
     def reorder_children(node : Trees::Node, attribute_key : String, call : Declarations::Value, context : Context) : Bool | Error
-      held = node.json[attribute_key]?.try(&.as_a?) || return false
-      items = node.items(attribute_key).to_h { |item| {item.json.object_id, item} }
-      listed = held.compact_map { |value| value.as_h?.try { |object| items[object.object_id]? } }
+      listed = node.values[attribute_key]?.as?(Array(Trees::Node)) || return false
       reordered = reordered(listed, call, context)
       return reordered if reordered.is_a?(Error)
       return false if reordered == listed
 
-      held.replace(reordered.map { |item| JSON::Any.new(item.json) })
+      node.order_items(attribute_key, reordered)
       true
     end
 
@@ -51,8 +49,8 @@ module Ctt::Functions
       attachment.entry || attachment.value || attachment.anchor
     end
 
-    def apply(held : Array(JSON::Any)?, values : Array(JSON::Any)) : JSON::Any?
-      held.try { |list| JSON::Any.new(list) }
+    def apply(held : Array(Trees::Value)?, values : Array(Trees::Value)) : Array(Trees::Value)?
+      held.try { |list| list }
     end
 
     def action : Transforming::Action

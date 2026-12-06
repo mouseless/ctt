@@ -183,12 +183,14 @@ A node type holds an `Attribute` per key, as the language has it. It holds the
 attribute type, the collection, the data type, the default and whether it's
 required. Checks and the run fetch the attribute once and ask it.
 
-`Schema` alone says whether a JSON value fits a data type, so the tree's checks
-and the rules' agree.
+`Schema` alone says whether a value fits a data type, so the tree's checks and
+the rules' agree.
 
-`Tree` keeps the JSON as read and wraps each node's object in a `Node`. Nothing
-is copied, so editing a node edits the JSON that gets exported. The root is a
-node of its own, outside the node list.
+A `TreeReader` reads the JSON into `Node`s once, and nothing keeps it after. A
+node holds each attribute once: a `Value`, its child nodes, or a ref's target
+nodes. So a rule's edit is the edit, and the export writes JSON from the nodes.
+A ref's IDs are worked out from its targets when read. The root is a node of its
+own, outside the node list.
 
 A hash of child nodes is the one exception to "as read". Inside a run it's a
 list, with each key as the node's ID. Only the export turns it back.

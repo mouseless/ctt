@@ -4,7 +4,7 @@
 @import target schema "../../target.schema.json";
 
 @source schema {
-  parent { aliases: string*; single: child?; tags: tag*; texts: string#; }
+  parent { aliases: string*; single: child?; tags: tag*; texts: string#; picked: child*; }
   tag { text: string?; }
 }
 
@@ -43,4 +43,9 @@
 
 @target {
   outer { tags: remove(#x); }   /* a target rule never takes remove(#x) */
+}
+
+@source {
+  parent { picked: append(select(> child)); }    /* nodes on a list of nodes */
+  parent { aliases: append(select(> child)); }   /* nodes on a list of values */
 }

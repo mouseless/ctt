@@ -1,14 +1,12 @@
 module Ctt::Syntax
   struct Value
-    def self.json(values : Array(Value)) : JSON::Any
+    def self.combined(values : Array(Value)) : Trees::Value
       first = values.first
-      return JSON::Any.new([] of JSON::Any) if first.kind.empty?
-      if first.kind.entry?
-        return JSON::Any.new(values.to_h { |entry| {entry.args.first.text, entry.args.last.to_json_any} })
-      end
-      return first.to_json_any if values.size == 1
+      return Trees::Value.new([] of Trees::Value) if first.kind.empty?
+      return Trees::Value.new(values.to_h { |entry| {entry.args.first.text, entry.args.last.to_value} }) if first.kind.entry?
+      return first.to_value if values.size == 1
 
-      JSON::Any.new(values.map(&.to_json_any))
+      Trees::Value.new(values.map(&.to_value))
     end
 
     def key : Value?

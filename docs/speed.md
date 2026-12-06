@@ -65,6 +65,7 @@ Reading and running:
 
 |      Run | Parse      | Rules    | Inspect | Misses   | Load     | List     |
 | -------: | ---------- | -------- | ------- | -------- | -------- | -------- |
+|       #3 | 3.6–4.3 µs | 20 ms    | 5 ms    | 34–72 ms | 6–41 ms  | 21–26 ms |
 |       #2 | 3.5–4.4 µs | 18 ms    | 10 ms   | 38–67 ms | 7–31 ms  | 22–39 ms |
 | 26-12-06 | 4.8–5.8 µs | 27 ms    | 13 ms   | 47–78 ms | 8–31 ms  | 24–39 ms |
 |       #2 | 3.6–3.9 µs | 18 ms    | 4 ms    | 34–72 ms | 30–63 ms | 18–44 ms |
@@ -87,6 +88,7 @@ Changing and building:
 
 |      Run | Compile    | Clear    | Keyed    | Sibling | Root   | Target     |
 | -------: | ---------- | -------- | -------- | ------- | ------ | ---------- |
+|       #3 | 213 ms     | 14 ms    | 20 ms    | 8 ms    | 10 ms  | 133–325 ms |
 |       #2 | 183 ms     | 17 ms    | 28 ms    | 8 ms    | 8 ms   | 151–321 ms |
 | 26-12-06 | 252 ms     | 13 ms    | 47 ms    | 16 ms   | 14 ms  | 151–228 ms |
 |       #2 | 173–175 ms | 8 ms     | 31 ms    | 7–8 ms  | 7 ms   | 131–276 ms |
@@ -109,6 +111,7 @@ Functions, on 20,000 items, as under B:
 
 |      Run | Values     | Nodes      | Sorts      | Growth   |
 | -------: | ---------- | ---------- | ---------- | -------- |
+|       #3 | 3.2–4.4 ms | 3.8–7.6 ms | 4.4–15 ms  | 1.4–3.8× |
 |       #2 | 1.9–4.0 ms | 3.6–29 ms  | 3.5–14 ms  | 0.5–6.6× |
 | 26-12-06 | 2.1–4.8 ms | 3.9–17 ms  | 7.4–19 ms  | 0.9–5.3× |
 
@@ -116,8 +119,20 @@ Trees, as under B:
 
 |      Run | File 10k | Block 10k | File 100k | Block 100k |
 | -------: | -------- | --------- | --------- | ---------- |
+|       #3 | 8.7 ms   | 13 ms     | 97 ms     | 135 ms     |
 |       #2 | 8.4 ms   | 13 ms     | 79 ms     | 127 ms     |
 | 26-12-06 | 7.5 ms   | 13 ms     | 98 ms     | 141 ms     |
+
+A-2026-12-06-3: one run of every bench after ctt: Build Relations' JSON Exit:
+nodes keep no JSON, values are `Trees::Value`, refs hold their nodes. `insert()`
+on nodes left `function_bench.cr`, as `insert()` refuses nodes since the gate
+probe. Every bench now collects garbage before each timed step: a GC pause had
+landed on one step of each run, `distinct()` on 20,000 values at 35 ms, and
+`without()` on 20,000 nodes at 34 and 45, where alone it read 8 to 11. Against
+A-2026-12-06-2: `inspect source 'method'` 5 ms against 10, Keyed 20 against 28,
+compiling 213 against 183 and loading the given IDs 41 against 31; side by side
+with the commit before JSON Exit, compiling read 191 against 188 and that load
+35 against 32, alike. The rest read alike.
 
 A-2026-12-06-2: one run of every bench, after the slowdown's fixes. ctt:
 Selectors grew a simple selector from 144 to 392 bytes, as three kinds held a

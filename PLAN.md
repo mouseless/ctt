@@ -3,8 +3,8 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Build Relations: JSON Exit next, then the bench run;
-the rest planned step by step with the user. No grammar probe at this parking:
+**Pick up here:** ctt: Build Relations: the relations, planned step by step
+with the user. No grammar probe at this parking:
 what changed since the last run is fixes and messages, and Closing runs one
 after the relations are built.
 
@@ -12,24 +12,6 @@ after the relations are built.
 
 Build `rel()` and `opposite()` and test the source rules they free with real
 runs.
-
-In this order: JSON Exit, then a bench run.
-
-### JSON Exit
-
-- [ ] **Nodes keep no JSON:** a node keeps its data as a JSON object, and its
-  children in a separate node list. `move()` and `sort()` reorder the JSON
-  array only, so a later rule's `:first-child` counts the old order: `props:
-  move(#y, first);` writes `[y, x]`, then `class::props(:first-child) > prop`
-  marks `x`, on a source node list and after `sort()` too. 214-move and
-  212-sort pass, as tree.yml reads the JSON. Decided: nodes keep no JSON; JSON
-  is only read in and written at export, so one list holds the order, and the
-  existing cases check it through tree.yml.
-
-### Bench
-
-- [ ] **Bench run:** `make bench` after JSON Exit, its row and a note in
-  [speed.md](docs/speed.md).
 
 ### To plan w/ Fable
 

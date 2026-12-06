@@ -1,6 +1,6 @@
 module Ctt::Attributes
   struct Attribute
-    def mismatch(value : JSON::Any, position : Position, syntax : Syntax::Declaration) : Error?
+    def mismatch(value : Trees::Value, position : Position, syntax : Syntax::Declaration) : Error?
       type = data_type || return nil
       items = value.as_a? || [value]
       foreign = items.find { |item| !type.takes?(item) }

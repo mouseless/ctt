@@ -12,7 +12,7 @@ module Ctt::Transforming
       exported = name.tree(self)
       schema = exported.schema
 
-      JSON::Any.new(Exports::TreeExport.new(schema, exported.nodes).exported(exported.json, schema.root))
+      JSON::Any.new(Exports::TreeExport.new(schema).exported(exported.root))
     end
 
     def inspect(

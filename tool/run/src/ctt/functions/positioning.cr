@@ -21,7 +21,7 @@ module Ctt::Functions
       number = position.evaluate(context)
       number.error.try { |error| return error }
 
-      ((number.value.try(&.as_i64?) || return size).to_i - 1).clamp(0, size)
+      ((number.value.try(&.as_i?) || return size).to_i - 1).clamp(0, size)
     end
 
     private def lacking(

@@ -12,7 +12,7 @@ module Ctt::Functions
     end
 
     private def key_list(keys : Array(String)) : Result
-      Result.new(JSON::Any.new(keys.map { |key| JSON::Any.new(key) }))
+      Result.new(Trees::Value.new(keys.map { |key| Trees::Value.new(key) }))
     end
   end
 end

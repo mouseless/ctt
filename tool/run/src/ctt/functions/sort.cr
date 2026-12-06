@@ -7,7 +7,7 @@ module Ctt::Functions
 
     def order(items : Array(Listed), call : Declarations::Value, context : Context) : Array(Int32) | Error
       key = call.args.last
-      keys = [] of JSON::Any?
+      keys = [] of Trees::Value?
       items.each do |item|
         result = key.evaluate(context.copy_with(item: item))
         result.error.try { |error| return error }
@@ -22,7 +22,7 @@ module Ctt::Functions
       items.each_index.to_a.sort_by { |index| sort_key(keys[index], index) }
     end
 
-    private def sort_key(given : JSON::Any?, index : Int32) : SortKey
+    private def sort_key(given : Trees::Value?, index : Int32) : SortKey
       case raw = given.try(&.raw)
       when Int64, Float64 then {KEYED_FIRST, raw.to_f, "", index}
       when String         then {KEYED_FIRST, 0.0, raw, index}

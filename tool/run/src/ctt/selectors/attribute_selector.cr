@@ -1,22 +1,24 @@
 module Ctt::Selectors
   struct AttributeSelector
     def self.truthy?(node : Trees::Node, name : String) : Bool
+      attribute = node.node_type.attribute_named(name)
+      return !node.children_of(attribute.key).empty? if attribute && attribute.attribute_type.node_type?
+
       truthy?(node.attribute_value(name), node.hash?(name))
     end
 
     def self.truthy?(
-      value : JSON::Any?,
+      value : Trees::Value?,
       hash : Bool = false,
     ) : Bool
-      raw = value.try(&.raw)
-      case raw
-      when Nil, false then false
-      when Int64      then raw != 0
-      when Float64    then raw != 0
-      when String     then !raw.empty?
-      when Array      then !raw.empty?
-      when Hash       then !(hash && raw.empty?)
-      else                 true
+      case raw = value.try(&.raw)
+      when Nil, Trees::None, false then false
+      when Int64                   then raw != 0
+      when Float64                 then raw != 0
+      when String                  then !raw.empty?
+      when Array                   then !raw.empty?
+      when Hash                    then !(hash && raw.empty?)
+      else                              true
       end
     end
 
@@ -39,20 +41,20 @@ module Ctt::Selectors
 
       actual = value(node)
       expected = self.expected
-      expected_json = @expected_json
-      return AttributeSelector.truthy?(actual, node.hash?(name)) || node.parent?(name) unless expected && expected_json
+      expected_value = @expected_value
+      return held?(node, actual) || node.parent?(name) unless expected && expected_value
 
       text = actual.try(&.as_s?)
       case matcher
-      in .includes?         then node.holds?(name, expected_json)
+      in .includes?         then node.holds?(name, expected_value)
       in .prefix?           then !!text.try(&.starts_with?(expected.text))
       in .suffix?           then !!text.try(&.ends_with?(expected.text))
       in .substring?        then !!text.try(&.includes?(expected.text))
-      in .equal?            then expected.kind.text? ? text == expected.text : actual == expected_json
-      in .less?             then compared(actual, expected_json) { |given, wanted| given < wanted }
-      in .less_or_equal?    then compared(actual, expected_json) { |given, wanted| given <= wanted }
-      in .greater?          then compared(actual, expected_json) { |given, wanted| given > wanted }
-      in .greater_or_equal? then compared(actual, expected_json) { |given, wanted| given >= wanted }
+      in .equal?            then expected.kind.text? ? text == expected.text : actual == expected_value
+      in .less?             then compared(actual, expected_value) { |given, wanted| given < wanted }
+      in .less_or_equal?    then compared(actual, expected_value) { |given, wanted| given <= wanted }
+      in .greater?          then compared(actual, expected_value) { |given, wanted| given > wanted }
+      in .greater_or_equal? then compared(actual, expected_value) { |given, wanted| given >= wanted }
       end
     end
 
@@ -71,18 +73,34 @@ module Ctt::Selectors
     end
 
     private def lacking?(node : Trees::Node, empty : Bool) : Bool
+      attribute = node.node_type.attribute_named(name)
+      return lacking_children?(node, attribute.key, empty) if attribute && attribute.attribute_type.node_type?
+
       actual = value(node)
       if matcher.includes?
         items = actual.try(&.as_a?) || return false
 
-        return items.any? { |item| empty ? empty?(item) : item.raw.nil? }
+        return items.any? { |item| empty ? empty?(item) : item.none? }
       end
       return false unless matcher.equal?
 
-      empty ? empty?(actual) : actual.try(&.raw).nil?
+      empty ? empty?(actual) : actual.nil? || actual.none?
     end
 
-    private def empty?(value : JSON::Any?) : Bool
+    private def held?(node : Trees::Node, actual : Trees::Value?) : Bool
+      held = node.node_type.attribute_named(name).try(&.attribute_type.node_type?)
+
+      held ? AttributeSelector.truthy?(node, name) : AttributeSelector.truthy?(actual, node.hash?(name))
+    end
+
+    private def lacking_children?(node : Trees::Node, attribute_key : String, empty : Bool) : Bool
+      return false unless matcher.equal?
+
+      held = node.values[attribute_key]?
+      empty ? held.as?(Array(Trees::Node)).try(&.empty?) || false : held.nil?
+    end
+
+    private def empty?(value : Trees::Value?) : Bool
       case raw = value.try(&.raw)
       when String, Array, Hash then raw.empty?
       when Int64, Float64      then raw == 0
@@ -98,7 +116,7 @@ module Ctt::Selectors
       AttributeSelector.new(name, position, matcher, literal(given, operand.position))
     end
 
-    private def literal(given : JSON::Any?, at : Position) : Syntax::Value
+    private def literal(given : Trees::Value?, at : Position) : Syntax::Value
       case raw = given.try(&.raw)
       when String     then Syntax::Value.new(Syntax::ValueKind::Text, raw, at)
       when Int, Float then Syntax::Value.new(Syntax::ValueKind::Number, raw.to_s, at)
@@ -107,23 +125,23 @@ module Ctt::Selectors
       end
     end
 
-    private def compared(actual : JSON::Any?, expected : JSON::Any, & : Float64, Float64 -> Bool) : Bool
+    private def compared(actual : Trees::Value?, expected : Trees::Value, & : Float64, Float64 -> Bool) : Bool
       given = number(actual) || return false
       wanted = number(expected) || return false
 
       yield given, wanted
     end
 
-    private def number(value : JSON::Any?) : Float64?
+    private def number(value : Trees::Value?) : Float64?
       case raw = value.try(&.raw)
       when Int, Float then raw.to_f
       end
     end
 
-    private def value(node : Trees::Node) : JSON::Any?
-      return JSON::Any.new(node.id.text) if node.node_type.id?(name)
+    private def value(node : Trees::Node) : Trees::Value?
+      return Trees::Value.new(node.id.text) if node.node_type.id?(name)
 
-      name.naming.value_in(node.json)
+      node.value_named(name)
     end
   end
 end

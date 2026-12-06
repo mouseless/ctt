@@ -38,7 +38,7 @@ module Ctt::Functions
               else
                 node.attribute_value(name)
               end
-      return Result.new(value) if value && !value.raw.nil?
+      return Result.new(value) if value && !value.none?
 
       return nil unless node_type.id?(name)
 

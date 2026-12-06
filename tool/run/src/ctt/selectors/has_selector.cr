@@ -66,10 +66,10 @@ module Ctt::Selectors
       node.node_type.attribute_named(part.name).try(&.holds_values?) || false
     end
 
-    private def values(node : Trees::Node, part : Syntax::PseudoNode) : Array(JSON::Any)?
+    private def values(node : Trees::Node, part : Syntax::PseudoNode) : Array(Trees::Value)?
       given = node.attribute_value(part.name) || return nil
 
-      given.as_a? || given.as_h?.try(&.values) || [given]
+      given.items || [given]
     end
 
     private def related?(node : Trees::Node, part : Syntax::PseudoNode) : Bool

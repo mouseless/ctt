@@ -11,7 +11,7 @@ module Ctt::Functions
 
       given = Functions.listed_value(result) || return Result.new
       values = Sort.new.reordered(Functions.items(given), call, context)
-      values.is_a?(Error) ? Result.new(error: values) : Result.new(JSON::Any.new(values))
+      values.is_a?(Error) ? Result.new(error: values) : Result.new(values)
     end
   end
 end

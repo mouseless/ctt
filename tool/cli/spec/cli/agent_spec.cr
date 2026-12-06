@@ -2,7 +2,7 @@ require "../spec_helper"
 
 describe "cttt --agent" do
   it "prints YAML with --agent, defaults left out" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["--agent", "--dry"], cwd)
 
@@ -10,7 +10,7 @@ describe "cttt --agent" do
   end
 
   it "leaves out an answer's defaults under an agent" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["--agent", "inspect", "source", "parent"], cwd)
 
@@ -21,7 +21,7 @@ describe "cttt --agent" do
   end
 
   it "keeps a value whole under an agent, an empty list too" do
-    cwd = project_from("03-attribute/009-empty")
+    cwd = project_with(EMPTY_SHEET)
 
     actual = cli(["--agent", "inspect", "source", "*"], cwd)
 
@@ -29,7 +29,7 @@ describe "cttt --agent" do
   end
 
   it "leaves out defaults in an agent's JSON too" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["--agent", "--format", "json", "--dry"], cwd)
 
@@ -54,7 +54,7 @@ describe "cttt --agent" do
   end
 
   it "takes CTT_AGENT=1 for --agent" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
     ENV["CTT_AGENT"] = "1"
 
     actual = cli(["--dry"], cwd)
@@ -65,7 +65,7 @@ describe "cttt --agent" do
   end
 
   it "lets an explicit option win over --agent" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["--agent", "--format", "json", "--dry"], cwd)
 
@@ -73,7 +73,7 @@ describe "cttt --agent" do
   end
 
   it "takes the AGENT variable an agent sets for --agent" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
     ENV["AGENT"] = "claude-code"
 
     actual = cli(["--dry"], cwd)
@@ -84,7 +84,7 @@ describe "cttt --agent" do
   end
 
   it "detects an agent by its own variable" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
     ENV["CLAUDECODE"] = "1"
 
     actual = cli(["--dry"], cwd)
@@ -95,7 +95,7 @@ describe "cttt --agent" do
   end
 
   it "runs as for a person with --human, even under an agent" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
     ENV["CLAUDECODE"] = "1"
 
     actual = cli(["--human", "--dry"], cwd)
@@ -106,7 +106,7 @@ describe "cttt --agent" do
   end
 
   it "lets --human cancel --agent" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
 
     actual = cli(["--agent", "--human", "--dry"], cwd)
 
@@ -114,7 +114,7 @@ describe "cttt --agent" do
   end
 
   it "detects no agent with CTT_AGENT=0" do
-    cwd = project_from("13-export/001-export-tree")
+    cwd = export_project
     ENV["CLAUDECODE"] = "1"
     ENV["CTT_AGENT"] = "0"
 

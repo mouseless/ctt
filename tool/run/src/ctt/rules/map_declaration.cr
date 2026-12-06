@@ -106,7 +106,7 @@ module Ctt::Rules
     private def gone?(
       attachment : Trees::Attachment,
       gone : Set(Trees::Attachment),
-      gone_values : Set(JSON::Any),
+      gone_values : Set(Trees::Value),
     ) : Bool
       return true if gone.includes?(attachment)
 
@@ -146,7 +146,7 @@ module Ctt::Rules
       [] of Trees::Attachment
     end
 
-    private def kept_values(values : Array(JSON::Any), found : Array(Trees::Attachment)) : Array(Trees::Attachment)
+    private def kept_values(values : Array(Trees::Value), found : Array(Trees::Attachment)) : Array(Trees::Attachment)
       left = found.dup
       values.compact_map do |item|
         at = left.index { |attachment| attachment.value == item } || next
@@ -174,17 +174,18 @@ module Ctt::Rules
     end
 
     private def auto_values(node : Trees::Node, attribute : Attributes::Attribute) : Nil
-      return if node.attachments(attribute.key).try(&.any?) || node.json.has_key?(attribute.key)
+      return if node.attachments(attribute.key).try(&.any?) || node.values.has_key?(attribute.key)
 
-      default = attribute.default.try { |given| JSON.parse(given.to_json) }
+      default = attribute.default.try(&.clone)
       node.write_attribute(attribute.key, default || attribute.empty_value(syntax))
     end
 
     private def found_none(node : Trees::Node, attribute : Attributes::Attribute) : Nil
       collection = attribute.collection
-      return if collection.single? || node.json.has_key?(attribute.key)
+      return if collection.single? || node.values.has_key?(attribute.key)
+      return node.hold_items(attribute.key) unless attribute.holds_values?
 
-      empty = collection.hash? ? JSON::Any.new({} of String => JSON::Any) : JSON::Any.new([] of JSON::Any)
+      empty = Trees::Value.new(collection.hash? ? {} of String => Trees::Value : [] of Trees::Value)
       node.write_attribute(attribute.key, empty)
     end
 
@@ -199,9 +200,9 @@ module Ctt::Rules
       end
 
       pairs = fills.values
-      return node.write_attribute(attribute.key, JSON::Any.new(pairs.map(&.[1]))) unless attribute.collection.hash?
+      return node.write_attribute(attribute.key, pairs.map(&.[1])) unless attribute.collection.hash?
 
-      node.write_attribute(attribute.key, JSON::Any.new(pairs.to_h))
+      node.write_attribute(attribute.key, pairs.to_h)
     end
   end
 end

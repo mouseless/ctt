@@ -8,11 +8,11 @@ module Ctt::Functions
       endings = started(call, context).map { |selector| Ending.new(selector) }
       return entries(endings, context) if endings.all?(&.entries?)
 
-      values = [] of JSON::Any
+      values = [] of Trees::Value
       nodes = [] of Trees::Node
       endings.each(&.reach(context, values, nodes))
 
-      Result.new(JSON::Any.new(values), nodes.uniq.sort_by!(&.index))
+      Result.new(values, nodes.uniq.sort_by!(&.index))
     end
 
     def attachments(call : Declarations::Value, context : Context) : Array(Trees::Attachment)
@@ -32,10 +32,9 @@ module Ctt::Functions
     private def tree_place(found : Trees::Attachment) : {Int32, Int32, Int32}
       anchor = found.anchor
       attribute = found.attribute || return {anchor.index, -1, -1}
-      json = anchor.json
-      place = found.index || found.key.try { |key| json[attribute]?.try(&.as_h?).try(&.keys.index(key)) } || 0
+      place = found.index || found.key.try { |key| anchor[attribute]?.try(&.as_h?).try(&.keys.index(key)) } || 0
 
-      {anchor.index, json.keys.index(attribute) || 0, place}
+      {anchor.index, anchor.values.keys.index(attribute) || 0, place}
     end
 
     private def entries(endings : Array(Ending), context : Context) : Result
@@ -44,9 +43,9 @@ module Ctt::Functions
       endings.each(&.reach_entries(context, pairs, nodes))
       nodes = nodes.uniq.sort_by!(&.index)
       keyed = pairs.to_h
-      return Result.new(JSON::Any.new(pairs.map(&.[1])), nodes) if keyed.size < pairs.size
+      return Result.new(pairs.map(&.[1]), nodes) if keyed.size < pairs.size
 
-      Result.new(JSON::Any.new(keyed), nodes, entry: (pairs.first if pairs.size == 1))
+      Result.new(keyed, nodes, entry: (pairs.first if pairs.size == 1))
     end
   end
 end

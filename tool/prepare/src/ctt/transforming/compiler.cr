@@ -165,7 +165,7 @@ module Ctt::Transforming
       auto = checker.value.checked_auto?
       checker.check
       computed = auto || checker.computed?
-      given = written_json(syntax) unless computed
+      given = written_value(syntax) unless computed
 
       add_declaration(declared, attribute_type(declared.types), given, auto)
     end
@@ -190,7 +190,7 @@ module Ctt::Transforming
       return add_declaration(declared, Attributes::AttributeType::NodeType, nil, true, implied: true) unless checker.keyword?
 
       value = declared.syntax.value
-      cleared = JSON::Any.new(nil) if value.kind.null?
+      cleared = Trees::NONE if value.kind.null?
       add_declaration(declared, Attributes::AttributeType::NodeType, cleared, value.auto?, implied: true)
     end
 
@@ -198,7 +198,7 @@ module Ctt::Transforming
       syntax = declared.syntax
       Extensions::ChildNodeChecker.new(declared.rule, syntax, @compiling.selectors, @compiling.reads).check(child)
       value = syntax.value
-      cleared = JSON::Any.new(nil) if value.kind.null?
+      cleared = Trees::NONE if value.kind.null?
       add_declaration(declared, Attributes::AttributeType::NodeType, cleared, value.auto?)
     end
 
@@ -229,7 +229,7 @@ module Ctt::Transforming
     private def add_declaration(
       declared : Declared,
       attribute_type : Attributes::AttributeType?,
-      value : JSON::Any?,
+      value : Trees::Value?,
       auto : Bool,
       implied : Bool = false,
     ) : Nil
@@ -276,10 +276,10 @@ module Ctt::Transforming
       built ? Layers::Phase::Build : Layers::Phase::Configure
     end
 
-    private def written_json(syntax : Syntax::Declaration) : JSON::Any
+    private def written_value(syntax : Syntax::Declaration) : Trees::Value
       value = syntax.value
 
-      Syntax::Value.json(value.kind.call? ? value.args : syntax.values)
+      Syntax::Value.combined(value.kind.call? ? value.args : syntax.values)
     end
 
     private def placed(rule : Syntax::Rule) : Array(Syntax::Rule)

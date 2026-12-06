@@ -9,7 +9,7 @@ module Ctt::Declarations::Values
       node : Trees::Node,
       attribute : Attributes::Attribute,
       state : Transforming::RunState,
-    ) : JSON::Any?
+    ) : Trees::Value?
       declaration.removal(node, attribute, state)
     end
   end

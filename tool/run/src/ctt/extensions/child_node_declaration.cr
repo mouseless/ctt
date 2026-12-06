@@ -28,7 +28,7 @@ module Ctt::Extensions
       end
 
       existing = node.child(name)
-      cleared = value.try(&.raw.nil?)
+      cleared = value.try(&.none?)
       if auto && existing
         filled = node.attachments(attribute_key) ? tree.fill_defaults(existing) : false
 
@@ -90,8 +90,10 @@ module Ctt::Extensions
     private def renew(child : Trees::Node, state : Transforming::RunState) : Nil
       child.built_rank = state.tree.building_rank
       id = child.node_type.id_attribute_key
-      child.json.select! { |key, _| key == id }
-      drop(child.children, state)
+      held = child.children
+      child.values.select! { |key, _| key == id }
+      child.children_changed
+      drop(held, state)
     end
 
     private def list(
@@ -105,11 +107,11 @@ module Ctt::Extensions
         attached = node.attachments(attribute_key)
         return build_attached(node, attribute_key, node_type, attached, state) if attached
 
-        if node.json.has_key?(attribute_key)
+        if node.values.has_key?(attribute_key)
           return history.record(node, self, Transforming::Action::Add, unchanged: true)
         end
 
-        node.write_attribute(attribute_key, JSON::Any.new([] of JSON::Any))
+        node.hold_items(attribute_key)
 
         return history.record(node, self, Transforming::Action::Add, EMPTIED)
       end
@@ -153,7 +155,7 @@ module Ctt::Extensions
 
     private def kept?(node : Trees::Node, attribute_key : String, entry : Declarations::Value, key : String?) : Bool
       return false unless entry.syntax.default || syntax.default
-      return node.json.has_key?(attribute_key) unless key
+      return node.values.has_key?(attribute_key) unless key
 
       !keyed(node, attribute_key, key).nil?
     end
@@ -263,17 +265,15 @@ module Ctt::Extensions
     end
 
     private def in_attachment_order(node : Trees::Node, attribute_key : String, attachments : Array(Trees::Attachment)) : Nil
-      held = node.json[attribute_key]?.try(&.as_a?) || return
+      held = node.values[attribute_key]?.as?(Array(Trees::Node)) || return
       rank = attachments.each_with_index.to_h { |attachment, index| {attachment, index} }
-      items = node.items(attribute_key).to_h { |item| {item.json.object_id, item} }
-      slots = held.each_index.select do |index|
-        held[index].as_h?.try { |object| items[object.object_id]? }.try { |item| rank.has_key?(item.attachment) }
-      end.to_a
+      slots = held.each_index.select { |index| rank.has_key?(held[index].attachment) }.to_a
       return if slots.size < 2
 
-      sorted = slots.map { |index| held[index] }.sort_by! { |value| rank[items[value.as_h.object_id].attachment] }
-      slots.each_with_index { |slot, at| held[slot] = sorted[at] }
-      node.order_items(attribute_key, held.compact_map { |value| value.as_h?.try { |object| items[object.object_id]? } })
+      sorted = slots.map { |index| held[index] }.sort_by! { |item| rank[item.attachment] }
+      ordered = held.dup
+      slots.each_with_index { |slot, at| ordered[slot] = sorted[at] }
+      node.order_items(attribute_key, ordered)
     end
 
     private def found_nodes(entry : Declarations::Value, node : Trees::Node, state : Transforming::RunState) : Error?
@@ -305,7 +305,7 @@ module Ctt::Extensions
       entry : Declarations::Value,
       state : Transforming::RunState,
     ) : Nil
-      held = node.children.select { |child| child.attribute == attribute_key }
+      held = node.children_of(attribute_key)
       built_from = held.to_h { |item| {item.attachment, item} }
       at = ChildNodeDeclaration.key_of(entry).try(&.position) || entry.position
       place = syntax.place
@@ -446,12 +446,16 @@ module Ctt::Extensions
 
     private def clear(node : Trees::Node, attribute_key : String, state : Transforming::RunState) : Nil
       emptied = syntax.value.kind.empty?
-      held = node.json[attribute_key]?.try(&.as_a?)
+      held = node.values[attribute_key]?.as?(Array(Trees::Node))
       unchanged = emptied ? held.try(&.empty?) == true : held.nil?
       unless unchanged
         drop(node.items(attribute_key), state)
         node.restart_numbers(attribute_key)
-        node.write_attribute(attribute_key, (JSON::Any.new([] of JSON::Any) if emptied))
+        if emptied
+          node.hold_items(attribute_key)
+        else
+          node.delete(attribute_key)
+        end
       end
 
       state.history.record(node, self, Transforming::Action::Remove, emptied ? EMPTIED : "null", unchanged: unchanged)

@@ -12,8 +12,8 @@ module Ctt::Functions
       call.args.compact_map { |argument| Move.id_selector(argument) }
     end
 
-    def apply(held : Array(JSON::Any)?, values : Array(JSON::Any)) : JSON::Any?
-      held.try { |list| JSON::Any.new(list - values) }
+    def apply(held : Array(Trees::Value)?, values : Array(Trees::Value)) : Array(Trees::Value)?
+      held.try { |list| list - values }
     end
 
     def action : Transforming::Action

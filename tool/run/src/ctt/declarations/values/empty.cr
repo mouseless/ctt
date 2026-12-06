@@ -1,7 +1,7 @@
 module Ctt::Declarations::Values
   struct Empty
     def evaluate(context : Functions::Context) : Functions::Result
-      Functions::Result.new(JSON::Any.new([] of JSON::Any))
+      Functions::Result.new(Trees::Value.new([] of Trees::Value))
     end
 
     def given_by(
@@ -9,7 +9,7 @@ module Ctt::Declarations::Values
       node : Trees::Node,
       attribute : Attributes::Attribute,
       state : Transforming::RunState,
-    ) : JSON::Any?
+    ) : Trees::Value?
       declaration.empty_value(attribute)
     end
   end

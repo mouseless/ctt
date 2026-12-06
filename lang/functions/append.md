@@ -39,7 +39,7 @@ what's there stays. A node that lacks the list gets one.
 ## Errors
 
 - [type-mismatch](../errors.md#type-mismatch): a value not of the list's item
-  type.
+  type, or nodes as an item, as it takes values.
 - [syntax-error](../errors.md#syntax-error): `auto`, `none`, `empty`,
   `append()`, `move()`, `remove()` or `sort()` in it.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of

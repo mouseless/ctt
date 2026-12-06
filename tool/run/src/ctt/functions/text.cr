@@ -17,17 +17,17 @@ module Ctt::Functions
         Functions.items(value).each { |item| arguments << (item.as_s? || return Functions.mismatch(call, argument, item)) }
       end
 
-      list = first.as_a? || first.as_h?.try(&.values)
-      texts = [] of JSON::Any
+      list = first.items
+      texts = [] of Trees::Value
       (list || [first]).each do |item|
-        next if item.raw.nil?
+        next if item.none?
 
         text = item.as_s? || return Functions.mismatch(call, given, item)
         found = converted(text.wording, arguments)
-        found.is_a?(Array) ? found.each { |part| texts << JSON::Any.new(part) } : texts << JSON::Any.new(found)
+        found.is_a?(Array) ? found.each { |part| texts << Trees::Value.new(part) } : texts << Trees::Value.new(found)
       end
 
-      Result.new(list || splitting? ? JSON::Any.new(texts) : texts.first?)
+      list || splitting? ? Result.new(texts) : Result.new(texts.first?)
     end
   end
 end

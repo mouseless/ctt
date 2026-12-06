@@ -8,12 +8,11 @@ module Ctt::Imports
     def self.write(rewrite : Rewrite) : Nil
       node, ref, kept = rewrite[:node], rewrite[:ref], rewrite[:kept]
       key = ref[:key]
-      return node.json[key] = JSON::Any.new(kept.map { |id| JSON::Any.new(id) }) unless ref[:single]
+      return node[key] = Trees::Value.new(kept.map { |id| Trees::Value.new(id) }) unless ref[:single]
 
-      kept.first?.try { |id| return node.json[key] = JSON::Any.new(id) }
+      kept.first?.try { |id| return node[key] = Trees::Value.new(id) }
 
-      node.json.delete(key)
-      node.link(key, [] of Trees::Node)
+      node.delete(key)
     end
 
     @objects = {} of String => Hash(String, JSON::Any)

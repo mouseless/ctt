@@ -81,8 +81,9 @@ The language's acceptance contract. Never edit a fixture to pass.
   `plain_error`); the code is the class name in kebab case without `Error`.
 - The library never names a command; a hint is `Diagnostics::NextStep` data.
 - Unit specs cover only what the corpus can't see; utilities are unit-specced.
-- `tool/cli/spec/cli/` covers the command line only. Contract specs cross every
-  enum value of two places that must agree.
+- `tool/cli/spec/cli/` covers the command line only, on its own sheets in
+  `tool/cli/spec/sheets.cr`, never the corpus's. Contract specs cross every enum
+  value of two places that must agree.
 - `make test` runs everything; `IGNORED_FIXTURES` pends a case. `make build`,
   `make format`, `make build EACH=1` before an item is done.
 - Under an agent cttt prints YAML; `CTT_AGENT=0` shows what people see.

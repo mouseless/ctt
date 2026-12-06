@@ -46,6 +46,7 @@ def timed(folder : Path) : {Time::Span, Time::Span}
   project.prepare(folder.to_s)
   parse = prepare = Time::Span.zero
   RUNS.times do
+    GC.collect
     project.prepare(folder.to_s)
     parse += project.timings[Ctt::Project::STAGE_PARSE]
     prepare += project.timings[Ctt::Project::STAGE_PREPARE]

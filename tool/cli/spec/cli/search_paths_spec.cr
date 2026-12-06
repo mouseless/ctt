@@ -6,7 +6,7 @@ describe "cttt search paths" do
     search = scratch_dir
     Dir.mkdir_p(search / "acme")
     File.write(search / "acme" / "theme.ctts", "@source !optional {\n  parent { flag: true; }\n}\n")
-    File.write(search / "acme" / "source.schema.json", File.read(CLI_FIXTURES / "source.schema.json"))
+    File.write(search / "acme" / "source.schema.json", SOURCE_SCHEMA_JSON)
 
     actual = cli(["--lib", search.to_s], cwd)
 
@@ -28,7 +28,8 @@ describe "cttt search paths" do
   end
 
   it "reads an absolute import path as is" do
-    schema = (CLI_FIXTURES / "source.schema.json").expand
+    schema = scratch_dir / "source.schema.json"
+    File.write(schema, SOURCE_SCHEMA_JSON)
     cwd = project_with(%(@import source schema "#{schema.to_posix}";\n\n@source {\n  parent {}\n}\n))
 
     actual = cli([] of String, cwd)

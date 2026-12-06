@@ -56,6 +56,7 @@ File.write(folder / "main.ctts", String.build do |io|
 end)
 
 def measure(label : String, & : -> String) : Nil
+  GC.collect
   started = Time.instant
   lines = yield.count('\n') + 1
   printf "%-50s %9.2f ms  %7d lines\n", label, (Time.instant - started).total_milliseconds, lines

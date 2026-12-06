@@ -124,7 +124,7 @@ module Ctt::Output
 
       lines = history_lines(touched.compact_map { |traced| keyed(traced, key) }, false, false)
       name = "#{attribute_key.naming.kebab} > ##{key.naming.selector_name}"
-      has = node.json[attribute_key]?.try(&.as_h?).try(&.has_key?(key)) || false
+      has = node[attribute_key]?.try(&.as_h?).try(&.has_key?(key)) || false
       return NameAnswer.new(name, has, nil, lines, true) unless misses
 
       rules = traced_rules.select do |traced|
@@ -256,7 +256,7 @@ module Ctt::Output
       end
 
       setting = @custom_attributes[name]? || return NameAnswer.new(name, false, nil, [] of Line, true)
-      value = Syntax::Value.json(setting.values).to_json
+      value = Syntax::Value.combined(setting.values).to_json
       entry = Transforming::HistoryLine.new(Transforming::Action::Edit, name, nil, nil, [0], value,
         config: setting.position)
 
@@ -394,10 +394,10 @@ module Ctt::Output
       miss.text(", not ").value(node.node_type.keyword)
     end
 
-    @config : Hash(String, JSON::Any)? = nil
+    @config : Hash(String, Trees::Value)? = nil
 
-    private def config : Hash(String, JSON::Any)
-      @config ||= @custom_attributes.transform_values { |setting| Syntax::Value.json(setting.values) }
+    private def config : Hash(String, Trees::Value)
+      @config ||= @custom_attributes.transform_values { |setting| Syntax::Value.combined(setting.values) }
     end
 
     private def misses(traced : Transforming::HistoryRule, node : Trees::Node, name : String) : Array(Line)
@@ -412,7 +412,7 @@ module Ctt::Output
       mark = node.node_type.attribute_named(name).try(&.attribute_type.mark?)
       return Selectors::AttributeSelector.truthy?(node, name) if mark
 
-      !node.attribute_value(name).nil?
+      node.has_attribute?(name)
     end
   end
 end

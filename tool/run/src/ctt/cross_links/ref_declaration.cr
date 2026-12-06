@@ -2,7 +2,7 @@ module Ctt::CrossLinks
   struct RefDeclaration
     record RefEdit,
       targets : Array(Trees::Node),
-      given : JSON::Any,
+      given : Trees::Value,
       action : Transforming::Action,
       unchanged : Bool,
       shown : String? = nil
@@ -31,8 +31,8 @@ module Ctt::CrossLinks
 
       targets = node.referenced(attribute_key) | targets if list
       ids = Links.ref_ids(targets)
-      given = list ? JSON::Any.new(ids) : (ids.first? || JSON::Any.new(nil))
-      edit = RefEdit.new(targets, given, Transforming::Action::Edit, node.json[attribute_key]? == given, given.to_json)
+      given = list ? Trees::Value.new(ids) : (ids.first? || Trees::NONE)
+      edit = RefEdit.new(targets, given, Transforming::Action::Edit, node[attribute_key]? == given, given.to_json)
 
       write(node, attribute_key, edit, state.history)
     end
@@ -48,7 +48,7 @@ module Ctt::CrossLinks
       sorted = reordering.reordered(held, compiled, context)
       return state.errors << sorted if sorted.is_a?(Error)
 
-      edit = RefEdit.new(sorted, JSON::Any.new(Links.ref_ids(sorted)), Transforming::Action::Edit, sorted == held)
+      edit = RefEdit.new(sorted, Trees::Value.new(Links.ref_ids(sorted)), Transforming::Action::Edit, sorted == held)
       write(node, attribute_key, edit, state.history)
     end
 
@@ -61,7 +61,7 @@ module Ctt::CrossLinks
       held = node.referenced(attribute_key)
       kept = held - compiled.evaluate(context).nodes
       kept.reject! { |target| Functions::Remove.names?(compiled, target) }
-      given = JSON::Any.new(Links.ref_ids(kept))
+      given = Trees::Value.new(Links.ref_ids(kept))
 
       edit = RefEdit.new(kept, given, Transforming::Action::Remove, kept.size == held.size)
       write(node, attribute_key, edit, history)
@@ -71,8 +71,7 @@ module Ctt::CrossLinks
       history.start_attribute(node, name)
       return history.record(node, self, edit.action, edit.shown, unchanged: true) if edit.unchanged
 
-      node.edit_attribute(name, edit.given)
-      node.link(attribute_key, edit.targets)
+      edit.given.none? ? node.edit_attribute(name, edit.given) : node.link(attribute_key, edit.targets)
       history.record(node, self, edit.action, edit.shown)
     end
 
