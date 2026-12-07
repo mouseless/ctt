@@ -4,32 +4,46 @@
 @require "../abstractions";
 @require "../layers";
 
+/* An extension's id info reaches its locatable's, which baked copies to it. */
+@source schema {
+  id-info { original: rel(id-info)?; }
+}
+
 @source {
   /* the locatable among its initializer's parameter types */
   type[is-class]:not([is-abstract])..id-property !infra +20 {
-    locatable-extension: first(select(::initializer -> * > parameter::parameter-type -> .locatable));
+    extends: first(select(::initializer -> * > parameter::parameter-type -> .locatable));
   }
 
-  // waits for: JSON values
-  // /* its id property copies the locatable's, a node read as its JSON */
-  // type..locatable-extension property !infra +20 {
-  //   id-property: attr(id-property of attr(id-property of attr(locatable-extension of attr(type))));
-  // }
+  /* its id property reaches the locatable's */
+  type..extends property !infra +20 {
+    id-info: auto {
+      original: attr(id-info of attr(id-property of attr(extends of attr(type of attr(property)))));
+    }
+  }
+
+  /* and copies it */
+  id-info..original !infra +20 {
+    route-name: attr(route-name of attr(original));
+    user-type: attr(user-type of attr(original));
+    identifier-generator: attr(identifier-generator of attr(original));
+  }
+
   /* bindable, and locatable as its locatable is: baked's Has<Locatable>()
      reads a convention's attribute as a declared one */
-  type..locatable-extension !infra +20 {
+  type..extends !infra +20 {
     bindable: auto;
     locatable: auto;
   }
 
   /* ExtensionsUnderLocatablesConvention,
      ExtensionsAreServedUnderLocatableRoutesConvention */
-  type..locatable-extension > api-controller !max {
-    group-name: plural(attr(name of attr(locatable-extension of attr(type))));
+  type..extends > api-controller !max {
+    group-name: plural(attr(name of attr(extends of attr(type))));
   }
-  type..locatable-extension method:not(.initializer) > api-action !max {
+  type..extends method:not(.initializer) > api-action !max {
     route-parts: concat(
-      plural(attr(name of attr(locatable-extension of attr(type of attr(method))))),
+      plural(attr(name of attr(extends of attr(type of attr(method))))),
       without(attr(action-name), "")   /* an empty name goes, so no trailing slash */
     );
   }

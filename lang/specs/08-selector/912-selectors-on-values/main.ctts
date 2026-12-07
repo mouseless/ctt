@@ -129,7 +129,7 @@
 }
 
 @source schema {
-  parent { data: json?; }
+  parent { data: json?; plugins: json*; }
 }
 
 @source {
@@ -138,4 +138,5 @@
   parent[data<json(3)] { flag: true; }      /* < compares numbers */
   parent.data { flag: true; }               /* JSON is a value */
   parent[data[id="x"]] { flag: true; }      /* selectors after it */
+  parent.plugins { flag: true; }            /* a list of them too */
 }

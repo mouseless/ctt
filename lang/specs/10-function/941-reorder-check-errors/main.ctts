@@ -38,5 +38,5 @@
 
 @source {
   parent { plugins: sort(item()); }               /* JSON keys have no order */
-  parent { plugins: to-sorted(attr(plugins)); }   /* nor a list of JSON */
+  parent { plugins: to-sorted(attr(plugins), item()); }   /* nor a list of JSON */
 }

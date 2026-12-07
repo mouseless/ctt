@@ -76,7 +76,7 @@ module Ctt::Layers
                 [] of Read
               end
 
-        nested = value.kind.call? || value.kind.entry? || value.kind.block?
+        nested = value.kind.call? || value.kind.json? || value.kind.entry? || value.kind.block?
         own + value_reads(nested ? value.args : [] of Syntax::Value, types)
       end
     end

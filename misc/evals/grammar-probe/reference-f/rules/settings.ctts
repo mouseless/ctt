@@ -1,0 +1,17 @@
+@source schema {
+  locale { data: json?; }
+
+  type {
+    settings: json?;
+    paged: boolean?;
+  }
+}
+
+@source {
+  type { settings: json({ "pageSize": 20 }); }
+  type#order { settings: json({ "pageSize": 50, "sort": "Number" }); }
+  type#reports { settings: json(null); }   /* held, not missing */
+  type[settings] { paged: true; }   /* JSON's null is falsy */
+
+  locale { data: json(attr(texts)); }
+}

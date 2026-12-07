@@ -45,7 +45,7 @@ module Ctt::Functions
   }
 
   DESIGNED = {
-    "select", "append", "remove", "attr", "var", "article",
+    "select", "append", "remove", "attr", "var", "json", "article",
     "kebab", "snake", "camel", "pascal", "constant", "title", "sentence", "upper", "lower",
     "plural", "singular", "words", "split", "replace", "replace-all",
     "concat", "join", "first", "last", "nth", "without", "keys", "rel", "opposite",

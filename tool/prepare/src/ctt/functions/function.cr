@@ -48,9 +48,17 @@ module Ctt::Functions
 
   def self.computed?(value : Syntax::Value) : Bool
     return value.args.any? { |part| reading?(part) } if value.kind.entry?
+    return !value.args.empty? if value.kind.json?
     return value.args.any? { |argument| reading?(argument) } if list(value)
 
     reading?(value)
+  end
+
+  def self.check_sort_key(call : Declarations::Value, key : Declarations::Value, checking : Checking) : Nil
+    given = key.given(checking) || return
+    return unless given.values.try(&.any?(&.json?))
+
+    raise JsonSortKeysError.new(call.position, call.to_s)
   end
 
   def self.unbuilt(call : Syntax::Value | Declarations::Value) : NoReturn

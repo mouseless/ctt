@@ -298,7 +298,7 @@ expected:
               entity: true
               properties:
               - name: Id
-                idProperty:
+                idInfo:
                   routeName: id
                   userType: IdGuidUserType
                   identifierGenerator: Assigned
@@ -306,7 +306,7 @@ expected:
               entity: true
               properties:
               - name: PrimaryKey
-                idProperty:
+                idInfo:
                   routeName: primaryKey
                   userType: IdIntUserType
                   identifierGenerator: IdentityGenerator
@@ -315,7 +315,7 @@ expected:
               resource: true
               properties:
               - name: Id
-                idProperty:
+                idInfo:
                   routeName: id
                   userType: IdStringUserType
                   identifierGenerator: Assigned
@@ -331,7 +331,7 @@ expected:
             types:
             - name: EntityExtension
               bindable: true
-              locatableExtension: Baked/Playground/Orm/Entity
+              extends: Baked/Playground/Orm/Entity
               locatable:
                 isAsync: false
               apiController:
@@ -409,7 +409,7 @@ expected:
               - name: _context
             properties:
             - name: Id
-              idProperty:
+              idInfo:
                 routeName: id
               column: true
               uiData:
@@ -417,7 +417,7 @@ expected:
                 label: Id
                 visible: false
             - name: Name
-              idProperty: null
+              idInfo: null
               status: null
               label: true
               column: true

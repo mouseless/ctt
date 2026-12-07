@@ -16,7 +16,7 @@
   // /* a dynamic route's [id] param is the id property's route parameter
   //    name, its own value */
   // type[id-property] !infra {
-  //   --id-parameter: attr(route-name of attr(id-property of attr(id-property)));
+  //   --id-parameter: attr(route-name of attr(id-info of attr(id-property)));
   //
   //   > ui-route[path*="[id]"] {
   //     params: var(--id-parameter) var(--id-parameter);
@@ -126,7 +126,7 @@
   }
 
   /* an id property's data is hidden */
-  property.id-property > ui-data !infra {
+  property.id-info > ui-data !infra {
     visible: false;
   }
 }

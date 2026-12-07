@@ -7,6 +7,8 @@ module Ctt::Parsing
 
   sheet_error AttributeDashesError < Diagnostics::SyntaxError,
     message: "an attribute name joins its words with one '-', not '#{TokenParser::SEPARATOR}'"
+  sheet_error BareJsonError < Diagnostics::SyntaxError,
+    message: "expected a value, found '#{Tokenizer::JSON_OPEN}'; JSON goes in #{Syntax::Value::WORD_JSON}()"
   sheet_error BracketListError, message: "a list takes no brackets; separate its values with commas"
   sheet_error DeclarationOutsideRuleError < Diagnostics::SyntaxError, message: "a declaration goes in a rule's block"
   sheet_error DefaultAfterOrderError < Diagnostics::SyntaxError, message: "'!default' goes before the order"
@@ -53,7 +55,9 @@ module Ctt::Parsing
   sheet_error NameAfterMarkerError < Diagnostics::SyntaxError, marker : String,
     message: "expected a name right after '#{marker}'"
   sheet_error NumberRangeError < Diagnostics::SyntaxError, number : String,
-    message: "number '#{number}' is out of range"
+    message: "number '#{number}' is out of range" do
+    IN_JSON = /\AInvalid (?:Int64|Float64): "([^"]+)"/
+  end
   sheet_error LeadingZeroError < Diagnostics::SyntaxError, number : String,
     message: "number '#{number}' has a leading zero"
   sheet_error EscapeError < Diagnostics::SyntaxError, escape : String,
@@ -86,8 +90,10 @@ module Ctt::Parsing
   sheet_error SecondOrderError < Diagnostics::SyntaxError, message: "one order is enough; this is the second"
   sheet_error SemicolonBeforeBraceError < Diagnostics::SyntaxError, message: "expected ';' before '}'"
   sheet_error SpaceAfterColonError < Diagnostics::SyntaxError, message: "expected whitespace after ':'"
+  sheet_error ConfigJsonListError < Diagnostics::SyntaxError,
+    message: "@config takes #{Syntax::Value::WORD_JSON}() alone, not in a list"
   sheet_error ConfigValueError < Diagnostics::SyntaxError, value : String,
-    message: "@config takes literals, entries, empty, none, var() or JSON, not '#{value}'"
+    message: "@config takes literals, entries, empty, none, var() or #{Syntax::Value::WORD_JSON}(), not '#{value}'"
   sheet_error CustomAutoError < Diagnostics::SyntaxError, message: "a custom attribute has nothing for 'auto' to fill"
   sheet_error MixedConfigValuesError < Diagnostics::SyntaxError, message: "@config takes literals or entries, not both"
   sheet_error StandAloneError < Diagnostics::SyntaxError, value : String, within : String = LIST,

@@ -38,7 +38,7 @@ module Ctt::Parsing
     def parse_custom_values : Array(Syntax::Value)
       current = cursor.current
       raise Diagnostics::NotSupportedError.new(current.position, "[…]") if current.kind.left_bracket?
-      raise Diagnostics::NotSupportedError.new(current.position, "{…}") if current.kind.json?
+      raise BareJsonError.new(current.position) if current.kind.json?
 
       parse_values
     end

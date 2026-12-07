@@ -11,6 +11,7 @@ module Ctt::Trees
     @tried : Set({String, Attachment})? = nil
     @detached : Set(String)? = nil
     @custom_ranks : Hash(String, Array({Int32, Trees::Value}))? = nil
+    @json_custom : Set(String)? = nil
     @fills : Hash(String, Hash(Attachment, {String, Trees::Value}))? = nil
     @ruled : Set({String, Attachment})? = nil
 
@@ -34,12 +35,17 @@ module Ctt::Trees
       @custom || NO_CUSTOM
     end
 
-    def set_custom(name : String, value : Trees::Value, rank : Int32) : Nil
+    def set_custom(name : String, value : Trees::Value, rank : Int32, json : Bool = false) : Nil
       (@custom ||= {} of String => Trees::Value)[name] = value
+      json ? (@json_custom ||= Set(String).new) << name : @json_custom.try(&.delete(name))
       return if rank < 0
 
       custom_ranks = @custom_ranks ||= {} of String => Array({Int32, Trees::Value})
       (custom_ranks[name] ||= [] of {Int32, Trees::Value}) << {rank, value}
+    end
+
+    def json_custom?(name : String) : Bool
+      @json_custom.try(&.includes?(name)) || false
     end
 
     def custom_before(name : String, rank : Int32?) : Trees::Value?
@@ -242,8 +248,10 @@ module Ctt::Trees
       id.text.presence.try { |text| Trees::Value.new(text) }
     end
 
-    def hash?(name : String) : Bool
-      node_type.attribute_named(name).try(&.collection.hash?) || false
+    def empty_hash_falsy?(name : String) : Bool
+      attribute = node_type.attribute_named(name) || return false
+
+      attribute.collection.hash? || attribute.json?
     end
 
     def parent?(name : String) : Bool

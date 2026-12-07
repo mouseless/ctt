@@ -7,7 +7,7 @@ module Ctt::Rules
       attributes.each do |attribute|
         next unless attribute.collection.single? && attribute.attribute_type.data_type?
 
-        type = attribute.data_type_names.first.naming.article
+        type = Attributes::DataType.shown(attribute.data_type_names.first)
         raise ValueInMapError.primitive(syntax.position, syntax.property, type)
       end
       return if keyword?

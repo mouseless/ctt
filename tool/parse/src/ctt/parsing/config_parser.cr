@@ -32,6 +32,9 @@ module Ctt::Parsing
       cursor.expect_assignment
       values = @parsers.declaration.parse_custom_values
       values.each { |value| refuse_value(value) }
+      if values.size > 1
+        values.find(&.kind.json?).try { |json| raise ConfigJsonListError.new(json.position) }
+      end
       values.find(&.kind.entry?.!=(values.first.kind.entry?)).try { |mixed| raise MixedConfigValuesError.new(mixed.position) }
       default = read_default
       cursor.end_statement
@@ -40,6 +43,7 @@ module Ctt::Parsing
     end
 
     private def refuse_value(value : Syntax::Value) : Nil
+      return value.args.each { |call| refuse_value(call) } if value.kind.json?
       raise Declarations::UnquotedTextError.new(value.position, value.text) if value.kind.name? && !value.auto?
       return unless value.auto? || (value.kind.call? && value.text != Functions::Var::NAME)
 
@@ -65,6 +69,7 @@ module Ctt::Parsing
 
     private def parse_value : Syntax::SettingValue
       return literal_value if cursor.current.kind.text? || cursor.current.kind.number?
+      return json_value if json_ahead?
 
       word = @parsers.token.name
       if Syntax::Value::BOOLEANS.has_key?(word.keyword)
@@ -72,6 +77,16 @@ module Ctt::Parsing
       end
 
       Syntax::SettingValue.new(word.text, word.position)
+    end
+
+    private def json_ahead? : Bool
+      cursor.current.keyword == Syntax::Value::WORD_JSON && cursor.attached?(TokenKind::LeftParen, 1)
+    end
+
+    private def json_value : Syntax::SettingValue
+      value = @parsers.value.parse
+
+      Syntax::SettingValue.new(value.to_s, value.position, literal: true, given: Syntax::Value::JSON_SHOWN)
     end
 
     private def literal_value : Syntax::SettingValue

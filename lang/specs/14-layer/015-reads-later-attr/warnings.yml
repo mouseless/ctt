@@ -1,31 +1,36 @@
 expected:
 - code: reads-later
   file: main.ctts
-  line: 29
-  severity: warning
-  message: "reads 'name', which main.ctts:34:3 edits later at the same order; give one of them an order to say which runs first"
-- code: reads-later
-  file: main.ctts
   line: 30
   severity: warning
-  message: "reads '--name', which main.ctts:35:3 sets later at the same order; give one of them an order to say which runs first"
+  message: "reads 'name', which main.ctts:36:3 edits later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
   line: 31
   severity: warning
-  message: "reads 'name', which main.ctts:34:3 edits later at the same order; give one of them an order to say which runs first"
+  message: "reads '--name', which main.ctts:37:3 sets later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
   line: 32
   severity: warning
-  message: "reads '--name', which main.ctts:35:3 sets later at the same order; give one of them an order to say which runs first"
+  message: "reads 'name', which main.ctts:36:3 edits later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 44
+  line: 33
   severity: warning
-  message: "reads '--name', which main.ctts:47:3 sets later at the same order; give one of them an order to say which runs first"
+  message: "reads '--name', which main.ctts:37:3 sets later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 45
+  line: 34
   severity: warning
-  message: "reads '--name', which main.ctts:47:3 sets later at the same order; give one of them an order to say which runs first"
+  message: "reads 'name', which main.ctts:36:3 edits later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 46
+  severity: warning
+  message: "reads '--name', which main.ctts:49:3 sets later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 47
+  severity: warning
+  message: "reads '--name', which main.ctts:49:3 sets later at the same order; give one of them an order to say which runs first"

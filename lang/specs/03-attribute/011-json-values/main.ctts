@@ -1,4 +1,4 @@
-/* CASE: A rule gives a json attribute json(); a later one replaces it whole. */
+/* CASE: A later rule replaces a json attribute's value whole. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";

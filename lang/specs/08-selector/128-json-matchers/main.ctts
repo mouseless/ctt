@@ -1,4 +1,4 @@
-/* CASE: `=` on a json attribute compares whole JSON values; `~=` finds an item. */
+/* CASE: JSON matchers compare whole values; `~=` finds an item. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
@@ -39,9 +39,9 @@
 @source {
   parent[data=json(null)] { held-null: auto; }                    /* Nulled alone: a missing one isn't null */
   parent[data=json({ "a": 1, "b": 2 })] { reordered-keys: auto; }   /* keys in any order */
-  parent[data=json([1, 2])] { reordered-items: auto; }            /* items in their order: never Array */
+  parent[data=json([1, 2])] !optional { reordered-items: auto; }   /* items in their order: never Array */
   parent[plugins~=json([1, 2])] { holds: auto; }                  /* a whole item */
-  parent[data=attr(other)] { same-as-other: auto; }               /* an operand read from another json */
+  parent[data=attr(other)] { same-as-other: auto; }               /* read from another json; both missing match too */
 }
 
 @map {

@@ -12,6 +12,15 @@ expected:
   line: 40
   message: "'label' takes a string, not a hash"
 - code: type-mismatch
+  line: 50
+  message: "'whole' takes an integer, not 2.5"
+- code: type-mismatch
+  line: 51
+  message: "'ints' takes an integer, not 2.5"
+- code: type-mismatch
+  line: 53
+  message: "'label' takes a string, not a number"
+- code: type-mismatch
   line: 61
   column: 25
   message: "'aliases' takes a string, not a number"
@@ -21,12 +30,3 @@ expected:
 - code: type-mismatch
   line: 64
   message: "'children' takes a child, not JSON"
-- code: type-mismatch
-  line: 50
-  message: "'whole' takes an integer, not 2.5"
-- code: type-mismatch
-  line: 51
-  message: "'ints' takes an integer, not 2.5"
-- code: type-mismatch
-  line: 53
-  message: "'label' takes a string, not a number"

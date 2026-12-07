@@ -31,6 +31,22 @@
           value: customer
           paths: []
           rule: null
+      - name: settings
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: 'json({"theme":"dark","rows":25,"columns":["id","name","email"],"sort":"name"})'
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 69
+            column: 3
+            order: M~B+0000
+            selectors: ["parent#customer"]
+            reason: a customer's settings run long
     - node: Order
       type: parent
       names:
@@ -494,7 +510,7 @@
         - standing: false
           action: edit
           result: missed
-          expected: "expected [data=json(null)] but it is json({\"rows\":10})"
+          expected: "expected [data=json(null)] but data is json({\"rows\":10})"
           paths: [0]
           rule:
             file: main.ctts
@@ -515,4 +531,45 @@
             order: M~B+0000
             selectors: ["parent#order"]
             reason: an order pages by ten
+    hint: null
+- command: cttt inspect source 'parent#customer::settings' --misses
+  match: exact
+  expected:
+  - rule-kind: source
+    selector: "parent#customer::settings"
+    id: false
+    misses: true
+    nodes:
+    - node: Customer
+      type: parent
+      names:
+      - name: settings
+        has: true
+        declared: true
+        rules: 2
+        history:
+        - standing: false
+          action: edit
+          result: missed
+          expected: 'expected [settings=json(null)] but settings is json({"theme":"dark","rows":25,"columns":["id","name","email"],"sort":"name"})'
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 72
+            column: 3
+            order: M~B+0000
+            selectors: ["parent[settings=json(null)]"]
+            reason: settings given are kept
+        - standing: true
+          action: edit
+          result: applied
+          value: 'json({"theme":"dark","rows":25,"columns":["id","name","email"],"sort":"name"})'
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 69
+            column: 3
+            order: M~B+0000
+            selectors: ["parent#customer"]
+            reason: a customer's settings run long
     hint: null

@@ -1,0 +1,53 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@layer {
+  level { theme { index: before(base); } }
+}
+
+@source schema {
+  method { dangerous: mark?; }
+}
+
+@source {
+  /* an order's cancel can't be undone */
+  type#order method#cancel { dangerous: auto; }
+}
+
+@target schema {
+  pages: page*;
+  page { title: page-title; }
+  page-title { actions: button*; }
+  button { label: string; variant: string?; }
+}
+
+@map {
+  :root { pages: select(type); }
+
+  /* updaters: methods taking parameters, on types with properties, by name */
+  page > page-title {
+    actions: to-sorted(select(:scope:has(> property) > method:has(> parameter)), attr(name of item()));
+  }
+
+  /* Cancel first; types without a Cancel have nothing to move */
+  page > page-title !allow-missing-item {
+    actions: move(select(:scope:has(> property) > method#cancel:has(> parameter)), first);
+  }
+}
+
+@target {
+  page-title::actions {
+    content: button { label: title(attr(name)); variant: "primary" !theme; };
+  }
+
+  /* dangerous wins over primary */
+  page-title::actions(:method.dangerous) {
+    content: button { label: title(attr(name)); variant: "danger"; };
+  }
+}
+
+@export target tree "pages.json";

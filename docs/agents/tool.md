@@ -49,3 +49,18 @@ an export writes the tree whole, an empty list as `[]`.
 | 0    | success, with or without warnings in dev                        |
 | 1    | a build error, a file cttt couldn't write, or a warning in prod |
 | 2    | a usage error: its message alone, as text on stderr             |
+
+## Workflow
+
+The loop that costs the fewest runs:
+
+1. Read `cttt help`, then only the sections the task needs. Don't print a
+   section you've read before.
+2. Write the sheet. Run `cttt check` after each edit: it's fast, and finds most
+   mistakes. `cttt run --dry` then finds the rest, such as `no-hit`.
+3. On an error, read its `message`, and run its `hint` when it has one, before
+   changing the sheet. Search the code, `cttt help --search type-mismatch`,
+   rather than guess another form.
+4. Once it runs clean, ask `cttt inspect` about each value that isn't what you
+   expected, with `--misses`. Each answer names the rule that set the value, or
+   why a rule missed.

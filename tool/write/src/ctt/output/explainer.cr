@@ -279,7 +279,9 @@ module Ctt::Output
       end
 
       values = !attribute.collection.single? && !attribute.attribute_type.node_type?
-      entries = [Transforming::History.init(name, node.attribute_value(name))].compact if entries.empty? && loaded?(node) && untouched?(node, name)
+      if entries.empty? && loaded?(node) && untouched?(node, name)
+        entries = [Transforming::History.init(node, name, node.attribute_value(name))].compact
+      end
       lines = attribute.collection.hash? ? hash_lines(entries) : history_lines(entries, !attribute.collection.single?, values)
       edited = attribute.attribute_type.data_type? || attribute.attribute_type.ref?
       unless misses

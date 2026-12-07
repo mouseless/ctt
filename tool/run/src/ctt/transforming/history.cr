@@ -21,7 +21,8 @@ module Ctt::Transforming
     attached : Trees::Attachment? = nil,
     built : Trees::Node? = nil,
     mapped : Bool = false,
-    kept : Bool = false do
+    kept : Bool = false,
+    json : Bool = false do
     REORDERING_CALLS = {Functions::Move::NAME, Functions::Sort::NAME}
 
     def reorders? : Bool
@@ -32,8 +33,33 @@ module Ctt::Transforming
   class History
     WRITTEN_CALLS = {Functions::Append::NAME, Functions::Move::NAME, Functions::Remove::NAME, Functions::Sort::NAME}
 
-    def self.init(name : String, value : Trees::Value?) : HistoryLine?
-      value.try { |held| HistoryLine.new(Action::Init, name, nil, nil, [] of Int32, held.to_json) }
+    def self.init(node : Trees::Node, name : String, value : Trees::Value?) : HistoryLine?
+      value.try do |held|
+        HistoryLine.new(Action::Init, name, nil, nil, [] of Int32, shown(node, name, held), json: json?(node, name))
+      end
+    end
+
+    def self.json?(node : Trees::Node, name : String) : Bool
+      node.node_type.attribute_named(name).try(&.json?) || false
+    end
+
+    def self.shown(node : Trees::Node, name : String, value : Trees::Value, items : Bool = false) : String
+      attribute = node.node_type.attribute_named(name) || return value.to_json
+      return value.to_json unless attribute.json?
+
+      if list = value.as_a?
+        return json_written(list.first).to_json if items && list.size == 1
+        return list.map { |item| json_written(item) }.to_json unless attribute.collection.single?
+      end
+      if hash = value.as_h?
+        return hash.transform_values { |item| json_written(item) }.to_json if attribute.collection.hash?
+      end
+
+      json_written(value).to_json
+    end
+
+    def self.json_written(value : Trees::Value) : String
+      "#{Syntax::Value::WORD_JSON}(#{value.to_json})"
     end
 
     getter rules : Array(HistoryRule)
@@ -66,7 +92,7 @@ module Ctt::Transforming
       return unless recording?
       return if entries(node).any?(&.subject.==(name))
 
-      History.init(name, node.attribute_value(name)).try { |entry| log(node, entry) }
+      History.init(node, name, node.attribute_value(name)).try { |entry| log(node, entry) }
     end
 
     def record(
@@ -80,10 +106,11 @@ module Ctt::Transforming
     ) : Nil
       return unless recording?
 
-      shown = value.is_a?(Trees::Value) ? value.to_json : value
+      items = action.add? || action.remove?
+      shown = value.is_a?(Trees::Value) ? History.shown(node, declaration.name, value, items) : value
       entry = HistoryLine.new(action, declaration.name, declaration.rule, declaration.order, declaration.paths(node), shown, unchanged: unchanged,
         written: (written(declaration.syntax.value) unless attached), attached: attached, built: built, mapped: mapped,
-        kept: kept)
+        kept: kept, json: value.is_a?(Trees::Value) && History.json?(node, declaration.name))
       log(node, entry)
     end
 

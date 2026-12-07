@@ -1,7 +1,5 @@
 module Ctt::Imports
   record JsonText, shown : String, text : String, origin : Position? = nil, captures : Array(String) = [] of String do
-    NUMBER_OUT_OF_RANGE = /\AInvalid (?:Int64|Float64): "([^"]+)"/
-
     def parse : JSON::Any
       JSON.parse(text)
     rescue error : JSON::ParseException
@@ -13,7 +11,9 @@ module Ctt::Imports
 
       at = Position.new(shown, line, column)
       message = error.message.to_s
-      NUMBER_OUT_OF_RANGE.match(message).try { |found| raise Parsing::NumberRangeError.new(at, found[1]) }
+      if found = Parsing::NumberRangeError::IN_JSON.match(message)
+        raise Parsing::NumberRangeError.new(at, found[1])
+      end
 
       raise Diagnostics::InvalidJsonError.new(at, message)
     end

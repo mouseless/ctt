@@ -83,7 +83,7 @@ module Ctt::Trees
     end
 
     private def item_taken?(types : Array(String), item : JSON::Any) : Bool
-      return types.includes?(Schemas::Schema::TYPE_NULL) if item.raw.nil?
+      return (types & [Schemas::Schema::TYPE_NULL, Schemas::Schema::TYPE_JSON]).any? if item.raw.nil?
 
       takes?(types, item)
     end

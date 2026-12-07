@@ -18,7 +18,7 @@ module Ctt::Schemas
     end
 
     private def declare(type : Syntax::NamedType) : Nil
-      node_type = node_type_or_primitive(type.name, type.position, type.exact)
+      node_type = node_type_or_value(type.name, type.position, type.exact)
       return declare_value(type.name, nil, type.position) unless node_type
 
       refuse_id(type.position)
@@ -176,14 +176,14 @@ module Ctt::Schemas
       raise Schemas::IdTypeError.new(at, @keyword || Schemas::Schema::ROOT_NAME, @attribute.name)
     end
 
-    private def node_type_or_primitive(
+    private def node_type_or_value(
       name : String, position : Position,
       exact : Bool = false,
     ) : Schemas::NodeType?
-      primitives = Schemas::Schema::TYPE_PRIMITIVES
-      return nil if !exact && primitives.includes?(name)
+      values = Schemas::Schema::TYPE_VALUES
+      return nil if !exact && values.includes?(name)
 
-      @schema.node_type(name) || raise UnknownTypeError.new(position, name, primitives + @schema.keywords)
+      @schema.node_type(name) || raise UnknownTypeError.new(position, name, values + @schema.keywords)
     end
 
     private def hash? : Bool

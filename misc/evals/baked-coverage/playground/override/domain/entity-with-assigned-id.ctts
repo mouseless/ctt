@@ -5,7 +5,7 @@
 @require "../../../layers";
 
 @source {
-  type#entity-with-assigned-id property > id-property !override {
+  type#entity-with-assigned-id property > id-info !override {
     user-type: "IdStringUserType";
     identifier-generator: "Assigned";
   }

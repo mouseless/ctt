@@ -4,6 +4,9 @@ parent Customer
     M~B+0000 ~~~ "Customer" - parent#customer -> main.ctts:39:3
                  i a customer's route is its ID
   X ··INIT·· ~~~ "customer" X
++ settings
+    M~B+0000 ~~~ json({"theme":"dark","rows":25,"columns":["id","name","email... - parent#customer -> main.ctts:69:3
+                 i a customer's settings run long
 parent Order
 + path
     M~B+0000 ~~~ "orders" - parent#order -> main.ctts:36:3
@@ -95,6 +98,15 @@ parent Order
 + data
     M~B+0000 ... parent[data=json(null)] -> main.ctts:66:3
                  i a held null is reset
-                 ! expected [data=json(null)] but it is json({"rows":10})
+                 ! expected [data=json(null)] but data is json({"rows":10})
     M~B+0000 ~~~ json({"rows":10}) - parent#order -> main.ctts:63:3
                  i an order pages by ten
+
+$ cttt inspect source 'parent#customer::settings' --misses
+parent Customer
++ settings
+    M~B+0000 ... parent[settings=json(null)] -> main.ctts:72:3
+                 i settings given are kept
+                 ! expected [settings=json(null)] but settings is json({"theme":"dark","rows":25,"columns":["id","name","email...
+    M~B+0000 ~~~ json({"theme":"dark","rows":25,"columns":["id","name","email... - parent#customer -> main.ctts:69:3
+                 i a customer's settings run long

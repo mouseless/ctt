@@ -38,7 +38,11 @@ module Ctt::Imports
 
     private def object(json : JSON::Any, node_type : Schemas::NodeType) : Hash(String, JSON::Any)
       object = json.as_h
-      object.reject! { |attribute_key, value| value.raw.nil? || !node_type.attributes.has_key?(attribute_key) }
+      object.reject! do |attribute_key, value|
+        attribute = node_type.attributes[attribute_key]? || next true
+
+        value.raw.nil? && !attribute.holds_json?
+      end
       Trees::Tree.defaults(node_type) { |attribute_key, value| object[attribute_key] ||= JSON.parse(value.to_json) }
 
       object
@@ -48,6 +52,8 @@ module Ctt::Imports
       object.each_with_object({} of String => Trees::NodeValue) do |(attribute_key, value), values|
         if node_type.attribute(attribute_key).try(&.attribute_type.node_type?)
           values[attribute_key] = Trees::Node::NO_NODES
+        elsif node_type.attribute(attribute_key).try(&.json?)
+          values[attribute_key] = value.to_value(Trees::NULL)
         else
           values[attribute_key] = value.to_value
         end

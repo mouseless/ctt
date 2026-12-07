@@ -15,7 +15,7 @@ module Ctt::Selectors
       single = @attribute.collection.single?
       return single ? "#{name.naming.article} mark" : "#{several} #{name} marks" if @attribute.attribute_type.mark?
 
-      single ? name.naming.article : "#{several} #{name.wording.plural}"
+      single ? @data_type.shown : "#{several} #{@data_type.shown_plural}"
     end
 
     def always? : Bool
@@ -34,6 +34,7 @@ module Ctt::Selectors
 
       @given.try { |given| return computed_mismatch(given) }
       return (literal unless @expected.kind.number?) if @matcher.on_numbers?
+      return literal if @data_type.json? != @expected.kind.json?
 
       operand = @expected.to_value
       return nil if @data_type.takes?(operand)
@@ -68,7 +69,7 @@ module Ctt::Selectors
     end
 
     private def literal : String?
-      Attributes::DataType.literal(@expected.kind).try(&.name.naming.article)
+      Attributes::DataType.literal(@expected.kind).try(&.shown)
     end
   end
 end

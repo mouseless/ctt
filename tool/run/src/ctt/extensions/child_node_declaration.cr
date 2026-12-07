@@ -147,7 +147,7 @@ module Ctt::Extensions
         end
 
         written = ChildNodeDeclaration.key_of(entry)
-        keys = written.try { |call| Functions.keys(call, state.context(node)) if call.kind.call? }
+        keys = written.try { |call| keys(call, node, node_type, state) if call.kind.call? }
         keys ||= [written.try(&.text)]
         next state.errors << keys if keys.is_a?(Error)
 
@@ -156,6 +156,17 @@ module Ctt::Extensions
 
           add_entry(node, attribute_key, node_type, entry, key, state)
         end
+      end
+    end
+
+    private def keys(
+      call : Declarations::Value,
+      node : Trees::Node,
+      node_type : Schemas::NodeType,
+      state : Transforming::RunState,
+    ) : Array(String) | Error
+      Functions.keys(call, state.context(node)) do
+        Attributes::TypeMismatchError.new(call.position, name, [node_type.keyword], Attributes::JsonType::SHOWN)
       end
     end
 

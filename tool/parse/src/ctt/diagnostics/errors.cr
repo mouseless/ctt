@@ -16,5 +16,18 @@ module Ctt::Diagnostics
     CODE = "unknown-name"
   end
 
+  sheet_error InvalidJsonError, problem : String, message: InvalidJsonError.worded(problem) do
+    WHERE = / at line \d+, column \d+\z/
+    CHAR  = /\AUnexpected char /
+    END   = "unexpected token '<EOF>'"
+
+    def self.worded(problem : String) : String
+      said = problem.sub(WHERE, "")
+      return "unexpected end of file" if said == END
+
+      said.sub(CHAR, "unexpected character ")
+    end
+  end
+
   sheet_error NotSupportedError, what : String, message: "'#{what}' is not supported yet"
 end

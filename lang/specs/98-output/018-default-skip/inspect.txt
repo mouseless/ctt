@@ -1,6 +1,9 @@
 $ cttt inspect source 'parent::title'
 parent Given
 + title
+  X M~B+0000 ~~~ upper(attr(id)) - parent -> main.ctts:29:3 X
+                 i else its ID
+                 ! nothing changed
   X M~B+0000 ~~~ "Untitled" - parent -> main.ctts:26:3 X
                  i a package's title
                  ! nothing changed
@@ -10,7 +13,7 @@ $ cttt inspect target 'outer::title'
 ::built > outer#given
  L.. parent Given
 + title
-  X M~B+0000 ~~~ "Untitled" - outer -> main.ctts:37:3 X
+  X M~B+0000 ~~~ "Untitled" - outer -> main.ctts:40:3 X
                  i a package's title
                  ! nothing changed
-    M~B+0000 ~~~ "Given" - outer -> main.ctts:34:3
+    M~B+0000 ~~~ "Given" - outer -> main.ctts:37:3

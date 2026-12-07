@@ -35,7 +35,7 @@
     unique: mark?;
     column: mark?;
     foreign-key: mark?;
-    id-property: id-property?;
+    id-info: id-info?;
     ui-data: ui-data?;
     ui-description: mark?;
     custom: mark(string)?;
@@ -89,7 +89,7 @@
     override: boolean?;
   }
 
-  id-property {
+  id-info {
     route-name: string;
     user-type: string?;
     identifier-generator: string?;
@@ -154,19 +154,19 @@
 
 /* The members playing a part, reached from their type as relations, each
    far end's role the attribute above: a property's label mark, its
-   id-property node, a method's initializer mark. A rule may still give a
+   id-info node, a method's initializer mark. A rule may still give a
    role with no relation. Locatable.QueryType and Query.LocatableType are
    one relation, its ends query and locatable; a query always has its
    locatable, while a locatable may stand alone. */
 @source schema {
   type {
     labels: rel(property, label)*;
-    id-property: rel(property, id-property)?;
+    id-property: rel(property, id-info)?;
     initializer: rel(method, initializer)?;
     query: mark?;
     query-type: rel(type, query) opposite(locatable-type, locatable)?;
     /* LocatableExtension.LocatableType, one way */
-    locatable-extension: rel(type)?;
+    extends: rel(type)?;
     /* ObjectWithList.ListPropertyName */
     list-property: rel(property, list-of)?;
   }

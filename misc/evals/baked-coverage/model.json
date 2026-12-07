@@ -1839,6 +1839,12 @@
                     }
                   ],
                   "properties": [
+                      {
+                        "name": "Id",
+                        "propertyType": "Baked/Business/Id",
+                        "isPublic": true,
+                        "isAutoProperty": true
+                      },
                     {
                       "name": "Unique",
                       "propertyType": "string",

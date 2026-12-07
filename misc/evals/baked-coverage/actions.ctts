@@ -3,7 +3,7 @@
 @require "./data";
 
 @target schema {
-  // waits for: families, unions, json
+  // waits for: families, unions
   // action family {
   //   request {
   //     path: string;

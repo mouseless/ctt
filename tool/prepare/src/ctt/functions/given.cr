@@ -72,7 +72,7 @@ module Ctt::Functions
     end
 
     def shown_item : String
-      values.try(&.first?).try { |type| type.name.naming.article } || VALUE
+      values.try(&.first?).try(&.shown) || VALUE
     end
 
     def shown_values : String
@@ -92,10 +92,10 @@ module Ctt::Functions
       in .list?  then return "a list" if collection.hash? || (several && collection.single?)
       in .entry? then nil
       in .value?
-        return values.try(&.first?).try { |type| type.name.naming.article } if collection.hash?
+        return values.try(&.first?).try(&.shown) if collection.hash?
       end
 
-      values.try(&.find { |type| !takes?(types, type) }).try { |type| type.name.naming.article }
+      values.try(&.find { |type| !takes?(types, type) }).try(&.shown)
     end
 
     private def takes?(types : Array(Attributes::DataType), type : Attributes::DataType) : Bool
@@ -129,7 +129,7 @@ module Ctt::Functions
     def shown_misfit_values(taken : Array(Attributes::DataType)) : String?
       node.try { |keyword| return keyword.naming.article }
 
-      values.try(&.find { |type| !takes?(taken, type) }).try { |type| type.name.naming.article }
+      values.try(&.find { |type| !takes?(taken, type) }).try(&.shown)
     end
   end
 end

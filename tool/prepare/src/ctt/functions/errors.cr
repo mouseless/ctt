@@ -30,6 +30,9 @@ module Ctt::Functions
   sheet_error ItemOutsideError < CallFailedError,
     message: "'item()' reads the item of a sort() or to-sorted() key, :some() or :every(), and there's none here"
 
+  sheet_error JsonSortKeysError < CallFailedError, call : String,
+    message: "'#{call}' sorts by JSON keys, which have no order"
+
   sheet_error KeyOfError < CallFailedError, given : String,
     message: "'key()' takes a hash entry or a node, not #{given}"
 

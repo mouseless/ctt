@@ -1,11 +1,12 @@
 module Ctt::Transforming
   struct HistoryLine
-    def self.items_of(json : String) : Array(String)
+    def self.items_of(json : String, bare : Bool = false) : Array(String)
       parsed = JSON.parse(json)
-      list = parsed.as_a?.try(&.map(&.to_json))
-      hash = parsed.as_h?.try(&.map { |key, item| "#{key.to_json} #{item.to_json}" })
+      shown = ->(item : JSON::Any) { bare ? item.as_s? || item.to_json : item.to_json }
+      list = parsed.as_a?.try(&.map { |item| shown.call(item) })
+      hash = parsed.as_h?.try(&.map { |key, item| "#{key.to_json} #{shown.call(item)}" })
       found = list || hash
-      return [json] if found.nil? || found.empty?
+      return [shown.call(parsed)] if found.nil? || found.empty?
 
       found
     rescue JSON::ParseException
@@ -36,7 +37,7 @@ module Ctt::Transforming
 
       held = value || return [] of String
 
-      HistoryLine.items_of(held)
+      HistoryLine.items_of(held, json)
     end
   end
 

@@ -1,0 +1,106 @@
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  locales: locale#;
+  verbs: string*;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+    data: json?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+    api-path: string?;
+    second-property: ref(property)?;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    named: mark?;
+    settings: json?;
+    paged: mark?;
+  }
+}
+
+@source {
+  /* the Turkish file lacks Order */
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  /* a locale is titled after the app and its language */
+  locale { title: concat(var(--app-title), " (", attr(name), ")"); }
+
+  /* two words read better apart */
+  type#order-line { display-name: "Order Line"; }
+
+  /* sort by the name, else the first property */
+  type {
+    default-sort: first(select(> property#name), first(select(> property)));
+  }
+
+  /* every type is the domain's */
+  type { tags: "domain"; }
+
+  /* orders are sales too */
+  type#order { tags: append("sales"); }
+
+  /* reports aren't the domain's */
+  type#reports { tags: remove("domain"); }
+
+  /* the api serves a type by its name's words */
+  type { api-path: join(insert(lower(words(attr(name))), first, "api"), "/"); }
+
+  type { second-property: first(select(> property:nth-child(2))); }
+
+  /* verbs are the words of method names, nouns left out */
+  :root {
+    verbs: without(distinct(words(select(type > method::name))), "Quantity", "Monthly", "Sales");
+  }
+
+  /* a type shows as its name, else its first property */
+  type { display: first(select(> property#name), first(select(> property))); }
+
+  /* a method taking parameters edits its type */
+  type { editors: select(> method:has(> parameter)); }
+
+  /* a type displayed by its Name is named */
+  type:has(::display -> property#name) { named: auto; }
+
+  type { settings: json({ "pageSize": 20 }); }
+  type#order { settings: json({ "pageSize": 50, "sort": "Number" }); }
+
+  /* reports have no settings, held as null */
+  type#reports { settings: json(null); }
+}
+
+@source !derived {
+  locale { codes: to-sorted(keys(attr(texts)), item()); }
+
+  /* a type is labelled by its display name, else its name */
+  type { label: attr(display-name, attr(name)); }
+
+  /* settings holding something page */
+  type[settings] { paged: auto; }
+
+  locale { data: json(attr(texts)); }
+}
+
+@export source tree "model.baked.json";

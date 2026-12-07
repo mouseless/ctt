@@ -19,6 +19,7 @@ module Ctt::Parsing
       @own_calls = {
         Functions::Select::NAME    => ->(name : Token) { @parsers.select.parse(name) },
         Functions::Attr::NAME      => ->(name : Token) { parse_attr(name) },
+        Syntax::Value::WORD_JSON   => ->(name : Token) { parse_json(name) },
         Functions::Move::NAME      => ->(name : Token) { parse_move(name) },
         Functions::Var::NAME       => ->(name : Token) { parse_var(name) },
         Functions::SourceVar::NAME => ->(name : Token) { parse_var(name) },
@@ -39,11 +40,9 @@ module Ctt::Parsing
     private def unbuilt(token : Token) : Nil
       raise BracketListError.new(token.position) if token.kind.left_bracket?
 
-      if token.kind.json? && token.text.starts_with?('{')
-        raise Diagnostics::NotSupportedError.new(token.position, "{…}")
-      end
+      raise BareJsonError.new(token.position) if token.kind.json?
       return unless token.kind.name?
-      return unless call_ahead? && !Functions.built?(token.text)
+      return unless call_ahead? && !Functions.built?(token.text) && !@own_calls.has_key?(token.text)
 
       unless Functions::DESIGNED.includes?(token.text)
         raise UnknownFunctionError.new(token.position, token.text, Functions::DESIGNED)
@@ -96,6 +95,30 @@ module Ctt::Parsing
       end
 
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments, from: from)
+    end
+
+    private def parse_json(name : Token) : Syntax::Value
+      cursor.parenthesized(name.text) do
+        if cursor.current.kind.json?
+          Syntax::Value.new(Syntax::ValueKind::Json, json_text(name, cursor.advance), name.position)
+        else
+          Syntax::Value.new(Syntax::ValueKind::Json, name.text, name.position, [parse])
+        end
+      end
+    end
+
+    private def json_text(name : Token, text : Token) : String
+      return JSON.parse(text.text).to_json unless text.text.blank?
+
+      raise Diagnostics::InvalidJsonError.new(name.position, "unexpected token ')'")
+    rescue error : JSON::ParseException
+      message = error.message.to_s
+      if found = NumberRangeError::IN_JSON.match(message)
+        column = text.position.column + error.column_number - 1
+        raise NumberRangeError.new(text.position.copy_with(column: column), found[1])
+      end
+
+      raise Diagnostics::InvalidJsonError.new(name.position, message)
     end
 
     private def parse_var(name : Token) : Syntax::Value

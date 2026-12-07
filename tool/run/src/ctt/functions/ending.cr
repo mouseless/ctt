@@ -29,7 +29,9 @@ module Ctt::Functions
         next related(owner, name).each { |node| yield Trees::Attachment.new(node) } unless held && held.holds_values?
 
         given = owner.attribute_value(name) || next
-        if hash = given.as_h?
+        if held.holds_json?
+          yield Trees::Attachment.new(owner, held.key, given) if kept(1).any?
+        elsif hash = given.as_h?
           pairs = hash.to_a
           kept(pairs.size).each { |at| yield Trees::Attachment.new(owner, held.key, pairs[at][1], key: pairs[at][0]) }
         elsif list = given.as_a?
@@ -72,7 +74,7 @@ module Ctt::Functions
       return nodes.concat(related(owner, name)) unless attribute && attribute.holds_values?
 
       given = owner.attribute_value(name) || return
-      held = given.items || [given]
+      held = (given.items unless attribute.holds_json?) || [given]
 
       values.concat(kept(held.size).map { |at| held[at] })
     end

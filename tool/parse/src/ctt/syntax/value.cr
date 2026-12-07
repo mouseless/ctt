@@ -9,6 +9,7 @@ module Ctt::Syntax
     Call
     Block
     Entry
+    Json
   end
 
   record Value,
@@ -22,8 +23,10 @@ module Ctt::Syntax
     default : Position? = nil do
     OF = "of"
 
-    WORD_AUTO = "auto"
-    WORD_NONE = "none"
+    WORD_AUTO  = "auto"
+    WORD_JSON  = "json"
+    JSON_SHOWN = "JSON"
+    WORD_NONE  = "none"
 
     BOOLEANS = {"true" => true, "false" => false}
 
@@ -40,6 +43,7 @@ module Ctt::Syntax
       in .text?, .name?                            then Trees::Value.new(text)
       in .number?                                  then Value.number(text)
       in .boolean?                                 then Trees::Value.new(BOOLEANS[text])
+      in .json?                                    then json_value
       in .none?, .block?, .empty?, .call?, .entry? then Trees::NONE
       end
     end
@@ -53,9 +57,16 @@ module Ctt::Syntax
         return io << ')'
       end
       return io << text << '(' << args.join(", ") << ')' if kind.call?
+      return io << WORD_JSON << '(' << (args.first? || text) << ')' if kind.json?
       return io << args.join(' ') if kind.entry?
 
       kind.text? ? text.inspect(io) : io << text
+    end
+
+    private def json_value : Trees::Value
+      return Trees::NONE unless args.empty?
+
+      JSON.parse(text).to_value(Trees::NULL)
     end
   end
 end

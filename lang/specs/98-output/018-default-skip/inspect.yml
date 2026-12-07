@@ -8,6 +8,13 @@
         - standing: false
           action: edit
           result: unchanged
+          value: upper(attr(id))
+          rule:
+            line: 29
+            reason: else its ID
+        - standing: false
+          action: edit
+          result: unchanged
           value: Untitled
           rule:
             line: 26
@@ -28,11 +35,11 @@
           result: unchanged
           value: Untitled
           rule:
-            line: 37
+            line: 40
             reason: "a package's title"
         - standing: true
           action: edit
           result: applied
           value: Given
           rule:
-            line: 34
+            line: 37

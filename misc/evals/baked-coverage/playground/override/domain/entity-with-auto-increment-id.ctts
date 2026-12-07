@@ -5,7 +5,7 @@
 @require "../../../layers";
 
 @source {
-  type#entity-with-auto-increment-id property > id-property !override {
+  type#entity-with-auto-increment-id property > id-info !override {
     user-type: "IdIntUserType";
     identifier-generator: "IdentityGenerator";
   }

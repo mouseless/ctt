@@ -26,4 +26,4 @@ expected:
 - code: call-failed
   file: main.ctts
   line: 41
-  message: "'to-sorted(attr(plugins))' sorts by JSON keys, which have no order"
+  message: "'to-sorted(attr(plugins), item())' sorts by JSON keys, which have no order"

@@ -102,6 +102,9 @@ module Ctt::Extensions
       if given.nil? || given.reaches_nodes?
         raise FillOutsideMapError.new(call.position, syntax.property, call.text)
       end
+      json = given.values.try(&.find(&.json?)) || return
+
+      raise Attributes::TypeMismatchError.new(call.position, syntax.property, [child.keyword], json.shown)
     end
   end
 end

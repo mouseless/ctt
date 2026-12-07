@@ -5,7 +5,9 @@ module Ctt::Functions
       Functions.check(list, checking)
       item = list.given(checking).try(&.item) || Given.either
 
-      Functions.check(key, checking.copy_with(item: item))
+      keyed = checking.copy_with(item: item)
+      Functions.check(key, keyed)
+      Functions.check_sort_key(call, key, keyed)
     end
 
     def given(call : Declarations::Value, checking : Checking) : Given?

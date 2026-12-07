@@ -25,7 +25,7 @@ expected:
   message: "'sealed' takes a boolean, not JSON"
 - code: type-mismatch
   line: 57
-  message: "'json()' takes a value, not a child"
+  message: "'json()' takes values, not a child"
 - code: type-mismatch
   line: 58
   message: "'json-mark' takes JSON, not a string; write json(\"x\")"

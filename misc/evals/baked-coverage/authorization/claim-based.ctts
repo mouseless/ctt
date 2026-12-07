@@ -11,9 +11,12 @@
     allow-anonymous: auto;
   }
 
-  // waits for: JSON values
-  // /* a node reads as its JSON, so the method gets a copy of its type's */
+  // waits for: RequireUser in model.json, read into a require-user with its claims
+  // /* the method gets a copy of its type's */
   // type.require-user method:not(.require-user) !infra {
-  //   require-user: attr(require-user of attr(type));
+  //   require-user: auto {
+  //     claims: attr(claims of attr(require-user of attr(type of attr(method))));
+  //     override: attr(override of attr(require-user of attr(type of attr(method))));
+  //   }
   // }
 }

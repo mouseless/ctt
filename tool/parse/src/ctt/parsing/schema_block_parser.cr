@@ -4,7 +4,7 @@ module Ctt::Parsing
   class SchemaBlockParser
     include RegisteredParser
 
-    UNBUILT_TYPES = ["json", "node", "any"]
+    UNBUILT_TYPES = ["node", "any"]
 
     WORD_MARK     = "mark"
     WORD_REF      = "ref"
@@ -133,7 +133,7 @@ module Ctt::Parsing
         return Syntax::MarkType.new(Schemas::Schema::MARK_TYPE, MARK_DEFAULT, mark.position, mark.position)
       end
 
-      type = cursor.parenthesized(mark.text) { literal?(cursor.current) ? parse_defaults : parse_primitive }
+      type = cursor.parenthesized(mark.text) { literal?(cursor.current) ? parse_defaults : parse_held }
       if type.is_a?(Syntax::LiteralType)
         return Syntax::MarkType.new(type.primitive, type.default, mark.position, type.position)
       end
@@ -202,11 +202,11 @@ module Ctt::Parsing
       token.kind.text? || token.kind.number? || Syntax::Value::BOOLEANS.has_key?(token.keyword)
     end
 
-    private def parse_primitive : Token
+    private def parse_held : Token
       type = cursor.current
-      return cursor.advance if type.kind.name? && Schemas::Schema::TYPE_PRIMITIVES.includes?(type.keyword)
+      return cursor.advance if type.kind.name? && Schemas::Schema::TYPE_VALUES.includes?(type.keyword)
 
-      raise ExpectedError.new(type.position, "a primitive or a literal", cursor.describe(type))
+      raise ExpectedError.new(type.position, "a primitive, json or a literal", cursor.describe(type))
     end
 
     private def parse_type : Token

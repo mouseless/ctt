@@ -56,6 +56,14 @@ module Ctt::Attributes
       "a #{collection.hash? ? "hash" : "list"} of #{word.wording.plural}"
     end
 
+    def json? : Bool
+      data_type.is_a?(JsonType)
+    end
+
+    def holds_json? : Bool
+      json? && collection.single?
+    end
+
     def holds_values? : Bool
       attribute_type.data_type? || attribute_type.mark?
     end
@@ -75,9 +83,9 @@ module Ctt::Attributes
       several = "a #{collection.hash? ? "hash" : "list"} of"
       return {list ? "#{several} marks" : "a mark", list} if attribute_type.mark?
 
-      primitive = data_type.try(&.name) || return nil
+      type = data_type || return nil
 
-      {list ? "#{several} #{primitive.wording.plural}" : primitive.naming.article, list}
+      {list ? "#{several} #{type.shown_plural}" : type.shown, list}
     end
 
     def values_in(value : JSON::Any) : Array(JSON::Any)?

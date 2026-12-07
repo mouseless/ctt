@@ -16,4 +16,8 @@
   parent {
     route: 1;
   }
+
+  parent {
+    route: json("/");   /* JSON, never a mark's text */
+  }
 }

@@ -1,8 +1,9 @@
 module Ctt::Trees
   record None
+  record Null
 
   struct Value
-    alias Type = None | Bool | Int64 | Float64 | String | Array(Value) | Hash(String, Value)
+    alias Type = None | Null | Bool | Int64 | Float64 | String | Array(Value) | Hash(String, Value)
 
     getter raw : Type
 
@@ -11,6 +12,10 @@ module Ctt::Trees
 
     def none? : Bool
       raw.is_a?(None)
+    end
+
+    def null? : Bool
+      raw.is_a?(Null)
     end
 
     def as_s? : String?
@@ -69,19 +74,24 @@ module Ctt::Trees
 
     def to_json(json : JSON::Builder) : Nil
       held = raw
-      held.is_a?(None) ? json.null : held.to_json(json)
+      held.is_a?(None) || held.is_a?(Null) ? json.null : held.to_json(json)
     end
 
     def to_s(io : IO) : Nil
       held = raw
-      held.to_s(io) unless held.is_a?(None)
+      return if held.is_a?(None)
+
+      held.is_a?(Null) ? io << "null" : held.to_s(io)
     end
 
     def inspect(io : IO) : Nil
       held = raw
-      held.is_a?(None) ? io << "none" : held.inspect(io)
+      return io << "none" if held.is_a?(None)
+
+      held.is_a?(Null) ? io << "null" : held.inspect(io)
     end
   end
 
   NONE = Value.new(None.new)
+  NULL = Value.new(Null.new)
 end

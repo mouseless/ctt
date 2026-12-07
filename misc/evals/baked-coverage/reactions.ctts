@@ -3,7 +3,7 @@
    reaction handler (useReactionHandler.js). */
 
 @target schema {
-  // waits for: families, unions, json
+  // waits for: families, unions
   // reactions {
   //   reload: trigger*;
   //   show: trigger*;

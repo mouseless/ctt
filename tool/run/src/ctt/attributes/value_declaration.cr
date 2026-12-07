@@ -90,12 +90,14 @@ module Ctt::Attributes
       first = compiled
       return entries(attribute, errors, context) if first.kind.entry?
 
-      result = listed? ? Functions.listed(values, context) : first.evaluate(context)
+      result = listed? ? listed(attribute, context) : first.evaluate(context)
       (result.error || data(result, attribute)).try { |failure| return failed(errors, failure) }
 
       given = result.value || return Trees::NONE
+      return Trees::Value.new([given]) if first.kind.json? && !listed? && !given.none?
+
       hash = given.as_h?
-      return given if hash.nil? || attribute.collection.hash?
+      return given if hash.nil? || attribute.collection.hash? || attribute.holds_json?
       return Trees::NONE if hash.empty? && attribute.collection.single?
 
       if attribute.collection.single? && result.entry.nil?
@@ -202,13 +204,19 @@ module Ctt::Attributes
 
         return TypeMismatchError.new(syntax.value.position, syntax.property, attribute.data_type_names, shown)
       end
-      return nil unless syntax.value.kind.call? || listed?
+      if result.json && !attribute.json?
+        return TypeMismatchError.new(syntax.value.position, syntax.property, attribute.data_type_names, JsonType::SHOWN)
+      end
+      return nil if listed? || !syntax.value.kind.call?
 
-      result.value.try { |value| data_value(value, attribute) }
+      result.value.try { |value| data_value(value, attribute, syntax.value.position) }
     end
 
-    private def data_value(value : Trees::Value, attribute : Attribute) : Error?
-      position = syntax.value.position
+    private def listed(attribute : Attribute, context : Functions::Context) : Functions::Result
+      Functions.listed(values, context) { |argument, given| data_value(given, attribute, argument.position) }
+    end
+
+    private def data_value(value : Trees::Value, attribute : Attribute, position : Position) : Error?
       return nil if value.none?
       if attribute.collection.hash?
         pairs = value.as_h? || return Collections::EntriesExpectedError.new(position, syntax.property, DataType.shown(value))

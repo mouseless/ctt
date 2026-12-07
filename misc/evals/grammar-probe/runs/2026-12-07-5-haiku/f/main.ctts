@@ -1,0 +1,86 @@
+@config { source-id: "name"; --title: "Baked"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  verbs: string*;
+  locales: locale#;
+
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+    data: json?;
+  }
+
+  type {
+    display-name: string?;
+    label: string?;
+    api-path: string?;
+    default-sort: ref(property)?;
+    second-property: ref(property)?;
+    tags: string*;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    named: mark?;
+    settings: json?;
+    paged: mark?;
+  }
+
+}
+
+@source {
+  /* the Turkish file has no Order text */
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  locale {
+    codes: to-sorted(keys(attr(texts)), item());
+    data: json(attr(texts));
+    title: concat(var(--title), " (", attr(name), ")");
+  }
+
+  :root {
+    verbs: without(distinct(words(select(method::name))), "Quantity", "Monthly", "Sales");
+  }
+
+  type#order-line { display-name: "Order Line"; }
+
+  type {
+    label: attr(display-name, attr(name));
+    api-path: concat("api/", join(lower(words(attr(name))), "/"));
+    default-sort: first(select(> property[name="Name"]), first(select(> property), none));
+    second-property: first(select(> property:nth-child(2)), none);
+    display: first(select(> property[name="Name"]), first(select(> property), none));
+    editors: select(> method:has(> parameter));
+    tags: "domain";
+    settings: json({ "pageSize": 20 }) !default;
+  }
+
+  type:has(::display -> [name="Name"]) { named: auto; }
+
+  type#order {
+    tags: append("sales");
+    settings: json({ "pageSize": 50, "sort": "Number" });
+  }
+
+  type#reports {
+    tags: remove("domain");
+    settings: json(null);
+  }
+
+  type[settings] !derived { paged: auto; }
+}
+
+@export source tree "model.baked.json";

@@ -19,8 +19,10 @@ expected:
       secondPlugin:
         name: auth
   target:
+    outers: []
     built:
-    - plugins:
+    - inners: []
+      plugins:
       - first
       - name: auth
       - name: cache

@@ -493,12 +493,57 @@ comment) in every message about it. `cttt format` to format the `.ctts` files
 like a css file (will reuse whatever already exists), `--format` being the
 output's ([tool.md](docs/tool.md#options))
 
+## ctt: Skills
+
+Two agent skills, each thin over `cttt help` so no rule has a second owner:
+- **Writing sheets.** When it applies: a `.ctts` file, or rules asked for a
+  tree. It reads `cttt help` first, then only the topics the task needs. It
+  loops write, `cttt check`, `cttt run`, then `inspect --misses` when a value
+  is wrong, never guessing. It names the traps the grammar probe keeps finding,
+  each pointing at its topic, and comments out the unbuilt under
+  `// waits for:`.
+- **Metaprogramming with `cttt`.** When it applies: the same shape three times
+  or more, driven by a model. It dumps the model to JSON, writes the
+  convention as sheets through the skill above, renders the target tree to
+  files outside ctt, and diffs the output against the hand-written copies
+  before deleting them. It says when not to: two copies, or no stable model.
+
+`cttt` ships the first, `cttt help skill` or `cttt skill install`, so its
+version follows the binary's. The grammar probe gains an arm with it loaded;
+the second is the heavy probe's "with cttt" arm
+([Heavy Probe](#ctt-heavy-probe)).
+
 ## ctt: External Refs
 
 A `$ref` into another file, `common.json#/$defs/Base`, is valid JSON Schema,
 but ctt fails it as [not-supported](lang/errors.md#not-supported). The import
 loads that file, resolved against the schema's own place, and takes the
 definition the pointer names.
+
+## ctt: Local Schema
+
+A helper attribute or node type a sheet declares for its own rules shows to
+every sheet and in the output tree. One case:
+- `extension-via-locatable-initializer.ctts` in the coverage sheets declares
+  `id-info { original: rel(id-info)?; }`, a relation to the locatable's.
+- It copies the node's attributes through that relation, as baked copies the
+  `IdProperty` attribute whole.
+
+A `local` attribute or node type is seen only by its own file, which alone
+reads, writes or builds it. It's never exported. The word goes before its name:
+- `id-info { local original: rel(id-info)?; }`
+- `local helper { ... }`, and so its nodes too
+
+`local`, after CSS Modules' `:local`:
+- `private` reads as C# or Java.
+- A leading `-` means vendor-specific in CSS, and sits next to `--x` and an
+  order's `-10`.
+- Vue's `scoped` sits next to `:scope` and `scope()`, which mean a node.
+
+An attribute alone has a second way, to choose against it: a custom attribute
+holding a node or a relation. Today `--x` never holds one
+([declaration.md](lang/declaration.md)). It's never exported, but it's scoped to
+a node and its children, not a file.
 
 ---
 

@@ -73,7 +73,8 @@ module Ctt::Functions
     value : Trees::Value? = nil,
     nodes : Array(Trees::Node) = [] of Trees::Node,
     error : Error? = nil,
-    entry : Entry? = nil do
+    entry : Entry? = nil,
+    json : Bool = false do
     def self.new(raw : Trees::Value::Type, nodes : Array(Trees::Node) = [] of Trees::Node, entry : Entry? = nil)
       new(Trees::Value.new(raw), nodes, entry: entry)
     end
@@ -84,6 +85,14 @@ module Ctt::Functions
   end
 
   def self.listed(arguments : Array(Declarations::Value), context : Context) : Result
+    listed(arguments, context) { nil }
+  end
+
+  def self.listed(
+    arguments : Array(Declarations::Value),
+    context : Context,
+    & : Declarations::Value, Trees::Value -> Error?
+  ) : Result
     values = [] of Trees::Value
     nodes = [] of Trees::Node
     arguments.each do |argument|
@@ -92,6 +101,7 @@ module Ctt::Functions
 
       nodes.concat(result.nodes)
       given = result.value || next
+      yield(argument, given).try { |error| return Result.new(error: error) }
       spread = given.items if argument.kind.call?
       spread ? values.concat(spread) : values << given
     end
@@ -137,8 +147,13 @@ module Ctt::Functions
   end
 
   def self.keys(written : Declarations::Value, context : Context) : Array(String) | Error
+    keys(written, context) { nil }
+  end
+
+  def self.keys(written : Declarations::Value, context : Context, & : -> Error?) : Array(String) | Error
     result = written.evaluate(context)
     result.error.try { |error| return error }
+    yield.try { |error| return error } if result.json
 
     given = result.value
     if blank?(given) && (found = result.nodes.first?)

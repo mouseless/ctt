@@ -55,7 +55,7 @@
 }
 
 @source schema {
-  parent { data: json?; }
+  parent { data: json?; settings: json?; }
 }
 
 @source {
@@ -64,4 +64,10 @@
 
   /* a held null is reset */
   parent[data=json(null)] !optional { data: json({}); }
+
+  /* a customer's settings run long */
+  parent#customer { settings: json({ "theme": "dark", "rows": 25, "columns": ["id", "name", "email"], "sort": "name" }); }
+
+  /* settings given are kept */
+  parent[settings=json(null)] !optional { settings: json({}); }
 }

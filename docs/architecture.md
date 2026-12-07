@@ -142,6 +142,12 @@ Where a parser picks what to read by a word, a table maps the word to its
 reader. So a new type word or at-rule adds an entry, not a branch. Parsing
 recovers from a syntax error and goes on, so one run reports every mistake.
 
+`json(` starts a token of its own, unless a call follows it. The tokenizer takes
+everything up to its own `)` as one `Json` token, past any `)` in a string. The
+value parser hands that text to Crystal's JSON parser. It checks the text and
+writes it compact. A call inside, as in `json(attr(data))`, is tokens as any
+call's.
+
 The diagnostics start here, as every stage reports through them. They're a
 position, an error that holds its diagnostic, and the error macros. Each later
 stage adds the errors it alone raises.
@@ -195,6 +201,14 @@ node holds each attribute once: a `Value`, its child nodes, or a ref's target
 nodes. So a rule's edit is the edit, and the export writes JSON from the nodes.
 A ref's IDs are worked out from its targets when read. The root is a node of its
 own, outside the node list.
+
+A `Value` holds JSON's null apart from none:
+
+- On a `json` attribute, a tree's `null` reads as JSON's null, in its items too.
+  The node holds it, and the export writes it back.
+- On any other attribute, a `null` reads as none, as if it were left out.
+
+A rule gives JSON's null with `json(null)`, and none with `none`.
 
 A hash of child nodes is the one exception to "as read". Inside a run it's a
 list, with each key as the node's ID. Only the export turns it back.
@@ -269,8 +283,9 @@ simple selectors match the anchor, except type, root and item. A call reads from
 the anchor too.
 
 Prepare compiles each declaration's values once, a form each: a literal, a call
-bound to its function, an entry, a block, `auto`, `empty` or `none`. A call
-evaluates to nodes, a value, or the error that stopped it.
+bound to its function, a `json()` around a call, an entry, a block, `auto`,
+`empty` or `none`. A call evaluates to nodes, a value, or the error that stopped
+it.
 
 A call is read on each node as earlier declarations left it. Each form gives a
 value declaration its value its own way.

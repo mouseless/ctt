@@ -70,6 +70,7 @@ module Ctt::Attributes
       end
 
       checking = calls(named, syntax.place)
+      values.each { |each| each.as?(Declarations::Values::Json).try(&.check_call(checking)) }
       values.skip(1).select(&.kind.call?).each do |listed|
         Functions.check(listed, checking)
         check_call(listed, node_type, attribute) if listed.reading
@@ -117,7 +118,7 @@ module Ctt::Attributes
         end
         next if value.kind.none? || value.kind.empty? || value.reading
 
-        given = value.literal_type.try { |type| type.name.naming.article } || value.to_s
+        given = value.literal_type.try(&.shown) || value.to_s
 
         raise Collections::EntriesExpectedError.new(value.position, syntax.property, given)
       end
@@ -147,7 +148,7 @@ module Ctt::Attributes
     private def key_misfit(given : Functions::Given) : String?
       return "a list" if given.shape.list? || given.shape.hash?
 
-      given.values.try(&.find { |type| type.name != Schemas::Schema::TYPE_STRING }).try(&.name.naming.article)
+      given.values.try(&.find { |type| type.name != Schemas::Schema::TYPE_STRING }).try(&.shown)
     end
 
     private def check_call(
@@ -174,9 +175,12 @@ module Ctt::Attributes
     ) : Nil
       types = attribute.data_types
       collection = attribute.collection
-      shown = given.node.try { |keyword| keyword.naming.article }
-      shown ||= given.shown_misfit(collection, types)
+      node = given.node.try { |keyword| keyword.naming.article }
+      shown = node || given.shown_misfit(collection, types)
       return unless shown
+      if !node && attribute.json? && collection.single?
+        raise JsonExpectedError.new(call.position, syntax.property, shown, call.to_s)
+      end
 
       entries = given.shape.hash? || given.shape.entry?
       raise Collections::EntriesExpectedError.new(call.position, syntax.property, shown) if collection.hash? && !entries

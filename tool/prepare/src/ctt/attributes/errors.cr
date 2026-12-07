@@ -20,9 +20,15 @@ module Ctt::Attributes
     end
 
     def self.named(type : String) : String
-      type == Schemas::Schema::TYPE_HASH ? HASH_ENTRIES : type.naming.article
+      type == Schemas::Schema::TYPE_HASH ? HASH_ENTRIES : DataType.shown(type)
     end
   end
+
+  located_error JsonExpectedError < TypeMismatchError, attribute : String, given : String, written : String,
+    message: "'#{attribute}' takes #{JsonType::SHOWN}, not #{given}; write #{Syntax::Value::WORD_JSON}(#{written})"
+
+  located_error JsonNodeError < TypeMismatchError, given : String,
+    message: "'#{Syntax::Value::WORD_JSON}()' takes values, not #{given}"
 
   located_error KeyMismatchError < TypeMismatchError, attribute : String, given : String,
     message: "a key of '#{attribute}' takes a string, not #{given}"

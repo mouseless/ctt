@@ -87,8 +87,14 @@ Map and target rules, built from the source; `cttt help language` has the rest,
   value, never the entry as an earlier target rule left it.
 - A block or a type name builds a node on each:
   `page::actions(:method.dangerous) { content: button { ... }; }`.
+- The node built stands on the attachment, so `attr()` inside its block reads
+  that source: `content: button { label: attr(name); }` gives each button its
+  method's name.
 - Several values, found nodes, a `remove()`, `sort()` or `move()` given to what
   map rules attached are `fill-outside-map`.
+- A `json` list attaches an item per value, a hash an entry per key; a target
+  rule replaces one with `json()`:
+  `outer::plugins(:first-child) { content: json("first"); }`.
 - A node type given to a `node` or a family doesn't run yet.
 
 ## `order`

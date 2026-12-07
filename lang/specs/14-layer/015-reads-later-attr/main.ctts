@@ -6,6 +6,7 @@
   parent {
     name: string?;
     copy: string?;
+    data: json?;
   }
 
   child { copy: string?; }
@@ -30,6 +31,7 @@
   parent { --copy: var(--name); }               /* runs first, so it reads no --name */
   child { copy: attr(name of attr(parent)); }   /* through its parent too */
   child { --copy: var(--name); }                /* and inherited from it */
+  parent { data: json(attr(name)); }            /* inside json() too */
 
   parent { name: "given"; }
   parent { --name: "given"; }

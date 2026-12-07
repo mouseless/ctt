@@ -1,0 +1,13 @@
+$ cttt inspect source 'parent::plugins'
+parent Given
++ plugins
+    M~B+0000 ~~~ json(null) - parent -> main.ctts:41:3
+             ~~~ json({"name":"auth"})
+             ~~~ json({"name":"cache","ttl":60})
+             ~~~ json("log")
+  X M~B+0000 --- remove(json([1,2])) - parent -> main.ctts:40:3 X
+  X M~B+0000 +++ append(json("log")) - parent -> main.ctts:39:3 X
+  X M~B+0000 ~~~ json({"name":"auth"}) - parent -> main.ctts:35:3 X
+  X          ~~~ json({"name":"cache","ttl":60}) X
+  X          ~~~ json([1,2]) X
+  X ··INIT·· ~~~ json({"name":"tree"}) X

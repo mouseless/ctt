@@ -1,0 +1,76 @@
+@config { source-id: "name"; --app-title: "Baked"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@source schema {
+  locales: locale#;
+  verbs: string*;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+    data: json?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+    api-path: string?;
+    second-property: ref(property)?;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    editable: mark?;
+    named: mark?;
+    settings: json?;
+    paged: boolean?;
+  }
+  property { displayed: mark?; }
+  method {
+    editor: mark?;
+  }
+}
+
+@source {
+  /* the Turkish file has no Order */
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  locale {
+    codes: to-sorted(keys(attr(texts)), item());
+    title: concat(var(--app-title), " (", attr(name), ")");
+    data: json(attr(texts));
+  }
+
+  type#order-line { display-name: "Order Line"; }
+
+  type {
+    label: attr(display-name, attr(name));
+    api-path: join(concat("api", lower(words(attr(name)))), "/");
+    second-property: first(select(> property:nth-child(2)), none);
+    default-sort: first(select(> property[name="Name"]), none);
+    default-sort: first(select(> property), none) !default;
+    display: first(select(> property[name="Name"]), none);
+    display: first(select(> property), none) !default;
+    editors: select(> method:has(> parameter));
+    settings: json({ "pageSize": 20 });
+    tags: "domain";
+  }
+
+  type#order { tags: append("sales"); settings: json({ "pageSize": 50, "sort": "Number" }); }
+  type#reports { tags: remove("domain"); settings: json(null); }
+
+  type:has(property.displayed[name="Name"]) { named: auto; }
+  type[settings] { paged: true; }
+
+  :root { verbs: distinct(without(words(select(type > method::name)), "Quantity", "Monthly", "Sales")); }
+}
+
+@export source tree "model.baked.json";

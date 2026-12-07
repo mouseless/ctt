@@ -163,6 +163,8 @@ module Ctt::Output
       return @json.null unless text
 
       JSON.parse(text).to_json(@json)
+    rescue JSON::ParseException
+      @json.string(text)
     end
   end
 end

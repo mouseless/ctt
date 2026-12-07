@@ -1,0 +1,110 @@
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@export source tree "model.baked.json";
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  locales: locale#;
+  verbs: string*;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+    data: json?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+    api-path: string?;
+    second-property: ref(property)?;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    named: mark?;
+    settings: json?;
+    paged: mark?;
+  }
+}
+
+@source {
+  /* the Turkish file lacks Order */
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  /* each locale is titled after the app and its language */
+  locale { title: concat(var(--app-title), " (", attr(name), ")"); }
+
+  /* OrderLine reads as two words */
+  type#order-line { display-name: "Order Line"; }
+
+  /* a type sorts by its Name, else its first property */
+  type { default-sort: first(select(> property#name), first(select(> property))); }
+
+  /* every type is in the domain */
+  type { tags: "domain"; }
+
+  /* orders are sales too */
+  type#order { tags: append("sales"); }
+
+  /* reports aren't domain */
+  type#reports { tags: remove("domain"); }
+
+  /* an api path from the name's words */
+  type { api-path: concat("api/", join(lower(words(attr(name))), "/")); }
+
+  /* a type's second property */
+  type { second-property: first(select(> property:nth-child(2))); }
+
+  /* the verbs of method names, nouns left out */
+  :root {
+    verbs: distinct(without(words(select(method::name)), "Quantity", "Monthly", "Sales"));
+  }
+
+  /* a type displays its Name, else its first property */
+  type { display: first(select(> property#name), first(select(> property))); }
+
+  /* a type is edited by its methods taking parameters */
+  type { editors: select(> method:has(> parameter)); }
+
+  /* a type displaying its Name is named */
+  type[display#name] { named: auto; }
+
+  /* settings by default */
+  type { settings: json({ "pageSize": 20 }); }
+
+  /* orders page by more, sorted by number */
+  type#order { settings: json({ "pageSize": 50, "sort": "Number" }); }
+
+  /* reports hold no settings */
+  type#reports { settings: json(null); }
+}
+
+@source !derived {
+  /* codes are the texts' keys, in name order */
+  locale { codes: to-sorted(keys(attr(texts)), item()); }
+
+  /* a locale's texts as one JSON object */
+  locale { data: json(attr(texts)); }
+
+  /* a type's label is its display name, else its name */
+  type { label: attr(display-name, attr(name)); }
+
+  /* a type with settings pages */
+  type[settings] { paged: auto; }
+}

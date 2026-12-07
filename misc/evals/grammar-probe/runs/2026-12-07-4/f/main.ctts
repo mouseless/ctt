@@ -1,0 +1,97 @@
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+/* each locale file keyed by its language */
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  locales: locale#;
+  verbs: string*;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+    data: json?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+    api-path: string?;
+    second-property: ref(property)?;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    named: mark?;
+    settings: json?;
+    paged: boolean?;
+  }
+}
+
+@source {
+  /* the Turkish file lacks Order */
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  locale { title: concat(var(--app-title), " (", attr(name), ")"); }
+
+  type#order-line { display-name: "Order Line"; }
+
+  type {
+    default-sort: first(select(> property#name), first(select(> property)));
+  }
+
+  type { tags: "domain"; }
+  type#order { tags: append("sales"); }
+  type#reports { tags: remove("domain"); }
+
+  type { api-path: concat("api/", join(lower(words(attr(name))), "/")); }
+
+  type { second-property: first(select(> property:nth-child(2))); }
+
+  /* method names' words, nouns left out */
+  :root {
+    verbs: without(distinct(words(select(method::name))), "Quantity", "Monthly", "Sales");
+  }
+
+  /* a type shows its Name, else its first property */
+  type {
+    display: first(select(> property#name), first(select(> property)));
+  }
+
+  /* methods taking parameters edit their type */
+  type { editors: select(> method:has(> parameter)); }
+
+  type { settings: json({ "pageSize": 20 }); }
+  type#order { settings: json({ "pageSize": 50, "sort": "Number" }); }
+  type#reports { settings: json(null); }
+}
+
+@source !derived {
+  locale { codes: keys(attr(texts)); }
+  locale { codes: sort(item()); }
+
+  locale { data: json(attr(texts)); }
+
+  type { label: attr(display-name, attr(name)); }
+
+  /* a type displaying its Name is named */
+  type:has(::display -> property#name) { named: auto; }
+
+  type[settings] { paged: true; }
+}
+
+@export source tree "model.baked.json";

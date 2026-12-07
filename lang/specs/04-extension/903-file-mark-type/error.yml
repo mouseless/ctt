@@ -5,3 +5,6 @@ expected:
 - code: type-mismatch
   line: 17
   message: "'route' takes a string, not a number"
+- code: type-mismatch
+  line: 21
+  message: "'route' takes a string, not JSON"

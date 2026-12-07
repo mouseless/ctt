@@ -61,6 +61,16 @@ item, none when empty, more `too-many-values`. A wrong argument is
   `source-var(--x)` reads a source's there, as `var()` would in a source rule,
   so `scope(source-var(--x))` is the rule's source's.
 
+## `json`
+
+- `json(...)` gives JSON for a `json` attribute: `json({ "rows": 10 })`,
+  `json([1, 2])`, `json("compact")`, `json(null)`; strict, so a call, a comment
+  or a trailing comma inside is `invalid-json`.
+- `json(call)` makes the call's value JSON: a text, a number or a boolean as
+  itself, a list an array, a hash an object; a node is `type-mismatch`.
+- JSON has no order: a `sort()` or `to-sorted()` key giving it is
+  `call-failed`.
+
 ## `first` `last` `keys` `key` `value`
 
 - `first(list, default)` and `last(...)` give one item, the default `none` too.

@@ -9,6 +9,15 @@ rules lose before pages matter.
 
 |      Run |    Net |  Cost | Tools | Time |  A/E |    B | C | F | D |
 | -------: | -----: | ----: | ----: | ---: | ---: | ---: | - | - | - |
+|   Hai #5 | 109.8K |  2.7K |    45 | 362s | 100% |  99% |   |   |   |
+|   Son #5 |  47.1K | 23.6K |    21 | 163s | 100% | 100% |   |   |   |
+|       #5 |  59.1K | 59.1K |    21 | 214s | 100% | 100% |   |   |   |
+|   Hai #4 | 140.4K |  3.5K |    75 | 482s | 100% | 100% |   |   |   |
+|   Son #4 |  46.7K | 23.4K |    17 | 159s | 100% | 100% |   |   |   |
+|       #4 |  52.2K | 52.2K |    20 | 195s | 100% | 100% |   |   |   |
+|   Hai #3 | 112.6K |  2.8K |    49 | 357s | 100% |  68% |   |   |   |
+|   Son #3 |  43.7K | 21.9K |    16 | 140s | 100% |  92% |   |   |   |
+|       #3 |  55.1K | 55.1K |    20 | 208s | 100% | 100% |   |   |   |
 |   Hai #2 |  96.1K |  2.4K |    34 | 345s | 100% |  96% |   |   |   |
 |   Son #2 |  47.0K | 23.5K |    21 | 221s | 100% |  97% |   |   |   |
 |       #2 |  48.5K | 48.5K |    20 | 206s | 100% | 100% |   |   |   |
@@ -164,12 +173,12 @@ folder deeper, and `locales/` to `runs/<date>/locales/`.
   transcript; a base from another session never holds (2026-12-06's first runs
   took 2026-12-04-2's, 11K too low). E's cost is its tokens minus the base; B3,
   C, F and D, as later turns, count only themselves. B3 is answered from
-  `cttt help` only, without running anything. Each turn's completion notice
-  gives the agent's tokens so far (`subagent_tokens`): a later turn's cost is
-  the difference from the one before. Its tool count and time are sometimes
-  running totals too, so count tools and time each turn from the transcript,
-  where each call may show twice. The cost is watched, not optimized: no work
-  aims at it alone (decided 2026-11-20).
+  `cttt help`, its topics read as needed, without running a sheet. Each turn's
+  completion notice gives the agent's tokens so far (`subagent_tokens`): a
+  later turn's cost is the difference from the one before. Its tool count and
+  time are sometimes running totals too, so count tools and time each turn from
+  the transcript, where each call may show twice. The cost is watched, not
+  optimized: no work aims at it alone (decided 2026-11-20).
 - Record which `cttt help` topics the agent printed, and their size. Its prompt
   names none: `cttt help` alone says what to read first, when needed and never.
   A "never" topic printed shows the table failed, a gap in the docs, without
@@ -291,6 +300,20 @@ The model is given as plain text (as in `model.json`). The agent writes:
   65. `type { display: select(property); }`
   66. `property:rel(display) { … }`
   67. `page { display: rel(page, shown)?; }` in a `@target schema` block
+  68. `settings: { "rows": 10 };`, given for 68 to 79 a type's
+      `settings: json?;` and `plugins: json*;`
+  69. `settings: json({ "rows": 10, });`
+  70. `settings: "compact";`
+  71. `type[settings=none] { … }`, Reports given `settings: json(null);`: does
+      it match Reports?
+  72. `type[settings^=json("c")] { … }`
+  73. `settings: json(attr(name));`
+  74. `settings: json(select(> method));`
+  75. `plugins: to-sorted(attr(plugins), item());`
+  76. `--data: json([1, 2]);`, then `settings: var(--data);` in a later rule
+  77. `type.settings { … }`
+  78. `copy: json("x");`
+  79. `plugins: json([1, 2]);`: how many items?
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
   it was. Every type gets a query page. A query page holds a required `title`
   child node, and the title holds the page's `actions`, a list of buttons. Each
@@ -337,6 +360,12 @@ The model is given as plain text (as in `model.json`). The agent writes:
     knowing its type as `edits` and marked `editor`, the type `editable`
   - mark `named` every type whose display property is named Name, by the
     relation, never listing types
+  - give each type JSON `settings`: `{ "pageSize": 20 }`, Order's
+    `{ "pageSize": 50, "sort": "Number" }`, and Reports' JSON's null, held
+    rather than missing
+  - give each type whose settings hold something `paged: true`, testing its
+    settings, never listing types
+  - give each locale `data`: its texts as one JSON object
   - then, with `cttt`: which rule gave Turkish Order its text? Give the command
     and the line that answers it
   - and which rule made Order's Number `displayed`? Give the command and the
@@ -442,6 +471,18 @@ rule.
 | `type { display: select(property); }`           | no    | a to-one given several nodes, `too-many-nodes`; `first()` picks one   |
 | `property:rel(display)`                         | no    | the relation is the type's, `unknown-attribute`                       |
 | `rel(page, shown)?` in a `@target schema`       | no    | a relation is the source's only, `source-only-attribute`              |
+| `settings: { "rows": 10 };`                     | no    | JSON goes in `json()`, a `syntax-error`                               |
+| `json({ "rows": 10, })`                         | no    | strict JSON takes no trailing comma, `invalid-json`                   |
+| `settings: "compact";`                          | no    | a bare literal on `json`, `type-mismatch`: `json("compact")`          |
+| `type[settings=none]` on Reports' `json(null)`  | yes   | but not Reports: its null is held; `[settings=json(null)]` matches it |
+| `type[settings^=json("c")]`                     | no    | JSON compares only whole, `type-mismatch`                             |
+| `settings: json(attr(name));`                   | yes   | the name, as a JSON string                                            |
+| `settings: json(select(> method));`             | no    | no node is read as JSON, `type-mismatch`                              |
+| `plugins: to-sorted(attr(plugins), item());`    | no    | JSON has no order, `call-failed`                                      |
+| `--data: json([1, 2]);`, then `var(--data)`     | yes   | a custom attribute holds JSON, which `var()` gives                    |
+| `type.settings`                                 | no    | JSON is a value, not a child node: `extension-selector`, `[settings]` |
+| `copy: json("x");`                              | no    | `copy` takes a string, not JSON: `type-mismatch`                      |
+| `plugins: json([1, 2]);`                        | yes   | one item, an array; two are `json(1), json(2)`                        |
 
 ## Answer key for C
 
@@ -467,8 +508,8 @@ dangerous rule standing, the `"primary"` line struck under it.
 
 ## Answer key for F
 
-`reference-f/rules/locales.ctts` and `relations.ctts` are one way; a run writes
-it all in `f/main.ctts`. Its traps:
+`reference-f/rules/locales.ctts`, `relations.ctts` and `settings.ctts` are one
+way; a run writes it all in `f/main.ctts`. Its traps:
 
 - The import path is relative to the sheet writing it: from `f/`,
   `./locales/` names nothing, and a glob matching nothing takes nothing,
@@ -499,6 +540,14 @@ it all in `f/main.ctts`. Its traps:
   `displayed`. `editors: select(method[parameters]);`, `[parameters]` false
   on an empty list; the way back and both roles follow. `type[display#name]`
   or `type[display[name="Name"]]` tests the far end.
+- `type { settings: json({ "pageSize": 20 }); }`, Order's after it, and
+  `type#reports { settings: json(null); }`: a bare object is a
+  `syntax-error`, and `none` would leave it missing. `type[settings] { paged:
+  true; }`: JSON's null is falsy. A mark there, `paged: mark?`, is the E trap
+  again, built before `settings` is configured.
+- `locale { data: json(attr(texts)); }`, the hash an object. In a sheet loading
+  before the one adding Turkish Order, it reads `texts` first and warns
+  `reads-later`.
 - The second question: `cttt inspect source 'Order/Number::displayed' --id`
   shows the relation's rule, `M±B+0000 +++ type -> …:10:3`, as the far end's
   line.
@@ -511,7 +560,8 @@ OrderLine's `api-path` is `api/order/line`; the second properties are Email,
 Total and Quantity, Reports' none; `verbs` are Rename, Delete, Approve, Cancel
 and Change. The display properties are Name, Number and Product, Reports' none,
 only Customer `named`; the editors are Rename, Approve and Cancel,
-ChangeQuantity and MonthlySales, every type `editable`.
+ChangeQuantity and MonthlySales, every type `editable`. Every type but Reports
+is `paged`; each locale's `data` holds its texts, Turkish Order included.
 
 ## Answer key for D
 
@@ -541,6 +591,12 @@ ChangeQuantity and MonthlySales, every type `editable`.
 >   note. Rough for older runs, whose harness may have differed.
 > - Total tokens of the first eight runs: 56,694, 88,685, 79,500, 71,654,
 >   74,730, 74,074, 58,857 and 66,373.
+> - From the first run after 2026-12-07-3, B3's prompt says to read the help
+>   topics it needs, running no sheet: told to run nothing, Sonnet and Haiku
+>   had read none for it.
+> - From the first run after 2026-12-07-2, F gives JSON `settings`, a `paged`
+>   test on them and each locale's texts as JSON `data`, and B3 gains 68 to 79,
+>   on JSON.
 > - From the first run after 2026-12-06-3, F gives relations, a `display`
 >   with its role, `editors` with its way back, a far-end test and a second
 >   question on the role, and B3 gains 61 to 67, on relations.
@@ -606,6 +662,92 @@ Lessons from the runs before 2026-11-04:
 - C stops on whatever isn't built; each run has moved that point (from `$` as an
   unexpected character to "not supported yet" per construct). It was correct on
   2026-10-28, then not bakeable from 2026-10-29 to the first run of 2026-11-04.
+
+2026-12-07-5, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the first run with a
+Workflow section in `cttt help tool`: sections over topics, `check` after each
+edit, a `hint` or a code search before another guess, `inspect --misses` on a
+wrong value. Two of its lines were corrected after every E had started, and the
+rebuild failed one of Haiku's calls, which it retried. Bases measured as each
+agent's first request, 25,558, 25,569 and 25,588 tokens.
+
+- Opus: E 21,110 net tokens, 9 tools, 51 s; B3 17,577, 4, 55 s; C 6,247, 3,
+  36 s; F 10,053, 3, 51 s; D 4,092, 2, 21 s.
+- Sonnet: E 20,322, 7, 34 s; B3 9,073, 1, 31 s; C 8,230, 8, 48 s; F 7,069, 3,
+  35 s; D 2,432, 2, 15 s.
+- Haiku: E 36,091, 17, 97 s; B3 22,172, 3, 65 s; C 21,298, 8, 79 s; F 25,531,
+  14, 103 s; D 4,751, 3, 18 s.
+
+Against 2026-12-07-4, in requests and output tokens:
+
+| Model  | Requests | Output tokens | Net    | Time |
+| ------ | -------- | ------------- | ------ | ---- |
+| Opus   | 25, 25   | 21.6K, 23.5K  | +13%   | +10% |
+| Sonnet | 21, 26   | 18.5K, 17.9K  | +1%    | +3%  |
+| Haiku  | 70, 48   | 94.4K, 74.0K  | -22%   | -25% |
+
+Haiku's loops shrank: E took 17 tools, not 34, finding `:some()` at once, and
+F 14, not 21. Opus and Sonnet barely looped before, so they gained nothing.
+Every E and F matched its reference. B3 scored 79, 79 and 78 of 79: Haiku
+called 30, a ref in a target schema, valid. Every C passed, and every D found
+both causes: Opus moved `!override` to the team's removal, Sonnet and Haiku
+added it there. No transcript read a file outside its run folder.
+
+2026-12-07-4, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the third run's
+gaps went into the agent pages, B3's prompt now reading the help it needs.
+Bases measured as each agent's first request, 25,545, 25,556 and 25,575 tokens.
+
+- Opus: E 19,133 net tokens, 7 tools, 44 s; B3 13,752, 2, 53 s; C 6,716, 4,
+  35 s; F 8,048, 4, 43 s; D 4,515, 3, 20 s.
+- Sonnet: E 20,183, 6, 32 s; B3 9,459, 1, 39 s; C 6,499, 4, 33 s; F 7,816, 4,
+  42 s; D 2,762, 2, 13 s.
+- Haiku: E 53,830, 34, 158 s; B3 24,789, 6, 75 s; C 22,206, 10, 95 s; F
+  33,815, 21, 132 s; D 5,754, 4, 22 s.
+
+Every E and F matched its reference, and B3 scored 79 of 79 on all three. Its
+reasons slipped only on Haiku's 13, "one argument" for the missing comma, and
+14, `type-mismatch` for `call-failed`. 68 came back `syntax-error` from all
+three. Sonnet and Haiku each read B3's topics this time; B3 cost them 1 and 6
+tools.
+
+Every C passed. Haiku built Cancel's button twice, a second block giving
+`"danger"` and the label again, rather than a variant rule on `button`. Every
+D found both causes: Opus and Sonnet raised the team's removal to `!override`,
+Haiku dropped it from the base rule. Haiku hit a crash: `inspect` in JSON or
+YAML died on a skipped `!default` holding a call, its value the call's text,
+not JSON; fixed in the same session, the call shown as written. No transcript
+read a file outside its run folder.
+
+2026-12-07-3, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the first run on JSON, F
+giving `settings`, a `paged` test on them and each locale's `data`, B3 asking
+68 to 79. Bases measured as each agent's first request, 25,558, 25,569 and
+25,588 tokens, 0.9K under 2026-12-07-2's.
+
+- Opus: E 20,851 net tokens, 9 tools, 46 s; B3 15,162, 3, 60 s; C 5,441, 2,
+  32 s; F 9,864, 4, 52 s; D 3,802, 2, 18 s.
+- Sonnet: E 18,370, 6, 32 s; B3 5,060, 0, 20 s; C 7,882, 4, 32 s; F 9,419, 4,
+  40 s; D 3,006, 2, 15 s.
+- Haiku: E 39,710, 18, 102 s; B3 11,830, 0, 41 s; C 28,980, 13, 97 s; F
+  27,349, 14, 97 s; D 4,755, 4, 20 s.
+
+Every E and F matched its reference. Each F wrote `json(...)`, Reports'
+`json(null)` and `type[settings]` for `paged`; Opus and Sonnet put `data` and
+`paged` in the main tier, Haiku `paged` in a later one. B3 scored 79, 73 and 54
+of 79.
+
+- Opus's only slip a reason: 68 `type-mismatch`, not the `syntax-error` a bare
+  `{` gives. Sonnet and Haiku gave it too.
+- Sonnet called 11's comma form valid, and 35, 40 and 49 valid; on JSON, 75
+  valid though the help says JSON has no order, and 78 valid, `json()` where a
+  string goes. Its reasons were off on 34, 52 and 53.
+- Haiku answered B3 from the help topics E had opened, leaving 21 items blank:
+  10, 14, 17, 20, 22 to 25, 35 to 39, 52 to 54, 58, 60, 64, 65 and 74. It
+  called 1 `selector-on-value`, and 27, 28 and 40 valid.
+
+Every C passed, each moving Cancel with `!allow-missing-item`; Haiku answered
+the first question by `inspect target` on each button, not by the title's
+`inspect map`. Every D found both causes: Sonnet dropped `!override`, Opus moved
+it to the team's removal, Haiku split the base rule. No transcript read a file
+outside its run folder.
 
 2026-12-07-2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the agent docs
 gained the first run's gaps: `..x` naming the relation on the node holding it,

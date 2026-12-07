@@ -11,8 +11,10 @@ expected:
         b: 3
       retyped: text
   target:
+    outers: []
     built:
-    - replaced:
+    - inners: []
+      replaced:
         b: 3
       retyped: text
       requiredData: null

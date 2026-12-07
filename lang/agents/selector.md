@@ -21,8 +21,12 @@ Selectors, in short; `cttt help language` has the rest,
   compared with warns `self-comparing-operand`.
 - `[mate=current()]`, `[keys~=current()]`: a call giving a node, against a ref
   or a relation; none never matches.
-- `[label=none]`, `[aliases=empty]`: missing; the type's empty value. A held
-  JSON null is `[settings=json(null)]`, which `=none` never matches.
+- `[label=none]`, `[aliases=empty]`: missing; the type's empty value, `{}` on
+  `json`. A held JSON null is `[settings=json(null)]`, which `=none` never
+  matches.
+- On `json`, an operand is `json()`, and `=` compares whole values; a bare
+  operand, `^=` or `<` is `type-mismatch`, `.settings` `extension-selector`.
+  `json(null)`, `false`, `0`, `""`, `[]` and `{}` are falsy for `[settings]`.
 - `.entity`: a truthy mark or a present child node; on a relation it's
   `extension-selector`.
 - `..display`, `:rel(display)`: the node holding relation `display`, set; the

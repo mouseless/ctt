@@ -3,7 +3,7 @@
    data after what it holds: `value`, `options`, `title`, `routes`, ... */
 
 @target schema {
-  // waits for: families, unions, json, `any`
+  // waits for: families, unions, `any`
   // data family {
   //   remote {
   //     path: string;

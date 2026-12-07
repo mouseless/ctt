@@ -1,0 +1,51 @@
+/* the lists the rules read: add a name here, no rule changes */
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@config {
+  --entity-names: "Customer", "Order", "OrderLine";
+  --reviewed-methods: "Approve", "Cancel";
+}
+
+@source schema {
+  type {
+    entity: entity?;
+    wide: mark?;
+  }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property {
+    key: mark?;
+    secondary: mark?;
+    ui-description: mark?;
+  }
+  parameter { ui-description: mark?; }
+}
+
+@source {
+  /* an entity is routed by its name, kebab-cased and plural */
+  type:some(var(--entity-names), [name=item()]) {
+    entity: auto { route: kebab(plural(attr(name of attr(type)))); }
+  }
+
+  /* names starting with Order rank 1 */
+  type[name^="Order"] > entity { rank: 1; }
+
+  /* deleting a ranked entity can't be undone */
+  type:has(> entity[rank]) > method#delete !derived { dangerous: auto; }
+
+  /* descriptions and reviewed parameters are ui-description */
+  property[name$="Description"] { ui-description: auto; }
+  method:some(var(--reviewed-methods), [name=item()]) > parameter { ui-description: auto; }
+
+  /* the first property is the key, the rest are secondary */
+  type.entity::properties(:first-child) > property { key: auto; }
+  type.entity::properties(:first-child) > property ~ property { secondary: auto; }
+
+  /* three properties or more are wide */
+  type:has(::properties(:nth-child(3))) { wide: auto; }
+}

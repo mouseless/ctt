@@ -101,7 +101,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, JSON values
+  // waits for: components.ctts
   // /* the pages with no member, the side menu's footer, and the plugins and
   //    languages Program.cs configures; the auth plugin's anonymousApiRoutes, one
   //    per anonymous action, wait for plugins typed as nodes */
@@ -129,17 +129,17 @@
   // }
   // app {
   //   plugins:
-  //     {
+  //     json({
   //       "name": "auth",
   //       "anonymousPageRoutes": ["^(?!.*auth).*$", "login"],
   //       "loginPageRoute": "login",
   //       "refreshApiRoute": "authentication-samples/refresh",
   //       "basePath": "./runtime/plugins/",
   //       "resolver": "MetaUrl"
-  //     },
-  //     { "name": "cacheApplication", "basePath": "./runtime/plugins/", "resolver": "MetaUrl" },
-  //     { "name": "cacheUser", "basePath": "./runtime/plugins/", "resolver": "MetaUrl" },
-  //     {
+  //     }),
+  //     json({ "name": "cacheApplication", "basePath": "./runtime/plugins/", "resolver": "MetaUrl" }),
+  //     json({ "name": "cacheUser", "basePath": "./runtime/plugins/", "resolver": "MetaUrl" }),
+  //     json({
   //       "name": "errorHandling",
   //       "handlers": [
   //         {
@@ -155,17 +155,17 @@
   //       "defaultAlertMessage": "Please contact system administrator",
   //       "basePath": "./runtime/plugins/",
   //       "resolver": "MetaUrl"
-  //     },
-  //     {
+  //     }),
+  //     json({
   //       "name": "localization",
   //       "supportedLanguages": [{ "code": "en", "name": "English" }, { "code": "tr", "name": "Turkish" }],
   //       "basePath": "./runtime/plugins/",
   //       "resolver": "MetaUrl"
-  //     },
-  //     { "name": "sample", "basePath": "./app/plugins/", "resolver": "RootDir" };
-  //   i18n: {
+  //     }),
+  //     json({ "name": "sample", "basePath": "./app/plugins/", "resolver": "RootDir" });
+  //   i18n: json({
   //     "defaultLanguage": { "code": "en", "name": "English" },
   //     "supportedLanguages": [{ "code": "en", "name": "English" }, { "code": "tr", "name": "Turkish" }]
-  //   };
+  //   });
   // }
 }

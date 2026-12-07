@@ -14,6 +14,7 @@ module Ctt::Declarations
       in .empty? then Values::Empty.new(syntax)
       in .name?  then syntax.auto? ? Values::Auto.new(syntax) : Values::Literal.new(syntax)
       in .none?  then Values::None.new(syntax)
+      in .json?  then Values::Json.new(syntax)
       in .text?, .number?, .boolean?
         Values::Literal.new(syntax)
       end
@@ -72,7 +73,7 @@ module Ctt::Declarations
       return Functions::Given::ENTRY if kind.entry?
       return text if kind.none?
 
-      (literal_type.try(&.name) || kind.to_s.downcase).naming.article
+      literal_type.try(&.shown) || kind.to_s.downcase.naming.article
     end
 
     def check_quoted : Nil
@@ -96,10 +97,16 @@ module Ctt::Declarations
       raise Attributes::TypeMismatchError.new(position, declaration.property, types, describe) if kind.entry?
 
       given = literal_type || return
-      json = @syntax.to_value
-      return if Attributes::DataType.takes?(types, json)
+      if given.json? != types.includes?(Schemas::Schema::TYPE_JSON)
+        raise Attributes::TypeMismatchError.new(position, declaration.property, types, given.shown) if given.json?
 
-      shown = Attributes::DataType.shown_refused(types, json) ? text : given.name.naming.article
+        raise Attributes::JsonExpectedError.new(position, declaration.property, given.shown, to_s)
+      end
+
+      held = @syntax.to_value
+      return if Attributes::DataType.takes?(types, held)
+
+      shown = Attributes::DataType.shown_refused(types, held) ? text : given.shown
 
       raise Attributes::TypeMismatchError.new(position, declaration.property, types, shown)
     end

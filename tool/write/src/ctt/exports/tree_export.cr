@@ -43,7 +43,7 @@ module Ctt::Exports
 
     private def json(value : Trees::Value) : JSON::Any
       case raw = value.raw
-      in Trees::None                  then JSON::Any.new(nil)
+      in Trees::None, Trees::Null     then JSON::Any.new(nil)
       in Bool, Int64, Float64, String then JSON::Any.new(raw)
       in Array(Trees::Value)          then JSON::Any.new(raw.map { |item| json(item) })
       in Hash(String, Trees::Value)   then JSON::Any.new(raw.transform_values { |item| json(item) })

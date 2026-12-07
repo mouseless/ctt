@@ -4,6 +4,8 @@ module Ctt::Output
     LAYOUT_GAP     = " "
     LAYOUT_LIST    = ", "
     LAYOUT_VALUE   = " -"
+    LAYOUT_CUT     = "..."
+    LAYOUT_JSON    = 60
     LAYOUT_MESSAGE = LAYOUT_INDENT * 2 + " " * (MARK_INIT.size + LAYOUT_GAP.size * 2 + MARK_MISSED.size)
 
     MARK_INIT    = "··INIT··"
@@ -260,7 +262,9 @@ module Ctt::Output
     end
 
     private def expectation(failure : Selectors::Miss) : String
-      @paint.runs(failure.segments) { |text, value| @paint.style(text, :dark_gray, bold: value, italic: true) }
+      @paint.runs(failure.segments) do |text, value|
+        @paint.style(value ? cut(text) : text, :dark_gray, bold: value, italic: true)
+      end
     end
 
     private def paths(rule : Syntax::Rule, active : Array(Int32)) : String
@@ -287,7 +291,7 @@ module Ctt::Output
     end
 
     private def history_text(entry : Transforming::HistoryLine, again : Bool) : String
-      items = entry.items
+      items = entry.items.map { |item| cut(item) }
       return items.join('\n') { |item| repeated(entry, item) } if again && !items.empty?
 
       first = entry.standing ? LAYOUT_INDENT * 2 + winner(entry, items.first?) : overridden(entry, items.first?)
@@ -317,6 +321,12 @@ module Ctt::Output
       value = item.try { |text| shown_value(text) + value_end(before_selector) }
 
       [@paint.style(symbol, color), value].compact.join(LAYOUT_GAP)
+    end
+
+    private def cut(text : String) : String
+      return text unless text.starts_with?("#{Syntax::Value::WORD_JSON}(") && text.size > LAYOUT_JSON
+
+      text[0, LAYOUT_JSON] + LAYOUT_CUT
     end
 
     private def shown_value(text : String) : String

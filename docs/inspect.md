@@ -165,6 +165,9 @@ A value the sheet writes as a word shows as written:
 | `json({ "a": 1 })` | `~~~ json({"a":1})`    | gives JSON, compact     |
 | `json(null)`       | `~~~ json(null)`       | gives JSON's null       |
 
+A `json` value longer than 60 characters is cut there and ends in `...`. So is
+one in a miss.
+
 A relation's line is a ref's. The declaration giving or removing a relation is
 also the line under what it set up on the far end: its role, `+++` when reached
 and `---` when unbound, and its way back. A part moving to another whole shows
@@ -349,7 +352,7 @@ $ cttt inspect map 'page#order-line::columns' --misses
 
 A miss on `..x` reads `expected [..label] but it has no label`. One on a `json`
 matcher shows both values as a sheet writes them:
-`expected [data=json(null)] but it is json({})`.
+`expected [data=json(null)] but data is json({})`.
 
 A rule that names no type skips a node whose type lacks the attribute. The miss
 says which types have it:
@@ -465,9 +468,9 @@ tag Order/x8c01e4                       ← one with a generated ID, shortened t
 (stopped at 1000 lines; narrow the selector or raise --limit)
 ```
 
-`--format json` and `yaml` keep generated IDs whole. They give each line its
-`action`, as its mark: `add` for `+++`, `remove` for `---`, `edit` for `~~~`. A
-miss's action is what the rule meant to do.
+`--format json` and `yaml` keep generated IDs and `json` values whole. They give
+each line its `action`, as its mark: `add` for `+++`, `remove` for `---`, `edit`
+for `~~~`. A miss's action is what the rule meant to do.
 
 The limit counts a rule's lines, not the messages under them.
 

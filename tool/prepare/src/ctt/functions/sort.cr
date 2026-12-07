@@ -1,7 +1,9 @@
 module Ctt::Functions
   struct Sort
     private def check_items(call : Declarations::Value, attribute : Attributes::Attribute, checking : Checking) : Nil
-      Functions.check(call.args.first, checking.copy_with(item: item(attribute, checking)))
+      keyed = checking.copy_with(item: item(attribute, checking))
+      Functions.check(call.args.first, keyed)
+      Functions.check_sort_key(call, call.args.first, keyed)
     end
 
     private def item(attribute : Attributes::Attribute, checking : Checking) : Given

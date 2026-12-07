@@ -1,0 +1,56 @@
+@config { source-id: "name"; --app-title: "Baked"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@source schema {
+  locale { name: string; texts: string#; codes: string*; title: string?; data: json?; }
+  locales: locale#;
+  verbs: string*;
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+    api-path: string?;
+    second-property: ref(property)?;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    settings: json?;
+    paged: mark?;
+    named: mark?;
+  }
+  property { displayed: mark?; }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source {
+  type#order-line { display-name: "Order Line"; }
+  locale#tr { texts: "Order" "Sipariş"; }
+  locale { codes: to-sorted(keys(attr(texts)), item()); title: concat(var(--app-title), " (", attr(name), ")"); data: json(attr(texts)); }
+  type { label: attr(display-name, attr(name)); tags: "domain"; api-path: join(concat("api", lower(words(attr(name)))), "/"); }
+  type { settings: json({ "pageSize": 20 }); }
+  type#order { tags: append("sales"); settings: json({ "pageSize": 50, "sort": "Number" }); }
+  type#reports { tags: remove("domain"); settings: json(null); }
+  type { default-sort: first(select(> property[name="Name"]), first(select(> property))); second-property: nth(select(> property), 2); }
+  type { display: first(select(> property[name="Name"]), first(select(> property))); }
+  type { editors: select(> method:has(> parameter)); }
+  :root { verbs: without(distinct(words(select(type > method::name))), "Quantity", "Monthly", "Sales"); }
+}
+
+/* reads what the main tier sets */
+@source !derived {
+  type:has(::display -> [name="Name"]) { named: auto; }
+  type[settings] { paged: auto; }
+}
+
+@export source tree "model.baked.json";

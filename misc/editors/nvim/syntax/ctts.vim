@@ -52,13 +52,22 @@ exe 'syn match cttsProperty /' . s:name . '\ze:\%(\s\|$\)/'
 exe 'syn match cttsFunction /' . s:name . '\ze(/'
 exe 'syn match cttsVariable /--' . s:name . '/'
 syn keyword cttsBoolean true false none auto empty
-syn keyword cttsType mark enum node any string number integer boolean json cttl
+syn keyword cttsType mark enum node any string number integer boolean cttl
+syn match cttsType /\<json\>(\@!/
 syn keyword cttsKeyword of
 syn match cttsNumber /\%([a-z0-9-]\)\@1<!-\?\d\+\%(\.\d\+\)\?\>/
 
+" `json(...)` holds JSON up to its own `)`: its strings, numbers, `null`, `true`
+" and `false`, and the calls it wraps, `json(attr(data))`.
+let s:json = 'cttsJsonParen,cttsJsonLiteral,cttsJsonDelimiter,cttsString,cttsNumber,cttsFunction,cttsVariable,cttsKeyword,cttsWord,cttsComment'
+exe 'syn region cttsJson matchgroup=cttsFunction start=/\<json(/ end=/)/ contains=' . s:json
+exe 'syn region cttsJsonParen start=/(/ end=/)/ contained transparent contains=' . s:json
+syn keyword cttsJsonLiteral null true false contained
+syn match cttsJsonDelimiter /[{}[\]:,]/ contained
+
 " Values: after a ':' and a space, up to ';', '{' or '}'. Selectors inside
 " select() keep their colours.
-syn region cttsValue start=/:\s/ end=/\ze[;{}]/ contains=cttsWord,cttsScope,cttsFunction,cttsVariable,cttsString,cttsNumber,cttsBoolean,cttsType,cttsKeyword,cttsDelimiter,cttsCombinator,cttsMatcher,cttsOrder,cttsDefault,cttsComment,cttsPseudoExtension,cttsPseudoNode,cttsRelation,cttsExtensionSelector,cttsIdSelector,cttsExactName,cttsAttribute
+syn region cttsValue start=/:\s/ end=/\ze[;{}]/ contains=cttsWord,cttsScope,cttsJson,cttsFunction,cttsVariable,cttsString,cttsNumber,cttsBoolean,cttsType,cttsKeyword,cttsDelimiter,cttsCombinator,cttsMatcher,cttsOrder,cttsDefault,cttsComment,cttsPseudoExtension,cttsPseudoNode,cttsRelation,cttsExtensionSelector,cttsIdSelector,cttsExactName,cttsAttribute
 
 " At-rules, and the word naming their tree or part: `@import source`,
 " `@source schema`, `@export source tree`, and `source`, `target` as inner
@@ -114,6 +123,8 @@ hi def link cttsMatcher           Operator
 hi def link cttsCombinator        Operator
 hi def link cttsDelimiter         Delimiter
 hi def link cttsFunction          Function
+hi def link cttsJsonLiteral       Boolean
+hi def link cttsJsonDelimiter     Delimiter
 hi def link cttsVariable          Special
 
 let b:current_syntax = "ctts"

@@ -5,10 +5,10 @@ module ContractSamples
 
   def self.texts(kind : Ctt::Syntax::ValueKind) : Array(String)
     case kind
-    in .text?                                            then ["a", "3"]
-    in .number?                                          then ["3", "2.5"]
-    in .boolean?                                         then ["true", "false"]
-    in .name?, .none?, .empty?, .call?, .block?, .entry? then [] of String
+    in .text?                                                    then ["a", "3"]
+    in .number?                                                  then ["3", "2.5"]
+    in .boolean?                                                 then ["true", "false"]
+    in .name?, .none?, .empty?, .call?, .block?, .entry?, .json? then [] of String
     end
   end
 

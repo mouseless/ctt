@@ -24,6 +24,9 @@
 @source {
   /* a package's title */
   parent { title: "Untitled" !default; }
+
+  /* else its ID */
+  parent { title: upper(attr(id)) !default; }
 }
 
 @map {

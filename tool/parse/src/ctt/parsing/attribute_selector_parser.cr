@@ -23,8 +23,9 @@ module Ctt::Parsing
       end
 
       matcher = read_attr_matcher(close)
-      computed = cursor.current.kind.name? && cursor.attached?(TokenKind::LeftParen, 1)
-      operand = computed ? @parsers.value.parse : parse_operand(matcher)
+      call = cursor.current.kind.name? && cursor.attached?(TokenKind::LeftParen, 1)
+      operand = call ? @parsers.value.parse : parse_operand(matcher)
+      computed = operand.kind.call? || !operand.args.empty?
       cursor.expect(close)
 
       Selectors::AttributeSelector.new(attribute_key.text, open.position, matcher, operand, computed)

@@ -21,7 +21,7 @@ module Ctt::Attributes
       end
 
       value = given.value || return
-      node.set_custom(name, value, state.tree.building_rank)
+      node.set_custom(name, value, state.tree.building_rank, json: values.any?(&.kind.json?))
       state.history.record(node, self, Transforming::Action::Edit, value)
     end
 

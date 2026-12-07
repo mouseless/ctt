@@ -21,7 +21,9 @@ expected:
         escaped: é
       whole: 2.0
   target:
+    outers: []
     built:
-    - object:
+    - inners: []
+      object:
         pageSize: 10
       nulled: null

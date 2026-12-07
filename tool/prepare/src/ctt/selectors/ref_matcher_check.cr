@@ -23,7 +23,7 @@ module Ctt::Selectors
     end
 
     private def shown : String
-      literal = Attributes::DataType.literal(@expected.kind).try(&.name.naming.article)
+      literal = Attributes::DataType.literal(@expected.kind).try(&.shown)
 
       @given.try(&.shown) || literal || Functions::Given::VALUE
     end

@@ -73,6 +73,16 @@ conflict.
 
 - `string`, `number`, ...: a value; a rule gives a literal, `auto`, `none`,
   `empty`.
+- `json`: free-form JSON, a value no selector walks into; a rule gives
+  `json(...)`, an `attr()` or `var()` holding JSON, `none`, or `empty`, `{}`. A
+  bare literal or a call giving another type is `type-mismatch`;
+  `json(attr(name))` makes it JSON. `json()` where another type goes is
+  `type-mismatch` too: `copy: json("x");` on a `string`.
+- Bare braces are no JSON: a `{` after `:` opens a node's block, so
+  `settings: { "rows": 10 };` is a `syntax-error`.
+- A tree's `null` on `json` is held, as `json(null)` gives; `none` removes.
+- `json*`, `json#` and `mark(json)` take one `json()` per item.
+  `json([1, 2])` is one item, an array; two items are `json(1), json(2)`.
 - `mark`: a mark, `.x`; `auto`, `true`, `false`.
 - a node type: a child node; `auto`, `{ ... }`, `auto { ... }`, `empty`, `none`.
 - `ref(type)`: a ref to a node; `first(select(...))`, `none`.
@@ -84,7 +94,8 @@ conflict.
   relation goes. A to-one given several nodes is `too-many-nodes`.
   `rel(node, role)` and one to a family aren't built.
 - `x*`: a list; items, `append()`, `remove()`.
-- `x#`: a hash, keyed; entries, `"key" "value"`.
+- `x#`: a hash, keyed; entries, `"key" "value"`. An entry written adds its
+  key, or renews it; the hash's other entries stay.
 
 - A required attribute needs a value by the run's end, else `required-missing`;
   `auto` gives the default, a child node's built with its defaults. One with no
@@ -116,6 +127,8 @@ conflict.
 - `label: attr(title, attr(name));`: the attribute, or the fallback.
 - `type > * { content: "k" "v"; }`: each entry given a key and a value.
 - `title: "Untitled" !default;`: given only where it has no value.
+- `settings: json({ "rows": 10 });`: JSON, strict inside: no call, comment or
+  trailing comma, else `invalid-json`.
 
 - A rule naming no type gives only to types having the attribute; an attribute,
   or a name `attr()` reads, that no type it hits has is `unknown-attribute`. A

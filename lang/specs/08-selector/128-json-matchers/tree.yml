@@ -8,6 +8,7 @@ expected:
       heldNull: true
     - id: Missing
       children: []
+      sameAsOther: true
     - id: Object
       data:
         b: 2
@@ -29,7 +30,8 @@ expected:
   target:
     outers: []
     built:
-    - heldNull: true
-    - {}
-    - {}
-    - {}
+    - inners: []
+      heldNull: true
+    - inners: []
+    - inners: []
+    - inners: []

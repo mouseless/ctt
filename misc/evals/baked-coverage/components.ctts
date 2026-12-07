@@ -6,7 +6,7 @@
 @require "./reactions";
 
 @target schema {
-  // waits for: families, unions, `node`, `any`, json
+  // waits for: families, unions, `node`, `any`
   // /* A slot holds a `component`, where the Vue component has an untyped one.
   //    Data a rule computes, such as a label's text, is a node type, not json. */
   // component family {

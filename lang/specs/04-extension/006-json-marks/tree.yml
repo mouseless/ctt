@@ -12,13 +12,8 @@ expected:
       truthy: true
       matched: true
       fileTruthy: true
+      flag: true
     - id: Falsy
       fileSetting: {}
       children: []
       setting: 0
-  target:
-    outers: []
-    built:
-    - setting: true
-      truthy: true
-    - setting: false

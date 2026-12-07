@@ -47,6 +47,8 @@ module Ctt::Parsing
         token = read_token
         result << token
         return if token.kind.end_of_file?
+
+        read_json_value(result) if json_value_ahead?(token)
       end
     rescue error : Diagnostics::SheetError
       @ended = error
@@ -232,6 +234,51 @@ module Ctt::Parsing
       end
 
       peek(offset) == CHAR_QUOTE
+    end
+
+    private def json_value_ahead?(token : Token) : Bool
+      return false unless token.keyword == Syntax::Value::WORD_JSON && peek == '('
+
+      offset = past(1, &.whitespace?)
+      return true unless peek(offset).try(&.ascii_lowercase?)
+
+      peek(past(offset) { |char| char.ascii_lowercase? || char.ascii_number? || char == CHAR_DASH }) != '('
+    end
+
+    private def past(offset : Int32, & : Char -> Bool) : Int32
+      while (char = peek(offset)) && yield char
+        offset += 1
+      end
+
+      offset
+    end
+
+    private def read_json_value(result : Array(Token)) : Nil
+      open = position
+      advance
+      result << Token.new(TokenKind::LeftParen, "(", open, false, nil)
+      skip_space
+      start = position
+      result << token(TokenKind::Json, read_json_call(open), start)
+    end
+
+    private def read_json_call(open : Position) : String
+      depth = 0
+      String.build do |io|
+        loop do
+          char = peek || raise UnclosedError.new(open, "(")
+          if char == CHAR_QUOTE
+            io << read_quoted
+            next
+          end
+          break if char == ')' && depth.zero?
+
+          depth += 1 if char == '('
+          depth -= 1 if char == ')'
+          io << char
+          advance
+        end
+      end
     end
 
     private def read_json(start : Position) : String

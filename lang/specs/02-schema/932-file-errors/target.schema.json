@@ -5,8 +5,7 @@
         "id": { "type": "string" },
         "external": { "$ref": "common.json#/$defs/Base" },
         "typo": { "type": "strng" },
-        "lost": { "$ref": "#/$defs/Missing" },
-        "bare": { "type": "array" }
+        "lost": { "$ref": "#/$defs/Missing" }
       }
     }
   }
