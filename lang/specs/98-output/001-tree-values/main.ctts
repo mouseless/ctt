@@ -53,3 +53,15 @@
   /* the menu's label is fixed */
   page::labels { content: "Menu"; }
 }
+
+@source schema {
+  parent { data: json?; }
+}
+
+@source {
+  /* an order pages by ten */
+  parent#order { data: json({ "rows": 10 }); }
+
+  /* a held null is reset */
+  parent[data=json(null)] !optional { data: json({}); }
+}

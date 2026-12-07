@@ -18,6 +18,7 @@
     key-of: string?;
     value-of: string?;
     origin: string?;
+    settings: json?;
   }
 }
 
@@ -37,6 +38,7 @@
     base: string?;
     from-source: string?;
     found: string?;
+    source-settings: json?;
   }
 
   outer { kin: hit*; }
@@ -55,9 +57,11 @@
     --namespace: attr(id);                 /* set on P */
     --names: "a", "b";                     /* a list */
     --texts: "k" "v";                      /* an entry */
+    --settings: json({ "a": 1 });          /* JSON */
   }
 
   child { inherited: var(--namespace); }   /* P's on C, inherited; none under Q */
+  child { settings: var(--settings); }     /* JSON inherited too: A and C */
 
   :root { --site: "S"; }
   child { site: var(--site); }             /* the root's, above top-level nodes too */
@@ -124,5 +128,6 @@
   }
 
   inner { from-source: source-var(--namespace); }                            /* its source's: P on C's, own on A's */
+  inner { source-settings: source-var(--settings); }                         /* a source's JSON: A's and C's */
   inner { found: attr(id of first(select(:root > parent#(var(--place))))); }   /* C's: P, as var() in select() reads the target */
 }

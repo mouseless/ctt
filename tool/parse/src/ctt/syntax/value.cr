@@ -4,7 +4,7 @@ module Ctt::Syntax
     Text
     Number
     Boolean
-    Null
+    None
     Empty
     Call
     Block
@@ -23,17 +23,12 @@ module Ctt::Syntax
     OF = "of"
 
     WORD_AUTO = "auto"
-    WORD_NULL = "null"
     WORD_NONE = "none"
 
     BOOLEANS = {"true" => true, "false" => false}
 
     def auto? : Bool
       kind.name? && !exact && text == WORD_AUTO
-    end
-
-    def null? : Bool
-      kind.name? && !exact && text == WORD_NULL
     end
 
     def self.number(text : String) : Trees::Value
@@ -45,7 +40,7 @@ module Ctt::Syntax
       in .text?, .name?                            then Trees::Value.new(text)
       in .number?                                  then Value.number(text)
       in .boolean?                                 then Trees::Value.new(BOOLEANS[text])
-      in .null?, .block?, .empty?, .call?, .entry? then Trees::NONE
+      in .none?, .block?, .empty?, .call?, .entry? then Trees::NONE
       end
     end
 

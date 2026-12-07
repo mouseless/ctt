@@ -9,6 +9,9 @@ $ cttt inspect source 'parent'
     [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"orders"[/] parent#order → [gray link]main.ctts:36:3[/]
                  [cyan bold]i[/] [gray italic]routes are plural[/]
     [gray strike]··INIT·· ~~~ "order"[/]
+[green]+[/] [magenta]data[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]json({"rows":10})[/] parent#order → [gray link]main.ctts:63:3[/]
+                 [cyan bold]i[/] [gray italic]an order pages by ten[/]
 [light-blue]parent Product[/]
   [gray](no rules hit; --misses shows why)[/]
 
@@ -86,3 +89,12 @@ $ cttt inspect target 'page::labels'
 [green]+[/] [magenta]labels[/]
     [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"Menu"[/] page::labels → [gray link]main.ctts:54:3[/]
                  [cyan bold]i[/] [gray italic]the menu's label is fixed[/]
+
+$ cttt inspect source 'parent#order::data' --misses
+[light-blue]parent Order[/]
+[green]+[/] [magenta]data[/]
+    [gray bold]M~B+0000[/] [gray]...[/] parent[[data=json(null)]] → [gray link]main.ctts:66:3[/]
+                 [cyan bold]i[/] [gray italic]a held null is reset[/]
+                 [yellow bold]![/] [gray italic]expected [/][gray bold italic][[data=json(null)]][/][gray italic] but it is [/][gray bold italic]json({"rows":10})[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]json({"rows":10})[/] parent#order → [gray link]main.ctts:63:3[/]
+                 [cyan bold]i[/] [gray italic]an order pages by ten[/]

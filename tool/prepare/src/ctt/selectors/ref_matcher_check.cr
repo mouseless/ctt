@@ -9,7 +9,7 @@ module Ctt::Selectors
     end
 
     def mismatch : String?
-      return nil if @expected.kind.null? || @expected.kind.empty?
+      return nil if @expected.kind.none? || @expected.kind.empty?
       return nil unless @matcher.equal? || @matcher.includes?
       return MatcherCheck::ITSELF if @matcher.includes? && @attribute.collection.single?
       return shown if @matcher.equal? && !@attribute.collection.single?

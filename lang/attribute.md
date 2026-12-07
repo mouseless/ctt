@@ -5,8 +5,6 @@
 > Not built yet:
 >
 > - unions and enums
-> - `json`
-> - `empty` on `json`
 > - a schema file's `$` types, except `$Mark` and `$Ref`
 
 An attribute is a node's named value. It's declared with its attribute type in
@@ -250,29 +248,38 @@ page { title: string | data; }   /* a text, or a member of the data family */
 ```
 
 `json` holds free-form data that no node type describes, so no selector walks
-into it. It takes any JSON value, as [declarations](declaration.md) write it or
-as a function gives it:
+into it. It takes any JSON value, written in [`json()`](functions/json.md):
 
 - an object or an array
 - a string, a number or a boolean
-- `null`, JSON's own null
+- `json(null)`, JSON's own null
+
+It takes `json()` alone, or a call that reads JSON: `attr()` of a `json`
+attribute, or `var()` of a custom attribute holding JSON. A bare literal is a
+[type mismatch](errors.md#type-mismatch), and so is a call giving another type.
+`json()` around either makes it JSON. `none`, `empty` and `auto` stay bare.
+`json(null)` on any attribute but a `json` one is a type mismatch.
 
 `none` isn't JSON's null, since `none` removes the attribute:
 
 ```css
 badge {
-  settings: { "rows": 10 };   /* an object */
-  settings: "compact";        /* a string */
-  settings: null;             /* JSON's null */
-  settings: none;             /* removes settings */
+  settings: json({ "rows": 10 });   /* an object */
+  settings: json("compact");        /* a string */
+  settings: json(attr(name));       /* a text, as JSON */
+  settings: json(null);             /* JSON's null */
+  settings: "compact";              /* type-mismatch: not JSON */
+  settings: attr(name);             /* type-mismatch: a text */
+  settings: none;                   /* removes settings */
 }
 ```
 
-`null` on any attribute but a `json` one is a
-[type mismatch](errors.md#type-mismatch). In a schema file:
+In a schema file:
 
 - a property with no `type` is `json` too, as in `{}`
-- a `null` among a property's types makes it optional, as `?` does
+- a `null` among a property's types makes it optional, as `?` does. On a
+  `json` property it's a value instead, and `required` alone makes one
+  optional
 - other types are a union, as in `["string", "number"]`
 
 As in a block, a `type` that names no type is [unknown](errors.md#unknown-name),

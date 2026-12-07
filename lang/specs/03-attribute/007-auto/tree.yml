@@ -10,6 +10,7 @@ expected:
       integerRequired: 3
       booleanRequired: false
       booleanDefaulted: false
+      jsonRequired: null
       children: []
     - id: AutoEmpty
       stringRequired: value
@@ -23,6 +24,9 @@ expected:
       booleanDefaulted: false
       booleanOptionalDefaulted: false
       fileDefaulted: file
+      jsonRequired: null
+      jsonDefaulted:
+        rows: 10
       children: []
     - id: Kept
       stringRequired: tree
@@ -39,6 +43,9 @@ expected:
       booleanOptional: true
       booleanDefaulted: true
       booleanOptionalDefaulted: true
+      jsonRequired:
+        a: 1
+      jsonOptional: [1]
       children: []
   target:
     built:
@@ -49,6 +56,7 @@ expected:
       integerRequired: 3
       booleanRequired: false
       booleanDefaulted: false
+      jsonRequired: null
     - stringRequired: value
       stringDefaulted: default
       stringOptionalDefaulted: default
@@ -60,6 +68,9 @@ expected:
       booleanDefaulted: false
       booleanOptionalDefaulted: false
       fileDefaulted: file
+      jsonRequired: null
+      jsonDefaulted:
+        rows: 10
     - stringRequired: given
       stringOptional: given
       stringDefaulted: given
@@ -74,3 +85,6 @@ expected:
       booleanOptional: true
       booleanDefaulted: true
       booleanOptionalDefaulted: true
+      jsonRequired:
+        a: 1
+      jsonOptional: [1]

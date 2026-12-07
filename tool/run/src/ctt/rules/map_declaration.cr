@@ -16,7 +16,7 @@ module Ctt::Rules
 
         return record_mapped(state, node, Transforming::Action::Edit)
       end
-      if value.kind.null?
+      if value.kind.none?
         state.requests.withdraw_mapped(node, attribute.key)
         node.detach(attribute.key)
         clear_values(node, attribute, state) if attribute.holds_values?

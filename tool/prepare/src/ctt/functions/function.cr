@@ -42,16 +42,6 @@ module Ctt::Functions
     call.check(checking)
   end
 
-  def self.null_argument(call : Syntax::Value) : Syntax::Value?
-    return nil unless call.kind.call?
-
-    (call.args + call.from).each do |argument|
-      return argument if argument.null?
-
-      null_argument(argument).try { |found| return found }
-    end
-  end
-
   def self.given(call : Syntax::Value, checking : Checking) : Given?
     Declarations::Value.of(call).given(checking)
   end

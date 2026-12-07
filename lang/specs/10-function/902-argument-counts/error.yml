@@ -23,10 +23,10 @@ expected:
   file: main.ctts
   line: 28
   message: "expected a value, found 'word'; quote text, as in \"word\""
-- code: unquoted-text
+- code: type-mismatch
   file: main.ctts
   line: 29
-  message: "expected a value, found 'null'; quote text, as in \"null\""
+  message: "'name' takes a string, not JSON"
 - code: type-mismatch
   file: main.ctts
   line: 30
@@ -119,15 +119,11 @@ expected:
   file: main.ctts
   line: 55
   message: "expected a value, found 'word'; quote text, as in \"word\""
-- code: unquoted-text
-  file: main.ctts
-  line: 56
-  message: "expected a value, found 'null'; quote text, as in \"null\""
 - code: type-mismatch
   file: main.ctts
-  line: 57
+  line: 56
   message: "'name' takes a string, not a child"
 - code: type-mismatch
   file: main.ctts
-  line: 58
+  line: 57
   message: "'name' takes a string, not a child"

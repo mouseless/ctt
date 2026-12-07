@@ -70,3 +70,7 @@
 
   holder { built: {}; }
 }
+
+@source schema {
+  parent { required-data: json; }   /* any JSON, but given */
+}

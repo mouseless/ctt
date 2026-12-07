@@ -1,0 +1,53 @@
+/* CASE: `=` on a json attribute compares whole JSON values; `~=` finds an item. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    data: json?;
+    other: json?;
+    plugins: json*;
+    held-null: mark?;
+    reordered-keys: mark?;
+    reordered-items: mark?;
+    holds: mark?;
+    same-as-other: mark?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer { held-null: boolean?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Nulled", "data": null },
+    { "id": "Missing" },
+    {
+      "id": "Object",
+      "data": { "b": 2, "a": 1 },
+      "other": { "a": 1, "b": 2 },
+      "plugins": [{ "name": "auth" }, [1, 2]]
+    },
+    { "id": "Array", "data": [2, 1], "other": [1, 2] }
+  ]
+}
+
+@source {
+  parent[data=json(null)] { held-null: auto; }                    /* Nulled alone: a missing one isn't null */
+  parent[data=json({ "a": 1, "b": 2 })] { reordered-keys: auto; }   /* keys in any order */
+  parent[data=json([1, 2])] { reordered-items: auto; }            /* items in their order: never Array */
+  parent[plugins~=json([1, 2])] { holds: auto; }                  /* a whole item */
+  parent[data=attr(other)] { same-as-other: auto; }               /* an operand read from another json */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer[data=json(null)] { held-null: true; }   /* the source's value */
+}

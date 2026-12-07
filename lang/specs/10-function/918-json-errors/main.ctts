@@ -1,0 +1,19 @@
+/* CASE: `json()` holding anything but one strict JSON value fails. */
+
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent { data: json?; }
+}
+
+@source {
+  parent { data: json({ "rows": 10, }); }             /* a trailing comma */
+  parent { data: json({ "rows": 10 /* page */ }); }   /* a comment */
+  parent { data: json({ "title": attr(id) }); }       /* a call inside the JSON */
+  parent { data: json(compact); }                     /* a bare word */
+  parent { data: json(1, 2); }                        /* two values */
+  parent { data: json(); }                            /* nothing */
+  parent { data: json(99999999999999999999); }        /* out of range, as in a sheet */
+}

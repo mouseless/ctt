@@ -5,3 +5,9 @@ expected:
 - code: type-mismatch
   line: 18
   message: "'label' takes a string, not a list"
+- code: type-mismatch
+  line: 24
+  message: "'label' takes a string, not JSON"
+- code: type-mismatch
+  line: 25
+  message: "'inners' takes an inner, not JSON"

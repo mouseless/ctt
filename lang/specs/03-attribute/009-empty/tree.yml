@@ -8,6 +8,7 @@ expected:
       note: ""
       rank: 0
       count: 0
+      data: {}
       children:
       - id: Child
         note: []
@@ -19,5 +20,6 @@ expected:
       note: ""
       rank: 0
       count: 0
+      data: {}
       inners:
       - note: []

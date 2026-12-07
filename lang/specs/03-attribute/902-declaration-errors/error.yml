@@ -41,9 +41,24 @@ expected:
 - code: type-mismatch
   line: 53
   message: "'size' takes a number, not a string"
-- code: type-mismatch
-  line: 54
-  message: "'flag' takes a boolean, not null"
 - code: unknown-attribute
-  line: 58
+  line: 57
   message: "parent has no attribute 'Declared'; did you mean 'declared'?"
+- code: type-mismatch
+  line: 66
+  message: "'data' takes JSON, not a string; write json(\"compact\")"
+- code: type-mismatch
+  line: 67
+  message: "'data' takes JSON, not a number; write json(10)"
+- code: type-mismatch
+  line: 68
+  message: "'data' takes JSON, not a string; write json(attr(note))"
+- code: type-mismatch
+  line: 69
+  message: "'note' takes a string, not JSON"
+- code: type-mismatch
+  line: 70
+  message: "'flag' takes a boolean, not JSON"
+- code: type-mismatch
+  line: 71
+  message: "'data' takes a string, not JSON"

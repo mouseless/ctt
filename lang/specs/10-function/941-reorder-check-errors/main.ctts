@@ -31,3 +31,12 @@
 @target {
   outer { names: move(#a, first); }                /* and # names no value */
 }
+
+@source schema {
+  parent { plugins: json*; }
+}
+
+@source {
+  parent { plugins: sort(item()); }               /* JSON keys have no order */
+  parent { plugins: to-sorted(attr(plugins)); }   /* nor a list of JSON */
+}

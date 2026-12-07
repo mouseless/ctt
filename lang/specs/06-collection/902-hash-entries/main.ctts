@@ -37,3 +37,16 @@
   outer { aliases: "a" "b"; }
   outer { inners: "a" "b"; }
 }
+
+@source schema {
+  parent {
+    options: json#;
+    data: json?;
+  }
+}
+
+@source {
+  parent { options: json({ "a": 1 }); }   /* a lone JSON value, where entries go */
+  parent { options: "a" "b"; }            /* an entry's value takes json() too */
+  parent { data: "a" json(1); }           /* an entry, where one JSON value goes */
+}

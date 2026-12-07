@@ -2,4 +2,4 @@ expected:
 - code: syntax-error
   file: main.ctts
   line: 8
-  message: "expected a primitive or a literal, found ')'"
+  message: "expected a primitive, json or a literal, found ')'"

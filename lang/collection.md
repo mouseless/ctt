@@ -184,6 +184,30 @@ page::labels { content: content(); }                         /* the hash entry *
 > :root::names { content: key(content()) content(); }   /* "page-title" "Order Line" */
 > ```
 
+### JSON
+
+A list or hash of `json` holds JSON items, each in
+[`json()`](functions/json.md). Commas separate a list's items, so `json([1, 2])`
+is one item, an array. A list a call gives isn't JSON, so it's a
+[type mismatch](errors.md#type-mismatch). `json()` around it gives one array:
+
+```css
+@source schema {
+  app {
+    plugins: json*;
+    options: json#;
+  }
+}
+
+@source {
+  app { plugins: json({ "name": "auth" }), json({ "name": "cache" }); }   /* two items */
+  app { plugins: json([1, 2]); }                                          /* one item, an array */
+  app { options: "auth" json({ "basePath": "./plugins/" }); }             /* an entry */
+  app { plugins: attr(aliases); }                                         /* type-mismatch */
+  app { plugins: json(attr(aliases)); }                                   /* one item, an array */
+}
+```
+
 ## Marks
 
 A rule gives marks in the [build phase](declaration.md#phases), in a collection

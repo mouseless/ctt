@@ -65,3 +65,28 @@
   outer:is(.mated) { is-mated: true; }                             /* A's: the role on the far end */
   outer:has(::mate -> [mate-of=current()]) { bound-back: true; }   /* B's: A's way back names it */
 }
+
+@source schema {
+  parent { data: json?; }
+}
+
+@source tree {
+  "parents": [{ "id": "A", "data": { "rows": 10 } }]
+}
+
+@target schema {
+  outer {
+    paged: boolean?;
+    paged-by: hit*;
+  }
+
+  hit;
+}
+
+@map {
+  outer[data=json({ "rows": 10 })] { paged-by: select(:root > parent); }   /* A's: the source's JSON */
+}
+
+@target {
+  outer[data=json({ "rows": 10 })] { paged: true; }   /* A's */
+}

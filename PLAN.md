@@ -3,15 +3,12 @@
 This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
-**Pick up here:** ctt: JSON Values, planned and its gaps settled with the user
-on 2026-12-07: Null Cleared first and whole, before anything of `json`: its
-prose, then a stop for review; its case lines, a stop; its code. Then Spec Gaps,
-starting at `json()`, each task written into its page as it says, then a stop
-for review; then The bands move, its renames staged first; then the corpus,
-every case the sections below name written pending, and a stop; no code before.
-Then a section at a time: code and refactor per case, and a stop for code review
-when the section is done. No grammar probe at this parking: nothing built
-changed, and Closing runs one once `json` is built.
+**Pick up here:** ctt: JSON Values: the corpus written pending and its calls
+settled; the four `99-not-supported` edits wait for the user's go. Then a
+section at a time: code and refactor per case, and a stop for code review when
+the section is done. No grammar probe at this parking: built behaviour changed
+only by the bare `null` going, an `unquoted-text` as any bare word, and Closing
+runs one once `json` is built.
 
 ## ctt: JSON Values
 
@@ -37,168 +34,9 @@ A case's `json` attribute is `data`, declared in the case's own schema block,
 as `99-not-supported/030-attribute-read` names it. A write is twinned on the
 target, a read in a map rule's and a target rule's selector. An existing case
 only gains lines. The four `99-not-supported` cases losing lines are named
-under Spec Gaps, for the user's go at the corpus stop.
+under the tasks freeing them, for the user's go at the corpus stop.
 
-### Null Cleared (1)
-
-First of all, before anything of `json`: the pages, the corpus and the code
-lose the bare `null`. The only `null` left is JSON's own, in a tree and a
-schema file.
-
-- [ ] **The `null` word goes:** `null` is a bare word like any other, an
-  `unquoted-text` wherever it stands. Prose first, then the case lines, then the
-  code.
-  - [attribute.md](lang/attribute.md#values): the list loses "`null`, JSON's own
-    null", the sample its `settings: null;`, and the sentence on `null` on any
-    other attribute goes. "`none` isn't JSON's null, since `none` removes the
-    attribute" becomes "`none` removes the attribute"
-  - [declaration.md](lang/declaration.md): the `<json>` railroad loses its
-    `null` branch, and the sample its `defaults: null;` line.
-    [cttl.ebnf.md](lang/cttl.ebnf.md)'s `json` rule loses `| "null"`
-  - staying, as a tree's and a schema file's: [tree.md](lang/tree.md)'s rule,
-    [selectors/attr.md](lang/selectors/attr.md)'s "missing or null", a `null`
-    among a property's types, and `JSON-VALUE`
-  - `03-attribute/902-declaration-errors`' line 54, `flag: null;`, expects
-    `unquoted-text`, with the user's go
-  - `10-function/902-argument-counts`' two `null` lines stay as they are, their
-    note losing "null is JSON's"
-  - the code: `Syntax::Value::WORD_NULL` and `#null?`,
-    `Declarations::Value#null?` and `#null_argument`, `Functions.null_argument`,
-    and `ValueChecker`'s branch giving `takes a boolean, not null`.
-    `Syntax::ValueKind::Null` is `none`'s kind: it's renamed `None`, with every
-    `kind.null?`. `AttributeSelector#literal` names a none operand `null`, and a
-    removed child node's history reads `"null"` (`ChildNodeDeclaration`,
-    `Explainer::EMPTIED`): both say `none`, what inspect shows for them read
-    first
-  - `misc/editors/nvim/syntax/ctts.vim` loses `null` from its keywords
-
-### Spec Gaps (12)
-
-Each task is one settlement, written into the page it names exactly as said,
-nothing around it reworded. A message is a proposal, final when it's built.
-What follows from the note or from a page's rule is marked "not asked".
-
-- [ ] **`json()`:** a new page, `lang/functions/json.md`, in the function
-  pages' form. Syntax: `json ( JSON-VALUE )` or `json ( <call> )`. The JSON is
-  strict, RFC 8259, read by a JSON parser: no comment, no trailing comma, no
-  call inside it. Return value: the JSON value. For a call, what it gives as
-  JSON: a text, a number or a boolean as itself, a list as an array, a hash as
-  an object. Errors: [`invalid-json`](lang/errors.md#invalid-json) pointing
-  at the call, as a tree written in place does today; `type-mismatch` for a
-  call that gives a node, and where its attribute isn't typed `json`.
-  Anything else inside it, nothing, two values or a bare word, is
-  `invalid-json` too, and that section's opening names `json()` beside a
-  tree.
-  [function.md](lang/function.md) gains its row in Tree functions, after
-  `current()`, settled 2026-12-07, and names it among the calls taking more
-  than values. [cttl.ebnf.md](lang/cttl.ebnf.md): `json ::= "json"
-  "(" ( JSON-VALUE | call ) ")"`, a `call` alternative in its alphabetical
-  place; `declaration` and `custom-attribute` lose `| json` and the comment
-  on braces and brackets; `custom-values` takes `json` in place of
-  `JSON-OBJECT | JSON-ARRAY`.
-- [ ] **`json()` alone:** settled 2026-12-07.
-  [attribute.md](lang/attribute.md#values)'s `json` paragraph and sample. A
-  `json` attribute takes `json()`, or a call that reads JSON: `attr(x)` of a
-  `json` attribute, `var()` of a custom attribute holding JSON. A bare literal
-  and a call's value of another type are each a
-  [`type-mismatch`](lang/errors.md#type-mismatch) as the rules are checked,
-  a bullet in its section. `json()` around either makes it JSON: `settings:
-  json("test");` and `settings: json(attr(name));`, where `settings: "test";`
-  and `settings: attr(name);` of a text fail. `none`, `empty` and `auto` stay
-  bare. A message names the type JSON: `'settings' takes JSON, not a string;
-  write json("test")`.
-- [ ] **JSON in the pages:** every sample writing JSON bare takes `json()`,
-  and the railroads follow the grammar.
-  [declaration.md](lang/declaration.md): `<json>` leaves the railroad, a
-  `<call>` covering it. Its sample's line becomes `settings: json({ "rows": 10
-  });` and gains `defaults: json(null);`. [config.md](lang/config.md):
-  the railroad's `JSON` becomes `json ( ... )`, its bullet and `--sample-data:
-  json([1, 2, 3]);`. [extension.md](lang/extension.md): the `any` sample's
-  `value: json({ "rows": 10 });`.
-- [ ] **Bare JSON:** not asked, the note's. A `{` whose first token is a
-  string, after a declaration's `:`, is a
-  [syntax error](lang/errors.md#syntax-error): `expected a value, found '{';
-  JSON goes in json()`. Brackets are
-  [`bracket-list`](lang/errors.md#bracket-list) whatever the attribute's type:
-  its section loses "On a list attribute not typed `json`", and its fix gains
-  `json([...])` for a `json` attribute. A bare `null` is
-  [`unquoted-text`](lang/errors.md#unquoted-text) everywhere, as Null Cleared
-  leaves it, its message now ending `JSON's null is json(null)`.
-  [attribute.md](lang/attribute.md#values) gains "`json(null)` on any
-  attribute but a `json` one is a type mismatch".
-- [ ] **No node from JSON:** settled 2026-12-07. `json` is a value only, so
-  no node is built from JSON and none reads as it.
-  [declaration.md](lang/declaration.md) loses its From JSON section whole.
-  [extension.md](lang/extension.md)'s "or JSON" goes from what an attribute
-  typed with a node type takes, and "JSON on a child node" from its warning.
-  [cttl.ebnf.md](lang/cttl.ebnf.md)'s comments lose "They take it for a node
-  too, which is built from it. `{}` is a node." and "A JSON object, or a call
-  that gives one, builds a node as the tree reads JSON."
-  [errors.md](lang/errors.md#type-mismatch)'s bullet becomes "JSON given to
-  an attribute not typed `json`": a child node, a mark and a ref among them.
-  `json()` on a call that gives a node is one too, so a node is copied by a
-  block naming each attribute.
-- [ ] **A tree's `null`:** settled 2026-12-07. [tree.md](lang/tree.md), after
-  the sentence on a `null` attribute. On a `json` attribute a tree's `null` is
-  JSON's null, held and exported: what `settings: json(null);` gives in a sheet.
-  A key left out is what `settings: none;` gives. So `json?` makes the key
-  optional and `json` requires it, its value any JSON, `null` included. Not
-  asked, following from it: a `null` item of a `json` list and a `null` entry of
-  a `json` hash are held too, `!default` skips a held `null`, and `[x]` fails on
-  it as on any `null`. In a schema file a `json` property is optional by
-  `required` alone: the `null` among its types, as
-  [attribute.md](lang/attribute.md#values)'s sample writes `settings`, is a
-  value there, where on any other property it makes it optional.
-- [ ] **Lists and hashes of `json`:** [collection.md](lang/collection.md)
-  gains a sample under its values: `plugins: json*;` written `json({ ... }),
-  json({ ... })`, and `json#` by entries, `"auth" json({ ... })`. Not asked,
-  following from "lists take commas only": `json([1, 2])` in a `json*` is one
-  item, an array. A call's list given bare to a `json` attribute is a
-  `type-mismatch`, as any value that isn't JSON is, and `json(attr(aliases))`
-  gives one array.
-- [ ] **Matchers on `json`:** settled 2026-12-07.
-  [selectors/attr.md](lang/selectors/attr.md), a paragraph after the matchers'
-  types and a line in Truthiness. `[x]` fails on a missing one and on
-  `json(null)`, `json(false)`, `json(0)`, `json("")`, `json([])` and `json({})`.
-  `=` compares the whole value with a `json()` operand, so
-  `[settings=json(null)]` finds a held null. Not asked, following from it: the
-  operand is `json()` or a call that reads JSON, a bare literal there a
-  `type-mismatch` as in a declaration; `=none` matches a missing one alone, a
-  held null being a value; `=empty` matches `json({})`; `~=` takes a `json()`
-  operand on a list of `json`; `^=`, `$=`, `*=` and the four number matchers are
-  a `type-mismatch`. Two values are equal as JSON has them: an object's key
-  order doesn't count, an array's does.
-- [ ] **A custom attribute's JSON:** [config.md](lang/config.md) and
-  [functions/var.md](lang/functions/var.md). `json()` goes in `@config` and in a
-  rule's custom attribute. `var()`'s Return value names JSON beside a value, a
-  list and entries. It suits a `json` attribute alone. Anything else is a
-  `type-mismatch`, `@config`'s as the rules compile and a rule's as it runs, as
-  var.md has every value. Not asked: one holding a value isn't JSON until
-  `json(var(--x))` makes it so, and `json(attr(x))` in `@config` is a syntax
-  error, as any call reading a node is there.
-- [ ] **A `json` read:** [errors.md](lang/errors.md#type-mismatch)'s bullet on
-  JSON given to an attribute not typed `json` covers a call too: `title:
-  attr(settings);` fails as the rules are checked, even where the tree's value
-  is a text. A text or a list function refuses a `json` argument the same way.
-  Not asked, following from the type deciding.
-- [ ] **Inspect:** [inspect.md](docs/inspect.md), where a line's value is shown.
-  A `json` value shows as a sheet writes it, compact, on one line: `~~~
-  json({"rows":10})`, and a held null `json(null)` where a removal reads `none`.
-  A miss reads `expected [data=json(null)] but it is json({})`. [Its agent
-  version](docs/agents/inspect.md) says the same in a sentence. A proposal,
-  final when it's built.
-- [ ] **Read as built:** the warnings narrowed to what's left.
-  [declaration.md](lang/declaration.md) loses "JSON values",
-  [attribute.md](lang/attribute.md) `json` and "`empty` on `json`",
-  [schema.md](lang/schema.md)'s list `json`, and [config.md](lang/config.md)
-  its warning whole. [docs/README.md](docs/README.md)'s table loses "JSON
-  values". At the corpus stop: `030-attribute-read` loses line 11,
-  `031-attribute-load` its `untyped: {}`, `090-declaration-read` line 12, its
-  `single: { "id": "x" };` moving to the bare JSON lines, and
-  `160-config-read` goes whole. [unbuilt.md](lang/agents/unbuilt.md) waits
-  for Closing's Agent docs gap.
-
-### The Type (3)
+### The Type (4)
 
 `Attributes::DataType` gains a `json` type beside the four primitives. It
 takes any value and its empty is `{}`. So `Schema` still alone says what fits,
@@ -206,14 +44,15 @@ and the tree's checks and the rules' agree.
 
 - [ ] **`json` in a schema block:** `json` leaves
   `SchemaBlockParser::UNBUILT_TYPES`. `data: json;`, `json?`, `json*` and
-  `json#` declare it. `mark(json)` stays a syntax error. A block declares no
-  default for one, its defaults being literals; a schema file's `default`
-  gives one.
+  `json#` declare it. A block declares no default for one, its defaults being
+  literals; a schema file's `default` gives one.
   - a case in `03-attribute/` beside `001-primitives`: required, optional, a
     list and a hash, on both schemas; the tree gives an object, an array, a
     text, a number, a boolean; the export writes each as given, an object's
     keys untouched (`pageSize`)
   - a line in `03-attribute/901-required-missing` for a required `json`
+  - `99-not-supported/030-attribute-read` loses line 11, `data: json?`, with the
+    user's go
 - [ ] **`json` in a schema file:** `DefReader` reads three shapes as `json`: a
   property with no `type`, `{}`; the list of all six types, as
   [attribute.md](lang/attribute.md#values)'s sample writes it; and an array with
@@ -224,6 +63,19 @@ and the tree's checks and the rules' agree.
     list and in a hash, one in `required` and one left out of it
   - a line in `03-attribute/906-file-defaults`: an object as a default, each
     node getting its own
+  - `99-not-supported/031-attribute-load` loses its `untyped: {}`, with the
+    user's go
+- [ ] **A `json` mark:** `mark(json)` declares a mark holding JSON, with no
+  default, as [extension.md](lang/extension.md#marks) has it. A `$Mark` typed
+  with all six JSON types is one. It takes `json()` and selects while its JSON
+  is truthy. The mark's syntax error names `json` among what it takes.
+  - `04-extension/006-json-marks`: a block's and a file's, single and a list,
+    a truthy one selecting and a falsy one not, `=json(...)` on one, on both
+    trees
+  - lines in `04-extension/906-mark-type-syntax` (loses `mark(json)`) and
+    `02-schema/903-missing-type`: the message names `json`
+  - a line in `09-declaration/904-misplaced-declarations`: a bare literal on
+    one
 - [ ] **A tree's `json`:** `Trees::Value` holds JSON's null apart from none:
   `JSON::Any#to_value` gives `Trees::NONE` for it today. `TreeReader` keeps a
   `null` on a `json` attribute, and `TreeTypeCheck` takes any value there, a
@@ -237,22 +89,14 @@ and the tree's checks and the rules' agree.
   - a line in `01-tree/903-tree-type-mismatch`: a `null` item beside a list
     of texts' `null`, which still fails
 
-### Writing (6)
+### Writing (5)
 
-- [ ] **The bands move:** stage first, then change: the renames alone, then a
-  stop for the user to stage them, and only then any other change. `json()`
-  takes band 140 of `10-function`, its place in
-  [function.md](lang/function.md)'s table. So `140-key` to `500-without`, 49
-  folders, each move up by ten, before any case is written. After the stop,
-  every mention of a moved case follows, in PLAN, [ROADMAP.md](ROADMAP.md), the
-  pages and `misc/`. The tasks here name those cases as they stand before the
-  move.
 - [ ] **`json()` parsed:** the tokenizer reads strict JSON from `json(` to its
   `)` as the `Json` token. A `Json` token after a declaration's `:` is the
-  gap's syntax error, where it's not supported today. `ValueParser`'s own
-  calls gain `json`, a value kind
-  and a `Declarations::Values` form of its own. Bare JSON fails as its gap
-  says.
+  syntax error [errors.md](lang/errors.md#syntax-error) has, where it's not
+  supported today. `ValueParser`'s own calls gain `json`, a value kind and a
+  `Declarations::Values` form of its own. Bare JSON fails as
+  [errors.md](lang/errors.md) has it.
   - `10-function/140-json`: an object, an array, a text, a number, a boolean
     and `null`, JSON over several lines, a string holding `)`, `"` and a `\u`
     escape, a number as a tree's JSON reads one
@@ -261,6 +105,8 @@ and the tree's checks and the rules' agree.
     inside the JSON, two arguments, none
   - lines in `09-declaration/903-bracket-list` (brackets on a `json`
     attribute), `902-unquoted-text` (`null`) and `901-bare-value` (`{ "`)
+  - `99-not-supported/090-declaration-read` loses line 12, `single: { "id": "x"
+    };`, which moves to `901-bare-value`'s lines, with the user's go
 - [ ] **A `json` attribute given:** `ValueChecker` takes `json()` and a call
   reading JSON on it, and refuses a bare literal and a call's value of another
   type. `json(null)` stays a value and `none` removes.
@@ -271,7 +117,11 @@ and the tree's checks and the rules' agree.
     `json(null)`
   - lines in `009-empty`, `007-auto` and `09-declaration/005-default`
   - lines in `03-attribute/902-declaration-errors`: a bare text, a bare
-    number, a text's `attr()`, and `json()` on a text attribute
+    number, a text's `attr()`, and `json()` on a text attribute; `flag:
+    json(null);`, `'flag' takes a boolean, not JSON`, where the bare `null`
+    stood
+  - a line in `10-function/902-argument-counts`: `first(attr(codes),
+    json(null))`, where the bare `null` stood
   - lines in `04-extension/912-block-errors`, `904-missing-marks`' kind of
     case and `05-cross-link/903-ref-values`: `json()` on a child node, a mark
     and a ref, and `json(attr(x))` of a child node
@@ -282,6 +132,12 @@ and the tree's checks and the rules' agree.
     and one in `16-config/905-setting-values`: `json()` as a setting
   - a line in `11-target/911-map-check-errors`: a map rule on a single
     `json`, a `value-in-map`
+  - back from Null Cleared: `ValueChecker`'s branch raising `'flag' takes a
+    boolean, not null` and `Functions.null_argument`, which found a bare `null`
+    nested in a call, went. A `json()` call given to another type is that
+    mismatch again, `Value#check` and `#checked_auto?` letting `json` through as
+    they let `null` through before. `Syntax::ValueKind::None` is `none`'s kind
+    now, so `json(null)` takes a kind of its own, never `None`
 - [ ] **A list and a hash of `json`:** items by commas and entries by key.
   `append()`, `remove()`, `insert()`, `first()` and `nth()` take a `json`
   item as any value. A map rule fills one from `select(::x)`.
@@ -295,8 +151,9 @@ and the tree's checks and the rules' agree.
     `concat()` and `join()`
 - [ ] **A `json` read:** `attr(data)`, `select(::data)` and `content()` on
   `::data` give JSON. `Functions::Given` names it as a type, so every checker
-  judges it as the gap says.
-  - lines in `10-function/110-attr` and `181-select-values`: read into
+  judges it as [function.md](lang/function.md) and
+  [errors.md](lang/errors.md#type-mismatch) say.
+  - lines in `10-function/110-attr` and `191-select-values`: read into
     another `json` attribute, an item of a list into a single one,
     `json(attr(name))` of a text, `json(attr(aliases))` giving an array, and
     `json(attr(texts))`, a hash, giving an object
@@ -318,7 +175,7 @@ and the tree's checks and the rules' agree.
   a `json` attribute. A descendant inherits it, and `source-var()` reads a
   source's on the target. `ConfigParser`'s message names `json()` where it says
   JSON.
-  - lines in `16-config/002-custom-attribute` and `10-function/220-var`:
+  - lines in `16-config/002-custom-attribute` and `10-function/230-var`:
     `@config`'s and a rule's, read into a `json` attribute and a list of
     them, and `json(var(--x))` of a text
   - lines in `16-config/906-custom-attribute-errors`, `937-var-errors` and
@@ -327,13 +184,15 @@ and the tree's checks and the rules' agree.
     in `@config`
   - `16-config/908-custom-attribute-syntax`' message changes, with the user's
     go
+  - `99-not-supported/160-config-read` goes whole, with the user's go
 
 ### Selectors and Inspect (2)
 
 - [ ] **Selectors on `json`:** `MatcherCheck` takes a `json()` operand on a
   `json` attribute, and `=` compares whole values. Truthiness reads a `json`
-  value as the gap says. `.data`, `::data ->` and `[data[...]]` fail as
-  [errors.md](lang/errors.md) lists `json` already.
+  value as [selectors/attr.md](lang/selectors/attr.md#truthiness) says. `.data`,
+  `::data ->` and `[data[...]]` fail as [errors.md](lang/errors.md) lists `json`
+  already.
   - lines in `08-selector/121-attribute-truthiness`: the six falsy values, a
     missing one, and an object, an array and a text that pass
   - a case in `08-selector/` beside `124-computed-operand`: `=json(null)`
@@ -346,8 +205,11 @@ and the tree's checks and the rules' agree.
     on a `json` attribute, `.data`, `::data ->` and `[data[...]]`
   - lines in `150-source-walks-on-target`: `=json(...)` in a map rule's and a
     target rule's selector
+  - back from Null Cleared: `AttributeSelector#literal` turns a computed operand
+    that gives none into a `none` operand. A call giving JSON's null gives
+    `json(null)` there, a value, so it compares and never matches as `none`
 - [ ] **The trace:** the history and the explainers show a `json` value as the
-  Inspect gap says.
+  [inspect.md](docs/inspect.md) says.
   - `inspect.yml` in the Writing cases: a `json` given then replaced,
     `json(null)` then `none`, a list of `json` item by item
   - a line in `98-output/001-tree-values`: a `json` value in the text people

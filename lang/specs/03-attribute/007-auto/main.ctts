@@ -21,6 +21,8 @@
     boolean-optional: boolean?;
     boolean-defaulted: false;
     boolean-optional-defaulted: false?;
+    json-required: json;
+    json-optional: json?;
   }
 }
 
@@ -40,6 +42,8 @@
     boolean-optional: boolean?;
     boolean-defaulted: false;
     boolean-optional-defaulted: false?;
+    json-required: json;
+    json-optional: json?;
   }
 }
 
@@ -62,7 +66,9 @@
       "booleanRequired": true,
       "booleanOptional": true,
       "booleanDefaulted": true,
-      "booleanOptionalDefaulted": true
+      "booleanOptionalDefaulted": true,
+      "jsonRequired": { "a": 1 },
+      "jsonOptional": [1]
     }
   ]
 }
@@ -89,7 +95,10 @@
     boolean-optional: auto;
     boolean-defaulted: auto;
     boolean-optional-defaulted: auto;
+    json-required: auto;
+    json-optional: auto;
     file-defaulted: auto;   /* optional, so only auto gives a file's default */
+    json-defaulted: auto;   /* a json one's too */
   }
 
   parent#kept {   /* auto keeps every value */
@@ -107,6 +116,8 @@
     boolean-optional: auto;
     boolean-defaulted: auto;
     boolean-optional-defaulted: auto;
+    json-required: auto;
+    json-optional: auto;
   }
 
   parent#auto-empty {   /* none cancels what auto asked of an optional one */
@@ -114,6 +125,7 @@
     number-optional: none;
     integer-optional: none;
     boolean-optional: none;
+    json-optional: none;
   }
 
   parent#loaded {   /* the required ones, given where the tree has none */
@@ -121,6 +133,7 @@
     number-required: 2;
     integer-required: 3;
     boolean-required: false;
+    json-required: json(null);
   }
 
   parent#auto-empty {
@@ -128,6 +141,7 @@
     number-required: 2;
     integer-required: 3;
     boolean-required: false;
+    json-required: json(null);
   }
 }
 
@@ -157,7 +171,10 @@
     boolean-optional: auto;
     boolean-defaulted: auto;
     boolean-optional-defaulted: auto;
+    json-required: auto;
+    json-optional: auto;
     file-defaulted: auto;   /* optional, so only auto gives a file's default */
+    json-defaulted: auto;   /* a json one's too */
   }
 
   outer#kept {   /* a value on each for auto to keep */
@@ -175,6 +192,8 @@
     boolean-optional: true;
     boolean-defaulted: true;
     boolean-optional-defaulted: true;
+    json-required: json({ "a": 1 });
+    json-optional: json([1]);
   }
 
   outer#kept {   /* auto keeps every value */
@@ -192,6 +211,8 @@
     boolean-optional: auto;
     boolean-defaulted: auto;
     boolean-optional-defaulted: auto;
+    json-required: auto;
+    json-optional: auto;
   }
 
   outer#auto-empty {   /* none cancels what auto asked of an optional one */
@@ -199,6 +220,7 @@
     number-optional: none;
     integer-optional: none;
     boolean-optional: none;
+    json-optional: none;
   }
 
   outer#loaded {   /* the required ones, given where no rule gave one */
@@ -206,6 +228,7 @@
     number-required: 2;
     integer-required: 3;
     boolean-required: false;
+    json-required: json(null);
   }
 
   outer#auto-empty {
@@ -213,5 +236,6 @@
     number-required: 2;
     integer-required: 3;
     boolean-required: false;
+    json-required: json(null);
   }
 }

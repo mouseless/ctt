@@ -8,3 +8,6 @@ expected:
 - code: type-mismatch
   line: 8
   message: "'source-id' takes a string, not a boolean"
+- code: type-mismatch
+  line: 9
+  message: "'out-dir' takes a string, not JSON"

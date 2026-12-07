@@ -8,7 +8,7 @@ module ContractSamples
     in .text?                                            then ["a", "3"]
     in .number?                                          then ["3", "2.5"]
     in .boolean?                                         then ["true", "false"]
-    in .name?, .null?, .empty?, .call?, .block?, .entry? then [] of String
+    in .name?, .none?, .empty?, .call?, .block?, .entry? then [] of String
     end
   end
 
@@ -20,7 +20,7 @@ module ContractSamples
 
   def self.operands : Array(Ctt::Syntax::Value)
     literals + [
-      Ctt::Syntax::Value.new(Ctt::Syntax::ValueKind::Null, Ctt::Syntax::Value::WORD_NONE, POSITION),
+      Ctt::Syntax::Value.new(Ctt::Syntax::ValueKind::None, Ctt::Syntax::Value::WORD_NONE, POSITION),
       Ctt::Syntax::Value.new(Ctt::Syntax::ValueKind::Empty, "empty", POSITION),
     ]
   end

@@ -9,7 +9,8 @@
     "Outer": {
       "type": "object",
       "properties": {
-        "fileDefaulted": { "type": "string", "default": "file" }
+        "fileDefaulted": { "type": "string", "default": "file" },
+        "jsonDefaulted": { "default": { "rows": 10 } }
       }
     }
   }

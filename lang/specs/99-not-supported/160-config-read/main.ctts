@@ -1,5 +1,0 @@
-/* CASE: A JSON value in `@config` isn't built. */
-
-@config {
-  --data: [1];
-}

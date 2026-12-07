@@ -5,9 +5,13 @@
 @import target schema "../../target.schema.json";
 
 @target schema {
-  outer { aliases: string*; }
+  outer {
+    aliases: string*;
+    data: json?;
+  }
 }
 
 @target {
   outer { aliases: ["Sale", "Purchase"]; }
+  outer { data: ["Sale", "Purchase"]; }   /* a json attribute too: JSON goes in json() */
 }

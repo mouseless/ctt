@@ -19,13 +19,16 @@ var(--page-name)
 
 ## Return value
 
-Its value: a value, a list or hash entries. It reads none where neither the
-node nor an ancestor sets it, or where it's set to `none`. That's what `attr()`
-gives for a missing attribute.
+Its value: a value, a list, hash entries or JSON. It reads none where neither
+the node nor an ancestor sets it, or where it's set to `none`. That's what
+`attr()` gives for a missing attribute.
 
 One entry, as in `--pair: "k" "v";`, reads as an entry: its value where one
 value goes, as a [`select()`](select.md) ending on an entry gives. Two or more
 are a hash there, a [type mismatch](../errors.md#type-mismatch).
+
+JSON, as `--data: json([1, 2]);` holds, suits a `json` attribute alone. A value
+isn't JSON until [`json(var(--x))`](json.md) makes it so.
 
 ## Errors
 

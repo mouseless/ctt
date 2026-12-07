@@ -38,7 +38,7 @@ module Ctt::Selectors
     def matches?(node : Trees::Node) : Bool
       reaching(node).try { |targets| return reached?(node, targets) } if computed?
       return judged(node).try(&.matches?(node)) || false if computed?
-      expected.try { |operand| return lacking?(node, operand.kind.empty?) if operand.kind.null? || operand.kind.empty? }
+      expected.try { |operand| return lacking?(node, operand.kind.empty?) if operand.kind.none? || operand.kind.empty? }
 
       actual = value(node)
       expected = self.expected
@@ -155,7 +155,7 @@ module Ctt::Selectors
       when String     then Syntax::Value.new(Syntax::ValueKind::Text, raw, at)
       when Int, Float then Syntax::Value.new(Syntax::ValueKind::Number, raw.to_s, at)
       when Bool       then Syntax::Value.new(Syntax::ValueKind::Boolean, raw.to_s, at)
-      else                 Syntax::Value.new(Syntax::ValueKind::Null, Syntax::Value::WORD_NULL, at)
+      else                 Syntax::Value.new(Syntax::ValueKind::None, Syntax::Value::WORD_NONE, at)
       end
     end
 

@@ -47,3 +47,11 @@
   parent { texts: attr(codes) "w"; }        /* a list */
   parent { codes: 1, attr(name); }          /* a call among items too */
 }
+
+@source schema {
+  parent { settings: json?; }
+}
+
+@source {
+  parent { copy: attr(settings); }   /* JSON into text, whatever the tree holds there */
+}

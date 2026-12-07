@@ -41,6 +41,10 @@ expected:
   message: "built 'x317264/x2332a7' is missing 'size', but the schema requires it"
 - code: required-missing
   file: main.ctts
+  line: 75
+  message: "parent 'Empty' is missing 'required-data', but the schema requires it"
+- code: required-missing
+  file: main.ctts
   line: 58
   message: "cttl is missing 'root-asked', but this rule requires it"
 - code: required-missing

@@ -9,5 +9,9 @@ expected:
         PageTitle: Page
       labels:
         greeting: sale
+      options:
+        page:
+          rows: 20
+        theme: dark
       children:
       - id: greeting

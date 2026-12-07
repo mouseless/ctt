@@ -9,6 +9,5 @@
 }
 
 @source {
-  parent { single: { "id": "x" }; }
   parent { @error "x"; }
 }

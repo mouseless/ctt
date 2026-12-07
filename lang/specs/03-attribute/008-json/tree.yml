@@ -1,0 +1,75 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Object
+      data:
+        pageSize: 10
+        nested:
+          rows: [1, 2]
+      children: []
+    - id: Array
+      data: [1, a, true, {b: 2}]
+      children: []
+    - id: Text
+      data: compact
+      children: []
+    - id: Number
+      data: 2.5
+      children: []
+    - id: Boolean
+      data: false
+      children: []
+    - id: "Null"
+      data: null
+      optional: null
+      children: []
+    - id: NullInside
+      data:
+        a: null
+      children: []
+    - id: Listed
+      data: {}
+      listed:
+      - a: 1
+      - [1, 2]
+      - null
+      - x
+      children: []
+    - id: Hashed
+      data: {}
+      hashed:
+        x:
+          a: 1
+        y: null
+      children: []
+    - id: Missing
+      data: []
+      children: []
+  target:
+    outers:
+    - id: Object
+      data:
+        pageSize: 10
+        nested:
+          rows: [1, 2]
+      inners: []
+    - id: "Null"
+      data: null
+      optional: null
+      inners: []
+    - id: Listed
+      data: {}
+      listed:
+      - a: 1
+      - [1, 2]
+      - null
+      - x
+      inners: []
+    - id: Hashed
+      data: {}
+      hashed:
+        x:
+          a: 1
+        y: null
+      inners: []

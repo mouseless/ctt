@@ -43,3 +43,11 @@
 @target {
   outer { found: select(::child -> child::rank); }   /* in a target rule's select() */
 }
+
+@source schema {
+  parent { data: json?; }
+}
+
+@source {
+  parent::data -> parent { flag: true; }   /* JSON */
+}

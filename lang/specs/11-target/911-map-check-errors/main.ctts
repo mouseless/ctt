@@ -28,3 +28,11 @@
   outer { names: without-words(select(::id), "word"); }             /* without-words() */
   outer { names: words(select(::id)); }                             /* words(), a list from each */
 }
+
+@target schema {
+  outer { data: json?; }
+}
+
+@map {
+  outer { data: select(::flag); }   /* a single json: only a target rule fills it */
+}

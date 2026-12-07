@@ -5,7 +5,6 @@
 @source schema {
   parent {
     held: mark(parent);   /* a node type */
-    data: mark(json);
     linked: mark(ref(parent));
   }
 }

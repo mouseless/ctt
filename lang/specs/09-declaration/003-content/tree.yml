@@ -25,6 +25,8 @@ expected:
         label: new-tag
       single:
         label: single
+      data:
+        rows: 10
   target:
     built:
     - note: sold
@@ -45,3 +47,4 @@ expected:
         label: new-tag
       single:
         label: single
+      data: [1]

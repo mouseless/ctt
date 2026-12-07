@@ -8,6 +8,7 @@
   parent {
     texts: string#;
     labels: mark(string)#;
+    options: json#;
   }
 }
 
@@ -17,6 +18,7 @@
       "id": "Hashed",
       "texts": { "greeting": "Hello", "Order Line": "Line", "PageTitle": "Page" },
       "labels": { "greeting": "sale" },
+      "options": { "page": { "rows": 10 }, "theme": "dark" },
       "children": [{ "id": "greeting" }]
     }
   ]
@@ -28,4 +30,6 @@
   parent#other !optional { texts: "farewell" "Bye"; }   /* names another key: never this entry's */
 
   #greeting !optional { flag: true; }   /* finds the entries, which take no declaration */
+
+  parent::options > #page { content: "page" json({ "rows": 20 }); }   /* one json entry, given whole */
 }

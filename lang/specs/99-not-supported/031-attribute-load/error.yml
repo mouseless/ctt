@@ -14,10 +14,6 @@ expected:
 - code: not-supported
   file: target.schema.json
   line: null
-  message: "'untyped: {}' is not supported yet"
-- code: not-supported
-  file: target.schema.json
-  line: null
   message: "'either: anyOf' is not supported yet"
 - code: not-supported
   file: target.schema.json

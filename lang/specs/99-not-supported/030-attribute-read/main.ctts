@@ -8,7 +8,6 @@
 @source schema {
   parent {
     either: string | number;
-    data: json?;
   }
 }
 

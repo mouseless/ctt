@@ -9,7 +9,7 @@ module Ctt::Parsing
     LITERALS = {
       "true"                   => Syntax::ValueKind::Boolean,
       "false"                  => Syntax::ValueKind::Boolean,
-      Syntax::Value::WORD_NONE => Syntax::ValueKind::Null,
+      Syntax::Value::WORD_NONE => Syntax::ValueKind::None,
       "empty"                  => Syntax::ValueKind::Empty,
     }
 
@@ -122,7 +122,7 @@ module Ctt::Parsing
 
       value = parse
       if list
-        raise StandAloneError.new(value.position, value.text) if value.kind.null? || value.kind.empty? || value.auto?
+        raise StandAloneError.new(value.position, value.text) if value.kind.none? || value.kind.empty? || value.auto?
       elsif value.auto?
         raise StandAloneError.new(value.position, value.text, StandAloneError::CALL)
       end

@@ -1,7 +1,4 @@
 expected:
 - code: not-supported
   line: 12
-  message: "'{…}' is not supported yet"
-- code: not-supported
-  line: 13
   message: "'@error' is not supported yet"

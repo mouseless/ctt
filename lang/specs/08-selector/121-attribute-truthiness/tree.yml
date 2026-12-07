@@ -31,12 +31,35 @@ expected:
       starts: true
       ends: true
       contains: true
+    - id: JsonTruthy
+      jsonObject:
+        a: 1
+      jsonArray: [0]
+      jsonText: x
+      jsonNull: "null"
+      jsonFalse: true
+      jsonZero: 0.5
+      jsonObjectTruthy: true
+      jsonArrayTruthy: true
+      jsonTextTruthy: true
+      jsonNullTruthy: true
+      jsonFalseTruthy: true
+      jsonZeroTruthy: true
+    - id: JsonFalsy
+      jsonObject: {}
+      jsonArray: []
+      jsonText: ""
+      jsonNull: null
+      jsonFalse: false
+      jsonZero: 0
     - id: "Null"
     - id: Missing
   target:
     built:
     - textTruthy: true
-      textTruthyBy: [{}, {}, {}, {}]
+      textTruthyBy: [{}, {}, {}, {}, {}, {}]
+    - {}
+    - {}
     - {}
     - {}
     - {}

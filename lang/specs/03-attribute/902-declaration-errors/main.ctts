@@ -51,9 +51,22 @@
 
   * { flag: "yes"; }                 /* checked on every node type with a flag */
   outer { label: 5; size: "big"; }   /* each default declared a type */
-  outer { flag: null; }              /* JSON's null, not a value */
 }
 
 @source {
   parent { `Declared`: "x"; }         /* backticks match exactly: not declared */
+}
+
+@source schema {
+  parent { data: json?; }
+  child { data: string?; }
+}
+
+@source {
+  parent { data: "compact"; }    /* a bare literal: a json attribute takes json() */
+  parent { data: 10; }
+  parent { data: attr(note); }   /* a call giving a text */
+  parent { note: json("x"); }    /* json() on a text attribute */
+  parent { flag: json(null); }   /* JSON's null is a value, never none */
+  * { data: json(1); }           /* parent's data takes it, child's doesn't */
 }

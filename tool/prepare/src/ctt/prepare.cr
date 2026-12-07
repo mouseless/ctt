@@ -89,7 +89,7 @@ module Ctt
       return values unless var
 
       read = var.args.first
-      none = [Syntax::Value.new(Syntax::ValueKind::Null, Syntax::Value::WORD_NONE, var.position)]
+      none = [Syntax::Value.new(Syntax::ValueKind::None, Syntax::Value::WORD_NONE, var.position)]
       found = given[read.text]?
       @errors << Functions::UnknownCustomAttributeError.new(read.position, read.text, given.keys) unless found
       return none if found.nil? || seen.includes?(read.text)

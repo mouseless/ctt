@@ -20,7 +20,7 @@ module Ctt::Attributes
 
       value = compiled
       return nil if value.auto?
-      return nil if (value.kind.empty? || value.kind.null?) && syntax.place.try(&.kept).nil?
+      return nil if (value.kind.empty? || value.kind.none?) && syntax.place.try(&.kept).nil?
 
       attachments = node.attachments(attribute.key) || return nil
       attachments unless attachments.empty?
@@ -41,7 +41,7 @@ module Ctt::Attributes
 
         key = attachment.held_key || attachment.anchor.id.text
         state.requests.filled(node, attribute.key, index + 1)
-        next fills.delete(attachment) if compiled.kind.null?
+        next fills.delete(attachment) if compiled.kind.none?
         if compiled.kind.empty?
           empty = attribute.data_type.try(&.empty) || return state.errors << no_empty(attribute)
           node.rule_filled(attribute.key, attachment)

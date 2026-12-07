@@ -1,0 +1,10 @@
+expected:
+- code: syntax-error
+  line: 15
+  message: "expected a value, found '{'; JSON goes in json()"
+- code: syntax-error
+  line: 16
+  message: "expected a value, found '{'; JSON goes in json()"
+- code: syntax-error
+  line: 17
+  message: "expected a value, found '{'; JSON goes in json()"

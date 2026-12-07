@@ -127,3 +127,15 @@
   parent[mates=current()] { flag: true; }      /* = on a to-many */
   parent[mate~=current()] { flag: true; }      /* ~= on a to-one */
 }
+
+@source schema {
+  parent { data: json?; }
+}
+
+@source {
+  parent[data="compact"] { flag: true; }    /* a bare literal: JSON goes in json() */
+  parent[data^=json("c")] { flag: true; }   /* ^= compares text */
+  parent[data<json(3)] { flag: true; }      /* < compares numbers */
+  parent.data { flag: true; }               /* JSON is a value */
+  parent[data[id="x"]] { flag: true; }      /* selectors after it */
+}

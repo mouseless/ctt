@@ -11,6 +11,7 @@
     boolean: boolean?;
     aliases: string*;
     written: string#;
+    data: json?;
   }
 }
 
@@ -43,6 +44,7 @@
   unasked: number*;
   empties: string*;
   empty-texts: string#;
+  settings: json*;
 }
 
 @source tree {
@@ -54,7 +56,8 @@
       "integer": 3,
       "boolean": false,
       "aliases": ["First", "Second", "First"],
-      "written": { "a": "x", "b": "y" }
+      "written": { "a": "x", "b": "y" },
+      "data": { "rows": 10 }
     }
   ]
 }
@@ -88,6 +91,7 @@
     unasked: select(parent::aliases);
     empties: select(parent#none::aliases);
     empty-texts: select(parent#none::written > *);
+    settings: select(parent::data);
   }
 
   :root { looped: select(parent::aliases); }   /* adds to what auto loops over, as a map rule writes nothing */
@@ -125,4 +129,5 @@
   :root::unasked(:first-child) { content: none; }          /* then dropped, so no error */
   :root::empties { content: upper(content()); }            /* nothing found: none to fill, [] */
   :root::empty-texts { content: content() "x"; }           /* nor {} */
+  :root::settings { content: content(); }                  /* the source's JSON, as it is */
 }

@@ -17,3 +17,6 @@ expected:
 - code: type-mismatch
   line: 38
   message: "'article()' takes a string, not a number"
+- code: type-mismatch
+  line: 46
+  message: "'upper()' takes a string, not JSON"

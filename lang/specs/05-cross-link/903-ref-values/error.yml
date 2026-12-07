@@ -13,21 +13,25 @@ expected:
   message: "'pointer' takes a parent, not a child"
 - code: type-mismatch
   file: main.ctts
-  line: 34
+  line: 29
+  message: "'pointer' takes a parent, not JSON"
+- code: type-mismatch
+  file: main.ctts
+  line: 38
   message: "'mate' is a relation and has no empty value"
 - code: type-mismatch
   file: main.ctts
-  line: 35
+  line: 39
   message: "'mate' takes a child, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 36
+  line: 40
   message: "'mate' takes a child, not a parent"
 - code: type-mismatch
   file: main.ctts
-  line: 44
+  line: 48
   message: "'partner-of' is a relation and has no empty value"
 - code: type-mismatch
   file: main.ctts
-  line: 45
+  line: 49
   message: "'partner-of' takes a parent, not a child"

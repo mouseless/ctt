@@ -108,8 +108,8 @@ class[`apiURL`] { title: "x"; }
 
 ## `bracket-list`
 
-A list in brackets, where lists take commas only. On a list attribute not typed
-`json`, brackets are this error, not `type-mismatch`.
+A list in brackets, where lists take commas only. Brackets are this error on any
+attribute, not `type-mismatch`.
 
 ```css
 class { aliases: ["Sale", "Purchase"]; }
@@ -119,10 +119,12 @@ class { aliases: ["Sale", "Purchase"]; }
 main.ctts:1:18: error: a list takes no brackets; separate its values with commas [bracket-list]
 ```
 
-Separate the values with commas:
+Separate the values with commas. On a `json` attribute, write the array in
+[`json()`](functions/json.md):
 
 ```css
 class { aliases: "Sale", "Purchase"; }
+class { settings: json(["Sale", "Purchase"]); }
 ```
 
 ## `call-failed`
@@ -631,8 +633,9 @@ Name the file inside `out-dir`. To move every export, set `out-dir`
 
 ## `invalid-json`
 
-A tree, in a file or written in place, that isn't valid JSON. It points at the
-line and column where the JSON stops being valid. A number out of range is a
+A tree, in a file or written in place, or a [`json()`](functions/json.md)
+call, that isn't valid JSON. It points at the line and column where the JSON
+stops being valid, or at the call. A number out of range is a
 [syntax error](#syntax-error) instead, in JSON as in a sheet. It's reported as
 the tree loads, beside the others.
 
@@ -656,8 +659,9 @@ A type the language refuses, in a schema block or file:
 
 - a hash of refs or relations, since a list is already keyed by ref ID
 - an ID declared as anything but a string
-- a schema file's `$Mark` typed as an object or an array, as a mark holds a
-  primitive; a block refuses that as a [syntax error](#syntax-error)
+- a schema file's `$Mark` typed as an object or an array alone, as a mark holds
+  a primitive or all of JSON; a block refuses that as a
+  [syntax error](#syntax-error)
 - a schema file's root, definition or property that isn't an object
 
 ```css
@@ -1460,6 +1464,7 @@ stand, and nothing it leaves open is one.
   class !derived !allow-no-hit { entity: auto; }
   class { title: "Order" !allow-no-hit; }
   class !allow-entity { entity: auto; }
+  class { settings: { "rows": 10 }; }
   class {
 }
 ```
@@ -1492,6 +1497,7 @@ main.ctts:24:18: error: ':is()' takes paths ending at the node [syntax-error]
 main.ctts:25:18: error: '!allow-no-hit' goes before the order [syntax-error]
 main.ctts:26:26: error: '!allow-no-hit' goes on at-rules and rules [syntax-error]
 main.ctts:27:9: error: a rule can't allow 'entity' [syntax-error]
+main.ctts:28:21: error: expected a value, found '{'; JSON goes in json() [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -1524,6 +1530,7 @@ Write what the message expects where it points:
   class !allow-no-hit !derived { entity: auto; }
   class !allow-no-hit { title: "Order"; }
   class !allow-no-hit { entity: auto; }
+  class { settings: json({ "rows": 10 }); }
   class {}
 }
 ```
@@ -1611,7 +1618,12 @@ A value of a type its attribute doesn't take:
   compile, and a rule's as it runs, on each node that holds it
 - nodes a call gives to an attribute that holds data, or to a custom
   attribute, which holds values only
-- JSON given to a single-value attribute neither typed `json` nor a node
+- JSON given to an attribute not typed `json`, a child node, a mark and a ref
+  among them, and [`json()`](functions/json.md) on a call that gives a node.
+  A call reading a `json` attribute too, as in `title: attr(settings);`, even
+  where the tree holds a text there
+- a bare literal, or a call giving another type, given to an attribute typed
+  `json`, which takes [`json()`](functions/json.md)
 - a node's block given to an attribute holding data
 - a node type's name that isn't the list's own, before a block or after a
   key
@@ -1662,6 +1674,7 @@ class#(attr(aliases)) { note: "x"; }
 class[title=attr(aliases)] { note: "x"; }
 class[title^=empty] { note: "x"; }
 class[rank<none] { note: "x"; }
+badge { settings: "compact"; }
 ```
 
 ```text
@@ -1686,6 +1699,7 @@ main.ctts:21:8: error: '#(...)' takes a string, not a list [type-mismatch]
 main.ctts:22:14: error: 'title' is a string, so '=' never matches a list [type-mismatch]
 main.ctts:23:14: error: 'title' is a string, so '^=' always matches empty [type-mismatch]
 main.ctts:24:12: error: 'rank' is a number, so '<' never matches none [type-mismatch]
+main.ctts:25:19: error: 'settings' takes JSON, not a string; write json("compact") [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)). Join texts
@@ -1717,6 +1731,7 @@ class:some(attr(aliases), #(item())) { note: "x"; }
 class:some(attr(aliases), [title=item()]) { note: "x"; }
 class[title=empty] { note: "x"; }
 class[rank=none] { note: "x"; }
+badge { settings: json("compact"); }
 ```
 
 ## `unexpected-character`
@@ -1889,18 +1904,24 @@ Text is always quoted. Where only a literal goes, as in an `@config` custom
 attribute, the error comes as the sheets are read. Where a name parses, as in a
 setting, it comes as the rules compile.
 
+A bare `null` is unquoted text too. JSON's null is
+[`json(null)`](functions/json.md):
+
 ```css
 method[id^=get] { dangerous: auto; }
+badge { settings: null; }
 ```
 
 ```text
 main.ctts:1:12: error: expected a value, found 'get'; quote text, as in "get" [unquoted-text]
+main.ctts:2:19: error: expected a value, found 'null'; JSON's null is json(null) [unquoted-text]
 ```
 
-Quote it:
+Quote it, or write JSON in `json()`:
 
 ```css
 method[id^="Get"] { dangerous: auto; }
+badge { settings: json(null); }
 ```
 
 ## `value-in-map`

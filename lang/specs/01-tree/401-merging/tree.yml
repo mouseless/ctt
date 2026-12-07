@@ -24,6 +24,9 @@ expected:
           label: first
           kind: inline
         m: {}
+      data:
+        b: 2
+      nulled: null
     - id: InlineOnly
   target:
     pages:
@@ -49,4 +52,7 @@ expected:
           label: first
           kind: inline
         m: {}
+      data:
+        b: 2
+      nulled: null
     - id: InlineOnly

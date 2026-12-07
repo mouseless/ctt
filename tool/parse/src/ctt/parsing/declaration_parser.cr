@@ -6,7 +6,7 @@ module Ctt::Parsing
     include RegisteredParser
     include TokenNonterminals
 
-    ALONE = {Syntax::ValueKind::Null, Syntax::ValueKind::Empty}
+    ALONE = {Syntax::ValueKind::None, Syntax::ValueKind::Empty}
 
     BLOCK_ENDS = {TokenKind::LeftBrace, TokenKind::Semicolon, TokenKind::RightBrace, TokenKind::EndOfFile}
 

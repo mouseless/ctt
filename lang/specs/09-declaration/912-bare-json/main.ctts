@@ -1,0 +1,18 @@
+/* CASE: JSON goes in json(), never bare after ':'. */
+
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    data: json?;
+    single: child?;
+  }
+}
+
+@source {
+  parent { data: { "rows": 10 }; }
+  parent { single: { "id": "x" }; }    /* a node's place too: no node is built from JSON */
+  parent { --data: { "rows": 10 }; }   /* a custom attribute too */
+}

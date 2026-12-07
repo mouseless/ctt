@@ -8,6 +8,7 @@
   outer {
     name: string?;
     aliases: string*;
+    data: json?;
   }
 }
 
@@ -15,4 +16,5 @@
   outer { name: orders; }
   outer { aliases: "sales", orders; }
   outer { --page: orders; }   /* a custom attribute too */
+  outer { data: null; }       /* JSON's null goes in json() */
 }

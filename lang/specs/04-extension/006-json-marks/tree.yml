@@ -1,0 +1,24 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Object
+      fileSetting:
+        a: 1
+      children: []
+      setting:
+        rows: 10
+      settings: [1, [2]]
+      truthy: true
+      matched: true
+      fileTruthy: true
+    - id: Falsy
+      fileSetting: {}
+      children: []
+      setting: 0
+  target:
+    outers: []
+    built:
+    - setting: true
+      truthy: true
+    - setting: false

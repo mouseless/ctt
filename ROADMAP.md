@@ -280,7 +280,29 @@ method`):
 ```
 
 `#name` is HTML, as Vue's `<template #slot>` is, not strict XML. Not settled:
-where it's used (import, export, inspect).
+where it's used (import, export, inspect). `name="classes"` is the long and xml
+form, and should be supported on `<attr name="classes">...</attr>`.
+
+> [!NOTE]
+>
+> JSON would be a text content under an `<attr>` tag.
+
+For source and target trees, there should be a lang support to switch to xml:
+
+```css
+@source tree xml { /* or kdl */
+  <cttl note="top">
+    ...
+  </cttl>
+}
+
+@target tree json {
+  { ... }
+}
+```
+
+- Trees will still merge
+- Consider XML Schema support on top of JSON Schema
 
 ## ctt: Nested Collections
 

@@ -69,3 +69,6 @@ expected:
   line: 48
   column: 22
   message: "'codes' takes a number, not a string"
+- code: type-mismatch
+  line: 56
+  message: "'copy' takes a string, not JSON"

@@ -16,3 +16,12 @@
   parent { name: join(select(> child), ", "); }     /* nodes */
   parent { name: join(attr(names), attr(rank)); }   /* a number as the separator */
 }
+
+@source schema {
+  parent { plugins: json*; }
+}
+
+@source {
+  parent { name: concat("a", json("b")); }      /* JSON, a JSON string too, is no text */
+  parent { name: join(attr(plugins), ", "); }   /* a list of JSON */
+}

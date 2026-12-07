@@ -1,0 +1,27 @@
+- command: cttt inspect source 'parent::plugins'
+  expected:
+  - nodes:
+    - node: Given
+      names:
+      - name: plugins
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: ['json(null)', 'json({"name":"auth"})', 'json({"name":"cache","ttl":60})', 'json("log")']
+        - standing: false
+          action: remove
+          result: applied
+          value: 'json([1,2])'
+        - standing: false
+          action: add
+          result: applied
+          value: 'json("log")'
+        - standing: false
+          action: edit
+          result: applied
+          value: ['json({"name":"auth"})', 'json({"name":"cache","ttl":60})', 'json([1,2])']
+        - standing: false
+          action: init
+          result: applied
+          value: ['json({"name":"tree"})']

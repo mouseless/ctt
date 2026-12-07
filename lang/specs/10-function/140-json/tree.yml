@@ -1,0 +1,27 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Given
+      children: []
+      object:
+        pageSize: 10
+        rows: [1, 2]
+      array: [1, a, true, null, {b: 2}]
+      text: compact
+      number: 2.5
+      boolean: false
+      nulled: null
+      spread:
+        a: 1
+        b: [2, 3]
+      tricky:
+        close: )
+        quote: '"'
+        escaped: é
+      whole: 2.0
+  target:
+    built:
+    - object:
+        pageSize: 10
+      nulled: null

@@ -1,0 +1,61 @@
+/* CASE: A list of json takes items by commas, and a hash of json entries by key. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    plugins: json*;
+    options: json#;
+    first-plugin: json?;
+    second-plugin: json?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    plugins: json*;
+    options: json#;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Given",
+      "plugins": [{ "name": "tree" }],
+      "options": { "page": { "rows": 10 }, "theme": "dark" }
+    }
+  ]
+}
+
+@source {
+  parent {   /* objects of mixed shape in one list; an array is one item */
+    plugins: json({ "name": "auth" }), json({ "name": "cache", "ttl": 60 }), json([1, 2]);
+  }
+
+  parent { plugins: append(json("log")); }               /* added as any value is */
+  parent { plugins: remove(json([1, 2])); }              /* found by its whole value */
+  parent { plugins: insert(attr(plugins), first, json(null)); }   /* JSON's null is an item */
+  parent { options: "page" json({ "rows": 20 }), "extra" json(true); }   /* page renewed whole by its key */
+
+  parent {
+    first-plugin: first(attr(plugins));
+    second-plugin: nth(attr(plugins), 2);
+  }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+
+  outer {
+    plugins: select(::plugins);    /* an attachment per item */
+    options: select(::options > *);   /* and per entry, by its key */
+  }
+}
+
+@target {
+  outer::plugins(:first-child) { content: json("first"); }   /* one item replaced */
+}

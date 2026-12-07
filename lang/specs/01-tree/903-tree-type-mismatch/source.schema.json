@@ -9,6 +9,7 @@
         "flag": { "type": "boolean" },
         "aliases": { "type": "array", "items": { "type": "string" } },
         "texts": { "type": "object", "additionalProperties": { "type": "string" } },
+        "jsonList": { "type": "array", "items": {} },
         "name": { "type": "string" },
         "count": { "type": "integer" },
         "children": { "type": "array", "items": { "$ref": "#/$defs/Child" } },

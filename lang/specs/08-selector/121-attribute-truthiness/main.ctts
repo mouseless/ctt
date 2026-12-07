@@ -25,6 +25,18 @@
     ends: mark?;
     contains: mark?;
     holds: mark?;
+    json-object: json?;
+    json-array: json?;
+    json-text: json?;
+    json-null: json?;
+    json-false: json?;
+    json-zero: json?;
+    json-object-truthy: mark?;
+    json-array-truthy: mark?;
+    json-text-truthy: mark?;
+    json-null-truthy: mark?;
+    json-false-truthy: mark?;
+    json-zero-truthy: mark?;
   }
 
   child {
@@ -47,6 +59,16 @@
   "parents": [
     { "id": "Truthy", "boolean": true, "number": 3, "text": "x", "list": ["x"], "hash": { "a": "b" }, "child": {} },
     { "id": "Falsy", "boolean": false, "number": 0, "text": "", "list": [], "hash": {} },
+    {
+      "id": "JsonTruthy",
+      "jsonObject": { "a": 1 }, "jsonArray": [0], "jsonText": "x",
+      "jsonNull": "null", "jsonFalse": true, "jsonZero": 0.5
+    },
+    {
+      "id": "JsonFalsy",
+      "jsonObject": {}, "jsonArray": [], "jsonText": "",
+      "jsonNull": null, "jsonFalse": false, "jsonZero": 0
+    },
     { "id": "Null", "text": null },
     { "id": "Missing" }
   ]
@@ -65,6 +87,13 @@
   parent[text$=""] { ends: auto; }
   parent[text*=""] { contains: auto; }
   parent[list~="x"] { holds: auto; }
+
+  parent[json-object] { json-object-truthy: auto; }   /* JSON's falsy are {}, [], "", null, false and 0 */
+  parent[json-array] { json-array-truthy: auto; }
+  parent[json-text] { json-text-truthy: auto; }
+  parent[json-null] { json-null-truthy: auto; }
+  parent[json-false] { json-false-truthy: auto; }
+  parent[json-zero] { json-zero-truthy: auto; }
 }
 
 @map {

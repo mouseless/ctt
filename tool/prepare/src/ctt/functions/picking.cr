@@ -8,7 +8,7 @@ module Ctt::Functions
       given = call.args.first.given(checking)
       return given if given && !given.only_values?
 
-      default = call.args[1]?.try { |argument| argument.given(checking) unless argument.kind.null? }
+      default = call.args[1]?.try { |argument| argument.given(checking) unless argument.kind.none? }
       return default if default.try(&.reaches_nodes?)
 
       given = given || return nil

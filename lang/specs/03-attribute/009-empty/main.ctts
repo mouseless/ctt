@@ -12,6 +12,7 @@
     note: string?;
     rank: number?;
     count: integer?;
+    data: json?;
   }
 
   child { note: string*; }
@@ -26,6 +27,7 @@
     note: string?;
     rank: number?;
     count: integer?;
+    data: json?;
   }
 
   inner { note: string*; }
@@ -54,6 +56,7 @@
     note: empty;
     rank: empty;
     count: empty;
+    data: empty;   /* json's is {} */
   }
 
   * { note: empty; }   /* each node's by its type: "" and [] */
@@ -76,6 +79,7 @@
     note: empty;
     rank: empty;
     count: empty;
+    data: empty;   /* json's is {} */
   }
 
   * { note: empty; }   /* each node's by its type: "" and [] */

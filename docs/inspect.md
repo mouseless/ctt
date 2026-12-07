@@ -162,6 +162,8 @@ A value the sheet writes as a word shows as written:
 | `empty`            | `~~~ empty`            | empties it              |
 | `move("d", first)` | `~~~ move("d", first)` | reorders, a call        |
 | `sort(item())`     | `~~~ sort(item())`     | reorders, a call        |
+| `json({ "a": 1 })` | `~~~ json({"a":1})`    | gives JSON, compact     |
+| `json(null)`       | `~~~ json(null)`       | gives JSON's null       |
 
 A relation's line is a ref's. The declaration giving or removing a relation is
 also the line under what it set up on the far end: its role, `+++` when reached
@@ -345,7 +347,9 @@ $ cttt inspect map 'page#order-line::columns' --misses
 > A node written in place or imported has no source, so a selector reading the
 > source misses it: `expected ID to be #order-lines but it has no source`.
 
-A miss on `..x` reads `expected [..label] but it has no label`.
+A miss on `..x` reads `expected [..label] but it has no label`. One on a `json`
+matcher shows both values as a sheet writes them:
+`expected [data=json(null)] but it is json({})`.
 
 A rule that names no type skips a node whose type lacks the attribute. The miss
 says which types have it:

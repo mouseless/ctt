@@ -39,3 +39,5 @@ expected:
     unasked: []
     empties: []
     emptyTexts: {}
+    settings:
+    - rows: 10

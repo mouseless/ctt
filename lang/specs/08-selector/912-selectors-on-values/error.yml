@@ -202,3 +202,18 @@ expected:
 - code: type-mismatch
   line: 128
   message: "'mate' is a relation, so '~=' never matches it"
+- code: type-mismatch
+  line: 136
+  message: "'data' is JSON, so '=' never matches a string"
+- code: type-mismatch
+  line: 137
+  message: "'data' is JSON, so '^=' never matches it"
+- code: type-mismatch
+  line: 138
+  message: "'data' is JSON, so '<' never matches it"
+- code: extension-selector
+  line: 139
+  message: "'data' is JSON; '[data]' tests its value"
+- code: selector-on-value
+  line: 140
+  message: "'data' is JSON, not a node; selectors after it test nothing"

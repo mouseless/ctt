@@ -26,6 +26,8 @@
     flag: true;
   }
 
+  #shared { data: empty; }   /* each its own type's empty: {} for json, "" for text */
+
   #shared !optional {   /* fits no node, but may */
     flg: true;
   }
@@ -54,6 +56,8 @@
     flag: true;
   }
 
+  #shared { data: empty; }   /* each its own type's empty: {} for json, "" for text */
+
   #shared !optional {   /* fits no node, but may */
     flg: true;
   }
@@ -61,8 +65,12 @@
 
 @source schema {
   other { flg: boolean?; }   /* another type has flg, so a rule may name it */
+  parent { data: json?; }
+  child { data: string?; }
 }
 
 @target schema {
   other { flg: boolean?; flg-by: hit*; }
+  outer { data: json?; }
+  inner { data: string?; }
 }

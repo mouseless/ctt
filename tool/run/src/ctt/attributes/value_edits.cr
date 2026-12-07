@@ -52,7 +52,7 @@ module Ctt::Attributes
       kept = Selectors::PositionSelector.kept(part.simple_selectors, items.size)
       return unchanged(node, state.history) if kept.empty? || compiled.auto?
 
-      value = compiled.kind.null? ? Trees::NONE : compiled.given_by(self, node, attribute, state) || return
+      value = compiled.kind.none? ? Trees::NONE : compiled.given_by(self, node, attribute, state) || return
       values = value.as_a? || [value]
       return state.errors << TooManyValuesError.new(syntax.value.position, name, values.size, node) if values.size > 1
 

@@ -42,3 +42,18 @@
   outer { flag: { path: "x"; } }                /* a node's block on a boolean */
   outer::flag, outer::note { content: true; }   /* each place checked: note takes text */
 }
+
+@source schema {
+  parent {
+    sealed: mark?;
+    data: json?;
+    json-mark: mark(json)?;
+  }
+}
+
+@source {
+  parent { held: json({ "path": "x" }); }   /* JSON on a child node: no node is built from it */
+  parent { sealed: json(true); }            /* on a mark, which takes its own type */
+  parent { data: json(attr(held)); }        /* no node is read as JSON either */
+  parent { json-mark: "x"; }                /* a mark(json) takes json() */
+}

@@ -1,0 +1,29 @@
+expected:
+- code: invalid-json
+  line: 12
+  column: 18
+  message: "unexpected token '}'"
+- code: invalid-json
+  line: 13
+  column: 18
+  message: "unexpected character '/'"
+- code: invalid-json
+  line: 14
+  column: 18
+  message: "unexpected character 'a'"
+- code: invalid-json
+  line: 15
+  column: 18
+  message: "unexpected character 'c'"
+- code: invalid-json
+  line: 16
+  column: 18
+  message: "unexpected token ','"
+- code: invalid-json
+  line: 17
+  column: 18
+  message: "unexpected token ')'"
+- code: syntax-error
+  line: 18
+  column: 23
+  message: "number '99999999999999999999' is out of range"

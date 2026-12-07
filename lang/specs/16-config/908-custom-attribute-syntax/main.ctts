@@ -8,9 +8,11 @@
   --found: select(parent);
   --asked: auto;
   --picked: first(var(--a));    /* var() alone */
+  --wrapped: json(attr(name));  /* nor in json() */
 }
 
 @config {
   --mixed: "a" "b", "c";        /* an entry, then a value */
   --other: "a", "b" "c";        /* a value, then an entry */
+  --listed: json(1), json(2);   /* JSON stands alone in @config */
 }

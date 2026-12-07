@@ -15,6 +15,7 @@
     ordered: string?;
     kit: box?;
     relabel: string?;
+    data: json?;
   }
 
   box {
@@ -36,6 +37,7 @@
     rows: row*;
     texts: string#;
     tag: string?;
+    settings: json?;
     twin: twin;                      /* required: built on its own */
   }
 
@@ -55,9 +57,10 @@
       "pointer": "Given",
       "aliases": ["tree"],
       "codes": ["tree"],
-      "box": { "id": "B", "content": "tree" }
+      "box": { "id": "B", "content": "tree" },
+      "data": null
     },
-    { "id": "Emptied", "title": "", "aliases": [], "codes": [] },
+    { "id": "Emptied", "title": "", "aliases": [], "codes": [], "data": {} },
     { "id": "Missing" }
   ]
 }
@@ -71,6 +74,7 @@
     codes: remove("tree") !default;                          /* nothing: only a missing list takes it */
     codes: append("x") !default;                             /* Missing only, as a value */
     box: !default { content: "block"; }                      /* Emptied and Missing */
+    data: json({ "rows": 10 }) !default;                     /* Missing only: a held null and {} are values */
   }
 
   parent#given { note: "first"; }
@@ -120,4 +124,7 @@
   outer#given { --tag: "given"; }
   outer { --tag: "default" !default; }   /* a custom attribute: skipped on Given */
   outer { tag: var(--tag); }
+
+  outer#given { settings: json(null); }
+  outer { settings: json(1) !default; }   /* skipped on Given: its null is a value */
 }

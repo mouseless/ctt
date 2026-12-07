@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["parents"],
+  "properties": {
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" }, "default": [] }
+  },
+  "$defs": {
+    "Parent": {
+      "type": "object",
+      "required": ["id", "allTypes", "defaulted"],
+      "properties": {
+        "id": { "type": "string" },
+        "untyped": {},
+        "allTypes": { "type": ["object", "array", "string", "number", "boolean", "null"] },
+        "bareArray": { "type": "array" },
+        "untypedList": { "type": "array", "items": {} },
+        "allTypesList": {
+          "type": "array",
+          "items": { "type": ["object", "array", "string", "number", "boolean", "null"] }
+        },
+        "untypedHash": { "type": "object", "additionalProperties": {} },
+        "defaulted": { "default": { "rows": 10 } }
+      }
+    }
+  }
+}

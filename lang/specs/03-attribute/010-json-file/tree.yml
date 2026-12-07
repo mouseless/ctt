@@ -1,0 +1,22 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Given
+      untyped:
+        a: 1
+      allTypes: null
+      bareArray: [1, a]
+      untypedList:
+      - a: 1
+      - null
+      allTypesList: [1, b, [2]]
+      untypedHash:
+        k:
+          a: 1
+        n: null
+      defaulted:
+        rows: 10
+    - id: Optional
+      allTypes: required, null too
+      defaulted: []

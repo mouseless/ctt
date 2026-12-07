@@ -102,7 +102,7 @@ module Ctt::Transforming
 
     private def written(value : Syntax::Value) : String?
       case value.kind
-      when .null?, .empty? then value.to_s
+      when .none?, .empty? then value.to_s
       when .call?          then value.to_s if WRITTEN_CALLS.includes?(value.text)
       end
     end

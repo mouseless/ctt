@@ -26,6 +26,21 @@ expected:
         Named: value-of-id-key
         key-of-id-value: Named
       alias: only
+      data:
+        rows: 10
+      plugins:
+      - a: 1
+      dataCopy:
+        rows: 10
+      firstPlugin:
+        a: 1
+      nameJson: first
+      aliasesJson: [only]
+      textsJson:
+        key-b: value-b
+        key-a: value-a
+        Named: value-of-id-key
+        key-of-id-value: Named
       children: []
     - id: Unnamed
       aliases: []
@@ -49,6 +64,12 @@ expected:
         key-a: value-a
         Unnamed: value-of-id-key
         key-of-id-value: Unnamed
+      aliasesJson: []
+      textsJson:
+        key-b: value-b
+        key-a: value-a
+        Unnamed: value-of-id-key
+        key-of-id-value: Unnamed
       children: []
   target:
     built:
@@ -58,6 +79,8 @@ expected:
       texts:
         Named: value-of-id-key
         key-of-id-value: Named
+      data:
+        rows: 10
     - name: target
       hashValues: [value-b, value-a, value-of-id-key, Unnamed]
       texts:

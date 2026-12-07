@@ -9,6 +9,9 @@ parent Order
     M~B+0000 ~~~ "orders" - parent#order -> main.ctts:36:3
                  i routes are plural
   X ··INIT·· ~~~ "order" X
++ data
+    M~B+0000 ~~~ json({"rows":10}) - parent#order -> main.ctts:63:3
+                 i an order pages by ten
 parent Product
   (no rules hit; --misses shows why)
 
@@ -86,3 +89,12 @@ page x5523c0
 + labels
     M~B+0000 ~~~ "Menu" - page::labels -> main.ctts:54:3
                  i the menu's label is fixed
+
+$ cttt inspect source 'parent#order::data' --misses
+parent Order
++ data
+    M~B+0000 ... parent[data=json(null)] -> main.ctts:66:3
+                 i a held null is reset
+                 ! expected [data=json(null)] but it is json({"rows":10})
+    M~B+0000 ~~~ json({"rows":10}) - parent#order -> main.ctts:63:3
+                 i an order pages by ten

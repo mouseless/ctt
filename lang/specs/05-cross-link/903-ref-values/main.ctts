@@ -24,6 +24,10 @@
   parent {
     pointer: first(select(> child));   /* a child, where a parent goes */
   }
+
+  parent {
+    pointer: json("Other");   /* JSON, never a ref's ID */
+  }
 }
 
 @source schema {

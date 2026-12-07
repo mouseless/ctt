@@ -13,6 +13,9 @@
     no-aliases: mark?;
     empty-alias: mark?;
     zero-rank: mark?;
+    data: json?;
+    no-data: mark?;
+    empty-data: mark?;
   }
 }
 
@@ -31,9 +34,9 @@
 
 @source tree {
   "parents": [
-    { "id": "Labelled", "label": "x", "aliases": ["a"], "rank": 1 },
-    { "id": "Blank", "label": "", "aliases": [], "rank": 0 },
-    { "id": "Nulled", "label": null, "aliases": ["", "b"] },
+    { "id": "Labelled", "label": "x", "aliases": ["a"], "rank": 1, "data": {} },
+    { "id": "Blank", "label": "", "aliases": [], "rank": 0, "data": [] },
+    { "id": "Nulled", "label": null, "aliases": ["", "b"], "data": null },
     { "id": "Missing" }
   ]
 }
@@ -44,6 +47,8 @@
   parent[aliases=empty] { no-aliases: auto; }     /* Blank: not Missing, holding none */
   parent[aliases~=empty] { empty-alias: auto; }   /* Nulled: "" among them */
   parent[rank=empty] { zero-rank: auto; }         /* Blank: 0 */
+  parent[data=none] { no-data: auto; }            /* Missing: Nulled holds JSON's null, a value */
+  parent[data=empty] { empty-data: auto; }        /* Labelled: json's empty is {}, not Blank's [] */
 }
 
 @map {

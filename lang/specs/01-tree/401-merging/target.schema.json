@@ -10,7 +10,9 @@
         "tables": { "type": "array", "items": { "$ref": "#/$defs/DataTable" } },
         "unnamed": { "type": "array", "items": { "$ref": "#/$defs/Text" } },
         "texts": { "type": "object", "additionalProperties": { "type": "string" } },
-        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/DataTable" } }
+        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/DataTable" } },
+        "data": {},
+        "nulled": {}
       }
     },
     "DataTable": {

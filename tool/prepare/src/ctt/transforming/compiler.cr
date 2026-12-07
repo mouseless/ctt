@@ -190,7 +190,7 @@ module Ctt::Transforming
       return add_declaration(declared, Attributes::AttributeType::NodeType, nil, true, implied: true) unless checker.keyword?
 
       value = declared.syntax.value
-      cleared = Trees::NONE if value.kind.null?
+      cleared = Trees::NONE if value.kind.none?
       add_declaration(declared, Attributes::AttributeType::NodeType, cleared, value.auto?, implied: true)
     end
 
@@ -198,7 +198,7 @@ module Ctt::Transforming
       syntax = declared.syntax
       Extensions::ChildNodeChecker.new(declared.rule, syntax, @compiling.selectors, @compiling.reads).check(child)
       value = syntax.value
-      cleared = Trees::NONE if value.kind.null?
+      cleared = Trees::NONE if value.kind.none?
       add_declaration(declared, Attributes::AttributeType::NodeType, cleared, value.auto?)
     end
 

@@ -7,9 +7,16 @@
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
 
+@source schema {
+  parent {
+    data: json?;
+    nulled: json?;
+  }
+}
+
 @source tree {
   "parents": [
-    { "id": "Exported" }
+    { "id": "Exported", "data": { "pageSize": 10 }, "nulled": null }
   ]
 }
 

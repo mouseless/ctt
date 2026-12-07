@@ -6,7 +6,6 @@
     "Outer": {
       "properties": {
         "id": { "type": "string" },
-        "untyped": {},
         "either": { "anyOf": [{ "type": "number" }, { "const": "auto" }] }
       }
     },

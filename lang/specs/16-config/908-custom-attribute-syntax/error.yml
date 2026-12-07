@@ -4,19 +4,25 @@ expected:
   message: "expected a value, found 'orders'; quote text, as in \"orders\""
 - code: syntax-error
   line: 7
-  message: "@config takes literals, entries, empty, none, var() or JSON, not 'attr()'"
+  message: "@config takes literals, entries, empty, none, var() or json(), not 'attr()'"
 - code: syntax-error
   line: 8
-  message: "@config takes literals, entries, empty, none, var() or JSON, not 'select()'"
+  message: "@config takes literals, entries, empty, none, var() or json(), not 'select()'"
 - code: syntax-error
   line: 9
-  message: "@config takes literals, entries, empty, none, var() or JSON, not 'auto'"
+  message: "@config takes literals, entries, empty, none, var() or json(), not 'auto'"
 - code: syntax-error
   line: 10
-  message: "@config takes literals, entries, empty, none, var() or JSON, not 'first()'"
+  message: "@config takes literals, entries, empty, none, var() or json(), not 'first()'"
 - code: syntax-error
-  line: 14
-  message: "@config takes literals or entries, not both"
+  line: 11
+  message: "@config takes literals, entries, empty, none, var() or json(), not 'attr()'"
 - code: syntax-error
   line: 15
   message: "@config takes literals or entries, not both"
+- code: syntax-error
+  line: 16
+  message: "@config takes literals or entries, not both"
+- code: syntax-error
+  line: 17
+  message: "@config takes json() alone, not in a list"

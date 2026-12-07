@@ -16,7 +16,7 @@ module Ctt::CrossLinks
         type = attribute.relation ? RefDeclaration::RELATION : RefDeclaration::TYPE
         raise Attributes::NoEmptyValueError.new(value.position, syntax.property, type)
       end
-      return if auto || value.kind.null? || value.kind.empty?
+      return if auto || value.kind.none? || value.kind.empty?
 
       pointed = attribute.node_type.not_nil!.naming.kebab
       checking = Functions::Checking.new(node_type, selectors, syntax.place)

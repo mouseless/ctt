@@ -20,11 +20,14 @@
     aliases: string*;
     by-id: ref(child)*;
     held: ref(child)*;
+    settings: json*;
+    one-setting: json?;
   }
 
   child {
     code: string?;
     boss: ref(parent)?;
+    settings: json?;
   }
 }
 
@@ -41,9 +44,9 @@
       "texts": { "k": "Key", "m": "Mid" },
       "aliases": ["a", "x"],
       "children": [
-        { "id": "A", "code": "a" },
+        { "id": "A", "code": "a", "settings": { "x": 1 } },
         { "id": "B" },
-        { "id": "C", "code": "c" }
+        { "id": "C", "code": "c", "settings": [2] }
       ]
     }
   ]
@@ -64,6 +67,8 @@
   parent { by-id: select(> #a); }                 /* a child node, by its ID */
   parent { held: select(::children); }            /* ::x holding nodes gives them */
   child { boss: select(::parent); }               /* its parent, a shadow attribute */
+  parent { settings: select(> child::settings); } /* JSON values into a list of json */
+  parent { one-setting: select(> child#a::settings); }   /* one where one goes */
 }
 
 @map {

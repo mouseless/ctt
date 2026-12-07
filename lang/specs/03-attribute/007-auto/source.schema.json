@@ -13,6 +13,7 @@
         "id": { "type": "string" },
         "flag": { "type": "boolean" },
         "fileDefaulted": { "type": "string", "default": "file" },
+        "jsonDefaulted": { "default": { "rows": 10 } },
         "children": { "type": "array", "items": { "$ref": "#/$defs/Child" }, "default": [] }
       }
     },

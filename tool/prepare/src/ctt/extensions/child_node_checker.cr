@@ -49,7 +49,7 @@ module Ctt::Extensions
 
       values.each { |each| check_key(each, child) }
       return if syntax.values.all? { |each| entry?(each, child) }
-      return if value.checked_auto? || value.kind.null? || value.kind.empty?
+      return if value.checked_auto? || value.kind.none? || value.kind.empty?
 
       raise Attributes::TypeMismatchError.new(
         value.position,

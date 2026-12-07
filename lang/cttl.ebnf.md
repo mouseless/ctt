@@ -65,7 +65,7 @@ setting         ::= ( NAME ":" WS item | CUSTOM-NAME ":" WS custom-values ) [ DE
    side are a hash entry. Anything else is a syntax error, since @config has no
    node. */
 custom-values   ::= literal ( "," literal )* | STRING literal ( "," STRING literal )* | "empty"
-                  | "none" | var | JSON-OBJECT | JSON-ARRAY ;
+                  | "none" | var | json ;
 
 /* An entry's index is a position. */
 layer           ::= "@layer" "{" ( axis entries )* "}" ;
@@ -153,11 +153,12 @@ defaults        ::= literal ( "," literal )+ | STRING literal ( "," STRING liter
    node of any type. `any` takes any value: a literal, JSON or a node of any
    type. */
 extension       ::= mark | NAME | "node" | "any" ;
-/* A mark holds a primitive, and `mark` alone is `mark(true)`. A literal is
-   its default and types it, as in `mark(false)` or `mark("x")`. Several
-   literals are a collection's default, so a `?` after them is a syntax
-   error. */
-mark            ::= "mark" [ "(" ( primitive | literal | defaults ) ")" ] ;
+/* A mark holds a primitive or JSON, and `mark` alone is `mark(true)`. A
+   literal is its default and types it, as in `mark(false)` or `mark("x")`.
+   Several literals are a collection's default, so a `?` after them is a
+   syntax error. */
+mark            ::= "mark"
+                    [ "(" ( primitive | "json" | literal | defaults ) ")" ] ;
 cross-link      ::= ref | rel ;
 /* A reference names the far end's node type, a family, or `node`. */
 ref             ::= "ref" "(" ( NAME | "node" ) ")" ;
@@ -199,18 +200,13 @@ error           ::= "@error" STRING ";" ;
 order           ::= "!" ( "global" ANCHORED | NAME [ NAME ] [ OFFSET ] | OFFSET ) ;
 
 /* A custom attribute such as `--page-name: attr(id);` is for `var()` in the
-   rules below. It's never exported. Rules take literal JSON for an attribute
-   typed `json`: braces whose first token is a STRING, or brackets. They take
-   it for a node too, which is built from it. `{}` is a node. `!default` gives
-   a value only where the attribute has none. A keyed write checks it by key. */
+   rules below. It's never exported. `!default` gives a value only where the
+   attribute has none. A keyed write checks it by key. */
 declaration     ::= NAME ":" WS
-                    ( ( values | entries | json ) [ DEFAULT ] [ order ] ";" | nodes )
+                    ( ( values | entries ) [ DEFAULT ] [ order ] ";" | nodes )
                   | custom-attribute ;
 /* A custom attribute holds a value, a list, entries or JSON, never a node. */
-custom-attribute ::= CUSTOM-NAME ":" WS ( values | entries | json ) [ DEFAULT ] [ order ] ";" ;
-/* Any JSON value, for a json attribute. A literal alone parses as a value,
-   and its attribute's type decides it's JSON. */
-json            ::= JSON-OBJECT | JSON-ARRAY | literal | "null" ;
+custom-attribute ::= CUSTOM-NAME ":" WS ( values | entries ) [ DEFAULT ] [ order ] ";" ;
 /* A hash's entries. Each is a key, then its value: `"page-title" "Order"`.
    An entry adds its key or renews it, and the hash keeps the others. */
 entries         ::= entry ( "," entry )* ;
@@ -226,8 +222,7 @@ nodes           ::= node ( "," node )* ;
    attribute reads it as an empty node. `!default` and the order go after the
    key and type, before '{', ',' or ';'. `!default` builds the node only where
    the list lacks its key. A node with no key is built only where the
-   attribute has none. A JSON object, or a call that gives one, builds a node
-   as the tree reads JSON. */
+   attribute has none. */
 node            ::= [ key ] [ NAME | "auto" ] [ DEFAULT ] [ order ] block
                   | key [ NAME ] [ DEFAULT ] [ order ]
                   | NAME [ DEFAULT ] [ order ] ;
@@ -332,11 +327,12 @@ item            ::= STRING | NUMBER | NAME ;
                   goes
      attr()       an attribute's name, then `of` a node, then a fallback; a
                   `none` fallback is the same as none
+     json()       a JSON value, or a call
    Any other NAME parses as a call. It's a build error with a "did you mean"
    hint, not a syntax error.
    A function's rule shows the arguments it takes. Too many or too few still
    parse, and fail as `call-failed`. */
-call            ::= append | attr | content | current | item-of | key | move | remove | scope
+call            ::= append | attr | content | current | item-of | json | key | move | remove | scope
                   | select | sort | source-var | value-of | var
                   | article | camel | constant | kebab | lower | pascal | plural
                   | replace | replace-all | sentence | singular | snake | split | to-title
@@ -355,6 +351,9 @@ current         ::= "current" "(" [ value ] ")" ;
 /* `item()` reads the item a `sort()` or `to-sorted()` key is on, or the one
    `:some()` and `:every()` test the node for. */
 item-of         ::= "item" "(" ")" ;
+/* `json()` gives any JSON value, or a call's value as JSON. The JSON is
+   strict and read by a JSON parser. */
+json            ::= "json" "(" ( JSON-VALUE | call ) ")" ;
 /* `key()` reads a hash entry's key or a node's ID. */
 key             ::= "key" "(" value ")" ;
 /* `move()` takes the places a position takes, and names an item the same

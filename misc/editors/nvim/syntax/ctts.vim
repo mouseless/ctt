@@ -51,7 +51,7 @@ exe 'syn match cttsProperty /' . s:name . '\ze:\%(\s\|$\)/'
 " Expressions.
 exe 'syn match cttsFunction /' . s:name . '\ze(/'
 exe 'syn match cttsVariable /--' . s:name . '/'
-syn keyword cttsBoolean true false none auto empty null
+syn keyword cttsBoolean true false none auto empty
 syn keyword cttsType mark enum node any string number integer boolean json cttl
 syn keyword cttsKeyword of
 syn match cttsNumber /\%([a-z0-9-]\)\@1<!-\?\d\+\%(\.\d\+\)\?\>/

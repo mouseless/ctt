@@ -1,0 +1,66 @@
+/* CASE: A rule gives a json attribute json(); a later one replaces it whole. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    replaced: json?;
+    retyped: json?;
+    cleared: json?;
+    required-data: json;
+    tree-replaced: json?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    replaced: json?;
+    retyped: json?;
+    cleared: json?;
+    required-data: json;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Given", "requiredData": { "a": 1 }, "treeReplaced": { "a": 1, "b": 2 } }
+  ]
+}
+
+@source {
+  parent {
+    replaced: json({ "a": 1, "b": 2 });
+    retyped: json({ "a": 1 });
+    cleared: json(null);
+  }
+
+  parent {
+    replaced: json({ "b": 3 });   /* whole: a is gone, never merged */
+    retyped: json("text");        /* any JSON value replaces any other */
+    cleared: none;                /* none removes, where json(null) holds a value */
+    required-data: json(null);    /* JSON's null fills a required one */
+    tree-replaced: json({ "c": 3 });   /* the tree's is replaced whole too */
+  }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer {
+    replaced: json({ "a": 1, "b": 2 });
+    retyped: json({ "a": 1 });
+    cleared: json(null);
+  }
+
+  outer {
+    replaced: json({ "b": 3 });   /* whole: a is gone, never merged */
+    retyped: json("text");        /* any JSON value replaces any other */
+    cleared: none;                /* none removes, where json(null) holds a value */
+    required-data: json(null);    /* JSON's null fills a required one */
+  }
+}

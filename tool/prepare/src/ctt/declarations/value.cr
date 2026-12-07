@@ -4,7 +4,7 @@ module Ctt::Declarations
     getter args : Array(Value)
     getter from : Array(Value)
 
-    delegate kind, text, position, selectors, null?, auto?, auto_block?, type_name, to: @syntax
+    delegate kind, text, position, selectors, auto?, auto_block?, type_name, to: @syntax
 
     def self.of(syntax : Syntax::Value) : Value
       case syntax.kind
@@ -13,7 +13,7 @@ module Ctt::Declarations
       in .block? then Values::Block.new(syntax)
       in .empty? then Values::Empty.new(syntax)
       in .name?  then syntax.auto? ? Values::Auto.new(syntax) : Values::Literal.new(syntax)
-      in .null?  then Values::None.new(syntax)
+      in .none?  then Values::None.new(syntax)
       in .text?, .number?, .boolean?
         Values::Literal.new(syntax)
       end
@@ -26,7 +26,6 @@ module Ctt::Declarations
 
     def check(checking : Functions::Checking) : Nil
       return unless kind.name?
-      return if null?
       return if checking.schema.node_type(text)
       return if Functions::Move.id_name(@syntax)
 
@@ -50,10 +49,6 @@ module Ctt::Declarations
       found
     end
 
-    def null_argument : Syntax::Value?
-      null? ? @syntax : Functions.null_argument(@syntax)
-    end
-
     def reading : Functions::ReadingFunction?
     end
 
@@ -75,7 +70,7 @@ module Ctt::Declarations
 
     def describe : String
       return Functions::Given::ENTRY if kind.entry?
-      return text if kind.null?
+      return text if kind.none?
 
       (literal_type.try(&.name) || kind.to_s.downcase).naming.article
     end
@@ -86,7 +81,6 @@ module Ctt::Declarations
 
     def checked_auto? : Bool
       return false unless kind.name?
-      return false if null?
 
       raise UnquotedTextError.new(position, text) unless text == Syntax::Value::WORD_AUTO
 
@@ -98,7 +92,7 @@ module Ctt::Declarations
     end
 
     def check_literal(declaration : Syntax::Declaration, types : Array(String)) : Nil
-      return if kind.null?
+      return if kind.none?
       raise Attributes::TypeMismatchError.new(position, declaration.property, types, describe) if kind.entry?
 
       given = literal_type || return

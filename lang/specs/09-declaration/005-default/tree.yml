@@ -16,6 +16,7 @@ expected:
       kit:
         content: given
       relabel: d
+      data: null
     - id: Emptied
       title: ""
       note: later
@@ -27,6 +28,7 @@ expected:
         content: block
       kit:
         content: auto
+      data: {}
     - id: Missing
       title: Untitled
       note: default
@@ -39,6 +41,8 @@ expected:
       kit:
         content: auto
       ordered: A
+      data:
+        rows: 10
   target:
     built:
     - title: first
@@ -51,6 +55,7 @@ expected:
       - from: Emptied
       texts: {en: E, fr: F}
       tag: given
+      settings: null
     - title: later
       label: Emptied
       box:
@@ -61,6 +66,7 @@ expected:
       - from: Missing
       texts: {en: X, fr: F}
       tag: default
+      settings: 1
     - title: Untitled
       label: given
       box:
@@ -71,3 +77,4 @@ expected:
       - from: Missing
       texts: {en: X, fr: F}
       tag: default
+      settings: 1

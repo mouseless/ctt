@@ -13,6 +13,7 @@
     texts: string#;
     tags: tag*;
     single: tag?;
+    data: json?;
   }
 
   tag {
@@ -33,6 +34,7 @@
     texts: string#;
     tags: tag*;
     single: tag?;
+    data: json?;
   }
 
   tag {
@@ -70,6 +72,7 @@
   parent::note { content: "sold"; }                                /* a place's content is its attribute */
   parent::tags { content: "new" { label: "new-tag"; }; }           /* a list's place adds a keyed node */
   parent::single { content: { label: "single"; } }                 /* a single node's place builds it */
+  parent::data { content: json({ "rows": 10 }); }                  /* a json place takes json() */
   parent::texts > #given { content: "given" "new"; }               /* an entry takes a value */
   parent::texts > #renamed { content: "renamed-new" "value"; }     /* a new key replaces the entry */
   parent::texts > #moved { content: "taken" "moved"; }             /* another entry's key renews that one */
@@ -98,6 +101,7 @@
   outer::note { content: "sold"; }                                              /* a place's content is its attribute */
   outer::tags { content: "new" { label: "new-tag"; }; }                         /* a list's place adds a keyed node */
   outer::single { content: { label: "single"; } }                               /* a single node's place builds it */
+  outer::data { content: json([1]); }                                           /* a json place takes json() */
   outer::texts > #given { content: "given" "on-target"; }                       /* an entry, found by its source, takes a value */
   outer::texts > #renamed-new { content: "renamed" "value"; }                   /* a new key replaces the entry */
   outer::texts > #target-moved { content: "taken" "on-target"; }                /* another entry's key renews that one */

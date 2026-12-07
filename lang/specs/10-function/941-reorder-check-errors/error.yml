@@ -19,3 +19,11 @@ expected:
   file: main.ctts
   line: 32
   message: "'names' takes a string, not '#a'"
+- code: call-failed
+  file: main.ctts
+  line: 40
+  message: "'sort(item())' sorts by JSON keys, which have no order"
+- code: call-failed
+  file: main.ctts
+  line: 41
+  message: "'to-sorted(attr(plugins))' sorts by JSON keys, which have no order"

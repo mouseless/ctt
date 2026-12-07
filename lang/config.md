@@ -1,9 +1,5 @@
 # Config
 
-> [!WARNING]
->
-> Not built yet: a custom attribute's JSON value.
-
 Any sheet may hold an `@config` with a run's settings and custom attributes.
 This page gathers the settings that other pages explain. `CUSTOM-NAME` is a
 custom attribute's [name](sheet.md#names), which starts with `--`:
@@ -29,7 +25,7 @@ custom attribute's [name](sheet.md#names), which starts with `--`:
   ├─────────── empty ───────────┤
   ├─────────── none ────────────┤
   ├──── var ( CUSTOM-NAME ) ────┤
-  ╰─────────── JSON ────────────╯
+  ╰─────── json ( ... ) ────────╯
 ```
 
 | Nonterminal | Defined in                           |
@@ -50,8 +46,9 @@ A custom attribute takes one of these:
 
 - a literal, or a list of them
 - hash entries: each is a text and its value
-- JSON in braces or brackets, for a `json`-typed attribute to read through
-  [`var()`](functions/var.md)
+- JSON in [`json()`](functions/json.md), for a `json`-typed attribute to read
+  through [`var()`](functions/var.md), as a rule's custom attribute holds it
+  too
 
 `empty` gives an empty list. `none` clears it. `var()` takes another custom
 attribute's value.
@@ -64,7 +61,7 @@ attribute's value.
   --initializer-names: "With" !default;   /* unless a sheet set it already */
   --hidden-names: empty !default;         /* an empty list */
   --page-titles: "orders" "Orders";       /* a hash entry */
-  --sample-data: [1, 2, 3];               /* only for a json attribute, via var() */
+  --sample-data: json([1, 2, 3]);         /* only for a json attribute, via var() */
   --default-names: var(--initializer-names);   /* another one's value */
   --hidden-names: none;                   /* clears it */
 }

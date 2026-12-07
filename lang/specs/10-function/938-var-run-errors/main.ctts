@@ -52,3 +52,14 @@
   outer { --pair: "k" 2.5; }
   inner { label: var(--pair); }      /* an entry reads as its value */
 }
+
+@source schema {
+  child { aliases: string*; }
+}
+
+@source {
+  child { aliases: "a", var(--n), "c"; }   /* the second of three wrong: the error at it */
+  parent { --settings: json(1); }
+  child { label: var(--settings); }        /* a rule's JSON into text, as it runs */
+  parent { children: var(--settings); }    /* nor to a child node */
+}

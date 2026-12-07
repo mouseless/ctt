@@ -17,6 +17,13 @@
     copied: string#;
     aliases: string*;
     alias: string?;
+    data: json?;
+    plugins: json*;
+    data-copy: json?;
+    first-plugin: json?;
+    name-json: json?;
+    aliases-json: json?;
+    texts-json: json?;
   }
 
   plain {
@@ -34,12 +41,13 @@
     copy: string?;
     hash-values: string*;
     texts: string#;
+    data: json?;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "Named", "aliases": ["only"] },
+    { "id": "Named", "aliases": ["only"], "data": { "rows": 10 }, "plugins": [{ "a": 1 }] },
     { "id": "Unnamed", "aliases": [], "alias": "old" }
   ]
 }
@@ -68,6 +76,15 @@
   parent !+30 { copied: attr(texts); }   /* adds texts' entries, keeping own */
 
   parent !+10 { alias: attr(aliases); }   /* its one alias; none from Unnamed's empty list */
+
+  parent !+10 {
+    data-copy: attr(data);                /* JSON into another json attribute */
+    first-plugin: attr(plugins);          /* its one item, where one goes */
+    name-json: json(attr(name));          /* a text as JSON; none on Unnamed */
+    aliases-json: json(attr(aliases));    /* a list as an array, [] when empty */
+  }
+
+  parent !+30 { texts-json: json(attr(texts)); }   /* a hash as an object */
 }
 
 @map {
@@ -79,4 +96,5 @@
   outer !+10 { copy: attr(name); }           /* the source's name, never the target's */
   outer { hash-values: attr(texts); }        /* the source's hash, its values where a list goes */
   outer { texts: attr(id) "value-of-id-key", "key-of-id-value" attr(id); }   /* a key and a value from a call */
+  outer { data: attr(data); }                /* the source's JSON */
 }

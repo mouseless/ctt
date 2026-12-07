@@ -5,7 +5,6 @@
 > Not built yet:
 >
 > - `content` giving a `node` its type on the target
-> - JSON values
 > - every other value: built are literals, `auto`, `none`, `empty`, commas, a
 >   hash's entries, a child node's `{ ... }` or `auto { ... }`, key or type
 >   name, and calls
@@ -36,21 +35,13 @@ Below, these names stand for the following:
 ```text
 <declaration> =
 ──┬─ NAME ── : ── WS ──┬─ <values> ──┬──┬────────────┬──┬───────────┬── ; ──┬──▶
-  │                    ├─ <entries> ─┤  ╰─ !default ─╯  ╰─ <order> ─╯       │
-  │                    ├─ <json> ────╯                                      │
+  │                    ├─ <entries> ─╯  ╰─ !default ─╯  ╰─ <order> ─╯       │
   │                    ╰─ <nodes> ──────────────────────────────────────────┤
   ╰─ <custom-attribute> ────────────────────────────────────────────────────╯
 
 <custom-attribute> =
 CUSTOM-NAME ── : ── WS ──┬─ <values> ──┬──┬────────────┬──┬───────────┬── ; ──▶
-                         ├─ <entries> ─┤  ╰─ !default ─╯  ╰─ <order> ─╯
-                         ╰─ <json> ────╯
-
-<json> =
-──┬─ JSON-OBJECT ─┬──▶
-  ├─ JSON-ARRAY ──┤
-  ├─ <literal> ───┤
-  ╰─ null ────────╯
+                         ╰─ <entries> ─╯  ╰─ !default ─╯  ╰─ <order> ─╯
 
 <nodes> =
 ──┬── <node> ──┬──▶
@@ -84,7 +75,6 @@ CUSTOM-NAME ── : ── WS ──┬─ <values> ──┬──┬───
 | ----------- | -------------------------------- |
 | `<values>`  | [Values](#values)                |
 | `<item>`    | [Values](#values)                |
-| `<literal>` | [Attribute](attribute.md#values) |
 | `<order>`   | [Layer](layer.md#orders)         |
 | `<block>`   | [Rule](rule.md)                  |
 | `<call>`    | [Function](function.md)          |
@@ -95,8 +85,8 @@ class {
   aliases: "Sale", "Deal";              /* <values>, a list */
   texts: "Order" "Commande";            /* <entries>: a key, then its value */
   --page-name: attr(id);                /* CUSTOM-NAME */
-  settings: { "rows": 10 };             /* <json> */
-  defaults: null;                       /* <json>: JSON's null */
+  settings: json({ "rows": 10 });       /* <values>: a call giving JSON */
+  defaults: json(null);                 /* JSON's null */
   label: "Order" !default !override;    /* !default, then <order> */
   tags: "new" { text: "New"; }, tag;    /* <nodes>: a key and a block, a TYPE */
   ui-data: { visible: false; }          /* <node> ending with }, no ; */
@@ -528,25 +518,6 @@ dialog::content > * { value: context !default { key: "parent"; } }   /* only if 
 
 A list of child nodes is written by its entries, as
 [Collection](collection.md#child-nodes) shows.
-
-### From JSON
-
-A JSON object can be given to a node's pseudo-node, written in place or given
-by a function. It adds the node in the build phase. Then it sets the node's
-attributes from the JSON in the configure phase, as the tree reads JSON. The
-JSON is checked against the node's type, and the type's defaults are filled in.
-
-JSON written in a sheet is a node's whole data, so it needn't repeat the
-defaults. A `{ ... }` block, by contrast, gives only what it says.
-
-A node, in turn, reads as its JSON wherever an object goes, such as a function's
-argument or a node's pseudo-node. Its JSON never holds its
-[parent](tree.md#parent):
-
-```css
-page { footer: { "text": "©" }; }                                               /* literal */
-class#invoice { ui-data: attr(ui-data of first(select(:root class#order))); }   /* computed: order's ui-data, copied */
-```
 
 ---
 

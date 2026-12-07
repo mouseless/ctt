@@ -6,7 +6,6 @@
 >
 > - `node` and `any`
 > - an attribute typed with a family
-> - JSON on a child node
 
 Marks and child nodes are [attributes](attribute.md) that extend the tree. So
 they decide what a [selector](selector.md) can match.
@@ -88,7 +87,8 @@ mark ──┬──────────────────────
 
 A `$Mark` without a `default` or a `type` is `mark(true)`. One with a `default`
 and no `type` takes the default's type, as a block's literal does. So `hidden`
-is `mark(false)`.
+is `mark(false)`. One typed with all six JSON types is `mark(json)`, as a
+[`json` property](attribute.md#values) is.
 
 `$Mark` is one of the language's own types. These are `$defs` it knows by name,
 prefixed with `$`, and never node types themselves. A property refers to one by
@@ -104,15 +104,17 @@ prefixed with `$`, and never node types themselves. A property refers to one by
 </details>
 
 `mark` alone is `mark(true)`: `true` marks it and `false` unmarks it. A literal
-gives a mark its default and its type. `mark(string)`, `mark(number)` and
-`mark(boolean)` give a type with no default.
+gives a mark its default and its type. `mark(string)`, `mark(number)`,
+`mark(boolean)` and `mark(json)` give a type with no default.
 
 A mark most nodes lack is optional (`mark?`), and missing until a rule gives it.
 Several literals are a collection's default, as an
 [attribute's](attribute.md#values) are. So `mark("a", "b")` takes no `?`.
 
-A mark holds a primitive. So anything else in the parentheses is a
-[syntax error](errors.md#syntax-error), such as `mark(json)` or `mark(method)`.
+A mark holds a primitive or JSON. So anything else in the parentheses is a
+[syntax error](errors.md#syntax-error), such as `mark(method)`. A
+`mark(json)` takes [`json()`](functions/json.md), as a `json` attribute does.
+It selects while its JSON is truthy.
 
 Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked. A mark
 selects while it's [truthy](selectors/attr.md#truthiness). So `0`, `""` and an
@@ -188,10 +190,10 @@ names which:
 
 </details>
 
-An attribute typed with a node type takes `{ ... }`, its node type's name or
-JSON. A `node` attribute takes a node type, as in `badge` or `badge { ... }`. A
-key before either gives the node its ID, as in `"main" { ... }` or
-`"main" badge`. [Collection](collection.md#child-nodes) shows more.
+An attribute typed with a node type takes `{ ... }` or its node type's name. A
+`node` attribute takes a node type, as in `badge` or `badge { ... }`. A key
+before either gives the node its ID, as in `"main" { ... }` or `"main" badge`.
+[Collection](collection.md#child-nodes) shows more.
 
 An attribute typed with a [family](schema.md#family) works as a `node` one
 does, but takes only the family's members. A node of another type is a
@@ -246,9 +248,9 @@ written with its type, as `node` takes one:
 }
 
 @source {
-  inline#count { value: 10; }                        /* a literal */
-  inline#options { value: { "rows": 10 }; }          /* JSON */
-  inline#badge { value: badge { text: "entity"; } }  /* a node, with its type */
+  inline#count { value: 10; }                         /* a literal */
+  inline#options { value: json({ "rows": 10 }); }     /* JSON */
+  inline#badge { value: badge { text: "entity"; } }   /* a node, with its type */
 }
 ```
 

@@ -1,0 +1,53 @@
+/* CASE: A mark(json) holds JSON, and selects while it's truthy. */
+
+@import source schema "./source.schema.json";   /* a $Mark typed with all six JSON types */
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    setting: mark(json)?;
+    settings: mark(json)*;
+    truthy: mark?;
+    matched: mark?;
+    file-truthy: mark?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    setting: mark(json)?;
+    truthy: boolean?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Object", "fileSetting": { "a": 1 } },
+    { "id": "Falsy", "fileSetting": {} }
+  ]
+}
+
+@source {
+  parent#object {
+    setting: json({ "rows": 10 });
+    settings: json(1), json([2]);   /* a list of them */
+  }
+
+  parent#falsy { setting: json(0); }
+
+  parent.setting { truthy: auto; }                          /* Object alone: 0 is JSON's falsy */
+  parent[setting=json({ "rows": 10 })] { matched: auto; }   /* compared as JSON */
+  parent.file-setting { file-truthy: auto; }                /* the file's: Object alone, {} is falsy */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer#object { setting: json(true); }
+  outer#falsy { setting: json(false); }
+  outer.setting { truthy: true; }   /* Object's alone */
+}

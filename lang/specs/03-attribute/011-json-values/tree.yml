@@ -1,0 +1,18 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Given
+      requiredData: null
+      treeReplaced:
+        c: 3
+      children: []
+      replaced:
+        b: 3
+      retyped: text
+  target:
+    built:
+    - replaced:
+        b: 3
+      retyped: text
+      requiredData: null

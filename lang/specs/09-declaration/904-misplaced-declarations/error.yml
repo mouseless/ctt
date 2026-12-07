@@ -17,3 +17,15 @@ expected:
 - code: type-mismatch
   line: 43
   message: "'note' takes a string, not a boolean"
+- code: type-mismatch
+  line: 55
+  message: "'held' takes a child, not JSON"
+- code: type-mismatch
+  line: 56
+  message: "'sealed' takes a boolean, not JSON"
+- code: type-mismatch
+  line: 57
+  message: "'json()' takes a value, not a child"
+- code: type-mismatch
+  line: 58
+  message: "'json-mark' takes JSON, not a string; write json(\"x\")"

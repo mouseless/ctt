@@ -6,19 +6,24 @@ expected:
       label: x
       aliases: [a]
       rank: 1
+      data: {}
+      emptyData: true
     - id: Blank
       label: ""
       aliases: []
       rank: 0
+      data: []
       blankLabel: true
       noAliases: true
       zeroRank: true
     - id: Nulled
       aliases: ["", b]
+      data: null
       noLabel: true
       emptyAlias: true
     - id: Missing
       noLabel: true
+      noData: true
   target:
     built:
     - {}

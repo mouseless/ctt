@@ -6,6 +6,7 @@
   target-id: id;
   out-dir: 5;
   source-id: true;
+  out-dir: json("./out");   /* JSON too: a setting takes text */
 }
 
 @import source schema "../../source.schema.json";

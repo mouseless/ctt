@@ -126,7 +126,7 @@ module Ctt::Extensions
       reordering = value.list.as?(Functions::ReorderingFunction)
       return reorder(node, attribute_key, reordering, state) if reordering
       return remove(node, attribute_key, state) if value.list
-      if value.kind.empty? || value.kind.null?
+      if value.kind.empty? || value.kind.none?
         filtered = node.attachments(attribute_key) if syntax.place.try(&.kept)
         return clear_filtered(node, attribute_key, node_type, filtered, state) if filtered
 

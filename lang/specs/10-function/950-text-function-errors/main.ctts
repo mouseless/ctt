@@ -37,3 +37,11 @@
   outer { names: split(select(> child), "."); }   /* the source's nodes */
   outer { name: article(attr(count)); }           /* the source's number, to article() */
 }
+
+@source schema {
+  parent { settings: json?; }
+}
+
+@source {
+  parent { name: upper(attr(settings)); }   /* JSON, a JSON string too, is no text */
+}

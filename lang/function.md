@@ -30,9 +30,9 @@ title(attr(id of first(select(property#name))))
 └ a function of the result
 ```
 
-`append()`, `attr()`, `move()`, `remove()`, `select()`, `source-var()` and
-`var()` take more than values. Each function's page shows its arguments. Commas
-separate them, as in CSS, so `attr(name "x")` is a
+`append()`, `attr()`, `json()`, `move()`, `remove()`, `select()`, `source-var()`
+and `var()` take more than values. Each function's page shows its arguments.
+Commas separate them, as in CSS, so `attr(name "x")` is a
 [syntax error](errors.md#syntax-error).
 
 A call that gives none gives what [`none`](declaration.md#auto-none-and-empty)
@@ -50,6 +50,7 @@ errors and examples.
 | [`attr()`](functions/attr.md)             | a node's attribute                 |
 | [`content()`](functions/content.md)       | what a rule reads from             |
 | [`current()`](functions/current.md)       | the rule's node                    |
+| [`json()`](functions/json.md)             | a JSON value                       |
 | [`key()`](functions/key.md)               | a hash entry's key, or a node's ID |
 | [`move()`](functions/move.md)             | an item moved to a position        |
 | [`remove()`](functions/remove.md)         | items taken out of a list          |
@@ -71,8 +72,9 @@ kebab(words("GetUsers"))             /* "get", "users" */
 words(select(method::id))            /* GetUsers, SetName: "Get", "Users", "Set", "Name" */
 ```
 
-A text function given none gives none, so the attribute it fills loses its
-value:
+A `json` value is no text, even a JSON string, so a text function
+[refuses](errors.md#type-mismatch) one as the rules are checked. A text function
+given none gives none, so the attribute it fills loses its value:
 
 ```css
 camel(attr(default-value))   /* none on a node with no default-value */
@@ -116,6 +118,10 @@ A list function takes a list whole, never item by item:
 ```css
 concat("row.", split("a.b", "."))    /* "row.", "a", "b" */
 ```
+
+A single `json` value is no list, even a JSON array. So a list function
+[refuses](errors.md#call-failed) one as the rules are checked. A list of `json`
+is a list.
 
 A position counts from 1, as everywhere in CSS. So `nth(list, 1)` is the first
 item, as [`:nth-child(1)`](selectors/nth-child.md) is the first position.

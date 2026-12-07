@@ -35,7 +35,7 @@ module Ctt::Rules
     end
 
     def keyword? : Bool
-      value.kind.empty? || value.kind.null? || value.auto?
+      value.kind.empty? || value.kind.none? || value.auto?
     end
 
     private def check_found(given : Declarations::Value) : Nil

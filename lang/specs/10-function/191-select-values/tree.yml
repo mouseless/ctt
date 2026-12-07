@@ -10,11 +10,14 @@ expected:
       children:
       - id: A
         code: a
+        settings:
+          x: 1
         boss: Parent
       - id: B
         boss: Parent
       - id: C
         code: c
+        settings: [2]
         boss: Parent
       codes: [a, c]
       single: a
@@ -28,6 +31,11 @@ expected:
         m: Mid
       byId: [Parent/A]
       held: [Parent/A, Parent/B, Parent/C]
+      settings:
+      - x: 1
+      - [2]
+      oneSetting:
+        x: 1
   target:
     built:
     - codes: [a, c]

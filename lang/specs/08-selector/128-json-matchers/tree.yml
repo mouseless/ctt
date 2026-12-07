@@ -1,0 +1,35 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Nulled
+      data: null
+      children: []
+      heldNull: true
+    - id: Missing
+      children: []
+    - id: Object
+      data:
+        b: 2
+        a: 1
+      other:
+        a: 1
+        b: 2
+      plugins:
+      - name: auth
+      - [1, 2]
+      children: []
+      reorderedKeys: true
+      holds: true
+      sameAsOther: true
+    - id: Array
+      data: [2, 1]
+      other: [1, 2]
+      children: []
+  target:
+    outers: []
+    built:
+    - heldNull: true
+    - {}
+    - {}
+    - {}

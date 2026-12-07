@@ -14,7 +14,7 @@
     { "id": "Wrapped", "children": { "id": "C" }, "single": [{ "id": "G" }] },
     { "id": "Keyed", "keyed": [{ "id": "K" }] },
     { "id": "Values", "keyed": { "K": "x" } },
-    { "id": "Nulls", "aliases": ["x", null], "texts": { "a": null } }
+    { "id": "Nulls", "aliases": ["x", null], "texts": { "a": null }, "jsonList": [null] }
   ]
 }
 
@@ -29,7 +29,7 @@
     { "id": "Wrapped", "inners": { "id": "C" }, "single": [{ "id": "G" }] },
     { "id": "Keyed", "keyed": [{ "id": "K" }] },
     { "id": "Values", "keyed": { "K": "x" } },
-    { "id": "Nulls", "aliases": ["x", null], "texts": { "a": null } }
+    { "id": "Nulls", "aliases": ["x", null], "texts": { "a": null }, "jsonList": [null] }
   ]
 }
 

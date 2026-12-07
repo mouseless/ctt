@@ -11,6 +11,10 @@ expected:
       copy: Base
       paired: v
       names: [a, b]
+      settings:
+        rows: 10
+      plugins: [1, a]
+      baseJson: Base
   target:
     outers:
     - label: Base
@@ -22,3 +26,7 @@ expected:
       copy: Base
       paired: v
       names: [a, b]
+      settings:
+        rows: 10
+      plugins: [1, a]
+      baseJson: Base

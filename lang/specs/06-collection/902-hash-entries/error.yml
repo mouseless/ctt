@@ -20,3 +20,12 @@ expected:
 - code: type-mismatch
   line: 38
   message: "'inners' takes an inner, not a hash entry"
+- code: type-mismatch
+  line: 49
+  message: "'options' takes hash entries, not JSON"
+- code: type-mismatch
+  line: 50
+  message: "'options' takes JSON, not a string; write json(\"b\")"
+- code: type-mismatch
+  line: 51
+  message: "'data' takes JSON, not a hash entry"

@@ -42,11 +42,11 @@ module Ctt::Selectors
     end
 
     private def lacking? : Bool
-      @expected.kind.null? || @expected.kind.empty?
+      @expected.kind.none? || @expected.kind.empty?
     end
 
     private def lacking_value : String?
-      return nil if @expected.kind.null? || !@attribute.collection.single?
+      return nil if @expected.kind.none? || !@attribute.collection.single?
 
       @expected.text unless @data_type.empty
     end

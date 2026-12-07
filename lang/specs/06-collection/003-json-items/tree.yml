@@ -1,0 +1,33 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Given
+      plugins:
+      - null
+      - name: auth
+      - name: cache
+        ttl: 60
+      - log
+      options:
+        page:
+          rows: 20
+        theme: dark
+        extra: true
+      children: []
+      firstPlugin: null
+      secondPlugin:
+        name: auth
+  target:
+    built:
+    - plugins:
+      - first
+      - name: auth
+      - name: cache
+        ttl: 60
+      - log
+      options:
+        page:
+          rows: 20
+        theme: dark
+        extra: true

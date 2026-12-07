@@ -12,6 +12,7 @@
   --copy: var(--base);         /* another one's value */
   --cleared: "x";
   --cleared: none;             /* clears it */
+  --settings: json({ "rows": 10 });   /* JSON, standing alone */
 }
 
 @source schema {
@@ -24,6 +25,9 @@
     paired: string?;
     names: string*;
     cleared: string?;
+    settings: json?;
+    plugins: json*;
+    base-json: json?;
   }
 }
 
@@ -37,6 +41,9 @@
     paired: string?;
     names: string*;
     cleared: string?;
+    settings: json?;
+    plugins: json*;
+    base-json: json?;
   }
 }
 
@@ -57,6 +64,14 @@
     names: var(--names);    /* a list where a list goes */
     cleared: var(--cleared);   /* none: left out */
   }
+
+  parent { --plugins: json(1), json("a"); }   /* a rule's, a list too */
+
+  parent {
+    settings: var(--settings);     /* JSON to a json attribute */
+    plugins: var(--plugins);       /* a list of JSON to a list of json */
+    base-json: json(var(--base));  /* a text as JSON */
+  }
 }
 
 @map {
@@ -73,5 +88,13 @@
     paired: var(--pair);    /* its value, where one goes */
     names: var(--names);    /* a list where a list goes */
     cleared: var(--cleared);   /* none: left out */
+  }
+
+  outer { --plugins: json(1), json("a"); }   /* a rule's, a list too */
+
+  outer {
+    settings: var(--settings);     /* JSON to a json attribute */
+    plugins: var(--plugins);       /* a list of JSON to a list of json */
+    base-json: json(var(--base));  /* a text as JSON */
   }
 }

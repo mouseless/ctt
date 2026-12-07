@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["parents"],
+  "properties": {
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" }, "default": [] }
+  },
+  "$defs": {
+    "Parent": {
+      "type": "object",
+      "required": ["id", "children"],
+      "properties": {
+        "id": { "type": "string" },
+        "fileSetting": {
+          "$ref": "#/$defs/$Mark",
+          "type": ["object", "array", "string", "number", "boolean", "null"]
+        },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/Child" }, "default": [] }
+      }
+    },
+    "Child": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string" }
+      }
+    }
+  }
+}

@@ -64,11 +64,6 @@ module Ctt::Attributes
       raise Trees::IdEditedError.new(syntax.position, syntax.property) if edited
 
       auto = value.checked_auto?
-      if null = value.null_argument
-        raise Declarations::UnquotedTextError.new(null.position, null.text) unless value.null?
-
-        raise TypeMismatchError.new(null.position, attribute.key, attribute.type_names, Syntax::Value::WORD_NULL)
-      end
 
       if attribute.attribute_type.ref?
         return CrossLinks::RefChecker.new(syntax, value, selectors).check(node_type, attribute, auto)
@@ -120,7 +115,7 @@ module Ctt::Attributes
 
           next value.args.last.check_literal(syntax, types)
         end
-        next if value.kind.null? || value.kind.empty? || value.reading
+        next if value.kind.none? || value.kind.empty? || value.reading
 
         given = value.literal_type.try { |type| type.name.naming.article } || value.to_s
 

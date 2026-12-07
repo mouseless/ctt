@@ -28,6 +28,8 @@ goes last.
 ## Errors
 
 - [call-failed](../errors.md#call-failed): a list mixing numbers and texts.
+- [call-failed](../errors.md#call-failed), as the rules are checked: a list or
+  keys that are JSON, which has no order.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of
   arguments its syntax doesn't take.
 

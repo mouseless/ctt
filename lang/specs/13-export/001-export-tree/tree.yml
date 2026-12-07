@@ -4,6 +4,9 @@ expected:
     parents:
     - id: Exported
       flag: true
+      data:
+        pageSize: 10
+      nulled: null
       children: []
   target:
     outers:

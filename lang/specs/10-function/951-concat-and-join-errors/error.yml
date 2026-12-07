@@ -11,3 +11,9 @@ expected:
 - code: type-mismatch
   line: 17
   message: "'join()' takes a string, not a number"
+- code: type-mismatch
+  line: 25
+  message: "'concat()' takes a string, not JSON"
+- code: type-mismatch
+  line: 26
+  message: "'join()' takes a string, not JSON"

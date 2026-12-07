@@ -1,0 +1,49 @@
+/* CASE: A json attribute holds any JSON value its tree gives. */
+
+/* NOTE: no map twin on purpose; a map rule on a single json is value-in-map,
+   and a list of them is 06-collection's. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    data: json;
+    optional: json?;
+    listed: json*;
+    hashed: json#;
+  }
+}
+
+@target schema {
+  outer {
+    data: json;
+    optional: json?;
+    listed: json*;
+    hashed: json#;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Object", "data": { "pageSize": 10, "nested": { "rows": [1, 2] } } },
+    { "id": "Array", "data": [1, "a", true, { "b": 2 }] },
+    { "id": "Text", "data": "compact" },
+    { "id": "Number", "data": 2.5 },
+    { "id": "Boolean", "data": false },
+    { "id": "Null", "data": null, "optional": null },
+    { "id": "NullInside", "data": { "a": null } },
+    { "id": "Listed", "data": {}, "listed": [{ "a": 1 }, [1, 2], null, "x"] },
+    { "id": "Hashed", "data": {}, "hashed": { "x": { "a": 1 }, "y": null } },
+    { "id": "Missing", "data": [] }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "id": "Object", "data": { "pageSize": 10, "nested": { "rows": [1, 2] } } },
+    { "id": "Null", "data": null, "optional": null },
+    { "id": "Listed", "data": {}, "listed": [{ "a": 1 }, [1, 2], null, "x"] },
+    { "id": "Hashed", "data": {}, "hashed": { "x": { "a": 1 }, "y": null } }
+  ]
+}

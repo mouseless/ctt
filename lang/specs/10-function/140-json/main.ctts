@@ -1,0 +1,64 @@
+/* CASE: `json()` gives the JSON value written in it. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    object: json?;
+    array: json?;
+    text: json?;
+    number: json?;
+    boolean: json?;
+    nulled: json?;
+    spread: json?;
+    tricky: json?;
+    whole: json?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    object: json?;
+    nulled: json?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Given" }
+  ]
+}
+
+@source {
+  parent {
+    object: json({ "pageSize": 10, "rows": [1, 2] });
+    array: json([1, "a", true, null, { "b": 2 }]);
+    text: json("compact");
+    number: json(2.5);
+    boolean: json(false);
+    nulled: json(null);
+    spread: json({
+      "a": 1,
+      "b": [
+        2,
+        3
+      ]
+    });   /* JSON over several lines */
+    tricky: json({ "close": ")", "quote": "\"", "escaped": "é" });   /* a ')' in a string ends nothing */
+    whole: json(2.0);   /* a number as a tree's JSON reads one */
+  }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer {
+    object: json({ "pageSize": 10 });
+    nulled: json(null);
+  }
+}

@@ -27,3 +27,6 @@ expected:
   line: 44
   severity: warning
   message: "'->' crosses a ref, a relation or the parent; 'child' is a child node on parent"
+- code: nothing-to-cross
+  line: 52
+  message: "'->' crosses a ref, a relation or the parent; 'data' is JSON"

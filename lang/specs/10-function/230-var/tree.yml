@@ -13,6 +13,8 @@ expected:
           k: v
         keyOf: k
         valueOf: v
+        settings:
+          a: 1
       - id: C
         inherited: P
         site: S
@@ -21,6 +23,8 @@ expected:
           k: v
         keyOf: k
         valueOf: v
+        settings:
+          a: 1
         label: v
     - id: Q
       children:
@@ -42,6 +46,8 @@ expected:
         valueOf: v
         base: B
         fromSource: own
+        sourceSettings:
+          a: 1
       - inherited: P
         site: S
         names: [a, b]
@@ -52,6 +58,8 @@ expected:
         label: v
         base: B
         fromSource: P
+        sourceSettings:
+          a: 1
         found: P
       kin: [{}]
     - inners:

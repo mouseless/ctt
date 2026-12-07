@@ -4,15 +4,18 @@ expected:
     parents:
     - id: Shared
       flag: true
+      data: {}
       children: []
     - id: Owner
       children:
       - id: Shared
+        data: ""
   target:
     outers: []
     built:
     - inners: []
       flagBy: [{}, {}]
       flag: true
+      data: {}
     - inners:
-      - {}
+      - data: ""

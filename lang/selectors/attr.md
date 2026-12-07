@@ -109,7 +109,7 @@ Text is always quoted, and unquoted text is an
 `^=`, `$=` and `*=` compare characters, not words. `~=` matches a list that
 holds the value, as CSS's matches a word in a list of them.
 
-`<`, `<=`, `>` and `>=` compare numbers. A missing or null attribute fails every
+`<`, `<=`, `>` and `>=` compare numbers. A missing attribute fails every
 matcher except `=` with `none`. A matcher that can't match the attribute's type
 is a [type mismatch](../errors.md#type-mismatch) as the rules compile.
 
@@ -121,6 +121,19 @@ class[rank="3"]       /* error: rank is a number, never a string */
 class[title<3]        /* error: < compares numbers */
 class[title~="x"]     /* error: ~= tests a list */
 class[aliases^="A"]   /* error: ^= compares one text, not a list */
+```
+
+A `json` attribute takes `=` alone, and a list of `json` takes `~=`. Its operand
+is [`json()`](../functions/json.md) or a call that reads JSON. It compares
+whole values, as JSON has them: an object's key order doesn't count, an array's
+does. Any other matcher is a type mismatch, and so is a bare literal:
+
+```css
+badge[settings=json(null)]                 /* a held null */
+badge[settings=json({ "rows": 10 })]       /* that object, its keys in any order */
+badge[plugins~=json({ "name": "auth" })]   /* a list holding it */
+badge[settings="compact"]                  /* error: not JSON */
+badge[settings^=json("c")]                 /* error: ^= compares text */
 ```
 
 A call computes one operand value from the node being tested, as
@@ -148,18 +161,19 @@ class[label~=current()]     /* error: ~= on a to-one */
 ```
 
 `none` and `empty` match what an attribute lacks. `[x=none]` matches a missing
-or null attribute, which `:not([x])` can't tell from `false`, `0` or `""`.
+attribute, which `:not([x])` can't tell from `false`, `0` or `""`.
 `[x=empty]` matches its type's empty value, the one `empty` gives in a
 [declaration](../declaration.md#auto-none-and-empty).
 
-`~=` with them matches a list that holds an empty item, or a null one in a list
-of `json`.
+`~=` with them matches a list that holds an empty item. On a `json` attribute,
+`[x=none]` matches a missing one alone, since `json(null)` is a value.
+`[x=empty]` matches `json({})`.
 
 Any other use is a [type mismatch](../errors.md#type-mismatch), since it never
 matches or always does:
 
 ```css
-property[label=none]    /* no label, or a null one */
+property[label=none]    /* no label */
 class[aliases=empty]    /* no aliases: [] */
 class[aliases~=empty]   /* an empty alias among them: "" */
 class[title^=empty]     /* error: always matches */
@@ -173,7 +187,8 @@ CSS's meaning, wouldn't do, since the schema's defaults fill required attributes
 in:
 
 ```css
-[x]   /* fails: missing, null, false, 0, "", an empty list or hash */
+[x]   /* fails: missing, false, 0, "", an empty list or hash */
+      /* on json too: json(null), json(false), json(0), json(""), json([]), json({}) */
       /* passes: anything else, a child node with no attributes too */
 ```
 

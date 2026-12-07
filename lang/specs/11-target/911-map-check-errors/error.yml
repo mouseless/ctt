@@ -63,3 +63,7 @@ expected:
   file: main.ctts
   line: 29
   message: "a map rule only picks and orders what select() finds, and words() converts it; convert it in a target rule"
+- code: value-in-map
+  file: main.ctts
+  line: 37
+  message: "'data' is JSON, which a map rule never fills; give it in a target rule"

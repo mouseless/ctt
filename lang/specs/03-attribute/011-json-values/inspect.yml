@@ -1,0 +1,44 @@
+- command: cttt inspect source 'parent::replaced'
+  expected:
+  - nodes:
+    - node: Given
+      names:
+      - name: replaced
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: 'json({"b":3})'
+        - standing: false
+          action: edit
+          result: applied
+          value: 'json({"a":1,"b":2})'
+- command: cttt inspect source 'parent::cleared'
+  expected:
+  - nodes:
+    - node: Given
+      names:
+      - name: cleared
+        history:
+        - standing: true
+          action: remove
+          result: applied
+        - standing: false
+          action: edit
+          result: applied
+          value: 'json(null)'
+- command: cttt inspect source 'parent::required-data'
+  expected:
+  - nodes:
+    - node: Given
+      names:
+      - name: required-data
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: 'json(null)'
+        - standing: false
+          action: init
+          result: applied
+          value: 'json({"a":1})'
