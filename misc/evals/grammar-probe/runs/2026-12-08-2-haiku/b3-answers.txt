@@ -1,0 +1,96 @@
+B3 answers (valid / invalid, one line why). Model schema as model.json holds it, plus the given additions.
+
+1 valid: .entity([rank]) is a truthy-attribute filter, as in the language doc.
+2 invalid: selector-on-value; a selector after a number value is not allowed.
+3 valid: property[name$="Description"], quoted text.
+3b property[name$=description] invalid: bare word is unquoted-text.
+4 invalid: unquoted-text, path is a string and needs quotes.
+5 invalid: a declaration inside a block needs its ';'; syntax-error.
+6 valid: parameter[method#approve], the shadow parent attribute.
+7 valid: nested parent walk, method[type#order].
+8 invalid: auto builds ui-route with defaults; path has no default, so required-missing.
+9 invalid: "1" is text into a number, type-mismatch.
+10 valid: !main tier, max offset (base level implied).
+11 valid: "a" "b" hash entry; the comma form is a list, type-mismatch on a hash.
+12 invalid: #Order is unexpected-character; IDs are kebab-case (#order is key Order).
+13 invalid: attr(name "x") is a syntax-error; arguments take commas.
+14 invalid: keys() takes a hash or nodes, not a text; the attr is a string.
+15 invalid: a space before '(' is a syntax-error.
+16 invalid: invalid-export-path; a path names a file, not a folder.
+17 invalid: two tiers (main, derived) or an undeclared level; invalid-order.
+18 valid: a one-item list gives its item to the single copy.
+19 valid: paginator; is an empty node type in a schema.
+20 valid: ref walk to method, then child parameter.
+21 invalid: a space does not walk a ref; matches nothing (no-hit), 70% confidence.
+22 valid, 55%: remove() takes a list of values from select(); the select gives names.
+23 valid: first(list, none) gives none as default.
+24 valid: key() of an entry from first(select(entries)).
+25 valid: select on hash entries keeps keys into texts.
+26 valid: custom attribute read in a later rule; a text value.
+27 invalid: !global +5 is a syntax-error; anchor needed.
+28 valid: !global max, and offset !+5 on a declaration.
+29 valid: type > * reaches entries; content gives key and value.
+30 invalid: source-only-attribute, a target schema holds no ref.
+31 invalid: missing-schema; a target tree needs a target schema.
+32 valid: target-id names IDs on the target.
+33 invalid: id-mismatch; hash key "en" holds ID "tr".
+34 invalid: value-in-map; a string literal in a map rule.
+35 invalid, 60%: a map rule on a single value (title) is value-in-map.
+36 valid: select(type.entity) attaches entity types to pages.
+37 valid: remove(select()) takes out matching attachments.
+38 valid: filter by mark, content builds a button per dangerous method.
+39 invalid: fill-outside-map; actions is map-attached and a select() given in a target rule.
+40 invalid: fill-outside-map; names is map-attached.
+41 valid: content() gives each name's source value.
+42 invalid: unknown-attribute, attr(nmae) is no attribute.
+43 valid: target tree export by path.
+44 valid: #(item()) matches the ID to each list item.
+45 invalid: syntax-error; a type inside :some() must sit in :is().
+46 invalid: nth-child(0) is a syntax-error.
+47 valid: each type's first method.
+48 valid: three items or more.
+49 invalid: source-only-selector; ~ is not allowed in a target rule.
+50 valid: attr of first(select(:scope > method)).
+51 invalid: item() outside sort or to-sorted is call-failed.
+52 invalid: conversion-in-map; plural() in a map rule.
+53 invalid: sort() is a source or map function; in a target rule it is fill-outside-map.
+54 valid: to-sorted around select() in a map attaches its result.
+55 valid: "x" !default !main. The reverse is a syntax-error (order follows default).
+56 valid: "" is held, so the default does not apply; copy stays "".
+57 valid: remove() does nothing under !default.
+58 valid: a keyed write goes per key, so the default fills only missing keys.
+59 valid: ui-route: !default { path: "x"; }. Invalid: bare !default alone is a syntax-error.
+60 valid: !default attaches only where nothing is attached.
+61 valid: ..display walks to the node holding relation display.
+62 invalid: extension-selector; .display on a relation.
+63 valid: -> .displayed walks to the far end's role.
+64 valid, 60%: edits is the back attribute from opposite(); writing it binds.
+65 invalid, 65%: too-many-nodes, select(property) gives several for a to-one.
+66 invalid: unknown-attribute; property holds no display relation.
+67 invalid: source-only-attribute, a target schema holds no relation.
+68 invalid: syntax-error; bare braces are no JSON.
+69 invalid: invalid-json, trailing comma.
+70 invalid: type-mismatch; a bare literal is not json.
+71 valid selector; Reports does not match, its held json(null) never matches =none.
+72 invalid: type-mismatch; ^= with json().
+73 valid: json(attr(name)) makes text JSON.
+74 invalid: type-mismatch; a node is not JSON.
+75 invalid, 60%: call-failed, a JSON key has no order.
+76 valid: json([1, 2]) is one item; var gives it whole.
+77 invalid: extension-selector; .settings on json.
+78 invalid: type-mismatch; json into string.
+79 one item: json([1, 2]) is one array item.
+80 valid: bare enum name.
+81 invalid: type-mismatch; a quoted name is not in the enum.
+82 valid: Report kebab-cases to report.
+83 invalid: type-mismatch; ^= on an enum.
+84 invalid: type-mismatch; name outside the enum.
+85 valid: both; unset is an enum name, 3 a number.
+86 invalid: type-mismatch; quoted text is not in number | enum.
+87 valid: an enum's name goes as text, no call.
+88 invalid: type-mismatch; number into string, needs string().
+89 invalid: type-mismatch; text into enum, needs enum().
+90 valid: enum() reads the text.
+91 valid with warning: mixed-type, the union fits some values.
+92 invalid: invalid-type; a literal in a union.
+93 invalid, 70%: unquoted-text; a bare word outside an enum.

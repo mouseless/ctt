@@ -3,16 +3,12 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  parent { label: string?; }
-}
-
-@source {
-  parent { label: move("x", first); }   /* one value */
-  parent { label: sort(item()); }
-}
-
-@source schema {
-  parent { texts: string#; }
+  parent {
+    label: string?;
+    texts: string#;
+    plugins: json*;
+    levels: enum(low, high)*;
+  }
 }
 
 @target schema {
@@ -21,7 +17,16 @@
 }
 
 @source {
+  parent { label: move("x", first); }   /* one value */
+  parent { label: sort(item()); }
+
   parent { children: move("GetDrafts", first); }   /* a string names no node */
+
+  parent { plugins: sort(item()); }               /* JSON keys have no order */
+  parent { plugins: to-sorted(attr(plugins), item()); }   /* nor a list of JSON */
+
+  parent { levels: sort(item()); }                        /* an enum's names have no order */
+  parent { levels: to-sorted(attr(levels), item()); }
 }
 
 @map {
@@ -30,22 +35,4 @@
 
 @target {
   outer { names: move(#a, first); }                /* and # names no value */
-}
-
-@source schema {
-  parent { plugins: json*; }
-}
-
-@source {
-  parent { plugins: sort(item()); }               /* JSON keys have no order */
-  parent { plugins: to-sorted(attr(plugins), item()); }   /* nor a list of JSON */
-}
-
-@source schema {
-  parent { levels: enum(low, high)*; }
-}
-
-@source {
-  parent { levels: sort(item()); }                        /* an enum's names have no order */
-  parent { levels: to-sorted(attr(levels), item()); }
 }

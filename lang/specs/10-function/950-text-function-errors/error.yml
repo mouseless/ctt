@@ -1,22 +1,22 @@
 expected:
 - code: type-mismatch
-  line: 26
+  line: 27
   message: "'kebab()' takes a string, not a number (tip: string(attr(count)) gives it as text)"
 - code: type-mismatch
-  line: 27
+  line: 28
   message: "'words()' takes a string, not a child"
 - code: type-mismatch
-  line: 28
+  line: 29
   message: "'article()' takes a string, not a number (tip: string(attr(count)) gives it as text)"
 - code: type-mismatch
-  line: 36
+  line: 31
+  message: "'upper()' takes a string, not JSON"
+- code: type-mismatch
+  line: 39
   message: "'plural()' takes a string, not a number (tip: string(attr(count)) gives it as text)"
 - code: type-mismatch
-  line: 37
+  line: 40
   message: "'split()' takes a string, not a child"
 - code: type-mismatch
-  line: 38
+  line: 41
   message: "'article()' takes a string, not a number (tip: string(attr(count)) gives it as text)"
-- code: type-mismatch
-  line: 46
-  message: "'upper()' takes a string, not JSON"

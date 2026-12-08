@@ -3,10 +3,29 @@
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
 
+@source schema {
+  other { flg: boolean?; }   /* another type has flg, so a rule may name it */
+  parent { data: json?; level: enum(low, high)?; }
+  child { data: string?; }
+}
+
 @target schema {
   built: outer*;
-  outer { flag-by: hit*; }
+
+  outer {
+    flag-by: hit*;
+    data: json?;
+    level: enum(low, high)?;
+  }
+
   hit;
+
+  other {
+    flg: boolean?;
+    flg-by: hit*;
+  }
+
+  inner { data: string?; }
 }
 
 @source tree {
@@ -65,16 +84,4 @@
   #shared !optional {   /* fits no node, but may */
     flg: true;
   }
-}
-
-@source schema {
-  other { flg: boolean?; }   /* another type has flg, so a rule may name it */
-  parent { data: json?; level: enum(low, high)?; }
-  child { data: string?; }
-}
-
-@target schema {
-  other { flg: boolean?; flg-by: hit*; }
-  outer { data: json?; level: enum(low, high)?; }
-  inner { data: string?; }
 }

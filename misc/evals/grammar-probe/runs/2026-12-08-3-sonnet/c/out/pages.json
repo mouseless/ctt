@@ -1,0 +1,43 @@
+{
+  "pages": [
+    {
+      "title": {
+        "actions": [
+          {
+            "variant": "primary",
+            "label": "Rename"
+          }
+        ]
+      }
+    },
+    {
+      "title": {
+        "actions": [
+          {
+            "variant": "danger",
+            "label": "Cancel"
+          },
+          {
+            "variant": "primary",
+            "label": "Approve"
+          }
+        ]
+      }
+    },
+    {
+      "title": {
+        "actions": [
+          {
+            "variant": "primary",
+            "label": "Change Quantity"
+          }
+        ]
+      }
+    },
+    {
+      "title": {
+        "actions": []
+      }
+    }
+  ]
+}

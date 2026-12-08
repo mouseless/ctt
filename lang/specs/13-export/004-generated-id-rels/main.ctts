@@ -12,10 +12,14 @@
     picks: rel(tag, picked)*;                                 /* one-way to-many */
     pick: rel(tag, badge) opposite(picked-by, chooser)?;      /* one-to-one, its role a node */
     groups: rel(tag, grouped) opposite(group-of, grouper)*;   /* one-to-many */
+    boxes: box*;
   }
 
   tag { text: string?; }
+
   badge { shown: true; }
+
+  box { kept: rel(tag) opposite(kept-by)?; }
 }
 
 @source tree {
@@ -35,13 +39,6 @@
 
 @source {
   class#order { tags: remove(select(> tag[text="a"])); }   /* b and c move up, their IDs exported by the relations */
-}
 
-@source schema {
-  class { boxes: box*; }
-  box { kept: rel(tag) opposite(kept-by)?; }
-}
-
-@source {
   class#order { boxes: auto { kept: first(select(:root class > tag[text="c"])); }; }   /* in a block, select() starts at the box */
 }

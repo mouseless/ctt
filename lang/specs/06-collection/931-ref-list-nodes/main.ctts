@@ -9,6 +9,7 @@
     others: other*;
     pointers: ref(child)*;
     mixed: ref(child)*;
+    picks: rel(child, picked)*;
   }
 
   child { id: string; }
@@ -30,12 +31,6 @@
   parent { pointers: select(#x); }   /* naming no type: an other, found as it runs */
 
   parent { mixed: select(*); }   /* A is a child, X isn't */
-}
 
-@source schema {
-  parent { picks: rel(child, picked)*; }
-}
-
-@source {
   parent { picks: select(#x); }   /* naming no type: an other, found as it runs */
 }

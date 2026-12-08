@@ -1,10 +1,10 @@
 expected:
 - code: wrong-node-type
-  line: 30
+  line: 31
   message: "'pointers' takes a child, not other 'Parent/X'"
 - code: wrong-node-type
-  line: 32
+  line: 33
   message: "'mixed' takes a child, not other 'Parent/X'"
 - code: wrong-node-type
-  line: 40
+  line: 35
   message: "'picks' takes a child, not other 'Parent/X'"

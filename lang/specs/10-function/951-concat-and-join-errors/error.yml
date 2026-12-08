@@ -1,25 +1,25 @@
 expected:
 - code: type-mismatch
-  line: 14
+  line: 15
   message: "'concat()' takes a string, not a number (tip: string(attr(rank)) gives it as text)"
 - code: type-mismatch
-  line: 15
+  line: 16
   message: "'concat()' takes a string, not a child"
 - code: type-mismatch
-  line: 16
+  line: 17
   message: "'join()' takes a string, not a child"
 - code: type-mismatch
-  line: 17
+  line: 18
   message: "'join()' takes a string, not a number (tip: string(attr(rank)) gives it as text)"
 - code: type-mismatch
-  line: 25
+  line: 20
   message: "'concat()' takes a string, not JSON"
 - code: type-mismatch
-  line: 26
+  line: 21
   message: "'join()' takes a string, not JSON"
 - code: type-mismatch
-  line: 30
+  line: 23
   message: "'concat()' takes a string, not a number"
 - code: type-mismatch
-  line: 31
+  line: 24
   message: "'concat()' takes a string, not a boolean (tip: string(attr(flag)) gives it as text)"

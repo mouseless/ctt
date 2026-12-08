@@ -1,0 +1,107 @@
+@config {
+  source-id: "name";
+  --default-kind: "entity";
+  --title: "Baked";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) {
+    texts: content();
+  }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  verbs: string*;
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string;
+    data: json;
+  }
+  type {
+    display-name: string?;
+    label: string;
+    default-sort: ref(property)?;
+    second-property: ref(property)?;
+    display: rel(property, displayed)?;
+    tags: string*;
+    api-path: string;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    settings: json;
+    paged: boolean?;
+    kind: enum(entity, report);
+    reporting: boolean?;
+    page-size: number | enum(unset);
+    large: boolean?;
+    size-text: string;
+    named: mark?;
+  }
+}
+
+@source {
+  /* the words of every method, each once, without the nouns */
+  :root {
+    verbs: without(distinct(words(select(type > method::name))), "Quantity", "Monthly", "Sales");
+  }
+
+  /* the Turkish file lacks Order */
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  locale {
+    codes: to-sorted(keys(attr(texts)), item());
+    title: concat(var(--title), " (", attr(name), ")");
+    data: json(attr(texts));
+  }
+
+  type {
+    default-sort: first(select(> property#name), first(select(> property)));
+    display: first(select(> property#name), first(select(> property)));
+    second-property: nth(select(> property), 2);
+    tags: "domain";
+    api-path: join(insert(lower(words(attr(name))), first, "api"), "/");
+    editors: select(> method:has(> parameter));
+    settings: json({ "pageSize": 20 });
+    kind: enum(var(--default-kind));
+    page-size: 20;
+  }
+
+  type#order-line { display-name: "Order Line"; }
+
+  type#order {
+    tags: append("sales");
+    settings: json({ "pageSize": 50, "sort": "Number" });
+    page-size: 50;
+  }
+
+  type#reports {
+    tags: remove("domain");
+    settings: json(null);
+  }
+
+  type:not(:has(> property)) {
+    kind: report;
+    page-size: unset;
+  }
+
+  type:has(::display -> [name="Name"]) !derived { named: auto; }
+  type[settings] !derived { paged: true; }
+  type[kind=report] !derived { reporting: true; }
+  type[page-size>20] !derived { large: true; }
+  type !derived {
+    label: attr(display-name, attr(name));
+    size-text: string(attr(page-size));
+  }
+}
+
+@export source tree "model.baked.json";

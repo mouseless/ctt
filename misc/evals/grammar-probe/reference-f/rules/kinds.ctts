@@ -1,0 +1,23 @@
+@source schema {
+  type {
+    kind: enum(entity, report)?;
+    reporting: boolean?;
+    page-size: number | enum(unset)?;
+    large: boolean?;
+    size-text: string?;
+  }
+}
+
+@source {
+  type { kind: enum(var(--default-kind)); }   /* a text read as a name */
+  type:not([properties]) { kind: report; }
+
+  type[kind=report] { reporting: true; }
+
+  type { page-size: 20; }
+  type#order { page-size: 50; }
+  type[kind=report] { page-size: unset; }
+  type[page-size>20] { large: true; }
+
+  type { size-text: string(attr(page-size)); }
+}

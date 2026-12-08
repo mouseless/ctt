@@ -1,0 +1,100 @@
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+  --default-kind: "entity";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@layer {
+  tier {
+    derived { index: after(main); }
+    final { index: after(derived); }
+  }
+}
+
+@source schema {
+  locales: locale#;
+  verbs: string*;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+    data: json?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    second-property: ref(property)?;
+    tags: string*;
+    api-path: string?;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    named: mark?;
+    settings: json?;
+    paged: mark?;
+    kind: enum(entity, report)?;
+    reporting: mark?;
+    page-size: number | enum(unset)?;
+    large: mark?;
+    size-text: string?;
+  }
+}
+
+@source {
+  /* Turkish lacks Order */
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  locale { codes: to-sorted(keys(attr(texts)), item()); }
+  locale { title: concat(var(--app-title), " (", attr(name), ")"); }
+  locale { data: json(attr(texts)); }
+
+  type#order-line { display-name: "Order Line"; }
+  type { label: attr(display-name, attr(name)); }
+
+  type { default-sort: first(select(> property[name="Name"]), first(select(> property))); }
+  type { second-property: first(select(> property:nth-child(2))); }
+
+  type { tags: "domain"; }
+  type#order { tags: append("sales"); }
+  type#reports { tags: remove("domain"); }
+
+  type { api-path: concat("api/", join(lower(words(attr(name))), "/")); }
+
+  :root { verbs: distinct(without(words(select(method::name)), "Quantity", "Monthly", "Sales")); }
+
+  type { display: first(select(> property[name="Name"]), first(select(> property))); }
+  type { editors: select(> method:has(> parameter)); }
+
+  type { settings: json({ "pageSize": 20 }); }
+  type#order { settings: json({ "pageSize": 50, "sort": "Number" }); }
+  type#reports { settings: json(null); }
+
+  type { kind: enum(var(--default-kind)); }
+  type:not(:has(> property)) { kind: report; }
+
+  type { page-size: 20; }
+  type#order { page-size: 50; }
+}
+
+@source !derived {
+  type[display[name="Name"]] { named: auto; }
+  type[settings] { paged: auto; }
+  type[kind=report] { reporting: auto; page-size: unset; }
+}
+
+@source !final {
+  type[page-size>20] { large: auto; }
+  type { size-text: string(attr(page-size)); }
+}
+
+@export source tree "model.baked.json";

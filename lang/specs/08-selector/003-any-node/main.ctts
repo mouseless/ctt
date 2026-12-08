@@ -23,6 +23,8 @@
     label: string?;
     crossed: ref(parent)?;
     reached: mark?;
+    mate: rel(parent, mated)?;
+    paired: mark?;
   }
 
   child {
@@ -45,6 +47,8 @@
     level: 2?;
     label: string*;
     crossed: number?;
+    mate: number?;
+    paired: mark?;
   }
 
   held {
@@ -102,6 +106,9 @@
   [item[open]] { opened: auto; }       /* warns: item is a string on valued, skipped */
   *::crossed -> * { reached: auto; }   /* warns: crossed is a number on valued, skipped */
   parent::child > * !optional { flag: true; }   /* child has no flag: skipped */
+
+  .mate !optional { paired: auto; }    /* warns: mate is a relation on parent, a number on valued */
+  ..mate !optional { paired: auto; }   /* warns: mate is a number on valued, skipped */
 }
 
 @map {
@@ -109,6 +116,8 @@
 
   outer.rank !optional { inners: select(> child); }          /* warns: rank is a number on valued */
   outer[item[open]] !optional { inners: select(> child); }   /* warns: item is a string on valued */
+
+  outer..mate !optional { inners: select(> child); }   /* warns: mate is a number on valued */
 }
 
 @target {
@@ -117,29 +126,6 @@
   * { level: auto; }                     /* each its own default: "low" on outer, 2 on shelf */
   outer.rank !optional { flag: true; }          /* warns: rank is a number on valued */
   outer[item[open]] !optional { flag: true; }   /* warns: item is a string on valued */
-}
 
-@source schema {
-  parent {
-    mate: rel(parent, mated)?;
-    paired: mark?;
-  }
-
-  valued {
-    mate: number?;
-    paired: mark?;
-  }
-}
-
-@source {
-  .mate !optional { paired: auto; }    /* warns: mate is a relation on parent, a number on valued */
-  ..mate !optional { paired: auto; }   /* warns: mate is a number on valued, skipped */
-}
-
-@map {
-  outer..mate !optional { inners: select(> child); }   /* warns: mate is a number on valued */
-}
-
-@target {
   outer..mate !optional { flag: true; }   /* warns: mate is a number on valued */
 }

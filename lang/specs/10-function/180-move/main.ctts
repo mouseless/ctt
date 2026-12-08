@@ -27,6 +27,8 @@
   outer {
     names: string*;
     inners: inner*;
+    texts: string#;
+    kids: inner*;
   }
 
   inner { from: string?; }
@@ -74,21 +76,15 @@
   outer { inners: select(> child); }           /* as the source rules left them: GetDrafts, Name, Id */
   outer { inners: move(#get-drafts, last); }   /* by its source's ID: Name, Id, GetDrafts */
   outer { inners: move(#gone, first); }        /* an item it lacks: as it stands, missing-item */
+
+  outer { texts: select(::texts > *); }
+  outer { texts: move(#b, first); }              /* an entry's attachment by its key: b, a */
+  outer { kids: select(> child); }
+  outer { kids: move(#`Name`, first); }          /* by its source's ID, exactly: Name, GetDrafts, Id */
 }
 
 @target {
   outer { names: "a", "b"; }
   outer { names: move("b", first); }   /* values it gave: b, a */
   inner { from: attr(id); }            /* its source's ID */
-}
-
-@target schema {
-  outer { texts: string#; kids: inner*; }
-}
-
-@map {
-  outer { texts: select(::texts > *); }
-  outer { texts: move(#b, first); }              /* an entry's attachment by its key: b, a */
-  outer { kids: select(> child); }
-  outer { kids: move(#`Name`, first); }          /* by its source's ID, exactly: Name, GetDrafts, Id */
 }

@@ -7,6 +7,8 @@
     id: string;
     pointer: ref(parent)?;
     children: child*;
+    mate: rel(child, mated)?;
+    partner: rel(child) opposite(partner-of)?;   /* the way back takes the same checks */
   }
 
   child { id: string; }
@@ -28,23 +30,11 @@
   parent {
     pointer: json("Other");   /* JSON, never a ref's ID */
   }
-}
 
-@source schema {
-  parent { mate: rel(child, mated)?; }
-}
-
-@source {
   parent { mate: empty; }
   parent { mate: "Other"; }
   parent { mate: first(select(:root parent)); }   /* a parent, where a child goes */
-}
 
-@source schema {
-  parent { partner: rel(child) opposite(partner-of)?; }   /* the way back takes the same checks */
-}
-
-@source {
   child { partner-of: empty; }
   child { partner-of: first(select(:root child)); }   /* a child, where a parent goes */
 }

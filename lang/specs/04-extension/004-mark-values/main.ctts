@@ -3,19 +3,6 @@
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
 
-@target schema {
-  built: outer*;
-
-  outer {
-    text-selected-by: hit*;
-    number-selected-by: hit*;
-    text-selected: boolean?;
-    number-selected: boolean?;
-  }
-
-  hit;
-}
-
 @source schema {
   parent {
     plain: mark;
@@ -35,6 +22,19 @@
     false-selected: mark?;
     level-selected: mark?;
   }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    text-selected-by: hit*;
+    number-selected-by: hit*;
+    text-selected: boolean?;
+    number-selected: boolean?;
+  }
+
+  hit;
 }
 
 @source tree {

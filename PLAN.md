@@ -1,65 +1,11 @@
 # Plan
 
-This week's items, in order: the target tree, before the rest of
-[ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
+This week's items, in order, up to two milestones: the language's
+implementation, then the target's specifics. The rest is in
+[ROADMAP.md](ROADMAP.md). The first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Unions and Enums, planned and its gaps settled with the
-user on 2026-12-08, its pages written and its plan checked against them. Settled
-with the user on 2026-12-08: a section at a time, test first: the section's
-cases written pending and a stop for review, then code and refactor per case,
-and a stop for code review when the section is done. The Types, Trees,
-Writing, and Selectors and Inspect are built and reviewed; Closing is next, its
-merged cases first. No grammar probe at this parking: Closing runs one once
-unions and enums are built.
-
-## ctt: Unions and Enums
-
-Unions of types (`size: number | enum(unset);`,
-[union.md](lang/data-types/union.md)) and enums written as CSS writes keywords,
-`severity: enum(low, high);`, a rule giving the value bare, `severity: high;`,
-checked against the list, so a typo still fails; a schema file's `anyOf` and
-`enum`. `"low" | "high"` is no enum, the TypeScript way. What a sheet writes is
-found by `cttt check`, as the rules compile (stage 4): a name outside the list,
-a quoted `"high"`, `empty`, an `enum()` naming one twice; its cases are error
-cases a check run reports. Three reads wait for the run, which judges each
-node: `enum()`'s text, a rule's custom attribute read by `var()`, and a target
-rule's `attr(x)` over source types declaring `x` differently.
-
-A union and an enum are data types, as a primitive is: `Attributes::DataType`
-gains an enum and a union of types, and an attribute still holds one. So
-`Schema` still alone says what fits, and the tree's checks and the rules' agree.
-A value is checked as the rules compile and given as any value is, and the run
-holds an enum's name apart from a text, as it holds JSON apart. Where a text
-goes, a call's enum's name alone is given as text. `string()`, `number()`,
-`boolean()` and `enum()` convert the rest, and nothing else converts by itself.
-
-A case's enum is `enumerated: enum(low, high)` and its union `either: number |
-enum(unset)`, as `99-not-supported/031-attribute-load` names them, a literal
-leaving the union, declared in the case's own schema block. A write is twinned
-on the target, a read in a map rule's and a target rule's selector. An existing
-case only gains lines.
-
-### Closing
-
-- [ ] **Merged cases:** every corpus case holds one block per at-rule, merged
-  unless it must be split; a split case runs source, map, then target. Each
-  merge keeps its lines' results, checked in scratch before it lands.
-- [ ] **Editor:** `misc/editors/nvim/syntax/ctts.vim` has `enum` among its types
-  already; it highlights `|` between an attribute's types and the names an
-  `enum()` lists. `string`, `number`, `boolean` and `enum` are type keywords
-  there, so a call of one in a value, `string(...)`, colours as a function.
-- [ ] **Architecture:** [architecture.md](docs/architecture.md)'s Prepare says a
-  union and an enum are data types an attribute holds, and that a type, never
-  its name, is what a check asks.
-- [ ] **Agent docs gap:** unions, enums, `enum()`, `string()`, `number()` and
-  `boolean()` in the agents' pages (`cttt help language`, `function`,
-  `selector`, `target`), `function`'s line on a text function's number among
-  them, and `unbuilt` narrowed to what a union doesn't hold yet, as the last
-  items did. `language`'s codes a rule allows gain `mixed-type`.
-- [ ] **Grammar probe:** a run per [its
-  README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku, its
-  tasks reaching an enum and a union; its gaps proposed for this item, its
-  answer key brought up to date.
+**Pick up here:** ctt: Node Unions, its plan next: the To plan w/ Fable
+points first.
 
 ## ctt: Node Unions
 
@@ -143,6 +89,123 @@ its type, a required, an optional or a listed one
   ref's type, and a tree writes a node's own type with it.
 - a node as an operand (`[x=current()]`) on a `ref(node)`: a line in that
   case.
+
+## ctt: Families
+
+Families, in target and source schemas alike, as
+[schema.md](lang/schema.md#family), [selector.md](lang/selector.md),
+[cross-link.md](lang/cross-link.md),
+[extension.md](lang/extension.md#child-nodes) and
+[union.md](lang/data-types/union.md) have them. Cases in `02-schema`'s
+`2xx`; `lang/specs/82-families` passes with it.
+
+- `auto` and `auto { ... }` on a family are a `type-mismatch`, as on a `node`
+  ([declaration.md](lang/declaration.md#building-child-nodes)). A line in that
+  error's case.
+- a family in a union, baked's `json | data?` among them
+  ([union.md](lang/data-types/union.md)), on what ctt: Node Unions built.
+
+### To plan w/ Fable
+
+- refused today by `SchemaBlockParser`'s `refuse_family`, and by `DefReader`'s
+  for a `$def` holding a `oneOf`. It frees `020-schema-read` whole and
+  `031-attribute-load`'s `Panel`, that case's last line.
+- it comes after ctt: Node Unions and ctt: Any Child Nodes, so a family
+  attribute rides on what they built: a tree's `"$type"`, a rule giving a node
+  its type, `missing-node-type` and a union's split. New here: the type given
+  is judged against the members, a `type-mismatch` outside them
+  ([extension.md](lang/extension.md#child-nodes)).
+- a member family's members count too, and a later sheet adds members. So
+  membership is known once every sheet is read, where `empty-family` is judged.
+  `family-conflict` is judged as a name is declared, whichever kind comes
+  first. Neither error has a case.
+- a ref and a relation to a family
+  ([cross-link.md](lang/cross-link.md#references)): calls know one type or
+  "any node" (`Given::NODE`, `Given#check_ref`'s `concrete`), and a family
+  sits between the two. A node outside it is a `type-mismatch` where the
+  schema shows it, a `wrong-node-type` where only the run does. A relation's
+  role lands on every member, as `rel(node, role)`'s does on every type.
+  `opposite()` on it stays ROADMAP's, ctt: Richer Cross-links.
+- a family as a type selector, `:is()` of its members
+  ([selector.md](lang/selector.md)). A compound's type selector gives one
+  node type today: `SelectorChecker` checks the compound's attributes on it,
+  `NodeIndex` finds its nodes, and `TypeSelector` matches one keyword. A
+  family gives each several.
+- on a target a type selector matches the target node's own type already. So
+  a family there needs no `:target-is()`, and this item stays before ctt:
+  Target Selectors.
+- two parts of [schema.md](lang/schema.md#family) wait for ctt: Schema Blocks:
+  a member's block inside a block, "as in `data-table--column`", and families
+  merging across imported schema files. One family's blocks in several sheets
+  merge here, as a node type's do today.
+- `82-families` leaves `IGNORED_FIXTURES` here. It also needs ctt: Any Child
+  Nodes' `any` and a node given with its type and a block, and ctt: Node
+  Unions' split for `string | data`.
+- the coverage sheets declare their families in `components.ctts`,
+  `data.ctts`, `actions.ctts` and `reactions.ctts`. No rule goes live here:
+  ctt: Rules Go Live - I takes them.
+
+## ctt: Target Selectors
+
+`:target-is()` and `:target-not()`, as
+[selector.md](lang/selector.md#pseudo-extensions-target-only) has them.
+
+### To plan w/ Fable
+
+- refused today by `SubtypeSelectorParser::NOT_BUILT`; it frees
+  `080-selector-read` whole.
+- the target's automaton matches top-down, and no selector reads back up the
+  tree ([architecture.md](docs/architecture.md#run)). The walk keeps each
+  built node's situation on its path, its type and its source among them. So
+  an argument's paths are matched on that path, the node at its end, and
+  nothing is read from the tree.
+- on each ancestor a type selector reads the target node's type and a subtype
+  selector its source, as on the node itself
+  ([target-is.md](lang/selectors/target-is.md)). An item built from a value's
+  attachment has no source node (`TreeName::Target#match_node_of`).
+- an argument is checked on the target schema, as any target selector is, and
+  warns per source type the same way.
+- `target-only-selector` has a page and no code: on a source rule, and inside
+  `select()` on any rule. `SelectorChecker` raises its twin,
+  `SourceOnlySelectorError`, for `->` and `~` on a target.
+- a map rule takes it, its node's ancestors being built before it.
+- `inspect --misses` says why one doesn't match, as `IsSelector#failure` does.
+- no twin, being a target's alone. The error's case is on `@source` and in a
+  `select()`.
+- the coverage sheets use them in five commented blocks: three in
+  `theme/default.ctts`, one each in `ux/actions-as-buttons.ctts` and
+  `ux/enum-parameter-is-select.ctts`. They go live in ctt: Rules Go Live - I.
+
+## ctt: Rules Go Live - I
+
+The coverage check's rules that ctt: Node Unions through ctt: Target Selectors
+freed run, tested with real runs. The sheets catch up here, before the next
+items build on:
+
+- the gate probes ([specific.md](.agents/specific.md#parking)), with bug probes
+  beside them, on what ctt: Build Relations through ctt: Target Selectors
+  built; findings reported first, fixes as specs, then code
+- the schema sheets, uncommented whole: `components.ctts`, `data.ctts`,
+  `actions.ctts` and `reactions.ctts`, which every UI rule builds on
+- the coverage check's rules that then run uncommented, in
+  [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md): each hits a
+  node of its `model.json`, its `// waits for:` line narrowed to what still
+  waits, and its `tree.yml` extended
+- the gaps met between a rule and its page: reported first, fixes as specs,
+  then code
+
+### To plan w/ Fable
+
+- 129 `// waits for:` lines today, 114 of them naming `components.ctts` or
+  families. Most also name what was built since they were written (`:not()`,
+  `:has()`, `rel()`, the text functions), so each is read again.
+- 16 of those wait for where the `l` texts live, "as baked gives a text only
+  with its component". ctt: UI Sheet Runs settles it, so they stay commented.
+- 8 name the API target and stay commented until ctt: More Targets. `TestPage`
+  and `RequireUser` wait for `model.json` to grow.
+- the playground's pages are what a rule is read against, baked's
+  `ui/playground/.baked/`. `model.json` is a slice, so `tree.yml` grows by
+  what the slice builds.
 
 ## ctt: Schema Blocks
 
@@ -260,23 +323,21 @@ included ([export.md](lang/export.md#type-key)).
   role and the way back are written as the far type's properties. Reading the
   file back must give one attribute, never a `role-conflict`. A gap for the
   user.
-- families are included, but ctt: Families is ROADMAP's first, after these
-  items: it comes before this one, or this one's families wait.
+- families are included, ctt: Families being built before this one. A member
+  requires its type key ([export.md](lang/export.md#type-key)).
 - a `json` attribute writes one of the three shapes `DefReader` reads: which,
   per dialect, isn't on [export.md](lang/export.md).
 
-## ctt: Rules Go Live
+## ctt: Rules Go Live - II
 
-The coverage check's rules that the items above freed run, tested with real
-runs:
+The iteration's close, on what ctt: Rules Go Live - I left:
 
 - the iteration's gate probes ([specific.md](.agents/specific.md#parking)), with
-  bug probes beside them, on what ctt: Build Relations through ctt: Schema
-  Exports built; findings reported first, fixes as specs, then code
-- the coverage check's rules that then run uncommented, in
-  [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md): each hits a
-  node of its `model.json`, its `// waits for:` line narrowed to what still
-  waits, and its `tree.yml` extended
+  bug probes beside them, on what ctt: Schema Blocks through ctt: Schema
+  Exports built, ctt: Rules Go Live - I having taken the items before;
+  findings reported first, fixes as specs, then code
+- the coverage check's rules that ctt: Schema Blocks through ctt: Schema
+  Exports freed, run uncommented as in ctt: Rules Go Live - I
 - the grammar probe's cost, from 2026-12-07-4, where Haiku took 70 requests and
   94K output tokens against Opus's 25 and 22K, mostly in retries:
   - the selector page gains a far-end test,
@@ -300,14 +361,140 @@ runs:
 
 ### To plan w/ Fable
 
-- 104 commented rules wait for `components.ctts`, which waits for families,
-  unions, `node`, `any` and json. Families aren't among these items, so those
-  rules stay commented unless ctt: Families comes first.
+- few rules wait for these five items: one `// waits for:` line names an
+  `@error`, a GET action with a body in `theme/default.ctts`, and none an
+  export or a schema block. So this item is mostly its probes and its bench.
+- the coverage folder has no `@export` yet: whether its sheets write the
+  playground's files here or in ctt: UI Sheet Runs is open.
 - the rules waiting for the API target (a Locate action, API parameters that
-  aren't members) wait past this item too.
+  aren't members) wait past this item too, for ctt: More Targets.
 
 ---
 
 milestone: language implementation
+
+---
+
+## ctt: More Targets
+
+UI is the first target schema; an API one (controllers, actions, parameters) and
+a database one follow with no new mechanism, as the target is the sheet's own
+node types and exports. The UI reads API facts through pipelined runs (decided
+2026-11-23): the .NET run, baked's .NET tool with cttt in guest mode, exports
+the enriched source schema and tree, and the API target for the REST code; the
+UI run, baked's npm tool with cttt in guest mode, imports the source schema and
+tree. baked's two passes, attribute conventions then the rest, both happen in
+the .NET run: `!global min` stands in for the attribute pass while that pass
+only builds, and should it ever need its own phases, the .NET side splits into
+two runs too. Open:
+
+- .NET-specific API details (binding, route constraints): plain attributes the
+  generator interprets
+- API values that aren't source nodes, the coverage check's former G11: an
+  action's parameters hold entries no method parameter backs (LocateViaId's
+  target id, `throwNotFound`, a locatable `child` renamed `childId`), built by
+  source rules as source child nodes, which map rules then map, as the target
+  never builds without a source
+
+### To plan w/ Fable
+
+- a run holds one source and one target (`TreeContainer`, `TreeName.all`), and
+  the pipeline keeps it so: a target more is a run more. Whether the database
+  target is a third run, or shares the .NET run's target schema with the API
+  one, isn't decided. A gap for the user.
+- ctt: Guest Mode is ROADMAP's, after this item. So the two runs here are two
+  plain `cttt` runs, the second importing the first's files.
+- the UI run reads what the .NET run wrote. So the round trip is this item's
+  check: a source tree's marks, refs and relations by rule, exported and
+  imported again, beside ctt: Schema Exports' schema.
+- a custom attribute is never exported ([export.md](lang/export.md)). What the
+  .NET run keeps in one doesn't reach the UI run.
+- the coverage sheets hold REST facts as source attributes
+  (`binding/rest.ctts`) and have no API target schema: it's written here. 8
+  `// waits for:` lines name the API target, the item's first rules.
+- baked's KDL exports in the playground's `.baked/` check REST and data
+  access ([README.md](misc/evals/baked-coverage/README.md#scope)): baked
+  writes them from cttt's JSON, so this item's check is that JSON's content.
+- `!global min` stands in for the attribute pass
+  ([layer.md](lang/layer.md)): built, so no code is expected for it.
+
+## ctt: UI Sheet Runs
+
+The UI sheet tested with real runs, as for the source: the exports write the
+playground's `*.page.json` and `locale.*.json` (baked's
+`ui/playground/.baked/`), in baked's new shape, on the built `@export target
+tree`.
+
+- make `lang/specs/80-locale` pass, the locale as baked writes it, and take it
+  out of `IGNORED_FIXTURES`: the last item it needs
+- settle where the `l` texts live. Baked gives a text only where it builds the
+  component. The coverage sheets give them on the source, to every member, so
+  111 of 144 aren't in `locale.en.json`. A source rule can't see the target.
+  So either target rules give them on the component node, or the locale export
+  takes only the texts a built component reads. No new syntax either way.
+  Two more wait on the same: `ux/data-table-defaults.ctts` renames an action's
+  event, and baked does it only in a table's actions. `ux/actions-as-buttons.ctts`
+  gives a `back` alias, for a form page's title only.
+
+### To plan w/ Fable
+
+- `80-locale` stops today at its `@export target tree { ... }`, ctt: Export
+  Rules'. With that line out it stops at `#(content())` in the rule ending at
+  `locale::texts`: `'#(...)' takes a string, not a node`. A bug or a page gap,
+  to read first.
+- 16 commented rules wait for where the `l` texts live, "as baked gives a text
+  only with its component". They go live with what's settled.
+- the playground's `.baked/` holds `app.json`, `default.layout.json`,
+  `locale.en.json` with 251 keys, and a `*.page.json` per page, some in
+  folders (`entities/[id].page.json`). So the exports need a path per node
+  with a folder in it, and files that aren't pages. `components.js` is
+  baked's own.
+- "baked's new shape" isn't in the baked checkout the coverage check reads,
+  v1.10.1. Where it's written is a question for the user.
+- `model.json` is a slice, so its pages are a few of the playground's. Either
+  the slice grows to the full dump or the check compares only its pages. The
+  full dump also gives [speed.md](docs/speed.md) its playground figure,
+  guessed at 30 to 70 ms.
+- the check is content, not shape
+  ([README.md](misc/evals/baked-coverage/README.md#scope)), until the new
+  shape is the one compared.
+
+## ctt: Heavy Probe
+
+The AI benchmark drafted in [misc/evals/README.md](misc/evals/README.md).
+
+### To plan w/ Fable
+
+Notes from the grammar probe's runs, not a plan:
+
+- one run says little. Sonnet's B3 went 100%, 97%, 100% over 2026-12-08's
+  three runs, its misses on lines no fix had touched. An arm's figure needs
+  several runs before two arms are compared.
+- an agent reads whatever it can reach. Each grammar probe transcript is
+  checked for reads outside its run folder. Here each arm's folder holds only
+  its own input: no sheet in the direct arm, no `.vue` in the rules one.
+- cost is requests and output tokens, not net tokens: on 2026-12-07-4 Haiku
+  took 70 requests and 94K output tokens against Opus's 25 and 22K, mostly in
+  retries. ctt: Rules Go Live - II adds both to Run stats.
+- what works for scoring: a reference built once, and a script comparing the
+  baked JSON with it (`score/cmp.py`), by-hand keys only where no file says
+  it. The rules arm scores that way on its `.page.json`. How the direct arm's
+  `.vue` is compared with the same reference is the hard part.
+- the agent pages are about 40K characters, near the draft's "about 10,000
+  tokens to learn". The grammar probe's agents read `cttt --agent help`, while
+  the draft's rules arm takes `docs/` and `lang/`.
+- an agent finds a wrong value with `inspect --misses`, and its retries fall
+  where a page names no code or no sample. The direct arm has no such tool, so
+  time and requests per fix are worth a column.
+- it needs ctt: UI Sheet Runs' exports, a backend that stays fixed, baked's
+  playground being the one at hand, and the component library's own docs for
+  the direct arm.
+- ROADMAP's ctt: Skills names its second skill as this probe's "with cttt"
+  arm, and ctt: Infer Schema From Tree may move up to right after it. Both
+  are after this item today.
+
+---
+
+milestone: target specifics
 
 ---

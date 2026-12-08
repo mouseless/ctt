@@ -10,77 +10,8 @@ once without, and its result steers what comes after. Then release it and move
 baked onto ctt, fixing every gap found along the way; distribution waits until
 baked runs on it.
 
-This week's items are in [PLAN.md](PLAN.md), not here; every eval run adds its
-agent's spec gaps to the one in progress.
-
-## ctt: Families
-
-Families, in target and source schemas alike, as
-[schema.md](lang/schema.md#family), [selector.md](lang/selector.md),
-[cross-link.md](lang/cross-link.md),
-[extension.md](lang/extension.md#child-nodes) and
-[union.md](lang/data-types/union.md) have them. Cases in `02-schema`'s
-`2xx`; `lang/specs/82-families` passes with it.
-
-- `auto` and `auto { ... }` on a family are a `type-mismatch`, as on a `node`
-  ([declaration.md](lang/declaration.md#building-child-nodes)). A line in that
-  error's case.
-- a family in a union, baked's `json | data?` among them
-  ([union.md](lang/data-types/union.md)), on what ctt: Node Unions built.
-
-## ctt: Target Selectors
-
-`:target-is()` and `:target-not()`, as
-[selector.md](lang/selector.md#pseudo-extensions-target-only) has them.
-
-## ctt: More Targets
-
-UI is the first target schema; an API one (controllers, actions, parameters) and
-a database one follow with no new mechanism, as the target is the sheet's own
-node types and exports. The UI reads API facts through pipelined runs (decided
-2026-11-23): the .NET run, baked's .NET tool with cttt in guest mode, exports
-the enriched source schema and tree, and the API target for the REST code; the
-UI run, baked's npm tool with cttt in guest mode, imports the source schema and
-tree. baked's two passes, attribute conventions then the rest, both happen in
-the .NET run: `!global min` stands in for the attribute pass while that pass
-only builds, and should it ever need its own phases, the .NET side splits into
-two runs too. Open:
-
-- .NET-specific API details (binding, route constraints): plain attributes the
-  generator interprets
-- API values that aren't source nodes, the coverage check's former G11: an
-  action's parameters hold entries no method parameter backs (LocateViaId's
-  target id, `throwNotFound`, a locatable `child` renamed `childId`), built by
-  source rules as source child nodes, which map rules then map, as the target
-  never builds without a source
-
-## ctt: UI Sheet Runs
-
-The UI sheet tested with real runs, as for the source: the exports write the
-playground's `*.page.json` and `locale.*.json` (baked's
-`ui/playground/.baked/`), in baked's new shape, on the built `@export target
-tree`.
-
-- make `lang/specs/80-locale` pass, the locale as baked writes it, and take it
-  out of `IGNORED_FIXTURES`: the last item it needs
-- settle where the `l` texts live. Baked gives a text only where it builds the
-  component. The coverage sheets give them on the source, to every member, so
-  111 of 144 aren't in `locale.en.json`. A source rule can't see the target.
-  So either target rules give them on the component node, or the locale export
-  takes only the texts a built component reads. No new syntax either way.
-  Two more wait on the same: `ux/data-table-defaults.ctts` renames an action's
-  event, and baked does it only in a table's actions. `ux/actions-as-buttons.ctts`
-  gives a `back` alias, for a form page's title only.
-
-## ctt: Heavy Probe
-
-The AI benchmark drafted in [misc/evals/README.md](misc/evals/README.md).
-
----
-
-milestone: target specifics
-
----
+This week's items are in [PLAN.md](PLAN.md), not here, up to the heavy probe;
+every eval run adds its agent's spec gaps to the one in progress.
 
 ## ctt: Performance Gate
 
@@ -515,7 +446,7 @@ Two agent skills, each thin over `cttt help` so no rule has a second owner:
 `cttt` ships the first, `cttt help skill` or `cttt skill install`, so its
 version follows the binary's. The grammar probe gains an arm with it loaded;
 the second is the heavy probe's "with cttt" arm
-([Heavy Probe](#ctt-heavy-probe)).
+([Heavy Probe](PLAN.md#ctt-heavy-probe)).
 
 ## ctt: External Refs
 

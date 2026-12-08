@@ -24,6 +24,16 @@
     name-json: json?;
     aliases-json: json?;
     texts-json: json?;
+    level: enum(low, high)?;
+    levels: enum(low, high)*;
+    level-text: string?;
+    level-texts: string*;
+    level-found: string?;
+    level-matched: boolean?;
+    rank: number?;
+    ranked: number | enum(unset)?;
+    size: number | enum(unset)?;
+    level-copied: enum(low, high)?;
   }
 
   plain {
@@ -42,6 +52,11 @@
     hash-values: string*;
     texts: string#;
     data: json?;
+    level-title: string?;
+    level-keyed: string#;
+    level-joined: string?;
+    sized: number | enum(unset)?;
+    level-copied: enum(high, low)?;
   }
 }
 
@@ -88,6 +103,16 @@
   }
 
   parent !+30 { texts-json: json(attr(texts)); }   /* a hash as an object */
+
+  parent#named !+10 {
+    level-text: attr(level);                         /* an enum's name as text: "high" */
+    level-texts: attr(levels);                       /* a list of names into a list of texts */
+    ranked: attr(rank);                              /* a number into a union */
+    children: attr(level) child;                     /* a child node's key */
+    level-copied: attr(level);                       /* an enum into one listing the same names: no warning */
+  }
+  parent#named !+20 { level-found: attr(id of first(select(> child#(current(attr(level)))))); }   /* in #(...) */
+  parent#named[level-text=attr(level)] !+20 { level-matched: true; }   /* a computed operand against a text */
 }
 
 @map {
@@ -100,46 +125,7 @@
   outer { hash-values: attr(texts); }        /* the source's hash, its values where a list goes */
   outer { texts: attr(id) "value-of-id-key", "key-of-id-value" attr(id); }   /* a key and a value from a call */
   outer { data: attr(data); }                /* the source's JSON */
-}
 
-@source schema {
-  parent {
-    level: enum(low, high)?;
-    levels: enum(low, high)*;
-    level-text: string?;
-    level-texts: string*;
-    level-found: string?;
-    level-matched: boolean?;
-    rank: number?;
-    ranked: number | enum(unset)?;
-    size: number | enum(unset)?;
-    level-copied: enum(low, high)?;
-  }
-}
-
-@source {
-  parent#named !+10 {
-    level-text: attr(level);                         /* an enum's name as text: "high" */
-    level-texts: attr(levels);                       /* a list of names into a list of texts */
-    ranked: attr(rank);                              /* a number into a union */
-    children: attr(level) child;                     /* a child node's key */
-    level-copied: attr(level);                       /* an enum into one listing the same names: no warning */
-  }
-  parent#named !+20 { level-found: attr(id of first(select(> child#(current(attr(level)))))); }   /* in #(...) */
-  parent#named[level-text=attr(level)] !+20 { level-matched: true; }   /* a computed operand against a text */
-}
-
-@target schema {
-  outer {
-    level-title: string?;
-    level-keyed: string#;
-    level-joined: string?;
-    sized: number | enum(unset)?;
-    level-copied: enum(high, low)?;
-  }
-}
-
-@target {
   outer#named {
     level-title: concat("level-", attr(level));      /* the source's enum's name, in concat() */
     level-keyed: attr(level) "x";                    /* a hash entry's key */

@@ -13,6 +13,7 @@
     written: string#;
     data: json?;
     levels: enum(low, high)*;
+    level: enum(low, high)?;
   }
 }
 
@@ -48,6 +49,7 @@
   settings: json*;
   levels: enum(low, high)*;
   named: enum(low, high)*;
+  tier: enum(low, mid, high)?;
 }
 
 @source tree {
@@ -64,6 +66,10 @@
       "levels": ["low", "high"]
     }
   ]
+}
+
+@source {
+  parent { level: high; }
 }
 
 @map {
@@ -137,20 +143,6 @@
   :root::empty-texts { content: content() "x"; }           /* nor {} */
   :root::settings { content: content(); }                  /* the source's JSON, as it is */
   :root::named { content: high; }                          /* left for a target rule */
-}
 
-@source schema {
-  parent { level: enum(low, high)?; }
-}
-
-@target schema {
-  tier: enum(low, mid, high)?;
-}
-
-@source {
-  parent { level: high; }
-}
-
-@target {
   :root { tier: attr(level of first(select(parent))); }   /* the source's enum into its own, listing every name */
 }

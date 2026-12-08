@@ -7,11 +7,15 @@
   parent {
     note: number?;   /* the file's required note, now an optional number */
     other: string;
+    mate: rel(parent)?;
   }
 }
 
 @source schema {
-  parent { other: number?; }   /* the first block's other, now optional too */
+  parent {
+    other: number?;                                /* the first block's other, now optional too */
+    mate: rel(parent, mated) opposite(mate-of)?;   /* the first block's mate, now with a role and a way back */
+  }
 }
 
 @target schema {
@@ -32,7 +36,7 @@
 
 @source tree {
   "parents": [
-    { "id": "Given" },
+    { "id": "Given", "mate": "Missing" },
     { "id": "Missing" }
   ]
 }

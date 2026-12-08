@@ -4,6 +4,8 @@
 
 @import source schema "../../source.schema.json";
 
+@config { --firsts: "d", "c", "z"; }
+
 @source schema {
   parent { names: string*; codes: string*; texts: string#; picks: ref(child)*; }
   child { key: mark?; audit: mark?; }
@@ -46,6 +48,8 @@
   parent#parent { picks: move(select(child.key), last); }   /* no type: its items among them: Id, Total, Name, Code */
   parent#other { children: move(select(> child.key), first); }   /* none found: as it stands, missing-item */
   parent#other { children: move(#b, before(select(> child.key))); }   /* no neighbour: B last, missing-item */
+
+  parent#parent { codes: move(var(--firsts), first); }   /* in the list's order, z skipped: c, d, a, b */
 }
 
 @map {
@@ -57,10 +61,4 @@
 
 @target {
   inner { from: attr(id); }
-}
-
-@config { --firsts: "d", "c", "z"; }
-
-@source {
-  parent#parent { codes: move(var(--firsts), first); }   /* in the list's order, z skipped: c, d, a, b */
 }

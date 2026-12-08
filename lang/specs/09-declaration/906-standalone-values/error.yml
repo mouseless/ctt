@@ -9,23 +9,23 @@ expected:
   line: 19
   message: "'auto' stands alone, not in a call"
 - code: syntax-error
-  line: 23
-  message: "'auto' stands alone, not in a list"
-- code: syntax-error
-  line: 27
-  message: "'none' stands alone, not in a list"
-- code: syntax-error
-  line: 28
-  message: "'auto' stands alone, not in a call"
-- code: syntax-error
-  line: 29
-  message: "'auto' stands alone, not in a call"
-- code: syntax-error
-  line: 33
-  message: "a custom attribute has nothing for 'auto' to fill"
-- code: syntax-error
-  line: 37
+  line: 21
   message: "'append()' stands alone, not in a call"
 - code: syntax-error
-  line: 38
+  line: 22
   message: "'sort()' stands alone, not in a call"
+- code: syntax-error
+  line: 26
+  message: "'auto' stands alone, not in a list"
+- code: syntax-error
+  line: 30
+  message: "'none' stands alone, not in a list"
+- code: syntax-error
+  line: 31
+  message: "'auto' stands alone, not in a call"
+- code: syntax-error
+  line: 32
+  message: "'auto' stands alone, not in a call"
+- code: syntax-error
+  line: 34
+  message: "a custom attribute has nothing for 'auto' to fill"

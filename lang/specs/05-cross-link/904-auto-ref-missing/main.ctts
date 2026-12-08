@@ -6,6 +6,7 @@
   parent {
     id: string;
     pointer: ref(parent)?;
+    mate: rel(parent, mated)?;
   }
 }
 
@@ -20,12 +21,6 @@
   parent {
     pointer: auto;
   }
-}
 
-@source schema {
-  parent { mate: rel(parent, mated)?; }
-}
-
-@source {
   parent { mate: auto; }
 }

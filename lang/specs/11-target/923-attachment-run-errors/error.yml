@@ -5,57 +5,57 @@ expected:
   message: "outer 'Parent' is missing 'need', but the schema requires it"
 - code: duplicate-id
   file: main.ctts
-  line: 59
+  line: 61
   message: "'rows' can't hold 'k', which 'one' holds"
 - code: fill-outside-map
   file: main.ctts
-  line: 72
+  line: 76
   message: "'nested' holds what map rules attached; a target rule fills each, not the list"
 - code: fill-outside-map
   file: main.ctts
-  line: 73
+  line: 77
   message: "'tags' holds what map rules attached; a target rule fills each, not the hash"
 - code: fill-outside-map
   file: main.ctts
-  line: 74
+  line: 78
   message: "'spots' holds what map rules attached; a target rule fills each, not the list"
 - code: duplicate-id
   file: main.ctts
-  line: 75
+  line: 79
   message: "'keyed' already has an item 'twin'"
 - code: call-failed
   file: main.ctts
-  line: 76
+  line: 80
   message: "'split(\"x.y\", \".\")' gives a key, which takes text, not a list"
 - code: call-failed
   file: main.ctts
-  line: 77
+  line: 81
   message: "'first(select(> child))' gives a key, which takes text, not child 'Parent/Child'"
 - code: generated-id
   file: main.ctts
-  line: 79
+  line: 83
   message: "tag declares no ID, so it can't take the key 'k'"
 - code: generated-id
   file: main.ctts
-  line: 80
+  line: 84
   message: "tag declares no ID, so it can't take the key 'k'"
 - code: no-hit
   file: main.ctts
-  line: 81
+  line: 85
   message: "'outer::filtered(#zz)' hits no node"
 - code: nothing-built
   file: main.ctts
-  line: 82
+  line: 86
   message: "'need' builds nothing, as none of the nodes 'outer' hits has a source for it"
 - code: fill-outside-map
   file: main.ctts
-  line: 84
+  line: 88
   message: "'moved' holds what map rules attached; a target rule fills each, not the list"
 - code: fill-outside-map
   file: main.ctts
-  line: 85
+  line: 89
   message: "'sorted' holds what map rules attached; a target rule fills each, not the list"
 - code: required-missing
   file: main.ctts
-  line: 97
+  line: 91
   message: "outer 'Parent' is missing a value at 'asked' 1, but this rule requires it"

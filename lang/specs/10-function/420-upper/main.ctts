@@ -9,7 +9,13 @@
     listed: string*;
     missing: string?;
     none: string?;
+    level: enum(low, high)?;
   }
+}
+
+@target schema {
+  built: outer*;
+  outer { shout: string?; }
 }
 
 @source tree { "parents": [{ "id": "P" }] }
@@ -18,18 +24,7 @@
   parent { first: upper("get-users"); }                          /* "GET-USERS" */
   parent { listed: upper(split("get-users;get-users", ";")); }   /* a list gives a list */
   parent { none: upper(attr(missing)); }                         /* none gives none */
-}
 
-@source schema {
-  parent { level: enum(low, high)?; }
-}
-
-@target schema {
-  built: outer*;
-  outer { shout: string?; }
-}
-
-@source {
   parent { level: high; }
 }
 

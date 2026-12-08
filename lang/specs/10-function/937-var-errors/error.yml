@@ -1,37 +1,37 @@
 expected:
 - code: unknown-name
-  line: 15
+  line: 25
   message: "unknown custom attribute '--nothing'"
 - code: type-mismatch
-  line: 16
+  line: 26
   message: "'--owner' takes values, not a parent"
 - code: type-mismatch
-  line: 17
-  message: "'--kids' takes values, not a child"
-- code: unknown-name
-  line: 26
-  message: "unknown custom attribute '--nothing'"
-- code: type-mismatch
   line: 27
-  message: "'--owner' takes values, not a child"
-- code: type-mismatch
-  line: 28
-  message: "'--held' takes values, not a child"
+  message: "'--kids' takes values, not a child"
 - code: type-mismatch
   line: 29
-  message: "'--kids' takes values, not a child"
-- code: unknown-name
-  line: 33
-  message: "unknown custom attribute '--nobody'"
-- code: unknown-name
-  line: 38
-  message: "unknown custom attribute '--mine'"
-- code: type-mismatch
-  line: 48
   message: "'ranks' takes a number, not a string"
 - code: type-mismatch
-  line: 62
+  line: 31
   message: "'level' takes an enum, not a string (tip: enum(var(--severity)) tries it as the rule runs)"
+- code: unknown-name
+  line: 40
+  message: "unknown custom attribute '--nothing'"
 - code: type-mismatch
-  line: 66
+  line: 41
+  message: "'--owner' takes values, not a child"
+- code: type-mismatch
+  line: 42
+  message: "'--held' takes values, not a child"
+- code: type-mismatch
+  line: 43
+  message: "'--kids' takes values, not a child"
+- code: unknown-name
+  line: 45
+  message: "unknown custom attribute '--nobody'"
+- code: unknown-name
+  line: 48
+  message: "unknown custom attribute '--mine'"
+- code: type-mismatch
+  line: 50
   message: "'size' takes a number or an enum, not a string"

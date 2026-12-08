@@ -1,37 +1,37 @@
 expected:
 - code: call-failed
   file: main.ctts
-  line: 10
+  line: 20
   message: "'move()' reorders a list or a hash, and 'label' isn't one"
 - code: call-failed
   file: main.ctts
-  line: 11
+  line: 21
   message: "'sort()' reorders a list or a hash, and 'label' isn't one"
 - code: type-mismatch
   file: main.ctts
-  line: 24
+  line: 23
   message: "'children' takes a child, not a string"
-- code: type-mismatch
-  file: main.ctts
-  line: 28
-  message: "'texts' takes hash entries, not a string"
-- code: type-mismatch
-  file: main.ctts
-  line: 32
-  message: "'names' takes a string, not '#a'"
 - code: call-failed
   file: main.ctts
-  line: 40
+  line: 25
   message: "'sort(item())' sorts by JSON keys, which have no order"
 - code: call-failed
   file: main.ctts
-  line: 41
+  line: 26
   message: "'to-sorted(attr(plugins), item())' sorts by JSON keys, which have no order"
 - code: call-failed
   file: main.ctts
-  line: 49
+  line: 28
   message: "'sort(item())' sorts by an enum's names, which have no order"
 - code: call-failed
   file: main.ctts
-  line: 50
+  line: 29
   message: "'to-sorted(attr(levels), item())' sorts by an enum's names, which have no order"
+- code: type-mismatch
+  file: main.ctts
+  line: 33
+  message: "'texts' takes hash entries, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 37
+  message: "'names' takes a string, not '#a'"

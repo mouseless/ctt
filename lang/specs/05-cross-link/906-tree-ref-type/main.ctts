@@ -8,6 +8,7 @@
     children: child*;
     pointer: ref(child)?;
     pointers: ref(child)*;
+    related: rel(child)?;   /* a relation, as a ref */
   }
 
   child { id: string; }
@@ -16,14 +17,6 @@
 @source tree {
   "parents": [
     { "id": "P", "children": [{ "id": "C" }], "pointer": "Q", "pointers": ["Q", "P/C"] },
-    { "id": "Q" }
+    { "id": "Q", "related": "Q" }
   ]
-}
-
-@source schema {
-  parent { related: rel(child)?; }   /* a relation, as a ref */
-}
-
-@source tree {
-  "parents": [{ "id": "Q", "related": "Q" }]
 }

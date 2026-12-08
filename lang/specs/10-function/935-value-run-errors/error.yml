@@ -1,10 +1,10 @@
 expected:
 - code: too-many-values
-  line: 22
+  line: 29
   message: "'value()' takes one value, not 2, on parent 'Two'"
 - code: type-mismatch
-  line: 31
+  line: 32
   message: "'width' takes a number, not unset"
 - code: type-mismatch
-  line: 32
+  line: 33
   message: "'severity' takes low or high, not mid"

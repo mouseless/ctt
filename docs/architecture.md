@@ -196,6 +196,16 @@ type, so the far end holds them as attributes of its own.
 `Schema` alone says whether a value fits a data type, so the tree's checks and
 the rules' agree.
 
+A union and an enum are data types, as a primitive is. An attribute still holds
+one data type:
+
+- An `EnumType` holds its names. Two enums listing the same names in order are
+  equal.
+- A `UnionType` holds its types. A check on it asks each of them.
+
+A check asks the data type what it takes, compares or holds. It never asks the
+type's name, so a new data type needs no new branch in the checks.
+
 A `TreeReader` reads the JSON into `Node`s once, and nothing keeps it after. A
 node holds each attribute once: a `Value`, its child nodes, or a ref's target
 nodes. So a rule's edit is the edit, and the export writes JSON from the nodes.

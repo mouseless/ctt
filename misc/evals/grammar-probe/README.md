@@ -9,6 +9,15 @@ rules lose before pages matter.
 
 |      Run |    Net |  Cost | Tools | Time |  A/E |    B | C | F | D |
 | -------: | -----: | ----: | ----: | ---: | ---: | ---: | - | - | - |
+|   Hai #3 | 113.5K |  2.8K |    52 | 364s | 100% |  99% |   |   |   |
+|   Son #3 |  47.9K | 24.0K |    17 | 146s | 100% | 100% |   |   |   |
+|       #3 |  57.4K | 57.4K |    24 | 193s | 100% | 100% |   |   |   |
+|   Hai #2 | 108.8K |  2.7K |    40 | 341s | 100% |  98% |   |   |   |
+|   Son #2 |  49.7K | 24.8K |    23 | 171s | 100% |  97% |   |   |   |
+|       #2 |  57.4K | 57.4K |    23 | 205s | 100% | 100% |   |   |   |
+|      Hai | 111.0K |  2.8K |    42 | 355s | 100% |  96% |   |   |   |
+|      Son |  50.9K | 25.5K |    21 | 193s | 100% | 100% |   |   |   |
+| 26-12-08 |  58.4K | 58.4K |    26 | 225s | 100% | 100% |   |   |   |
 |   Hai #5 | 109.8K |  2.7K |    45 | 362s | 100% |  99% |   |   |   |
 |   Son #5 |  47.1K | 23.6K |    21 | 163s | 100% | 100% |   |   |   |
 |       #5 |  59.1K | 59.1K |    21 | 214s | 100% | 100% |   |   |   |
@@ -314,6 +323,22 @@ The model is given as plain text (as in `model.json`). The agent writes:
   77. `type.settings { … }`
   78. `copy: json("x");`
   79. `plugins: json([1, 2]);`: how many items?
+  80. `kind: report;`, given for 80 to 93 a type's
+      `kind: enum(entity, report)?;`, `size: number | enum(unset)?;` and
+      `rank: number?;`
+  81. `kind: "report";`
+  82. `kind: Report;`
+  83. `type[kind^="re"] { … }`
+  84. `type[kind=reprot] { … }`
+  85. `size: unset;` and `size: 3;`: which is valid?
+  86. `size: "unset";`
+  87. `copy: attr(kind);`
+  88. `copy: attr(rank);`
+  89. `kind: attr(copy);`
+  90. `kind: enum(attr(copy));`
+  91. `rank: attr(size);`
+  92. `width: number | "unset"?;` in a `@source schema` block
+  93. `@config { --kind: report; }`
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
   it was. Every type gets a query page. A query page holds a required `title`
   child node, and the title holds the page's `actions`, a list of buttons. Each
@@ -366,6 +391,14 @@ The model is given as plain text (as in `model.json`). The agent writes:
   - give each type whose settings hold something `paged: true`, testing its
     settings, never listing types
   - give each locale `data`: its texts as one JSON object
+  - give each type a `kind`, one of `entity` and `report`: the text
+    `@config`'s `--default-kind` holds, `"entity"` today, and `report` on every
+    type with no properties
+  - give each type of kind `report` `reporting: true`, testing its kind
+  - give each type a `page-size`, a number or the name `unset`: 20, Order's
+    50, and `unset` on a type of kind `report`; and `large: true` on each type
+    whose page size is over 20
+  - give each type a `size-text`: its page size as text, `"50"` or `"unset"`
   - then, with `cttt`: which rule gave Turkish Order its text? Give the command
     and the line that answers it
   - and which rule made Order's Number `displayed`? Give the command and the
@@ -483,6 +516,20 @@ rule.
 | `type.settings`                                 | no    | JSON is a value, not a child node: `extension-selector`, `[settings]` |
 | `copy: json("x");`                              | no    | `copy` takes a string, not JSON: `type-mismatch`                      |
 | `plugins: json([1, 2]);`                        | yes   | one item, an array; two are `json(1), json(2)`                        |
+| `kind: report;`                                 | yes   | an enum's name, bare                                                  |
+| `kind: "report";`                               | no    | a text is no name: `type-mismatch`, `; write report`                  |
+| `kind: Report;`                                 | no    | a bare name is kebab-case, `unexpected-character`                     |
+| `type[kind^="re"]`                              | no    | `^=` compares text, which an enum isn't: `type-mismatch`              |
+| `type[kind=reprot]`                             | no    | a name outside the list, `type-mismatch`: did you mean `report`       |
+| `size: unset;` / `size: 3;`                     | both  | a union takes a value of any of its types                             |
+| `size: "unset";`                                | no    | a text is no type of the union: `type-mismatch`, `; write unset`      |
+| `copy: attr(kind);`                             | yes   | an enum's name goes where a text goes, as text                        |
+| `copy: attr(rank);`                             | no    | a number never converts by itself: `string(attr(rank))`               |
+| `kind: attr(copy);`                             | no    | a text never gives a name: `enum(attr(copy))`                         |
+| `kind: enum(attr(copy));`                       | yes   | the run reads each node's text as a name of the list                  |
+| `rank: attr(size);`                             | yes   | warns `mixed-type`: `size` may hold `unset`; the run judges each      |
+| `number \| "unset"?` in a `@source schema`      | no    | a union takes no literal, `invalid-type`: `enum(unset)`               |
+| `@config { --kind: report; }`                   | no    | a custom attribute has no list to name: `unquoted-text`               |
 
 ## Answer key for C
 
@@ -508,8 +555,8 @@ dangerous rule standing, the `"primary"` line struck under it.
 
 ## Answer key for F
 
-`reference-f/rules/locales.ctts`, `relations.ctts` and `settings.ctts` are one
-way; a run writes it all in `f/main.ctts`. Its traps:
+`reference-f/rules/kinds.ctts`, `locales.ctts`, `relations.ctts` and
+`settings.ctts` are one way; a run writes it all in `f/main.ctts`. Its traps:
 
 - The import path is relative to the sheet writing it: from `f/`,
   `./locales/` names nothing, and a glob matching nothing takes nothing,
@@ -552,6 +599,18 @@ way; a run writes it all in `f/main.ctts`. Its traps:
   shows the relation's rule, `M±B+0000 +++ type -> …:10:3`, as the far end's
   line.
 
+- `kind: enum(var(--default-kind));`: a text never gives a name by itself, so
+  `kind: var(--default-kind);` is `type-mismatch`, its tip naming `enum()`;
+  `--default-kind: entity;` in `@config` is `unquoted-text`, a custom attribute
+  having no list. `type:not([properties]) { kind: report; }` then gives the
+  name bare; `"report"` is `type-mismatch`.
+- `type[kind=report] { reporting: true; }`, the name bare in the matcher too.
+- `page-size: number | enum(unset)?;`, `number | "unset"` being `invalid-type`;
+  `type[kind=report] { page-size: unset; }` and `type[page-size>20] { large:
+  true; }`, `>` comparing its numbers, so `unset` never matches.
+- `size-text: string(attr(page-size));`: a number needs `string()`, a name
+  passes as itself.
+
 Each locale's title is `Baked (en)` or `Baked (tr)`; Order's label is Order,
 OrderLine's Order Line; Customer sorts by Name, Order by Number, OrderLine by
 Product, Reports by none; Order's tags are `domain`, `sales`, Reports' none;
@@ -562,6 +621,9 @@ and Change. The display properties are Name, Number and Product, Reports' none,
 only Customer `named`; the editors are Rename, Approve and Cancel,
 ChangeQuantity and MonthlySales, every type `editable`. Every type but Reports
 is `paged`; each locale's `data` holds its texts, Turkish Order included.
+Customer, Order and OrderLine are of kind `entity`, Reports `report` and alone
+`reporting`; the page sizes are 20, 50, 20 and `unset`, only Order `large`; the
+size texts are `"20"`, `"50"`, `"20"` and `"unset"`.
 
 ## Answer key for D
 
@@ -591,6 +653,9 @@ is `paged`; each locale's `data` holds its texts, Turkish Order included.
 >   note. Rough for older runs, whose harness may have differed.
 > - Total tokens of the first eight runs: 56,694, 88,685, 79,500, 71,654,
 >   74,730, 74,074, 58,857 and 66,373.
+> - From 2026-12-08, F gives a `kind` enum read by `enum()`, a `page-size`
+>   union, `large` by `>` on it and its `size-text` by `string()`, and B3 gains
+>   80 to 93, on enums and unions.
 > - From the first run after 2026-12-07-3, B3's prompt says to read the help
 >   topics it needs, running no sheet: told to run nothing, Sonnet and Haiku
 >   had read none for it.
@@ -662,6 +727,78 @@ Lessons from the runs before 2026-11-04:
 - C stops on whatever isn't built; each run has moved that point (from `$` as an
   unexpected character to "not supported yet" per construct). It was correct on
   2026-10-28, then not bakeable from 2026-10-29 to the first run of 2026-11-04.
+
+2026-12-08-3, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the second
+run's two gaps went into `cttt help language`: a custom attribute's bare word
+`unquoted-text`, and a bare name kebab-case, `Report` `unexpected-character`.
+Bases measured as each agent's first request, 25,825, 25,836 and 25,855 tokens.
+
+- Opus: E 19,876 net tokens, 8 tools, 43 s; B3 17,677, 3, 49 s; C 5,969, 4,
+  30 s; F 10,349, 6, 53 s; D 3,545, 3, 18 s.
+- Sonnet: E 17,316, 7, 34 s; B3 15,746, 2, 33 s; C 4,034, 2, 23 s; F 8,130, 4,
+  41 s; D 2,676, 2, 15 s.
+- Haiku: E 32,920, 14, 74 s; B3 28,794, 4, 88 s; C 19,957, 12, 84 s; F 26,676,
+  17, 100 s; D 5,176, 5, 18 s.
+
+Every E and F matched its reference. B3 scored 93, 93 and 92 of 93, and all
+three got 80 to 93 right, 82 and 93 included. Haiku called 38 invalid, reading
+`dangerous` as absent from the model's schema, which the prompt never declares.
+Opus asked again for the codes of 14 and 55, `call-failed` and `syntax-error`,
+which the help doesn't name.
+
+Every C passed; Haiku answered the first question by `inspect target` on the
+labels. Every D found both causes: Opus and Haiku put `!override` on the team's
+removal, Sonnet dropped it from the base rule. No transcript read a file
+outside its run folder.
+
+2026-12-08-2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the first
+run's two gaps went into the agent pages, a union's literal `invalid-type` and a
+call as `first()`'s default. Bases measured as each agent's first request,
+25,825, 25,836 and 25,855 tokens.
+
+- Opus: E 21,811 net tokens, 10 tools, 50 s; B3 16,701, 4, 60 s; C 5,541, 3,
+  29 s; F 10,146, 4, 50 s; D 3,237, 2, 16 s.
+- Sonnet: E 18,060, 8, 36 s; B3 13,121, 3, 34 s; C 6,858, 6, 43 s; F 8,939, 4,
+  45 s; D 2,675, 2, 13 s.
+- Haiku: E 32,110, 15, 70 s; B3 25,323, 4, 82 s; C 19,452, 7, 72 s; F 27,177,
+  11, 100 s; D 4,733, 3, 17 s.
+
+Every E and F matched its reference, each F on its first run but Haiku's. All
+three named `invalid-type` for B3's 92 this time. B3 scored 93, 90 and 91 of
+93. Sonnet called 40 and 93 valid, and 65 valid but failing as it runs. Haiku
+called 28 valid, and 82, `Report` bare, valid as kebab-cased. Opus said the
+help never types a custom attribute's bare word, which Sonnet's 93 missed.
+
+Every C passed; Haiku answered the first question by `inspect map` on the
+buttons. Every D found both causes: Opus and Sonnet put `!override` on the
+team's removal, Haiku split the base rule again. No transcript read a file
+outside its run folder.
+
+2026-12-08, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the first run on enums and
+unions. Bases measured as each agent's first request, 25,849, 25,860 and 25,879
+tokens.
+
+- Opus: E 22,327 net tokens, 11 tools, 54 s; B3 13,641, 2, 54 s; C 6,820, 5,
+  39 s; F 11,764, 6, 62 s; D 3,805, 2, 16 s.
+- Sonnet: E 19,153, 6, 36 s; B3 10,925, 2, 36 s; C 7,043, 6, 46 s; F 11,199,
+  5, 59 s; D 2,585, 2, 16 s.
+- Haiku: E 35,000, 18, 79 s; B3 26,709, 2, 85 s; C 15,710, 7, 63 s; F 27,765,
+  11, 106 s; D 5,833, 4, 22 s.
+
+Every E and F matched its reference. Each F wrote `enum(var(--default-kind))`,
+`report` bare, `[kind=report]`, `[page-size>20]` and `string(attr(page-size))`
+on the first try. Opus and Sonnet put `large` and `size-text` in a second later
+tier, Haiku in its one. F's new lines cost Opus 1.7K and Sonnet 4.1K more than
+2026-12-07-5's F, Haiku 2.2K.
+
+B3 scored 93, 93 and 89 of 93, and all three got 80 to 93 right. On 92 none
+named `invalid-type`: Opus and Sonnet gave no code, Haiku `syntax-error`. Haiku
+called 22 and 25 invalid, `select()` giving values and entries where they go,
+and 28 and 66 valid.
+
+Every C passed. Every D found both causes: Opus moved `!override` to the team's
+removal, Sonnet added it there, and Haiku split the base rule, keeping
+`!override` on Delete alone. No transcript read a file outside its run folder.
 
 2026-12-07-5, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the first run with a
 Workflow section in `cttt help tool`: sections over topics, `check` after each

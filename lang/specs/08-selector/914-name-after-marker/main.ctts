@@ -7,6 +7,8 @@
 
 @source {
   parent# x { flag: true; }
+
+  parent::--namespace { content: "x"; }   /* a custom attribute: inspect only */
 }
 
 @map {
@@ -15,8 +17,4 @@
 
 @target {
   outer:: x { flag: true; }
-}
-
-@source {
-  parent::--namespace { content: "x"; }   /* a custom attribute: inspect only */
 }

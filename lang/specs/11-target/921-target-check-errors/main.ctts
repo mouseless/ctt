@@ -4,10 +4,19 @@
 @import target schema "../../target.schema.json";
 
 @source schema {
-  parent { text: string?; codes: string*; }
+  parent {
+    text: string?;
+    codes: string*;
+    level: enum(low, high)?;
+    kind: enum(low, high)?;
+  }
+
+  child { kind: string?; }
 }
 
 @target schema {
+  picks: pick*;
+
   outer {
     title: string?;
     spots: spot*;
@@ -18,14 +27,20 @@
     one: spot?;
     labels: string#;
     keyed-texts: string#;
+    tier: enum(gold, silver)?;
+    size: number | enum(unset)?;
   }
 
   spot { at: string?; }
+
+  pick { kind: enum(low, high)?; }
 }
 
 @map {
   :root { outers: select(parent); }
   outer { sizes: select(::text); labels: select(:root parent); keyed-texts: select(::text); }
+
+  :root { picks: select(parent, parent > child); }   /* picks from parents and children */
 }
 
 @target {
@@ -59,39 +74,11 @@
   outer { title: key(attr(text)); }         /* nor a text read */
   outer { title: attr(id of attr(text)); }  /* after of too: a text, not a node */
   outer { title: attr(id, attr(children)); }   /* and as a fallback */
-}
 
-@target {
   outer:has(> child#(current(attr(nme)))) { title: "x"; }   /* current() reads its source: parent has no nme */
-}
 
-@source schema {
-  parent { level: enum(low, high)?; }
-}
-
-@target schema {
-  outer { tier: enum(gold, silver)?; size: number | enum(unset)?; }
-}
-
-@target {
   outer:parent { tier: attr(level); }   /* the source's enum shares no name with it */
   outer:parent { size: attr(text); }    /* a text, on a union holding no string */
-}
 
-@source schema {
-  parent { kind: enum(low, high)?; }
-  child { kind: string?; }
-}
-
-@target schema {
-  picks: pick*;
-  pick { kind: enum(low, high)?; }
-}
-
-@map {
-  :root { picks: select(parent, parent > child); }   /* picks from parents and children */
-}
-
-@target {
   pick { kind: attr(kind); }   /* an enum on parent, a text on child: warned */
 }

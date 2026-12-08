@@ -11,9 +11,54 @@
     mate: rel(child, mated) opposite(mate-of, mating)?;   /* one-to-one */
     parts: rel(child, part) opposite(part-of, whole)*;    /* one-to-many */
     held: rel(child) opposite(holder)?;                   /* no roles */
+    copied: ref(child)*;
+    pointer-a: mark?;
+    pointer-id: string?;
+    reached-back: mark?;
+    is-mating: mark?;
+    has-pointer: mark?;
+    has-pointers: mark?;
+    no-mate: mark?;
+    holds-part: mark?;
+    walked: ref(child)*;
+    first-pick: string?;
+    last-pick: string?;
+    pick-keys: string*;
   }
 
-  child { id: string; }
+  child {
+    id: string;
+    reached-pointer: mark?;
+    reached-listed: mark?;
+    reached-mate: mark?;
+    is-pointed: mark?;
+    mate-of-p: mark?;
+    mate-of-id: string?;
+    has-way-back: mark?;
+  }
+}
+
+@target schema {
+  built: outer*;
+  pointed: inner*;
+  backs: outer*;
+
+  outer {
+    inners: inner*;
+    pointer-a: boolean?;
+    pointer-id: string?;
+    is-mating: boolean?;
+    walked-id: string?;
+    has-pointer: boolean?;
+    has-pointers: boolean?;
+  }
+
+  inner {
+    is-pointed: boolean?;
+    mate-of-p: boolean?;
+    mate-of-id: string?;
+    has-way-back: boolean?;
+  }
 }
 
 @source tree {
@@ -42,52 +87,16 @@
     },
     { "id": "Back", "children": [{ "id": "B", "mateOf": "Back" }], "pointer": "Back/B" },
     { "id": "Both", "children": [{ "id": "C", "mateOf": "Both" }], "mate": "Both/C" },
+    { "id": "Listed", "children": [{ "id": "D" }, { "id": "E" }], "parts": ["Listed/D", "Listed/D", "Listed/E"] },
+    { "id": "Part", "children": [{ "id": "G", "partOf": "Part" }, { "id": "F", "pointed": true }] },
     {
-      "id": "Listed",
-      "children": [{ "id": "D" }, { "id": "E" }],
-      "parts": ["Listed/D", "Listed/D", "Listed/E"]
+      "id": "Lost",
+      "children": [{ "id": "H", "mateOf": "Nope", "partOf": "Nada" }],
+      "pointers": ["Lost/H", "Lost/Gone"],
+      "parts": ["Lost/Missing"]
     },
-    { "id": "Part", "children": [{ "id": "G", "partOf": "Part" }, { "id": "F", "pointed": true }] }
+    { "id": "Ordered", "children": [{ "id": "A" }, { "id": "C" }], "pointers": ["Ordered/C", "Ordered/A"] }
   ]
-}
-
-@source schema {
-  parent {
-    copied: ref(child)*;
-    pointer-a: mark?;
-    pointer-id: string?;
-    reached-back: mark?;
-    is-mating: mark?;
-  }
-
-  child {
-    reached-pointer: mark?;
-    reached-listed: mark?;
-    reached-mate: mark?;
-    is-pointed: mark?;
-    mate-of-p: mark?;
-    mate-of-id: string?;
-  }
-}
-
-@target schema {
-  built: outer*;
-  pointed: inner*;
-  backs: outer*;
-
-  outer {
-    inners: inner*;
-    pointer-a: boolean?;
-    pointer-id: string?;
-    is-mating: boolean?;
-    walked-id: string?;
-  }
-
-  inner {
-    is-pointed: boolean?;
-    mate-of-p: boolean?;
-    mate-of-id: string?;
-  }
 }
 
 @source {
@@ -105,6 +114,20 @@
   parent#p { pointer-id: attr(id of attr(pointer)); }           /* A */
   parent#p { copied: attr(pointers); }                          /* a to-many gives its list: A, B */
   parent#p > child { mate-of-id: attr(id of attr(mate-of)); }   /* B: P, from the far end; none on the rest */
+
+  parent..pointer { has-pointer: auto; }                 /* a to-one reaching one: P, Back */
+  parent:rel(pointers) { has-pointers: auto; }           /* the long form, a to-many: P, Given */
+  parent:not(..mate) { no-mate: auto; }                  /* Listed, Part */
+  parent:has(> child..part-of) { holds-part: auto; }     /* a way back, inside :has(): P, Listed, Part */
+  child..mate-of { has-way-back: auto; }                 /* P/B, Given/A, Back/B, Both/C */
+
+  parent#lost { copied: attr(pointers of first(select(:root #ordered))); }   /* another node's list, in its order: C, A */
+  parent#ordered {
+    first-pick: attr(id of first(attr(pointers)));   /* C */
+    last-pick: attr(id of last(attr(pointers)));     /* A */
+    pick-keys: keys(attr(pointers));                 /* C, A */
+    walked: select(::pointers -> *);                 /* a walk finds in tree order: A, C */
+  }
 }
 
 @map {
@@ -125,69 +148,8 @@
   outer { pointer-id: attr(id of attr(pointer)); }
   inner { mate-of-id: attr(id of attr(mate-of)); }
   outer { walked-id: attr(id of first(select(::mate -> child))); }   /* select() crosses from its source */
-}
 
-@source schema {
-  parent {
-    has-pointer: mark?;
-    has-pointers: mark?;
-    no-mate: mark?;
-    holds-part: mark?;
-  }
-
-  child { has-way-back: mark?; }
-}
-
-@target schema {
-  outer {
-    has-pointer: boolean?;
-    has-pointers: boolean?;
-  }
-
-  inner { has-way-back: boolean?; }
-}
-
-@source {
-  parent..pointer { has-pointer: auto; }                 /* a to-one reaching one: P, Back */
-  parent:rel(pointers) { has-pointers: auto; }           /* the long form, a to-many: P, Given */
-  parent:not(..mate) { no-mate: auto; }                  /* Listed, Part */
-  parent:has(> child..part-of) { holds-part: auto; }     /* a way back, inside :has(): P, Listed, Part */
-  child..mate-of { has-way-back: auto; }                 /* P/B, Given/A, Back/B, Both/C */
-}
-
-@target {
   outer..pointer { has-pointer: true; }                  /* on the source's relation */
   outer:rel(pointers) { has-pointers: true; }
   inner..mate-of { has-way-back: true; }
-}
-
-@source tree {
-  "parents": [
-    {
-      "id": "Lost",
-      "children": [{ "id": "H", "mateOf": "Nope", "partOf": "Nada" }],
-      "pointers": ["Lost/H", "Lost/Gone"],
-      "parts": ["Lost/Missing"]
-    },
-    { "id": "Ordered", "children": [{ "id": "A" }, { "id": "C" }], "pointers": ["Ordered/C", "Ordered/A"] }
-  ]
-}
-
-@source schema {
-  parent {
-    walked: ref(child)*;
-    first-pick: string?;
-    last-pick: string?;
-    pick-keys: string*;
-  }
-}
-
-@source {
-  parent#lost { copied: attr(pointers of first(select(:root #ordered))); }   /* another node's list, in its order: C, A */
-  parent#ordered {
-    first-pick: attr(id of first(attr(pointers)));   /* C */
-    last-pick: attr(id of last(attr(pointers)));     /* A */
-    pick-keys: keys(attr(pointers));                 /* C, A */
-    walked: select(::pointers -> *);                 /* a walk finds in tree order: A, C */
-  }
 }

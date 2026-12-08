@@ -10,6 +10,11 @@
     without-neither: mark?;
     all-unflagged: mark?;
     kept: mark?;
+    pointer: ref(parent)?;
+    mate: rel(parent, mated)?;
+    not-mate-reached: mark?;
+    not-pointer-reached: mark?;
+    no-mate: mark?;
   }
 
   child {
@@ -39,6 +44,11 @@
     others-by: hit*;
     plain-by: hit*;
     names: string*;
+    not-mate-reached: boolean?;
+    not-pointer-reached: boolean?;
+    no-mate: boolean?;
+    unmated-by: hit*;
+    unreached-by: hit*;
   }
 
   inner {
@@ -51,21 +61,8 @@
 
 @source tree {
   "parents": [
-    {
-      "id": "Flagged",
-      "flag": true,
-      "children": [
-        { "id": "Listed" },
-        { "id": "Other" }
-      ]
-    },
-    {
-      "id": "Plain",
-      "children": [
-        { "id": "Listed" },
-        { "id": "Other" }
-      ]
-    }
+    { "id": "Flagged", "flag": true, "children": [{ "id": "Listed" }, { "id": "Other" }], "pointer": "Plain" },
+    { "id": "Plain", "children": [{ "id": "Listed" }, { "id": "Other" }], "mate": "Flagged" }
   ]
 }
 
@@ -90,6 +87,10 @@
   parent:not([flag], :has(> #missing)) { kept: auto; }                      /* Plain: a :has() in its list */
   child:not(:is(parent[flag] *, #other)) { outside: auto; }                 /* Plain/Listed: an :is() inside */
   child:not(#other).unflagged-path:not(.neither) { several: auto; }         /* Plain/Listed: two on one compound */
+
+  parent:not(parent#plain::mate -> *) { not-mate-reached: auto; }           /* Plain: across a relation */
+  parent:not(parent#flagged::pointer -> *) { not-pointer-reached: auto; }   /* Flagged: across a ref */
+  parent:not(..mate) { no-mate: auto; }                                     /* Flagged */
 }
 
 @map {
@@ -102,6 +103,9 @@
   outer { plain-by: select(:root parent:not([flag])::children > *); }       /* Plain's two: before a pseudo-node */
   inner { crossed-by: select(::parent -> parent:not([flag]) > #listed); }   /* Plain/Listed, for Plain's: after -> */
   outer { names: select(> child); }                                         /* a name per child */
+
+  outer#flagged { unmated-by: select(:root parent:not(..mate)); }                    /* Flagged: in select() */
+  outer#plain { unreached-by: select(:root parent:not(parent#plain::mate -> *)); }   /* Plain */
 }
 
 @target {
@@ -109,44 +113,7 @@
 
   outer[flag]::names { content: "flagged"; }
   outer:not([flag])::names { content: "plain"; }   /* Plain's two: before a pseudo-node */
-}
 
-@source schema {
-  parent {
-    pointer: ref(parent)?;
-    mate: rel(parent, mated)?;
-    not-mate-reached: mark?;
-    not-pointer-reached: mark?;
-    no-mate: mark?;
-  }
-}
-
-@source tree {
-  "parents": [{ "id": "Flagged", "pointer": "Plain" }, { "id": "Plain", "mate": "Flagged" }]
-}
-
-@target schema {
-  outer {
-    not-mate-reached: boolean?;
-    not-pointer-reached: boolean?;
-    no-mate: boolean?;
-    unmated-by: hit*;
-    unreached-by: hit*;
-  }
-}
-
-@source {
-  parent:not(parent#plain::mate -> *) { not-mate-reached: auto; }           /* Plain: across a relation */
-  parent:not(parent#flagged::pointer -> *) { not-pointer-reached: auto; }   /* Flagged: across a ref */
-  parent:not(..mate) { no-mate: auto; }                                     /* Flagged */
-}
-
-@map {
-  outer#flagged { unmated-by: select(:root parent:not(..mate)); }                    /* Flagged: in select() */
-  outer#plain { unreached-by: select(:root parent:not(parent#plain::mate -> *)); }   /* Plain */
-}
-
-@target {
   outer:not(parent#plain::mate -> *) { not-mate-reached: true; }           /* Plain's: the path walks the source */
   outer:not(parent#flagged::pointer -> *) { not-pointer-reached: true; }   /* Flagged's */
   outer:not(..mate) { no-mate: true; }                                     /* Flagged's */

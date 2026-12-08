@@ -1,56 +1,56 @@
 expected:
 - code: reads-later
   file: main.ctts
-  line: 26
+  line: 29
   severity: warning
-  message: "reads '.held', which main.ctts:36:3 builds later at the same order; give one of them an order to say which runs first"
+  message: "reads '.held', which main.ctts:39:3 builds later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 28
+  line: 31
   severity: warning
-  message: "reads 'held.path', which main.ctts:37:3 edits later at the same order; give one of them an order to say which runs first"
+  message: "reads 'held.path', which main.ctts:40:3 edits later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 30
+  line: 33
   severity: warning
-  message: "reads 'held', which main.ctts:36:3 builds later at the same order; give one of them an order to say which runs first"
+  message: "reads 'held', which main.ctts:39:3 builds later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 30
+  line: 33
   severity: warning
-  message: "reads 'held.path', which main.ctts:37:3 edits after this build, in the configure phase; build it in a later tier"
+  message: "reads 'held.path', which main.ctts:40:3 edits after this build, in the configure phase; build it in a later tier"
 - code: reads-later
   file: main.ctts
-  line: 32
+  line: 35
   severity: warning
-  message: "reads '::held', which main.ctts:36:3 builds later at the same order; give one of them an order to say which runs first"
+  message: "reads '::held', which main.ctts:39:3 builds later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 34
+  line: 37
   severity: warning
-  message: "reads 'pointer', which main.ctts:38:3 builds later at the same order; give one of them an order to say which runs first"
+  message: "reads 'pointer', which main.ctts:41:3 builds later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 40
+  line: 43
   severity: warning
-  message: "reads 'related', which main.ctts:46:3 builds later at the same order; give one of them an order to say which runs first"
+  message: "reads 'related', which main.ctts:49:3 builds later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 42
+  line: 45
   severity: warning
-  message: "reads '.pointed', which main.ctts:46:3 marks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.pointed', which main.ctts:49:3 marks later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 44
+  line: 47
   severity: warning
-  message: "reads 'holder', which main.ctts:46:3 builds later at the same order; give one of them an order to say which runs first"
+  message: "reads 'holder', which main.ctts:49:3 builds later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 55
+  line: 51
   severity: warning
-  message: "reads '..related', which main.ctts:58:3 builds later at the same order; give one of them an order to say which runs first"
+  message: "reads '..related', which main.ctts:54:3 builds later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 56
+  line: 52
   severity: warning
-  message: "reads '.holding', which main.ctts:58:3 marks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.holding', which main.ctts:54:3 marks later at the same order; give one of them an order to say which runs first"

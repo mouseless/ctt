@@ -12,6 +12,30 @@
     owned: rel(child, owned-by) opposite(owner)?;      /* a way back, with no role on this end */
     kin: rel(child, kin)?;                             /* a role named as its relation, on another type */
   }
+
+  child {                     /* the far type, declared after its relations */
+    id: string;
+    tagged: mark?;            /* the role's own type: one attribute */
+  }
+
+  label {
+    localized: true;  /* a role's node, with a default */
+  }
+}
+
+@target schema {
+  built: outer*;
+  owners: outer*;
+
+  outer {
+    inners: inner*;
+    owns: boolean?;
+  }
+
+  inner {
+    labelled: boolean?;
+    owned: boolean?;
+  }
 }
 
 @source tree {
@@ -28,30 +52,6 @@
       "kin": "P/A"
     }
   ]
-}
-
-@source schema {
-  child {                     /* the far type, declared after its relations */
-    id: string;
-    tagged: mark?;            /* the role's own type: one attribute */
-  }
-
-  label { localized: true; }  /* a role's node, with a default */
-}
-
-@target schema {
-  built: outer*;
-  owners: outer*;
-
-  outer {
-    inners: inner*;
-    owns: boolean?;
-  }
-
-  inner {
-    labelled: boolean?;
-    owned: boolean?;
-  }
 }
 
 @map {

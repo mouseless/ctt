@@ -1,16 +1,16 @@
 expected:
 - code: selector-on-value
-  line: 160
+  line: 162
   message: "'parent' is a string on shadow, not a node; selectors after it test nothing"
 - code: selector-on-value
-  line: 190
-  message: "'parent' is a string on shadow, not a node; selectors after it test nothing"
-- code: selector-on-value
-  line: 202
-  message: "'parent' is a string on shadow, not a node; selectors after it test nothing"
-- code: selector-on-value
-  line: 203
+  line: 195
   message: "'parent' is a string on shadow, not a node; selectors after it test nothing"
 - code: selector-on-value
   line: 207
+  message: "'parent' is a string on shadow, not a node; selectors after it test nothing"
+- code: selector-on-value
+  line: 208
+  message: "'parent' is a string on shadow, not a node; selectors after it test nothing"
+- code: selector-on-value
+  line: 212
   message: "'parent' is a string on shadow, not a node; selectors after it test nothing"

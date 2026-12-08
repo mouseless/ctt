@@ -3,11 +3,11 @@ expected:
   line: 10
   message: "unknown custom attribute '--sizez'; did you mean '--sizes'?"
 - code: type-mismatch
-  line: 18
+  line: 20
   message: "'label' takes a string, not a list"
 - code: type-mismatch
-  line: 24
+  line: 22
   message: "'label' takes a string, not JSON"
 - code: type-mismatch
-  line: 25
+  line: 23
   message: "'inners' takes an inner, not JSON"

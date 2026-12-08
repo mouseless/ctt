@@ -6,7 +6,10 @@
 @config { --base: "B"; }   /* on every node of both trees */
 
 @source schema {
-  parent { pointer: ref(child)?; }
+  parent {
+    pointer: ref(child)?;
+    level: enum(low, high)?;
+  }
 
   child {
     inherited: string?;
@@ -39,9 +42,11 @@
     from-source: string?;
     found: string?;
     source-settings: json?;
+    level: enum(low, high)?;
   }
 
   outer { kin: hit*; }
+
   hit;
 }
 
@@ -130,17 +135,7 @@
   inner { from-source: source-var(--namespace); }                            /* its source's: P on C's, own on A's */
   inner { source-settings: source-var(--settings); }                         /* a source's JSON: A's and C's */
   inner { found: attr(id of first(select(:root > parent#(var(--place))))); }   /* C's: P, as var() in select() reads the target */
-}
 
-@source schema {
-  parent { level: enum(low, high)?; }
-}
-
-@target schema {
-  inner { level: enum(low, high)?; }
-}
-
-@target {
   outer#q { --level: attr(level); }   /* holds the source's name */
   inner#b { level: var(--level); }    /* the name, where the list has it */
 }

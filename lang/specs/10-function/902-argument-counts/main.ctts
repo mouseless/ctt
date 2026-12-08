@@ -9,6 +9,8 @@
     texts: string#;
     codes: string*;
     pointer: ref(child)?;
+    rank: number?;
+    level: enum(low, high)?;
   }
 }
 
@@ -47,21 +49,7 @@
   parent { name: upper(attr(name), "extra"); }
   parent { name: without-words(attr(name)); }          /* no word */
   parent { codes: words(attr(name), "extra"); }
-}
 
-@target {
-  outer { codes: keys(attr(texts), attr(texts)); }
-  outer { codes: keys("x"); }          /* a literal too */
-  outer { name: first(attr(codes), word); }   /* a bare word, not text */
-  outer { name: first(attr(codes), child); }  /* a node type, not text */
-  outer { name: attr(name, child); }
-}
-
-@source schema {
-  parent { rank: number?; level: enum(low, high)?; }
-}
-
-@source {
   parent { name: string(); }
   parent { name: string(attr(name), "extra"); }
   parent { rank: number(); }
@@ -70,4 +58,12 @@
   parent { flag: boolean(attr(name), "extra"); }
   parent { level: enum(); }
   parent { level: enum(attr(name), "extra"); }
+}
+
+@target {
+  outer { codes: keys(attr(texts), attr(texts)); }
+  outer { codes: keys("x"); }          /* a literal too */
+  outer { name: first(attr(codes), word); }   /* a bare word, not text */
+  outer { name: first(attr(codes), child); }  /* a node type, not text */
+  outer { name: attr(name, child); }
 }

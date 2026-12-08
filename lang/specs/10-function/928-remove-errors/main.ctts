@@ -4,7 +4,15 @@
 @import target schema "../../target.schema.json";
 
 @source schema {
-  parent { aliases: string*; single: child?; tags: tag*; texts: string#; picked: child*; }
+  parent {
+    aliases: string*;
+    single: child?;
+    tags: tag*;
+    texts: string#;
+    picked: child*;
+    levels: enum(low, high)*;
+  }
+
   tag { text: string?; }
 }
 
@@ -25,6 +33,12 @@
   parent { aliases: append(1); }
   parent { texts: append("x"); }   /* a hash isn't a list */
   parent { texts: remove("x"); }
+
+  parent { picked: append(select(> child)); }    /* nodes on a list of nodes */
+  parent { aliases: append(select(> child)); }   /* nodes on a list of values */
+
+  parent { levels: append(hihg); }   /* a name outside the list */
+  parent { levels: remove(hihg); }
 }
 
 @target {
@@ -39,22 +53,6 @@
   outer { aliases: append(1); }
   outer { texts: append("x"); }   /* a hash isn't a list */
   outer { texts: remove("x"); }
-}
 
-@target {
   outer { tags: remove(#x); }   /* a target rule never takes remove(#x) */
-}
-
-@source {
-  parent { picked: append(select(> child)); }    /* nodes on a list of nodes */
-  parent { aliases: append(select(> child)); }   /* nodes on a list of values */
-}
-
-@source schema {
-  parent { levels: enum(low, high)*; }
-}
-
-@source {
-  parent { levels: append(hihg); }   /* a name outside the list */
-  parent { levels: remove(hihg); }
 }

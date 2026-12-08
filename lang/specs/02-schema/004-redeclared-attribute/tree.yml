@@ -3,10 +3,13 @@ expected:
   source:
     parents:
     - id: Given
+      mate: Missing
       note: 1
       other: 2
       ordered: 3
     - id: Missing
+      mated: true
+      mateOf: Given
   target:
     outers:
     - id: Given

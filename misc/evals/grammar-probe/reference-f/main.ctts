@@ -1,6 +1,7 @@
 @config {
   source-id: "name";
   --app-title: "Baked";
+  --default-kind: "entity";
 }
 
 @import source {

@@ -17,7 +17,11 @@
 @source schema {
   root-asked: string?;
 
-  parent { made-required: string; }   /* optional above, required now */
+  parent {
+    made-required: string;          /* optional above, required now */
+    required-data: json;            /* any JSON, but given */
+    level: enum(low, high);         /* an enum, never given */
+  }
 }
 
 @target schema {
@@ -69,12 +73,4 @@
   }
 
   holder { built: {}; }
-}
-
-@source schema {
-  parent { required-data: json; }   /* any JSON, but given */
-}
-
-@source schema {
-  parent { level: enum(low, high); }   /* an enum, never given */
 }

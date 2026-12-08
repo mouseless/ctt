@@ -18,6 +18,8 @@
     picked: string?;
     matched: boolean?;
     paired: string?;
+    level: enum(low, high)?;
+    level-text: string?;
   }
 }
 
@@ -31,6 +33,7 @@
     picked: string?;
     matched: boolean?;
     paired: string?;
+    level-text: string?;
   }
 }
 
@@ -53,6 +56,9 @@
   parent[id=string(attr(rank))] { matched: true; }      /* a computed operand: 3 alone */
   parent { --pair: "k" 2.5; }
   parent { paired: string(var(--pair)); }               /* an entry: its value, "2.5" */
+
+  parent#other { level: high; }
+  parent#other !+10 { level-text: string(attr(level)); }   /* an enum's name: "high" */
 }
 
 @map {
@@ -67,21 +73,6 @@
   outer[id=string(attr(rank))] { matched: true; }
   outer { --pair: "k" 2.5; }
   outer { paired: string(var(--pair)); }
-}
 
-@source schema {
-  parent { level: enum(low, high)?; level-text: string?; }
-}
-
-@target schema {
-  outer { level-text: string?; }
-}
-
-@source {
-  parent#other { level: high; }
-  parent#other !+10 { level-text: string(attr(level)); }   /* an enum's name: "high" */
-}
-
-@target {
   outer#other { level-text: string(attr(level)); }        /* the source's */
 }

@@ -43,31 +43,31 @@ expected:
   file: main.ctts
   line: 17
   message: "'keywords' takes a string, not a number"
-- code: type-mismatch
+- code: invalid-type
   file: main.ctts
-  line: 23
-  message: "'sizes' takes hash entries, not a number"
+  line: 18
+  message: "'related' is a hash of relations, which only a list holds"
 - code: type-mismatch
   file: main.ctts
   line: 24
-  message: "'ranks' takes a number, not a string"
+  message: "'sizes' takes hash entries, not a number"
 - code: type-mismatch
   file: main.ctts
   line: 25
-  message: "'flags' takes a boolean, not a number"
+  message: "'ranks' takes a number, not a string"
 - code: type-mismatch
   file: main.ctts
   line: 26
-  message: "'texts' takes a string, not a number"
+  message: "'flags' takes a boolean, not a number"
 - code: type-mismatch
   file: main.ctts
   line: 27
-  message: "'names' takes hash entries, not a string"
+  message: "'texts' takes a string, not a number"
 - code: type-mismatch
   file: main.ctts
   line: 28
-  message: "'pairs' takes a string, not a hash entry"
-- code: invalid-type
+  message: "'names' takes hash entries, not a string"
+- code: type-mismatch
   file: main.ctts
-  line: 33
-  message: "'related' is a hash of relations, which only a list holds"
+  line: 29
+  message: "'pairs' takes a string, not a hash entry"

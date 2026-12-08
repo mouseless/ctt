@@ -13,9 +13,19 @@
     note: string?;
     label: "a";
     size: 1?;
+    data: json?;
+    severity: enum(low, high)?;
+    kind: enum(low, high)?;
+    sized: number | enum(unset)?;
+    counted: integer | enum(unset)?;
+    levels: enum(low, high)*;
   }
 
-  child { note: number?; }
+  child {
+    note: number?;
+    data: string?;
+    kind: string?;
+  }
 }
 
 @target schema {
@@ -34,6 +44,29 @@
   * { note: "x"; }                    /* node takes it, child doesn't */
   parent, child { declared: "x"; }    /* each type a list names */
   :root { parnts: "x"; }              /* the root too */
+
+  parent { `Declared`: "x"; }         /* backticks match exactly: not declared */
+
+  parent { data: "compact"; }    /* a bare literal: a json attribute takes json() */
+  parent { data: 10; }
+  parent { data: attr(note); }   /* a call giving a text */
+  parent { note: json("x"); }    /* json() on a text attribute */
+  parent { flag: json(null); }   /* JSON's null is a value, never none */
+  * { data: json(1); }           /* parent's data takes it, child's doesn't */
+
+  parent { severity: hihg; }     /* a name outside the list */
+  parent { severity: "high"; }   /* a quoted name */
+  parent { severity: "wide"; }   /* a quoted text, no name */
+  parent { severity: 5; }
+  parent { severity: empty; }    /* an enum has no empty value */
+  * { kind: high; }              /* parent's kind takes the name, child's text doesn't */
+
+  parent { sized: "wide"; }   /* a text, where the union holds no string */
+  parent { sized: true; }
+  parent { counted: 1.5; }    /* a fraction, where it holds integer */
+  parent { sized: empty; }    /* a union has no empty value */
+
+  parent { levels: low, hihg; }   /* an item outside the list */
 }
 
 @map {
@@ -51,55 +84,4 @@
 
   * { flag: "yes"; }                 /* checked on every node type with a flag */
   outer { label: 5; size: "big"; }   /* each default declared a type */
-}
-
-@source {
-  parent { `Declared`: "x"; }         /* backticks match exactly: not declared */
-}
-
-@source schema {
-  parent { data: json?; }
-  child { data: string?; }
-}
-
-@source {
-  parent { data: "compact"; }    /* a bare literal: a json attribute takes json() */
-  parent { data: 10; }
-  parent { data: attr(note); }   /* a call giving a text */
-  parent { note: json("x"); }    /* json() on a text attribute */
-  parent { flag: json(null); }   /* JSON's null is a value, never none */
-  * { data: json(1); }           /* parent's data takes it, child's doesn't */
-}
-
-@source schema {
-  parent { severity: enum(low, high)?; kind: enum(low, high)?; }
-  child { kind: string?; }
-}
-
-@source {
-  parent { severity: hihg; }     /* a name outside the list */
-  parent { severity: "high"; }   /* a quoted name */
-  parent { severity: "wide"; }   /* a quoted text, no name */
-  parent { severity: 5; }
-  parent { severity: empty; }    /* an enum has no empty value */
-  * { kind: high; }              /* parent's kind takes the name, child's text doesn't */
-}
-
-@source schema {
-  parent { sized: number | enum(unset)?; counted: integer | enum(unset)?; }
-}
-
-@source {
-  parent { sized: "wide"; }   /* a text, where the union holds no string */
-  parent { sized: true; }
-  parent { counted: 1.5; }    /* a fraction, where it holds integer */
-  parent { sized: empty; }    /* a union has no empty value */
-}
-
-@source schema {
-  parent { levels: enum(low, high)*; }
-}
-
-@source {
-  parent { levels: low, hihg; }   /* an item outside the list */
 }

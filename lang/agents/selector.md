@@ -16,6 +16,10 @@ Selectors, in short; `cttt help language` has the rest,
 - `[name="Order"]`, `^=`, `$=`, `*=`: equals, starts, ends, contains; numbers
   and booleans bare.
 - `[aliases~="Sale"]`: a list holding the value.
+- `[severity=high]`, `[levels~=high]`: an enum's name bare, found by its kebab
+  case, `` [method=`GET`] `` exactly. A name outside the list, a quoted one,
+  `^=` or `<` is `type-mismatch`; a bare name against no enum `unquoted-text`.
+- `[size=3]`, `[size=unset]`: a union takes what any of its types takes.
 - `[rank]`: truthy, not `[]`. `[rank>=2][rank<5]`: a range of numbers.
 - `[label=attr(id)]`: an operand a call gives; one reading the attribute it's
   compared with warns `self-comparing-operand`.
@@ -38,9 +42,10 @@ Selectors, in short; `cttt help language` has the rest,
   nests.
 - Anything after a value, `of S` on a list of values too, is
   `selector-on-value`: `.entity([rank#order])`.
-- `selector-on-value` and `extension-selector` are errors where the compound
-  names its type; one naming none, `*` or `[x]`, warns and skips the types
-  they'd fail on.
+- `selector-on-value`, `extension-selector`, and a bare name's
+  `type-mismatch` or `unquoted-text`, are errors where the compound names its
+  type; one naming none, `*` or `[x]`, warns and skips the types they'd fail
+  on. A bare name where no type's attribute is an enum stays `unquoted-text`.
 
 ## `descendant` `child` `cross` `subsequent-sibling`
 

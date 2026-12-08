@@ -5,7 +5,14 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  parent { note: string?; texts: string#; }
+  parent {
+    note: string?;
+    texts: string#;
+    size: number | enum(unset)?;
+    width: number?;
+    level: enum(low, mid, high)?;
+    severity: enum(low, high)?;
+  }
 }
 
 @source tree {
@@ -20,13 +27,7 @@
 
 @source {
   parent { note: value(select(::texts > *)); }   /* two entries */
-}
 
-@source schema {
-  parent { size: number | enum(unset)?; width: number?; level: enum(low, mid, high)?; severity: enum(low, high)?; }
-}
-
-@source {
   parent { size: unset; level: mid; }
   parent !allow-mixed-type !+10 { width: attr(size); }       /* allowed, but Two's size is unset */
   parent !allow-mixed-type !+10 { severity: attr(level); }   /* and its level mid, which severity lacks */

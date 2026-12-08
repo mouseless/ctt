@@ -52,8 +52,10 @@ exe 'syn match cttsProperty /' . s:name . '\ze:\%(\s\|$\)/'
 exe 'syn match cttsFunction /' . s:name . '\ze(/'
 exe 'syn match cttsVariable /--' . s:name . '/'
 syn keyword cttsBoolean true false none auto empty
-syn keyword cttsType mark enum node any string number integer boolean cttl
-syn match cttsType /\<json\>(\@!/
+syn keyword cttsType mark node any integer cttl
+" A type a function shares its name with: a call of it is a function's,
+" `string(attr(rank))`, and so is an enum's list, `enum(low, high)`.
+syn match cttsType /\<\%(json\|string\|number\|boolean\|enum\)\>(\@!/
 syn keyword cttsKeyword of
 syn match cttsNumber /\%([a-z0-9-]\)\@1<!-\?\d\+\%(\.\d\+\)\?\>/
 

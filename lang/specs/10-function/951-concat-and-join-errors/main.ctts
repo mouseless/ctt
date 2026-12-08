@@ -7,6 +7,7 @@
     rank: number?;
     name: string?;
     names: string*;
+    plugins: json*;
   }
 }
 
@@ -15,18 +16,10 @@
   parent { names: concat(select(> child), "x"); }   /* nodes */
   parent { name: join(select(> child), ", "); }     /* nodes */
   parent { name: join(attr(names), attr(rank)); }   /* a number as the separator */
-}
 
-@source schema {
-  parent { plugins: json*; }
-}
-
-@source {
   parent { name: concat("a", json("b")); }      /* JSON, a JSON string too, is no text */
   parent { name: join(attr(plugins), ", "); }   /* a list of JSON */
-}
 
-@source {
   parent { name: concat("a", 3); }            /* a literal number: quote it */
   parent { name: concat("a", attr(flag)); }   /* a boolean read */
 }

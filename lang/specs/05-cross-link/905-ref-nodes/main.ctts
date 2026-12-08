@@ -8,6 +8,8 @@
     children: child*;
     others: other*;
     pointer: ref(child)?;
+    mate: rel(child, mated)?;
+    partner: rel(child) opposite(partner-of)?;   /* the way back takes the same checks */
   }
 
   child { id: string; }
@@ -33,22 +35,10 @@
   parent {
     pointer: first(select(#x));   /* naming no type: an other, found as it runs */
   }
-}
 
-@source schema {
-  parent { mate: rel(child, mated)?; }
-}
-
-@source {
   parent { mate: select(child); }
   parent { mate: first(select(#x)); }   /* naming no type: an other, found as it runs */
-}
 
-@source schema {
-  parent { partner: rel(child) opposite(partner-of)?; }   /* the way back takes the same checks */
-}
-
-@source {
   child#a { partner-of: select(:root parent, :root parent > child); }
   child#a { partner-of: first(select(:root #parent > #x)); }   /* naming no type: an other, found as it runs */
 }

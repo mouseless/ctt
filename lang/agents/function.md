@@ -71,15 +71,31 @@ item, none when empty, more `too-many-values`. A wrong argument is
 - JSON has no order: a `sort()` or `to-sorted()` key giving it is
   `call-failed`.
 
+## `boolean` `enum` `number` `string`
+
+- Nothing converts by itself: `string(attr(rank))` gives a number or a boolean
+  as text; `number()`, `boolean()` and `enum()` read a text as a number, as
+  `"true"` or `"false"`, as an enum's name. Without the call it's
+  `type-mismatch`, its tip naming the call.
+- The run judges the text on each node: one that doesn't read is
+  `type-mismatch`, `enum()`'s spelling two names kebab-case to
+  `ambiguous-name`. `enum()` where no enum goes is `call-failed`.
+- An enum's name goes where a text goes, as text, with no call.
+- A map rule calling one is `conversion-in-map`.
+
 ## `first` `last` `keys` `key` `value`
 
 - `first(list, default)` and `last(...)` give one item, the default `none` too.
-- `keys()` takes a hash or nodes; `key()` and `value()` an entry or a node.
+  The default may be a call, as a ref's fallback is one node:
+  `first(select(> property#name), first(select(> property)))`.
+- `keys()` takes a hash or nodes, a text being `call-failed`; `key()` and
+  `value()` an entry or a node.
 
 ## `text`
 
 - Each text function converts a text; a list converts each item; none gives
-  none; a number or a node is `type-mismatch`.
+  none. A number or a boolean is `type-mismatch`, so `string()` goes first,
+  `kebab(string(attr(rank)))`; a node is too.
 - A map rule calling one, `concat()`, `join()` or `insert()` is
   `conversion-in-map`.
 

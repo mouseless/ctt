@@ -71,6 +71,9 @@ Map and target rules, built from the source; `cttt help language` has the rest,
   `:scope` and `scope()` in `select()` read the node's source.
 - The check knows what `attr(x)` gives when every source type declaring `x`
   agrees, and `content()` by what map rules attach; else it's judged running.
+  Where only some of the types fit, it warns `mixed-type`.
+- A target selector's matcher reads each source type: a bare name warns on a
+  type whose attribute is no enum or lacks the name.
 - `page:type`, short for `:source-type(type)`, matches a page whose source is a
   type, in a filter too: `::actions(:method)`. `::x(.y)` keeps the items
   passing.

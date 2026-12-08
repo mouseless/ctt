@@ -47,6 +47,9 @@
   parent:is([rnak]) { ranked: auto; }      /* inside :is(), on the parent */
   parent:has(> child[rnak]) { ranked: auto; }   /* :has() names its own type */
   parent:nth-child(1 of [rnak]) { ranked: auto; }   /* in of S, on the parent too */
+
+  parent..rnak { ranked: auto; }       /* ..x too */
+  parent:rel(rnak) { ranked: auto; }   /* and its long form */
 }
 
 @map {
@@ -59,9 +62,4 @@
   outer::sub-itm > * { rank: 1; }      /* a step: outer has no sub-itm */
   outer:not([rnak]) { ranked: true; }  /* inside :not() too */
   outer:nth-child(1 of [rnak]) { ranked: true; }   /* in of S, on the source too */
-}
-
-@source {
-  parent..rnak { ranked: auto; }       /* ..x too */
-  parent:rel(rnak) { ranked: auto; }   /* and its long form */
 }

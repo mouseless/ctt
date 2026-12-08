@@ -1,34 +1,34 @@
 expected:
 - code: type-mismatch
-  line: 29
+  line: 32
   message: "'name' takes a string, not a hash entry"
 - code: type-mismatch
-  line: 30
+  line: 33
   message: "'texts' takes hash entries, not a string"
 - code: type-mismatch
-  line: 31
+  line: 34
   message: "'labels' takes hash entries, not a string"
 - code: type-mismatch
-  line: 32
+  line: 35
   message: "'codes' takes a number, not a string"
 - code: type-mismatch
-  line: 33
+  line: 36
   message: "'pointer' takes a child, not a hash entry"
 - code: type-mismatch
-  line: 37
-  message: "'aliases' takes a string, not a hash entry"
-- code: type-mismatch
   line: 38
-  message: "'inners' takes an inner, not a hash entry"
-- code: type-mismatch
-  line: 49
   message: "'options' takes hash entries, not JSON"
 - code: type-mismatch
-  line: 50
+  line: 39
   message: "'options' takes JSON, not a string (tip: json(\"b\") gives it as JSON)"
 - code: type-mismatch
-  line: 51
+  line: 40
   message: "'data' takes JSON, not a hash entry"
 - code: type-mismatch
-  line: 59
+  line: 42
   message: "'ranks' takes low or high, not hihg; did you mean 'high'?"
+- code: type-mismatch
+  line: 46
+  message: "'aliases' takes a string, not a hash entry"
+- code: type-mismatch
+  line: 47
+  message: "'inners' takes an inner, not a hash entry"

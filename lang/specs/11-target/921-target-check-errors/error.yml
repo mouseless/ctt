@@ -1,124 +1,124 @@
 expected:
 - code: unknown-attribute
   file: main.ctts
-  line: 32
+  line: 47
   column: 23
   message: "no source node type has an attribute 'nmae'"
 - code: type-mismatch
   file: main.ctts
-  line: 33
+  line: 48
   column: 25
   message: "'title' takes a string, not a child"
 - code: fill-outside-map
   file: main.ctts
-  line: 35
+  line: 50
   message: "'inners' builds its inners; select() gives existing ones"
 - code: fill-outside-map
   file: main.ctts
-  line: 36
+  line: 51
   message: "'inners' builds its inners; attr() gives existing ones"
 - code: fill-outside-map
   file: main.ctts
-  line: 37
+  line: 52
   message: "'inners' builds its inners; content() gives existing ones"
 - code: fill-outside-map
   file: main.ctts
-  line: 38
+  line: 53
   message: "'inners' builds its inners; remove() takes out existing ones"
 - code: generated-id
   file: main.ctts
-  line: 40
+  line: 55
   message: "spot declares no ID, so it can't take the key 'key'"
 - code: type-mismatch
   file: main.ctts
-  line: 41
+  line: 56
   message: "'sizes' takes a number, not a string"
 - code: fill-outside-map
   file: main.ctts
-  line: 43
+  line: 58
   message: "'names' fills its values; remove() takes out found ones"
 - code: unknown-name
   file: main.ctts
-  line: 44
+  line: 59
   message: "unknown node type 'nope'; the schema's node types are parent and child"
 - code: type-mismatch
   file: main.ctts
-  line: 45
+  line: 60
   message: "'title' takes a string, not a parent"
 - code: type-mismatch
   file: main.ctts
-  line: 46
+  line: 61
   message: "'inners' takes an inner, not a string"
 - code: unknown-attribute
   file: main.ctts
-  line: 47
+  line: 62
   message: "child has no attribute 'flag'"
 - code: type-mismatch
   file: main.ctts
-  line: 49
+  line: 64
   message: "'title' takes a string, not a child"
 - code: fill-outside-map
   file: main.ctts
-  line: 50
+  line: 65
   message: "'one' builds its one; attr() gives existing ones"
 - code: type-mismatch
   file: main.ctts
-  line: 51
+  line: 66
   message: "'sizes' takes a number, not a string (tip: number(content()) tries it as the rule runs)"
 - code: call-failed
   file: main.ctts
-  line: 52
+  line: 67
   message: "'keys()' takes a hash or nodes, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 53
+  line: 68
   message: "'title' takes a string, not a number (tip: string(first(attr(codes), 1)) gives it as text)"
 - code: call-failed
   file: main.ctts
-  line: 54
+  line: 69
   message: "'key()' takes a hash entry or a node, not a boolean"
 - code: call-failed
   file: main.ctts
-  line: 55
+  line: 70
   message: "'value()' takes a hash entry or a node, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 56
+  line: 71
   message: "'labels' takes hash entries, not a string"
 - code: fill-outside-map
   file: main.ctts
-  line: 57
+  line: 72
   message: "'spots' builds its spots; attr() gives existing ones"
 - code: call-failed
   file: main.ctts
-  line: 58
+  line: 73
   message: "'key()' takes a hash entry or a node, not a string"
 - code: call-failed
   file: main.ctts
-  line: 59
+  line: 74
   message: "'key()' takes a hash entry or a node, not a string"
 - code: call-failed
   file: main.ctts
-  line: 60
+  line: 75
   message: "'attr()' takes a node after 'of', not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 61
+  line: 76
   message: "'title' takes a string, not a child"
 - code: unknown-attribute
   file: main.ctts
-  line: 65
+  line: 78
   message: "parent has no attribute 'nme'"
 - code: type-mismatch
   file: main.ctts
-  line: 77
+  line: 80
   message: "'tier' takes gold or silver, not low or high"
 - code: type-mismatch
   file: main.ctts
-  line: 78
+  line: 81
   message: "'size' takes a number or an enum, not a string"
 - code: mixed-type
   file: main.ctts
-  line: 96
+  line: 83
   severity: warning
   message: "'kind' may hold a string, which 'kind' doesn't take"

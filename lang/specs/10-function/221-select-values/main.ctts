@@ -28,13 +28,17 @@
     code: string?;
     boss: ref(parent)?;
     settings: json?;
+    level: enum(low, high)?;
   }
 }
 
 @target schema {
   built: outer*;
 
-  outer { codes: string*; }
+  outer {
+    codes: string*;
+    level: enum(low, high)?;
+  }
 }
 
 @source tree {
@@ -69,6 +73,8 @@
   child { boss: select(::parent); }               /* its parent, a shadow attribute */
   parent { settings: select(> child::settings); } /* JSON values into a list of json */
   parent { one-setting: select(> child#a::settings); }   /* one where one goes */
+
+  child#a { level: high; }
 }
 
 @map {
@@ -77,20 +83,6 @@
 
 @target {
   outer { codes: select(> child::code); }   /* found values to a list no map rule attached */
-}
 
-@source schema {
-  child { level: enum(low, high)?; }
-}
-
-@target schema {
-  outer { level: enum(low, high)?; }
-}
-
-@source {
-  child#a { level: high; }
-}
-
-@target {
   outer { level: first(select(> child::level)); }   /* the source's enum value given to one */
 }

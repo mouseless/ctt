@@ -1,0 +1,50 @@
+@config {
+  --entity-names: "Customer", "Order", "OrderLine";
+  --reviewed-methods: "Approve", "Cancel";
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  type {
+    entity: entity?;
+    wide: mark?;
+  }
+  property {
+    key: mark?;
+    secondary: mark?;
+    ui-description: mark?;
+  }
+  parameter { ui-description: mark?; }
+  method { dangerous: mark?; }
+  entity {
+    route: string;
+    rank: number?;
+  }
+}
+
+@source {
+  /* every type named in --entity-names, routed by its name */
+  type:some(var(--entity-names), [name=item()]) {
+    entity: auto { route: plural(kebab(attr(name of attr(type)))); }
+  }
+
+  /* names starting with Order rank 1 */
+  type.entity[name^="Order"] > entity { rank: 1; }
+
+  type.entity > property:first-child { key: auto; }
+  type.entity > property:not(:first-child) { secondary: auto; }
+
+  type:has(> property:nth-child(3)) { wide: auto; }
+
+  property[name$="Description"] { ui-description: auto; }
+
+  method:some(var(--reviewed-methods), [name=item()]) > parameter { ui-description: auto; }
+}
+
+@source !derived {
+  /* reads rank, so a later tier */
+  type:has(> entity[rank]) > method[name="Delete"] { dangerous: auto; }
+}

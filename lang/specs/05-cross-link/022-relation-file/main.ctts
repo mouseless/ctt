@@ -2,6 +2,21 @@
 
 @import source schema "./source.schema.json";
 
+@target schema {
+  built: outer*;
+  listing: outer*;
+
+  outer {
+    inners: inner*;
+    has-mate: boolean?;
+  }
+
+  inner {
+    part: boolean?;
+    mate-of-p: boolean?;
+  }
+}
+
 @source tree {
   "parents": [
     {
@@ -20,21 +35,6 @@
       "held": "P/C"
     }
   ]
-}
-
-@target schema {
-  built: outer*;
-  listing: outer*;
-
-  outer {
-    inners: inner*;
-    has-mate: boolean?;
-  }
-
-  inner {
-    part: boolean?;
-    mate-of-p: boolean?;
-  }
 }
 
 @map {

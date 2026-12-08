@@ -13,6 +13,9 @@
     codes: number#;
     labels: mark(string)#;
     pointer: ref(child)?;
+    options: json#;
+    data: json?;
+    ranks: enum(low, high)#;
   }
 }
 
@@ -31,30 +34,15 @@
   parent { labels: "a"; }
   parent { codes: "a" "b"; }   /* the value's type checked as any */
   parent { pointer: "a" "b"; }
+
+  parent { options: json({ "a": 1 }); }   /* a lone JSON value, where entries go */
+  parent { options: "a" "b"; }            /* an entry's value takes json() too */
+  parent { data: "a" json(1); }           /* an entry, where one JSON value goes */
+
+  parent { ranks: "a" hihg; }   /* an entry's value outside the list */
 }
 
 @target {
   outer { aliases: "a" "b"; }
   outer { inners: "a" "b"; }
-}
-
-@source schema {
-  parent {
-    options: json#;
-    data: json?;
-  }
-}
-
-@source {
-  parent { options: json({ "a": 1 }); }   /* a lone JSON value, where entries go */
-  parent { options: "a" "b"; }            /* an entry's value takes json() too */
-  parent { data: "a" json(1); }           /* an entry, where one JSON value goes */
-}
-
-@source schema {
-  parent { ranks: enum(low, high)#; }
-}
-
-@source {
-  parent { ranks: "a" hihg; }   /* an entry's value outside the list */
 }

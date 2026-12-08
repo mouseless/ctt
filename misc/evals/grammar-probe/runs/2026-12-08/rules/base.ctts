@@ -1,0 +1,58 @@
+@config {
+  --entity-names: "Customer", "Order", "OrderLine";
+  --reviewed-methods: "Approve", "Cancel";
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  type {
+    entity: entity?;
+    wide: mark?;
+  }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property {
+    ui-description: mark?;
+    key: mark?;
+    secondary: mark?;
+  }
+  parameter { ui-description: mark?; }
+}
+
+@source {
+  /* every type @config lists is an entity, routed by its name */
+  type:some(var(--entity-names), #(item())) {
+    entity: auto {
+      route: plural(kebab(attr(name of attr(type))));
+    }
+  }
+
+  /* order entities come first */
+  type[name^="Order"] > entity { rank: 1; }
+
+  /* deleting a ranked entity can't be undone */
+  type.entity([rank]) > method#delete !derived { dangerous: auto; }
+
+  /* descriptions show in the UI */
+  property[name$="Description"] { ui-description: auto; }
+
+  /* a reviewed method's parameters show in the UI */
+  method:some(var(--reviewed-methods), #(item())) > parameter {
+    ui-description: auto;
+  }
+
+  /* an entity's first property is its key */
+  type.entity > property:first-child { key: auto; }
+
+  /* each property after the key is secondary */
+  property.key ~ property { secondary: auto; }
+
+  /* a type with three properties or more is wide */
+  type:has(::properties(:nth-child(3))) { wide: auto; }
+}

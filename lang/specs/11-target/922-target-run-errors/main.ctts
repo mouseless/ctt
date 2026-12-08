@@ -4,12 +4,23 @@
 @import target schema "../../target.schema.json";
 
 @source schema {
-  parent { text: string?; codes: string*; pick: child?; }
-  child { pick: string?; }
+  parent {
+    text: string?;
+    codes: string*;
+    pick: child?;
+    kind: enum(low, high)?;
+  }
+
+  child {
+    pick: string?;
+    kind: string?;
+  }
 }
 
 @target schema {
   built: outer*;
+  loaded: holder*;
+  picks: pick*;
 
   outer {
     title: string?;
@@ -22,12 +33,12 @@
 
   inner { id: string; }
 
-  loaded: holder*;
-
   holder {
     id: string;
     first: string?;
   }
+
+  pick { kind: enum(low, high)?; }
 }
 
 @source tree {
@@ -42,6 +53,11 @@
   ]
 }
 
+@source {
+  parent { kind: high; }
+  child { kind: "x"; }
+}
+
 @map {
   :root { built: select(parent); }   /* an outer per parent */
 
@@ -50,6 +66,8 @@
     names: select(::text);
     ids: select(:root parent);
   }
+
+  :root { picks: select(parent, parent > child#child); }   /* a pick for the parent and one for its child */
 }
 
 @target {
@@ -60,27 +78,6 @@
   outer { names: remove("value"); }      /* a removal too */
 
   holder { first: attr(id of first(select(> child))); }   /* a loaded node: no source to start from */
-}
 
-@source schema {
-  parent { kind: enum(low, high)?; }
-  child { kind: string?; }
-}
-
-@target schema {
-  picks: pick*;
-  pick { kind: enum(low, high)?; }
-}
-
-@source {
-  parent { kind: high; }
-  child { kind: "x"; }
-}
-
-@map {
-  :root { picks: select(parent, parent > child#child); }   /* a pick for the parent and one for its child */
-}
-
-@target {
   pick !allow-mixed-type { kind: attr(kind); }   /* allowed, but the child's text fails running */
 }

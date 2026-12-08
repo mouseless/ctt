@@ -10,6 +10,16 @@
     rank: number?;
     settings: json?;
     texts: string#;
+    level: enum(low, high)?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    flag: boolean?;
+    level: enum(low, high)?;
   }
 }
 
@@ -20,19 +30,11 @@
   parent { name: string(attr(texts)); }                /* a hash */
   parent { rank: number(attr(texts)); }
   parent { flag: boolean(attr(texts)); }
-}
 
-@source schema {
-  parent { level: enum(low, high)?; }
-}
-
-@target schema {
-  built: outer*;
-  outer { flag: boolean?; }
-}
-
-@source {
   parent { rank: number(attr(level)); }   /* an enum's name */
+
+  parent { level: enum(attr(rank)); }    /* a number */
+  parent { name: enum(attr(level)); }    /* no enum goes in a text */
 }
 
 @map {
@@ -41,17 +43,6 @@
 
 @target {
   outer { flag: boolean(attr(level)); }   /* the source's */
-}
 
-@target schema {
-  outer { level: enum(low, high)?; }
-}
-
-@source {
-  parent { level: enum(attr(rank)); }    /* a number */
-  parent { name: enum(attr(level)); }    /* no enum goes in a text */
-}
-
-@target {
   outer { level: enum(true); }   /* a boolean */
 }

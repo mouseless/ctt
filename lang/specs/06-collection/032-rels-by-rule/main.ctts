@@ -9,6 +9,7 @@
     id: string;
     children: child*;
     picks: rel(child, picked)*;
+    parts: rel(child, part) opposite(part-of, whole)*;   /* one-to-many: each write's way backs follow */
   }
 
   child {
@@ -20,10 +21,7 @@
 
 @source tree {
   "parents": [
-    {
-      "id": "Added",
-      "children": [{ "id": "A" }, { "id": "B", "marked": true }, { "id": "C", "marked": true }]
-    },
+    { "id": "Added", "children": [{ "id": "A" }, { "id": "B", "marked": true }, { "id": "C", "marked": true }] },
     { "id": "Emptied", "children": [{ "id": "A" }], "picks": ["Emptied/A"] },
     { "id": "Removed", "children": [{ "id": "A" }, { "id": "B" }], "picks": ["Removed/A", "Removed/B"] },
     { "id": "Moved", "children": [{ "id": "A" }, { "id": "B" }], "picks": ["Moved/A", "Moved/B"] },
@@ -31,6 +29,13 @@
       "id": "Sorted",
       "children": [{ "id": "A", "rank": 2 }, { "id": "B", "rank": 1 }],
       "picks": ["Sorted/A", "Sorted/B"]
+    },
+    { "id": "Unparted", "children": [{ "id": "A" }], "parts": ["Unparted/A"] },
+    { "id": "Unlisted", "children": [{ "id": "A" }, { "id": "B" }], "parts": ["Unlisted/A", "Unlisted/B"] },
+    {
+      "id": "Ranked",
+      "children": [{ "id": "A", "rank": 2 }, { "id": "B", "rank": 1 }],
+      "parts": ["Ranked/A", "Ranked/B"]
     }
   ]
 }
@@ -46,25 +51,7 @@
   parent#moved { picks: move(#b, first); }   /* B, A, both keeping their role */
 
   parent#sorted { picks: sort(attr(rank of item())); }   /* B, A */
-}
 
-@source schema {
-  parent { parts: rel(child, part) opposite(part-of, whole)*; }   /* one-to-many: each write's way backs follow */
-}
-
-@source tree {
-  "parents": [
-    { "id": "Unparted", "children": [{ "id": "A" }], "parts": ["Unparted/A"] },
-    { "id": "Unlisted", "children": [{ "id": "A" }, { "id": "B" }], "parts": ["Unlisted/A", "Unlisted/B"] },
-    {
-      "id": "Ranked",
-      "children": [{ "id": "A", "rank": 2 }, { "id": "B", "rank": 1 }],
-      "parts": ["Ranked/A", "Ranked/B"]
-    }
-  ]
-}
-
-@source {
   parent#unparted { parts: empty; }                           /* A loses part-of and .part; no .whole left */
   parent#unlisted { parts: remove(select(child#a)); }         /* A unbound; B keeps its way back, .whole stays */
   parent#ranked { parts: sort(attr(rank of item())); }        /* B, A, both keeping their way back */

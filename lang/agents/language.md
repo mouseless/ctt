@@ -67,7 +67,8 @@ conflict.
 - A keyword as a name takes backticks, only where the grammar expects the
   keyword: `` held: `string`?; `` is the node type `string`.
 - Text is always quoted: `path: "orders";`, `[name$="Description"]`; a bare
-  word is `unquoted-text`.
+  word is `unquoted-text`, but an enum's name: `severity: high;`. A custom
+  attribute has no list to name, so `--kind: report;` is `unquoted-text` too.
 
 ## Schema and tree
 
@@ -93,6 +94,19 @@ conflict.
   binds the other and unbinds the old one; a role a rule gave stays when the
   relation goes. A to-one given several nodes is `too-many-nodes`.
   `rel(node, role)` and one to a family aren't built.
+- `enum(low, high)`: an enum; a rule gives a name bare, `severity: high;`,
+  found by its kebab case, so `get` finds `GET`; backticks match exactly, and
+  write a keyword, ``size: enum(`auto`, fill);``. A bare name is kebab-case
+  itself: `Report` outside backticks is `unexpected-character`. A name outside
+  the list, a quoted `"high"` or `empty` is `type-mismatch`; a name two of the
+  list's kebab-case to is `ambiguous-name`. A schema file's `enum` of strings is
+  one.
+- `number | enum(unset)`: a union, taking a value of any of its types; `?`,
+  `*` and `#` follow the whole union. It holds values only; a union holding a
+  node type isn't built. A literal in it, `number | "unset"`, is
+  `invalid-type`: a fixed value is an enum's name, `enum(unset)`.
+- A read given where only some of its types or names fit, `width: attr(size);`
+  on a `number`, warns `mixed-type`, and the run judges each node.
 - `x*`: a list; items, `append()`, `remove()`.
 - `x#`: a hash, keyed; entries, `"key" "value"`. An entry written adds its
   key, or renews it; the hash's other entries stay.
@@ -159,8 +173,8 @@ conflict.
   `@config` a plain value wins wherever it stands, and of two defaults the first
   in require order. A rule's custom attribute takes it where `var()` gives none.
 - `!default` goes before the order, `title: "x" !default !derived;`, and on a
-  node before its `{`, `ui-route: !default { path: "x"; }`; alone, naming no
-  node, it's a `syntax-error`.
+  node before its `{`, `ui-route: !default { path: "x"; }`; after the order, or
+  alone naming no node, it's a `syntax-error`.
 
 ## Export
 

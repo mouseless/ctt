@@ -8,6 +8,8 @@
   parent {
     rank: number?;
     whole: integer?;
+    severity: enum(low, high)?;
+    verb: enum(`Get`, `GET`)?;
   }
 }
 
@@ -27,16 +29,7 @@
   parent { flag: boolean("yes"); }
   parent { flag: boolean("1"); }
   parent { flag: boolean(" true"); }   /* a space */
-}
 
-@source schema {
-  parent {
-    severity: enum(low, high)?;
-    verb: enum(`Get`, `GET`)?;
-  }
-}
-
-@source {
   parent { severity: enum("hihg"); }   /* no name of the list */
   parent { verb: enum("get"); }        /* two names' kebab case, spelled as neither */
 }
