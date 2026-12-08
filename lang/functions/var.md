@@ -30,6 +30,10 @@ are a hash there, a [type mismatch](../errors.md#type-mismatch).
 JSON, as `--data: json([1, 2]);` holds, suits a `json` attribute alone. A value
 isn't JSON until [`json(var(--x))`](json.md) makes it so.
 
+An [enum](../data-types/enum.md)'s name, as `--level: attr(severity);` holds,
+stays a name, apart from a text. It suits an enum whose list has it, judged as
+the rule runs.
+
 ## Errors
 
 - [unknown-name](../errors.md#unknown-name), as the rules compile: a name that

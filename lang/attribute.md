@@ -20,13 +20,13 @@ NAME ── : ──┬─ <attribute-type> ──┬─────────
                             ╰─ <collection> ─╯
 
 <attribute-type> =
-──┬─┬─ <primitive> ──┬─┬──▶
-  ▲ ├─ json ─────────┤ ▼
-  │ ├─ <literal> ────┤ │
-  │ ├─ <enum> ───────┤ │
-  │ ├─ <extension> ──┤ │
-  │ ╰─ <cross-link> ─╯ │
-  ╰─────── | ──────────╯
+──┬─ <literal> ──────────────┬──▶
+  ╰─┬─┬─ <primitive> ──┬─┬───╯
+    ▲ ├─ json ─────────┤ ▼
+    │ ├─ <enum> ───────┤ │
+    │ ├─ <extension> ──┤ │
+    │ ╰─ <cross-link> ─╯ │
+    ╰─────── | ──────────╯
 ```
 
 | Nonterminal    | Defined in                  |
@@ -115,48 +115,27 @@ the run. Otherwise the run [fails](errors.md#required-missing) and points to it.
 ```
 
 In a schema file, an optional attribute is one that its `required` leaves out.
-`dir` is one in the `locale` node type's JSON Schema above. How `?` meets `auto`
-is under [Declaration](declaration.md#auto-none-and-empty).
+`dir` is one in the `locale` node type's JSON Schema above. A `null` among a
+property's types makes it optional too, as `?` does, except on a
+[`json`](data-types/json.md) property. How `?` meets `auto` is under
+[Declaration](declaration.md#auto-none-and-empty).
 
 ## Values
 
-`STRING` and `NUMBER` are literals as JSON writes them. But a number takes no
-exponent, so `1e3` is a [syntax error](errors.md#syntax-error). The language
-transforms one model into another: metadata rather than data. A model's numbers
-never need an exponent:
+An attribute's data type says what value it takes. Each data type has a page of
+its own with its syntax, errors and examples.
 
-```text
-<primitive> =
-──┬─ string ──┬──▶
-  ├─ number ──┤
-  ├─ integer ─┤
-  ╰─ boolean ─╯
-
-<literal> =
-──┬─ STRING ─┬──▶
-  ├─ NUMBER ─┤
-  ├─ true ───┤
-  ╰─ false ──╯
-
-<defaults> =
-──┬─ <literal> ── , ──┬─ <literal> ─┬──┬──▶
-  │                   ▲             ▼  │
-  │                   ╰───── , ─────╯  │
-  ╰─┬─ STRING ── <literal> ─┬──────────╯
-    ▲                       ▼
-    ╰────────── , ──────────╯
-```
-
-An `integer` takes a number with no fraction, as JSON Schema does. So it takes
-`2.0` too, and refuses `2.5`. A `number` takes either.
+These types only configure. Rules give them values in the
+[configure phase](declaration.md#phases), after the builds. Each takes a value
+of its type.
 
 ```css
 @source schema {
   badge {
-    visible: true;             /* a default */
-    size: number | "auto";     /* a union */
-    severity: enum(low, high); /* an enum */
-    settings: json?;           /* any JSON */
+    visible: true;               /* a default */
+    size: number | enum(unset);  /* a union */
+    severity: enum(low, high);   /* an enum */
+    settings: json?;             /* any JSON */
   }
 }
 ```
@@ -171,7 +150,7 @@ An `integer` takes a number with no fraction, as JSON Schema does. So it takes
       "required": ["visible", "size", "severity"],
       "properties": {
         "visible": { "type": "boolean", "default": true },
-        "size": { "anyOf": [{ "type": "number" }, { "const": "auto" }] },
+        "size": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] },
         "severity": { "enum": ["low", "high"] },
         "settings": {
           "type": ["object", "array", "string", "number", "boolean", "null"]
@@ -182,114 +161,52 @@ An `integer` takes a number with no fraction, as JSON Schema does. So it takes
 }
 ```
 
-A `default` is the literal. It's filled in on load where a property in
-`required` lacks a value. Otherwise it's what `auto` gives. A family among a
-union's types is a `$ref` to it:
-
-```json
-"title": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Data" }] }
-```
-
 </details>
 
-These types only configure. Rules give them values in the
-[configure phase](declaration.md#phases), after the builds. Each takes a value
-of its type.
-
-A literal alone is a default. A required attribute starts with it. It's filled
-in on load, and in a node that `auto` builds. An optional one starts missing.
-
-A number works as a string does, and its literal declares a `number`. A boolean
-literal works as any other literal.
-
-Literals are a collection's default, written as a rule writes them:
-
-- values are a list's default
-- entries are a hash's default
-
-`*` or `#` may follow, and a lone literal needs it. A block's collection is
-optional, so only `auto` gives the default:
-
-```css
-@source schema {
-  locale {
-    aliases: "en", "en-GB";             /* string*, its default ["en", "en-GB"] */
-    codes: "en"*;                       /* string*, its default ["en"] */
-    texts: "hi" "Hello", "bye" "Bye";   /* string#, its default { "hi": "Hello", "bye": "Bye" } */
-    greets: "hi" "Hello";               /* string#, one entry */
-    ranks: 1, "a";                      /* type-mismatch: a number, then a string */
-    sizes: 3#;                          /* type-mismatch: hash entries, not a number */
-    names: "a", "b"?;                   /* syntax-error: a collection takes no ? */
-    tags: mark("a", "b")?;              /* syntax-error: nor a mark's */
-  }
-}
-```
-
-The first literal types the items. So another of a different type is a
-[type mismatch](errors.md#type-mismatch), as a rule's would be.
-
-`enum()` lists names as CSS writes keywords. A rule gives one bare, as in
-`severity: high;`. A name outside the list is a
-[type mismatch](errors.md#type-mismatch):
+### Primitives
 
 ```text
-<enum> =
-enum ── ( ──┬─ NAME ─┬── ) ──▶
-           ▲        ▼
-           ╰── , ───╯
+<primitive> =
+──┬─ string ──┬──▶
+  ├─ number ──┤
+  ├─ integer ─┤
+  ╰─ boolean ─╯
 ```
 
-`|` joins types into a union. A union may hold a [family](schema.md#family).
-Its member is then given with its type, as a `node` attribute takes one
-([Extension](extension.md#child-nodes)):
+| Data type                                 | Holds                     |
+| ----------------------------------------- | ------------------------- |
+| [`boolean`](data-types/boolean.md)        | `true` or `false`         |
+| [`integer`](data-types/number.md#integer) | a number with no fraction |
+| [`number`](data-types/number.md)          | a number                  |
+| [`string`](data-types/string.md)          | a text                    |
 
-```css
-page { title: string | data; }   /* a text, or a member of the data family */
-```
+### Fixed values
 
-`json` holds free-form data that no node type describes, so no selector walks
-into it. It takes any JSON value, written in [`json()`](functions/json.md):
+| Data type                        | Holds                           |
+| -------------------------------- | ------------------------------- |
+| [`enum()`](data-types/enum.md)   | one of its names                |
+| [Literal](data-types/literal.md) | one value, or a block's default |
 
-- an object or an array
-- a string, a number or a boolean
-- `json(null)`, JSON's own null
+### JSON
 
-It takes `json()` alone, or a call that reads JSON: `attr()` of a `json`
-attribute, or `var()` of a custom attribute holding JSON. A bare literal is a
-[type mismatch](errors.md#type-mismatch), and so is a call giving another type.
-`json()` around either makes it JSON. `none`, `empty` and `auto` stay bare.
-`json(null)` on any attribute but a `json` one is a type mismatch.
+| Data type                    | Holds                               |
+| ---------------------------- | ----------------------------------- |
+| [`json`](data-types/json.md) | any JSON value, written in `json()` |
 
-`none` isn't JSON's null, since `none` removes the attribute:
+### Unions
 
-```css
-badge {
-  settings: json({ "rows": 10 });   /* an object */
-  settings: json("compact");        /* a string */
-  settings: json(attr(name));       /* a text, as JSON */
-  settings: json(null);             /* JSON's null */
-  settings: "compact";              /* type-mismatch: not JSON */
-  settings: attr(name);             /* type-mismatch: a text */
-  settings: none;                   /* removes settings */
-}
-```
+| Data type                    | Holds                       |
+| ---------------------------- | --------------------------- |
+| [Union](data-types/union.md) | a value of any of its types |
 
-In a schema file:
-
-- a property with no `type` is `json` too, as in `{}`
-- a `null` among a property's types makes it optional, as `?` does. On a
-  `json` property it's a value instead, and `required` alone makes one
-  optional
-- other types are a union, as in `["string", "number"]`
+### In a schema file
 
 As in a block, a `type` that names no type is [unknown](errors.md#unknown-name),
-as `"strng"` is. So is a `$ref` to no `$def`. An array with no `items` is
-`json`:
+as `"strng"` is. So is a `$ref` to no `$def`:
 
 ```text
 "typo": { "type": "strng" },              /* unknown-name: did you mean string? */
-"lost": { "$ref": "#/$defs/Missing" },    /* unknown-name: no Missing */
-"bare": { "type": "array" }               /* json */
+"lost": { "$ref": "#/$defs/Missing" }     /* unknown-name: no Missing */
 ```
 
 ### Example
@@ -299,7 +216,7 @@ as `"strng"` is. So is a `$ref` to no `$def`. An array with no `items` is
   "badges": [
     {
       "id": "New",
-      "size": "auto",
+      "size": "unset",
       "severity": "high",
       "settings": { "pageSize": 10 }
     }

@@ -124,7 +124,7 @@ describe "cttt help" do
 
     actual.code.should eq(0)
     actual.output.should contain("## errors: `unquoted-text` ('cttt help errors')\n")
-    actual.output.should contain("## selector attr: Matchers ('cttt help selector attr')\n")
+    actual.output.should contain("## attribute string: Matchers ('cttt help attribute string')\n")
   end
 
   it "searches only the docs an agent opens" do
@@ -203,7 +203,7 @@ describe "cttt help" do
 
   it "carries every doc a topic stands for" do
     lang = DOCS.parent / "lang"
-    patterns = [lang / "*.md", lang / "agents" / "*.md", lang / "functions" / "*.md", lang / "selectors" / "*.md", DOCS / "agents" / "*.md"].map(&.to_posix.to_s)
+    patterns = [lang / "*.md", lang / "agents" / "*.md", lang / "data-types" / "*.md", lang / "functions" / "*.md", lang / "selectors" / "*.md", DOCS / "agents" / "*.md"].map(&.to_posix.to_s)
     files = Dir.glob(patterns).map { |file| Path[file].to_posix.to_s }.reject(&.ends_with?(".ebnf.md")) +
             ["tool.md", "inspect.md", "../lang/examples/README.md"].map { |name| (DOCS / name).expand.to_posix.to_s }
     carried = Ctt::Help::TOPICS.flat_map do |topic|
@@ -211,6 +211,21 @@ describe "cttt help" do
     end
 
     files.sort.should eq(carried.sort)
+  end
+end
+
+describe "cttt help attribute <name>" do
+  it "prints a data type's page as a topic of its own" do
+    actual = cli(["--human", "help", "attribute", "enum"], scratch_dir)
+
+    actual.code.should eq(0)
+    actual.output.should start_with("# `enum()`\n")
+  end
+
+  it "lists the data type topics under attribute" do
+    actual = cli(["--human", "help"], scratch_dir)
+
+    actual.output.should match(/^  attribute +Attribute\n +attribute <name> +boolean, enum, json, /m)
   end
 end
 
@@ -255,7 +270,7 @@ describe "cttt help function <name>" do
     actual = cli(["--human", "help"], scratch_dir)
 
     actual.output.should match(/^  function +Function\n +function <name> +append, article, attr, /m)
-    actual.output.should contain(" plural, ")
+    actual.output.should contain(" plural,")
     actual.output.should_not match(/^  function plural /m)
   end
 

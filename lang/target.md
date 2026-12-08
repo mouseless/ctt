@@ -363,6 +363,10 @@ on one and a value on another, the call is judged as the rule runs:
 @target { page { title: attr(pick); } }   /* a method or a text: judged running */
 ```
 
+An [enum](data-types/enum.md) on one source type and a text on another differ
+so, and so do two enums whose lists differ. Given to a target enum, the run
+judges each node's name against its list.
+
 Data and action types (`context`, `request`, ...) come from the component
 dump, `components.ctts`, like any other. The language names none.
 

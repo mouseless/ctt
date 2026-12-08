@@ -39,8 +39,8 @@ mark ──┬──────────────────────
 
 | Nonterminal   | Defined in                       |
 | ------------- | -------------------------------- |
-| `<literal>`   | [Attribute](attribute.md#values) |
-| `<defaults>`  | [Attribute](attribute.md#values) |
+| `<literal>`   | [Literal](data-types/literal.md) |
+| `<defaults>`  | [Literal](data-types/literal.md) |
 | `<primitive>` | [Attribute](attribute.md#values) |
 
 > [!WARNING]
@@ -88,7 +88,7 @@ mark ──┬──────────────────────
 A `$Mark` without a `default` or a `type` is `mark(true)`. One with a `default`
 and no `type` takes the default's type, as a block's literal does. So `hidden`
 is `mark(false)`. One typed with all six JSON types is `mark(json)`, as a
-[`json` property](attribute.md#values) is.
+[`json` property](data-types/json.md) is.
 
 `$Mark` is one of the language's own types. These are `$defs` it knows by name,
 prefixed with `$`, and never node types themselves. A property refers to one by
@@ -109,7 +109,7 @@ gives a mark its default and its type. `mark(string)`, `mark(number)`,
 
 A mark most nodes lack is optional (`mark?`), and missing until a rule gives it.
 Several literals are a collection's default, as an
-[attribute's](attribute.md#values) are. So `mark("a", "b")` takes no `?`.
+[attribute's](data-types/literal.md) are. So `mark("a", "b")` takes no `?`.
 
 A mark holds a primitive or JSON. So anything else in the parentheses is a
 [syntax error](errors.md#syntax-error), such as `mark(method)`. A

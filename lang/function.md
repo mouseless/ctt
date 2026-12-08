@@ -50,22 +50,50 @@ errors and examples.
 | [`attr()`](functions/attr.md)             | a node's attribute                 |
 | [`content()`](functions/content.md)       | what a rule reads from             |
 | [`current()`](functions/current.md)       | the rule's node                    |
+| [`enum()`](functions/enum.md)             | a text as an enum's name           |
 | [`json()`](functions/json.md)             | a JSON value                       |
 | [`key()`](functions/key.md)               | a hash entry's key, or a node's ID |
 | [`move()`](functions/move.md)             | an item moved to a position        |
+| [`number()`](functions/number.md)         | a text as a number                 |
 | [`remove()`](functions/remove.md)         | items taken out of a list          |
 | [`scope()`](functions/scope.md)           | the node at `:scope`               |
 | [`select()`](functions/select.md)         | source nodes, by selector          |
 | [`sort()`](functions/sort.md)             | a list or hash sorted in place     |
 | [`source-var()`](functions/source-var.md) | a source's custom attribute        |
+| [`string()`](functions/string.md)         | a number as text                   |
 | [`value()`](functions/value.md)           | a hash entry's value, or a node    |
 | [`var()`](functions/var.md)               | a custom attribute's value         |
 
 ## Text functions
 
-A text function takes a text and gives one. Given a list, it applies to each
-item. Lists never nest, so `words()` and `split()` flatten, as JavaScript's
-`flatMap` does:
+A text function takes a text and gives one. Where a text goes, a call's
+[enum](data-types/enum.md)'s name is given as text, as the tree spells it. That
+holds wherever a text goes:
+
+- a text attribute
+- a text function's argument
+- [`concat()`](functions/concat.md), and [`join()`](functions/join.md) with its
+  separator
+- a hash entry's key, and a child node's
+- `#(...)`, and a computed operand against a text
+
+A list converts item by item. A number never converts by itself, a literal's
+nor a call's. [`string()`](functions/string.md) gives it as text:
+
+```css
+title: attr(severity);                      /* "high" */
+title: concat("row-", string(attr(rank)));  /* "row-3" */
+title: concat("row-", attr(rank));          /* type mismatch: a number */
+```
+
+So `title: 3;`, `[title=3]` and `concat("a", 3)` are a [type
+mismatch](errors.md#type-mismatch). A tree's number on a text attribute is one
+too. Nor does a text convert to a number or an enum's name by itself:
+[`number()`](functions/number.md) and [`enum()`](functions/enum.md) read it. A
+boolean, JSON, a node and a hash are never converted.
+
+Given a list, a text function applies to each item. Lists never nest, so
+`words()` and `split()` flatten, as JavaScript's `flatMap` does:
 
 ```css
 kebab(words("GetUsers"))             /* "get", "users" */

@@ -43,8 +43,10 @@ A selector takes it in `#(...)` and a computed operand.
 > [!NOTE]
 >
 > JavaScript's `concat` turns a number or a null into text. A string's `concat`
-> takes a list as text, too. Here only texts go in, and a none is skipped. Any
-> list makes the result a list.
+> takes a list as text, too. Here texts go in, and a call's enum's name as
+> text ([Text functions](../function.md#text-functions)). A number goes in by
+> [`string()`](string.md), and a none is skipped. Any list makes the result a
+> list.
 
 ## Examples
 

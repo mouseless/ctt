@@ -29,6 +29,7 @@ json(attr(aliases))
 The JSON value. For a call, what it gives as JSON:
 
 - a text, a number or a boolean as itself
+- an [enum](../data-types/enum.md)'s name as a string
 - a list as an array
 - a hash as an object
 
@@ -91,5 +92,6 @@ method {
 
 - [Function](../function.md)
 - [Attribute](../attribute.md)
+- [`json`](../data-types/json.md)
 - [Declaration](../declaration.md)
 - [`var()`](var.md)

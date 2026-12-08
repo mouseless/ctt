@@ -30,6 +30,7 @@ ATTRIBUTE ──┬────────────────────�
 <operand> =
 ──┬─ STRING ──────────────┬──▶
   ├─ NUMBER ──────────────┤
+  ├─ NAME ────────────────┤
   ├─ true ────────────────┤
   ├─ false ───────────────┤
   ├─ none ────────────────┤
@@ -65,7 +66,8 @@ ATTRIBUTE ──┬────────────────────�
 
 - [type-mismatch](../errors.md#type-mismatch), as the rules compile: a matcher
   that can't match the attribute's type, or its operand's.
-- [unquoted-text](../errors.md#unquoted-text): text without quotes.
+- [unquoted-text](../errors.md#unquoted-text), as the rules compile: text
+  without quotes, a bare name against an attribute that isn't an enum.
 - [extension-selector](../errors.md#extension-selector): `.x` on primitive data
   or a relation.
 - [selector-on-value](../errors.md#selector-on-value): subtype selectors after
@@ -104,14 +106,29 @@ class[label=current()]            /* a node: its label is the current one */
 .entity-context[generic-type-arguments~=current()]  /* a type among another's generic arguments */
 ```
 
-Text is always quoted, and unquoted text is an
-[error](../errors.md#unquoted-text). It's compared as written. The matchers
-`^=`, `$=` and `*=` compare characters, not words. `~=` matches a list that
-holds the value, as CSS's matches a word in a list of them.
+| Matcher              | Matches                                            |
+| -------------------- | -------------------------------------------------- |
+| `=`                  | the value, exactly                                 |
+| `^=`, `$=`, `*=`     | a text that starts with, ends with, or contains it |
+| `~=`                 | a list holding it                                  |
+| `<`, `<=`, `>`, `>=` | a number less, at most, more, at least             |
 
-`<`, `<=`, `>` and `>=` compare numbers. A missing attribute fails every
-matcher except `=` with `none`. A matcher that can't match the attribute's type
-is a [type mismatch](../errors.md#type-mismatch) as the rules compile.
+Which matchers a type takes, and how its operand is written, is on its page:
+
+| Type                                           | Matchers                  |
+| ---------------------------------------------- | ------------------------- |
+| [`boolean`](../data-types/boolean.md#matchers) | `=`                       |
+| [`enum()`](../data-types/enum.md#matchers)     | `=`, its name bare        |
+| [`json`](../data-types/json.md#matchers)       | `=`                       |
+| [`number`](../data-types/number.md#matchers)   | `=`, `<`, `<=`, `>`, `>=` |
+| [`string`](../data-types/string.md#matchers)   | `=`, `^=`, `$=`, `*=`     |
+
+`~=` matches a list that holds the value, as CSS's matches a word in a list of
+them. It takes what `=` takes on one item.
+
+A missing attribute fails every matcher except `=` with `none`. A matcher that
+can't match the attribute's type is a
+[type mismatch](../errors.md#type-mismatch) as the rules compile.
 
 In a compound selector that names no type, it's a warning instead. It then skips
 each node type where it can't match:
@@ -121,19 +138,6 @@ class[rank="3"]       /* error: rank is a number, never a string */
 class[title<3]        /* error: < compares numbers */
 class[title~="x"]     /* error: ~= tests a list */
 class[aliases^="A"]   /* error: ^= compares one text, not a list */
-```
-
-A `json` attribute takes `=` alone, and a list of `json` takes `~=`. Its operand
-is [`json()`](../functions/json.md) or a call that reads JSON. It compares
-whole values, as JSON has them: an object's key order doesn't count, an array's
-does. Any other matcher is a type mismatch, and so is a bare literal:
-
-```css
-badge[settings=json(null)]                 /* a held null */
-badge[settings=json({ "rows": 10 })]       /* that object, its keys in any order */
-badge[plugins~=json({ "name": "auth" })]   /* a list holding it */
-badge[settings="compact"]                  /* error: not JSON */
-badge[settings^=json("c")]                 /* error: ^= compares text */
 ```
 
 A call computes one operand value from the node being tested, as
@@ -165,9 +169,7 @@ attribute, which `:not([x])` can't tell from `false`, `0` or `""`.
 `[x=empty]` matches its type's empty value, the one `empty` gives in a
 [declaration](../declaration.md#auto-none-and-empty).
 
-`~=` with them matches a list that holds an empty item. On a `json` attribute,
-`[x=none]` matches a missing one alone, since `json(null)` is a value.
-`[x=empty]` matches `json({})`.
+`~=` with them matches a list that holds an empty item.
 
 Any other use is a [type mismatch](../errors.md#type-mismatch), since it never
 matches or always does:

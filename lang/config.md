@@ -31,7 +31,7 @@ custom attribute's [name](sheet.md#names), which starts with `--`:
 | Nonterminal | Defined in                           |
 | ----------- | ------------------------------------ |
 | `<item>`    | [Declaration](declaration.md#values) |
-| `<literal>` | [Attribute](attribute.md#values)     |
+| `<literal>` | [Literal](data-types/literal.md)     |
 
 Every setting takes a string. It's checked with the rules, as a declaration's
 value is:

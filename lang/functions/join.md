@@ -39,8 +39,10 @@ it only picks and orders what `select()` finds.
 
 > [!NOTE]
 >
-> JavaScript's `join` turns each item into text, and a null into `""`. Here only
-> texts go in, and a none is skipped, so no separator stands for it.
+> JavaScript's `join` turns each item into text, and a null into `""`. Here
+> texts go in, and a call's enum's name as text
+> ([Text functions](../function.md#text-functions)). A number goes in by
+> [`string()`](string.md). A none is skipped, so no separator stands for it.
 
 ## Examples
 

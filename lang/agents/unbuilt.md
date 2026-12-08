@@ -8,9 +8,9 @@ today. A task needing an unbuilt part still writes it, commented out under a
 
 ## Names and schema
 
-- Attribute types: unions `number | "auto"`, enums `enum(low, high)`, `node`,
-  `any`, families (`panel family { data-panel; }`) and `ref(component)`, a
-  relation to a family, `ref(node)` and `rel(node, role)`; a schema file's `$`
+- Attribute types: unions `number | enum(unset)`, enums `enum(low, high)`,
+  `node`, `any`, families (`panel family { data-panel; }`) and `ref(component)`,
+  a relation to a family, `ref(node)` and `rel(node, role)`; a schema file's `$`
   types but `$Mark`, `$Ref` and `$Rel`.
 - In a schema block: inline JSON Schema, a node type inside another
   (`data-table--column`).

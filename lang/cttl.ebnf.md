@@ -137,10 +137,12 @@ attribute       ::= NAME ":" WS ( attribute-type [ "?" | collection ]
                     | defaults [ collection ] ) ";" ;
 /* `*` makes a list, `#` a hash. */
 collection      ::= "*" | "#" ;
-/* `a | b` is a union. A literal alone is a default, and it types the
-   attribute. */
-attribute-type  ::= ( primitive | "json" | literal | enum | extension | cross-link )
-                    ( "|" ( primitive | "json" | literal | enum | extension | cross-link ) )* ;
+/* `a | b` is a union. A literal is a default, and it types the attribute.
+   So it stands alone, never in a union, which takes no default. A fixed
+   value in a union is an enum's name: `number | enum(unset)`. */
+attribute-type  ::= literal
+                  | ( primitive | "json" | enum | extension | cross-link )
+                    ( "|" ( primitive | "json" | enum | extension | cross-link ) )* ;
 /* Names, as CSS writes keywords. A rule gives one bare: `severity: high;`. */
 enum            ::= "enum" "(" NAME ( "," NAME )* ")" ;
 /* Only configured, never built. */
@@ -268,10 +270,11 @@ subtype-selectors ::= subtype-selector+ ;
    So `[a.b]` is `[a[b]]`, and `[a.b#x]` is `[a#x.b]`. */
 attribute-selector ::= NAME [ attr-matcher operand | subtype-selectors ] ;
 attr-matcher    ::= "=" | "^=" | "$=" | "*=" | "~=" | "<" | "<=" | ">" | ">=" ;
-/* Text is always a STRING. A call computes the operand from the node being
-   tested, as `#( value )` does an ID. `none` and `empty` match what an
-   attribute lacks. */
-operand         ::= STRING | NUMBER | "true" | "false" | "none" | "empty" | call ;
+/* Text is always a STRING. A bare NAME is an enum's name, on an enum
+   attribute: `[severity=high]`. On any other it's unquoted text. A call
+   computes the operand from the node being tested, as `#( value )` does an
+   ID. `none` and `empty` match what an attribute lacks. */
+operand         ::= STRING | NUMBER | NAME | "true" | "false" | "none" | "empty" | call ;
 
 /* Which argument a pseudo-extension takes depends on its name:
      :has, :is, :not, :target-is,
@@ -332,8 +335,9 @@ item            ::= STRING | NUMBER | NAME ;
    hint, not a syntax error.
    A function's rule shows the arguments it takes. Too many or too few still
    parse, and fail as `call-failed`. */
-call            ::= append | attr | content | current | item-of | json | key | move | remove | scope
-                  | select | sort | source-var | value-of | var
+call            ::= append | attr | content | current | enum-of | item-of | json | key | move | number
+                  | remove | scope
+                  | select | sort | source-var | string | value-of | var
                   | article | camel | constant | kebab | lower | pascal | plural
                   | replace | replace-all | sentence | singular | snake | split | to-title
                   | upper | without-words | words
@@ -348,6 +352,9 @@ content         ::= "content" "(" ")" ;
 /* `current()` gives the rule's node. Given a value, it reads the value
    there. */
 current         ::= "current" "(" [ value ] ")" ;
+/* `enum()` reads a text as an enum's name, in any case, as `kebab()`
+   converts it. A text never is one by itself. */
+enum-of         ::= "enum" "(" value ")" ;
 /* `item()` reads the item a `sort()` or `to-sorted()` key is on, or the one
    `:some()` and `:every()` test the node for. */
 item-of         ::= "item" "(" ")" ;
@@ -364,6 +371,9 @@ move            ::= "move" "(" id "," ( "first" | "last"
    selector finds it: `#get-drafts`. A call's values, a `select()`'s finds
    too, move together. */
 id              ::= listed | "#" NAME ;
+/* `number()` reads a text as a number, as a sheet writes one. A text never
+   is by itself. */
+number          ::= "number" "(" value ")" ;
 remove          ::= "remove" "(" removed ( "," removed )* ")" ;
 removed         ::= listed | "#" NAME ;
 /* `scope()` gives the node at `:scope`. Given a value, it reads the value
@@ -375,6 +385,8 @@ sort            ::= "sort" "(" value ")" ;
 /* `source-var(--name)` reads a source's custom attribute, as `var()` reads
    one in a source rule. */
 source-var      ::= "source-var" "(" CUSTOM-NAME ")" ;
+/* `string()` gives a number as text. A number never is by itself. */
+string          ::= "string" "(" value ")" ;
 /* `value()` reads a hash entry's value or the node itself. */
 value-of        ::= "value" "(" value ")" ;
 /* `var(--name)` reads a custom attribute, as CSS does. */

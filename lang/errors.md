@@ -85,25 +85,32 @@ A name in a rule that matches two keys of a node type, as they kebab-case
 alike: `apiUrl` and `apiURL` are both `api-url`. The name may be in a
 declaration, a selector, a `::x` step or an [`attr()`](functions/attr.md).
 
+A name a rule gives an [enum](data-types/enum.md) fails the same way, when the
+enum lists two names of its kebab case, as `Get` and `GET`. So does a text
+[`enum()`](functions/enum.md) reads, as the rule runs, when it spells neither.
+
 ```json
-{ "$defs": { "Class": { "properties": { "apiUrl": { "type": "string" }, "apiURL": { "type": "string" } } } } }
+{ "$defs": { "Class": { "properties": { "apiUrl": { "type": "string" }, "apiURL": { "type": "string" }, "method": { "enum": ["Get", "GET"] } } } } }
 ```
 
 ```css
 class { api-url: "x"; }
 class[api-url] { title: "x"; }
+class { method: get; }
 ```
 
 ```text
 main.ctts:1:9: error: 'api-url' names two keys of class; escape one in backticks: `apiUrl` or `apiURL` [ambiguous-name]
 main.ctts:2:7: error: 'api-url' names two keys of class; escape one in backticks: `apiUrl` or `apiURL` [ambiguous-name]
+main.ctts:3:17: error: 'get' names two names 'method' lists; escape one in backticks: `Get` or `GET` [ambiguous-name]
 ```
 
-Write the key in backticks, exactly as the tree does:
+Write the key or the name in backticks, exactly as the tree does:
 
 ```css
 class { `apiUrl`: "x"; }
 class[`apiURL`] { title: "x"; }
+class { method: `GET`; }
 ```
 
 ## `bracket-list`
@@ -135,6 +142,7 @@ or one of a wrong type the schema already shows. These fail that way:
 - `append()` or `remove()` on an attribute that isn't a list
 - `sort()` or `move()` on an attribute that holds a single value
 - `item()` outside a `sort()` or `to-sorted()` key, `:some()` or `:every()`
+- [`enum()`](functions/enum.md) where no enum goes
 
 A call can also fail as it runs, given a value only the tree shows. A missing
 [hash](collection.md#hash) entry's key fails that way. So does a target rule's
@@ -663,6 +671,9 @@ A type the language refuses, in a schema block or file:
   a primitive or all of JSON; a block refuses that as a
   [syntax error](#syntax-error)
 - a schema file's root, definition or property that isn't an object
+- a [literal](data-types/literal.md) in a union, as a literal is a default and
+  a union takes none
+- a type twice in a [union](data-types/union.md)
 
 ```css
 @source schema {
@@ -670,6 +681,8 @@ A type the language refuses, in a schema block or file:
     links: ref(method)#;
     parts: rel(method)#;
     id: number;
+    size: number | "unset";
+    kind: string | string;
   }
 
   method {}
@@ -680,9 +693,12 @@ A type the language refuses, in a schema block or file:
 main.ctts:3:23: error: 'links' is a hash of refs, which only a list holds [invalid-type]
 main.ctts:4:23: error: 'parts' is a hash of relations, which only a list holds [invalid-type]
 main.ctts:5:9: error: class's ID 'id' must be a string [invalid-type]
+main.ctts:6:20: error: 'size' holds "unset" beside a number; a literal is a default, and a union takes none; write enum(unset) [invalid-type]
+main.ctts:7:20: error: 'kind' holds string twice [invalid-type]
 ```
 
-Give the refs and relations a list, and the ID a string:
+Give the refs and relations a list, and the ID a string. Give a union an enum's
+name in place of a literal, and each type once:
 
 ```css
 @source schema {
@@ -690,6 +706,8 @@ Give the refs and relations a list, and the ID a string:
     links: ref(method)*;
     parts: rel(method)*;
     id: string;
+    size: number | enum(unset);
+    kind: string;
   }
 
   method {}
@@ -1630,13 +1648,23 @@ A value of a type its attribute doesn't take:
 - a node of a type outside the family its attribute names
 - a node of another type given to a ref or a relation, where the schema shows
   the type: `label: first(select(method));` on a property ref
-- a hash entry's key the schema shows isn't text: `texts: attr(rank) "y";`
+- a hash entry's key the schema shows isn't text: `texts: attr(rank) "y";`. An
+  enum's name is given as text
+  ([Text functions](function.md#text-functions))
+- a number where a text goes, a call's too. The message names
+  [`string()`](functions/string.md), which gives it as text
+- a text where a number goes, a call's too. The message names
+  [`number()`](functions/number.md), which reads it as one. A text it reads
+  that isn't a number fails as the rule runs
+- a text where an [enum](data-types/enum.md) goes, a call's too, whatever it
+  holds. The message names [`enum()`](functions/enum.md), which reads it as a
+  name. A text it reads that's no name of the list fails as the rule runs
 - `empty` given to a boolean, an enum, a union, a single ref or a to-one
   relation, which have no empty value, or compared with one
 - a hash entry (two texts side by side) given to an attribute that isn't a
   hash
 - a lone value or a list given to a hash, a schema block's
-  [default](attribute.md#values) too
+  [default](data-types/literal.md) too
 - a tree whose root isn't an object, as `:root`
 - an attribute selector's matcher that can't match its attribute's type, or its
   operand's ([`:attr()`](selectors/attr.md#matchers)). `none` and `empty` take
@@ -1675,6 +1703,7 @@ class[title=attr(aliases)] { note: "x"; }
 class[title^=empty] { note: "x"; }
 class[rank<none] { note: "x"; }
 badge { settings: "compact"; }
+class { title: attr(rank); }
 ```
 
 ```text
@@ -1700,10 +1729,12 @@ main.ctts:22:14: error: 'title' is a string, so '=' never matches a list [type-m
 main.ctts:23:14: error: 'title' is a string, so '^=' always matches empty [type-mismatch]
 main.ctts:24:12: error: 'rank' is a number, so '<' never matches none [type-mismatch]
 main.ctts:25:19: error: 'settings' takes JSON, not a string; write json("compact") [type-mismatch]
+main.ctts:26:16: error: 'title' takes a string, not a number; write string(attr(rank)) [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)). Join texts
-with `concat()`, and test a list's items with `:some()`:
+with `concat()`, give a number as text with `string()`, and test a list's items
+with `:some()`:
 
 ```css
 column { width: 120; }
@@ -1732,6 +1763,7 @@ class:some(attr(aliases), [title=item()]) { note: "x"; }
 class[title=empty] { note: "x"; }
 class[rank=none] { note: "x"; }
 badge { settings: json("compact"); }
+class { title: string(attr(rank)); }
 ```
 
 ## `unexpected-character`
@@ -1902,7 +1934,10 @@ Correct the spelling, or define the name. A node type goes in a
 Text without quotes, in an attribute selector or as a value, alone or in a list.
 Text is always quoted. Where only a literal goes, as in an `@config` custom
 attribute, the error comes as the sheets are read. Where a name parses, as in a
-setting, it comes as the rules compile.
+setting or an attribute selector, it comes as the rules compile.
+
+A bare name is an [enum](data-types/enum.md)'s name where the attribute is an
+enum. Against any other attribute it's this error.
 
 A bare `null` is unquoted text too. JSON's null is
 [`json(null)`](functions/json.md):

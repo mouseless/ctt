@@ -19,14 +19,14 @@ Families, in target and source schemas alike, as
 [schema.md](lang/schema.md#family), [selector.md](lang/selector.md),
 [cross-link.md](lang/cross-link.md),
 [extension.md](lang/extension.md#child-nodes) and
-[attribute.md](lang/attribute.md#values) have them. Cases in `02-schema`'s
+[union.md](lang/data-types/union.md) have them. Cases in `02-schema`'s
 `2xx`; `lang/specs/82-families` passes with it.
 
 - `auto` and `auto { ... }` on a family are a `type-mismatch`, as on a `node`
   ([declaration.md](lang/declaration.md#building-child-nodes)). A line in that
   error's case.
 - a family in a union, baked's `json | data?` among them
-  ([attribute.md](lang/attribute.md#values)), on what ctt: Node Unions built.
+  ([union.md](lang/data-types/union.md)), on what ctt: Node Unions built.
 
 ## ctt: More Targets
 

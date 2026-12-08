@@ -103,8 +103,8 @@ instead, keyed by ID. A rule's write adds to it and never replaces it.
 
 A schema file requiring a list starts it with its `default`, or else `[]`.
 `auto` gives the same. A block's list is optional, so only `auto` gives its
-[default](attribute.md#values), as in `aliases: "en", "en-GB";`. A list of child
-nodes is written by its entries instead, as [below](#child-nodes).
+[default](data-types/literal.md), as in `aliases: "en", "en-GB";`. A list of
+child nodes is written by its entries instead, as [below](#child-nodes).
 
 A schema file's `default` inside `items` fills nothing, as a list holds no empty
 item. An entry's `default` inside `additionalProperties` fills nothing either. A
@@ -125,7 +125,7 @@ A schema file declares a hash as an object. Its `additionalProperties` is the
 entries' type. A file requiring a hash starts it with its `default`, or else
 `{}`. `auto` gives the same, and `empty` gives `{}`. `none` removes it.
 
-A block's [default](attribute.md#values) is entries, as in
+A block's [default](data-types/literal.md) is entries, as in
 `texts: "hi" "Hello";`. Only `auto` gives it.
 
 A rule writes a hash by its [entries](declaration.md). Each is a key, then its
@@ -142,9 +142,14 @@ stands. The hash keeps every other key, so a rule never replaces it whole.
 ```
 
 A text alone is no entry. A hash takes entries, and any other attribute
-[refuses](errors.md#type-mismatch) one. A key that a call gives must be text, or
-the call [fails](errors.md#call-failed). None fails it too. An entry's value
-is one value, so a list there is a type mismatch.
+[refuses](errors.md#type-mismatch) one.
+
+A key that a call gives is text. An enum's name is given as text
+([Text functions](function.md#text-functions)), and a number by
+[`string()`](functions/string.md). Any other value is a
+[type mismatch](errors.md#type-mismatch), and none
+[fails](errors.md#call-failed) the call. An entry's value is one value, so a
+list there is a type mismatch.
 
 A selector reaches an entry by its key, as in `::texts > #greeting`
 ([Selector](selector.md#pseudo-nodes)). [`keys()`](functions/keys.md) gives a

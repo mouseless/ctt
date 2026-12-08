@@ -160,7 +160,7 @@ The target tree it builds holds a page with a table:
 - [Tree](tree.md): JSON data made of nodes. The source goes in and the target
   comes out.
 - [Schema](schema.md): a tree's shape: what its nodes and attributes may be
-- [Attribute](attribute.md): a node's named value
+- [Attribute](attribute.md): a node's named value, with a page per data type
 - [Extension](extension.md): marks and child nodes that extend the tree
 - [Cross-link](cross-link.md): references and relations that link nodes across
   the tree
