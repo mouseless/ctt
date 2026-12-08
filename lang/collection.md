@@ -213,6 +213,32 @@ is one item, an array. A list a call gives isn't JSON, so it's a
 }
 ```
 
+### Enums and unions
+
+A list or hash of an [enum](data-types/enum.md) or a
+[union](data-types/union.md) holds items written as its value is. A name is
+bare. [`append()`](functions/append.md), [`insert()`](functions/insert.md),
+[`move()`](functions/move.md), [`remove()`](functions/remove.md) and
+[`without()`](functions/without.md) take a name where the list holds an enum:
+
+```css
+@source schema {
+  badge {
+    levels: enum(low, high)*;
+    sizes: number | enum(unset)#;
+  }
+}
+
+@source {
+  badge { levels: low, high; }         /* two names */
+  badge { levels: remove(low); }       /* high */
+  badge { sizes: "a" 1, "b" unset; }   /* an entry of each type */
+}
+```
+
+A name outside the list is a [type mismatch](errors.md#type-mismatch) there
+too.
+
 ## Marks
 
 A rule gives marks in the [build phase](declaration.md#phases), in a collection

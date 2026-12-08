@@ -35,6 +35,8 @@ json
 - [type-mismatch](../errors.md#type-mismatch): a bare literal, or a call giving
   another type: `'data' takes JSON, not a string; write json("compact")`. Or
   `json()` on an attribute of another type: `'note' takes a string, not JSON`.
+  Or a matcher it doesn't take ([Matchers](#matchers)), or a bare literal as
+  its operand.
 
 ## Description
 
@@ -77,15 +79,12 @@ badge {
 A `json` attribute takes `=` alone, and a list of `json` takes `~=`. Its operand
 is [`json()`](../functions/json.md) or a call that reads JSON. It compares
 whole values, as JSON has them: an object's key order doesn't count, an array's
-does. Any other matcher is a [type mismatch](../errors.md#type-mismatch), and
-so is a bare literal:
+does:
 
 ```css
 badge[settings=json(null)]                 /* a held null */
 badge[settings=json({ "rows": 10 })]       /* that object, its keys in any order */
 badge[plugins~=json({ "name": "auth" })]   /* a list holding it */
-badge[settings="compact"]                  /* error: not JSON */
-badge[settings^=json("c")]                 /* error: ^= compares text */
 ```
 
 `[x=none]` matches a missing one alone, since `json(null)` is a value.

@@ -547,6 +547,21 @@ holding a node or a relation. Today `--x` never holds one
 ([declaration.md](lang/declaration.md)). It's never exported, but it's scoped to
 a node and its children, not a file.
 
+## ctt: Declaration Allows
+
+`!allow-` on a declaration, covering it alone, as in `width: attr(size)
+!allow-mixed-type;`. It would take the codes a declaration raises:
+`mixed-type`, `reads-later` and `missing-item`, before the order as a rule's
+does. Today `!allow-` goes on at-rules and rules alone
+([rule.md](lang/rule.md#allowed-codes)), and on a declaration it's a syntax
+error.
+
+> [!WARNING]
+>
+> A declaration already takes `!default` and an order, so a third flag makes a
+> crowded tail, as in `title: attr(note) !default !allow-reads-later
+> !override;`, and an order among the three to settle and remember.
+
 ---
 
 milestone: later

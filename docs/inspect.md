@@ -164,6 +164,7 @@ A value the sheet writes as a word shows as written:
 | `sort(item())`     | `~~~ sort(item())`     | reorders, a call        |
 | `json({ "a": 1 })` | `~~~ json({"a":1})`    | gives JSON, compact     |
 | `json(null)`       | `~~~ json(null)`       | gives JSON's null       |
+| `high`             | `~~~ high`             | gives an enum's name    |
 
 A `json` value longer than 60 characters is cut there and ends in `...`. So is
 one in a miss.
@@ -352,7 +353,8 @@ $ cttt inspect map 'page#order-line::columns' --misses
 
 A miss on `..x` reads `expected [..label] but it has no label`. One on a `json`
 matcher shows both values as a sheet writes them:
-`expected [data=json(null)] but data is json({})`.
+`expected [data=json(null)] but data is json({})`. One on an enum shows its
+names bare: `expected [severity=high] but severity is low`.
 
 A rule that names no type skips a node whose type lacks the attribute. The miss
 says which types have it:
@@ -468,9 +470,10 @@ tag Order/x8c01e4                       ← one with a generated ID, shortened t
 (stopped at 1000 lines; narrow the selector or raise --limit)
 ```
 
-`--format json` and `yaml` keep generated IDs and `json` values whole. They give
-each line its `action`, as its mark: `add` for `+++`, `remove` for `---`, `edit`
-for `~~~`. A miss's action is what the rule meant to do.
+`--format json` and `yaml` keep generated IDs and `json` values whole, and give
+an enum's name as a text's value is given. They give each line its `action`, as
+its mark: `add` for `+++`, `remove` for `---`, `edit` for `~~~`. A miss's action
+is what the rule meant to do.
 
 The limit counts a rule's lines, not the messages under them.
 

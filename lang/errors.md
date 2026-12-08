@@ -235,10 +235,12 @@ that closes the loop:
 ## `conversion-in-map`
 
 A [map rule](target.md#map-rules) that calls a function to convert what
-`select()` finds: a text function, `concat()`, `join()` or `insert()`. A map
-rule only picks and orders what it finds. A `sort()` or `to-sorted()` key only
-orders, so it may convert: `to-sorted(select(> property), lower(attr(id of
-item())))`.
+`select()` finds: a text function, `concat()`, `join()`, `insert()`, or a
+conversion ([`string()`](functions/string.md),
+[`number()`](functions/number.md), [`boolean()`](functions/boolean.md) and
+[`enum()`](functions/enum.md)). A map rule only picks and orders what it finds.
+A `sort()` or `to-sorted()` key only orders, so it may convert:
+`to-sorted(select(> property), lower(attr(id of item())))`.
 
 ```css
 @map { page { names: kebab(select(class::aliases)); } }
@@ -673,7 +675,15 @@ A type the language refuses, in a schema block or file:
 - a schema file's root, definition or property that isn't an object
 - a [literal](data-types/literal.md) in a union, as a literal is a default and
   a union takes none
-- a type twice in a [union](data-types/union.md)
+- a type twice in a [union](data-types/union.md), or a second `enum()`, whose
+  names belong in the first
+- a schema file's union of `array` or `object` in a `type` list that isn't all
+  six, or of `anyOf` inside `anyOf`
+- a schema file's `enum` holding anything but strings, or a `const`, which
+  `enum` says
+- a name twice in an [enum](data-types/enum.md)
+- a keyword bare in an enum: `auto`, `none`, `empty`, `true` or `false`, which
+  a declaration reads as itself
 
 ```css
 @source schema {
@@ -683,6 +693,9 @@ A type the language refuses, in a schema block or file:
     id: number;
     size: number | "unset";
     kind: string | string;
+    severity: enum(low, low);
+    width: enum(auto, full);
+    level: enum(low) | enum(high);
   }
 
   method {}
@@ -695,10 +708,14 @@ main.ctts:4:23: error: 'parts' is a hash of relations, which only a list holds [
 main.ctts:5:9: error: class's ID 'id' must be a string [invalid-type]
 main.ctts:6:20: error: 'size' holds "unset" beside a number; a literal is a default, and a union takes none; write enum(unset) [invalid-type]
 main.ctts:7:20: error: 'kind' holds string twice [invalid-type]
+main.ctts:8:25: error: 'severity' lists 'low' twice [invalid-type]
+main.ctts:9:17: error: 'width' lists 'auto', which a rule reads as auto; write it in backticks [invalid-type]
+main.ctts:10:24: error: 'level' holds a second enum(); its names go in the first [invalid-type]
 ```
 
 Give the refs and relations a list, and the ID a string. Give a union an enum's
-name in place of a literal, and each type once:
+name in place of a literal, each type once, and one `enum()`. Give an enum each
+name once, and a keyword in backticks:
 
 ```css
 @source schema {
@@ -708,6 +725,9 @@ name in place of a literal, and each type once:
     id: string;
     size: number | enum(unset);
     kind: string;
+    severity: enum(low, high);
+    width: enum(`auto`, full);
+    level: enum(low, high);
   }
 
   method {}
@@ -903,6 +923,40 @@ Count the pattern's wildcards (`*` and `**`) from 1:
 ```css
 @import source tree "./locale.*.json" {
   locales: match(1) { texts: content(); }
+}
+```
+
+## `mixed-type`
+
+A warning, as the rules compile, where a call may give a type its attribute
+takes and one it doesn't:
+
+- a [union](data-types/union.md)'s read, where only some of its types fit
+- an [enum](data-types/enum.md)'s read, given to an enum that lists only some
+  of its names
+- a target rule's `attr(x)`, where the source's node types declare `x`
+  differently ([Target rules](target.md#target-rules))
+
+The run still judges each node. A node holding a type that doesn't fit is a
+[type mismatch](#type-mismatch). Where none of the types fits, it's that error
+as the rules compile.
+
+```css
+@source {
+  badge { width: attr(size); }
+}
+```
+
+```text
+main.ctts:2:23: warning: 'size' may hold unset, which 'width' doesn't take [mixed-type]
+```
+
+Where every node holds a type that fits, allow it on the rule
+([Allowed codes](rule.md#allowed-codes)):
+
+```css
+@source {
+  badge !allow-mixed-type { width: attr(size); }
 }
 ```
 
@@ -1651,14 +1705,24 @@ A value of a type its attribute doesn't take:
 - a hash entry's key the schema shows isn't text: `texts: attr(rank) "y";`. An
   enum's name is given as text
   ([Text functions](function.md#text-functions))
-- a number where a text goes, a call's too. The message names
+- a number or a boolean where a text goes, a call's too. The message names
   [`string()`](functions/string.md), which gives it as text
 - a text where a number goes, a call's too. The message names
   [`number()`](functions/number.md), which reads it as one. A text it reads
   that isn't a number fails as the rule runs
+- a text where a boolean goes, a call's too. The message names
+  [`boolean()`](functions/boolean.md), which reads it as one. A text it reads
+  that isn't `"true"` or `"false"` fails as the rule runs
 - a text where an [enum](data-types/enum.md) goes, a call's too, whatever it
   holds. The message names [`enum()`](functions/enum.md), which reads it as a
   name. A text it reads that's no name of the list fails as the rule runs
+- on an [enum](data-types/enum.md), a name outside the list, or a quoted one.
+  The message lists the names, and names the bare one where the text is a name
+- on a [union](data-types/union.md), a value none of its types takes. The
+  message lists its types, and its enum's names as an enum's message does. A
+  call fits when every type it may give is one of the union's: on
+  `size: number | enum(unset)`, `attr(rank)`, a number, fits, and a text's
+  `attr()` doesn't
 - `empty` given to a boolean, an enum, a union, a single ref or a to-one
   relation, which have no empty value, or compared with one
 - a hash entry (two texts side by side) given to an attribute that isn't a
@@ -1668,8 +1732,9 @@ A value of a type its attribute doesn't take:
 - a tree whose root isn't an object, as `:root`
 - an attribute selector's matcher that can't match its attribute's type, or its
   operand's ([`:attr()`](selectors/attr.md#matchers)). `none` and `empty` take
-  `=` and `~=` alone. In a compound selector that names no type, it's a warning
-  on each node type where the matcher can't match
+  `=` and `~=` alone. On a union, only where none of its types can match. In a
+  compound selector that names no type, it's a warning on each node type where
+  the matcher can't match
 - a list given to `#(...)`, a computed operand or a hash entry's value, which
   take one value.
   [`:some()`](selectors/some.md) tests a list's items instead
@@ -1704,6 +1769,14 @@ class[title^=empty] { note: "x"; }
 class[rank<none] { note: "x"; }
 badge { settings: "compact"; }
 class { title: attr(rank); }
+badge { severity: hihg; }
+badge { severity: "high"; }
+badge { size: "wide"; }
+badge[severity=hihg] { visible: false; }
+badge[severity="high"] { visible: false; }
+badge[severity^="h"] { visible: false; }
+badge[size="unset"] { visible: false; }
+badge[settings^=json("c")] { visible: false; }
 ```
 
 ```text
@@ -1730,6 +1803,14 @@ main.ctts:23:14: error: 'title' is a string, so '^=' always matches empty [type-
 main.ctts:24:12: error: 'rank' is a number, so '<' never matches none [type-mismatch]
 main.ctts:25:19: error: 'settings' takes JSON, not a string; write json("compact") [type-mismatch]
 main.ctts:26:16: error: 'title' takes a string, not a number; write string(attr(rank)) [type-mismatch]
+main.ctts:27:19: error: 'severity' takes low or high, not hihg [type-mismatch]
+main.ctts:28:19: error: 'severity' takes low or high, not a string; write high [type-mismatch]
+main.ctts:29:15: error: 'size' takes a number or unset, not a string [type-mismatch]
+main.ctts:30:16: error: 'severity' is low or high, so '=' never matches hihg [type-mismatch]
+main.ctts:31:16: error: 'severity' is low or high, so '=' never matches a string; write high [type-mismatch]
+main.ctts:32:15: error: 'severity' is low or high, so '^=' never matches it [type-mismatch]
+main.ctts:33:12: error: 'size' is a number or unset, so '=' never matches a string [type-mismatch]
+main.ctts:34:15: error: 'settings' is JSON, so '^=' never matches it [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)). Join texts
@@ -1740,7 +1821,6 @@ with `:some()`:
 column { width: 120; }
 page { page-size: 20; }
 locale { aliases: remove("en"); }
-badge { severity: "low"; }
 badge { visible: false; }
 class#order { tags: tag {} }
 class { title: concat("Order", "s"); }
@@ -1764,6 +1844,14 @@ class[title=empty] { note: "x"; }
 class[rank=none] { note: "x"; }
 badge { settings: json("compact"); }
 class { title: string(attr(rank)); }
+badge { severity: high; }
+badge { severity: high; }
+badge { size: 3; }
+badge[severity=high] { visible: false; }
+badge[severity=high] { visible: false; }
+badge[severity=high] { visible: false; }
+badge[size=unset] { visible: false; }
+badge[settings=json("c")] { visible: false; }
 ```
 
 ## `unexpected-character`
@@ -1937,7 +2025,7 @@ attribute, the error comes as the sheets are read. Where a name parses, as in a
 setting or an attribute selector, it comes as the rules compile.
 
 A bare name is an [enum](data-types/enum.md)'s name where the attribute is an
-enum. Against any other attribute it's this error.
+enum, or a union holding one. Against any other attribute it's this error.
 
 A bare `null` is unquoted text too. JSON's null is
 [`json(null)`](functions/json.md):

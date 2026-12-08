@@ -69,7 +69,6 @@ method[id^="Get"]             /* starts with */
 property[id$="Description"]   /* ends with */
 class[id*="Order"]            /* contains */
 class[id="Order"]             /* is, exactly: case and all */
-class[title<3]                /* error: < compares numbers */
 ```
 
 ## Examples

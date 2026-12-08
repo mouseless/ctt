@@ -37,6 +37,10 @@ A rule writes `true` and `false` bare. A boolean has no empty value, so `empty`
 is a type mismatch ([Declaration](../declaration.md#auto-none-and-empty)).
 `none` removes it.
 
+A boolean is never given as text by itself, nor a text as a boolean.
+[`string()`](../functions/string.md) gives it as text, where a text goes, and
+[`boolean()`](../functions/boolean.md) reads a text as one.
+
 ### Matchers
 
 A matcher's boolean is bare, as a rule's is, and takes `=` alone
@@ -87,3 +91,5 @@ main.ctts:6:17: error: 'flag' takes a boolean, not a string [type-mismatch]
 - [Attribute](../attribute.md#values)
 - [Literal](literal.md)
 - [`:attr()`](../selectors/attr.md#truthiness)
+- [`boolean()`](../functions/boolean.md)
+- [`string()`](../functions/string.md)

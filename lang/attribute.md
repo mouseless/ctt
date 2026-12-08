@@ -4,7 +4,8 @@
 >
 > Not built yet:
 >
-> - unions and enums
+> - a union holding a node type, `node`, `any`, a family, a mark, a ref or a
+>   relation ([Union](data-types/union.md))
 > - a schema file's `$` types, except `$Mark` and `$Ref`
 
 An attribute is a node's named value. It's declared with its attribute type in
@@ -128,6 +129,9 @@ its own with its syntax, errors and examples.
 These types only configure. Rules give them values in the
 [configure phase](declaration.md#phases), after the builds. Each takes a value
 of its type.
+
+An enum and a union are values, as a primitive is. Where a page says a
+primitive, it means them too.
 
 ```css
 @source schema {

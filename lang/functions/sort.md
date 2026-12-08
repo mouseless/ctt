@@ -29,7 +29,7 @@ None: it changes the list or hash its attribute holds in place, as
   target rule, on items map rules attached.
 - [call-failed](../errors.md#call-failed): keys mixing numbers and texts.
 - [call-failed](../errors.md#call-failed), as the rules are checked: keys that
-  are JSON, which has no order.
+  are JSON or an enum's names, which have no order.
 - [call-failed](../errors.md#call-failed), as the rules are checked: an
   attribute holding one value.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of
@@ -44,6 +44,10 @@ takes a list, but sorts the one its attribute holds.
 A target rule's `sort()` reorders a list of values it gave its items. On items
 map rules attached, it's a [fill-outside-map](../errors.md#fill-outside-map) as
 the rule runs.
+
+`concat()` around a key gives an [enum](../data-types/enum.md)'s name as text,
+so the items sort by name, as in
+`sort(concat(attr(severity of item())))`.
 
 > [!NOTE]
 >

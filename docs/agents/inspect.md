@@ -67,9 +67,9 @@ answers:
   standing.
 - `action`: `add`, `remove`, `edit` (with `value`), or `init` for what the tree
   had. A `json` value reads as the sheet writes it, `json({"a":1})`, so a held
-  null is `json(null)`, never a removal. `result`: `applied`, `unchanged` (often
-  a removal ordered too early) or `missed`, with `expected` judged as the node
-  was when the rule ran.
+  null is `json(null)`, never a removal. An enum's name reads as a text does,
+  `high`. `result`: `applied`, `unchanged` (often a removal ordered too early)
+  or `missed`, with `expected` judged as the node was when the rule ran.
 - `rules` (with `--misses`): how many rules give the name; `paths`: which of the
   rule's `selectors` matched, or the one a miss is about; `reason`: the comment
   above the rule; `hint`: a next step.

@@ -115,13 +115,14 @@ class[label=current()]            /* a node: its label is the current one */
 
 Which matchers a type takes, and how its operand is written, is on its page:
 
-| Type                                           | Matchers                  |
-| ---------------------------------------------- | ------------------------- |
-| [`boolean`](../data-types/boolean.md#matchers) | `=`                       |
-| [`enum()`](../data-types/enum.md#matchers)     | `=`, its name bare        |
-| [`json`](../data-types/json.md#matchers)       | `=`                       |
-| [`number`](../data-types/number.md#matchers)   | `=`, `<`, `<=`, `>`, `>=` |
-| [`string`](../data-types/string.md#matchers)   | `=`, `^=`, `$=`, `*=`     |
+| Type                                           | Matchers                   |
+| ---------------------------------------------- | -------------------------- |
+| [`boolean`](../data-types/boolean.md#matchers) | `=`                        |
+| [`enum()`](../data-types/enum.md#matchers)     | `=`, its name bare         |
+| [`json`](../data-types/json.md#matchers)       | `=`                        |
+| [`number`](../data-types/number.md#matchers)   | `=`, `<`, `<=`, `>`, `>=`  |
+| [`string`](../data-types/string.md#matchers)   | `=`, `^=`, `$=`, `*=`      |
+| [Union](../data-types/union.md#matchers)       | what any of its types take |
 
 `~=` matches a list that holds the value, as CSS's matches a word in a list of
 them. It takes what `=` takes on one item.

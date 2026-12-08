@@ -29,7 +29,7 @@ goes last.
 
 - [call-failed](../errors.md#call-failed): a list mixing numbers and texts.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a list or
-  keys that are JSON, which has no order.
+  keys that are JSON or an enum's names, which have no order.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of
   arguments its syntax doesn't take.
 
@@ -37,6 +37,10 @@ goes last.
 
 A source rule and a target rule take it in any value. A map rule takes it around
 `select()`, as it keeps the items found as they are.
+
+`concat()` around a key gives an [enum](../data-types/enum.md)'s name as text,
+so the items sort by name, as in
+`to-sorted(select(> badge), concat(attr(severity of item())))`.
 
 > [!NOTE]
 >

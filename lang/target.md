@@ -261,8 +261,9 @@ A built node's ID is its key, else a generated one, as on the source
 unplaced, as nothing says which attribute takes it. A node type that declares no
 ID takes no key, or it's an [error](errors.md#generated-id).
 
-A value of another type gets nothing, such as a number from a string or a hash
-from nodes. A target rule fills its attachment. Otherwise it's
+A value of another type gets nothing, such as a number from a string, a name
+the target's [enum](data-types/enum.md) doesn't list, or a hash from nodes. A
+target rule fills its attachment. Otherwise it's
 [`required-missing`](errors.md#required-missing) at the end, as any value's
 attachment still empty is.
 
@@ -366,6 +367,10 @@ on one and a value on another, the call is judged as the rule runs:
 An [enum](data-types/enum.md) on one source type and a text on another differ
 so, and so do two enums whose lists differ. Given to a target enum, the run
 judges each node's name against its list.
+
+Such a call may give several types, as a [union](data-types/union.md)'s read
+does. Where only some of them fit, it's a [mixed-type](errors.md#mixed-type)
+warning as the rules compile. The run still judges each node.
 
 Data and action types (`context`, `request`, ...) come from the component
 dump, `components.ctts`, like any other. The language names none.

@@ -180,6 +180,8 @@ These are the codes a rule allows. Every warning a rule raises can be allowed:
   holds a value.
 - [missing-item](errors.md#missing-item): `move()`, or a position in `move()`
   or `insert()`, names an item the list lacks.
+- [mixed-type](errors.md#mixed-type): a call may give a type its attribute
+  doesn't take, beside one it does.
 - [no-hit](errors.md#no-hit): one of its selectors hits no node.
 - [nothing-to-cross](errors.md#nothing-to-cross): `->` on a type where `x`
   holds nothing to cross.

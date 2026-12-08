@@ -335,7 +335,7 @@ item            ::= STRING | NUMBER | NAME ;
    hint, not a syntax error.
    A function's rule shows the arguments it takes. Too many or too few still
    parse, and fail as `call-failed`. */
-call            ::= append | attr | content | current | enum-of | item-of | json | key | move | number
+call            ::= append | attr | boolean-of | content | current | enum-of | item-of | json | key | move | number
                   | remove | scope
                   | select | sort | source-var | string | value-of | var
                   | article | camel | constant | kebab | lower | pascal | plural
@@ -346,6 +346,9 @@ call            ::= append | attr | content | current | enum-of | item-of | json
                   | NAME "(" [ value ( "," value )* ] ")" ;
 append          ::= "append" "(" listed ( "," listed )* ")" ;
 attr            ::= "attr" "(" NAME [ "of" value ] [ "," value ] ")" ;
+/* `boolean()` reads a text as a boolean, as a sheet writes one. A text never
+   is by itself. */
+boolean-of      ::= "boolean" "(" value ")" ;
 /* `content()` reads what a rule reads from: a target's source, a source's own
    place, or an import's file. */
 content         ::= "content" "(" ")" ;
@@ -385,7 +388,7 @@ sort            ::= "sort" "(" value ")" ;
 /* `source-var(--name)` reads a source's custom attribute, as `var()` reads
    one in a source rule. */
 source-var      ::= "source-var" "(" CUSTOM-NAME ")" ;
-/* `string()` gives a number as text. A number never is by itself. */
+/* `string()` gives a number or a boolean as text. Neither is by itself. */
 string          ::= "string" "(" value ")" ;
 /* `value()` reads a hash entry's value or the node itself. */
 value-of        ::= "value" "(" value ")" ;

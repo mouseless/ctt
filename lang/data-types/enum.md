@@ -1,9 +1,5 @@
 # `enum()`
 
-> [!WARNING]
->
-> Not built yet: enums.
-
 `enum()` lists names as CSS writes keywords. A rule gives one bare.
 
 ## Syntax
@@ -34,10 +30,18 @@ enum ── ( ──┬─ NAME ─┬── ) ──▶
 
 ## Errors
 
-- [type-mismatch](../errors.md#type-mismatch): a name outside the list, or a
-  tree's value in another spelling.
+- [invalid-type](../errors.md#invalid-type): a name twice, a keyword bare in
+  the list, or an ID typed as an enum. In a schema file, an `enum` holding
+  anything but strings, or a `const`.
+- [syntax-error](../errors.md#syntax-error): `enum()` with no name, or an enum
+  inside `mark()`.
+- [type-mismatch](../errors.md#type-mismatch): a name outside the list, a
+  tree's value in another spelling, or a matcher it doesn't take
+  ([Matchers](#matchers)).
 - [unexpected-character](../errors.md#unexpected-character): an uppercase
   letter in a bare name.
+- [mixed-type](../errors.md#mixed-type): a read given to an enum that lists
+  only some of its names.
 - [ambiguous-name](../errors.md#ambiguous-name): a bare name that two of the
   list's names kebab-case to.
 - [unquoted-text](../errors.md#unquoted-text): a bare name in a matcher against
@@ -48,13 +52,30 @@ enum ── ( ──┬─ NAME ─┬── ) ──▶
 A rule gives one bare, as in `severity: high;`. A name outside the list is a
 [type mismatch](../errors.md#type-mismatch).
 
+A name spelled as a keyword, as `auto`, takes backticks, in the list and in a
+rule ([Names](../sheet.md#names)): ``size: enum(`auto`, fill);`` is given
+``size: `auto`;``.
+
+An enum starts missing, as a block declares no default for it. A block's
+defaults are [literals](literal.md). A schema file's `default` gives one.
+
 [`cttt check`](../../docs/tool.md) finds what a sheet writes: a name, a quoted
 text, `empty`, and a call whose type the schema shows. Two reads wait for the
 run, which judges them on each node:
 
 - a rule's custom attribute, read by [`var()`](../functions/var.md)
 - a target rule's `attr(x)`, where the source's node types declare `x`
-  differently ([Target rules](../target.md#target-rules))
+  differently ([Target rules](../target.md#target-rules)), a
+  [mixed-type](../errors.md#mixed-type) warning where only some of them fit
+
+A call that reads an enum fits an enum that lists every name of it. Where the
+list has only some, it's a [mixed-type](../errors.md#mixed-type) warning, and
+the run judges each node's name:
+
+```css
+/* level: enum(low, mid, high); severity: enum(low, high); */
+badge { severity: attr(level); }   /* mixed-type: severity lists no mid */
+```
 
 A text never gives a name by itself. [`enum()`](../functions/enum.md) reads one
 as a name. A value holds a name apart from a text, as it holds JSON apart. So a
@@ -95,26 +116,32 @@ A tree's value in another spelling, as `"get"`, is a
 Two names of one kebab case, as `"Get"` and `"GET"`, make a bare name
 [ambiguous](../errors.md#ambiguous-name), as two keys do. Backticks pick one.
 
+### In a schema file
+
+An `enum` of strings is an enum, with `"type": "string"` or without. Its names
+are spelled as the file has them ([Spelling](#spelling)). A fixed value is an
+enum of one name, never a `const`:
+
+```json
+"severity": { "type": "string", "enum": ["low", "high"] },
+"mode": { "enum": ["unset"] }
+```
+
 ### Matchers
 
 An enum attribute takes its name bare, as a declaration gives it. `=` compares
-one name, and `~=` tests a list of them. A call that reads an enum is an operand
-too. It fits as it fits a declaration.
+one name, and `~=` tests a list of them:
+
+```css
+badge[severity=high]   /* that name */
+badge[levels~=high]    /* a list holding it */
+```
+
+A call that reads an enum is an operand too. It fits as it fits a declaration.
 
 A bare name finds the list's name by kebab case, as an ID selector does. So two
 names of one kebab case both match it, as `#http-server` matches two IDs. A name
 in backticks matches one ([Spelling](#spelling)).
-
-A name outside the list, a quoted text and any other matcher are a
-[type mismatch](../errors.md#type-mismatch) as the rules compile:
-
-```css
-badge[severity=high]     /* that name */
-badge[levels~=high]      /* a list holding it */
-badge[severity=hihg]     /* error: not a name it lists */
-badge[severity="high"]   /* error: text, not a name */
-badge[severity^=h]       /* error: ^= compares text */
-```
 
 A bare name against any other attribute is
 [unquoted text](../errors.md#unquoted-text), as the rules compile. In a compound

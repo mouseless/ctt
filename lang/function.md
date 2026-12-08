@@ -48,6 +48,7 @@ errors and examples.
 | ----------------------------------------- | ---------------------------------- |
 | [`append()`](functions/append.md)         | values added at the end of a list  |
 | [`attr()`](functions/attr.md)             | a node's attribute                 |
+| [`boolean()`](functions/boolean.md)       | a text as a boolean                |
 | [`content()`](functions/content.md)       | what a rule reads from             |
 | [`current()`](functions/current.md)       | the rule's node                    |
 | [`enum()`](functions/enum.md)             | a text as an enum's name           |
@@ -60,7 +61,7 @@ errors and examples.
 | [`select()`](functions/select.md)         | source nodes, by selector          |
 | [`sort()`](functions/sort.md)             | a list or hash sorted in place     |
 | [`source-var()`](functions/source-var.md) | a source's custom attribute        |
-| [`string()`](functions/string.md)         | a number as text                   |
+| [`string()`](functions/string.md)         | a number or a boolean as text      |
 | [`value()`](functions/value.md)           | a hash entry's value, or a node    |
 | [`var()`](functions/var.md)               | a custom attribute's value         |
 
@@ -88,9 +89,11 @@ title: concat("row-", attr(rank));          /* type mismatch: a number */
 
 So `title: 3;`, `[title=3]` and `concat("a", 3)` are a [type
 mismatch](errors.md#type-mismatch). A tree's number on a text attribute is one
-too. Nor does a text convert to a number or an enum's name by itself:
-[`number()`](functions/number.md) and [`enum()`](functions/enum.md) read it. A
-boolean, JSON, a node and a hash are never converted.
+too. A boolean never converts by itself either, and `string()` gives it as text
+too. Nor does a text convert to a number, a boolean or an enum's name by itself:
+[`number()`](functions/number.md), [`boolean()`](functions/boolean.md) and
+[`enum()`](functions/enum.md) read it. JSON, a node and a hash are never
+converted.
 
 Given a list, a text function applies to each item. Lists never nest, so
 `words()` and `split()` flatten, as JavaScript's `flatMap` does:

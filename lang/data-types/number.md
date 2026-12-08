@@ -72,7 +72,6 @@ and `>=` order it. An `integer` is matched the same
 
 ```css
 [value>=100][value<200]   /* a range, as media queries write it */
-class[rank="3"]           /* error: rank is a number, never a string */
 ```
 
 ## Examples
