@@ -25,6 +25,8 @@ Families, in target and source schemas alike, as
 - `auto` and `auto { ... }` on a family are a `type-mismatch`, as on a `node`
   ([declaration.md](lang/declaration.md#building-child-nodes)). A line in that
   error's case.
+- a family in a union, baked's `json | data?` among them
+  ([attribute.md](lang/attribute.md#values)), on what ctt: Node Unions built.
 
 ## ctt: More Targets
 
