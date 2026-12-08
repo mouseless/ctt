@@ -4,12 +4,12 @@ This week's items, in order: the target tree, before the rest of
 [ROADMAP.md](ROADMAP.md); the first is next, the rest planned when they start.
 
 **Pick up here:** ctt: Unions and Enums, planned and its gaps settled with the
-user on 2026-12-08, its pages written and its plan checked against them: the
-corpus next, every case the sections below name written pending, and a stop; no
-code before. Then a section at a time, Text From a Call first: code and refactor
-per case, and a stop for code review when the section is done. No grammar probe
-at this parking: nothing built changed, and Closing runs one once unions and
-enums are built.
+user on 2026-12-08, its pages written and its plan checked against them. Settled
+with the user on 2026-12-08: a section at a time, test first, Text From a Call
+first: the section's cases written pending and a stop for review, then code and
+refactor per case, and a stop for code review when the section is done. No
+grammar probe at this parking: nothing built changed, and Closing runs one once
+unions and enums are built.
 
 ## ctt: Unions and Enums
 
@@ -52,15 +52,16 @@ themselves; `string()` and `number()` convert them.
   text where a number goes, keep failing, their messages naming the function.
   The run converts: `string()` writes a number at its shortest, and `number()`
   reads a text as a sheet writes a number.
-  - a case each in `10-function/`, their bands to settle with the user, as none
-    is free beside `140-json`: `string()` given a number, a whole `2.0`, a text,
-    an enum's name, a list and none, on a text attribute, in `concat()`, a hash
-    entry's key, `#(...)` and a computed operand; `number()` given a text, a
-    negative fraction, a number, a list and none, on a number, an `integer` and
-    a computed operand; each twinned on the target
-  - an error case beside them: `string()` given JSON and a node, and `number()`
-    an enum's name, as the rules are checked; `number()` given `"ten"`, `"1e3"`,
-    `"007"` and `" 3"`, and `"2.5"` on an `integer`, as the rule runs; and in
+  - `10-function/250-string` and `190-number`, the bands settled with the user
+    on 2026-12-08, the cases after them shifted to open them: `string()` given a
+    number, a whole `2.0`, a text, an enum's name, a list and none, on a text
+    attribute, in `concat()`, a hash entry's key, `#(...)` and a computed
+    operand; `number()` given a text, a negative fraction, a number, a list and
+    none, on a number, an `integer` and a computed operand; each twinned on the
+    target
+  - `10-function/919-conversion-check-errors`: `string()` given JSON and a node,
+    and `number()` an enum's name; `920-conversion-run-errors`: `number()` given
+    `"ten"`, `"1e3"`, `"007"` and `" 3"`, and `"2.5"` on an `integer`; and in
     `11-target/911-map-check-errors` a map rule's
   - the lines where a call's number meets a text stay errors, their messages
     gaining `write string(...)`: `10-function/950-text-function-errors`' 26, 28,
@@ -83,12 +84,12 @@ themselves; `string()` and `number()` convert them.
   boolean goes, and a boolean where a text goes, keep failing, their messages
   naming the function. The run reads `"true"` and `"false"` alone, and
   `string()` writes `"true"` or `"false"`.
-  - a case beside `number()`'s: `boolean()` given a text, a boolean, a list and
+  - `10-function/120-boolean`: `boolean()` given a text, a boolean, a list and
     none, on a boolean attribute and a computed operand; `string()` given a
     boolean, on a text attribute and in `concat()`; each twinned on the target
-  - lines in the error case beside them: `boolean()` given a number and an
-    enum's name as the rules are checked; `"True"`, `"yes"`, `"1"` and
-    `" true"` as the rule runs; a map rule's in `11-target/911-map-check-errors`
+  - lines in `919-conversion-check-errors`: `boolean()` given a number and an
+    enum's name; in `920-conversion-run-errors`: `"True"`, `"yes"`, `"1"` and
+    `" true"`; a map rule's in `11-target/911-map-check-errors`
   - lines in `10-function/902-argument-counts`: `boolean()` given none and two
   - every error line where a boolean meets a text, or a text a boolean, gains
     `write string(...)` or `write boolean(...)`, found by running the suite on
@@ -207,14 +208,14 @@ and a union beside them.
     a map rule attached, each filled by `auto`, and an attached text left for a
     target rule
   - a line in `10-function/941-reorder-check-errors`: a `sort()` and a
-    `to-sorted()` key giving an enum; in `202-sort-keys`, `concat()` around one;
-    in `160-move`, a name moved first; in `510-without`, a name taken out
+    `to-sorted()` key giving an enum; in `232-sort-keys`, `concat()` around one;
+    in `180-move`, a name moved first; in `550-without`, a name taken out
 - [ ] **A call's value:** `Functions::Given` carries the new types, so every
   checker judges a call as the pages say: an enum read as a text, an enum given
   by reading one, a union by its types.
   - lines in `10-function/110-attr`: an enum read into a text attribute and into
     `concat()`, a number read into a union, a union read into its own kind, and
-    in `380-upper` an enum's name
+    in `420-upper` an enum's name
   - lines in `11-target/102-values`: a target rule reading its source's enum
     into its own, and in `921-target-check-errors` one sharing no name with it
   - lines in `10-function/913-attr-errors`: a text read into an enum, a text
@@ -222,13 +223,13 @@ and a union beside them.
     with it
   - lines in `10-function/937-var-errors`: `@config`'s text given to an enum,
     and its text on a union holding no string, as the rules compile
-  - lines in `938-var-run-errors` and `230-var`, as
+  - lines in `938-var-run-errors` and `270-var`, as
     [enum.md](lang/data-types/enum.md#description) has the reads that wait: a
     rule's custom attribute carrying a name, and one holding a text, given to an
     enum; a rule's text on a union holding no string
   - a line in `11-target/922-target-run-errors`: `attr()` of an attribute that's
     an enum on one source type and a text on another, given to an enum
-  - lines in `10-function/140-json` and `191-select-values`: `json()` around an
+  - lines in `10-function/160-json` and `221-select-values`: `json()` around an
     enum's read, and `first(select(...))` of an enum's values given to one
   - lines in `10-function/110-attr`: an enum's name read as a hash entry's key,
     as a child node's key, in `#(...)`, in a computed operand and in `join()`,
@@ -255,16 +256,15 @@ and a union beside them.
     holding the type that doesn't fit, allowed, failing as the rule runs
 - [ ] **A text as an enum:** `enum()` joins the functions, its check giving a
   name where an enum goes, and the run finding it in the list.
-  - a case for `enum()` in `10-function/`, its band to settle with the user, as
-    none is free between `130-current` and `140-json`: a text, a list, a name,
-    `var()` and none given, on an enum, a union, a list of enums, a hash entry's
-    value and a computed operand, twinned on the target
+  - `10-function/150-enum`, its band settled with the user: a text, a list, a
+    name, `var()` and none given, on an enum, a union, a list of enums, a hash
+    entry's value and a computed operand, twinned on the target
   - in that case, a text in another case read by its kebab case, as
     `"In Progress"` for `InProgress`, and the exact spelling first where two
     names share one
-  - an error case beside it: a number and a boolean given, as the rules are
-    checked, a text no name of the list as the rule runs, a text two names
-    kebab-case to, `ambiguous-name`, `enum()` where no enum goes, and in
+  - lines in `919-conversion-check-errors`: a number and a boolean given, and
+    `enum()` where no enum goes; in `920-conversion-run-errors`: a text no name
+    of the list, and a text two names kebab-case to, `ambiguous-name`; and in
     `11-target/911-map-check-errors` a map rule's
   - lines in `10-function/913-attr-errors`: a text read into an enum, its
     message pointing at `enum()`
