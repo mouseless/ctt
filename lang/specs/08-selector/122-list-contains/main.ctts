@@ -1,22 +1,30 @@
 /* CASE: `~=` matches a list holding the value. */
 
-/* NOTE: no twin on purpose; a matcher runs the same code on a source node and on a target node's source. */
-
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
     aliases: string*;
     tags: mark(string)*;
+    levels: enum(low, high)*;
     matched: boolean?;
-    marked: boolean?;
     lowered: boolean?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    marked: boolean?;
+    leveled: boolean?;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "Listed", "aliases": ["Sale", "Purchase"] },
+    { "id": "Listed", "aliases": ["Sale", "Purchase"], "levels": ["low", "high"] },
     { "id": "Other", "aliases": ["Purchase"] }
   ]
 }
@@ -25,6 +33,14 @@
   parent#listed { tags: "sale"; }
 
   parent[aliases~="Sale"] { matched: true; }
-  parent[tags~="sale"] { marked: true; }
   parent[aliases~="sale"] !optional { lowered: true; }   /* as written, so Sale isn't sale */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer[tags~="sale"] { marked: true; }   /* the source's marks: Listed's */
+  outer[levels~=high] { leveled: true; }   /* a list of enums holding the name: Listed's */
 }

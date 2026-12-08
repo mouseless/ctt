@@ -1,5 +1,9 @@
 expected:
 - code: syntax-error
   file: main.ctts
-  line: 8
-  message: "expected a primitive, json or a literal, found ')'"
+  line: 9
+  message: "expected a primitive, json, an enum or a literal, found ')'"
+- code: syntax-error
+  file: main.ctts
+  line: 10
+  message: "expected a name, found ')'"

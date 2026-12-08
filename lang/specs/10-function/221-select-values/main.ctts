@@ -78,3 +78,19 @@
 @target {
   outer { codes: select(> child::code); }   /* found values to a list no map rule attached */
 }
+
+@source schema {
+  child { level: enum(low, high)?; }
+}
+
+@target schema {
+  outer { level: enum(low, high)?; }
+}
+
+@source {
+  child#a { level: high; }
+}
+
+@target {
+  outer { level: first(select(> child::level)); }   /* the source's enum value given to one */
+}

@@ -44,8 +44,8 @@ none gives none.
 
 A text is never given as an enum's name by itself. An enum refuses one as a
 [type mismatch](../errors.md#type-mismatch) as the rules compile, whatever it
-holds. Its message names `enum()`. The check can't tell what a text holds, so
-the run judges it on each node.
+holds. A call's message names `enum()`. The check can't tell what a text holds,
+so the run judges it on each node.
 
 It gives a name where an enum goes: an enum attribute, a union holding one, a
 list's item or a hash entry's value of either, and an operand against one.

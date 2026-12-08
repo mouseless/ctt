@@ -9,7 +9,9 @@
         "text": { "type": "string", "default": 3 },
         "whole": { "type": "integer", "default": 2.5 },
         "names": { "type": "array", "items": { "type": "string" }, "default": [1] },
-        "label": { "$ref": "#/$defs/$Mark", "type": "string", "default": true }
+        "label": { "$ref": "#/$defs/$Mark", "type": "string", "default": true },
+        "severity": { "enum": ["low", "high"], "default": "medium" },
+        "size": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }], "default": true }
       }
     }
   }

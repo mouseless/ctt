@@ -29,7 +29,7 @@ module Ctt::Functions
 
     private def named(items : Array(Listed), item : Declarations::Value, context : Context) : Array(Int32) | Error
       unless item.kind.call?
-        return items.index { |listed| names?(listed, item) }.try { |index| [index] } || [] of Int32
+        return items.index { |listed| names?(listed, item, context) }.try { |index| [index] } || [] of Int32
       end
 
       result = item.evaluate(context)
@@ -48,12 +48,12 @@ module Ctt::Functions
       end
     end
 
-    private def names?(listed : Listed, item : Declarations::Value) : Bool
+    private def names?(listed : Listed, item : Declarations::Value, context : Context) : Bool
       id = Move.id_selector(item)
       case listed
       in Trees::Node  then id ? id.matches?(listed) : listed.id.text == item.text
       in Entry        then id ? id.key?(listed[0]) : listed[0] == item.text
-      in Trees::Value then id.nil? && listed.as_s? == item.text
+      in Trees::Value then id.nil? && listed.as_s? == context.spelled(item.syntax)
       end
     end
   end

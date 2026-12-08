@@ -28,10 +28,12 @@
     text: mark(string)?;
     number: mark(number)?;
     boolean: mark(boolean)?;
+    level: mark(enum(low, high))?;
     bare: mark?;
     text-selected: mark?;
     number-selected: mark?;
     false-selected: mark?;
+    level-selected: mark?;
   }
 }
 
@@ -50,6 +52,7 @@
     text: "text";
     number: 2;
     boolean: true;
+    level: high;      /* an enum's name, bare */
     bare: auto;
   }
 
@@ -84,6 +87,7 @@
   parent.text { text-selected: auto; }   /* a mark of any type selects while truthy */
   parent.number { number-selected: auto; }
   parent.optional-false !optional { false-selected: auto; }   /* only true marks a boolean */
+  parent.level { level-selected: auto; }                        /* an enum's name marks */
 }
 
 @map {

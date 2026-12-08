@@ -7,6 +7,9 @@
     id: string;
     children: child*;
     link: ref(parent)?;
+    mate: rel(parent, mated) opposite(mate-of, mating)?;
+    data: json?;
+    enumerated: enum(low, high)?;
   }
 
   child { id: string; }
@@ -19,74 +22,43 @@
     inners: inner*;
     holds-later: boolean?;
     linked: boolean?;
+    mated-to-a: boolean?;
+    has-mate: boolean?;
+    is-mated: boolean?;
+    bound-back: boolean?;
+    paged: boolean?;
+    paged-by: hit*;
+    low: boolean?;
+    low-by: hit*;
   }
 
   inner { after-one: boolean?; }
+
+  hit;
 }
 
 @source tree {
   "parents": [
-    { "id": "A", "children": [{ "id": "One" }, { "id": "Two" }] },
-    { "id": "B", "link": "A", "children": [] }
+    { "id": "A", "children": [{ "id": "One" }, { "id": "Two" }], "data": { "rows": 10 }, "enumerated": "low" },
+    { "id": "B", "link": "A", "children": [], "mate": "A" }
   ]
 }
 
 @map {
   :root { built: select(parent); }   /* an outer per parent */
   outer { inners: select(> child); }
+  outer[data=json({ "rows": 10 })] { paged-by: select(:root > parent); }   /* A's: the source's JSON */
+  outer[enumerated=low] { low-by: select(:root > parent); }               /* A's: the source's name */
 }
 
 @target {
-  inner:is(child#one ~ *) { after-one: true; }        /* Two's */
-  outer:has(> child ~ child) { holds-later: true; }   /* A's */
-  outer:has(::link -> #a) { linked: true; }           /* B's */
-}
-
-@source schema {
-  parent { mate: rel(parent, mated) opposite(mate-of, mating)?; }
-}
-
-@source tree {
-  "parents": [{ "id": "B", "mate": "A" }]
-}
-
-@target schema {
-  outer {
-    mated-to-a: boolean?;
-    has-mate: boolean?;
-    is-mated: boolean?;
-    bound-back: boolean?;
-  }
-}
-
-@target {
+  inner:is(child#one ~ *) { after-one: true; }                     /* Two's */
+  outer:has(> child ~ child) { holds-later: true; }                /* A's */
+  outer:has(::link -> #a) { linked: true; }                        /* B's */
   outer:has(::mate -> #a) { mated-to-a: true; }                    /* B's: across a relation */
   outer:is(..mate) { has-mate: true; }                             /* B's */
   outer:is(.mated) { is-mated: true; }                             /* A's: the role on the far end */
   outer:has(::mate -> [mate-of=current()]) { bound-back: true; }   /* B's: A's way back names it */
-}
-
-@source schema {
-  parent { data: json?; }
-}
-
-@source tree {
-  "parents": [{ "id": "A", "data": { "rows": 10 } }]
-}
-
-@target schema {
-  outer {
-    paged: boolean?;
-    paged-by: hit*;
-  }
-
-  hit;
-}
-
-@map {
-  outer[data=json({ "rows": 10 })] { paged-by: select(:root > parent); }   /* A's: the source's JSON */
-}
-
-@target {
-  outer[data=json({ "rows": 10 })] { paged: true; }   /* A's */
+  outer[data=json({ "rows": 10 })] { paged: true; }                /* A's */
+  outer[enumerated=low] { low: true; }                             /* A's */
 }

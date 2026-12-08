@@ -1,0 +1,35 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      children: []
+      code: "10"
+      codes: ["1", "-2.5"]
+      rank: 10
+      whole: 7
+      kept: 2.5
+      ranks: [1, -2.5]
+      matched: true
+      paired: 2.5
+    - id: Q
+      children: []
+      code: "-0.5"
+      codes: ["0"]
+      rank: -0.5
+      whole: 7
+      kept: 2.5
+      ranks: [0]
+      paired: 2.5
+  target:
+    outers: []
+    built:
+    - inners: []
+      rank: 10
+      whole: 7
+      matched: true
+      paired: 2.5
+    - inners: []
+      rank: -0.5
+      whole: 7
+      paired: 2.5

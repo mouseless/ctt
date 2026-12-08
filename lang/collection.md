@@ -239,6 +239,12 @@ bare. [`append()`](functions/append.md), [`insert()`](functions/insert.md),
 A name outside the list is a [type mismatch](errors.md#type-mismatch) there
 too.
 
+> [!NOTE]
+>
+> `badge { sizes: "b" unset; }` reads as a keyed node of type `unset` too, as
+> `"main" badge;` does. The attribute says which it is. A hash of values takes
+> it as an entry.
+
 ## Marks
 
 A rule gives marks in the [build phase](declaration.md#phases), in a collection

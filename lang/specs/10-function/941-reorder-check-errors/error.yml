@@ -27,3 +27,11 @@ expected:
   file: main.ctts
   line: 41
   message: "'to-sorted(attr(plugins), item())' sorts by JSON keys, which have no order"
+- code: call-failed
+  file: main.ctts
+  line: 49
+  message: "'sort(item())' sorts by an enum's names, which have no order"
+- code: call-failed
+  file: main.ctts
+  line: 50
+  message: "'to-sorted(attr(levels), item())' sorts by an enum's names, which have no order"

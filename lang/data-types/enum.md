@@ -33,8 +33,7 @@ enum ── ( ──┬─ NAME ─┬── ) ──▶
 - [invalid-type](../errors.md#invalid-type): a name twice, a keyword bare in
   the list, or an ID typed as an enum. In a schema file, an `enum` holding
   anything but strings, or a `const`.
-- [syntax-error](../errors.md#syntax-error): `enum()` with no name, or an enum
-  inside `mark()`.
+- [syntax-error](../errors.md#syntax-error): `enum()` with no name.
 - [type-mismatch](../errors.md#type-mismatch): a name outside the list, a
   tree's value in another spelling, or a matcher it doesn't take
   ([Matchers](#matchers)).
@@ -54,7 +53,8 @@ A rule gives one bare, as in `severity: high;`. A name outside the list is a
 
 A name spelled as a keyword, as `auto`, takes backticks, in the list and in a
 rule ([Names](../sheet.md#names)): ``size: enum(`auto`, fill);`` is given
-``size: `auto`;``.
+``size: `auto`;``. A schema file's `"enum": ["auto", "fill"]` holds it as any
+name, and a rule still gives it in backticks.
 
 An enum starts missing, as a block declares no default for it. A block's
 defaults are [literals](literal.md). A schema file's `default` gives one.

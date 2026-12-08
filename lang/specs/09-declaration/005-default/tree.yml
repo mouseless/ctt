@@ -17,6 +17,7 @@ expected:
         content: given
       relabel: d
       data: null
+      level: high
     - id: Emptied
       title: ""
       note: later
@@ -29,6 +30,7 @@ expected:
       kit:
         content: auto
       data: {}
+      level: low
     - id: Missing
       title: Untitled
       note: default
@@ -43,6 +45,7 @@ expected:
       ordered: A
       data:
         rows: 10
+      level: low
   target:
     built:
     - title: first
@@ -56,6 +59,7 @@ expected:
       texts: {en: E, fr: F}
       tag: given
       settings: null
+      level: high
     - title: later
       label: Emptied
       box:
@@ -67,6 +71,7 @@ expected:
       texts: {en: X, fr: F}
       tag: default
       settings: 1
+      level: low
     - title: Untitled
       label: given
       box:
@@ -78,3 +83,4 @@ expected:
       texts: {en: X, fr: F}
       tag: default
       settings: 1
+      level: low

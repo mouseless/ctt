@@ -1,0 +1,39 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      children: []
+      answer: "true"
+      answers: ["false", "true"]
+      checked: true
+      kept: false
+      checks: [false, true]
+      matched: true
+      shown: "true"
+      row: checked-true
+      paired: true
+    - id: Q
+      children: []
+      answer: "false"
+      answers: ["true"]
+      checked: false
+      kept: false
+      checks: [true]
+      shown: "false"
+      row: checked-false
+      paired: true
+  target:
+    outers: []
+    built:
+    - inners: []
+      checked: true
+      matched: true
+      shown: "true"
+      row: checked-true
+      paired: true
+    - inners: []
+      checked: false
+      shown: "false"
+      row: checked-false
+      paired: true

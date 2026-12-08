@@ -28,6 +28,8 @@
 
   #shared { data: empty; }   /* each its own type's empty: {} for json, "" for text */
 
+  #shared { level: high; }   /* an enum's name: the child, which has no level, skipped */
+
   #shared !optional {   /* fits no node, but may */
     flg: true;
   }
@@ -58,6 +60,8 @@
 
   #shared { data: empty; }   /* each its own type's empty: {} for json, "" for text */
 
+  #shared { level: high; }
+
   #shared !optional {   /* fits no node, but may */
     flg: true;
   }
@@ -65,12 +69,12 @@
 
 @source schema {
   other { flg: boolean?; }   /* another type has flg, so a rule may name it */
-  parent { data: json?; }
+  parent { data: json?; level: enum(low, high)?; }
   child { data: string?; }
 }
 
 @target schema {
   other { flg: boolean?; flg-by: hit*; }
-  outer { data: json?; }
+  outer { data: json?; level: enum(low, high)?; }
   inner { data: string?; }
 }

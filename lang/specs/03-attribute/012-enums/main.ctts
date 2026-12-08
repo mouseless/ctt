@@ -1,0 +1,88 @@
+/* CASE: An enum attribute holds a name from its list. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    severity: enum(low, high);
+    level: enum(low, high)?;
+    method: enum(`GET`, `POST`)?;   /* spelled exactly */
+    size: enum(`auto`, fill)?;      /* a keyword, in backticks */
+    levels: enum(low, high)*;
+    ranks: enum(low, high)#;
+    methods: enum(`GET`, `POST`)*;
+    verbs: enum(`GET`, `POST`)*;
+    moved: enum(`GET`, `POST`)*;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    severity: enum(low, high);
+    level: enum(low, high)?;
+    method: enum(`GET`, `POST`)?;
+    size: enum(`auto`, fill)?;
+    levels: enum(low, high)*;
+    ranks: enum(low, high)#;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "severity": "high", "level": "low", "method": "GET", "size": "auto" },
+    { "id": "Q", "severity": "low" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    { "id": "O", "severity": "low", "method": "POST", "size": "fill" }
+  ]
+}
+
+@source {
+  parent#p { level: high; }     /* given: the tree's low becomes high */
+  parent#q { method: get; }
+  parent#q { method: post; }    /* a later rule wins, in the schema's spelling */
+  parent#p { size: none; }      /* none removes */
+  parent#q { size: `auto`; }    /* a keyword, in backticks */
+
+  parent#p { levels: low, high; }                          /* a list of names */
+  parent#p { levels: append(low); }                        /* low, high, low */
+  parent#p { levels: remove(low); }                        /* high */
+  parent#q { levels: high; }
+  parent#q { levels: insert(attr(levels), first, low); }   /* low, high */
+  parent#p { ranks: "a" low, "b" high; }                   /* a hash of names */
+  parent#p { ranks: "a" high; }                            /* a renewed by key */
+
+  parent#q { methods: `GET`; }
+  parent#q { methods: insert(attr(methods), first, post); }   /* in the schema's spelling: POST, GET */
+  parent#p { verbs: `GET`, `POST`; }
+  parent#p { verbs: without(attr(verbs), get); }              /* GET taken out: POST */
+  parent#p { moved: `POST`, `GET`; }
+  parent#p { moved: move(get, first); }                       /* GET moved first */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { severity: low; }        /* required on each built outer */
+  outer#p { level: high; }        /* given */
+  outer#q { method: post; }
+  outer#q { method: get; }        /* a later rule wins, in the schema's spelling */
+  outer#p { size: fill; }
+  outer#p { size: none; }         /* none removes */
+  outer#q { size: `auto`; }       /* a keyword, in backticks */
+
+  outer#p { levels: low, high; }
+  outer#p { levels: append(low); }
+  outer#p { levels: remove(low); }
+  outer#q { levels: insert(attr(levels), first, high); }   /* the source's low, high read */
+  outer#p { ranks: "a" low, "b" high; }
+  outer#p { ranks: "a" high; }
+}

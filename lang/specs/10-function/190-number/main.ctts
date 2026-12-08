@@ -1,0 +1,60 @@
+/* CASE: `number()` reads a text as a number, as a sheet writes one. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    code: string?;
+    codes: string*;
+    missing: string?;
+    rank: number?;
+    whole: integer?;
+    kept: number?;
+    ranks: number*;
+    none: number?;
+    matched: boolean?;
+    paired: number?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    rank: number?;
+    whole: integer?;
+    matched: boolean?;
+    paired: number?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "code": "10", "codes": ["1", "-2.5"] },
+    { "id": "Q", "code": "-0.5", "codes": ["0"] }
+  ]
+}
+
+@source {
+  parent { rank: number(attr(code)); }          /* 10, and -0.5 on Q */
+  parent { whole: number("7"); }                /* an integer: no fraction */
+  parent { kept: number(2.5); }                 /* a number is itself */
+  parent { ranks: number(attr(codes)); }        /* a list gives a list */
+  parent { none: number(attr(missing)); }       /* none gives none */
+  parent[rank>number("5")] { matched: true; }   /* a computed operand: P alone */
+  parent { --pair: "k" "2.5"; }
+  parent { paired: number(var(--pair)); }       /* an entry: its value, 2.5 */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { rank: number(attr(code)); }           /* the source's code */
+  outer { whole: number("7"); }
+  outer[rank>number("5")] { matched: true; }    /* its source's rank */
+  outer { --pair: "k" "2.5"; }
+  outer { paired: number(var(--pair)); }
+}

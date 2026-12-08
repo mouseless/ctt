@@ -28,6 +28,11 @@ Families, in target and source schemas alike, as
 - a family in a union, baked's `json | data?` among them
   ([union.md](lang/data-types/union.md)), on what ctt: Node Unions built.
 
+## ctt: Target Selectors
+
+`:target-is()` and `:target-not()`, as
+[selector.md](lang/selector.md#pseudo-extensions-target-only) has them.
+
 ## ctt: More Targets
 
 UI is the first target schema; an API one (controllers, actions, parameters) and
@@ -48,11 +53,6 @@ two runs too. Open:
   target id, `throwNotFound`, a locatable `child` renamed `childId`), built by
   source rules as source child nodes, which map rules then map, as the target
   never builds without a source
-
-## ctt: Target Selectors
-
-`:target-is()` and `:target-not()`, as
-[selector.md](lang/selector.md#pseudo-extensions-target-only) has them.
 
 ## ctt: UI Sheet Runs
 
@@ -481,6 +481,8 @@ Could move up to right after the heavy probe.
 
 What [cross-link.md](lang/cross-link.md) leaves out for now: a union as a ref's
 or relation's far end, and `opposite()` on a relation to a family or to `node`.
+A ref or relation in a union, as in `ref(order) | ref(invoice)`, is an
+`invalid-type` until then ([union.md](lang/data-types/union.md)).
 
 ## ctt: Setters in Misses
 

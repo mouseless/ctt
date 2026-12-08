@@ -13,19 +13,19 @@ expected:
   message: "'copy' takes a string, not a parent"
 - code: type-mismatch
   line: 30
-  message: "'rank' takes a number, not a string"
+  message: "'rank' takes a number, not a string (tip: number(attr(name)) tries it as the rule runs)"
 - code: type-mismatch
   line: 31
   message: "'copy' takes a string, not a hash"
 - code: type-mismatch
   line: 32
-  message: "'codes' takes a number, not a string"
+  message: "'codes' takes a number, not a string (tip: number(keys(attr(texts))) tries it as the rule runs)"
 - code: type-mismatch
   line: 33
-  message: "'codes' takes a number, not a string"
+  message: "'codes' takes a number, not a string (tip: number(keys(attr(children))) tries it as the rule runs)"
 - code: type-mismatch
   line: 34
-  message: "'copy' takes a string, not a number"
+  message: "'copy' takes a string, not a number (tip: string(attr(name, 1)) gives it as text)"
 - code: unknown-attribute
   line: 35
   message: "parent has no attribute 'nmae'; did you mean 'name'?"
@@ -58,17 +58,26 @@ expected:
   message: "'peer' takes a child, not a parent"
 - code: type-mismatch
   line: 45
-  message: "a key of 'texts' takes a string, not a number"
+  message: "a key of 'texts' takes a string, not a number (tip: string(attr(rank)) gives it as text)"
 - code: type-mismatch
   line: 46
-  message: "a key of 'texts' takes a string, not a boolean"
+  message: "a key of 'texts' takes a string, not a boolean (tip: string(attr(flag)) gives it as text)"
 - code: type-mismatch
   line: 47
   message: "a key of 'texts' takes a string, not a list"
 - code: type-mismatch
   line: 48
   column: 22
-  message: "'codes' takes a number, not a string"
+  message: "'codes' takes a number, not a string (tip: number(attr(name)) tries it as the rule runs)"
 - code: type-mismatch
   line: 56
   message: "'copy' takes a string, not JSON"
+- code: type-mismatch
+  line: 64
+  message: "'level' takes an enum, not a string (tip: enum(attr(name)) tries it as the rule runs)"
+- code: type-mismatch
+  line: 65
+  message: "'tier' takes gold or silver, not low or high"
+- code: type-mismatch
+  line: 73
+  message: "'flag' takes a boolean, not a number or an enum"

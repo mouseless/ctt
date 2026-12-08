@@ -1,4 +1,4 @@
-/* CASE: Unbuilt schema file types, enums, unions and families fail. */
+/* CASE: Unbuilt schema file types, a union holding a node type, and families fail. */
 
 /* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
 

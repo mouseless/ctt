@@ -38,9 +38,9 @@ list gives a list, item by item, and none gives none.
 ## Description
 
 A text is never given as a number by itself. A number attribute, `<`, `<=`, `>`
-and `>=` each refuse one as a [type mismatch](../errors.md#type-mismatch). Its
-message names `number()`. The check can't tell what a text holds, so the run
-judges it on each node.
+and `>=` each refuse one as a [type mismatch](../errors.md#type-mismatch). A
+call's message names `number()`. The check can't tell what a text holds, so the
+run judges it on each node.
 
 A source rule and a target rule take it in any value. A selector takes it in a
 computed operand. A map rule never does, as it only picks and orders what

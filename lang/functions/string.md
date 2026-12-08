@@ -40,8 +40,8 @@ by item, and none gives none.
 A number or a boolean is never given as text by itself. A text attribute, a text
 function, `concat()`, `join()`, a hash entry's key, `#(...)` and an operand
 against a text each refuse one as a [type mismatch](../errors.md#type-mismatch).
-Its message names `string()`. An enum's name needs no call, as it's given as
-text already ([Text functions](../function.md#text-functions)).
+A call's message names `string()`. An enum's name needs no call, as it's given
+as text already ([Text functions](../function.md#text-functions)).
 
 A source rule and a target rule take it in any value. A selector takes it in
 `#(...)` and a computed operand. A map rule never does, as it only picks and

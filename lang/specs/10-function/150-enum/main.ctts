@@ -1,0 +1,72 @@
+/* CASE: `enum()` gives a text as an enum's name, found by its kebab case. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    code: string?;
+    codes: string*;
+    missing: string?;
+    severity: enum(low, high)?;
+    state: enum(`InProgress`, done)?;
+    verb: enum(`Get`, `GET`)?;
+    size: number | enum(unset)?;
+    levels: enum(low, high)*;
+    ranks: enum(low, high)#;
+    kept: enum(low, high)?;
+    none: enum(low, high)?;
+    paired: enum(low, high)?;
+    matched: boolean?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    severity: enum(low, high)?;
+    state: enum(`InProgress`, done)?;
+    size: number | enum(unset)?;
+    levels: enum(low, high)*;
+    ranks: enum(low, high)#;
+    paired: enum(low, high)?;
+    matched: boolean?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "code": "HIGH", "codes": ["low", "High"] },
+    { "id": "Q", "code": "low", "codes": ["high"] }
+  ]
+}
+
+@source {
+  parent { severity: enum(attr(code)); }          /* high, and low on Q */
+  parent { state: enum("In Progress"); }          /* by its kebab case: InProgress */
+  parent { verb: enum("GET"); }                   /* the exact spelling first: GET */
+  parent { size: enum("Unset"); }                 /* a union holding an enum */
+  parent { levels: enum(attr(codes)); }           /* a list gives a list */
+  parent { ranks: "a" enum("high"); }             /* a hash entry's value */
+  parent { kept: enum(high); }                    /* a name is itself */
+  parent { none: enum(attr(missing)); }           /* none gives none */
+  parent[severity=enum("High")] { matched: true; }   /* a computed operand: P alone */
+  parent { --level: "low"; }
+  parent { paired: enum(var(--level)); }          /* a custom attribute's text */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { severity: enum(attr(code)); }           /* the source's code */
+  outer { state: enum("in_progress"); }
+  outer { size: enum("UNSET"); }
+  outer { levels: enum(attr(codes)); }
+  outer { ranks: "a" enum("low"); }
+  outer[severity=enum("high")] { matched: true; }   /* its source's severity */
+  outer { --level: "HIGH"; }
+  outer { paired: enum(var(--level)); }
+}

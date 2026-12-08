@@ -1,0 +1,17 @@
+/* CASE: A schema file's enums and unions load as a block's do. */
+
+/* NOTE: no target twin on purpose; one reader reads a schema file for either tree. */
+
+@import source schema "./source.schema.json";
+
+@source tree {
+  "parents": [
+    {
+      "id": "P", "severity": "high", "level": "low", "method": "GET", "size": "auto",
+      "mode": "unset", "sized": 3, "label": "a", "setting": { "rows": 10 },
+      "maybe": "unset", "maybeLabel": null, "sizes": [1, "unset"], "levels": ["low", "high"],
+      "sizedHash": { "a": "unset", "b": 2 }, "defaultLevel": "low", "defaultSize": 4
+    },
+    { "id": "Q", "severity": "low", "sized": "unset", "label": 2, "setting": "compact" }
+  ]
+}

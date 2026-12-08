@@ -48,7 +48,7 @@
 @source tree {
   "parents": [
     { "id": "P", "children": [{ "id": "A" }, { "id": "C" }] },
-    { "id": "Q", "children": [{ "id": "B" }], "pointer": "P/C" }
+    { "id": "Q", "children": [{ "id": "B" }], "pointer": "P/C", "level": "high" }
   ]
 }
 
@@ -130,4 +130,17 @@
   inner { from-source: source-var(--namespace); }                            /* its source's: P on C's, own on A's */
   inner { source-settings: source-var(--settings); }                         /* a source's JSON: A's and C's */
   inner { found: attr(id of first(select(:root > parent#(var(--place))))); }   /* C's: P, as var() in select() reads the target */
+}
+
+@source schema {
+  parent { level: enum(low, high)?; }
+}
+
+@target schema {
+  inner { level: enum(low, high)?; }
+}
+
+@target {
+  outer#q { --level: attr(level); }   /* holds the source's name */
+  inner#b { level: var(--level); }    /* the name, where the list has it */
 }

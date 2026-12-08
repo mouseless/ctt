@@ -7,29 +7,35 @@ expected:
       aliases: [a]
       rank: 1
       data: {}
-      emptyData: true
+      level: high
+      size: unset
     - id: Blank
       label: ""
       aliases: []
       rank: 0
       data: []
-      blankLabel: true
+      level: low
+      size: 0
       noAliases: true
-      zeroRank: true
     - id: Nulled
       aliases: ["", b]
       data: null
       noLabel: true
       emptyAlias: true
+      noLevel: true
     - id: Missing
       noLabel: true
       noData: true
+      noLevel: true
   target:
     built:
-    - {}
+    - emptyData: true
     - blankLabel: true
+      zeroRank: true
     - noLabel: true
       noLabelBy: [{}, {}, {}, {}]
       emptyAliasBy: [{}, {}, {}, {}]
+      noSize: true
     - noLabel: true
       noLabelBy: [{}, {}, {}, {}]
+      noSize: true

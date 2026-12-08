@@ -11,8 +11,10 @@ expected:
       text: text
       number: 2
       boolean: true
+      level: high
       bare: true
       textSelected: true
+      levelSelected: true
       numberSelected: true
       children: []
     - id: Falsy

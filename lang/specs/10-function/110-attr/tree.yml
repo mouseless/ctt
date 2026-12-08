@@ -41,7 +41,18 @@ expected:
         key-a: value-a
         Named: value-of-id-key
         key-of-id-value: Named
-      children: []
+      children:
+      - id: high
+      level: high
+      levels: [low, high]
+      rank: 3
+      size: unset
+      levelText: high
+      levelTexts: [low, high]
+      ranked: 3
+      levelFound: high
+      levelMatched: true
+      levelCopied: high
     - id: Unnamed
       aliases: []
       fallback: none
@@ -81,6 +92,12 @@ expected:
         key-of-id-value: Named
       data:
         rows: 10
+      levelTitle: level-high
+      levelKeyed:
+        high: x
+      levelJoined: lowhighhigh
+      sized: unset
+      levelCopied: high
     - name: target
       hashValues: [value-b, value-a, value-of-id-key, Unnamed]
       texts:

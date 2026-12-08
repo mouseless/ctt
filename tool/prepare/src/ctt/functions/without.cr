@@ -1,7 +1,7 @@
 module Ctt::Functions
   struct Without
     def check(call : Declarations::Value, checking : Checking) : Nil
-      call.args.each { |argument| Functions.check(argument, checking) }
+      call.args.each { |argument| Functions.check_item(argument, checking) }
     end
 
     def given(call : Declarations::Value, checking : Checking) : Given?

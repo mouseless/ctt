@@ -2,11 +2,11 @@ module Ctt::Functions
   struct Var
     def evaluate(call : Declarations::Value, context : Context) : Result
       name = call.args.first.text
-      found(Var.read(name, context), Var.json?(name, context))
+      found(Var.read(name, context), Var.kind(name, context))
     end
 
-    def self.json?(name : String, context : Context) : Bool
-      found_on(name, context).try { |node, _| node.json_custom?(name) } || false
+    def self.kind(name : String, context : Context) : Trees::CustomKind?
+      found_on(name, context).try { |node, _| node.custom_kind(name) }
     end
 
     def self.read(name : String, context : Context) : Trees::Value?
@@ -27,10 +27,11 @@ module Ctt::Functions
       end
     end
 
-    private def found(value : Trees::Value?, json : Bool) : Result
+    private def found(value : Trees::Value?, kind : Trees::CustomKind?) : Result
       return Result.new if value.nil? || value.none?
 
-      Result.new(value, entry: value.as_h?.try { |pairs| pairs.first if pairs.size == 1 }, json: json)
+      entry = value.as_h?.try { |pairs| pairs.first if pairs.size == 1 }
+      Result.new(value, entry: entry, json: kind.try(&.json?) || false, text: kind.try(&.text?) || false)
     end
   end
 end

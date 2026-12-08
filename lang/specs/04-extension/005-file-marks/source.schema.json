@@ -8,6 +8,7 @@
         "id": { "type": "string" },
         "entity": { "$ref": "#/$defs/$Mark" },
         "route": { "$ref": "#/$defs/$Mark", "type": "string" },
+        "level": { "$ref": "#/$defs/$Mark", "enum": ["Low", "High"] },
         "hidden": { "$ref": "#/$defs/$Mark", "default": false },
         "home": { "$ref": "#/$defs/$Mark", "default": "/" },
         "rank": { "$ref": "#/$defs/$Mark", "default": 1 },

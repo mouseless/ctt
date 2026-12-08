@@ -1,0 +1,37 @@
+expected:
+- code: invalid-type
+  line: 7
+  message: "'severity' lists 'low' twice"
+- code: invalid-type
+  line: 8
+  message: "'width' lists 'auto', which a rule reads as auto; write it in backticks"
+- code: invalid-type
+  line: 9
+  message: "'shown' lists 'none', which a rule reads as none; write it in backticks"
+- code: invalid-type
+  line: 10
+  message: "'filled' lists 'empty', which a rule reads as empty; write it in backticks"
+- code: invalid-type
+  line: 11
+  message: "'answer' lists 'true', which a rule reads as true; write it in backticks"
+- code: invalid-type
+  line: 11
+  message: "'answer' lists 'false', which a rule reads as false; write it in backticks"
+- code: invalid-type
+  line: 12
+  message: "'size' holds \"unset\" beside a number; a literal is a default, and a union takes none; write enum(unset)"
+- code: invalid-type
+  line: 13
+  message: "'kind' holds string twice"
+- code: invalid-type
+  line: 14
+  message: "'tier' holds a second enum(); its names go in the first"
+- code: invalid-type
+  line: 15
+  message: "'linked' holds a ref beside a string; a ref stands alone, never in a union"
+- code: invalid-type
+  line: 16
+  message: "'related' holds a relation beside a string; a relation stands alone, never in a union"
+- code: invalid-type
+  line: 17
+  message: "'anything' holds any beside a string; any stands alone, never in a union"

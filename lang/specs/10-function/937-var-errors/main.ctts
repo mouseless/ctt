@@ -47,3 +47,21 @@
 @source {
   child { ranks: var(--pairs); }   /* entries of strings where numbers go */
 }
+
+@config { --severity: "high"; }
+
+@source schema {
+  child { level: enum(low, high)?; }
+}
+
+@target schema {
+  inner { size: number | enum(unset)?; }
+}
+
+@source {
+  child { level: var(--severity); }   /* @config's text, where a name goes */
+}
+
+@target {
+  inner { size: var(--severity); }    /* and on a union holding no string */
+}

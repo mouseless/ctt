@@ -1,7 +1,5 @@
 /* CASE: `[x]` is truthiness; missing fails every matcher. */
 
-/* NOTE: no twin on purpose; a matcher runs the same code on a source node and on a target node's source. */
-
 @source schema {
   parents: parent*;
 
@@ -13,18 +11,16 @@
     list: string*;
     hash: string#;
     child: child?;
+    level: enum(low, high)?;
+    size: number | enum(unset)?;
     boolean-truthy: mark?;
     number-truthy: mark?;
-    text-truthy: mark?;
     list-truthy: mark?;
-    hash-truthy: mark?;
     child-truthy: mark?;
     number-three: mark?;
-    boolean-false: mark?;
     starts: mark?;
-    ends: mark?;
     contains: mark?;
-    holds: mark?;
+    level-truthy: mark?;
     json-object: json?;
     json-array: json?;
     json-text: json?;
@@ -32,10 +28,7 @@
     json-false: json?;
     json-zero: json?;
     json-object-truthy: mark?;
-    json-array-truthy: mark?;
-    json-text-truthy: mark?;
     json-null-truthy: mark?;
-    json-false-truthy: mark?;
     json-zero-truthy: mark?;
   }
 
@@ -50,6 +43,14 @@
   outer {
     text-truthy: boolean?;
     text-truthy-by: hit*;
+    hash-truthy: boolean?;
+    boolean-false: boolean?;
+    ends: boolean?;
+    holds: boolean?;
+    size-truthy: boolean?;
+    json-array-truthy: boolean?;
+    json-text-truthy: boolean?;
+    json-false-truthy: boolean?;
   }
 
   hit;
@@ -57,8 +58,8 @@
 
 @source tree {
   "parents": [
-    { "id": "Truthy", "boolean": true, "number": 3, "text": "x", "list": ["x"], "hash": { "a": "b" }, "child": {} },
-    { "id": "Falsy", "boolean": false, "number": 0, "text": "", "list": [], "hash": {} },
+    { "id": "Truthy", "boolean": true, "number": 3, "text": "x", "list": ["x"], "hash": { "a": "b" }, "child": {}, "level": "high", "size": "unset" },
+    { "id": "Falsy", "boolean": false, "number": 0, "text": "", "list": [], "hash": {}, "size": 0 },
     {
       "id": "JsonTruthy",
       "jsonObject": { "a": 1 }, "jsonArray": [0], "jsonText": "x",
@@ -77,22 +78,15 @@
 @source {
   parent[boolean] { boolean-truthy: auto; }
   parent[number] { number-truthy: auto; }
-  parent[text] { text-truthy: auto; }
   parent[list] { list-truthy: auto; }
-  parent[hash] { hash-truthy: auto; }
   parent[child] { child-truthy: auto; }        /* a child node with no attributes too */
   parent[number=3] { number-three: auto; }      /* numbers and booleans are bare */
-  parent[boolean=false] { boolean-false: auto; }
   parent[text^=""] { starts: auto; }            /* "" too, but not null or missing */
-  parent[text$=""] { ends: auto; }
   parent[text*=""] { contains: auto; }
-  parent[list~="x"] { holds: auto; }
+  parent[level] { level-truthy: auto; }         /* an enum's name: Truthy, not Missing */
 
   parent[json-object] { json-object-truthy: auto; }   /* JSON's falsy are {}, [], "", null, false and 0 */
-  parent[json-array] { json-array-truthy: auto; }
-  parent[json-text] { json-text-truthy: auto; }
   parent[json-null] { json-null-truthy: auto; }
-  parent[json-false] { json-false-truthy: auto; }
   parent[json-zero] { json-zero-truthy: auto; }
 }
 
@@ -103,4 +97,12 @@
 
 @target {
   outer[text] { text-truthy: true; }   /* the source's value */
+  outer[hash] { hash-truthy: true; }
+  outer[boolean=false] { boolean-false: true; }
+  outer[text$=""] { ends: true; }
+  outer[list~="x"] { holds: true; }
+  outer[size] { size-truthy: true; }   /* a union's name, not its 0: Truthy's */
+  outer[json-array] { json-array-truthy: true; }
+  outer[json-text] { json-text-truthy: true; }
+  outer[json-false] { json-false-truthy: true; }
 }

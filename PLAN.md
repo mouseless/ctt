@@ -5,10 +5,11 @@ This week's items, in order: the target tree, before the rest of
 
 **Pick up here:** ctt: Unions and Enums, planned and its gaps settled with the
 user on 2026-12-08, its pages written and its plan checked against them. Settled
-with the user on 2026-12-08: a section at a time, test first, Text From a Call
-first: the section's cases written pending and a stop for review, then code and
-refactor per case, and a stop for code review when the section is done. No
-grammar probe at this parking: nothing built changed, and Closing runs one once
+with the user on 2026-12-08: a section at a time, test first: the section's
+cases written pending and a stop for review, then code and refactor per case,
+and a stop for code review when the section is done. The Types, Trees,
+Writing, and Selectors and Inspect are built and reviewed; Closing is next, its
+merged cases first. No grammar probe at this parking: Closing runs one once
 unions and enums are built.
 
 ## ctt: Unions and Enums
@@ -36,283 +37,13 @@ A case's enum is `enumerated: enum(low, high)` and its union `either: number |
 enum(unset)`, as `99-not-supported/031-attribute-load` names them, a literal
 leaving the union, declared in the case's own schema block. A write is twinned
 on the target, a read in a map rule's and a target rule's selector. An existing
-case only gains lines. The two `99-not-supported` cases changing are named in
-The Types, for the user's go at the corpus stop.
-
-### Text From a Call (2)
-
-Stepping back first: the pages, the corpus and the code lose "only texts go in"
-before an enum is read as a text. A number and a text never convert by
-themselves; `string()` and `number()` convert them.
-
-- [ ] **`string()` and `number()`:** both join the functions, as
-  [functions/string.md](lang/functions/string.md) and
-  [functions/number.md](lang/functions/number.md) have them. The check gives
-  `string()` a text and `number()` a number. A number where a text goes, and a
-  text where a number goes, keep failing, their messages naming the function.
-  The run converts: `string()` writes a number at its shortest, and `number()`
-  reads a text as a sheet writes a number.
-  - `10-function/250-string` and `190-number`, the bands settled with the user
-    on 2026-12-08, the cases after them shifted to open them: `string()` given a
-    number, a whole `2.0`, a text, an enum's name, a list and none, on a text
-    attribute, in `concat()`, a hash entry's key, `#(...)` and a computed
-    operand; `number()` given a text, a negative fraction, a number, a list and
-    none, on a number, an `integer` and a computed operand; each twinned on the
-    target
-  - `10-function/919-conversion-check-errors`: `string()` given JSON and a node,
-    and `number()` an enum's name; `920-conversion-run-errors`: `number()` given
-    `"ten"`, `"1e3"`, `"007"` and `" 3"`, and `"2.5"` on an `integer`; and in
-    `11-target/911-map-check-errors` a map rule's
-  - the lines where a call's number meets a text stay errors, their messages
-    gaining `write string(...)`: `10-function/950-text-function-errors`' 26, 28,
-    36 and 38, `951-concat-and-join-errors`' 14 and 17, `913-attr-errors`' 34, a
-    fallback, and 45, a key, `902-argument-counts`' 27,
-    `11-target/921-target-check-errors`' 53, a default, and
-    `938-var-run-errors`' 35, 53 and 61; a call's text on a number attribute
-    gains `write number(...)`
-  - every other error line where a number meets a text, or a text a number, is
-    found by running the suite on the new messages, and listed for the user
-    before it moves
-  - lines in `10-function/902-argument-counts`: `string()` and `number()` given
-    none and two
-  - staying, a line each where none is: a literal number on a text attribute and
-    in `concat()`, a boolean read into `concat()`, a tree's number on a text
-    attribute
-- [ ] **`boolean()`:** it joins the functions, as
-  [functions/boolean.md](lang/functions/boolean.md) has it, and `string()`
-  takes a boolean too. The check gives `boolean()` a boolean. A text where a
-  boolean goes, and a boolean where a text goes, keep failing, their messages
-  naming the function. The run reads `"true"` and `"false"` alone, and
-  `string()` writes `"true"` or `"false"`.
-  - `10-function/120-boolean`: `boolean()` given a text, a boolean, a list and
-    none, on a boolean attribute and a computed operand; `string()` given a
-    boolean, on a text attribute and in `concat()`; each twinned on the target
-  - lines in `919-conversion-check-errors`: `boolean()` given a number and an
-    enum's name; in `920-conversion-run-errors`: `"True"`, `"yes"`, `"1"` and
-    `" true"`; a map rule's in `11-target/911-map-check-errors`
-  - lines in `10-function/902-argument-counts`: `boolean()` given none and two
-  - every error line where a boolean meets a text, or a text a boolean, gains
-    `write string(...)` or `write boolean(...)`, found by running the suite on
-    the new messages and listed for the user before it moves
-
-### The Types (4)
-
-`Attributes::DataType` gains two types: an enum holding its names and their
-spellings, and a union holding its types. `Syntax::AttributeType` gains an enum
-and a union beside them.
-
-- [ ] **Types, not names:** stepping back first, before any case. Today a type
-  travels as its name: `Attribute#data_type_names`, `type_names` and
-  `item_names`, `DataType.takes?` and `shown_refused` by names,
-  `Value#check_literal`, `TreeTypeCheck` and `TypeMismatchError`'s `types`. An
-  enum's list can't ride a name. Each takes `DataType`s, a type saying how a
-  message shows it. Nothing built changes: the suite as it stands is its check.
-- [ ] **An enum in a schema block:** `enum` joins `SchemaBlockParser`'s
-  `@type_word_parsers`, parsed as [cttl.ebnf.md](lang/cttl.ebnf.md)'s `enum`,
-  and `DeclareAttribute` declares it, with `enum()`'s names' two errors.
-  - a case in `03-attribute/` after `011-json-values`: required, optional and a
-    backticked name, on both schemas; the tree's values loaded and exported as
-    given
-  - a new error case in `03-attribute/` for what a block's type refuses: a name
-    twice, each reserved word bare, with
-    [errors.md](lang/errors.md#invalid-type)'s messages
-  - a line in `05-cross-link/911-role-conflict`: a role named as an enum
-    attribute
-  - lines in `02-schema/903-missing-type` for `enum()`, in
-    `04-extension/906-mark-type-syntax` for `mark(enum(low))`, and in
-    `02-schema/933-id-not-string` for an ID typed with one
-- [ ] **A union in a schema block:** `SchemaBlockParser#refuse_union` goes, and
-  an attribute's type reads its types joined by `|`. `DeclareAttribute` declares
-  it, refusing what [union.md](lang/data-types/union.md)'s Errors list.
-  - a case beside the enum's: `number | enum(unset)`, `string | number`,
-    `enum(low, high) | number`, `json | string`, an optional one and a list, on
-    both schemas; the tree giving a value of each type
-  - lines in the block's error case: a literal in a union, a type twice, a
-    second `enum()`, with [errors.md](lang/errors.md#invalid-type)'s messages
-  - `99-not-supported/030-attribute-read`'s line 10 becomes `either: string |
-    child;`, its message naming the union, and its target block goes. It gains
-    a line each for a mark, a ref and a relation in a union
-  - a line in `02-schema/933-id-not-string` for an ID typed as a union
-- [ ] **A schema file's unions and enums:** `DefReader` reads the shapes
-  [union.md](lang/data-types/union.md#in-a-schema-file) and
-  [enum.md](lang/data-types/enum.md#in-a-schema-file) list, and `unbuilt` loses
-  `enum`, `anyOf` and a `type` list.
-  - a case in `03-attribute/` beside `010-json-file`: the two block cases'
-    attributes from a file, each shape single, in `items` and in
-    `additionalProperties`; a `null` in a `type` list and in `anyOf`; a
-    `default`
-  - lines in `02-schema/935-schema-file-shapes` for the four `invalid-type`
-    shapes, an `enum` of a number's `'rank' lists 1; an enum holds names` and a
-    `const`'s `'size' holds a const; write "enum": ["unset"]` among them, and
-    in `03-attribute/906-file-defaults` for a default outside an enum's list
-    and one no type of a union takes
-  - `99-not-supported/031-attribute-load` loses `enumerated`, `two` and
-    `either`, and gains an `anyOf` holding a `$ref`; `either`'s `const` goes to
-    `02-schema/935-schema-file-shapes`, an `invalid-type`
-
-### Trees (1)
-
-- [ ] **A tree's values:** `TreeTypeCheck` asks the type, so an enum's value
-  outside its list and a union's value no type takes fail as the trees load, a
-  list's item and a hash's entry too. The export writes what the node holds.
-  - lines in `01-tree/903-tree-type-mismatch`: an enum's value outside the list,
-    one in another spelling, a text on a union holding no string, an item of a
-    list of enums
-  - a line in `13-export/001-export-tree`: a name a rule gives bare, written in
-    the schema's spelling
-
-### Writing (6)
-
-- [ ] **An enum given:** a bare name on an enum is looked up in its list, where
-  `Value#checked_auto?` refuses every name but `auto` today, and the run gives
-  the schema's spelling. `none` removes, `auto` gives a file's default or asks,
-  `!default` skips one given, and `empty` is the page's error.
-  - a case in `03-attribute/` after the types' cases: given, replaced by a later
-    rule, `none`, a backticked name, a required one never given, twinned on the
-    target
-  - lines in `03-attribute/007-auto` and `09-declaration/005-default`
-  - lines in `03-attribute/902-declaration-errors`: a name outside the list, a
-    quoted name, a quoted text that's no name, a number, `empty`, with
-    [errors.md](lang/errors.md#type-mismatch)'s messages
-  - lines in `03-attribute/003-typeless-rule` and `905-fits-no-node`: a rule
-    naming no type, its attribute an enum on one type and a text on another
-  - a line in `03-attribute/907-ambiguous-name`: `method: get;` on an enum
-    listing `Get` and `GET`, with
-    [errors.md](lang/errors.md#ambiguous-name)'s message, and a backticked
-    `GET` passing
-  - a line in `11-target/911-map-check-errors`: a map rule on an enum, a
-    `value-in-map`, and one on a union: `'size' is a number or unset, which a
-    map rule never fills; give it in a target rule`
-- [ ] **A union given:** a value is given when one of the union's types takes
-  it, an enum's name among them.
-  - a case beside the enum's: each type's value given, a later rule giving
-    another type's, `none`, a text and `json()` given to `json | string`,
-    twinned on the target
-  - a line in `03-attribute/007-auto`: `auto` on a union with a file's default,
-    and on one without, which asks for a value
-  - lines in `03-attribute/902-declaration-errors`, with
-    [errors.md](lang/errors.md#type-mismatch)'s messages: a text where the union
-    holds no string, a boolean, a fraction where the union holds `integer`,
-    `empty`, and in `09-declaration/901-bare-value` a bare word on a union
-    holding no enum
-- [ ] **A list and a hash:** items by commas and entries by key, each checked as
-  a single value is. A call's argument takes a name where its list holds an
-  enum, where `Declarations::Value#check` refuses one today.
-  - a case in `06-collection/` after `003-json-items`: a list of enums given,
-    then `append()`, `insert()` and `remove()`; a list of a union holding both
-    types; a hash of each, an entry renewed by key
-  - lines in `06-collection/902-hash-entries`, `10-function/928-remove-errors`
-    and `952-insert-errors`: a name outside the list as an item, as an entry's
-    value and as a call's argument
-  - lines in `11-target/102-values` and `103-hashes`: a list and a hash of enums
-    a map rule attached, each filled by `auto`, and an attached text left for a
-    target rule
-  - a line in `10-function/941-reorder-check-errors`: a `sort()` and a
-    `to-sorted()` key giving an enum; in `232-sort-keys`, `concat()` around one;
-    in `180-move`, a name moved first; in `550-without`, a name taken out
-- [ ] **A call's value:** `Functions::Given` carries the new types, so every
-  checker judges a call as the pages say: an enum read as a text, an enum given
-  by reading one, a union by its types.
-  - lines in `10-function/110-attr`: an enum read into a text attribute and into
-    `concat()`, a number read into a union, a union read into its own kind, and
-    in `420-upper` an enum's name
-  - lines in `11-target/102-values`: a target rule reading its source's enum
-    into its own, and in `921-target-check-errors` one sharing no name with it
-  - lines in `10-function/913-attr-errors`: a text read into an enum, a text
-    read into `number | enum(unset)`, an enum read into one sharing no name
-    with it
-  - lines in `10-function/937-var-errors`: `@config`'s text given to an enum,
-    and its text on a union holding no string, as the rules compile
-  - lines in `938-var-run-errors` and `270-var`, as
-    [enum.md](lang/data-types/enum.md#description) has the reads that wait: a
-    rule's custom attribute carrying a name, and one holding a text, given to an
-    enum; a rule's text on a union holding no string
-  - a line in `11-target/922-target-run-errors`: `attr()` of an attribute that's
-    an enum on one source type and a text on another, given to an enum
-  - lines in `10-function/160-json` and `221-select-values`: `json()` around an
-    enum's read, and `first(select(...))` of an enum's values given to one
-  - lines in `10-function/110-attr`: an enum's name read as a hash entry's key,
-    as a child node's key, in `#(...)`, in a computed operand and in `join()`,
-    and a list of names read into a list of texts
-  - a line in `09-declaration/902-unquoted-text`: a bare name on a rule's custom
-    attribute, `--level: high;`
-- [ ] **A union read narrow:** `mixed-type` joins the warnings, as
-  [errors.md](lang/errors.md#mixed-type) has it. It's raised as the rules
-  compile where a call may give a type its attribute takes and one it doesn't: a
-  union's read, an enum's read given to a shorter list, and a target rule's
-  `attr(x)` over source types declaring `x` differently. The run still judges
-  each node, a type that doesn't fit being a `type-mismatch` error.
-  - a case in `07-rule/` after `205-allowed-selector-warnings`: `width:
-    attr(size);` on `number | enum(unset)` warned, then silenced by
-    `!allow-mixed-type` on the rule and on an at-rule; an enum read into one
-    listing only some of its names, warned the same way
-  - an error case in `07-rule/` beside it: `!allow-mixed-type` on a source
-    rule where a node's `size` holds `unset`, a `type-mismatch` as the rule
-    runs, and one where a node holds a name the enum given lacks
-  - a line in `10-function/913-attr-errors`: a union read where none of its
-    types fits, still the error
-  - a line in `11-target/921-target-check-errors`: a target rule's `attr(x)`
-    over differing source types, warned; and in `922-target-run-errors` a node
-    holding the type that doesn't fit, allowed, failing as the rule runs
-- [ ] **A text as an enum:** `enum()` joins the functions, its check giving a
-  name where an enum goes, and the run finding it in the list.
-  - `10-function/150-enum`, its band settled with the user: a text, a list, a
-    name, `var()` and none given, on an enum, a union, a list of enums, a hash
-    entry's value and a computed operand, twinned on the target
-  - in that case, a text in another case read by its kebab case, as
-    `"In Progress"` for `InProgress`, and the exact spelling first where two
-    names share one
-  - lines in `919-conversion-check-errors`: a number and a boolean given, and
-    `enum()` where no enum goes; in `920-conversion-run-errors`: a text no name
-    of the list, and a text two names kebab-case to, `ambiguous-name`; and in
-    `11-target/911-map-check-errors` a map rule's
-  - lines in `10-function/913-attr-errors`: a text read into an enum, its
-    message pointing at `enum()`
-  - lines in `10-function/902-argument-counts`: `enum()` given none and two
-
-### Selectors and Inspect (2)
-
-- [ ] **Matchers:** `AttributeSelectorParser` keeps a bare name as an operand,
-  where it raises `unquoted-text` today, and `MatcherCheck` judges it: a name of
-  the list on an enum, `unquoted-text` anywhere else. A union asks each of its
-  types. `08-selector/913-dotted-operator`'s line 17 stands beside syntax
-  errors, so it moves to `09-declaration/902-unquoted-text` with the user's go,
-  the error now found a stage later.
-  - a case in `08-selector/` after `128-json-matchers`: `=` with a name, `~=` on
-    a list of enums, a backticked name, an operand read by `attr()`; a bare
-    `get` matching both `Get` and `GET`, and a backticked one matching one; on a
-    union `=` with each type's value, `>` and `^=`
-  - lines in `121-attribute-truthiness` and `125-none-and-empty-operands`: an
-    enum and a union present and missing, `=none` on each
-  - lines in `912-selectors-on-values`: a name outside the list, a quoted name,
-    `^=` and `<` on an enum, the union's three failing matchers, `=empty` on
-    each, `.enumerated`. Their messages are
-    [errors.md](lang/errors.md#type-mismatch)'s, an enum named by its names and
-    a union by its types: `'severity' is low or high, so '=' never matches
-    hihg`, a quoted name's ending `; write high` where the text is a name, and
-    `'size' is a number or unset, so '=' never matches a string`
-  - lines in `150-source-walks-on-target`: `[enumerated=low]` in a map rule's
-    and a target rule's selector
-  - lines in `912-selectors-on-values` and `921-nothing-to-cross`, as
-    [attribute.md](lang/attribute.md#values) has an enum and a union for values:
-    `[severity]` on an enum is `'severity' is an enum; '[severity]' tests its
-    value`, selectors after an enum, `->` after one, and a compound naming no
-    type whose attribute is an enum on one type and a text on another, a
-    warning; a message naming a union by its types
-  - lines in `912-selectors-on-values` and `150-source-walks-on-target`, as
-    [enum.md](lang/data-types/enum.md#matchers) has a bare name's warnings: a
-    typeless compound where one type's list lacks the name, and a target
-    selector reading source types where one's attribute is no enum; where no
-    type's attribute is an enum it stays `unquoted-text`
-- [ ] **The trace:** the history and the explainers show an enum's name bare, as
-  [inspect.md](docs/inspect.md) has it.
-  - `inspect.yml` in the Writing cases: an enum given then replaced, a union
-    given a value of each type
-  - a line in `98-output/001-tree-values`: an enum's value in the text people
-    read, and `--misses` on `[enumerated=high]`
+case only gains lines.
 
 ### Closing
 
+- [ ] **Merged cases:** every corpus case holds one block per at-rule, merged
+  unless it must be split; a split case runs source, map, then target. Each
+  merge keeps its lines' results, checked in scratch before it lands.
 - [ ] **Editor:** `misc/editors/nvim/syntax/ctts.vim` has `enum` among its types
   already; it highlights `|` between an attribute's types and the names an
   `enum()` lists. `string`, `number`, `boolean` and `enum` are type keywords
@@ -339,11 +70,22 @@ attribute takes one ([extension.md](lang/extension.md#child-nodes)), and the
 tree's object says it with `"$type"`. `json | node` and `json | data` come after
 it, with ctt: Any Child Nodes and ctt: Families.
 
+- a union holding a node splits each declaration on it in two, as `{ ... }`
+  does, settled with the user on 2026-12-08. Every declaration competes in the
+  build, where the cascade picks one winner: a node builds or renews the node,
+  and a value marks the slot as holding one. A winning value is computed in the
+  configure, so `attr(caption)` reads what a `string`'s would. Values that lost
+  the build never configure.
+- a mark in a union, settled with the user on 2026-12-08: `mark(string) |
+  button` on the source, as marks are the source's alone, and `mark | string`
+  by the same split. `mark(string) | mark(number)` takes the place of a union
+  inside `mark()`.
+
 ### To plan w/ Fable
 
 - refused once ctt: Unions and Enums is built by `DeclareAttribute`, for a node
-  type, `node`, `any` or a family in a union, and by `DefReader`, for an `anyOf`
-  holding a `$ref`.
+  type, `node`, a mark or a family in a union, and by `DefReader`, for an
+  `anyOf` holding a `$ref`.
 - it comes before ctt: Any Child Nodes, which plans a tree's `"$type"`, a rule
   giving a node its type and `missing-node-type`: this item builds them for a
   union's types, and that one widens them to every type.
@@ -355,8 +97,6 @@ it, with ctt: Any Child Nodes and ctt: Families.
   ctt: Unions and Enums settled for `json | string`. Whether a tree's object
   there is a node when its `"$type"` names the type, as
   [extension.md](lang/extension.md#child-nodes) has an `any`'s, isn't on a page.
-- a mark, a ref or a relation in a union, `flag: mark | string;`: no page says
-  what it means. A gap for the user.
 - the coverage sheets' unions all hold the `data` family (`components.ctts`,
   `data.ctts`, `actions.ctts`, `reactions.ctts`), so no rule goes live here:
   they wait for ctt: Families.
@@ -377,6 +117,13 @@ its type, a required, an optional or a listed one
   [declaration.md](lang/declaration.md#building-child-nodes) says: no type to
   build. A line in that error's case.
 - `node` in a union, `json | node` among them, on what ctt: Node Unions built.
+- `any` is any value type, settled with the user on 2026-12-08: a literal or
+  JSON, never a node, a mark, a ref or a relation. `mark(any)` takes it, and
+  `ref(any)` is an `invalid-type`, as `any` in a union is with ctt: Unions and
+  Enums.
+  [extension.md](lang/extension.md)'s `any`,
+  [union.md](lang/data-types/union.md) and [cttl.ebnf.md](lang/cttl.ebnf.md)
+  change with it.
 
 ### To plan w/ Fable
 
@@ -396,9 +143,6 @@ its type, a required, an optional or a listed one
   ref's type, and a tree writes a node's own type with it.
 - a node as an operand (`[x=current()]`) on a `ref(node)`: a line in that
   case.
-- `any` takes JSON: [extension.md](lang/extension.md) has a literal bare there,
-  and a tree's object a node when it maps to one, while `json` takes `json()`
-  alone and builds no node. A gap for the user.
 
 ## ctt: Schema Blocks
 
@@ -533,6 +277,15 @@ runs:
   [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md): each hits a
   node of its `model.json`, its `// waits for:` line narrowed to what still
   waits, and its `tree.yml` extended
+- the grammar probe's cost, from 2026-12-07-4, where Haiku took 70 requests and
+  94K output tokens against Opus's 25 and 22K, mostly in retries:
+  - the selector page gains a far-end test,
+    `type:has(::display -> [name="Name"])`, which Haiku reached after five
+    tries
+  - Run stats gain requests and output tokens per run, as Net misses the
+    reasoning that drives price and time
+  - an option for a shorter YAML answer from `inspect`, for later: text output
+    is smaller but costs more to parse, so it stays YAML
 - a bench run, `make bench`, its row and a note in [speed.md](docs/speed.md),
   with:
   - B's `inspect source 'method'`: a bench run on B, as B-2026-12-05 read 9 ms
@@ -552,15 +305,6 @@ runs:
   rules stay commented unless ctt: Families comes first.
 - the rules waiting for the API target (a Locate action, API parameters that
   aren't members) wait past this item too.
-- the grammar probe's cost, from 2026-12-07-4, where Haiku took 70 requests and
-  94K output tokens against Opus's 25 and 22K, mostly in retries:
-  - the selector page gains a far-end test,
-    `type:has(::display -> [name="Name"])`, which Haiku reached after five
-    tries
-  - Run stats gain requests and output tokens per run, as Net misses the
-    reasoning that drives price and time
-  - an option for a shorter YAML answer from `inspect`, for later: text output
-    is smaller but costs more to parse, so it stays YAML
 
 ---
 

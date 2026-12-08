@@ -9,6 +9,7 @@
     id: string;
     texts: string#;
     members: member#;
+    ranks: enum(low, high)#;
   }
 
   member { id: string; }
@@ -30,6 +31,8 @@
     texts: string#;
     loud: string#;
     sparse: string*;
+    ranks: enum(low, high)#;
+    ranked: enum(low, high)#;
   }
 
   row {
@@ -52,7 +55,8 @@
     {
       "id": "Hashed",
       "texts": { "greeting": "Hello", "Order Line": "Line" },
-      "members": { "a": {}, "b": {} }
+      "members": { "a": {}, "b": {} },
+      "ranks": { "a": "low", "b": "high" }
     }
   ]
 }
@@ -74,6 +78,8 @@
     texts: select(::texts);                    /* to a hash of values: each entry keeps its key */
     loud: select(::texts);
     sparse: select(::texts > *);
+    ranks: select(::ranks);                    /* names the target lists, each filled by auto */
+    ranked: select(::texts);                   /* texts: no names, so they get nothing */
   }
 }
 
@@ -97,4 +103,5 @@
 
   outer::loud { content: key(content()) upper(content()); }   /* key() reads each entry's key */
   outer::sparse { content: first(without(content(), "Hello")); }   /* Hello's gives none, left out: Line */
+  outer::ranked { content: key(content()) high; }                  /* left for a target rule */
 }

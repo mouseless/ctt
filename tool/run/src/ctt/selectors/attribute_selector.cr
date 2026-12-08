@@ -46,6 +46,8 @@ module Ctt::Selectors
       return held?(node, actual) || node.parent?(name) unless expected && expected_value
 
       text = actual.try(&.as_s?)
+      return named?(node, text) if expected.kind.name?
+
       case matcher
       in .includes?         then node.holds?(name, expected_value)
       in .prefix?           then !!text.try(&.starts_with?(expected.text))
@@ -64,7 +66,7 @@ module Ctt::Selectors
       judged(node).try { |literal| return literal.failure(node) } if computed?
       actual = value(node)
 
-      shown = actual ? actual.to_json : "missing"
+      shown = actual ? written(node, actual) : "missing"
       if actual && node.node_type.attribute_named(name).try(&.holds_json?)
         shown = Transforming::History.json_written(actual)
       end
@@ -76,7 +78,20 @@ module Ctt::Selectors
       actual = value(node)
       return miss.text(" but its #{held}'s #{name} is ").value("missing") unless actual
 
-      miss.text(" but its #{held} has ").value("#{name}=#{actual.to_json}")
+      miss.text(" but its #{held} has ").value("#{name}=#{written(node, actual)}")
+    end
+
+    private def written(node : Trees::Node, actual : Trees::Value) : String
+      Transforming::History.named(node, name, actual) || actual.to_json
+    end
+
+    private def named?(node : Trees::Node, text : String?) : Bool
+      operand = expected || return false
+      listing = node.node_type.attribute_named(name).try(&.enum_type) || return false
+      listed = listing.matching(operand.text, operand.exact)
+      return listed.any? { |each_name| node.holds?(name, Trees::Value.new(each_name)) } if matcher.includes?
+
+      listed.includes?(text)
     end
 
     private def lacking?(node : Trees::Node, empty : Bool) : Bool
@@ -151,7 +166,9 @@ module Ctt::Selectors
     private def judged(node : Trees::Node) : AttributeSelector?
       context = @context.try(&.object) || return nil
       operand = expected || return nil
-      given = Declarations::Value.of(operand).evaluate(context.testing(node)).value
+      listing = node.node_type.attribute_named(name).try(&.enum_type)
+      testing = context.testing(node).copy_with(listing: listing, listed: name)
+      given = Declarations::Value.of(operand).evaluate(testing).value
 
       AttributeSelector.new(name, position, matcher, literal(given, operand.position))
     end

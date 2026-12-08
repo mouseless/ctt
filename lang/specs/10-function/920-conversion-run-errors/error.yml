@@ -1,0 +1,34 @@
+expected:
+- code: type-mismatch
+  line: 21
+  message: "'number()' takes a text written as a number, not \"ten\""
+- code: type-mismatch
+  line: 22
+  message: "'number()' takes a text written as a number, not \"1e3\""
+- code: type-mismatch
+  line: 23
+  message: "'number()' takes a text written as a number, not \"007\""
+- code: type-mismatch
+  line: 24
+  message: "'number()' takes a text written as a number, not \" 3\""
+- code: type-mismatch
+  line: 25
+  message: "'whole' takes an integer, not 2.5"
+- code: type-mismatch
+  line: 26
+  message: "'boolean()' takes \"true\" or \"false\", not \"True\""
+- code: type-mismatch
+  line: 27
+  message: "'boolean()' takes \"true\" or \"false\", not \"yes\""
+- code: type-mismatch
+  line: 28
+  message: "'boolean()' takes \"true\" or \"false\", not \"1\""
+- code: type-mismatch
+  line: 29
+  message: "'boolean()' takes \"true\" or \"false\", not \" true\""
+- code: type-mismatch
+  line: 40
+  message: "'enum()' takes a text naming low or high, not \"hihg\"; did you mean 'high'?"
+- code: ambiguous-name
+  line: 41
+  message: "\"get\" names two names 'verb' lists, Get and GET; spell one exactly"

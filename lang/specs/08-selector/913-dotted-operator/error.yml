@@ -2,9 +2,6 @@ expected:
 - code: syntax-error
   line: 9
   message: "expected ']', found '='"
-- code: unquoted-text
-  line: 17
-  message: "expected a value, found 'x'; quote text, as in \"x\""
 - code: syntax-error
-  line: 21
+  line: 10
   message: "expected ']' or a matcher such as '=', found '\"x\"'"

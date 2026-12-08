@@ -1,7 +1,7 @@
 expected:
 - code: syntax-error
   line: 7
-  message: "expected a primitive, json or a literal, found 'parent'"
+  message: "expected a primitive, json, an enum or a literal, found 'parent'"
 - code: syntax-error
   line: 8
-  message: "expected a primitive, json or a literal, found 'ref'"
+  message: "expected a primitive, json, an enum or a literal, found 'ref'"

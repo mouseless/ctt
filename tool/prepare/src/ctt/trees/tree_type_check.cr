@@ -2,7 +2,12 @@ module Ctt::Trees
   class TreeTypeCheck
     ROOT_TYPE = "node"
 
-    record Mismatch, attribute : String?, types : Array(String), given : String, at : Array(Int32) = [] of Int32
+    record Mismatch, attribute : String?, types : Attributes::Taken, given : String, at : Array(Int32) = [] of Int32,
+      listed : Bool = false do
+      def error(at : Position | String) : Attributes::TypeMismatchError
+        Attributes::TypeMismatchError.new(at, attribute, types, given, listed: listed)
+      end
+    end
 
     @at = [] of Int32
 
@@ -48,18 +53,24 @@ module Ctt::Trees
       child = attribute.try { |held| @schema.node_type(held) if held.attribute_type.node_type? }
       return check_held(attribute.not_nil!, value, child) if child
 
-      types = attribute.try(&.type_names) || [] of String
-      found << Mismatch.new(attribute_key.naming.kebab, types, shown(value, types), @at.dup) unless takes?(types, value)
+      types = attribute.try(&.types) || [] of String
+      found << mismatch(attribute_key.naming.kebab, types, value, @at.dup) unless takes?(types, value)
       return if attribute.nil? || attribute.collection.single?
 
-      item_types = attribute.data_type_names
+      item_types = attribute.data_types
       return if item_types.empty?
 
       (value.as_a? || value.as_h?.try(&.values)).try &.each_with_index do |item, index|
         next if item_taken?(item_types, item)
 
-        found << Mismatch.new(attribute_key.naming.kebab, item_types, shown(item, item_types), @at + [index])
+        found << mismatch(attribute_key.naming.kebab, item_types, item, @at + [index])
       end
+    end
+
+    private def mismatch(name : String, types : Attributes::Taken, value : JSON::Any, at : Array(Int32)) : Mismatch
+      refused = Attributes::DataType.shown_refused(Attributes::DataType.data(types), value.to_value)
+
+      Mismatch.new(name, types, shown(value, types), at, !refused.nil?)
     end
 
     private def check_held(attribute : Attributes::Attribute, value : JSON::Any, child : Schemas::NodeType) : Nil
@@ -82,21 +93,22 @@ module Ctt::Trees
       end
     end
 
-    private def item_taken?(types : Array(String), item : JSON::Any) : Bool
-      return (types & [Schemas::Schema::TYPE_NULL, Schemas::Schema::TYPE_JSON]).any? if item.raw.nil?
+    private def item_taken?(types : Array(Attributes::DataType), item : JSON::Any) : Bool
+      return types.any?(&.json?) if item.raw.nil?
 
       takes?(types, item)
     end
 
-    private def takes?(types : Array(String), value : JSON::Any) : Bool
+    private def takes?(types : Attributes::Taken, value : JSON::Any) : Bool
       given = json_type(value) || return true
+      return true if types.empty?
 
-      types.empty? || Attributes::DataType.takes?(types, value.to_value) || types.includes?(given)
+      types.is_a?(Array(String)) ? types.includes?(given) : Attributes::DataType.takes?(types, value.to_value)
     end
 
-    private def shown(value : JSON::Any, types : Array(String)) : String
+    private def shown(value : JSON::Any, types : Attributes::Taken) : String
       given = json_type(value) || return Schemas::Schema::TYPE_NULL
-      Attributes::DataType.shown_refused(types, value.to_value).try { |shown| return shown }
+      Attributes::DataType.shown_refused(Attributes::DataType.data(types), value.to_value).try { |shown| return shown }
 
       (given == Schemas::Schema::TYPE_INTEGER ? Schemas::Schema::TYPE_NUMBER : given).naming.article
     end

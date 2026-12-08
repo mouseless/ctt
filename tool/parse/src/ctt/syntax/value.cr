@@ -27,6 +27,7 @@ module Ctt::Syntax
     WORD_JSON  = "json"
     JSON_SHOWN = "JSON"
     WORD_NONE  = "none"
+    WORD_EMPTY = "empty"
 
     BOOLEANS = {"true" => true, "false" => false}
 

@@ -22,7 +22,8 @@ module Ctt::Transforming
     built : Trees::Node? = nil,
     mapped : Bool = false,
     kept : Bool = false,
-    json : Bool = false do
+    json : Bool = false,
+    named : Bool = false do
     REORDERING_CALLS = {Functions::Move::NAME, Functions::Sort::NAME}
 
     def reorders? : Bool
@@ -35,7 +36,10 @@ module Ctt::Transforming
 
     def self.init(node : Trees::Node, name : String, value : Trees::Value?) : HistoryLine?
       value.try do |held|
-        HistoryLine.new(Action::Init, name, nil, nil, [] of Int32, shown(node, name, held), json: json?(node, name))
+        HistoryLine.new(
+          Action::Init, name, nil, nil, [] of Int32, shown(node, name, held),
+          json: json?(node, name), named: !named(node, name, held).nil?,
+        )
       end
     end
 
@@ -43,7 +47,14 @@ module Ctt::Transforming
       node.node_type.attribute_named(name).try(&.json?) || false
     end
 
+    def self.named(node : Trees::Node, name : String, value : Trees::Value) : String?
+      text = value.as_s? || return nil
+
+      text if node.node_type.attribute_named(name).try(&.enum_type).try(&.lists?(text))
+    end
+
     def self.shown(node : Trees::Node, name : String, value : Trees::Value, items : Bool = false) : String
+      named(node, name, value).try { |listed| return listed }
       attribute = node.node_type.attribute_named(name) || return value.to_json
       return value.to_json unless attribute.json?
 
@@ -110,7 +121,8 @@ module Ctt::Transforming
       shown = value.is_a?(Trees::Value) ? History.shown(node, declaration.name, value, items) : value
       entry = HistoryLine.new(action, declaration.name, declaration.rule, declaration.order, declaration.paths(node), shown, unchanged: unchanged,
         written: (written(declaration.syntax.value) unless attached), attached: attached, built: built, mapped: mapped,
-        kept: kept, json: value.is_a?(Trees::Value) && History.json?(node, declaration.name))
+        kept: kept, json: value.is_a?(Trees::Value) && History.json?(node, declaration.name),
+        named: value.is_a?(Trees::Value) && !History.named(node, declaration.name, value).nil?)
       log(node, entry)
     end
 

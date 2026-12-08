@@ -1,14 +1,20 @@
 module Ctt::Functions
+  def self.check_texts(call : Declarations::Value, arguments : Array(Declarations::Value), checking : Checking) : Nil
+    arguments.each do |argument|
+      check(argument, checking)
+      given = argument.given(checking) || next
+      shown = given.shown_misfit_values(TextFunction::TEXT) || next
+      tip = tip(argument, given, TextFunction::TEXT, shown)
+
+      raise Attributes::TypeMismatchError.new(argument.position, "#{call.text}()", [Schemas::Schema::TYPE_STRING], shown, tip)
+    end
+  end
+
   abstract struct TextFunction
     TEXT = [Attributes::StringType.new.as(Attributes::DataType)]
 
     def check(call : Declarations::Value, checking : Checking) : Nil
-      call.args.each do |argument|
-        Functions.check(argument, checking)
-        shown = (argument.given(checking) || next).shown_misfit_values(TEXT) || next
-
-        raise Attributes::TypeMismatchError.new(argument.position, "#{call.text}()", [Schemas::Schema::TYPE_STRING], shown)
-      end
+      Functions.check_texts(call, call.args, checking)
     end
 
     def given(call : Declarations::Value, checking : Checking) : Given?

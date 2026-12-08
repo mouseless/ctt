@@ -8,10 +8,8 @@ module Ctt::Functions
     ) : Nil
       raise AppendOnSingleError.new(call.position, syntax.property) if attribute.collection.single? || attribute.collection.hash? && attribute.holds_values?
 
-      names = attribute.item_names
+      names = attribute.item_types
       call.args.each do |argument|
-        argument.check_quoted
-
         argument.check_literal(syntax, names)
         check_values(call, argument, checking)
       end

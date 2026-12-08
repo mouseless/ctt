@@ -51,3 +51,7 @@ expected:
   file: main.ctts
   line: 75
   message: "parent 'Empty' is missing 'required-data', but the schema requires it"
+- code: required-missing
+  file: main.ctts
+  line: 79
+  message: "parent 'Empty' is missing 'level', but the schema requires it"

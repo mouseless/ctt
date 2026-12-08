@@ -56,3 +56,18 @@
   outer { name: first(attr(codes), child); }  /* a node type, not text */
   outer { name: attr(name, child); }
 }
+
+@source schema {
+  parent { rank: number?; level: enum(low, high)?; }
+}
+
+@source {
+  parent { name: string(); }
+  parent { name: string(attr(name), "extra"); }
+  parent { rank: number(); }
+  parent { rank: number(attr(name), "extra"); }
+  parent { flag: boolean(); }
+  parent { flag: boolean(attr(name), "extra"); }
+  parent { level: enum(); }
+  parent { level: enum(attr(name), "extra"); }
+}

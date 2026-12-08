@@ -13,6 +13,7 @@ expected:
       missing: [a, b, c]
       texts: { b: B, a: A }
       picks: [Parent/GetDrafts, Parent/Id, Parent/Name]
+      levels: [high, low]
       children:
       - id: GetDrafts
       - id: Name

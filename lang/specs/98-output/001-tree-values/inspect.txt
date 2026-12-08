@@ -1,112 +1,134 @@
 $ cttt inspect source 'parent'
 parent Customer
 + path
-    M~B+0000 ~~~ "Customer" - parent#customer -> main.ctts:39:3
+    M~B+0000 ~~~ "Customer" - parent#customer -> main.ctts:42:3
                  i a customer's route is its ID
   X ··INIT·· ~~~ "customer" X
 + settings
-    M~B+0000 ~~~ json({"theme":"dark","rows":25,"columns":["id","name","email... - parent#customer -> main.ctts:69:3
+    M~B+0000 ~~~ json({"theme":"dark","rows":25,"columns":["id","name","email... - parent#customer -> main.ctts:54:3
                  i a customer's settings run long
 parent Order
 + path
-    M~B+0000 ~~~ "orders" - parent#order -> main.ctts:36:3
+    M~B+0000 ~~~ "orders" - parent#order -> main.ctts:39:3
                  i routes are plural
   X ··INIT·· ~~~ "order" X
 + data
-    M~B+0000 ~~~ json({"rows":10}) - parent#order -> main.ctts:63:3
+    M~B+0000 ~~~ json({"rows":10}) - parent#order -> main.ctts:48:3
                  i an order pages by ten
++ enumerated
+    M~B+0000 ~~~ high - parent#order -> main.ctts:60:3
+                 i an order ranks high
+  X ··INIT·· ~~~ low X
 parent Product
   (no rules hit; --misses shows why)
 
 $ cttt inspect source 'parent::path' --misses
 parent Customer
 + path
-    M~B+0000 ... parent#product[path] -> main.ctts:42:3
+    M~B+0000 ... parent#product[path] -> main.ctts:45:3
                  i only a node with a path gets a plural one
                  ! expected ID to be #product but it is #customer
-    M~B+0000 ~~~ "Customer" - parent#customer -> main.ctts:39:3
+    M~B+0000 ~~~ "Customer" - parent#customer -> main.ctts:42:3
                  i a customer's route is its ID
-    M~B+0000 ... parent#order -> main.ctts:36:3
+    M~B+0000 ... parent#order -> main.ctts:39:3
                  i routes are plural
                  ! expected ID to be #order but it is #customer
   X ··INIT·· ~~~ "customer" X
 parent Order
 + path
-    M~B+0000 ... parent#product[path] -> main.ctts:42:3
+    M~B+0000 ... parent#product[path] -> main.ctts:45:3
                  i only a node with a path gets a plural one
                  ! expected ID to be #product but it is #order
-    M~B+0000 ... parent#customer -> main.ctts:39:3
+    M~B+0000 ... parent#customer -> main.ctts:42:3
                  i a customer's route is its ID
                  ! expected ID to be #customer but it is #order
-    M~B+0000 ~~~ "orders" - parent#order -> main.ctts:36:3
+    M~B+0000 ~~~ "orders" - parent#order -> main.ctts:39:3
                  i routes are plural
   X ··INIT·· ~~~ "order" X
 parent Product
 - path
-    M~B+0000 ... parent#product[path] -> main.ctts:42:3
+    M~B+0000 ... parent#product[path] -> main.ctts:45:3
                  i only a node with a path gets a plural one
                  ! expected [path] but path is missing
-    M~B+0000 ... parent#customer -> main.ctts:39:3
+    M~B+0000 ... parent#customer -> main.ctts:42:3
                  i a customer's route is its ID
                  ! expected ID to be #customer but it is #product
-    M~B+0000 ... parent#order -> main.ctts:36:3
+    M~B+0000 ... parent#order -> main.ctts:39:3
                  i routes are plural
                  ! expected ID to be #order but it is #product
 
 $ cttt inspect map 'page::columns'
 page x5523c0
 + columns
-    M±B+0000 +++ "Customer" parent - page -> main.ctts:47:3
+    M±B+0000 +++ "Customer" parent - page -> main.ctts:68:3
 ::pages > page#order
  L.. parent Order
 + columns
-    M±B+0000 +++ "Customer" parent - page -> main.ctts:47:3
+    M±B+0000 +++ "Customer" parent - page -> main.ctts:68:3
 
 $ cttt inspect map 'page::paths'
 page x5523c0
 + paths
-    M±B+0000 +++ "Customer" in Customer::path - page -> main.ctts:48:3
+    M±B+0000 +++ "Customer" in Customer::path - page -> main.ctts:69:3
              +++ "orders" in Order::path
 ::pages > page#order
  L.. parent Order
 + paths
-    M±B+0000 +++ "Customer" in Customer::path - page -> main.ctts:48:3
+    M±B+0000 +++ "Customer" in Customer::path - page -> main.ctts:69:3
              +++ "orders" in Order::path
 
 $ cttt inspect map 'page::labels'
 page x5523c0
 + labels
-    M±B+0000 +++ entry Order::texts > #menu - page -> main.ctts:49:3
+    M±B+0000 +++ entry Order::texts > #menu - page -> main.ctts:70:3
 ::pages > page#order
  L.. parent Order
 + labels
-    M±B+0000 +++ entry Order::texts > #menu - page -> main.ctts:49:3
+    M±B+0000 +++ entry Order::texts > #menu - page -> main.ctts:70:3
 
 $ cttt inspect target 'page::labels'
 page x5523c0
 + labels
-    M~B+0000 ~~~ "Menu" - page::labels -> main.ctts:54:3
+    M~B+0000 ~~~ "Menu" - page::labels -> main.ctts:75:3
                  i the menu's label is fixed
 ::pages > page#order
  L.. parent Order
 + labels
-    M~B+0000 ~~~ "Menu" - page::labels -> main.ctts:54:3
+    M~B+0000 ~~~ "Menu" - page::labels -> main.ctts:75:3
                  i the menu's label is fixed
 
 $ cttt inspect source 'parent#order::data' --misses
 parent Order
 + data
-    M~B+0000 ... parent[data=json(null)] -> main.ctts:66:3
+    M~B+0000 ... parent[data=json(null)] -> main.ctts:51:3
                  i a held null is reset
                  ! expected [data=json(null)] but data is json({"rows":10})
-    M~B+0000 ~~~ json({"rows":10}) - parent#order -> main.ctts:63:3
+    M~B+0000 ~~~ json({"rows":10}) - parent#order -> main.ctts:48:3
                  i an order pages by ten
 
 $ cttt inspect source 'parent#customer::settings' --misses
 parent Customer
 + settings
-    M~B+0000 ... parent[settings=json(null)] -> main.ctts:72:3
+    M~B+0000 ... parent[settings=json(null)] -> main.ctts:57:3
                  i settings given are kept
                  ! expected [settings=json(null)] but settings is json({"theme":"dark","rows":25,"columns":["id","name","email...
-    M~B+0000 ~~~ json({"theme":"dark","rows":25,"columns":["id","name","email... - parent#customer -> main.ctts:69:3
+    M~B+0000 ~~~ json({"theme":"dark","rows":25,"columns":["id","name","email... - parent#customer -> main.ctts:54:3
                  i a customer's settings run long
+
+$ cttt inspect source 'parent#order::enumerated'
+parent Order
++ enumerated
+    M~B+0000 ~~~ high - parent#order -> main.ctts:60:3
+                 i an order ranks high
+  X ··INIT·· ~~~ low X
+
+$ cttt inspect source 'parent#customer::enumerated' --misses
+parent Customer
++ enumerated
+    M~B+0000 ... parent#customer[enumerated=high] -> main.ctts:63:3
+                 i only a high customer is lowered
+                 ! expected [enumerated=high] but enumerated is low
+    M~B+0000 ... parent#order -> main.ctts:60:3
+                 i an order ranks high
+                 ! expected ID to be #order but it is #customer
+    ··INIT·· ~~~ low

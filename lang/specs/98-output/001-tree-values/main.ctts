@@ -7,6 +7,9 @@
     id: string;
     path: string?;
     texts: string#;
+    data: json?;
+    settings: json?;
+    enumerated: enum(low, high)?;
   }
 }
 
@@ -19,8 +22,8 @@
 
 @source tree {
   "parents": [
-    { "id": "Customer", "path": "customer" },
-    { "id": "Order", "path": "order", "texts": { "menu": "Orders" } },
+    { "id": "Customer", "path": "customer", "enumerated": "low" },
+    { "id": "Order", "path": "order", "texts": { "menu": "Orders" }, "enumerated": "low" },
     { "id": "Product" }
   ]
 }
@@ -40,6 +43,24 @@
 
   /* only a node with a path gets a plural one */
   parent#product[path] !optional { path: "products"; }
+
+  /* an order pages by ten */
+  parent#order { data: json({ "rows": 10 }); }
+
+  /* a held null is reset */
+  parent[data=json(null)] !optional { data: json({}); }
+
+  /* a customer's settings run long */
+  parent#customer { settings: json({ "theme": "dark", "rows": 25, "columns": ["id", "name", "email"], "sort": "name" }); }
+
+  /* settings given are kept */
+  parent[settings=json(null)] !optional { settings: json({}); }
+
+  /* an order ranks high */
+  parent#order { enumerated: high; }
+
+  /* only a high customer is lowered */
+  parent#customer[enumerated=high] !optional { enumerated: low; }
 }
 
 @map {
@@ -52,22 +73,4 @@
 @target {
   /* the menu's label is fixed */
   page::labels { content: "Menu"; }
-}
-
-@source schema {
-  parent { data: json?; settings: json?; }
-}
-
-@source {
-  /* an order pages by ten */
-  parent#order { data: json({ "rows": 10 }); }
-
-  /* a held null is reset */
-  parent[data=json(null)] !optional { data: json({}); }
-
-  /* a customer's settings run long */
-  parent#customer { settings: json({ "theme": "dark", "rows": 25, "columns": ["id", "name", "email"], "sort": "name" }); }
-
-  /* settings given are kept */
-  parent[settings=json(null)] !optional { settings: json({}); }
 }

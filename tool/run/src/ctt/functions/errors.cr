@@ -1,4 +1,10 @@
 module Ctt::Functions
+  sheet_error AmbiguousTextError < ::Ctt::Diagnostics::SheetError,
+    given : String, attribute : String, names : Array(String),
+    message: "#{given.inspect} names two names '#{attribute}' lists, " \
+             "#{Ctt::Wording.listed(names, "and")}; spell one exactly" do
+    CODE = Attributes::AmbiguousNameError::CODE
+  end
   sheet_error KeyTypeError < CallFailedError, call : String, given : String,
     message: "'#{call}' gives a key, which takes text, not #{given}"
   sheet_error MissingItemError, item : String, list : String, node : Trees::Node, moved : String?,
@@ -10,6 +16,9 @@ module Ctt::Functions
     message: "'#{call}' takes a whole number from 1 as its position, not #{given}, on #{node.node_type.keyword} '#{node.shown_ref_id}'"
   sheet_error SortKeysError < CallFailedError, call : String,
     message: "'#{call}' sorts by keys mixing numbers and texts"
+  located_error UnreadTextError < Attributes::TypeMismatchError, call : String, wanted : String, given : String,
+    hint : String = "",
+    message: "'#{call}' takes #{wanted}, not #{given.inspect}#{hint}"
   sheet_error UnrootedSelectError < CallFailedError, node : Trees::Node,
     message: "'select()' can't start on #{node.node_type.keyword} '#{node.shown_ref_id}', " \
              "a loaded node with no source; start it at :root"

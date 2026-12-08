@@ -2,11 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet:
->
-> - a union holding a node type, `node`, `any`, a family, a mark, a ref or a
->   relation ([Union](data-types/union.md))
-> - a schema file's `$` types, except `$Mark` and `$Ref`
+> Not built yet: a schema file's `$` types, except `$Mark` and `$Ref`. For
+> unions, see [Union](data-types/union.md).
 
 An attribute is a node's named value. It's declared with its attribute type in
 its [node type](schema.md#node-type)'s block. Below, `NAME` is a
@@ -21,24 +18,19 @@ NAME ── : ──┬─ <attribute-type> ──┬─────────
                             ╰─ <collection> ─╯
 
 <attribute-type> =
-──┬─ <literal> ──────────────┬──▶
-  ╰─┬─┬─ <primitive> ──┬─┬───╯
-    ▲ ├─ json ─────────┤ ▼
-    │ ├─ <enum> ───────┤ │
-    │ ├─ <extension> ──┤ │
-    │ ╰─ <cross-link> ─╯ │
-    ╰─────── | ──────────╯
+──┬─ <literal> ────┬──▶
+  ├─ <cross-link> ─┤
+  ├─ any ──────────┤
+  ╰─ <union> ──────╯
 ```
 
-| Nonterminal    | Defined in                  |
-| -------------- | --------------------------- |
-| `<collection>` | [Collection](collection.md) |
-| `<primitive>`  | [Values](#values)           |
-| `<literal>`    | [Values](#values)           |
-| `<defaults>`   | [Values](#values)           |
-| `<enum>`       | [Values](#values)           |
-| `<extension>`  | [Extension](extension.md)   |
-| `<cross-link>` | [Cross-link](cross-link.md) |
+| Nonterminal    | Defined in                      |
+| -------------- | ------------------------------- |
+| `<collection>` | [Collection](collection.md)     |
+| `<literal>`    | [Values](#values)               |
+| `<defaults>`   | [Values](#values)               |
+| `<cross-link>` | [Cross-link](cross-link.md)     |
+| `<union>`      | [Union](data-types/union.md)    |
 
 > [!NOTE]
 >

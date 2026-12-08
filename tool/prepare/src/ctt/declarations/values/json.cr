@@ -1,7 +1,11 @@
 module Ctt::Declarations::Values
   struct Json < Value
-    def check_literal(declaration : Syntax::Declaration, types : Array(String)) : Nil
-      super if args.empty? || !types.includes?(Schemas::Schema::TYPE_JSON)
+    def check_literal(
+      declaration : Syntax::Declaration, types : Attributes::Taken,
+      call : Value? = nil,
+      named : Bool = false,
+    ) : Nil
+      super if args.empty? || Attributes::DataType.flat(Attributes::DataType.data(types)).none?(&.json?)
     end
 
     def check_call(checking : Functions::Checking) : Nil

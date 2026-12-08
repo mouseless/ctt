@@ -3,16 +3,44 @@ expected:
   source:
     parents:
     - id: AbCd
+      severity: high
+      level: high
+      method: Get
+      size: 3
+      code: x-1
       prefixed: true
       contained: true
+      high: true
+      got: true
+      sized: true
+      larger: true
       children: []
     - id: CdAb
-      suffixed: true
+      severity: low
+      level: high
+      method: GET
+      size: unset
+      code: unset
       contained: true
+      got: true
       children: []
     - id: CdAbCd
+      level: low
       contained: true
       children: []
     - id: Cd
-      exact: true
+      level: low
       children: []
+  target:
+    outers: []
+    built:
+    - inners: []
+      leveled: true
+      coded: true
+    - inners: []
+      suffixed: true
+      gotExact: true
+      unsized: true
+    - inners: []
+    - inners: []
+      exact: true

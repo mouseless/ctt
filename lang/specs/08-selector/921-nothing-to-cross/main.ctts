@@ -15,11 +15,17 @@
     marked: mark?;
     found: ref(child)*;
     flag: boolean?;
+    data: json?;
+    level: enum(low, high)?;
   }
 
   child {
     rank: number?;
   }
+}
+
+@target schema {
+  outer { found: number*; }
 }
 
 @source {
@@ -30,10 +36,8 @@
   parent::keyed -> parent { flag: true; }       /* a hash of strings */
   parent::marked -> parent { flag: true; }      /* a mark */
   parent { found: select(::child -> child); }   /* in select() */
-}
-
-@target schema {
-  outer { found: number*; }
+  parent::data -> parent { flag: true; }        /* JSON */
+  parent::level -> parent { flag: true; }       /* an enum */
 }
 
 @map {
@@ -42,12 +46,4 @@
 
 @target {
   outer { found: select(::child -> child::rank); }   /* in a target rule's select() */
-}
-
-@source schema {
-  parent { data: json?; }
-}
-
-@source {
-  parent::data -> parent { flag: true; }   /* JSON */
 }

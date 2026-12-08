@@ -38,7 +38,20 @@ module Ctt::Functions
       givens = declaring.map { |node_type| given_on(name, node_type, schema) }
       first = givens.first? || return nil
 
-      first if givens.all?(&.==(first))
+      return first if givens.all?(&.==(first))
+
+      merged(givens)
+    end
+
+    private def merged(givens : Array(Given?)) : Given?
+      read = givens.compact
+      return nil unless read.size == givens.size && read.all?(&.only_values?)
+
+      shape = read.first.shape
+      return nil unless read.all?(&.shape.==(shape))
+
+      types = Attributes::DataType.flat(read.flat_map { |given| given.values.not_nil! }).uniq
+      Given.values([Attributes::UnionType.new(types).as(Attributes::DataType)], shape)
     end
 
     private def given_on(name : String, node_type : Schemas::NodeType, schema : Schemas::Schema) : Given?

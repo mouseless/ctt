@@ -27,17 +27,17 @@ module Ctt::Attributes
       data_type.try { |type| [type] } || [] of DataType
     end
 
-    def data_type_names : Array(String)
-      data_types.map(&.name)
+    def held_keyword : String
+      node_type.not_nil!.naming.kebab
     end
 
-    def item_names : Array(String)
-      holds_values? ? data_type_names : [node_type.not_nil!.naming.kebab]
+    def item_types : Taken
+      holds_values? ? data_types : [held_keyword]
     end
 
-    def type_names : Array(String)
+    def types : Taken
       case collection
-      in .single? then data_type_names
+      in .single? then data_types
       in .list?   then [Schemas::Schema::TYPE_LIST]
       in .hash?   then [Schemas::Schema::TYPE_HASH]
       end
@@ -62,6 +62,20 @@ module Ctt::Attributes
 
     def holds_json? : Bool
       json? && collection.single?
+    end
+
+    def holds_names? : Bool
+      !enum_type.nil?
+    end
+
+    def enum_type : EnumType?
+      DataType.enum_of(data_types) if holds_values?
+    end
+
+    def texts_only? : Bool
+      types = DataType.flat(data_types)
+
+      holds_values? && !types.empty? && types.all?(StringType)
     end
 
     def holds_values? : Bool
@@ -98,7 +112,7 @@ module Ctt::Attributes
 
       type = data_type || return Trees::Value.new({} of String => Trees::Value)
 
-      type.empty || raise NoEmptyValueError.new(syntax.value.position, syntax.property, type.name)
+      type.empty || raise NoEmptyValueError.new(syntax.value.position, syntax.property, type.shown)
     end
   end
 end

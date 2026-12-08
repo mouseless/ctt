@@ -12,6 +12,7 @@
     aliases: string*;
     written: string#;
     data: json?;
+    levels: enum(low, high)*;
   }
 }
 
@@ -45,6 +46,8 @@
   empties: string*;
   empty-texts: string#;
   settings: json*;
+  levels: enum(low, high)*;
+  named: enum(low, high)*;
 }
 
 @source tree {
@@ -57,7 +60,8 @@
       "boolean": false,
       "aliases": ["First", "Second", "First"],
       "written": { "a": "x", "b": "y" },
-      "data": { "rows": 10 }
+      "data": { "rows": 10 },
+      "levels": ["low", "high"]
     }
   ]
 }
@@ -92,6 +96,8 @@
     empties: select(parent#none::aliases);
     empty-texts: select(parent#none::written > *);
     settings: select(parent::data);
+    levels: select(parent::levels);         /* names the target lists, each filled by auto */
+    named: select(parent::text);            /* a text: no name, so it gets nothing */
   }
 
   :root { looped: select(parent::aliases); }   /* adds to what auto loops over, as a map rule writes nothing */
@@ -130,4 +136,21 @@
   :root::empties { content: upper(content()); }            /* nothing found: none to fill, [] */
   :root::empty-texts { content: content() "x"; }           /* nor {} */
   :root::settings { content: content(); }                  /* the source's JSON, as it is */
+  :root::named { content: high; }                          /* left for a target rule */
+}
+
+@source schema {
+  parent { level: enum(low, high)?; }
+}
+
+@target schema {
+  tier: enum(low, mid, high)?;
+}
+
+@source {
+  parent { level: high; }
+}
+
+@target {
+  :root { tier: attr(level of first(select(parent))); }   /* the source's enum into its own, listing every name */
 }

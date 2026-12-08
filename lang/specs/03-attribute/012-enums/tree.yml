@@ -1,0 +1,42 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      children: []
+      severity: high
+      level: high
+      method: GET
+      levels: [high]
+      ranks:
+        a: high
+        b: high
+      verbs: [POST]
+      moved: [GET, POST]
+    - id: Q
+      children: []
+      severity: low
+      method: POST
+      size: auto
+      levels: [low, high]
+      methods: [POST, GET]
+  target:
+    outers:
+    - id: O
+      inners: []
+      severity: low
+      method: POST
+      size: fill
+    built:
+    - inners: []
+      severity: low
+      level: high
+      levels: [high]
+      ranks:
+        a: high
+        b: high
+    - inners: []
+      severity: low
+      method: GET
+      size: auto
+      levels: [high, low, high]

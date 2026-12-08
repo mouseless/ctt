@@ -26,7 +26,7 @@ module Ctt::Schemas
     end
 
     private def declare(keyword : String?, attribute : Syntax::SchemaAttribute) : Nil
-      declaration = DeclareAttribute.new(@schema, @tree, @before_file, keyword, attribute)
+      declaration = DeclareAttribute.new(@schema, @tree, @before_file, keyword, attribute, @errors)
       Diagnostics::Collecting.collect(@errors) { declaration.execute }
     end
 

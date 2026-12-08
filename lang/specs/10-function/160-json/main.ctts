@@ -62,3 +62,19 @@
     nulled: json(null);
   }
 }
+
+@source schema {
+  parent { level: enum(low, high)?; }
+}
+
+@target schema {
+  outer { level-json: json?; }
+}
+
+@source {
+  parent { level: high; }
+}
+
+@target {
+  outer { level-json: json(attr(level)); }   /* the source's enum's name as a string */
+}

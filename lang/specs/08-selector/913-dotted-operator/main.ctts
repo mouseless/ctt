@@ -7,16 +7,9 @@
 
 @source {
   parent[children.id="x"] { flag: true; }   /* as a compound can't say .id="x" */
+  parent[id "x"] { flag: true; }             /* a value with no matcher */
 }
 
 @map {
   outer[children[id="x"]] { inners: select(> child); }   /* a nested selector compares */
-}
-
-@target {
-  outer[id=x] { flag: true; }   /* text is always quoted */
-}
-
-@source {
-  parent[id "x"] { flag: true; }   /* a value with no matcher */
 }

@@ -33,7 +33,8 @@ json
 ## Errors
 
 - [type-mismatch](../errors.md#type-mismatch): a bare literal, or a call giving
-  another type: `'data' takes JSON, not a string; write json("compact")`. Or
+  another type:
+  `'data' takes JSON, not a string (tip: json("compact") gives it as JSON)`. Or
   `json()` on an attribute of another type: `'note' takes a string, not JSON`.
   Or a matcher it doesn't take ([Matchers](#matchers)), or a bare literal as
   its operand.
@@ -142,9 +143,9 @@ badge[plugins~=json({ "name": "auth" })]   /* a list holding it */
 ```
 
 ```text
-main.ctts:2:18: error: 'data' takes JSON, not a string; write json("compact") [type-mismatch]
-main.ctts:3:18: error: 'data' takes JSON, not a number; write json(10) [type-mismatch]
-main.ctts:4:18: error: 'data' takes JSON, not a string; write json(attr(note)) [type-mismatch]
+main.ctts:2:18: error: 'data' takes JSON, not a string (tip: json("compact") gives it as JSON) [type-mismatch]
+main.ctts:3:18: error: 'data' takes JSON, not a number (tip: json(10) gives it as JSON) [type-mismatch]
+main.ctts:4:18: error: 'data' takes JSON, not a string (tip: json(attr(note)) gives it as JSON) [type-mismatch]
 main.ctts:5:18: error: 'note' takes a string, not JSON [type-mismatch]
 ```
 

@@ -12,7 +12,7 @@ module Ctt::Declarations
       in .entry? then Values::Entry.new(syntax)
       in .block? then Values::Block.new(syntax)
       in .empty? then Values::Empty.new(syntax)
-      in .name?  then syntax.auto? ? Values::Auto.new(syntax) : Values::Literal.new(syntax)
+      in .name?  then syntax.auto? ? Values::Auto.new(syntax) : Values::Name.new(syntax)
       in .none?  then Values::None.new(syntax)
       in .json?  then Values::Json.new(syntax)
       in .text?, .number?, .boolean?
@@ -80,35 +80,45 @@ module Ctt::Declarations
       raise UnquotedTextError.new(position, text) if kind.name?
     end
 
-    def checked_auto? : Bool
+    def checked_auto?(named : Bool = false) : Bool
       return false unless kind.name?
+      return true if auto?
+      raise UnquotedTextError.new(position, text) unless named
 
-      raise UnquotedTextError.new(position, text) unless text == Syntax::Value::WORD_AUTO
-
-      true
+      false
     end
 
     def computed? : Bool
       Functions.computed?(@syntax)
     end
 
-    def check_literal(declaration : Syntax::Declaration, types : Array(String)) : Nil
+    def check_literal(
+      declaration : Syntax::Declaration, types : Attributes::Taken,
+      call : Value? = nil,
+      named : Bool = false,
+    ) : Nil
       return if kind.none?
       raise Attributes::TypeMismatchError.new(position, declaration.property, types, describe) if kind.entry?
 
       given = literal_type || return
-      if given.json? != types.includes?(Schemas::Schema::TYPE_JSON)
-        raise Attributes::TypeMismatchError.new(position, declaration.property, types, given.shown) if given.json?
-
+      data = Attributes::DataType.data(types)
+      flat = Attributes::DataType.flat(data)
+      if given.json? && flat.none?(&.json?)
+        raise Attributes::TypeMismatchError.new(position, declaration.property, types, given.shown)
+      end
+      if !given.json? && !flat.empty? && flat.all?(&.json?)
         raise Attributes::JsonExpectedError.new(position, declaration.property, given.shown, to_s)
       end
 
       held = @syntax.to_value
-      return if Attributes::DataType.takes?(types, held)
+      literals = flat.reject(Attributes::EnumType)
+      return if Attributes::DataType.takes?(literals, held)
 
-      shown = Attributes::DataType.shown_refused(types, held) ? text : given.shown
+      shown = Attributes::DataType.shown_refused(literals, held) ? text : given.shown
+      tip = call.try { |read| Functions.tip(read, given, data) }
+      written = Attributes::DataType.enum_of(data).try(&.written(text)) if kind.text?
 
-      raise Attributes::TypeMismatchError.new(position, declaration.property, types, shown)
+      raise Attributes::TypeMismatchError.new(position, declaration.property, types, shown, tip, written)
     end
   end
 end

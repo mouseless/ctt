@@ -10,6 +10,28 @@ module Ctt::Schemas
   located_error PropertyShapeError < InvalidTypeError, node_type : String, attribute : String,
     message: "#{node_type}'s property '#{attribute}' must be an object"
   located_error SchemaRootError < InvalidTypeError, message: "a schema file's root must be an object"
+  located_error EnumKeywordError < InvalidTypeError, attribute : String, name : String,
+    message: "'#{attribute}' lists '#{name}', which a rule reads as #{name}; write it in backticks"
+  located_error EnumNameTwiceError < InvalidTypeError, attribute : String, name : String,
+    message: "'#{attribute}' lists '#{name}' twice"
+  located_error UnionLiteralError < InvalidTypeError, attribute : String, literal : String, beside : String,
+    written : String?,
+    message: "'#{attribute}' holds #{literal} beside #{beside}; a literal is a default, and a union takes none" \
+             "#{written.try { |name| "; write enum(#{name})" }}"
+  located_error UnionAloneError < InvalidTypeError, attribute : String, type : String, beside : String,
+    message: "'#{attribute}' holds #{type} beside #{beside}; #{type} stands alone, never in a union"
+  located_error UnionTwiceError < InvalidTypeError, attribute : String, type : String,
+    message: "'#{attribute}' holds #{type} twice"
+  located_error UnionEnumTwiceError < InvalidTypeError, attribute : String, written : String = "enum()",
+    message: "'#{attribute}' holds a second #{written}; its names go in the first"
+  located_error TypeListShapeError < InvalidTypeError, attribute : String, type : String,
+    message: "'#{attribute}' lists #{type} without all six types; only all six make JSON"
+  located_error NestedAnyOfError < InvalidTypeError, attribute : String,
+    message: "'#{attribute}' holds anyOf inside anyOf; list its types in the first"
+  located_error EnumNotNameError < InvalidTypeError, attribute : String, value : String,
+    message: "'#{attribute}' lists #{value}; an enum holds names"
+  located_error ConstError < InvalidTypeError, attribute : String, value : String,
+    message: "'#{attribute}' holds a const; write \"enum\": [#{value}]"
   located_error IdTypeError < InvalidTypeError, node_type : String, attribute : String,
     message: "#{node_type}'s ID '#{attribute}' must be a string"
   located_error MarkOfNodeError < InvalidTypeError, attribute : String, node_type : String,

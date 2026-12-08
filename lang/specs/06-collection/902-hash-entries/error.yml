@@ -25,7 +25,10 @@ expected:
   message: "'options' takes hash entries, not JSON"
 - code: type-mismatch
   line: 50
-  message: "'options' takes JSON, not a string; write json(\"b\")"
+  message: "'options' takes JSON, not a string (tip: json(\"b\") gives it as JSON)"
 - code: type-mismatch
   line: 51
   message: "'data' takes JSON, not a hash entry"
+- code: type-mismatch
+  line: 59
+  message: "'ranks' takes low or high, not hihg; did you mean 'high'?"

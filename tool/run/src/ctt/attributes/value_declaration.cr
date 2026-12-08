@@ -102,11 +102,11 @@ module Ctt::Attributes
 
       if attribute.collection.single? && result.entry.nil?
         shown = Schemas::Schema::TYPE_HASH.naming.article
-        return failed(errors, TypeMismatchError.new(first.position, syntax.property, attribute.data_type_names, shown))
+        return failed(errors, TypeMismatchError.new(first.position, syntax.property, attribute.data_types, shown))
       end
 
       values = Trees::Value.new(hash.values)
-      attribute.mismatch(values, first.position, syntax).try { |mismatch| return failed(errors, mismatch) }
+      attribute.mismatch(values, first.position, syntax, first).try { |mismatch| return failed(errors, mismatch) }
 
       values
     end
@@ -171,9 +171,17 @@ module Ctt::Attributes
     end
 
     def written(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Trees::Value?
-      return value.not_nil! unless computed?
+      return spelled(attribute) || value.not_nil! unless computed?
 
       computed(node, attribute, state.errors, state.placed_context(self, node))
+    end
+
+    private def spelled(attribute : Attribute) : Trees::Value?
+      listing = attribute.enum_type || return nil
+      first = syntax.value
+      given = first.kind.call? ? first.args : syntax.values
+
+      Syntax::Value.combined(given.map { |each| listing.spelled(each) })
     end
 
     private def action(
@@ -202,21 +210,30 @@ module Ctt::Attributes
       if found = result.nodes.first?
         shown = found.node_type.keyword.naming.article
 
-        return TypeMismatchError.new(syntax.value.position, syntax.property, attribute.data_type_names, shown)
+        return TypeMismatchError.new(syntax.value.position, syntax.property, attribute.data_types, shown)
       end
       if result.json && !attribute.json?
-        return TypeMismatchError.new(syntax.value.position, syntax.property, attribute.data_type_names, JsonType::SHOWN)
+        return TypeMismatchError.new(syntax.value.position, syntax.property, attribute.data_types, JsonType::SHOWN)
       end
       return nil if listed? || !syntax.value.kind.call?
 
-      result.value.try { |value| data_value(value, attribute, syntax.value.position) }
+      result.value.try do |value|
+        data_value(value, attribute, syntax.value.position, compiled, result.text, result.named)
+      end
     end
 
     private def listed(attribute : Attribute, context : Functions::Context) : Functions::Result
-      Functions.listed(values, context) { |argument, given| data_value(given, attribute, argument.position) }
+      Functions.listed(values, context) { |argument, given| data_value(given, attribute, argument.position, argument) }
     end
 
-    private def data_value(value : Trees::Value, attribute : Attribute, position : Position) : Error?
+    private def data_value(
+      value : Trees::Value,
+      attribute : Attribute,
+      position : Position,
+      read : Declarations::Value,
+      text : Bool = false,
+      named : Bool = false,
+    ) : Error?
       return nil if value.none?
       if attribute.collection.hash?
         pairs = value.as_h? || return Collections::EntriesExpectedError.new(position, syntax.property, DataType.shown(value))
@@ -226,7 +243,7 @@ module Ctt::Attributes
       end
       return nil if value.as_h?
 
-      attribute.mismatch(value, position, syntax)
+      attribute.mismatch(value, position, syntax, read, text, named)
     end
 
     private def computed? : Bool

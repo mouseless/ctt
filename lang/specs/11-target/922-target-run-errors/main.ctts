@@ -61,3 +61,26 @@
 
   holder { first: attr(id of first(select(> child))); }   /* a loaded node: no source to start from */
 }
+
+@source schema {
+  parent { kind: enum(low, high)?; }
+  child { kind: string?; }
+}
+
+@target schema {
+  picks: pick*;
+  pick { kind: enum(low, high)?; }
+}
+
+@source {
+  parent { kind: high; }
+  child { kind: "x"; }
+}
+
+@map {
+  :root { picks: select(parent, parent > child#child); }   /* a pick for the parent and one for its child */
+}
+
+@target {
+  pick !allow-mixed-type { kind: attr(kind); }   /* allowed, but the child's text fails running */
+}

@@ -4,3 +4,4 @@ expected:
     parents:
     - id: P
       first: ["B"]
+      levels: [high]

@@ -81,7 +81,7 @@ module Ctt::Attributes
       attachments : Array(Trees::Attachment),
       state : Transforming::RunState,
     ) : Nil
-      types = attribute.data_type_names
+      types = attribute.data_types
       place = syntax.place
       fills = node.fills(attribute.key)
       default = attribute.default.try(&.clone)
@@ -116,7 +116,7 @@ module Ctt::Attributes
     end
 
     private def no_empty(attribute : Attribute) : NoEmptyValueError
-      NoEmptyValueError.new(syntax.value.position, syntax.property, attribute.data_type.try(&.name) || "")
+      NoEmptyValueError.new(syntax.value.position, syntax.property, attribute.data_type.try(&.shown) || "")
     end
 
     private def attached_value(

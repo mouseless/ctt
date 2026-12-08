@@ -3,6 +3,10 @@ module Ctt::Functions
 
     Append::NAME       => Append.new.as(Function),
     Article::NAME      => Article.new.as(Function),
+    AsBoolean::NAME    => AsBoolean.new.as(Function),
+    AsEnum::NAME       => AsEnum.new.as(Function),
+    AsNumber::NAME     => AsNumber.new.as(Function),
+    AsString::NAME     => AsString.new.as(Function),
     Attr::NAME         => Attr.new.as(Function),
     Camel::NAME        => Camel.new.as(Function),
     Concat::NAME       => Concat.new.as(Function),
@@ -45,7 +49,7 @@ module Ctt::Functions
   }
 
   DESIGNED = {
-    "select", "append", "remove", "attr", "var", "json", "article",
+    "select", "append", "remove", "attr", "var", "json", "string", "number", "boolean", "article",
     "kebab", "snake", "camel", "pascal", "constant", "title", "sentence", "upper", "lower",
     "plural", "singular", "words", "split", "replace", "replace-all",
     "concat", "join", "first", "last", "nth", "without", "keys", "rel", "opposite",

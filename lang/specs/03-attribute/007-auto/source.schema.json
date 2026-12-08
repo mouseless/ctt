@@ -14,6 +14,8 @@
         "flag": { "type": "boolean" },
         "fileDefaulted": { "type": "string", "default": "file" },
         "jsonDefaulted": { "default": { "rows": 10 } },
+        "enumDefaulted": { "enum": ["low", "high"], "default": "high" },
+        "unionDefaulted": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }], "default": "unset" },
         "children": { "type": "array", "items": { "$ref": "#/$defs/Child" }, "default": [] }
       }
     },

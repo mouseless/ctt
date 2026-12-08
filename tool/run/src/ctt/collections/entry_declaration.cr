@@ -50,7 +50,7 @@ module Ctt::Collections
 
     private def emptied(key : String, attribute : Attributes::Attribute) : Functions::Entry | Error
       type = attribute.data_type || return {key, Trees::Value.new({} of String => Trees::Value)}
-      empty = type.empty || return Attributes::NoEmptyValueError.new(syntax.value.position, syntax.property, type.name)
+      empty = type.empty || return Attributes::NoEmptyValueError.new(syntax.value.position, syntax.property, type.shown)
 
       {key, empty}
     end

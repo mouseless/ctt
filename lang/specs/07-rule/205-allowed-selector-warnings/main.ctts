@@ -11,6 +11,9 @@
     data: string?;
     linked: mark?;
     matched: mark?;
+    kind: number | enum(unset)?;
+    width: number?;
+    level: enum(low, mid, high)?;
   }
 
   group {
@@ -18,12 +21,21 @@
     size: mark?;
     link: ref(item)?;
     data: data?;
-    sized: mark?;
-    with-data: mark?;
-    matched: mark?;
   }
 
   data { id: string; }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    sized: boolean?;
+    with-data: boolean?;
+    inners: inner*;
+  }
+
+  inner { severity: enum(low, high)?; }
 }
 
 @source tree {
@@ -36,8 +48,22 @@
 }
 
 @source {
-  .size !allow-extension-selector { sized: auto; }        /* size: a number on item */
   *::link -> * !allow-nothing-to-cross { linked: auto; }  /* link: a number on item */
-  .data([id="d"]) !allow-selector-on-value { with-data: auto; }   /* data: a string on item */
   [size=1] !allow-type-mismatch { matched: auto; }        /* size: a mark on group */
+  item { kind: 3; level: high; }
+  item !allow-mixed-type !+10 { width: attr(kind); }      /* each item's kind is a number */
+}
+
+@map {
+  :root { built: select(group); }                   /* an outer per group */
+  outer { inners: select(:root > item); }           /* an inner per item */
+}
+
+@target {
+  .size !allow-extension-selector { sized: true; }                /* size: a number on item */
+  .data([id="d"]) !allow-selector-on-value { with-data: true; }   /* data: a string on item */
+}
+
+@target !allow-mixed-type {
+  inner { severity: attr(level); }   /* each item's level is low or high */
 }

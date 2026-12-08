@@ -1,4 +1,6 @@
 module Ctt::Functions
+  record Listing, types : Attributes::Taken, attribute : String, declaration : Syntax::Declaration? = nil
+
   record Checking,
     node_type : Schemas::NodeType?,
     selectors : Selectors::SelectorChecker,
@@ -9,7 +11,8 @@ module Ctt::Functions
     testing : Bool = false,
     selecting : Bool = false,
     item : Given? = nil,
-    target_side : Bool = false do
+    target_side : Bool = false,
+    listing : Listing? = nil do
     def schema : Schemas::Schema
       selectors.schema
     end
@@ -42,6 +45,15 @@ module Ctt::Functions
     call.check(checking)
   end
 
+  def self.check_item(item : Declarations::Value, checking : Checking) : Nil
+    listing = checking.listing
+    declaration = listing.try(&.declaration)
+    named = item.kind.name? && !checking.schema.node_type(item.text)
+    return check(item, checking) unless listing && declaration && named
+
+    item.check_literal(declaration, listing.types)
+  end
+
   def self.given(call : Syntax::Value, checking : Checking) : Given?
     Declarations::Value.of(call).given(checking)
   end
@@ -56,9 +68,10 @@ module Ctt::Functions
 
   def self.check_sort_key(call : Declarations::Value, key : Declarations::Value, checking : Checking) : Nil
     given = key.given(checking) || return
-    return unless given.values.try(&.any?(&.json?))
+    keys = Attributes::DataType.flat(given.values || return)
+    raise UnorderedSortKeysError.new(call.position, call.to_s, "JSON keys") if keys.any?(&.json?)
 
-    raise JsonSortKeysError.new(call.position, call.to_s)
+    raise UnorderedSortKeysError.new(call.position, call.to_s, "an enum's names") if keys.any?(Attributes::EnumType)
   end
 
   def self.unbuilt(call : Syntax::Value | Declarations::Value) : NoReturn

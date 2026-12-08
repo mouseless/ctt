@@ -139,10 +139,12 @@ attribute       ::= NAME ":" WS ( attribute-type [ "?" | collection ]
 collection      ::= "*" | "#" ;
 /* `a | b` is a union. A literal is a default, and it types the attribute.
    So it stands alone, never in a union, which takes no default. A fixed
-   value in a union is an enum's name: `number | enum(unset)`. */
-attribute-type  ::= literal
-                  | ( primitive | "json" | enum | extension | cross-link )
-                    ( "|" ( primitive | "json" | enum | extension | cross-link ) )* ;
+   value in a union is an enum's name: `number | enum(unset)`. A ref, a
+   relation and `any` stand alone too. */
+attribute-type  ::= literal | cross-link | "any" | union ;
+/* One member alone is that type, as `string`. */
+union           ::= union-member ( "|" union-member )* ;
+union-member    ::= primitive | "json" | enum | mark | NAME | "node" ;
 /* Names, as CSS writes keywords. A rule gives one bare: `severity: high;`. */
 enum            ::= "enum" "(" NAME ( "," NAME )* ")" ;
 /* Only configured, never built. */
@@ -155,12 +157,13 @@ defaults        ::= literal ( "," literal )+ | STRING literal ( "," STRING liter
    node of any type. `any` takes any value: a literal, JSON or a node of any
    type. */
 extension       ::= mark | NAME | "node" | "any" ;
-/* A mark holds a primitive or JSON, and `mark` alone is `mark(true)`. A
-   literal is its default and types it, as in `mark(false)` or `mark("x")`.
+/* A mark holds a primitive, an enum or JSON, and `mark` alone is
+   `mark(true)`. A literal is its default and types it, as in `mark(false)` or
+   `mark("x")`.
    Several literals are a collection's default, so a `?` after them is a
    syntax error. */
 mark            ::= "mark"
-                    [ "(" ( primitive | "json" | literal | defaults ) ")" ] ;
+                    [ "(" ( primitive | "json" | enum | literal | defaults ) ")" ] ;
 cross-link      ::= ref | rel ;
 /* A reference names the far end's node type, a family, or `node`. */
 ref             ::= "ref" "(" ( NAME | "node" ) ")" ;

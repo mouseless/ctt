@@ -7,6 +7,8 @@ module Ctt::Schemas
     TYPE_STRING     = "string"
     TYPE_BOOLEAN    = "boolean"
     TYPE_JSON       = "json"
+    TYPE_ENUM       = "enum"
+    TYPE_UNION      = "union"
     TYPE_PRIMITIVES = [TYPE_STRING, TYPE_NUMBER, TYPE_INTEGER, TYPE_BOOLEAN]
     TYPE_VALUES     = TYPE_PRIMITIVES + [TYPE_JSON]
 

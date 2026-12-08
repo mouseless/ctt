@@ -9,11 +9,13 @@
     looped: rel(parent, looped)?;                        /* the role shares its relation's name */
     pointer: rel(child, pointed)?;
     mate: rel(child) opposite(mate-of)?;
+    grader: rel(child, graded)?;
   }
 
   child {
     id: string;
-    pointed: string?;   /* the role's name, of another type */
-    mate-of: string?;   /* the way back's name, of another type */
+    pointed: string?;           /* the role's name, of another type */
+    mate-of: string?;           /* the way back's name, of another type */
+    graded: enum(low, high)?;   /* the role's name, an enum */
   }
 }

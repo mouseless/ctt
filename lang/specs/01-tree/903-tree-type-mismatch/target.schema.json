@@ -14,7 +14,14 @@
         "count": { "type": "integer" },
         "inners": { "type": "array", "items": { "$ref": "#/$defs/Inner" } },
         "single": { "$ref": "#/$defs/Inner" },
-        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Inner" } }
+        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Inner" } },
+        "severity": { "enum": ["low", "high"] },
+        "sized": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] },
+        "levels": { "type": "array", "items": { "enum": ["low", "high"] } },
+        "sizedHash": {
+          "type": "object",
+          "additionalProperties": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] }
+        }
       }
     },
     "Inner": {

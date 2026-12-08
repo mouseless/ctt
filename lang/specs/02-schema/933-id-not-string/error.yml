@@ -8,6 +8,14 @@ expected:
   line: null
   message: "parent's ID 'id' must be a string"
 - code: invalid-type
+  file: source.schema.json
+  line: null
+  message: "level's ID 'id' must be a string"
+- code: invalid-type
+  file: source.schema.json
+  line: null
+  message: "mixed's ID 'id' must be a string"
+- code: invalid-type
   file: target.schema.json
   line: null
   message: "outer's ID 'id' must be a string"
@@ -21,5 +29,13 @@ expected:
   message: "other's ID 'id' must be a string"
 - code: invalid-type
   file: main.ctts
+  line: 11
+  message: "badge's ID 'id' must be a string"
+- code: invalid-type
+  file: main.ctts
   line: 13
+  message: "pair's ID 'id' must be a string"
+- code: invalid-type
+  file: main.ctts
+  line: 17
   message: "inner's ID 'id' must be a string"

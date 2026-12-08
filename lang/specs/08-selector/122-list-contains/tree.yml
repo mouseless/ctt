@@ -4,10 +4,17 @@ expected:
     parents:
     - id: Listed
       aliases: [Sale, Purchase]
+      levels: [low, high]
       tags: [sale]
       matched: true
-      marked: true
       children: []
     - id: Other
       aliases: [Purchase]
       children: []
+  target:
+    outers: []
+    built:
+    - inners: []
+      marked: true
+      leveled: true
+    - inners: []

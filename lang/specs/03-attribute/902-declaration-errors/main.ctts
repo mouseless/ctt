@@ -70,3 +70,36 @@
   parent { flag: json(null); }   /* JSON's null is a value, never none */
   * { data: json(1); }           /* parent's data takes it, child's doesn't */
 }
+
+@source schema {
+  parent { severity: enum(low, high)?; kind: enum(low, high)?; }
+  child { kind: string?; }
+}
+
+@source {
+  parent { severity: hihg; }     /* a name outside the list */
+  parent { severity: "high"; }   /* a quoted name */
+  parent { severity: "wide"; }   /* a quoted text, no name */
+  parent { severity: 5; }
+  parent { severity: empty; }    /* an enum has no empty value */
+  * { kind: high; }              /* parent's kind takes the name, child's text doesn't */
+}
+
+@source schema {
+  parent { sized: number | enum(unset)?; counted: integer | enum(unset)?; }
+}
+
+@source {
+  parent { sized: "wide"; }   /* a text, where the union holds no string */
+  parent { sized: true; }
+  parent { counted: 1.5; }    /* a fraction, where it holds integer */
+  parent { sized: empty; }    /* a union has no empty value */
+}
+
+@source schema {
+  parent { levels: enum(low, high)*; }
+}
+
+@source {
+  parent { levels: low, hihg; }   /* an item outside the list */
+}

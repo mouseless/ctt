@@ -1,7 +1,5 @@
 /* CASE: A name as an attribute selector's value is unquoted text. */
 
-/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
-
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
 
@@ -11,4 +9,8 @@
 
 @map {
   outer[name=orders] { inners: select(> child); }
+}
+
+@target {
+  outer[id=x] { flag: true; }   /* text is always quoted */
 }

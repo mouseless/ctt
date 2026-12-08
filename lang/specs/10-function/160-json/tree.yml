@@ -3,6 +3,7 @@ expected:
   source:
     parents:
     - id: Given
+      level: high
       children: []
       object:
         pageSize: 10
@@ -27,3 +28,4 @@ expected:
       object:
         pageSize: 10
       nulled: null
+      levelJson: high

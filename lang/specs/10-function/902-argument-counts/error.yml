@@ -18,7 +18,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 27
-  message: "'name' takes a string, not a number"
+  message: "'name' takes a string, not a number (tip: string(first(attr(codes), 1)) gives it as text)"
 - code: unquoted-text
   file: main.ctts
   line: 28
@@ -127,3 +127,35 @@ expected:
   file: main.ctts
   line: 57
   message: "'name' takes a string, not a child"
+- code: call-failed
+  file: main.ctts
+  line: 65
+  message: "'string()' takes one argument, not 0"
+- code: call-failed
+  file: main.ctts
+  line: 66
+  message: "'string()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 67
+  message: "'number()' takes one argument, not 0"
+- code: call-failed
+  file: main.ctts
+  line: 68
+  message: "'number()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 69
+  message: "'boolean()' takes one argument, not 0"
+- code: call-failed
+  file: main.ctts
+  line: 70
+  message: "'boolean()' takes one argument, not 2"
+- code: call-failed
+  file: main.ctts
+  line: 71
+  message: "'enum()' takes one argument, not 0"
+- code: call-failed
+  file: main.ctts
+  line: 72
+  message: "'enum()' takes one argument, not 2"

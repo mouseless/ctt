@@ -8,11 +8,18 @@ expected:
       data: d
       linked: true
       matched: true
+      kind: 3
+      level: high
+      width: 3
     groups:
     - id: Group
       size: true
       link: Item
       data:
         id: d
-      sized: true
+  target:
+    built:
+    - sized: true
       withData: true
+      inners:
+      - severity: high

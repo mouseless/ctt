@@ -6,9 +6,10 @@
   parent {
     ids: string*;
     nums: number*;
+    levelled: string*;
   }
 
-  child { rank: number?; }
+  child { rank: number?; level: enum(low, high)?; }
 }
 
 @source tree {
@@ -16,8 +17,9 @@
     {
       "id": "Parent",
       "ids": ["A", "B", "C"],
+      "levelled": ["A", "B"],
       "nums": [10, 9, 100],
-      "children": [{ "id": "A", "rank": 2 }, { "id": "B", "rank": 1 }, { "id": "C" }]
+      "children": [{ "id": "A", "rank": 2, "level": "low" }, { "id": "B", "rank": 1, "level": "high" }, { "id": "C" }]
     }
   ]
 }
@@ -25,4 +27,5 @@
 @source {
   parent { ids: sort(attr(rank of first(select(> child#(item()))))); }   /* by the child each names: B, A, C */
   parent { nums: sort(item()); }                                         /* 9, 10, 100 */
+  parent { levelled: sort(concat(attr(level of first(select(> child#(item())))))); }   /* by name as text: B's high, A's low */
 }

@@ -6,5 +6,29 @@ expected:
   file: source.schema.json
   message: "class's property 'rank' must be an object"
 - code: invalid-type
+  file: source.schema.json
+  message: "'mixed' lists array without all six types; only all six make JSON"
+- code: invalid-type
+  file: source.schema.json
+  message: "'nested' holds anyOf inside anyOf; list its types in the first"
+- code: invalid-type
+  file: source.schema.json
+  message: "'grade' lists 1; an enum holds names"
+- code: invalid-type
+  file: source.schema.json
+  message: "'size' holds a const; write \"enum\": [\"unset\"]"
+- code: invalid-type
+  file: source.schema.json
+  message: "'kind' holds string twice"
+- code: invalid-type
+  file: source.schema.json
+  message: "'kinds' holds string twice"
+- code: invalid-type
+  file: source.schema.json
+  message: "'tier' holds a second enum; its names go in the first"
+- code: invalid-type
+  file: source.schema.json
+  message: "'severity' lists 'low' twice"
+- code: invalid-type
   file: target.schema.json
   message: "a schema file's root must be an object"

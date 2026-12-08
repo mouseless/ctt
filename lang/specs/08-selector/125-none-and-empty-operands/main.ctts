@@ -8,14 +8,14 @@
     label: string?;
     aliases: string*;
     rank: number?;
+    data: json?;
+    level: enum(low, high)?;
+    size: number | enum(unset)?;
     no-label: mark?;
-    blank-label: mark?;
     no-aliases: mark?;
     empty-alias: mark?;
-    zero-rank: mark?;
-    data: json?;
     no-data: mark?;
-    empty-data: mark?;
+    no-level: mark?;
   }
 }
 
@@ -25,6 +25,9 @@
   outer {
     no-label: boolean?;
     blank-label: boolean?;
+    zero-rank: boolean?;
+    empty-data: boolean?;
+    no-size: boolean?;
     no-label-by: hit*;
     empty-alias-by: hit*;
   }
@@ -34,21 +37,19 @@
 
 @source tree {
   "parents": [
-    { "id": "Labelled", "label": "x", "aliases": ["a"], "rank": 1, "data": {} },
-    { "id": "Blank", "label": "", "aliases": [], "rank": 0, "data": [] },
-    { "id": "Nulled", "label": null, "aliases": ["", "b"], "data": null },
+    { "id": "Labelled", "label": "x", "aliases": ["a"], "rank": 1, "data": {}, "level": "high", "size": "unset" },
+    { "id": "Blank", "label": "", "aliases": [], "rank": 0, "data": [], "level": "low", "size": 0 },
+    { "id": "Nulled", "label": null, "aliases": ["", "b"], "data": null, "level": null },
     { "id": "Missing" }
   ]
 }
 
 @source {
   parent[label=none] { no-label: auto; }          /* Nulled, Missing: not Blank's "" */
-  parent[label=empty] { blank-label: auto; }      /* Blank */
   parent[aliases=empty] { no-aliases: auto; }     /* Blank: not Missing, holding none */
   parent[aliases~=empty] { empty-alias: auto; }   /* Nulled: "" among them */
-  parent[rank=empty] { zero-rank: auto; }         /* Blank: 0 */
   parent[data=none] { no-data: auto; }            /* Missing: Nulled holds JSON's null, a value */
-  parent[data=empty] { empty-data: auto; }        /* Labelled: json's empty is {}, not Blank's [] */
+  parent[level=none] { no-level: auto; }          /* an enum: Nulled, Missing */
 }
 
 @map {
@@ -61,4 +62,7 @@
 @target {
   outer[label=none] { no-label: true; }      /* on the outer's source */
   outer[label=empty] { blank-label: true; }
+  outer[rank=empty] { zero-rank: true; }     /* Blank's: 0 */
+  outer[data=empty] { empty-data: true; }    /* Labelled's: json's empty is {}, not Blank's [] */
+  outer[size=none] { no-size: true; }        /* a union: Nulled's, Missing's, not Blank's 0 */
 }

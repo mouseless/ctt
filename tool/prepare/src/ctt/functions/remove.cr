@@ -13,11 +13,11 @@ module Ctt::Functions
       shown = if attribute.holds_values?
                 given.shown_misfit_values(attribute.data_types)
               else
-                given.shown_misfit_nodes(attribute.item_names.first)
+                given.shown_misfit_nodes(attribute.held_keyword)
               end
       return unless shown
 
-      raise Attributes::TypeMismatchError.new(call.position, syntax.property, attribute.item_names, shown)
+      raise Attributes::TypeMismatchError.new(call.position, syntax.property, attribute.item_types, shown)
     end
 
     def check(
@@ -28,12 +28,11 @@ module Ctt::Functions
     ) : Nil
       raise RemoveOnSingleError.new(call.position, syntax.property) if attribute.collection.single?
 
-      names = attribute.item_names
+      names = attribute.item_types
       call.args.each do |argument|
         next Move.check_named(syntax, argument, attribute) if Move.id_name(argument.syntax) || attribute.collection.hash? && !argument.kind.call?
         raise RemoveOnSingleError.new(call.position, syntax.property) if attribute.collection.hash? && attribute.holds_values?
 
-        argument.check_quoted
         next argument.check_literal(syntax, names) unless argument.kind.call?
 
         Functions.check(argument, checking)

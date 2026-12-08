@@ -5,3 +5,6 @@ expected:
 - code: type-mismatch
   line: 13
   message: "'insert()' takes values, not a child"
+- code: type-mismatch
+  line: 21
+  message: "'levels' takes low or high, not hihg; did you mean 'high'?"

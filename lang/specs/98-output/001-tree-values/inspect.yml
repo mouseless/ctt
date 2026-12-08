@@ -20,7 +20,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 39
+            line: 42
             column: 3
             order: M~B+0000
             selectors: ["parent#customer"]
@@ -42,7 +42,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 69
+            line: 54
             column: 3
             order: M~B+0000
             selectors: ["parent#customer"]
@@ -61,7 +61,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 36
+            line: 39
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -83,11 +83,33 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 63
+            line: 48
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
             reason: an order pages by ten
+      - name: enumerated
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: high
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 60
+            column: 3
+            order: M~B+0000
+            selectors: ["parent#order"]
+            reason: an order ranks high
+        - standing: false
+          action: init
+          result: applied
+          value: low
+          paths: []
+          rule: null
     - node: Product
       type: parent
       names: []
@@ -115,7 +137,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 42
+            line: 45
             column: 3
             order: M~B+0000
             selectors: ["parent#product[path]"]
@@ -127,7 +149,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 39
+            line: 42
             column: 3
             order: M~B+0000
             selectors: ["parent#customer"]
@@ -139,7 +161,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 36
+            line: 39
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -165,7 +187,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 42
+            line: 45
             column: 3
             order: M~B+0000
             selectors: ["parent#product[path]"]
@@ -177,7 +199,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 39
+            line: 42
             column: 3
             order: M~B+0000
             selectors: ["parent#customer"]
@@ -189,7 +211,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 36
+            line: 39
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -215,7 +237,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 42
+            line: 45
             column: 3
             order: M~B+0000
             selectors: ["parent#product[path]"]
@@ -227,7 +249,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 39
+            line: 42
             column: 3
             order: M~B+0000
             selectors: ["parent#customer"]
@@ -239,7 +261,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 36
+            line: 39
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -268,7 +290,7 @@
             node: Customer
           rule:
             file: main.ctts
-            line: 47
+            line: 68
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -290,7 +312,7 @@
             node: Customer
           rule:
             file: main.ctts
-            line: 47
+            line: 68
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -322,7 +344,7 @@
               value: Customer
           rule:
             file: main.ctts
-            line: 48
+            line: 69
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -338,7 +360,7 @@
               value: orders
           rule:
             file: main.ctts
-            line: 48
+            line: 69
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -363,7 +385,7 @@
               value: Customer
           rule:
             file: main.ctts
-            line: 48
+            line: 69
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -379,7 +401,7 @@
               value: orders
           rule:
             file: main.ctts
-            line: 48
+            line: 69
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -411,7 +433,7 @@
               key: menu
           rule:
             file: main.ctts
-            line: 49
+            line: 70
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -436,7 +458,7 @@
               key: menu
           rule:
             file: main.ctts
-            line: 49
+            line: 70
             column: 3
             order: M±B+0000
             selectors: [page]
@@ -464,7 +486,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 54
+            line: 75
             column: 3
             order: M~B+0000
             selectors: ["page::labels"]
@@ -485,7 +507,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 54
+            line: 75
             column: 3
             order: M~B+0000
             selectors: ["page::labels"]
@@ -514,7 +536,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 66
+            line: 51
             column: 3
             order: M~B+0000
             selectors: ["parent[data=json(null)]"]
@@ -526,7 +548,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 63
+            line: 48
             column: 3
             order: M~B+0000
             selectors: ["parent#order"]
@@ -555,7 +577,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 72
+            line: 57
             column: 3
             order: M~B+0000
             selectors: ["parent[settings=json(null)]"]
@@ -567,9 +589,56 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 69
+            line: 54
             column: 3
             order: M~B+0000
             selectors: ["parent#customer"]
             reason: a customer's settings run long
+    hint: null
+- command: cttt inspect source 'parent#customer::enumerated' --misses
+  match: exact
+  expected:
+  - rule-kind: source
+    selector: "parent#customer::enumerated"
+    id: false
+    misses: true
+    nodes:
+    - node: Customer
+      type: parent
+      names:
+      - name: enumerated
+        has: true
+        declared: true
+        rules: 2
+        history:
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected [enumerated=high] but enumerated is low"
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 63
+            column: 3
+            order: M~B+0000
+            selectors: ["parent#customer[enumerated=high]"]
+            reason: only a high customer is lowered
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected ID to be #order but it is #customer"
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 60
+            column: 3
+            order: M~B+0000
+            selectors: ["parent#order"]
+            reason: an order ranks high
+        - standing: true
+          action: init
+          result: applied
+          value: low
+          paths: []
+          rule: null
     hint: null

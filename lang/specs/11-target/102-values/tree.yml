@@ -1,6 +1,7 @@
 match: exact
 expected:
   target:
+    tier: high
     names: [value]
     sizes: [1]
     counts: [7]
@@ -41,3 +42,5 @@ expected:
     emptyTexts: {}
     settings:
     - rows: 10
+    levels: [low, high]
+    named: [high]

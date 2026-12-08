@@ -27,11 +27,14 @@ module Ctt::Functions
   sheet_error SourceVarInSourceError < CallFailedError,
     message: "'source-var()' reads a source's custom attribute in a target or a map rule; a source rule reads its own with var()"
 
+  sheet_error EnumOutsideError < CallFailedError, attribute : String,
+    message: "'enum()' gives an enum's name, and '#{attribute}' holds no enum"
+
   sheet_error ItemOutsideError < CallFailedError,
     message: "'item()' reads the item of a sort() or to-sorted() key, :some() or :every(), and there's none here"
 
-  sheet_error JsonSortKeysError < CallFailedError, call : String,
-    message: "'#{call}' sorts by JSON keys, which have no order"
+  sheet_error UnorderedSortKeysError < CallFailedError, call : String, keys : String,
+    message: "'#{call}' sorts by #{keys}, which have no order"
 
   sheet_error KeyOfError < CallFailedError, given : String,
     message: "'key()' takes a hash entry or a node, not #{given}"

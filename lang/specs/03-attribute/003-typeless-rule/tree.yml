@@ -5,6 +5,7 @@ expected:
     - id: Shared
       flag: true
       data: {}
+      level: high
       children: []
     - id: Owner
       children:
@@ -17,5 +18,6 @@ expected:
       flagBy: [{}, {}]
       flag: true
       data: {}
+      level: high
     - inners:
       - data: ""

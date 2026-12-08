@@ -1,0 +1,3 @@
+@source {
+  parent { level: High; }   /* an enum's name, bare: kebab-case too */
+}

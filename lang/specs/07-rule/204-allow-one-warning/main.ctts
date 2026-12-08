@@ -7,7 +7,16 @@
     id: string;
     note: string?;
     label: string?;
+    size: number | enum(unset)?;
+    width: number?;
+    level: enum(low, mid, high)?;
   }
+}
+
+@target schema {
+  built: outer*;
+
+  outer { severity: enum(low, high)?; }
 }
 
 @source tree {
@@ -19,5 +28,14 @@
 @source {
   parent#hit !allow-no-hit { label: attr(note); }   /* still reads-later */
   parent#hit { note: "later"; }
-  parent#hit !allow-reads-later {}                  /* still empty-block */
+  parent#hit !allow-no-hit { width: attr(size); }   /* still mixed-type: size may hold unset */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer !allow-reads-later {}                        /* still empty-block */
+  outer !allow-no-hit { severity: attr(level); }     /* still mixed-type: level may hold mid */
 }

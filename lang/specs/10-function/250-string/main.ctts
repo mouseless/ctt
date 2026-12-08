@@ -1,0 +1,87 @@
+/* CASE: `string()` gives a number as text, at its shortest, where a text goes. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    rank: number?;
+    ranks: number*;
+    missing: number?;
+    name: string?;
+    whole: string?;
+    kept: string?;
+    names: string*;
+    none: string?;
+    row: string?;
+    texts: string#;
+    picked: string?;
+    matched: boolean?;
+    paired: string?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    name: string?;
+    row: string?;
+    texts: string#;
+    picked: string?;
+    matched: boolean?;
+    paired: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "3", "rank": 3, "ranks": [1, 2.5] },
+    { "id": "Other", "rank": -1.5, "ranks": [10] }
+  ]
+}
+
+@source {
+  parent { name: string(attr(rank)); }                  /* "3", and "-1.5" on Other */
+  parent { whole: string(2.0); }                        /* "2": at its shortest */
+  parent { kept: string("text"); }                      /* a text is itself */
+  parent { names: string(attr(ranks)); }                /* a list gives a list */
+  parent { none: string(attr(missing)); }               /* none gives none */
+  parent { row: concat("row-", string(attr(rank))); }   /* in concat() */
+  parent { texts: string(attr(rank)) "x"; }             /* a hash entry's key */
+  parent#(string(attr(rank))) { picked: "by ID"; }      /* #(...): 3 alone */
+  parent[id=string(attr(rank))] { matched: true; }      /* a computed operand: 3 alone */
+  parent { --pair: "k" 2.5; }
+  parent { paired: string(var(--pair)); }               /* an entry: its value, "2.5" */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { name: string(attr(rank)); }                   /* the source's rank */
+  outer { row: concat("row-", string(attr(rank))); }
+  outer { texts: string(attr(rank)) "x"; }
+  outer#(string(attr(rank))) { picked: "by ID"; }       /* its source's ID */
+  outer[id=string(attr(rank))] { matched: true; }
+  outer { --pair: "k" 2.5; }
+  outer { paired: string(var(--pair)); }
+}
+
+@source schema {
+  parent { level: enum(low, high)?; level-text: string?; }
+}
+
+@target schema {
+  outer { level-text: string?; }
+}
+
+@source {
+  parent#other { level: high; }
+  parent#other !+10 { level-text: string(attr(level)); }   /* an enum's name: "high" */
+}
+
+@target {
+  outer#other { level-text: string(attr(level)); }        /* the source's */
+}

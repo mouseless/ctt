@@ -29,3 +29,9 @@ expected:
 - code: type-mismatch
   line: 48
   message: "'ranks' takes a number, not a string"
+- code: type-mismatch
+  line: 62
+  message: "'level' takes an enum, not a string (tip: enum(var(--severity)) tries it as the rule runs)"
+- code: type-mismatch
+  line: 66
+  message: "'size' takes a number or an enum, not a string"

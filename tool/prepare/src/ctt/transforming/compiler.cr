@@ -116,6 +116,8 @@ module Ctt::Transforming
       @compiling.reads.allowed = rule.allowed
       return unless selectors_fit?(rule)
 
+      rule = rule.copy_with(declarations: rule.declarations.map { |syntax| entry_of(rule, syntax) })
+
       rule.declarations.first?.try(&.place).try { |place| @compiling.selectors.check_kept(rule, place) }
       order = rule.orders.reduce(base) { |outer, spec| @layers.resolve(outer, spec) }
       opening = rule.declarations.first?.try { |syntax| declared(rule, syntax, order) }
@@ -124,6 +126,18 @@ module Ctt::Transforming
       rule.declarations.each_with_index do |syntax, at|
         checking { compile_declaration(at.zero? && opening ? opening : declared(rule, syntax, order)) }
       end
+    end
+
+    private def entry_of(rule : Syntax::Rule, syntax : Syntax::Declaration) : Syntax::Declaration
+      bare = syntax.value
+      name = bare.args.first? if syntax.values.size == 1 && bare.kind.text? && bare.args.size == 1
+      return syntax unless name && name.kind.name?
+      return syntax unless attribute_types(rule, syntax) == Set{Attributes::AttributeType::DataType}
+
+      key = bare.copy_with(args: [] of Syntax::Value, default: nil)
+      entry = Syntax::Value.new(Syntax::ValueKind::Entry, bare.text, bare.position, [key, name])
+
+      syntax.copy_with(values: [entry], default: bare.default)
     end
 
     private def selectors_fit?(rule : Syntax::Rule) : Bool
@@ -162,7 +176,7 @@ module Ctt::Transforming
       declared.held.try { |child, _| return child_declaration(declared, child) }
 
       checker = Attributes::ValueChecker.new(rule, syntax, @compiling.selectors, @compiling.reads)
-      auto = checker.value.checked_auto?
+      auto = checker.value.auto?
       checker.check
       computed = auto || checker.computed?
       given = written_value(syntax) unless computed

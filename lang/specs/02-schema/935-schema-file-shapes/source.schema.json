@@ -4,6 +4,19 @@
     "classes": { "type": "array", "items": { "$ref": "#/$defs/Class" } }
   },
   "$defs": {
-    "Class": { "properties": { "id": { "type": "string" }, "rank": 5 } }
+    "Class": {
+      "properties": {
+        "id": { "type": "string" },
+        "rank": 5,
+        "mixed": { "type": ["array", "string"] },
+        "nested": { "anyOf": [{ "anyOf": [{ "type": "string" }] }, { "type": "number" }] },
+        "grade": { "enum": [1, "low"] },
+        "size": { "const": "unset" },
+        "kind": { "type": ["string", "string"] },
+        "kinds": { "anyOf": [{ "type": "string" }, { "type": "string" }] },
+        "tier": { "anyOf": [{ "enum": ["low"] }, { "enum": ["high"] }] },
+        "severity": { "enum": ["low", "high", "low"] }
+      }
+    }
   }
 }

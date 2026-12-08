@@ -1,4 +1,4 @@
 /* CASE: A schema file's shapes that aren't a schema fail, never crash. */
 
-@import source schema "./source.schema.json";   /* items as a list; a property that's a number */
+@import source schema "./source.schema.json";   /* items as a list; a property that's a number; unions and enums refused */
 @import target schema "./target.schema.json";   /* a root that's an array */

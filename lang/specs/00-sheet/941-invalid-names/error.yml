@@ -4,6 +4,14 @@ expected:
   line: 2
   message: "unexpected character 'F'"
 - code: unexpected-character
+  file: sheets/enum-upper.ctts
+  line: 2
+  message: "unexpected character 'L'"
+- code: unexpected-character
+  file: sheets/name-upper.ctts
+  line: 2
+  message: "unexpected character 'H'"
+- code: unexpected-character
   file: sheets/at-upper.ctts
   line: 3
   column: 2

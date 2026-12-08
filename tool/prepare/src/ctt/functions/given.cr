@@ -95,13 +95,7 @@ module Ctt::Functions
         return values.try(&.first?).try(&.shown) if collection.hash?
       end
 
-      values.try(&.find { |type| !takes?(types, type) }).try(&.shown)
-    end
-
-    private def takes?(types : Array(Attributes::DataType), type : Attributes::DataType) : Bool
-      return true if types.empty? || types.includes?(type)
-
-      type.numeric? && types.any?(&.numeric?)
+      values.try(&.find { |type| !Given.takes?(types, type) }).try(&.shown)
     end
 
     def check_ref(
@@ -126,10 +120,49 @@ module Ctt::Functions
       keyword.naming.article
     end
 
-    def shown_misfit_values(taken : Array(Attributes::DataType)) : String?
+    def shown_misfit_values(taken : Array(Attributes::DataType), names : Bool = true) : String?
       node.try { |keyword| return keyword.naming.article }
 
-      values.try(&.find { |type| !takes?(taken, type) }).try(&.shown)
+      misfit_value(taken, names).try(&.shown)
+    end
+
+    def mixed_value(taken : Array(Attributes::DataType)) : String?
+      return nil if taken.empty? || !only_values?
+
+      given = Attributes::DataType.flat(values.not_nil!)
+      return nil unless given.any? { |type| Given.takes?(taken, type) }
+
+      flat = Attributes::DataType.flat(taken)
+      given.each do |type|
+        return type.shown_listed unless Given.takes?(taken, type)
+
+        listed = type.as?(Attributes::EnumType) || next
+        next if flat.any?(Attributes::StringType)
+
+        lacked = listed.names.find { |name| flat.none? { |each| each.as?(Attributes::EnumType).try(&.lists?(name)) } }
+        return lacked if lacked
+      end
+      nil
+    end
+
+    def misfit_value(taken : Array(Attributes::DataType), names : Bool = true) : Attributes::DataType?
+      values.try(&.find { |type| !Given.takes?(taken, type, names) }) if only_values?
+    end
+
+    def self.takes?(types : Array(Attributes::DataType), type : Attributes::DataType, names : Bool = true) : Bool
+      return true if types.empty?
+
+      taken = Attributes::DataType.flat(types)
+      Attributes::DataType.flat([type]).any? { |given| taken.any? { |each| fits?(each, given, names) } }
+    end
+
+    private def self.fits?(taken : Attributes::DataType, given : Attributes::DataType, names : Bool) : Bool
+      return true if taken == given || (given.numeric? && taken.numeric?)
+
+      listed = given.as?(Attributes::EnumType) || return false
+      return names if taken.is_a?(Attributes::StringType)
+
+      taken.as?(Attributes::EnumType).try(&.shares?(listed)) || false
     end
   end
 end

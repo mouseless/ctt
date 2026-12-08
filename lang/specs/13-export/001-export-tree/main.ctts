@@ -11,6 +11,7 @@
   parent {
     data: json?;
     nulled: json?;
+    method: enum(`GET`, `POST`)?;
   }
 }
 
@@ -21,7 +22,7 @@
 }
 
 @source {
-  parent { flag: true; }
+  parent { flag: true; method: get; }   /* written GET, the schema's spelling */
 }
 
 @map {

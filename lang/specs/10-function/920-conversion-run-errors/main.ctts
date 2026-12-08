@@ -1,0 +1,42 @@
+/* CASE: A text a conversion can't read fails as the rule runs. */
+
+/* NOTE: no twin on purpose; a conversion runs the same code in a source rule and a target rule. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    rank: number?;
+    whole: integer?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P" }
+  ]
+}
+
+@source {
+  parent { rank: number("ten"); }      /* no number */
+  parent { rank: number("1e3"); }      /* an exponent */
+  parent { rank: number("007"); }      /* a leading zero */
+  parent { rank: number(" 3"); }       /* a space */
+  parent { whole: number("2.5"); }     /* a fraction where an integer goes */
+  parent { flag: boolean("True"); }    /* the case counts */
+  parent { flag: boolean("yes"); }
+  parent { flag: boolean("1"); }
+  parent { flag: boolean(" true"); }   /* a space */
+}
+
+@source schema {
+  parent {
+    severity: enum(low, high)?;
+    verb: enum(`Get`, `GET`)?;
+  }
+}
+
+@source {
+  parent { severity: enum("hihg"); }   /* no name of the list */
+  parent { verb: enum("get"); }        /* two names' kebab case, spelled as neither */
+}

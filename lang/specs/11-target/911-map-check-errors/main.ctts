@@ -4,7 +4,15 @@
 @import target schema "../../target.schema.json";
 
 @target schema {
-  outer { names: string*; }
+  outer {
+    names: string*;
+    ranks: number*;
+    flags: boolean*;
+    levels: enum(low, high)*;
+    data: json?;
+    level: enum(low, high)?;
+    size: number | enum(unset)?;
+  }
 }
 
 @config { --names: "a"; }
@@ -27,12 +35,11 @@
   outer { names: split(select(::id), "separator"); }                /* split(), a list from each */
   outer { names: without-words(select(::id), "word"); }             /* without-words() */
   outer { names: words(select(::id)); }                             /* words(), a list from each */
-}
-
-@target schema {
-  outer { data: json?; }
-}
-
-@map {
+  outer { names: string(select(::id)); }                            /* string() */
+  outer { ranks: number(select(::id)); }                            /* number() */
+  outer { flags: boolean(select(::id)); }                           /* boolean() */
+  outer { levels: enum(select(::id)); }                             /* enum() */
   outer { data: select(::flag); }   /* a single json: only a target rule fills it */
+  outer { level: select(::flag); }  /* an enum: only a target rule gives a name */
+  outer { size: select(::flag); }   /* a union too */
 }

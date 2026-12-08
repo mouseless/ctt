@@ -40,3 +40,9 @@ expected:
         greeting: HELLO
         Order Line: LINE
       sparse: [Line]
+      ranks:
+        a: low
+        b: high
+      ranked:
+        greeting: high
+        Order Line: high

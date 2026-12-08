@@ -66,7 +66,7 @@ The language's acceptance contract. Never edit a fixture to pass.
   `9xx`; a stage with errors hides the later ones, so each stage gets its case.
   `97-regression`, `98-output` (layout), `99-not-supported` come last.
 - `10-function` and `08-selector` give each function or selector a band of ten,
-  in its overview page's table order: `append` 100 to `without` 500, `id` 110 to
+  in its overview page's table order: `append` 100 to `without` 550, `id` 110 to
   `target-not` 320. Spanning cases sit after: text functions `80x`, list
   functions `81x`, selectors' general `00x` and `::x` steps `50x`. A move
   renames only and is staged apart.

@@ -213,8 +213,7 @@ module Ctt::Imports
     private def checked(text : JsonText, json : JSON::Any, schema : Schemas::Schema) : Array(Error)
       at = text.origin || text.shown
       mismatched = Trees::TreeTypeCheck.new(schema).check(json).map do |mismatch|
-        error = Attributes::TypeMismatchError.new(at, mismatch.attribute, mismatch.types, mismatch.given)
-        {mismatch.at, error.as(Error)}
+        {mismatch.at, mismatch.error(at).as(Error)}
       end
 
       in_file_order(mismatched + identified(text, json, schema))
@@ -266,7 +265,7 @@ module Ctt::Imports
         Schemas::Schema.from_json(json, text.shown, @id, @name).tap do |schema|
           errors.concat(schema.errors)
           Trees::TreeTypeCheck.new(schema).check_defaults.each do |mismatch|
-            errors << Attributes::TypeMismatchError.new(text.shown, mismatch.attribute, mismatch.types, mismatch.given)
+            errors << mismatch.error(text.shown)
           end
         end
       rescue error : ArgumentError

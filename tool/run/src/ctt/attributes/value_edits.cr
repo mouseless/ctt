@@ -7,13 +7,14 @@ module Ctt::Attributes
       state : Transforming::RunState,
     ) : Nil
       held = node[attribute.key]?
+      context = state.context(self, node)
       if held.nil? || held.none?
-        lacking(reordering, attribute, state.context(self, node)) if reordering.is_a?(Functions::Move)
+        lacking(reordering, attribute, context) if reordering.is_a?(Functions::Move)
 
         return unchanged(node, state.history)
       end
 
-      given = reordering.values_or_entries(held, compiled, state.context(self, node))
+      given = reordering.values_or_entries(held, compiled, context)
       return state.errors << given if given.is_a?(Error)
       return unchanged(node, state.history, given) if same_order?(given, held)
 

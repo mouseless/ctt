@@ -417,13 +417,25 @@ module Ctt::Selectors
 
     private def warn_on_values(schema : Schemas::Schema, simple_selectors : Array(Selectors::SimpleSelector)) : Nil
       simple_selectors.each do |simple_selector|
+        refuse_unquoted(schema, simple_selector)
         schema.node_types.each_value do |node_type|
           warn(value_error(node_type, simple_selector, " on #{node_type.keyword}") || next)
         end
       end
     end
 
-    private def warn(error : Ctt::Error) : Nil
+    private def refuse_unquoted(schema : Schemas::Schema, simple_selector : Selectors::SimpleSelector) : Nil
+      return unless simple_selector.is_a?(Selectors::AttributeSelector)
+
+      operand = simple_selector.expected || return
+      return unless operand.kind.name?
+      name = simple_selector.name
+      return if schema.node_types.each_value.any? { |node_type| node_type.attribute_named(name).try(&.holds_names?) }
+
+      raise Declarations::UnquotedTextError.new(operand.position, operand.text)
+    end
+
+    def warn(error : Ctt::Error) : Nil
       return if allowed.includes?(error.diagnostic.code)
 
       warning = error.diagnostic.copy_with(severity: Diagnostics::Diagnostic::SEVERITY_WARNING)
@@ -536,7 +548,13 @@ module Ctt::Selectors
     ) : Ctt::Error?
       expected = simple_selector.expected || return nil
       attribute = node_type.attribute_named(simple_selector.name) || return nil
-      given = Functions.given(expected, operand_checking(node_type)) if simple_selector.computed?
+      if expected.kind.name? && !attribute.holds_names?
+        return Declarations::UnquotedTextError.new(expected.position, expected.text, on)
+      end
+      if simple_selector.computed?
+        listing = Functions::Listing.new(attribute.item_types, simple_selector.name)
+        given = Functions.given(expected, operand_checking(node_type).copy_with(listing: listing))
+      end
       if attribute.attribute_type.ref?
         shown = RefMatcherCheck.new(attribute, simple_selector.matcher, expected, given).mismatch || return nil
         held = attribute.shown_held + on

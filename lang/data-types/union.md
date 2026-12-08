@@ -2,32 +2,30 @@
 
 > [!WARNING]
 >
-> Not built yet: a union holding a node type, `node`, `any` or a family, as in
-> `content: label | button;` and `title: string | label;`; one holding a mark,
-> a ref or a relation.
+> Not built yet: a union holding a mark, a node type, `node` or a family, as in
+> `content: label | button;` and `title: string | label;`.
 
 A union holds a value of any of its types, as TypeScript's union does.
+Below, `NAME` is a node type's [name](../sheet.md#names).
 
 ## Syntax
 
 ```text
-<attribute-type> =
-──┬─ <literal> ──────────────┬──▶
-  ╰─┬─┬─ <primitive> ──┬─┬───╯
-    ▲ ├─ json ─────────┤ ▼
-    │ ├─ <enum> ───────┤ │
-    │ ├─ <extension> ──┤ │
-    │ ╰─ <cross-link> ─╯ │
-    ╰─────── | ──────────╯
+<union> =
+──┬─┬─ <primitive> ──┬─┬──▶
+  ▲ ├─ json ─────────┤ ▼
+  │ ├─ <enum> ───────┤ │
+  │ ├─ <mark> ───────┤ │
+  │ ├─ NAME ─────────┤ │
+  │ ╰─ node ─────────╯ │
+  ╰─────── | ──────────╯
 ```
 
 | Nonterminal    | Defined in                          |
 | -------------- | ----------------------------------- |
 | `<primitive>`  | [Attribute](../attribute.md#values) |
-| `<literal>`    | [Literal](literal.md)               |
 | `<enum>`       | [`enum()`](enum.md)                 |
-| `<extension>`  | [Extension](../extension.md)        |
-| `<cross-link>` | [Cross-link](../cross-link.md)      |
+| `<mark>`       | [Extension](../extension.md#marks)  |
 
 ```css
 @source schema {
@@ -48,21 +46,22 @@ A union holds a value of any of its types, as TypeScript's union does.
 
 ## Errors
 
-- [invalid-type](../errors.md#invalid-type): a literal among its types, a type
-  twice, or a second `enum()`. In a schema file, `array` or `object` in a
-  `type` list that isn't all six, or `anyOf` inside `anyOf`.
+- [invalid-type](../errors.md#invalid-type): a literal, `any`, a ref or a
+  relation among its types, a type twice, or a second `enum()`. In a schema
+  file, `array` or `object` in a `type` list that isn't all six, or `anyOf`
+  inside `anyOf`.
 - [type-mismatch](../errors.md#type-mismatch): `empty`, as a union has no empty
   value.
 - [mixed-type](../errors.md#mixed-type): a read where only some of its types
   fit.
-- [not-supported](../errors.md#not-supported): a node type, `node`, `any`, a
-  family, a mark, a ref or a relation among its types. In a schema file, an
-  `anyOf` holding a `$ref`.
+- [not-supported](../errors.md#not-supported): a mark, a node type, `node` or
+  a family among its types. In a schema file, an `anyOf` holding a `$ref`.
 
 ## Description
 
 `|` joins types into a union. A union holds values: primitives, enums and
-`json`, as in `size: number | enum(unset);`.
+`json`, as in `size: number | enum(unset);`. It never holds a ref or a relation,
+nor `any`, which already takes every value.
 
 > [!NOTE]
 >

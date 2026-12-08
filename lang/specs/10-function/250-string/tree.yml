@@ -1,0 +1,46 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: "3"
+      children: []
+      rank: 3
+      ranks: [1, 2.5]
+      name: "3"
+      whole: "2"
+      kept: text
+      names: ["1", "2.5"]
+      row: row-3
+      texts: {"3": x}
+      picked: by ID
+      matched: true
+      paired: "2.5"
+    - id: Other
+      level: high
+      levelText: high
+      children: []
+      rank: -1.5
+      ranks: [10]
+      name: "-1.5"
+      whole: "2"
+      kept: text
+      names: ["10"]
+      row: row--1.5
+      texts: {"-1.5": x}
+      paired: "2.5"
+  target:
+    outers: []
+    built:
+    - inners: []
+      name: "3"
+      row: row-3
+      texts: {"3": x}
+      picked: by ID
+      matched: true
+      paired: "2.5"
+    - inners: []
+      name: "-1.5"
+      row: row--1.5
+      texts: {"-1.5": x}
+      paired: "2.5"
+      levelText: high

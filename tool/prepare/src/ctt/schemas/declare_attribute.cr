@@ -10,6 +10,7 @@ module Ctt::Schemas
       @before_file : Bool,
       @keyword : String?,
       @attribute : Syntax::SchemaAttribute,
+      @errors : Array(Error) = [] of Error,
     )
     end
 
@@ -18,7 +19,7 @@ module Ctt::Schemas
     end
 
     private def declare(type : Syntax::NamedType) : Nil
-      node_type = node_type_or_value(type.name, type.position, type.exact)
+      node_type = @schema.node_type_or_value(type.name, type.position, type.exact)
       return declare_value(type.name, nil, type.position) unless node_type
 
       refuse_id(type.position)
@@ -38,9 +39,27 @@ module Ctt::Schemas
     private def declare(type : Syntax::MarkType) : Nil
       refuse_source_only(type.position, Attributes::AttributeType::Mark)
 
+      names = type.names.try { |listed| enum_names.read(listed) }
       default = type.defaults.try { |defaults| collected(defaults) }
       default ||= type.default.try { |value| given(Syntax::LiteralType.new(type.held, value, type.offset)) }
-      declare_value(type.held, default, type.offset, mark: true)
+      declare_value(type.held, default, type.offset, mark: true, data_type: names)
+    end
+
+    private def declare(type : Syntax::EnumType) : Nil
+      refuse_id(type.position)
+
+      declare_value(Schemas::Schema::TYPE_ENUM, nil, type.position, data_type: enum_names.read(type))
+    end
+
+    private def declare(type : Syntax::UnionType) : Nil
+      refuse_id(type.position)
+      types = UnionMembers.new(@schema, type, @attribute.name, enum_names).read
+
+      declare_value(Schemas::Schema::TYPE_UNION, nil, type.position, data_type: Attributes::UnionType.new(types))
+    end
+
+    private def enum_names : EnumNames
+      EnumNames.new(@attribute.name, @errors)
     end
 
     private def declare(type : Syntax::RefType) : Nil
@@ -72,13 +91,14 @@ module Ctt::Schemas
     private def declare_value(
       primitive : String, default : Trees::Value?, at : Position,
       mark : Bool = false,
+      data_type : Attributes::DataType? = nil,
     ) : Nil
       collection = @attribute.list || hash?
       refuse_id(at) if primitive != Schemas::Schema::TYPE_ID || collection || mark
 
       items = [primitive] if collection
       types = [collection ? collection_type : primitive]
-      declare_attribute(types, default || empty_collection, mark: mark, items: items)
+      declare_attribute(types, default || empty_collection, mark: mark, items: items, data_type: data_type)
     end
 
     private def given(literal : Syntax::LiteralType) : Trees::Value?
@@ -129,6 +149,7 @@ module Ctt::Schemas
       items : Array(String)? = nil,
       ref : String? = nil,
       relation : Attributes::Relation? = nil,
+      data_type : Attributes::DataType? = nil,
     ) : Nil
       return if @before_file && @schema.declared?(@keyword, @attribute.name)
 
@@ -137,7 +158,7 @@ module Ctt::Schemas
         attribute_type: attribute_type(mark, node, ref),
         collection: collection(items, node, list),
         node_type: ref || node,
-        data_type: Attributes::DataType.first(items || types),
+        data_type: data_type || Attributes::DataType.first(items || types),
         optional: @attribute.optional,
         default: default,
         required: required_at,
@@ -174,16 +195,6 @@ module Ctt::Schemas
       return unless @schema.id?(@attribute.name)
 
       raise Schemas::IdTypeError.new(at, @keyword || Schemas::Schema::ROOT_NAME, @attribute.name)
-    end
-
-    private def node_type_or_value(
-      name : String, position : Position,
-      exact : Bool = false,
-    ) : Schemas::NodeType?
-      values = Schemas::Schema::TYPE_VALUES
-      return nil if !exact && values.includes?(name)
-
-      @schema.node_type(name) || raise UnknownTypeError.new(position, name, values + @schema.keywords)
     end
 
     private def hash? : Bool

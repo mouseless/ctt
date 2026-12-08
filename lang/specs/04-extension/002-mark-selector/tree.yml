@@ -3,15 +3,15 @@ expected:
   source:
     parents:
     - id: Marked
-      marked: true
+      marked: "yes"
       given: true
       children: []
     - id: Unmarked
-      late: true
+      late: high
       flag: true
       children: []
     - id: OtherMarks
-      other: true
+      other: 1
       another: true
       children: []
   target:

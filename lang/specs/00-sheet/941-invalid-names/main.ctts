@@ -5,6 +5,8 @@
 @import source schema "../../source.schema.json";
 
 @require "./sheets/upper";
+@require "./sheets/enum-upper";
+@require "./sheets/name-upper";
 @require "./sheets/at-upper";
 @require "./sheets/dashes";
 @require "./sheets/digit";

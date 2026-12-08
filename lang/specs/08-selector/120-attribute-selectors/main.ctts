@@ -1,32 +1,66 @@
 /* CASE: `^=`, `$=`, `*=` and `=` compare text by characters. */
 
-/* NOTE: no twin on purpose; a matcher runs the same code on a source node and on a target node's source. */
-
 @import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
+    severity: enum(low, high)?;
+    level: enum(low, high)?;
+    method: enum(`Get`, `GET`)?;
+    size: number | enum(unset)?;
+    code: string | enum(unset)?;
     prefixed: mark?;
-    suffixed: mark?;
     contained: mark?;
-    exact: mark?;
     lowered: mark?;
+    high: mark?;
+    got: mark?;
+    sized: mark?;
+    larger: mark?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    suffixed: boolean?;
+    exact: boolean?;
+    leveled: boolean?;
+    got-exact: boolean?;
+    unsized: boolean?;
+    coded: boolean?;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "AbCd" },
-    { "id": "CdAb" },
-    { "id": "CdAbCd" },
-    { "id": "Cd" }
+    { "id": "AbCd", "severity": "high", "level": "high", "method": "Get", "size": 3, "code": "x-1" },
+    { "id": "CdAb", "severity": "low", "level": "high", "method": "GET", "size": "unset", "code": "unset" },
+    { "id": "CdAbCd", "level": "low" },
+    { "id": "Cd", "level": "low" }
   ]
 }
 
 @source {
   parent[id^="Ab"] { prefixed: auto; }    /* AbCd */
-  parent[id$="Ab"] { suffixed: auto; }    /* CdAb */
   parent[id*="Ab"] { contained: auto; }   /* all but Cd */
-  parent[id="Cd"] { exact: auto; }        /* Cd alone */
   parent[id*="ab"] !optional { lowered: auto; }     /* none, as Ab isn't ab */
+  parent[severity=high] { high: auto; }   /* an enum's name: AbCd */
+  parent[method=get] { got: auto; }       /* get names Get and GET: AbCd and CdAb */
+  parent[size=3] { sized: auto; }         /* a union's number: AbCd */
+  parent[size>2] { larger: auto; }        /* '>' on its numbers: AbCd */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer[id$="Ab"] { suffixed: true; }   /* the source's: CdAb's */
+  outer[id="Cd"] { exact: true; }       /* Cd's alone */
+  outer[severity=attr(level)] { leveled: true; }   /* an operand attr() reads: AbCd's */
+  outer[method=`GET`] { got-exact: true; }         /* backticked, one name: CdAb's */
+  outer[size=unset] { unsized: true; }             /* a union's name: CdAb's */
+  outer[code^="x"] { coded: true; }                /* '^=' on its text: AbCd's */
 }

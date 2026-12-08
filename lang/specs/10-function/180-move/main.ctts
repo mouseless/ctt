@@ -17,6 +17,7 @@
     unset: string*;
     texts: string#;
     picks: ref(child)*;
+    levels: enum(low, high)*;
   }
 }
 
@@ -44,6 +45,7 @@
       "lacking": ["a", "b", "c"],
       "missing": ["a", "b", "c"],
       "texts": { "a": "A", "b": "B" },
+      "levels": ["low", "high"],
       "picks": ["Parent/Id", "Parent/Name", "Parent/GetDrafts"],
       "children": [{ "id": "Id" }, { "id": "Name" }, { "id": "GetDrafts" }]
     }
@@ -64,6 +66,7 @@
   parent { children: move(#`GetDrafts`, first); } /* a node by its ID, exactly */
   parent { children: move(#name, before(#id)); }  /* by #, as a selector names it: GetDrafts, Name, Id */
   parent { picks: move(#get-drafts, first); }     /* a ref, by the node it points at: GetDrafts, Id, Name */
+  parent { levels: move(high, first); }           /* a name: high, low */
 }
 
 @map {

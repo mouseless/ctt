@@ -1,0 +1,29 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      severity: high
+      level: low
+      method: GET
+      size: auto
+      mode: unset
+      sized: 3
+      label: a
+      setting:
+        rows: 10
+      maybe: unset
+      sizes: [1, unset]
+      levels: [low, high]
+      sizedHash:
+        a: unset
+        b: 2
+      defaultLevel: low
+      defaultSize: 4
+    - id: Q
+      severity: low
+      sized: unset
+      label: 2
+      setting: compact
+      defaultLevel: high
+      defaultSize: unset

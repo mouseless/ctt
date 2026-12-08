@@ -49,3 +49,12 @@
   parent { picked: append(select(> child)); }    /* nodes on a list of nodes */
   parent { aliases: append(select(> child)); }   /* nodes on a list of values */
 }
+
+@source schema {
+  parent { levels: enum(low, high)*; }
+}
+
+@source {
+  parent { levels: append(hihg); }   /* a name outside the list */
+  parent { levels: remove(hihg); }
+}

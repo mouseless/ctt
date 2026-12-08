@@ -677,6 +677,8 @@ A type the language refuses, in a schema block or file:
   a union takes none
 - a type twice in a [union](data-types/union.md), or a second `enum()`, whose
   names belong in the first
+- a ref or a relation in a [union](data-types/union.md), or `any`, which
+  already takes every value
 - a schema file's union of `array` or `object` in a `type` list that isn't all
   six, or of `anyOf` inside `anyOf`
 - a schema file's `enum` holding anything but strings, or a `const`, which
@@ -696,6 +698,7 @@ A type the language refuses, in a schema block or file:
     severity: enum(low, low);
     width: enum(auto, full);
     level: enum(low) | enum(high);
+    value: string | any;
   }
 
   method {}
@@ -711,11 +714,12 @@ main.ctts:7:20: error: 'kind' holds string twice [invalid-type]
 main.ctts:8:25: error: 'severity' lists 'low' twice [invalid-type]
 main.ctts:9:17: error: 'width' lists 'auto', which a rule reads as auto; write it in backticks [invalid-type]
 main.ctts:10:24: error: 'level' holds a second enum(); its names go in the first [invalid-type]
+main.ctts:11:21: error: 'value' holds any beside a string; any stands alone, never in a union [invalid-type]
 ```
 
 Give the refs and relations a list, and the ID a string. Give a union an enum's
-name in place of a literal, each type once, and one `enum()`. Give an enum each
-name once, and a keyword in backticks:
+name in place of a literal, each type once, one `enum()`, and `any` alone. Give
+an enum each name once, and a keyword in backticks:
 
 ```css
 @source schema {
@@ -728,6 +732,7 @@ name once, and a keyword in backticks:
     severity: enum(low, high);
     width: enum(`auto`, full);
     level: enum(low, high);
+    value: any;
   }
 
   method {}
@@ -1705,24 +1710,33 @@ A value of a type its attribute doesn't take:
 - a hash entry's key the schema shows isn't text: `texts: attr(rank) "y";`. An
   enum's name is given as text
   ([Text functions](function.md#text-functions))
-- a number or a boolean where a text goes, a call's too. The message names
-  [`string()`](functions/string.md), which gives it as text
-- a text where a number goes, a call's too. The message names
+- a number or a boolean where a text goes, a call's too. A call's message
+  names [`string()`](functions/string.md), which gives it as text. A literal's
+  names none, since quoting it is the fix
+- a text where a number goes, a call's too. A call's message names
   [`number()`](functions/number.md), which reads it as one. A text it reads
   that isn't a number fails as the rule runs
-- a text where a boolean goes, a call's too. The message names
+- a text where a boolean goes, a call's too. A call's message names
   [`boolean()`](functions/boolean.md), which reads it as one. A text it reads
   that isn't `"true"` or `"false"` fails as the rule runs
 - a text where an [enum](data-types/enum.md) goes, a call's too, whatever it
-  holds. The message names [`enum()`](functions/enum.md), which reads it as a
-  name. A text it reads that's no name of the list fails as the rule runs
+  holds. A call's message names [`enum()`](functions/enum.md), which reads it
+  as a name. A text it reads that's no name of the list fails as the rule runs
 - on an [enum](data-types/enum.md), a name outside the list, or a quoted one.
-  The message lists the names, and names the bare one where the text is a name
+  The message calls the enum "an enum". A quoted name's message names the bare
+  one, as `write high`
+- on an enum, an attempt at one of its names. The message lists them instead:
+  - a bare name outside the list, a matcher's too, with a did-you-mean
+  - a tree's text outside the list, a schema file's default too, with a
+    did-you-mean
+  - a name read as the rule runs
+  - an enum that shares none of its names
+  - a text `enum()` reads, with a did-you-mean
 - on a [union](data-types/union.md), a value none of its types takes. The
-  message lists its types, and its enum's names as an enum's message does. A
-  call fits when every type it may give is one of the union's: on
-  `size: number | enum(unset)`, `attr(rank)`, a number, fits, and a text's
-  `attr()` doesn't
+  message lists its types, its enum as "an enum". An attempt at one of its
+  enum's names lists them, as on an enum. A call fits when every type it may
+  give is one of the union's: on `size: number | enum(unset)`, `attr(rank)`, a
+  number, fits, and a text's `attr()` doesn't
 - `empty` given to a boolean, an enum, a union, a single ref or a to-one
   relation, which have no empty value, or compared with one
 - a hash entry (two texts side by side) given to an attribute that isn't a
@@ -1801,15 +1815,15 @@ main.ctts:21:8: error: '#(...)' takes a string, not a list [type-mismatch]
 main.ctts:22:14: error: 'title' is a string, so '=' never matches a list [type-mismatch]
 main.ctts:23:14: error: 'title' is a string, so '^=' always matches empty [type-mismatch]
 main.ctts:24:12: error: 'rank' is a number, so '<' never matches none [type-mismatch]
-main.ctts:25:19: error: 'settings' takes JSON, not a string; write json("compact") [type-mismatch]
-main.ctts:26:16: error: 'title' takes a string, not a number; write string(attr(rank)) [type-mismatch]
-main.ctts:27:19: error: 'severity' takes low or high, not hihg [type-mismatch]
-main.ctts:28:19: error: 'severity' takes low or high, not a string; write high [type-mismatch]
-main.ctts:29:15: error: 'size' takes a number or unset, not a string [type-mismatch]
-main.ctts:30:16: error: 'severity' is low or high, so '=' never matches hihg [type-mismatch]
-main.ctts:31:16: error: 'severity' is low or high, so '=' never matches a string; write high [type-mismatch]
-main.ctts:32:15: error: 'severity' is low or high, so '^=' never matches it [type-mismatch]
-main.ctts:33:12: error: 'size' is a number or unset, so '=' never matches a string [type-mismatch]
+main.ctts:25:19: error: 'settings' takes JSON, not a string (tip: json("compact") gives it as JSON) [type-mismatch]
+main.ctts:26:16: error: 'title' takes a string, not a number (tip: string(attr(rank)) gives it as text) [type-mismatch]
+main.ctts:27:19: error: 'severity' takes low or high, not hihg; did you mean 'high'? [type-mismatch]
+main.ctts:28:19: error: 'severity' takes an enum, not a string; write high [type-mismatch]
+main.ctts:29:15: error: 'size' takes a number or an enum, not a string [type-mismatch]
+main.ctts:30:16: error: 'severity' is low or high, so '=' never matches hihg; did you mean 'high'? [type-mismatch]
+main.ctts:31:16: error: 'severity' is an enum, so '=' never matches a string; write high [type-mismatch]
+main.ctts:32:15: error: 'severity' is an enum, so '^=' never matches it [type-mismatch]
+main.ctts:33:12: error: 'size' is a number or an enum, so '=' never matches a string [type-mismatch]
 main.ctts:34:15: error: 'settings' is JSON, so '^=' never matches it [type-mismatch]
 ```
 

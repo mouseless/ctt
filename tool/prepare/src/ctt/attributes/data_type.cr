@@ -1,4 +1,6 @@
 module Ctt::Attributes
+  alias Taken = Array(DataType) | Array(String)
+
   abstract struct DataType
     def self.of(value : Trees::Value?) : DataType?
       case raw = value.try(&.raw)
@@ -32,16 +34,28 @@ module Ctt::Attributes
       names.try &.each { |name| named(name).try { |found| return found } }
     end
 
-    def self.shown_refused(names : Array(String), value : Trees::Value?) : String?
-      names.each { |name| named(name).try(&.shown_refused(value)).try { |shown| return shown } }
+    def self.shown_refused(types : Array(DataType), value : Trees::Value?) : String?
+      types.each { |type| type.shown_refused(value).try { |shown| return shown } }
     end
 
     def self.shown(name : String) : String
       named(name).try(&.shown) || name.naming.article
     end
 
-    def self.takes?(names : Array(String), value : Trees::Value?) : Bool
-      names.any? { |name| named(name).try(&.takes?(value)) }
+    def self.takes?(types : Array(DataType), value : Trees::Value?) : Bool
+      types.any?(&.takes?(value))
+    end
+
+    def self.flat(types : Array(DataType)) : Array(DataType)
+      types.flat_map { |type| type.as?(UnionType).try(&.types) || [type] }
+    end
+
+    def self.enum_of(types : Array(DataType)) : EnumType?
+      flat(types).each { |type| return type if type.is_a?(EnumType) }
+    end
+
+    def self.data(types : Taken) : Array(DataType)
+      types.as?(Array(DataType)) || [] of DataType
     end
 
     def takes?(value : JSON::Any | Trees::Value) : Bool
@@ -56,12 +70,26 @@ module Ctt::Attributes
       name.naming.article
     end
 
+    def shown_taken : String
+      shown
+    end
+
+    def shown_listed : String
+      shown_taken
+    end
+
     def shown_plural : String
       name.wording.plural
     end
 
     def json? : Bool
       false
+    end
+
+    def names_only? : Bool
+      types = DataType.flat([self])
+
+      types.any?(EnumType) && types.none?(StringType)
     end
 
     def numeric? : Bool

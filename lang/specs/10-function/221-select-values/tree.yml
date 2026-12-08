@@ -9,6 +9,7 @@ expected:
       aliases: [x]
       children:
       - id: A
+        level: high
         code: a
         settings:
           x: 1
@@ -39,3 +40,4 @@ expected:
   target:
     built:
     - codes: [a, c]
+      level: high

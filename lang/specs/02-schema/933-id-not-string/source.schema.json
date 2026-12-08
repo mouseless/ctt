@@ -8,6 +8,8 @@
       "properties": {
         "id": { "type": "number" }
       }
-    }
+    },
+    "Level": { "properties": { "id": { "enum": ["one", "two"] } } },
+    "Mixed": { "properties": { "id": { "type": ["string", "number"] } } }
   }
 }

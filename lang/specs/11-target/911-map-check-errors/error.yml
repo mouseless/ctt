@@ -1,69 +1,93 @@
 expected:
 - code: value-in-map
   file: main.ctts
-  line: 13
+  line: 21
   message: "'flag' is a boolean, which a map rule never fills; give it in a target rule"
 - code: value-in-map
   file: main.ctts
-  line: 14
+  line: 22
   message: "'flag' is a boolean, which a map rule never fills; give it in a target rule"
 - code: value-in-map
   file: main.ctts
-  line: 15
+  line: 23
   message: "a map rule gives only what select() finds, auto, empty or none, not inner; give it in a target rule"
 - code: value-in-map
   file: main.ctts
-  line: 16
+  line: 24
   message: "a map rule gives only what select() finds, auto, empty or none, not \"x\"; give it in a target rule"
 - code: value-in-map
   file: main.ctts
-  line: 18
+  line: 26
   message: "a map rule gives only what select() finds, auto, empty or none, not \"M\"; give it in a target rule"
 - code: value-in-map
   file: main.ctts
-  line: 19
+  line: 27
   message: "a map rule gives only what select() finds, auto, empty or none, not var(--names); give it in a target rule"
 - code: conversion-in-map
   file: main.ctts
-  line: 20
+  line: 28
   message: "a map rule only picks and orders what select() finds, and article() converts it; convert it in a target rule"
 - code: conversion-in-map
   file: main.ctts
-  line: 21
+  line: 29
   message: "a map rule only picks and orders what select() finds, and concat() converts it; convert it in a target rule"
 - code: conversion-in-map
   file: main.ctts
-  line: 22
+  line: 30
   message: "a map rule only picks and orders what select() finds, and join() converts it; convert it in a target rule"
 - code: conversion-in-map
   file: main.ctts
-  line: 23
+  line: 31
   message: "a map rule only picks and orders what select() finds, and insert() converts it; convert it in a target rule"
 - code: conversion-in-map
   file: main.ctts
-  line: 24
+  line: 32
   message: "a map rule only picks and orders what select() finds, and kebab() converts it; convert it in a target rule"
 - code: conversion-in-map
   file: main.ctts
-  line: 25
+  line: 33
   message: "a map rule only picks and orders what select() finds, and plural() converts it; convert it in a target rule"
 - code: conversion-in-map
   file: main.ctts
-  line: 26
+  line: 34
   message: "a map rule only picks and orders what select() finds, and replace() converts it; convert it in a target rule"
 - code: conversion-in-map
   file: main.ctts
-  line: 27
+  line: 35
   message: "a map rule only picks and orders what select() finds, and split() converts it; convert it in a target rule"
 - code: conversion-in-map
   file: main.ctts
-  line: 28
+  line: 36
   message: "a map rule only picks and orders what select() finds, and without-words() converts it; convert it in a target rule"
 - code: conversion-in-map
   file: main.ctts
-  line: 29
+  line: 37
   message: "a map rule only picks and orders what select() finds, and words() converts it; convert it in a target rule"
+- code: conversion-in-map
+  file: main.ctts
+  line: 38
+  message: "a map rule only picks and orders what select() finds, and string() converts it; convert it in a target rule"
+- code: conversion-in-map
+  file: main.ctts
+  line: 39
+  message: "a map rule only picks and orders what select() finds, and number() converts it; convert it in a target rule"
+- code: conversion-in-map
+  file: main.ctts
+  line: 40
+  message: "a map rule only picks and orders what select() finds, and boolean() converts it; convert it in a target rule"
+- code: conversion-in-map
+  file: main.ctts
+  line: 41
+  message: "a map rule only picks and orders what select() finds, and enum() converts it; convert it in a target rule"
 - code: value-in-map
   file: main.ctts
-  line: 37
+  line: 42
   message: "'data' is JSON, which a map rule never fills; give it in a target rule"
+- code: value-in-map
+  file: main.ctts
+  line: 43
+  message: "'level' is an enum, which a map rule never fills; give it in a target rule"
+- code: value-in-map
+  file: main.ctts
+  line: 44
+  message: "'size' is a number or an enum, which a map rule never fills; give it in a target rule"

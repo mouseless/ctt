@@ -28,6 +28,7 @@
     hidden: auto;
     home: auto;     /* a default's type: a string */
     rank: auto;     /* a number */
+    level: high;    /* an enum's name, in the file's spelling */
     tags: "sale";
     defaulted: auto;          /* an item's default types it, filling nothing */
     marked: "menu" true;      /* a hash of boolean marks */

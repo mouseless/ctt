@@ -2,3 +2,9 @@ expected:
 - code: too-many-values
   line: 22
   message: "'value()' takes one value, not 2, on parent 'Two'"
+- code: type-mismatch
+  line: 31
+  message: "'width' takes a number, not unset"
+- code: type-mismatch
+  line: 32
+  message: "'severity' takes low or high, not mid"

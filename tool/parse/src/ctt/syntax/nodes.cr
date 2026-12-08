@@ -56,8 +56,11 @@ module Ctt::Syntax
     hash : Position? = nil,
     exact : Bool = false
 
-  alias AttributeType = NamedType | LiteralType | DefaultsType | MarkType | RefType
+  alias AttributeType = NamedType | LiteralType | DefaultsType | MarkType | RefType | EnumType | UnionType
+  alias UnionMember = NamedType | LiteralType | DefaultsType | MarkType | RefType | EnumType
+  record UnionType, members : Array(UnionMember), text : String, position : Position
   record NamedType, name : String, position : Position, exact : Bool = false
+  record EnumType, names : Array(NamedType), position : Position
   record LiteralType, primitive : String, default : Trees::Value, position : Position
   record DefaultEntry, key : LiteralType?, value : LiteralType
 
@@ -72,7 +75,8 @@ module Ctt::Syntax
   end
 
   record MarkType, held : String, default : Trees::Value?, position : Position, offset : Position,
-    defaults : DefaultsType? = nil
+    defaults : DefaultsType? = nil,
+    names : EnumType? = nil
   record RefType, node_type : String, position : Position, offset : Position,
     relation : Bool = false,
     role : NamedType? = nil,

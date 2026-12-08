@@ -20,7 +20,13 @@ module Ctt::Functions
     selecting : Bool = false,
     item : Listed? = nil,
     applying : Applying? = nil,
-    missing : MissingItems? = nil do
+    missing : MissingItems? = nil,
+    listing : Attributes::EnumType? = nil,
+    listed : String? = nil do
+    def spelled(value : Syntax::Value) : String
+      listing.try(&.spelled(value).text) || value.text
+    end
+
     def testing(node : Trees::Node) : Context
       Context.new(
         node,
@@ -74,7 +80,9 @@ module Ctt::Functions
     nodes : Array(Trees::Node) = [] of Trees::Node,
     error : Error? = nil,
     entry : Entry? = nil,
-    json : Bool = false do
+    json : Bool = false,
+    text : Bool = false,
+    named : Bool = false do
     def self.new(raw : Trees::Value::Type, nodes : Array(Trees::Node) = [] of Trees::Node, entry : Entry? = nil)
       new(Trees::Value.new(raw), nodes, entry: entry)
     end
@@ -111,8 +119,10 @@ module Ctt::Functions
 
   def self.mismatch(call : Declarations::Value, argument : Declarations::Value, item : Trees::Value) : Result
     shown = Attributes::DataType.shown(item)
+    tip = Attributes::DataType.of(item).try { |misfit| tip(argument, misfit, TextFunction::TEXT) }
+    error = Attributes::TypeMismatchError.new(argument.position, "#{call.text}()", [Schemas::Schema::TYPE_STRING], shown, tip)
 
-    Result.new(error: Attributes::TypeMismatchError.new(argument.position, "#{call.text}()", [Schemas::Schema::TYPE_STRING], shown))
+    Result.new(error: error)
   end
 
   def self.items(given : Trees::Value) : Array(Trees::Value)

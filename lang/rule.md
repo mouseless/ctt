@@ -173,36 +173,44 @@ It [warns](errors.md#empty-block) instead.
 `!optional` covers: an at-rule's rules, and a rule's nested rules. A rule may
 allow several codes, each with its own `!allow-`.
 
-These are the codes a rule allows. Every warning a rule raises can be allowed:
+These are the codes a rule allows: every warning a rule raises, and three
+errors.
 
-- [empty-block](errors.md#empty-block): the rule's block is empty.
-- [extension-selector](errors.md#extension-selector): `.x` on a type where `x`
-  holds a value.
-- [missing-item](errors.md#missing-item): `move()`, or a position in `move()`
-  or `insert()`, names an item the list lacks.
-- [mixed-type](errors.md#mixed-type): a call may give a type its attribute
-  doesn't take, beside one it does.
-- [no-hit](errors.md#no-hit): one of its selectors hits no node.
-- [nothing-to-cross](errors.md#nothing-to-cross): `->` on a type where `x`
-  holds nothing to cross.
-- [reads-later](errors.md#reads-later): it reads a value that another rule
-  writes later.
-- [selector-on-value](errors.md#selector-on-value): subtype selectors after an
-  attribute that holds a value on some type.
-- [self-comparing-operand](errors.md#self-comparing-operand): an operand of its
-  selector compares the node with itself.
-- [type-mismatch](errors.md#type-mismatch): a matcher in a compound that names
-  no type can't match its attribute on some type.
+| Code                     | Raised as      | In `!optional` |
+| ------------------------ | -------------- | -------------- |
+| [empty-block]            | warning        |                |
+| [extension-selector]     | warning        |                |
+| [missing-item]           | warning        |                |
+| [mixed-type]             | warning        |                |
+| [no-hit]                 | error, warning | yes            |
+| [nothing-built]          | error          | yes            |
+| [nothing-to-cross]       | warning        |                |
+| [reads-later]            | warning        |                |
+| [selector-on-value]      | warning        |                |
+| [self-comparing-operand] | warning        |                |
+| [type-mismatch]          | warning        |                |
+| [unknown-attribute]      | error          | yes            |
 
-So can three errors, the ones `!optional` covers. `!optional` is short for all
-three:
+unknown-attribute is allowed only for a rule that names no type and hits
+nodes, none with the attribute. A name that no node type has stays an error.
 
-- [no-hit](errors.md#no-hit): the rule hits no node.
-- [unknown-attribute](errors.md#unknown-attribute): a rule that names no type
-  hits nodes, but none has the attribute. A name that no node type has stays
-  an error.
-- [nothing-built](errors.md#nothing-built): no node the rule hits has a source
-  for its child node.
+[empty-block]: errors.md#empty-block
+[extension-selector]: errors.md#extension-selector
+[missing-item]: errors.md#missing-item
+[mixed-type]: errors.md#mixed-type
+[no-hit]: errors.md#no-hit
+[nothing-built]: errors.md#nothing-built
+[nothing-to-cross]: errors.md#nothing-to-cross
+[reads-later]: errors.md#reads-later
+[selector-on-value]: errors.md#selector-on-value
+[self-comparing-operand]: errors.md#self-comparing-operand
+[type-mismatch]: errors.md#type-mismatch
+[unknown-attribute]: errors.md#unknown-attribute
+
+> [!TIP]
+>
+> `!optional` is short for the three codes it marks. `outer !optional` is
+> `outer !allow-no-hit !allow-unknown-attribute !allow-nothing-built`.
 
 A warning that no rule raises can't be allowed:
 [dangling-ref](errors.md#dangling-ref) comes from a tree, and

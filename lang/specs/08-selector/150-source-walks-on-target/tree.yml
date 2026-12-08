@@ -9,6 +9,8 @@ expected:
       isMated: true
       pagedBy: [{}, {}]
       paged: true
+      lowBy: [{}, {}]
+      low: true
     - inners: []
       linked: true
       matedToA: true

@@ -55,3 +55,20 @@
 @source {
   parent { copy: attr(settings); }   /* JSON into text, whatever the tree holds there */
 }
+
+@source schema {
+  parent { level: enum(low, high)?; tier: enum(gold, silver)?; }
+}
+
+@source {
+  parent { level: attr(name); }   /* a text, where a name goes */
+  parent { tier: attr(level); }   /* an enum sharing no name with it */
+}
+
+@source schema {
+  parent { size: number | enum(unset)?; }
+}
+
+@source {
+  parent { flag: attr(size); }   /* a union none of whose types fits: still the error */
+}

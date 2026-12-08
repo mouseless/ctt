@@ -1,0 +1,19 @@
+/* CASE: A block's type the language refuses fails. */
+
+/* NOTE: no twin on purpose; one reader declares a block's types for every tree. */
+
+@source schema {
+  parent {
+    severity: enum(low, high, low);   /* a name twice */
+    width: enum(auto, full);          /* each keyword bare */
+    shown: enum(none, all);
+    filled: enum(empty, full);
+    answer: enum(true, false);
+    size: number | "unset";           /* a literal in a union */
+    kind: string | string;            /* a type twice */
+    tier: enum(low) | enum(high);     /* a second enum() */
+    linked: string | ref(parent);     /* a ref in a union */
+    related: string | rel(parent);    /* a relation */
+    anything: string | any;           /* any, which takes a string already */
+  }
+}

@@ -74,3 +74,7 @@
 @source schema {
   parent { required-data: json; }   /* any JSON, but given */
 }
+
+@source schema {
+  parent { level: enum(low, high); }   /* an enum, never given */
+}

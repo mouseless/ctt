@@ -1,0 +1,3 @@
+@source schema {
+  parent { level: enum(Low, high)?; }   /* an uppercase name, bare */
+}

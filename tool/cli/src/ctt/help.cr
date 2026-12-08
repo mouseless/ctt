@@ -37,7 +37,7 @@ module Ctt
     INDEX = doc("docs/README.md")
 
     PATTERN_LINK         = /(\()?\[([^\]\n]+)\]\(([^)\s]+)\)(\))?/
-    PATTERN_DEFINITION   = /^\[([^\]\n]+)\]: (\S+)\n/m
+    PATTERN_DEFINITION   = /^\[([^\]\n]+)\]: (\S+)\n(?:\n(?!\[[^\]\n]+\]: ))?/m
     PATTERN_REFERENCE    = /\[([^\]\n]+)\](?:\[([^\]\n]+)\]|(?![(:\[]))/
     PATTERN_AGENTS_TABLE = /<details>.*?\n(\|.*?)\n\n(.*?)\n\n<\/details>/m
     PATTERN_CODE_BLOCK   = /^( *)```\w*\n(.*?)^\1```\n/m

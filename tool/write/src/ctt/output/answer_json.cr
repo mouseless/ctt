@@ -110,7 +110,7 @@ module Ctt::Output
         if attachment = entry.attached
           @json.field("attachment") { attachment_json(attachment) }
         else
-          @json.field("value") { json_value(entry.value) }
+          @json.field("value") { entry.named ? @json.string(entry.value) : json_value(entry.value) }
         end
         @json.field "paths", entry.paths
         @json.field("rule") do

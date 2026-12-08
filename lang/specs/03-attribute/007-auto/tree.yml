@@ -11,6 +11,8 @@ expected:
       booleanRequired: false
       booleanDefaulted: false
       jsonRequired: null
+      enumRequired: low
+      unionRequired: 3
       children: []
     - id: AutoEmpty
       stringRequired: value
@@ -27,6 +29,10 @@ expected:
       jsonRequired: null
       jsonDefaulted:
         rows: 10
+      enumRequired: low
+      enumDefaulted: high
+      unionRequired: 3
+      unionDefaulted: unset
       children: []
     - id: Kept
       stringRequired: tree
@@ -46,6 +52,10 @@ expected:
       jsonRequired:
         a: 1
       jsonOptional: [1]
+      enumRequired: high
+      enumOptional: high
+      unionRequired: unset
+      unionOptional: 5
       children: []
   target:
     built:
@@ -57,6 +67,8 @@ expected:
       booleanRequired: false
       booleanDefaulted: false
       jsonRequired: null
+      enumRequired: low
+      unionRequired: 3
     - stringRequired: value
       stringDefaulted: default
       stringOptionalDefaulted: default
@@ -71,6 +83,10 @@ expected:
       jsonRequired: null
       jsonDefaulted:
         rows: 10
+      enumRequired: low
+      enumDefaulted: high
+      unionRequired: 3
+      unionDefaulted: unset
     - stringRequired: given
       stringOptional: given
       stringDefaulted: given
@@ -88,3 +104,7 @@ expected:
       jsonRequired:
         a: 1
       jsonOptional: [1]
+      enumRequired: high
+      enumOptional: high
+      unionRequired: unset
+      unionOptional: 5

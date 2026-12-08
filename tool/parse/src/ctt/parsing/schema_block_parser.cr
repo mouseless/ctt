@@ -18,9 +18,10 @@ module Ctt::Parsing
 
     def initialize(@parsers : ParserRegistry)
       @type_word_parsers = {
-        WORD_MARK => -> { parse_mark.as(Syntax::AttributeType) },
-        WORD_REF  => -> { parse_ref.as(Syntax::AttributeType) },
-        WORD_REL  => -> { parse_rel.as(Syntax::AttributeType) },
+        WORD_MARK                  => -> { parse_mark.as(Syntax::AttributeType) },
+        WORD_REF                   => -> { parse_ref.as(Syntax::AttributeType) },
+        WORD_REL                   => -> { parse_rel.as(Syntax::AttributeType) },
+        Schemas::Schema::TYPE_ENUM => -> { parse_enum.as(Syntax::AttributeType) },
       }
     end
 
@@ -70,7 +71,6 @@ module Ctt::Parsing
     private def parse_attribute(name : Token) : Syntax::SchemaAttribute
       cursor.expect_assignment
       type = parse_attribute_type
-      refuse_union
       defaults = defaults(type)
       optional = !defaults && cursor.accept?(TokenKind::Question)
       list = !optional && cursor.accept?(TokenKind::Star)
@@ -84,14 +84,35 @@ module Ctt::Parsing
     end
 
     private def parse_attribute_type : Syntax::AttributeType
+      start = cursor.index
+      first = parse_member
+      return refuse_unbuilt(first) unless cursor.current.kind.pipe?
+
+      members = [first] of Syntax::UnionMember
+      while cursor.accept?(TokenKind::Pipe)
+        members << parse_member
+      end
+
+      Syntax::UnionType.new(members, cursor.text_since(start), first.position)
+    end
+
+    private def parse_member : Syntax::UnionMember
       current = cursor.current
       return parse_defaults if literal?(current)
 
-      @type_word_parsers[current.keyword]?.try { |parse| return parse.call }
+      @type_word_parsers[current.keyword]?.try { |parse| return parse.call.as(Syntax::UnionMember) }
 
       name = parse_type
 
       Syntax::NamedType.new(name.text, name.position, name.exact)
+    end
+
+    private def refuse_unbuilt(type : Syntax::UnionMember) : Syntax::AttributeType
+      if type.is_a?(Syntax::NamedType) && !type.exact && UNBUILT_TYPES.includes?(type.name)
+        raise Diagnostics::NotSupportedError.new(type.position, type.name)
+      end
+
+      type
     end
 
     private def defaults(type : Syntax::AttributeType) : Syntax::DefaultsType?
@@ -134,6 +155,9 @@ module Ctt::Parsing
       end
 
       type = cursor.parenthesized(mark.text) { literal?(cursor.current) ? parse_defaults : parse_held }
+      if type.is_a?(Syntax::EnumType)
+        return Syntax::MarkType.new(Schemas::Schema::TYPE_ENUM, nil, mark.position, type.position, names: type)
+      end
       if type.is_a?(Syntax::LiteralType)
         return Syntax::MarkType.new(type.primitive, type.default, mark.position, type.position)
       end
@@ -142,6 +166,14 @@ module Ctt::Parsing
       end
 
       Syntax::MarkType.new(type.text, nil, mark.position, type.position)
+    end
+
+    private def parse_enum : Syntax::EnumType
+      word = cursor.advance
+      names = cursor.parenthesized(word.text) { cursor.separated { @parsers.token.name } }
+      named = names.map { |name| Syntax::NamedType.new(name.text, name.position, name.exact) }
+
+      Syntax::EnumType.new(named, word.position)
     end
 
     private def parse_ref : Syntax::RefType
@@ -186,11 +218,6 @@ module Ctt::Parsing
       Syntax::NamedType.new(name.text, name.position, name.exact)
     end
 
-    private def refuse_union : Nil
-      current = cursor.current
-      raise Diagnostics::NotSupportedError.new(current.position, current.text) if current.kind.pipe?
-    end
-
     private def default(literal : Token) : {String, Trees::Value}
       return {Schemas::Schema::TYPE_STRING, Trees::Value.new(literal.text)} if literal.kind.text?
       return {Schemas::Schema::TYPE_BOOLEAN, Trees::Value.new(Syntax::Value::BOOLEANS[literal.text])} if literal.kind.name?
@@ -202,17 +229,17 @@ module Ctt::Parsing
       token.kind.text? || token.kind.number? || Syntax::Value::BOOLEANS.has_key?(token.keyword)
     end
 
-    private def parse_held : Token
+    private def parse_held : Token | Syntax::EnumType
       type = cursor.current
+      return parse_enum if type.kind.name? && type.keyword == Schemas::Schema::TYPE_ENUM
       return cursor.advance if type.kind.name? && Schemas::Schema::TYPE_VALUES.includes?(type.keyword)
 
-      raise ExpectedError.new(type.position, "a primitive, json or a literal", cursor.describe(type))
+      raise ExpectedError.new(type.position, "a primitive, json, an enum or a literal", cursor.describe(type))
     end
 
     private def parse_type : Token
       type = cursor.current
       raise ExpectedError.new(type.position, "a type", cursor.describe(type)) unless type.kind.name?
-      raise Diagnostics::NotSupportedError.new(type.position, type.text) if UNBUILT_TYPES.includes?(type.keyword)
 
       cursor.advance
     end

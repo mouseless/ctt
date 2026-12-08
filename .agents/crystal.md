@@ -18,7 +18,8 @@ Reusable as-is across Crystal repos; general rules live in
 - Blank line before a method's last expression after several statements, after
   a guard, after a multi-line `end`.
 - Lines within 120 columns; a long signature or call goes one argument per line.
-- **No comments in code**, but `# TEMP` and `# NOTE`.
+- **No comments in code**: write clean code instead. Only `# TEMP` and `# NOTE`
+  stay.
 
 ## Gotchas
 

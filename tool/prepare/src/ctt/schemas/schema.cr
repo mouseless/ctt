@@ -16,6 +16,7 @@ module Ctt::Schemas
     KEY_TYPE       = "type"
     KEY_ENUM       = "enum"
     KEY_ANY_OF     = "anyOf"
+    KEY_CONST      = "const"
     KEY_ONE_OF     = "oneOf"
     KEY_ANY_KEY    = "additionalProperties"
 
@@ -123,6 +124,15 @@ module Ctt::Schemas
 
     def node_type(keyword : String) : NodeType?
       node_types.each_value.find { |node_type| node_type.keyword == keyword }
+    end
+
+    def node_type_or_value(
+      name : String, position : Position,
+      exact : Bool = false,
+    ) : NodeType?
+      return nil if !exact && TYPE_VALUES.includes?(name)
+
+      node_type(name) || raise UnknownTypeError.new(position, name, TYPE_VALUES + keywords)
     end
 
     def keywords : Array(String)

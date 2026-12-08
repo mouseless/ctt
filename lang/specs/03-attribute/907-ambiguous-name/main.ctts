@@ -7,6 +7,7 @@
     id: string;
     `apiUrl`: string?;
     `apiURL`: string?;
+    method: enum(`Get`, `GET`)?;
   }
 }
 
@@ -22,6 +23,8 @@
 
 @source {
   parent { api-url: "x"; }   /* apiUrl or apiURL */
+  parent { method: get; }    /* Get or GET */
+  parent { method: `GET`; }  /* backticks pick one */
 }
 
 @target {

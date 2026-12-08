@@ -14,7 +14,7 @@ module Ctt::CrossLinks
     def check(node_type : Schemas::NodeType, attribute : Attributes::Attribute, auto : Bool) : Nil
       if value.kind.empty? && attribute.collection.single?
         type = attribute.relation ? RefDeclaration::RELATION : RefDeclaration::TYPE
-        raise Attributes::NoEmptyValueError.new(value.position, syntax.property, type)
+        raise Attributes::NoEmptyValueError.new(value.position, syntax.property, type.naming.article)
       end
       return if auto || value.kind.none? || value.kind.empty?
 

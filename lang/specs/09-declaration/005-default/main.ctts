@@ -16,6 +16,7 @@
     kit: box?;
     relabel: string?;
     data: json?;
+    level: enum(low, high)?;
   }
 
   box {
@@ -38,6 +39,7 @@
     texts: string#;
     tag: string?;
     settings: json?;
+    level: enum(low, high)?;
     twin: twin;                      /* required: built on its own */
   }
 
@@ -58,7 +60,8 @@
       "aliases": ["tree"],
       "codes": ["tree"],
       "box": { "id": "B", "content": "tree" },
-      "data": null
+      "data": null,
+      "level": "high"
     },
     { "id": "Emptied", "title": "", "aliases": [], "codes": [], "data": {} },
     { "id": "Missing" }
@@ -75,6 +78,7 @@
     codes: append("x") !default;                             /* Missing only, as a value */
     box: !default { content: "block"; }                      /* Emptied and Missing */
     data: json({ "rows": 10 }) !default;                     /* Missing only: a held null and {} are values */
+    level: low !default;                                     /* Emptied and Missing: Given has high */
   }
 
   parent#given { note: "first"; }
@@ -127,4 +131,7 @@
 
   outer#given { settings: json(null); }
   outer { settings: json(1) !default; }   /* skipped on Given: its null is a value */
+
+  outer#given { level: high; }
+  outer { level: low !default; }   /* an enum's name: skipped on Given */
 }

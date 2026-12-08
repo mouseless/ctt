@@ -39,7 +39,12 @@ module Ctt::Transforming
 
       rank = tree.building_rank if read_root
 
-      context(node, declaration.rule.ampersand(node, context(node))).copy_with(loaded: loaded, rank: rank)
+      property = declaration.syntax.property
+      listing = node.node_type.attribute_named(property).try(&.enum_type)
+
+      ampersand = declaration.rule.ampersand(node, context(node))
+
+      context(node, ampersand).copy_with(loaded: loaded, rank: rank, listing: listing, listed: property)
     end
 
     def placed_context(declaration : Declarations::Declaration, node : Trees::Node) : Functions::Context

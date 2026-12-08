@@ -14,7 +14,14 @@
         "count": { "type": "integer" },
         "children": { "type": "array", "items": { "$ref": "#/$defs/Child" } },
         "single": { "$ref": "#/$defs/Child" },
-        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Child" } }
+        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Child" } },
+        "severity": { "enum": ["low", "high"] },
+        "sized": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] },
+        "levels": { "type": "array", "items": { "enum": ["low", "high"] } },
+        "sizedHash": {
+          "type": "object",
+          "additionalProperties": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] }
+        }
       }
     },
     "Child": {

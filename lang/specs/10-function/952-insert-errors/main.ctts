@@ -12,3 +12,11 @@
   parent { names: insert(select(> child), first, "x"); }        /* nodes as the list */
   parent { names: insert(attr(names), last, select(> child)); }  /* nodes as the item */
 }
+
+@source schema {
+  parent { levels: enum(low, high)*; }
+}
+
+@source {
+  parent { levels: insert(attr(levels), first, hihg); }   /* a name outside the list */
+}

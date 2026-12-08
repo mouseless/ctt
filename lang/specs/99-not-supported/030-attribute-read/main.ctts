@@ -3,16 +3,11 @@
 /* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
 
 @import source schema "../../source.schema.json";
-@import target schema "../../target.schema.json";
 
 @source schema {
   parent {
-    either: string | number;
-  }
-}
-
-@target schema {
-  outer {
-    size: "s" | "m";
+    either: string | child;           /* a node type in a union */
+    anything: string | node;          /* node */
+    marked: string | mark;            /* a mark */
   }
 }

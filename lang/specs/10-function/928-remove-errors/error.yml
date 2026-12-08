@@ -99,3 +99,11 @@ expected:
   file: main.ctts
   line: 50
   message: "'append()' takes values, not a child"
+- code: type-mismatch
+  file: main.ctts
+  line: 58
+  message: "'levels' takes low or high, not hihg; did you mean 'high'?"
+- code: type-mismatch
+  file: main.ctts
+  line: 59
+  message: "'levels' takes low or high, not hihg; did you mean 'high'?"

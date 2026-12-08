@@ -10,26 +10,24 @@ expected:
       hash:
         a: b
       child: {}
+      level: high
+      size: unset
       booleanTruthy: true
       numberTruthy: true
-      textTruthy: true
       listTruthy: true
-      hashTruthy: true
       childTruthy: true
       numberThree: true
       starts: true
-      ends: true
       contains: true
-      holds: true
+      levelTruthy: true
     - id: Falsy
       boolean: false
       number: 0
       text: ""
       list: []
       hash: {}
-      booleanFalse: true
+      size: 0
       starts: true
-      ends: true
       contains: true
     - id: JsonTruthy
       jsonObject:
@@ -40,10 +38,7 @@ expected:
       jsonFalse: true
       jsonZero: 0.5
       jsonObjectTruthy: true
-      jsonArrayTruthy: true
-      jsonTextTruthy: true
       jsonNullTruthy: true
-      jsonFalseTruthy: true
       jsonZeroTruthy: true
     - id: JsonFalsy
       jsonObject: {}
@@ -58,8 +53,15 @@ expected:
     built:
     - textTruthy: true
       textTruthyBy: [{}, {}, {}, {}, {}, {}]
-    - {}
-    - {}
+      hashTruthy: true
+      ends: true
+      holds: true
+      sizeTruthy: true
+    - booleanFalse: true
+      ends: true
+    - jsonArrayTruthy: true
+      jsonTextTruthy: true
+      jsonFalseTruthy: true
     - {}
     - {}
     - {}

@@ -1,0 +1,64 @@
+/* CASE: `boolean()` reads "true" or "false" as a boolean, and `string()` gives one as text. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    answer: string?;
+    answers: string*;
+    missing: string?;
+    checked: boolean?;
+    kept: boolean?;
+    checks: boolean*;
+    none: boolean?;
+    matched: boolean?;
+    shown: string?;
+    row: string?;
+    paired: boolean?;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    checked: boolean?;
+    matched: boolean?;
+    shown: string?;
+    row: string?;
+    paired: boolean?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "P", "answer": "true", "answers": ["false", "true"] },
+    { "id": "Q", "answer": "false", "answers": ["true"] }
+  ]
+}
+
+@source {
+  parent { checked: boolean(attr(answer)); }                   /* true, and false on Q */
+  parent { kept: boolean(false); }                             /* a boolean is itself */
+  parent { checks: boolean(attr(answers)); }                   /* a list gives a list */
+  parent { none: boolean(attr(missing)); }                     /* none gives none */
+  parent[checked=boolean("true")] { matched: true; }           /* a computed operand: P alone */
+  parent { shown: string(attr(checked)); }                     /* "true", and "false" on Q */
+  parent { row: concat("checked-", string(attr(checked))); }   /* in concat() */
+  parent { --pair: "k" "true"; }
+  parent { paired: boolean(var(--pair)); }                     /* an entry: its value, true */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { checked: boolean(attr(answer)); }           /* the source's answer */
+  outer[checked=boolean("true")] { matched: true; }   /* its source's checked */
+  outer { shown: string(attr(checked)); }
+  outer { row: concat("checked-", string(attr(checked))); }
+  outer { --pair: "k" "true"; }
+  outer { paired: boolean(var(--pair)); }
+}

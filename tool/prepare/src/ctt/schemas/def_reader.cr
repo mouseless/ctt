@@ -1,14 +1,6 @@
 module Ctt::Schemas
   class DefReader
     KNOWN_TYPES = Schema::TYPE_PRIMITIVES + [Schema::TYPE_NULL, Schema::TYPE_LIST, Schema::TYPE_HASH]
-    JSON_TYPES  = [
-      Schema::TYPE_HASH, Schema::TYPE_LIST, Schema::TYPE_STRING,
-      Schema::TYPE_NUMBER, Schema::TYPE_BOOLEAN, Schema::TYPE_NULL,
-    ]
-    SHAPING_KEYS = [
-      Schema::KEY_REF, Schema::KEY_PROPERTIES, Schema::KEY_ITEMS, Schema::KEY_ENUM,
-      Schema::KEY_ANY_OF, Schema::KEY_ONE_OF, Schema::KEY_ANY_KEY,
-    ]
 
     @attributes = {} of String => Attributes::Attribute
     @id_types : Array(String)? = nil
@@ -47,12 +39,15 @@ module Ctt::Schemas
       return nil if source_only?(attribute_key, property)
 
       typed = types(property[Schema::KEY_TYPE]?)
-      @id_types = typed if typed && attribute_key.naming.same?(@id) && @id_types.nil?
+      union = FileUnion.new(@file, attribute_key.naming.kebab, @errors)
+      shaped = union.read(property)
+      id_types = shaped.try { |type| [type.name] } || typed
+      @id_types = id_types if id_types && attribute_key.naming.same?(@id) && @id_types.nil?
       json = json?(property)
       attribute = Attributes::Attribute.new(
         attribute_key,
-        data_type: json ? Attributes::JsonType.new : Attributes::DataType.first(typed),
-        optional: !json && typed.try(&.includes?(Schema::TYPE_NULL)) || false,
+        data_type: json ? Attributes::JsonType.new : shaped || Attributes::DataType.first(typed),
+        optional: !json && (union.optional? || typed.try(&.includes?(Schema::TYPE_NULL))) || false,
         default: property[Schema::KEY_DEFAULT]?.try(&.to_value),
         declared: @file,
       )
@@ -66,7 +61,8 @@ module Ctt::Schemas
       single = node_type_name(property)
       items = item.try { |found| types(found[Schema::KEY_TYPE]?) }
       json_items = item.try { |found| json?(found) } || false
-      listed = !items.nil? || json_items || item.try { |found| mark_def?(found) } || false
+      item_shaped = item.try { |found| FileUnion.new(@file, attribute_key.naming.kebab, @errors).read(found) }
+      listed = !items.nil? || json_items || !item_shaped.nil? || item.try { |found| mark_def?(found) } || false
       listed ||= attribute.attribute_type.ref? && !ref?(property)
       default = attribute.default || empty_collection(property, child, listed)
 
@@ -77,7 +73,7 @@ module Ctt::Schemas
                    else
                      Attributes::Collection::Single
                    end
-      data_type = json_items ? Attributes::JsonType.new : Attributes::DataType.first(items) || attribute.data_type
+      data_type = json_items ? Attributes::JsonType.new : item_shaped || Attributes::DataType.first(items) || attribute.data_type
       attribute = attribute.copy_with(data_type: data_type, default: default, collection: collection)
       held = single || child
       return attribute unless held && !attribute.attribute_type.ref?
@@ -103,9 +99,7 @@ module Ctt::Schemas
     end
 
     private def types(type : JSON::Any?) : Array(String)?
-      type = type || return nil
-
-      type.as_a?.try(&.compact_map(&.as_s?)) || type.as_s?.try { |single| [single] }
+      JsonShape.types(type)
     end
 
     private def required : Hash(String, Position | String)
@@ -151,6 +145,7 @@ module Ctt::Schemas
 
           return attribute
         end
+        return attribute if property[Schema::KEY_ENUM]?
 
         if default = property[Schema::KEY_DEFAULT]?
           data_type = literal_type(default).try { |type| Attributes::DataType.named(type) }
@@ -165,7 +160,7 @@ module Ctt::Schemas
       return attribute unless item[Schema::KEY_REF]?.try(&.as_s?) == Schema::MARK_DEF
 
       attribute = attribute.copy_with(attribute_type: Attributes::AttributeType::Mark)
-      return attribute if item[Schema::KEY_TYPE]?
+      return attribute if item[Schema::KEY_TYPE]? || item[Schema::KEY_ENUM]?
 
       type = item[Schema::KEY_DEFAULT]?.try { |default| literal_type(default) } || Schema::MARK_TYPE
       attribute.copy_with(data_type: Attributes::DataType.named(type))
@@ -239,7 +234,7 @@ module Ctt::Schemas
     end
 
     private def mark_def?(json : JSON::Any) : Bool
-      json[Schema::KEY_REF]?.try(&.as_s?) == Schema::MARK_DEF
+      JsonShape.mark_def?(json)
     end
 
     private def ref?(json : JSON::Any) : Bool
@@ -263,26 +258,11 @@ module Ctt::Schemas
       built_in = [Schema::MARK_DEF, Schema::REF_DEF, Schema::REL_DEF]
       return own if own && own.starts_with?('$') && !built_in.includes?("#{Schema::REF_LOCAL}#{own}")
 
-      name = attribute_key.naming.kebab
-      return "#{name}: #{Schema::KEY_ENUM}" if property[Schema::KEY_ENUM]?
-      return "#{name}: #{Schema::KEY_ANY_OF}" if property[Schema::KEY_ANY_OF]?
-      return "#{name}: #{Schema::KEY_ANY_KEY}" if property[Schema::KEY_ANY_KEY]? && !hash_entry(property)
-
-      types = property[Schema::KEY_TYPE]?.try(&.as_a?).try { |list| list.compact_map(&.as_s?) - [Schema::TYPE_NULL] }
-      "#{name}: #{types.join(" | ")}" if types && types.size > 1 && !json?(property)
+      "#{attribute_key.naming.kebab}: #{Schema::KEY_ANY_KEY}" if property[Schema::KEY_ANY_KEY]? && !hash_entry(property)
     end
 
     private def json?(shape : JSON::Any) : Bool
-      type = shape[Schema::KEY_TYPE]? || return untyped?(shape)
-      types = types(type) || return false
-      return false if shape[Schema::KEY_REF]? && !mark_def?(shape)
-      return !shape[Schema::KEY_ITEMS]? && !mark_def?(shape) if types == [Schema::TYPE_LIST]
-
-      (JSON_TYPES - types).empty?
-    end
-
-    private def untyped?(shape : JSON::Any) : Bool
-      SHAPING_KEYS.none? { |key| shape[key]? }
+      JsonShape.json?(shape)
     end
 
     private def check_named(property : JSON::Any) : Nil

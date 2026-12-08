@@ -27,6 +27,7 @@ expected:
           a: 1
         label: v
     - id: Q
+      level: high
       children:
       - id: B
         site: S
@@ -66,4 +67,5 @@ expected:
       - site: S
         origin: Q
         base: B
+        level: high
       kin: []

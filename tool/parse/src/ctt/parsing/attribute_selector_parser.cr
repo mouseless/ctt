@@ -50,18 +50,14 @@ module Ctt::Parsing
       kind = case operand.kind
              when .text?   then Syntax::ValueKind::Text
              when .number? then Syntax::ValueKind::Number
-             when .name?   then literal_kind(operand)
+             when .name?   then ValueParser::LITERALS[operand.keyword]? || Syntax::ValueKind::Name
              else
                raise ExpectedError.new(operand.position, "a value after '#{matcher.text}'", cursor.describe(operand))
              end
 
       cursor.advance
 
-      Syntax::Value.new(kind, operand.text, operand.position)
-    end
-
-    private def literal_kind(operand : Token) : Syntax::ValueKind
-      ValueParser::LITERALS[operand.text]? || raise Declarations::UnquotedTextError.new(operand.position, operand.text)
+      Syntax::Value.new(kind, operand.text, operand.position, exact: operand.exact)
     end
   end
 end

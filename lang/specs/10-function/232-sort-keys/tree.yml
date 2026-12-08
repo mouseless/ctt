@@ -5,9 +5,12 @@ expected:
     - id: Parent
       ids: [B, A, C]
       nums: [9, 10, 100]
+      levelled: [B, A]
       children:
       - id: A
         rank: 2
+        level: low
       - id: B
         rank: 1
+        level: high
       - id: C

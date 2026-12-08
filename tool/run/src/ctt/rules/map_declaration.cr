@@ -190,7 +190,7 @@ module Ctt::Rules
     end
 
     private def fill(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
-      types = attribute.data_type_names
+      types = attribute.data_types
       fills = node.fills(attribute.key)
       fills.clear
       state.requests.fill_again(node, attribute.key)

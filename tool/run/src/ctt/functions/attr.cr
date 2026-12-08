@@ -22,6 +22,12 @@ module Ctt::Functions
       Result.new(error: CrossLinks::TooManyNodesError.new(of.position, Syntax::Value::OF, keyword, nodes))
     end
 
+    private def held(value : Trees::Value, attribute : Attributes::Attribute?) : Result
+      return Result.new(value) unless attribute
+
+      Result.new(value, text: attribute.texts_only?, named: attribute.holds_names?)
+    end
+
     private def read(node : Trees::Node, name : String, earlier : Earlier) : Result?
       node_type = node.node_type
       attribute = node_type.attribute_named(name)
@@ -38,7 +44,7 @@ module Ctt::Functions
               else
                 node.attribute_value(name)
               end
-      return Result.new(value) if value && !value.none?
+      return held(value, attribute) if value && !value.none?
 
       return nil unless node_type.id?(name)
 

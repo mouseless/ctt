@@ -7,10 +7,10 @@ module Ctt::Parsing
     include TokenNonterminals
 
     LITERALS = {
-      "true"                   => Syntax::ValueKind::Boolean,
-      "false"                  => Syntax::ValueKind::Boolean,
-      Syntax::Value::WORD_NONE => Syntax::ValueKind::None,
-      "empty"                  => Syntax::ValueKind::Empty,
+      "true"                    => Syntax::ValueKind::Boolean,
+      "false"                   => Syntax::ValueKind::Boolean,
+      Syntax::Value::WORD_NONE  => Syntax::ValueKind::None,
+      Syntax::Value::WORD_EMPTY => Syntax::ValueKind::Empty,
     }
 
     @own_calls : Hash(String, Proc(Token, Syntax::Value))

@@ -8,6 +8,7 @@ expected:
       hidden: false
       home: /
       rank: 1
+      level: High
       tags: [sale]
       flag: true
       labels:

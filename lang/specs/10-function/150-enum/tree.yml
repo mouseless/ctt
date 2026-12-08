@@ -1,0 +1,51 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      children: []
+      code: HIGH
+      codes: [low, High]
+      severity: high
+      state: InProgress
+      verb: GET
+      size: unset
+      levels: [low, high]
+      ranks:
+        a: high
+      kept: high
+      matched: true
+      paired: low
+    - id: Q
+      children: []
+      code: low
+      codes: [high]
+      severity: low
+      state: InProgress
+      verb: GET
+      size: unset
+      levels: [high]
+      ranks:
+        a: high
+      kept: high
+      paired: low
+  target:
+    outers: []
+    built:
+    - inners: []
+      severity: high
+      state: InProgress
+      size: unset
+      levels: [low, high]
+      ranks:
+        a: low
+      matched: true
+      paired: high
+    - inners: []
+      severity: low
+      state: InProgress
+      size: unset
+      levels: [high]
+      ranks:
+        a: low
+      paired: high

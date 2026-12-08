@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["parents"],
+  "properties": {
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" }, "default": [] }
+  },
+  "$defs": {
+    "Parent": {
+      "type": "object",
+      "required": [
+        "id", "severity", "sized", "label", "setting", "maybe", "maybeLabel",
+        "defaultLevel", "defaultSize"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "severity": { "type": "string", "enum": ["low", "high"] },
+        "level": { "enum": ["low", "high"] },
+        "method": { "enum": ["GET", "POST"] },
+        "size": { "enum": ["auto", "fill"] },
+        "mode": { "enum": ["unset"] },
+        "sized": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] },
+        "label": { "type": ["string", "number"] },
+        "setting": { "anyOf": [{}, { "type": "string" }] },
+        "maybe": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }, { "type": "null" }] },
+        "maybeLabel": { "type": ["string", "number", "null"] },
+        "sizes": {
+          "type": "array",
+          "items": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] }
+        },
+        "levels": { "type": "array", "items": { "enum": ["low", "high"] } },
+        "sizedHash": {
+          "type": "object",
+          "additionalProperties": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] }
+        },
+        "defaultLevel": { "enum": ["low", "high"], "default": "high" },
+        "defaultSize": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }], "default": "unset" }
+      }
+    }
+  }
+}

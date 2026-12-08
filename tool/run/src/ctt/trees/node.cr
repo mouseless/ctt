@@ -1,4 +1,9 @@
 module Ctt::Trees
+  enum CustomKind
+    Json
+    Text
+  end
+
   class Node
     NO_BLOCKS = [] of Position
     NO_CUSTOM = {} of String => Trees::Value
@@ -11,7 +16,7 @@ module Ctt::Trees
     @tried : Set({String, Attachment})? = nil
     @detached : Set(String)? = nil
     @custom_ranks : Hash(String, Array({Int32, Trees::Value}))? = nil
-    @json_custom : Set(String)? = nil
+    @custom_kinds : Hash(String, CustomKind)? = nil
     @fills : Hash(String, Hash(Attachment, {String, Trees::Value}))? = nil
     @ruled : Set({String, Attachment})? = nil
 
@@ -35,17 +40,21 @@ module Ctt::Trees
       @custom || NO_CUSTOM
     end
 
-    def set_custom(name : String, value : Trees::Value, rank : Int32, json : Bool = false) : Nil
+    def set_custom(name : String, value : Trees::Value, rank : Int32, kind : CustomKind? = nil) : Nil
       (@custom ||= {} of String => Trees::Value)[name] = value
-      json ? (@json_custom ||= Set(String).new) << name : @json_custom.try(&.delete(name))
+      if kind
+        (@custom_kinds ||= {} of String => CustomKind)[name] = kind
+      else
+        @custom_kinds.try(&.delete(name))
+      end
       return if rank < 0
 
       custom_ranks = @custom_ranks ||= {} of String => Array({Int32, Trees::Value})
       (custom_ranks[name] ||= [] of {Int32, Trees::Value}) << {rank, value}
     end
 
-    def json_custom?(name : String) : Bool
-      @json_custom.try(&.includes?(name)) || false
+    def custom_kind(name : String) : CustomKind?
+      @custom_kinds.try(&.[name]?)
     end
 
     def custom_before(name : String, rank : Int32?) : Trees::Value?

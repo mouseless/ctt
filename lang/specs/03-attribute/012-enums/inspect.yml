@@ -1,0 +1,82 @@
+- command: cttt inspect source 'parent#q::method'
+  match: exact
+  expected:
+  - rule-kind: source
+    selector: "parent#q::method"
+    id: false
+    misses: false
+    nodes:
+    - node: Q
+      type: parent
+      names:
+      - name: method
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: POST
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 49
+            column: 3
+            order: M~B+0000
+            selectors: ["parent#q"]
+            reason: null
+        - standing: false
+          action: edit
+          result: applied
+          value: GET
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 48
+            column: 3
+            order: M~B+0000
+            selectors: ["parent#q"]
+            reason: null
+    hint: null
+- command: cttt inspect target 'outer#q::method'
+  match: exact
+  expected:
+  - rule-kind: target
+    selector: "outer#q::method"
+    id: false
+    misses: false
+    nodes:
+    - node: x78bf79e78102bfbf
+      type: outer
+      attachment:
+        node: Q
+      names:
+      - name: method
+        has: true
+        declared: true
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: GET
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 77
+            column: 3
+            order: M~B+0000
+            selectors: ["outer#q"]
+            reason: null
+        - standing: false
+          action: edit
+          result: applied
+          value: POST
+          paths: [0]
+          rule:
+            file: main.ctts
+            line: 76
+            column: 3
+            order: M~B+0000
+            selectors: ["outer#q"]
+            reason: null
+    hint: null

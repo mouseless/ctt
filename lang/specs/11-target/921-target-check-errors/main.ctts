@@ -64,3 +64,34 @@
 @target {
   outer:has(> child#(current(attr(nme)))) { title: "x"; }   /* current() reads its source: parent has no nme */
 }
+
+@source schema {
+  parent { level: enum(low, high)?; }
+}
+
+@target schema {
+  outer { tier: enum(gold, silver)?; size: number | enum(unset)?; }
+}
+
+@target {
+  outer:parent { tier: attr(level); }   /* the source's enum shares no name with it */
+  outer:parent { size: attr(text); }    /* a text, on a union holding no string */
+}
+
+@source schema {
+  parent { kind: enum(low, high)?; }
+  child { kind: string?; }
+}
+
+@target schema {
+  picks: pick*;
+  pick { kind: enum(low, high)?; }
+}
+
+@map {
+  :root { picks: select(parent, parent > child); }   /* picks from parents and children */
+}
+
+@target {
+  pick { kind: attr(kind); }   /* an enum on parent, a text on child: warned */
+}

@@ -20,3 +20,7 @@ expected:
   file: main.ctts
   line: 62
   message: "'select()' can't start on holder 'Loaded', a loaded node with no source; start it at :root"
+- code: type-mismatch
+  file: main.ctts
+  line: 85
+  message: "'kind' takes an enum, not a string (tip: enum(attr(kind)) tries it as the rule runs)"

@@ -4,14 +4,16 @@ module Ctt::Attributes
   struct ValueChecker < Declarations::Checker
     def check : Nil
       block_on_data if syntax.value.kind.block? && declared_anywhere?
-      check_names
       edited = selectors.schema.id?(syntax.property)
       rule.selectors.each do |selector|
         node_type = selectors.named_type_of(selector)
         raise Trees::IdEditedError.new(syntax.position, syntax.property) if edited && node_type.nil?
 
-        node_types_given(node_type).each do |given, attribute|
-          check_attribute(given, attribute, node_type && given)
+        given = node_types_given(node_type)
+        named = given.any? { |_, attribute| attribute.holds_names? }
+        check_names unless named
+        given.each do |each, attribute|
+          check_attribute(each, attribute, node_type && each, node_type.nil? && named)
         end
       end
     end
@@ -28,11 +30,11 @@ module Ctt::Attributes
       raise TypeMismatchError.new(value.position, syntax.property, types, "a node")
     end
 
-    private def data_types(node_type : Schemas::NodeType, name : String) : Array(String)?
+    private def data_types(node_type : Schemas::NodeType, name : String) : Taken?
       attribute = node_type.attribute_named(name) || return nil
 
-      names = attribute.type_names
-      names unless attribute.attribute_type.ref? || names.empty?
+      types = attribute.types
+      types unless attribute.attribute_type.ref? || types.empty?
     end
 
     private def node_types_given(node_type : Schemas::NodeType?) : Array({Schemas::NodeType, Attribute})
@@ -59,17 +61,18 @@ module Ctt::Attributes
       node_type : Schemas::NodeType,
       attribute : Attribute,
       named : Schemas::NodeType?,
+      typeless_names : Bool,
     ) : Nil
       edited = selectors.schema.id?(syntax.property)
       raise Trees::IdEditedError.new(syntax.position, syntax.property) if edited
 
-      auto = value.checked_auto?
+      auto = value.checked_auto?(typeless_names || attribute.holds_names?)
 
       if attribute.attribute_type.ref?
         return CrossLinks::RefChecker.new(syntax, value, selectors).check(node_type, attribute, auto)
       end
 
-      checking = calls(named, syntax.place)
+      checking = calls(named, syntax.place).copy_with(listing: listing(attribute))
       values.each { |each| each.as?(Declarations::Values::Json).try(&.check_call(checking)) }
       values.skip(1).select(&.kind.call?).each do |listed|
         Functions.check(listed, checking)
@@ -91,27 +94,31 @@ module Ctt::Attributes
 
       if attribute.collection.hash?
         loose = auto || syntax.place.try(&.loose)
-        check_entries(attribute.data_type_names, checking) unless loose
+        check_entries(attribute.data_types, checking) unless loose
       elsif !auto
-        types = attribute.data_type_names
-        check_literals(types) unless types.empty?
+        types = attribute.data_types
+        check_literals(types, typeless_names) unless types.empty?
       end
 
       attribute.empty_value(syntax) if value.kind.empty?
     end
 
-    private def check_literals(types : Array(String)) : Nil
-      values.each(&.check_literal(syntax, types))
+    private def listing(attribute : Attribute) : Functions::Listing
+      Functions::Listing.new(attribute.item_types, syntax.property, syntax)
+    end
+
+    private def check_literals(types : Array(DataType), named : Bool) : Nil
+      values.each(&.check_literal(syntax, types, named: named))
     end
 
     private def check_entries(
-      types : Array(String),
+      types : Array(DataType),
       checking : Functions::Checking,
     ) : Nil
       values.each do |value|
         if value.kind.entry?
           value.args.each { |part| Functions.check(part, checking) if part.kind.call? }
-          check_part(value.args.first, [Schemas::Schema::TYPE_STRING], checking, key: true)
+          check_part(value.args.first, Functions::TextFunction::TEXT, checking, key: true)
           check_part(value.args.last, types, checking)
 
           next value.args.last.check_literal(syntax, types)
@@ -126,7 +133,7 @@ module Ctt::Attributes
 
     private def check_part(
       part : Declarations::Value,
-      types : Array(String),
+      types : Array(DataType),
       checking : Functions::Checking,
       key : Bool = false,
     ) : Nil
@@ -135,7 +142,7 @@ module Ctt::Attributes
       ([part] + part.fallbacks).each do |read|
         given = read.given(checking) || next
         shown = given.node.try(&.naming.article) || (key ? key_misfit(given) : listed(given)) || next
-        raise KeyMismatchError.new(part.position, syntax.property, shown) if key
+        raise KeyMismatchError.new(part.position, syntax.property, shown, Functions.tip(read, given, Functions::TextFunction::TEXT, shown)) if key
 
         raise TypeMismatchError.new(part.position, syntax.property, types, shown)
       end
@@ -148,7 +155,7 @@ module Ctt::Attributes
     private def key_misfit(given : Functions::Given) : String?
       return "a list" if given.shape.list? || given.shape.hash?
 
-      given.values.try(&.find { |type| type.name != Schemas::Schema::TYPE_STRING }).try(&.shown)
+      given.misfit_value(Functions::TextFunction::TEXT).try(&.shown)
     end
 
     private def check_call(
@@ -156,7 +163,7 @@ module Ctt::Attributes
       node_type : Schemas::NodeType,
       attribute : Attribute,
     ) : Nil
-      checking = calls(node_type, syntax.place)
+      checking = calls(node_type, syntax.place).copy_with(listing: listing(attribute))
       call.given(checking).try { |given| check_data(call, given, attribute) }
       call.fallbacks.each do |fallback|
         next check_call(fallback, node_type, attribute) if fallback.reading
@@ -164,7 +171,7 @@ module Ctt::Attributes
         named = fallback.given(checking).try { |given| given if given.reaches_nodes? }
         next check_data(call, named, attribute) if named
 
-        fallback.check_literal(syntax, attribute.data_type_names)
+        fallback.check_literal(syntax, attribute.data_types, call)
       end
     end
 
@@ -177,7 +184,7 @@ module Ctt::Attributes
       collection = attribute.collection
       node = given.node.try { |keyword| keyword.naming.article }
       shown = node || given.shown_misfit(collection, types)
-      return unless shown
+      return warn_mixed(call, given, attribute) unless shown
       if !node && attribute.json? && collection.single?
         raise JsonExpectedError.new(call.position, syntax.property, shown, call.to_s)
       end
@@ -185,7 +192,20 @@ module Ctt::Attributes
       entries = given.shape.hash? || given.shape.entry?
       raise Collections::EntriesExpectedError.new(call.position, syntax.property, shown) if collection.hash? && !entries
 
-      raise TypeMismatchError.new(call.position, syntax.property, attribute.data_type_names, shown)
+      misfit = given.misfit_value(types) unless node
+      if misfit.is_a?(EnumType) && attribute.holds_names?
+        raise TypeMismatchError.new(call.position, syntax.property, types, misfit.shown_listed, listed: true)
+      end
+      tip = Functions.tip(call, given, types, shown)
+
+      raise TypeMismatchError.new(call.position, syntax.property, attribute.data_types, shown, tip)
+    end
+
+    private def warn_mixed(call : Declarations::Value, given : Functions::Given, attribute : Attribute) : Nil
+      shown = given.mixed_value(attribute.data_types) || return
+      read = call.syntax.args.first? || call.syntax
+
+      selectors.warn(MixedTypeError.new(read.position, read.text, shown, syntax.property))
     end
 
     def computed? : Bool

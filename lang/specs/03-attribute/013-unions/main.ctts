@@ -1,0 +1,77 @@
+/* CASE: A union attribute holds a value of any of its types. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    size: number | enum(unset);
+    label: string | number;
+    level: enum(low, high) | number;
+    setting: json | string;
+    maybe: number | enum(unset)?;      /* ? follows the whole union */
+    sizes: number | enum(unset)*;      /* items of either */
+    sized: number | enum(unset)#;      /* values of either */
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    size: number | enum(unset);
+    label: string | number;
+    level: enum(low, high) | number;
+    setting: json | string;
+    maybe: number | enum(unset)?;
+    sizes: number | enum(unset)*;
+    sized: number | enum(unset)#;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "P", "size": 3, "label": "a", "level": "low", "setting": { "rows": 10 },
+      "maybe": "unset", "sizes": [1, "unset"], "sized": { "a": "unset", "b": 2 }
+    },
+    { "id": "Q", "size": "unset", "label": 2, "level": 5, "setting": "compact" }
+  ]
+}
+
+@target tree {
+  "outers": [
+    {
+      "id": "O", "size": "unset", "label": 1.5, "level": "high", "setting": [1, 2],
+      "maybe": 4, "sizes": ["unset"], "sized": { "c": 3 }
+    }
+  ]
+}
+
+@source {
+  parent#p { size: unset; }                      /* the enum's name, where a number was */
+  parent#q { size: 4; }                          /* a number, where the name was */
+  parent#p { label: 7; }
+  parent#q { label: "b"; }
+  parent#p { level: high; }
+  parent#q { level: 2; }
+  parent#q { level: low; }                       /* a later rule gives another type's */
+  parent#p { setting: "wide"; }                  /* a text on json | string */
+  parent#q { setting: json({ "rows": 5 }); }     /* JSON on it */
+  parent#p { maybe: none; }                      /* none removes */
+  parent#q { sizes: 2, unset; }                  /* a list of either type */
+  parent#q { sized: "x" unset, "y" 4; }          /* a hash of either */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer#p { size: unset; label: 7; level: high; setting: "wide"; maybe: 4; }
+  outer#p { maybe: none; }
+  outer#q { size: 4; label: "b"; level: 2; setting: json({ "rows": 5 }); }
+  outer#q { level: low; }
+  outer#q { sizes: 2, unset; }
+  outer#q { sized: "x" unset, "y" 4; }
+}

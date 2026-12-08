@@ -28,4 +28,4 @@ expected:
   message: "'json()' takes values, not a child"
 - code: type-mismatch
   line: 58
-  message: "'json-mark' takes JSON, not a string; write json(\"x\")"
+  message: "'json-mark' takes JSON, not a string (tip: json(\"x\") gives it as JSON)"

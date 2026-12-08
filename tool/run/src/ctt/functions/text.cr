@@ -27,7 +27,9 @@ module Ctt::Functions
         found.is_a?(Array) ? found.each { |part| texts << Trees::Value.new(part) } : texts << Trees::Value.new(found)
       end
 
-      list || splitting? ? Result.new(texts) : Result.new(texts.first?)
+      given = list || splitting? ? Trees::Value.new(texts) : texts.first?
+
+      Result.new(given, text: true)
     end
   end
 end

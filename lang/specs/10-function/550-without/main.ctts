@@ -6,11 +6,13 @@
   parent {
     id: string;
     first: string*;
+    levels: enum(low, high)*;
   }
 }
 
-@source tree { "parents": [{ "id": "P" }] }
+@source tree { "parents": [{ "id": "P", "levels": ["low", "high"] }] }
 
 @source {
   parent { first: without(split("A.B", "."), "A"); }   /* "B" */
+  parent { levels: without(attr(levels), low); }       /* a name taken out: high */
 }

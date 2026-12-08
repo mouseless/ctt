@@ -1,0 +1,57 @@
+/* CASE: A conversion given a type it never reads fails as the rules are checked. */
+
+/* NOTE: no twin on purpose; a target rule's call is checked the same way. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    name: string?;
+    rank: number?;
+    settings: json?;
+    texts: string#;
+  }
+}
+
+@source {
+  parent { name: string(attr(settings)); }             /* JSON */
+  parent { name: string(first(select(> child))); }     /* a node */
+  parent { flag: boolean(attr(rank)); }                /* a number */
+  parent { name: string(attr(texts)); }                /* a hash */
+  parent { rank: number(attr(texts)); }
+  parent { flag: boolean(attr(texts)); }
+}
+
+@source schema {
+  parent { level: enum(low, high)?; }
+}
+
+@target schema {
+  built: outer*;
+  outer { flag: boolean?; }
+}
+
+@source {
+  parent { rank: number(attr(level)); }   /* an enum's name */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { flag: boolean(attr(level)); }   /* the source's */
+}
+
+@target schema {
+  outer { level: enum(low, high)?; }
+}
+
+@source {
+  parent { level: enum(attr(rank)); }    /* a number */
+  parent { name: enum(attr(level)); }    /* no enum goes in a text */
+}
+
+@target {
+  outer { level: enum(true); }   /* a boolean */
+}

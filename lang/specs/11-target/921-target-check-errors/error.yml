@@ -64,7 +64,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 51
-  message: "'sizes' takes a number, not a string"
+  message: "'sizes' takes a number, not a string (tip: number(content()) tries it as the rule runs)"
 - code: call-failed
   file: main.ctts
   line: 52
@@ -72,7 +72,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 53
-  message: "'title' takes a string, not a number"
+  message: "'title' takes a string, not a number (tip: string(first(attr(codes), 1)) gives it as text)"
 - code: call-failed
   file: main.ctts
   line: 54
@@ -109,3 +109,16 @@ expected:
   file: main.ctts
   line: 65
   message: "parent has no attribute 'nme'"
+- code: type-mismatch
+  file: main.ctts
+  line: 77
+  message: "'tier' takes gold or silver, not low or high"
+- code: type-mismatch
+  file: main.ctts
+  line: 78
+  message: "'size' takes a number or an enum, not a string"
+- code: mixed-type
+  file: main.ctts
+  line: 96
+  severity: warning
+  message: "'kind' may hold a string, which 'kind' doesn't take"

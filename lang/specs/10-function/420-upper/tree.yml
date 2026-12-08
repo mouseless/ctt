@@ -3,5 +3,9 @@ expected:
   source:
     parents:
     - id: P
+      level: high
       first: "GET-USERS"
       listed: ["GET-USERS", "GET-USERS"]
+  target:
+    built:
+    - shout: HIGH

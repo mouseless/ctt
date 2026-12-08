@@ -50,3 +50,11 @@
   parent { options: "a" "b"; }            /* an entry's value takes json() too */
   parent { data: "a" json(1); }           /* an entry, where one JSON value goes */
 }
+
+@source schema {
+  parent { ranks: enum(low, high)#; }
+}
+
+@source {
+  parent { ranks: "a" hihg; }   /* an entry's value outside the list */
+}

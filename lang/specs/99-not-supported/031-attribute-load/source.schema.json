@@ -6,9 +6,7 @@
     "Parent": {
       "properties": {
         "id": { "type": "string" },
-        "anything": { "$ref": "#/$defs/$Any" },
-        "enumerated": { "type": "string", "enum": ["a", "b"] },
-        "two": { "type": ["string", "number"] }
+        "anything": { "$ref": "#/$defs/$Any" }
       }
     }
   }

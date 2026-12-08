@@ -7,7 +7,7 @@ module Ctt::Rules
       attributes.each do |attribute|
         next unless attribute.collection.single? && attribute.attribute_type.data_type?
 
-        type = Attributes::DataType.shown(attribute.data_type_names.first)
+        type = attribute.data_types.first.shown
         raise ValueInMapError.primitive(syntax.position, syntax.property, type)
       end
       return if keyword?
@@ -77,7 +77,7 @@ module Ctt::Rules
       raise Attributes::TypeMismatchError.new(
         value.position,
         syntax.property,
-        attribute.data_type_names,
+        attribute.data_types,
         node.naming.article,
       )
     end

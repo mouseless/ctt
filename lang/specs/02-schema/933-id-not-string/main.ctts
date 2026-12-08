@@ -7,6 +7,10 @@
   id: number;   /* the root's too */
 
   other { id: number; }
+
+  badge { id: enum(one, two); }   /* an enum too */
+
+  pair { id: string | number; }   /* a union too */
 }
 
 @target schema {

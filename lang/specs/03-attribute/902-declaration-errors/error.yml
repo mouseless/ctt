@@ -46,13 +46,13 @@ expected:
   message: "parent has no attribute 'Declared'; did you mean 'declared'?"
 - code: type-mismatch
   line: 66
-  message: "'data' takes JSON, not a string; write json(\"compact\")"
+  message: "'data' takes JSON, not a string (tip: json(\"compact\") gives it as JSON)"
 - code: type-mismatch
   line: 67
-  message: "'data' takes JSON, not a number; write json(10)"
+  message: "'data' takes JSON, not a number (tip: json(10) gives it as JSON)"
 - code: type-mismatch
   line: 68
-  message: "'data' takes JSON, not a string; write json(attr(note))"
+  message: "'data' takes JSON, not a string (tip: json(attr(note)) gives it as JSON)"
 - code: type-mismatch
   line: 69
   message: "'note' takes a string, not JSON"
@@ -62,3 +62,36 @@ expected:
 - code: type-mismatch
   line: 71
   message: "'data' takes a string, not JSON"
+- code: type-mismatch
+  line: 80
+  message: "'severity' takes low or high, not hihg; did you mean 'high'?"
+- code: type-mismatch
+  line: 81
+  message: "'severity' takes an enum, not a string; write high"
+- code: type-mismatch
+  line: 82
+  message: "'severity' takes an enum, not a string"
+- code: type-mismatch
+  line: 83
+  message: "'severity' takes an enum, not a number"
+- code: type-mismatch
+  line: 84
+  message: "'severity' is an enum and has no empty value"
+- code: type-mismatch
+  line: 85
+  message: "'kind' takes a string, not high; write \"high\""
+- code: type-mismatch
+  line: 93
+  message: "'sized' takes a number or an enum, not a string"
+- code: type-mismatch
+  line: 94
+  message: "'sized' takes a number or an enum, not a boolean"
+- code: type-mismatch
+  line: 95
+  message: "'counted' takes an integer or an enum, not 1.5"
+- code: type-mismatch
+  line: 96
+  message: "'sized' is a number or an enum and has no empty value"
+- code: type-mismatch
+  line: 104
+  message: "'levels' takes low or high, not hihg; did you mean 'high'?"

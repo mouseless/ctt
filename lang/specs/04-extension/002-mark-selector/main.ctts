@@ -5,19 +5,19 @@
 
 @source schema {
   parent {
-    marked: mark?;
-    other: mark?;
+    marked: mark(string)?;
+    other: mark(number)?;
     another: mark?;
     given: mark?;
-    late: mark?;
+    late: mark(enum(low, high))?;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "Marked", "marked": true },
+    { "id": "Marked", "marked": "yes" },
     { "id": "Unmarked" },
-    { "id": "OtherMarks", "other": true, "another": true }
+    { "id": "OtherMarks", "other": 1, "another": true }
   ]
 }
 
@@ -28,7 +28,7 @@
 
   parent.late { flag: true; }      /* a configure, so it sees the mark given below */
 
-  parent#unmarked { late: auto; }
+  parent#unmarked { late: high; }
 }
 
 @map {

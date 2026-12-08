@@ -1,0 +1,53 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      children: []
+      size: unset
+      label: 7
+      level: high
+      setting: wide
+      sizes: [1, unset]
+      sized:
+        a: unset
+        b: 2
+    - id: Q
+      children: []
+      size: 4
+      label: b
+      level: low
+      setting:
+        rows: 5
+      sizes: [2, unset]
+      sized:
+        x: unset
+        y: 4
+  target:
+    outers:
+    - id: O
+      inners: []
+      size: unset
+      label: 1.5
+      level: high
+      setting: [1, 2]
+      maybe: 4
+      sizes: [unset]
+      sized:
+        c: 3
+    built:
+    - inners: []
+      size: unset
+      label: 7
+      level: high
+      setting: wide
+    - inners: []
+      size: 4
+      label: b
+      level: low
+      setting:
+        rows: 5
+      sizes: [2, unset]
+      sized:
+        x: unset
+        y: 4
