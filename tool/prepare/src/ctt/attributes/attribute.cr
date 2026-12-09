@@ -16,7 +16,7 @@ module Ctt::Attributes
     key : String,
     attribute_type : AttributeType = AttributeType::DataType,
     collection : Collection = Collection::Single,
-    node_type : String? = nil,
+    node_types : Array(String) = [] of String,
     data_type : DataType? = nil,
     optional : Bool = false,
     default : Trees::Value? = nil,
@@ -27,12 +27,16 @@ module Ctt::Attributes
       data_type.try { |type| [type] } || [] of DataType
     end
 
-    def held_keyword : String
-      node_type.not_nil!.naming.kebab
+    def pointed : String?
+      node_types.first? if attribute_type.ref?
+    end
+
+    def held_keywords : Array(String)
+      node_types.map(&.naming.kebab)
     end
 
     def item_types : Taken
-      holds_values? ? data_types : [held_keyword]
+      holds_values? ? data_types : held_keywords
     end
 
     def types : Taken
@@ -60,6 +64,14 @@ module Ctt::Attributes
       data_type.is_a?(JsonType)
     end
 
+    def union : UnionType?
+      data_type.as?(UnionType)
+    end
+
+    def takes_json? : Bool
+      json? || union.try(&.value_types.any?(JsonType)) || false
+    end
+
     def holds_json? : Bool
       json? && collection.single?
     end
@@ -80,6 +92,10 @@ module Ctt::Attributes
 
     def holds_values? : Bool
       attribute_type.data_type? || attribute_type.mark?
+    end
+
+    def holds_nodes? : Bool
+      !attribute_type.ref? && !node_types.empty?
     end
 
     def extension? : Bool

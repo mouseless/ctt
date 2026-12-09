@@ -27,6 +27,8 @@
     enum-optional: enum(low, high)?;
     union-required: number | enum(unset);
     union-optional: number | enum(unset)?;
+    either-required: string | child;
+    either-optional: string | child?;
   }
 }
 
@@ -52,6 +54,8 @@
     enum-optional: enum(low, high)?;
     union-required: number | enum(unset);
     union-optional: number | enum(unset)?;
+    either-required: string | inner;
+    either-optional: string | inner?;
   }
 }
 
@@ -80,7 +84,9 @@
       "enumRequired": "high",
       "enumOptional": "high",
       "unionRequired": "unset",
-      "unionOptional": 5
+      "unionOptional": 5,
+      "eitherRequired": { "$type": "Child", "id": "Tree" },
+      "eitherOptional": "tree"
     }
   ]
 }
@@ -117,6 +123,9 @@
     union-required: auto;
     union-optional: auto;
     union-defaulted: auto;  /* and a union's */
+    either-required: auto;  /* asks, never building a node */
+    either-optional: auto;
+    either-defaulted: auto; /* a file's default, a value */
   }
 
   parent#kept {   /* auto keeps every value */
@@ -140,6 +149,8 @@
     enum-optional: auto;
     union-required: auto;
     union-optional: auto;
+    either-required: auto;
+    either-optional: auto;
   }
 
   parent#auto-empty {   /* none cancels what auto asked of an optional one */
@@ -150,6 +161,7 @@
     json-optional: none;
     enum-optional: none;
     union-optional: none;
+    either-optional: none;
   }
 
   parent#loaded {   /* the required ones, given where the tree has none */
@@ -160,6 +172,7 @@
     json-required: json(null);
     enum-required: low;
     union-required: 3;
+    either-required: "value";
   }
 
   parent#auto-empty {
@@ -170,6 +183,7 @@
     json-required: json(null);
     enum-required: low;
     union-required: 3;
+    either-required: "value";
   }
 }
 
@@ -209,6 +223,9 @@
     union-required: auto;
     union-optional: auto;
     union-defaulted: auto;  /* and a union's */
+    either-required: auto;  /* asks, never building a node */
+    either-optional: auto;
+    either-defaulted: auto; /* a file's default, a value */
   }
 
   outer#kept {   /* a value on each for auto to keep */
@@ -232,6 +249,8 @@
     enum-optional: high;
     union-required: unset;
     union-optional: 5;
+    either-required: inner;
+    either-optional: "given";
   }
 
   outer#kept {   /* auto keeps every value */
@@ -255,6 +274,8 @@
     enum-optional: auto;
     union-required: auto;
     union-optional: auto;
+    either-required: auto;
+    either-optional: auto;
   }
 
   outer#auto-empty {   /* none cancels what auto asked of an optional one */
@@ -265,6 +286,7 @@
     json-optional: none;
     enum-optional: none;
     union-optional: none;
+    either-optional: none;
   }
 
   outer#loaded {   /* the required ones, given where no rule gave one */
@@ -275,6 +297,7 @@
     json-required: json(null);
     enum-required: low;
     union-required: 3;
+    either-required: "value";
   }
 
   outer#auto-empty {
@@ -285,5 +308,6 @@
     json-required: json(null);
     enum-required: low;
     union-required: 3;
+    either-required: "value";
   }
 }

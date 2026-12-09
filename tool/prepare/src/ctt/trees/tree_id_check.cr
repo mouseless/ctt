@@ -23,9 +23,8 @@ module Ctt::Trees
       holders = nil
       object.each_with_index do |(attribute_key, value), index|
         attribute = node_type.attribute(attribute_key) || next
-        next unless attribute.attribute_type.node_type?
 
-        child = @schema.node_type(attribute) || next
+        child = @schema.node_types(attribute).first? || next
         @at.push(index)
         keyed(attribute, value, child)
         held(attribute, value, child) do |_, id, item|

@@ -10,7 +10,7 @@ module Ctt::CrossLinks
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       errors = state.errors
       attribute_key = attribute.key
-      node_type = attribute.node_type.not_nil!.naming.kebab
+      node_type = attribute.pointed.not_nil!.naming.kebab
       value = compiled
       context = state.placed_context(self, node)
       reordering = value.list.as?(Functions::ReorderingFunction)
@@ -85,7 +85,8 @@ module Ctt::CrossLinks
     end
 
     private def ref(result : Functions::Result, call : Declarations::Value, pointed : String) : Error?
-      found = result.value.try(&.as_a?).try(&.first?) || return nil
+      given = result.value || return nil
+      found = given.as_a?.try(&.first?) || (given if Attributes::DataType.of(given)) || return nil
 
       Attributes::TypeMismatchError.new(call.position, name, [pointed], Attributes::DataType.shown(found))
     end

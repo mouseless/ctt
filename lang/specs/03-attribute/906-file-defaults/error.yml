@@ -23,3 +23,7 @@ expected:
   file: source.schema.json
   line: null
   message: "'size' takes a number or an enum, not a boolean"
+- code: type-mismatch
+  file: source.schema.json
+  line: null
+  message: "'either' takes a string or a child, not a hash"

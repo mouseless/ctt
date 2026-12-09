@@ -208,6 +208,8 @@ module Ctt::Attributes
 
     private def data(result : Functions::Result, attribute : Attribute) : Error?
       if found = result.nodes.first?
+        return Extensions::FillOutsideMapError.new(syntax.value.position, syntax.property, compiled.text) if attribute.holds_nodes?
+
         shown = found.node_type.keyword.naming.article
 
         return TypeMismatchError.new(syntax.value.position, syntax.property, attribute.data_types, shown)

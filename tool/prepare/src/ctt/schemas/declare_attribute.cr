@@ -25,7 +25,7 @@ module Ctt::Schemas
       refuse_id(type.position)
 
       list = @attribute.list || hash?
-      declare_attribute([] of String, list ? EMPTY_LIST : nil, node: node_type.name, list: list)
+      declare_attribute([] of String, list ? EMPTY_LIST : nil, nodes: [node_type.name], list: list)
     end
 
     private def declare(type : Syntax::LiteralType) : Nil
@@ -53,9 +53,14 @@ module Ctt::Schemas
 
     private def declare(type : Syntax::UnionType) : Nil
       refuse_id(type.position)
-      types = UnionMembers.new(@schema, type, @attribute.name, enum_names).read
+      union = UnionMembers.new(@schema, type, @attribute.name, enum_names).read
+      return declare_value(Schemas::Schema::TYPE_UNION, nil, type.position, data_type: union) if union.node_types.empty?
+      raise Diagnostics::NotSupportedError.new(type.position, type.text) if @attribute.list || hash?
 
-      declare_value(Schemas::Schema::TYPE_UNION, nil, type.position, data_type: Attributes::UnionType.new(types))
+      declare_attribute(
+        union.value_types.empty? ? [] of String : [Schemas::Schema::TYPE_UNION], nil,
+        nodes: union.node_types, values: !union.value_types.empty?, data_type: union,
+      )
     end
 
     private def enum_names : EnumNames
@@ -144,7 +149,8 @@ module Ctt::Schemas
     private def declare_attribute(
       types : Array(String), default : Trees::Value?,
       mark : Bool = false,
-      node : String? = nil,
+      nodes : Array(String) = [] of String,
+      values : Bool = false,
       list : Bool = false,
       items : Array(String)? = nil,
       ref : String? = nil,
@@ -155,9 +161,9 @@ module Ctt::Schemas
 
       attribute = Attributes::Attribute.new(
         @schema.attribute_key(@keyword, @attribute.name, @attribute.exact),
-        attribute_type: attribute_type(mark, node, ref),
-        collection: collection(items, node, list),
-        node_type: ref || node,
+        attribute_type: attribute_type(mark, !nodes.empty? && !values, ref),
+        collection: collection(items, list),
+        node_types: ref.try { |name| [name] } || nodes,
         data_type: data_type || Attributes::DataType.first(items || types),
         optional: @attribute.optional,
         default: default,
@@ -169,7 +175,7 @@ module Ctt::Schemas
       @schema.declare(@keyword, attribute)
     end
 
-    private def attribute_type(mark : Bool, node : String?, ref : String?) : Attributes::AttributeType
+    private def attribute_type(mark : Bool, node : Bool, ref : String?) : Attributes::AttributeType
       return Attributes::AttributeType::Ref if ref
       return Attributes::AttributeType::NodeType if node
       return Attributes::AttributeType::Mark if mark
@@ -177,9 +183,9 @@ module Ctt::Schemas
       Attributes::AttributeType::DataType
     end
 
-    private def collection(items : Array(String)?, node : String?, list : Bool) : Attributes::Collection
+    private def collection(items : Array(String)?, list : Bool) : Attributes::Collection
       return Attributes::Collection::Hash if hash?
-      return Attributes::Collection::List if items || (node && list)
+      return Attributes::Collection::List if items || list
 
       Attributes::Collection::Single
     end

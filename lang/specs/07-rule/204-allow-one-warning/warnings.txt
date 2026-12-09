@@ -1,12 +1,15 @@
-main.ctts:39:3: warning: 'outer' has an empty block [empty-block]
-39 |   outer !allow-reads-later {}                        /* still empty-block */
+main.ctts:44:3: warning: 'outer' has an empty block [empty-block]
+44 |   outer !allow-reads-later {}                        /* still empty-block */
    |   ^
-main.ctts:31:42: warning: 'size' may hold unset, which 'width' doesn't take [mixed-type]
-31 |   parent#hit !allow-no-hit { width: attr(size); }   /* still mixed-type: size may hold unset */
+main.ctts:35:42: warning: 'size' may hold unset, which 'width' doesn't take [mixed-type]
+35 |   parent#hit !allow-no-hit { width: attr(size); }   /* still mixed-type: size may hold unset */
    |                                          ^
-main.ctts:29:42: warning: reads 'note', which main.ctts:30:3 edits later at the same order; give one of them an order to say which runs first [reads-later]
-29 |   parent#hit !allow-no-hit { label: attr(note); }   /* still reads-later */
+main.ctts:36:42: warning: 'either' may hold a child, which 'title' doesn't take [mixed-type]
+36 |   parent#hit !allow-no-hit { title: attr(either); }  /* still mixed-type: either may hold a child */
    |                                          ^
-main.ctts:40:40: warning: 'level' may hold mid, which 'severity' doesn't take [mixed-type]
-40 |   outer !allow-no-hit { severity: attr(level); }     /* still mixed-type: level may hold mid */
+main.ctts:33:42: warning: reads 'note', which main.ctts:34:3 edits later at the same order; give one of them an order to say which runs first [reads-later]
+33 |   parent#hit !allow-no-hit { label: attr(note); }   /* still reads-later */
+   |                                          ^
+main.ctts:45:40: warning: 'level' may hold mid, which 'severity' doesn't take [mixed-type]
+45 |   outer !allow-no-hit { severity: attr(level); }     /* still mixed-type: level may hold mid */
    |                                        ^

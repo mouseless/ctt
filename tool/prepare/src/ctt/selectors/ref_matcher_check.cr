@@ -16,7 +16,7 @@ module Ctt::Selectors
 
       given = @given || return shown
       node = given.node || return given.shown_item
-      held = @attribute.node_type || return nil
+      held = @attribute.node_types.first? || return nil
       return nil if given.either || node == Functions::Given::NODE
 
       shown unless node.naming.same?(held)

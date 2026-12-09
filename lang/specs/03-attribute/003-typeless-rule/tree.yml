@@ -6,11 +6,13 @@ expected:
       flag: true
       data: {}
       level: high
+      pick: x
       children: []
     - id: Owner
       children:
       - id: Shared
         data: ""
+        pick: x
   target:
     outers: []
     built:
@@ -19,5 +21,7 @@ expected:
       flag: true
       data: {}
       level: high
+      pick: x
     - inners:
       - data: ""
+        pick: x

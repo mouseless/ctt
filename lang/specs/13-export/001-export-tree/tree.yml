@@ -13,3 +13,13 @@ expected:
     outers:
     - flag: true
       inners: []
+      content:
+        $type: DataTable
+        title: Built
+    loaded:
+    - flag: true
+      inners: []
+      content:
+        $type: DataTable
+        title: Orders
+      caption: Orders

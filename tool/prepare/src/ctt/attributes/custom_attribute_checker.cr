@@ -10,7 +10,7 @@ module Ctt::Attributes
         rule.selectors.each do |selector|
           checking = calls(selectors.named_type_of(selector))
           Functions.check(value, checking)
-          keyword = value.given(checking).try(&.node) || next
+          keyword = value.given(checking).try(&.node_or_warn(value, syntax.property, selectors)) || next
           raise CustomNodeError.new(value.position, syntax.property, keyword.naming.article)
         end
       end

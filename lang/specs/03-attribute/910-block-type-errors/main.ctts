@@ -15,5 +15,9 @@
     linked: string | ref(parent);     /* a ref in a union */
     related: string | rel(parent);    /* a relation */
     anything: string | any;           /* any, which takes a string already */
+    twice: child | child;             /* a node type twice */
+    tone: enum(child) | child;        /* an enum name also a node type */
   }
+
+  child {}
 }

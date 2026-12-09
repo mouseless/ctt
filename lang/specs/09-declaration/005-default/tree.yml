@@ -46,6 +46,7 @@ expected:
       data:
         rows: 10
       level: low
+      either: won
   target:
     built:
     - title: first
@@ -84,3 +85,4 @@ expected:
       tag: default
       settings: 1
       level: low
+      either: won

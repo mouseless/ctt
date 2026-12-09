@@ -15,9 +15,26 @@
   }
 }
 
+@target schema {
+  loaded: outer*;   /* the target tree's, beside the map's */
+
+  outer {
+    content: string | data-table?;   /* a node, written with its "$type" */
+    caption: string | data-table?;   /* a value, written as it is */
+  }
+
+  data-table { title: string?; }
+}
+
 @source tree {
   "parents": [
     { "id": "Exported", "data": { "pageSize": 10 }, "nulled": null }
+  ]
+}
+
+@target tree {
+  "loaded": [
+    { "content": { "$type": "DataTable", "title": "Orders" }, "caption": "Orders" }
   ]
 }
 
@@ -31,4 +48,5 @@
 
 @target {
   outer { flag: true; }
+  outer#exported { content: data-table { title: "Built"; } }   /* a node a rule built, written with its "$type" */
 }

@@ -16,7 +16,7 @@ module Ctt::Schemas
 
     private def declare(owner : String?, attribute : Attributes::Attribute) : Nil
       relation = attribute.relation.not_nil!
-      far = @schema.node_types[attribute.node_type.not_nil!].keyword
+      far = @schema.node_types[attribute.pointed.not_nil!].keyword
       name = attribute.key.naming.kebab
       relation.role.try do |role|
         next @errors << SelfRoleError.new(relation.at, role, far) if far == owner && role.naming.same?(name)
@@ -61,7 +61,7 @@ module Ctt::Schemas
         return Attributes::Attribute.new(
           role,
           attribute_type: Attributes::AttributeType::NodeType,
-          node_type: node_type.name,
+          node_types: [node_type.name],
           optional: true,
           declared: at,
         )
@@ -81,7 +81,7 @@ module Ctt::Schemas
       Attributes::Attribute.new(
         relation.opposite.not_nil!,
         attribute_type: Attributes::AttributeType::Ref,
-        node_type: (owner ? @schema.node_type(owner).not_nil! : @schema.root).name,
+        node_types: [(owner ? @schema.node_type(owner).not_nil! : @schema.root).name],
         data_type: Attributes::StringType.new,
         optional: true,
         relation: relation,
@@ -92,7 +92,7 @@ module Ctt::Schemas
     private def same?(declared : Attributes::Attribute, expected : Attributes::Attribute) : Bool
       declared.attribute_type == expected.attribute_type &&
         declared.collection == expected.collection &&
-        declared.node_type == expected.node_type &&
+        declared.node_types == expected.node_types &&
         declared.data_type.try(&.name) == expected.data_type.try(&.name) &&
         declared.relation == expected.relation
     end

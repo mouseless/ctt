@@ -15,14 +15,15 @@ module Ctt::Functions
       given = of.given(checking) || return nil
       raise OfValueError.new(of.position, given.shown) unless given.reaches_nodes?
 
-      given.node.try { |keyword| checking.schema.node_type(keyword) }
+      given.value_or_warn(of, Syntax::Value::OF, checking.selectors)
+      given.any_node.try { |keyword| checking.schema.node_type(keyword) }
     end
 
     def given(call : Declarations::Value, checking : Checking) : Given?
       schema = checking.schema
       name = call.args.first.text
       if of = call.from.first?
-        keyword = of.given(checking).try(&.node) || return nil
+        keyword = of.given(checking).try(&.any_node) || return nil
         read_on = schema.node_type(keyword) || return nil
 
         return given_on(name, read_on, schema)

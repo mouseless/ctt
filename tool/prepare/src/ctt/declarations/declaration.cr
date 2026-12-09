@@ -12,6 +12,7 @@ module Ctt::Declarations
     getter tier : String?
     getter sequence : Int32
     getter auto : Bool
+    getter slot : Int32?
     getter values : Array(Value)
 
     def initialize(
@@ -27,6 +28,7 @@ module Ctt::Declarations
       @tier : String?,
       @sequence : Int32,
       @auto : Bool = false,
+      @slot : Int32? = nil,
     )
       @values = @syntax.values.map { |value| Value.of(value) }
     end
@@ -43,6 +45,14 @@ module Ctt::Declarations
     end
 
     protected def sequence=(@sequence : Int32) : Int32
+    end
+
+    def read_values : Array(Syntax::Value)
+      syntax.values
+    end
+
+    def edited_names : Array(Int32)
+      [name_id]
     end
 
     def custom_attribute? : Bool

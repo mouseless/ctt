@@ -50,8 +50,12 @@ module Ctt::Trees
       return if value.raw.nil?
 
       attribute = node_type.attribute(attribute_key)
-      child = attribute.try { |held| @schema.node_type(held) if held.attribute_type.node_type? }
-      return check_held(attribute.not_nil!, value, child) if child
+      children = attribute.try { |held| @schema.node_types(held) } || [] of Schemas::NodeType
+      if attribute && !children.empty?
+        return check_union(attribute, value) if attribute.union && attribute.collection.single?
+
+        return check_held(attribute, value, children)
+      end
 
       types = attribute.try(&.types) || [] of String
       found << mismatch(attribute_key.naming.kebab, types, value, @at.dup) unless takes?(types, value)
@@ -73,7 +77,10 @@ module Ctt::Trees
       Mismatch.new(name, types, shown(value, types), at, !refused.nil?)
     end
 
-    private def check_held(attribute : Attributes::Attribute, value : JSON::Any, child : Schemas::NodeType) : Nil
+    private def check_held(
+      attribute : Attributes::Attribute, value : JSON::Any,
+      children : Array(Schemas::NodeType),
+    ) : Nil
       name = attribute.key.naming.kebab
       items = [value]
       unless attribute.collection.single?
@@ -84,13 +91,25 @@ module Ctt::Trees
 
       items.each_with_index do |item, index|
         @at.push(index)
+        keywords = children.map(&.keyword)
         if node = item.as_h?
-          check(node, child)
+          check(node, children.first)
         else
-          found << Mismatch.new(name, [child.keyword], shown(item, [child.keyword]), @at.dup)
+          found << Mismatch.new(name, keywords, shown(item, keywords), @at.dup)
         end
         @at.pop
       end
+    end
+
+    private def check_union(attribute : Attributes::Attribute, value : JSON::Any) : Nil
+      @schema.held_type(attribute, value).try { |child| return check(value.as_h, child) }
+      return if takes?(attribute.data_types, value)
+
+      name = attribute.key.naming.kebab
+      typed = value.as_h?.try(&.[Schemas::Schema::TREE_TYPE]?).try(&.as_s?)
+      return found << mismatch(name, attribute.data_types, value, @at.dup) unless typed
+
+      found << Mismatch.new(name, attribute.data_types, typed.naming.kebab.naming.article, @at.dup)
     end
 
     private def item_taken?(types : Array(Attributes::DataType), item : JSON::Any) : Bool

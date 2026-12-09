@@ -7,6 +7,7 @@
     name: string?;
     copy: string?;
     data: json?;
+    either: string | child?;
   }
 
   child { copy: string?; }
@@ -32,9 +33,11 @@
   child { copy: attr(name of attr(parent)); }   /* through its parent too */
   child { --copy: var(--name); }                /* and inherited from it */
   parent { data: json(attr(name)); }            /* inside json() too */
+  parent { --either: attr(either); }            /* a union its tier gives later */
 
   parent { name: "given"; }
   parent { --name: "given"; }
+  parent { either: "given"; }
 }
 
 @map {

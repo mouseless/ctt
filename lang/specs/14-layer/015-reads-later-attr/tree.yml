@@ -4,5 +4,6 @@ expected:
     parents:
     - id: Plain
       name: given
+      either: given
       children:
       - id: C

@@ -15,7 +15,10 @@
         "kind": { "type": ["string", "string"] },
         "kinds": { "anyOf": [{ "type": "string" }, { "type": "string" }] },
         "tier": { "anyOf": [{ "enum": ["low"] }, { "enum": ["high"] }] },
-        "severity": { "enum": ["low", "high", "low"] }
+        "severity": { "enum": ["low", "high", "low"] },
+        "linked": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Ref", "$type": "Class" }] },
+        "related": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Rel", "$type": "Class", "$role": "relating" }] },
+        "anything": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Any" }] }
       }
     }
   }

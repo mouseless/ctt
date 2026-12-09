@@ -1,13 +1,25 @@
 expected:
 - code: too-many-nodes
-  line: 23
+  line: 34
   message: "'of' takes one child, not 2: 'Parent/A', 'Parent/B'"
 - code: wrong-node-type
-  line: 24
+  line: 35
   message: "'peer' takes a child, not parent 'Parent'"
 - code: wrong-node-type
-  line: 24
+  line: 35
   message: "'peer' takes a child, not parent 'Parent'"
 - code: too-many-nodes
-  line: 26
+  line: 37
   message: "'of' takes one child, not 2: 'Parent/A', 'Parent/B'"
+- code: type-mismatch
+  line: 40
+  message: "'note' takes a string, not a box"
+- code: fill-outside-map
+  line: 41
+  message: "'either-copy' builds its either-copy; attr() gives existing ones"
+- code: call-failed
+  line: 45
+  message: "'attr()' takes a node after 'of', not a string"
+- code: type-mismatch
+  line: 46
+  message: "'pointer' takes a box, not a string"

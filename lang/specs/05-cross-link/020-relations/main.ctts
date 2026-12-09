@@ -11,6 +11,8 @@
     mate: rel(child, mated) opposite(mate-of, mating)?;   /* one-to-one */
     parts: rel(child, part) opposite(part-of, whole)*;    /* one-to-many */
     held: rel(child) opposite(holder)?;                   /* no roles */
+    either: string | child?;
+    reaching: rel(child, reached)?;                       /* the node held */
     copied: ref(child)*;
     pointer-a: mark?;
     pointer-id: string?;
@@ -86,7 +88,13 @@
       "mate": "Given/A"
     },
     { "id": "Back", "children": [{ "id": "B", "mateOf": "Back" }], "pointer": "Back/B" },
-    { "id": "Both", "children": [{ "id": "C", "mateOf": "Both" }], "mate": "Both/C" },
+    {
+      "id": "Both",
+      "children": [{ "id": "C", "mateOf": "Both" }],
+      "mate": "Both/C",
+      "either": { "$type": "Child", "id": "U" },
+      "reaching": "Both/U"
+    },
     { "id": "Listed", "children": [{ "id": "D" }, { "id": "E" }], "parts": ["Listed/D", "Listed/D", "Listed/E"] },
     { "id": "Part", "children": [{ "id": "G", "partOf": "Part" }, { "id": "F", "pointed": true }] },
     {

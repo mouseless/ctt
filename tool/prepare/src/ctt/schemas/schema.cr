@@ -7,6 +7,7 @@ module Ctt::Schemas
 
     MARK_DEF = "#/$defs/$Mark"
     NODE_DEF = "#/$defs/$Node"
+    ANY_DEF  = "#/$defs/$Any"
 
     KEY_DEFS       = "$defs"
     KEY_REF        = "$ref"
@@ -25,6 +26,7 @@ module Ctt::Schemas
     REF_LOCAL     = "#/$defs/"
     REF_DEF       = "#/$defs/$Ref"
     REF_NODE_TYPE = "$type"
+    TREE_TYPE     = "$type"
     REF_NODE      = "ref(node)"
     REF_TYPE      = "string"
     REL_DEF       = "#/$defs/$Rel"
@@ -39,8 +41,11 @@ module Ctt::Schemas
       external(json).try { |ref| errors << UnbuiltRefError.new(file, ref) }
       defs = defs(json)
       names = defs.keys.select { |name| node_type?(name) }.to_set
-      root = DefReader.new(ROOT_NAME, json, names, file, errors, id, tree).read
-      node_types = names.to_h { |name| {name, DefReader.new(name, defs[name], names, file, errors, id, tree).read} }
+      families = names.select { |name| defs[name][KEY_ONE_OF]? }.to_set
+      root = DefReader.new(ROOT_NAME, json, names, families, file, errors, id, tree).read
+      node_types = names.to_h do |name|
+        {name, DefReader.new(name, defs[name], names, families, file, errors, id, tree).read}
+      end
 
       new(root, node_types, id).tap(&.errors.concat(errors))
     end
@@ -156,8 +161,23 @@ module Ctt::Schemas
       node_types.values.flat_map(&.attribute_names).uniq
     end
 
-    def node_type(attribute : Attributes::Attribute) : NodeType?
-      attribute.node_type.try { |name| node_types[name]? }
+    def node_types(attribute : Attributes::Attribute) : Array(NodeType)
+      return [] of NodeType unless attribute.holds_nodes?
+
+      attribute.node_types.compact_map { |name| node_types[name]? }
+    end
+
+    def held_type(attribute : Attributes::Attribute, json : JSON::Any) : NodeType?
+      object = json.as_h? || return nil
+      children = node_types(attribute)
+      return children.first? unless attribute.union
+
+      type = object[TREE_TYPE]?.try(&.as_s?) || return nil
+      children.find { |child| child.name.naming.pascal == type }
+    end
+
+    def pointed(attribute : Attributes::Attribute) : NodeType?
+      attribute.pointed.try { |name| node_types[name]? }
     end
 
     def readable_names(node_type : NodeType) : Array(String)
@@ -171,7 +191,7 @@ module Ctt::Schemas
     def parents(node_type : NodeType) : Array(NodeType)
       (node_types.values + [root]).select do |owner|
         owner.attributes.each_value.any? do |attribute|
-          attribute.attribute_type.node_type? && attribute.node_type == node_type.name
+          attribute.holds_nodes? && attribute.node_types.includes?(node_type.name)
         end
       end
     end

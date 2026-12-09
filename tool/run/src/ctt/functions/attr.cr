@@ -6,6 +6,7 @@ module Ctt::Functions
         result = of.evaluate(context)
         return result if result.error
         return too_many(of, result.nodes) if result.nodes.size > 1
+        return valued(of, result.value) if result.nodes.empty? && result.value.try { |held| !held.none? }
 
         target = result.nodes.first?
       end
@@ -14,6 +15,10 @@ module Ctt::Functions
       return found if found
 
       call.args[1]?.try { |fallback| fallback.evaluate(context) } || Result.new
+    end
+
+    private def valued(of : Declarations::Value, value : Trees::Value?) : Result
+      Result.new(error: OfValueError.new(of.position, Attributes::DataType.shown(value.not_nil!)))
     end
 
     private def too_many(of : Declarations::Value, nodes : Array(Trees::Node)) : Result
@@ -33,11 +38,9 @@ module Ctt::Functions
       attribute = node_type.attribute_named(name)
       attribute_key = attribute.try(&.key)
       linked = attribute ? !attribute.holds_values? : !node_type.id?(name)
-      if linked
-        nodes = node.related(name)
-
-        return nodes.empty? ? nil : Result.new(nodes: nodes)
-      end
+      nodes = node.related(name) if linked || attribute.try(&.holds_nodes?)
+      return Result.new(nodes: nodes) if nodes && !nodes.empty?
+      return nil if linked
 
       value = if attribute_key
                 earlier.value(node, attribute_key) { node.attribute_value(name) }

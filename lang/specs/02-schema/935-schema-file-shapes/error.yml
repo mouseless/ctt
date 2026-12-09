@@ -30,5 +30,14 @@ expected:
   file: source.schema.json
   message: "'severity' lists 'low' twice"
 - code: invalid-type
+  file: source.schema.json
+  message: "'linked' holds a ref beside a string; a ref stands alone, never in a union"
+- code: invalid-type
+  file: source.schema.json
+  message: "'related' holds a relation beside a string; a relation stands alone, never in a union"
+- code: invalid-type
+  file: source.schema.json
+  message: "'anything' holds any beside a string; any stands alone, never in a union"
+- code: invalid-type
   file: target.schema.json
   message: "a schema file's root must be an object"

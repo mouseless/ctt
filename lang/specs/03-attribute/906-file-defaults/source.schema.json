@@ -11,7 +11,14 @@
         "names": { "type": "array", "items": { "type": "string" }, "default": [1] },
         "label": { "$ref": "#/$defs/$Mark", "type": "string", "default": true },
         "severity": { "enum": ["low", "high"], "default": "medium" },
-        "size": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }], "default": true }
+        "size": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }], "default": true },
+        "either": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Child" }], "default": { "name": "x" } },
+        "data": { "anyOf": [{}, { "$ref": "#/$defs/Child" }], "default": { "name": "x" } }
+      }
+    },
+    "Child": {
+      "properties": {
+        "name": { "type": "string" }
       }
     }
   }

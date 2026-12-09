@@ -1,26 +1,26 @@
 expected:
 - code: dangling-ref
   file: main.ctts
-  line: 64
+  line: 66
   severity: warning
   message: "'pointer' names no node, 'Given/Missing', so it's dropped"
 - code: dangling-ref
   file: main.ctts
-  line: 64
+  line: 66
   severity: warning
   message: "'pointers' names no node, 'Lost/Gone', so it's dropped"
 - code: dangling-ref
   file: main.ctts
-  line: 64
+  line: 66
   severity: warning
   message: "'parts' names no node, 'Lost/Missing', so it's dropped"
 - code: dangling-ref
   file: main.ctts
-  line: 64
+  line: 66
   severity: warning
   message: "'mate-of' names no node, 'Nope', so it's dropped"
 - code: dangling-ref
   file: main.ctts
-  line: 64
+  line: 66
   severity: warning
   message: "'part-of' names no node, 'Nada', so it's dropped"

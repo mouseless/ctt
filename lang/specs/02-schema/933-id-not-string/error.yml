@@ -37,5 +37,9 @@ expected:
   message: "pair's ID 'id' must be a string"
 - code: invalid-type
   file: main.ctts
-  line: 17
+  line: 15
+  message: "holder's ID 'id' must be a string"
+- code: invalid-type
+  file: main.ctts
+  line: 19
   message: "inner's ID 'id' must be a string"

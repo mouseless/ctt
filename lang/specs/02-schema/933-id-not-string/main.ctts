@@ -11,6 +11,8 @@
   badge { id: enum(one, two); }   /* an enum too */
 
   pair { id: string | number; }   /* a union too */
+
+  holder { id: string | other; }   /* one holding a node type too */
 }
 
 @target schema {

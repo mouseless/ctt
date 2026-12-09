@@ -93,85 +93,125 @@ expected:
   message: "'severity' takes low or high, not LOW"
 - code: type-mismatch
   file: main.ctts
-  line: 23
-  message: "'flag' takes a boolean, not a string"
+  line: 6
+  message: "'either' takes a string or a child, not a hash"
 - code: type-mismatch
   file: main.ctts
-  line: 23
-  message: "'aliases' takes a string, not a number"
+  line: 6
+  message: "'either' takes a string or a child, not a parent"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 6
+  message: "'either' takes a string or a child, not a nope"
+- code: type-mismatch
+  file: main.ctts
+  line: 6
+  message: "'either' takes a string or a child, not a number"
+- code: type-mismatch
+  file: main.ctts
+  line: 6
   message: "'id' takes a string, not a number"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
+  message: "'flag' takes a boolean, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 28
+  message: "'aliases' takes a string, not a number"
+- code: type-mismatch
+  file: main.ctts
+  line: 28
+  message: "'id' takes a string, not a number"
+- code: type-mismatch
+  file: main.ctts
+  line: 28
   message: "'name' takes a string, not a hash"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'name' takes a string, not a list"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'flag' takes a boolean, not a list"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'count' takes an integer, not 1.5"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'inners' takes an inner, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'inners' takes an inner, not null"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'single' takes an inner, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'inners' takes a list, not a hash"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'single' takes an inner, not a list"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'keyed' takes hash entries, not a list"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'keyed' takes an inner, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'aliases' takes a string, not null"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'texts' takes a string, not null"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'severity' takes low or high, not medium"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'sized' takes a number or unset, not wide"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'levels' takes low or high, not top; did you mean 'low'?"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'sized-hash' takes a number or an enum, not a boolean"
 - code: type-mismatch
   file: main.ctts
-  line: 23
+  line: 28
   message: "'severity' takes low or high, not LOW"
+- code: type-mismatch
+  file: main.ctts
+  line: 28
+  message: "'either' takes a string or an inner, not a hash"
+- code: type-mismatch
+  file: main.ctts
+  line: 28
+  message: "'either' takes a string or an inner, not an outer"
+- code: type-mismatch
+  file: main.ctts
+  line: 28
+  message: "'either' takes a string or an inner, not a nope"
+- code: type-mismatch
+  file: main.ctts
+  line: 28
+  message: "'either' takes a string or an inner, not a number"
+- code: type-mismatch
+  file: main.ctts
+  line: 28
+  message: "'id' takes a string, not a number"

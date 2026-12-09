@@ -71,6 +71,22 @@ In a child node's block (`{ ... }`), it reads that child node. Its
 >   locale !+10 { aliases: lower(attr(aliases)); }   /* "en-gb", "en" */
 > }
 > ```
+>
+> A [nested rule](../rule.md#nested-rules) is a rule of its own, and a
+> declaration with an order of its own runs apart. So each reads what its rule
+> wrote before it:
+>
+> ```css
+> @source {
+>   locale {
+>     code: "en";
+>     title: attr(code);           /* none: its own rule's write */
+>     label: attr(code) !+10;      /* "en": its own order splits it */
+>     & { name: attr(code); }      /* "en": a nested rule */
+>     caption: attr(code);         /* "en": after the nested rule */
+>   }
+> }
+> ```
 
 > [!NOTE]
 >

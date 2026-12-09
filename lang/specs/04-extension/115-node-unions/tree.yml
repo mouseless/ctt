@@ -1,0 +1,195 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      either: text
+      held:
+        $type: Other
+        name: other
+      data:
+        rows: 10
+      level: low
+    - id: Node
+      either:
+        $type: Child
+        name: either
+      held:
+        $type: Child
+        name: held
+      data:
+        $type: Child
+        name: data
+      level:
+        $type: Child
+        name: level
+    - id: Json
+      either: json
+      data:
+        $type: Nope
+        rows: 10
+    - id: Named
+      either:
+        $type: Child
+        name: either
+      data:
+        $type: Child
+        name: data
+      level:
+        $type: Child
+        name: level
+      swapped:
+        $type: Bare
+    - id: Keyed
+      either:
+        $type: Child
+        id: alone
+        name: alone
+      swapped:
+        $type: Tag
+        id: main
+    - id: Renewed
+      either: text
+      swapped:
+        $type: Child
+        id: Tree
+        name: block
+    - id: Replaced
+      either: text
+      swapped:
+        $type: Tag
+        id: Tree
+        name: tag
+    - id: Generated
+      either: text
+      swapped:
+        $type: Bare
+        name: bare
+    - id: Cleared
+      either: text
+    - id: Defaulted
+      either: text
+      swapped:
+        $type: Child
+        id: Tree
+        name: tree
+    - id: Valued
+      either: text
+      data:
+        rows: 10
+      level: low
+    - id: ValueOverNode
+      either: value
+    - id: NodeOverValue
+      either:
+        $type: Child
+        name: node
+    - id: TierValue
+      either: last
+    - id: TierNode
+      either:
+        $type: Child
+        name: last
+    - id: AcrossValue
+      either: derived
+    - id: AcrossNode
+      either:
+        $type: Child
+        name: derived
+    - id: Lost
+      either:
+        $type: Child
+        name: won
+      note: abc
+    - id: Reads
+      either: own
+      text: own
+    - id: Unset
+      either: text
+  target:
+    outers:
+    - {}
+    - {}
+    - {}
+    - either:
+        $type: Inner
+        name: either
+      data:
+        $type: Inner
+        name: data
+      level:
+        $type: Inner
+        name: level
+      swapped:
+        $type: Bare
+    - either:
+        $type: Inner
+        id: alone
+        name: alone
+      swapped:
+        $type: Tag
+        id: main
+    - swapped:
+        $type: Inner
+        id: Tree
+        name: block
+    - swapped:
+        $type: Tag
+        id: Tree
+        name: tag
+    - swapped:
+        $type: Bare
+        name: bare
+    - {}
+    - either: text
+      swapped:
+        $type: Inner
+        id: Tree
+        name: tree
+    - data:
+        rows: 10
+      level: low
+    - either: value
+    - either:
+        $type: Inner
+        name: node
+    - either: last
+    - either:
+        $type: Inner
+        name: last
+    - either: derived
+    - either:
+        $type: Inner
+        name: derived
+    - either:
+        $type: Inner
+        name: won
+    - either: own
+    - {}
+    loaded:
+    - id: Parent
+      either: text
+      held:
+        $type: Other
+        name: other
+      data:
+        rows: 10
+      level: low
+    - id: Node
+      either:
+        $type: Inner
+        name: either
+      held:
+        $type: Inner
+        name: held
+      data:
+        $type: Inner
+        name: data
+      level:
+        $type: Inner
+        name: level
+    - id: Json
+      either: json
+      data:
+        $type: Nope
+        rows: 10

@@ -1,26 +1,38 @@
 expected:
 - code: type-mismatch
   file: main.ctts
-  line: 74
+  line: 80
   message: "'title' takes a string, not a child"
 - code: call-failed
   file: main.ctts
-  line: 75
+  line: 81
   column: 19
   message: "'attr(flag)' gives a key, which takes text, not the boolean true"
 - code: fill-outside-map
   file: main.ctts
-  line: 77
+  line: 83
   message: "'names' holds what map rules attached; a target rule fills each, not the list"
 - code: fill-outside-map
   file: main.ctts
-  line: 78
+  line: 84
   message: "'names' holds what map rules attached; a target rule fills each, not the list"
 - code: call-failed
   file: main.ctts
-  line: 80
+  line: 86
   message: "'select()' can't start on holder 'Loaded', a loaded node with no source; start it at :root"
 - code: type-mismatch
   file: main.ctts
-  line: 82
+  line: 88
   message: "'kind' takes an enum, not a string (tip: enum(attr(kind)) tries it as the rule runs)"
+- code: type-mismatch
+  file: main.ctts
+  line: 90
+  message: "'note' takes a string, not a child"
+- code: fill-outside-map
+  file: main.ctts
+  line: 91
+  message: "'either-copy' builds its either-copy; attr() gives existing ones"
+- code: call-failed
+  file: main.ctts
+  line: 92
+  message: "'attr()' takes a node after 'of', not a string"

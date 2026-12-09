@@ -9,6 +9,9 @@ expected:
       - flag: true
       otherChildren:
       - flag: true
+      either:
+        $type: Child
+        flag: true
   target:
     outers:
     - id: Parent
@@ -18,8 +21,12 @@ expected:
       - flag: true
       otherInners:
       - flag: true
+      either:
+        $type: Inner
+        flag: true
     built:
     - inners:
+      - flag: true
       - flag: true
       - flag: true
       - flag: true

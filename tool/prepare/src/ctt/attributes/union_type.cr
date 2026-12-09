@@ -4,11 +4,12 @@ module Ctt::Attributes
   struct UnionType < DataType
     NAME = Schemas::Schema::TYPE_UNION
 
-    getter types : Array(DataType)
+    getter value_types : Array(DataType)
+    getter node_types : Array(String)
     getter kind : UnionKind
 
-    def initialize(@types : Array(DataType))
-      @kind = UnionKind.of(@types)
+    def initialize(@value_types : Array(DataType), @node_types : Array(String) = [] of String)
+      @kind = UnionKind.of(@value_types, @node_types)
     end
 
     def name : String
@@ -16,7 +17,7 @@ module Ctt::Attributes
     end
 
     def takes?(value : Trees::Value?) : Bool
-      DataType.takes?(types, value)
+      DataType.takes?(value_types, value)
     end
 
     def empty : Trees::Value?
@@ -24,23 +25,27 @@ module Ctt::Attributes
     end
 
     def numeric? : Bool
-      types.any?(&.numeric?)
+      value_types.any?(&.numeric?)
     end
 
     def text? : Bool
-      types.any?(&.text?)
+      value_types.any?(&.text?)
     end
 
     def shown : String
-      Ctt::Wording.listed(types.map(&.shown_taken), "or")
+      Ctt::Wording.listed(value_types.map(&.shown_taken) + shown_nodes, "or")
     end
 
     def shown_listed : String
-      Ctt::Wording.listed(types.map(&.shown_listed), "or")
+      Ctt::Wording.listed(value_types.map(&.shown_listed) + shown_nodes, "or")
+    end
+
+    private def shown_nodes : Array(String)
+      node_types.map(&.naming.kebab.wording.article)
     end
 
     def shown_refused(value : Trees::Value?) : String?
-      DataType.shown_refused(types, value)
+      DataType.shown_refused(value_types, value)
     end
   end
 end

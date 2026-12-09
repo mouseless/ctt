@@ -10,6 +10,9 @@
     single-id: string?;
     only-id: string?;
     own-id: string?;
+    either: string | child?;
+    either-id: string?;
+    either-ref: ref(child)?;
   }
 
   child {
@@ -34,6 +37,7 @@
       "id": "Full",
       "pointed": "Full/A",
       "single": { "id": "L" },
+      "either": { "$type": "Child", "id": "E" },
       "children": [{ "id": "A" }]
     },
     { "id": "Empty" }
@@ -47,6 +51,11 @@
   parent { single-id: attr(id of attr(single), "none"); }     /* through a child node */
   parent { only-id: attr(id of attr(children), "none"); }     /* one child gives it, none the fallback */
   parent { own-id: attr(id of content()); }                   /* the long form of attr(id) */
+
+  parent !allow-mixed-type {   /* either holds a node on Full */
+    either-id: attr(id of attr(either), "none");   /* through a union's node; none on Empty */
+    either-ref: attr(either);                      /* its node, into a ref */
+  }
 }
 
 @map {

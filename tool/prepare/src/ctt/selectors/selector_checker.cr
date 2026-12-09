@@ -108,19 +108,21 @@ module Ctt::Selectors
       attribute = owner.attribute_named(part.name)
       return parent(@schema, owner, part.name, compound.combinator) unless attribute
 
-      reached(attribute, compound.combinator).try { |reached| @schema.node_types[reached]? }
+      reached = reached(attribute, compound.combinator)
+
+      reached.first if reached.size == 1
     end
 
-    private def reached(attribute : Attributes::Attribute, combinator : Syntax::Child) : String?
-      attribute.node_type if attribute.attribute_type.node_type?
+    private def reached(attribute : Attributes::Attribute, combinator : Syntax::Child) : Array(Schemas::NodeType)
+      @schema.node_types(attribute)
     end
 
-    private def reached(attribute : Attributes::Attribute, combinator : Syntax::Cross) : String?
-      attribute.node_type if attribute.attribute_type.ref?
+    private def reached(attribute : Attributes::Attribute, combinator : Syntax::Cross) : Array(Schemas::NodeType)
+      @schema.pointed(attribute).try { |pointed| [pointed] } || [] of Schemas::NodeType
     end
 
-    private def reached(attribute : Attributes::Attribute, combinator : Syntax::Descendant | Syntax::Sibling) : String?
-      nil
+    private def reached(attribute : Attributes::Attribute, combinator : Syntax::Descendant | Syntax::Sibling) : Array(Schemas::NodeType)
+      [] of Schemas::NodeType
     end
 
     private def parent(
@@ -584,9 +586,9 @@ module Ctt::Selectors
 
     private def related(node_type : Schemas::NodeType, name : String) : Schemas::NodeType?
       attribute = node_type.attribute_named(name) || return @schema.parent(node_type, name)
-      reached = attribute.node_type || return nil
+      reached = attribute.holds_nodes? ? @schema.node_types(attribute) : [@schema.pointed(attribute) || return nil]
 
-      @schema.node_types[reached]?
+      reached.first if reached.size == 1
     end
 
     private def check_node_types(simple_selectors : Array(Selectors::SimpleSelector)) : Nil

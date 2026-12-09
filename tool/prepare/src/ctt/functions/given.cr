@@ -11,7 +11,8 @@ module Ctt::Functions
     values : Array(Attributes::DataType)? = nil,
     shape : GivenShape = GivenShape::Value,
     either : Bool = false,
-    several : Bool = false do
+    several : Bool = false,
+    or_node : String? = nil do
     NODE  = "node"
     VALUE = "a value"
     ENTRY = "a hash entry"
@@ -44,12 +45,34 @@ module Ctt::Functions
     end
 
     def self.read(attribute : Attributes::Attribute, schema : Schemas::Schema) : Given
+      attribute.union.try { |union| union.kind.read(union, attribute, schema).try { |given| return given } }
       return values(attribute.data_types, SHAPES[attribute.collection]) if attribute.holds_values?
 
-      named = attribute.node_type.not_nil!.naming.kebab
-      return nodes(named) if attribute.attribute_type.ref?
+      return nodes(attribute.pointed.not_nil!.naming.kebab) if attribute.attribute_type.ref?
 
-      nodes(schema.node_type(attribute).try(&.keyword) || named)
+      nodes(schema.node_types(attribute).first?.try(&.keyword) || attribute.held_keywords.first)
+    end
+
+    def node_or_warn(call : Declarations::Value, attribute : String, selectors : Selectors::SelectorChecker) : String?
+      or_node.try { |keyword| warn_mixed(call, keyword.naming.article, attribute, selectors) }
+
+      node
+    end
+
+    def value_or_warn(call : Declarations::Value, attribute : String, selectors : Selectors::SelectorChecker) : Nil
+      return unless or_node
+
+      warn_mixed(call, shown_item, attribute, selectors)
+    end
+
+    def warn_mixed(call : Declarations::Value, shown : String, attribute : String, selectors : Selectors::SelectorChecker) : Nil
+      read = call.syntax.args.first? || call.syntax
+
+      selectors.warn(Attributes::MixedTypeError.new(read.position, read.text, shown, attribute))
+    end
+
+    def any_node : String?
+      node || or_node
     end
 
     def item : Given
@@ -57,11 +80,11 @@ module Ctt::Functions
     end
 
     def reaches_nodes? : Bool
-      !node.nil? || either
+      !any_node.nil? || either
     end
 
     def only_values? : Bool
-      node.nil? && !either
+      any_node.nil? && !either
     end
 
     def shown : String

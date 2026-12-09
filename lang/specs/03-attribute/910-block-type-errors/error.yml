@@ -35,3 +35,9 @@ expected:
 - code: invalid-type
   line: 17
   message: "'anything' holds any beside a string; any stands alone, never in a union"
+- code: invalid-type
+  line: 18
+  message: "'twice' holds child twice"
+- code: invalid-type
+  line: 19
+  message: "'tone' lists 'child', also a node type it holds; a rule's bare child would name both"

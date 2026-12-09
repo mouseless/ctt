@@ -17,6 +17,7 @@
     relabel: string?;
     data: json?;
     level: enum(low, high)?;
+    either: string | core?;
   }
 
   box {
@@ -41,6 +42,7 @@
     settings: json?;
     level: enum(low, high)?;
     twin: twin;                      /* required: built on its own */
+    either: string | box?;
   }
 
   box { content: string?; }
@@ -96,6 +98,11 @@
 
   parent#given box { core: {}; }
   parent#given { box: !default { content: "x"; > core { note: "n"; } } }   /* skipped, as Given has a box; its nested rule still reaches that box's core */
+
+  parent#missing {
+    either: "won";
+    either: core !default { note: "default"; }   /* skipped: the value won earlier in this build */
+  }
 }
 
 @map {
@@ -134,4 +141,9 @@
 
   outer#given { level: high; }
   outer { level: low !default; }   /* an enum's name: skipped on Given */
+
+  outer#missing {
+    either: "won";
+    either: box !default { content: "default"; }   /* skipped: the value won earlier in this build */
+  }
 }

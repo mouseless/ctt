@@ -9,6 +9,7 @@ module Ctt::Schemas
       @name : String,
       @json : JSON::Any,
       @names : Set(String),
+      @families : Set(String),
       @file : String,
       @errors : Array(Error),
       @id : String,
@@ -39,7 +40,7 @@ module Ctt::Schemas
       return nil if source_only?(attribute_key, property)
 
       typed = types(property[Schema::KEY_TYPE]?)
-      union = FileUnion.new(@file, attribute_key.naming.kebab, @errors)
+      union = FileUnion.new(@file, attribute_key.naming.kebab, @errors, @names, @families)
       shaped = union.read(property)
       id_types = shaped.try { |type| [type.name] } || typed
       @id_types = id_types if id_types && attribute_key.naming.same?(@id) && @id_types.nil?
@@ -61,7 +62,8 @@ module Ctt::Schemas
       single = node_type_name(property)
       items = item.try { |found| types(found[Schema::KEY_TYPE]?) }
       json_items = item.try { |found| json?(found) } || false
-      item_shaped = item.try { |found| FileUnion.new(@file, attribute_key.naming.kebab, @errors).read(found) }
+      item_union = FileUnion.new(@file, attribute_key.naming.kebab, @errors, single: false)
+      item_shaped = item.try { |found| item_union.read(found) }
       listed = !items.nil? || json_items || !item_shaped.nil? || item.try { |found| mark_def?(found) } || false
       listed ||= attribute.attribute_type.ref? && !ref?(property)
       default = attribute.default || empty_collection(property, child, listed)
@@ -76,9 +78,17 @@ module Ctt::Schemas
       data_type = json_items ? Attributes::JsonType.new : item_shaped || Attributes::DataType.first(items) || attribute.data_type
       attribute = attribute.copy_with(data_type: data_type, default: default, collection: collection)
       held = single || child
-      return attribute unless held && !attribute.attribute_type.ref?
+      return held_union(attribute, union) unless held && !attribute.attribute_type.ref?
 
-      attribute.copy_with(attribute_type: Attributes::AttributeType::NodeType, node_type: held)
+      attribute.copy_with(attribute_type: Attributes::AttributeType::NodeType, node_types: [held])
+    end
+
+    private def held_union(attribute : Attributes::Attribute, union : FileUnion) : Attributes::Attribute
+      return attribute if union.node_types.empty?
+
+      values = attribute.data_type.as?(Attributes::UnionType).try { |type| !type.value_types.empty? } || false
+      node_type = values ? Attributes::AttributeType::DataType : Attributes::AttributeType::NodeType
+      attribute.copy_with(attribute_type: node_type, node_types: union.node_types)
     end
 
     private def node_type_name(json : JSON::Any) : String?
@@ -197,7 +207,7 @@ module Ctt::Schemas
 
       attribute.copy_with(
         attribute_type: Attributes::AttributeType::Ref,
-        node_type: node_type,
+        node_types: [node_type],
         data_type: data_type,
         relation: relation(ref),
       )

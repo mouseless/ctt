@@ -9,6 +9,8 @@
     id: string;
     children: child*;
     tags: tag*;
+    either: string | tag?;
+    sized: number | tag?;
   }
 
   child { id: string; }
@@ -40,6 +42,11 @@
   parent { children: { id: "new"; } }
   parent { children: tag {} }
   parent { tags: attr(id); }   /* a key call too */
+  parent { either: "new" tag; }   /* a union's node too */
+  parent { either: {} }           /* a union's block names its type */
+  parent { either: auto {} }      /* auto names none either */
+  parent { either: child; }       /* a type outside the union */
+  parent { sized: "new"; }        /* a text alone is a value, never a key */
 }
 
 @target {

@@ -1,26 +1,51 @@
 expected:
 - code: id-edited
   file: main.ctts
-  line: 40
+  line: 42
   severity: error
   message: "'id' is the node's ID and can't be given"
 - code: type-mismatch
   file: main.ctts
-  line: 41
+  line: 43
   severity: error
   message: "'children' takes a child, not a tag"
 - code: generated-id
   file: main.ctts
-  line: 42
+  line: 44
   severity: error
   message: "tag declares no ID, so it can't take the key 'attr(id)'"
 - code: generated-id
   file: main.ctts
-  line: 46
+  line: 45
   severity: error
   message: "tag declares no ID, so it can't take the key 'new'"
 - code: type-mismatch
   file: main.ctts
+  line: 46
+  severity: error
+  message: "'either' takes a string or a tag, not a block; write tag { ... }"
+- code: type-mismatch
+  file: main.ctts
   line: 47
+  severity: error
+  message: "'either' takes a string or a tag, not a block; write tag { ... }"
+- code: type-mismatch
+  file: main.ctts
+  line: 48
+  severity: error
+  message: "'either' takes a string or a tag, not a child"
+- code: type-mismatch
+  file: main.ctts
+  line: 49
+  severity: error
+  message: "'sized' takes a number or a tag, not a string"
+- code: generated-id
+  file: main.ctts
+  line: 53
+  severity: error
+  message: "tag declares no ID, so it can't take the key 'new'"
+- code: type-mismatch
+  file: main.ctts
+  line: 54
   severity: error
   message: "'inners' takes an inner, not a tag"

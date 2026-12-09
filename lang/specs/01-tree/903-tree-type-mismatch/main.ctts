@@ -16,7 +16,12 @@
     { "id": "Values", "keyed": { "K": "x" } },
     { "id": "Nulls", "aliases": ["x", null], "texts": { "a": null }, "jsonList": [null] },
     { "id": "Enums", "severity": "medium", "sized": "wide", "levels": ["low", "top"], "sizedHash": { "a": true } },
-    { "id": "Spelled", "severity": "LOW" }
+    { "id": "Spelled", "severity": "LOW" },
+    { "id": "NoType", "either": { "id": "C" } },
+    { "id": "Outside", "either": { "$type": "Parent" } },
+    { "id": "Nowhere", "either": { "$type": "Nope" } },
+    { "id": "Number", "either": 5 },
+    { "id": "Misfit", "data": { "$type": "Child", "id": 5 } }
   ]
 }
 
@@ -33,7 +38,12 @@
     { "id": "Values", "keyed": { "K": "x" } },
     { "id": "Nulls", "aliases": ["x", null], "texts": { "a": null }, "jsonList": [null] },
     { "id": "Enums", "severity": "medium", "sized": "wide", "levels": ["low", "top"], "sizedHash": { "a": true } },
-    { "id": "Spelled", "severity": "LOW" }
+    { "id": "Spelled", "severity": "LOW" },
+    { "id": "NoType", "either": { "id": "C" } },
+    { "id": "Outside", "either": { "$type": "Outer" } },
+    { "id": "Nowhere", "either": { "$type": "Nope" } },
+    { "id": "Number", "either": 5 },
+    { "id": "Misfit", "data": { "$type": "Inner", "id": 5 } }
   ]
 }
 

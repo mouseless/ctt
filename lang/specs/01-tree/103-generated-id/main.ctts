@@ -14,7 +14,8 @@
       ],
       "otherChildren": [
         { "flag": false }
-      ]
+      ],
+      "either": { "$type": "Child", "flag": false }
     }
   ]
 }
@@ -30,7 +31,8 @@
       ],
       "otherInners": [
         { "flag": false }
-      ]
+      ],
+      "either": { "$type": "Inner", "flag": false }
     }
   ]
 }

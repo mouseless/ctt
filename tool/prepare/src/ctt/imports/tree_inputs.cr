@@ -136,7 +136,7 @@ module Ctt::Imports
       at = text.origin || text.shown
       tree.wrong_references.map do |wrong|
         name = wrong.attribute.key.naming.kebab
-        pointed = wrong.attribute.node_type.not_nil!.naming.kebab
+        pointed = wrong.attribute.pointed.not_nil!.naming.kebab
         CrossLinks::WrongNodeTypeError.new(at, name, pointed, wrong.target).ranked(listed_rank(tree, wrong.node, wrong.attribute)).as(Error)
       end
     end
@@ -150,7 +150,7 @@ module Ctt::Imports
         next if place.match
 
         attribute = node_type.attribute_named(place.name) || next
-        held = schema.node_type(attribute) if attribute.attribute_type.node_type?
+        held = schema.node_types(attribute).first?
         next unless held
 
         inner = place.placement
@@ -183,7 +183,7 @@ module Ctt::Imports
       placement.places.each_with_object({} of String => JSON::Any) do |place, json|
         attribute = node_type.try(&.attribute_named(place.name))
         attribute_key = attribute.try(&.key) || place.name.naming.camel
-        held = attribute.try { |found| schema.node_type(found) if found.attribute_type.node_type? }
+        held = attribute.try { |found| schema.node_types(found).first? }
         value = place.placement.try do |inner|
           JSON::Any.new(placed(inner, content, captures, held, schema, keyless))
         end || content

@@ -34,6 +34,11 @@
     ranked: number | enum(unset)?;
     size: number | enum(unset)?;
     level-copied: enum(low, high)?;
+    either: string | plain?;
+    either-text: string?;
+    either-copy: string | plain?;
+    options: json | plain?;
+    options-copy: json?;
   }
 
   plain {
@@ -64,7 +69,8 @@
   "parents": [
     {
       "id": "Named", "aliases": ["only"], "data": { "rows": 10 }, "plugins": [{ "a": 1 }],
-      "level": "high", "levels": ["low", "high"], "rank": 3, "size": "unset"
+      "level": "high", "levels": ["low", "high"], "rank": 3, "size": "unset",
+      "either": "text", "options": { "rows": 1 }
     },
     { "id": "Unnamed", "aliases": [], "alias": "old" }
   ]
@@ -113,6 +119,12 @@
   }
   parent#named !+20 { level-found: attr(id of first(select(> child#(current(attr(level)))))); }   /* in #(...) */
   parent#named[level-text=attr(level)] !+20 { level-matched: true; }   /* a computed operand against a text */
+
+  parent#named !allow-mixed-type !+10 {   /* each holds a value, never its node */
+    either-text: attr(either);     /* into a text */
+    either-copy: attr(either);     /* into its own kind */
+    options-copy: attr(options);   /* JSON into a json */
+  }
 }
 
 @map {

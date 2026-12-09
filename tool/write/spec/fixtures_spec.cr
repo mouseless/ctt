@@ -133,7 +133,7 @@ def hash_orders(
   want.each do |key, value|
     attribute = node_type.attribute(key) || next
     held = have[key]? || next
-    child = schema.node_type(attribute)
+    child = schema.node_types(attribute).first?
     if attribute.collection.hash?
       got = held.as_h? || next
       wanted = value.as_h? || next

@@ -5,7 +5,7 @@ implementation, then the target's specifics. The rest is in
 [ROADMAP.md](ROADMAP.md). The first is next, the rest planned when they start.
 
 **Pick up here:** ctt: Node Unions, planned whole, its tasks checked against
-its gaps, every gap settled, and written into the pages. The Types is next.
+its gaps, every gap settled, and written into the pages. Writing is next.
 
 ## ctt: Node Unions
 
@@ -22,74 +22,12 @@ json | child` on the source, and the same on the target with `inner` for
 target, a read in a map rule's and a target rule's selector. An existing case
 only gains lines.
 
-### The Types
-
-- [ ] **Node types, not a node type:** stepping back first, before any case.
-  Today an attribute names one node type and is data or a node, never both:
-  `Attribute#node_type` and `attribute_type`, `Schema#node_type(attribute)`,
-  `held_keyword`, `item_types`. A union holds several node types beside its
-  data types. `Attribute` says both, and each reader asks for them:
-  `ChildNodeChecker#held`, `TreeTypeCheck#check_held`, `TreeReader#held`,
-  `SelectorChecker`'s steps, `NodeIndex`, `Program#build_required` and
-  `Compiler#phase`. Nothing built changes: the suite as it stands is its check.
-  - a union's behaviour goes by its kind, a strategy as `Trees::TreeName` is:
-    `Attributes::UnionKind`, nested `Value`, `Extension` and `Mixed`, an
-    `of()` factory and abstract defs each stage reopens. A reader asks the kind
-    what to do, build or configure, and never branches on it
-- [ ] **A node type in a schema block:** `UnionMembers` takes a node type's
-  name, where `refuse_unbuilt` stops it today, and still refuses `node`.
-  `DeclareAttribute` declares it, single; its list and hash are Lists and
-  Hashes'.
-  - a case in `04-extension/` after `114-required-given-later`: `either`,
-    `held` and `data`, one of them optional, on both schemas, each holding a
-    node on one tree node and a value on another; `level: enum(low, high) |
-    child`, an enum beside a node type
-  - lines in `03-attribute/910-block-type-errors`: a node type twice, and an
-    enum's name that's one of the node types
-  - a line in `02-schema/933-id-not-string` for an ID typed with one
-  - `99-not-supported/030-attribute-read`'s lines, as Read as built has them
-- [ ] **A schema file's node unions:** `FileUnion#any_of` reads a `$ref`
-  member, where `refuse_ref` stops it today.
-  - a case in `04-extension/` beside `106-file-child-node`: the block case's
-    three attributes from a file, a `{ "type": "null" }` making one optional
-  - lines in `02-schema/935-schema-file-shapes`: a `$ref` to `$Ref`, `$Rel` and
-    `$Any` in `anyOf`
-  - a line in `03-attribute/906-file-defaults`: an object as the default of
-    `either`, a `type-mismatch`, and of `data`, taken as JSON
-  - `99-not-supported/031-attribute-load`'s lines, as Read as built has them,
-    and a line gained: an `anyOf` holding a `$ref` to `$Node`
-
-### Trees
-
-- [ ] **A tree's node:** `TreeReader` and `TreeTypeCheck` read an object in a
-  union by its `"$type"`, and a value by the union's value types. The node gets
-  its ID, its ref ID and its parent as any child node does.
-  - in the block case and the file case: a node of each type, a value, and on
-    `data` an object with no `"$type"`, read as JSON; twinned in `@target
-    tree`, a loaded node
-  - in them, on `data`: an object whose `"$type"` names no node type of the
-    union, kept as JSON with its `"$type"`; a node carrying a key its type
-    doesn't declare, the key never read in
-  - lines in `01-tree/903-tree-type-mismatch`: an object with no `"$type"`, a
-    `"$type"` outside the union, one naming no node type, a number where the
-    union takes a text, and on `data` a node whose own attribute doesn't fit,
-    which is the node's error and never JSON
-  - a line in `03-attribute/901-required-missing`: a node on `data` lacking an
-    attribute its type requires, reported at the end
-  - a line in `01-tree/103-generated-id` and in `201-parent`: a node in a
-    union, its ID generated from its place, its parent set
-  - a line in `05-cross-link/001-ref` and in `020-relations`: a ref and a
-    relation reaching a node a union holds
-- [ ] **The export:** `TreeExport` writes `"$type"` on a node in a union.
-  - a line in `13-export/001-export-tree`: a loaded node and one a rule built,
-    a two-word type written `DataTable`, and a value written as it is
-
 ### Writing
 
 - [ ] **A node given:** `ChildNodeChecker` takes a type's name among the
   union's, where it takes the attribute's one type today, and the run builds
   that type.
-  - a case in `04-extension/` after the block case: a name alone, a name and a
+  - in the block case, `115-node-unions`: a name alone, a name and a
     block, a key before them; renewed by the same type; replaced by another
     type, the first node's children gone, its given ID kept, and a ref to it
     unset; replaced by a type declaring no ID; `none`; `!default` skipped on a
@@ -100,10 +38,12 @@ only gains lines.
   - lines in `04-extension/912-block-errors`: a block naming no type, `auto {
     ... }`, a type outside the union, a text alone on `number | child`; in
     `913-block-ids`, a key on a type declaring no ID
+  - a line in `13-export/001-export-tree`: a node a rule built, written with its
+    `"$type"`
 - [ ] **A value given:** `Compiler` compiles a value's declaration on such a
   union twice, a build that wins or loses the slot and a configure that
   computes the winner.
-  - a case in `04-extension/` after `107-block-phases`: a value over a tree's
+  - in the block case, `115-node-unions`: a value over a tree's
     node and a node over a tree's value; both orders in one tier; both orders
     across tiers; a lost value's call never run, its read of a missing item no
     error; a winning value reading what its own tier configured; `none` after
@@ -381,7 +321,8 @@ Families, in target and source schemas alike, as
 
 - refused today by `SchemaBlockParser`'s `refuse_family`, and by `DefReader`'s
   for a `$def` holding a `oneOf`. It frees `020-schema-read` whole and
-  `031-attribute-load`'s `Panel`, that case's last line.
+  `031-attribute-load`'s `Panel`, that case's last line. `FileUnion`'s
+  `unbuilt?` refuses a `$ref` to a family in `anyOf`, with no case yet.
 - it comes after ctt: Node Unions and ctt: Any Child Nodes, so a family
   attribute rides on what they built: a tree's `"$type"`, a rule giving a node
   its type, `missing-node-type` and a union's split. New here: the type given
@@ -537,6 +478,9 @@ invalid JSON points at where it breaks, in a file or in place.
 - a tree written in place points its errors at the first such tree's `{`, not
   its own: `05-cross-link/906-tree-ref-type`'s `related` is at line 27 and
   expects 16 until this item.
+- a JSON object in a file or a tree is "a hash" in a `type-mismatch`, as in
+  `'name' takes a string, not a hash`. The user finds it odd (2026-12-09):
+  "an object" there is a gap for the user.
 
 ### To plan w/ Fable
 

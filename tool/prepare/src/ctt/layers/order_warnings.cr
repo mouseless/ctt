@@ -194,7 +194,7 @@ module Ctt::Layers
 
     private def editing : Hash(Int32, Array(Edit))
       edits = @declarations.flat_map do |declaration|
-        [{declaration.name_id, Edit.new(declaration, written_types(declaration.rule), verb(declaration))}] +
+        declaration.edited_names.map { |id| {id, Edit.new(declaration, written_types(declaration.rule), verb(declaration))} } +
           (@selectors.try { |selectors| far_ends(declaration, selectors) } || [] of {Int32, Edit})
       end
 
@@ -211,7 +211,7 @@ module Ctt::Layers
       owner = declaration.rule.selectors.first?.try { |selector| selectors.named_type_of(selector) } || return none
       attribute = owner.attribute_named(declaration.name) || return none
       relation = attribute.relation || return none
-      far = selectors.schema.node_type(attribute) || return none
+      far = selectors.schema.pointed(attribute) || return none
       built = [{relation.role, far}, {relation.opposite, far}, {relation.opposite_role, owner}]
 
       built.compact_map do |name, on|
@@ -235,7 +235,7 @@ module Ctt::Layers
     end
 
     private def reads(declaration : Declarations::Declaration) : Array(Read)
-      values = OrderWarnings.value_reads(declaration.syntax.values, OrderWarnings.subject_types(declaration.rule))
+      values = OrderWarnings.value_reads(declaration.read_values, OrderWarnings.subject_types(declaration.rule))
       return values.select(&.text.naming.custom?) if @custom_only
 
       OrderWarnings.attribute_reads(declaration.rule) + values

@@ -8,14 +8,25 @@
   parent {
     note: string?;
     keys: rel(child, key)*;
+    either: string | box?;
+    either-copy: string | box?;
+    pointer: ref(box)?;
   }
 
   child { peer: ref(child)?; }
+
+  box { id: string?; }
 }
 
 @source tree {
   "parents": [
-    { "id": "Parent", "children": [{ "id": "A" }, { "id": "B" }], "keys": ["Parent/A", "Parent/B"] }
+    {
+      "id": "Parent",
+      "children": [{ "id": "A" }, { "id": "B" }],
+      "keys": ["Parent/A", "Parent/B"],
+      "either": { "$type": "Box", "id": "E" }
+    },
+    { "id": "Valued", "either": "text" }
   ]
 }
 
@@ -24,4 +35,14 @@
   child { peer: first(select(:root #parent)); }  /* naming no type, a parent, not a child */
 
   parent { note: attr(id of attr(keys)); }   /* a to-many relation reaching two */
+
+  parent#parent !allow-mixed-type {   /* either holds a node */
+    note: attr(either);          /* where a text goes */
+    either-copy: attr(either);   /* into its own kind */
+  }
+
+  parent#valued !allow-mixed-type {   /* either holds a value */
+    note: attr(id of attr(either));   /* where of takes a node */
+    pointer: attr(either);            /* where a ref takes one */
+  }
 }

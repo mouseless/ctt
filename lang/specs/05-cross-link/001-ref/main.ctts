@@ -11,6 +11,8 @@
     to-named: mark?;
     box: box?;
     to-box: ref(box)?;
+    held: string | box?;
+    to-held: ref(box)?;   /* reaches the node held */
   }
 
   box { id: string?; }
@@ -31,7 +33,7 @@
 @source tree {
   "parents": [
     { "id": "Marked", "marked": true, "box": { "id": "m" }, "toBox": "Marked/m" },
-    { "id": "ToMarked", "pointer": "Marked" },
+    { "id": "ToMarked", "pointer": "Marked", "held": { "$type": "Box", "id": "h" }, "toHeld": "ToMarked/h" },
     { "id": "ToOther", "pointer": "ToMarked" },
     { "id": "ToNothing", "pointer": "Missing" }
   ]

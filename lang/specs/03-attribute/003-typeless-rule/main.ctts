@@ -5,8 +5,8 @@
 
 @source schema {
   other { flg: boolean?; }   /* another type has flg, so a rule may name it */
-  parent { data: json?; level: enum(low, high)?; }
-  child { data: string?; }
+  parent { data: json?; level: enum(low, high)?; pick: string | child?; }
+  child { data: string?; pick: string?; }
 }
 
 @target schema {
@@ -16,6 +16,7 @@
     flag-by: hit*;
     data: json?;
     level: enum(low, high)?;
+    pick: string | inner?;
   }
 
   hit;
@@ -25,7 +26,7 @@
     flg-by: hit*;
   }
 
-  inner { data: string?; }
+  inner { data: string?; pick: string?; }
 }
 
 @source tree {
@@ -48,6 +49,8 @@
   #shared { data: empty; }   /* each its own type's empty: {} for json, "" for text */
 
   #shared { level: high; }   /* an enum's name: the child, which has no level, skipped */
+
+  #shared { pick: "x"; }     /* a union on the parent, a text on the child: each in its own phase */
 
   #shared !optional {   /* fits no node, but may */
     flg: true;
@@ -80,6 +83,8 @@
   #shared { data: empty; }   /* each its own type's empty: {} for json, "" for text */
 
   #shared { level: high; }
+
+  #shared { pick: "x"; }     /* a union on the outer, a text on the inner: each in its own phase */
 
   #shared !optional {   /* fits no node, but may */
     flg: true;

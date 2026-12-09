@@ -16,6 +16,7 @@
         "jsonDefaulted": { "default": { "rows": 10 } },
         "enumDefaulted": { "enum": ["low", "high"], "default": "high" },
         "unionDefaulted": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }], "default": "unset" },
+        "eitherDefaulted": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Child" }], "default": "file" },
         "children": { "type": "array", "items": { "$ref": "#/$defs/Child" }, "default": [] }
       }
     },

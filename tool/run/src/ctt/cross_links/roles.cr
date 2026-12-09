@@ -21,7 +21,7 @@ module Ctt::CrossLinks
       @state.history.start_attribute(node, role)
       return mark(node, attribute_key, role) if marks
 
-      child = @state.tree.schema.node_type(attribute) || return
+      child = @state.tree.schema.node_types(attribute).first? || return
       built = @state.tree.build(child, node, attribute_key, filled: true)
 
       record(node, role, Transforming::Action::Add, built: built)

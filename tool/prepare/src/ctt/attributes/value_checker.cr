@@ -202,10 +202,10 @@ module Ctt::Attributes
     end
 
     private def warn_mixed(call : Declarations::Value, given : Functions::Given, attribute : Attribute) : Nil
+      given.node_or_warn(call, syntax.property, selectors)
       shown = given.mixed_value(attribute.data_types) || return
-      read = call.syntax.args.first? || call.syntax
 
-      selectors.warn(MixedTypeError.new(read.position, read.text, shown, syntax.property))
+      given.warn_mixed(call, shown, syntax.property, selectors)
     end
 
     def computed? : Bool

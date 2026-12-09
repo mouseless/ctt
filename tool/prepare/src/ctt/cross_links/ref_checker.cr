@@ -18,7 +18,7 @@ module Ctt::CrossLinks
       end
       return if auto || value.kind.none? || value.kind.empty?
 
-      pointed = attribute.node_type.not_nil!.naming.kebab
+      pointed = attribute.pointed.not_nil!.naming.kebab
       checking = Functions::Checking.new(node_type, selectors, syntax.place)
       if function = value.checked_list
         return function.check(syntax, value, attribute, checking)
@@ -27,6 +27,8 @@ module Ctt::CrossLinks
       if value.kind.call?
         Functions.check(value, checking)
         given = value.given(checking) || return
+
+        return given.value_or_warn(value, syntax.property, selectors) if given.or_node == pointed
 
         return given.check_ref(syntax, value, pointed, !selectors.schema.node_type(pointed).nil?)
       end

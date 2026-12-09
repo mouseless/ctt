@@ -1,0 +1,54 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      either: text
+      held:
+        $type: Other
+        name: other
+      data:
+        rows: 10
+    - id: Node
+      either:
+        $type: Child
+        name: either
+      held:
+        $type: Child
+        name: held
+      data:
+        $type: Child
+        name: data
+    - id: Json
+      either: json
+      data:
+        $type: Nope
+        rows: 10
+  target:
+    outers:
+    - {}
+    - {}
+    - {}
+    loaded:
+    - id: Parent
+      either: text
+      held:
+        $type: Other
+        name: other
+      data:
+        rows: 10
+    - id: Node
+      either:
+        $type: Inner
+        name: either
+      held:
+        $type: Inner
+        name: held
+      data:
+        $type: Inner
+        name: data
+    - id: Json
+      either: json
+      data:
+        $type: Nope
+        rows: 10

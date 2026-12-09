@@ -13,7 +13,7 @@ module Ctt::Functions
       shown = if attribute.holds_values?
                 given.shown_misfit_values(attribute.data_types)
               else
-                given.shown_misfit_nodes(attribute.held_keyword)
+                given.shown_misfit_nodes(attribute.held_keywords.first)
               end
       return unless shown
 

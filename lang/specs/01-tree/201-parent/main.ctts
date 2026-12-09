@@ -10,6 +10,7 @@
     top: boolean?;
     child: child?;
     children: child*;
+    either: string | child?;
     shadows: shadow*;
   }
 
@@ -59,6 +60,7 @@
     top-by: hit*;
     inner: inner?;
     inners: inner*;
+    either: string | inner?;
     shades: shade*;
   }
 
@@ -115,6 +117,7 @@
       "children": [
         { "id": "Child", "grandchild": {} }
       ],
+      "either": { "$type": "Child", "id": "Either" },
       "shadows": [
         { "id": "Shadow", "parent": "Elsewhere" }
       ]
@@ -143,6 +146,7 @@
       "inners": [
         { "id": "Child", "core": {} }
       ],
+      "either": { "$type": "Inner", "id": "Either" },
       "shades": [
         { "id": "Shadow", "outer": "Elsewhere" }
       ]

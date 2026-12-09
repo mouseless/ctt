@@ -20,7 +20,7 @@ module Ctt::Imports
       attribute = owner.node_type.attribute(attribute_key).not_nil!
       empty = JSON::Any.new({} of String => JSON::Any)
 
-      node(@schema.node_types[attribute.node_type.not_nil!], empty, owner, attribute_key, nil)
+      node(@schema.node_types(attribute).first, empty, owner, attribute_key, nil)
     end
 
     private def node(
@@ -50,9 +50,10 @@ module Ctt::Imports
 
     private def values(object : Hash(String, JSON::Any), node_type : Schemas::NodeType) : Hash(String, Trees::NodeValue)
       object.each_with_object({} of String => Trees::NodeValue) do |(attribute_key, value), values|
-        if node_type.attribute(attribute_key).try(&.attribute_type.node_type?)
+        attribute = node_type.attribute(attribute_key)
+        if attribute && attribute.holds_nodes? && (!attribute.union || @schema.held_type(attribute, value))
           values[attribute_key] = Trees::Node::NO_NODES
-        elsif node_type.attribute(attribute_key).try(&.json?)
+        elsif attribute.try(&.takes_json?)
           values[attribute_key] = value.to_value(Trees::NULL)
         else
           values[attribute_key] = value.to_value
@@ -64,30 +65,31 @@ module Ctt::Imports
       node_type = node.node_type
       values = node.values
       object.each do |attribute_key, value|
-        attribute = node_type.attribute(attribute_key)
-        next unless attribute && attribute.attribute_type.node_type?
+        attribute = node_type.attribute(attribute_key) || next
+        children = @schema.node_types(attribute)
+        next if children.empty?
 
-        child = @schema.node_types[attribute.node_type.not_nil!]
         if attribute.collection.single?
-          next values.delete(attribute_key) unless value.as_h?
+          child = @schema.held_type(attribute, value)
+          next values[attribute_key] = node(child, value, owner, attribute_key, nil) if child
 
-          values[attribute_key] = node(child, value, owner, attribute_key, nil)
+          values.delete(attribute_key) unless attribute.union
           next
         end
 
-        items = attribute.collection.hash? ? listed(value, child) : value.as_a? || [] of JSON::Any
+        items = attribute.collection.hash? ? listed(value, children) : value.as_a? || [] of JSON::Any
         values[attribute_key] = items.map_with_index do |entry, index|
-          node(child, entry, owner, attribute_key, index + Trees::Id::FIRST_NUMBER)
+          node(children.first, entry, owner, attribute_key, index + Trees::Id::FIRST_NUMBER)
         end
       end
       node.children_changed
     end
 
-    private def listed(value : JSON::Any, node_type : Schemas::NodeType) : Array(JSON::Any)
+    private def listed(value : JSON::Any, children : Array(Schemas::NodeType)) : Array(JSON::Any)
       entries = value.as_h? || return value.as_a? || [] of JSON::Any
       entries.compact_map do |key, entry|
         node = entry.as_h? || next
-        node_type.id_attribute_key.try { |id| node[id] = JSON::Any.new(key) }
+        children.first.id_attribute_key.try { |id| node[id] = JSON::Any.new(key) }
 
         JSON::Any.new(node)
       end

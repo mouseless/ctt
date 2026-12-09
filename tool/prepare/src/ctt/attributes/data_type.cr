@@ -47,7 +47,7 @@ module Ctt::Attributes
     end
 
     def self.flat(types : Array(DataType)) : Array(DataType)
-      types.flat_map { |type| type.as?(UnionType).try(&.types) || [type] }
+      types.flat_map { |type| type.as?(UnionType).try(&.value_types) || [type] }
     end
 
     def self.enum_of(types : Array(DataType)) : EnumType?

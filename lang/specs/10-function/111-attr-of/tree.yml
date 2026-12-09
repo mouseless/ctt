@@ -8,6 +8,11 @@ expected:
         id: L
         parentId: Full
         owner: Full
+      either:
+        $type: Child
+        id: E
+        parentId: Full
+        owner: Full
       children:
       - id: A
         parentId: Full
@@ -16,12 +21,15 @@ expected:
       singleId: L
       onlyId: A
       ownId: Full
+      eitherId: E
+      eitherRef: Full/E
     - id: Empty
       children: []
       pointedId: none
       singleId: none
       onlyId: none
       ownId: Empty
+      eitherId: none
   target:
     built:
     - pointedId: A

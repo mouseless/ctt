@@ -221,7 +221,10 @@ module Ctt::Transforming
         next unless attribute.required? && attribute.collection.single?
         next if node.child(attribute.key) || node.detached?(attribute.key)
 
-        child_type = state.tree.schema.node_type(attribute) || next
+        children = state.tree.schema.node_types(attribute)
+        next unless children.size == 1
+
+        child_type = children.first
         mapped = node.attachments(attribute.key)
         attachment = (mapped ? mapped.last? : node.attachment) || next
         state.tree.build(child_type, node, attribute.key, filled: true, attachment: attachment)

@@ -32,6 +32,11 @@ expected:
         parentId: Other
         grandchild:
           byTruthyParent: true
+      either:
+        $type: Child
+        id: Either
+        byAttribute: true
+        parentId: Other
       shadows:
       - id: Shadow
         parent: Elsewhere
@@ -59,6 +64,9 @@ expected:
       inners:
       - id: Child
         core: {}
+      either:
+        $type: Inner
+        id: Either
       shades:
       - id: Shadow
         outer: Elsewhere
@@ -94,5 +102,6 @@ expected:
       - byAttribute: true
         core:
           byTruthyParent: true
+      - byAttribute: true
       shades:
       - own: true

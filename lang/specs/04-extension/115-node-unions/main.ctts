@@ -1,0 +1,281 @@
+/* CASE: A schema block's union holds a node type; a tree or a rule gives it a node or a value. */
+
+@require "../../layers";
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    either: string | child;            /* a text, or a node */
+    held: child | other?;              /* one of two node types */
+    data: json | child?;               /* JSON, or a node */
+    level: enum(low, high) | child?;   /* an enum beside a node type */
+    swapped: child | tag | bare?;      /* renewed, replaced or cleared by a rule */
+    pointer: ref(child)?;
+    note: string?;
+    text: string?;
+  }
+
+  child {
+    id: string?;
+    name: string;
+    nested: bare?;
+  }
+
+  other { name: string; }
+
+  tag {
+    id: string?;
+    name: string?;
+  }
+
+  bare { name: string?; }   /* declares no ID */
+}
+
+@target schema {
+  outers: outer*;
+  loaded: outer*;   /* the target tree's, beside the map's */
+
+  outer {
+    id: string;
+    either: string | inner?;
+    held: inner | other?;
+    data: json | inner?;
+    level: enum(low, high) | inner?;
+    swapped: inner | tag | bare?;
+  }
+
+  inner {
+    id: string?;
+    name: string;
+    nested: bare?;
+  }
+
+  other { name: string; }
+
+  tag {
+    id: string?;
+    name: string?;
+  }
+
+  bare { name: string?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "either": "text",
+      "held": { "$type": "Other", "name": "other", "extra": true },
+      "data": { "rows": 10 },
+      "level": "low"
+    },
+    {
+      "id": "Node",
+      "either": { "$type": "Child", "name": "either" },
+      "held": { "$type": "Child", "name": "held" },
+      "data": { "$type": "Child", "name": "data" },
+      "level": { "$type": "Child", "name": "level" }
+    },
+    {
+      "id": "Json",
+      "either": "json",
+      "data": { "$type": "Nope", "rows": 10 }
+    },
+    { "id": "Named" },
+    { "id": "Keyed" },
+    { "id": "Renewed", "either": "text", "swapped": { "$type": "Child", "id": "Tree", "name": "tree" } },
+    {
+      "id": "Replaced",
+      "either": "text",
+      "swapped": { "$type": "Child", "id": "Tree", "name": "tree", "nested": { "name": "tree" } },
+      "pointer": "Replaced/Tree"
+    },
+    { "id": "Generated", "either": "text", "swapped": { "$type": "Child", "id": "Tree", "name": "tree" } },
+    { "id": "Cleared", "either": "text", "swapped": { "$type": "Child", "id": "Tree", "name": "tree" } },
+    { "id": "Defaulted", "either": "text", "swapped": { "$type": "Child", "id": "Tree", "name": "tree" } },
+    { "id": "Valued", "either": "text" },
+    { "id": "ValueOverNode", "either": { "$type": "Child", "name": "tree" } },
+    { "id": "NodeOverValue", "either": "tree" },
+    { "id": "TierValue" },
+    { "id": "TierNode" },
+    { "id": "AcrossValue" },
+    { "id": "AcrossNode" },
+    { "id": "Lost", "note": "abc" },
+    { "id": "Reads" },
+    { "id": "Unset", "either": "text" }
+  ]
+}
+
+@target tree {
+  "loaded": [
+    {
+      "id": "Parent",
+      "either": "text",
+      "held": { "$type": "Other", "name": "other", "extra": true },
+      "data": { "rows": 10 },
+      "level": "low"
+    },
+    {
+      "id": "Node",
+      "either": { "$type": "Inner", "name": "either" },
+      "held": { "$type": "Inner", "name": "held" },
+      "data": { "$type": "Inner", "name": "data" },
+      "level": { "$type": "Inner", "name": "level" }
+    },
+    {
+      "id": "Json",
+      "either": "json",
+      "data": { "$type": "Nope", "rows": 10 }
+    }
+  ]
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+}
+
+@source {
+  parent#named {
+    swapped: bare;                       /* a name alone: an empty bare */
+    either: child { name: "either"; }    /* a name and a block */
+    data: child { name: "data"; }        /* a node, beside JSON */
+    level: child { name: "level"; }      /* the node, beside the enum */
+  }
+
+  parent#keyed {
+    swapped: "main" tag;                            /* a key before a name: its ID */
+    either: "alone" child { name: "alone"; }        /* a key before a name and a block */
+  }
+
+  parent#renewed { swapped: child { name: "block"; } }   /* the same type renews it: the tree's go */
+
+  parent#replaced { swapped: tag { name: "tag"; } }   /* another type: its nested gone, its ID kept, the ref unset */
+
+  parent#generated { swapped: bare { name: "bare"; } }   /* a type declaring no ID: a generated one */
+
+  parent#cleared { swapped: none; }
+
+  parent#defaulted {
+    swapped: tag !default { name: "default"; }     /* skipped: a node held */
+    either: child !default { name: "default"; }    /* skipped: a value held */
+  }
+
+  parent#valued {
+    data: json({ "rows": 10 });   /* JSON, beside a node */
+    level: low;                   /* the enum's value, beside a node */
+  }
+}
+
+@source {
+  parent#value-over-node { either: "value"; }               /* the tree's node dropped */
+  parent#node-over-value { either: child { name: "node"; } }  /* the tree's value dropped */
+
+  parent#tier-value {   /* in one tier, the later wins */
+    either: child { name: "first"; }
+    either: "last";
+  }
+
+  parent#tier-node {
+    either: "first";
+    either: child { name: "last"; }
+  }
+
+  parent#across-value { either: child { name: "main"; } }
+  parent#across-node { either: "main"; }
+
+  parent#lost {
+    either: string(number(attr(note)));   /* never run: "abc" as a number would fail */
+    either: child { name: "won"; }
+  }
+
+  parent#reads { text: "own"; }
+  parent#reads { either: attr(text); }   /* the winner's configure reads its tier's */
+
+  parent#unset {   /* none, a build, after a value: the value never given */
+    level: low;
+    level: none;
+  }
+}
+
+@source !derived {   /* a later tier wins */
+  parent#across-value { either: "derived"; }
+  parent#across-node { either: child { name: "derived"; } }
+}
+
+@target {   /* what the source tree holds, a tier before the rules below */
+  outer#renewed { swapped: "Tree" inner { name: "tree"; } }
+  outer#replaced { swapped: "Tree" inner { name: "tree"; nested: { name: "tree"; } } }
+  outer#generated { swapped: "Tree" inner { name: "tree"; } }
+  outer#cleared { swapped: "Tree" inner { name: "tree"; } }
+  outer#defaulted { either: "text"; swapped: "Tree" inner { name: "tree"; } }
+  outer#value-over-node { either: inner { name: "tree"; } }
+  outer#node-over-value { either: "tree"; }
+
+  outer#across-value { either: inner { name: "main"; } }
+  outer#across-node { either: "main"; }
+}
+
+@target !derived {
+  outer#named {
+    swapped: bare;                       /* a name alone: an empty bare */
+    either: inner { name: "either"; }    /* a name and a block */
+    data: inner { name: "data"; }        /* a node, beside JSON */
+    level: inner { name: "level"; }      /* the node, beside the enum */
+  }
+
+  outer#keyed {
+    swapped: "main" tag;                            /* a key before a name: its ID */
+    either: "alone" inner { name: "alone"; }        /* a key before a name and a block */
+  }
+
+  outer#renewed { swapped: inner { name: "block"; } }   /* the same type renews it: the earlier tier's go */
+
+  outer#replaced { swapped: tag { name: "tag"; } }   /* another type: its nested gone, its ID kept */
+
+  outer#generated { swapped: bare { name: "bare"; } }   /* a type declaring no ID: a generated one */
+
+  outer#cleared { swapped: none; }
+
+  outer#defaulted {
+    swapped: tag !default { name: "default"; }     /* skipped: a node held */
+    either: inner !default { name: "default"; }    /* skipped: a value held */
+  }
+
+  outer#valued {
+    data: json({ "rows": 10 });   /* JSON, beside a node */
+    level: low;                   /* the enum's value, beside a node */
+  }
+
+  outer#value-over-node { either: "value"; }               /* the earlier tier's node dropped */
+  outer#node-over-value { either: inner { name: "node"; } }  /* the earlier tier's value dropped */
+
+  outer#tier-value {   /* in one tier, the later wins */
+    either: inner { name: "first"; }
+    either: "last";
+  }
+
+  outer#tier-node {
+    either: "first";
+    either: inner { name: "last"; }
+  }
+
+  outer#across-value { either: "derived"; }   /* a later tier wins */
+  outer#across-node { either: inner { name: "derived"; } }
+
+  outer#lost {
+    either: string(number(attr(note)));   /* never run: its source's "abc" as a number would fail */
+    either: inner { name: "won"; }
+  }
+
+  outer#reads {
+    --own: "own";
+    either: var(--own);   /* the winner's configure reads its tier's */
+  }
+
+  outer#unset {   /* none, a build, after a value: the value never given */
+    level: low;
+    level: none;
+  }
+}

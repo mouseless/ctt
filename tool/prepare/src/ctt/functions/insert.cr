@@ -12,7 +12,7 @@ module Ctt::Functions
 
     private def check_values(call : Declarations::Value, argument : Declarations::Value, checking : Checking) : Nil
       Functions.check_item(argument, checking)
-      node = argument.given(checking).try(&.node) || return
+      node = argument.given(checking).try(&.node_or_warn(argument, "#{call.text}()", checking.selectors)) || return
 
       raise Attributes::CustomNodeError.new(argument.position, "#{call.text}()", node.naming.article)
     end

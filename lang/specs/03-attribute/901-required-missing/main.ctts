@@ -21,7 +21,11 @@
     made-required: string;          /* optional above, required now */
     required-data: json;            /* any JSON, but given */
     level: enum(low, high);         /* an enum, never given */
+    data: json | needy?;            /* a node lacking what its type requires */
+    either: string | needy;         /* a union never given */
   }
+
+  needy { id: string; need: string; }
 }
 
 @target schema {
@@ -33,6 +37,7 @@
     auto-on-required: string;
     auto-on-optional: string?;
     head: head;   /* required, but the loaded outer has no source to build it on */
+    either: string | head;
   }
 
   holder { built: built?; }
@@ -42,7 +47,7 @@
 
 @source tree {
   "parents": [
-    { "id": "Empty", "cleared": "value" }
+    { "id": "Empty", "cleared": "value", "data": { "$type": "Needy", "id": "Needy" } }
   ]
 }
 

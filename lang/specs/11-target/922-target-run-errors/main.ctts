@@ -9,6 +9,8 @@
     codes: string*;
     pick: child?;
     kind: enum(low, high)?;
+    either: string | child?;
+    valued: string | child?;
   }
 
   child {
@@ -29,6 +31,7 @@
     ids: string*;
     keys: string*;
     note: string?;
+    either-copy: string | inner?;
   }
 
   inner { id: string; }
@@ -43,7 +46,10 @@
 
 @source tree {
   "parents": [
-    { "id": "Parent", "flag": true, "text": "value", "codes": [], "pick": { "id": "Pick" }, "children": [{ "id": "Child" }] }
+    {
+      "id": "Parent", "flag": true, "text": "value", "codes": [], "pick": { "id": "Pick" }, "children": [{ "id": "Child" }],
+      "either": { "$type": "Child", "id": "E" }, "valued": "text"
+    }
   ]
 }
 
@@ -80,4 +86,8 @@
   holder { first: attr(id of first(select(> child))); }   /* a loaded node: no source to start from */
 
   pick !allow-mixed-type { kind: attr(kind); }   /* allowed, but the child's text fails running */
+
+  outer !allow-mixed-type { note: attr(either); }                /* the source's node, where a text goes */
+  outer !allow-mixed-type { either-copy: attr(either); }         /* the source's node, into its own kind */
+  outer !allow-mixed-type { note: attr(id of attr(valued)); }    /* the source's value, where of takes a node */
 }

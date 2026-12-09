@@ -8,7 +8,8 @@
       "properties": {
         "id": { "type": "string" },
         "inners": { "type": "array", "items": { "$ref": "#/$defs/Inner" } },
-        "otherInners": { "type": "array", "items": { "$ref": "#/$defs/Inner" } }
+        "otherInners": { "type": "array", "items": { "$ref": "#/$defs/Inner" } },
+        "either": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Inner" }] }
       }
     },
     "Inner": {

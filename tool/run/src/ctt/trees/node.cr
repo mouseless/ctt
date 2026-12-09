@@ -19,6 +19,7 @@ module Ctt::Trees
     @custom_kinds : Hash(String, CustomKind)? = nil
     @fills : Hash(String, Hash(Attachment, {String, Trees::Value}))? = nil
     @ruled : Set({String, Attachment})? = nil
+    @slots : Hash(String, Int32)? = nil
 
     property? removed = false
     property? built = false
@@ -27,6 +28,18 @@ module Ctt::Trees
     property built_rank = -1
     property built_by = -1
     delegate keyword_id, to: node_type
+
+    def slot(attribute_key : String) : Int32?
+      @slots.try(&.[attribute_key]?)
+    end
+
+    def take_slot(attribute_key : String, slot : Int32) : Nil
+      (@slots ||= {} of String => Int32)[attribute_key] = slot
+    end
+
+    def free_slot(attribute_key : String) : Nil
+      @slots.try(&.delete(attribute_key))
+    end
 
     def blocks : Array(Position)
       @blocks || NO_BLOCKS
@@ -248,7 +261,7 @@ module Ctt::Trees
 
     def has_attribute?(name : String) : Bool
       key = node_type.value_key(name)
-      return values.has_key?(key) if node_type.attribute(key).try(&.attribute_type.node_type?)
+      return values.has_key?(key) if node_type.attribute(key).try(&.holds_nodes?)
 
       !attribute_value(name).nil?
     end

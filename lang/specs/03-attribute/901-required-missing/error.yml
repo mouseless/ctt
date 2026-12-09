@@ -33,25 +33,37 @@ expected:
   message: "parent 'Empty' is missing 'level', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 32
+  line: 25
+  message: "parent 'Empty' is missing 'either', but the schema requires it"
+- code: required-missing
+  file: main.ctts
+  line: 28
+  message: "needy 'Empty/Needy' is missing 'need', but the schema requires it"
+- code: required-missing
+  file: main.ctts
+  line: 36
   message: "outer 'xe0f669' is missing 'missing', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 33
+  line: 37
   message: "outer 'xe0f669' is missing 'auto-on-required', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 35
+  line: 39
   message: "outer 'xe0f669' is missing 'head', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 39
+  line: 40
+  message: "outer 'xe0f669' is missing 'either', but the schema requires it"
+- code: required-missing
+  file: main.ctts
+  line: 44
   message: "built 'x317264/x2332a7' is missing 'size', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 62
+  line: 67
   message: "cttl is missing 'root-asked', but this rule requires it"
 - code: required-missing
   file: main.ctts
-  line: 72
+  line: 77
   message: "outer 'xe0f669' is missing 'auto-on-optional', but this rule requires it"

@@ -39,7 +39,7 @@
           action: add
           result: applied
           rule:
-            line: 118
+            line: 126
     - node: Back
       names:
       - name: has-pointer
@@ -48,7 +48,7 @@
           action: add
           result: applied
           rule:
-            line: 118
+            line: 126
 - command: cttt inspect source 'parent:rel(pointers)::has-pointers'
   expected:
   - nodes:
@@ -60,7 +60,7 @@
           action: add
           result: applied
           rule:
-            line: 119
+            line: 127
     - node: Given
       names:
       - name: has-pointers
@@ -69,7 +69,7 @@
           action: add
           result: applied
           rule:
-            line: 119
+            line: 127
 - command: cttt inspect source 'parent#p::mate -> child::mated'
   expected:
   - nodes:

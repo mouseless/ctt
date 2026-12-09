@@ -19,6 +19,7 @@
     sized: number | enum(unset)?;
     counted: integer | enum(unset)?;
     levels: enum(low, high)*;
+    pick: number | child?;
   }
 
   child {
@@ -65,6 +66,8 @@
   parent { sized: true; }
   parent { counted: 1.5; }    /* a fraction, where it holds integer */
   parent { sized: empty; }    /* a union has no empty value */
+  parent { pick: true; }      /* a value no type of a node's union takes */
+  parent { pick: empty; }     /* nor has it an empty value */
 
   parent { levels: low, hihg; }   /* an item outside the list */
 }

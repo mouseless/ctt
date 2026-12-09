@@ -3,8 +3,14 @@ module Ctt::Schemas
     ENUM = Schema::KEY_ENUM
 
     getter? optional = false
+    getter node_types = [] of String
 
-    def initialize(@file : String, @attribute : String, @errors : Array(Error))
+    def initialize(
+      @file : String, @attribute : String, @errors : Array(Error),
+      @names : Set(String) = Set(String).new,
+      @families : Set(String) = Set(String).new,
+      @single : Bool = true,
+    )
     end
 
     def read(shape : JSON::Any) : Attributes::DataType?
@@ -38,20 +44,75 @@ module Ctt::Schemas
     end
 
     private def any_of(members : Array(JSON::Any)) : Attributes::DataType?
-      return refuse_ref(members) if members.any?(&.[Schema::KEY_REF]?)
+      return refuse_ref(members) if members.any? { |member| unbuilt?(member) }
 
       types = [] of Attributes::DataType
-      members.each do |member|
-        next @optional = true if member[Schema::KEY_TYPE]?.try(&.as_s?) == Schema::TYPE_NULL
+      members.each_with_index do |member, index|
+        next @optional = true if null?(member)
         return refuse(NestedAnyOfError.new(@file, @attribute)) if member[Schema::KEY_ANY_OF]?
+
+        if ref = member[Schema::KEY_REF]?.try(&.as_s?)
+          held(ref, index, members) || return nil
+          next
+        end
 
         type = member_type(member) || return nil
         return refuse(UnionEnumTwiceError.new(@file, @attribute, ENUM)) if second_enum?(type, types)
 
         types << type
       end
+      return nil if types.empty? && @node_types.size == 1
 
-      types.size == 1 ? types.first : union(types)
+      types.size == 1 && @node_types.empty? ? types.first : union(types)
+    end
+
+    private def unbuilt?(member : JSON::Any) : Bool
+      ref = member[Schema::KEY_REF]?.try(&.as_s?) || return false
+      return false if [Schema::REF_DEF, Schema::REL_DEF, Schema::ANY_DEF].includes?(ref)
+
+      name = ref.lchop(Schema::REF_LOCAL)
+      !@single || name.starts_with?('$') || @families.includes?(name)
+    end
+
+    private def held(ref : String, index : Int32, members : Array(JSON::Any)) : Bool?
+      alone(ref).try { |type| return refuse(UnionAloneError.new(@file, @attribute, type, beside(index, members))) }
+
+      name = ref.lchop(Schema::REF_LOCAL)
+      unless @names.includes?(name)
+        return refuse(UnknownRefNodeTypeError.new(@file, name.naming.kebab, @names.map(&.naming.kebab)))
+      end
+      return refuse(UnionTwiceError.new(@file, @attribute, name.naming.kebab)) if @node_types.includes?(name)
+
+      @node_types << name
+
+      true
+    end
+
+    private def alone(ref : String) : String?
+      case ref
+      when Schema::REF_DEF then "a ref"
+      when Schema::REL_DEF then "a relation"
+      when Schema::ANY_DEF then UnionMembers::ANY
+      end
+    end
+
+    private def beside(index : Int32, members : Array(JSON::Any)) : String
+      others = members.each_with_index.reject { |member, at| at == index || null?(member) }
+      shown = others.map { |member, _| shown_beside(member) }
+
+      Ctt::Wording.listed(shown.to_a)
+    end
+
+    private def shown_beside(member : JSON::Any) : String
+      ref = member[Schema::KEY_REF]?.try(&.as_s?)
+      return alone(ref) || shown_ref(ref).naming.article if ref
+      return Attributes::EnumType::NAME.naming.article if member[ENUM]?
+
+      Attributes::DataType.shown(shown(member) || "")
+    end
+
+    private def null?(member : JSON::Any) : Bool
+      member[Schema::KEY_TYPE]?.try(&.as_s?) == Schema::TYPE_NULL
     end
 
     private def member_type(member : JSON::Any) : Attributes::DataType?
@@ -74,7 +135,7 @@ module Ctt::Schemas
         return refuse(UnionTwiceError.new(@file, @attribute, type.name)) if types.index(type) != index
       end
 
-      Attributes::UnionType.new(types)
+      Attributes::UnionType.new(types, @node_types)
     end
 
     private def second_enum?(type : Attributes::DataType, types : Array(Attributes::DataType)) : Bool

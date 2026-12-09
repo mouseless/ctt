@@ -13,7 +13,7 @@ module Ctt::Extensions
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       tree, index, history, errors = state.tree, state.index, state.history, state.errors
       attribute_key = attribute.key
-      node_type = tree.schema.node_type(attribute) || return
+      node_type = named_type(tree.schema.node_types(attribute)) || return
       node.forget_role(attribute_key)
       state.requests.building(syntax.position, node) if state.read_root && !rule.allows?(NothingBuiltError::CODE)
       values = syntax.values
@@ -28,6 +28,8 @@ module Ctt::Extensions
         )
       end
 
+      node.free_slot(attribute_key)
+      held_value = !node.values[attribute_key]?.is_a?(Trees::Node) && node.values.has_key?(attribute_key)
       existing = node.child(name)
       cleared = value.try(&.none?)
       if auto && existing
@@ -43,6 +45,11 @@ module Ctt::Extensions
 
       attached = node.attachments(attribute_key).try(&.last?) if auto
       return build_on(node, attribute_key, node_type, attached, state) if attached
+      if cleared && held_value
+        node.delete(attribute_key)
+
+        return history.record(node, self, Transforming::Action::Remove)
+      end
       return history.record(node, self, Transforming::Action::Remove, unchanged: true) if cleared && !existing
 
       if !cleared && (attachment = given_attachments(node, attribute_key, state).try(&.last?))
@@ -56,7 +63,9 @@ module Ctt::Extensions
       at = ChildNodeDeclaration.key_of(syntax.value).try(&.position)
       taken(node, attribute_key, key, at).try { |error| return errors << error }
 
-      if existing && !cleared
+      if existing && !cleared && existing.node_type.name != node_type.name
+        key ||= existing.given_id.presence if node_type.id_attribute_key
+      elsif existing && !cleared
         renew(node, existing, state)
         add_block(existing)
         give_key(existing, key, tree)
@@ -76,6 +85,13 @@ module Ctt::Extensions
       end
 
       history.record(node, self, built ? Transforming::Action::Add : Transforming::Action::Remove, built: built)
+    end
+
+    private def named_type(children : Array(Schemas::NodeType)) : Schemas::NodeType?
+      given = syntax.value
+      named = given.type_name.try(&.text) || (given.text if given.kind.name?)
+
+      children.find { |child| child.keyword == named } || children.first?
     end
 
     private def add_block(child : Trees::Node) : Nil

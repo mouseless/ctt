@@ -12,8 +12,10 @@
         "fileDefaulted": { "type": "string", "default": "file" },
         "jsonDefaulted": { "default": { "rows": 10 } },
         "enumDefaulted": { "enum": ["low", "high"], "default": "high" },
-        "unionDefaulted": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }], "default": "unset" }
+        "unionDefaulted": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }], "default": "unset" },
+        "eitherDefaulted": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Inner" }], "default": "file" }
       }
-    }
+    },
+    "Inner": { "type": "object", "properties": {} }
   }
 }

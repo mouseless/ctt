@@ -9,6 +9,10 @@ expected:
       toBox: Marked/n
     - id: ToMarked
       pointer: Marked
+      held:
+        $type: Box
+        id: h
+      toHeld: ToMarked/h
       toMarked: true
     - id: ToOther
       pointer: ToMarked

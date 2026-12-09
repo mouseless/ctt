@@ -16,7 +16,7 @@ module Ctt::Trees
         attribute = node_type.attribute(attribute_key)
         next if value.raw.nil? && !attribute.try(&.holds_json?)
 
-        child = attribute.try { |held| @schema.node_types[held.node_type.not_nil!] if child_list?(held) }
+        child = attribute.try { |held| @schema.node_types(held).first? if child_list?(held) }
         if attribute.try(&.collection.hash?)
           base[attribute_key] = merge_hashes(base[attribute_key]?, value, child)
         elsif child

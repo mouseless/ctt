@@ -68,9 +68,8 @@ module Ctt::Imports
       node_type.attributes.each_value do |attribute|
         value = object[attribute.key]? || next
         next refer(object, own, attribute, value) if attribute.attribute_type.ref?
-        next unless attribute.attribute_type.node_type?
 
-        child = @schema.node_type(attribute) || next
+        child = @schema.node_types(attribute).first? || next
         items(value, attribute).each do |item, index, key|
           id = key || child.given_id(item) || generated(own, attribute.key, index, given)
           ref_id = Trees::Id.joined(own, Trees::Id.new(id).quoted)
@@ -104,8 +103,8 @@ module Ctt::Imports
     end
 
     private def given_ids(object : Hash(String, JSON::Any), node_type : Schemas::NodeType) : Set(Int32)
-      node_type.attributes.each_value.select(&.attribute_type.node_type?).flat_map do |attribute|
-        child = @schema.node_type(attribute) || next [] of Int32
+      node_type.attributes.each_value.select(&.holds_nodes?).flat_map do |attribute|
+        child = @schema.node_types(attribute).first? || next [] of Int32
         value = object[attribute.key]? || next [] of Int32
         items(value, attribute).compact_map { |item, _, key| (key || child.given_id(item)).try(&.naming.id) }
       end.to_set

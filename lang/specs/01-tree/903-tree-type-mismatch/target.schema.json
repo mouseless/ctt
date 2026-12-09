@@ -18,6 +18,8 @@
         "severity": { "enum": ["low", "high"] },
         "sized": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] },
         "levels": { "type": "array", "items": { "enum": ["low", "high"] } },
+        "either": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Inner" }] },
+        "data": { "anyOf": [{}, { "$ref": "#/$defs/Inner" }] },
         "sizedHash": {
           "type": "object",
           "additionalProperties": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] }

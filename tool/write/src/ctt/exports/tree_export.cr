@@ -33,7 +33,10 @@ module Ctt::Exports
 
         refs(node, attribute, held)
       in Trees::Node
-        JSON::Any.new(exported(held))
+        return JSON::Any.new(exported(held)) unless attribute.try(&.union)
+
+        typed = {Schemas::Schema::TREE_TYPE => JSON::Any.new(held.node_type.name.naming.pascal)}
+        JSON::Any.new(typed.merge(exported(held)))
       in Array(Trees::Node)
         return JSON::Any.new(keyed(held)) if attribute.try(&.collection.hash?)
 
