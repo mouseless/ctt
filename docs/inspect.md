@@ -169,6 +169,37 @@ A value the sheet writes as a word shows as written:
 A `json` value longer than 60 characters is cut there and ends in `...`. So is
 one in a miss.
 
+On a [mixed union](../lang/data-types/union.md#mixed-union), a value shows
+both its phases, two lines under one rule:
+
+- its build, `M±`, which took the slot. It shows `<value>` in place of the
+  value, as the build gives none. On a terminal it's gray, as a generated ID is
+- under it, its configure, `M~`, which gave the value
+
+A value that lost shows its build alone, struck under the winner, as it never
+configures. A node shows as any build does, its ID then its type:
+
+```text
++ title
+    M±B+0000 +++ <value> - page.query -> main.ctts:4:3
+    M~B+0000 ~~~ "Orders"
+  X M±B+0000 +++ "x34c24c" label - page -> main.ctts:3:3 X
+```
+
+A list shows two groups, by phase. The build's line lists every item in the
+order written, a value as `<value>` in its place among the nodes. The
+configure's line lists the values, a line each. Here
+`titles: "a", "main" label, "b";`:
+
+```text
++ titles
+    M±B+0000 +++ <value> - page -> main.ctts:6:3
+             +++ "main" label
+             +++ <value>
+    M~B+0000 ~~~ "a"
+             ~~~ "b"
+```
+
 A relation's line is a ref's. The declaration giving or removing a relation is
 also the line under what it set up on the far end: its role, `+++` when reached
 and `---` when unbound, and its way back. A part moving to another whole shows

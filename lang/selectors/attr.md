@@ -206,6 +206,9 @@ data is a primitive, a list or a hash of them, or `json`. A relation is an error
 too. In a compound selector that names no type, it's a warning instead. It then
 skips each node type where `x` holds a value or is a relation's side.
 
+On a [union](../data-types/union.md) holding an extension, `.x` is `[x]`. It
+passes on a node, and on a truthy value. It's an error only on a value union.
+
 `.x(subtype-selectors)` is `[x subtype-selectors]`, and `[a.b]` is `[a[b]]`, as
 `.b` allows. That works on a mark, a child node, a ref, the parent or a role:
 
@@ -245,6 +248,17 @@ compound selector that names no type, they're a warning instead.
 class.entity([id="x"])        /* error: entity is a mark */
 class[rank.ranked]            /* error: rank is a number */
 class.ui-data([rank#order])   /* error: rank is a number, inside parentheses too */
+```
+
+On a [union](../data-types/union.md) holding a node type, they test the node.
+A value fails them, never an error. They're checked against each node type the
+union holds, an [error](../errors.md#unknown-attribute) only where none has the
+attribute. `page > label` and `page::title > label` step into the node, as into
+any child node:
+
+```css
+page[title[text]]       /* a label whose text is truthy; a string fails */
+page.title(#main)       /* the node's ID is main */
 ```
 
 ## Examples

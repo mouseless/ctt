@@ -122,8 +122,12 @@ These types only configure. Rules give them values in the
 [configure phase](declaration.md#phases), after the builds. Each takes a value
 of its type.
 
-An enum and a union are values, as a primitive is. Where a page says a
-primitive, it means them too.
+An [enum](data-types/enum.md) and a
+[value union](data-types/union.md#value-union) are values, as a primitive is.
+Where a page says a primitive, it means them too. An
+[extension union](data-types/union.md#extension-union) and a
+[mixed union](data-types/union.md#mixed-union) hold
+[extensions](extension.md), which rules build.
 
 ```css
 @source schema {
@@ -193,7 +197,7 @@ primitive, it means them too.
 
 | Data type                    | Holds                       |
 | ---------------------------- | --------------------------- |
-| [Union](data-types/union.md) | a value of any of its types |
+| [Union](data-types/union.md) | what any of its types holds |
 
 ### In a schema file
 

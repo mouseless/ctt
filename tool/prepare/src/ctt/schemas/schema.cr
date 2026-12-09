@@ -6,6 +6,7 @@ module Ctt::Schemas
     TYPE_HASH = "object"
 
     MARK_DEF = "#/$defs/$Mark"
+    NODE_DEF = "#/$defs/$Node"
 
     KEY_DEFS       = "$defs"
     KEY_REF        = "$ref"

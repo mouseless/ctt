@@ -8,10 +8,10 @@ today. A task needing an unbuilt part still writes it, commented out under a
 
 ## Names and schema
 
-- Attribute types: a union holding a node type, `title: string | label`,
-  `node`, `any`, families (`panel family { data-panel; }`) and `ref(component)`,
-  a relation to a family, `ref(node)` and `rel(node, role)`; a schema file's `$`
-  types but `$Mark`, `$Ref` and `$Rel`.
+- Attribute types: `node`, `any`, families (`panel family { data-panel; }`), a
+  union holding `node` or a family, `ref(component)`, a relation to a family,
+  `ref(node)` and `rel(node, role)`; a schema file's `$` types but `$Mark`,
+  `$Ref` and `$Rel`.
 - In a schema block: inline JSON Schema, a node type inside another
   (`data-table--column`).
 - Imported schemas merging by key; a single child node merging key by key. A

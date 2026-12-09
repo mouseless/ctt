@@ -366,6 +366,79 @@ its keys are [`generated-id`](errors.md#generated-id). An entry may hold its key
 as its ID too. But another ID is an [error](errors.md#id-mismatch), since the
 key is the ID.
 
+### A union
+
+A list or a hash of a [union](data-types/union.md) holding a node type holds
+values and nodes side by side. An item is a value, written as the value is, or
+a node naming its type, with its key and block as above. On
+`titles: string | label*;`:
+
+```css
+page { titles: "a", label { text: "x"; }, "main" label; }
+```
+
+`"main"` alone is a text, never a node's key. `{ ... }` and `"main" { ... }`
+name no type, a [type mismatch](errors.md#type-mismatch). A call alone gives
+values. One before a type gives a node per key, as in
+`split("a.b", ".") label`.
+
+A hash's entry is `"k" "v"`, a value, or `"k" label { ... }`, a node whose ID is
+`k`. A node with no key takes a generated one. A value with no key is a
+[type mismatch](errors.md#type-mismatch), as on any hash. Its keys are one
+namespace, as its JSON is one object. A key written again takes the place of
+what holds it, a value or a node:
+
+```css
+page { names: "k" "v", "m" label; }   /* names: string | label# */
+```
+
+```json
+"names": { "k": "v", "m": { "$type": "Label" } }
+```
+
+A rule's write adds to the list and never replaces it, as on a list of child
+nodes. So `titles: "a";` then `titles: "b";` gives `["a", "b"]`. A keyed node
+renews the one of that key. A value or a node with no key is added each time.
+`empty` clears it.
+
+Each item takes its place in the build, in the order written. A node is built
+there. A value is computed in the configure, in the place it took. A call
+giving several values fills its one place with them, in order.
+
+A call that changes the list runs by what it names:
+
+- one naming nodes runs in the build, as on a list of child nodes:
+  `remove(#main)` takes out the node of that ID, or the hash's entry of that
+  key, and `move(#main, first)` moves it
+- one naming values runs in the configure, once they're computed:
+  `remove("a")`, `move("a", first)`, `append()` and `insert()`
+- `sort()` runs in the configure, as its key reads the values
+
+`append()` and `insert()` take values alone. A write adds nodes. An argument
+that's a call goes by the type `cttt check` shows it gives, nodes or values.
+`sort()` reads its key per item, a value or a node. Keys that aren't all texts
+or all numbers [fail](errors.md#call-failed).
+
+`page > label` reaches its nodes, and `[titles~="a"]` matches a value among its
+items. A position, as in `::titles(:first-child)`, counts every item, a value or
+a node.
+
+A tree's list is one array of values and objects, and its hash one object. Each
+object carries `"$type"` ([Union](data-types/union.md#in-a-tree)). The export
+writes the same.
+
+On the target, a map rule gives an attachment per source. A target rule fills
+each with a node type, as `content: label;`, or a value, as
+`content: content();`. An implied `auto` fills only a value its type fits. An
+attachment no rule fills is left out, as a value's is
+([Values](target.md#values)), never an error.
+
+A written `auto`, on the attribute or as `page::titles { content: auto; }`,
+asks for each attachment it names. So an item is required there, in a list and
+in a hash. It fills a value its type fits. On a node's attachment it only asks,
+and a rule names the type. One still unfilled is the error at the end, as on a
+single union ([Transformation](transformation.md#a-union)).
+
 ## References
 
 ### List

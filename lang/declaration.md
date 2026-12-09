@@ -374,6 +374,19 @@ class {
 }
 ```
 
+A list or a hash of a [union](data-types/union.md) holding a node type gives
+each item its own, as a list of nodes does. A value's goes after it, and a
+node's after its key and type. In a hash, an entry's goes after its value.
+Outside such a union, a list of values and a hash's entries keep one for the
+whole declaration. Here `"a"` has none:
+
+```css
+page { titles: "a", "main" label !default { text: "x"; }, "b" !default; }
+```
+
+A value, or a node with no key, is given where the list holds nothing. A keyed
+node is given where the list lacks that key.
+
 A bare node takes it after its key and type, before its `,` or `;`, then its
 order:
 
@@ -437,6 +450,11 @@ class#order {
 }
 ```
 
+> [!NOTE]
+>
+> A declaration on a mixed union is split in two, a build and a configure
+> ([Union](data-types/union.md#mixed-union)).
+
 ## Building child nodes
 
 On a node that doesn't have the child node yet, its `{ ... }` is short for two
@@ -473,9 +491,9 @@ class#order {
 A node that has the child node keeps it, as `auto` gives only what's missing.
 So the block edits it and never renews it, unlike `{ ... }`.
 
-A `node` or a family has no type for `auto` to build. There `auto` asks for
-one, so `auto { ... }` is a [type mismatch](errors.md#type-mismatch). Write the
-type, as in `data-table { ... }`.
+A `node`, a family or a union has no type for `auto` to build. There `auto`
+asks for one, so `auto { ... }` is a [type mismatch](errors.md#type-mismatch).
+Write the type, as in `data-table { ... }`.
 
 Rules build child nodes and never take existing ones. On the source they enrich
 the tree: they build, renew or empty a node, but never move one. Only a
@@ -503,6 +521,11 @@ later block drops them. A later tier's block drops all an earlier tier gave.
 
 Its ID stays unless a key gives one. The tree's ID is kept. A generated one
 comes out the same, as it's generated again from the same place.
+
+> [!NOTE]
+>
+> On a union, a node of another type takes the child's place, its ID kept the
+> same way ([Union](data-types/union.md#extension-union)).
 
 A rule that selects the node edits it instead, even one a block built in the
 same tier. [`!default`](#default) builds it only where there's none:

@@ -5,7 +5,7 @@
 ## Syntax
 
 ```text
-<key> =
+<key-of> =
 key ── ( ── <value> ── ) ──▶
 ```
 

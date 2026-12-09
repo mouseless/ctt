@@ -49,6 +49,9 @@ does `before()` or `after()` naming none of the list's items, and the run
 A source rule and a target rule take it in any value. A map rule never does, as
 it only picks and orders what `select()` finds.
 
+On a list of a union holding a node type, it runs in the configure and takes
+values alone ([Collection](../collection.md#a-union)).
+
 ## Examples
 
 ```css

@@ -120,6 +120,26 @@ is a [syntax error](errors.md#syntax-error), such as `mark(method)`. A
 `mark(json)` takes [`json()`](functions/json.md), as a `json` attribute does. It
 selects while its JSON is truthy.
 
+A mark joins a [union](data-types/union.md) on the source, as marks are the
+source's alone. A union of marks takes the place of a union inside `mark()`.
+Each mark member is typed, `mark` alone being the boolean one:
+
+```css
+@source schema {
+  class {
+    tag: mark(string) | button;          /* a marked text, or a button */
+    flag: mark | string;                 /* marked, or a text */
+    size: mark(string) | mark(number);   /* not mark(string | number) */
+  }
+}
+```
+
+A value goes to the member whose type takes it. So two members taking one type
+are an [invalid type](errors.md#invalid-type), as in `mark(string) | string`.
+A union of marks alone takes `*` and `#` as a mark does. On a target, a union
+holding a mark is a
+[source-only attribute](errors.md#source-only-attribute), as a mark is.
+
 Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked. A mark
 selects while it's [truthy](selectors/attr.md#truthiness). So `0`, `""` and an
 empty list or hash of marks don't select.
@@ -288,8 +308,9 @@ written with its type, as `node` takes one:
 }
 ```
 
-The tree stores a child node as its object. One in a `node`, `any` or family
-attribute carries its type, as in `{ "$type": "Badge", "text": "entity" }`.
+The tree stores a child node as its object. One in a `node`, `any`, family or
+union attribute carries its type, as in
+`{ "$type": "Badge", "text": "entity" }`.
 
 > [!IMPORTANT]
 >

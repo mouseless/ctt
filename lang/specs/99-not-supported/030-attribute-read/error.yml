@@ -1,10 +1,4 @@
 expected:
 - code: not-supported
   line: 9
-  message: "'string | child' is not supported yet"
-- code: not-supported
-  line: 10
   message: "'string | node' is not supported yet"
-- code: not-supported
-  line: 11
-  message: "'string | mark' is not supported yet"

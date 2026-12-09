@@ -90,11 +90,17 @@ module Ctt::Schemas
     private def shown(member : JSON::Any) : String?
       return nil if member[Schema::KEY_TYPE]?.try(&.as_s?) == Schema::TYPE_NULL
 
-      member[Schema::KEY_REF]?.try(&.as_s?).try { |ref| return ref.lchop(Schema::REF_LOCAL).naming.kebab }
+      member[Schema::KEY_REF]?.try(&.as_s?).try { |ref| return shown_ref(ref) }
       return Schema::TYPE_JSON if JsonShape.json?(member)
       return ENUM if member[ENUM]?
 
       member[Schema::KEY_TYPE]?.try(&.as_s?)
+    end
+
+    private def shown_ref(ref : String) : String
+      return UnionMembers::NODE if ref == Schema::NODE_DEF
+
+      ref.lchop(Schema::REF_LOCAL).naming.kebab
     end
 
     private def refuse(error : Error) : Nil

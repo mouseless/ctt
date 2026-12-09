@@ -5,8 +5,10 @@ module Ctt::Attributes
     NAME = Schemas::Schema::TYPE_UNION
 
     getter types : Array(DataType)
+    getter kind : UnionKind
 
     def initialize(@types : Array(DataType))
+      @kind = UnionKind.of(@types)
     end
 
     def name : String

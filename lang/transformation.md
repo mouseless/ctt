@@ -167,6 +167,8 @@ A node's attributes are built as its [schema](schema.md) says:
 |                                | `{ ... }`, on a source                    |
 | an optional `node`             | only when a target rule gives it a node   |
 |                                | type, or `auto`                           |
+| a union holding a node type    | only when a target rule gives it one of   |
+|                                | its node types; a value configured        |
 | a list                         | missing, map rules adding its items       |
 | a list or hash of primitives   | missing, map rules adding an attachment   |
 |                                | per value or node, target rules filling   |
@@ -279,6 +281,47 @@ it and leaves the node type to another rule, as a required `node` does:
   page.query { aside: badge !derived; } /* derived: which one */
 }
 ```
+
+### A union
+
+A [union](data-types/union.md) holding a node type is built as an optional
+`node` is: only when a target rule gives it one of its node types. A value is
+configured, as a primitive is. With no rule, an optional one stays missing.
+
+`auto` is never implied. Written, it asks for one and builds nothing:
+
+```css
+@layer { tier { derived { index: after(main); } } }
+
+@target schema {
+  page { title: string | label?; body: table | panel?; }
+  label { text: string?; }
+  table; panel;
+}
+
+@target {
+  page.entity { title: label { text: "entity"; } }
+  page.query { title: "Query"; }
+  page.query { body: auto; }             /* a feature: there is a body */
+  page.query { body: table !derived; }   /* derived: which one */
+}
+```
+
+The node stands on its parent's source, unless a map rule maps another. So a
+map rule on the union is no [`value-in-map`](errors.md#value-in-map). Where the
+union holds a value, the map rule is skipped, as a map rule works on lists,
+hashes and nodes alone.
+
+A union of node types alone, as `table | panel`, is
+[`missing-node-type`](errors.md#missing-node-type) at the end in two cases:
+
+- it's required, and no rule gives it
+- `auto` asks for one, and no rule names it
+
+A union a value fills too, as `string | label`, is
+[`required-missing`](errors.md#required-missing) instead. A `none` after the
+`auto` cancels the ask, and nothing fails. On the source both are
+`required-missing`, as a required child node is.
 
 ### A list
 

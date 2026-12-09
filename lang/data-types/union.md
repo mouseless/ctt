@@ -2,10 +2,10 @@
 
 > [!WARNING]
 >
-> Not built yet: a union holding a mark, a node type, `node` or a family, as in
-> `content: label | button;` and `title: string | label;`.
+> Not built yet: a union holding `node` or a family, as in
+> `content: node | button;` and `title: string | data;`.
 
-A union holds a value of any of its types, as TypeScript's union does.
+A union holds what any of its types holds, as TypeScript's union does.
 Below, `NAME` is a node type's [name](../sheet.md#names).
 
 ## Syntax
@@ -47,46 +47,51 @@ Below, `NAME` is a node type's [name](../sheet.md#names).
 ## Errors
 
 - [invalid-type](../errors.md#invalid-type): a literal, `any`, a ref or a
-  relation among its types, a type twice, or a second `enum()`. In a schema
-  file, `array` or `object` in a `type` list that isn't all six, or `anyOf`
-  inside `anyOf`.
+  relation among its types, a type twice, a second `enum()`, or an enum's name
+  that is also one of its node types, as in `enum(label) | label`. In a schema
+  file, `array` or `object` in a `type` list that isn't all six, `anyOf`
+  inside `anyOf`, or a `$ref` to `$Ref`, `$Rel` or `$Any` in `anyOf`.
 - [type-mismatch](../errors.md#type-mismatch): `empty`, as a union has no empty
   value.
 - [mixed-type](../errors.md#mixed-type): a read where only some of its types
   fit.
-- [not-supported](../errors.md#not-supported): a mark, a node type, `node` or
-  a family among its types. In a schema file, an `anyOf` holding a `$ref`.
+- [not-supported](../errors.md#not-supported): `node` or a family among its
+  types. In a schema file, an `anyOf` holding a `$ref` to `$Node` or to a
+  family.
 
 ## Description
 
-`|` joins types into a union. A union holds values: primitives, enums and
-`json`, as in `size: number | enum(unset);`. It never holds a ref or a relation,
-nor `any`, which already takes every value.
+`|` joins types into a union. What its types hold gives a union its kind. It's
+a [value union](#value-union), an [extension union](#extension-union) or a
+[mixed union](#mixed-union).
 
-> [!NOTE]
->
-> [`json`](json.md) is a type as any other. It takes `json()`, and a string
-> takes a quoted text, so each value goes to its own type. On
-> `settings: json | string;`:
->
-> ```css
-> badge { settings: "compact"; }              /* a string */
-> badge { settings: json("compact"); }        /* JSON: a JSON string */
-> badge { settings: json({ "rows": 10 }); }   /* JSON: an object */
-> ```
->
-> A call reading the attribute may give JSON or a text. So it fits what takes
-> both, as another `json | string` does. Given to a `string` or a `json` alone,
-> `attr(settings)` is a [mixed-type](../errors.md#mixed-type) warning, and the
-> run judges each node.
+A union never holds a ref or a relation, nor `any`, which already takes every
+value.
 
-A union may hold a [family](../schema.md#family) too. Its member is then given
-with its type, as a `node` attribute takes one
-([Extension](../extension.md#child-nodes)):
+A union starts missing, as a block declares no default for it. A schema file's
+`default` gives one, a value's. `auto` gives its default, else asks for one.
+`none` removes it. `empty` is an error, as a union has no empty value
+([Declaration](../declaration.md#auto-none-and-empty)).
 
-```css
-page { title: string | data; }   /* a text, or a member of the data family */
-```
+`auto` never picks one of a union's types. So it builds no node, even where the
+union holds one node type, and gives no `true` to a mark. `auto { ... }` is a
+[type mismatch](../errors.md#type-mismatch) on a union holding a node type.
+Write the type, as in `label { ... }`.
+
+`?`, `*` and `#` follow the whole union. So `number | enum(unset)?` is optional,
+and `number | enum(unset)*` is a list whose items are either. A list or a hash
+of a union holding a node type holds values and nodes side by side
+([Collection](../collection.md#a-union)).
+
+A type twice, as in `string | string`, is an
+[invalid type](../errors.md#invalid-type), as an enum's name twice is. So is a
+second `enum()`, whose names belong in the first.
+
+### Value union
+
+A value union holds values alone: primitives, enums and `json`, as in
+`size: number | enum(unset);`. It's configured, as a primitive is
+([Phases](../declaration.md#phases)).
 
 A value fits a union when it fits one of its types. So
 `enum(low, high) | number` takes `low` and `3`.
@@ -128,16 +133,140 @@ a union takes none. A fixed value is an enum's name instead:
 > rule ([`enum()`](enum.md)): ``size: number | enum(`auto`);`` is given
 > ``size: `auto`;``.
 
-A union starts missing, as a block declares no default for it. A schema file's
-`default` gives one. `auto` gives its default, else asks for one. `none`
-removes it ([Declaration](../declaration.md#auto-none-and-empty)).
+> [!NOTE]
+>
+> [`json`](json.md) takes `json()` alone. So on `settings: json | string;`,
+> `json("compact")` is JSON and `"compact"` a string.
 
-`?`, `*` and `#` follow the whole union. So `number | enum(unset)?` is optional,
-and `number | enum(unset)*` is a list whose items are either.
+### Extension union
 
-A type twice, as in `string | string`, is an
-[invalid type](../errors.md#invalid-type), as an enum's name twice is. So is a
-second `enum()`, whose names belong in the first.
+An extension union holds [extensions](../extension.md) alone: node types, and
+marks on the source:
+
+```css
+@source schema {
+  page {
+    content: data-table | data-panel;   /* one of two node types */
+    tag: mark(string) | label;          /* a mark, or a label */
+  }
+}
+```
+
+A mark joins a union as [Extension](../extension.md#marks) has it.
+
+A rule gives a node with its type, as a `node` attribute takes one
+([Extension](../extension.md#child-nodes)). That holds where the union has one
+node type too. A key before the type gives the node its ID. On a node type
+declaring no ID, a key is a [`generated-id`](../errors.md#generated-id):
+
+```css
+@source {
+  page { title: "Orders"; }                     /* a text */
+  page { title: label; }                        /* an empty label */
+  page { title: label { text: "x"; } }          /* a label, given its text */
+  page { title: "main" label { text: "x"; } }   /* the same, its ID main */
+}
+```
+
+A text alone is a value, never a node's key. A block that names no type is a
+[type mismatch](../errors.md#type-mismatch), and so is `auto { ... }`. So is a
+node type the union doesn't hold.
+
+An extension union is built, as a child node is
+([Phases](../declaration.md#phases)). A node of the type already held renews it,
+as [a single child node](../declaration.md#a-single-child-node) is renewed. A
+node of another type takes its place. It keeps the ID, unless a key gives one,
+as a renewal does. A type declaring no ID takes a generated one, the same as
+before, from the same place. A ref to the node dropped is unset, as to any
+dropped node:
+
+```css
+page { title: label { text: "x"; } }   /* builds a label */
+page { title: label { text: "y"; } }   /* renews it */
+page { title: badge; }                 /* a badge in its place, its ID kept */
+```
+
+One holding a mark is built whole, a call too, as a mark alone is. So a
+configure of its tier already selects it, as `.tag` or `[tag="sale"]`. A list
+of one, as `mark(string) | button*`, is built whole too:
+
+```css
+page { tag: "sale"; }                    /* tag: mark(string) | label; a build */
+page[tag="sale"] { title: "On sale"; }   /* a configure of the same tier selects it */
+```
+
+A union may hold a [family](../schema.md#family) too. Its member is given the
+same way:
+
+```css
+page { title: string | data; }   /* a text, or a member of the data family */
+```
+
+### Mixed union
+
+A mixed union holds both values and extensions:
+
+```css
+@source schema {
+  page {
+    title: string | label;   /* a text, or a label */
+    data: json | button;     /* JSON, or a button */
+  }
+}
+```
+
+Beside a node type, `json()` gives JSON and a node is given with its type. So
+each goes to its own:
+
+```css
+page { data: json({ "rows": 10 }); }   /* JSON */
+page { data: button { label: "x"; } }  /* a button */
+```
+
+A declaration on a mixed union is split in two, as `{ ... }` is
+([Building child nodes](../declaration.md#building-child-nodes)). Every
+declaration competes in the build, and the cascade picks one winner:
+
+- a node builds the node, or renews it, as in an extension union
+- a value marks the slot as holding one
+
+A winning value is given in the configure. So `attr(caption)` reads what a
+`string`'s would. A value that lost the build never configures. `none` is a
+build, and removes a node or a value:
+
+```css
+page { title: label { text: "x"; } }   /* a build: a label */
+page { title: attr(caption); }         /* wins: the label dropped */
+page { title: "Orders" !default; }     /* skipped: a value won */
+```
+
+Within a tier the later declaration wins, a value over a node too. The node is
+dropped in the build, and the value given in the configure. Between the two,
+the attribute is missing. So a custom attribute reading it
+[warns](../errors.md#reads-later), as on anything its tier builds or
+configures.
+
+A read of a mixed union gives a value or a node. So wherever it goes, only one
+of the two fits. It's a [mixed-type](../errors.md#mixed-type) warning, and the
+run judges each node:
+
+```css
+page { caption: attr(title); }               /* a string: a node fails */
+page { caption: attr(text of attr(title)); } /* of takes a node: a value fails */
+page { subtitle: attr(title); }              /* string | label: a node fails */
+```
+
+`mark | string` holds both. A value the mark takes is given in the build, and a
+text by the split. A call goes by the type `cttt check` shows it gives. One that
+may give either is split, and a `true` it gives marks from the next tier on.
+
+[`!default`](../declaration.md#default) is judged in the build. A node or a
+value held makes it skip. So does a value that won earlier in that build.
+
+In a tree, an object whose `"$type"` names one of the union's node types is
+that node. It's read as any node is ([Tree](../tree.md)), so its errors are the
+node's. It's never read as JSON. Any other object is JSON. A call reading the
+attribute gives JSON or a node.
 
 ### In a schema file
 
@@ -147,6 +276,9 @@ these shapes:
 - `{ "type": ... }`, a primitive
 - `{ "enum": [...] }`, an enum
 - a [`json`](json.md#in-a-schema-file) shape
+- `{ "$ref": "#/$defs/Label" }`, a node type
+- `{ "$ref": "#/$defs/$Mark", "type": "string" }`, a
+  [mark](../extension.md#marks), on the source
 
 A `null` in a `type` list makes the union optional, and so does
 `{ "type": "null" }` in `anyOf`. In `items` and `additionalProperties`, the
@@ -158,8 +290,22 @@ same shapes make a list and a hash. A `default` is read and checked as any:
 "sizes": {
   "type": "array",
   "items": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] }
+},
+"title": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Label" }] },
+"tag": {
+  "anyOf": [
+    { "$ref": "#/$defs/$Mark", "type": "string" },
+    { "$ref": "#/$defs/Label" }
+  ]
 }
 ```
+
+A `$ref` to `$Ref`, `$Rel` or `$Any` among them is an
+[invalid type](../errors.md#invalid-type). One to `$Node`, or to a family, is
+[not supported](../errors.md#not-supported).
+
+A `default` on a union is a value's. An object there is a
+[type mismatch](../errors.md#type-mismatch), unless the union holds `json`.
 
 A family among a union's types is a `$ref` to it:
 
@@ -167,17 +313,37 @@ A family among a union's types is a `$ref` to it:
 "title": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Data" }] }
 ```
 
+### In a tree
+
+A tree's object in a union is a node. It carries its type in `"$type"`,
+PascalCased, as a `node` attribute's does
+([Extension](../extension.md#child-nodes)). It does where the union holds one
+node type too, as a rule names the type there. The
+[export](../export.md#type-key) writes it the same way:
+
+```json
+"title": { "$type": "Label", "text": "Orders" }
+```
+
+An object with no `"$type"`, or one naming a type the union doesn't hold, is a
+[type mismatch](../errors.md#type-mismatch) as the trees load. Beside `json`,
+it's JSON ([Mixed union](#mixed-union)).
+
 ### Matchers
 
 A matcher is judged against each of the union's types. It's a
 [type mismatch](../errors.md#type-mismatch) only when none can match. A node
-whose value is of another type fails it, as a missing one does
-([`:attr()`](../selectors/attr.md#matchers)):
+whose value is of another type fails it, as a missing one does. So does a
+node ([`:attr()`](../selectors/attr.md#matchers)):
 
 ```css
 badge[size>3]       /* a number */
 badge[size=unset]   /* the name */
 ```
+
+`[title]` passes on a node, and on a truthy value. `.title` is `[title]` on a
+union holding an extension. Selectors after it test the node, and a value fails
+them ([`:attr()`](../selectors/attr.md#selectors-on-the-node-it-holds)).
 
 ## Examples
 
@@ -186,7 +352,8 @@ badge[size=unset]   /* the name */
   "badges": [
     {
       "id": "New",
-      "size": "unset"
+      "size": "unset",
+      "title": { "$type": "Label", "text": "New" }
     }
   ]
 }

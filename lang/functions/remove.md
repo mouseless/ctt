@@ -68,7 +68,9 @@ and every ref that points at it goes with it.
 
 ## Description
 
-It runs in its attribute's phase. For a list of marks, that's the build.
+It runs in its attribute's phase. For a list of marks, that's the build. On a
+list of a union holding a node type, `remove(#x)` runs in the build and
+`remove("text")` in the configure ([Collection](../collection.md#a-union)).
 
 A source or a map rule takes `remove(#x)` and `remove(select(...))`. Its list and `select()`'s
 nodes are both the source's. A target rule never does. A target rule's

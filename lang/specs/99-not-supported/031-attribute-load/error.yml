@@ -6,7 +6,7 @@ expected:
 - code: not-supported
   file: target.schema.json
   line: null
-  message: "'titled: string | outer' is not supported yet"
+  message: "'anything: string | node' is not supported yet"
 - code: not-supported
   file: target.schema.json
   line: null

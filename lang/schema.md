@@ -7,8 +7,7 @@
 > - families
 > - several imported schemas merging: the last one wins instead
 > - in a schema block: inline JSON Schema, a node type written inside another,
->   `node`, `any`, and a union holding a node type
->   ([Union](data-types/union.md))
+>   `node` and `any`
 > - in a schema file: a `$ref` into another file, and `items` as a list of
 >   schemas
 

@@ -6,7 +6,7 @@
     "Outer": {
       "properties": {
         "id": { "type": "string" },
-        "titled": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Outer" }] }
+        "anything": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Node" }] }
       }
     },
     "Panel": { "oneOf": [{ "$ref": "#/$defs/Outer" }] }

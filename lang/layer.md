@@ -262,6 +262,12 @@ class#order {
 }
 ```
 
+> [!NOTE]
+>
+> A mixed union's declaration takes both phases. Its build decides whether it
+> holds a node or a value, and a winning value is given in the configure
+> ([Union](data-types/union.md#mixed-union)).
+
 ## Run flow
 
 Every declaration in a [pass](transformation.md) sorts into one list, by its

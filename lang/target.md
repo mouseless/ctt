@@ -312,6 +312,10 @@ and the run reports [`nothing-built`](errors.md#nothing-built).
 @target { page { header: auto; footer: auto; } }   /* footer: nothing-built */
 ```
 
+A union holding a node type is never given `auto` on its own. Written, `auto`
+asks for one of its node types and builds nothing
+([Transformation](transformation.md#a-union)).
+
 A list of child nodes gets an item per attachment, but for one `content: none`
 drops. `content: auto` on one builds its node with the defaults, and gives a
 node built already the defaults it lacks. So with none it stays empty:

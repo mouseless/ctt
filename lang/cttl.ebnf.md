@@ -142,7 +142,9 @@ collection      ::= "*" | "#" ;
    value in a union is an enum's name: `number | enum(unset)`. A ref, a
    relation and `any` stand alone too. */
 attribute-type  ::= literal | cross-link | "any" | union ;
-/* One member alone is that type, as `string`. */
+/* One member alone is that type, as `string`. A NAME is a node type, alone
+   or beside values: `data-table | data-panel`, `string | label`. A mark is
+   the source's alone. */
 union           ::= union-member ( "|" union-member )* ;
 union-member    ::= primitive | "json" | enum | mark | NAME | "node" ;
 /* Names, as CSS writes keywords. A rule gives one bare: `severity: high;`. */
@@ -208,8 +210,15 @@ order           ::= "!" ( "global" ANCHORED | NAME [ NAME ] [ OFFSET ] | OFFSET 
    rules below. It's never exported. `!default` gives a value only where the
    attribute has none. A keyed write checks it by key. */
 declaration     ::= NAME ":" WS
-                    ( ( values | entries ) [ DEFAULT ] [ order ] ";" | nodes )
+                    ( ( values | entries ) [ DEFAULT ] [ order ] ";" | nodes
+                    | union-items ";" )
                   | custom-attribute ;
+/* A list or a hash of a union holding a node type takes values and nodes
+   side by side: `"a", "main" label { ... }`. Each item has its own
+   `!default` and order, a value's after it. `"main"` alone is a text, never a
+   node's key. A node names its type. */
+union-items     ::= union-item ( "," union-item )* ;
+union-item      ::= ( listed | key listed ) [ DEFAULT ] [ order ] | node ;
 /* A custom attribute holds a value, a list, entries or JSON, never a node. */
 custom-attribute ::= CUSTOM-NAME ":" WS ( values | entries ) [ DEFAULT ] [ order ] ";" ;
 /* A hash's entries. Each is a key, then its value: `"page-title" "Order"`.
@@ -338,7 +347,7 @@ item            ::= STRING | NUMBER | NAME ;
    hint, not a syntax error.
    A function's rule shows the arguments it takes. Too many or too few still
    parse, and fail as `call-failed`. */
-call            ::= append | attr | boolean-of | content | current | enum-of | item-of | json | key | move | number
+call            ::= append | attr | boolean | content | current | enum-of | item-of | json | key-of | move | number
                   | remove | scope
                   | select | sort | source-var | string | value-of | var
                   | article | camel | constant | kebab | lower | pascal | plural
@@ -351,7 +360,7 @@ append          ::= "append" "(" listed ( "," listed )* ")" ;
 attr            ::= "attr" "(" NAME [ "of" value ] [ "," value ] ")" ;
 /* `boolean()` reads a text as a boolean, as a sheet writes one. A text never
    is by itself. */
-boolean-of      ::= "boolean" "(" value ")" ;
+boolean         ::= "boolean" "(" value ")" ;
 /* `content()` reads what a rule reads from: a target's source, a source's own
    place, or an import's file. */
 content         ::= "content" "(" ")" ;
@@ -368,7 +377,7 @@ item-of         ::= "item" "(" ")" ;
    strict and read by a JSON parser. */
 json            ::= "json" "(" ( JSON-VALUE | call ) ")" ;
 /* `key()` reads a hash entry's key or a node's ID. */
-key             ::= "key" "(" value ")" ;
+key-of          ::= "key" "(" value ")" ;
 /* `move()` takes the places a position takes, and names an item the same
    way. */
 move            ::= "move" "(" id "," ( "first" | "last"

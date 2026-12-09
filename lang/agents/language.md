@@ -102,9 +102,12 @@ conflict.
   list's kebab-case to is `ambiguous-name`. A schema file's `enum` of strings is
   one.
 - `number | enum(unset)`: a union, taking a value of any of its types; `?`,
-  `*` and `#` follow the whole union. It holds values only; a union holding a
-  node type isn't built. A literal in it, `number | "unset"`, is
+  `*` and `#` follow the whole union. A literal in it, `number | "unset"`, is
   `invalid-type`: a fixed value is an enum's name, `enum(unset)`.
+- `title: string | label`, `tag: mark(string) | label`: a union holding node
+  types, and marks on the source. A rule gives a node with its type,
+  `title: label { text: "x"; }`, and a tree's object carries `"$type"`. A value
+  union is configured, an extension union built, and a mixed one split in two.
 - A read given where only some of its types or names fit, `width: attr(size);`
   on a `number`, warns `mixed-type`, and the run judges each node.
 - `x*`: a list; items, `append()`, `remove()`.

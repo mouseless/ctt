@@ -6,8 +6,6 @@
 
 @source schema {
   parent {
-    either: string | child;           /* a node type in a union */
     anything: string | node;          /* node */
-    marked: string | mark;            /* a mark */
   }
 }

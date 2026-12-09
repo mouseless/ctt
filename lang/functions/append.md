@@ -47,7 +47,9 @@ what's there stays. A node that lacks the list gets one.
 
 ## Description
 
-It runs in its attribute's phase. For a list of marks, that's the build.
+It runs in its attribute's phase. For a list of marks, that's the build. On a
+list of a union holding a node type, it runs in the configure and takes values
+alone ([Collection](../collection.md#a-union)).
 
 ## Examples
 

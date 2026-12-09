@@ -71,7 +71,9 @@ first. A list or hash that lacks the item stays as it is, and the run
 
 ## Description
 
-It runs in its attribute's phase. A source or a map rule takes it.
+It runs in its attribute's phase. A source or a map rule takes it. On a list of
+a union holding a node type, `move(#x, ...)` runs in the build and
+`move("text", ...)` in the configure ([Collection](../collection.md#a-union)).
 
 A target rule's `move()` reorders a list of values it gave its items. On items
 map rules attached, it's a [fill-outside-map](../errors.md#fill-outside-map) as

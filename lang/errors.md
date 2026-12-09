@@ -675,12 +675,19 @@ A type the language refuses, in a schema block or file:
 - a schema file's root, definition or property that isn't an object
 - a [literal](data-types/literal.md) in a union, as a literal is a default and
   a union takes none
-- a type twice in a [union](data-types/union.md), or a second `enum()`, whose
-  names belong in the first
+- a type twice in a [union](data-types/union.md), a node type as any other,
+  or a second `enum()`, whose names belong in the first
+- a name in a union's `enum()` that is also one of its node types, as in
+  `enum(label) | label`, since a rule's bare `label` would name both
 - a ref or a relation in a [union](data-types/union.md), or `any`, which
   already takes every value
+- a literal inside a union's mark member, as in `mark("a") | button`, as each
+  mark member is typed
+- two members of a union taking one type, as in `mark(string) | string` or
+  `mark | boolean`, since a value goes to the member whose type takes it
 - a schema file's union of `array` or `object` in a `type` list that isn't all
-  six, or of `anyOf` inside `anyOf`
+  six, or of `anyOf` inside `anyOf`, or an `anyOf` holding a `$ref` to `$Ref`,
+  `$Rel` or `$Any`
 - a schema file's `enum` holding anything but strings, or a `const`, which
   `enum` says
 - a name twice in an [enum](data-types/enum.md)
@@ -699,9 +706,11 @@ A type the language refuses, in a schema block or file:
     width: enum(auto, full);
     level: enum(low) | enum(high);
     value: string | any;
+    tone: enum(label) | label;
   }
 
   method {}
+  label {}
 }
 ```
 
@@ -715,11 +724,13 @@ main.ctts:8:25: error: 'severity' lists 'low' twice [invalid-type]
 main.ctts:9:17: error: 'width' lists 'auto', which a rule reads as auto; write it in backticks [invalid-type]
 main.ctts:10:24: error: 'level' holds a second enum(); its names go in the first [invalid-type]
 main.ctts:11:21: error: 'value' holds any beside a string; any stands alone, never in a union [invalid-type]
+main.ctts:12:16: error: 'tone' lists 'label', also a node type it holds; a rule's bare label would name both [invalid-type]
 ```
 
 Give the refs and relations a list, and the ID a string. Give a union an enum's
 name in place of a literal, each type once, one `enum()`, and `any` alone. Give
-an enum each name once, and a keyword in backticks:
+an enum each name once, a keyword in backticks, and no name of a node type
+beside it:
 
 ```css
 @source schema {
@@ -733,9 +744,11 @@ an enum each name once, and a keyword in backticks:
     width: enum(`auto`, full);
     level: enum(low, high);
     value: any;
+    tone: enum(caption) | label;
   }
 
   method {}
+  label {}
 }
 ```
 
@@ -871,7 +884,11 @@ class#order !allow-missing-item { title: join(insert(attr(aliases), before("Sale
 
 No target rule gives a node type to a `node` attribute
 ([Transformation](transformation.md#child-nodes)). That attribute is a required
-`node`, an optional one given `auto`, or an item of a list of `node`.
+`node`, an optional one given `auto`, or an item of a list of `node`. A
+[union](data-types/union.md) of node types alone, as `table | panel`, fails
+the same way. A union a value fills too is
+[`required-missing`](#required-missing) instead
+([Transformation](transformation.md#a-union)).
 
 ```css
 @target schema {
@@ -937,6 +954,9 @@ A warning, as the rules compile, where a call may give a type its attribute
 takes and one it doesn't:
 
 - a [union](data-types/union.md)'s read, where only some of its types fit
+- a mixed union's read, wherever it goes, as it gives a value or a node. A node
+  given to another mixed union is a [`fill-outside-map`](#fill-outside-map) as
+  the rule runs, as a rule never takes an existing node
 - an [enum](data-types/enum.md)'s read, given to an enum that lists only some
   of its names
 - a target rule's `attr(x)`, where the source's node types declare `x`
@@ -1737,13 +1757,23 @@ A value of a type its attribute doesn't take:
   enum's names lists them, as on an enum. A call fits when every type it may
   give is one of the union's: on `size: number | enum(unset)`, `attr(rank)`, a
   number, fits, and a text's `attr()` doesn't
+- on a union holding a node type, a block that names no type, `{ ... }` or
+  `auto { ... }`. The message names the type to write
+- on a union holding a node type, a text where none of its types takes one. A
+  text alone is a value, never a node's key
+- on a union, a node type it doesn't hold
 - `empty` given to a boolean, an enum, a union, a single ref or a to-one
   relation, which have no empty value, or compared with one
 - a hash entry (two texts side by side) given to an attribute that isn't a
   hash
 - a lone value or a list given to a hash, a schema block's
   [default](data-types/literal.md) too
+- an object as a schema file's `default` on a union, unless the union holds
+  `json`
 - a tree whose root isn't an object, as `:root`
+- a tree's object on a union holding a node type, with no `"$type"` or one
+  naming a type the union doesn't hold, as the trees load, unless the union
+  holds `json`
 - an attribute selector's matcher that can't match its attribute's type, or its
   operand's ([`:attr()`](selectors/attr.md#matchers)). `none` and `empty` take
   `=` and `~=` alone. On a union, only where none of its types can match. In a
@@ -1791,6 +1821,9 @@ badge[severity="high"] { visible: false; }
 badge[severity^="h"] { visible: false; }
 badge[size="unset"] { visible: false; }
 badge[settings^=json("c")] { visible: false; }
+card { title: { text: "x"; } }   /* title: string | label */
+card { size: "main"; }           /* size: number | label */
+card { title: badge; }
 ```
 
 ```text
@@ -1825,6 +1858,9 @@ main.ctts:31:16: error: 'severity' is an enum, so '=' never matches a string; wr
 main.ctts:32:15: error: 'severity' is an enum, so '^=' never matches it [type-mismatch]
 main.ctts:33:12: error: 'size' is a number or an enum, so '=' never matches a string [type-mismatch]
 main.ctts:34:15: error: 'settings' is JSON, so '^=' never matches it [type-mismatch]
+main.ctts:35:15: error: 'title' takes a string or a label, not a block; write label { ... } [type-mismatch]
+main.ctts:36:14: error: 'size' takes a number or a label, not a string [type-mismatch]
+main.ctts:37:15: error: 'title' takes a string or a label, not a badge [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)). Join texts
@@ -1866,6 +1902,9 @@ badge[severity=high] { visible: false; }
 badge[severity=high] { visible: false; }
 badge[size=unset] { visible: false; }
 badge[settings=json("c")] { visible: false; }
+card { title: label { text: "x"; } }
+card { size: "main" label; }
+card { title: label; }
 ```
 
 ## `unexpected-character`
