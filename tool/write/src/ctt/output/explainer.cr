@@ -314,9 +314,11 @@ module Ctt::Output
       newest = entries.reverse
       first = newest.index { |entry| !entry.kept } || 0
       last = list ? newest.index { |entry| !entry.kept && last_write?(entry, values) } || newest.size - 1 : first
+      built = values ? built_end(newest, first) : -1
 
       lines = newest.map_with_index do |entry, index|
-        entry.copy_with(standing: (index <= last && !entry.kept) || configured?(newest, first, index)).as(Line)
+        standing = ((index <= last || index <= built) && !entry.kept) || configured?(newest, first, index)
+        entry.copy_with(standing: standing).as(Line)
       end
 
       lines.chunk_while { |later, earlier| same_rule?(later, earlier) }.flat_map(&.reverse).to_a
@@ -326,6 +328,18 @@ module Ctt::Output
       winner = newest[first]? || return false
 
       index == first + 1 && newest[index].slot && winner.action.edit? && winner.rule == newest[index].rule
+    end
+
+    private def built_end(newest : Array(Transforming::HistoryLine), first : Int32) : Int32
+      winner = newest[first]? || return -1
+      return -1 unless winner.action.edit?
+
+      at = first
+      while (entry = newest[at + 1]?) && entry.rule == winner.rule && entry.action.add? && entry.order != winner.order
+        at += 1
+      end
+
+      at
     end
 
     private def hash_lines(entries : Array(Transforming::HistoryLine)) : Array(Line)

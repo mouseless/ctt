@@ -50,9 +50,10 @@ item, none when empty, more `too-many-values`. A wrong argument is
 
 ## `attr` `var`
 
-- `attr(x of n)` reads node `n`'s `x`: a ref, a relation, the parent, or a
-  node found, `attr(name of first(select(> method)))`; a to-many gives the
-  list.
+- `attr(x of n)` reads node `n`'s `x`: a ref, a relation, the parent, or a node
+  found, `attr(name of first(select(> method)))`; a to-many gives the list. `of`
+  takes one node: `attr(name of select(> method))` on several is
+  `too-many-nodes`; `select(> method::name)` gives their names.
 - `attr()` reads as earlier rules left it; in a rule on a pseudo-node or an
   entry, the node holding it; in a child node's `{ ... }`, that child node.
 - `var(--x)` reads a custom attribute: the node's own, an ancestor's, or
@@ -162,5 +163,7 @@ item, none when empty, more `too-many-values`. A wrong argument is
   `move(select(> property.key), first)`,
   `move(#total, before(select(> property.audit)))`.
 - A list or hash lacking every item stays as it is, and the run warns
-  `missing-item`; `!allow-missing-item` on a rule meant to miss. A map's
-  `select()` sees nodes in the order source rules left them.
+  `missing-item`; `!allow-missing-item` on a rule meant to miss, after its
+  selector, `type !allow-missing-item { ... }`, or on an at-rule, `@source
+  !allow-missing-item { ... }`; after a declaration it's a `syntax-error`. A
+  map's `select()` sees nodes in the order source rules left them.

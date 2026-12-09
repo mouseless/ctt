@@ -15,6 +15,8 @@
     sizes: mark(string) | mark(number)*;
     sized: mark(string) | mark(number)#;
     tags: mark(string) | child*;
+    flags: mark | string*;
+    either: boolean | string?;
     seen-flag: string?;
     seen-tag: string?;
     seen-size: string?;
@@ -47,10 +49,15 @@
     { "id": "Yes" },
     { "id": "Text" },
     { "id": "Copy", "copied": true },
+    { "id": "CopyText", "copied": "word" },
+    { "id": "Swap", "either": true },
+    { "id": "Back", "either": "word" },
     { "id": "Asked" },
     { "id": "TextSize" },
     { "id": "NumberSize" },
-    { "id": "Listed" }
+    { "id": "Listed" },
+    { "id": "Flags", "copied": "w" },
+    { "id": "Ordered" }
   ]
 }
 
@@ -69,7 +76,12 @@
 
   parent#yes { flag: true; }                      /* true, in the build */
   parent#text { flag: "word"; }                   /* a text, by the split */
-  parent#copy { flag: attr(copied); }             /* may give either: split */
+  parent#copy { flag: attr(copied); }             /* may give either: true marks in the build, and stays */
+  parent#copy-text { flag: attr(copied); }        /* a text: the slot in the build, the text in the configure */
+  parent#swap { either: "word"; }                 /* configured before the call runs again */
+  parent#swap !allow-reads-later { flag: attr(either); }   /* true in the build, then "word" */
+  parent#back { either: true; }
+  parent#back !allow-reads-later { flag: attr(either); }   /* the slot in the build, then true */
   parent#asked { flag: auto; }                    /* asks, and gives no true */
   parent#asked { flag: "answered"; }
   parent.flag !derived { seen-flag: "derived"; }  /* the next tier selects Copy's true, and each text */
@@ -79,4 +91,6 @@
   parent.size { seen-size: "main"; }              /* a text and a number, each selected in their tier */
 
   parent#listed { tags: "t", "c" child { name: "n"; }; }   /* a text and a node, in one build */
+  parent#flags { flags: true, "word", attr(copied); }      /* per item: true in the build, the texts in the configure */
+  parent#ordered { flags: "word", true; }                  /* the written order kept */
 }

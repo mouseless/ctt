@@ -9,6 +9,15 @@ rules lose before pages matter.
 
 |      Run |    Net |  Cost | Tools | Time |  A/E |    B | C | F | D |
 | -------: | -----: | ----: | ----: | ---: | ---: | ---: | - | - | - |
+|   Hai #3 | 134.3K |  3.4K |    72 | 523s | 100% |  95% |   |   |   |
+|   Son #3 |  63.3K | 31.6K |    39 | 301s | 100% |  99% |   |   |   |
+|       #3 |  61.9K | 61.9K |    52 | 287s | 100% | 100% |   |   |   |
+|   Hai #2 | 114.5K |  2.9K |    46 | 308s | 100% |  96% |   |   |   |
+|   Son #2 |  63.5K | 31.8K |    27 | 211s | 100% |  99% |   |   |   |
+|       #2 |  60.4K | 60.4K |    43 | 218s | 100% |  99% |   |   |   |
+|      Hai | 140.9K |  3.5K |   116 | 530s | 100% |  95% |   |   |   |
+|      Son |  64.4K | 32.2K |    53 | 301s | 100% |  97% |   |   |   |
+| 26-12-09 |  67.3K | 67.3K |    56 | 319s | 100% |  96% |   |   |   |
 |   Hai #3 | 113.5K |  2.8K |    52 | 364s | 100% |  99% |   |   |   |
 |   Son #3 |  47.9K | 24.0K |    17 | 146s | 100% | 100% |   |   |   |
 |       #3 |  57.4K | 57.4K |    24 | 193s | 100% | 100% |   |   |   |
@@ -223,10 +232,9 @@ The model is given as plain text (as in `model.json`). The agent writes:
     the line that answers it
 - **B3.** Valid or not, with one line why, each on the model's schema, its
   types, properties, methods and parameters as `model.json` holds them, plus,
-  given, a type's `entity: entity?;`,
-  `ui-route: ui-route?;`, `texts: string#;`, `codes: string*;` and
-  `copy: string?;`, `entity { rank: number?; }` and
-  `ui-route { path: string; }`:
+  given, a type's `entity: entity?;`, `ui-route: ui-route?;`, `texts: string#;`,
+  `codes: string*;` and `copy: string?;`, a method's `dangerous: mark?;`,
+  `entity { rank: number?; }` and `ui-route { path: string; }`:
   1. `type.entity([rank]) { … }`
   2. `type.entity([rank#order]) { … }`
   3. `property[name$="Description"]` and `property[name$=description]`: which
@@ -344,6 +352,24 @@ The model is given as plain text (as in `model.json`). The agent writes:
       built, and its text given?
   95. `tags: tag !+10 { text: "x"; } !main max;`
   96. `tags: "a" !+5, "b";`
+  97. `caption: label { text: "x"; }`, given for 97 to 111 a type's
+      `caption: string | label?;`, `badges: string | label*;` and
+      `label { text: string?; }`
+  98. `caption: { text: "x"; }`
+  99. `caption: auto { text: "x"; }`
+  100. `caption: "main" label;`
+  101. `caption: "main";`: a text, or a key?
+  102. `caption: label; caption: "y";` in one rule: what does it hold?
+  103. `caption: "y"; caption: label !default;` in one rule: what does it
+       hold?
+  104. `type.caption([text="x"]) { … }`
+  105. `type[caption="x"] { … }`
+  106. `badges: "a", label { text: "x"; }, label;`
+  107. `type#order > label { … }`, Order given `badges: label;`
+  108. `copy: attr(caption);`
+  109. `"caption": { "text": "x" }` on Order in a tree
+  110. `type#order { caption: auto; }` with no other rule on caption
+  111. `badges: "a";`, then `badges: "b";` in a later rule: what does it hold?
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
   it was. Every type gets a query page. A query page holds a required `title`
   child node, and the title holds the page's `actions`, a list of buttons. Each
@@ -404,6 +430,12 @@ The model is given as plain text (as in `model.json`). The agent writes:
     50, and `unset` on a type of kind `report`; and `large: true` on each type
     whose page size is over 20
   - give each type a `size-text`: its page size as text, `"50"` or `"unset"`
+  - give each type a `heading`, a text or a `heading` node holding a text
+    `text` and a number `level`: a node on every type of kind `entity`, its
+    text the type's label and its level 1, Order's 2; on a type of kind
+    `report`, its label as text
+  - give each type `badges`, texts and `badge` nodes in one list: its kind's
+    name as text, then a `badge` node per tag, keyed by the tag
   - then, with `cttt`: which rule gave Turkish Order its text? Give the command
     and the line that answers it
   - and which rule made Order's Number `displayed`? Give the command and the
@@ -538,6 +570,21 @@ rule.
 | `tags: tag !+10 { ... }, tag;`                  | yes   | both built at the rule's order; the first's block at +10              |
 | `tags: tag !+10 { ... } !main max;`             | yes   | built at main max; its block at main +10                              |
 | `tags: "a" !+5, "b";`                           | no    | an order goes at the declaration's end, a `syntax-error`              |
+| `caption: label { text: "x"; }`                 | yes   | a node given with its type                                            |
+| `caption: { text: "x"; }`                       | no    | a block naming no type, `type-mismatch`: `label { ... }`              |
+| `caption: auto { text: "x"; }`                  | no    | `auto` never picks a union's type, `type-mismatch`                    |
+| `caption: "main" label;`                        | no    | a key is the node's ID, which `label` doesn't declare: `generated-id` |
+| `caption: "main";`                              | yes   | a text; a text alone is never a key                                   |
+| `caption: label; caption: "y";`                 | yes   | `"y"`: the later wins, the label dropped                              |
+| `caption: "y"; caption: label !default;`        | yes   | `"y"`: a value won the build, so `!default` skips                     |
+| `type.caption([text="x"])`                      | yes   | the label's text; a text caption fails it                             |
+| `type[caption="x"]`                             | yes   | a text caption; a label fails the matcher                             |
+| `badges: "a", label { text: "x"; }, label;`     | yes   | values and nodes side by side, in order                               |
+| `type#order > label`, given `badges: label;`    | yes   | `>` reaches a union's nodes, its list's too                           |
+| `copy: attr(caption);`                          | yes   | warns `mixed-type`: a label fails it; the run judges each node        |
+| `"caption": { "text": "x" }` in a tree          | no    | a node carries `"$type": "Label"`, else `type-mismatch`               |
+| `caption: auto;` alone                          | no    | it builds nothing, asking for a type: `required-missing`              |
+| `badges: "a";`, then `badges: "b";`             | yes   | `["a", "b"]`: a write adds, as on a list of child nodes               |
 
 ## Answer key for C
 
@@ -618,6 +665,18 @@ dangerous rule standing, the `"primary"` line struck under it.
   true; }`, `>` comparing its numbers, so `unset` never matches.
 - `size-text: string(attr(page-size));`: a number needs `string()`, a name
   passes as itself.
+- `reference-f/rules/headings.ctts`: `heading: string | heading?;` and
+  `badges: string | badge*;`, `badge` declaring `name` as its ID under
+  `source-id: "name"`, else a key is `generated-id`. Both go in a later tier:
+  a node is built, and in the main tier it reads `kind`, `label` and `tags`
+  before they're configured, `reads-later`, then `no-hit` as no type has a
+  kind yet. `type[kind=entity] { heading: heading { text: attr(label of
+  attr(type)); level: 1; } }`: inside the block `attr()` reads the heading,
+  `attr(label)` `unknown-attribute`. Order's level by `type#order > heading
+  { level: 2; }` after it; `type[kind=report] { heading: attr(label); }`.
+- `badges: attr(kind), attr(tags) badge;`: a call before a type gives a node
+  per key. Keyed by its methods' names instead, a badge clashes with the
+  method of that ID, `duplicate-id`.
 
 Each locale's title is `Baked (en)` or `Baked (tr)`; Order's label is Order,
 OrderLine's Order Line; Customer sorts by Name, Order by Number, OrderLine by
@@ -631,7 +690,10 @@ ChangeQuantity and MonthlySales, every type `editable`. Every type but Reports
 is `paged`; each locale's `data` holds its texts, Turkish Order included.
 Customer, Order and OrderLine are of kind `entity`, Reports `report` and alone
 `reporting`; the page sizes are 20, 50, 20 and `unset`, only Order `large`; the
-size texts are `"20"`, `"50"`, `"20"` and `"unset"`.
+size texts are `"20"`, `"50"`, `"20"` and `"unset"`. Customer, Order and
+OrderLine hold a heading node, their labels as text, level 1 but Order's 2;
+Reports holds the text `Reports`. The badges are `entity` and a `domain`
+badge, Order's a `sales` one after it, and Reports' `report` alone.
 
 ## Answer key for D
 
@@ -661,6 +723,9 @@ size texts are `"20"`, `"50"`, `"20"` and `"unset"`.
 >   note. Rough for older runs, whose harness may have differed.
 > - Total tokens of the first eight runs: 56,694, 88,685, 79,500, 71,654,
 >   74,730, 74,074, 58,857 and 66,373.
+> - From 2026-12-09, F gives a `heading`, a text or a node, and `badges`, texts
+>   and keyed nodes in one list, and B3 gains 97 to 111, on unions holding a
+>   node type.
 > - From 2026-12-08, F gives a `kind` enum read by `enum()`, a `page-size`
 >   union, `large` by `>` on it and its `size-text` by `string()`, and B3 gains
 >   80 to 93, on enums and unions.
@@ -735,6 +800,103 @@ Lessons from the runs before 2026-11-04:
 - C stops on whatever isn't built; each run has moved that point (from `$` as an
   unexpected character to "not supported yet" per construct). It was correct on
   2026-10-28, then not bakeable from 2026-10-29 to the first run of 2026-11-04.
+
+2026-12-09-3, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the second run's
+gaps went into the agent pages: an order nowhere but before a block or at a
+declaration's end, where `!allow-missing-item` goes, `of` taking one node, and
+`opposite()`'s way back written on the far end. Bases and costs as in the second
+run.
+
+- Opus: E 26,413 net tokens; B3 12,931; C 5,925; F 11,319; D 5,296. 52 tools,
+  287 s in all.
+- Sonnet: E 19,620; B3 20,670; C 7,779; F 12,262; D 2,928. 39 tools, 301 s.
+- Haiku: E 31,869; B3 31,157; C 26,614; F 37,859; D 6,818. 72 tools, 523 s.
+
+Every E and F matched its reference, Opus's E and F and Sonnet's E clean on the
+first run. B3 scored 111, 110 and 106 of 111; all three named 96's
+`syntax-error`. Sonnet called 38 `unknown-attribute`, `dangerous` never declared
+in the prompt, as Haiku did on 2026-12-08-3. Haiku called 42 a `syntax-error`,
+66 and 93 valid, left 58 out, and listed 96 both ways.
+
+Every C passed; Haiku answered both questions by listing `inspect` on every
+title and button, and found `select(:has(> property) > method)` hitting nothing
+without `:scope`. In F, Haiku answered the second question by `inspect source
+'property#number.displayed'`, and found `..display[name=...]` inside `:has()`
+hitting nothing. Every D found both causes: Opus put `!override` on the team's
+removal, Sonnet and Haiku dropped it from the base rule.
+
+2026-12-09-2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a full rerun after the first
+run's gaps and both gap reruns went into the agent pages. Plain commands no
+longer asked for, sandboxed Bash allowed. Bases the first run's, 26,465, 26,476
+and 26,896 tokens; costs read from the completion notices.
+
+- Opus: E 21,028 net tokens; B3 17,144; C 6,667; F 11,261; D 4,275. 43 tools,
+  218 s in all.
+- Sonnet: E 22,069; B3 19,577; C 7,118; F 11,100; D 3,672. 27 tools, 211 s.
+- Haiku: E 33,144; B3 25,274; C 18,774; F 31,836; D 5,505. 46 tools, 308 s.
+
+Every E and F matched its reference. B3 scored 110, 110 and 107 of 111, all
+three right on 94, 95, 100, 103, 110 and 111, last run's misses. 96 was the one
+miss of Opus and Sonnet, its code given as `generated-id` and `type-mismatch`, a
+text on a list of nodes reading to them as a key or a wrong type before the
+order's `syntax-error`. Haiku also called 40 valid, 64 `unknown-attribute` and
+90 a `syntax-error`.
+
+Every C passed; Sonnet found `!allow-missing-item` refused after a declaration
+and moved it to the rule. In F, all three wrote `attr(tags) badge`; Haiku found
+`attr(name of select(...))` `too-many-nodes`, reading `verbs` by `select()`.
+Every D found both causes: Opus and Sonnet put `!override` on the team's
+removal, Haiku dropped it from the base rule. The transcripts weren't searched,
+as in the first run.
+
+2026-12-09-gaps-2, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the same, after the union
+page said 100, 103, 110 and 111 outright. 42,885, 40,681 and 45,902 tokens, 12,
+4 and 9 tools, 45, 24 and 38 s.
+
+All three scored 18 of 18; Sonnet gave 96 `type-mismatch`, not `syntax-error`.
+All wrote 112's `attr(tags) badge`, Haiku doubting `badge`'s `name` its ID. Opus
+read the language page's "else `generated-id`" as an ID fallback, and all three
+guessed 109's code: both pages now say it.
+
+2026-12-09-gaps, Opus 5.5, Sonnet 5.5 and Haiku 5.5: B3's 94 to 111 alone, and
+a 112 writing a badge per tag, on fresh agents after the first run's gaps went
+into the agent pages. 46,372, 40,293 and 52,204 tokens in all, 19, 4 and 6
+tools, 55, 30 and 55 s, no base measured.
+
+All three got 94, 95 and 112, `attr(tags) badge`, right. Opus scored 17 of 18,
+holding 103 a label, `!default` read as judged before the value. Sonnet scored
+17, reading 100's "a type declaring none `generated-id`" as a generated ID.
+Haiku scored 15: 100 so too, 110 no error on an optional union, and 111
+`["b"]`, a list of values alone replacing. The union page now says each
+outright.
+
+2026-12-09, Opus 5.5, Sonnet 5.5 and Haiku 5.5: the first run on unions
+holding a node type. Each agent was told to run one plain command per Bash
+call, the repo's hooks denying the rest, a rule since lifted. Read from the
+completion notices, not the transcripts, so each task's tools and time are the
+differences of running totals. Bases 26,465, 26,476 and 26,896 tokens.
+
+- Opus: E 22,922 net tokens, 21 tools, 59 s; B3 19,146, 8, 97 s; C 5,696, 6,
+  45 s; F 13,492, 9, 85 s; D 6,051, 12, 35 s.
+- Sonnet: E 20,005, 14, 42 s; B3 18,263, 6, 77 s; C 7,097, 8, 73 s; F 12,676,
+  13, 75 s; D 6,369, 12, 37 s.
+- Haiku: E 39,710, 41, 109 s; B3 36,804, 24, 145 s; C 16,712, 11, 79 s; F
+  39,995, 26, 156 s; D 7,643, 14, 46 s.
+
+Every E and F matched its reference. B3 scored 107, 108 and 105 of 111. All
+three called 100, `"main" label` on a type declaring no ID, valid, the help
+never saying a key needs one. Opus and Haiku called 110, a lone `auto`, valid
+and building nothing, not `required-missing`. All three missed 94 or 95, an
+order on a list item. Haiku held 111 as `["b"]`, as the language page says a
+list declaration replaces, and Opus named that clash.
+
+Every C passed; Haiku answered Cancel's variant by `inspect target
+'button::variant' --misses`. In F, Haiku gave each tag a rule of its own rather
+than `attr(tags) badge`, and Opus said the help never shows a call before a
+type giving several keys. Every D found both causes: Opus and Haiku put
+`!override` on the team's removal, Sonnet dropped it from the base rule. The
+transcripts weren't searched for reads outside the run folders: the repo's new
+path gate blocks reading them.
 
 2026-12-08-3, Opus 5.5, Sonnet 5.5 and Haiku 5.5: a rerun after the second
 run's two gaps went into `cttt help language`: a custom attribute's bare word

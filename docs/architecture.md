@@ -201,7 +201,12 @@ one data type:
 
 - An `EnumType` holds its names. Two enums listing the same names in order are
   equal.
-- A `UnionType` holds its types. A check on it asks each of them.
+- A `UnionType` holds its types. A check on it asks each of them. It may hold
+  a node type, as `string | child`, and its `UnionKind` says what that makes
+  it: `Value` with no node type, its types all marks or none, `Extension`
+  with node types alone, and `Mixed` with both, or with a mark beside a
+  value, as `mark | string`. The attribute's type follows its kind, so a
+  union of node types alone is a node attribute.
 
 A check asks the data type what it takes, compares or holds. It never asks the
 type's name, so a new data type needs no new branch in the checks.
@@ -299,6 +304,18 @@ it.
 
 A call is read on each node as earlier declarations left it. Each form gives a
 value declaration its value its own way.
+
+A declaration on a `Mixed` union is split in two, sharing a slot on the node:
+
+- a build, a `ValueSlotDeclaration`, that takes the slot, or gives a node or a
+  mark
+- a configure, a `ValueDeclaration`, that gives the value
+
+The build's winner decides which runs: a configure runs only if its own build
+still holds the slot, so a later node or none drops an earlier value. A call
+that may give either runs in both, and a mark it gives in the build holds until
+its configure gives something else. A list is split per item, each in its
+place.
 
 The run collects the rules' errors as they come, and the checks at its end:
 

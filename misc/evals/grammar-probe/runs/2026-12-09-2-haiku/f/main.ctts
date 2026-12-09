@@ -1,0 +1,96 @@
+@config { source-id: "name"; --app-title: "Baked"; --default-kind: "entity"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@layer {
+  tier { derived { index: after(main); } late { index: after(derived); } }
+}
+
+@source schema {
+  locales: locale#;
+  verbs: string*;
+  locale { name: string; texts: string#; title: string; codes: string*; data: json?; }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+    api-path: string;
+    second-property: ref(property)?;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    settings: json?;
+    paged: mark?;
+    named: mark?;
+    kind: enum(entity, report);
+    reporting: mark?;
+    page-size: number | enum(unset);
+    large: mark?;
+    size-text: string?;
+    heading: string | heading?;
+    badges: string | badge*;
+  }
+  heading { text: string; level: number; }
+  badge { name: string; }
+}
+
+/* the Turkish file lacks Order */
+@source {
+  locale#tr { texts: "Order" "Sipariş"; }
+}
+
+@source {
+  :root { verbs: without(distinct(words(select(type > method::name))), "Quantity", "Monthly", "Sales"); }
+
+  locale {
+    codes: to-sorted(keys(attr(texts)), item());
+    data: json(attr(texts));
+    title: concat(var(--app-title), " (", attr(name), ")");
+  }
+
+  type#order-line { display-name: "Order Line"; }
+
+  type { default-sort: first(select(> property[name="Name"]), first(select(> property))); }
+  type { display: first(select(> property[name="Name"]), first(select(> property))); }
+  type { second-property: nth(select(> property), 2); }
+  type { editors: select(> method:has(> parameter)); }
+  type { api-path: concat("api/", lower(join(words(attr(name)), "/"))); }
+
+  type { tags: "domain"; }
+  type#order { tags: append("sales"); }
+  type#reports { tags: remove("domain"); }
+
+  type { settings: json({ "pageSize": 20 }); }
+  type#order { settings: json({ "pageSize": 50, "sort": "Number" }); }
+  type#reports { settings: json(null); }
+
+  type { kind: enum(var(--default-kind)); }
+  type:not(:has(> property)) { kind: report; }
+
+  type[kind=entity] !derived { page-size: 20; }
+  type#order !derived { page-size: 50; }
+  type[kind=report] !derived { page-size: unset; }
+  type[page-size>20] !late { large: auto; }
+  type !late { size-text: string(attr(page-size)); }
+
+  type !derived { label: attr(display-name, attr(name)); }
+  type[settings] !derived { paged: auto; }
+  type:has(::display -> [name="Name"]) !derived { named: auto; }
+  type[kind=report] !derived { reporting: auto; }
+
+  type[kind=entity] !derived { heading: heading { text: attr(label of attr(type)); level: 1; }; }
+  type#order !derived { heading: heading { text: attr(label of attr(type)); level: 2; }; }
+  type[kind=report] !derived { heading: attr(label); }
+
+  type !derived { badges: attr(kind); }
+  type !derived { badges: attr(tags) badge; }
+}
+
+@export source tree "model.baked.json";

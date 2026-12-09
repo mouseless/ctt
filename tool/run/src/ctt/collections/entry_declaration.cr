@@ -85,12 +85,17 @@ module Ctt::Collections
       shown : String,
       history : Transforming::History,
     ) : Nil
-      entries = items.all.select { |item| item.is_a?(Trees::Entry) && item.key }
       before = items.all.dup
-      entries.zip(outcomes) do |item, outcome|
-        entry = item.as(Trees::Entry)
+      upcoming = outcomes.each
+      items.substitute do |item|
+        entry = item.as?(Trees::Entry)
+        next nil unless entry && entry.key
+
+        outcome = upcoming.next
+        next nil if outcome.is_a?(Iterator::Stop)
+
         given = outcome.try { |(key, value)| [entry.copy_with(key: key, value: value).as(Trees::Item)] }
-        items.replace(entry, given || [] of Trees::Item)
+        given || [] of Trees::Item
       end
       history.start_attribute(node, name)
       history.record(node, self, Transforming::Action::Edit, shown, unchanged: items.all == before)

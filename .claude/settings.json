@@ -1,5 +1,9 @@
 {
   "maxProseWidth": 80,
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true
+  },
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -7,6 +11,28 @@
           {
             "type": "command",
             "command": "jq -nc --arg c \"REPLY RULE (.agents/generic.md, top): one sentence, at most 20 words: the one next step, or one question with its reason. No summary, no recap, no list of changes, files, counts or results; the user reads the files, not the reply, and an ok never answers a question buried in one.\" '{hookSpecificOutput:{hookEventName:\"UserPromptSubmit\",additionalContext:$c}}'"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Write|Edit|Glob|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -e -f \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/inside-repo.jq >/dev/null && jq -nc '{hookSpecificOutput:{hookEventName:\"PreToolUse\",permissionDecision:\"deny\",permissionDecisionReason:\"Stay inside the repo: no path outside it. Use tool/.tmp for scratch files.\"}}' || true"
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "matcher": "Bash|Read|Write|Edit|Glob|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -nc '{hookSpecificOutput:{hookEventName:\"PermissionRequest\",decision:{behavior:\"deny\",message:\"Denied instead of asking the user: never prompt. Stay within the sandbox and the repo.\"}}}'"
           }
         ]
       }

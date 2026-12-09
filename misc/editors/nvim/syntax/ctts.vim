@@ -69,7 +69,10 @@ syn match cttsJsonDelimiter /[{}[\]:,]/ contained
 
 " Values: after a ':' and a space, up to ';', '{' or '}'. Selectors inside
 " select() keep their colours.
-syn region cttsValue start=/:\s/ end=/\ze[;{}]/ contains=cttsWord,cttsScope,cttsJson,cttsFunction,cttsVariable,cttsString,cttsNumber,cttsBoolean,cttsType,cttsKeyword,cttsDelimiter,cttsCombinator,cttsMatcher,cttsOrder,cttsDefault,cttsComment,cttsPseudoExtension,cttsPseudoNode,cttsRelation,cttsExtensionSelector,cttsIdSelector,cttsExactName,cttsAttribute
+let s:value = 'cttsWord,cttsScope,cttsJson,cttsFunction,cttsVariable,cttsString,cttsNumber,cttsBoolean,cttsType,cttsKeyword,cttsDelimiter,cttsCombinator,cttsMatcher,cttsOrder,cttsDefault,cttsComment,cttsPseudoExtension,cttsPseudoNode,cttsRelation,cttsExtensionSelector,cttsIdSelector,cttsExactName,cttsAttribute'
+exe 'syn region cttsValue start=/:\s/ end=/\ze[;{}]/ contains=' . s:value
+" A list's items after a node's block: `child { ... }, "main" child;`.
+exe 'syn region cttsValue start=/}\@<=\s*,/ end=/\ze[;{}]/ contains=' . s:value
 
 " At-rules, and the word naming their tree or part: `@import source`,
 " `@source schema`, `@export source tree`, and `source`, `target` as inner

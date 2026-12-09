@@ -1,0 +1,40 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@layer {
+  level { theme { index: before(base); } }
+}
+
+@source schema {
+  method { dangerous: mark?; }
+}
+
+@source {
+  type#order > method#cancel { dangerous: auto; }
+}
+
+@target schema {
+  pages: page*;
+  page { title: title; }
+  title { actions: button*; }
+  button { label: string; variant: string?; }
+}
+
+@map {
+  :root { pages: select(type); }
+  page > title !allow-missing-item {
+    actions: to-sorted(select(:scope:has(> property) > method:has(> parameter)), attr(name of item()));
+    actions: move(select(> method[name="Cancel"]), first);
+  }
+}
+
+@export target tree "pages.json";
+
+@target {
+  page > title::actions { content: button { label: title(attr(name)); variant: "primary" !main theme; } }
+  page > title::actions(:method.dangerous) > button { variant: "danger"; }
+}

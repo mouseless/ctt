@@ -53,6 +53,18 @@ expected:
       copied: true
       flag: true
       seenFlag: derived
+    - id: CopyText
+      copied: word
+      flag: word
+      seenFlag: derived
+    - id: Swap
+      either: word
+      flag: word
+      seenFlag: derived
+    - id: Back
+      either: true
+      flag: true
+      seenFlag: derived
     - id: Asked
       flag: answered
       seenFlag: derived
@@ -68,3 +80,8 @@ expected:
       - $type: Child
         id: c
         name: n
+    - id: Flags
+      copied: w
+      flags: [true, word, w]
+    - id: Ordered
+      flags: [word, true]

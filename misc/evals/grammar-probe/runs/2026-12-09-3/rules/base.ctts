@@ -1,0 +1,54 @@
+@config {
+  --entity-names: "Customer", "Order", "OrderLine";
+  --reviewed-methods: "Approve", "Cancel";
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source schema {
+  type {
+    entity: entity?;
+    wide: mark?;
+  }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property {
+    ui-description: mark?;
+    key: mark?;
+    secondary: mark?;
+  }
+  parameter { ui-description: mark?; }
+}
+
+@source {
+  /* every type @config's --entity-names lists is an entity, routed by its kebab-cased plural name */
+  type:some(var(--entity-names), [name=item()]) {
+    entity: auto { route: kebab(plural(attr(name of attr(type)))); }
+  }
+
+  /* entities whose name starts with Order rank first */
+  type[name^="Order"] > entity { rank: 1; }
+
+  /* a ranked entity's Delete is dangerous */
+  type.entity([rank]) > method#delete !derived { dangerous: auto; }
+
+  /* descriptions are shown in the UI */
+  property[name$="Description"] { ui-description: auto; }
+
+  /* parameters of reviewed methods are shown in the UI */
+  method:some(var(--reviewed-methods), [name=item()]) > parameter { ui-description: auto; }
+
+  /* an entity's first property is its key */
+  type.entity > property:first-child { key: auto; }
+
+  /* every property after the key is secondary */
+  type.entity > property.key ~ property { secondary: auto; }
+
+  /* a type with three properties or more is wide */
+  type:has(::properties(:nth-child(3))) { wide: auto; }
+}

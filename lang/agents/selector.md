@@ -19,7 +19,10 @@ Selectors, in short; `cttt help language` has the rest,
 - `[severity=high]`, `[levels~=high]`: an enum's name bare, found by its kebab
   case, `` [method=`GET`] `` exactly. A name outside the list, a quoted one,
   `^=` or `<` is `type-mismatch`; a bare name against no enum `unquoted-text`.
-- `[size=3]`, `[size=unset]`: a union takes what any of its types takes.
+- `[size=3]`, `[size=unset]`: a union takes what any of its types takes; a
+  node held fails a matcher. On a union holding a node type, `[title]` and
+  `.title` pass on a node or a truthy value, and `[title#x]` or
+  `.title([text])` test the node, a value failing them. `page > label` reaches a union's nodes, its list's too.
 - `[rank]`: truthy, not `[]`. `[rank>=2][rank<5]`: a range of numbers.
 - `[label=attr(id)]`: an operand a call gives; one reading the attribute it's
   compared with warns `self-comparing-operand`.
@@ -36,7 +39,9 @@ Selectors, in short; `cttt help language` has the rest,
 - `..display`, `:rel(display)`: the node holding relation `display`, set; the
   attribute is the relation's, never its role. `.displayed` on the far end is
   the role: `type..display`, `property.displayed`; `property:rel(display)` is
-  `unknown-attribute`, the property holding no `display`.
+  `unknown-attribute`, the property holding no `display`. A test after it is the
+  holder's: `type..display[name="Name"]` tests the type's name; the far end's is
+  `type:has(::display -> [name="Name"])`.
   `.ui-route([path="orders"])`: a child node passing the inside.
 - `parameter[method[type#order]]`: across a child node, a ref or the parent;
   nests.
@@ -67,6 +72,10 @@ Selectors, in short; `cttt help language` has the rest,
 - `:has(> a)`: a match below it, ref walks included.
 - `:scope`, and a top-level `&`: the top node; in `select()`, the rule's. A
   `:has()` keeps it: it doesn't move to the node `:has()` tests.
+- `select()` searches below the rule's node, so a selector it takes starts at
+  the nodes there: `select(:has(> property) > method)` tests each node below,
+  finding none on a type; `select(:scope:has(> property) > method)` tests the
+  rule's own node.
 
 ## `first-child` `last-child` `only-child` `nth-child` `nth-last-child`
 

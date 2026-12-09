@@ -42,6 +42,10 @@ module Ctt::Attributes
 
       adds = syntax.value.kind.entry? || computed?
       given = result.try { |list| Trees::Value.new(list) } || replacing(node, attribute, value, adds)
+      built = node[attribute_key]?
+      return if slot && built == given
+
+      value = configured(built, given) if slot && !single
       same = !single && !result && !value.none? && !value.as_a?.try(&.empty?)
       return unchanged(node, history, value) if same && node[attribute_key]? == given
 
@@ -65,6 +69,18 @@ module Ctt::Attributes
       node.edit_attribute(name, given)
       state.history.record(node, self, action, shown)
       relation.try(&.execute)
+    end
+
+    private def configured(built : Trees::Value?, given : Trees::Value) : Trees::Value
+      marks = built.try(&.as_a?).try(&.tally) || {} of Trees::Value => Int32
+      added = given.as_a.reject do |each|
+        left = marks[each]? || 0
+        marks[each] = left - 1 if left > 0
+
+        left > 0
+      end
+
+      Trees::Value.new(added)
     end
 
     private def failed(errors : Array(Error), error : Error) : Nil

@@ -4,63 +4,8 @@ This week's items, in order, up to two milestones: the language's
 implementation, then the target's specifics. The rest is in
 [ROADMAP.md](ROADMAP.md). The first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Node Unions, the JC on a list of `mark | string` open
-under Marks. Coverage is next.
-
-## ctt: Node Unions
-
-A union holding a node type: one of several node types, `content: data-table |
-data-panel;`, a value or a child node, `title: string | label;`, and JSON or a
-child node, `data: json | button;`. The node is given with its type, as a `node`
-attribute takes one ([extension.md](lang/extension.md#child-nodes)), and the
-tree's object says it with `"$type"`. `json | node` and `json | data` come after
-it, with ctt: Any Child Nodes and ctt: Families.
-
-A case's unions are `either: string | child`, `held: child | other` and `data:
-json | child` on the source, and the same on the target with `inner` for
-`child`, declared in the case's own schema block. A write is twinned on the
-target, a read in a map rule's and a target rule's selector. An existing case
-only gains lines.
-
-### Marks
-
-- [ ] **JC: a list of `mark | string`:** it holds no node, so nothing splits it.
-  `flags: true, "word";` gives the whole list in the build, as a list of marks
-  is given. A list of `string | child` places its texts in the configure. So
-  should a list of `mark | string` place its texts in the configure too?
-
-### Coverage
-
-- [ ] **Real combinations:** lines in the cases above, each as a coverage sheet
-  writes it. Their unions all hold the `data` family, so a node type stands in
-  for it here, and the sheets go live in ctt: Rules Go Live - I.
-  - `value: context { key: "parent"; } !default`: a node with `!default`, its
-    type and a block, after a rule's value, as `ux/data-table-defaults.ctts`
-    gives a value
-  - `options: inline;` and `data: remote;`: a type alone, in a target rule
-  - `title: context { ... }` in a later tier than a text `title`
-  - `headers: json | data?` on `remote`: a union inside a node that itself
-    sits in a union
-  - required and optional, on `string`, `boolean`, `number` and `json`, as
-    `components.ctts` declares them
-
-### Closing
-
-- [ ] **Editor:** `misc/editors/nvim/syntax/ctts.vim` colours `|` between an
-  attribute's types already; it's checked on the item's samples, a node type
-  in a union and a node given with its type, and gains a line only where one
-  isn't coloured.
-- [ ] **Architecture:** [architecture.md](docs/architecture.md)'s Prepare says
-  a union may hold a node type, and its Run that a declaration on one is split
-  in two, a build and a configure, the build's winner deciding which runs.
-- [ ] **Agent docs gap:** a union holding a node type in the agents' pages
-  (`cttt help language`, `selector`, `target`), with a tree's `"$type"` and a
-  rule giving a node its type, and `unbuilt` narrowed to what a union doesn't
-  hold yet, as the last items did.
-- [ ] **Grammar probe:** a run per [its
-  README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku, its
-  tasks reaching a union that holds a node type; its gaps proposed for this
-  item, its answer key brought up to date.
+**Pick up here:** ctt: Any Child Nodes, its plan next: the To plan w/ Fable
+points first.
 
 ## ctt: Any Child Nodes
 
@@ -377,6 +322,17 @@ The iteration's close, on what ctt: Rules Go Live - I left:
     the far end, so a node many refs reach pays that on each unbind; time one
     reached by thousands, and key the role's givers by attribute ID if it
     shows
+  - ctt: Node Unions' loops made linear on 2026-12-09, by reading the code,
+    nothing timed: a list rewritten in one pass (`Items#substitute`),
+    attachments found by hash (`place_attached`, `fill_attached`,
+    `build_attached`), keys through `KeyedChildren`, an item's position cached
+    (`Items#place_of`), inspect's build lines in one pass (`built_end`). And
+    a `mark | string` call now runs twice, in the build and the configure
+  - no bench has those shapes, so each gains a row: a map rule attaching
+    thousands of values to a `string | child*` list, call-given keys, as
+    `split(...) label`, by the thousand, a position selector over a long item
+    list, a `mark | string` call on many nodes, single and listed, and
+    `inspect` on a long split list
 
 ### To plan w/ Fable
 

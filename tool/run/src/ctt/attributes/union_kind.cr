@@ -3,7 +3,7 @@ module Ctt::Attributes
     struct Mixed < UnionKind
       def take_slot(
         declaration : Extensions::ValueSlotDeclaration, node : Trees::Node, attribute : Attribute,
-        state : Transforming::RunState,
+        state : Transforming::RunState, marked : Trees::Value? = nil,
       ) : Nil
         key = attribute.key
         state.history.start_attribute(node, declaration.name)
@@ -14,7 +14,11 @@ module Ctt::Attributes
           node.delete(key)
         end
         node.take_slot(key, declaration.slot.not_nil!)
-        state.history.record(node, declaration, Transforming::Action::Add, slot: true)
+        return state.history.record(node, declaration, Transforming::Action::Add, slot: true) unless marked
+
+        node.edit_attribute(declaration.name, marked)
+
+        state.history.record(node, declaration, Transforming::Action::Add, marked)
       end
 
       def holds_slot?(node : Trees::Node, attribute : Attribute, slot : Int32) : Bool
@@ -37,7 +41,7 @@ module Ctt::Attributes
 
     def take_slot(
       declaration : Extensions::ValueSlotDeclaration, node : Trees::Node, attribute : Attribute,
-      state : Transforming::RunState,
+      state : Transforming::RunState, marked : Trees::Value? = nil,
     ) : Nil
     end
 

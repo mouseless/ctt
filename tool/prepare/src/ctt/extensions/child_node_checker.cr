@@ -15,9 +15,18 @@ module Ctt::Extensions
 
     def value_given? : Bool
       attribute = union_attribute || return false
+      union = attribute.union.not_nil!
+      return marks_split?(union) if attribute.collection.list?
       return false unless attribute.collection.single?
 
-      attribute.union.not_nil!.kind.value_given?(value, selectors.schema)
+      union.kind.value_given?(value, selectors.schema)
+    end
+
+    private def marks_split?(union : Attributes::UnionType) : Bool
+      return false unless union.node_types.empty? && union.marks_or_values?
+      return false if value.list || value.auto? || value.kind.none? || value.kind.empty?
+
+      !marks_take?
     end
 
     def marks_take? : Bool

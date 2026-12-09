@@ -61,6 +61,14 @@ Map and target rules, built from the source; `cttt help language` has the rest,
   a target rule's `auto`; one a map rule left with no attachment builds nothing.
 - No node is built without a source: a declaration building on none of its nodes
   is `nothing-built`.
+- A union holding a node type is built only when a target rule gives one of
+  its types, `title: label { ... }`; a value is configured. `auto` is never
+  implied, and written it asks for a type and builds nothing. A target tree's
+  object in it carries `"$type"`.
+- A list of one, `titles: string | label*`, holds what map rules attach; a
+  target rule fills each with a type, `content: label;`, or a value,
+  `content: content();`, one left unfilled dropped unless a written `auto`
+  asks for it.
 - A loaded node has no source: `attr()` reads nothing on it, and a target rule's
   `select()` on it starts only at `:root`, any other start `call-failed`.
 

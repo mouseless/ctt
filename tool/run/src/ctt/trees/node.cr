@@ -379,10 +379,7 @@ module Ctt::Trees
       held = owner.try { |found| attribute.try { |name| found.values[name]?.as?(Items) } }
       return {0, 1} unless held && item
 
-      kept = held.all.reject { |listed| listed.is_a?(Node) && listed.removed? }
-      at = kept.index { |listed| listed.is_a?(Node) && listed.same?(self) } || return nil
-
-      {at, kept.size}
+      held.place_of(self)
     end
 
     def siblings : Array(Node)

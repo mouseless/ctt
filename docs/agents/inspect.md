@@ -72,7 +72,10 @@ answers:
   or `missed`, with `expected` judged as the node was when the rule ran.
 - On a mixed union, a value gives two entries. Its configure's has the value.
   Its build's, under it, has `value: <value>`. A value that lost has its
-  build's alone. A node there gives `type`, its node type.
+  build's alone. A node there gives `type`, its node type. On `mark | string`,
+  a call that may give either has its build's entry as for any value, unless
+  the build gave `true`: then it has `value: true`, and a configure's entry
+  above it only if that gave something else, the `true` `standing: false`.
 - `rules` (with `--misses`): how many rules give the name; `paths`: which of the
   rule's `selectors` matched, or the one a miss is about; `reason`: the comment
   above the rule; `hint`: a next step.

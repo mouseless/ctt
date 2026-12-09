@@ -258,7 +258,16 @@ page { subtitle: attr(title); }              /* string | label: a node fails */
 
 `mark | string` holds both. A value the mark takes is given in the build, and a
 text by the split. A call goes by the type `cttt check` shows it gives. One that
-may give either is split, and a `true` it gives marks from the next tier on.
+may give either runs in both phases. In the build, a `true` it gives marks, and
+anything else takes the slot. In the configure it runs again, and what it gives
+then wins. So the mark holds until then:
+
+```css
+page { flag: attr(copied); }   /* in the build, and again in the configure */
+```
+
+In a list, each item is judged on its own
+([Collection](../collection.md#a-union)).
 
 [`!default`](../declaration.md#default) is judged in the build. A node or a
 value held makes it skip. So does a value that won earlier in that build.

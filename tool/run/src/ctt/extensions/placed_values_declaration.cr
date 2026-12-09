@@ -6,20 +6,26 @@ module Ctt::Extensions
 
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       items = node.values[attribute.key]?.as?(Trees::Items) || return
-      placed = items.placed(slot.not_nil!)
-      return if placed.empty?
+      place = slot.not_nil!
+      return if items.placed(place).empty?
 
       context = state.placed_context(self, node)
       given = [] of Trees::Value
-      placed.each do |held|
+      items.substitute do |item|
+        held = item.as?(Trees::Entry)
+        next nil unless held && held.place == place
+
         reading = held.attachment.try do |attachment|
           context.copy_with(node: attachment.anchor, entry: attachment.entry, held: attachment.value, place: nil)
         end
         filled = filled(values[held.part], attribute, reading || context)
-        next state.errors << filled if filled.is_a?(Error)
+        if filled.is_a?(Error)
+          state.errors << filled
+          next nil
+        end
 
-        items.replace(held, filled.map { |value| filled_entry(value, held).as(Trees::Item) })
         given.concat(filled)
+        filled.map { |value| filled_entry(value, held).as(Trees::Item) }
       end
 
       state.history.start_attribute(node, name)

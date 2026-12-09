@@ -201,6 +201,18 @@ line each. The build's line lists every item in the order written, a value as
              +++ <value>
 ```
 
+On `mark | string`, a call that may give either shows its configure
+above its build. A build that gave a text shows `<value>`, as above.
+A build that gave `true` shows `true`, and its configure shows only if it gave
+something else, the `true` then struck. Here `flag: attr(copied);` gave
+`true`, then `"word"`:
+
+```text
++ flag
+    M~B+0000 ~~~ "word" - page -> main.ctts:4:3
+  X M±B+0000 +++ true X
+```
+
 A relation's line is a ref's. The declaration giving or removing a relation is
 also the line under what it set up on the far end: its role, `+++` when reached
 and `---` when unbound, and its way back. A part moving to another whole shows

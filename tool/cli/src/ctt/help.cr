@@ -5,7 +5,7 @@ module Ctt
       Topic.new("sheet", doc("lang/sheet.md"), nil),
       Topic.new("tree", doc("lang/tree.md"), nil),
       Topic.new("schema", doc("lang/schema.md"), nil),
-      Topic.new("attribute", doc("lang/attribute.md"), nil),
+      Topic.new("attribute", doc("lang/attribute.md"), doc("lang/agents/attribute.md")),
       Topic.new("extension", doc("lang/extension.md"), nil),
       Topic.new("cross-link", doc("lang/cross-link.md"), nil),
       Topic.new("collection", doc("lang/collection.md"), nil),

@@ -16,12 +16,15 @@
     note: string?;
     text: string?;
     eithers: string | child*;          /* texts and nodes in one list */
+    flag: boolean | child?;
+    count: number | child?;
   }
 
   child {
     id: string?;
     name: string;
     nested: bare?;
+    payload: json | other?;            /* a union inside a node a union holds */
   }
 
   other { name: string; }
@@ -45,12 +48,15 @@
     data: json | inner?;
     level: enum(low, high) | inner?;
     swapped: inner | tag | bare?;
+    flag: boolean | inner?;
+    count: number | inner?;
   }
 
   inner {
     id: string?;
     name: string;
     nested: bare?;
+    payload: json | other?;
   }
 
   other { name: string; }
@@ -106,7 +112,13 @@
     { "id": "Lost", "note": "abc" },
     { "id": "Reads" },
     { "id": "Unset", "either": "text" },
-    { "id": "Listed", "either": "x" }
+    { "id": "Listed", "either": "x" },
+    { "id": "Ruled" },
+    { "id": "Unruled", "either": "text" },
+    { "id": "Alone", "either": "text" },
+    { "id": "Deep", "either": "text" },
+    { "id": "Typed", "either": "text" },
+    { "id": "TypedNode", "either": "text" }
   ]
 }
 
@@ -204,11 +216,29 @@
     eithers: child { name: "a"; }, upper("mid"), child { name: "b"; };
     eithers: child { name: "c"; }, split("x.y", "."), child { name: "d"; };   /* a call's texts, in order */
   }
+
+  parent#ruled { either: "rule"; }
+  parent#alone { held: other; }                     /* a type alone */
+  parent#alone > other { name: "alone"; }           /* its required name from another rule */
+
+  parent#deep {
+    held: child { name: "deep"; payload: other { name: "inner"; } }   /* a union in a node a union holds */
+    either: child { name: "json"; payload: json({ "rows": 10 }); }
+  }
+
+  parent#typed { flag: true; count: 2; }
+  parent#typed-node {
+    flag: child { name: "flag"; }
+    count: child { name: "count"; }
+  }
 }
 
 @source !derived {   /* a later tier wins */
   parent#across-value { either: "derived"; }
   parent#across-node { either: child { name: "derived"; } }
+
+  parent#ruled { either: child { name: "default"; } !default }     /* skipped: a rule's value held */
+  parent#unruled { flag: child { name: "default"; } !default }     /* built: nothing held */
 }
 
 @target {   /* what the source tree holds, a tier before the rules below */
@@ -222,6 +252,7 @@
 
   outer#across-value { either: inner { name: "main"; } }
   outer#across-node { either: "main"; }
+  outer#ruled { either: "rule"; }
 }
 
 @target !derived {
@@ -284,5 +315,21 @@
   outer#unset {   /* none, a build, after a value: the value never given */
     level: low;
     level: none;
+  }
+
+  outer#ruled { either: inner { name: "default"; } !default }     /* skipped: the earlier tier's value held */
+  outer#unruled { flag: inner { name: "default"; } !default }     /* built: nothing held */
+  outer#alone { held: other; }                                     /* a type alone */
+  outer#alone > other { name: "alone"; }                           /* its required name from another rule */
+
+  outer#deep {
+    held: inner { name: "deep"; payload: other { name: "inner"; } }   /* a union in a node a union holds */
+    either: inner { name: "json"; payload: json({ "rows": 10 }); }
+  }
+
+  outer#typed { flag: true; count: 2; }
+  outer#typed-node {
+    flag: inner { name: "flag"; }
+    count: inner { name: "count"; }
   }
 }

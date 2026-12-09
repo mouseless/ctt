@@ -35,6 +35,8 @@
 |             |                                | prints                         |
 | a section   | [agents/inspect.md]            | a rule that doesn't do what    |
 |             |                                | you expect                     |
+| a section   | [lang/agents/attribute.md]     | `json`, an enum or a union, in |
+|             |                                | a schema or a rule             |
 | a section   | [lang/agents/selector.md]      | any selector beyond a type, an |
 |             |                                | ID or a mark                   |
 | a section   | [lang/agents/function.md]      | any call: text and list        |
@@ -74,6 +76,7 @@ See [../README.md](../README.md) at the repo root for a quick start.
 [lang/agents/language.md]: ../lang/agents/language.md
 [agents/tool.md]: agents/tool.md
 [agents/inspect.md]: agents/inspect.md
+[lang/agents/attribute.md]: ../lang/agents/attribute.md
 [lang/agents/selector.md]: ../lang/agents/selector.md
 [lang/agents/function.md]: ../lang/agents/function.md
 [lang/agents/target.md]: ../lang/agents/target.md

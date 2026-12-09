@@ -1,8 +1,8 @@
 # Language
 
-What's built, in short; selectors, functions, and map and target rules are in
-`cttt help selector <name>`, `cttt help function <name>` and
-`cttt help target <name>`, one section each. The full spec wins on any
+What's built, in short; data types, selectors, functions, and map and target
+rules are in `cttt help attribute <name>`, `cttt help selector <name>`,
+`cttt help function <name>` and `cttt help target <name>`, one section each. The full spec wins on any
 conflict.
 
 ## A sheet
@@ -50,8 +50,8 @@ conflict.
   each file: `@import source tree "./l.*.json" { locales: match(1) { texts:
   content(); } }` keys a hash of nodes by the first wildcard, their type
   declaring the ID the key lands in, `locale { id: string; texts: string#; }`,
-  or `name: string;` under `source-id: "name"`, where `id` is no ID, else
-  `generated-id`; a glob matching nothing takes nothing.
+  or `name: string;` under `source-id: "name"`, where `id` is no ID, else an
+  error, `generated-id`; a glob matching nothing takes nothing.
 - A comment right above a rule is its reason in `inspect`.
 - A space follows a declaration's `:`; a call's `(` follows its name, arguments
   take commas.
@@ -73,43 +73,17 @@ conflict.
 ## Schema and tree
 
 - `string`, `number`, ...: a value; a rule gives a literal, `auto`, `none`,
-  `empty`.
-- `json`: free-form JSON, a value no selector walks into; a rule gives
-  `json(...)`, an `attr()` or `var()` holding JSON, `none`, or `empty`, `{}`. A
-  bare literal or a call giving another type is `type-mismatch`;
-  `json(attr(name))` makes it JSON. `json()` where another type goes is
-  `type-mismatch` too: `copy: json("x");` on a `string`.
-- Bare braces are no JSON: a `{` after `:` opens a node's block, so
-  `settings: { "rows": 10 };` is a `syntax-error`.
-- A tree's `null` on `json` is held, as `json(null)` gives; `none` removes.
-- `json*`, `json#` and `mark(json)` take one `json()` per item.
-  `json([1, 2])` is one item, an array; two items are `json(1), json(2)`.
+  `empty`. `json`, `enum()` and unions are in `cttt help attribute <name>`.
 - `mark`: a mark, `.x`; `auto`, `true`, `false`.
 - a node type: a child node; `auto`, `{ ... }`, `auto { ... }`, `empty`, `none`.
 - `ref(type)`: a ref to a node; `first(select(...))`, `none`.
-- `rel(type, role)`: a ref whose far end gets `role` while reached, a mark, or
-  a child node when a node type is named after it; `opposite(back, role)` adds
-  the far end's way back, always to-one, and this end's role:
-  `parts: rel(class, part) opposite(part-of, whole)*;`. Writing either end
-  binds the other and unbinds the old one; a role a rule gave stays when the
-  relation goes. A to-one given several nodes is `too-many-nodes`.
-  `rel(node, role)` and one to a family aren't built.
-- `enum(low, high)`: an enum; a rule gives a name bare, `severity: high;`,
-  found by its kebab case, so `get` finds `GET`; backticks match exactly, and
-  write a keyword, ``size: enum(`auto`, fill);``. A bare name is kebab-case
-  itself: `Report` outside backticks is `unexpected-character`. A name outside
-  the list, a quoted `"high"` or `empty` is `type-mismatch`; a name two of the
-  list's kebab-case to is `ambiguous-name`. A schema file's `enum` of strings is
-  one.
-- `number | enum(unset)`: a union, taking a value of any of its types; `?`,
-  `*` and `#` follow the whole union. A literal in it, `number | "unset"`, is
-  `invalid-type`: a fixed value is an enum's name, `enum(unset)`.
-- `title: string | label`, `tag: mark(string) | label`: a union holding node
-  types, and marks on the source. A rule gives a node with its type,
-  `title: label { text: "x"; }`, and a tree's object carries `"$type"`. A value
-  union is configured, an extension union built, and a mixed one split in two.
-- A read given where only some of its types or names fit, `width: attr(size);`
-  on a `number`, warns `mixed-type`, and the run judges each node.
+- `rel(type, role)`: a ref whose far end gets `role` while reached, a mark, or a
+  child node when a node type is named after it; `opposite(back, role)` adds the
+  far end's way back, always to-one, and this end's role: `parts: rel(class,
+  part) opposite(part-of, whole)*;` gives each part a `part-of`, which a rule on
+  it writes too. Writing either end binds the other and unbinds the old one; a
+  role a rule gave stays when the relation goes. A to-one given several nodes is
+  `too-many-nodes`. `rel(node, role)` and one to a family aren't built.
 - `x*`: a list; items, `append()`, `remove()`.
 - `x#`: a hash, keyed; entries, `"key" "value"`. An entry written adds its
   key, or renews it; the hash's other entries stay.
@@ -136,8 +110,12 @@ conflict.
 - `entity: auto;`: a mark, or a value's default.
 - `ui-route: { path: "o"; }`: builds or renews the child node.
 - `ui-data: auto { prop: "o"; }`: builds it with its defaults, or edits it.
-- `tags: "new" { ... };`: adds or renews the item keyed `new`.
-- `aliases: "a", "b";`: replaces a list.
+- `tags: "new" { ... };`: adds or renews the item keyed `new`; the type
+  declares the ID the key lands in, else an error, `generated-id`.
+- `tags: attr(names) tag;`: a node per text the call gives, keyed by it; none,
+  none.
+- `aliases: "a", "b";`: replaces a list of values. A write on a list holding
+  nodes, a union's too, adds, as `tags: "new" { ... };` does.
 - `aliases: append("a");`, `remove("a")`: adds at the end, takes out.
 - `texts: "a" "A", "b" "B";`: hash entries, commas between; a list there
   `type-mismatch`.
@@ -203,6 +181,12 @@ in `@layer` first, as below.
   type#order > ui-route { rank: 1 !+10; }
 }
 ```
+
+An order before an item's block is the block's, the item built at the
+declaration's: in `tags: tag !+10 { text: "x"; }, tag;` both tags are built at
+the rule's order, the first's text given at +10; with `!main max` after the
+list, built at main max. An order goes there or at the declaration's end, and
+nowhere else: after a value item, `tags: "a" !+5, "b";`, it's a `syntax-error`.
 
 - Marks, child nodes and refs build; other values configure, after their tier's
   builds. A custom attribute has no phase: it's set before its tier's builds. A

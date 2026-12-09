@@ -405,6 +405,15 @@ Each item takes its place in the build, in the order written. A node is built
 there. A value is computed in the configure, in the place it took. A call
 giving several values fills its one place with them, in order.
 
+A union holding a [mark](extension.md#marks) places its items the same way, a
+mark as a node. Its marks are given in the build, and its texts in the
+configure. A call that may give either runs in both, per item, as on a single
+one ([Union](data-types/union.md#mixed-union)):
+
+```css
+page { flags: true, "word"; }   /* flags: mark | string*; true in the build */
+```
+
 A call that changes the list runs by what it names:
 
 - one naming nodes runs in the build, as on a list of child nodes:

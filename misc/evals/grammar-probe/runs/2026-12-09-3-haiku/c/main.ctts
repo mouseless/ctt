@@ -1,0 +1,60 @@
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@config { source-id: "name"; }
+
+@layer {
+  level { theme { index: before(base); } }
+}
+
+@source schema {
+  method { dangerous: mark?; }
+}
+
+@source {
+  /* Order's Cancel is dangerous in this sheet */
+  type#order > method[name="Cancel"] { dangerous: auto; }
+}
+
+@target schema {
+  pages: page*;
+  page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string;
+    variant: string?;
+  }
+}
+
+@map {
+  /* a query page per type */
+  :root { pages: select(type); }
+
+  /* updaters: methods with parameters, on a type with properties, in name order, Cancel first */
+  page {
+    title !allow-missing-item {
+      actions: to-sorted(select(> method[type:has(> property)]:has(> parameter)), attr(name of item()));
+      actions: move(select(> method[name="Cancel"]), first);
+    }
+  }
+}
+
+@target {
+  title::actions {
+    content: button {
+      label: title(attr(name));
+      variant: "primary" !main theme;
+    };
+  }
+
+  title::actions(:method.dangerous) {
+    content: button {
+      label: title(attr(name));
+      variant: "danger";
+    };
+  }
+}
+
+@export target tree "pages.json";

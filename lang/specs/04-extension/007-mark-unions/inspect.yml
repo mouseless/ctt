@@ -57,7 +57,49 @@
       names:
       - name: flag
         history:
-        - value: true
+        - standing: true
+          value: true
+          rule:
+            order: M±B+0000
+- command: cttt inspect source 'parent#copy-text::flag'
+  expected:
+  - nodes:
+    - node: CopyText
+      names:
+      - name: flag
+        history:
+        - standing: true
+          value: word
+          rule:
+            order: M~B+0000
+        - standing: true
+          value: <value>
+          rule:
+            order: M±B+0000
+- command: cttt inspect source 'parent#swap::flag'
+  expected:
+  - nodes:
+    - node: Swap
+      names:
+      - name: flag
+        history:
+        - standing: true
+          value: word
+          rule:
+            order: M~B+0000
+        - standing: false
+          value: true
+          rule:
+            order: M±B+0000
+- command: cttt inspect source 'parent#back::flag'
+  expected:
+  - nodes:
+    - node: Back
+      names:
+      - name: flag
+        history:
+        - standing: true
+          value: true
           rule:
             order: M~B+0000
         - value: <value>
@@ -86,3 +128,39 @@
         - value: <value>
           rule:
             order: M±B+0000
+- command: cttt inspect source 'parent#flags::flags'
+  expected:
+  - nodes:
+    - node: Flags
+      names:
+      - name: flags
+        history:
+        - standing: true
+          value: [word, w]
+          rule:
+            order: M~B+0000
+        - standing: true
+          value: true
+          rule:
+            order: M±B+0000
+        - standing: true
+          value: <value>
+        - standing: true
+          value: <value>
+- command: cttt inspect source 'parent#ordered::flags'
+  expected:
+  - nodes:
+    - node: Ordered
+      names:
+      - name: flags
+        history:
+        - standing: true
+          value: [word]
+          rule:
+            order: M~B+0000
+        - standing: true
+          value: <value>
+          rule:
+            order: M±B+0000
+        - standing: true
+          value: true

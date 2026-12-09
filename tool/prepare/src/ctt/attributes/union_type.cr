@@ -21,6 +21,10 @@ module Ctt::Attributes
       node_types.empty? && !marks.empty? && marks.size == value_types.size
     end
 
+    def marks_or_values? : Bool
+      !marks.empty? && value_types.any? { |type| !marks.includes?(type) }
+    end
+
     def marks_take?(types : Array(DataType)) : Bool
       !types.empty? && types.all? { |type| marks.includes?(type) || type.is_a?(IntegerType) && marks.any?(NumberType) }
     end

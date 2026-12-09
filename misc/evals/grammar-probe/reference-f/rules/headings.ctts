@@ -1,0 +1,23 @@
+@layer { tier { derived { index: after(main); } } }
+
+@source schema {
+  type {
+    heading: string | heading?;
+    badges: string | badge*;
+  }
+
+  heading {
+    text: string?;
+    level: number?;
+  }
+
+  badge { name: string?; }
+}
+
+@source !derived {   /* kind and label are configured in main */
+  type[kind=entity] { heading: heading { text: attr(label of attr(type)); level: 1; } }
+  type#order > heading { level: 2; }
+  type[kind=report] { heading: attr(label); }
+
+  type { badges: attr(kind), attr(tags) badge; }
+}

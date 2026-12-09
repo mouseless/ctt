@@ -10,6 +10,8 @@ module Ctt::Trees
   class Items
     getter all : Array(Item)
     @nodes : Array(Node)? = nil
+    @places : Hash(UInt64, Int32)? = nil
+    @kept = 0
 
     def self.of(nodes : Array(Node)) : Items
       new(nodes.map(&.as(Item)))
@@ -48,6 +50,36 @@ module Ctt::Trees
       changed
     end
 
+    def put_at(item : Item, at : Int32?) : Int32
+      if at
+        @all[at] = item
+      else
+        @all << item
+      end
+      changed
+
+      at || @all.size - 1
+    end
+
+    def move_last(node : Node, at : Int32) : Nil
+      last = @all.last?.as?(Node)
+      return put(node, @all[at]) unless last && last.same?(node)
+
+      @all.pop
+      @all[at] = node
+      changed
+    end
+
+    def substitute(& : Item -> Array(Item)?) : Nil
+      substituted = [] of Item
+      @all.each do |item|
+        given = yield item
+        given ? substituted.concat(given) : substituted << item
+      end
+      @all = substituted
+      changed
+    end
+
     def placed(place : Int32) : Array(Entry)
       @all.compact_map { |item| item.as?(Entry).try { |entry| entry if entry.place == place } }
     end
@@ -74,6 +106,7 @@ module Ctt::Trees
 
     private def changed : self
       @nodes = nil
+      @places = nil
       self
     end
   end

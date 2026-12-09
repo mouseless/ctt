@@ -182,8 +182,9 @@ describe "cttt help" do
   it "lists only the topics an agent opens, each titled from its agents' doc" do
     actual = cli(["--agent", "help"], scratch_dir)
 
-    actual.output.should contain("\n  language  Language\n")
-    actual.output.should contain("\n  unbuilt   Unbuilt\n")
+    actual.output.should contain("\n  language   Language\n")
+    actual.output.should contain("\n  attribute  Attribute\n")
+    actual.output.should contain("\n  unbuilt    Unbuilt\n")
     actual.output.should_not contain("\n  sheet ")
   end
 
