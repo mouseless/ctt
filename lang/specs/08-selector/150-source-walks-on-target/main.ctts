@@ -10,6 +10,7 @@
     mate: rel(parent, mated) opposite(mate-of, mating)?;
     data: json?;
     enumerated: enum(low, high)?;
+    either: string | child?;
   }
 
   child { id: string; }
@@ -30,6 +31,16 @@
     paged-by: hit*;
     low: boolean?;
     low-by: hit*;
+    either-truthy: boolean?;
+    either-truthy-by: hit*;
+    either-text: boolean?;
+    either-text-by: hit*;
+    either-node: boolean?;
+    either-node-by: hit*;
+    either-x: boolean?;
+    either-x-by: hit*;
+    either-stepped: boolean?;
+    either-stepped-by: hit*;
   }
 
   inner { after-one: boolean?; }
@@ -39,16 +50,22 @@
 
 @source tree {
   "parents": [
-    { "id": "A", "children": [{ "id": "One" }, { "id": "Two" }], "data": { "rows": 10 }, "enumerated": "low" },
-    { "id": "B", "link": "A", "children": [], "mate": "A" }
+    { "id": "A", "children": [{ "id": "One" }, { "id": "Two" }], "data": { "rows": 10 }, "enumerated": "low",
+      "either": { "$type": "Child", "id": "X" } },
+    { "id": "B", "link": "A", "children": [], "mate": "A", "either": "x" }
   ]
 }
 
 @map {
   :root { built: select(parent); }   /* an outer per parent */
-  outer { inners: select(> child); }
+  outer { inners: select(::children > child); }
   outer[data=json({ "rows": 10 })] { paged-by: select(:root > parent); }   /* A's: the source's JSON */
   outer[enumerated=low] { low-by: select(:root > parent); }               /* A's: the source's name */
+  outer[either] { either-truthy-by: select(:root > parent); }             /* A's node and B's text */
+  outer[either="x"] { either-text-by: select(:root > parent); }           /* B's text */
+  outer[either[id]] { either-node-by: select(:root > parent); }           /* A's node, not B's text */
+  outer.either(#x) { either-x-by: select(:root > parent); }               /* A's node */
+  outer:has(::either > child) { either-stepped-by: select(:root > parent); }   /* A's node */
 }
 
 @target {
@@ -61,4 +78,9 @@
   outer:has(::mate -> [mate-of=current()]) { bound-back: true; }   /* B's: A's way back names it */
   outer[data=json({ "rows": 10 })] { paged: true; }                /* A's */
   outer[enumerated=low] { low: true; }                             /* A's */
+  outer[either] { either-truthy: true; }                           /* A's node and B's text */
+  outer[either="x"] { either-text: true; }                         /* B's text */
+  outer[either[id]] { either-node: true; }                         /* A's node, not B's text */
+  outer.either(#x) { either-x: true; }                             /* A's node */
+  outer:has(::either > child) { either-stepped: true; }            /* A's node */
 }

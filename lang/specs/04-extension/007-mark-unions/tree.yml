@@ -1,0 +1,70 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Read
+      flag: true
+      tag: t
+      size: 3
+      sizes: [s, 1]
+      sized:
+        a: s
+        b: 2
+      tags:
+      - t
+      - $type: Child
+        id: C
+      fileFlag: word
+      fileTag:
+        $type: Child
+        id: F
+      fileSize: s
+      fileSizes: [1, s]
+      fileSized:
+        a: 1
+      fileTags:
+      - $type: Child
+        id: G
+      - u
+      seenTag: main
+      seenFlag: derived
+      seenSize: main
+    - id: Literal
+      tag: x
+      seenTag: main
+    - id: Call
+      tag: Call
+      seenTag: main
+    - id: Over
+      tag:
+        $type: Child
+        id: o
+      seenTag: main
+    - id: Under
+      tag: "y"
+      seenTag: main
+    - id: "Yes"
+      flag: true
+      seenFlag: derived
+    - id: Text
+      flag: word
+      seenFlag: derived
+    - id: Copy
+      copied: true
+      flag: true
+      seenFlag: derived
+    - id: Asked
+      flag: answered
+      seenFlag: derived
+    - id: TextSize
+      size: s
+      seenSize: main
+    - id: NumberSize
+      size: 2
+      seenSize: main
+    - id: Listed
+      tags:
+      - t
+      - $type: Child
+        id: c
+        name: n

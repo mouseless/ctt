@@ -1,5 +1,9 @@
 module Ctt::Extensions
   struct ChildNodeDeclaration
+    def implied?(target_rules : Set(Position)) : Bool
+      !target_rules.includes?(rule.position)
+    end
+
     EMPTIED = "[]"
 
     def given?(node : Trees::Node, attribute : Attributes::Attribute) : Bool
@@ -10,6 +14,10 @@ module Ctt::Extensions
       Transforming::Action::Add
     end
 
+    private def own_slot?(node : Trees::Node, attribute : Attributes::Attribute) : Bool
+      true
+    end
+
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       tree, index, history, errors = state.tree, state.index, state.history, state.errors
       attribute_key = attribute.key
@@ -17,7 +25,7 @@ module Ctt::Extensions
       node.forget_role(attribute_key)
       state.requests.building(syntax.position, node) if state.read_root && !rule.allows?(NothingBuiltError::CODE)
       values = syntax.values
-      return list(node, attribute_key, node_type, state) unless attribute.collection.single?
+      return list(node, attribute, node_type, state) unless attribute.collection.single?
 
       if values.size > 1
         return errors << Attributes::TooManyValuesError.new(
@@ -29,9 +37,10 @@ module Ctt::Extensions
       end
 
       node.free_slot(attribute_key)
-      held_value = !node.values[attribute_key]?.is_a?(Trees::Node) && node.values.has_key?(attribute_key)
+      held_value = node.values[attribute_key]?.is_a?(Trees::Value)
       existing = node.child(name)
       cleared = value.try(&.none?)
+      state.requests.withdraw(node, attribute_key) if cleared
       if auto && existing
         filled = node.attachments(attribute_key) ? tree.fill_defaults(existing) : false
 
@@ -43,6 +52,7 @@ module Ctt::Extensions
         return history.record(node, self, Transforming::Action::Add, unchanged: true)
       end
 
+      return ask(node, attribute, state) if auto && attribute.union
       attached = node.attachments(attribute_key).try(&.last?) if auto
       return build_on(node, attribute_key, node_type, attached, state) if attached
       if cleared && held_value
@@ -50,6 +60,7 @@ module Ctt::Extensions
 
         return history.record(node, self, Transforming::Action::Remove)
       end
+
       return history.record(node, self, Transforming::Action::Remove, unchanged: true) if cleared && !existing
 
       if !cleared && (attachment = given_attachments(node, attribute_key, state).try(&.last?))
@@ -78,7 +89,9 @@ module Ctt::Extensions
       return sourceless(node, state) if state.read_root && !cleared && source.nil?
 
       drop(node, [existing], state) if existing
-      built = tree.build(node_type, node, attribute_key, filled: auto || compiled.auto_block?, attachment: source) unless cleared
+      unless cleared
+        built = tree.build(node_type, node, attribute_key, filled: auto || compiled.auto_block?, attachment: source)
+      end
       built.try do |child|
         add_block(child)
         give_key(child, key, tree)
@@ -87,11 +100,14 @@ module Ctt::Extensions
       history.record(node, self, built ? Transforming::Action::Add : Transforming::Action::Remove, built: built)
     end
 
-    private def named_type(children : Array(Schemas::NodeType)) : Schemas::NodeType?
-      given = syntax.value
-      named = given.type_name.try(&.text) || (given.text if given.kind.name?)
+    private def ask(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
+      state.requests.ask(node, attribute.key, syntax.position) unless attribute.required?
 
-      children.find { |child| child.keyword == named } || children.first?
+      state.history.record(node, self, Transforming::Action::Add, unchanged: true)
+    end
+
+    private def named_type(children : Array(Schemas::NodeType)) : Schemas::NodeType?
+      entry_type(children, compiled) || children.first?
     end
 
     private def add_block(child : Trees::Node) : Nil
@@ -120,13 +136,15 @@ module Ctt::Extensions
 
     private def list(
       node : Trees::Node,
-      attribute_key : String,
+      attribute : Attributes::Attribute,
       node_type : Schemas::NodeType,
       state : Transforming::RunState,
     ) : Nil
+      attribute_key = attribute.key
       history = state.history
       if auto
         attached = node.attachments(attribute_key)
+        return fill_attached(node, attribute, attached, state) if attached && attribute.union
         return build_attached(node, attribute_key, node_type, attached, state) if attached
 
         if node.values.has_key?(attribute_key)
@@ -141,6 +159,7 @@ module Ctt::Extensions
       value = compiled
       reordering = value.list.as?(Functions::ReorderingFunction)
       return reorder(node, attribute_key, reordering, state) if reordering
+      return append(node, attribute_key, state) if value.list.is_a?(Functions::Append)
       return remove(node, attribute_key, state) if value.list
       if value.kind.empty? || value.kind.none?
         filtered = node.attachments(attribute_key) if syntax.place.try(&.kept)
@@ -154,10 +173,20 @@ module Ctt::Extensions
           return state.errors << Attributes::AttachedListError.new(syntax.value.position, name, "list")
         end
 
+        if attribute.union.try(&.kind.item_given?(compiled, state.tree.schema))
+          return place_attached(node, attribute_key, attachments, state)
+        end
+
         return build_on_attachments(node, attribute_key, node_type, attachments, values.first, state)
       end
 
+      kind = attribute.union.try(&.kind)
+      children = state.tree.schema.node_types(attribute)
+      part = -1
       values.each do |entry|
+        if kind.try(&.item_given?(entry, state.tree.schema))
+          next place_value(node, attribute_key, entry, part += 1, state)
+        end
         if found = found_nodes(entry, node, state)
           next state.errors << found
         end
@@ -170,9 +199,55 @@ module Ctt::Extensions
         keys.each do |key|
           next keep(node, state) if kept?(node, attribute_key, entry, key)
 
-          add_entry(node, attribute_key, node_type, entry, key, state)
+          add_entry(node, attribute_key, entry_type(children, entry) || node_type, entry, key, state)
         end
       end
+    end
+
+    private def place_attached(
+      node : Trees::Node, attribute_key : String, attachments : Array(Trees::Attachment),
+      state : Transforming::RunState,
+    ) : Nil
+      place = syntax.place
+      items = node.hold_items(attribute_key)
+      attachments.each_with_index do |attachment, index|
+        next unless place.nil? || place.keeps?(attachments, index)
+
+        key = attached_key(compiled, node, attachment, state) if compiled.kind.entry?
+        next state.errors << key if key.is_a?(Error)
+
+        state.requests.filled(node, attribute_key, index + 1)
+        key ||= hash_key(node, attribute_key, attachment)
+        held = items.all.find { |item| item.attachment == attachment } || key.try { |text| items.keyed(text) }
+        next keep(node, state) if held && (compiled.syntax.default || syntax.default)
+
+        node.tried << {attribute_key, attachment}
+        placed = Trees::Entry.new(Trees::NONE, key, slot)
+        placed.attachment = attachment
+        items.put(placed, held)
+        drop(node, [held], state) if held.is_a?(Trees::Node)
+        state.history.record(node, self, Transforming::Action::Add, slot: true)
+      end
+    end
+
+    private def entry_type(children : Array(Schemas::NodeType), entry : Declarations::Value) : Schemas::NodeType?
+      named = entry.type_name.try(&.text) || (entry.text if entry.kind.name?)
+
+      children.find { |child| child.keyword == named }
+    end
+
+    private def place_value(
+      node : Trees::Node, attribute_key : String, entry : Declarations::Value, part : Int32,
+      state : Transforming::RunState,
+    ) : Nil
+      key = key_text(entry, node, state) if entry.kind.entry?
+      return state.errors << key if key.is_a?(Error)
+      return keep(node, state) if kept?(node, attribute_key, entry, key)
+
+      held = key.try { |text| node.values[attribute_key]?.as?(Trees::Items).try(&.keyed(text)) }
+      node.hold_items(attribute_key).put(Trees::Entry.new(Trees::NONE, key, slot, part), held)
+      drop(node, [held], state) if held.is_a?(Trees::Node)
+      state.history.record(node, self, Transforming::Action::Add, slot: true)
     end
 
     private def keys(
@@ -190,7 +265,7 @@ module Ctt::Extensions
       return false unless entry.syntax.default || syntax.default
       return node.values.has_key?(attribute_key) unless key
 
-      !keyed(node, attribute_key, key).nil?
+      !node.values[attribute_key]?.as?(Trees::Items).try(&.keyed(key)).nil?
     end
 
     private def add_entry(
@@ -222,13 +297,22 @@ module Ctt::Extensions
 
         built = state.tree.build(node_type, node, attribute_key, entry.position, filled: entry.auto_block?)
         give_key(built, key, state.tree)
+        key.try { |text| take_place(node.hold_items(attribute_key), built, text) }
       end
 
       state.history.record(node, self, Transforming::Action::Add, built: built)
     end
 
+    private def take_place(items : Trees::Items, built : Trees::Node, key : String) : Nil
+      held = items.all.find { |item| item.is_a?(Trees::Entry) && item.key == key } || return
+
+      items.put(built, held)
+    end
+
     private def sourceless(node : Trees::Node, state : Transforming::RunState) : Nil
-      state.requests.sourceless(syntax.position, node, syntax.property, rule.text) unless rule.allows?(NothingBuiltError::CODE)
+      return if rule.allows?(NothingBuiltError::CODE)
+
+      state.requests.sourceless(syntax.position, node, syntax.property, rule.text)
     end
 
     private def build_on(
@@ -290,23 +374,74 @@ module Ctt::Extensions
       in_attachment_order(node, attribute_key, attachments) if placed
     end
 
-    private def fill_built(node : Trees::Node, attribute_key : String, attachment : Trees::Attachment, state : Transforming::RunState) : Nil
+    private def fill_built(
+      node : Trees::Node,
+      attribute_key : String,
+      attachment : Trees::Attachment,
+      state : Transforming::RunState,
+    ) : Nil
       built = node.items(attribute_key).find { |item| item.attachment == attachment } || return
       return unless state.tree.fill_defaults(built)
 
       state.history.record(node, self, Transforming::Action::Add, built: built)
     end
 
-    private def in_attachment_order(node : Trees::Node, attribute_key : String, attachments : Array(Trees::Attachment)) : Nil
-      held = node.values[attribute_key]?.as?(Array(Trees::Node)) || return
+    private def fill_attached(
+      node : Trees::Node, attribute : Attributes::Attribute, attachments : Array(Trees::Attachment),
+      state : Transforming::RunState,
+    ) : Nil
+      attribute_key = attribute.key
+      items = node.hold_items(attribute_key)
+      place = syntax.place
+      attachments.each_with_index do |attachment, index|
+        next unless place.nil? || place.keeps?(attachments, index)
+        next if node.tried?(attribute_key, attachment) || items.all.any? { |item| item.attachment == attachment }
+
+        value = attachment.value
+        fitting = value if value && Attributes::DataType.takes?(attribute.data_types, value)
+        next fill_value(node, attribute, attachment, fitting, state) if fitting
+        next unless syntax.value.auto?
+
+        state.requests.leave_unfilled(node, attribute_key, index + 1, syntax.value.position)
+        state.history.record(node, self, Transforming::Action::Add, unchanged: true)
+      end
+      in_attachment_order(node, attribute_key, attachments)
+    end
+
+    private def fill_value(
+      node : Trees::Node, attribute : Attributes::Attribute, attachment : Trees::Attachment, value : Trees::Value,
+      state : Transforming::RunState,
+    ) : Nil
+      entry = Trees::Entry.new(value, union_key(attribute, attachment))
+      entry.attachment = attachment
+      node.hold_items(attribute.key) << entry
+      state.history.record(node, self, Transforming::Action::Add, value)
+    end
+
+    private def hash_key(node : Trees::Node, attribute_key : String, attachment : Trees::Attachment) : String?
+      attribute = node.node_type.attribute(attribute_key) || return nil
+
+      union_key(attribute, attachment) if attribute.union
+    end
+
+    private def union_key(attribute : Attributes::Attribute, attachment : Trees::Attachment) : String?
+      attachment.held_key || attachment.anchor.id.text if attribute.collection.hash?
+    end
+
+    private def in_attachment_order(
+      node : Trees::Node,
+      attribute_key : String,
+      attachments : Array(Trees::Attachment),
+    ) : Nil
+      held = node.values[attribute_key]?.as?(Trees::Items).try(&.all) || return
       rank = attachments.each_with_index.to_h { |attachment, index| {attachment, index} }
-      slots = held.each_index.select { |index| rank.has_key?(held[index].attachment) }.to_a
+      slots = held.each_index.select { |index| held[index].attachment.try { |on| rank.has_key?(on) } }.to_a
       return if slots.size < 2
 
-      sorted = slots.map { |index| held[index] }.sort_by! { |item| rank[item.attachment] }
+      sorted = slots.map { |index| held[index] }.sort_by! { |item| rank[item.attachment.not_nil!] }
       ordered = held.dup
       slots.each_with_index { |slot, at| ordered[slot] = sorted[at] }
-      node.order_items(attribute_key, ordered)
+      node.order_all_items(attribute_key, ordered)
     end
 
     private def found_nodes(entry : Declarations::Value, node : Trees::Node, state : Transforming::RunState) : Error?
@@ -346,6 +481,7 @@ module Ctt::Extensions
       attachments.each_with_index do |attachment, index|
         next unless place.nil? || place.keeps?(attachments, index)
 
+        state.requests.filled(node, attribute_key, index + 1)
         written = attached_key(entry, node, attachment, state)
         key = written.as?(String)
         error = written.as?(Error)
@@ -374,9 +510,12 @@ module Ctt::Extensions
         end
 
         single = node.node_type.attribute_named(name).try(&.collection.single?) || false
-        built = state.tree.build(node_type, node, attribute_key, (entry.position unless single), filled: entry.auto_block?, attachment: attachment)
+        built = state.tree.build(
+          node_type, node, attribute_key, (entry.position unless single),
+          filled: entry.auto_block?, attachment: attachment,
+        )
         built.add_block(entry.position) if single
-        give_key(built, key || attachment.key, state.tree)
+        give_key(built, key || attachment.key || hash_key(node, attribute_key, attachment), state.tree)
         state.history.record(node, self, Transforming::Action::Add, built: built)
       end
     end
@@ -444,10 +583,39 @@ module Ctt::Extensions
     private def remove(node : Trees::Node, attribute_key : String, state : Transforming::RunState) : Nil
       context = state.context(self, node)
       items = node.items(attribute_key)
-      taken = (items & compiled.evaluate(context).nodes) | items.select { |item| Functions::Remove.names?(compiled, item) }
+      named = items.select { |item| Functions::Remove.names?(compiled, item) }
+      result = compiled.evaluate(context)
+      result.error.try { |error| return state.errors << error }
+
+      taken = (items & result.nodes) | named
+      gone = removed_entries(node, attribute_key, result)
       drop(node, taken, state)
 
-      state.history.record(node, self, Transforming::Action::Remove, unchanged: taken.empty?)
+      state.history.record(node, self, Transforming::Action::Remove, unchanged: taken.empty? && !gone)
+    end
+
+    private def removed_entries(node : Trees::Node, attribute_key : String, result : Functions::Result) : Bool
+      held = node.values[attribute_key]?.as?(Trees::Items) || return false
+      values = result.value.try { |given| Functions.items(given) } || [] of Trees::Value
+      entries = held.all.select do |item|
+        next false unless item.is_a?(Trees::Entry)
+
+        values.includes?(item.value) || item.key.try { |key| Functions::Remove.keys?(compiled, key) }
+      end
+
+      entries.each { |entry| held.replace(entry, [] of Trees::Item) }
+
+      !entries.empty?
+    end
+
+    private def append(node : Trees::Node, attribute_key : String, state : Transforming::RunState) : Nil
+      result = compiled.evaluate(state.context(self, node))
+      result.error.try { |error| return state.errors << error }
+
+      values = result.value.try { |given| Functions.items(given) } || [] of Trees::Value
+      held = node.hold_items(attribute_key)
+      values.each { |value| held << Trees::Entry.new(value) }
+      state.history.record(node, self, Transforming::Action::Add, Trees::Value.new(values), unchanged: values.empty?)
     end
 
     private def clear_filtered(
@@ -464,7 +632,9 @@ module Ctt::Extensions
         node.tried << {attribute_key, attachment}
         existing = node.items(attribute_key).find { |item| item.attachment == attachment }
         next drop_item(node, existing, state) unless compiled.kind.empty?
-        next build_on(node, attribute_key, node_type, attachment, state, syntax.value.position, filled: false) unless existing
+        unless existing
+          next build_on(node, attribute_key, node_type, attachment, state, syntax.value.position, filled: false)
+        end
 
         renew(node, existing, state)
         state.history.record(node, self, Transforming::Action::Add, built: existing)
@@ -479,16 +649,13 @@ module Ctt::Extensions
 
     private def clear(node : Trees::Node, attribute_key : String, state : Transforming::RunState) : Nil
       emptied = syntax.value.kind.empty?
-      held = node.values[attribute_key]?.as?(Array(Trees::Node))
+      held = node.values[attribute_key]?.as?(Trees::Items)
       unchanged = emptied ? held.try(&.empty?) == true : held.nil?
       unless unchanged
         drop(node, node.items(attribute_key), state)
         node.restart_numbers(attribute_key)
-        if emptied
-          node.hold_items(attribute_key)
-        else
-          node.delete(attribute_key)
-        end
+        node.delete(attribute_key)
+        node.hold_items(attribute_key) if emptied
       end
 
       state.history.record(node, self, Transforming::Action::Remove, emptied ? EMPTIED : "null", unchanged: unchanged)

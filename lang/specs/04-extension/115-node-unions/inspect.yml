@@ -1,0 +1,82 @@
+- command: cttt inspect source 'parent#tier-value::either'
+  expected:
+  - nodes:
+    - node: TierValue
+      names:
+      - name: either
+        history:
+        - standing: true
+          action: edit
+          value: last
+          rule:
+            order: M~B+0000
+        - standing: true
+          action: add
+          value: <value>
+          rule:
+            order: M±B+0000
+        - standing: false
+          action: add
+          value: null
+          type: child
+          rule:
+            order: M±B+0000
+- command: cttt inspect source 'parent#tier-node::either'
+  expected:
+  - nodes:
+    - node: TierNode
+      names:
+      - name: either
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: child
+          rule:
+            order: M±B+0000
+        - standing: false
+          action: add
+          value: <value>
+          rule:
+            order: M±B+0000
+- command: cttt inspect target 'outer#tier-value::either'
+  expected:
+  - nodes:
+    - attachment: { node: TierValue }
+      names:
+      - name: either
+        history:
+        - standing: true
+          action: edit
+          value: last
+          rule:
+            order: D~B+0000
+        - standing: true
+          action: add
+          value: <value>
+          rule:
+            order: D±B+0000
+        - standing: false
+          action: add
+          value: null
+          type: inner
+          rule:
+            order: D±B+0000
+- command: cttt inspect target 'outer#tier-node::either'
+  expected:
+  - nodes:
+    - attachment: { node: TierNode }
+      names:
+      - name: either
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: inner
+          rule:
+            order: D±B+0000
+        - standing: false
+          action: add
+          value: <value>
+          rule:
+            order: D±B+0000

@@ -1,5 +1,5 @@
 module Ctt::Trees
-  alias NodeValue = Trees::Value | Node | Array(Node) | Refs
+  alias NodeValue = Trees::Value | Node | Items | Refs
 
   record Refs, nodes : Array(Node) do
     def ids : Array(Trees::Value)
@@ -45,8 +45,8 @@ module Ctt::Trees
         single = [] of Node
         node_type.attributes.each_key do |attribute_key|
           case held = values[attribute_key]?
-          when Array(Node) then several.concat(held)
-          when Node        then single << held
+          when Items then several.concat(held.nodes)
+          when Node  then single << held
           end
         end
 
@@ -84,7 +84,7 @@ module Ctt::Trees
     def delete(attribute_key : String) : Nil
       unlink(attribute_key)
       held = values.delete(attribute_key)
-      children_changed if held.is_a?(Node | Array(Node))
+      children_changed if held.is_a?(Node | Items)
     end
 
     def refs(attribute_key : String) : Array(Node)
@@ -134,7 +134,7 @@ module Ctt::Trees
     end
 
     def items(attribute_key : String) : Array(Node)
-      values[attribute_key]?.as?(Array(Node)) || NO_NODES
+      values[attribute_key]?.as?(Items).try(&.nodes) || NO_NODES
     end
 
     def held_child(attribute_key : String) : Node?
@@ -143,17 +143,17 @@ module Ctt::Trees
 
     def children_of(attribute_key : String) : Array(Node)
       case held = values[attribute_key]?
-      when Array(Node) then held
-      when Node        then [held]
-      else                  NO_NODES
+      when Items then held.nodes
+      when Node  then [held]
+      else            NO_NODES
       end
     end
 
-    def hold_items(attribute_key : String) : Array(Node)
-      held = values[attribute_key]?.as?(Array(Node))
+    def hold_items(attribute_key : String) : Items
+      held = values[attribute_key]?.as?(Items)
       return held if held
 
-      values[attribute_key] = [] of Node
+      values[attribute_key] = Items.new
     end
 
     def add_child(child : Node) : Nil
@@ -176,6 +176,10 @@ module Ctt::Trees
       attribute_key = node_type.id_attribute_key || return ""
 
       values[attribute_key]?.as?(Trees::Value).try(&.as_s?) || ""
+    end
+
+    def key_text : String?
+      id.text
     end
 
     def id : Id

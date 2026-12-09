@@ -433,6 +433,11 @@ each with a node type, as `content: label;`, or a value, as
 attachment no rule fills is left out, as a value's is
 ([Values](target.md#values)), never an error.
 
+So the target's list or hash holds only what map rules attach, beside what the
+target tree loads. With no map rule, it stays as loaded, or missing. A target
+rule writing items there, with nothing attached, is
+[`nothing-built`](errors.md#nothing-built), as on a list of nodes.
+
 A written `auto`, on the attribute or as `page::titles { content: auto; }`,
 asks for each attachment it names. So an item is required there, in a list and
 in a hash. It fills a value its type fits. On a node's attachment it only asks,

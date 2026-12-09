@@ -19,7 +19,9 @@ describe "cttt --format" do
     actual = cli(["--format", "yaml", "--dry"], cwd)
 
     actual.code.should eq(0)
-    actual.output.should eq("files: [\".ctt/source.json\", \".ctt/target.json\"]\ndry: true\ndiagnostics: []\nanswers: []\n")
+    actual.output.should eq(
+      "files: [\".ctt/source.json\", \".ctt/target.json\"]\ndry: true\ndiagnostics: []\nanswers: []\n"
+    )
   end
 
   {

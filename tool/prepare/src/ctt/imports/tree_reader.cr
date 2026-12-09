@@ -51,8 +51,8 @@ module Ctt::Imports
     private def values(object : Hash(String, JSON::Any), node_type : Schemas::NodeType) : Hash(String, Trees::NodeValue)
       object.each_with_object({} of String => Trees::NodeValue) do |(attribute_key, value), values|
         attribute = node_type.attribute(attribute_key)
-        if attribute && attribute.holds_nodes? && (!attribute.union || @schema.held_type(attribute, value))
-          values[attribute_key] = Trees::Node::NO_NODES
+        if attribute && attribute.holds_nodes? && (!attribute.collection.single? || held?(attribute, value))
+          values[attribute_key] = Trees::Items.new
         elsif attribute.try(&.takes_json?)
           values[attribute_key] = value.to_value(Trees::NULL)
         else
@@ -77,12 +77,38 @@ module Ctt::Imports
           next
         end
 
+        next values[attribute_key] = mixed(attribute, value, owner) if attribute.union
+
         items = attribute.collection.hash? ? listed(value, children) : value.as_a? || [] of JSON::Any
-        values[attribute_key] = items.map_with_index do |entry, index|
+        values[attribute_key] = Trees::Items.of(items.map_with_index do |entry, index|
           node(children.first, entry, owner, attribute_key, index + Trees::Id::FIRST_NUMBER)
-        end
+        end)
       end
       node.children_changed
+    end
+
+    private def held?(attribute : Attributes::Attribute, value : JSON::Any) : Bool
+      !attribute.union || !@schema.held_type(attribute, value).nil?
+    end
+
+    private def mixed(attribute : Attributes::Attribute, value : JSON::Any, owner : Trees::Node?) : Trees::Items
+      keyed = value.as_h?.try(&.map { |key, entry| {key.as(String?), entry} })
+      keyed ||= (value.as_a? || [] of JSON::Any).map { |entry| {nil.as(String?), entry} }
+
+      Trees::Items.new(keyed.map_with_index do |(key, entry), index|
+        item(attribute, key, entry, owner, index + Trees::Id::FIRST_NUMBER)
+      end)
+    end
+
+    private def item(
+      attribute : Attributes::Attribute, key : String?, entry : JSON::Any, owner : Trees::Node?,
+      index : Int32,
+    ) : Trees::Item
+      child = @schema.held_type(attribute, entry) || return Trees::Entry.new(entry.to_value, key)
+      object = entry.as_h.dup
+      key.try { |id| child.id_attribute_key.try { |id_key| object[id_key] = JSON::Any.new(id) } }
+
+      node(child, JSON::Any.new(object), owner, attribute.key, index)
     end
 
     private def listed(value : JSON::Any, children : Array(Schemas::NodeType)) : Array(JSON::Any)

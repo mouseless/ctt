@@ -110,8 +110,9 @@ module Ctt::Output
         if attachment = entry.attached
           @json.field("attachment") { attachment_json(attachment) }
         else
-          @json.field("value") { entry.named ? @json.string(entry.value) : json_value(entry.value) }
+          @json.field("value") { value_json(entry) }
         end
+        entry.built.try { |node| name.union_kind.try(&.type_json(@json, node)) }
         @json.field "paths", entry.paths
         @json.field("rule") do
           if rule = entry.rule
@@ -157,6 +158,13 @@ module Ctt::Output
         @json.field "setting", true
         @json.field "reason", nil
       end
+    end
+
+    private def value_json(entry : Transforming::HistoryLine) : Nil
+      return @json.string(Transforming::HistoryLine::VALUE_SLOT) if entry.slot
+      return @json.string(entry.value) if entry.named
+
+      json_value(entry.value)
     end
 
     private def json_value(text : String?) : Nil

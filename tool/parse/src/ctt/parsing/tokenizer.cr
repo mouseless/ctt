@@ -186,7 +186,7 @@ module Ctt::Parsing
     private def read_order : String
       advance
       String.build do |io|
-        while (char = peek) && !ORDER_ENDS.includes?(char) && !at?(COMMENT_LINE)
+        while (char = peek) && !ORDER_ENDS.includes?(char) && !at?(COMMENT_LINE) && !at?(COMMENT_OPEN)
           io << char
           advance
         end

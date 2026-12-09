@@ -1,0 +1,45 @@
+/* CASE: A required union no rule gives, or one auto asks for, fails at the end. */
+
+@source schema {
+  parents: parent*;
+  parent {
+    id: string;
+    count: number?;
+  }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    held: inner | other;      /* required: no rule gives it */
+    asked: inner | other?;    /* auto asks, no rule names one */
+    either: string | inner;   /* required: a value fills it too */
+    helds: inner | other*;
+    eithers: string | inner*;
+  }
+
+  inner; other;
+}
+
+@source tree {
+  "parents": [
+    { "id": "Order", "count": 5 }
+  ]
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer on Order */
+
+  outer {
+    helds: select(:root parent);           /* a node's attachment */
+    eithers: select(:root parent);
+    eithers: select(:root parent::count);  /* and a number's */
+  }
+}
+
+@target {
+  outer { asked: auto; }
+  outer::helds { content: auto; }     /* asks on each, and no rule names its type */
+  outer::eithers { content: auto; }   /* the number fits no type */
+}

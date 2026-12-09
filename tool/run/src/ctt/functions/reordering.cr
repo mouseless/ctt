@@ -27,13 +27,18 @@ module Ctt::Functions
       values.is_a?(Error) ? values : Trees::Value.new(values)
     end
 
-    def reorder_children(node : Trees::Node, attribute_key : String, call : Declarations::Value, context : Context) : Bool | Error
-      listed = node.values[attribute_key]?.as?(Array(Trees::Node)) || return false
-      reordered = reordered(listed, call, context)
+    def reorder_children(
+      node : Trees::Node,
+      attribute_key : String,
+      call : Declarations::Value,
+      context : Context,
+    ) : Bool | Error
+      listed = node.values[attribute_key]?.as?(Trees::Items).try(&.all) || return false
+      reordered = reordered(listed, call, context) { |item| Functions.listed(item) }
       return reordered if reordered.is_a?(Error)
       return false if reordered == listed
 
-      node.order_items(attribute_key, reordered)
+      node.order_all_items(attribute_key, reordered)
       true
     end
 

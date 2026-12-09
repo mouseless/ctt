@@ -1,0 +1,36 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Mixed
+      eithers:
+      - a
+      - $type: Child
+        name: x
+      - b
+      named:
+        k: v
+        m:
+          $type: Child
+          name: m
+      datas:
+      - rows: 10
+      - $type: Child
+        name: d
+  target:
+    loaded:
+    - id: Mixed
+      eithers:
+      - a
+      - $type: Inner
+        name: x
+      - b
+      named:
+        k: v
+        m:
+          $type: Inner
+          name: m
+      datas:
+      - rows: 10
+      - $type: Inner
+        name: d

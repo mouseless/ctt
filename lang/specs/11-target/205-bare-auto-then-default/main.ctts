@@ -25,5 +25,5 @@
 
 @target {
   page::lines(#b) { content: auto; }                    /* B's alone */
-  page { lines: auto !default { text: "default"; }; }   /* A's, which nothing built on */
+  page { lines: auto { text: "default"; } !default; }   /* A's, which nothing built on */
 }

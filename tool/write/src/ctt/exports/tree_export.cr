@@ -33,15 +33,19 @@ module Ctt::Exports
 
         refs(node, attribute, held)
       in Trees::Node
-        return JSON::Any.new(exported(held)) unless attribute.try(&.union)
+        JSON::Any.new(typed(held, attribute))
+      in Trees::Items
+        return JSON::Any.new(keyed(held, attribute)) if attribute.try(&.collection.hash?)
 
-        typed = {Schemas::Schema::TREE_TYPE => JSON::Any.new(held.node_type.name.naming.pascal)}
-        JSON::Any.new(typed.merge(exported(held)))
-      in Array(Trees::Node)
-        return JSON::Any.new(keyed(held)) if attribute.try(&.collection.hash?)
-
-        JSON::Any.new(held.map { |item| JSON::Any.new(exported(item)) })
+        JSON::Any.new(held.all.map { |item| exported_item(item, attribute) })
       end
+    end
+
+    private def typed(node : Trees::Node, attribute : Attributes::Attribute?) : Hash(String, JSON::Any)
+      exported = exported(node)
+      return exported unless attribute.try(&.union)
+
+      {Schemas::Schema::TREE_TYPE => JSON::Any.new(node.node_type.name.naming.pascal)}.merge(exported)
     end
 
     private def json(value : Trees::Value) : JSON::Any
@@ -57,11 +61,23 @@ module Ctt::Exports
       node.links.referrers.each_value.any?(&.any? { |referrer| !referrer.removed? })
     end
 
-    private def keyed(items : Array(Trees::Node)) : Hash(String, JSON::Any)
-      items.each_with_object({} of String => JSON::Any) do |node, entries|
-        exported = exported(node)
-        node.node_type.id_attribute_key.try { |id| exported.delete(id) }
-        entries[id_of(node).text] = JSON::Any.new(exported)
+    private def exported_item(item : Trees::Item, attribute : Attributes::Attribute?) : JSON::Any
+      case item
+      in Trees::Node  then JSON::Any.new(typed(item, attribute))
+      in Trees::Entry then json(item.value)
+      end
+    end
+
+    private def keyed(items : Trees::Items, attribute : Attributes::Attribute?) : Hash(String, JSON::Any)
+      items.all.each_with_object({} of String => JSON::Any) do |item, entries|
+        case item
+        in Trees::Node
+          exported = typed(item, attribute)
+          item.node_type.id_attribute_key.try { |id| exported.delete(id) }
+          entries[id_of(item).text] = JSON::Any.new(exported)
+        in Trees::Entry
+          entries[item.key.to_s] = json(item.value)
+        end
       end
     end
 

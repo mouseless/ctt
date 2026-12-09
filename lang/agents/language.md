@@ -176,7 +176,7 @@ conflict.
   `@config` a plain value wins wherever it stands, and of two defaults the first
   in require order. A rule's custom attribute takes it where `var()` gives none.
 - `!default` goes before the order, `title: "x" !default !derived;`, and on a
-  node before its `{`, `ui-route: !default { path: "x"; }`; after the order, or
+  node after its `}`, `ui-route: { path: "x"; } !default;`; after the order, or
   alone naming no node, it's a `syntax-error`.
 
 ## Export

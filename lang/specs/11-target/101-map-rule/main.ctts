@@ -5,7 +5,7 @@
 
 @target schema {
   built: outer*;
-  outer { held: hit?; }
+  outer { held: hit?; either: string | hit?; }
   hit;
 }
 
@@ -31,4 +31,6 @@
 
   outer { held: select(:root > parent#first); }
   outer { held: select(:root > parent#second); }    /* a single attribute: the later replaces */
+
+  outer { either: select(:root > parent#second); }  /* a union holding a node: no value-in-map */
 }

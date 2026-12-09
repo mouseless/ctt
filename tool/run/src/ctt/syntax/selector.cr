@@ -42,7 +42,9 @@ module Ctt::Syntax
       owner = node.owner || return nil
       return nil unless compound.matches?(owner) && node.attribute.try(&.naming.same?(part.name))
 
-      position = part.simple_selectors.compact_map(&.as?(Selectors::PositionSelector)).find { |found| !found.matches?(node) }
+      positions = part.simple_selectors.compact_map(&.as?(Selectors::PositionSelector))
+      position = positions.find { |found| !found.matches?(node) }
+
       position.try(&.placed(Selectors::Miss.new.text("expected ").value(target).text(" to hold it"), node))
     end
 

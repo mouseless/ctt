@@ -41,8 +41,8 @@
   //   label: select(> #dialog-label);
   // }
   // dialog:property::content > * {
-  //   value: context !default {
+  //   value: context {
   //     key: "parent";
-  //   }
+  //   } !default
   // }
 }

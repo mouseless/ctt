@@ -6,7 +6,7 @@ module Ctt::Syntax
 
     def find(kind : T.class) : T? forall T
       simple_selectors.each do |simple_selector|
-        next if simple_selector.is_a?(Selectors::TypeSelector) && simple_selector.pseudo?
+        next if simple_selector.source_type_name
 
         return simple_selector if simple_selector.is_a?(T)
       end

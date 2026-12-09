@@ -79,9 +79,8 @@ does. Its value is source nodes, with an attachment for each:
 }
 ```
 
-An attachment is a slot a map rule gives a target attribute, one per anchor. The
-anchor is the source node, value or hash entry its value reaches, and the slot
-is attached to it.
+A map rule places an attachment on a target attribute for each anchor. An
+anchor is a source node, value or hash entry its value reaches.
 
 A target rule, or [`auto`](#auto), fills it with a node or a value attached to
 the same anchor. Its selectors and [`content()`](functions/content.md) read that

@@ -1,0 +1,88 @@
+- command: cttt inspect source 'parent#literal::tag'
+  expected:
+  - nodes:
+    - node: Literal
+      names:
+      - name: tag
+        history:
+        - value: x
+          rule:
+            order: M±B+0000
+        - value: <value>
+          rule:
+            order: M±B+0000
+- command: cttt inspect source 'parent#call::tag'
+  expected:
+  - nodes:
+    - node: Call
+      names:
+      - name: tag
+        history:
+        - value: Call
+          rule:
+            order: M±B+0000
+        - value: <value>
+          rule:
+            order: M±B+0000
+- command: cttt inspect source 'parent#yes::flag'
+  expected:
+  - nodes:
+    - node: "Yes"
+      names:
+      - name: flag
+        history:
+        - value: true
+          rule:
+            order: M±B+0000
+        - value: <value>
+          rule:
+            order: M±B+0000
+- command: cttt inspect source 'parent#text::flag'
+  expected:
+  - nodes:
+    - node: Text
+      names:
+      - name: flag
+        history:
+        - value: word
+          rule:
+            order: M~B+0000
+        - value: <value>
+          rule:
+            order: M±B+0000
+- command: cttt inspect source 'parent#copy::flag'
+  expected:
+  - nodes:
+    - node: Copy
+      names:
+      - name: flag
+        history:
+        - value: true
+          rule:
+            order: M~B+0000
+        - value: <value>
+          rule:
+            order: M±B+0000
+- command: cttt inspect source 'parent#text-size::size'
+  expected:
+  - nodes:
+    - node: TextSize
+      names:
+      - name: size
+        history:
+        - value: s
+          rule:
+            order: M±B+0000
+- command: cttt inspect source 'parent#listed::tags'
+  expected:
+  - nodes:
+    - node: Listed
+      names:
+      - name: tags
+        history:
+        - value: [t]
+          rule:
+            order: M±B+0000
+        - value: <value>
+          rule:
+            order: M±B+0000

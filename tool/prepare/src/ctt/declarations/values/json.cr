@@ -11,7 +11,8 @@ module Ctt::Declarations::Values
     def check_call(checking : Functions::Checking) : Nil
       call = args.first? || return
       Functions.check(call, checking)
-      node = call.given(checking).try(&.node_or_warn(call, "#{Syntax::Value::WORD_JSON}()", checking.selectors)) || return
+      shown = "#{Syntax::Value::WORD_JSON}()"
+      node = call.given(checking).try(&.node_or_warn(call, shown, checking.selectors)) || return
 
       raise Attributes::JsonNodeError.new(call.position, node.naming.article)
     end

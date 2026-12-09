@@ -17,7 +17,9 @@ module Ctt::Functions
 
     def attachments(call : Declarations::Value, context : Context) : Array(Trees::Attachment)
       attachments = [] of Trees::Attachment
-      started(call, context).each { |selector| Ending.new(selector).each_attachment(context) { |found| attachments << found } }
+      started(call, context).each do |selector|
+        Ending.new(selector).each_attachment(context) { |found| attachments << found }
+      end
 
       attachments.uniq.sort_by { |found| tree_place(found) }
     end

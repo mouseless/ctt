@@ -13,6 +13,8 @@ expected:
       notes:
       - id: n2
       labels: {b: B}
+      eithers: [a, b]
+      named: {a: A}
     - id: Mixed
       tags: []
       children:

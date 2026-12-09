@@ -96,7 +96,8 @@ module Ctt::Trees
     def keys_by_source(attribute : String, & : String -> Bool) : Set(String)
       found = Set(String).new
       attachments = attachments(attribute) || return found
-      keys = self[attribute]?.try(&.as_h?).try(&.keys) || return found
+      keys = values[attribute]?.as?(Items).try(&.all.compact_map(&.key_text))
+      keys ||= self[attribute]?.try(&.as_h?).try(&.keys) || return found
       in_order = keys.size == attachments.size
       attachments.each_with_index do |attachment, index|
         source_key = attachment.key || attachment.anchor.id.text
@@ -205,6 +206,10 @@ module Ctt::Trees
     end
 
     def holds?(name : String, value : Trees::Value) : Bool
+      attribute_key = node_type.attribute_named(name).try(&.key)
+      attribute_key.try { |key| values[key]?.as?(Items) }.try do |items|
+        return items.all.any? { |item| item.is_a?(Entry) && item.value == value }
+      end
       list = value_named(name).try(&.as_a?) || return false
       counts = @counts ||= {} of String => {Array(Trees::Value), Hash(Trees::Value, Int32)}
       counted = counts[name]?
@@ -297,12 +302,23 @@ module Ctt::Trees
     end
 
     def order_items(attribute_key : String, ordered : Array(Node)) : Nil
-      held = values[attribute_key]?.as?(Array(Node)) || return
-      return unless held.size == ordered.size
+      held = values[attribute_key]?.as?(Items) || return
+      return unless held.nodes.size == ordered.size
 
-      places = held.flat_map(&.self_and_descendants).map(&.index).sort!
-      held.replace(ordered)
-      held.flat_map(&.self_and_descendants).each_with_index { |node, at| node.index = places[at] }
+      reindexed(held) { held.order(ordered) }
+    end
+
+    def order_all_items(attribute_key : String, ordered : Array(Item)) : Nil
+      held = values[attribute_key]?.as?(Items) || return
+      return unless held.all.size == ordered.size
+
+      reindexed(held) { held.order_all(ordered) }
+    end
+
+    private def reindexed(held : Items, &) : Nil
+      places = held.nodes.flat_map(&.self_and_descendants).map(&.index).sort!
+      yield
+      held.nodes.flat_map(&.self_and_descendants).each_with_index { |node, at| node.index = places[at] }
 
       children_changed
     end
@@ -311,9 +327,8 @@ module Ctt::Trees
       case held = values[attribute_key]?
       when Node
         values.delete(attribute_key) if taken.any?(&.same?(held))
-      when Array(Node)
-        gone = taken.to_set(&.object_id)
-        held.reject! { |child| gone.includes?(child.object_id) }
+      when Items
+        held.remove(taken.to_set(&.object_id))
       end
       children_changed
     end
@@ -323,7 +338,7 @@ module Ctt::Trees
         kept[attribute_key] = case held
                               when Trees::Value then held.clone
                               when Refs         then held
-                              else                   Node::NO_NODES
+                              else                   Items.new
                               end
       end
       node = Node.new(node_type, copied, tree_name, owner, attribute, item)
@@ -332,8 +347,8 @@ module Ctt::Trees
       below = node unless root?
       values.each do |attribute_key, held|
         case held
-        when Node        then copied[attribute_key] = held.copy(below, copies)
-        when Array(Node) then copied[attribute_key] = held.map(&.copy(below, copies))
+        when Node  then copied[attribute_key] = held.copy(below, copies)
+        when Items then copied[attribute_key] = held.copy(&.copy(below, copies))
         end
       end
       node.children_changed
@@ -351,11 +366,23 @@ module Ctt::Trees
       return self[name]? if values.has_key?(name)
 
       id = name.naming.id
-      values.each_key.find { |attribute_key| attribute_key.naming.id == id }.try { |attribute_key| self[attribute_key]? }
+      found = values.each_key.find { |attribute_key| attribute_key.naming.id == id }
+
+      found.try { |attribute_key| self[attribute_key]? }
     end
 
     def label : String
       "#{node_type.keyword} #{shown_ref_id}"
+    end
+
+    def item_place : {Int32, Int32}?
+      held = owner.try { |found| attribute.try { |name| found.values[name]?.as?(Items) } }
+      return {0, 1} unless held && item
+
+      kept = held.all.reject { |listed| listed.is_a?(Node) && listed.removed? }
+      at = kept.index { |listed| listed.is_a?(Node) && listed.same?(self) } || return nil
+
+      {at, kept.size}
     end
 
     def siblings : Array(Node)

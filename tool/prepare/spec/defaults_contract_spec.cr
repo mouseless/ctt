@@ -49,7 +49,8 @@ describe "Defaults contract" do
 
       suffix = ContractSamples.suffix(collection)
       it "refuses x: #{literals}#{suffix} as a rule's x: #{literals} on #{type}#{suffix}" do
-        DefaultsContract.problems("#{literals}#{suffix}").should eq(DefaultsContract.problems("#{type}#{suffix}", literals))
+        expected = DefaultsContract.problems("#{type}#{suffix}", literals)
+        DefaultsContract.problems("#{literals}#{suffix}").should eq(expected)
       end
     end
   end

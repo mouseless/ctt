@@ -11,6 +11,10 @@ module Ctt::Selectors
       self
     end
 
+    def match_node(node : Trees::Node) : Trees::Node?
+      node.match_node
+    end
+
     def sourceless : Miss
       Miss.new.text(expected_opening).value(to_s).text(" but it has no source")
     end

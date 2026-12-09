@@ -17,8 +17,7 @@ A declaration can also set a custom attribute such as `--name` for
 node. Bare text is [`unquoted-text`](errors.md#unquoted-text), and `auto`, with
 nothing to fill, is a [syntax error](errors.md#syntax-error).
 
-[`!default`](#default) and an order go before the `;` or a node's `{`. After a
-bare node, they go before its `,`.
+A node's own order covers only its block ([Layer](layer.md#orders)).
 
 A call that gives nodes to a custom attribute is a
 [type mismatch](errors.md#type-mismatch) when the rules are checked. Such calls
@@ -36,7 +35,8 @@ Below, these names stand for the following:
 <declaration> =
 ──┬─ NAME ── : ── WS ──┬─ <values> ──┬──┬────────────┬──┬───────────┬── ; ──┬──▶
   │                    ├─ <entries> ─╯  ╰─ !default ─╯  ╰─ <order> ─╯       │
-  │                    ╰─ <nodes> ──────────────────────────────────────────┤
+  │                    ╰─ <nodes> ──┬───────────┬──┬────────┬───────────────┤
+  │                                 ╰─ <order> ─╯  ╰── ; ───╯               │
   ╰─ <custom-attribute> ────────────────────────────────────────────────────╯
 
 <custom-attribute> =
@@ -49,13 +49,13 @@ CUSTOM-NAME ── : ── WS ──┬─ <values> ──┬──┬───
   ╰───── , ────╯
 
 <node> =
-──┬─┬───────────┬──┬──────────┬──┬────────────┬──┬───────────┬── <block> ─┬──▶
-  │ ╰─ <key> ───╯  ├─ TYPE ───┤  ╰─ !default ─╯  ╰─ <order> ─╯            │
+──┬─┬───────────┬──┬──────────┬──┬───────────┬── <block> ──┬────────────┬─┬──▶
+  │ ╰─ <key> ───╯  ├─ TYPE ───┤  ╰─ <order> ─╯              ╰─ !default ─╯ │
   │                ╰─ auto ───╯                                           │
-  ├─ <key> ──┬──────────┬──┬────────────┬──┬───────────┬──────────────────┤
-  │          ╰─ TYPE ───╯  ╰─ !default ─╯  ╰─ <order> ─╯                  │
-  ╰─ TYPE ──┬────────────┬──┬───────────┬─────────────────────────────────╯
-            ╰─ !default ─╯  ╰─ <order> ─╯
+  ├─ <key> ──┬──────────┬──┬────────────┬─────────────────────────────────┤
+  │          ╰─ TYPE ───╯  ╰─ !default ─╯                                 │
+  ╰─ TYPE ──┬────────────┬────────────────────────────────────────────────╯
+            ╰─ !default ─╯
 
 <key> =
 ──┬─ STRING ─┬──▶
@@ -364,31 +364,28 @@ list's node is given where the hash or list lacks that key. What else it holds
 doesn't matter. Where it has the key, the write is skipped.
 
 On entries, `!default` covers the whole declaration, and each entry is checked
-by its own key. On nodes, each node carries its own `!default` before its `{`,
-as its order does:
+by its own key. On nodes, each node carries its own `!default` after it:
 
 ```css
 class {
   texts: "Order" "Commande", "Invoice" "Facture" !default;   /* each by its key */
-  tags: "new" !default { text: "New"; }, "hot" { text: "Hot"; };   /* new if missing */
+  tags: "new" { text: "New"; } !default, "hot" { text: "Hot"; };   /* new if missing */
 }
 ```
 
 A list or a hash of a [union](data-types/union.md) holding a node type gives
-each item its own, as a list of nodes does. A value's goes after it, and a
-node's after its key and type. In a hash, an entry's goes after its value.
-Outside such a union, a list of values and a hash's entries keep one for the
+each item its own after it, as a list of nodes does. Outside such a union, a list of values and a hash's entries keep one for the
 whole declaration. Here `"a"` has none:
 
 ```css
-page { titles: "a", "main" label !default { text: "x"; }, "b" !default; }
+page { titles: "a", "main" label { text: "x"; } !default, "b" !default; }
 ```
 
 A value, or a node with no key, is given where the list holds nothing. A keyed
 node is given where the list lacks that key.
 
-A bare node takes it after its key and type, before its `,` or `;`, then its
-order:
+A bare node takes it after its key and type, before its `,` or `;`. The
+declaration's order comes after it:
 
 ```css
 class { tags: "new" !default !override; }   /* a key alone */
@@ -401,8 +398,8 @@ as a list of values is. It's skipped where the list holds anything, even `[]`.
 [syntax error](errors.md#syntax-error):
 
 ```css
-class { tags: !default { text: "Sale"; }; }       /* a class with no tags only */
-class { tags: tag !default { text: "Sale"; }; }   /* the same, its type named */
+class { tags: { text: "Sale"; } !default; }       /* a class with no tags only */
+class { tags: tag { text: "Sale"; } !default; }   /* the same, its type named */
 class { tags: tag !default; }                     /* the same, an empty tag */
 class { tags: !default; }                         /* syntax-error: no node */
 ```
@@ -534,7 +531,7 @@ same tier. [`!default`](#default) builds it only where there's none:
 class#order { ui-data: { title: "Order"; } }                         /* builds or renews it */
 class#order { ui-data: "main" { title: "Order"; } }                  /* the same, its ID main */
 class#order ui-data { title: "Order"; }                              /* edits it */
-dialog::content > * { value: context !default { key: "parent"; } }   /* only if none */
+dialog::content > * { value: context { key: "parent"; } !default }   /* only if none */
 ```
 
 ### A list of child nodes

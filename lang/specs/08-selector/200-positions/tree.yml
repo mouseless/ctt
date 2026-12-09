@@ -33,6 +33,16 @@ expected:
         first: true
         last: true
         only: true
+    - id: C
+      eithers:
+      - a
+      - $type: Child
+        id: Six
+        second: true
+        secondLast: true
+      - $type: Child
+        id: Seven
+        last: true
   target:
     built:
     - inners:
@@ -45,3 +55,8 @@ expected:
       lone:
         only: true
     - inners: []
+    - inners:
+      - parts: []
+        first: true
+      - second: true
+        last: true

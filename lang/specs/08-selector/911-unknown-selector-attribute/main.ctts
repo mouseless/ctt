@@ -12,11 +12,14 @@
     `apiURL`: number?;
     `subItem`: child?;
     `subITEM`: child?;
+    held: child | other?;
   }
 
   child {
     rank: number?;
   }
+
+  other { name: string?; }
 }
 
 @target schema {
@@ -50,6 +53,7 @@
 
   parent..rnak { ranked: auto; }       /* ..x too */
   parent:rel(rnak) { ranked: auto; }   /* and its long form */
+  parent[held[rnak]] { ranked: auto; }   /* a union's node types: neither has rnak */
 }
 
 @map {

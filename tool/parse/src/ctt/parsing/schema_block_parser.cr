@@ -220,7 +220,9 @@ module Ctt::Parsing
 
     private def default(literal : Token) : {String, Trees::Value}
       return {Schemas::Schema::TYPE_STRING, Trees::Value.new(literal.text)} if literal.kind.text?
-      return {Schemas::Schema::TYPE_BOOLEAN, Trees::Value.new(Syntax::Value::BOOLEANS[literal.text])} if literal.kind.name?
+      if literal.kind.name?
+        return {Schemas::Schema::TYPE_BOOLEAN, Trees::Value.new(Syntax::Value::BOOLEANS[literal.text])}
+      end
 
       {Schemas::Schema::TYPE_NUMBER, Syntax::Value.number(literal.text)}
     end

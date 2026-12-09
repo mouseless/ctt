@@ -2,7 +2,8 @@ module Ctt::Selectors
   struct AttributeSelector
     def self.truthy?(node : Trees::Node, name : String) : Bool
       attribute = node.node_type.attribute_named(name)
-      return !node.children_of(attribute.key).empty? if attribute && attribute.attribute_type.node_type?
+      return true if attribute && attribute.holds_nodes? && !node.children_of(attribute.key).empty?
+      return false if attribute && attribute.attribute_type.node_type?
 
       truthy?(node.attribute_value(name), node.empty_hash_falsy?(name))
     end
@@ -111,7 +112,7 @@ module Ctt::Selectors
     end
 
     private def held?(node : Trees::Node, actual : Trees::Value?) : Bool
-      held = node.node_type.attribute_named(name).try(&.attribute_type.node_type?)
+      held = node.node_type.attribute_named(name).try(&.holds_nodes?)
 
       held ? AttributeSelector.truthy?(node, name) : AttributeSelector.truthy?(actual, node.empty_hash_falsy?(name))
     end
@@ -120,7 +121,7 @@ module Ctt::Selectors
       return false unless matcher.equal?
 
       held = node.values[attribute_key]?
-      empty ? held.as?(Array(Trees::Node)).try(&.empty?) || false : held.nil?
+      empty ? held.as?(Trees::Items).try(&.empty?) || false : held.nil?
     end
 
     private def empty?(value : Trees::Value?) : Bool

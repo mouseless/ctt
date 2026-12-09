@@ -10,6 +10,11 @@ expected:
       - stepped: true
         walked: true
         held: true
+      eithers:
+      - a
+      - $type: Child
+        stepped: true
+        walked: true
   target:
     built:
     - inners:
@@ -19,3 +24,9 @@ expected:
       - stepped: true
         walked: true
         held: true
+    loaded:
+    - eithers:
+      - a
+      - $type: Inner
+        stepped: true
+        walked: true

@@ -1,0 +1,57 @@
+- command: cttt inspect source 'parent#shapes::eithers'
+  expected:
+  - nodes:
+    - node: Shapes
+      names:
+      - name: eithers
+        history:
+        - standing: true
+          action: edit
+          value: [a, b]
+          rule:
+            order: M~B+0000
+        - standing: true
+          action: add
+          value: <value>
+          rule:
+            order: M±B+0000
+        - standing: true
+          action: add
+          value: null
+          type: child
+        - standing: true
+          action: add
+          value: null
+          type: child
+        - standing: true
+          action: add
+          value: null
+          type: child
+        - standing: true
+          action: add
+          value: null
+          type: child
+        - standing: true
+          action: add
+          value: <value>
+          rule:
+            order: M±B+0000
+- command: cttt inspect target 'outer#shapes::eithers'
+  expected:
+  - nodes:
+    - attachment: { node: Shapes }
+      names:
+      - name: eithers
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: inner
+          rule:
+            order: M±B+0000
+        - standing: true
+          action: add
+          value: null
+          type: inner
+          rule:
+            order: M±B+0000

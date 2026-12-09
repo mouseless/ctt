@@ -24,7 +24,12 @@ module Ctt::Selectors
       end
     end
 
-    def self.counted(name : String, position : Position, count : Int32, of : Array(Syntax::Selector)?) : PositionSelector
+    def self.counted(
+      name : String,
+      position : Position,
+      count : Int32,
+      of : Array(Syntax::Selector)?,
+    ) : PositionSelector
       name == NTH ? new(name, position, nth: count, of: of) : new(name, position, nth_last: count, of: of)
     end
 

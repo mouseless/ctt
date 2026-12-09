@@ -9,13 +9,19 @@
     id: string;
     child: child?;
     children: child*;
+    either: string | child?;
+    held: child | other?;
     nested: mark?;
     deep: mark?;
     listed: mark?;
     dotted: mark?;
+    either-id: mark?;
+    either-x: mark?;
+    held-path: mark?;
   }
 
   child {
+    id: string?;
     path: string?;
     leaf: leaf?;
   }
@@ -23,6 +29,8 @@
   leaf {
     path: string?;
   }
+
+  other { name: string?; }
 }
 
 @source tree {
@@ -32,7 +40,9 @@
       "child": { "path": "hit", "leaf": { "path": "hit" } },
       "children": [
         { "path": "hit" }
-      ]
+      ],
+      "either": { "$type": "Child", "id": "x" },
+      "held": { "$type": "Child", "path": "hit" }
     },
     {
       "id": "Other",
@@ -40,7 +50,9 @@
       "children": [
         { "path": "other" },
         { "path": "else" }
-      ]
+      ],
+      "either": "x",
+      "held": { "$type": "Other", "name": "other" }
     },
     { "id": "Pathless", "child": {} },
     { "id": "Childless" }
@@ -52,4 +64,7 @@
   parent.child(.leaf([path="hit"])) { deep: auto; }   /* Hit only, two deep */
   parent.children([path="hit"]) { listed: auto; }     /* Hit only, by one item */
   parent[child.leaf] { dotted: auto; }                /* as [child[leaf]]: Hit and Other */
+  parent[either[id]] { either-id: auto; }             /* a union's node: Hit, not Other's text */
+  parent.either(#x) { either-x: auto; }               /* its node's ID: Hit */
+  parent[held[path]] { held-path: auto; }             /* child's alone: Hit, not Other's other */
 }

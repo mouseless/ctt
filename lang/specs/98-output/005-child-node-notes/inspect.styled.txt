@@ -1,31 +1,44 @@
 $ cttt inspect source 'parent#order'
 [light-blue]parent Order[/]
 [green]+[/] [magenta]held[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"xa0d529" held[/] parent#order → [gray link]main.ctts:40:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"xa0d529" held[/] parent#order → [gray link]main.ctts:45:3[/]
                  [cyan bold]i[/] [gray italic]orders get a route[/]
 
 $ cttt inspect source 'held'
 [light-blue]held Order[/][gray]/xa0d529[/]
 [green]+[/] [magenta]path[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"orders"[/] parent#order::held > * → [gray link]main.ctts:41:11[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"orders"[/] parent#order::held > * → [gray link]main.ctts:46:11[/]
 [green]+[/] [magenta]rank[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]2[/] parent#order::held > * → [gray link]main.ctts:41:11[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]2[/] parent#order::held > * → [gray link]main.ctts:46:11[/]
 [green]+[/] [magenta]hidden[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]false[/] parent#order::held > * → [gray link]main.ctts:41:11[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]false[/] parent#order::held > * → [gray link]main.ctts:46:11[/]
 
 $ cttt inspect target 'outer#order'
 [light-blue]::built > outer#order[/]
  [gray]╰┄[/] [gray italic]parent Order[/]
 [green]+[/] [magenta]held[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"x9248e5" held[/] outer#order → [gray link]main.ctts:55:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"x9248e5" held[/] outer#order → [gray link]main.ctts:70:3[/]
                  [cyan bold]i[/] [gray italic]orders get a route[/]
 
 $ cttt inspect target 'held'
 [light-blue]::built > outer#order::held > held#order[/]
  [gray]╰┄[/] [gray italic]parent Order[/]
 [green]+[/] [magenta]path[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"orders"[/] outer#order::held > * → [gray link]main.ctts:56:11[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"orders"[/] outer#order::held > * → [gray link]main.ctts:71:11[/]
 [green]+[/] [magenta]rank[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]2[/] outer#order::held > * → [gray link]main.ctts:56:11[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]2[/] outer#order::held > * → [gray link]main.ctts:71:11[/]
 [green]+[/] [magenta]hidden[/]
-    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]false[/] outer#order::held > * → [gray link]main.ctts:56:11[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]false[/] outer#order::held > * → [gray link]main.ctts:71:11[/]
+
+$ cttt inspect source 'parent#valued'
+[light-blue]parent Valued[/]
+[green]+[/] [magenta]either[/]
+    [gray bold]M~B+0000[/] [yellow]~~~[/] [yellow]"orders"[/] parent#valued → [gray link]main.ctts:53:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [gray]<value>[/]
+    [gray strike]M±B+0000 +++ "xc251cbab67b66fd6" tag parent#valued → [/][gray strike link]main.ctts:53:3[/]
+
+$ cttt inspect source 'parent#noded'
+[light-blue]parent Noded[/]
+[green]+[/] [magenta]either[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"x1ee53c" tag[/] parent#noded → [gray link]main.ctts:58:3[/]
+    [gray strike]M±B+0000 +++ <value> parent#noded → [/][gray strike link]main.ctts:58:3[/]

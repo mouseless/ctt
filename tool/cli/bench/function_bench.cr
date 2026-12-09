@@ -57,7 +57,9 @@ def tree_json(size : Int32) : String
         json.array do
           json.object do
             json.field("id", "Long")
-            json.field("names") { json.array { size.times { |item| json.string("Name#{(size - item) % (size // 2)}") } } }
+            json.field("names") do
+              json.array { size.times { |item| json.string("Name#{(size - item) % (size // 2)}") } }
+            end
             json.field("items") do
               json.array { size.times { |item| json.object { json.field("id", "Item#{size - item}") } } }
             end

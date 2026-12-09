@@ -37,11 +37,14 @@ module Ctt::Output
       source = by_ref_id(found[1]).first? || return nil
 
       own = question.rule_kind == Transforming::Result::RULE_KIND_SOURCE ? compounds(source) : target_compound(source)
-      own.try { |selector| Answer.new(question, [] of NodeAnswer).copy_with(hint: question.copy_with(selector: selector + found[2])) }
+      own.try do |selector|
+        Answer.new(question, [] of NodeAnswer).copy_with(hint: question.copy_with(selector: selector + found[2]))
+      end
     end
 
     private def target_compound(source : Trees::Node) : String?
-      built = @result.target.nodes.find { |node| !node.removed? && node.attachment.try(&.anchor).same?(source) } || return nil
+      built = @result.target.nodes.find { |node| !node.removed? && node.attachment.try(&.anchor).same?(source) }
+      return nil unless built
 
       "#{built.node_type.keyword}##{name(source.id)}"
     end
@@ -119,7 +122,8 @@ module Ctt::Output
     end
 
     private def traced_at(at : Position, kind : Syntax::RulesKind) : Transforming::HistoryRule
-      traced = @result.history.rules.find { |rule| rule.kind == kind && rule.rule.position == at } || raise Transforming::NoRuleError.new(at)
+      traced = @result.history.rules.find { |rule| rule.kind == kind && rule.rule.position == at }
+      raise Transforming::NoRuleError.new(at) unless traced
       raise Transforming::NoRuleError.new(at, only_nested: true) if traced.rule.only_nested
 
       traced
@@ -127,9 +131,9 @@ module Ctt::Output
 
     private def unreached(rule : Syntax::Rule) : Unreached
       named = rule.selectors.compact_map do |selector|
-        selector.compounds.last.simple_selectors.find { |simple| simple.is_a?(Selectors::TypeSelector) && !simple.pseudo? }
+        selector.compounds.last.simple_selectors.compact_map(&.node_type_name).first?
       end.first?
-      return Unreached.new(node_type: named.name) if named
+      return Unreached.new(node_type: named) if named
 
       Unreached.new(attribute: rule.declarations.first.property)
     end

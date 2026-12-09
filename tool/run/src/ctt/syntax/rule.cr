@@ -33,7 +33,8 @@ module Ctt::Syntax
         key = place.try(&.key) if place.try(&.entries)
         return [] of {Int32, Selectors::Miss} if key.nil? || place.nil? || place.reaches?(node)
 
-        return [{0, Selectors::Miss.new.text("expected an entry attached to ").value(key.to_s).text(" but it has none")}]
+        miss = Selectors::Miss.new.text("expected an entry attached to ").value(key.to_s).text(" but it has none")
+        return [{0, miss}]
       end
 
       judged.map_with_index { |selector, index| selector.failure(node).try { |miss| {index, miss} } }.compact

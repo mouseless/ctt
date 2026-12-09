@@ -1,5 +1,9 @@
 module Ctt::Selectors
   abstract struct ItemsSelector
+    def match_node(node : Trees::Node) : Trees::Node?
+      node
+    end
+
     alias Tested = {Functions::Listed, Bool}
 
     @context : Box(Functions::Context)? = nil

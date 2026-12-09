@@ -4,6 +4,10 @@ expected:
     parents:
     - id: Full
       aliases: [a, b]
+      eithers:
+      - e
+      - $type: Child
+        id: C
       children:
       - id: A
         code: a1
@@ -20,6 +24,7 @@ expected:
       fromVar: a
       noneDefault: a
       fromEmpty: e
+      firstEither: e
     - fallback: Empty
       literal: none
       fromEmpty: e

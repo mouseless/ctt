@@ -10,6 +10,12 @@ expected:
       after: [a, b, c]
       before: [b, a, c]
       several: [a, x, y, c]
+      eithers:
+      - $type: Child
+        id: "n"
+      - a
+      - b
+      - c
   target:
     built:
     - number: [a, b, c]

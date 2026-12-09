@@ -35,15 +35,15 @@
   //   --field-prop: attr(prop of attr(ui-data));
   // }
   // fieldset--field:property.ui-data[property-type.locatable]::content > * {
-  //   value: context !default {
+  //   value: context {
   //     key: "parent";
   //     prop: concat("data.", var(--field-prop), ".", attr(prop of attr(ui-data of attr(label, attr(id-property)))));
-  //   }
+  //   } !default
   // }
   // fieldset--field:property.ui-data::content > * !theme max {
-  //   value: context !default {
+  //   value: context {
   //     key: "parent";
   //     prop: concat("data.", var(--field-prop));
-  //   }
+  //   } !default
   // }
 }

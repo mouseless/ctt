@@ -5,6 +5,9 @@ expected:
     - id: Listed
       aliases: [Purchase]
       tags: [new]
+      eithers:
+      - $type: Child
+        id: C
       children: []
     - id: Unlisted
       children: []

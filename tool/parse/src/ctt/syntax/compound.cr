@@ -39,7 +39,8 @@ module Ctt::Syntax
       copy_with(simple_selectors: simple_selectors.map do |simple_selector|
         case simple_selector
         when Selectors::ScopeSelector
-          Selectors::RootSelector.new(Selectors::ScopeSelector::NAME, simple_selector.position).as(Selectors::SimpleSelector)
+          root = Selectors::RootSelector.new(Selectors::ScopeSelector::NAME, simple_selector.position)
+          root.as(Selectors::SimpleSelector)
         when Selectors::LogicalSelector, Selectors::ItemsSelector
           simple_selector.scoped.as(Selectors::SimpleSelector)
         else

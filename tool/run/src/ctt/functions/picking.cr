@@ -6,6 +6,7 @@ module Ctt::Functions
       result = call.args.first.evaluate(context)
       return result if result.error
 
+      result.items.try { |items| return pick(items).try { |item| Result.of(item) } || or_default(nil, call, context) }
       pick(result.nodes).try { |node| return Result.new(nodes: [node]) }
       result.value.try(&.as_h?).try { |pairs| pick(pairs.to_a).try { |pair| return Result.new(pair[1], entry: pair) } }
 

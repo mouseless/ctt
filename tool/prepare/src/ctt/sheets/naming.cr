@@ -36,7 +36,8 @@ module Ctt::Sheets
 
       closest = node_types.each_with_index.to_a.sort_by { |name, index| {Levenshtein.distance(@name, name), index} }
 
-      "closest node types are #{Ctt::Wording.listed(closest.first(HINT_NODE_TYPES).map(&.[0]))} (#{node_types.size} in all)"
+      listed = Ctt::Wording.listed(closest.first(HINT_NODE_TYPES).map(&.[0]))
+      "closest node types are #{listed} (#{node_types.size} in all)"
     end
 
     def pascal : String

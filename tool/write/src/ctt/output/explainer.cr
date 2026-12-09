@@ -234,7 +234,11 @@ module Ctt::Output
       explained : Bool,
     ) : NameAnswer
       entries = own_entries(node).select { |entry| entry.subject.naming.same?(name) }
-      found = @kind.map? ? map_answer(node, name, entries.select { |entry| entry.mapped || entry.attached }, false) : answer(node, name, entries, false)
+      found = if @kind.map?
+                map_answer(node, name, entries.select { |entry| entry.mapped || entry.attached }, false)
+              else
+                answer(node, name, entries, false)
+              end
       found = found.copy_with(lines: [] of Line) unless entries.any? { |entry| entry.rule == traced.rule }
       return found unless explained
 
@@ -278,23 +282,28 @@ module Ctt::Output
         return NameAnswer.new(name, false, misses ? lines.size : nil, lines, declared: false)
       end
 
-      values = !attribute.collection.single? && !attribute.attribute_type.node_type?
+      values = !attribute.collection.single? && !attribute.holds_nodes?
       if entries.empty? && loaded?(node) && untouched?(node, name)
         entries = [Transforming::History.init(node, name, node.attribute_value(name))].compact
       end
-      lines = attribute.collection.hash? ? hash_lines(entries) : history_lines(entries, !attribute.collection.single?, values)
+      lines = if attribute.collection.hash?
+                hash_lines(entries)
+              else
+                history_lines(entries, !attribute.collection.single?, values)
+              end
       edited = attribute.attribute_type.data_type? || attribute.attribute_type.ref?
+      union_kind = attribute.union.try(&.kind)
       unless misses
         rules = 0 if lines.empty? && (!untouched?(node, name) || unattached?(node, attribute))
 
-        return NameAnswer.new(name, has?(node, name), rules, lines, edited)
+        return NameAnswer.new(name, has?(node, name), rules, lines, edited, union_kind: union_kind)
       end
 
       rules, missed = misses_of(node, name)
       lines = merged(lines, missed)
       unattached = lines.empty? && unattached?(node, attribute)
 
-      NameAnswer.new(name, has?(node, name), rules, lines, edited, unattached: unattached)
+      NameAnswer.new(name, has?(node, name), rules, lines, edited, unattached: unattached, union_kind: union_kind)
     end
 
     private def merged(lines : Array(Line), missed : Array(Line)) : Array(Line)
@@ -306,9 +315,17 @@ module Ctt::Output
       first = newest.index { |entry| !entry.kept } || 0
       last = list ? newest.index { |entry| !entry.kept && last_write?(entry, values) } || newest.size - 1 : first
 
-      lines = newest.map_with_index { |entry, index| entry.copy_with(standing: index <= last && !entry.kept).as(Line) }
+      lines = newest.map_with_index do |entry, index|
+        entry.copy_with(standing: (index <= last && !entry.kept) || configured?(newest, first, index)).as(Line)
+      end
 
       lines.chunk_while { |later, earlier| same_rule?(later, earlier) }.flat_map(&.reverse).to_a
+    end
+
+    private def configured?(newest : Array(Transforming::HistoryLine), first : Int32, index : Int32) : Bool
+      winner = newest[first]? || return false
+
+      index == first + 1 && newest[index].slot && winner.action.edit? && winner.rule == newest[index].rule
     end
 
     private def hash_lines(entries : Array(Transforming::HistoryLine)) : Array(Line)
@@ -316,7 +333,9 @@ module Ctt::Output
       cleared = newest.index { |entry| written?(entry) && (entry.action.remove? || EMPTIED.includes?(entry.value)) }
       last = cleared || newest.size - 1
 
-      lines = newest.map_with_index { |entry, index| entry.copy_with(standing: index <= last && written?(entry)).as(Line) }
+      lines = newest.map_with_index do |entry, index|
+        entry.copy_with(standing: index <= last && written?(entry)).as(Line)
+      end
 
       lines.chunk_while { |later, earlier| same_rule?(later, earlier) }.flat_map(&.reverse).to_a
     end
@@ -411,7 +430,7 @@ module Ctt::Output
     end
 
     private def has?(node : Trees::Node, name : String) : Bool
-      mark = node.node_type.attribute_named(name).try(&.attribute_type.mark?)
+      mark = node.node_type.attribute_named(name).try(&.marks?)
       return Selectors::AttributeSelector.truthy?(node, name) if mark
 
       node.has_attribute?(name)

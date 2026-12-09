@@ -26,3 +26,16 @@ expected:
       mark: true
       marked: true
       children: []
+    - id: Noded
+      either:
+        $type: Child
+        id: N
+      eithered: true
+      children: []
+    - id: Texted
+      either: x
+      eithered: true
+      children: []
+    - id: Blank
+      either: ""
+      children: []

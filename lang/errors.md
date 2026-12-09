@@ -1056,11 +1056,12 @@ A declaration that builds a child node, but builds none on any node its rule
 hits. The target never builds a node without a source
 ([Transformation](transformation.md#child-nodes)).
 
-A list's item takes its own source, from a map rule's attachment. A single child
-node takes its parent's, which a loaded node lacks. A block on a child that's
-already there renews it and builds nothing new, so it needs no source. A
-required node left unbuilt this way is also
-[`required-missing`](#required-missing) at the end.
+A list's item takes its own source, from a map rule's attachment. So does a
+value in a [union](data-types/union.md)'s list or hash
+([Collection](collection.md#a-union)). A single child node takes its parent's,
+which a loaded node lacks. A block on a child that's already there renews it and
+builds nothing new, so it needs no source. A required node left unbuilt this way
+is also [`required-missing`](#required-missing) at the end.
 
 ```css
 @target schema {

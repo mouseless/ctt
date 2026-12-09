@@ -14,7 +14,9 @@ module Ctt::Functions
         return other if other.error
 
         value = Functions.bare_value(other) || return Result.new
-        Functions.items(value).each { |item| arguments << (item.as_s? || return Functions.mismatch(call, argument, item)) }
+        Functions.items(value).each do |item|
+          arguments << (item.as_s? || return Functions.mismatch(call, argument, item))
+        end
       end
 
       list = first.items

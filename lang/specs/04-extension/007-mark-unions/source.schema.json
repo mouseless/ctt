@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["parents"],
+  "properties": {
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" }, "default": [] }
+  },
+  "$defs": {
+    "Parent": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string" },
+        "fileFlag": { "anyOf": [{ "$ref": "#/$defs/$Mark" }, { "type": "string" }] },
+        "fileTag": { "anyOf": [{ "$ref": "#/$defs/$Mark", "type": "string" }, { "$ref": "#/$defs/Child" }] },
+        "fileSize": {
+          "anyOf": [{ "$ref": "#/$defs/$Mark", "type": "string" }, { "$ref": "#/$defs/$Mark", "type": "number" }]
+        },
+        "fileSizes": {
+          "type": "array",
+          "items": {
+            "anyOf": [{ "$ref": "#/$defs/$Mark", "type": "string" }, { "$ref": "#/$defs/$Mark", "type": "number" }]
+          }
+        },
+        "fileSized": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [{ "$ref": "#/$defs/$Mark", "type": "string" }, { "$ref": "#/$defs/$Mark", "type": "number" }]
+          }
+        },
+        "fileTags": {
+          "type": "array",
+          "items": { "anyOf": [{ "$ref": "#/$defs/$Mark", "type": "string" }, { "$ref": "#/$defs/Child" }] }
+        }
+      }
+    },
+    "Child": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string" }
+      }
+    }
+  }
+}

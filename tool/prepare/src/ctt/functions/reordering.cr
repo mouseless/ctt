@@ -11,6 +11,10 @@ module Ctt::Functions
       check_items(call, attribute, checking)
     end
 
-    private abstract def check_items(call : Declarations::Value, attribute : Attributes::Attribute, checking : Checking) : Nil
+    private abstract def check_items(
+      call : Declarations::Value,
+      attribute : Attributes::Attribute,
+      checking : Checking,
+    ) : Nil
   end
 end

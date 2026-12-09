@@ -91,7 +91,7 @@ module Ctt::Layers
     private def self.compound_types(compound : Syntax::Compound) : Array(Int32)?
       types = nil
       compound.simple_selectors.each do |simple_selector|
-        next unless simple_selector.is_a?(Selectors::TypeSelector) && !simple_selector.pseudo?
+        next unless simple_selector.node_type_name
 
         (types ||= [] of Int32) << simple_selector.id
       end
@@ -194,7 +194,8 @@ module Ctt::Layers
 
     private def editing : Hash(Int32, Array(Edit))
       edits = @declarations.flat_map do |declaration|
-        declaration.edited_names.map { |id| {id, Edit.new(declaration, written_types(declaration.rule), verb(declaration))} } +
+        edit = Edit.new(declaration, written_types(declaration.rule), verb(declaration))
+        declaration.edited_names.map { |id| {id, edit} } +
           (@selectors.try { |selectors| far_ends(declaration, selectors) } || [] of {Int32, Edit})
       end
 

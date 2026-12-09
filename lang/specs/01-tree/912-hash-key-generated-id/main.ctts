@@ -4,6 +4,7 @@
   locales: locale#;
   places: locale#;
   listed: locale*;
+  mixed: string | locale#;   /* a union's hash keys its nodes too */
 
   locale { texts: string#; }
 }
@@ -12,6 +13,7 @@
   locales: locale#;
   places: locale#;
   listed: locale*;
+  mixed: string | locale#;
 
   locale { texts: string#; }
 }
@@ -37,11 +39,19 @@
 @source tree {
   "locales": {
     "en": { "texts": { "Order": "Order" } }
+  },
+  "mixed": {
+    "a": "x",
+    "en": { "$type": "Locale" }
   }
 }
 
 @target tree {
   "locales": {
     "en": { "texts": { "Order": "Order" } }
+  },
+  "mixed": {
+    "a": "x",
+    "en": { "$type": "Locale" }
   }
 }

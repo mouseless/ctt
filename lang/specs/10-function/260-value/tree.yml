@@ -7,3 +7,9 @@ expected:
       self: Parent
       swapped:
         b: b
+      named:
+        v: text
+        n:
+          $type: Child
+      valueText: text
+      valueRef: Parent/n

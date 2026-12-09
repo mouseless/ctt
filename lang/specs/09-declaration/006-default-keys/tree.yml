@@ -13,6 +13,15 @@ expected:
       badges:
       - id: kept
         text: tree
+      mixed:
+      - tree
+      - $type: Tag
+        id: neu
+        text: tree
+      - x
+      named:
+        en: Order
+        fr: Commande
     - id: Emptied
       texts:
         en: Default
@@ -23,6 +32,15 @@ expected:
       - id: hot
         text: hot
       badges: []
+      mixed:
+      - "y"
+      - $type: Tag
+        id: neu
+        text: block
+      - x
+      named:
+        en: Default
+        fr: Commande
     - id: Bare
       tags:
       - id: old

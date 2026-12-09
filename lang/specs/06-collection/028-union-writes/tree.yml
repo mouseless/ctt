@@ -1,0 +1,119 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Shapes
+      eithers:
+      - a
+      - $type: Child
+      - $type: Child
+        name: block
+      - $type: Child
+        id: main
+      - $type: Child
+        id: keyed
+        name: keyed
+      - b
+      named:
+        v: text
+        n:
+          $type: Child
+        b:
+          $type: Child
+          name: block
+        x9298c549d70d0512:
+          $type: Child
+          name: bare
+      members:
+      - id: A
+      - id: B
+    - id: Added
+      eithers:
+      - tree
+      - a
+      - $type: Child
+      - b
+      members:
+      - id: A
+      - id: B
+    - id: Renewed
+      eithers:
+      - a
+      - $type: Child
+        id: main
+        name: renewed
+      - b
+      members:
+      - id: A
+      - id: B
+    - id: Twice
+      eithers:
+      - a
+      - a
+    - id: Emptied
+      eithers: []
+      named: {}
+    - id: Cleared
+    - id: Called
+      eithers:
+      - a
+      - b
+      - $type: Child
+        id: a
+      - $type: Child
+        id: b
+      note: a.b
+    - id: Hashed
+      named:
+        v:
+          $type: Child
+          name: node
+        n: value
+        k: again
+      members:
+      - id: A
+      - id: B
+    - id: Tiered
+      eithers:
+      - $type: Child
+        name: early
+      - late
+    - id: Removed
+      eithers:
+      - $type: Child
+        id: "y"
+        name: configured
+      - b
+  target:
+    outers:
+    - eithers:
+      - $type: Inner
+      - $type: Inner
+      named:
+        A:
+          $type: Inner
+          name: block
+        B:
+          $type: Inner
+          name: block
+    - eithers:
+      - text
+      - text
+    - eithers:
+      - $type: Inner
+        id: A
+        name: renewed
+      - $type: Inner
+        id: B
+        name: renewed
+    - {}
+    - {}
+    - {}
+    - {}
+    - named:
+        A:
+          $type: Inner
+        B:
+          $type: Inner
+    - {}
+    - {}

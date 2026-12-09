@@ -13,10 +13,12 @@
     child: child?;
     level: enum(low, high)?;
     size: number | enum(unset)?;
+    either: string | child?;
     boolean-truthy: mark?;
     number-truthy: mark?;
     list-truthy: mark?;
     child-truthy: mark?;
+    either-truthy: mark?;
     number-three: mark?;
     starts: mark?;
     contains: mark?;
@@ -58,12 +60,16 @@
 
 @source tree {
   "parents": [
-    { "id": "Truthy", "boolean": true, "number": 3, "text": "x", "list": ["x"], "hash": { "a": "b" }, "child": {}, "level": "high", "size": "unset" },
-    { "id": "Falsy", "boolean": false, "number": 0, "text": "", "list": [], "hash": {}, "size": 0 },
+    {
+      "id": "Truthy", "boolean": true, "number": 3, "text": "x", "list": ["x"], "hash": { "a": "b" }, "child": {},
+      "level": "high", "size": "unset", "either": { "$type": "Child" }
+    },
+    { "id": "Falsy", "boolean": false, "number": 0, "text": "", "list": [], "hash": {}, "size": 0, "either": "" },
     {
       "id": "JsonTruthy",
       "jsonObject": { "a": 1 }, "jsonArray": [0], "jsonText": "x",
-      "jsonNull": "null", "jsonFalse": true, "jsonZero": 0.5
+      "jsonNull": "null", "jsonFalse": true, "jsonZero": 0.5,
+      "either": "x"
     },
     {
       "id": "JsonFalsy",
@@ -80,6 +86,7 @@
   parent[number] { number-truthy: auto; }
   parent[list] { list-truthy: auto; }
   parent[child] { child-truthy: auto; }        /* a child node with no attributes too */
+  parent[either] { either-truthy: auto; }      /* a union's node, or a truthy text: Truthy and JsonTruthy */
   parent[number=3] { number-three: auto; }      /* numbers and booleans are bare */
   parent[text^=""] { starts: auto; }            /* "" too, but not null or missing */
   parent[text*=""] { contains: auto; }

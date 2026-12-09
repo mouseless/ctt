@@ -4,7 +4,8 @@ struct Ctt::Wording
     {/s$/i, "s"},
     {/(ax|test)is$/i, "\\1es"},
     {/(octop|vir|alumn|fung|cact|foc|hippopotam|radi|stimul|syllab|nucle)us$/i, "\\1i"},
-    {/(alias|bias|iris|status|campus|apparatus|virus|walrus|trellis|canvas|atlas|gas|bonus|census|corpus|genus|opus|lotus|plus)$/i, "\\1es"},
+    {/(alias|bias|iris|status|campus|apparatus|virus|walrus|trellis|canvas|
+      atlas|gas|bonus|census|corpus|genus|opus|lotus|plus)$/ix, "\\1es"},
     {/(buffal|tomat|volcan|ech|embarg|her|mosquit|potat|torped|vet)o$/i, "\\1oes"},
     {/([dti])um$/i, "\\1a"},
     {/sis$/i, "ses"},
@@ -69,7 +70,8 @@ struct Ctt::Wording
     {/(shoe)s$/i, "\\1"},
     {/(cris|ax|test)es$/i, "\\1is"},
     {/(octop|vir|alumn|fung|cact|foc|hippopotam|radi|stimul|syllab|nucle)i$/i, "\\1us"},
-    {/(alias|bias|iris|status|campus|apparatus|virus|walrus|trellis|canvas|atlas|gas|bonus|census|corpus|genus|opus|lotus|plus|octopus)es$/i, "\\1"},
+    {/(alias|bias|iris|status|campus|apparatus|virus|walrus|trellis|canvas|
+      atlas|gas|bonus|census|corpus|genus|opus|lotus|plus|octopus)es$/ix, "\\1"},
     {/^(ox)en/i, "\\1"},
     {/(matr|d)ices$/i, "\\1ix"},
     {/(vert|ind)ices$/i, "\\1ex"},

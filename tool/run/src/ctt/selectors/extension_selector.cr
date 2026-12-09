@@ -2,7 +2,7 @@ module Ctt::Selectors
   struct ExtensionSelector
     def matches?(node : Trees::Node) : Bool
       attribute = node.node_type.attribute_named(name)
-      return false if attribute && !attribute.extension?
+      return false if attribute && !attribute.extension? && !attribute.holds_nodes?
 
       AttributeSelector.truthy?(node, name) || node.parent?(name)
     end
@@ -16,9 +16,9 @@ module Ctt::Selectors
     end
 
     private def has(miss : Miss, node : Trees::Node) : Miss
-      return miss.text("no #{name}") unless node.node_type.attribute_named(name).try(&.attribute_type.mark?)
+      return miss.text("no #{name}") unless node.node_type.attribute_named(name).try(&.marks?)
 
-      marks = node.node_type.attributes.values.select(&.attribute_type.mark?).map(&.key)
+      marks = node.node_type.attributes.values.select(&.marks?).map(&.key)
       marks.select! { |mark| AttributeSelector.truthy?(node, mark) }
       return miss.text("no marks") if marks.empty?
 

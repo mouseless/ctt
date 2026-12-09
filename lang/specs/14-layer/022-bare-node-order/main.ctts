@@ -24,5 +24,5 @@
   parent { tags: "late" !+10; }                              /* runs last, so it's added last */
   parent { tags: "kept"; }
   parent { tags: "early" !default !-10; }                    /* runs first */
-  parent { tags: "kept" !default !+20 { text: "skipped"; } }   /* kept is there by then */
+  parent { tags: "kept" { text: "skipped"; } !default !+20 }   /* kept is there by then */
 }

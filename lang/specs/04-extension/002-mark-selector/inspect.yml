@@ -18,7 +18,7 @@
         history:
         - action: add
           result: missed
-          expected: expected .marked but it has .other, .another
+          expected: expected .marked but it has .other, .another, .either
 - command: cttt inspect target 'outer::flag' --misses
   expected:
   - nodes:
@@ -28,7 +28,7 @@
         history:
         - action: edit
           result: missed
-          expected: expected .late but it has .marked, .given
+          expected: expected .late but it has .marked, .given, .either, .either-given
         - standing: true
           action: edit
           result: applied
@@ -50,7 +50,7 @@
         history:
         - action: edit
           result: missed
-          expected: expected .late but it has .other, .another
+          expected: expected .late but it has .other, .another, .either, .either-given
         - action: edit
           result: missed
-          expected: expected .marked but it has .other, .another
+          expected: expected .marked but it has .other, .another, .either, .either-given

@@ -1,5 +1,13 @@
 module Ctt::Rules
   struct MapDeclaration
+    def rule_kind(tree_name : Trees::TreeName) : String
+      Transforming::Result::RULE_KIND_MAP
+    end
+
+    def on_loaded?(node : Trees::Node, read_root : Trees::Node?) : Bool
+      false
+    end
+
     def given?(node : Trees::Node, attribute : Attributes::Attribute) : Bool
       node.attachments(attribute.key).try { |attachments| !attachments.empty? } || false
     end
@@ -12,21 +20,21 @@ module Ctt::Rules
       value = compiled
       if value.kind.empty?
         node.attach(attribute.key, [] of Trees::Attachment, replace: true)
-        fill(node, attribute, state) if attribute.holds_values?
+        fill(node, attribute, state) if attribute.attaches_values?
 
         return record_mapped(state, node, Transforming::Action::Edit)
       end
       if value.kind.none?
         state.requests.withdraw_mapped(node, attribute.key)
         node.detach(attribute.key)
-        clear_values(node, attribute, state) if attribute.holds_values?
+        clear_values(node, attribute, state) if attribute.attaches_values?
 
         return record_mapped(state, node, Transforming::Action::Remove)
       end
       if value.auto?
         record_mapped(state, node, Transforming::Action::Add)
         return state.requests.ask_mapped(node, attribute.key, syntax.position) if attribute.collection.single?
-        auto_values(node, attribute) if attribute.holds_values?
+        auto_values(node, attribute) if attribute.attaches_values?
 
         return
       end
@@ -57,7 +65,7 @@ module Ctt::Rules
       attachments.each do |attachment|
         record_mapped(state, node, Transforming::Action::Add, attached: attachment)
       end
-      fill(node, attribute, state) if attribute.holds_values?
+      fill(node, attribute, state) if attribute.attaches_values?
     end
 
     private def remove(
@@ -77,7 +85,7 @@ module Ctt::Rules
       state.tree.remove(dropped)
       found_none(node, attribute) if kept.empty? && !taken.empty?
       taken.each { |attachment| record_mapped(state, node, Transforming::Action::Remove, attached: attachment) }
-      fill(node, attribute, state) if attribute.holds_values?
+      fill(node, attribute, state) if attribute.attaches_values?
     end
 
     private def named?(call : Declarations::Value, attachment : Trees::Attachment) : Bool
@@ -100,7 +108,7 @@ module Ctt::Rules
 
       node.attach(attribute.key, sorted, replace: true)
       record_mapped(state, node, Transforming::Action::Edit, unchanged: sorted == held)
-      fill(node, attribute, state) if attribute.holds_values?
+      fill(node, attribute, state) if attribute.attaches_values?
     end
 
     private def gone?(
@@ -167,7 +175,11 @@ module Ctt::Rules
       state.history.record(node, self, action, unchanged: unchanged, attached: attached, mapped: true)
     end
 
-    private def clear_values(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
+    private def clear_values(
+      node : Trees::Node,
+      attribute : Attributes::Attribute,
+      state : Transforming::RunState,
+    ) : Nil
       state.requests.fill_again(node, attribute.key)
       node.fills(attribute.key).clear
       node.write_attribute(attribute.key, nil)
@@ -183,7 +195,7 @@ module Ctt::Rules
     private def found_none(node : Trees::Node, attribute : Attributes::Attribute) : Nil
       collection = attribute.collection
       return if collection.single? || node.values.has_key?(attribute.key)
-      return node.hold_items(attribute.key) unless attribute.holds_values?
+      return node.hold_items(attribute.key) unless attribute.attaches_values?
 
       empty = Trees::Value.new(collection.hash? ? {} of String => Trees::Value : [] of Trees::Value)
       node.write_attribute(attribute.key, empty)
@@ -196,7 +208,9 @@ module Ctt::Rules
       state.requests.fill_again(node, attribute.key)
       attached(node, attribute).each do |attachment|
         value = attachment.value
-        fills[attachment] = {attachment.key || value.as_s? || value.to_json, value} if value && Attributes::DataType.takes?(types, value)
+        next unless value && Attributes::DataType.takes?(types, value)
+
+        fills[attachment] = {attachment.key || value.as_s? || value.to_json, value}
       end
 
       pairs = fills.values

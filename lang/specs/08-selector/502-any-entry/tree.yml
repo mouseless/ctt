@@ -6,3 +6,10 @@ expected:
       texts:
         a: z
         b: z
+    holders:
+    - id: H
+      named:
+        k: z
+        n:
+          $type: Child
+          name: reached

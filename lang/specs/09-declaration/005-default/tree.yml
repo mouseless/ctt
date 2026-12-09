@@ -18,6 +18,7 @@ expected:
       relabel: d
       data: null
       level: high
+      eithers: [tree]
     - id: Emptied
       title: ""
       note: later
@@ -31,6 +32,7 @@ expected:
         content: auto
       data: {}
       level: low
+      eithers: []
     - id: Missing
       title: Untitled
       note: default
@@ -47,6 +49,7 @@ expected:
         rows: 10
       level: low
       either: won
+      eithers: [a]
   target:
     built:
     - title: first

@@ -4,19 +4,36 @@
 
 @source schema {
   parents: parent*;
+  holders: holder*;
 
   parent {
     id: string;
     texts: string#;
+  }
+
+  holder {
+    id: string;
+    named: string | child#;   /* a union's hash: values and nodes */
+  }
+
+  child {
+    id: string?;
+    name: string?;
   }
 }
 
 @source tree {
   "parents": [
     { "id": "P", "texts": { "a": "x", "b": "y" } }
+  ],
+  "holders": [
+    { "id": "H", "named": { "k": "x", "n": { "$type": "Child" } } }
   ]
 }
 
 @source {
   parent > * { content: key(content()) "z"; }   /* every entry, a and b */
+
+  holder::named > #k { content: key(content()) "z"; }   /* a value's entry */
+  holder::named > #n { name: "reached"; }               /* a node */
 }

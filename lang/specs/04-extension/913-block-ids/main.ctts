@@ -11,6 +11,7 @@
     tags: tag*;
     either: string | tag?;
     sized: number | tag?;
+    eithers: string | tag*;
   }
 
   child { id: string; }
@@ -47,6 +48,8 @@
   parent { either: auto {} }      /* auto names none either */
   parent { either: child; }       /* a type outside the union */
   parent { sized: "new"; }        /* a text alone is a value, never a key */
+  parent { eithers: {}; }         /* in a union's list too */
+  parent { eithers: "main" {}; }  /* a key before it */
 }
 
 @target {

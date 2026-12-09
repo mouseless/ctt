@@ -20,6 +20,7 @@
         "levels": { "type": "array", "items": { "enum": ["low", "high"] } },
         "either": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Child" }] },
         "data": { "anyOf": [{}, { "$ref": "#/$defs/Child" }] },
+        "eithers": { "type": "array", "items": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Child" }] } },
         "sizedHash": {
           "type": "object",
           "additionalProperties": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] }

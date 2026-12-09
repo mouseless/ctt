@@ -208,7 +208,9 @@ module Ctt::Attributes
 
     private def data(result : Functions::Result, attribute : Attribute) : Error?
       if found = result.nodes.first?
-        return Extensions::FillOutsideMapError.new(syntax.value.position, syntax.property, compiled.text) if attribute.holds_nodes?
+        if attribute.holds_nodes?
+          return Extensions::FillOutsideMapError.new(syntax.value.position, syntax.property, compiled.text)
+        end
 
         shown = found.node_type.keyword.naming.article
 
@@ -238,7 +240,8 @@ module Ctt::Attributes
     ) : Error?
       return nil if value.none?
       if attribute.collection.hash?
-        pairs = value.as_h? || return Collections::EntriesExpectedError.new(position, syntax.property, DataType.shown(value))
+        shown = DataType.shown(value)
+        pairs = value.as_h? || return Collections::EntriesExpectedError.new(position, syntax.property, shown)
         pairs.each_value { |held| attribute.mismatch(held, position, syntax).try { |error| return error } }
 
         return nil

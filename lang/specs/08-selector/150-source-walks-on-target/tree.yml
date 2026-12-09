@@ -11,8 +11,20 @@ expected:
       paged: true
       lowBy: [{}, {}]
       low: true
+      eitherTruthy: true
+      eitherTruthyBy: [{}, {}]
+      eitherNode: true
+      eitherNodeBy: [{}, {}]
+      eitherX: true
+      eitherXBy: [{}, {}]
+      eitherStepped: true
+      eitherSteppedBy: [{}, {}]
     - inners: []
       linked: true
       matedToA: true
       hasMate: true
       boundBack: true
+      eitherTruthy: true
+      eitherTruthyBy: [{}, {}]
+      eitherText: true
+      eitherTextBy: [{}, {}]

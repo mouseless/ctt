@@ -4,8 +4,8 @@ This week's items, in order, up to two milestones: the language's
 implementation, then the target's specifics. The rest is in
 [ROADMAP.md](ROADMAP.md). The first is next, the rest planned when they start.
 
-**Pick up here:** ctt: Node Unions, planned whole, its tasks checked against
-its gaps, every gap settled, and written into the pages. Writing is next.
+**Pick up here:** ctt: Node Unions, the JC on a list of `mark | string` open
+under Marks. Coverage is next.
 
 ## ctt: Node Unions
 
@@ -22,216 +22,19 @@ json | child` on the source, and the same on the target with `inner` for
 target, a read in a map rule's and a target rule's selector. An existing case
 only gains lines.
 
-### Writing
-
-- [ ] **A node given:** `ChildNodeChecker` takes a type's name among the
-  union's, where it takes the attribute's one type today, and the run builds
-  that type.
-  - in the block case, `115-node-unions`: a name alone, a name and a
-    block, a key before them; renewed by the same type; replaced by another
-    type, the first node's children gone, its given ID kept, and a ref to it
-    unset; replaced by a type declaring no ID; `none`; `!default` skipped on a
-    node and on a value; twinned on the target, where the node stands on its
-    parent's source
-  - in it, on `data`: `json({ ... })` giving JSON and `child { ... }` a node;
-    on `level`, a bare `low` giving the enum's value and `child` the node
-  - lines in `04-extension/912-block-errors`: a block naming no type, `auto {
-    ... }`, a type outside the union, a text alone on `number | child`; in
-    `913-block-ids`, a key on a type declaring no ID
-  - a line in `13-export/001-export-tree`: a node a rule built, written with its
-    `"$type"`
-- [ ] **A value given:** `Compiler` compiles a value's declaration on such a
-  union twice, a build that wins or loses the slot and a configure that
-  computes the winner.
-  - in the block case, `115-node-unions`: a value over a tree's
-    node and a node over a tree's value; both orders in one tier; both orders
-    across tiers; a lost value's call never run, its read of a missing item no
-    error; a winning value reading what its own tier configured; `none` after
-    a value in one tier, the value never given; twinned on the target
-  - lines in `03-attribute/902-declaration-errors`: a value no type takes, and
-    `empty`; in `007-auto`, `auto` asking on `either` and building no node, a
-    file's default given, and `none` after an `auto`; in
-    `09-declaration/005-default`, `!default` after a value that won in the same
-    build
-  - a line in `03-attribute/901-required-missing`: a required one never given,
-    on both trees
-  - lines in `03-attribute/003-typeless-rule`: a rule naming no type, its
-    attribute a union on one type and a text on another, each given in its own
-    phase
-  - a line in `14-layer/015-reads-later-attr`: a custom attribute reading one
-    its tier gives
-- [ ] **A call's value:** `Functions::Given` carries a value or a node for a
-  read of one, and each checker judges it as Reading it in a call says.
-  - lines in `10-function/110-attr`: one read into a text and into its own
-    kind, each under `!allow-mixed-type`, on nodes holding a value; `data`
-    read into a `json`; in `111-attr-of`, `attr(id of attr(either))` on one
-    holding a node, and one read into a ref
-  - a line in `07-rule/204-allow-one-warning`: the `mixed-type` warning on a
-    text
-  - lines in `10-function/914-attr-of-run-errors` and in
-    `11-target/922-target-run-errors`: a node read where a text goes, a node
-    read into its own kind, and a value read where `of` and where a ref take a
-    node
-
-### Reading
-
-- [ ] **Selectors:** `SelectorChecker` steps into each node type a union holds
-  and checks what follows against each.
-  - lines in `08-selector/121-attribute-truthiness`: a node, a text, `""` and
-    missing; in `120-attribute-selectors`, `[either="x"]` failing on a node;
-    in `127-attr-pseudo-extension`, `.either` matching what `[either]` does
-  - lines in `126-nested-selectors`: `[either[id]]` and `.either(#x)`, a value
-    failing them, and on `held` an attribute only one type has
-  - lines in `160-child-combinator` and `501-attribute-step`: `parent > child`
-    and `parent::either > child` reaching the union's node
-  - lines in `150-source-walks-on-target`: each of them in a map rule's and a
-    target rule's selector
-  - a line in `911-unknown-selector-attribute`: an attribute no type of the
-    union has
-- [ ] **The trace:** the history shows a value's two phases, its build and its
-  configure.
-  - `inspect.yml` in the two Writing cases: a winning value's two lines, its
-    build's showing `<value>` and its configure's the value; a value that lost
-    to a node, its build alone, struck; a node that lost to a value; and the
-    node's type
-  - `inspect.yml` in the list's write case: one declaration's items under its
-    build's line in the order written, and its values under its configure's
-  - a line in `98-output/005-child-node-notes`: the text people read for each,
-    and in its `inspect.styled.txt` the placeholder gray
-
-### The Target
-
-- [ ] **Built by a target rule:** `Program#build_required` leaves a union
-  alone, and the end's check reports a required one as missing.
-  `missing-node-type` has a page and no code: it's built here for a union of
-  node types alone, and ctt: Any Child Nodes widens it to `node`.
-  - a case in `15-transformation/` after `301-required-node`: a node a target
-    rule gives, on its parent's source; one a map rule maps to another source;
-    a value configured, its map rule skipped; an optional one left missing;
-    `auto` in one tier and its node or its value in a later one
-  - a line in `11-target/101-map-rule`: a map rule on one, no `value-in-map`
-  - a line in `15-transformation/931-nothing-built`: a node given under a
-    loaded node
-  - a new error case in `15-transformation/` after it: `held` required and
-    given by no rule, and one `auto` asked that no rule named, each
-    `missing-node-type`; `either` required and given by no rule,
-    `required-missing`
-  - in the case above: `none` after `auto` on `held`, nothing failing
-
-### Lists and Hashes
-
-A case's are `eithers: string | child*` and `named: string | child#`, with
-`inner` for `child` on the target.
-
-- [ ] **An item, a value or a node:** stepping back first, before any case.
-  Today a node holds a list as values or as nodes, never both
-  (`Trees::NodeValue`), and each reader takes one kind: `Node#items` and
-  `children_of`, `order_items`, `TreeReader#held`, `TreeTypeCheck`,
-  `TreeExport#exported_value`. A union's list holds both in one order. Nothing
-  built changes: the suite as it stands is its check.
-- [ ] **Declared, loaded and exported:** `DeclareAttribute` declares the list
-  and the hash, `FileUnion` reads them from `items` and
-  `additionalProperties`, and the tree's array and object are read and written
-  item by item.
-  - a case in `06-collection/` after `026-auto-child-nodes`: `eithers` and
-    `named` on both schemas, from a block and from a file; the tree giving
-    texts and nodes mixed, each object with its `"$type"`; the export writing
-    them as given, the hash as one object; `datas: json | child*`, an item
-    with no `"$type"` read as JSON beside a node
-  - lines in `01-tree/903-tree-type-mismatch`: an item that's an object with no
-    `"$type"`, and a number among the items
-  - a line in `01-tree/912-hash-key-generated-id`: a hash's node of a type
-    declaring no ID
-- [ ] **A write:** `ChildNodeDeclaration`'s list takes a value among its
-  entries, and adds each as it adds a node.
-  - a case beside it: every shape of an item and of an entry; a second write
-    adding; a keyed node renewed; a text given twice, kept twice; `empty` and
-    `none`; a call alone giving texts, and one before a type giving a node per
-    key; in the hash, a key written again, a node over a value and a value over
-    a node; twinned on the target, a list no map rule names
-  - lines in `09-declaration/005-default` and `006-default-keys`: `!default` on
-    a value, on a node with no key, and on a keyed node; one declaration
-    flagging one of its two texts, and one of its two entries in the hash
-  - in the case beside: two items of one declaration, each in its own tier by
-    its own order
-  - a line in `09-declaration/910-default-syntax`: `!default` twice after one
-    item
-  - lines in `04-extension/912-block-errors`: `{ ... }` and `"main" { ... }` in
-    the list; in `06-collection/902-hash-entries`, a text with no key in the
-    hash
-  - in A value given's case: a text between two nodes, computed in the
-    configure and kept in its place, and a call's texts between them, in order
-- [ ] **Calls:** `remove()` and the reordering calls take the list's values and
-  nodes alike, one naming nodes compiled to a build and one naming values to a
-  configure.
-  - in the write's case: `remove(#x)` on a node its own tier built, gone before
-    that tier's configure selects; `remove("a")` on a text its own tier gave
-  - lines in `10-function/200-remove` and `204-remove-nodes`: `remove("a")`
-    taking the text and `remove(#main)` the node, and on the hash the entry of
-    that key
-  - lines in `180-move` and `230-sort`: a text and a node moved past each
-    other, and a sort key that reads a text from an item of either kind; in
-    `942-sort-run-errors`, a key that's a node on one item and a text on
-    another
-  - a line in `100-append` and in `480-insert`: a text appended after a node
-    and inserted between two
-  - lines in `510-keys`, `260-value` and `470-first`: `keys()` over the hash's
-    values and nodes, and `value()` of an entry and `first()` of the list each
-    giving a value or a node, under `!allow-mixed-type`
-- [ ] **Selectors:** a step, a matcher and a position each read the list's two
-  kinds of item.
-  - lines in `08-selector/161-list-items` and `122-list-contains`: `parent >
-    child` reaching the nodes, `[eithers~="a"]` a text
-  - a line in `200-positions`: `:first-child` and `:nth-child()` counting a
-    text and a node
-  - a line in `502-any-entry`: `::named > #k` on a value's entry and on a node
-- [ ] **Attachments:** a target rule fills each attachment with a node type or
-  a value, and one left unfilled gives no item.
-  - a case in `11-target/` after `104-auto`: nodes attached, some given
-    `content: inner;`, one given a text, the rest left out; texts attached,
-    filled by `auto`; the hash keyed by each source
-  - in it, a written `auto`: `outer::eithers { content: auto; }` filling each
-    fitting text and asking on each node's attachment, a later rule naming its
-    type, in the list and in the hash; `auto` on the attribute doing the same
-  - lines in the missing node type's error case: `::helds { content: auto; }`
-    on a list of `child | other`, each attachment no rule names
-    `missing-node-type`; on `eithers`, a node's attachment no rule names and an
-    attached number, each `required-missing`
-  - a line in `11-target/103-hashes`: an entry attached, its key kept on a node
-
 ### Marks
 
-- [ ] **A mark in a schema's union:** `UnionMembers` and `FileUnion` take a
-  mark member, on the source.
-  - a case in `04-extension/` after `006-json-marks`: `mark | string`,
-    `mark(string) | child` and `mark(string) | mark(number)`, the last as a
-    list and as a hash too, and `mark(string) | child*`, from a block and from
-    a file; the tree giving each a value
-  - lines in `04-extension/906-mark-type-syntax`: a literal inside the mark,
-    and two members taking one type
-  - a line in `05-cross-link/907-source-only-attribute`: one on a target
-  - `99-not-supported/030-attribute-read`'s line 11, as Read as built has it
-- [ ] **A mark given:** a union whose values are all marks' compiles to a
-  build alone, as a mark does, and `mark | string` splits only what its text
-  takes.
-  - in the case above: on `mark(string) | child`, a literal and a call each
-    marking in the build, `.marked` selecting both from a configure of their
-    tier; a node over a mark and a mark over a node, in one build; on `mark |
-    string`, `true` given in the build, a text by the split, and a call reading
-    another `mark | string`, split, its `true` selected from the next tier
-  - in it: a text and a number given on `mark(string) | mark(number)`, each
-    selected from a configure of its tier; `auto` on `mark | string`, asking
-    and giving no `true`; on `mark(string) | child*`, a text and a node added
-    in one build; `[marked="x"]` failing on a node and `.marked(#x)` on a text
-  - a line in `04-extension/002-mark-selector`: `.marked` on a truthy text and
-    on a node
+- [ ] **JC: a list of `mark | string`:** it holds no node, so nothing splits it.
+  `flags: true, "word";` gives the whole list in the build, as a list of marks
+  is given. A list of `string | child` places its texts in the configure. So
+  should a list of `mark | string` place its texts in the configure too?
 
 ### Coverage
 
 - [ ] **Real combinations:** lines in the cases above, each as a coverage sheet
   writes it. Their unions all hold the `data` family, so a node type stands in
   for it here, and the sheets go live in ctt: Rules Go Live - I.
-  - `value: context !default { key: "parent"; }`: a node with `!default`, its
+  - `value: context { key: "parent"; } !default`: a node with `!default`, its
     type and a block, after a rule's value, as `ux/data-table-defaults.ctts`
     gives a value
   - `options: inline;` and `data: remote;`: a type alone, in a target rule

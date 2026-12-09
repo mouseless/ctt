@@ -39,7 +39,7 @@ module Ctt::Attributes
 
     def self.next_step(node : Trees::Node, attribute : String) : Diagnostics::NextStep
       name = node.tree_name
-      kind = name.inspected_as(false)
+      kind = name.rule_kind
       return Diagnostics::Question.new(kind, "#{Syntax::Selector::ROOT}::#{attribute}", misses: true) if node.root?
 
       source = name.match_node_of(node)
@@ -50,6 +50,9 @@ module Ctt::Attributes
       Diagnostics::Question.new(kind, "#{source.shown_ref_id}::#{attribute}", id: true, misses: true)
     end
   end
+
+  located_error MissingNodeTypeError, node : Trees::Node, attribute : String, place : Int32? = nil,
+    message: "'#{attribute}'#{" #{place}" if place} of #{RequiredMissingError.named(node)} has no node type"
 
   located_error TooManyValuesError, attribute : String, count : Int32, node : Trees::Node,
     message: "'#{attribute}' takes one value, not #{count}, on #{RequiredMissingError.named(node)}"

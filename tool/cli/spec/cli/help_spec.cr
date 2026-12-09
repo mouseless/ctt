@@ -203,7 +203,10 @@ describe "cttt help" do
 
   it "carries every doc a topic stands for" do
     lang = DOCS.parent / "lang"
-    patterns = [lang / "*.md", lang / "agents" / "*.md", lang / "data-types" / "*.md", lang / "functions" / "*.md", lang / "selectors" / "*.md", DOCS / "agents" / "*.md"].map(&.to_posix.to_s)
+    patterns = [
+      lang / "*.md", lang / "agents" / "*.md", lang / "data-types" / "*.md", lang / "functions" / "*.md",
+      lang / "selectors" / "*.md", DOCS / "agents" / "*.md",
+    ].map(&.to_posix.to_s)
     files = Dir.glob(patterns).map { |file| Path[file].to_posix.to_s }.reject(&.ends_with?(".ebnf.md")) +
             ["tool.md", "inspect.md", "../lang/examples/README.md"].map { |name| (DOCS / name).expand.to_posix.to_s }
     carried = Ctt::Help::TOPICS.flat_map do |topic|

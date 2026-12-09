@@ -10,6 +10,7 @@
     texts: string#;
     members: member#;
     ranks: enum(low, high)#;
+    notes: string#;
   }
 
   member { id: string; }
@@ -33,6 +34,7 @@
     sparse: string*;
     ranks: enum(low, high)#;
     ranked: enum(low, high)#;
+    mixed: string | col#;
   }
 
   row {
@@ -56,7 +58,8 @@
       "id": "Hashed",
       "texts": { "greeting": "Hello", "Order Line": "Line" },
       "members": { "a": {}, "b": {} },
-      "ranks": { "a": "low", "b": "high" }
+      "ranks": { "a": "low", "b": "high" },
+      "notes": { "note": "Hi", "Other": "Line" }
     }
   ]
 }
@@ -80,6 +83,7 @@
     sparse: select(::texts > *);
     ranks: select(::ranks);                    /* names the target lists, each filled by auto */
     ranked: select(::texts);                   /* texts: no names, so they get nothing */
+    mixed: select(::notes > *);                /* a union's hash, an attachment per entry */
   }
 }
 
@@ -104,4 +108,5 @@
   outer::loud { content: key(content()) upper(content()); }   /* key() reads each entry's key */
   outer::sparse { content: first(without(content(), "Hello")); }   /* Hello's gives none, left out: Line */
   outer::ranked { content: key(content()) high; }                  /* left for a target rule */
+  outer::mixed > #note { content: col; }                           /* a node keeps the entry's key; Line a text */
 }

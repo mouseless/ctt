@@ -43,14 +43,18 @@ module Ctt::Transforming
       end
       @requests.each_unfilled do |node, attribute_key, place, at|
         name = attribute_key.naming.kebab
-        errors << Attributes::RequiredMissingError.new(at, node, name, by_rule: true, place: place, mapped: false)
+        attribute = node.node_type.attribute(attribute_key)
+        unbuilt = attribute.try { |held| held.union.try(&.kind.unbuilt(at, node, held, place)) }
+        unbuilt ||= Attributes::RequiredMissingError.new(at, node, name, by_rule: true, place: place, mapped: false)
+        errors << unbuilt
       end
       @requests.each do |node, attribute_key, at|
         next if node.removed?
         next if node.has_attribute?(attribute_key)
 
-        name = attribute_key.naming.kebab
-        errors << Attributes::RequiredMissingError.new(at, node, name, by_rule: true)
+        attribute = node.node_type.attribute(attribute_key) || next
+
+        errors << node.tree_name.missing(at, node, attribute, by_rule: true)
       end
 
       errors
@@ -88,7 +92,7 @@ module Ctt::Transforming
         key = attribute.key
         next if key == node_type.id_attribute_key || yield key
 
-        errors << Attributes::RequiredMissingError.new(at, node, key.naming.kebab)
+        errors << node.tree_name.missing(at, node, attribute, by_rule: false)
       end
     end
   end

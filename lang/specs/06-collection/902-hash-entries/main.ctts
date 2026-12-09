@@ -16,6 +16,7 @@
     options: json#;
     data: json?;
     ranks: enum(low, high)#;
+    named: string | child#;
   }
 }
 
@@ -40,6 +41,8 @@
   parent { data: "a" json(1); }           /* an entry, where one JSON value goes */
 
   parent { ranks: "a" hihg; }   /* an entry's value outside the list */
+
+  parent { named: "a"; }   /* a union's hash: a text with no key */
 }
 
 @target {

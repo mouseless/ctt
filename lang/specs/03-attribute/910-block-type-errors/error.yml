@@ -41,3 +41,9 @@ expected:
 - code: invalid-type
   line: 19
   message: "'tone' lists 'child', also a node type it holds; a rule's bare child would name both"
+- code: invalid-type
+  line: 20
+  message: "'marked' holds mark(\"a\") beside a child; a union's mark is typed, never a literal; write mark(string)"
+- code: invalid-type
+  line: 21
+  message: "'named' holds string twice"

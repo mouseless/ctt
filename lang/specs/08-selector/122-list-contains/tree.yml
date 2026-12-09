@@ -7,6 +7,11 @@ expected:
       levels: [low, high]
       tags: [sale]
       matched: true
+      eithers:
+      - a
+      - $type: Child
+        id: C
+      contained: true
       children: []
     - id: Other
       aliases: [Purchase]
@@ -17,4 +22,5 @@ expected:
     - inners: []
       marked: true
       leveled: true
+      contained: true
     - inners: []

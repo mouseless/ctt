@@ -43,23 +43,48 @@ module Ctt::Functions
     end
 
     def reach_entries(context : Context, pairs : Array(Entry), nodes : Array(Trees::Node)) : Nil
-      owners(context).each { |node| each_entry(node) { |entry| pairs << {entry.key.not_nil!, entry.value.not_nil!} } }
+      owners(context).each do |node|
+        each_entry(node) { |entry| pairs << {entry.key.not_nil!, entry.value.not_nil!} }
+        each_keyed_node(node) { |found| nodes << found }
+      end
+
       nodes.concat(search(@selector, context)) if loose? || every?
     end
 
     def each_entry(node : Trees::Node, & : Trees::Attachment ->) : Nil
+      each_hash(node) do |attribute, id|
+        attribute_key = attribute.key
+        pairs = node.values[attribute_key]?.as?(Trees::Items).try(&.all.compact_map { |item| entry_pair(item) })
+        pairs ||= node[attribute_key]?.try(&.as_h?).try(&.to_a) || [] of Entry
+        pairs.each do |found, value|
+          yield Trees::Attachment.new(node, attribute_key, value, key: found) if every? || id.try(&.key?(found))
+        end
+      end
+    end
+
+    private def each_keyed_node(node : Trees::Node, & : Trees::Node ->) : Nil
+      each_hash(node) do |attribute, id|
+        next unless attribute.holds_nodes? && id
+
+        node.items(attribute.key).each { |found| yield found if id.key?(found.id.text) }
+      end
+    end
+
+    private def each_hash(node : Trees::Node, & : Attributes::Attribute, Selectors::IdSelector? ->) : Nil
       node_type = node.node_type
       attributes = hash_name.try { |name| [node_type.attribute_named(name)].compact } || node_type.attributes.values
       attributes.each do |attribute|
         next unless attribute.collection.hash? && attribute.holds_values?
 
-        attribute_key = attribute.key
-        id = key.try(&.at(node)).as?(Selectors::IdSelector)
-
-        node[attribute_key]?.try(&.as_h?).try &.each do |found, value|
-          yield Trees::Attachment.new(node, attribute_key, value, key: found) if every? || id.try(&.key?(found))
-        end
+        yield attribute, key.try(&.at(node)).as?(Selectors::IdSelector)
       end
+    end
+
+    private def entry_pair(item : Trees::Item) : Entry?
+      entry = item.as?(Trees::Entry) || return nil
+      key = entry.key || return nil
+
+      {key, entry.value}
     end
 
     private def owners(context : Context) : Array(Trees::Node)

@@ -5,7 +5,7 @@ module Ctt::Rules
     def check : Nil
       attributes = rule.selectors.compact_map { |selector| attribute_on(selectors.named_type_of(selector)) }
       attributes.each do |attribute|
-        next unless attribute.collection.single? && attribute.attribute_type.data_type?
+        next unless attribute.collection.single? && attribute.attribute_type.data_type? && !attribute.holds_nodes?
 
         type = attribute.data_types.first.shown
         raise ValueInMapError.primitive(syntax.position, syntax.property, type)
@@ -27,7 +27,6 @@ module Ctt::Rules
       end
 
       Functions.check(value, checking)
-      attributes.each { |attribute| check_given(attribute) }
     end
 
     def removal? : Bool
@@ -66,19 +65,6 @@ module Ctt::Rules
         node_type.keyword,
         syntax.property,
         node_type.attribute_names,
-      )
-    end
-
-    private def check_given(attribute : Attributes::Attribute) : Nil
-      return unless attribute.attribute_type.data_type? && attribute.collection.single?
-
-      node = value.given(calls(nil)).try(&.node) || return
-
-      raise Attributes::TypeMismatchError.new(
-        value.position,
-        syntax.property,
-        attribute.data_types,
-        node.naming.article,
       )
     end
   end

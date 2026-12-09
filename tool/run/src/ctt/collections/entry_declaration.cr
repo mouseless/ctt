@@ -2,50 +2,98 @@ module Ctt::Collections
   struct EntryDeclaration
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       attribute_key = attribute.key
-      held = node[attribute_key]?.try(&.as_h?) || return
+      items = node.values[attribute_key]?.as?(Trees::Items)
+      held = items.try { |found| keyed_values(found) } || node[attribute_key]?.try(&.as_h?) || return
+      rewritten = rewritten(node, attribute, held, state) || return
+      shown = rewritten.values.compact.to_h.to_json
+      return write_items(node, items, outcomes(held, rewritten), shown, state.history) if items
+
+      given = outcomes(held, rewritten).compact.to_h
+      write(node, attribute_key, Trees::Value.new(given), shown, state.history)
+    end
+
+    private def keyed_values(items : Trees::Items) : Hash(String, Trees::Value)
+      items.all.compact_map do |item|
+        entry = item.as?(Trees::Entry) || next
+
+        entry.key.try { |key| {key, entry.value} }
+      end.to_h
+    end
+
+    private def failed(state : Transforming::RunState, error : Error) : Nil
+      state.errors << error
+
+      nil
+    end
+
+    private def rewritten(
+      node : Trees::Node,
+      attribute : Attributes::Attribute,
+      held : Hash(String, Trees::Value),
+      state : Transforming::RunState,
+    ) : Hash(String, Functions::Entry?)?
+      attribute_key = attribute.key
       place = syntax.place.not_nil!
       written = compiled
       context = state.context(self, node)
       rewritten = {} of String => Functions::Entry?
-      found = place.key.try { |key| node.keys_by_source(attribute_key) { |source_key| key.key?(source_key) } if state.read_root }
+      found = place.key.try do |key|
+        node.keys_by_source(attribute_key) { |source_key| key.key?(source_key) } if state.read_root
+      end
       return if found.try(&.empty?)
       held.each do |key, value|
         next unless found ? found.includes?(key) : place.key.nil? || place.key.try(&.key?(key))
         next if written.auto?
 
-        entry = written.kind.empty? ? emptied(key, attribute) : entry(written, syntax.property, context.copy_with(entry: {key, value}))
-        return state.errors << entry if entry.is_a?(Error)
+        entry = if written.kind.empty?
+                  emptied(key, attribute)
+                else
+                  entry(written, syntax.property, context.copy_with(entry: {key, value}))
+                end
+        return failed(state, entry) if entry.is_a?(Error)
 
         at = written.kind.entry? ? written.args.last.position : written.position
         mismatch = entry.try do |(_, data)|
           attribute.mismatch(data, at, syntax)
         end
-        return state.errors << mismatch if mismatch
+        return failed(state, mismatch) if mismatch
 
         rewritten[key] = entry
       end
 
-      shown = rewritten.values.compact.to_h.to_json
-      write(node, attribute_key, Trees::Value.new(merged(held, rewritten)), shown, state.history)
+      rewritten
     end
 
-    private def merged(
+    private def outcomes(
       held : Hash(String, Trees::Value),
       rewritten : Hash(String, Functions::Entry?),
-    ) : Hash(String, Trees::Value)
+    ) : Array(Functions::Entry?)
       renamed = rewritten.values.compact.to_h
       kept = held.keys.reject { |key| rewritten.has_key?(key) }.to_set
-      given = {} of String => Trees::Value
-      held.each do |key, value|
-        if rewritten.has_key?(key)
-          named, held_value = rewritten[key] || next
-          given[named] = held_value unless kept.includes?(named)
-        else
-          given[key] = renamed.fetch(key, value)
-        end
-      end
+      held.map do |key, value|
+        next {key, renamed.fetch(key, value)} unless rewritten.has_key?(key)
 
-      given
+        named, held_value = rewritten[key] || next
+        {named, held_value} unless kept.includes?(named)
+      end
+    end
+
+    private def write_items(
+      node : Trees::Node,
+      items : Trees::Items,
+      outcomes : Array(Functions::Entry?),
+      shown : String,
+      history : Transforming::History,
+    ) : Nil
+      entries = items.all.select { |item| item.is_a?(Trees::Entry) && item.key }
+      before = items.all.dup
+      entries.zip(outcomes) do |item, outcome|
+        entry = item.as(Trees::Entry)
+        given = outcome.try { |(key, value)| [entry.copy_with(key: key, value: value).as(Trees::Item)] }
+        items.replace(entry, given || [] of Trees::Item)
+      end
+      history.start_attribute(node, name)
+      history.record(node, self, Transforming::Action::Edit, shown, unchanged: items.all == before)
     end
 
     private def emptied(key : String, attribute : Attributes::Attribute) : Functions::Entry | Error

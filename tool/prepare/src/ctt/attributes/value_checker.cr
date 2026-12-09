@@ -142,7 +142,10 @@ module Ctt::Attributes
       ([part] + part.fallbacks).each do |read|
         given = read.given(checking) || next
         shown = given.node.try(&.naming.article) || (key ? key_misfit(given) : listed(given)) || next
-        raise KeyMismatchError.new(part.position, syntax.property, shown, Functions.tip(read, given, Functions::TextFunction::TEXT, shown)) if key
+        if key
+          tip = Functions.tip(read, given, Functions::TextFunction::TEXT, shown)
+          raise KeyMismatchError.new(part.position, syntax.property, shown, tip)
+        end
 
         raise TypeMismatchError.new(part.position, syntax.property, types, shown)
       end

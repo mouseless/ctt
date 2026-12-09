@@ -8,6 +8,7 @@
     children: child*;
     others: child*;
     box: box?;
+    eithers: string | child*;   /* a text counts as an item */
   }
 
   child {
@@ -70,16 +71,17 @@
       "others": [{ "id": "Five" }],
       "box": {}
     },
-    { "id": "B", "children": [{ "id": "Solo" }] }
+    { "id": "B", "children": [{ "id": "Solo" }] },
+    { "id": "C", "eithers": ["a", { "$type": "Child", "id": "Six" }, { "$type": "Child", "id": "Seven" }] }
   ]
 }
 
 @source {
-  parent > child:first-child { first: auto; }                 /* One, Five and Solo: one list at a time */
-  child:last-child { last: auto; }                            /* Four, Five and Solo */
+  parent > child:first-child { first: auto; }                 /* One, Five and Solo, a list at a time; not Six */
+  child:last-child { last: auto; }                            /* Four, Five, Solo and Seven */
   child:only-child { only: auto; }                            /* Five and Solo */
-  child:nth-child(2) { second: auto; }                        /* Two */
-  child:nth-last-child(2) { second-last: auto; }              /* Three */
+  child:nth-child(2) { second: auto; }                        /* Two, and Six after C's text */
+  child:nth-last-child(2) { second-last: auto; }              /* Three and Six */
   child:nth-child(1 of [kept]) { first-kept: auto; }          /* Two: the first kept */
   child:nth-last-child(1 of [kept]) { last-kept: auto; }      /* Three: the last kept */
   parent > box:only-child { only: auto; }                     /* not a list: a list of one */
@@ -88,15 +90,15 @@
 
 @map {
   :root { built: select(parent); }                            /* an outer per parent */
-  outer { inners: select(> child:not(:first-child)); }       /* Two's, Three's and Four's; none for Solo */
+  outer { inners: select(> child:not(:first-child)); }       /* Two's to Four's, Six's and Seven's */
   outer { lone: first(select(> box)); }                       /* A's box */
   outer > inner:first-child { parts: select(> part); }        /* Two's: first as attached, not in the source */
 }
 
 @target {
-  outer > inner:first-child { first: true; }                  /* Two's */
-  inner:last-child { last: true; }                            /* Four's */
-  inner:nth-child(2) { second: true; }                        /* Three's */
+  outer > inner:first-child { first: true; }                  /* Two's and Six's */
+  inner:last-child { last: true; }                            /* Four's and Seven's */
+  inner:nth-child(2) { second: true; }                        /* Three's and Seven's */
   inner:nth-child(1 of [kept]) { first-kept: true; }          /* Two's: [kept] reads the source */
   inner:nth-last-child(1 of [kept]) { last-kept: true; }      /* Three's */
   outer:has(> box) { lone: auto; }                           /* built on A's box, its attachment */

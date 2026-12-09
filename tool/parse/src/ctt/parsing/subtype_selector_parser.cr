@@ -20,9 +20,10 @@ module Ctt::Parsing
     }
 
     NOT_BUILT = {"target-is", "target-not"}
-    CALLED    = [ATTR, SOURCE_TYPE, Selectors::RelSelector::NAME] + Selectors::PositionSelector::COUNTED.to_a + Selectors::ItemsSelector::NAMES.keys +
-                LOGICAL_SELECTORS.keys + NOT_BUILT.to_a
-    BARE              = Selectors::PositionSelector::NAMES.to_a + [Selectors::RootSelector::NAME, Selectors::ScopeSelector::NAME]
+    CALLED    = [ATTR, SOURCE_TYPE, Selectors::RelSelector::NAME] + Selectors::PositionSelector::COUNTED.to_a +
+                Selectors::ItemsSelector::NAMES.keys + LOGICAL_SELECTORS.keys + NOT_BUILT.to_a
+    BARE = Selectors::PositionSelector::NAMES.to_a +
+           [Selectors::RootSelector::NAME, Selectors::ScopeSelector::NAME]
     PSEUDO_EXTENSIONS = CALLED.map { |name| ":#{name}()" } + BARE.map { |name| ":#{name}" }
 
     def start? : Bool
@@ -125,7 +126,10 @@ module Ctt::Parsing
         unless number.text.to_i?.try(&.>= 1)
           recovery.keeping { raise PositionFromOneError.new(number.position, name.text, number.text) }
         end
-        listed = cursor.word?(Selectors::PositionSelector::OF) ? (cursor.advance; @parsers.selector_list.parse_list) : nil
+        if cursor.word?(Selectors::PositionSelector::OF)
+          cursor.advance
+          listed = @parsers.selector_list.parse_list
+        end
 
         {number.text.to_i? || 0, listed}
       end
@@ -159,7 +163,9 @@ module Ctt::Parsing
     end
 
     AFTER_LIST  = "a selector after the list"
-    PATH_STARTS = {TokenKind::Name, TokenKind::Star, TokenKind::Greater, TokenKind::Arrow, TokenKind::Tilde, TokenKind::DoubleColon}
+    PATH_STARTS = {
+      TokenKind::Name, TokenKind::Star, TokenKind::Greater, TokenKind::Arrow, TokenKind::Tilde, TokenKind::DoubleColon,
+    }
 
     private def parse_rel(marker : Token) : Selectors::SimpleSelector
       name = cursor.parenthesized(Selectors::RelSelector::NAME) { @parsers.token.attribute_name(cursor.advance) }

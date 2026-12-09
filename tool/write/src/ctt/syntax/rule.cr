@@ -6,7 +6,8 @@ module Ctt::Syntax
 
     def tries_node_type?(node : Trees::Node) : Bool
       selectors.any? do |selector|
-        selector.compounds.last.simple_selectors.select(Selectors::TypeSelector).reject(&.pseudo?).all?(&.matches?(node))
+        types = selector.compounds.last.simple_selectors.select(Selectors::TypeSelector)
+        types.reject(&.pseudo?).all?(&.matches?(node))
       end
     end
   end

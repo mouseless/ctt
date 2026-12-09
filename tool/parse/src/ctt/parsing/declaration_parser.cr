@@ -15,6 +15,8 @@ module Ctt::Parsing
 
     NODE_ENDS = {TokenKind::Semicolon, TokenKind::RightBrace}
 
+    getter block_order : Syntax::OrderSpec? = nil
+
     def parse : Syntax::Declaration
       custom = cursor.current.kind.custom_attribute?
       property = custom ? cursor.advance : @parsers.token.attribute_name(@parsers.token.name)
@@ -57,12 +59,26 @@ module Ctt::Parsing
     private def parse_value : Syntax::Value
       value = @parsers.value.parse
       check_after_value
-      return value unless KEYS.includes?(value.kind) && value_ahead?
+      if KEYS.includes?(value.kind) && value_ahead?
+        entry = @parsers.value.parse
+        check_after_value
+        value = Syntax::Value.new(Syntax::ValueKind::Entry, value.text, value.position, [value, entry])
+      end
 
-      entry = @parsers.value.parse
-      check_after_value
+      return value unless item_default_ahead?
 
-      Syntax::Value.new(Syntax::ValueKind::Entry, value.text, value.position, [value, entry])
+      value.copy_with(default: read_suffix[1])
+    end
+
+    private def item_default_ahead? : Bool
+      offset = 0
+      while cursor.peek(offset).kind.order?
+        return false unless cursor.peek(offset).text.strip == OrderSyntax::KEYWORD_DEFAULT
+
+        offset += 1
+      end
+
+      offset > 0 && cursor.peek(offset).kind.comma?
     end
 
     private def value_ahead? : Bool
@@ -75,39 +91,96 @@ module Ctt::Parsing
       return if values.size < 2
 
       values.each do |value|
-        next unless value.kind.in?(ALONE) || value.auto? || (value.kind.call? && Functions::EDITING.includes?(value.text))
+        editing = value.kind.call? && Functions::EDITING.includes?(value.text)
+        next unless value.kind.in?(ALONE) || value.auto? || editing
 
         raise StandAloneError.new(value.position, value.kind.call? ? "#{value.text}()" : value.text)
       end
     end
 
     private def parse_node(property : String, at : Token) : Syntax::Declaration
-      parts = parse_parts
-      order, default = node_suffix
-      return Syntax::Declaration.new(property, [block(parts, default)], at.position, order, exact: at.exact) if cursor.current.kind.left_brace?
+      declared = order_ahead
+      node, @block_order = parse_next_node
+      cursor.end_statement unless node.kind.block? || cursor.current.kind.comma?
 
-      bare = bare_node(parts, default)
-      cursor.end_statement unless cursor.current.kind.comma?
-
-      Syntax::Declaration.new(property, [bare], at.position, order, exact: at.exact)
+      Syntax::Declaration.new(property, [node], at.position, declared, exact: at.exact)
     end
 
     def parse_next_node : {Syntax::Value, Syntax::OrderSpec?}
       parts = parse_parts
-      order, default = node_suffix
-
-      {cursor.current.kind.left_brace? ? block(parts, default) : bare_node(parts, default), order}
-    end
-
-    private def node_suffix : {Syntax::OrderSpec?, Position?}
       order, default, allowances = read_suffix
       allowances.first?.try { |marker| raise MarkerPlacementError.new(marker.position, marker.text) }
+      if cursor.current.kind.left_brace?
+        default.try { |at| raise DefaultBeforeBlockError.new(at) }
 
-      {order, default}
+        return {block(parts, default_after_block), order}
+      end
+      cursor.end_statement if order && cursor.current.kind.comma?
+
+      {bare_node(parts, default), nil}
+    end
+
+    def end_block : Nil
+      order, _, allowances = read_suffix
+      allowances.first?.try { |marker| raise MarkerPlacementError.new(marker.position, marker.text) }
+      cursor.end_statement if order && cursor.current.kind.comma?
     end
 
     def end_node_list : Nil
       cursor.end_statement
+    end
+
+    private def default_after_block : Position?
+      offset = 0
+      depth = 0
+      loop do
+        kind = cursor.peek(offset).kind
+        return nil if kind.end_of_file?
+
+        depth += 1 if kind.left_brace?
+        depth -= 1 if kind.right_brace?
+        offset += 1
+        break if depth == 0
+      end
+      while (token = cursor.peek(offset)).kind.order?
+        return token.position if token.text.strip == OrderSyntax::KEYWORD_DEFAULT
+
+        offset += 1
+      end
+    end
+
+    private def order_ahead : Syntax::OrderSpec?
+      offset = 0
+      depth = 0
+      closed = false
+      found = nil.as(Syntax::OrderSpec?)
+      loop do
+        token = cursor.peek(offset)
+        kind = token.kind
+        return found if kind.end_of_file? || depth == 0 && (kind.semicolon? || kind.right_brace?)
+
+        if depth == 0
+          return found if closed && !kind.order? && !kind.comma?
+
+          found = declared_order(token) || found if kind.order?
+          found = nil if kind.comma? || kind.left_brace?
+          closed = false if kind.comma?
+        end
+        depth += 1 if kind.left_brace? || kind.left_paren?
+        depth -= 1 if kind.right_brace? || kind.right_paren?
+        closed = true if depth == 0 && kind.right_brace?
+        offset += 1
+      end
+    end
+
+    private def declared_order(token : Token) : Syntax::OrderSpec?
+      word = token.text.strip
+      return nil if word == OrderSyntax::KEYWORD_DEFAULT || word == OrderSyntax::KEYWORD_OPTIONAL
+      return nil if word.starts_with?(OrderSyntax::PREFIX_ALLOW)
+
+      parse_order(token.text, token.position.copy_with(column: token.position.column + 1))
+    rescue Diagnostics::SheetError
+      nil
     end
 
     private def bare_node(parts : Array(Syntax::Value), default : Position?) : Syntax::Value
@@ -115,6 +188,7 @@ module Ctt::Parsing
 
       key = parts.find { |part| part.kind.text? || part.kind.call? } || return parts.first.copy_with(default: default)
       others = parts - [key]
+      return key.copy_with(default: default) if others.empty?
       if key.kind.call?
         return Syntax::Value.new(Syntax::ValueKind::Entry, key.text, key.position, [key] + others, default: default)
       end
@@ -139,11 +213,18 @@ module Ctt::Parsing
     end
 
     private def parse_parts : Array(Syntax::Value)
+      return [parse_value] if entry_ahead?
+
       parts = [] of Syntax::Value
       parts << @parsers.value.parse if cursor.current.kind.text? || call_at?(0)
       parts << read_item if type_ahead?(0)
 
       parts
+    end
+
+    private def entry_ahead? : Bool
+      offset = key_size
+      offset > 0 && cursor.peek(offset).kind.in?(VALUE_STARTS) && !type_ahead?(offset)
     end
 
     private def block(parts : Array(Syntax::Value), default : Position?) : Syntax::Value

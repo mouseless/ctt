@@ -6,10 +6,23 @@ module Ctt::Attributes
 
     getter value_types : Array(DataType)
     getter node_types : Array(String)
+    getter marks : Array(DataType)
     getter kind : UnionKind
 
-    def initialize(@value_types : Array(DataType), @node_types : Array(String) = [] of String)
-      @kind = UnionKind.of(@value_types, @node_types)
+    def initialize(
+      @value_types : Array(DataType),
+      @node_types : Array(String) = [] of String,
+      @marks : Array(DataType) = [] of DataType,
+    )
+      @kind = UnionKind.of(@value_types, @node_types, @marks)
+    end
+
+    def marks_only? : Bool
+      node_types.empty? && !marks.empty? && marks.size == value_types.size
+    end
+
+    def marks_take?(types : Array(DataType)) : Bool
+      !types.empty? && types.all? { |type| marks.includes?(type) || type.is_a?(IntegerType) && marks.any?(NumberType) }
     end
 
     def name : String

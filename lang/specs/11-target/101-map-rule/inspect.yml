@@ -15,3 +15,14 @@
           result: applied
           attachment:
             node: First
+- command: cttt inspect map 'outer::either'
+  expected:
+  - nodes:
+    - names:
+      - name: either
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Second

@@ -19,7 +19,12 @@ module Ctt::Functions
     @by_attribute = {} of {String, String} => Given?
     @by_node_type = {} of String => Given?
 
-    def attach(owner : Schemas::NodeType, attribute : Attributes::Attribute, given : Given?, schema : Schemas::Schema) : Nil
+    def attach(
+      owner : Schemas::NodeType,
+      attribute : Attributes::Attribute,
+      given : Given?,
+      schema : Schemas::Schema,
+    ) : Nil
       held = AttachedSources.held(given)
       merge(@by_attribute, {owner.keyword, attribute.key}, held)
       schema.node_types(attribute).each do |built|

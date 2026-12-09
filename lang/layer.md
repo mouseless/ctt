@@ -120,6 +120,17 @@ An order goes in these places:
 }
 ```
 
+A node's order covers only its block, as a nested rule's does. The node is
+built at its declaration's order. So a node can be built in one tier and
+configured in another:
+
+```css
+class {
+  tags: tag !derived { text: "New"; };     /* built in main, its block in derived */
+  labels: label { text: "Old"; } !derived;   /* both in derived: the block takes it */
+}
+```
+
 | Order                                        | Meaning                       |
 | -------------------------------------------- | ----------------------------- |
 | `!derived`, `!override`, `!derived override` | tier, level or both           |

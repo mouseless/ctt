@@ -10,14 +10,16 @@
     another: mark?;
     given: mark?;
     late: mark(enum(low, high))?;
+    either: mark(string) | child?;   /* a union holding a mark */
+    either-given: mark?;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "Marked", "marked": "yes" },
+    { "id": "Marked", "marked": "yes", "either": "yes" },
     { "id": "Unmarked" },
-    { "id": "OtherMarks", "other": 1, "another": true }
+    { "id": "OtherMarks", "other": 1, "another": true, "either": { "$type": "Child", "id": "E" } }
   ]
 }
 
@@ -25,6 +27,8 @@
   parent.marked {
     given: auto;
   }
+
+  parent.either { either-given: auto; }   /* a truthy text, and a node */
 
   parent.late { flag: true; }      /* a configure, so it sees the mark given below */
 

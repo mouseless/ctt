@@ -2,6 +2,18 @@ module Ctt::Declarations
   abstract struct Declaration
     abstract def run(node : Trees::Node, state : Transforming::RunState) : Nil
 
+    def rule_kind(tree_name : Trees::TreeName) : String
+      tree_name.rule_kind
+    end
+
+    def implied?(target_rules : Set(Position)) : Bool
+      false
+    end
+
+    def on_loaded?(node : Trees::Node, read_root : Trees::Node?) : Bool
+      !read_root.nil? && node.attachment.nil?
+    end
+
     def default? : Bool
       !(syntax.default || syntax.value.default).nil?
     end

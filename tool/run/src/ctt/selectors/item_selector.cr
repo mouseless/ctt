@@ -1,5 +1,9 @@
 module Ctt::Selectors
   struct ItemSelector
+    def match_node(node : Trees::Node) : Trees::Node?
+      node
+    end
+
     def matches?(node : Trees::Node) : Bool
       return node.blocks.includes?(position) if default
 

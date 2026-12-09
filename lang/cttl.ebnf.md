@@ -209,16 +209,17 @@ order           ::= "!" ( "global" ANCHORED | NAME [ NAME ] [ OFFSET ] | OFFSET 
 /* A custom attribute such as `--page-name: attr(id);` is for `var()` in the
    rules below. It's never exported. `!default` gives a value only where the
    attribute has none. A keyed write checks it by key. */
+/* After a last node's block, the ';' can be left out. */
 declaration     ::= NAME ":" WS
-                    ( ( values | entries ) [ DEFAULT ] [ order ] ";" | nodes
-                    | union-items ";" )
+                    ( ( values | entries ) [ DEFAULT ] [ order ] ";"
+                    | ( nodes | union-items ) [ order ] [ ";" ] )
                   | custom-attribute ;
 /* A list or a hash of a union holding a node type takes values and nodes
    side by side: `"a", "main" label { ... }`. Each item has its own
-   `!default` and order, a value's after it. `"main"` alone is a text, never a
-   node's key. A node names its type. */
+   `!default` after it. `"main"` alone is a text, never a node's
+   key. A node names its type. */
 union-items     ::= union-item ( "," union-item )* ;
-union-item      ::= ( listed | key listed ) [ DEFAULT ] [ order ] | node ;
+union-item      ::= ( listed | key listed ) [ DEFAULT ] | node ;
 /* A custom attribute holds a value, a list, entries or JSON, never a node. */
 custom-attribute ::= CUSTOM-NAME ":" WS ( values | entries ) [ DEFAULT ] [ order ] ";" ;
 /* A hash's entries. Each is a key, then its value: `"page-title" "Order"`.
@@ -233,13 +234,13 @@ nodes           ::= node ( "," node )* ;
    does: `"new" { ... }`, `"main" badge;`. The key is text or a call that gives
    text. A call that gives several texts makes an entry for each. A key alone
    (`"new"`) or a type alone (`tag`) parses as a value. A child node's
-   attribute reads it as an empty node. `!default` and the order go after the
-   key and type, before '{', ',' or ';'. `!default` builds the node only where
-   the list lacks its key. A node with no key is built only where the
-   attribute has none. */
-node            ::= [ key ] [ NAME | "auto" ] [ DEFAULT ] [ order ] block
-                  | key [ NAME ] [ DEFAULT ] [ order ]
-                  | NAME [ DEFAULT ] [ order ] ;
+   attribute reads it as an empty node. `!default` goes after the node,
+   before ',' or ';'. `!default` builds the node only where the
+   list lacks its key. A node with no key is built only where the attribute
+   has none. An order before '{' covers only the block. */
+node            ::= [ key ] [ NAME | "auto" ] [ order ] block [ DEFAULT ]
+                  | key [ NAME ] [ DEFAULT ]
+                  | NAME [ DEFAULT ] ;
 key             ::= STRING | call ;
 
 /* Selectors */

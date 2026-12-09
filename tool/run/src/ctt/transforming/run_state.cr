@@ -35,7 +35,7 @@ module Ctt::Transforming
     end
 
     def context(declaration : Declarations::Declaration, node : Trees::Node) : Functions::Context
-      loaded = !read_root.nil? && node.attachment.nil? && !declaration.is_a?(Rules::MapDeclaration)
+      loaded = declaration.on_loaded?(node, read_root)
 
       rank = tree.building_rank if read_root
 

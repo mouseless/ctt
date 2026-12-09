@@ -1,12 +1,16 @@
 module Ctt::Selectors
   struct PositionSelector
+    def match_node(node : Trees::Node) : Trees::Node?
+      node
+    end
+
     def self.kept(simple_selectors : Array(SimpleSelector), size : Int32) : Array(Int32)
       positions = simple_selectors.compact_map(&.as?(PositionSelector))
 
       (0...size).select { |at| positions.all?(&.at?(at, size)) }
     end
 
-    def matches?(node : Trees::Node, list : Array(Trees::Node) = node.siblings) : Bool
+    def matches?(node : Trees::Node, list : Array(Trees::Node)? = nil) : Bool
       place(node, list).try { |at, size| at?(at, size) } || false
     end
 
@@ -14,7 +18,7 @@ module Ctt::Selectors
       placed(Miss.new.text("expected ").value(to_s), node)
     end
 
-    def placed(miss : Miss, node : Trees::Node, list : Array(Trees::Node) = node.siblings) : Miss
+    def placed(miss : Miss, node : Trees::Node, list : Array(Trees::Node)? = nil) : Miss
       counted = of.try(&.join(", ", &.text))
       at, size = place(node, list) || return miss.text(" but it doesn't match ").value(counted || "")
 
@@ -24,15 +28,19 @@ module Ctt::Selectors
       miss
     end
 
-    private def place(node : Trees::Node, list : Array(Trees::Node) = node.siblings) : {Int32, Int32}?
+    private def place(node : Trees::Node, list : Array(Trees::Node)? = nil) : {Int32, Int32}?
+      return node.item_place if list.nil? && of.nil?
+
+      listed = list || node.siblings
       of.try do |selectors|
         return nil unless selectors.any?(&.matches?(node))
 
-        list = list.select { |sibling| selectors.any?(&.matches?(sibling)) }
+        listed = listed.select { |sibling| selectors.any?(&.matches?(sibling)) }
       end
-      at = list.index(&.same?(node)) || return nil
 
-      {at, list.size}
+      at = listed.index(&.same?(node)) || return nil
+
+      {at, listed.size}
     end
   end
 end

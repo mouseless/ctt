@@ -10,6 +10,8 @@
   parent { flag: true !derived !default; }
   parent { flag: true !global +5; }
   parent { flag: true !optional; }
+  parent { children: "a" !+5, "b"; }   /* a bare node takes no order */
+  parent { children: "c" !default {}; }
 }
 
 @map !default {

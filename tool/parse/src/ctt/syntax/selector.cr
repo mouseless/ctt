@@ -38,9 +38,7 @@ module Ctt::Syntax
 
     private def written_at(index : Int32, parent : Selector) : String
       at = text.index('&').not_nil!
-      typed = compounds[index].simple_selectors.select do |simple_selector|
-        simple_selector.is_a?(Selectors::TypeSelector) && !simple_selector.pseudo?
-      end.join(&.to_s)
+      typed = compounds[index].simple_selectors.select(&.node_type_name).join(&.to_s)
       before = text[0...at]
       last = parent.compounds.last.to_s
       unless !typed.empty? && before.ends_with?(typed) && parent.text.ends_with?(last)
@@ -58,7 +56,10 @@ module Ctt::Syntax
     end
 
     def undefaulted : Selector
-      return self unless compounds.any? { |compound| compound.simple_selectors.any? { |simple| simple.as?(Selectors::ItemSelector).try(&.default) } }
+      defaulted = compounds.any? do |compound|
+        compound.simple_selectors.any? { |simple| simple.as?(Selectors::ItemSelector).try(&.default) }
+      end
+      return self unless defaulted
 
       Selector.new(compounds.map(&.undefaulted), text)
     end
@@ -88,9 +89,7 @@ module Ctt::Syntax
     end
 
     protected def placed_at(at : Compound) : Array(Compound)
-      types, rest = at.simple_selectors.partition do |simple_selector|
-        simple_selector.is_a?(Selectors::TypeSelector) && !simple_selector.pseudo?
-      end
+      types, rest = at.simple_selectors.partition(&.node_type_name)
 
       last = compounds.last
       merged = last.copy_with(

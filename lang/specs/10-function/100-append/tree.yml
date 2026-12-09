@@ -4,6 +4,10 @@ expected:
     parents:
     - id: Listed
       aliases: [a, b, c, d, a]
+      eithers:
+      - $type: Child
+        id: "N"
+      - t
       codes: [1]
       tags: [new]
       flag: true

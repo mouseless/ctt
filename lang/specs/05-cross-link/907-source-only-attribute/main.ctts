@@ -8,6 +8,7 @@
     visible: mark?;
     owners: ref(page)*;
     tags: mark(string)*;
+    either: mark | string?;   /* a union holding a mark */
   }
 
   top: mark?;   /* the root's too, reported by line after page's */

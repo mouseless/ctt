@@ -1,0 +1,33 @@
+expected:
+  target:
+    outers:
+    - eithers:
+      - $type: Inner
+        from: A
+      - $type: Inner
+        from: B
+      - text
+      - x
+      - "y"
+      named:
+        A:
+          $type: Inner
+          from: A
+        x: x
+        "y": "y"
+      asked:
+      - $type: Inner
+        from: A
+      - x
+      - "y"
+      askedNamed:
+        A:
+          $type: Inner
+          from: A
+        x: x
+        "y": "y"
+      whole:
+      - $type: Inner
+        from: A
+      - x
+      - "y"

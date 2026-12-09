@@ -5,7 +5,10 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  parent { texts: string#; }
+  parent {
+    texts: string#;
+    named: string | child#;
+  }
 }
 
 @target schema {
@@ -15,6 +18,7 @@
     names: string*;
     ids: string*;
     entries: string*;
+    named-keys: string*;
   }
 }
 
@@ -23,6 +27,7 @@
     {
       "id": "P",
       "texts": { "b": "2", "a": "1" },
+      "named": { "v": "1", "n": { "$type": "Child" } },
       "children": [{ "id": "Second" }, { "id": "First" }]
     }
   ]
@@ -33,7 +38,8 @@
 }
 
 @target {
-  outer { names: keys(attr(texts)); }     /* b, a: the hash's order */
-  outer { ids: keys(select(> child)); }   /* Second, First: the tree's order */
-  outer { entries: keys(select(::texts > *)); }   /* b, a: a select ending on entries reads as the hash */
+  outer { names: keys(attr(texts)); }                 /* b, a: the hash's order */
+  outer { ids: keys(select(::children > child)); }   /* Second, First: the tree's order */
+  outer { entries: keys(select(::texts > *)); }       /* b, a: a select ending on entries reads as the hash */
+  outer { named-keys: keys(attr(named)); }            /* v, n: a value's key and a node's */
 }

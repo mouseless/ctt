@@ -18,6 +18,7 @@
     data: json?;
     level: enum(low, high)?;
     either: string | core?;
+    eithers: string | core*;
   }
 
   box {
@@ -63,9 +64,10 @@
       "codes": ["tree"],
       "box": { "id": "B", "content": "tree" },
       "data": null,
-      "level": "high"
+      "level": "high",
+      "eithers": ["tree"]
     },
-    { "id": "Emptied", "title": "", "aliases": [], "codes": [], "data": {} },
+    { "id": "Emptied", "title": "", "aliases": [], "codes": [], "data": {}, "eithers": [] },
     { "id": "Missing" }
   ]
 }
@@ -78,9 +80,11 @@
     aliases: "a", "b" !default;                              /* Missing only: Emptied keeps [] */
     codes: remove("tree") !default;                          /* nothing: only a missing list takes it */
     codes: append("x") !default;                             /* Missing only, as a value */
-    box: !default { content: "block"; }                      /* Emptied and Missing */
+    box: { content: "block"; } !default                      /* Emptied and Missing */
     data: json({ "rows": 10 }) !default;                     /* Missing only: a held null and {} are values */
     level: low !default;                                     /* Emptied and Missing: Given has high */
+    eithers: "a" !default;                                   /* Missing only: Emptied keeps [] */
+    eithers: core !default;                                  /* a node with no key: skipped, as Missing holds a */
   }
 
   parent#given { note: "first"; }
@@ -91,17 +95,17 @@
   parent#missing { ordered: "A"; }
 
   parent#given { kit: { content: "given"; } }
-  parent { kit: auto !default { content: "auto"; } }   /* Emptied and Missing: Given has one */
+  parent { kit: auto { content: "auto"; } !default }   /* Emptied and Missing: Given has one */
 
   parent#given { relabel: "x"; }
   parent#given { relabel: none; relabel: "d" !default; }   /* none leaves no value, so d */
 
   parent#given box { core: {}; }
-  parent#given { box: !default { content: "x"; > core { note: "n"; } } }   /* skipped, as Given has a box; its nested rule still reaches that box's core */
+  parent#given { box: { content: "x"; > core { note: "n"; } } !default }   /* skipped, as Given has a box; its nested rule still reaches that box's core */
 
   parent#missing {
     either: "won";
-    either: core !default { note: "default"; }   /* skipped: the value won earlier in this build */
+    either: core { note: "default"; } !default   /* skipped: the value won earlier in this build */
   }
 }
 
@@ -125,7 +129,7 @@
   outer { label: key(content()) !default; }   /* a call's: skipped on Missing */
 
   outer#given { box: { content: "given"; } }
-  outer { box: !default { content: "block"; } }   /* a block's: skipped on Given */
+  outer { box: { content: "block"; } !default }   /* a block's: skipped on Given */
 
   row { from: key(content()); }
 
@@ -144,6 +148,6 @@
 
   outer#missing {
     either: "won";
-    either: box !default { content: "default"; }   /* skipped: the value won earlier in this build */
+    either: box { content: "default"; } !default   /* skipped: the value won earlier in this build */
   }
 }

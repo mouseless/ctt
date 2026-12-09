@@ -17,7 +17,9 @@ module Ctt::Functions
         between = found.as_s? || return Functions.mismatch(call, separator, found)
       end
 
-      texts = Functions.items(value).reject(&.none?).map { |item| item.as_s? || return Functions.mismatch(call, given, item) }
+      texts = Functions.items(value).reject(&.none?).map do |item|
+        item.as_s? || return Functions.mismatch(call, given, item)
+      end
 
       Result.new(texts.join(between))
     end

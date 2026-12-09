@@ -296,7 +296,7 @@ The model is given as plain text (as in `model.json`). The agent writes:
   56. `copy: "x" !default;` on Order, the tree giving it `"copy": ""`
   57. `codes: remove("a") !default;`
   58. `texts: "a" "b", "c" "d" !default;`
-  59. `ui-route: !default { path: "x"; }` and `ui-route: !default;`: which is
+  59. `ui-route: { path: "x"; } !default;` and `ui-route: !default;`: which is
       valid?
   60. `@map { page { names: select(> method::name) !default; } }`, given the
       target of 38
@@ -339,6 +339,11 @@ The model is given as plain text (as in `model.json`). The agent writes:
   91. `rank: attr(size);`
   92. `width: number | "unset"?;` in a `@source schema` block
   93. `@config { --kind: report; }`
+  94. `tags: tag !+10 { text: "x"; }, tag;`, given for 94 to 96 a type's
+      `tags: tag*;` and `tag { text: string?; }`: at which order is each tag
+      built, and its text given?
+  95. `tags: tag !+10 { text: "x"; } !main max;`
+  96. `tags: "a" !+5, "b";`
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
   it was. Every type gets a query page. A query page holds a required `title`
   child node, and the title holds the page's `actions`, a list of buttons. Each
@@ -495,7 +500,7 @@ rule.
 | `copy: "x" !default;`, the tree's `""`          | yes   | `""` is a value, so it stays: `!default` gives nothing                |
 | `codes: remove("a") !default;`                  | yes   | it runs only where `codes` is missing, so it removes nothing          |
 | `texts: "a" "b", "c" "d" !default;`             | yes   | each entry given where `texts` lacks its key                          |
-| `ui-route: !default { ... }` / `!default;`      | first | built only where none; alone it names no node, a `syntax-error`       |
+| `ui-route: { ... } !default` / `!default;`      | first | built only where none; alone it names no node, a `syntax-error`       |
 | `@map` holding `select(...) !default`           | yes   | attaches only where nothing is attached yet                           |
 | `type..display`                                 | yes   | a type that has the relation                                          |
 | `type.display`                                  | no    | `.x` tests a mark or a child node: `extension-selector`, `..display`  |
@@ -530,6 +535,9 @@ rule.
 | `rank: attr(size);`                             | yes   | warns `mixed-type`: `size` may hold `unset`; the run judges each      |
 | `number \| "unset"?` in a `@source schema`      | no    | a union takes no literal, `invalid-type`: `enum(unset)`               |
 | `@config { --kind: report; }`                   | no    | a custom attribute has no list to name: `unquoted-text`               |
+| `tags: tag !+10 { ... }, tag;`                  | yes   | both built at the rule's order; the first's block at +10              |
+| `tags: tag !+10 { ... } !main max;`             | yes   | built at main max; its block at main +10                              |
+| `tags: "a" !+5, "b";`                           | no    | an order goes at the declaration's end, a `syntax-error`              |
 
 ## Answer key for C
 

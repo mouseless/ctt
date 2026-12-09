@@ -9,4 +9,5 @@
   parent { children: child !default !default; }   /* a bare node's too */
   parent { children: !default; }
   parent { flag: !default; }   /* the same for a value */
+  parent { children: "a" !default !default, child; }   /* after one item, as a union's list has it */
 }

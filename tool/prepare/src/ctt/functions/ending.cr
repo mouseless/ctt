@@ -64,7 +64,9 @@ module Ctt::Functions
     def values_hash_ending?(selectors : Selectors::SelectorChecker) : Bool
       name = attribute || return false
       owners = selectors.schema.node_types_for(selectors.named_type_of(@selector)).select(&.attribute_named(name))
-      !owners.empty? && owners.all? { |owner| owner.attribute_named(name).try { |held| held.collection.hash? && held.holds_values? } }
+      return false if owners.empty?
+
+      owners.all? { |owner| owner.attribute_named(name).try { |held| held.collection.hash? && held.holds_values? } }
     end
 
     private def linked(schema : Schemas::Schema, owner : Schemas::NodeType, name : String) : String?
@@ -77,6 +79,10 @@ module Ctt::Functions
       name = hash_name || return Given.either
       schema = selectors.schema
       owners = hash_owners(schema, selectors)
+      owners.each do |owner|
+        held = owner.attribute_named(name) || next
+        return Given.read(held, schema).copy_with(shape: GivenShape::List) if held.union && held.holds_nodes?
+      end
 
       Given.values(types(owners, name), GivenShape::List)
     end
@@ -103,12 +109,25 @@ module Ctt::Functions
       hashes.includes?(name.naming.kebab)
     end
 
+    def entries_only?(selectors : Selectors::SelectorChecker) : Bool
+      return false unless value_entries?(selectors)
+
+      named = hash_name.try(&.naming.kebab)
+      hash_owners(selectors.schema, selectors).none? do |owner|
+        owner.attributes.values.any? do |held|
+          held.collection.hash? && held.holds_nodes? && (named.nil? || held.key.naming.kebab == named)
+        end
+      end
+    end
+
     def places(selectors : Selectors::SelectorChecker) : Array(Syntax::ContentPlace)
       attribute.try { |name| return [Syntax::ContentPlace.new(name, kept: kept)] }
       return [] of Syntax::ContentPlace unless value_entries?(selectors)
 
       names = hash_name.try { |name| [name] } || value_hashes(selectors)
-      names.map { |name| Syntax::ContentPlace.new(name, entries: true, key: key.as?(Selectors::IdSelector), loose: loose?) }
+      id = key.as?(Selectors::IdSelector)
+
+      names.map { |name| Syntax::ContentPlace.new(name, entries: true, key: id, loose: loose?) }
     end
 
     def loose_every? : Bool
@@ -122,11 +141,15 @@ module Ctt::Functions
       @selector.compounds[-2]?.try(&.pseudo_node).nil? && keyed
     end
 
+    private def entries_of?(held : Attributes::Attribute) : Bool
+      held.attaches_values? || !key.nil? && held.holds_values?
+    end
+
     private def value_hashes(selectors : Selectors::SelectorChecker) : Array(String)
       schema = selectors.schema
       owners = hash_owners(schema, selectors)
       owners.flat_map do |owner|
-        hashes = owner.attributes.values.select { |held| held.collection.hash? && held.holds_values? }
+        hashes = owner.attributes.values.select { |held| held.collection.hash? && entries_of?(held) }
         hashes.map { |held| held.key.naming.kebab }
       end.uniq
     end

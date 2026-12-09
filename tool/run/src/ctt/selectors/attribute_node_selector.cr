@@ -21,7 +21,12 @@ module Ctt::Selectors
     private def explain(miss : Miss, held : String?, node : Trees::Node) : Miss
       path = held ? "#{held}'s #{name}" : name
       targets = node.related(name)
-      return miss.text(" but #{held ? "its #{held}" : "it"} has no #{name}") if targets.empty?
+      if targets.empty?
+        value(node).try { |value| return valued(miss, held ? "its #{path}" : name, node, value) }
+
+        return miss.text(" but #{held ? "its #{held}" : "it"} has no #{name}")
+      end
+
       return miss.text(" but no item of its #{path} passes") if targets.size > 1
 
       target = targets.first
@@ -30,6 +35,14 @@ module Ctt::Selectors
       return failed.held_failure(miss, path, target) if failed.is_a?(IdSelector)
 
       miss.text(" but its #{path} is ").value(target.label)
+    end
+
+    private def value(node : Trees::Node) : Trees::Value?
+      node.attribute_value(name) if node.node_type.attribute_named(name).try(&.holds_values?)
+    end
+
+    private def valued(miss : Miss, path : String, node : Trees::Node, value : Trees::Value) : Miss
+      miss.text(" but #{path} is ").value(Transforming::History.named(node, name, value) || value.to_json)
     end
   end
 end

@@ -7,7 +7,13 @@ struct Ctt::Wording
     {% cache = "@@#{method.name.id}_memo".id %}
     {% computed = "#{method.name.id}_computed".id %}
     {% names = method.args.map(&.name) %}
-    {% kept = method.args.map { |arg| arg.restriction.stringify.starts_with?("Array") ? "#{arg.name}.dup".id : arg.name } %}
+    {% kept = method.args.map do |arg|
+         arg.restriction.stringify.starts_with?("Array") ? "#{arg.name}.dup".id : arg.name
+       end %}
+    {% modifier = visibility == :public ? "".id : "#{visibility.id} ".id %}
+    {% params = names.empty? ? "".id : "(#{method.args.splat})".id %}
+    {% passed = names.empty? ? "".id : "(#{names.splat})".id %}
+    {% copied = visibility == :public && method.return_type.stringify.starts_with?("Array") %}
     {% if names.empty? %}
       {% key = "@text".id %}
       {% kept_key = key %}
@@ -20,12 +26,12 @@ struct Ctt::Wording
 
     {{cache}} = {} of {{key_type}} => {{method.return_type}}
 
-    {% if visibility != :public %}{{visibility.id}} {% end %}def {{method.name}}{% unless names.empty? %}({{method.args.splat}}){% end %} : {{method.return_type}}
-      result = {{cache}}[{{key}}]? || ({{cache}}[{{kept_key}}] = {{computed}}{% unless names.empty? %}({{names.splat}}){% end %})
-      {% if visibility == :public && method.return_type.stringify.starts_with?("Array") %}result.dup{% else %}result{% end %}
+    {{modifier}}def {{method.name}}{{params}} : {{method.return_type}}
+      result = {{cache}}[{{key}}]? || ({{cache}}[{{kept_key}}] = {{computed}}{{passed}})
+      {{copied ? "result.dup".id : "result".id}}
     end
 
-    private def {{computed}}{% unless names.empty? %}({{method.args.splat}}){% end %} : {{method.return_type}}
+    private def {{computed}}{{params}} : {{method.return_type}}
       {{method.body}}
     end
   end

@@ -1,0 +1,30 @@
+{
+  "properties": {
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" } }
+  },
+  "$defs": {
+    "Parent": {
+      "properties": {
+        "id": { "type": "string" },
+        "eithers": {
+          "type": "array",
+          "items": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Child" }] }
+        },
+        "named": {
+          "type": "object",
+          "additionalProperties": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Child" }] }
+        },
+        "datas": {
+          "type": "array",
+          "items": { "anyOf": [{}, { "$ref": "#/$defs/Child" }] }
+        }
+      }
+    },
+    "Child": {
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" }
+      }
+    }
+  }
+}

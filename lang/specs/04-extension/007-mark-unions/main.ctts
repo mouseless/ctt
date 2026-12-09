@@ -1,0 +1,82 @@
+/* CASE: A mark joins a union on the source, and a rule gives it in the build. */
+
+/* NOTE: no twin on purpose; a target holds no mark. */
+
+@require "../../layers";
+
+@import source schema "./source.schema.json";   /* the same unions, from a file */
+
+@source schema {
+  parent {
+    flag: mark | string?;                 /* marked, or a text */
+    copied: mark | string?;
+    tag: mark(string) | child?;           /* a marked text, or a child */
+    size: mark(string) | mark(number)?;   /* not mark(string | number) */
+    sizes: mark(string) | mark(number)*;
+    sized: mark(string) | mark(number)#;
+    tags: mark(string) | child*;
+    seen-flag: string?;
+    seen-tag: string?;
+    seen-size: string?;
+  }
+
+  child { name: string?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Read",
+      "flag": true,
+      "tag": "t",
+      "size": 3,
+      "sizes": ["s", 1],
+      "sized": { "a": "s", "b": 2 },
+      "tags": ["t", { "$type": "Child", "id": "C" }],
+      "fileFlag": "word",
+      "fileTag": { "$type": "Child", "id": "F" },
+      "fileSize": "s",
+      "fileSizes": [1, "s"],
+      "fileSized": { "a": 1 },
+      "fileTags": [{ "$type": "Child", "id": "G" }, "u"]
+    },
+    { "id": "Literal" },
+    { "id": "Call" },
+    { "id": "Over" },
+    { "id": "Under" },
+    { "id": "Yes" },
+    { "id": "Text" },
+    { "id": "Copy", "copied": true },
+    { "id": "Asked" },
+    { "id": "TextSize" },
+    { "id": "NumberSize" },
+    { "id": "Listed" }
+  ]
+}
+
+@source {
+  parent#literal { tag: "x"; }                    /* a literal marks in the build */
+  parent#call { tag: attr(id); }                  /* a call too */
+
+  parent#over { tag: "x"; }
+  parent#over { tag: "o" child; }                 /* a node over a mark, in one build */
+  parent#under { tag: "u" child; }
+  parent#under { tag: "y"; }                      /* a mark over a node */
+
+  parent.tag { seen-tag: "main"; }                /* a configure of their tier selects each, the node too */
+  parent#over[tag="o"] !optional { seen-tag: "wrong"; }   /* fails on a node */
+  parent#under.tag(#y) !optional { seen-tag: "wrong"; }   /* fails on a text */
+
+  parent#yes { flag: true; }                      /* true, in the build */
+  parent#text { flag: "word"; }                   /* a text, by the split */
+  parent#copy { flag: attr(copied); }             /* may give either: split */
+  parent#asked { flag: auto; }                    /* asks, and gives no true */
+  parent#asked { flag: "answered"; }
+  parent.flag !derived { seen-flag: "derived"; }  /* the next tier selects Copy's true, and each text */
+
+  parent#text-size { size: "s"; }
+  parent#number-size { size: 2; }
+  parent.size { seen-size: "main"; }              /* a text and a number, each selected in their tier */
+
+  parent#listed { tags: "t", "c" child { name: "n"; }; }   /* a text and a node, in one build */
+}

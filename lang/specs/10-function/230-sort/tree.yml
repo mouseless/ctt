@@ -5,6 +5,11 @@ expected:
     - id: Parent
       names: [a, b, c]
       texts: { a: A, b: B }
+      named:
+        a:
+          $type: Child
+          rank: 1
+        b: B
       picks: [Parent/B, Parent/D, Parent/A, Parent/C]
       children:
       - id: B

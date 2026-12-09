@@ -20,7 +20,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 40
+            line: 45
             column: 3
             order: M±B+0000
             selectors: ["parent#order"]
@@ -48,7 +48,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 41
+            line: 46
             column: 11
             order: M~B+0000
             selectors: ["parent#order::held > *"]
@@ -64,7 +64,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 41
+            line: 46
             column: 11
             order: M~B+0000
             selectors: ["parent#order::held > *"]
@@ -80,7 +80,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 41
+            line: 46
             column: 11
             order: M~B+0000
             selectors: ["parent#order::held > *"]
@@ -110,7 +110,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 55
+            line: 70
             column: 3
             order: M±B+0000
             selectors: ["outer#order"]
@@ -140,7 +140,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 56
+            line: 71
             column: 11
             order: M~B+0000
             selectors: ["outer#order::held > *"]
@@ -156,7 +156,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 56
+            line: 71
             column: 11
             order: M~B+0000
             selectors: ["outer#order::held > *"]
@@ -172,7 +172,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 56
+            line: 71
             column: 11
             order: M~B+0000
             selectors: ["outer#order::held > *"]

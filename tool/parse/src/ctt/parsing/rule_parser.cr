@@ -38,7 +38,8 @@ module Ctt::Parsing
       )
       errors = recovery.errors.size
       @parsers.block.parse(rule, rules)
-      warn_empty(rule) if rules.size == 1 && rule.declarations.empty? && recovery.errors.size == errors && !rule.allows?(EMPTY_BLOCK)
+      lone = rules.size == 1 && rule.declarations.empty? && recovery.errors.size == errors
+      warn_empty(rule) if lone && !rule.allows?(EMPTY_BLOCK)
       rules[0] = rule.copy_with(only_nested: true) if rules.size > 1 && rule.declarations.empty?
 
       rules
@@ -60,10 +61,7 @@ module Ctt::Parsing
     end
 
     private def type_selector(compound : Syntax::Compound) : Selectors::SimpleSelector?
-      compound.simple_selectors.find do |simple|
-        simple.is_a?(Selectors::TypeSelector) && !simple.pseudo? ||
-          simple.is_a?(Selectors::RootSelector) && simple.name == Schemas::Schema::ROOT_NAME
-      end
+      compound.simple_selectors.find(&.pasted_type_name)
     end
   end
 end

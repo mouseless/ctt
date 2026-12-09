@@ -1,5 +1,10 @@
 module Ctt::Functions
-  def self.tip(value : Declarations::Value, given : Given, wanted : Array(Attributes::DataType), shown : String) : String?
+  def self.tip(
+    value : Declarations::Value,
+    given : Given,
+    wanted : Array(Attributes::DataType),
+    shown : String,
+  ) : String?
     return unless given.shape.value? || given.shape.list?
 
     misfit = given.misfit_value(wanted) || return
@@ -8,7 +13,11 @@ module Ctt::Functions
     tip(value, misfit, wanted)
   end
 
-  def self.tip(value : Declarations::Value, misfit : Attributes::DataType, wanted : Array(Attributes::DataType)) : String?
+  def self.tip(
+    value : Declarations::Value,
+    misfit : Attributes::DataType,
+    wanted : Array(Attributes::DataType),
+  ) : String?
     return unless value.reading
     return if wanted.any?(Attributes::UnionType)
 

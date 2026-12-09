@@ -18,6 +18,7 @@
     texts: string#;
     picks: ref(child)*;
     levels: enum(low, high)*;
+    eithers: string | child*;
   }
 }
 
@@ -48,6 +49,7 @@
       "missing": ["a", "b", "c"],
       "texts": { "a": "A", "b": "B" },
       "levels": ["low", "high"],
+      "eithers": ["a", { "$type": "Child", "id": "N" }, "b"],
       "picks": ["Parent/Id", "Parent/Name", "Parent/GetDrafts"],
       "children": [{ "id": "Id" }, { "id": "Name" }, { "id": "GetDrafts" }]
     }
@@ -69,17 +71,19 @@
   parent { children: move(#name, before(#id)); }  /* by #, as a selector names it: GetDrafts, Name, Id */
   parent { picks: move(#get-drafts, first); }     /* a ref, by the node it points at: GetDrafts, Id, Name */
   parent { levels: move(high, first); }           /* a name: high, low */
+  parent { eithers: move("a", last); }            /* a text: moved in the configure, after the build: b, N, a */
+  parent { eithers: move(#n, last); }             /* a node: moved in the build, past b: a, b, N */
 }
 
 @map {
-  :root { built: select(parent); }             /* an outer per parent */
-  outer { inners: select(> child); }           /* as the source rules left them: GetDrafts, Name, Id */
-  outer { inners: move(#get-drafts, last); }   /* by its source's ID: Name, Id, GetDrafts */
-  outer { inners: move(#gone, first); }        /* an item it lacks: as it stands, missing-item */
+  :root { built: select(parent); }                /* an outer per parent */
+  outer { inners: select(::children > child); }   /* as the source rules left them: GetDrafts, Name, Id */
+  outer { inners: move(#get-drafts, last); }      /* by its source's ID: Name, Id, GetDrafts */
+  outer { inners: move(#gone, first); }           /* an item it lacks: as it stands, missing-item */
 
   outer { texts: select(::texts > *); }
   outer { texts: move(#b, first); }              /* an entry's attachment by its key: b, a */
-  outer { kids: select(> child); }
+  outer { kids: select(::children > child); }
   outer { kids: move(#`Name`, first); }          /* by its source's ID, exactly: Name, GetDrafts, Id */
 }
 

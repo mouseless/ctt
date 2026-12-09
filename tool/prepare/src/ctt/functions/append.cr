@@ -6,7 +6,8 @@ module Ctt::Functions
       attribute : Attributes::Attribute,
       checking : Checking,
     ) : Nil
-      raise AppendOnSingleError.new(call.position, syntax.property) if attribute.collection.single? || attribute.collection.hash? && attribute.holds_values?
+      single = attribute.collection.single? || attribute.collection.hash? && attribute.holds_values?
+      raise AppendOnSingleError.new(call.position, syntax.property) if single
 
       names = attribute.item_types
       call.args.each do |argument|

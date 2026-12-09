@@ -8,12 +8,14 @@ expected:
       method: Get
       size: 3
       code: x-1
+      either: x
       prefixed: true
       contained: true
       high: true
       got: true
       sized: true
       larger: true
+      eithered: true
       children: []
     - id: CdAb
       severity: low
@@ -21,6 +23,9 @@ expected:
       method: GET
       size: unset
       code: unset
+      either:
+        $type: Child
+        id: X
       contained: true
       got: true
       children: []

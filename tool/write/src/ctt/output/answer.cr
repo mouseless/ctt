@@ -12,7 +12,8 @@ module Ctt::Output
     declared : Bool = true,
     inherited_from : Trees::Node? = nil,
     from_config : Bool = false,
-    unattached : Bool = false
+    unattached : Bool = false,
+    union_kind : Attributes::UnionKind? = nil
 
   record NodeAnswer, node : Trees::Node, names : Array(NameAnswer), explained : Bool = false
 

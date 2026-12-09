@@ -26,7 +26,7 @@ module Ctt::Rules
       rule = declaration.rule
       return if rule.allows?(NoHitError::CODE) || rule.block
 
-      rule_hits = @rules[rule.position] ||= RuleHits.new(rule, tree_name.inspected_as(declaration.is_a?(MapDeclaration)))
+      rule_hits = @rules[rule.position] ||= RuleHits.new(rule, declaration.rule_kind(tree_name))
       rule.selectors.each { |selector| rule_hits.written[selector.text] ||= selector }
       return if hits.empty?
 

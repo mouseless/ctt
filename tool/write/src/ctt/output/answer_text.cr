@@ -56,7 +56,10 @@ module Ctt::Output
         stopped = "(stopped at #{"line".wording.counted(limit)}; narrow the selector or raise --limit)"
         lines << @paint.gray(stopped)
       end
-      answer.hint.try { |next_step| lines << "#{LAYOUT_INDENT}#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.new(next_step)}" }
+
+      answer.hint.try do |next_step|
+        lines << "#{LAYOUT_INDENT}#{@paint.style(Diagnostics::Diagnostic::HINT, :cyan)} #{NextStepText.new(next_step)}"
+      end
 
       lines.join("\n")
     end
@@ -112,7 +115,8 @@ module Ctt::Output
 
     private def attached_line(node : Trees::Node) : String?
       attachment = node.attachment || return nil
-      label = (Transforming::HistoryLine.attachment_text(attachment) if attachment.key || attachment.value) || source_label(attachment.anchor)
+      text = Transforming::HistoryLine.attachment_text(attachment) if attachment.key || attachment.value
+      label = text || source_label(attachment.anchor)
 
       LAYOUT_GAP + @paint.gray(@paint.attached) + LAYOUT_GAP +
         @paint.style(label, :dark_gray, italic: true)
@@ -168,7 +172,7 @@ module Ctt::Output
       earlier = nil.as(Transforming::HistoryLine?)
       name.lines.each do |line|
         lines << case line
-        in Transforming::HistoryLine then history_text(line, same_rule?(earlier, line))
+        in Transforming::HistoryLine then history_text(line, same_rule?(earlier, line), built?(earlier, line))
         in MissLine                  then LAYOUT_INDENT * 2 + miss_line(line, line.rule.position == previous)
         end
 
@@ -181,7 +185,8 @@ module Ctt::Output
       elsif name.unattached
         lines << LAYOUT_INDENT * 2 + @paint.gray(NOTE_UNATTACHED)
       elsif name.rules == 0
-        lines << LAYOUT_INDENT * 2 + note({"(#{NOTE_TOUCHERS[kind]? || NOTE_TOUCHER} touches '", false}, {name.name, true}, {"')", false})
+        toucher = NOTE_TOUCHERS[kind]? || NOTE_TOUCHER
+        lines << LAYOUT_INDENT * 2 + note({"(#{toucher} touches '", false}, {name.name, true}, {"')", false})
       elsif name.rules.nil? && name.lines.empty?
         lines << LAYOUT_INDENT * 2 + @paint.gray(NOTE_NO_HITS)
       end
@@ -290,9 +295,14 @@ module Ctt::Output
       earlier.position == rule.position && before.try(&.order) == entry.order && before.try(&.rank) == entry.rank
     end
 
-    private def history_text(entry : Transforming::HistoryLine, again : Bool) : String
+    private def built?(configure : Transforming::HistoryLine?, entry : Transforming::HistoryLine) : Bool
+      entry.slot && entry.standing && !entry.rule.nil? && configure.try(&.rule) == entry.rule
+    end
+
+    private def history_text(entry : Transforming::HistoryLine, again : Bool, built : Bool) : String
       items = entry.items.map { |item| cut(item) }
       return items.join('\n') { |item| repeated(entry, item) } if again && !items.empty?
+      return LAYOUT_INDENT * 2 + [order(entry.order.to_s), marker(entry, items.first?, false)].join(LAYOUT_GAP) if built
 
       first = entry.standing ? LAYOUT_INDENT * 2 + winner(entry, items.first?) : overridden(entry, items.first?)
 
@@ -318,7 +328,7 @@ module Ctt::Output
 
     private def marker(entry : Transforming::HistoryLine, item : String?, before_selector : Bool) : String
       symbol, color = mark_of(entry)
-      value = item.try { |text| shown_value(text) + value_end(before_selector) }
+      value = item.try { |text| (entry.slot ? @paint.gray(text) : shown_value(text)) + value_end(before_selector) }
 
       [@paint.style(symbol, color), value].compact.join(LAYOUT_GAP)
     end

@@ -173,6 +173,7 @@ module Ctt::Schemas
       return children.first? unless attribute.union
 
       type = object[TREE_TYPE]?.try(&.as_s?) || return nil
+
       children.find { |child| child.name.naming.pascal == type }
     end
 

@@ -13,5 +13,15 @@ module Ctt::Selectors
     def computed? : Bool
       false
     end
+
+    def node_type_name : String?
+    end
+
+    def source_type_name : String?
+    end
+
+    def pasted_type_name : String?
+      node_type_name
+    end
   end
 end

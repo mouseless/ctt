@@ -33,7 +33,7 @@ module Ctt::Selectors
     def check(rule : Syntax::Rule) : Nil
       rule.selectors.each do |selector|
         hash = selector.compounds[-2]?.try(&.pseudo_node)
-        if hash && Functions::Ending.new(selector).value_entries?(self)
+        if hash && Functions::Ending.new(selector).entries_only?(self)
           rule.declarations
             .find { |syntax| syntax.property != Syntax::Declaration::CONTENT }
             .try do |syntax|
@@ -121,7 +121,10 @@ module Ctt::Selectors
       @schema.pointed(attribute).try { |pointed| [pointed] } || [] of Schemas::NodeType
     end
 
-    private def reached(attribute : Attributes::Attribute, combinator : Syntax::Descendant | Syntax::Sibling) : Array(Schemas::NodeType)
+    private def reached(
+      attribute : Attributes::Attribute,
+      combinator : Syntax::Descendant | Syntax::Sibling,
+    ) : Array(Schemas::NodeType)
       [] of Schemas::NodeType
     end
 
@@ -192,7 +195,8 @@ module Ctt::Selectors
     ) : Nil
       simple_selectors.each do |simple_selector|
         if simple_selector.is_a?(Selectors::AttributeNodeSelector)
-          check_operands(simple_selector.simple_selectors, tested.try { |node_type| related(node_type, simple_selector.name) })
+          reached = tested.try { |node_type| related(node_type, simple_selector.name) }
+          check_operands(simple_selector.simple_selectors, reached)
         elsif simple_selector.is_a?(Selectors::AttributeSelector) && simple_selector.computed?
           simple_selector.expected.try { |operand| check_operand(simple_selector, operand, tested) }
         elsif simple_selector.is_a?(Selectors::ComputedIdSelector)
@@ -266,14 +270,18 @@ module Ctt::Selectors
       compound = selector.compounds[at]
       node_type = node_type_of(selector, at)
       parts = compound.simple_selectors.compact_map(&.as?(Selectors::HasSelector)).flat_map do |has|
-        has.selectors.compact_map { |path| path.compounds.first.pseudo_node if path.compounds.first.simple_selectors.empty? }
+        has.selectors.compact_map do |path|
+          path.compounds.first.pseudo_node if path.compounds.first.simple_selectors.empty?
+        end
       end
       compound.pseudo_node.try { |part| parts << part } unless at == 0 && compound.simple_selectors.empty?
       parts.each do |part|
         schema = read_source || (@schema unless node_type)
         next counted_error(node_type, part).try { |error| raise error } unless schema
 
-        schema.node_types.each_value { |each_type| counted_error(each_type, part, " on #{each_type.keyword}").try { |error| warn(error) } }
+        schema.node_types.each_value do |each_type|
+          counted_error(each_type, part, " on #{each_type.keyword}").try { |error| warn(error) }
+        end
       end
     end
 
@@ -284,7 +292,7 @@ module Ctt::Selectors
     ) : Ctt::Error?
       counted = part.simple_selectors.find { |simple| simple.as?(Selectors::PositionSelector).try(&.of) } || return nil
       attribute = node_type.try(&.attribute_named(part.name)) || return nil
-      held, list = attribute.shown_value || return nil
+      held, list = attribute.shown_value_alone || return nil
 
       SelectorOnValueError.new(counted.position, part.name, held + on, list)
     end
@@ -336,9 +344,7 @@ module Ctt::Selectors
         return name == ANY_NODE_TYPE || compound.root? ? nil : name
       end
 
-      compound.simple_selectors.each do |simple_selector|
-        return simple_selector.name if simple_selector.is_a?(TypeSelector) && simple_selector.pseudo?
-      end
+      compound.simple_selectors.compact_map(&.source_type_name).first?
     end
 
     private def check_cross(selector : Syntax::Selector, at : Int32, scope : Schemas::NodeType?) : Nil
@@ -402,8 +408,10 @@ module Ctt::Selectors
 
     private def check_attributes(compound : Syntax::Compound) : Nil
       read_source.try do |source|
-        typed = compound.simple_selectors.find { |simple| simple.is_a?(Selectors::TypeSelector) && simple.pseudo? }
-        typed.try { |type| return check_attributes(source, source.node_type(type.name) || return, compound.simple_selectors) }
+        typed = compound.simple_selectors.compact_map(&.source_type_name).first?
+        typed.try do |name|
+          return check_attributes(source, source.node_type(name) || return, compound.simple_selectors)
+        end
 
         return check_on_source(source, compound.simple_selectors)
       end
@@ -455,15 +463,11 @@ module Ctt::Selectors
         end
 
         if simple_selector.is_a?(Selectors::AttributeNodeSelector)
-          related(node_type, simple_selector.name).try do |reached|
-            check_attributes(schema, reached, simple_selector.simple_selectors)
-          end
+          check_held(schema, reached_types(node_type, simple_selector.name), simple_selector.simple_selectors)
         end
 
         value_error(node_type, simple_selector).try { |error| raise error }
-        next unless simple_selector.is_a?(Selectors::AttributeReader)
-        id = simple_selector.is_a?(Selectors::AttributeSelector)
-        next if schema.readable?(node_type, simple_selector.name, id: id)
+        next if readable?(schema, node_type, simple_selector)
 
         raise Attributes::UnknownAttributeError.new(
           after(simple_selector.position, marker_size(simple_selector)),
@@ -505,7 +509,8 @@ module Ctt::Selectors
       end
       return nil if attribute.extension?
 
-      held, _ = attribute.shown_value || return nil
+      held, _ = attribute.shown_value_alone || return nil
+
       ExtensionSelectorError.new(simple_selector.position, simple_selector.name, held + on)
     end
 
@@ -539,7 +544,7 @@ module Ctt::Selectors
       on : String = "",
     ) : Diagnostics::SheetError?
       attribute = node_type.attribute_named(simple_selector.name) || return nil
-      held, list = attribute.shown_value || return nil
+      held, list = attribute.shown_value_alone || return nil
 
       SelectorOnValueError.new(simple_selector.simple_selectors.first.position, simple_selector.name, held + on, list)
     end
@@ -561,7 +566,13 @@ module Ctt::Selectors
         shown = RefMatcherCheck.new(attribute, simple_selector.matcher, expected, given).mismatch || return nil
         held = attribute.shown_held + on
 
-        return MatcherMismatchError.new(expected.position, simple_selector.name, held, simple_selector.matcher.text, shown)
+        return MatcherMismatchError.new(
+          expected.position,
+          simple_selector.name,
+          held,
+          simple_selector.matcher.text,
+          shown,
+        )
       end
       return nil unless attribute.holds_values?
 
@@ -569,7 +580,14 @@ module Ctt::Selectors
       check = MatcherCheck.new(attribute, data_type, simple_selector.matcher, expected, given)
       given = given.try(&.node).try(&.naming.article) || check.mismatch || return nil
 
-      MatcherMismatchError.new(expected.position, simple_selector.name, check.held + on, simple_selector.matcher.text, given, check.always?)
+      MatcherMismatchError.new(
+        expected.position,
+        simple_selector.name,
+        check.held + on,
+        simple_selector.matcher.text,
+        given,
+        check.always?,
+      )
     end
 
     private def value_error(
@@ -585,10 +603,67 @@ module Ctt::Selectors
     end
 
     private def related(node_type : Schemas::NodeType, name : String) : Schemas::NodeType?
-      attribute = node_type.attribute_named(name) || return @schema.parent(node_type, name)
-      reached = attribute.holds_nodes? ? @schema.node_types(attribute) : [@schema.pointed(attribute) || return nil]
+      reached = reached_types(node_type, name)
 
       reached.first if reached.size == 1
+    end
+
+    private def reached_types(node_type : Schemas::NodeType, name : String) : Array(Schemas::NodeType)
+      attribute = node_type.attribute_named(name) || return [@schema.parent(node_type, name)].compact
+      return @schema.node_types(attribute) if attribute.holds_nodes?
+
+      [@schema.pointed(attribute)].compact
+    end
+
+    private def check_held(
+      schema : Schemas::Schema,
+      reached : Array(Schemas::NodeType),
+      simple_selectors : Array(Selectors::SimpleSelector),
+    ) : Nil
+      return if reached.empty?
+      return check_attributes(schema, reached.first, simple_selectors) if reached.size == 1
+
+      simple_selectors.each do |simple_selector|
+        fitting = reached.select { |node_type| readable?(schema, node_type, simple_selector) }
+        refuse_unread(schema, reached, simple_selector) if fitting.empty?
+
+        failures = fitting.compact_map { |node_type| failure(schema, node_type, simple_selector) }
+        raise failures.first if !failures.empty? && failures.size == fitting.size
+      end
+    end
+
+    private def readable?(
+      schema : Schemas::Schema,
+      node_type : Schemas::NodeType,
+      simple_selector : Selectors::SimpleSelector,
+    ) : Bool
+      return true unless simple_selector.is_a?(Selectors::AttributeReader)
+
+      schema.readable?(node_type, simple_selector.name, id: simple_selector.is_a?(Selectors::AttributeSelector))
+    end
+
+    private def refuse_unread(
+      schema : Schemas::Schema,
+      reached : Array(Schemas::NodeType),
+      simple_selector : Selectors::SimpleSelector,
+    ) : NoReturn
+      raise Attributes::UnknownAttributeError.new(
+        after(simple_selector.position, marker_size(simple_selector)),
+        Ctt::Wording.listed(reached.map(&.keyword), "or"),
+        simple_selector.name,
+        reached.flat_map { |node_type| schema.readable_names(node_type) }.uniq,
+      )
+    end
+
+    private def failure(
+      schema : Schemas::Schema,
+      node_type : Schemas::NodeType,
+      simple_selector : Selectors::SimpleSelector,
+    ) : Ctt::Error?
+      check_attributes(schema, node_type, [simple_selector])
+      nil
+    rescue error : Ctt::Error
+      error
     end
 
     private def check_node_types(simple_selectors : Array(Selectors::SimpleSelector)) : Nil
@@ -604,7 +679,10 @@ module Ctt::Selectors
             refuse_bare_typo(simple_selector)
             raise Schemas::UnknownNodeTypeError.new(simple_selector.position, name, source.keywords)
           end
-          raise SourceTypeOnSourceError.new(simple_selector.position, name, simple_selector.to_s) if @node_types.includes?(name)
+
+          if @node_types.includes?(name)
+            raise SourceTypeOnSourceError.new(simple_selector.position, name, simple_selector.to_s)
+          end
         end
         next if @node_types.includes?(simple_selector.name)
 
@@ -617,7 +695,11 @@ module Ctt::Selectors
       name = simple_selector.name
       return unless Parsing::SubtypeSelectorParser.bare_typo?(name)
 
-      raise Parsing::UnknownPseudoExtensionError.new(simple_selector.position, ":#{name}", Parsing::SubtypeSelectorParser::PSEUDO_EXTENSIONS)
+      raise Parsing::UnknownPseudoExtensionError.new(
+        simple_selector.position,
+        ":#{name}",
+        Parsing::SubtypeSelectorParser::PSEUDO_EXTENSIONS,
+      )
     end
   end
 end

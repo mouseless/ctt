@@ -8,6 +8,7 @@
     id: string;
     child: child?;
     box: box?;
+    either: string | child?;
   }
 
   box {
@@ -59,8 +60,8 @@
 
 @source tree {
   "parents": [
-    { "id": "Direct", "child": {} },
-    { "id": "Boxed", "box": { "child": {} } },
+    { "id": "Direct", "child": {}, "either": "x" },
+    { "id": "Boxed", "box": { "child": {} }, "either": { "$type": "Child" } },
     { "id": "Nested", "box": { "box": { "child": {} } } }
   ],
   "boxes": [
@@ -69,7 +70,7 @@
 }
 
 @source {
-  parent > child { stepped: true; }      /* Direct's only */
+  parent > child { stepped: true; }      /* Direct's, and Boxed's union node */
 
   parent child { walked: true; }         /* every child */
 

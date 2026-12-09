@@ -1,11 +1,16 @@
 module Ctt::Functions
   struct Move
-    def self.check_named(syntax : Syntax::Declaration, named : Declarations::Value, attribute : Attributes::Attribute) : Nil
+    def self.check_named(
+      syntax : Syntax::Declaration,
+      named : Declarations::Value,
+      attribute : Attributes::Attribute,
+    ) : Nil
       id = Move.id_name(named.syntax)
-      if attribute.holds_values? && attribute.collection.list?
+      if attribute.attaches_values? && attribute.collection.list?
         return unless id
 
-        raise Attributes::TypeMismatchError.new(named.position, syntax.property, attribute.item_types, "'#{named.text}'")
+        shown = "'#{named.text}'"
+        raise Attributes::TypeMismatchError.new(named.position, syntax.property, attribute.item_types, shown)
       end
       return if id
 

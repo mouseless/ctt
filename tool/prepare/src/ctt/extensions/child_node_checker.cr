@@ -14,15 +14,49 @@ module Ctt::Extensions
     end
 
     def value_given? : Bool
-      union = held_attribute.try(&.union) || return false
+      attribute = union_attribute || return false
+      return false unless attribute.collection.single?
 
-      union.kind.value_given?(value, selectors.schema)
+      attribute.union.not_nil!.kind.value_given?(value, selectors.schema)
+    end
+
+    def marks_take? : Bool
+      union = union_attribute.try(&.union) || return false
+      named = rule.selectors.first?.try { |selector| selectors.named_type_of(selector) }
+      checking = calls(named)
+
+      syntax.values.all? do |each|
+        given = Declarations::Value.of(each).given(checking).try(&.values) || next false
+
+        union.marks_take?(Attributes::DataType.flat(given))
+      end
+    end
+
+    def configures? : Bool
+      held_attribute.try(&.union).try(&.kind.configures?(value)) || false
+    end
+
+    def items : {Array(Syntax::Value), Array(Syntax::Value)}
+      attribute = held_attribute
+      kind = attribute.try(&.union).try(&.kind) unless attribute.try(&.collection.single?)
+      return {[] of Syntax::Value, syntax.values} unless kind
+
+      syntax.values.partition { |each| kind.item_given?(Declarations::Value.of(each), selectors.schema) }
+    end
+
+    private def union_attribute : Attributes::Attribute?
+      selectors.given_on(rule) do |node_type|
+        attribute = node_type.attribute_named(syntax.property) || next
+
+        attribute if attribute.union
+      end
     end
 
     private def held_attribute : Attributes::Attribute?
       schema = selectors.schema
       selectors.given_on(rule) do |node_type|
         attribute = node_type.attribute_named(syntax.property) || next
+
         attribute unless schema.node_types(attribute).empty?
       end
     end
@@ -81,7 +115,9 @@ module Ctt::Extensions
     private def entry?(value : Syntax::Value, children : Array(Schemas::NodeType)) : Bool
       return children.any? { |child| value.type_name.try(&.text) == child.keyword } if value.kind.entry?
 
-      value.kind.block? || value.kind.text? || (value.kind.name? && children.any? { |child| value.text == child.keyword })
+      return true if value.kind.block? || value.kind.text?
+
+      value.kind.name? && children.any? { |child| value.text == child.keyword }
     end
 
     private def check_key(value : Declarations::Value, children : Array(Schemas::NodeType)) : Nil

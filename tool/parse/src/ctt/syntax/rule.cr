@@ -12,7 +12,8 @@ module Ctt::Syntax
     OPTIONAL_CODES = ["no-hit", "nothing-built", "unknown-attribute"]
     ALLOWED_CODES  = [
       "empty-block", "extension-selector", "missing-item", "mixed-type", "no-hit", "nothing-built",
-      "nothing-to-cross", "reads-later", "selector-on-value", "self-comparing-operand", "type-mismatch", "unknown-attribute",
+      "nothing-to-cross", "reads-later", "selector-on-value", "self-comparing-operand", "type-mismatch",
+      "unknown-attribute",
     ]
 
     def text : String

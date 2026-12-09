@@ -1,0 +1,41 @@
+/* CASE: A list and a hash of a union hold texts and nodes side by side. */
+
+@import source schema "./source.schema.json";   /* from a file */
+
+@target schema {   /* from a block */
+  loaded: outer*;
+
+  outer {
+    id: string;
+    eithers: string | inner*;
+    named: string | inner#;
+    datas: json | inner*;
+  }
+
+  inner {
+    id: string?;
+    name: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Mixed",
+      "eithers": ["a", { "$type": "Child", "name": "x" }, "b"],
+      "named": { "k": "v", "m": { "$type": "Child", "name": "m" } },
+      "datas": [{ "rows": 10 }, { "$type": "Child", "name": "d" }]
+    }
+  ]
+}
+
+@target tree {
+  "loaded": [
+    {
+      "id": "Mixed",
+      "eithers": ["a", { "$type": "Inner", "name": "x" }, "b"],
+      "named": { "k": "v", "m": { "$type": "Inner", "name": "m" } },
+      "datas": [{ "rows": 10 }, { "$type": "Inner", "name": "d" }]
+    }
+  ]
+}

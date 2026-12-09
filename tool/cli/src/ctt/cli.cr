@@ -51,7 +51,8 @@ module Ctt
     private def commands(arguments : Arguments) : Hash(String, Proc(Project, Int32))
       commands = Commands.new(@reporter, Writer.new(@reporter, @workspace, @options.dry?), @workspace)
       max_depth = @options.max_depth
-      inspect = ->(project : Project) { commands.inspect(project, arguments.question.not_nil!, @options.limit, max_depth) }
+      limit = @options.limit
+      inspect = ->(project : Project) { commands.inspect(project, arguments.question.not_nil!, limit, max_depth) }
 
       {
         COMMAND_RUN     => ->(project : Project) { commands.run(project, max_depth) },

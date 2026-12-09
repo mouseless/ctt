@@ -17,6 +17,8 @@
     anything: string | any;           /* any, which takes a string already */
     twice: child | child;             /* a node type twice */
     tone: enum(child) | child;        /* an enum name also a node type */
+    marked: mark("a") | child;        /* a literal inside a union's mark */
+    named: mark(string) | string;     /* two members taking one type */
   }
 
   child {}

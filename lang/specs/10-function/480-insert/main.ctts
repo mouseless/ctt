@@ -12,6 +12,7 @@
     after: string*;
     before: string*;
     several: string*;
+    eithers: string | child*;
   }
 }
 
@@ -37,6 +38,7 @@
   parent { after: insert(split(attr(path), "/"), after("a"), "b"); }   /* a, b, c */
   parent { before: insert(split(attr(path), "/"), before("a"), "b"); } /* b, a, c */
   parent { several: insert(split(attr(path), "/"), 2, split("x.y", ".")); }   /* a list's items, never nested: a, x, y, c */
+  parent { eithers: "n" child, insert(split(attr(path), "/"), 2, "b"); }        /* after a node: n, a, b, c */
 }
 
 @map {

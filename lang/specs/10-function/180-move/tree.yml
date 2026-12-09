@@ -14,6 +14,11 @@ expected:
       texts: { b: B, a: A }
       picks: [Parent/GetDrafts, Parent/Id, Parent/Name]
       levels: [high, low]
+      eithers:
+      - b
+      - $type: Child
+        id: "N"
+      - a
       children:
       - id: GetDrafts
       - id: Name

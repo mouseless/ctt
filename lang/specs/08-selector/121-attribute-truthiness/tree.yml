@@ -12,10 +12,13 @@ expected:
       child: {}
       level: high
       size: unset
+      either:
+        $type: Child
       booleanTruthy: true
       numberTruthy: true
       listTruthy: true
       childTruthy: true
+      eitherTruthy: true
       numberThree: true
       starts: true
       contains: true
@@ -27,9 +30,12 @@ expected:
       list: []
       hash: {}
       size: 0
+      either: ""
       starts: true
       contains: true
     - id: JsonTruthy
+      either: x
+      eitherTruthy: true
       jsonObject:
         a: 1
       jsonArray: [0]

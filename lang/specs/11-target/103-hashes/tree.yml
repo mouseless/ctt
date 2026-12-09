@@ -46,3 +46,7 @@ expected:
       ranked:
         greeting: high
         Order Line: high
+      mixed:
+        note:
+          $type: Col
+        Other: Line

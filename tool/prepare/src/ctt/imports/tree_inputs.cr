@@ -99,7 +99,11 @@ module Ctt::Imports
       end
     end
 
-    private def ref_frames(framings : Array(RefFrame::Framing), texts : Int32, schema : Schemas::Schema) : Array(RefFrame)
+    private def ref_frames(
+      framings : Array(RefFrame::Framing),
+      texts : Int32,
+      schema : Schemas::Schema,
+    ) : Array(RefFrame)
       return [] of RefFrame if texts == 1 && framings.none? { |_, _, _, placed| placed }
 
       framings.map { |text, content, node_type, placed| RefFrame.new(text, content, node_type, schema, placed) }
@@ -137,7 +141,8 @@ module Ctt::Imports
       tree.wrong_references.map do |wrong|
         name = wrong.attribute.key.naming.kebab
         pointed = wrong.attribute.pointed.not_nil!.naming.kebab
-        CrossLinks::WrongNodeTypeError.new(at, name, pointed, wrong.target).ranked(listed_rank(tree, wrong.node, wrong.attribute)).as(Error)
+        rank = listed_rank(tree, wrong.node, wrong.attribute)
+        CrossLinks::WrongNodeTypeError.new(at, name, pointed, wrong.target).ranked(rank).as(Error)
       end
     end
 

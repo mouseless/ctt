@@ -5,7 +5,7 @@ module Ctt::Attributes
     end
 
     private def listing_attached?(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Bool
-      return false unless state.read_root && attribute.holds_values?
+      return false unless state.read_root && attribute.attaches_values?
       return false if node.attachments(attribute.key).try(&.empty?) != false
 
       !function.nil? || syntax.values.size > 1
@@ -16,7 +16,7 @@ module Ctt::Attributes
       attribute : Attribute,
       state : Transforming::RunState,
     ) : Array(Trees::Attachment)?
-      return nil unless state.read_root && attribute.holds_values? && function.nil?
+      return nil unless state.read_root && attribute.attaches_values? && function.nil?
 
       value = compiled
       return nil if value.auto?
@@ -48,7 +48,12 @@ module Ctt::Attributes
           next fills[attachment] = {key, empty}
         end
 
-        reading = context.copy_with(node: attachment.anchor, entry: attachment.entry, held: attachment.value, place: nil)
+        reading = context.copy_with(
+          node: attachment.anchor,
+          entry: attachment.entry,
+          held: attachment.value,
+          place: nil,
+        )
         pair = attached_value(key, attribute, reading, state)
         node.rule_filled(attribute.key, attachment) if pair
         next fills[attachment] = pair if pair
@@ -59,7 +64,7 @@ module Ctt::Attributes
     end
 
     private def mapped_empty?(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Bool
-      return false unless state.read_root && attribute.holds_values? && syntax.place
+      return false unless state.read_root && attribute.attaches_values? && syntax.place
 
       node.attachments(attribute.key).try(&.empty?) || false
     end
@@ -69,7 +74,7 @@ module Ctt::Attributes
       attribute : Attribute,
       state : Transforming::RunState,
     ) : Array(Trees::Attachment)?
-      return nil unless state.read_root && attribute.holds_values? && compiled.auto? && function.nil?
+      return nil unless state.read_root && attribute.attaches_values? && compiled.auto? && function.nil?
 
       attachments = node.attachments(attribute.key) || return nil
       attachments unless attachments.empty?

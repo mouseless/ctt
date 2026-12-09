@@ -6,7 +6,8 @@ module Ctt::Functions
       shown = given.shown_misfit_values(TextFunction::TEXT) || next
       tip = tip(argument, given, TextFunction::TEXT, shown)
 
-      raise Attributes::TypeMismatchError.new(argument.position, "#{call.text}()", [Schemas::Schema::TYPE_STRING], shown, tip)
+      taken = [Schemas::Schema::TYPE_STRING]
+      raise Attributes::TypeMismatchError.new(argument.position, "#{call.text}()", taken, shown, tip)
     end
   end
 

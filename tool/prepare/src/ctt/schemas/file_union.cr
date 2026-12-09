@@ -4,12 +4,12 @@ module Ctt::Schemas
 
     getter? optional = false
     getter node_types = [] of String
+    getter marks = [] of Attributes::DataType
 
     def initialize(
       @file : String, @attribute : String, @errors : Array(Error),
       @names : Set(String) = Set(String).new,
       @families : Set(String) = Set(String).new,
-      @single : Bool = true,
     )
     end
 
@@ -51,16 +51,18 @@ module Ctt::Schemas
         next @optional = true if null?(member)
         return refuse(NestedAnyOfError.new(@file, @attribute)) if member[Schema::KEY_ANY_OF]?
 
-        if ref = member[Schema::KEY_REF]?.try(&.as_s?)
+        mark = JsonShape.mark_def?(member)
+        if !mark && (ref = member[Schema::KEY_REF]?.try(&.as_s?))
           held(ref, index, members) || return nil
           next
         end
 
-        type = member_type(member) || return nil
+        type = (mark ? marked(member, index, members) : member_type(member)) || return nil
         return refuse(UnionEnumTwiceError.new(@file, @attribute, ENUM)) if second_enum?(type, types)
 
         types << type
       end
+
       return nil if types.empty? && @node_types.size == 1
 
       types.size == 1 && @node_types.empty? ? types.first : union(types)
@@ -68,10 +70,24 @@ module Ctt::Schemas
 
     private def unbuilt?(member : JSON::Any) : Bool
       ref = member[Schema::KEY_REF]?.try(&.as_s?) || return false
-      return false if [Schema::REF_DEF, Schema::REL_DEF, Schema::ANY_DEF].includes?(ref)
+      return false if [Schema::REF_DEF, Schema::REL_DEF, Schema::ANY_DEF, Schema::MARK_DEF].includes?(ref)
 
       name = ref.lchop(Schema::REF_LOCAL)
-      !@single || name.starts_with?('$') || @families.includes?(name)
+      name.starts_with?('$') || @families.includes?(name)
+    end
+
+    private def marked(member : JSON::Any, index : Int32, members : Array(JSON::Any)) : Attributes::DataType?
+      if literal = member[Schema::KEY_DEFAULT]?
+        type = Attributes::DataType.of(literal.to_value).try(&.name) || Schema::TYPE_STRING
+        mark = "mark(#{literal.to_json})"
+
+        return refuse(UnionMarkLiteralError.new(@file, @attribute, mark, beside(index, members), type))
+      end
+      typed = member[Schema::KEY_TYPE]? || member[ENUM]?
+      type = typed ? member_type(member) : Attributes::BooleanType.new
+      @marks << type if type
+
+      type
     end
 
     private def held(ref : String, index : Int32, members : Array(JSON::Any)) : Bool?
@@ -135,7 +151,7 @@ module Ctt::Schemas
         return refuse(UnionTwiceError.new(@file, @attribute, type.name)) if types.index(type) != index
       end
 
-      Attributes::UnionType.new(types, @node_types)
+      Attributes::UnionType.new(types, @node_types, @marks)
     end
 
     private def second_enum?(type : Attributes::DataType, types : Array(Attributes::DataType)) : Bool
@@ -160,6 +176,7 @@ module Ctt::Schemas
 
     private def shown_ref(ref : String) : String
       return UnionMembers::NODE if ref == Schema::NODE_DEF
+      return UnionMembers::MARK if ref == Schema::MARK_DEF
 
       ref.lchop(Schema::REF_LOCAL).naming.kebab
     end

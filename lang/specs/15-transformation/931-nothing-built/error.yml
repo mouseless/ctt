@@ -1,25 +1,33 @@
 expected:
 - code: required-missing
   file: main.ctts
-  line: 9
+  line: 11
   message: "outer 'x8e69fe' is missing 'head', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 9
+  line: 11
   message: "outer 'Mapped' is missing 'head', but the schema requires it"
 - code: nothing-built
   file: main.ctts
-  line: 33
+  line: 39
   message: "'boxes' builds nothing, as none of the nodes ':root' hits has a source for it"
 - code: nothing-built
   file: main.ctts
-  line: 34
+  line: 40
   message: "'boxes' builds nothing, as none of the nodes ':root' hits has a source for it"
 - code: nothing-built
   file: main.ctts
-  line: 35
+  line: 41
   message: "'panel' builds nothing, as none of the nodes '*::loaded > outer' hits has a source for it"
 - code: nothing-built
   file: main.ctts
-  line: 38
+  line: 44
   message: "'side' builds nothing, as none of the nodes 'outer' hits has a source for it"
+- code: nothing-built
+  file: main.ctts
+  line: 45
+  message: "'either' builds nothing, as none of the nodes '*::loaded > outer' hits has a source for it"
+- code: nothing-built
+  file: main.ctts
+  line: 46
+  message: "'eithers' builds nothing, as none of the nodes 'outer' hits has a source for it"

@@ -94,8 +94,16 @@ module Ctt::Attributes
       attribute_type.data_type? || attribute_type.mark?
     end
 
+    def marks? : Bool
+      attribute_type.mark? || union.try { |held| !held.marks.empty? } || false
+    end
+
     def holds_nodes? : Bool
       !attribute_type.ref? && !node_types.empty?
+    end
+
+    def attaches_values? : Bool
+      holds_values? && !holds_nodes?
     end
 
     def extension? : Bool
@@ -116,6 +124,10 @@ module Ctt::Attributes
       type = data_type || return nil
 
       {list ? "#{several} #{type.shown_plural}" : type.shown, list}
+    end
+
+    def shown_value_alone : {String, Bool}?
+      shown_value unless holds_nodes?
     end
 
     def values_in(value : JSON::Any) : Array(JSON::Any)?

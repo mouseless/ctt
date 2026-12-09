@@ -1,0 +1,64 @@
+/* CASE: A node's order covers its block; the declaration's covers its build. */
+
+/* NOTE: no twin on purpose; the layers are one matrix for every rule kind. */
+
+@require "../../layers";
+
+@layer {
+  tier {
+    theme { index: after(derived); }
+  }
+}
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    tags: tag*;
+    eithers: string | tag*;
+    named: string | tag#;
+  }
+
+  tag {
+    id: string?;
+    text: string?;
+    seen: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Own" },
+    { "id": "Whole" },
+    { "id": "Open" },
+    { "id": "Layered" },
+    { "id": "Mixed" }
+  ]
+}
+
+@source {
+  parent#own { tags: "a" tag !derived { text: "own"; }, "b" tag; }   /* both built in main, a's block in derived */
+  parent#own > tag { seen: "main"; }                                  /* both there by main's configure */
+  parent#own > tag#a { text: "main"; }                                /* a's block, in derived, wins */
+
+  parent#whole { tags: "c" tag !theme { text: "own"; } !derived; }   /* built in derived, its block in theme */
+  parent#whole > tag !optional { seen: "main"; }                      /* not built yet: it misses */
+  parent#whole > tag !derived { seen: "derived"; text: "derived"; }   /* built by now; theme's text wins */
+
+  parent#open {
+    tags: "d" tag { text: "open"; } !derived   /* no ';' after the order */
+    eithers: "e";
+  }
+
+  parent#layered !+10 {
+    tags: "h" tag !+20 { text: "block"; seen: "own" !+30; } !derived;   /* built at derived +10, its block at +20 */
+  }
+  parent#layered > tag !derived +25 { text: "rule"; seen: "rule"; }    /* wins over the block, not over its +30 */
+
+  parent#mixed { eithers: "a", "f" tag !theme { text: "own"; } !derived; }   /* the value and the node in derived */
+  parent#mixed { named: "k" "v", "g" tag !theme { text: "own"; } !derived; }
+  parent#mixed { eithers: "main"; named: "m" "main"; }                        /* main's build comes first */
+  parent#mixed { eithers: "x", "f" tag { text: "skipped"; } !default !theme; }   /* theme: x added, f kept */
+  parent#mixed > tag !derived { seen: "derived"; text: "derived"; }   /* theme's text wins */
+}

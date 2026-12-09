@@ -6,12 +6,17 @@ expected:
       child:
         stepped: true
         walked: true
+      either: x
     - id: Boxed
       box:
         child:
           walked: true
           retried: true
           relative: true
+      either:
+        $type: Child
+        stepped: true
+        walked: true
     - id: Nested
       box:
         box:

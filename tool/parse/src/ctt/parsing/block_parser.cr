@@ -26,27 +26,37 @@ module Ctt::Parsing
         next unless last.kind.block? || cursor.current.kind.comma?
 
         reason = comment || (rule.reason if declaration.position.line == rule.position.line)
-        parse(node_rule(rule, declaration, reason, default: !last.default.nil?), rules) if last.kind.block?
+        node_block(rule, declaration, reason, last, @parsers.declaration.block_order, rules) if last.kind.block?
         while cursor.accept?(TokenKind::Comma)
           last, order = @parsers.declaration.parse_next_node
           declaration.values << last
-          if last.kind.block?
-            parse(node_rule(rule, declaration, reason, order || declaration.order, !last.default.nil?), rules)
-          end
+          node_block(rule, declaration, reason, last, order, rules) if last.kind.block?
         end
         @parsers.declaration.end_node_list unless last.kind.block?
       end
+    end
+
+    private def node_block(
+      rule : Syntax::Rule,
+      declaration : Syntax::Declaration,
+      reason : String?,
+      node : Syntax::Value,
+      order : Syntax::OrderSpec?,
+      rules : Array(Syntax::Rule),
+    ) : Nil
+      parse(node_rule(rule, declaration, reason, order, !node.default.nil?), rules)
+      @parsers.declaration.end_block
     end
 
     private def node_rule(
       rule : Syntax::Rule,
       declaration : Syntax::Declaration,
       reason : String?,
-      order : Syntax::OrderSpec? = declaration.order,
-      default : Bool = false,
+      order : Syntax::OrderSpec?,
+      default : Bool,
     ) : Syntax::Rule
       held = rule.selectors.map(&.undefaulted.holding(declaration.property, cursor.current.position, default))
-      orders = rule.orders + [order].compact
+      orders = rule.orders + [declaration.order, order].compact
 
       Syntax::Rule.new(
         held,

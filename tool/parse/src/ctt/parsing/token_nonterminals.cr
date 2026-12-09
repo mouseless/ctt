@@ -139,7 +139,9 @@ module Ctt::Parsing
 
       offset = amount || 0_i64
       within = (found[1]?.try { |name| Layers::Matrix::ANCHOR_OFFSETS[name] } || 0_i64) + offset
-      raise OrderOutOfBoundsError.new(position, word, global, within > 0) unless Layers::Matrix::OFFSETS.includes?(within)
+      unless Layers::Matrix::OFFSETS.includes?(within)
+        raise OrderOutOfBoundsError.new(position, word, global, within > 0)
+      end
 
       (anchor + offset).to_i32
     end

@@ -138,9 +138,15 @@ def hash_orders(
       got = held.as_h? || next
       wanted = value.as_h? || next
       found << "#{path}/#{key}: #{got.keys} for #{wanted.keys}" if got.keys != wanted.keys
-      child.try { |type| wanted.each { |entry, item| got[entry]?.try { |held_item| hash_orders(held_item, item, type, schema, "#{path}/#{key}/#{entry}", found) } } }
+      child.try do |type|
+        wanted.each do |entry, item|
+          got[entry]?.try { |held_item| hash_orders(held_item, item, type, schema, "#{path}/#{key}/#{entry}", found) }
+        end
+      end
     elsif child && (items = held.as_a?) && (patterns = value.as_a?)
-      items.zip?(patterns).each_with_index { |(item, pattern), at| pattern.try { |want_item| hash_orders(item, want_item, child, schema, "#{path}/#{key}/#{at}", found) } }
+      items.zip?(patterns).each_with_index do |(item, pattern), at|
+        pattern.try { |want_item| hash_orders(item, want_item, child, schema, "#{path}/#{key}/#{at}", found) }
+      end
     elsif child
       hash_orders(held, value, child, schema, "#{path}/#{key}", found)
     end

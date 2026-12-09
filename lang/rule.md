@@ -130,7 +130,7 @@ class.entity {
 >
 > ```css
 > /* a class holding ui-data: title skipped, its inner noted */
-> class { ui-data: !default { title: "x"; > inner { note: "n"; } } }
+> class { ui-data: { title: "x"; > inner { note: "n"; } } !default }
 > ```
 
 ## Optional rules

@@ -1,5 +1,7 @@
 module Ctt::Transforming
   struct HistoryLine
+    VALUE_SLOT = "<value>"
+
     def self.items_of(json : String, bare : Bool = false) : Array(String)
       parsed = JSON.parse(json)
       shown = ->(item : JSON::Any) { bare ? item.as_s? || item.to_json : item.to_json }
@@ -33,6 +35,7 @@ module Ctt::Transforming
       end
 
       written.try { |text| return [text] }
+      return [VALUE_SLOT] if slot
       return [] of String if action.add? || action.remove?
 
       held = value || return [] of String

@@ -4,7 +4,9 @@ expected:
     parents:
     - id: Marked
       marked: "yes"
+      either: "yes"
       given: true
+      eitherGiven: true
       children: []
     - id: Unmarked
       late: high
@@ -13,6 +15,10 @@ expected:
     - id: OtherMarks
       other: 1
       another: true
+      either:
+        $type: Child
+        id: E
+      eitherGiven: true
       children: []
   target:
     outers:

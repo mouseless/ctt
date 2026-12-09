@@ -131,7 +131,7 @@ module Ctt::Transforming
       ranked = declarations.each_with_index.to_a
       building, configuring = ranked.partition { |declaration, _| !declaration.phase.try(&.configure?) }
       positions = target_rule_positions
-      implied, building = building.partition { |declaration, _| !read_root.nil? && implied?(declaration, positions) }
+      implied, building = building.partition { |declaration, _| !read_root.nil? && declaration.implied?(positions) }
       hits = Array.new(declarations.size) { [] of Trees::Node }
       automaton = Automaton.new(declarations.map(&.rule))
       walk = Walk.new(automaton, declarations, building, implied, configuring, state, hits, positions, max_depth)
@@ -208,17 +208,13 @@ module Ctt::Transforming
       owner.node_type.attribute(node.attribute.not_nil!).not_nil!.required.not_nil!
     end
 
-    private def implied?(declaration : Declarations::Declaration, positions : Set(Position)) : Bool
-      declaration.is_a?(Extensions::ChildNodeDeclaration) && !positions.includes?(declaration.rule.position)
-    end
-
     private def target_rule_positions : Set(Position)
       rules.select(&.kind.target?).map(&.rule.position).to_set
     end
 
     private def build_required(node : Trees::Node, state : RunState) : Nil
       node.node_type.attributes.each_value do |attribute|
-        next unless attribute.required? && attribute.collection.single?
+        next unless attribute.required? && attribute.collection.single? && attribute.union.nil?
         next if node.child(attribute.key) || node.detached?(attribute.key)
 
         children = state.tree.schema.node_types(attribute)
@@ -316,7 +312,11 @@ module Ctt::Transforming
       state.errors
     end
 
-    private def rule_hits(declaration : Declarations::Declaration, index : NodeIndex, state : RunState) : Array(Trees::Node)
+    private def rule_hits(
+      declaration : Declarations::Declaration,
+      index : NodeIndex,
+      state : RunState,
+    ) : Array(Trees::Node)
       rule = declaration.rule
       return Selectors::Search.new(index).hits(rule) unless rule.computed?
 

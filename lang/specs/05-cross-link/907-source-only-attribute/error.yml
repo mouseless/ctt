@@ -61,11 +61,16 @@ expected:
   message: "'tags' is a mark, which only the source holds"
 - code: source-only-attribute
   file: main.ctts
-  line: 13
+  line: 11
+  column: 13
+  message: "'either' is a mark, which only the source holds"
+- code: source-only-attribute
+  file: main.ctts
+  line: 14
   column: 8
   message: "'top' is a mark, which only the source holds"
 - code: source-only-attribute
   file: main.ctts
-  line: 14
+  line: 15
   column: 19
   message: "'related' is a relation, which only the source holds"

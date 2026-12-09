@@ -65,7 +65,12 @@ module Ctt::Functions
       warn_mixed(call, shown_item, attribute, selectors)
     end
 
-    def warn_mixed(call : Declarations::Value, shown : String, attribute : String, selectors : Selectors::SelectorChecker) : Nil
+    def warn_mixed(
+      call : Declarations::Value,
+      shown : String,
+      attribute : String,
+      selectors : Selectors::SelectorChecker,
+    ) : Nil
       read = call.syntax.args.first? || call.syntax
 
       selectors.warn(Attributes::MixedTypeError.new(read.position, read.text, shown, attribute))

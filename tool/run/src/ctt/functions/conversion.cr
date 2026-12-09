@@ -38,7 +38,8 @@ module Ctt::Functions
       unless text && wanted
         shown = Attributes::DataType.shown(item)
 
-        return Result.new(error: Attributes::TypeMismatchError.new(given.position, "#{call.text}()", taken.map(&.name), shown))
+        error = Attributes::TypeMismatchError.new(given.position, "#{call.text}()", taken.map(&.name), shown)
+        return Result.new(error: error)
       end
 
       Result.new(error: UnreadTextError.new(given.position, "#{call.text}()", wanted, text))

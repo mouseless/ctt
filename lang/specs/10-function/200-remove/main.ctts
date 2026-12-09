@@ -9,12 +9,18 @@
   parent {
     aliases: string*;
     tags: mark(string)*;
+    eithers: string | child*;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "Listed", "aliases": ["Sale", "Purchase"], "tags": ["sale", "new"] },
+    {
+      "id": "Listed",
+      "aliases": ["Sale", "Purchase"],
+      "tags": ["sale", "new"],
+      "eithers": ["Sale", { "$type": "Child", "id": "C" }]
+    },
     { "id": "Unlisted" },
     { "id": "Readded", "aliases": ["Sale"] }
   ]
@@ -30,4 +36,6 @@
   parent#readded { aliases: "Sale"; }               /* written after, so Sale is back */
 
   parent#readded { aliases: remove("Absent"); }   /* nothing to take out */
+
+  parent { eithers: remove("Sale"); }   /* a union's list: the text out, the node stays */
 }

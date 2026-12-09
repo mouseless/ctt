@@ -106,6 +106,20 @@ expected:
       text: own
     - id: Unset
       either: text
+    - id: Listed
+      either: x
+      eithers:
+      - $type: Child
+        name: a
+      - MID
+      - $type: Child
+        name: b
+      - $type: Child
+        name: c
+      - x
+      - "y"
+      - $type: Child
+        name: d
   target:
     outers:
     - {}
@@ -165,6 +179,7 @@ expected:
         $type: Inner
         name: won
     - either: own
+    - {}
     - {}
     loaded:
     - id: Parent

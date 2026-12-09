@@ -35,7 +35,8 @@ module Ctt::Parsing
       if values.size > 1
         values.find(&.kind.json?).try { |json| raise ConfigJsonListError.new(json.position) }
       end
-      values.find(&.kind.entry?.!=(values.first.kind.entry?)).try { |mixed| raise MixedConfigValuesError.new(mixed.position) }
+      mixed = values.find(&.kind.entry?.!=(values.first.kind.entry?))
+      raise MixedConfigValuesError.new(mixed.position) if mixed
       default = read_default
       cursor.end_statement
 

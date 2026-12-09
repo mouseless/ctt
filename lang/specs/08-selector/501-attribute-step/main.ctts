@@ -13,6 +13,7 @@
     items: child*;
     choices: ref(child)*;
     links: ref(child)*;
+    either: string | child?;
   }
 
   child {
@@ -33,13 +34,15 @@
     {
       "id": "Parent", "first": {}, "second": { "inner": {} },
       "items": [{ "id": "Picked", "chosen": true }, { "id": "Other" }],
-      "links": ["Parent/Picked", "Parent/Other"]
+      "links": ["Parent/Picked", "Parent/Other"],
+      "either": { "$type": "Child" }
     }
   ]
 }
 
 @source {
   parent::first > * { stepped: true; }     /* not second's, of the same type */
+  parent::either > child { stepped: true; }   /* a union's node */
 
   parent::second child { walked: true; }   /* second's and its inner one */
 

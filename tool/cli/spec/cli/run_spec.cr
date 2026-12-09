@@ -173,7 +173,8 @@ describe "cttt run" do
 
     actual = cli(["--color", "always"], cwd)
 
-    actual.output.should eq(styled("[green]wrote[/] [link].ctt/source.json[/]\n[green]wrote[/] [link].ctt/target.json[/]\n", cwd))
+    wrote = "[green]wrote[/] [link].ctt/source.json[/]\n[green]wrote[/] [link].ctt/target.json[/]\n"
+    actual.output.should eq(styled(wrote, cwd))
     summary = Regex.escape(styled("[green bold]ran[/] 2 sheets into 2 files ", cwd))
     actual.errors.should match(/\A#{summary}\e\[90min \d+\.\d ms\e\[39m\n\z/)
   end

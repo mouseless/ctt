@@ -70,6 +70,9 @@ answers:
   null is `json(null)`, never a removal. An enum's name reads as a text does,
   `high`. `result`: `applied`, `unchanged` (often a removal ordered too early)
   or `missed`, with `expected` judged as the node was when the rule ran.
+- On a mixed union, a value gives two entries. Its configure's has the value.
+  Its build's, under it, has `value: <value>`. A value that lost has its
+  build's alone. A node there gives `type`, its node type.
 - `rules` (with `--misses`): how many rules give the name; `paths`: which of the
   rule's `selectors` matched, or the one a miss is about; `reason`: the comment
   above the rule; `hint`: a next step.

@@ -92,7 +92,9 @@ module Ctt::Trees
       items.each_with_index do |item, index|
         @at.push(index)
         keywords = children.map(&.keyword)
-        if node = item.as_h?
+        if attribute.union
+          check_union(attribute, item)
+        elsif node = item.as_h?
           check(node, children.first)
         else
           found << Mismatch.new(name, keywords, shown(item, keywords), @at.dup)

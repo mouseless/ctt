@@ -5,18 +5,26 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  parent { sorted: ref(child)*; }
+  parent {
+    sorted: ref(child)*;
+    eithers: string | child*;
+  }
 
   child { label: string?; }
 }
 
 @source tree {
   "parents": [
-    { "id": "Parent", "children": [{ "id": "A", "label": "a" }, { "id": "B" }] }
+    {
+      "id": "Parent",
+      "children": [{ "id": "A", "label": "a" }, { "id": "B" }],
+      "eithers": ["a", { "$type": "Child", "id": "C" }]
+    }
   ]
 }
 
 @source {
   parent { sorted: to-sorted(select(> child), attr(label of item(), 0)); }   /* A's text, B's 0 */
   parent { children: sort(attr(label of item(), 0)); }                       /* the same, in place */
+  parent { eithers: sort(item()); }                                          /* a's text, C's node */
 }

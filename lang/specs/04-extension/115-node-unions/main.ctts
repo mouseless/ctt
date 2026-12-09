@@ -15,6 +15,7 @@
     pointer: ref(child)?;
     note: string?;
     text: string?;
+    eithers: string | child*;          /* texts and nodes in one list */
   }
 
   child {
@@ -104,7 +105,8 @@
     { "id": "AcrossNode" },
     { "id": "Lost", "note": "abc" },
     { "id": "Reads" },
-    { "id": "Unset", "either": "text" }
+    { "id": "Unset", "either": "text" },
+    { "id": "Listed", "either": "x" }
   ]
 }
 
@@ -158,8 +160,8 @@
   parent#cleared { swapped: none; }
 
   parent#defaulted {
-    swapped: tag !default { name: "default"; }     /* skipped: a node held */
-    either: child !default { name: "default"; }    /* skipped: a value held */
+    swapped: tag { name: "default"; } !default     /* skipped: a node held */
+    either: child { name: "default"; } !default    /* skipped: a value held */
   }
 
   parent#valued {
@@ -196,6 +198,11 @@
   parent#unset {   /* none, a build, after a value: the value never given */
     level: low;
     level: none;
+  }
+
+  parent#listed {   /* a value between nodes: computed in the configure, kept in its place */
+    eithers: child { name: "a"; }, upper("mid"), child { name: "b"; };
+    eithers: child { name: "c"; }, split("x.y", "."), child { name: "d"; };   /* a call's texts, in order */
   }
 }
 
@@ -239,8 +246,8 @@
   outer#cleared { swapped: none; }
 
   outer#defaulted {
-    swapped: tag !default { name: "default"; }     /* skipped: a node held */
-    either: inner !default { name: "default"; }    /* skipped: a value held */
+    swapped: tag { name: "default"; } !default     /* skipped: a node held */
+    either: inner { name: "default"; } !default    /* skipped: a value held */
   }
 
   outer#valued {

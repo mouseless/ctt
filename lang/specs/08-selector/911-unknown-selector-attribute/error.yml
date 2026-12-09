@@ -1,55 +1,58 @@
 expected:
 - code: unknown-attribute
-  line: 39
-  message: "parent has no attribute 'rnak'; did you mean 'rank'?"
-- code: unknown-attribute
-  line: 40
-  message: "child has no attribute 'rnak'; did you mean 'rank'?"
-- code: unknown-attribute
-  line: 41
-  message: "parent has no attribute 'chld'; did you mean 'child'?"
-- code: unknown-attribute
   line: 42
-  message: "parent has no attribute 'chld'; did you mean 'child'?"
+  message: "parent has no attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
   line: 43
-  message: "child has no attribute 'parnt'; did you mean 'parent'?"
-- code: unknown-attribute
-  line: 44
-  message: "cttl has no attribute 'parnts'; did you mean 'parents'?"
-- code: ambiguous-name
-  line: 45
-  message: "'api-url' names two keys of parent; escape one in backticks: `apiUrl` or `apiURL`"
-- code: ambiguous-name
-  line: 46
-  message: "'sub-item' names two keys of parent; escape one in backticks: `subItem` or `subITEM`"
-- code: unknown-attribute
-  line: 47
-  message: "parent has no attribute 'rnak'; did you mean 'rank'?"
-- code: unknown-attribute
-  line: 48
   message: "child has no attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
+  line: 44
+  message: "parent has no attribute 'chld'; did you mean 'child'?"
+- code: unknown-attribute
+  line: 45
+  message: "parent has no attribute 'chld'; did you mean 'child'?"
+- code: unknown-attribute
+  line: 46
+  message: "child has no attribute 'parnt'; did you mean 'parent'?"
+- code: unknown-attribute
+  line: 47
+  message: "cttl has no attribute 'parnts'; did you mean 'parents'?"
+- code: ambiguous-name
+  line: 48
+  message: "'api-url' names two keys of parent; escape one in backticks: `apiUrl` or `apiURL`"
+- code: ambiguous-name
   line: 49
+  message: "'sub-item' names two keys of parent; escape one in backticks: `subItem` or `subITEM`"
+- code: unknown-attribute
+  line: 50
   message: "parent has no attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
   line: 51
-  message: "parent has no attribute 'rnak'; did you mean 'rank'?"
+  message: "child has no attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
   line: 52
   message: "parent has no attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
-  line: 57
-  message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"
+  line: 54
+  message: "parent has no attribute 'rnak'; did you mean 'rank'?"
+- code: unknown-attribute
+  line: 55
+  message: "parent has no attribute 'rnak'; did you mean 'rank'?"
+- code: unknown-attribute
+  line: 56
+  message: "child or other has no attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
   line: 61
   message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
-  line: 62
-  message: "outer has no attribute 'sub-itm'; did you mean 'sub-item'?"
-- code: unknown-attribute
-  line: 63
+  line: 65
   message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
-  line: 64
+  line: 66
+  message: "outer has no attribute 'sub-itm'; did you mean 'sub-item'?"
+- code: unknown-attribute
+  line: 67
+  message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"
+- code: unknown-attribute
+  line: 68
   message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"

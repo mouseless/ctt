@@ -10,6 +10,7 @@
     method: enum(`Get`, `GET`)?;
     size: number | enum(unset)?;
     code: string | enum(unset)?;
+    either: string | child?;
     prefixed: mark?;
     contained: mark?;
     lowered: mark?;
@@ -17,6 +18,7 @@
     got: mark?;
     sized: mark?;
     larger: mark?;
+    eithered: mark?;
   }
 }
 
@@ -35,8 +37,9 @@
 
 @source tree {
   "parents": [
-    { "id": "AbCd", "severity": "high", "level": "high", "method": "Get", "size": 3, "code": "x-1" },
-    { "id": "CdAb", "severity": "low", "level": "high", "method": "GET", "size": "unset", "code": "unset" },
+    { "id": "AbCd", "severity": "high", "level": "high", "method": "Get", "size": 3, "code": "x-1", "either": "x" },
+    { "id": "CdAb", "severity": "low", "level": "high", "method": "GET", "size": "unset", "code": "unset",
+      "either": { "$type": "Child", "id": "X" } },
     { "id": "CdAbCd", "level": "low" },
     { "id": "Cd", "level": "low" }
   ]
@@ -50,6 +53,7 @@
   parent[method=get] { got: auto; }       /* get names Get and GET: AbCd and CdAb */
   parent[size=3] { sized: auto; }         /* a union's number: AbCd */
   parent[size>2] { larger: auto; }        /* '>' on its numbers: AbCd */
+  parent[either="x"] { eithered: auto; }  /* a union's text: AbCd, not CdAb's node */
 }
 
 @map {

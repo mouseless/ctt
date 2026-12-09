@@ -107,3 +107,87 @@
         - action: add
           result: missed
           expected: expected [child.leaf] but it has no child
+- command: cttt inspect source 'parent::either-id' --misses
+  expected:
+  - nodes:
+    - node: Hit
+      names:
+      - name: either-id
+        rules: 1
+    - node: Other
+      names:
+      - name: either-id
+        history:
+        - action: add
+          result: missed
+          expected: expected [either[id]] but either is "x"
+    - node: Pathless
+      names:
+      - name: either-id
+        history:
+        - action: add
+          result: missed
+          expected: expected [either[id]] but it has no either
+    - node: Childless
+      names:
+      - name: either-id
+        history:
+        - action: add
+          result: missed
+          expected: expected [either[id]] but it has no either
+- command: cttt inspect source 'parent::either-x' --misses
+  expected:
+  - nodes:
+    - node: Hit
+      names:
+      - name: either-x
+        rules: 1
+    - node: Other
+      names:
+      - name: either-x
+        history:
+        - action: add
+          result: missed
+          expected: expected .either(#x) but either is "x"
+    - node: Pathless
+      names:
+      - name: either-x
+        history:
+        - action: add
+          result: missed
+          expected: expected .either(#x) but it has no either
+    - node: Childless
+      names:
+      - name: either-x
+        history:
+        - action: add
+          result: missed
+          expected: expected .either(#x) but it has no either
+- command: cttt inspect source 'parent::held-path' --misses
+  expected:
+  - nodes:
+    - node: Hit
+      names:
+      - name: held-path
+        rules: 1
+    - node: Other
+      names:
+      - name: held-path
+        history:
+        - action: add
+          result: missed
+          expected: expected [held[path]] but its held's path is missing
+    - node: Pathless
+      names:
+      - name: held-path
+        history:
+        - action: add
+          result: missed
+          expected: expected [held[path]] but it has no held
+    - node: Childless
+      names:
+      - name: held-path
+        history:
+        - action: add
+          result: missed
+          expected: expected [held[path]] but it has no held

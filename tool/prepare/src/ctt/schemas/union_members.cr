@@ -2,8 +2,10 @@ module Ctt::Schemas
   class UnionMembers
     ANY  = "any"
     NODE = "node"
+    MARK = "mark"
 
     getter node_types = [] of String
+    getter marks = [] of Attributes::DataType
 
     def initialize(@schema : Schema, @union : Syntax::UnionType, @attribute : String, @enums : EnumNames)
     end
@@ -13,7 +15,7 @@ module Ctt::Schemas
       @union.members.each_with_index { |member, index| read(member, index).try { |type| types << type(type, types) } }
       refuse_enum_node
 
-      Attributes::UnionType.new(types, @node_types)
+      Attributes::UnionType.new(types, @node_types, @marks)
     end
 
     private def read(member : Syntax::UnionMember, index : Int32) : {Attributes::DataType, Syntax::UnionMember}?
@@ -21,6 +23,8 @@ module Ctt::Schemas
       case member
       when Syntax::EnumType
         {@enums.read(member), member}
+      when Syntax::MarkType
+        marked(member)
       when Syntax::NamedType
         refuse_unbuilt if node?(member)
         node_type = @schema.node_type_or_value(member.name, member.position, member.exact)
@@ -44,6 +48,13 @@ module Ctt::Schemas
       end
 
       type
+    end
+
+    private def marked(member : Syntax::MarkType) : {Attributes::DataType, Syntax::UnionMember}
+      type = member.names.try { |names| @enums.read(names) } || Attributes::DataType.named(member.held).not_nil!
+      @marks << type
+
+      {type, member}
     end
 
     private def held(node_type : NodeType, member : Syntax::NamedType) : Nil
@@ -75,7 +86,21 @@ module Ctt::Schemas
         raise UnionAloneError.new(member.position, @attribute, shown(member), beside(index))
       when Syntax::NamedType
         raise UnionAloneError.new(member.position, @attribute, ANY, beside(index)) if any?(member)
+      when Syntax::MarkType
+        refuse_mark_literal(member, index)
       end
+    end
+
+    private def refuse_mark_literal(member : Syntax::MarkType, index : Int32) : Nil
+      return unless member.defaults || member.default && member.offset != member.position
+
+      raise UnionMarkLiteralError.new(member.position, @attribute, shown_mark(member), beside(index), member.held)
+    end
+
+    private def shown_mark(member : Syntax::MarkType) : String
+      literals = member.defaults.try(&.entries.map(&.value.default)) || [member.default]
+
+      "mark(#{literals.map(&.to_json).join(", ")})"
     end
 
     private def refuse_unbuilt : NoReturn

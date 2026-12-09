@@ -1,0 +1,17 @@
+match: exact
+expected:
+  target:
+    outers:
+    - held:
+        $type: Inner
+        text: Given
+    - held:
+        $type: Other
+        text: Elsewhere
+    - either: text
+    - {}
+    - held:
+        $type: Inner
+        text: AutoNode
+    - either: text
+    - {}

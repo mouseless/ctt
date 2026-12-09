@@ -24,7 +24,10 @@ module Ctt::Parsing
       tree.target? ? TREE_TARGET : TREE_SOURCE
     end
 
-    private def parse_exports(start : Position, tree : Syntax::TreeName) : Array({Syntax::FileKind, Syntax::SettingValue})
+    private def parse_exports(
+      start : Position,
+      tree : Syntax::TreeName,
+    ) : Array({Syntax::FileKind, Syntax::SettingValue})
       unless cursor.current.kind.left_brace?
         return [parse_entry(start, tree) { recovery.keeping { cursor.expect(TokenKind::Semicolon) } }].compact
       end

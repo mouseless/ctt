@@ -21,3 +21,6 @@ expected:
       - id: Other
       links: [Parent/Picked, Parent/Other]
       choices: [Parent/Picked]
+      either:
+        $type: Child
+        stepped: true

@@ -54,12 +54,16 @@ module Ctt::Schemas
     private def declare(type : Syntax::UnionType) : Nil
       refuse_id(type.position)
       union = UnionMembers.new(@schema, type, @attribute.name, enum_names).read
-      return declare_value(Schemas::Schema::TYPE_UNION, nil, type.position, data_type: union) if union.node_types.empty?
-      raise Diagnostics::NotSupportedError.new(type.position, type.text) if @attribute.list || hash?
+      marked = !union.marks.empty?
+      refuse_source_only(type.position, Attributes::AttributeType::Mark) if marked
+      if union.node_types.empty?
+        return declare_value(Schemas::Schema::TYPE_UNION, nil, type.position, mark: marked, data_type: union)
+      end
 
+      list = @attribute.list || hash?
       declare_attribute(
-        union.value_types.empty? ? [] of String : [Schemas::Schema::TYPE_UNION], nil,
-        nodes: union.node_types, values: !union.value_types.empty?, data_type: union,
+        [] of String, list ? empty_collection : nil,
+        nodes: union.node_types, kind: union.kind.attribute_type, list: list, data_type: union,
       )
     end
 
@@ -122,7 +126,8 @@ module Ctt::Schemas
     private def keyed(entry : Syntax::DefaultEntry, primitive : String) : {String, Trees::Value}
       key = entry.key
       unless key
-        raise Attributes::TypeMismatchError.new(entry.value.position, @attribute.name, [collection_type], shown(entry.value))
+        given = shown(entry.value)
+        raise Attributes::TypeMismatchError.new(entry.value.position, @attribute.name, [collection_type], given)
       end
 
       {key.default.as_s, typed(entry.value, primitive)}
@@ -150,7 +155,7 @@ module Ctt::Schemas
       types : Array(String), default : Trees::Value?,
       mark : Bool = false,
       nodes : Array(String) = [] of String,
-      values : Bool = false,
+      kind : Attributes::AttributeType? = nil,
       list : Bool = false,
       items : Array(String)? = nil,
       ref : String? = nil,
@@ -161,7 +166,7 @@ module Ctt::Schemas
 
       attribute = Attributes::Attribute.new(
         @schema.attribute_key(@keyword, @attribute.name, @attribute.exact),
-        attribute_type: attribute_type(mark, !nodes.empty? && !values, ref),
+        attribute_type: kind || attribute_type(mark, !nodes.empty?, ref),
         collection: collection(items, list),
         node_types: ref.try { |name| [name] } || nodes,
         data_type: data_type || Attributes::DataType.first(items || types),

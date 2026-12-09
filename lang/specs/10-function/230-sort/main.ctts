@@ -9,6 +9,7 @@
     names: string*;
     texts: string#;
     picks: ref(child)*;
+    named: string | child#;
   }
 
   child { rank: number?; }
@@ -31,6 +32,7 @@
       "id": "Parent",
       "names": ["b", "c", "a"],
       "texts": { "b": "B", "a": "A" },
+      "named": { "b": "B", "a": { "$type": "Child", "rank": 1 } },
       "picks": ["Parent/A", "Parent/B", "Parent/C", "Parent/D"],
       "children": [
         { "id": "A", "rank": 2 },
@@ -47,13 +49,14 @@
   parent { texts: sort(key(item())); }               /* a hash, by key: a, b */
   parent { children: sort(attr(rank of item())); }   /* child nodes by number: B and D as they stood, A, then C with none */
   parent { picks: sort(attr(rank of item())); }      /* refs, by the node each points at: B, D, A, C */
+  parent { named: sort(key(item())); }               /* a union's hash: a text's key and a node's alike: a, b */
 }
 
 @map {
-  :root { built: select(parent); }                 /* an outer per parent */
-  outer { inners: select(> child#c); }             /* attached first */
-  outer { inners: select(> child:not(#c)); }
-  outer { inners: sort(attr(rank of item())); }    /* every attachment, the earlier rule's too: B, D, A, C */
+  :root { built: select(parent); }                  /* an outer per parent */
+  outer { inners: select(::children > child#c); }   /* attached first */
+  outer { inners: select(::children > child:not(#c)); }
+  outer { inners: sort(attr(rank of item())); }     /* every attachment, the earlier rule's too: B, D, A, C */
 }
 
 @target {

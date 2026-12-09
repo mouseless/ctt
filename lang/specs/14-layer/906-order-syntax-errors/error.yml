@@ -17,52 +17,60 @@ expected:
   message: "'!optional' goes on at-rules and rules"
 - code: syntax-error
   file: main.ctts
-  line: 15
+  line: 13
+  message: "expected ';', found ','"
+- code: syntax-error
+  file: main.ctts
+  line: 14
+  message: "a node's '!default' goes after its '}'"
+- code: syntax-error
+  file: main.ctts
+  line: 17
   column: 6
   message: "'!default' goes on declarations, nodes, settings and custom attributes"
 - code: syntax-error
   file: main.ctts
-  line: 16
+  line: 18
   message: an offset ends an order
 - code: syntax-error
   file: main.ctts
-  line: 17
+  line: 19
   column: 9
   message: "'!default' goes on declarations, nodes, settings and custom attributes"
 - code: syntax-error
   file: main.ctts
-  line: 18
+  line: 20
   message: an order takes a tier and a level at most
 - code: syntax-error
   file: main.ctts
-  line: 19
+  line: 21
   message: "expected ';', found ','"
 - code: syntax-error
   file: main.ctts
-  line: 23
+  line: 25
   message: one order is enough; this is the second
 - code: syntax-error
   file: main.ctts
-  line: 24
+  line: 26
   message: "a global order takes an anchor: min, max, absolutemin or absolutemax"
 - code: syntax-error
   file: main.ctts
-  line: 25
+  line: 27
   message: "'!optional' goes before the order"
 - code: syntax-error
   file: main.ctts
-  line: 25
+  line: 27
   message: "expected whitespace after ':'"
 - code: syntax-error
   file: main.ctts
-  line: 26
+  line: 28
   message: "'!allow-no-hit' goes before the order"
 - code: syntax-error
   file: main.ctts
-  line: 27
+  line: 29
   message: "'!allow-no-hit' goes on at-rules and rules"
 - code: syntax-error
   file: main.ctts
-  line: 28
+  line: 30
   message: "a rule can't allow 'flag'"
   hint: "cttt help --search 'codes a rule allows'"

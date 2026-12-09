@@ -9,16 +9,24 @@
   parent {
     self: ref(parent)?;
     swapped: string#;
+    named: string | child#;
+    value-text: string?;
+    value-ref: ref(child)?;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "Parent", "swapped": { "a": "b" } }
+    { "id": "Parent", "swapped": { "a": "b" }, "named": { "v": "text", "n": { "$type": "Child" } } }
   ]
 }
 
 @source {
   parent { self: value(content()); }                                    /* the node itself, into a ref */
   parent::swapped > * { content: value(content()) value(content()); }   /* a: b becomes b: b */
+
+  parent !allow-mixed-type {   /* a union's hash: an entry's value or node */
+    value-text: value(select(::named > #v));   /* a text, into a text */
+    value-ref: value(select(::named > #n));    /* a node, into a ref */
+  }
 }

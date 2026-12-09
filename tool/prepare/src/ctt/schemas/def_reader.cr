@@ -20,8 +20,12 @@ module Ctt::Schemas
     def read : NodeType
       refuse_family
       properties.each do |attribute_key, property|
-        next @errors << PropertyShapeError.new(@file, @name.naming.kebab, attribute_key.naming.kebab) unless property.as_h?
-        next @errors << UnbuiltTypeError.new(@file, "#{attribute_key}: items as a list") if property[Schema::KEY_ITEMS]?.try(&.as_a?)
+        unless property.as_h?
+          next @errors << PropertyShapeError.new(@file, @name.naming.kebab, attribute_key.naming.kebab)
+        end
+        if property[Schema::KEY_ITEMS]?.try(&.as_a?)
+          next @errors << UnbuiltTypeError.new(@file, "#{attribute_key}: items as a list")
+        end
 
         read(attribute_key, property).try { |attribute| @attributes[attribute_key] = attribute }
       end
@@ -30,7 +34,9 @@ module Ctt::Schemas
         @attributes[attribute_key]?.try { |found| @attributes[attribute_key] = found.copy_with(required: at) }
       end
 
-      @attributes.transform_values! { |found| found.collection.single? && !found.required? ? found.copy_with(optional: true) : found }
+      @attributes.transform_values! do |found|
+        found.collection.single? && !found.required? ? found.copy_with(optional: true) : found
+      end
       check_id
 
       NodeType.new(@name, @id, @attributes)
@@ -62,7 +68,7 @@ module Ctt::Schemas
       single = node_type_name(property)
       items = item.try { |found| types(found[Schema::KEY_TYPE]?) }
       json_items = item.try { |found| json?(found) } || false
-      item_union = FileUnion.new(@file, attribute_key.naming.kebab, @errors, single: false)
+      item_union = FileUnion.new(@file, attribute_key.naming.kebab, @errors, @names, @families)
       item_shaped = item.try { |found| item_union.read(found) }
       listed = !items.nil? || json_items || !item_shaped.nil? || item.try { |found| mark_def?(found) } || false
       listed ||= attribute.attribute_type.ref? && !ref?(property)
@@ -75,20 +81,24 @@ module Ctt::Schemas
                    else
                      Attributes::Collection::Single
                    end
-      data_type = json_items ? Attributes::JsonType.new : item_shaped || Attributes::DataType.first(items) || attribute.data_type
+      data_type = if json_items
+                    Attributes::JsonType.new
+                  else
+                    item_shaped || Attributes::DataType.first(items) || attribute.data_type
+                  end
       attribute = attribute.copy_with(data_type: data_type, default: default, collection: collection)
       held = single || child
-      return held_union(attribute, union) unless held && !attribute.attribute_type.ref?
+      return held_union(attribute, item ? item_union : union) unless held && !attribute.attribute_type.ref?
 
       attribute.copy_with(attribute_type: Attributes::AttributeType::NodeType, node_types: [held])
     end
 
     private def held_union(attribute : Attributes::Attribute, union : FileUnion) : Attributes::Attribute
-      return attribute if union.node_types.empty?
+      marked = attribute.copy_with(attribute_type: Attributes::AttributeType::Mark) unless union.marks.empty?
+      return marked || attribute if union.node_types.empty?
 
-      values = attribute.data_type.as?(Attributes::UnionType).try { |type| !type.value_types.empty? } || false
-      node_type = values ? Attributes::AttributeType::DataType : Attributes::AttributeType::NodeType
-      attribute.copy_with(attribute_type: node_type, node_types: union.node_types)
+      kind = attribute.union.try(&.kind.attribute_type) || Attributes::AttributeType::NodeType
+      attribute.copy_with(attribute_type: kind, node_types: union.node_types)
     end
 
     private def node_type_name(json : JSON::Any) : String?
@@ -238,13 +248,17 @@ module Ctt::Schemas
 
     private def held_kind(property : JSON::Any) : Attributes::AttributeType?
       item = entry(property)
-      return Attributes::AttributeType::Mark if mark_def?(property) || item.try { |found| mark_def?(found) }
+      return Attributes::AttributeType::Mark if marked?(property) || item.try { |found| marked?(found) }
 
       Attributes::AttributeType::Ref if ref?(property) || item.try { |found| ref?(found) }
     end
 
     private def mark_def?(json : JSON::Any) : Bool
       JsonShape.mark_def?(json)
+    end
+
+    private def marked?(json : JSON::Any) : Bool
+      mark_def?(json) || json[Schema::KEY_ANY_OF]?.try(&.as_a?).try(&.any? { |member| mark_def?(member) }) || false
     end
 
     private def ref?(json : JSON::Any) : Bool

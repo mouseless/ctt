@@ -11,3 +11,6 @@ expected:
 - code: syntax-error
   line: 11
   message: "expected a value before '!default'"
+- code: syntax-error
+  line: 12
+  message: "one '!default' is enough; this is the second"

@@ -42,9 +42,7 @@ module Ctt::Declarations
       return attached_type(place) if place && attached?(place)
 
       names = rule.selectors.map do |selector|
-        selector.compounds.last.simple_selectors.find do |simple|
-          simple.is_a?(Selectors::TypeSelector) && simple.pseudo?
-        end.try(&.name)
+        selector.compounds.last.simple_selectors.compact_map(&.source_type_name).first?
       end
       name = names.first? || return nil
       return nil unless names.all?(&.==(name))
@@ -61,9 +59,9 @@ module Ctt::Declarations
 
     private def attached_type(place : Syntax::ContentPlace) : Schemas::NodeType?
       kept = place.kept || return nil
-      type = kept.simple_selectors.find { |simple| simple.is_a?(Selectors::TypeSelector) && simple.pseudo? }
+      name = kept.simple_selectors.compact_map(&.source_type_name).first?
 
-      type.try { |found| reads.schema.node_type(found.as(Selectors::TypeSelector).name) }
+      name.try { |found| reads.schema.node_type(found) }
     end
   end
 end

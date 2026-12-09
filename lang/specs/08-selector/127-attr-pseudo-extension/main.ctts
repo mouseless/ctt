@@ -7,6 +7,7 @@
 @source schema {
   parent {
     aliases: string*;
+    either: string | child?;
     mark: mark?;
     starts: mark?;
     ends: mark?;
@@ -15,6 +16,7 @@
     includes: mark?;
     truthy: mark?;
     marked: mark?;
+    eithered: mark?;
   }
 }
 
@@ -26,7 +28,10 @@
     { "id": "Exact" },
     { "id": "Listed", "aliases": ["Sale"] },
     { "id": "Flagged", "flag": true },
-    { "id": "Marked", "mark": true }
+    { "id": "Marked", "mark": true },
+    { "id": "Noded", "either": { "$type": "Child", "id": "N" } },
+    { "id": "Texted", "either": "x" },
+    { "id": "Blank", "either": "" }
   ]
 }
 
@@ -38,4 +43,5 @@
   parent:attr(aliases ~= "Sale") { includes: auto; }   /* Listed */
   parent:attr( flag ) { truthy: auto; }                /* Flagged, as [flag] */
   parent:attr(mark) { marked: auto; }                  /* Marked, as .mark */
+  parent.either { eithered: auto; }                    /* Noded and Texted, as [either] on a union */
 }

@@ -14,7 +14,7 @@ module Ctt::Attributes
           node.delete(key)
         end
         node.take_slot(key, declaration.slot.not_nil!)
-        state.history.record(node, declaration, Transforming::Action::Remove, unchanged: held.nil?)
+        state.history.record(node, declaration, Transforming::Action::Add, slot: true)
       end
 
       def holds_slot?(node : Trees::Node, attribute : Attribute, slot : Int32) : Bool
@@ -24,6 +24,15 @@ module Ctt::Attributes
 
         true
       end
+    end
+
+    struct Extension < UnionKind
+      def unbuilt(at : Position | String, node : Trees::Node, attribute : Attribute, place : Int32? = nil) : Error?
+        MissingNodeTypeError.new(at, node, attribute.key.naming.kebab, place)
+      end
+    end
+
+    def unbuilt(at : Position | String, node : Trees::Node, attribute : Attribute, place : Int32? = nil) : Error?
     end
 
     def take_slot(

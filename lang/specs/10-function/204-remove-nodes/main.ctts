@@ -11,6 +11,8 @@
     pointers: ref(child)*;
     notes: note*;
     labels: string#;
+    eithers: string | child*;
+    named: string | child#;
   }
 
   tag {
@@ -83,6 +85,10 @@
   parent#bare !+10 { labels: remove(#a); }                   /* a hash's entry by its key: b stays */
   parent#kept { pointers: select(> child); }
   parent#kept !+10 { pointers: remove(#k); }                 /* by #, the ref to K out; K stays a child */
+  parent#bare { eithers: "a", "main" child, "b"; }
+  parent#bare !+10 { eithers: remove(#main); }               /* a union's list: the node by #, its texts stay */
+  parent#bare { named: "a" "A", "keyed" child; }
+  parent#bare !+10 { named: remove(#keyed); }                /* a union's hash: the entry of that key */
 }
 
 @map {

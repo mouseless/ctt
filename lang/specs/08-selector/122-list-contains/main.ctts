@@ -10,6 +10,8 @@
     levels: enum(low, high)*;
     matched: boolean?;
     lowered: boolean?;
+    eithers: string | child*;
+    contained: boolean?;
   }
 }
 
@@ -19,12 +21,18 @@
   outer {
     marked: boolean?;
     leveled: boolean?;
+    contained: boolean?;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "Listed", "aliases": ["Sale", "Purchase"], "levels": ["low", "high"] },
+    {
+      "id": "Listed",
+      "aliases": ["Sale", "Purchase"],
+      "levels": ["low", "high"],
+      "eithers": ["a", { "$type": "Child", "id": "C" }]
+    },
     { "id": "Other", "aliases": ["Purchase"] }
   ]
 }
@@ -34,6 +42,7 @@
 
   parent[aliases~="Sale"] { matched: true; }
   parent[aliases~="sale"] !optional { lowered: true; }   /* as written, so Sale isn't sale */
+  parent[eithers~="a"] { contained: true; }               /* a text beside a node: Listed's */
 }
 
 @map {
@@ -43,4 +52,5 @@
 @target {
   outer[tags~="sale"] { marked: true; }   /* the source's marks: Listed's */
   outer[levels~=high] { leveled: true; }   /* a list of enums holding the name: Listed's */
+  outer[eithers~="a"] { contained: true; }   /* a text beside a node: Listed's */
 }

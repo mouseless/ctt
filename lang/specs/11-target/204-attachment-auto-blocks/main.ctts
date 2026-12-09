@@ -58,7 +58,7 @@
   page { cols: auto { text: "C"; }; }           /* each col too */
 
   page { marks: { text: "first"; }; }
-  page { marks: !default { text: "default"; }; }   /* built already: skipped */
+  page { marks: { text: "default"; } !default; }   /* built already: skipped */
 
   page::lead(#a) { content: auto; }        /* a single node, built with its default size: m */
   page { second: { text: "T"; } }          /* built without its defaults, */

@@ -18,6 +18,10 @@ module Ctt::Schemas
     written : String?,
     message: "'#{attribute}' holds #{literal} beside #{beside}; a literal is a default, and a union takes none" \
              "#{written.try { |name| "; write enum(#{name})" }}"
+  located_error UnionMarkLiteralError < InvalidTypeError, attribute : String, mark : String, beside : String,
+    primitive : String,
+    message: "'#{attribute}' holds #{mark} beside #{beside}; a union's mark is typed, never a literal; " \
+             "write mark(#{primitive})"
   located_error UnionAloneError < InvalidTypeError, attribute : String, type : String, beside : String,
     message: "'#{attribute}' holds #{type} beside #{beside}; #{type} stands alone, never in a union"
   located_error UnionTwiceError < InvalidTypeError, attribute : String, type : String,

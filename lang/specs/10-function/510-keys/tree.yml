@@ -9,8 +9,13 @@ expected:
       texts:
         b: "2"
         a: "1"
+      named:
+        v: "1"
+        n:
+          $type: Child
   target:
     built:
     - names: [b, a]
       ids: [Second, First]
       entries: [b, a]
+      namedKeys: [v, n]

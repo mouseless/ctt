@@ -60,7 +60,8 @@ describe "Ctt::Wording#title" do
     "get-html-page".wording.title.should eq "Get Html Page"
   end
 
-  it "has every small word: a, an, the, and, as, but, if, nor, or, so, yet, at, by, for, in, of, off, on, to, up and via" do
+  it "has every small word: a, an, the, and, as, but, if, nor, or, so, yet, at, by, for, in, of, off, on, to, " \
+     "up and via" do
     %w(a an the and as but if nor or so yet at by for in of off on to up via).each do |word|
       "first #{word} last".wording.title.should eq "First #{word} Last"
     end

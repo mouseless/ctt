@@ -426,7 +426,7 @@ Both also use a `theme` tier and an `infra` level, defined as in
   input:parameter.ui-description::content { content: textarea; }
   input-group:parameter.ui-description { wide: true; }
 
-  dialog:property::content > * { value: context !default { key: "parent"; } }
+  dialog:property::content > * { value: context { key: "parent"; } !default }
 }
 ```
 
@@ -473,17 +473,17 @@ Both also use a `theme` tier and an `infra` level, defined as in
   data-table::columns column[property-type#(var(--page-type))] { hidden: true; }
 
   data-table::columns(.ui-data) data-table--column::content > * {
-    value: context !default !theme max {
+    value: context {
       key: "parent";
       prop: concat("row.", attr(prop of attr(ui-data)));
-    }
+    } !default !theme max
   }
 
   data-table::footer-template data-table--column.ui-data::content > * {
-    value: context !default !theme max {
+    value: context {
       key: "parent";
       prop: concat("data.", attr(prop of attr(ui-data)));
-    }
+    } !default !theme max
   }
 
   /* button defaults inside data tables */

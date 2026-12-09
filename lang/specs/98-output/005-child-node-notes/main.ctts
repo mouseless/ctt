@@ -6,7 +6,10 @@
   parent {
     id: string;
     held: held?;
+    either: string | tag?;
   }
+
+  tag { path: string?; }
 
   held {
     path: string?;
@@ -31,7 +34,9 @@
 
 @source tree {
   "parents": [
-    { "id": "Order" }
+    { "id": "Order" },
+    { "id": "Valued" },
+    { "id": "Noded" }
   ]
 }
 
@@ -43,6 +48,16 @@
       rank: 2;
       hidden: false;
     }
+  }
+
+  parent#valued {   /* a value over a node: both its lines */
+    either: tag { path: "first"; }
+    either: "orders";
+  }
+
+  parent#noded {   /* a node over a value: the value's build alone */
+    either: "first";
+    either: tag { path: "orders"; }
   }
 }
 

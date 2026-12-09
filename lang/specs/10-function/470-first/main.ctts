@@ -5,7 +5,10 @@
 @import source schema "../../source.schema.json";
 
 @source schema {
-  parent { aliases: string*; }
+  parent {
+    aliases: string*;
+    eithers: string | child*;
+  }
 
   child { code: string?; }
 }
@@ -21,6 +24,7 @@
     from-var: string?;
     none-default: string?;
     from-empty: string?;
+    first-either: string?;
   }
 }
 
@@ -29,6 +33,7 @@
     {
       "id": "Full",
       "aliases": ["a", "b"],
+      "eithers": ["e", { "$type": "Child", "id": "C" }],
       "children": [{ "id": "A", "code": "a1" }, { "id": "B", "code": "b1" }]
     },
     { "id": "Empty" }
@@ -49,4 +54,5 @@
   outer { from-var: first(var(--aliases)); }            /* a custom attribute's list */
   outer { none-default: first(attr(aliases), none); }   /* a; none on Empty, dropping old */
   outer { from-empty: first(empty, "e"); }              /* empty has no first: the fallback */
+  outer !allow-mixed-type { first-either: first(attr(eithers)); }   /* a union's list: e, its first a text */
 }

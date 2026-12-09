@@ -137,7 +137,8 @@ module Ctt::Parsing
 
       list = function.as?(Functions::ListFunction)
       if call_ahead? && Functions::EDITING.includes?(token.text) && !(list && list.calls.includes?(token.text))
-        raise StandAloneError.new(token.position, "#{token.text}()", list ? StandAloneError::LIST : StandAloneError::CALL)
+        alone = list ? StandAloneError::LIST : StandAloneError::CALL
+        raise StandAloneError.new(token.position, "#{token.text}()", alone)
       end
       if list && call_ahead? && !list.calls.includes?(token.text) && Functions::DESIGNED.includes?(token.text)
         raise StandAloneError.new(token.position, "#{token.text}()")
@@ -172,7 +173,9 @@ module Ctt::Parsing
 
       marker = cursor.advance
       id = @parsers.token.attached_name(marker)
-      Syntax::Value.new(Syntax::ValueKind::Name, Selectors::IdSelector.text(id.text, id.exact), marker.position, exact: id.exact)
+      text = Selectors::IdSelector.text(id.text, id.exact)
+
+      Syntax::Value.new(Syntax::ValueKind::Name, text, marker.position, exact: id.exact)
     end
 
     private def parse_position(& : -> Syntax::Value) : Syntax::Value

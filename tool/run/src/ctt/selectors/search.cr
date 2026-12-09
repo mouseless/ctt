@@ -77,7 +77,9 @@ module Ctt::Selectors
     private def crossed_from_start?(steps : Array(Syntax::Compound)) : Bool
       first = steps.first? || return false
 
-      first.simple_selectors.empty? && !first.pseudo_node.nil? && steps[1]?.try(&.combinator.is_a?(Syntax::Cross)) || false
+      return false unless first.simple_selectors.empty? && !first.pseudo_node.nil?
+
+      steps[1]?.try(&.combinator.is_a?(Syntax::Cross)) || false
     end
 
     private def stepped_all?(steps : Array(Syntax::Compound)) : Bool

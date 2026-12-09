@@ -1,0 +1,58 @@
+/* CASE: A union's node stands on its parent's source unless mapped. */
+
+@require "../../layers";
+
+@source schema {
+  parents: parent*;
+  parent { id: string; }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    either: string | inner?;
+    held: inner | other?;
+  }
+
+  inner { text: string?; }
+  other { text: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Given" },
+    { "id": "Mapped" },
+    { "id": "Valued" },
+    { "id": "Missing" },
+    { "id": "AutoNode" },
+    { "id": "AutoValue" },
+    { "id": "Cancelled" },
+    { "id": "Elsewhere" }
+  ]
+}
+
+@map {
+  :root { outers: select(parent:not(#elsewhere)); }   /* an outer per parent, but Elsewhere */
+
+  outer#mapped { held: select(:root parent#elsewhere); }   /* another source */
+  outer#valued { either: select(:root parent#elsewhere); }   /* skipped: a value holds it */
+}
+
+@target {
+  outer#given { held: inner; }        /* on its parent's source */
+  outer#mapped { held: other; }       /* on the one mapped */
+  outer#valued { either: "text"; }    /* a value configured */
+
+  outer#auto-node { held: auto; }     /* asks for one */
+  outer#auto-node { held: inner !derived; }
+  outer#auto-value { either: auto; }
+  outer#auto-value { either: "text" !derived; }
+
+  outer#cancelled {   /* none cancels the ask */
+    held: auto;
+    held: none;
+  }
+
+  inner, other { text: attr(id, "none"); }   /* its source's ID */
+}

@@ -13,6 +13,7 @@ module Ctt::Parsing
   sheet_error DeclarationOutsideRuleError < Diagnostics::SyntaxError, message: "a declaration goes in a rule's block"
   sheet_error DefaultAfterOrderError < Diagnostics::SyntaxError, message: "'!default' goes before the order"
   sheet_error DefaultTwiceError < Diagnostics::SyntaxError, message: "one '!default' is enough; this is the second"
+  sheet_error DefaultBeforeBlockError < Diagnostics::SyntaxError, message: "a node's '!default' goes after its '}'"
   sheet_error SchemaPlacementError < Diagnostics::SyntaxError, message: "a schema import takes no block"
   sheet_error RootBlockError < Diagnostics::SyntaxError,
     message: "'cttl' is the root: its attributes go at the block's top level"
@@ -70,8 +71,10 @@ module Ctt::Parsing
   sheet_error OffsetWordLayerError < ReservedLayerNameError, name : String, message: "'#{name}' is reserved for offsets"
   sheet_error OrderWordLayerError < ReservedLayerNameError, name : String, message: "'#{name}' is reserved for orders"
   sheet_error OffsetLastError < Diagnostics::SyntaxError, message: "an offset ends an order"
-  sheet_error MarkerAfterOrderError < Diagnostics::SyntaxError, marker : String, message: "'!#{marker}' goes before the order"
-  sheet_error MarkerPlacementError < Diagnostics::SyntaxError, marker : String, message: "'!#{marker}' goes on at-rules and rules"
+  sheet_error MarkerAfterOrderError < Diagnostics::SyntaxError, marker : String,
+    message: "'!#{marker}' goes before the order"
+  sheet_error MarkerPlacementError < Diagnostics::SyntaxError, marker : String,
+    message: "'!#{marker}' goes on at-rules and rules"
   sheet_error UnallowedCodeError < Diagnostics::SyntaxError, code : String,
     message: "a rule can't allow '#{code}'", hint: Diagnostics::SearchHelp.new(ALLOWED_SEARCH)
   sheet_error OrderNamesError < Diagnostics::SyntaxError, message: "an order takes a tier and a level at most"

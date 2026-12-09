@@ -68,7 +68,11 @@ module Ctt::Transforming
       end
     end
 
-    private def attach_source(selector : Syntax::Selector, syntax : Syntax::Declaration, given : Functions::Given?) : Nil
+    private def attach_source(
+      selector : Syntax::Selector,
+      syntax : Syntax::Declaration,
+      given : Functions::Given?,
+    ) : Nil
       owner = @target.selectors.named_type_of(selector) || return
       attribute = owner.attribute_named(syntax.property) || return
 
@@ -88,7 +92,10 @@ module Ctt::Transforming
       written(@compiled, blocks).sort_by! { |compiled| {compiled.key, compiled.sequence} }
     end
 
-    private def written(compiled : Array(Declarations::Declaration), blocks : Array(Int32)) : Array(Declarations::Declaration)
+    private def written(
+      compiled : Array(Declarations::Declaration),
+      blocks : Array(Int32),
+    ) : Array(Declarations::Declaration)
       by_place = compiled.each_with_index.to_a.sort_by do |compiled, index|
         at = compiled.syntax.position
         {blocks[index], at.line, at.column, index}
@@ -190,10 +197,18 @@ module Ctt::Transforming
       add_declaration(declared, attribute_type(declared.types), given, auto)
     end
 
+    private def entry_declaration(declared : Declared) : Nil
+      checker = Attributes::ValueChecker.new(declared.rule, declared.syntax, @compiling.selectors, @compiling.reads)
+      checker.check
+
+      add_declaration(declared, Attributes::AttributeType::DataType, nil, checker.value.auto?)
+    end
+
     private def split_declaration(declared : Declared, given : Trees::Value?, auto : Bool) : Nil
       slot = @slots += 1
-      add_declaration(declared, Attributes::AttributeType::DataType, nil, auto, slot: slot)
-      add_declaration(declared, attribute_type(declared.types), given, auto, Layers::Phase::Configure, slot)
+      built = fields_of(declared, Attributes::AttributeType::DataType, nil, auto, declared.phase, slot)
+      @compiled << Extensions::ValueSlotDeclaration.new(**built)
+      add_declaration(declared, attribute_type(declared.types), given, auto, value_phase(declared), slot)
     end
 
     private def attribute_type(types : Set(Attributes::AttributeType)) : Attributes::AttributeType
@@ -204,7 +219,8 @@ module Ctt::Transforming
     end
 
     private def custom_declaration(declared : Declared) : Nil
-      Attributes::CustomAttributeChecker.new(declared.rule, declared.syntax, @compiling.selectors, @compiling.reads).check
+      selectors, reads = @compiling.selectors, @compiling.reads
+      Attributes::CustomAttributeChecker.new(declared.rule, declared.syntax, selectors, reads).check
       add_declaration(declared, nil, nil, false)
     end
 
@@ -213,19 +229,50 @@ module Ctt::Transforming
       checker.check
       add_declaration(declared, Attributes::AttributeType::NodeType, nil, false)
       return unless declared.held.try(&.[1])
-      return add_declaration(declared, Attributes::AttributeType::NodeType, nil, true, implied: true) unless checker.keyword?
+      return add_implied(declared, nil, true) unless checker.keyword?
 
       value = declared.syntax.value
       cleared = Trees::NONE if value.kind.none?
-      add_declaration(declared, Attributes::AttributeType::NodeType, cleared, value.auto?, implied: true)
+      add_implied(declared, cleared, value.auto?)
+    end
+
+    private def add_implied(declared : Declared, value : Trees::Value?, auto : Bool) : Nil
+      fields = fields_of(declared, Attributes::AttributeType::NodeType, value, auto, declared.phase)
+      @compiled << Extensions::ChildNodeDeclaration.new(**fields)
     end
 
     private def child_declaration(declared : Declared, children : Array(Schemas::NodeType)) : Nil
-      syntax = declared.syntax
-      Extensions::ChildNodeChecker.new(declared.rule, syntax, @compiling.selectors, @compiling.reads).check(children)
+      rule, syntax = declared.rule, declared.syntax
+      selectors, reads = @compiling.selectors, @compiling.reads
+      given, built = Extensions::ChildNodeChecker.new(rule, syntax, selectors, reads).items
+      return entry_declaration(declared) if built.empty? && syntax.place.try(&.entries)
+      unless built.empty?
+        Extensions::ChildNodeChecker.new(rule, syntax.copy_with(values: built), selectors, reads).check(children)
+      end
       value = syntax.value
       cleared = Trees::NONE if value.kind.none?
-      add_declaration(declared, Attributes::AttributeType::NodeType, cleared, value.auto?)
+      slot = @slots += 1 unless given.empty?
+      phase = configures?(declared) ? Layers::Phase::Configure : declared.phase
+      add_declaration(declared, Attributes::AttributeType::NodeType, cleared, value.auto?, phase, slot)
+      slot.try { |held| placed_values(declared.copy_with(syntax: syntax.copy_with(values: given)), held) }
+    end
+
+    private def value_phase(declared : Declared) : Layers::Phase
+      checker = Extensions::ChildNodeChecker.new(declared.rule, declared.syntax, @compiling.selectors, @compiling.reads)
+
+      checker.marks_take? ? Layers::Phase::Build : Layers::Phase::Configure
+    end
+
+    private def configures?(declared : Declared) : Bool
+      checker = Extensions::ChildNodeChecker.new(declared.rule, declared.syntax, @compiling.selectors, @compiling.reads)
+
+      checker.configures?
+    end
+
+    private def placed_values(declared : Declared, slot : Int32) : Nil
+      Attributes::ValueChecker.new(declared.rule, declared.syntax, @compiling.selectors, @compiling.reads).check
+      fields = fields_of(declared, Attributes::AttributeType::DataType, nil, false, value_phase(declared), slot)
+      @compiled << Extensions::PlacedValuesDeclaration.new(**fields)
     end
 
     private def refuse_unknown_name(declared : Declared) : Nil
@@ -259,12 +306,24 @@ module Ctt::Transforming
       auto : Bool,
       phase : Layers::Phase? = declared.phase,
       slot : Int32? = nil,
-      implied : Bool = false,
     ) : Nil
+      fields = fields_of(declared, attribute_type, value, auto, phase, slot)
+      @compiled << declaration_of(attribute_type, declared.syntax, fields)
+    end
+
+    private def fields_of(
+      declared : Declared,
+      attribute_type : Attributes::AttributeType?,
+      value : Trees::Value?,
+      auto : Bool,
+      phase : Layers::Phase?,
+      slot : Int32? = nil,
+    )
       syntax = declared.syntax
       order = @layers.resolve(declared.outer, syntax.order)
       name = syntax.property
-      fields = {
+
+      {
         rule:           declared.rule,
         syntax:         syntax,
         attribute_type: attribute_type,
@@ -279,12 +338,14 @@ module Ctt::Transforming
         auto:           auto,
         slot:           slot,
       }
-      @compiled << (implied ? Extensions::ChildNodeDeclaration.new(**fields) : declaration_of(attribute_type, syntax, fields))
     end
 
-    private def declaration_of(type : Attributes::AttributeType?, syntax : Syntax::Declaration, fields) : Declarations::Declaration
+    private def declaration_of(
+      type : Attributes::AttributeType?,
+      syntax : Syntax::Declaration,
+      fields,
+    ) : Declarations::Declaration
       return Attributes::CustomAttributeDeclaration.new(**fields) if type.nil?
-      return Extensions::ValueSlotDeclaration.new(**fields) if fields[:slot] && fields[:phase].try(&.build?)
       return Rules::MapDeclaration.new(**fields) if @kind.map?
       return Extensions::ChildNodeDeclaration.new(**fields) if type.node_type?
       return CrossLinks::RefDeclaration.new(**fields) if type.ref? && syntax.value.kind.call?

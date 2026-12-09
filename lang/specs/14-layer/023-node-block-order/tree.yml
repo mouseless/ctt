@@ -1,0 +1,42 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Own
+      tags:
+      - id: a
+        text: own
+        seen: main
+      - id: b
+        seen: main
+    - id: Whole
+      tags:
+      - id: c
+        text: own
+        seen: derived
+    - id: Open
+      tags:
+      - id: d
+        text: open
+      eithers: [e]
+    - id: Layered
+      tags:
+      - id: h
+        text: rule
+        seen: own
+    - id: Mixed
+      eithers:
+      - main
+      - a
+      - $type: Tag
+        id: f
+        text: own
+        seen: derived
+      - x
+      named:
+        m: main
+        k: v
+        g:
+          $type: Tag
+          text: own
+          seen: derived

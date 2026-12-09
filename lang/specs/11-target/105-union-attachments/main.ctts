@@ -1,0 +1,73 @@
+/* CASE: A union's list or hash takes a node type or a value per attachment. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    aliases: string*;
+  }
+
+  child { id: string; }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    eithers: string | inner*;
+    named: string | inner#;
+    asked: string | inner*;
+    asked-named: string | inner#;
+    whole: string | inner*;
+  }
+
+  inner {
+    id: string?;
+    from: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "children": [{ "id": "A" }, { "id": "B" }, { "id": "C" }, { "id": "D" }],
+      "aliases": ["x", "y"]
+    }
+  ]
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+
+  outer {
+    eithers: select(> child);       /* an attachment per child */
+    eithers: select(::aliases);     /* and per text */
+    named: select(> child#a);       /* keyed by each source */
+    named: select(::aliases);
+    asked: select(> child#a);
+    asked: select(::aliases);
+    asked-named: select(> child#a);
+    asked-named: select(::aliases);
+    whole: select(> child#a);
+    whole: select(::aliases);
+  }
+}
+
+@target {
+  outer::eithers(#a), outer::eithers(#b) { content: inner; }   /* A's and B's: nodes */
+  outer::eithers(#c) { content: "text"; }                      /* C's a text; D's left out, x and y auto */
+  outer::named(#a) { content: inner; }
+
+  outer::asked { content: auto; }        /* fills x and y, asks on A's */
+  outer::asked(#a) { content: inner; }   /* a later rule names its type */
+  outer::asked-named { content: auto; }
+  outer::asked-named(#a) { content: inner; }
+
+  outer { whole: auto; }                 /* on the attribute, the same */
+  outer::whole(#a) { content: inner; }
+
+  inner { from: key(content()); }   /* its source's ID */
+}

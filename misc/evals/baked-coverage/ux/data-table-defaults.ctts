@@ -37,16 +37,16 @@
   //   --column-prop: attr(prop of attr(ui-data));
   // }
   // data-table::columns > data-table--column:property.ui-data::content > * !theme max {
-  //   value: context !default {
+  //   value: context {
   //     key: "parent";
   //     prop: concat("row.", var(--column-prop));
-  //   }
+  //   } !default
   // }
   // data-table::footer-template data-table--column:property.ui-data::content > * !theme max {
-  //   value: context !default {
+  //   value: context {
   //     key: "parent";
   //     prop: concat("data.", var(--column-prop));
-  //   }
+  //   } !default
   // }
   // data-table::actions request:method.ui-action !+10 {
   //   params: context {
@@ -72,16 +72,16 @@
   // /* the content's source is the property's type, so its label is the type's,
   //    else its id property */
   // data-table::columns > data-table--column:property[property-type.locatable]::content > * {
-  //   value: context !default {
+  //   value: context {
   //     key: "parent";
   //     prop: concat("row.", var(--column-prop), ".", attr(prop of attr(ui-data of attr(label, attr(id-property)))));
-  //   }
+  //   } !default
   // }
   // data-table::footer-template data-table--column:property[property-type.locatable]::content > * {
-  //   value: context !default {
+  //   value: context {
   //     key: "parent";
   //     prop: concat("data.", var(--column-prop), ".", attr(prop of attr(ui-data of attr(label, attr(id-property)))));
-  //   }
+  //   } !default
   // }
 }
 

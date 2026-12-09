@@ -10,12 +10,13 @@
     aliases: string*;
     codes: number*;
     tags: mark(string)*;
+    eithers: string | child*;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "Listed", "aliases": ["a"] },
+    { "id": "Listed", "aliases": ["a"], "eithers": [{ "$type": "Child", "id": "N" }] },
     { "id": "Unlisted" }
   ]
 }
@@ -29,4 +30,5 @@
   parent#unlisted { aliases: append("x"); }      /* a node lacking the list gets one */
   parent { codes: append(1); }                   /* any list of values */
   parent { tags: append("new"); }                /* a list of marks */
+  parent#listed { eithers: append("t"); }        /* a union's list: a text after a node */
 }

@@ -21,11 +21,21 @@ expected:
   message: "locale declares no ID, so it can't take the key 'tr'"
 - code: generated-id
   file: main.ctts
-  line: 37
+  line: 39
   severity: error
   message: "locale declares no ID, so it can't take the key 'en'"
 - code: generated-id
   file: main.ctts
-  line: 43
+  line: 39
+  severity: error
+  message: "locale declares no ID, so it can't take the key 'en'"
+- code: generated-id
+  file: main.ctts
+  line: 49
+  severity: error
+  message: "locale declares no ID, so it can't take the key 'en'"
+- code: generated-id
+  file: main.ctts
+  line: 49
   severity: error
   message: "locale declares no ID, so it can't take the key 'en'"

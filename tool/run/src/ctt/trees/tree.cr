@@ -75,7 +75,7 @@ module Ctt::Trees
       owner.remove_children(attribute, [first])
       owner.keep_numbers(attribute)
       owner.remove_children(attribute, taken)
-      owner.restart_numbers(attribute) if owner.values[attribute]?.as?(Array(Node)).try(&.empty?)
+      owner.restart_numbers(attribute) if owner.values[attribute]?.as?(Items).try(&.empty?)
     end
 
     def copy : Tree

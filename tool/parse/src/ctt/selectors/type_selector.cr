@@ -13,6 +13,14 @@ module Ctt::Selectors
       super(name, position)
     end
 
+    def node_type_name : String?
+      name unless pseudo?
+    end
+
+    def source_type_name : String?
+      name if pseudo?
+    end
+
     def to_s(io : IO) : Nil
       return io << ":" << Parsing::SubtypeSelectorParser::SOURCE_TYPE << '(' << name << ')' if long?
 

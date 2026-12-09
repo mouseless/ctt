@@ -1,0 +1,80 @@
+module Ctt::Trees
+  record Entry, value : Value, key : String? = nil, place : Int32? = nil, part : Int32 = 0 do
+    def key_text : String?
+      key
+    end
+  end
+
+  alias Item = Node | Entry
+
+  class Items
+    getter all : Array(Item)
+    @nodes : Array(Node)? = nil
+
+    def self.of(nodes : Array(Node)) : Items
+      new(nodes.map(&.as(Item)))
+    end
+
+    def initialize(@all : Array(Item) = [] of Item)
+    end
+
+    def nodes : Array(Node)
+      @nodes ||= @all.compact_map(&.as?(Node))
+    end
+
+    def empty? : Bool
+      @all.empty?
+    end
+
+    def <<(item : Item) : self
+      @all << item
+      changed
+    end
+
+    def keyed(key : String) : Item?
+      @all.find { |item| item.key_text == key }
+    end
+
+    def put(item : Item, over : Item?) : Nil
+      @all.delete(item)
+      at = over.try { |held| @all.index(held) }
+      at ? (@all[at] = item) : @all << item
+      changed
+    end
+
+    def replace(item : Item, given : Array(Item)) : Nil
+      at = @all.index(item) || return
+      @all[at, 1] = given
+      changed
+    end
+
+    def placed(place : Int32) : Array(Entry)
+      @all.compact_map { |item| item.as?(Entry).try { |entry| entry if entry.place == place } }
+    end
+
+    def remove(gone : Set(UInt64)) : Nil
+      @all.reject! { |item| item.is_a?(Node) && gone.includes?(item.object_id) }
+      changed
+    end
+
+    def order_all(ordered : Array(Item)) : Nil
+      @all = ordered.dup
+      changed
+    end
+
+    def order(ordered : Array(Node)) : Nil
+      slots = @all.each_index.select { |index| @all[index].is_a?(Node) }.to_a
+      slots.each_with_index { |slot, at| @all[slot] = ordered[at] }
+      changed
+    end
+
+    def copy(& : Node -> Node) : Items
+      Items.new(@all.map { |item| item.is_a?(Node) ? yield(item).as(Item) : item.copy_with(value: item.value.clone) })
+    end
+
+    private def changed : self
+      @nodes = nil
+      self
+    end
+  end
+end

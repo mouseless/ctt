@@ -440,7 +440,9 @@ module Ctt
       name = topic.name
       if @agent && topic.agent && topic.human.try(&.path) == path
         anchor = target.partition('#')[2]
-        return "'#{COMMAND_NAME} #{name}#{SUBTOPIC_SEPARATOR}#{Help.section_key(anchor)}'" if Help.agent_section(name, anchor)
+        if Help.agent_section(name, anchor)
+          return "'#{COMMAND_NAME} #{name}#{SUBTOPIC_SEPARATOR}#{Help.section_key(anchor)}'"
+        end
         return unless path == TOPICS_INDEX
 
         name = "<topic>"

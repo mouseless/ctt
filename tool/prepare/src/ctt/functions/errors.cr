@@ -25,7 +25,8 @@ module Ctt::Functions
   end
 
   sheet_error SourceVarInSourceError < CallFailedError,
-    message: "'source-var()' reads a source's custom attribute in a target or a map rule; a source rule reads its own with var()"
+    message: "'source-var()' reads a source's custom attribute in a target or a map rule; " \
+             "a source rule reads its own with var()"
 
   sheet_error EnumOutsideError < CallFailedError, attribute : String,
     message: "'enum()' gives an enum's name, and '#{attribute}' holds no enum"

@@ -6,6 +6,7 @@
   parent {
     id: string;
     children: child*;
+    eithers: string | child*;   /* texts beside the nodes */
   }
 
   child {
@@ -17,7 +18,11 @@
 
 @target schema {
   built: outer*;
-  outer { inners: inner*; }
+  loaded: outer*;   /* a union's list, loaded: a target rule never writes one */
+  outer {
+    inners: inner*;
+    eithers: string | inner*;
+  }
 
   inner {
     stepped: boolean?;
@@ -28,7 +33,13 @@
 
 @source tree {
   "parents": [
-    { "id": "Parent", "children": [{}, {}] }
+    { "id": "Parent", "children": [{}, {}], "eithers": ["a", { "$type": "Child" }] }
+  ]
+}
+
+@target tree {
+  "loaded": [
+    { "eithers": ["a", { "$type": "Inner" }] }
   ]
 }
 
@@ -41,8 +52,8 @@
 }
 
 @map {
-  :root { built: select(parent); }   /* an outer per parent */
-  outer { inners: select(> child); }   /* an inner per child, in a list */
+  :root { built: select(parent); }                          /* an outer per parent */
+  *::built > outer { inners: select(::children > child); }   /* an inner per child, in a list */
 }
 
 @target {

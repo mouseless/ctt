@@ -3,7 +3,9 @@ module Ctt::Syntax
     def self.combined(values : Array(Value)) : Trees::Value
       first = values.first
       return Trees::Value.new([] of Trees::Value) if first.kind.empty?
-      return Trees::Value.new(values.to_h { |entry| {entry.args.first.text, entry.args.last.to_value} }) if first.kind.entry?
+      if first.kind.entry?
+        return Trees::Value.new(values.to_h { |entry| {entry.args.first.text, entry.args.last.to_value} })
+      end
       return first.to_value if values.size == 1 && !first.kind.json?
 
       Trees::Value.new(values.map(&.to_value))

@@ -2,7 +2,9 @@ struct Ctt::Wording
   memoized def without_words(words : Array(String)) : String
     taken = words.to_set
     word_spans = spans
-    cuts = word_spans.map_with_index { |span, at| cut(word_spans, at) if taken.includes?(@text.byte_slice(span.begin, span.size)) }
+    cuts = word_spans.map_with_index do |span, at|
+      cut(word_spans, at) if taken.includes?(@text.byte_slice(span.begin, span.size))
+    end
 
     String.build(@text.bytesize) do |io|
       kept = 0
