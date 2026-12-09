@@ -8,7 +8,9 @@ module Ctt::Extensions
       union.kind.take_slot(self, node, attribute, state, marked(node, union, state))
     end
 
-    private def marked(node : Trees::Node, union : Attributes::UnionType, state : Transforming::RunState) : Trees::Value?
+    private def marked(
+      node : Trees::Node, union : Attributes::UnionType, state : Transforming::RunState,
+    ) : Trees::Value?
       return nil if !union.marks_or_values? || values.size > 1 || !syntax.value.kind.call?
 
       marks(compiled, union, state.placed_context(self, node)).first?
