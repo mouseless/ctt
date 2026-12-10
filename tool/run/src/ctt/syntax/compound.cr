@@ -22,6 +22,15 @@ module Ctt::Syntax
       simple_selectors.all? { |simple_selector| matched?(simple_selector, node) }
     end
 
+    def holds?(node : Trees::Node) : Bool
+      part = pseudo_node || return true
+
+      held = node.attribute.try { |attribute| attribute.naming.same?(part.name) } || false
+      return held if part.simple_selectors.empty?
+
+      held && Compound.new(part.simple_selectors, part.position).matches?(node)
+    end
+
     def failure(node : Trees::Node) : Selectors::Miss?
       simple_selector = simple_selectors.find { |simple_selector| !matched?(simple_selector, node) } || return nil
       simple_selector = simple_selector.at(node.match_node || node)

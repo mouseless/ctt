@@ -12,8 +12,16 @@ module Ctt::Functions
       call.args.compact_map { |argument| Move.id_selector(argument) }
     end
 
-    def apply(held : Array(Trees::Value)?, values : Array(Trees::Value)) : Array(Trees::Value)?
-      held.try { |list| list - values }
+    def edit(items : Trees::Items?, values : Array(Trees::Value), call : Declarations::Value) : Trees::Items?
+      held = items || return nil
+      taken = values.to_set
+      held.substitute do |item|
+        next nil unless item.is_a?(Trees::Entry)
+        next nil unless taken.includes?(item.value) || item.key.try { |key| Remove.keys?(call, key) }
+
+        [] of Trees::Item
+      end
+      held
     end
 
     def action : Transforming::Action

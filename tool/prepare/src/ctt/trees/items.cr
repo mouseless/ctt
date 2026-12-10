@@ -11,17 +11,35 @@ module Ctt::Trees
     getter all : Array(Item)
     @nodes : Array(Node)? = nil
     @places : Hash(UInt64, Int32)? = nil
+    @tally : Set(Value)? = nil
     @kept = 0
 
     def self.of(nodes : Array(Node)) : Items
       new(nodes.map(&.as(Item)))
     end
 
-    def initialize(@all : Array(Item) = [] of Item)
+    def self.of(value : Value) : Items?
+      value.as_h?.try { |hash| return new(hash.map { |key, held| Entry.new(held, key).as(Item) }, value) }
+
+      value.as_a?.try { |list| new(list.map { |held| Entry.new(held).as(Item) }, value) }
+    end
+
+    def initialize(@all : Array(Item) = [] of Item, @value : Value? = nil)
+    end
+
+    def value(hash : Bool) : Value
+      @value ||= begin
+        entries = @all.compact_map(&.as?(Entry))
+        hash ? Value.new(entries.to_h { |entry| {entry.key.to_s, entry.value} }) : Value.new(entries.map(&.value))
+      end
     end
 
     def as_items : Array(Item)
       @all
+    end
+
+    def holds?(value : Value) : Bool
+      (@tally ||= @all.compact_map { |item| item.as?(Entry).try(&.value) }.to_set).includes?(value)
     end
 
     def nodes : Array(Node)
@@ -111,6 +129,8 @@ module Ctt::Trees
     private def changed : self
       @nodes = nil
       @places = nil
+      @value = nil
+      @tally = nil
       self
     end
   end

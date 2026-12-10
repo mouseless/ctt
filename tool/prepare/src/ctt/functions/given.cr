@@ -188,16 +188,7 @@ module Ctt::Functions
       return true if types.empty?
 
       taken = Attributes::DataType.flat(types)
-      Attributes::DataType.flat([type]).any? { |given| taken.any? { |each| fits?(each, given, names) } }
-    end
-
-    private def self.fits?(taken : Attributes::DataType, given : Attributes::DataType, names : Bool) : Bool
-      return true if taken == given || (given.numeric? && taken.numeric?)
-
-      listed = given.as?(Attributes::EnumType) || return false
-      return names if taken.is_a?(Attributes::StringType)
-
-      taken.as?(Attributes::EnumType).try(&.shares?(listed)) || false
+      Attributes::DataType.flat([type]).any? { |given| taken.any?(&.takes_type?(given, names)) }
     end
   end
 end

@@ -445,7 +445,8 @@ attachment no rule fills is left out, as a value's is
 So the target's list or hash holds only what map rules attach, beside what the
 target tree loads. With no map rule, it stays as loaded, or missing. A target
 rule writing items there, with nothing attached, is
-[`nothing-built`](errors.md#nothing-built), as on a list of nodes.
+[`nothing-built`](errors.md#nothing-built), as on a list of nodes. Nor does a
+target rule add, take out or reorder its items ([Target](target.md#auto)).
 
 A written `auto`, on the attribute or as `page::titles { content: auto; }`,
 asks for each attachment it names. So an item is required there, in a list and

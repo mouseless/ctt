@@ -27,6 +27,9 @@ None: it changes the list or hash its attribute holds in place, as
 
 - [fill-outside-map](../errors.md#fill-outside-map), as the rule runs: in a
   target rule, on items map rules attached.
+- [fill-outside-map](../errors.md#fill-outside-map), as the rules are checked:
+  in a target rule, on a list of child nodes, a union's holding a node type
+  too.
 - [call-failed](../errors.md#call-failed): keys mixing numbers and texts.
 - [call-failed](../errors.md#call-failed), as the rules are checked: keys that
   are JSON or an enum's names, which have no order.

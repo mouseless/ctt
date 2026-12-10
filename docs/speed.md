@@ -212,6 +212,13 @@ from a JSON file, Block from a `@source tree` block, each its parse and prepare.
 | -------: | -------- | --------- | --------- | ---------- |
 | 26-12-05 | 5.3 ms   | 9.3 ms    | 61 ms     | 98 ms      |
 
+B-2026-12-10: `function_bench.cr` on 1,000 items, before and after One container
+for a list: a node's list of values is `Items` now, as a mixed union's is. Every
+function read alike, 0.06 to 0.48 ms. A first try, rebuilding the list's value
+on each read, read 1.3 to 3 times as slow on 10,000 items; `Items` keeps the
+value it was written with since. `run_bench.cr` loads its schema as a file is
+loaded since the schema and blocks' one pipeline.
+
 B-2026-12-05: one run of every bench, the first since ctt: Selectors and ctt:
 Functions, and the first of `tree_bench.cr`. A file loaded 1.6 to 1.8 times as
 fast as a block: prepare parses the same JSON either way, and only a block is

@@ -25,6 +25,10 @@ module Ctt::Attributes
       value.try(&.as_s?).try { |text| @taken.includes?(text) } || false
     end
 
+    def takes_type?(given : DataType, names : Bool) : Bool
+      super || given.as?(EnumType).try { |listed| shares?(listed) } || false
+    end
+
     def empty : Trees::Value?
       nil
     end

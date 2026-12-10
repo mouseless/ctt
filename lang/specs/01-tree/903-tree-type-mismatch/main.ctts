@@ -20,6 +20,7 @@
     { "id": "NoType", "either": { "id": "C" } },
     { "id": "Outside", "either": { "$type": "Parent" } },
     { "id": "Nowhere", "either": { "$type": "Nope" } },
+    { "id": "Cased", "either": { "$type": "child" } },
     { "id": "Number", "either": 5 },
     { "id": "Misfit", "data": { "$type": "Child", "id": 5 } },
     { "id": "Listed", "eithers": ["a", { "id": "C" }, 5] }
@@ -43,6 +44,7 @@
     { "id": "NoType", "either": { "id": "C" } },
     { "id": "Outside", "either": { "$type": "Outer" } },
     { "id": "Nowhere", "either": { "$type": "Nope" } },
+    { "id": "Cased", "either": { "$type": "inner" } },
     { "id": "Number", "either": 5 },
     { "id": "Misfit", "data": { "$type": "Inner", "id": 5 } },
     { "id": "Listed", "eithers": ["a", { "id": "C" }, 5] }

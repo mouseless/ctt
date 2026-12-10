@@ -56,7 +56,7 @@ module Ctt::Imports
         if attribute && attribute.holds_nodes? && (!attribute.collection.single? || held?(attribute, value))
           values[attribute_key] = Trees::Items.new
         else
-          values[attribute_key] = attribute.try(&.held_value(value)) || value
+          values[attribute_key] = attribute.try { |held| Trees::Node.held_form(held, held.held_value(value)) } || value
         end
       end
     end

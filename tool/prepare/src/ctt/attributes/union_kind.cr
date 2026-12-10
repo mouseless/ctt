@@ -12,9 +12,9 @@ module Ctt::Attributes
     struct Mixed < UnionKind
       def value_given?(value : Declarations::Value, schema : Schemas::Schema) : Bool
         return false if value.kind.none? || value.kind.block?
-        value.type_name.try { |type| return schema.node_type(type.text).nil? }
+        named = value.named_type || return true
 
-        !(value.kind.name? && !value.auto? && schema.node_type(value.text))
+        schema.node_type(named.text).nil?
       end
 
       def configures?(value : Declarations::Value) : Bool

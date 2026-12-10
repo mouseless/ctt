@@ -67,16 +67,17 @@ end
   File.write(folder / "main.ctts", sheet(rules, types))
   project = Ctt::Project.new((folder / "main.ctts").to_s)
   program = project.prepare(folder.to_s, with_tree: false).program
-  schema = Ctt::Schemas::Schema.from_json(
-    JSON.parse(SCHEMA_JSON),
-    "schema.json",
-    Ctt::Config::Settings::DEFAULT_SOURCE_ID,
-    Ctt::Trees::TreeName::Source.new,
-  )
+  schema = Ctt::Schemas::Schema.empty(Ctt::Config::Settings::DEFAULT_SOURCE_ID)
+  reader = Ctt::Imports::JsonSchema::BlockReader.new(JSON.parse(SCHEMA_JSON), "schema.json")
+  errors = [] of Ctt::Error
+  declaring = Ctt::Schemas::SchemaBlocks.new(schema, errors, Ctt::Trees::TreeName::Source.new)
+  declaring.declare([reader.as(Ctt::Imports::SchemaReader)])
+  raise errors.first unless errors.empty?
   runs = 5
   elapsed = Time::Span.zero
   runs.times do
-    tree = Ctt::Imports::TreeReader.new(schema, Ctt::Trees::TreeName::Source.new).tree(JSON.parse(tree_json(types)))
+    content = JSON.parse(tree_json(types)).to_value
+    tree = Ctt::Imports::TreeReader.new(schema, Ctt::Trees::TreeName::Source.new).tree(content)
     GC.collect
     started = Time.instant
     program.run(SourceOnly.new(tree))

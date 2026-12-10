@@ -122,3 +122,11 @@ expected:
   line: 83
   severity: warning
   message: "'kind' may hold a string, which 'kind' doesn't take"
+- code: fill-outside-map
+  file: main.ctts
+  line: 85
+  message: "'spots' holds child nodes; a target rule can't add, take out or reorder them, as move() does"
+- code: fill-outside-map
+  file: main.ctts
+  line: 86
+  message: "'spots' holds child nodes; a target rule can't add, take out or reorder them, as sort() does"

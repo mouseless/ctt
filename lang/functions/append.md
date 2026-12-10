@@ -40,6 +40,8 @@ what's there stays. A node that lacks the list gets one.
 
 - [type-mismatch](../errors.md#type-mismatch): a value not of the list's item
   type, or nodes as an item, as it takes values.
+- [fill-outside-map](../errors.md#fill-outside-map), as the rules are checked:
+  in a target rule, on a union's list holding a node type.
 - [syntax-error](../errors.md#syntax-error): `auto`, `none`, `empty`,
   `append()`, `move()`, `remove()` or `sort()` in it.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of

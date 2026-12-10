@@ -1,0 +1,33 @@
+/* CASE: A target rule can't add, take out or reorder a list of child nodes' items. */
+
+@source schema {
+  parents: parent*;
+  parent { id: string; }
+}
+
+@target schema {
+  rows: row*;
+  mixed: row | string*;
+  either: row | spot*;
+
+  row { id: string?; }
+  spot { at: string?; }
+}
+
+@map {
+  :root {
+    rows: select(parent);
+    mixed: select(parent);
+    either: select(parent);
+  }
+}
+
+@target {
+  :root { rows: move(#a, first); }            /* a list of child nodes */
+  :root { rows: sort(attr(id of item())); }
+  :root { rows: remove(#a); }
+  :root { mixed: append("x"); }               /* a mixed union's list is one */
+  :root { mixed: remove("x"); }
+  :root { mixed: move("x", first); }
+  :root { either: sort(attr(id of item())); }   /* and an extension union's */
+}

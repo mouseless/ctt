@@ -8,7 +8,7 @@ module Ctt::Functions
 
     private def item(attribute : Attributes::Attribute, checking : Checking) : Given
       given = Given.read(attribute, checking.schema)
-      return given.copy_with(shape: GivenShape::Entry) if attribute.collection.hash? && attribute.holds_values?
+      return given.copy_with(shape: GivenShape::Entry) if attribute.holds_value_hash?
 
       given.item
     end

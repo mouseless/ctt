@@ -153,6 +153,8 @@ The target never builds a node without a source. A list's item stands on a map
 rule's attachment, and a single child node on its own or its parent's. A
 declaration that builds on none of the nodes it hits is
 [`nothing-built`](errors.md#nothing-built). Only a loaded node has no source.
+A target rule never adds, takes out or reorders a list's child nodes
+([Target](target.md#auto)).
 
 A node's attributes are built as its [schema](schema.md) says:
 

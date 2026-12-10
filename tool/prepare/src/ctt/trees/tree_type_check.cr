@@ -3,9 +3,9 @@ module Ctt::Trees
     ROOT_TYPE = "node"
 
     record Mismatch, attribute : String?, types : Attributes::Taken, given : String, at : Array(Int32) = [] of Int32,
-      listed : Bool = false do
+      listed : Bool = false, tip : String? = nil do
       def error(at : Position | String) : Attributes::TypeMismatchError
-        Attributes::TypeMismatchError.new(at, attribute, types, given, listed: listed)
+        Attributes::TypeMismatchError.new(at, attribute, types, given, tip, listed: listed)
       end
     end
 
@@ -75,8 +75,7 @@ module Ctt::Trees
     private def check_held(attribute : Attributes::Attribute, value : Value) : Nil
       name = attribute.key.naming.kebab
       unless attribute.collection.single? || attribute.values_in(value)
-        collection = attribute.collection.hash? ? Schemas::Schema::TYPE_HASH : Schemas::Schema::TYPE_LIST
-        return found << Mismatch.new(name, [collection], shown(value, [collection]), @at.dup)
+        return found << Mismatch.new(name, attribute.types, shown(value, attribute.types), @at.dup)
       end
 
       @schema.held_items(attribute, value).each do |item|
@@ -104,7 +103,16 @@ module Ctt::Trees
       typed = @schema.written_type(value)
       return found << mismatch(name, attribute.data_types, value, @at.dup) unless typed
 
-      found << Mismatch.new(name, attribute.data_types, typed.naming.kebab.naming.article, @at.dup)
+      shown = typed.naming.kebab.naming.article
+      found << Mismatch.new(name, attribute.data_types, shown, @at.dup, tip: spelled(attribute, typed, shown))
+    end
+
+    private def spelled(attribute : Attributes::Attribute, typed : String, shown : String) : String?
+      keyword = attribute.held_keywords.find(&.==(typed.naming.kebab)) || return nil
+      pascal = keyword.naming.pascal
+      return nil if pascal == typed
+
+      %("#{Schemas::Schema::TREE_TYPE}": "#{pascal}" gives it as #{shown})
     end
 
     private def item_taken?(types : Array(Attributes::DataType), item : Value) : Bool

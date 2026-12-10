@@ -464,6 +464,12 @@ list or hash whose items map rules attached. Reordering them with
 [`move()`](functions/move.md) or [`sort()`](functions/sort.md) fails too. A
 target rule fills each attachment, never the list or the hash.
 
+On a list of child nodes, a target rule fails as the rules are checked when it
+adds, takes out or reorders items, mapped or loaded ([Target](target.md#auto)).
+On a loaded list, `none` and `empty` fail too, as the rule runs. A union's list
+holding a node type is one. The message names the call or the keyword:
+`append()`, `remove()`, `move()`, `sort()`, `none` or `empty`.
+
 ```css
 class#invoice { methods: select(:root class#order > method); }
 class::methods { content: content(); }
@@ -472,6 +478,8 @@ class::methods { content: content(); }
 @target { page { labels: move("Name", first); } }   /* labels: string*, its items attached */
 @target { page { sizes: sort(item()); } }
 @target { page { names: remove(select(::id)); } }   /* names: string* */
+@target { page { sections: move(#main, first); } }
+@target { page { sections: none; } }                /* sections loaded */
 ```
 
 ```text
@@ -482,6 +490,8 @@ main.ctts:4:25: error: 'sizes' holds what map rules attached; a target rule fill
 main.ctts:5:26: error: 'labels' holds what map rules attached; a target rule fills each, not the list [fill-outside-map]
 main.ctts:6:25: error: 'sizes' holds what map rules attached; a target rule fills each, not the list [fill-outside-map]
 main.ctts:7:25: error: 'names' fills its values; remove() takes out found ones [fill-outside-map]
+main.ctts:8:28: error: 'sections' holds child nodes; a target rule can't add, take out or reorder them, as move() does [fill-outside-map]
+main.ctts:9:28: error: 'sections' holds child nodes; a target rule can't add, take out or reorder them, as none does [fill-outside-map]
 ```
 
 The fixes:
@@ -490,6 +500,8 @@ The fixes:
 - drop a rule that gives a place its own nodes, which changes nothing
 - drop a target removal, and fill each attachment
 - move and sort in a map rule
+- clear a mapped list of child nodes with `none` or `empty`, or drop one node
+  with `content: none` on its attachment
 
 ```css
 @source schema { class { approvals: ref(method)*; } }
@@ -1774,7 +1786,8 @@ A value of a type its attribute doesn't take:
 - a tree whose root isn't an object, as `:root`
 - a tree's object on a union holding a node type, with no `"$type"` or one
   naming a type the union doesn't hold, as the trees load, unless the union
-  holds `json`
+  holds `json`. One naming a type the union holds, not PascalCased, as `"row"`,
+  gets a tip with its spelling: `(tip: "$type": "Row" gives it as a row)`
 - an attribute selector's matcher that can't match its attribute's type, or its
   operand's ([`:attr()`](selectors/attr.md#matchers)). `none` and `empty` take
   `=` and `~=` alone. On a union, only where none of its types can match. In a

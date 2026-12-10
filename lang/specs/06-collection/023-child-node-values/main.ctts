@@ -67,7 +67,7 @@
 
   parent#kept { children: auto; }   /* keeps the tree's items */
 
-  parent#emptied { children: empty; }   /* takes the items out */
+  parent#emptied { children: empty; }   /* takes the items out: an edit, ~~~ */
 
   parent#readded { children: empty; }                 /* empties it, */
   parent#readded { children: { path: "block"; } }   /* then adds to it */

@@ -7,6 +7,7 @@
     id: string;
     text: string?;
     texts: string#;
+    size: number?;
   }
 }
 
@@ -14,6 +15,7 @@
   built: outer*;
   names: string*;
   tags: string#;
+  ranks: number#;
 
   outer {
     asked: hit?;
@@ -40,7 +42,7 @@
 
 @source tree {
   "parents": [
-    { "id": "Given", "text": "value", "texts": { "k": "v" } }
+    { "id": "Given", "text": "value", "texts": { "k": "v" }, "size": 3 }
   ]
 }
 
@@ -49,6 +51,7 @@
     built: select(parent);         /* auto implied: a node from a node */
     names: select(parent::text);   /* and a value from one of its type */
     tags: select(parent::text);    /* keyed by itself in a hash */
+    ranks: select(parent::size);   /* a number too, by its JSON */
   }
 
   outer {
@@ -95,5 +98,6 @@
   :root {
     names: auto;   /* each row written, where it's implied */
     tags: auto;
+    ranks: auto;
   }
 }

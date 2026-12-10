@@ -324,6 +324,27 @@ node built already the defaults it lacks. So with none it stays empty:
 @target { page { rows: auto; } }   /* [] */
 ```
 
+A target rule never adds, takes out or reorders the items of a list of child
+nodes, mapped or loaded. It builds and fills each node. On the list,
+[`append()`](functions/append.md), [`remove()`](functions/remove.md),
+[`move()`](functions/move.md) and [`sort()`](functions/sort.md)
+[fail](errors.md#fill-outside-map).
+
+`none` and `empty` clear a mapped list's nodes. `none` removes the list, and
+`empty` leaves it empty. The attachments stay, as they're the map rules'. A
+loaded list takes neither: they fail there too.
+
+A union's list holding a node type is such a list on the target, mixed or not.
+A list of values isn't. With nothing attached, a target rule changes it as on
+the source ([Map rules](#map-rules)).
+
+```css
+@target schema { page { rows: row*; } row { id: string?; } }
+@map { page { rows: select(> method); } }
+@target { page { rows: move(#main, first); } }   /* fill-outside-map */
+@target { page { rows: none; } }                 /* no rows; the attachments stay */
+```
+
 ## Target rules
 
 ```css

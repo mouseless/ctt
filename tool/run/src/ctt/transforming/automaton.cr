@@ -21,7 +21,7 @@ module Ctt::Transforming
       matched = Set(Prefix).new
       parent.try &.matched.each do |prefix|
         selector, at = prefix
-        next unless holds?(@selectors[selector].compounds[at], node)
+        next unless @selectors[selector].compounds[at].holds?(node)
 
         open, copied = open.dup, true unless copied
         open << prefix
@@ -61,15 +61,6 @@ module Ctt::Transforming
       return unless following.combinator.class == combinator
 
       matched << {selector, at + 1} if following.matches?(node)
-    end
-
-    private def holds?(compound : Syntax::Compound, node : Trees::Node) : Bool
-      part = compound.pseudo_node || return true
-
-      held = node.attribute.try { |attribute| attribute.naming.same?(part.name) } || false
-      return held if part.simple_selectors.empty?
-
-      held && Syntax::Compound.new(part.simple_selectors, part.position).matches?(node)
     end
 
     private def add(selectors : Array(Syntax::Selector)) : Array(Int32)

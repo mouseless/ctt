@@ -16,17 +16,6 @@ module Ctt::Functions
       order.is_a?(Error) ? order : order.map { |index| items[index] }
     end
 
-    def values_or_entries(held : Trees::Value, call : Declarations::Value, context : Context) : Trees::Value | Error
-      if hash = held.as_h?
-        entries = reordered(hash.to_a, call, context)
-
-        return entries.is_a?(Error) ? entries : Trees::Value.new(entries.to_h)
-      end
-
-      values = reordered(held.as_a, call, context)
-      values.is_a?(Error) ? values : Trees::Value.new(values)
-    end
-
     def reorder_children(
       node : Trees::Node,
       attribute_key : String,
@@ -54,8 +43,8 @@ module Ctt::Functions
       attachment.entry || attachment.value || attachment.anchor
     end
 
-    def apply(held : Array(Trees::Value)?, values : Array(Trees::Value)) : Array(Trees::Value)?
-      held.try { |list| list }
+    def edit(items : Trees::Items?, values : Array(Trees::Value), call : Declarations::Value) : Trees::Items?
+      items
     end
 
     def action : Transforming::Action

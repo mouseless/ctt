@@ -35,11 +35,10 @@ module Ctt::Functions
 
     private def mixed(node : Trees::Node, attribute : Attributes::Attribute?) : Array(Listed)?
       held = attribute || return nil
-      return nil unless held.union && held.holds_nodes?
+      return nil unless held.union && held.holds_nodes? && !held.collection.single?
 
-      items = node.values[held.key]?.as?(Trees::Items) || return nil
-
-      items.all.map { |item| Functions.listed(item) } unless items.all.all?(Trees::Node)
+      items = node.held(held.key)
+      items.map { |item| Functions.listed(item) } unless items.all?(Trees::Node)
     end
 
     private def read(node : Trees::Node, name : String, earlier : Earlier) : Result?

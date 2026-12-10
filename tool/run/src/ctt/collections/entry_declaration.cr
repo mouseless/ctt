@@ -2,14 +2,11 @@ module Ctt::Collections
   struct EntryDeclaration
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       attribute_key = attribute.key
-      items = node.values[attribute_key]?.as?(Trees::Items)
-      held = items.try { |found| keyed_values(found) } || node[attribute_key]?.try(&.as_h?) || return
+      items = node.values[attribute_key]?.as?(Trees::Items) || return
+      held = keyed_values(items)
       rewritten = rewritten(node, attribute, held, state) || return
       shown = rewritten.values.compact.to_h.to_json
-      return write_items(node, items, outcomes(held, rewritten), shown, state.history) if items
-
-      given = outcomes(held, rewritten).compact.to_h
-      write(node, attribute_key, Trees::Value.new(given), shown, state.history)
+      write_items(node, items, outcomes(held, rewritten), shown, state.history)
     end
 
     private def keyed_values(items : Trees::Items) : Hash(String, Trees::Value)
@@ -125,26 +122,6 @@ module Ctt::Collections
 
       shown = Attributes::DataType.shown(given)
       EntriesExpectedError.new(written.position, attribute_key, shown)
-    end
-
-    private def write(
-      node : Trees::Node,
-      attribute_key : String,
-      given : Trees::Value,
-      shown : String,
-      history : Transforming::History,
-    ) : Nil
-      history.start_attribute(node, name)
-      return history.record(
-        node,
-        self,
-        Transforming::Action::Edit,
-        shown,
-        unchanged: true,
-      ) if node[attribute_key]? == given
-
-      node.edit_attribute(name, given)
-      history.record(node, self, Transforming::Action::Edit, shown)
     end
   end
 end

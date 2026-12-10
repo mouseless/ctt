@@ -28,6 +28,10 @@ module Ctt::Syntax
       args.find(&.kind.name?) if kind.text?
     end
 
+    def named_type : Value?
+      type_name || (self if kind.name? && !auto?)
+    end
+
     def auto_block? : Bool
       kind.block? && args.any?(&.auto?)
     end

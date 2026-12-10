@@ -193,11 +193,10 @@ module Ctt::Rules
     end
 
     private def found_none(node : Trees::Node, attribute : Attributes::Attribute) : Nil
-      collection = attribute.collection
-      return if collection.single? || node.values.has_key?(attribute.key)
+      empty = attribute.empty_collection
+      return if empty.nil? || node.values.has_key?(attribute.key)
       return node.hold_items(attribute.key) unless attribute.attaches_values?
 
-      empty = Trees::Value.new(collection.hash? ? {} of String => Trees::Value : [] of Trees::Value)
       node.write_attribute(attribute.key, empty)
     end
 
@@ -210,13 +209,10 @@ module Ctt::Rules
         value = attachment.value
         next unless value && Attributes::DataType.takes?(types, value)
 
-        fills[attachment] = {attachment.key || value.as_s? || value.to_json, value}
+        fills[attachment] = {attachment.entry_key, value}
       end
 
-      pairs = fills.values
-      return node.write_attribute(attribute.key, pairs.map(&.[1])) unless attribute.collection.hash?
-
-      node.write_attribute(attribute.key, pairs.to_h)
+      node.write_attribute(attribute.key, attribute.packed(fills.values))
     end
   end
 end

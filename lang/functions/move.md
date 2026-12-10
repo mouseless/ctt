@@ -64,6 +64,9 @@ first. A list or hash that lacks the item stays as it is, and the run
   gives none of the list's items. Of several, the ones it holds move.
 - [fill-outside-map](../errors.md#fill-outside-map), as the rule runs: in a
   target rule, on items map rules attached.
+- [fill-outside-map](../errors.md#fill-outside-map), as the rules are checked:
+  in a target rule, on a list of child nodes, a union's holding a node type
+  too.
 - [call-failed](../errors.md#call-failed), as the rules are checked: an
   attribute holding one value.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of

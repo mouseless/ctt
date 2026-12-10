@@ -10,7 +10,7 @@ module Ctt::Declarations::Values
       attribute : Attributes::Attribute,
       state : Transforming::RunState,
     ) : Trees::Value?
-      declaration.empty_value(attribute)
+      declaration.empty_value(node, attribute, state)
     end
   end
 end

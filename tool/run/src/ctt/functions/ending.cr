@@ -64,7 +64,7 @@ module Ctt::Functions
       node_type = node.node_type
       attributes = hash_name.try { |name| [node_type.attribute_named(name)].compact } || node_type.attributes.values
       attributes.each do |attribute|
-        next unless attribute.collection.hash? && attribute.holds_values?
+        next unless attribute.holds_value_hash?
 
         yield attribute, key.try(&.at(node)).as?(Selectors::IdSelector)
       end

@@ -111,7 +111,7 @@ module Ctt::Syntax
       unmatched = index
       below = node
       while owner = below.owner
-        if compound.matches?(owner) && holds?(compound, below)
+        if compound.matches?(owner) && compound.holds?(below)
           unmatched = unmatched(index - 1, owner, from)
           return nil unless unmatched
         end
@@ -130,7 +130,7 @@ module Ctt::Syntax
     ) : Int32?
       compound = compounds[index - 1]
       owner = node.owner
-      return index unless owner && compound.matches?(owner) && holds?(compound, node)
+      return index unless owner && compound.matches?(owner) && compound.holds?(node)
 
       unmatched(index - 1, owner, from)
     end
@@ -191,15 +191,6 @@ module Ctt::Syntax
     private def crossed_list(part : PseudoNode, referrer : Trees::Node, node : Trees::Node) : Array(Trees::Node)
       listed = referrer.referenced(part.name)
       listed.empty? ? node.siblings : listed
-    end
-
-    private def holds?(compound : Compound, node : Trees::Node) : Bool
-      part = compound.pseudo_node || return true
-
-      held = node.attribute.try { |attribute| attribute.naming.same?(part.name) } || false
-      return held if part.simple_selectors.empty?
-
-      held && Syntax::Compound.new(part.simple_selectors, part.position).matches?(node)
     end
 
     ROOT = ":root"

@@ -23,14 +23,14 @@
           action: edit
           result: applied
           rule:
-            line: 54
+            line: 57
         - standing: false
           action: add
           result: applied
           attachment:
             node: Given
           rule:
-            line: 54
+            line: 57
 - command: cttt inspect map 'outer::restored'
   expected:
   - nodes:
@@ -43,20 +43,20 @@
           action: add
           result: applied
           rule:
-            line: 54
+            line: 57
         - standing: false
           action: remove
           result: applied
           rule:
-            line: 54
+            line: 57
         - standing: false
           action: add
           result: applied
           attachment:
             node: Given
           rule:
-            line: 54
-- command: cttt inspect map main.ctts:48:3
+            line: 57
+- command: cttt inspect map main.ctts:50:3
   expected:
   - nodes:
     - node: ''

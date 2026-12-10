@@ -12,6 +12,10 @@ module Ctt::Attributes
       value.try(&.raw).is_a?(String)
     end
 
+    def takes_type?(given : DataType, names : Bool) : Bool
+      super || (names && given.is_a?(EnumType))
+    end
+
     def text? : Bool
       true
     end

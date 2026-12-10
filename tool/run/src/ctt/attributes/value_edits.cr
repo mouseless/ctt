@@ -9,37 +9,20 @@ module Ctt::Attributes
       held = node[attribute.key]?
       context = state.context(self, node)
       if held.nil? || held.none?
-        lacking(reordering, attribute, context) if reordering.is_a?(Functions::Move)
+        reordering.reordered([] of Functions::Listed, compiled, context) if reordering.is_a?(Functions::Move)
 
         return unchanged(node, state.history)
       end
 
-      given = reordering.values_or_entries(held, compiled, context)
-      return state.errors << given if given.is_a?(Error)
-      return unchanged(node, state.history, given) if same_order?(given, held)
+      state.history.start_attribute(node, name)
+      moved = reordering.reorder_children(node, attribute.key, compiled, context)
+      return state.errors << moved if moved.is_a?(Error)
 
-      edit(node, attribute.key, given, Transforming::Action::Edit, given, state, held)
-    end
+      given = node[attribute.key]? || held
+      return unchanged(node, state.history, given) unless moved
 
-    private def same_order?(given : Trees::Value, held : Trees::Value) : Bool
-      return false unless given == held
-
-      given.as_h?.try(&.keys) == held.as_h?.try(&.keys)
-    end
-
-    private def lacking(move : Functions::Move, attribute : Attribute, context : Functions::Context) : Nil
-      empty = Trees::Value.new(attribute.collection.hash? ? {} of String => Trees::Value : [] of Trees::Value)
-      move.values_or_entries(empty, compiled, context)
-    end
-
-    private def remove_entries(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Nil
-      held = node[attribute.key]?
-      entries = held.try(&.as_h?) || return unchanged(node, state.history)
-      kept = entries.reject { |key, _| Functions::Remove.keys?(compiled, key) }
-      return unchanged(node, state.history) if kept.size == entries.size
-
-      given = Trees::Value.new(kept)
-      edit(node, attribute.key, given, Transforming::Action::Remove, given, state, held)
+      state.earlier.keep(node, attribute.key) { held }
+      state.history.record(node, self, Transforming::Action::Edit, given)
     end
 
     private def positioned(

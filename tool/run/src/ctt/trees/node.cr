@@ -98,7 +98,7 @@ module Ctt::Trees
       keys = held(attribute).compact_map(&.key_text)
       in_order = keys.size == attachments.size
       attachments.each_with_index do |attachment, index|
-        source_key = attachment.key || attachment.anchor.id.text
+        source_key = attachment.entry_key
         next unless yield source_key
 
         found << (in_order ? keys[index] : source_key)
@@ -204,9 +204,9 @@ module Ctt::Trees
     end
 
     def holds?(name : String, value : Trees::Value) : Bool
-      attribute_key = node_type.attribute_named(name).try(&.key)
-      attribute_key.try { |key| values[key]?.as?(Items) }.try do |items|
-        return items.all.any? { |item| item.is_a?(Entry) && item.value == value }
+      attribute = node_type.attribute_named(name)
+      if attribute && (items = values[attribute.key]?.as?(Items))
+        return !attribute.collection.hash? && items.holds?(value)
       end
       list = value_named(name).try(&.as_a?) || return false
       counts = @counts ||= {} of String => {Array(Trees::Value), Hash(Trees::Value, Int32)}

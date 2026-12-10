@@ -14,6 +14,12 @@ module Ctt::Trees
   class Node
     NO_NODES = [] of Node
 
+    def self.held_form(attribute : Attributes::Attribute, value : Trees::Value) : NodeValue
+      return value if attribute.collection.single? || !attribute.holds_values?
+
+      Items.of(value) || value
+    end
+
     @shown_ids : Hash(String, String)? = nil
     @children_by_key : Hash(Int32, Array(Node))? = nil
     @generated : Id?
@@ -66,19 +72,33 @@ module Ctt::Trees
       case held = values[attribute_key]?
       when Trees::Value then held
       when Refs         then ref_ids(attribute_key, held)
+      when Items        then listed(attribute_key, held)
       end
+    end
+
+    private def listed(attribute_key : String, items : Items) : Trees::Value?
+      attribute = node_type.attribute(attribute_key)
+      return nil unless attribute.try(&.attaches_values?)
+
+      items.value(attribute.try(&.collection.hash?) || false)
     end
 
     private def ref_ids(attribute_key : String, refs : Refs) : Trees::Value?
       ids = refs.ids
-      return ids.first? if node_type.attribute(attribute_key).try(&.collection.single?)
+      return ids.first? if node_type.single?(attribute_key)
 
       Trees::Value.new(ids)
     end
 
     def []=(attribute_key : String, value : Trees::Value) : Trees::Value
       unlink(attribute_key)
-      values[attribute_key] = value
+      values[attribute_key] = held_form(attribute_key, value)
+
+      value
+    end
+
+    def held_form(attribute_key : String, value : Trees::Value) : NodeValue
+      node_type.attribute(attribute_key).try { |attribute| Node.held_form(attribute, value) } || value
     end
 
     def []=(attribute_key : String, raw : Trees::Value::Type) : Trees::Value
@@ -112,7 +132,7 @@ module Ctt::Trees
       held = values[attribute_key]?.as?(Refs) || return
       held.nodes.delete(target)
       target.links.referrers[attribute_key.naming.id]?.try(&.delete(self))
-      values.delete(attribute_key) if held.nodes.empty? && node_type.attribute(attribute_key).try(&.collection.single?)
+      values.delete(attribute_key) if held.nodes.empty? && node_type.single?(attribute_key)
     end
 
     def unlink_all : Nil

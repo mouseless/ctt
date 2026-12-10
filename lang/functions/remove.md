@@ -57,7 +57,8 @@ and every ref that points at it goes with it.
 - [type-mismatch](../errors.md#type-mismatch): a value not of the list's item
   type, or a string on a list of nodes or a hash.
 - [fill-outside-map](../errors.md#fill-outside-map), as the rules are checked:
-  `remove(#x)` or `remove(select(...))` in a target rule.
+  `remove(#x)` or `remove(select(...))` in a target rule, or any on a list of
+  child nodes, a union's holding a node type too.
 - [fill-outside-map](../errors.md#fill-outside-map), as the rule runs: a target
   rule's `remove("text")` on a list that map rules attached, as giving it
   values fails there.

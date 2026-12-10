@@ -95,7 +95,10 @@ module Ctt::Extensions
           raise FillOutsideMapError.new(value.position, syntax.property, value.text, removes: true)
         end
 
-        return function.check(syntax, value, held_attribute.not_nil!, checking)
+        function.check(syntax, value, held_attribute.not_nil!, checking)
+        return unless checking.read_tree && function.is_a?(Functions::ListFunction)
+
+        raise FillOutsideMapError.new(value.position, syntax.property, "#{value.text}()", changes: true)
       end
 
       refuse_typeless(children)
@@ -122,11 +125,10 @@ module Ctt::Extensions
     end
 
     private def entry?(value : Syntax::Value, children : Array(Schemas::NodeType)) : Bool
-      return children.any? { |child| value.type_name.try(&.text) == child.keyword } if value.kind.entry?
-
       return true if value.kind.block? || value.kind.text?
 
-      value.kind.name? && children.any? { |child| value.text == child.keyword }
+      named = value.named_type || return false
+      children.any? { |child| named.text == child.keyword }
     end
 
     private def check_key(value : Declarations::Value, children : Array(Schemas::NodeType)) : Nil

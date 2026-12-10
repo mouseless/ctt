@@ -57,7 +57,27 @@ module Ctt::Attributes
       word = attribute_type.ref? ? (relation ? "relation" : "ref") : "child node"
       return "a #{word}" if collection.single?
 
-      "a #{collection.hash? ? "hash" : "list"} of #{word.wording.plural}"
+      "#{several} #{word.wording.plural}"
+    end
+
+    def collection_name : String
+      collection.hash? ? "hash" : "list"
+    end
+
+    def several : String
+      "a #{collection_name} of"
+    end
+
+    def empty_collection : Trees::Value?
+      case collection
+      in .single? then nil
+      in .list?   then Trees::Value.new([] of Trees::Value)
+      in .hash?   then Trees::Value.new({} of String => Trees::Value)
+      end
+    end
+
+    def packed(entries : Array({String, Trees::Value})) : Trees::Value
+      collection.hash? ? Trees::Value.new(entries.to_h) : Trees::Value.new(entries.map(&.[1]))
     end
 
     def json? : Bool
@@ -102,6 +122,18 @@ module Ctt::Attributes
       !attribute_type.ref? && !node_types.empty?
     end
 
+    def holds_value_collection? : Bool
+      holds_values? && !collection.single?
+    end
+
+    def holds_value_list? : Bool
+      holds_values? && collection.list?
+    end
+
+    def holds_value_hash? : Bool
+      holds_values? && collection.hash?
+    end
+
     def attaches_values? : Bool
       holds_values? && !holds_nodes?
     end
@@ -118,7 +150,6 @@ module Ctt::Attributes
       return nil unless holds_values?
 
       list = !collection.single?
-      several = "a #{collection.hash? ? "hash" : "list"} of"
       return {list ? "#{several} marks" : "a mark", list} if attribute_type.mark?
 
       type = data_type || return nil
@@ -153,8 +184,7 @@ module Ctt::Attributes
     end
 
     def empty_value(syntax : Syntax::Declaration) : Trees::Value
-      return Trees::Value.new({} of String => Trees::Value) if collection.hash?
-      return Trees::Value.new([] of Trees::Value) if collection.list?
+      empty_collection.try { |empty| return empty }
 
       type = data_type || return Trees::Value.new({} of String => Trees::Value)
 

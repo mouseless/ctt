@@ -34,7 +34,7 @@ module Ctt::Functions
       call.args.each do |argument|
         named = Move.id_name(argument.syntax) || attribute.collection.hash? && !argument.kind.call?
         next Move.check_named(syntax, argument, attribute) if named
-        if attribute.collection.hash? && attribute.holds_values?
+        if attribute.holds_value_hash?
           raise RemoveOnSingleError.new(call.position, syntax.property)
         end
 

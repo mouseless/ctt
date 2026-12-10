@@ -1,0 +1,17 @@
+/* CASE: A loaded list of child nodes takes no `none` or `empty`. */
+
+@source schema { }
+
+@target schema {
+  rows: row*;
+  mixed: row | string*;
+
+  row { id: string?; }
+}
+
+@target tree { "rows": [{ "id": "A" }], "mixed": ["x", { "$type": "Row", "id": "B" }] }
+
+@target {
+  :root { rows: none; }    /* no map rule: the nodes are the tree's */
+  :root { mixed: empty; }  /* a mixed union's list too */
+}

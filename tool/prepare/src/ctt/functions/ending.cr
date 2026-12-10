@@ -66,7 +66,7 @@ module Ctt::Functions
       owners = selectors.schema.node_types_for(selectors.named_type_of(@selector)).select(&.attribute_named(name))
       return false if owners.empty?
 
-      owners.all? { |owner| owner.attribute_named(name).try { |held| held.collection.hash? && held.holds_values? } }
+      owners.all? { |owner| owner.attribute_named(name).try { |held| held.holds_value_hash? } }
     end
 
     private def linked(schema : Schemas::Schema, owner : Schemas::NodeType, name : String) : String?
@@ -93,7 +93,7 @@ module Ctt::Functions
       name = hash_name || return false
       schema = selectors.schema
       owners = hash_owners(schema, selectors)
-      owners.any? { |owner| owner.attribute_named(name).try { |held| held.collection.hash? && held.holds_values? } }
+      owners.any? { |owner| owner.attribute_named(name).try { |held| held.holds_value_hash? } }
     end
 
     private def types(owners : Array(Schemas::NodeType), name : String) : Array(Attributes::DataType)

@@ -11,7 +11,7 @@ module Ctt::Selectors
 
     def held : String
       name = @data_type.name
-      several = "a #{@attribute.collection.hash? ? "hash" : "list"} of"
+      several = @attribute.several
       single = @attribute.collection.single?
       return single ? "#{name.naming.article} mark" : "#{several} #{name} marks" if @attribute.attribute_type.mark?
 

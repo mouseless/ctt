@@ -57,6 +57,10 @@ module Ctt::Schemas
       attributes[attribute_key]?
     end
 
+    def single?(attribute_key : String) : Bool
+      attribute(attribute_key).try(&.collection.single?) || false
+    end
+
     def attribute_named(name : String) : Attributes::Attribute?
       attribute_key(name).try { |found| attributes[found] }
     end

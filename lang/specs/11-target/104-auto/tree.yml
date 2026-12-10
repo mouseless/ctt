@@ -18,3 +18,5 @@ expected:
     names: [value]
     tags:
       value: value
+    ranks:
+      "3": 3

@@ -63,6 +63,10 @@ module Ctt::Attributes
       takes?(value) || takes?(Trees::Value.json(value))
     end
 
+    def takes_type?(given : DataType, names : Bool) : Bool
+      self == given || (given.numeric? && numeric?)
+    end
+
     abstract def name : String
     abstract def takes?(value : Trees::Value?) : Bool
     abstract def empty : Trees::Value?

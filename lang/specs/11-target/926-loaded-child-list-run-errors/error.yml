@@ -1,0 +1,9 @@
+expected:
+- code: fill-outside-map
+  file: main.ctts
+  line: 15
+  message: "'rows' holds child nodes; a target rule can't add, take out or reorder them, as none does"
+- code: fill-outside-map
+  file: main.ctts
+  line: 16
+  message: "'mixed' holds child nodes; a target rule can't add, take out or reorder them, as empty does"

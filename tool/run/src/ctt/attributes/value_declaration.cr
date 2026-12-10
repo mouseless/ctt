@@ -7,18 +7,21 @@ module Ctt::Attributes
     end
 
     private def give(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Nil
-      return state.errors << attached_list(attribute) if listing_attached?(node, attribute, state)
-
-      attached(node, attribute, state).try { |attachments| return fill(node, attribute, attachments, state) }
-      asked(node, attribute, state).try { |attachments| return fill_asked(node, attribute, attachments, state) }
+      if attribute.attaches_values? && (attachments = given_attachments(node, attribute.key, state))
+        return state.errors << attached_list(attribute) unless function.nil? && values.size == 1
+        return fill_asked(node, attribute, attachments, state) if compiled.auto?
+        return fill(node, attribute, attachments, state) unless clears?
+      end
       return unchanged(node, state.history) if mapped_empty?(node, attribute, state)
 
       part = syntax.place.try(&.kept)
-      return positioned(node, attribute, part, state) if part && attribute.holds_values? && attribute.collection.list?
+      return positioned(node, attribute, part, state) if part && attribute.holds_value_list?
 
       reordering = function.as?(Functions::ReorderingFunction)
       return reorder(node, attribute, reordering, state) if reordering
-      return remove_entries(node, attribute, state) if function.is_a?(Functions::Remove) && attribute.collection.hash?
+      if (removal = function.as?(Functions::Remove)) && attribute.collection.hash?
+        return edit_list(node, attribute, removal, [] of Trees::Value, nil, state)
+      end
 
       history, errors = state.history, state.errors
       attribute_key = attribute.key
@@ -34,25 +37,34 @@ module Ctt::Attributes
         value = values.first? || Trees::NONE
       end
 
-      if function = self.function
-        held = node[attribute_key]?.try(&.as_a?)
-        result = function.apply(held, value.as_a? || [value])
-        return unchanged(node, history, value) if result.nil? || result == held
-      end
+      self.function.try { |function| return edit_list(node, attribute, function, value.as_a? || [value], value, state) }
 
       adds = syntax.value.kind.entry? || computed?
-      given = result.try { |list| Trees::Value.new(list) } || replacing(node, attribute, value, adds)
+      given = replacing(node, attribute, value, adds)
       built = node[attribute_key]?
       return if slot && built == given
 
       value = configured(built, given) if slot && !single
-      same = !single && !result && !value.none? && !value.as_a?.try(&.empty?)
+      same = !single && !value.none? && !value.as_a?.try(&.empty?)
       return unchanged(node, history, value) if same && node[attribute_key]? == given
 
       state.requests.withdraw(node, attribute_key) if value.none?
       return unchanged(node, history, value) if value.none? && !node.values.has_key?(attribute_key)
 
       edit(node, attribute_key, given, action(value, !single), value, state)
+    end
+
+    private def edit_list(
+      node : Trees::Node, attribute : Attribute, function : Functions::ListFunction, values : Array(Trees::Value),
+      shown : Trees::Value?,
+      state : Transforming::RunState,
+    ) : Nil
+      held = node.values[attribute.key]?.as?(Trees::Items)
+      edited = function.edit(held.try { |items| Trees::Items.new(items.all.dup) }, values, compiled)
+      given = edited.try(&.value(attribute.collection.hash?))
+      return unchanged(node, state.history, shown) if given.nil? || given == node[attribute.key]?
+
+      edit(node, attribute.key, given, function.action, shown || given, state)
     end
 
     private def edit(
@@ -172,6 +184,8 @@ module Ctt::Attributes
     end
 
     def removal(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Trees::Value?
+      return clear_held(node, attribute, false, state) if attribute.holds_value_collection?
+
       attribute_key = attribute.key
       state.requests.withdraw(node, attribute_key)
       state.requests.fill_again(node, attribute_key)
@@ -180,7 +194,9 @@ module Ctt::Attributes
       edit(node, attribute_key, Trees::NONE, Transforming::Action::Remove, Trees::NONE, state)
     end
 
-    def empty_value(attribute : Attribute) : Trees::Value?
+    def empty_value(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Trees::Value?
+      return clear_held(node, attribute, true, state) if attribute.holds_value_collection?
+
       attribute.empty_value(syntax)
     end
 

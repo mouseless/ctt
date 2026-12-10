@@ -85,8 +85,6 @@
   outer::filtered(#zz) { content: { note: "z"; }; }  /* keeps no attachment */
   outer { need: { note: "n"; } }                     /* nothing to build on, so missing */
   outer::cut(#k) { content: none; }                  /* k dropped, its attachment kept */
-  outer { moved: move(#child, first); }             /* so does a move */
-  outer { sorted: sort(item()); }                    /* reorders what its map rule attached */
 
   outer::asked { content: auto; }   /* a string, and no default: auto can't fill it */
 }

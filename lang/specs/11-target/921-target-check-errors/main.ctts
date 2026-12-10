@@ -81,4 +81,7 @@
   outer:parent { size: attr(text); }    /* a text, on a union holding no string */
 
   pick { kind: attr(kind); }   /* an enum on parent, a text on child: warned */
+
+  outer { spots: move(#a, first); }   /* a list of child nodes takes no reordering */
+  outer { spots: sort(item()); }
 }

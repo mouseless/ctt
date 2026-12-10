@@ -47,15 +47,7 @@ expected:
   file: main.ctts
   line: 86
   message: "'need' builds nothing, as none of the nodes 'outer' hits has a source for it"
-- code: fill-outside-map
-  file: main.ctts
-  line: 88
-  message: "'moved' holds what map rules attached; a target rule fills each, not the list"
-- code: fill-outside-map
-  file: main.ctts
-  line: 89
-  message: "'sorted' holds what map rules attached; a target rule fills each, not the list"
 - code: required-missing
   file: main.ctts
-  line: 91
+  line: 89
   message: "outer 'Parent' is missing a value at 'asked' 1, but this rule requires it"

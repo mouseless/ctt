@@ -25,5 +25,9 @@ module Ctt::Trees
     def held_key : String?
       key || value.try { |held| held.as_s? || held.to_json }
     end
+
+    def entry_key : String
+      held_key || anchor.id.text
+    end
   end
 end

@@ -34,7 +34,7 @@ module Ctt::CrossLinks
       relation.role.try { |role| @roles.give(target, role) }
       opposite = relation.opposite || return
       back_key = target.node_type.attribute_key(opposite) || return
-      single = target.node_type.attribute(back_key).try(&.collection.single?)
+      single = target.node_type.single?(back_key)
       return link_back(target, back_key, opposite) { target.add_link(back_key, @node) } unless single
 
       displaced = target.refs(back_key).first?
@@ -69,7 +69,7 @@ module Ctt::CrossLinks
     end
 
     private def holds?(node : Trees::Node, attribute_key : String, target : Trees::Node) : Bool
-      single = node.node_type.attribute(attribute_key).try(&.collection.single?)
+      single = node.node_type.single?(attribute_key)
       return node.refs(attribute_key).includes?(target) if single
 
       target.links.referrers[attribute_key.naming.id]?.try(&.includes?(node)) || false

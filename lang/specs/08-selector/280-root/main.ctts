@@ -73,7 +73,6 @@
   *:root { starred: "yes"; }         /* * reaches it */
   * > outer { stepped: true; }       /* and steps from it */
   :root > outer { marked: true; }    /* the top-level outers */
-  :root { bins: empty; }             /* its list emptied, Old dropped */
   outer { copied: attr(note of attr(cttl)); }   /* attr() reads the source's root through the outer's source */
   *::built > outer { listed: true; }            /* a step from it, its attribute */
 }

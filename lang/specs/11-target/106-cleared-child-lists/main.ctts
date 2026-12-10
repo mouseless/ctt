@@ -1,0 +1,29 @@
+/* CASE: `none` and `empty` clear a mapped list of child nodes; its attachments stay. */
+
+@source schema {
+  parents: parent*;
+  parent { id: string; }
+}
+
+@source tree { "parents": [{ "id": "A" }, { "id": "B" }] }
+
+@target schema {
+  kept: row*;
+  removed: row*;
+  emptied: row*;
+
+  row { id: string?; }
+}
+
+@map {
+  :root {
+    kept: select(parent);
+    removed: select(parent);
+    emptied: select(parent);
+  }
+}
+
+@target {
+  :root { removed: none; }    /* the list removed, its nodes with it */
+  :root { emptied: empty; }   /* the list left empty */
+}

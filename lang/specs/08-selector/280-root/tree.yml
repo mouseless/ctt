@@ -33,4 +33,5 @@ expected:
       stepped: true
       copied: top
       listed: true
-    bins: []
+    bins:
+    - id: Old

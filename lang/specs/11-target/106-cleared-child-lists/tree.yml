@@ -1,0 +1,11 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: A
+    - id: B
+  target:
+    kept:
+    - {}
+    - {}
+    emptied: []

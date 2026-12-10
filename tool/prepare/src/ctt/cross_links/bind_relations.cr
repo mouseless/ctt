@@ -54,7 +54,7 @@ module Ctt::CrossLinks
       opposite : String,
     ) : RelationConflict?
       back_key = target.node_type.attribute_key(opposite) || return nil
-      return bind_listed(node, target, back_key) unless target.node_type.attribute(back_key).try(&.collection.single?)
+      return bind_listed(node, target, back_key) unless target.node_type.single?(back_key)
 
       named = target.refs(back_key).first?
       return nil if named.same?(node)

@@ -28,7 +28,7 @@ module Ctt::Functions
       item, position = call.args
       [item, (position.args.first? if position.kind.call?)].compact.each do |named|
         next check_call(syntax, named, attribute, checking) if named.kind.call?
-        values = attribute.holds_values? && attribute.collection.list?
+        values = attribute.holds_value_list?
         next Move.check_named(syntax, named, attribute) if Move.id_name(named.syntax) || !values
 
         named.check_literal(syntax, attribute.item_types)

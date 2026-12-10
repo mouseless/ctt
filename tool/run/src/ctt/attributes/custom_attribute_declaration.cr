@@ -33,10 +33,12 @@ module Ctt::Attributes
       given = compiled.evaluate(context)
       return given if given.error || !given.nodes.empty?
 
-      held = Functions::Var.read(name, context).try { |value| Functions.items(value) }
+      held = Functions::Var.read(name, context).try do |value|
+        Trees::Items.of(Trees::Value.new(Functions.items(value)))
+      end
       listed = given.value.try { |value| Functions.items(value) } || [] of Trees::Value
 
-      Functions::Result.new(list.apply(held, listed).try { |applied| Trees::Value.new(applied) })
+      Functions::Result.new(list.edit(held, listed, compiled).try(&.value(false)))
     end
 
     private def entries(values : Array(Declarations::Value), context : Functions::Context) : Functions::Result

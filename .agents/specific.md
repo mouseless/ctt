@@ -32,7 +32,8 @@ A construct takes CSS's word, else JavaScript's; tree counterparts are
 Pages: each stands alone, opens with what isn't built yet, ends with
 `**Related:**`. Paragraphs under 5 lines, a sample for every rule, ASCII
 diagrams, alerts for what must not be missed, sheets fenced ```` ```css ````,
-tables fit 80 columns. A function's page reads as MDN's: Syntax, Parameters,
+tables fit 80 columns, no bold lead-in on a paragraph or a bullet: a heading, a
+table or a sample instead. A function's page reads as MDN's: Syntax, Parameters,
 Return value, Errors, Description, Examples. [errors.md](../lang/errors.md) has
 a section per code, sorted, one sample each: faulty code, messages, fix.
 

@@ -1,29 +1,13 @@
 module Ctt::Attributes
   struct ValueDeclaration
     private def attached_list(attribute : Attribute) : AttachedListError
-      AttachedListError.new(syntax.value.position, name, attribute.collection.hash? ? "hash" : "list")
+      AttachedListError.new(syntax.value.position, name, attribute.collection_name)
     end
 
-    private def listing_attached?(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Bool
-      return false unless state.read_root && attribute.attaches_values?
-      return false if node.attachments(attribute.key).try(&.empty?) != false
-
-      !function.nil? || syntax.values.size > 1
-    end
-
-    private def attached(
-      node : Trees::Node,
-      attribute : Attribute,
-      state : Transforming::RunState,
-    ) : Array(Trees::Attachment)?
-      return nil unless state.read_root && attribute.attaches_values? && function.nil?
-
+    private def clears? : Bool
       value = compiled
-      return nil if value.auto?
-      return nil if (value.kind.empty? || value.kind.none?) && syntax.place.try(&.kept).nil?
 
-      attachments = node.attachments(attribute.key) || return nil
-      attachments unless attachments.empty?
+      (value.kind.empty? || value.kind.none?) && syntax.place.try(&.kept).nil?
     end
 
     private def fill(
@@ -33,13 +17,11 @@ module Ctt::Attributes
       state : Transforming::RunState,
     ) : Nil
       context = state.context(self, node)
-      place = syntax.place
       fills = node.fills(attribute.key)
-      attachments.each_with_index do |attachment, index|
-        next unless place.nil? || place.keeps?(attachments, index)
+      each_kept(attachments) do |attachment, index|
         next if default? && node.rule_filled?(attribute.key, attachment)
 
-        key = attachment.held_key || attachment.anchor.id.text
+        key = attachment.entry_key
         state.requests.filled(node, attribute.key, index + 1)
         next fills.delete(attachment) if compiled.kind.none?
         if compiled.kind.empty?
@@ -69,17 +51,6 @@ module Ctt::Attributes
       node.attachments(attribute.key).try(&.empty?) || false
     end
 
-    private def asked(
-      node : Trees::Node,
-      attribute : Attribute,
-      state : Transforming::RunState,
-    ) : Array(Trees::Attachment)?
-      return nil unless state.read_root && attribute.attaches_values? && compiled.auto? && function.nil?
-
-      attachments = node.attachments(attribute.key) || return nil
-      attachments unless attachments.empty?
-    end
-
     private def fill_asked(
       node : Trees::Node,
       attribute : Attribute,
@@ -87,15 +58,13 @@ module Ctt::Attributes
       state : Transforming::RunState,
     ) : Nil
       types = attribute.data_types
-      place = syntax.place
       fills = node.fills(attribute.key)
       default = attribute.default.try(&.clone)
-      attachments.each_with_index do |attachment, index|
-        next unless place.nil? || place.keeps?(attachments, index)
+      each_kept(attachments) do |attachment, index|
         next if fills.has_key?(attachment)
 
         value = attachment.value
-        key = attachment.key || value.try(&.as_s?) || attachment.anchor.id.text
+        key = attachment.entry_key
         next fills[attachment] = {key, value} if value && DataType.takes?(types, value)
 
         fallback = default.try { |given| given.as_a?.try(&.first?) || given.as_h?.try(&.[key]?) }
@@ -114,7 +83,7 @@ module Ctt::Attributes
       state : Transforming::RunState,
     ) : Nil
       filled = attachments.compact_map { |attachment| fills[attachment]? }
-      given = Trees::Value.new(attribute.collection.hash? ? filled.to_h : filled.map(&.[1]))
+      given = attribute.packed(filled)
       state.history.start_attribute(node, name)
       node.edit_attribute(name, given)
       state.history.record(node, self, Transforming::Action::Edit, given)

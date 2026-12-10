@@ -1,73 +1,12 @@
 # Architecture
 
-How the `cttt` command in `tool/` is built. What the language does is in
-[lang/](../lang/README.md), and how the command runs is in [tool.md](tool.md).
-This page is about the code's shape and the decisions behind it.
+How the code in `tool/` is laid out, and the patterns it's built by. What the
+language does is in [lang/](../lang/README.md), and how the command runs is in
+[tool.md](tool.md).
 
-It applies the sheets' rules to a JSON tree and writes JSON:
-
-```text
-sheets ───────┬─▶ cttt ─▶ .ctt/*.json, each export
-source tree ──┤
-target tree ──╯
-```
-
-## The shape
-
-The code is five local shards, stacked. Four are the stages a run goes through,
-and the command line sits on top:
-
-```text
-tool/
-  cttt.cr     starts the binary
-  cli/        the command line: arguments, streams, files, help
-  write/      a result into what is shown or saved
-  run/        the rules onto the trees
-  prepare/    sheets, schemas and trees into a program
-  parse/      a sheet's text into syntax
-  utils/      utilities beside the stages, a shard each
-```
-
-Each shard names only the one below it, by `path:` in its `shard.yml`. `tool/`
-ties them together as a solution does its projects, and holds no code. Its
-`shard.yml` carries the version and the binary's target, and names `cli/`.
-
-A utility sits beside the stack, in `utils/`. Wording, in `utils/wording/`,
-converts a text word by word. It's a shard as a stage is, with its own
-`shard.yml`, `src/` and `spec/`, but it knows nothing of the language. The
-stage that needs it names it by `path:`. Its unit specs hold its details.
-
-Three rules keep this shape.
-
-**The same folders in every shard.** A folder is a namespace, one per concept of
-the [language](../lang/README.md), plus what any language's tool needs. A shard
-has only the folders its stage works on, under the same names. So a type keeps
-one name and one path wherever it's read.
-
-**A type is built up.** It's defined in the lowest stage that needs it, with
-only what that stage uses. A later stage reopens it at the same path to add its
-own part:
-
-```text
-                   parse        prepare         run             write
-a type selector    as written                   matches a node
-a function         its name     check, given    evaluate
-a value                         form, check     evaluate
-a declaration                   order, values   runs on a node
-a node                          ID, children    edit, attach    found by ref ID
-a result                                        trees, checks   inspect, export
-```
-
-**Up only through an interface.** A lower shard never names a later one. Where
-it has to carry what a later stage defines, it declares an empty module or
-abstract defs that the later stage implements. For example, a diagnostic's hint
-is a `NextStep`, a module Parse declares. The question it stands for is defined
-two stages up.
-
-The binary is one program, so the compiler alone doesn't refuse a lower shard
-that names a later one. Each shard's own specs do, as they build and run without
-the shards above. Parse, Prepare and Run each drive the corpus as far as their
-stage goes. Write holds the corpus runner, and the command line its own specs.
+The language grows by one more of a kind: a function, a selector, a data type,
+an error. So the code is laid out as places that wait for them. This page shows
+where each place is, and how a new one fills it.
 
 ## The flow
 
@@ -87,44 +26,323 @@ sheets ─▶ Parse ─▶ Prepare ─┬─▶ Program ─┬─▶ Run ─▶ 
 | cli     | the arguments         | files, text, an exit     | disk, streams  |
 |         |                       | code                     |                |
 
-**Errors come early.** Prepare checks every name, node type, attribute and tier,
-so Run never stops halfway on a typo. A stage that fails still carries the
-warnings found before it, so both get reported.
+`Project` drives the stages. Prepare gives it `prepare`, and Run gives it `run`.
+The command line builds one from the entry sheet. Each spec runner builds one
+per corpus case, so a test runs as a real project does.
 
-**Each stage can be used alone.** A program and a tree built in memory run
-without sheet text. A test or another tool drives the stages that way, and a
-shard's specs need nothing above it.
+Three decisions shape the flow:
 
-**Nothing streams.** A late rule can change what an early one did, so nothing is
-final until Run ends. Write starts after it.
+| Decision                      | Why                                         |
+| ----------------------------- | ------------------------------------------- |
+| Errors come early             | Prepare checks every name, node type and    |
+|                               | attribute, so Run never stops on a typo     |
+| Each stage can be used alone  | a program and a tree built in memory run    |
+|                               | without sheet text, as a stage's specs do   |
+| Nothing streams               | a late rule can change what an early one    |
+|                               | did, so Write starts after Run ends         |
 
-`Project` drives the stages, and it's built up like any type. Prepare gives it
-`prepare`, and Run gives it `run`. The command line builds one from the entry
-sheet. Each spec runner builds one per corpus case, so tests run exactly like
-real projects.
+## The layout
 
-## Parse
-
-A tokenizer turns a sheet into tokens, and parsers turn the tokens into a
-`Sheet`: at-rules holding rules, selectors and declarations.
-
-Parse knows the language's words and nothing of a run. It knows a selector as
-written, a function by its name, and the type names a schema block may use. It
-has no schema, no tree and no disk.
-
-Nesting ends with parsing. The parsers return a flat list of rules, one per rule
-written. A nested rule's selectors are joined to its parent's, so nothing after
-Parse knows about nesting. A node's `{ ... }` is a rule of its own on the node
-its attribute holds:
+The code is five local shards, stacked. Four are the stages, and the command
+line sits on top:
 
 ```text
-class {                             class { rank: 1; ui-route: {}; note: "y"; }
-  rank: 1;                          class::ui-route > * { path: "x"; }
-  ui-route: { path: "x"; }    ─▶    class > method { dangerous: true; }
-  > method { dangerous: true; }
-  note: "y";
+tool/
+  cttt.cr     starts the binary
+  cli/        the command line: arguments, streams, files, help
+  write/      a result into what is shown or saved
+  run/        the rules onto the trees
+  prepare/    sheets, schemas and trees into a program
+  parse/      a sheet's text into syntax
+  utils/      utilities beside the stages, a shard each
+```
+
+Each shard names only the one below it, by `path:` in its `shard.yml`. `tool/`
+ties them together and holds no code. A utility is a shard of its own, as
+`utils/wording/`. It knows nothing of the language.
+
+Inside a shard, a folder is a namespace. There is one per concept of the
+language, plus what any language's tool needs. A shard has only the folders its
+stage works on, under the same names:
+
+| Folder          | Holds                               | P | Pr | R | W | C |
+| --------------- | ----------------------------------- | - | -- | - | - | - |
+| `parsing/`      | the tokenizer and the parsers       | ● |    |   | ● |   |
+| `syntax/`       | what parsing gives: sheets, rules   | ● | ●  | ● | ● |   |
+| `diagnostics/`  | errors, warnings, next steps        | ● | ●  | ● | ● |   |
+| `sheets/`       | sheets in require order, names      | ● | ●  |   | ● |   |
+| `selectors/`    | simple selectors and their checks   | ● | ●  | ● |   |   |
+| `functions/`    | the functions, a file each          | ● | ●  | ● |   |   |
+| `declarations/` | a declaration and its values        | ● | ●  | ● |   |   |
+| `attributes/`   | data types, values, marks           |   | ●  | ● | ● |   |
+| `schemas/`      | the schema, node types, its blocks  | ● | ●  |   |   |   |
+| `layers/`       | orders and the order warnings       | ● | ●  |   |   |   |
+| `trees/`        | trees, names, nodes, IDs, merges    | ● | ●  | ● | ● |   |
+| `config/`       | settings                            |   | ●  |   |   |   |
+| `imports/`      | schemas and trees, read and placed  |   | ●  |   |   |   |
+| `extensions/`   | child nodes                         |   | ●  | ● |   |   |
+| `cross_links/`  | references                          |   | ●  | ● |   |   |
+| `collections/`  | a hash's entries                    |   | ●  | ● |   |   |
+| `rules/`        | which rules hit; the map rules      |   | ●  | ● |   |   |
+| `transforming/` | compiler, program, run, result      |   | ●  | ● | ● |   |
+| `exports/`      | the export plan, the tree written   |   | ●  |   | ● |   |
+| `output/`       | answers and diagnostics as text     |   |    |   | ● | ● |
+| `cli/`          | options, arguments, commands        |   |    |   |   | ● |
+
+The columns are the shards: parse, prepare, run, write and cli. `Position` and
+`Error` sit at Parse's root, `Project` and `Prepare` at Prepare's, and `CLI` and
+`Help` at the command line's.
+
+So a place is a folder in a shard. `attr()` has three:
+
+```text
+tool/parse/src/ctt/functions/attr.cr      its name
+tool/prepare/src/ctt/functions/attr.cr    its check, and what it gives
+tool/run/src/ctt/functions/attr.cr        its result on a node
+```
+
+### A type is built up
+
+A type is defined in the lowest stage that needs it, with only what that stage
+uses. A later stage reopens it at the same path, and adds its own part:
+
+```crystal
+# parse
+struct Attr < ReadingFunction
+  NAME = "attr"
+end
+
+# prepare
+struct Attr
+  def check(call : Declarations::Value, checking : Checking) : Nil
+  def given(call : Declarations::Value, checking : Checking) : Given?
+end
+
+# run
+struct Attr
+  def evaluate(call : Declarations::Value, context : Context) : Result
+end
+```
+
+So a type keeps one name and one path wherever it's read:
+
+```text
+                   parse        prepare         run             write
+a type selector    as written                   matches a node
+a function         its name     check, given    evaluate
+a value                         form, check     evaluate
+a declaration                   order, values   runs on a node
+a node                          ID, children    edit, attach    found by ref ID
+a result                                        trees, checks   inspect, export
+```
+
+### Up only through an interface
+
+A lower shard never names a later one. Where it has to carry what a later stage
+defines, it declares an empty module or abstract defs. The later stage fills
+them:
+
+```crystal
+# parse: a diagnostic's hint is a next step
+module NextStep; end
+
+# run: the question a hint stands for
+record Question, rule_kind : String, selector : String, ... do
+  include NextStep
+end
+```
+
+The binary is one program, so the compiler doesn't refuse a lower shard that
+names a later one. Each shard's own specs do. They build and run without the
+shards above.
+
+## The patterns
+
+A place is filled by one of a few patterns. They're the same in every stage.
+
+### The kind does the work
+
+Where the things of one family differ, each is a type of its own. It answers for
+itself:
+
+```crystal
+abstract struct DataType
+  abstract def takes?(value : Trees::Value?) : Bool
+end
+
+struct BooleanType < DataType
+  def takes?(value : Trees::Value?) : Bool
+    value.try(&.raw).is_a?(Bool)
+  end
+end
+```
+
+What uses a data type calls it, and never asks which one it is:
+
+```crystal
+types.any?(&.takes?(value))
+```
+
+So a new kind is a new type, and what uses the family doesn't change. The
+families built this way:
+
+| Family            | Its kinds                          | Each answers        |
+| ----------------- | ---------------------------------- | ------------------- |
+| a simple selector | type, ID, attribute, `:has()` ...  | does it match, and  |
+|                   |                                    | why not             |
+| a function        | `attr()`, `select()`, `sort()` ... | its check, result   |
+| a data type       | string, number, enum, union ...    | what it takes       |
+| a value's form    | literal, call, block, `auto` ...   | its value on a node |
+| a declaration     | value, child node, ref, map ...    | its run on a node   |
+| a tree's name     | source, target                     | where the two trees |
+|                   |                                    | differ              |
+| a union's kind    | value, extension, mixed            | what it makes of    |
+|                   |                                    | its attribute       |
+| a tree text       | JSON                               | its text as a value |
+| a schema reader   | JSON Schema                        | its file as a block |
+
+One class may work over a whole family, as `SelectorChecker` does over the
+simple selectors. It takes each kind by an overload, and doesn't ask the type:
+
+```crystal
+private def value_error(node_type, simple_selector : RelSelector, on)
+private def value_error(node_type, simple_selector : AttributeSelector, on)
+```
+
+### A word maps to its reader
+
+Where a word in a text picks what happens, a table maps the word to what reads
+or runs it:
+
+```crystal
+FUNCTIONS = {
+  Append::NAME => Append.new.as(Function),
+  Attr::NAME   => Attr.new.as(Function),
+  ...
 }
 ```
+
+An at-rule maps to its parser the same way, a type word to its reader, and a
+command to its run. So a new word adds a line, not a branch.
+
+### Many forms in, one form on
+
+Where one thing can be written several ways, each way has a reader. Every reader
+gives the same record, and what comes after works on the record alone:
+
+```text
+schema.json ───────────▶ JsonSchema ─╮
+@source schema { ... } ─▶ parser ────┴─▶ SchemaBlock ─▶ each schema check, once
+
+tree.json ─────────────▶ JsonText ───╮
+@source tree { ... } ──▶ JsonText ───┴─▶ Value ───────▶ each tree check, once
+```
+
+So a file and a block are judged alike, and a new format is one more reader.
+Two more of the kind:
+
+- A nested rule becomes a flat rule in Parse, so nothing after knows nesting.
+- A hash of child nodes is a list inside a run, each key the node's ID. Only the
+  export turns it back.
+
+It works the other way at the end. An answer is records, and each output format
+renders them:
+
+```text
+                         ╭─▶ AnswerText ─▶ text
+Explainer ─▶ records ────┤
+                         ╰─▶ AnswerJson ─▶ JSON
+```
+
+### One walk hands out
+
+Where several parts need the same things, one walk finds them and hands them
+out. The parts don't walk on their own:
+
+```crystal
+node.held(attribute_key).each { |item| ... }
+```
+
+`Node#held` gives what a node holds in an attribute as one list of items. Its
+caller doesn't know how the node keeps them. The walks built this way:
+
+| The walk            | Hands out                       | To                   |
+| ------------------- | ------------------------------- | -------------------- |
+| `Schema#held_items` | each item of a tree text, with  | the checks, the      |
+|                     | its node type, key and place    | merge, the reader    |
+| `Node#held`         | each item a node holds          | `select()`, a        |
+|                     |                                 | place's keys         |
+| `Search`            | the nodes a selector finds      | a rule, `select()`,  |
+|                     |                                 | an inspection        |
+| `Automaton`         | the target selectors that match | the target's walk    |
+|                     | a node being built              |                      |
+
+### Data until the end
+
+Below Write, a diagnostic, a hint and an answer are data. Write makes their
+text, once:
+
+```text
+Run:    Question(rule_kind: "source", selector: "class#order")
+Write:  cttt inspect "class#order"
+```
+
+So text and JSON carry the same, and a hint is a question, never a command line,
+until it's printed.
+
+### Collect, then stop
+
+A step collects every error it finds, and the run stops after the step:
+
+```text
+schemas ─▶ stop? ─▶ trees ─▶ stop? ─▶ rules ─▶ stop? ─▶ Run ─▶ its checks
+```
+
+So one run reports every mistake of a step, and no step works on what an earlier
+one refused. A stage that fails still carries the warnings found before it.
+
+## What a new one fills
+
+| A new ...       | Goes in                       | Brings                     |
+| --------------- | ----------------------------- | -------------------------- |
+| function        | `functions/`, in three shards | its name; its check and    |
+|                 |                               | what it gives; its result  |
+| simple selector | `selectors/`, in three shards | itself as written; its     |
+|                 |                               | check; its matching        |
+| data type       | `attributes/`, in Prepare     | what it takes, and its     |
+|                 |                               | empty value                |
+| value's form    | `declarations/values/`        | its check; its value       |
+| declaration     | its concept's folder          | its checker; its `run`     |
+| at-rule         | `parsing/`                    | a parser of its own        |
+| schema format   | `imports/`, in Prepare        | a reader giving a          |
+|                 |                               | `SchemaBlock`              |
+| tree format     | `imports/`, in Prepare        | a `TreeText` giving a      |
+|                 |                               | `Value`                    |
+| error           | its concept's folder, in the  | a line by an error macro   |
+|                 | stage that raises it          |                            |
+| command         | `cli/`                        | a line in the commands'    |
+|                 |                               | table                      |
+| output format   | `output/`, in Write           | a class rendering the      |
+|                 |                               | records                    |
+| utility         | `utils/`                      | a shard                    |
+
+An error is one line, and its code is its name, `append-on-single`:
+
+```crystal
+sheet_error AppendOnSingleError < CallFailedError, attribute : String,
+  message: "'append()' adds items to a list, and '#{attribute}' isn't one"
+```
+
+A new one that needs a change outside its place shows that a place is missing.
+The place is made first, by a refactor. The new one then fills it.
+
+## The stages
+
+### Parse
+
+A tokenizer turns a sheet into tokens, and parsers turn the tokens into a
+`Sheet`: at-rules holding rules, selectors and declarations. Parse knows the
+language's words and nothing of a run. It has no schema, no tree and no disk.
 
 The grammar, [cttl.ebnf.md](../lang/cttl.ebnf.md), decides where each
 nonterminal lives, counted over the whole grammar:
@@ -138,21 +356,26 @@ nonterminal lives, counted over the whole grammar:
 | parsers                            | which they include                 |
 | any other                          | a method of the parser reading it  |
 
-Where a parser picks what to read by a word, a table maps the word to its
-reader. So a new type word or at-rule adds an entry, not a branch. Parsing
-recovers from a syntax error and goes on, so one run reports every mistake.
+Nesting ends with parsing. The parsers return a flat list of rules, one per rule
+written. A node's `{ ... }` is a rule of its own, on the node its attribute
+holds:
 
-`json(` starts a token of its own, unless a call follows it. The tokenizer takes
-everything up to its own `)` as one `Json` token, past any `)` in a string. The
-value parser hands that text to Crystal's JSON parser. It checks the text and
-writes it compact. A call inside, as in `json(attr(data))`, is tokens as any
-call's.
+```text
+class {                             class { rank: 1; ui-route: {}; note: "y"; }
+  rank: 1;                          class::ui-route > * { path: "x"; }
+  ui-route: { path: "x"; }    ─▶    class > method { dangerous: true; }
+  > method { dangerous: true; }
+  note: "y";
+}
+```
 
-The diagnostics start here, as every stage reports through them. They're a
-position, an error that holds its diagnostic, and the error macros. Each later
-stage adds the errors it alone raises.
+Parsing recovers from a syntax error and goes on.
 
-## Prepare
+The diagnostics start here, as every stage reports through them: a position, an
+error that holds its diagnostic, and the error macros. Each later stage adds the
+errors it alone raises.
+
+### Prepare
 
 Prepare reads what the sheets name, checks it, and compiles the rules. It is the
 only stage that reads the disk:
@@ -169,139 +392,68 @@ Bundle ─┬─▶ the sheets, in require order
 @source tree { ... } ──▶ JsonText ──▶ Value ─╯
 ```
 
-A schema file comes in the way a schema block does. Its reader builds the
-records the parser gives for a block: a `SchemaBlock` of attributes and node
-types. `SchemaBlocks` declares them all, the file first. So each schema check is
-written once, and a file and a block judge alike.
+A schema file's reader builds the records the parser gives for a block.
+`SchemaBlocks` declares them all, the file first. Only `JsonSchema` knows JSON
+Schema.
 
-The records may hold what only some forms can say, such as a required list or
-a stored key. They never hold a form's own text or rules. A file's records sit
-on line 0, so a diagnostic names the file alone.
+A tree text is read into one `Value`. The checks, the placing and the merge work
+on values, so none knows the format. Each text is checked against the schema
+before the merge, so an error points at its own file or block. The target loads
+the same way as the source.
 
-Only `JsonSchema` knows JSON Schema. Another schema format would be another
-reader beside it.
+A `TreeReader` reads the merged value into `Node`s once, and nothing keeps the
+value after. A node holds each attribute once:
 
-A tree text comes in the same way. Its `TreeText` reads it into one `Value`,
-whatever its format: `JsonText` for JSON. The checks, the placing, the merge
-and the nodes all work on values, so none knows the format.
+```crystal
+alias NodeValue = Trees::Value | Node | Items | Refs
+```
 
-They walk a value one way, the schema's. `Schema#held_items` hands out each
-item an attribute holds, with its own node type, its key and its place. It
-alone reads `"$type"`. So a union's item is checked, merged, placed and read as
-its own type.
+| Shape   | Holds                                                    |
+| ------- | -------------------------------------------------------- |
+| `Value` | a single value, JSON's null apart from none              |
+| `Node`  | a single child node                                      |
+| `Items` | a list or a hash, of values, child nodes or both         |
+| `Refs`  | the nodes a ref points at                                |
 
-A node holds an attribute in one of four shapes: a `Value`, a child `Node`,
-`Items` or `Refs`. `Node#held` reads any of them as one list of items, in order.
-Each shape lists its own items, so a reader of the items never asks which shape
-it got. A map's `select` attaches what an attribute holds this way, as do a
-content place's keys.
+So a rule's edit is the edit, and the export writes from the nodes. A list's
+behaviour, as a sort or an entry's rewrite, is written once, on `Items`.
 
-Each loading step, the schema then the tree, collects every error it finds. It
-stops the run after it, so a broken schema never reads the tree. Each tree text
-is checked against the schema before the merge, so an error points at its own
-file or block.
-
-A `RefFrame` reads each text's refs as the text alone gives them, before the
-merge. It works out each node's ref ID as if the text were the whole tree. Once
-the merged tree is built, it rewrites them to the nodes' ref IDs there. The
-links resolve again only if a ref changed.
-
-So a placed file keeps its refs, and a ref to a generated ID never reaches into
-another file.
-
-The target loads the same way as the source. Where the two trees differ, a
-`TreeName` decides, and its `Source` and `Target` each answer. Each tree and
-node holds its `TreeName`. The rest asks it instead of branching on the tree.
-
-A node type holds an `Attribute` per key, as the language has it. It holds the
-attribute type, the collection, the data type, the default and whether it's
-required. Checks and the run fetch the attribute once and ask it.
-
-A relation is a ref attribute that also holds its role and its way back. Once
-the file and every block are read, each relation declares those on its far
-type, so the far end holds them as attributes of its own.
-
-`Schema` alone says whether a value fits a data type, so the tree's checks and
-the rules' agree.
-
-A union and an enum are data types, as a primitive is. An attribute still holds
-one data type:
-
-- An `EnumType` holds its names. Two enums listing the same names in order are
-  equal.
-- A `UnionType` holds its types. A check on it asks each of them. It may hold
-  a node type, as `string | child`, and its `UnionKind` says what that makes
-  it: `Value` with no node type, its types all marks or none, `Extension`
-  with node types alone, and `Mixed` with both, or with a mark beside a
-  value, as `mark | string`. The attribute's type follows its kind, so a
-  union of node types alone is a node attribute.
-
-A check asks the data type what it takes, compares or holds. It never asks the
-type's name, so a new data type needs no new branch in the checks.
-
-A `TreeReader` reads the merged value into `Node`s once, and nothing keeps it
-after. A node holds each attribute once: a `Value`, its child nodes, or a ref's
-target nodes. So a rule's edit is the edit, and the export writes JSON from the
-nodes. A ref's IDs are worked out from its targets when read. The root is a node
-of its own, outside the node list.
-
-A `Value` holds JSON's null apart from none:
-
-- On a `json` attribute, a tree's `null` reads as JSON's null, in its items too.
-  The node holds it, and the export writes it back.
-- On any other attribute, a `null` reads as none, as if it were left out.
-
-A rule gives JSON's null with `json(null)`, and none with `none`.
-
-A hash of child nodes is the one exception to "as read". Inside a run it's a
-list, with each key as the node's ID. Only the export turns it back.
+A node type holds an `Attribute` per key: its attribute type, its collection,
+its data type, its default and whether it's required. A union and an enum are
+data types, as a primitive is. A union may hold a node type, and its `UnionKind`
+says what that makes of the attribute.
 
 `Compiler` checks every rule against the schema. It turns each written
-declaration into a `Declaration`, placed by its order, then by where it's
-written.
-
-It compiles each tree's rules apart: the source's, and the target's map and
-target rules. The latter's selectors are checked on the target schema, and their
-calls on the source's:
+declaration into a `Declaration`, placed by its order:
 
 ```text
 class#order { note: "sold"; }   ─▶   Declaration: edit note on what class#order finds, M~B+0000
 ```
 
-A declaration here is only its order and its value. What it does to a node is
-Run's part.
+It compiles each tree's rules apart: the source's, and the target's map and
+target rules. The latter's selectors are checked on the target schema, and their
+calls on the source's.
 
-A call says what it gives as the rules are checked: its `Given`,
-which is nodes, values, or either. Each checker judges the `Given` against what
-the attribute takes. So a node where data goes fails the same way, whichever
-call gave it.
+A declaration's values are compiled once, a form each. A call says what it gives
+as it's checked: its `Given`, which is nodes, values or either. Each checker
+judges the `Given` against what its attribute takes.
 
-## Run
+### Run
 
 Run applies the source's declarations to the source, then the target's to the
 target. It gives a `Result`: the trees and its checks. Each declaration gets its
-`run` here. It edits a value, gives a mark, builds a child node, or links refs.
+`run` here, and each simple selector its matching.
 
-A selector's simple selectors get their matching here. They can also say why a
-node doesn't match, so a miss is explained by the code that matches.
+The source's declarations run in order, each over all its hits. A search steps
+through a selector from the left, from where it starts. So `>` reads only
+children and never the subtree.
 
-A selector's end reaches nodes, an attribute's values or a hash's entries. They
-are found from where the call stands, stepping from the left. So `>` reads only
-children and never the subtree. One search serves a rule's candidates, a call's
-`select()` and an inspection's nodes alike.
-
-The source's declarations run in order, each over all its hits. The target is
-walked depth first, node by node. Entering a node:
+The target is walked depth first, node by node. Entering a node:
 
 1. its build declarations run
 2. its required children are built on the source its map rules gave
 3. each child's subtree is built
 4. the node's configure declarations run
-
-A block that renews a child stamps it with its declaration's place in the run
-order. On that child and below it, the walk skips every target rule placed
-before it. So a later tier's renewal drops what an earlier tier's rules give the
-child, as on the source, though those rules reach the child after its parent.
 
 One automaton matches every target selector top-down on that walk. A node's
 state holds the selector prefixes that match at it, and those open below it.
@@ -309,139 +461,63 @@ It's built from its parent's by testing only the compound each prefix waits for.
 So no selector reads back up the tree.
 
 The walk keeps the situation of each built node on its path: its type, its
-source, its automaton state, the renew below which rules are off, and the custom
-attributes it inherits.
+source, its automaton state, the renew below which earlier rules are off, and
+the custom attributes it inherits. A built node that repeats an ancestor's stops
+its path as a circle. One deeper than the limit stops the build.
 
-A built node that repeats an ancestor's would build the same without end. So its
-path stops there as a circle. A built node deeper than the limit stops the whole
-target build.
+A map declaration ties the target to the source. It attaches what its `select()`
+reaches to a target attribute, an `Attachment` each:
 
-A map declaration attaches what its `select()` reaches to a target attribute: a
-node, a value or a hash's entry. Each is an `Attachment` that holds its anchor,
-the source node, and a value's or entry's attribute, place and value.
+```text
+source                                   target
+class#order  ◀─ anchor ─  Attachment  ─▶  page::sections
+                                           ╰─▶ a build declaration builds a
+                                               section on it
+```
 
-A build declaration builds a node per node attachment, and the node then holds
-it. A value's attachment fills a list of its type. On the target, a selector's
-simple selectors match the anchor, except type, root and item. A call reads from
-the anchor too.
+A build declaration builds a node per node attachment, and a value's attachment
+fills a list. On the target, a selector's simple selectors match the anchor,
+except type, root and item. A call reads from the anchor too.
 
-Prepare compiles each declaration's values once, a form each: a literal, a call
-bound to its function, a `json()` around a call, an entry, a block, `auto`,
-`empty` or `none`. A call evaluates to nodes, a value, or the error that stopped
-it.
+A declaration on a mixed union is split in two that share a slot on the node. A
+build takes the slot, or gives a node or a mark. A configure gives the value,
+and runs only if its own build still holds the slot.
 
-A call is read on each node as earlier declarations left it. Each form gives a
-value declaration its value its own way.
+The run collects the rules' errors as they come, and its checks at its end. For
+an inspection it also records a history: a line per change, with its rule,
+order, value and action. Other runs record nothing.
 
-A declaration on a `Mixed` union is split in two, sharing a slot on the node:
-
-- a build, a `ValueSlotDeclaration`, that takes the slot, or gives a node or a
-  mark
-- a configure, a `ValueDeclaration`, that gives the value
-
-The build's winner decides which runs: a configure runs only if its own build
-still holds the slot, so a later node or none drops an earlier value. A call
-that may give either runs in both, and a mark it gives in the build holds until
-its configure gives something else. A list is split per item, each in its
-place.
-
-The run collects the rules' errors as they come, and the checks at its end:
-
-- each rule hit a node
-- every required attribute has a value
-- every value's attachment, and every `auto` a map rule asked for, is filled
-- every building declaration on the target built on some node, as the target
-  builds nothing without a source
-
-For an inspection, the run also records a history: a line per change, with its
-rule, order, value and action. Other runs record nothing.
-
-## Write
+### Write
 
 Write turns a result into what is shown or saved, and touches nothing itself.
 
 The export tree is the tree as the run left it, with a hash of child nodes
 turned back into an object keyed by ID. Its generated IDs are worked out again
-from the nodes' places in it, not taken from the run. So an export reads back
-the same after a removal shifted a node.
+from the nodes' places in it.
 
-A question is what `cttt inspect` asks: a rule kind, a selector and its flags,
-`--id` and `--misses`. An inspection answers one on a result. It finds the nodes
-the question names, by selector, ref ID or a rule's location. Then it hands them
-to an explainer.
-
-The result keeps only the trees, the history, the replay and the checks.
-
-Inspect's answers keep data and text apart. An explainer answers as records.
-One class renders them as text and another as JSON, so both carry the same data.
-Diagnostics get their text here too, and a hint gets its wording. Below this
-stage a hint is data, a question, never a command. The command line adds the
-entry sheet and any `--lib` it was given, so a hint runs as printed.
+A question is what `cttt inspect` asks. An inspection finds the nodes the
+question names, and hands them to an explainer. The explainer answers as
+records.
 
 For misses, a replay runs the program again on a copy of the tree from before
 the run. As each rule runs, it snapshots why the rule missed, only on the nodes
 asked about. So a miss judges a rule as it ran, without recording every rule on
-every node. That ran out of memory at 10,000 rules on 11,000 nodes.
+every node. Map and target misses need no replay. Their selectors read the
+source, final before the target pass, and the target node's path, fixed once
+built.
 
-Map and target misses need no replay. Their selectors read the source, which is
-final before the target pass starts. They also read the target node's path,
-fixed once it's built. So the finished tree judges them as they ran. Each traced
-rule keeps its kind, so an answer weighs only the rules of its own.
+The result keeps only the trees, the history, the replay and the checks.
 
-A hash's entry has no node. A selector that ends on a key names the entry's
-node, its hash and its key. The answer reads the entry's history out of the
-hash's. Inspect checks only the rules' errors, so it still answers a run that
-fails at its end.
-
-## The command line
+### The command line
 
 `cli/` is everything that touches the outside: arguments, options, the
-environment, the streams and the files. A table maps each command's name to its
-run, as a parser's word maps to its reader.
+environment, the streams and the files.
 
 It writes each export into a file beside its own, then renames it over. So a
 failed write leaves the last good one. With `--format`, it wraps a run's files,
 diagnostics and answers in one document, as JSON or YAML.
 
-Help compiles the docs into the binary, so they stay the only copy and the
-binary needs no files. It converts the markdown as it prints, for people or for
-agents.
+Help compiles the docs into the binary, so they stay the only copy.
 
-`CLI` takes its arguments, streams and working folder as parameters, and
-returns an exit code. So specs call it directly. `tool/cttt.cr` only starts it.
-
-## Where things live
-
-Each folder is one namespace, and sits in every shard that has a part of it:
-
-| Folder          | Holds                               | P | Pr | R | W | C |
-| --------------- | ----------------------------------- | - | -- | - | - | - |
-| `parsing/`      | the tokenizer and the parsers       | ● |    |   | ● |   |
-| `syntax/`       | what parsing gives: sheets, rules   | ● | ●  | ● | ● |   |
-| `diagnostics/`  | errors, warnings, next steps        | ● | ●  | ● | ● |   |
-| `sheets/`       | sheets in require order, names      | ● | ●  | ● | ● |   |
-| `selectors/`    | simple selectors and their checks   | ● | ●  | ● |   |   |
-| `functions/`    | the functions, a file each          | ● | ●  | ● |   |   |
-| `declarations/` | a declaration and its values        | ● | ●  | ● |   |   |
-| `attributes/`   | values, marks, custom attributes    |   | ●  | ● |   |   |
-| `schemas/`      | the schema, node types, its blocks  | ● | ●  |   |   |   |
-| `layers/`       | orders and the order warnings       | ● | ●  |   |   |   |
-| `trees/`        | trees, names, nodes, IDs, merges    | ● | ●  | ● | ● |   |
-| `config/`       | settings                            |   | ●  |   |   |   |
-| `imports/`      | schemas and trees, read and placed  |   | ●  |   |   |   |
-| `extensions/`   | child nodes                         |   | ●  | ● |   |   |
-| `cross_links/`  | references                          |   | ●  | ● |   |   |
-| `collections/`  | a hash's entries                    |   | ●  | ● |   |   |
-| `rules/`        | which rules hit; the map rules      |   | ●  | ● |   |   |
-| `transforming/` | compiler, program, run, result      |   | ●  | ● | ● |   |
-| `exports/`      | the export plan, the tree written   |   | ●  |   | ● |   |
-| `output/`       | answers and diagnostics as text     |   |    |   | ● | ● |
-| `cli/`          | options, arguments, commands        |   |    |   |   | ● |
-
-The columns are the shards: parse, prepare, run, write and cli. A mark low in a
-row is often small. Parse has a function's name. Run's `diagnostics/` has the
-question an error's hint is made of, and the depth limit's error.
-
-`Position` and `Error` sit at Parse's root, and `Project` and `Prepare` at
-Prepare's. `CLI` and `Help` sit at the command line's root. The extensions to
-`String` and `Path` sit where they're first used.
+`CLI` takes its arguments, streams and working folder as parameters, and returns
+an exit code. So specs call it directly, and `tool/cttt.cr` only starts it.

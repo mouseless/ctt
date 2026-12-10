@@ -1,7 +1,9 @@
 module Ctt::Functions
   struct Append
-    def apply(held : Array(Trees::Value)?, values : Array(Trees::Value)) : Array(Trees::Value)?
-      (held || [] of Trees::Value) + values
+    def edit(items : Trees::Items?, values : Array(Trees::Value), call : Declarations::Value) : Trees::Items?
+      held = items || Trees::Items.new
+      values.each { |value| held << Trees::Entry.new(value) }
+      held
     end
 
     def action : Transforming::Action
