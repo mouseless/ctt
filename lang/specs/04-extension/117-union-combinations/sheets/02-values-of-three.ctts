@@ -1,0 +1,82 @@
+/* values, of three */
+@source schema {
+  text-number-flags: text-number-flag*;
+  flag-number-texts: flag-number-text*;
+
+  text-number-flag {
+    id: string;
+    one: string | number | boolean?;
+    many: string | number | boolean*;
+    keyed: string | number | boolean#;
+    values: string | number | boolean*;
+  }
+
+  flag-number-text {
+    id: string;
+    one: boolean | number | string?;
+    values: boolean | number | string*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "textNumberFlags": [
+    {
+      "id": "TextNumberFlagTree",
+      "one": true,
+      "many": [true, 2, "t"],
+      "keyed": { "a": true, "b": 2, "c": "t" }
+    },
+    { "id": "TextNumberFlagRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  text-number-flag#text-number-flag-rule {
+    one: "t";
+    many: "t", 2, true;
+    keyed: "a" "t", "b" 2, "c" true;
+  }
+
+  flag-number-text#flag-number-text-rule { one: true; }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  text-number-flag#text-number-flag-tree { values: attr(one), attr(many), attr(keyed); }
+  text-number-flag#text-number-flag-rule { values: attr(one), attr(many), attr(keyed); }
+  flag-number-text#flag-number-text-tree { values: attr(one); }
+  flag-number-text#flag-number-text-rule { values: attr(one); }
+}
+
+@map {
+  :root {   /* the target's Rule, from the source's */
+    text-number-flags: select(text-number-flag#text-number-flag-rule);
+    flag-number-texts: select(flag-number-text#flag-number-text-rule);
+  }
+
+  text-number-flag#text-number-flag-rule {   /* the source's items, attached */
+    many: select(::many);
+    keyed: select(::keyed > *);
+  }
+}
+
+/* the second union; the tree gives its members backwards, target.json the first's */
+@target tree {
+  "flagNumberTexts": [{ "id": "FlagNumberTextTree", "one": "t" }]
+}
+
+/* each union's members in order */
+@target {
+  text-number-flag#text-number-flag-rule { one: "t"; }
+  text-number-flag::many, text-number-flag::keyed { content: auto; }   /* a value, as the source's */
+
+  flag-number-text#flag-number-text-rule { one: true; }
+}
+
+/* the Rule read, a tier after it's given; a call reads its source */
+@target !derived {
+  text-number-flag#text-number-flag-rule { values: attr(one), attr(many), attr(keyed); }
+  flag-number-text#flag-number-text-rule { values: attr(one); }
+}

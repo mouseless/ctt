@@ -110,10 +110,8 @@ module Ctt::Attributes
       (result.error || data(result, attribute)).try { |failure| return failed(errors, failure) }
 
       given = result.value || return Trees::NONE
-      return Trees::Value.new([given]) if first.kind.json? && !listed? && !given.none?
-
       hash = given.as_h?
-      return given if hash.nil? || attribute.collection.hash? || attribute.holds_json?
+      return given if hash.nil? || attribute.collection.hash?
       return Trees::NONE if hash.empty? && attribute.collection.single?
 
       if attribute.collection.single? && result.entry.nil?
@@ -231,9 +229,6 @@ module Ctt::Attributes
         shown = found.node_type.keyword.naming.article
 
         return TypeMismatchError.new(syntax.value.position, syntax.property, attribute.data_types, shown)
-      end
-      if result.json && !attribute.json?
-        return TypeMismatchError.new(syntax.value.position, syntax.property, attribute.data_types, JsonType::SHOWN)
       end
       return nil if listed? || !syntax.value.kind.call?
 

@@ -24,7 +24,7 @@ format:
 	@for shard in $(SHARDS); do \
 		(cd $(IMPL)/$$shard && crystal tool format $$(ls -d src spec bench 2>/dev/null)) || exit 1; \
 	done
-	@long=$$(find $(IMPL) -name lib -prune -o -name '*.cr' -print | xargs awk 'length > 120 {print FILENAME":"FNR}'); \
+	@long=$$(find $(IMPL) \( -name lib -o -name .tmp \) -prune -o -name '*.cr' -type f -print | xargs awk 'length > 120 {print FILENAME":"FNR}'); \
 		[[ -z "$$long" ]] || { echo "lines past 120 columns:"; echo "$$long"; exit 1; }
 # make build: the one binary. make build EACH=1 first builds each shard alone
 # and runs its own specs, where a lower shard naming an upper one fails. A

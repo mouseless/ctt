@@ -28,10 +28,10 @@ module Ctt::Schemas
       attribute_key(name) || name.naming.camel
     end
 
-    def given_id(json : Hash(String, JSON::Any)) : String?
+    def given_id(values : Hash(String, Trees::Value)) : String?
       attribute_key = id_attribute_key || return nil
 
-      json[attribute_key]?.try(&.as_s?)
+      values[attribute_key]?.try(&.as_s?)
     end
 
     def id?(name : String) : Bool

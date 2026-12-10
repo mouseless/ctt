@@ -17,6 +17,8 @@ module Ctt::Attributes
       @kind = UnionKind.of(@value_types, @node_types, @marks)
     end
 
+    def_equals_and_hash @value_types, @node_types, @marks
+
     def marks_only? : Bool
       node_types.empty? && !marks.empty? && marks.size == value_types.size
     end

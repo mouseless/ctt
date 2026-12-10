@@ -1,0 +1,200 @@
+module Ctt::Imports::JsonSchema
+  class ShapeReader
+    ENUM = KEY_ENUM
+
+    getter? optional = false
+
+    def initialize(
+      @at : Position, @attribute : String, @errors : Array(Error),
+      @names : Set(String), @families : Set(String),
+    )
+    end
+
+    def read(shape : JSON::Any, collected : Bool) : Syntax::AttributeType?
+      if value = shape[KEY_CONST]?
+        return refuse(Schemas::ConstError.new(@at, @attribute, value.to_json))
+      end
+      return marked(shape, collected) if JsonSchema.mark_def?(shape)
+
+      ref = shape[KEY_REF]?.try(&.as_s?)
+      return referred(shape, ref) if ref
+      return enumerated(shape) if shape[ENUM]?
+
+      shape[KEY_ANY_OF]?.try(&.as_a?).try { |members| return any_of(members) }
+      typed(shape)
+    end
+
+    private def typed(shape : JSON::Any) : Syntax::AttributeType?
+      return named(Schemas::Schema::TYPE_JSON) if JsonSchema.json?(shape)
+
+      types = JsonSchema.types(shape[KEY_TYPE]?) || return nil
+      @optional = types.includes?(Schemas::Schema::TYPE_NULL)
+      types -= [Schemas::Schema::TYPE_NULL]
+      return named(types.first? || "") if types.size < 2
+
+      union(types.map { |type| (named(type) || return nil).as(Syntax::UnionMember) }, types.join(" | "))
+    end
+
+    private def any_of(members : Array(JSON::Any)) : Syntax::AttributeType?
+      return refuse_ref(members) if members.any? { |member| unbuilt?(member) }
+
+      written = [] of Syntax::UnionMember
+      members.each do |member|
+        next @optional = true if null?(member)
+        return refuse(Schemas::NestedAnyOfError.new(@at, @attribute)) if member[KEY_ANY_OF]?
+
+        written << (member(member) || return nil)
+      end
+      return written.first if written.size == 1
+
+      union(written, members.compact_map { |member| shown(member) }.join(" | "))
+    end
+
+    private def union(written : Array(Syntax::UnionMember), text : String) : Syntax::UnionType
+      Syntax::UnionType.new(written, text, @at)
+    end
+
+    private def member(member : JSON::Any) : Syntax::UnionMember?
+      return marked(member, false) if JsonSchema.mark_def?(member)
+
+      ref = member[KEY_REF]?.try(&.as_s?)
+      if ref.in?(REF_DEF, REL_DEF)
+        return Syntax::RefType.new("", @at, @at, relation: ref == REL_DEF)
+      end
+      return referred(member, ref) if ref
+      return enumerated(member) if member[ENUM]?
+      return named(Schemas::Schema::TYPE_JSON) if JsonSchema.json?(member)
+
+      named(member[KEY_TYPE]?.try(&.as_s?) || "")
+    end
+
+    private def referred(shape : JSON::Any, ref : String) : Syntax::NamedType | Syntax::RefType | Nil
+      case ref
+      when REF_DEF, REL_DEF then return pointing(shape, ref == REL_DEF)
+      when ANY_DEF          then return Syntax::NamedType.new(Schemas::UnionMembers::ANY, @at)
+      end
+
+      return nil unless ref.starts_with?(REF_LOCAL)
+
+      name = ref.lchop(REF_LOCAL).gsub("/#{KEY_DEFS}/", Schemas::Schema::NAME_NESTED)
+      unless @names.includes?(name)
+        return refuse(Schemas::UnknownRefNodeTypeError.new(@at, name.naming.kebab, @names.map(&.naming.kebab)))
+      end
+
+      Syntax::NamedType.new(name.naming.kebab, @at, exact: true)
+    end
+
+    private def pointing(shape : JSON::Any, relation : Bool) : Syntax::RefType?
+      node_type = shape[REF_NODE_TYPE]?.try(&.as_s?).try(&.naming.kebab) || Schemas::UnionMembers::NODE
+      return Syntax::RefType.new(node_type, @at, @at) unless relation
+
+      opposite = shape[REL_OPPOSITE]?.try(&.as_a?) || [] of JSON::Any
+      Syntax::RefType.new(
+        node_type, @at, @at, true,
+        role: named_word(shape[REL_ROLE]?),
+        opposite: named_word(opposite[0]?),
+        opposite_role: named_word(opposite[1]?),
+      )
+    end
+
+    private def named_word(json : JSON::Any?) : Syntax::NamedType?
+      json.try(&.as_s?).try { |word| Syntax::NamedType.new(word.naming.kebab, @at) }
+    end
+
+    private def marked(shape : JSON::Any, collected : Bool) : Syntax::MarkType?
+      return mark_typed(shape) if shape[KEY_TYPE]?
+      if names = shape[ENUM]?.try { enumerated(shape) }
+        return Syntax::MarkType.new(Schemas::Schema::TYPE_ENUM, nil, @at, @at, names: names)
+      end
+      if literal = shape[KEY_DEFAULT]?
+        held = collected ? nil : literal.to_value
+
+        return Syntax::MarkType.new(literal_type(literal), held, @at, @at.copy_with(column: 1))
+      end
+
+      default = Parsing::SchemaBlockParser::MARK_DEFAULT unless collected
+      Syntax::MarkType.new(Schemas::Schema::MARK_TYPE, default, @at, @at)
+    end
+
+    private def mark_typed(shape : JSON::Any) : Syntax::MarkType?
+      return Syntax::MarkType.new(Schemas::Schema::TYPE_JSON, nil, @at, @at) if JsonSchema.json?(shape)
+
+      types = JsonSchema.types(shape[KEY_TYPE]?) || [] of String
+      primitive = Schemas::Schema::TYPE_PRIMITIVES + [Schemas::Schema::TYPE_NULL]
+      wrong = types.find { |found| !primitive.includes?(found) }
+      return refuse(Schemas::MarkOfNodeError.new(@at, @attribute, wrong)) if wrong
+
+      @optional = types.includes?(Schemas::Schema::TYPE_NULL)
+      held = (types - [Schemas::Schema::TYPE_NULL]).first? || Schemas::Schema::MARK_TYPE
+      Syntax::MarkType.new(held, nil, @at, @at)
+    end
+
+    private def literal_type(literal : JSON::Any) : String
+      case literal.raw
+      when Bool       then Schemas::Schema::TYPE_BOOLEAN
+      when Int, Float then Schemas::Schema::TYPE_NUMBER
+      else                 Schemas::Schema::TYPE_STRING
+      end
+    end
+
+    private def enumerated(shape : JSON::Any) : Syntax::EnumType?
+      names = (shape[ENUM].as_a? || [] of JSON::Any).map do |name|
+        text = name.as_s? || return refuse(Schemas::EnumNotNameError.new(@at, @attribute, name.to_json))
+
+        Syntax::NamedType.new(text, @at, exact: true)
+      end
+
+      Syntax::EnumType.new(names, @at, ENUM)
+    end
+
+    private def named(type : String) : Syntax::NamedType?
+      if type == Schemas::Schema::TYPE_LIST || type == Schemas::Schema::TYPE_HASH
+        return refuse(Schemas::TypeListShapeError.new(@at, @attribute, type))
+      end
+      return nil unless Attributes::DataType.named(type)
+
+      Syntax::NamedType.new(type, @at)
+    end
+
+    private def unbuilt?(member : JSON::Any) : Bool
+      ref = member[KEY_REF]?.try(&.as_s?) || return false
+      return false if ref.in?(REF_DEF, REL_DEF, ANY_DEF, MARK_DEF)
+
+      name = ref.lchop(REF_LOCAL)
+      name.starts_with?('$') || @families.includes?(name)
+    end
+
+    private def null?(member : JSON::Any) : Bool
+      member[KEY_TYPE]?.try(&.as_s?) == Schemas::Schema::TYPE_NULL
+    end
+
+    private def refuse_ref(members : Array(JSON::Any)) : Nil
+      shown = members.compact_map { |member| shown(member) }
+
+      refuse(Schemas::UnbuiltTypeError.new(@at, "#{@attribute}: #{shown.join(" | ")}"))
+    end
+
+    private def shown(member : JSON::Any) : String?
+      return nil if null?(member)
+
+      member[KEY_REF]?.try(&.as_s?).try { |ref| return shown_ref(ref) }
+      return Schemas::Schema::TYPE_JSON if JsonSchema.json?(member)
+      return ENUM if member[ENUM]?
+
+      member[KEY_TYPE]?.try(&.as_s?)
+    end
+
+    private def shown_ref(ref : String) : String
+      return Schemas::UnionMembers::NODE if ref == NODE_DEF
+      return Schemas::UnionMembers::MARK if ref == MARK_DEF
+
+      ref.lchop(REF_LOCAL).naming.kebab
+    end
+
+    private def refuse(error : Error) : Nil
+      @errors << error
+
+      nil
+    end
+  end
+end

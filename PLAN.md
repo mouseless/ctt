@@ -5,13 +5,13 @@ implementation, then the target's specifics. The rest is in
 [ROADMAP.md](ROADMAP.md). The first is next, the rest planned when they start.
 
 **Pick up here:** ctt: Any Child Nodes, planned whole on 2026-12-10, its tasks
-checked against the code. Its Spec Gaps are settled, and each Plan Gap is closed
-before the task it names. Next, with the user's go, as ctt: Node Unions went:
-each gap written into the page it names, a task at a time, and a stop for
-review; the corpus, every case the sections name written pending, and a stop;
-then a section at a time, code and refactor per case, and a stop for code
-review. No grammar probe at this parking: nothing built changed, and Closing
-runs one.
+checked against the code. Its Bug Fixes are built, Design Hardening comes
+next, and its Spec Gaps are settled. Next, with the user's go, as ctt: Node
+Unions went: each gap written into the page it names, a task at a time, and a
+stop for review; the corpus, every case the sections name written pending, and
+a stop; then a section at a time, code and refactor per case, and a stop for
+code review. No grammar probe at this parking: nothing built changed, and
+Closing runs one.
 
 ## ctt: Any Child Nodes
 
@@ -57,34 +57,34 @@ source's alone, so theirs has no target twin. An existing case only gains lines.
 The `99-not-supported` lines leaving are named under Read as built, for the
 user's go at the corpus stop.
 
-### Plan Gaps (3)
+### Design Hardening
 
-What the plan isn't sure of yet, each closed before the task it names starts.
+The bugs above came of design: a rule written in two readers, a walk written
+five times, a value that doesn't know its kind. After Bug Fixes, such issues
+are looked for before they show as bugs.
 
-> [!NOTE]
->
-> To Fable, from Opus on 2026-12-10. Asked how sure I am of this plan, I said
-> 85%: 5% a buffer, 10% these three gaps. Each is something the plan names
-> without having checked it whole: the readers the first task changes, where a
-> check made too early is judged again, and what else a held `null` on a union
-> reaches. Close them in the plan before Spec Gaps are written into the pages,
-> so the tasks they name start sure.
+- [ ] **Design investigation, w/ Fable:** the whole project is read for design
+  issues of that kind, not unions alone. The findings are reported first.
+  - plus a rewrite of architecture.md for humans to contain only architectural
+    content. to me architecture is to design the space to make its subjects fill
+    it. so it must explain from this point of view. not a static design, but a
+    dynamic design and used patterns that let the solutions to use and fill in.
+- [ ] **Design fixes, w/ Opus:** the issues found are fixed, by refactoring.
+- [ ] **Union gate probe, w/ Opus:** a gate probe on unions alone
+  ([specific.md](.agents/specific.md#parking)), to spot the bugs still left.
 
-- [ ] **The readers of a node type list:** Every node type, not a list of them,
-  names about ten readers. A grep for `node_types` finds 22 files in prepare,
-  run and write. Each is walked before that task starts, and the task lists
-  every one that asks.
-- [ ] **An enum's name beside `node`, judged late:**
-  `UnionMembers#refuse_enum_node` judges `enum(low, badge) | node` as the block
-  is read, against the node types read so far. A later sheet's `badge` comes
-  after. Where it's judged again once every sheet is read, and how the error
-  points at the enum's name then, is worked out before `node` in a schema block.
-- [ ] **A tree's `null` on a union, already built:** A tree's `null` beside
-  `json` changes what ctt: Unions and Enums built. `TreeReader`, `Merge` and
-  `TreeTypeCheck#item_taken?` ask `Attribute#holds_json?`, a `json` attribute
-  alone. What else reads a held `null` on a union, a selector, `attr()`, a call
-  or the export, is found before The type in `any` starts, and each gains a line
-  in `03-attribute/013-unions`.
+### Revise the Plan w/ Fable
+
+Once Bug Fixes and Design Hardening are built, the sections below are read
+again against the code they left, before Spec Gaps are written into the pages.
+
+- [ ] **The tasks, on the code as refactored:** known so far:
+  - Every node type, not a list of them: its readers, a tree's being one walk
+    by then
+  - A schema file's `$Node`, and The type under `any`: they name `FileUnion`
+    and `Attribute#holds_json?`, changed or gone by then
+  - A tree's node: it names `TreeReader` and `TreeTypeCheck`, on the one walk
+    by then
 
 ### Spec Gaps (14)
 
@@ -471,9 +471,9 @@ proposal, final when it's built.
 - [ ] **`node` in a schema block:** `SchemaBlockParser::UNBUILT_TYPES` loses
   `node`, and `UnionMembers` takes it where `refuse_unbuilt` stops it.
   `DeclareAttribute` declares it single, as a list and as a hash, alone and in a
-  union. `UnionMembers#refuse_enum_node` knows only the node types read so far,
-  so an enum's name beside `node` is judged again once every block is read,
-  where `DeclareRelations` runs.
+  union. `UnionMembers#refuse_enum_node` judges an enum's name beside `node`
+  against every node type. Each is defined before any attribute is declared, a
+  later sheet's too, so it's judged once.
   - a case in `04-extension/` after `116-file-node-unions`: `holder`, `holders`
     and `keyed`, with `either: string | node?` and `data: json | node?`, on both
     schemas, and `flagged: mark(string) | node?` on the source, the tree giving

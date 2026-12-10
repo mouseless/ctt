@@ -1,9 +1,8 @@
 module Ctt::Imports
   class RefFrame
-    alias Item = {Hash(String, JSON::Any), Int32?, String?}
-    alias Ref = {holder: Hash(String, JSON::Any), owner: String, key: String, values: Array(String), single: Bool}
+    alias Ref = {holder: Hash(String, Trees::Value), owner: String, key: String, values: Array(String), single: Bool}
     alias Rewrite = {node: Trees::Node, ref: Ref, kept: Array(String)}
-    alias Framing = {JsonText, Hash(String, JSON::Any), Schemas::NodeType, Bool}
+    alias Framing = {JsonText, Hash(String, Trees::Value), Schemas::NodeType, Bool}
 
     def self.write(rewrite : Rewrite) : Nil
       node, ref, kept = rewrite[:node], rewrite[:ref], rewrite[:kept]
@@ -15,12 +14,12 @@ module Ctt::Imports
       node.delete(key)
     end
 
-    @objects = {} of String => Hash(String, JSON::Any)
+    @objects = {} of String => Hash(String, Trees::Value)
     @refs = [] of Ref
 
     def initialize(
       @text : JsonText,
-      @content : Hash(String, JSON::Any),
+      @content : Hash(String, Trees::Value),
       node_type : Schemas::NodeType,
       @schema : Schemas::Schema,
       @placed : Bool,
@@ -63,50 +62,40 @@ module Ctt::Imports
       nil
     end
 
-    private def walk(object : Hash(String, JSON::Any), node_type : Schemas::NodeType, own : String) : Nil
+    private def walk(object : Hash(String, Trees::Value), node_type : Schemas::NodeType, own : String) : Nil
       given = given_ids(object, node_type)
       node_type.attributes.each_value do |attribute|
         value = object[attribute.key]? || next
         next refer(object, own, attribute, value) if attribute.attribute_type.ref?
 
-        child = @schema.node_types(attribute).first? || next
-        items(value, attribute).each do |item, index, key|
-          id = key || child.given_id(item) || generated(own, attribute.key, index, given)
+        @schema.held_items(attribute, value).each do |item|
+          child = item.node_type || next
+          held = item.value.as_h
+          id = item.key || child.given_id(held) || generated(own, attribute.key, item.index, given)
           ref_id = Trees::Id.joined(own, Trees::Id.new(id).quoted)
-          @objects[ref_id] = item
-          walk(item, child, ref_id)
+          @objects[ref_id] = held
+          walk(held, child, ref_id)
         end
       end
     end
 
     private def refer(
-      object : Hash(String, JSON::Any),
+      object : Hash(String, Trees::Value),
       own : String,
       attribute : Attributes::Attribute,
-      value : JSON::Any,
+      value : Trees::Value,
     ) : Nil
       values = value.as_a?.try(&.compact_map(&.as_s?)) || [value.as_s? || return]
       @refs << {holder: object, owner: own, key: attribute.key, values: values, single: attribute.collection.single?}
     end
 
-    private def items(value : JSON::Any, attribute : Attributes::Attribute) : Array(Item)
-      found = [] of Item
-      if entries = value.as_h?
-        return found << {entries, nil, nil} if attribute.collection.single?
-
-        entries.each_with_index { |(key, entry), index| entry.as_h?.try { |item| found << {item, index, key} } }
-      else
-        value.as_a?.try &.each_with_index { |entry, index| entry.as_h?.try { |item| found << {item, index, nil} } }
-      end
-
-      found
-    end
-
-    private def given_ids(object : Hash(String, JSON::Any), node_type : Schemas::NodeType) : Set(Int32)
-      node_type.attributes.each_value.select(&.holds_nodes?).flat_map do |attribute|
-        child = @schema.node_types(attribute).first? || next [] of Int32
+    private def given_ids(object : Hash(String, Trees::Value), node_type : Schemas::NodeType) : Set(Int32)
+      node_type.attributes.each_value.select { |attribute| @schema.held?(attribute) }.flat_map do |attribute|
         value = object[attribute.key]? || next [] of Int32
-        items(value, attribute).compact_map { |item, _, key| (key || child.given_id(item)).try(&.naming.id) }
+        @schema.held_items(attribute, value).compact_map do |item|
+          child = item.node_type || next
+          (item.key || child.given_id(item.value.as_h)).try(&.naming.id)
+        end
       end.to_set
     end
 

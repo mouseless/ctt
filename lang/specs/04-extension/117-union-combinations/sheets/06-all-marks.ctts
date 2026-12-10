@@ -1,0 +1,46 @@
+/* all marks */
+@source schema {
+  markeds: marked*;
+  marked-backs: marked-back*;
+
+  marked {
+    id: string;
+    one: mark(string) | mark(number)?;
+    many: mark(string) | mark(number)*;
+    keyed: mark(string) | mark(number)#;
+    values: string | number*;
+  }
+
+  marked-back {
+    id: string;
+    one: mark(number) | mark(string)?;
+    values: number | string*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "markeds": [
+    { "id": "MarkedTree", "one": 3, "many": [3, "m"], "keyed": { "a": 3, "b": "m" } },
+    { "id": "MarkedRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  marked#marked-rule {
+    one: "m";
+    many: "m", 3;
+    keyed: "a" "m", "b" 3;
+  }
+
+  marked-back#marked-back-rule { one: 3; }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  marked#marked-tree { values: attr(one), attr(many), attr(keyed); }
+  marked#marked-rule { values: attr(one), attr(many), attr(keyed); }
+  marked-back#marked-back-tree { values: attr(one); }
+  marked-back#marked-back-rule { values: attr(one); }
+}

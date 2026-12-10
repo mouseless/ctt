@@ -1,4 +1,4 @@
-/* CASE: Trees merge deeply in order, by ID, key or count. */
+/* CASE: Trees merge deeply in order, by ID, key or count, a union's item by its own type. */
 
 @import source schema "./source.schema.json";
 @import target schema "./target.schema.json";
@@ -15,7 +15,9 @@
       "texts": { "a": "1", "b": "1" },
       "keyed": { "k": { "label": "first" } },
       "data": { "a": 1, "b": 1 },
-      "nulled": { "x": 1 }
+      "nulled": { "x": 1 },
+      "holders": [{ "$type": "Field", "id": "Held", "label": "first" }],
+      "keyedHolders": { "h": { "$type": "Field", "label": "first" } }
     }
   ]
 }
@@ -36,7 +38,9 @@
       "texts": { "b": "2", "c": "2" },
       "keyed": { "k": { "kind": "inline" }, "m": {} },
       "data": { "b": 2 },
-      "nulled": null
+      "nulled": null,
+      "holders": [{ "$type": "Field", "id": "Held", "kind": "inline" }],
+      "keyedHolders": { "h": { "$type": "Field", "kind": "inline" } }
     },
     { "id": "InlineOnly" }
   ]
@@ -54,7 +58,9 @@
       "texts": { "a": "1", "b": "1" },
       "keyed": { "k": { "label": "first" } },
       "data": { "a": 1, "b": 1 },
-      "nulled": { "x": 1 }
+      "nulled": { "x": 1 },
+      "holders": [{ "$type": "DataTable", "id": "Held", "label": "first" }],
+      "keyedHolders": { "h": { "$type": "DataTable", "label": "first" } }
     }
   ]
 }
@@ -75,7 +81,9 @@
       "texts": { "b": "2", "c": "2" },
       "keyed": { "k": { "kind": "inline" }, "m": {} },
       "data": { "b": 2 },
-      "nulled": null
+      "nulled": null,
+      "holders": [{ "$type": "DataTable", "id": "Held", "kind": "inline" }],
+      "keyedHolders": { "h": { "$type": "DataTable", "kind": "inline" } }
     },
     { "id": "InlineOnly" }
   ]

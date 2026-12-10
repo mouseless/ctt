@@ -1,0 +1,85 @@
+/* an enum beside a node */
+@source schema {
+  level-firsts: level-first*;
+  first-levels: first-level*;
+
+  level-first {
+    id: string;
+    one: enum(low, high) | first?;
+    many: enum(low, high) | first*;
+    keyed: enum(low, high) | first#;
+    values: enum(low, high)*;
+    names: string*;
+  }
+
+  first-level {
+    id: string;
+    one: first | enum(low, high)?;
+    values: enum(low, high)*;
+    names: string*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "levelFirsts": [
+    {
+      "id": "LevelFirstTree",
+      "one": { "$type": "First", "name": "first" },
+      "many": [{ "$type": "First", "name": "first" }, "low"],
+      "keyed": { "a": { "$type": "First", "name": "first" }, "b": "low" }
+    },
+    { "id": "LevelFirstRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  level-first#level-first-rule {
+    one: low;
+    many: low, first { name: "first"; };
+    keyed: "a" low, "b" first { name: "first"; };
+  }
+
+  first-level#first-level-rule { one: first { name: "first"; } }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  level-first#level-first-tree !allow-mixed-type { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+  level-first#level-first-rule !allow-mixed-type { values: attr(one); names: select(::many > *::name), select(::keyed > *::name); }
+  first-level#first-level-tree !allow-mixed-type { values: attr(one); }
+  first-level#first-level-rule !allow-mixed-type { names: attr(name of attr(one)); }
+}
+
+@map {
+  :root {   /* the target's Rule, from the source's */
+    level-firsts: select(level-first#level-first-rule);
+    first-levels: select(first-level#first-level-rule);
+  }
+
+  level-first#level-first-rule {   /* the source's items, attached */
+    many: select(::many);
+    keyed: select(::keyed > *);
+  }
+}
+
+/* the second union; the tree gives its members backwards, target.json the first's */
+@target tree {
+  "firstLevels": [{ "id": "FirstLevelTree", "one": "low" }]
+}
+
+/* each union's members in order */
+@target {
+  level-first#level-first-rule { one: low; }
+  level-first::many, level-first::keyed { content: auto; }   /* a value, as the source's */
+  level-first::many(:first), level-first::keyed(:first) { content: first { name: "first"; } }
+
+  first-level#first-level-rule { one: first { name: "first"; } }
+}
+
+/* the Rule read, a tier after it's given; a call reads its source */
+@target !derived {
+  level-first#level-first-rule !allow-mixed-type { values: attr(one); names: select(::many > *::name), select(::keyed > *::name); }
+  first-level#first-level-rule !allow-mixed-type { names: attr(name of attr(one)); }
+}

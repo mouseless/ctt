@@ -1,5 +1,7 @@
 module Ctt::Imports
   class TreeInputs
+    PLACED = Trees::Value.new({} of String => Trees::Value)
+
     getter warnings = [] of Diagnostics::Diagnostic
 
     def initialize(
@@ -24,7 +26,7 @@ module Ctt::Imports
     end
 
     private def treeless(schema : Schemas::Schema) : Trees::Tree
-      TreeReader.new(schema, @name).tree(JSON::Any.new({} of String => JSON::Any))
+      TreeReader.new(schema, @name).tree(Trees::Value.new({} of String => Trees::Value))
     end
 
     private def tree(schema : Schemas::Schema) : Trees::Tree
@@ -32,26 +34,26 @@ module Ctt::Imports
       return treeless(schema) if trees.empty?
 
       errors = [] of Error
-      read = [] of {JsonText, JSON::Any}
+      read = [] of {TreeText, Trees::Value}
       framings = [] of RefFrame::Framing
       trees.each do |input, folder|
         placement = input.placement
         next if placement && Diagnostics::Collecting.collect(errors) { check_wildcards(input, placement) }.nil?
 
         (Diagnostics::Collecting.collect(errors) { texts(input, folder) } || [] of JsonText).each do |text|
-          json = Diagnostics::Collecting.collect(errors) { text.parse } || next
-          content = json.as_h?
-          framed = placement ? content_type(placement, schema.root, schema) : schema.root
+          value = Diagnostics::Collecting.collect(errors) { text.read } || next
+          content = value.as_h?
+          framed = placement ? content_type(placement, schema.root, schema, value) : schema.root
           framings << {text, content, framed, !placement.nil?} if content && framed
 
           if placement
             keyless = [] of Trees::TreeIdCheck::Keyless
-            json = JSON::Any.new(placed(placement, json, text.captures, schema.root, schema, keyless))
+            value = Trees::Value.new(placed(placement, value, text.captures, schema.root, schema, keyless))
             at = text.origin || text.shown
             errors.concat(keyless.map { |key| Trees::GeneratedIdError.new(at, key.node_type, key.key).as(Error) })
           end
-          errors.concat(checked(text, json, schema))
-          read << {text, json}
+          errors.concat(checked(text, value, schema))
+          read << {text, value}
         end
       end
 
@@ -61,8 +63,8 @@ module Ctt::Imports
       frames = ref_frames(framings, read.size, schema)
       first = read.first[0].shown
       merged = read.first[1]
-      read[1..].each do |text, json|
-        Trees::Merge.new(schema).merge(merged, json)
+      read[1..].each do |text, value|
+        Trees::Merge.new(schema).merge(merged, value)
         errors.concat(duplicates(text, merged, schema))
       end
       Errors.fail(errors)
@@ -82,7 +84,7 @@ module Ctt::Imports
       tree
     end
 
-    private def relation_conflicts(tree : Trees::Tree, reader : TreeReader, text : JsonText) : Array(Error)
+    private def relation_conflicts(tree : Trees::Tree, reader : TreeReader, text : TreeText) : Array(Error)
       at = text.origin || text.shown
       binding = CrossLinks::BindRelations.new(tree.nodes) { |owner, attribute_key| reader.child(owner, attribute_key) }
       conflicts = binding.execute
@@ -118,7 +120,7 @@ module Ctt::Imports
       tree.relink
     end
 
-    private def dangling_references(tree : Trees::Tree, text : JsonText) : Array(Diagnostics::Diagnostic)
+    private def dangling_references(tree : Trees::Tree, text : TreeText) : Array(Diagnostics::Diagnostic)
       at = text.origin || text.shown
       tree.dangling_references.map do |dangling|
         warning = CrossLinks::DanglingRefWarning.at(at, dangling.attribute.key.naming.kebab, dangling.ref_id)
@@ -136,7 +138,7 @@ module Ctt::Imports
       in_files + in_sheets
     end
 
-    private def wrong_references(tree : Trees::Tree, text : JsonText) : Array(Error)
+    private def wrong_references(tree : Trees::Tree, text : TreeText) : Array(Error)
       at = text.origin || text.shown
       tree.wrong_references.map do |wrong|
         name = wrong.attribute.key.naming.kebab
@@ -150,16 +152,17 @@ module Ctt::Imports
       placement : Syntax::Placement,
       node_type : Schemas::NodeType,
       schema : Schemas::Schema,
+      content : Trees::Value,
     ) : Schemas::NodeType?
       placement.places.each do |place|
         next if place.match
 
         attribute = node_type.attribute_named(place.name) || next
-        held = schema.node_types(attribute).first?
+        inner = place.placement
+        held = schema.held_type(attribute, inner ? PLACED : content)
         next unless held
 
-        inner = place.placement
-        return inner ? content_type(inner, held, schema) : held
+        return inner ? content_type(inner, held, schema, content) : held
       end
     end
 
@@ -179,59 +182,61 @@ module Ctt::Imports
 
     private def placed(
       placement : Syntax::Placement,
-      content : JSON::Any,
+      content : Trees::Value,
       captures : Array(String),
       node_type : Schemas::NodeType?,
       schema : Schemas::Schema,
       keyless : Array(Trees::TreeIdCheck::Keyless),
-    ) : Hash(String, JSON::Any)
-      placement.places.each_with_object({} of String => JSON::Any) do |place, json|
+    ) : Hash(String, Trees::Value)
+      placement.places.each_with_object({} of String => Trees::Value) do |place, object|
         attribute = node_type.try(&.attribute_named(place.name))
         attribute_key = attribute.try(&.key) || place.name.naming.camel
-        held = attribute.try { |found| schema.node_types(found).first? }
+        held = attribute.try { |found| schema.held_type(found, place.placement ? PLACED : content) }
         value = place.placement.try do |inner|
-          JSON::Any.new(placed(inner, content, captures, held, schema, keyless))
+          Trees::Value.new(placed(inner, content, captures, held, schema, keyless))
         end || content
         place.match.try { |match| value = keyed(value, captures[match.index - 1], attribute, held, keyless) }
-        json[attribute_key] = value
+        object[attribute_key] = value
       end
     end
 
     private def keyed(
-      value : JSON::Any,
+      value : Trees::Value,
       key : String,
       attribute : Attributes::Attribute?,
       held : Schemas::NodeType?,
       keyless : Array(Trees::TreeIdCheck::Keyless),
-    ) : JSON::Any
+    ) : Trees::Value
       listed = held && attribute.try(&.collection.list?)
-      return JSON::Any.new({key => value}) unless listed && (object = value.as_h?)
+      return Trees::Value.new({key => value}) unless listed && (object = value.as_h?)
 
       child = held.not_nil!
       unless child.id_attribute_key
         keyless << Trees::TreeIdCheck::Keyless.new(child.name.naming.kebab, key)
       end
 
-      JSON::Any.new([JSON::Any.new(object.merge({child.id_key => JSON::Any.new(key)}))])
+      Trees::Value.new([Trees::Value.new(object.merge({child.id_key => Trees::Value.new(key)}))])
     end
 
-    private def checked(text : JsonText, json : JSON::Any, schema : Schemas::Schema) : Array(Error)
+    private def checked(text : TreeText, value : Trees::Value, schema : Schemas::Schema) : Array(Error)
       at = text.origin || text.shown
-      mismatched = Trees::TreeTypeCheck.new(schema).check(json).map do |mismatch|
+      mismatched = Trees::TreeTypeCheck.new(schema).check(value).map do |mismatch|
         {mismatch.at, mismatch.error(at).as(Error)}
       end
 
-      in_file_order(mismatched + identified(text, json, schema))
+      in_file_order(mismatched + identified(text, value, schema))
     end
 
-    private def duplicates(text : JsonText, json : JSON::Any, schema : Schemas::Schema) : Array(Error)
-      in_file_order(identified(text, json, schema))
+    private def duplicates(text : TreeText, value : Trees::Value, schema : Schemas::Schema) : Array(Error)
+      in_file_order(identified(text, value, schema))
     end
 
-    private def identified(text : JsonText, json : JSON::Any, schema : Schemas::Schema) : Array({Array(Int32), Error})
+    private def identified(
+      text : TreeText, value : Trees::Value, schema : Schemas::Schema,
+    ) : Array({Array(Int32), Error})
       check = Trees::TreeIdCheck.new(schema)
       at = text.origin || text.shown
-      duplicated = check.check(json).map do |duplicate|
+      duplicated = check.check(value).map do |duplicate|
         {duplicate.at, Trees::DuplicateIdError.new(at, duplicate.attribute, duplicate.id, duplicate.holder).as(Error)}
       end
       keyless = check.keyless.map { |key| {key.at, Trees::GeneratedIdError.new(at, key.node_type, key.key).as(Error)} }
@@ -251,31 +256,27 @@ module Ctt::Imports
       return nil if schemas.empty?
 
       errors = [] of Error
+      schema = Schemas::Schema.empty(@id)
+      declaring = Schemas::SchemaBlocks.new(schema, errors, @name)
       imported_at = schemas.rindex { |input, _| input.block.nil? }
-      read = imported_at.try { |at| Diagnostics::Collecting.collect(errors) { imported_schema(*schemas[at], errors) } }
-      schema = read || Schemas::Schema.empty(@id)
-      before_file = imported_at.try { |at| schemas[0...at].count { |input, _| input.block } } || 0
-      blocks = schemas.compact_map { |input, _| input.block }
-      Schemas::SchemaBlocks.new(schema, errors, @name).declare(blocks, before_file)
+      file = imported_at.try { |at| Diagnostics::Collecting.collect(errors) { file_schema(*schemas[at]) } }
+      readers = [file].compact.map(&.as(SchemaReader))
+      schemas.each_with_index do |(input, _), at|
+        block = input.block || next
+        readers << WrittenSchema.new(block, imported_at.try { |file_at| at < file_at } || false)
+      end
+      declaring.declare(readers)
       Errors.fail(errors)
 
       schema
     end
 
-    private def imported_schema(input : Syntax::TreeInput, folder : Path, errors : Array(Error)) : Schemas::Schema
+    private def file_schema(input : Syntax::TreeInput, folder : Path) : SchemaReader
       text = read(input, folder)
       json = text.parse
+      raise Schemas::SchemaRootError.new(text.shown) unless json.as_h?
 
-      begin
-        Schemas::Schema.from_json(json, text.shown, @id, @name).tap do |schema|
-          errors.concat(schema.errors)
-          Trees::TreeTypeCheck.new(schema).check_defaults.each do |mismatch|
-            errors << mismatch.error(text.shown)
-          end
-        end
-      rescue error : ArgumentError
-        raise Diagnostics::TreeError.new(text.shown, error.message.to_s)
-      end
+      JsonSchema::BlockReader.new(json, text.shown)
     end
 
     private def read(input : Syntax::TreeInput, folder : Path) : JsonText

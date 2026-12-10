@@ -1,0 +1,90 @@
+/* mixed, of three */
+@source schema {
+  text-first-seconds: text-first-second*;
+  second-first-texts: second-first-text*;
+
+  text-first-second {
+    id: string;
+    one: string | first | second?;
+    many: string | first | second*;
+    keyed: string | first | second#;
+    values: string*;
+    names: string*;
+  }
+
+  second-first-text {
+    id: string;
+    one: second | first | string?;
+    values: string*;
+    names: string*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "textFirstSeconds": [
+    {
+      "id": "TextFirstSecondTree",
+      "one": { "$type": "Second", "name": "second" },
+      "many": [{ "$type": "Second", "name": "second" }, { "$type": "First", "name": "first" }, "t"],
+      "keyed": {
+        "a": { "$type": "Second", "name": "second" },
+        "b": { "$type": "First", "name": "first" },
+        "c": "t"
+      }
+    },
+    { "id": "TextFirstSecondRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  text-first-second#text-first-second-rule {
+    one: "t";
+    many: "t", first { name: "first"; }, second { name: "second"; };
+    keyed: "a" "t", "b" first { name: "first"; }, "c" second { name: "second"; };
+  }
+
+  second-first-text#second-first-text-rule { one: second { name: "second"; } }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  text-first-second#text-first-second-tree !allow-mixed-type { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+  text-first-second#text-first-second-rule !allow-mixed-type { values: attr(one); names: select(::many > *::name), select(::keyed > *::name); }
+  second-first-text#second-first-text-tree !allow-mixed-type { values: attr(one); }
+  second-first-text#second-first-text-rule !allow-mixed-type { names: attr(name of attr(one)); }
+}
+
+@map {
+  :root {   /* the target's Rule, from the source's */
+    text-first-seconds: select(text-first-second#text-first-second-rule);
+    second-first-texts: select(second-first-text#second-first-text-rule);
+  }
+
+  text-first-second#text-first-second-rule {   /* the source's items, attached */
+    many: select(::many);
+    keyed: select(::keyed > *);
+  }
+}
+
+/* the second union; the tree gives its members backwards, target.json the first's */
+@target tree {
+  "secondFirstTexts": [{ "id": "SecondFirstTextTree", "one": "t" }]
+}
+
+/* each union's members in order */
+@target {
+  text-first-second#text-first-second-rule { one: "t"; }
+  text-first-second::many, text-first-second::keyed { content: auto; }   /* a value, as the source's */
+  text-first-second::many(:first), text-first-second::keyed(:first) { content: first { name: "first"; } }
+  text-first-second::many(:second), text-first-second::keyed(:second) { content: second { name: "second"; } }
+
+  second-first-text#second-first-text-rule { one: second { name: "second"; } }
+}
+
+/* the Rule read, a tier after it's given; a call reads its source */
+@target !derived {
+  text-first-second#text-first-second-rule !allow-mixed-type { values: attr(one); names: select(::many > *::name), select(::keyed > *::name); }
+  second-first-text#second-first-text-rule !allow-mixed-type { names: attr(name of attr(one)); }
+}

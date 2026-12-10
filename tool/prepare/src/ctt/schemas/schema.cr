@@ -5,50 +5,11 @@ module Ctt::Schemas
     TYPE_LIST = "array"
     TYPE_HASH = "object"
 
-    MARK_DEF = "#/$defs/$Mark"
-    NODE_DEF = "#/$defs/$Node"
-    ANY_DEF  = "#/$defs/$Any"
-
-    KEY_DEFS       = "$defs"
-    KEY_REF        = "$ref"
-    KEY_PROPERTIES = "properties"
-    KEY_ITEMS      = "items"
-    KEY_DEFAULT    = "default"
-    KEY_REQUIRED   = "required"
-    KEY_TYPE       = "type"
-    KEY_ENUM       = "enum"
-    KEY_ANY_OF     = "anyOf"
-    KEY_CONST      = "const"
-    KEY_ONE_OF     = "oneOf"
-    KEY_ANY_KEY    = "additionalProperties"
-
-    NAME_NESTED   = "--"
-    REF_LOCAL     = "#/$defs/"
-    REF_DEF       = "#/$defs/$Ref"
-    REF_NODE_TYPE = "$type"
-    TREE_TYPE     = "$type"
-    REF_NODE      = "ref(node)"
-    REF_TYPE      = "string"
-    REL_DEF       = "#/$defs/$Rel"
-    REL_ROLE      = "$role"
-    REL_OPPOSITE  = "$opposite"
-    REL_NODE      = "rel(node)"
-
-    def self.from_json(json : JSON::Any, file : String, id : String, tree : Trees::TreeName) : Schema
-      errors = [] of Error
-      return empty(id).tap(&.errors.<<(SchemaRootError.new(file))) unless json.as_h?
-
-      external(json).try { |ref| errors << UnbuiltRefError.new(file, ref) }
-      defs = defs(json)
-      names = defs.keys.select { |name| node_type?(name) }.to_set
-      families = names.select { |name| defs[name][KEY_ONE_OF]? }.to_set
-      root = DefReader.new(ROOT_NAME, json, names, families, file, errors, id, tree).read
-      node_types = names.to_h do |name|
-        {name, DefReader.new(name, defs[name], names, families, file, errors, id, tree).read}
-      end
-
-      new(root, node_types, id).tap(&.errors.concat(errors))
-    end
+    NAME_NESTED = "--"
+    TREE_TYPE   = "$type"
+    REF_NODE    = "ref(node)"
+    REF_TYPE    = "string"
+    REL_NODE    = "rel(node)"
 
     def self.empty(id : String) : Schema
       new(
@@ -56,39 +17,6 @@ module Ctt::Schemas
         {} of String => NodeType,
         id,
       )
-    end
-
-    private def self.node_type?(name : String) : Bool
-      !name.starts_with?('$')
-    end
-
-    private def self.defs(
-      json : JSON::Any,
-      outer : String? = nil,
-    ) : Hash(String, JSON::Any)
-      found = {} of String => JSON::Any
-      json[KEY_DEFS]?.try(&.as_h?).try &.each do |name, nested|
-        next unless nested.as_h?
-
-        full = outer ? "#{outer}#{NAME_NESTED}#{name}" : name
-        found[full] = nested
-        found.merge!(defs(nested, full))
-      end
-
-      found
-    end
-
-    private def self.external(json : JSON::Any) : String?
-      if object = json.as_h?
-        ref = object[KEY_REF]?.try(&.as_s?)
-        return ref if ref && !ref.starts_with?(REF_LOCAL)
-
-        object.each_value { |value| external(value).try { |found| return found } }
-      elsif array = json.as_a?
-        array.each { |value| external(value).try { |found| return found } }
-      end
-
-      nil
     end
 
     getter root : NodeType
@@ -103,8 +31,9 @@ module Ctt::Schemas
     def define(
       keyword : String,
       exact : Bool = false,
+      key : String? = nil,
     ) : NodeType
-      name = exact ? keyword : keyword.naming.pascal
+      name = key || (exact ? keyword : keyword.naming.pascal)
       node_type(keyword) || NodeType.new(name, id, exact: exact).tap do |node_type|
         @node_types[node_type.name] = node_type
       end
@@ -167,14 +96,42 @@ module Ctt::Schemas
       attribute.node_types.compact_map { |name| node_types[name]? }
     end
 
-    def held_type(attribute : Attributes::Attribute, json : JSON::Any) : NodeType?
-      object = json.as_h? || return nil
+    def held?(attribute : Attributes::Attribute) : Bool
+      !node_types(attribute).empty?
+    end
+
+    def keyless?(attribute : Attributes::Attribute) : Bool
+      node_types(attribute).none?(&.id_attribute_key)
+    end
+
+    def held_items(attribute : Attributes::Attribute, value : Trees::Value) : Array(HeldItem)
+      return [HeldItem.new(value, held_type(attribute, value), nil, nil)] if attribute.collection.single?
+
+      if attribute.collection.hash?
+        entries = value.as_h? || return [] of HeldItem
+
+        return entries.each_with_index.map do |(key, entry), index|
+          HeldItem.new(entry, held_type(attribute, entry), key, index)
+        end.to_a
+      end
+
+      (value.as_a? || [] of Trees::Value).map_with_index do |item, index|
+        HeldItem.new(item, held_type(attribute, item), nil, index)
+      end
+    end
+
+    def held_type(attribute : Attributes::Attribute, value : Trees::Value) : NodeType?
+      value.as_h? || return nil
       children = node_types(attribute)
       return children.first? unless attribute.union
 
-      type = object[TREE_TYPE]?.try(&.as_s?) || return nil
+      type = written_type(value) || return nil
 
       children.find { |child| child.name.naming.pascal == type }
+    end
+
+    def written_type(value : Trees::Value) : String?
+      value.as_h?.try(&.[TREE_TYPE]?).try(&.as_s?)
     end
 
     def pointed(attribute : Attributes::Attribute) : NodeType?

@@ -42,12 +42,18 @@ module Ctt::Schemas
     ) : Attributes::DataType
       type, member = read
       if type.is_a?(Attributes::EnumType)
-        raise UnionEnumTwiceError.new(member.position, @attribute) if types.any?(Attributes::EnumType)
+        raise UnionEnumTwiceError.new(member.position, @attribute, written(member)) if types.any?(Attributes::EnumType)
       elsif types.includes?(type)
         raise UnionTwiceError.new(member.position, @attribute, type.name)
       end
 
       type
+    end
+
+    private def written(member : Syntax::UnionMember) : String
+      names = member.is_a?(Syntax::MarkType) ? member.names : member.as?(Syntax::EnumType)
+
+      names.try(&.written) || Syntax::EnumType::WRITTEN
     end
 
     private def marked(member : Syntax::MarkType) : {Attributes::DataType, Syntax::UnionMember}

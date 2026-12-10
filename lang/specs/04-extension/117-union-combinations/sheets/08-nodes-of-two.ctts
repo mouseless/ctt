@@ -1,0 +1,86 @@
+/* nodes, of two */
+@source schema {
+  first-seconds: first-second*;
+  second-firsts: second-first*;
+
+  first-second {
+    id: string;
+    one: first | second?;
+    many: first | second*;
+    keyed: first | second#;
+    names: string*;
+  }
+
+  second-first {
+    id: string;
+    one: second | first?;
+    names: string*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "firstSeconds": [
+    {
+      "id": "FirstSecondTree",
+      "one": { "$type": "Second", "name": "second" },
+      "many": [{ "$type": "Second", "name": "second" }, { "$type": "First", "name": "first" }],
+      "keyed": {
+        "a": { "$type": "Second", "name": "second" },
+        "b": { "$type": "First", "name": "first" }
+      }
+    },
+    { "id": "FirstSecondRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  first-second#first-second-rule {
+    one: first { name: "first"; }
+    many: first { name: "first"; }, second { name: "second"; };
+    keyed: "a" first { name: "first"; }, "b" second { name: "second"; };
+  }
+
+  second-first#second-first-rule { one: second { name: "second"; } }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  first-second#first-second-tree { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+  first-second#first-second-rule { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+  second-first#second-first-tree { names: attr(name of attr(one)); }
+  second-first#second-first-rule { names: attr(name of attr(one)); }
+}
+
+@map {
+  :root {   /* the target's Rule, from the source's */
+    first-seconds: select(first-second#first-second-rule);
+    second-firsts: select(second-first#second-first-rule);
+  }
+
+  first-second#first-second-rule {   /* the source's items, attached */
+    many: select(::many);
+    keyed: select(::keyed > *);
+  }
+}
+
+/* the second union; the tree gives its members backwards, target.json the first's */
+@target tree {
+  "secondFirsts": [{ "id": "SecondFirstTree", "one": { "$type": "First", "name": "first" } }]
+}
+
+/* each union's members in order */
+@target {
+  first-second#first-second-rule { one: first { name: "first"; } }
+  first-second::many(:first), first-second::keyed(:first) { content: first { name: "first"; } }
+  first-second::many(:second), first-second::keyed(:second) { content: second { name: "second"; } }
+
+  second-first#second-first-rule { one: second { name: "second"; } }
+}
+
+/* the Rule read, a tier after it's given; a call reads its source */
+@target !derived {
+  first-second#first-second-rule { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+  second-first#second-first-rule { names: attr(name of attr(one)); }
+}

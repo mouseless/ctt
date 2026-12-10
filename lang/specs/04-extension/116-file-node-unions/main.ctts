@@ -50,3 +50,10 @@
 @map {
   :root { outers: select(parent); }   /* an outer per parent */
 }
+
+@target {
+  outer {   /* the loaded hold theirs: only the map's take these */
+    either: attr(id) !default;             /* a read value */
+    data: json({ "rows": 1 }) !default;    /* a literal */
+  }
+}

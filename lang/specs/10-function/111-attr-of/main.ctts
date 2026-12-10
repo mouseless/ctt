@@ -10,8 +10,9 @@
     single-id: string?;
     only-id: string?;
     own-id: string?;
-    either: string | child?;
+    either: string | other | child?;
     either-id: string?;
+    either-parent: string?;
     either-ref: ref(child)?;
   }
 
@@ -19,6 +20,8 @@
     owner: ref(parent)?;
     parent-id: string?;
   }
+
+  other { id: string?; }
 }
 
 @target schema {
@@ -55,6 +58,7 @@
   parent !allow-mixed-type {   /* either holds a node on Full */
     either-id: attr(id of attr(either), "none");   /* through a union's node; none on Empty */
     either-ref: attr(either);                      /* its node, into a ref */
+    either-parent: attr(parent-id of attr(either), "none");   /* an attribute child alone has */
   }
 }
 

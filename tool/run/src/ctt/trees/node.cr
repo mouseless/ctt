@@ -1,9 +1,4 @@
 module Ctt::Trees
-  enum CustomKind
-    Json
-    Text
-  end
-
   class Node
     NO_BLOCKS = [] of Position
     NO_CUSTOM = {} of String => Trees::Value
@@ -16,7 +11,7 @@ module Ctt::Trees
     @tried : Set({String, Attachment})? = nil
     @detached : Set(String)? = nil
     @custom_ranks : Hash(String, Array({Int32, Trees::Value}))? = nil
-    @custom_kinds : Hash(String, CustomKind)? = nil
+    @custom_texts : Set(String)? = nil
     @fills : Hash(String, Hash(Attachment, {String, Trees::Value}))? = nil
     @ruled : Set({String, Attachment})? = nil
     @slots : Hash(String, Int32)? = nil
@@ -53,12 +48,12 @@ module Ctt::Trees
       @custom || NO_CUSTOM
     end
 
-    def set_custom(name : String, value : Trees::Value, rank : Int32, kind : CustomKind? = nil) : Nil
+    def set_custom(name : String, value : Trees::Value, rank : Int32, text : Bool = false) : Nil
       (@custom ||= {} of String => Trees::Value)[name] = value
-      if kind
-        (@custom_kinds ||= {} of String => CustomKind)[name] = kind
+      if text
+        (@custom_texts ||= Set(String).new) << name
       else
-        @custom_kinds.try(&.delete(name))
+        @custom_texts.try(&.delete(name))
       end
       return if rank < 0
 
@@ -66,8 +61,8 @@ module Ctt::Trees
       (custom_ranks[name] ||= [] of {Int32, Trees::Value}) << {rank, value}
     end
 
-    def custom_kind(name : String) : CustomKind?
-      @custom_kinds.try(&.[name]?)
+    def custom_text?(name : String) : Bool
+      @custom_texts.try(&.includes?(name)) || false
     end
 
     def custom_before(name : String, rank : Int32?) : Trees::Value?
@@ -93,11 +88,14 @@ module Ctt::Trees
       @attachments.try(&.[attribute]?)
     end
 
+    def attached_as(owner : Node, attribute_key : String, at : Int32) : Attachment
+      Attachment.new(self)
+    end
+
     def keys_by_source(attribute : String, & : String -> Bool) : Set(String)
       found = Set(String).new
       attachments = attachments(attribute) || return found
-      keys = values[attribute]?.as?(Items).try(&.all.compact_map(&.key_text))
-      keys ||= self[attribute]?.try(&.as_h?).try(&.keys) || return found
+      keys = held(attribute).compact_map(&.key_text)
       in_order = keys.size == attachments.size
       attachments.each_with_index do |attachment, index|
         source_key = attachment.key || attachment.anchor.id.text
@@ -278,7 +276,7 @@ module Ctt::Trees
     def empty_hash_falsy?(name : String) : Bool
       attribute = node_type.attribute_named(name) || return false
 
-      attribute.collection.hash? || attribute.json?
+      attribute.collection.hash?
     end
 
     def parent?(name : String) : Bool

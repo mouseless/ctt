@@ -1,0 +1,26 @@
+{
+  "numberTexts": [{ "id": "NumberTextTree", "one": "t" }, { "id": "NumberTextRule" }],
+  "flagNumberTexts": [{ "id": "FlagNumberTextTree", "one": "t" }, { "id": "FlagNumberTextRule" }],
+  "numberLevels": [{ "id": "NumberLevelTree", "one": "low" }, { "id": "NumberLevelRule" }],
+  "textLevels": [{ "id": "TextLevelTree", "one": "low" }, { "id": "TextLevelRule" }],
+  "textJsons": [{ "id": "TextJsonTree", "one": { "a": 1 } }, { "id": "TextJsonRule" }],
+  "markedBacks": [{ "id": "MarkedBackTree", "one": "m" }, { "id": "MarkedBackRule" }],
+  "textMarks": [{ "id": "TextMarkTree", "one": true }, { "id": "TextMarkRule" }],
+  "secondFirsts": [
+    { "id": "SecondFirstTree", "one": { "$type": "First", "name": "first" } },
+    { "id": "SecondFirstRule" }
+  ],
+  "thirdSecondFirsts": [
+    {
+      "id": "ThirdSecondFirstTree",
+      "one": { "$type": "First", "name": "first" }
+    },
+    { "id": "ThirdSecondFirstRule" }
+  ],
+  "firstMarks": [{ "id": "FirstMarkTree", "one": "m" }, { "id": "FirstMarkRule" }],
+  "firstTexts": [{ "id": "FirstTextTree", "one": "t" }, { "id": "FirstTextRule" }],
+  "secondFirstTexts": [{ "id": "SecondFirstTextTree", "one": "t" }, { "id": "SecondFirstTextRule" }],
+  "firstLevels": [{ "id": "FirstLevelTree", "one": "low" }, { "id": "FirstLevelRule" }],
+  "firstJsons": [{ "id": "FirstJsonTree", "one": { "a": 1 } }, { "id": "FirstJsonRule" }],
+  "firstTextMarks": [{ "id": "FirstTextMarkTree", "one": true }, { "id": "FirstTextMarkRule" }]
+}

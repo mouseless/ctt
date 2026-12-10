@@ -28,7 +28,9 @@ module Ctt::CrossLinks
         Functions.check(value, checking)
         given = value.given(checking) || return
 
-        return given.value_or_warn(value, syntax.property, selectors) if given.or_node == pointed
+        if given.or_node.try { |keyword| keyword == pointed || keyword == Functions::Given::NODE }
+          return given.value_or_warn(value, syntax.property, selectors)
+        end
 
         return given.check_ref(syntax, value, pointed, !selectors.schema.node_type(pointed).nil?)
       end

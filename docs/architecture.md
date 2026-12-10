@@ -163,10 +163,38 @@ Bundle ─┬─▶ the sheets, in require order
         ├─▶ Exports                    every @export
         ╰─▶ TreeInputs                 each tree's schema and tree
 
-@import source schema ─▶ Schema ◀── @source schema { ... }
-@import source tree ──┬─▶ check ─▶ merge, by ID ─▶ Tree
-@source tree { ... } ─╯
+@import source schema ──▶ JsonSchema ──▶ SchemaBlock ─╮
+@source schema { ... } ─▶ parser ──────▶ SchemaBlock ─┴─▶ SchemaBlocks ─▶ Schema
+@import source tree ───▶ JsonText ──▶ Value ─┬─▶ check ─▶ merge, by ID ─▶ Tree
+@source tree { ... } ──▶ JsonText ──▶ Value ─╯
 ```
+
+A schema file comes in the way a schema block does. Its reader builds the
+records the parser gives for a block: a `SchemaBlock` of attributes and node
+types. `SchemaBlocks` declares them all, the file first. So each schema check is
+written once, and a file and a block judge alike.
+
+The records may hold what only some forms can say, such as a required list or
+a stored key. They never hold a form's own text or rules. A file's records sit
+on line 0, so a diagnostic names the file alone.
+
+Only `JsonSchema` knows JSON Schema. Another schema format would be another
+reader beside it.
+
+A tree text comes in the same way. Its `TreeText` reads it into one `Value`,
+whatever its format: `JsonText` for JSON. The checks, the placing, the merge
+and the nodes all work on values, so none knows the format.
+
+They walk a value one way, the schema's. `Schema#held_items` hands out each
+item an attribute holds, with its own node type, its key and its place. It
+alone reads `"$type"`. So a union's item is checked, merged, placed and read as
+its own type.
+
+A node holds an attribute in one of four shapes: a `Value`, a child `Node`,
+`Items` or `Refs`. `Node#held` reads any of them as one list of items, in order.
+Each shape lists its own items, so a reader of the items never asks which shape
+it got. A map's `select` attaches what an attribute holds this way, as do a
+content place's keys.
 
 Each loading step, the schema then the tree, collects every error it finds. It
 stops the run after it, so a broken schema never reads the tree. Each tree text
@@ -211,11 +239,11 @@ one data type:
 A check asks the data type what it takes, compares or holds. It never asks the
 type's name, so a new data type needs no new branch in the checks.
 
-A `TreeReader` reads the JSON into `Node`s once, and nothing keeps it after. A
-node holds each attribute once: a `Value`, its child nodes, or a ref's target
-nodes. So a rule's edit is the edit, and the export writes JSON from the nodes.
-A ref's IDs are worked out from its targets when read. The root is a node of its
-own, outside the node list.
+A `TreeReader` reads the merged value into `Node`s once, and nothing keeps it
+after. A node holds each attribute once: a `Value`, its child nodes, or a ref's
+target nodes. So a rule's edit is the edit, and the export writes JSON from the
+nodes. A ref's IDs are worked out from its targets when read. The root is a node
+of its own, outside the node list.
 
 A `Value` holds JSON's null apart from none:
 

@@ -23,6 +23,7 @@ expected:
       ownId: Full
       eitherId: E
       eitherRef: Full/E
+      eitherParent: Full
     - id: Empty
       children: []
       pointedId: none
@@ -30,6 +31,7 @@ expected:
       onlyId: none
       ownId: Empty
       eitherId: none
+      eitherParent: none
   target:
     built:
     - pointedId: A

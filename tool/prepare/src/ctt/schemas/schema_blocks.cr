@@ -1,21 +1,26 @@
 module Ctt::Schemas
   class SchemaBlocks
+    getter schema : Schemas::Schema
+    getter errors : Array(Error)
     @before_file = false
 
     def initialize(@schema : Schemas::Schema, @errors : Array(Error), @tree : Trees::TreeName)
     end
 
-    def declare(
-      blocks : Array(Syntax::SchemaBlock),
-      written_before_file : Int32 = 0,
-    ) : Nil
-      blocks.each { |block| block.node_types.each { |node_type| @schema.define(node_type.name, node_type.exact) } }
-      blocks.each_with_index do |block, at|
-        @before_file = at < written_before_file
+    def declare(readers : Array(Imports::SchemaReader)) : Nil
+      blocks = readers.map { |reader| {reader.read, reader} }
+      readers.each { |reader| @errors.concat(reader.errors) }
+      blocks.each { |block, _| define(block) }
+      blocks.each do |block, reader|
+        @before_file = reader.before_file?
         declare(nil, block)
       end
 
       DeclareRelations.new(@schema, @errors).execute
+    end
+
+    private def define(block : Syntax::SchemaBlock) : Nil
+      block.node_types.each { |node_type| @schema.define(node_type.name, node_type.exact, node_type.key) }
     end
 
     private def declare(keyword : String?, block : Syntax::SchemaBlock) : Nil

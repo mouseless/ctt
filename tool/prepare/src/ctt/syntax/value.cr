@@ -6,7 +6,7 @@ module Ctt::Syntax
       if first.kind.entry?
         return Trees::Value.new(values.to_h { |entry| {entry.args.first.text, entry.args.last.to_value} })
       end
-      return first.to_value if values.size == 1 && !first.kind.json?
+      return first.to_value if values.size == 1
 
       Trees::Value.new(values.map(&.to_value))
     end

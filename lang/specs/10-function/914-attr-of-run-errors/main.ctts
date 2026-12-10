@@ -8,7 +8,7 @@
   parent {
     note: string?;
     keys: rel(child, key)*;
-    either: string | box?;
+    either: string | other | box?;
     either-copy: string | box?;
     pointer: ref(box)?;
   }
@@ -16,6 +16,8 @@
   child { peer: ref(child)?; }
 
   box { id: string?; }
+
+  other { id: string?; }
 }
 
 @source tree {

@@ -16,3 +16,15 @@ expected:
       - id: Refund
         tags: []
         link: xe1c0ab4ecd1e1607/Invoice
+    shelf:
+      $type: Archive
+      classes:
+      - id: Invoice
+        tags:
+        - text: c
+          id: x2ef10c13a1ad8e2c
+        pick: xc284d1dd3863d3a5/Invoice/x2ef10c13a1ad8e2c
+        link: Order
+      - id: Refund
+        tags: []
+        link: xc284d1dd3863d3a5/Invoice

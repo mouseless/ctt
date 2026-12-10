@@ -13,6 +13,8 @@ expected:
         code: a
         settings:
           x: 1
+        setting:
+          a: 1
         boss: Parent
       - id: B
         boss: Parent
@@ -37,6 +39,8 @@ expected:
       - [2]
       oneSetting:
         x: 1
+      oneSet:
+        a: 1
   target:
     built:
     - codes: [a, c]

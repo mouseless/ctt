@@ -5,9 +5,10 @@ module Ctt::Diagnostics
       hint : NextStep? = nil,
       code : String? = nil,
     ) : Diagnostic
-      return at(at, SEVERITY_ERROR, problem, hint, code) if at.is_a?(Position)
+      return new(code, at, nil, nil, SEVERITY_ERROR, problem, hint) if at.is_a?(String)
+      return new(code, at.file, nil, nil, SEVERITY_ERROR, problem, hint) if at.line.zero?
 
-      new(code, at, nil, nil, SEVERITY_ERROR, problem, hint)
+      at(at, SEVERITY_ERROR, problem, hint, code)
     end
   end
 end

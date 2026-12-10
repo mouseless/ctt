@@ -5,16 +5,16 @@ require "../../prepare/spec/contract_samples"
 module MatcherContract
   ATTRIBUTE = "x"
 
-  ABOVE_LITERALS = JSON::Any.new(100_i64)
+  ABOVE_LITERALS = Ctt::Trees::Value.new(100_i64)
 
   def self.nodes(
     held : String, data_type : Ctt::Attributes::DataType, collection : Ctt::Attributes::Collection,
   ) : Array(Ctt::Trees::Node)
     samples = ContractSamples.literals.flat_map do |literal|
-      [ContractSamples.json(literal), JSON::Any.new(literal.text)]
+      [ContractSamples.json(literal).to_value, Ctt::Trees::Value.new(literal.text)]
     end
     samples += [data_type.empty, ABOVE_LITERALS].compact
-    items = samples.uniq.select { |sample| data_type.takes?(sample) }.map_with_index do |sample, index|
+    items = samples.uniq.select { |sample| data_type.takes_written?(sample) }.map_with_index do |sample, index|
       %({ "id": "N#{index}", "#{ATTRIBUTE}": #{ContractSamples.wrapped(collection, sample.to_json)} })
     end
     items << %({ "id": "Missing" })

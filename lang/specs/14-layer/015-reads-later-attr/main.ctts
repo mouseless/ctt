@@ -7,7 +7,7 @@
     name: string?;
     copy: string?;
     data: json?;
-    either: string | child?;
+    either: child | enum(given, taken)?;
   }
 
   child { copy: string?; }
@@ -37,7 +37,7 @@
 
   parent { name: "given"; }
   parent { --name: "given"; }
-  parent { either: "given"; }
+  parent { either: given; }
 }
 
 @map {

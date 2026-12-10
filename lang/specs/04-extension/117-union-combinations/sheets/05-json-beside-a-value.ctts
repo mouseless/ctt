@@ -1,0 +1,82 @@
+/* JSON beside a value */
+@source schema {
+  json-texts: json-text*;
+  text-jsons: text-json*;
+
+  json-text {
+    id: string;
+    one: json | string?;
+    many: json | string*;
+    keyed: json | string#;
+    values: json | string*;
+  }
+
+  text-json {
+    id: string;
+    one: string | json?;
+    values: string | json*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "jsonTexts": [
+    {
+      "id": "JsonTextTree",
+      "one": "t",
+      "many": ["t", { "a": 1 }],
+      "keyed": { "a": "t", "b": { "a": 1 } }
+    },
+    { "id": "JsonTextRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  json-text#json-text-rule {
+    one: json({ "a": 1 });
+    many: json({ "a": 1 }), "t";
+    keyed: "a" json({ "a": 1 }), "b" "t";
+  }
+
+  text-json#text-json-rule { one: "t"; }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  json-text#json-text-tree { values: attr(one), attr(many), attr(keyed); }
+  json-text#json-text-rule { values: attr(one), attr(many), attr(keyed); }
+  text-json#text-json-tree { values: attr(one); }
+  text-json#text-json-rule { values: attr(one); }
+}
+
+@map {
+  :root {   /* the target's Rule, from the source's */
+    json-texts: select(json-text#json-text-rule);
+    text-jsons: select(text-json#text-json-rule);
+  }
+
+  json-text#json-text-rule {   /* the source's items, attached */
+    many: select(::many);
+    keyed: select(::keyed > *);
+  }
+}
+
+/* the second union; the tree gives its members backwards, target.json the first's */
+@target tree {
+  "textJsons": [{ "id": "TextJsonTree", "one": { "a": 1 } }]
+}
+
+/* each union's members in order */
+@target {
+  json-text#json-text-rule { one: json({ "a": 1 }); }
+  json-text::many, json-text::keyed { content: auto; }   /* a value, as the source's */
+
+  text-json#text-json-rule { one: "t"; }
+}
+
+/* the Rule read, a tier after it's given; a call reads its source */
+@target !derived {
+  json-text#json-text-rule { values: attr(one), attr(many), attr(keyed); }
+  text-json#text-json-rule { values: attr(one); }
+}

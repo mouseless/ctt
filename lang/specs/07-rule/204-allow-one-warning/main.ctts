@@ -10,7 +10,7 @@
     size: number | enum(unset)?;
     width: number?;
     level: enum(low, mid, high)?;
-    either: string | child?;
+    either: child | string?;
     title: string?;
   }
 

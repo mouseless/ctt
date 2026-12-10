@@ -13,21 +13,24 @@ module Ctt::Trees
     def initialize(@schema : Schemas::Schema)
     end
 
-    def check(json : JSON::Any) : Array(Duplicate)
-      json.as_h?.try { |root| check(root, @schema.root) }
+    def check(tree : Value) : Array(Duplicate)
+      tree.as_h?.try { |root| check(root, @schema.root) }
 
       found
     end
 
-    private def check(object : Hash(String, JSON::Any), node_type : Schemas::NodeType) : Nil
+    private def check(object : Hash(String, Value), node_type : Schemas::NodeType) : Nil
       holders = nil
       object.each_with_index do |(attribute_key, value), index|
         attribute = node_type.attribute(attribute_key) || next
-        next if @schema.node_types(attribute).empty?
+        next unless @schema.held?(attribute)
 
+        items = @schema.held_items(attribute, value)
         @at.push(index)
-        keyed(attribute, value)
-        held(attribute, value) do |_, _, id, item|
+        keyed(attribute, items)
+        items.each do |item|
+          child = item.node_type || next
+          id = attribute.collection.hash? ? child.id_attribute_key && item.key : child.given_id(item.value.as_h)
           id = id.presence || next
           holders ||= {} of String => String
           if holder = holders[id]?
@@ -35,53 +38,34 @@ module Ctt::Trees
               attribute_key.naming.kebab,
               id,
               holder == attribute_key ? nil : holder.naming.kebab,
-              @at + [item],
+              @at + [item.place],
             )
           else
             holders[id] = attribute_key
           end
         end
 
-        held(attribute, value) do |node, child, _, item|
-          @at.push(item)
-          check(node, child)
+        items.each do |item|
+          child = item.node_type || next
+          @at.push(item.place)
+          check(item.value.as_h, child)
           @at.pop
         end
         @at.pop
       end
     end
 
-    private def keyed(attribute : Attributes::Attribute, value : JSON::Any) : Nil
+    private def keyed(attribute : Attributes::Attribute, items : Array(Schemas::HeldItem)) : Nil
       return unless attribute.collection.hash?
 
-      value.as_h?.try &.each_with_index do |(key, item), index|
-        child = @schema.held_type(attribute, item) || next
-        next keyless << Keyless.new(child.name.naming.kebab, key, @at + [index]) unless child.id_attribute_key
+      items.each do |item|
+        child = item.node_type || next
+        key = item.key.not_nil!
+        next keyless << Keyless.new(child.name.naming.kebab, key, @at + [item.place]) unless child.id_attribute_key
 
-        id = child.given_id(item.as_h) || next
+        id = child.given_id(item.value.as_h) || next
 
-        mismatches << Mismatch.new(attribute.key.naming.kebab, key, id, @at + [index]) unless id == key
-      end
-    end
-
-    private def held(
-      attribute : Attributes::Attribute,
-      value : JSON::Any,
-      & : Hash(String, JSON::Any), Schemas::NodeType, String?, Int32 ->
-    ) : Nil
-      if attribute.collection.hash?
-        value.as_h?.try &.each_with_index do |(key, item), index|
-          child = @schema.held_type(attribute, item) || next
-
-          yield item.as_h, child, child.id_attribute_key && key, index
-        end
-      else
-        items = attribute.collection.list? ? value.as_a? || [] of JSON::Any : [value]
-        items.each_with_index do |item, index|
-          child = @schema.held_type(attribute, item) || next
-
-          yield item.as_h, child, child.given_id(item.as_h), index
-        end
+        mismatches << Mismatch.new(attribute.key.naming.kebab, key, id, @at + [item.place]) unless id == key
       end
     end
   end

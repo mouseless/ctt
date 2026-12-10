@@ -3,81 +3,76 @@ module Ctt::Trees
     def initialize(@schema : Schemas::Schema)
     end
 
-    def merge(base : JSON::Any, patch : JSON::Any) : Nil
+    def merge(base : Value, patch : Value) : Nil
       merge_into(base.as_h, patch.as_h, @schema.root)
     end
 
     private def merge_into(
-      base : Hash(String, JSON::Any),
-      patch : Hash(String, JSON::Any),
+      base : Hash(String, Value),
+      patch : Hash(String, Value),
       node_type : Schemas::NodeType,
     ) : Nil
       patch.each do |attribute_key, value|
         attribute = node_type.attribute(attribute_key)
-        next if value.raw.nil? && !attribute.try(&.holds_json?)
+        next if value.none? && !attribute.try(&.takes_null?)
 
-        child = attribute.try { |held| @schema.node_types(held).first? if child_list?(held) }
-        if attribute.try(&.collection.hash?)
-          base[attribute_key] = merge_hashes(base[attribute_key]?, value, child)
-        elsif child
-          merged = merge_nodes(list_items(base[attribute_key]?), list_items(value), child)
-          base[attribute_key] = JSON::Any.new(merged)
-        else
-          base[attribute_key] = value
-        end
+        base[attribute_key] = merged(attribute, base[attribute_key]?, value)
       end
     end
 
-    private def child_list?(attribute : Attributes::Attribute) : Bool
-      attribute.attribute_type.node_type? && !attribute.collection.single?
+    private def merged(attribute : Attributes::Attribute?, base : Value?, patch : Value) : Value
+      attribute || return patch
+      return merge_hashes(attribute, base, patch) if attribute.collection.hash?
+      return patch if attribute.collection.single? || !@schema.held?(attribute)
+
+      Value.new(merge_items(attribute, list_items(base), patch))
     end
 
-    private def merge_nodes(
-      base : Array(JSON::Any),
-      patch : Array(JSON::Any),
-      node_type : Schemas::NodeType,
-    ) : Array(JSON::Any)
-      patch.each do |item|
-        own = item_id(item, node_type)
-        if own && (same = base.find { |existing| item_id(existing, node_type) == own })
-          merge_into(same.as_h, item.as_h, node_type)
-        else
-          base << item
-        end
+    private def merge_items(attribute : Attributes::Attribute, base : Array(Value), patch : Value) : Array(Value)
+      @schema.held_items(attribute, patch).each do |item|
+        same = same_item(attribute, base, item)
+        next base << item.value unless same
+
+        merge_into(same.as_h, item.value.as_h, item.node_type.not_nil!)
       end
 
       base
     end
 
-    private def merge_hashes(base : JSON::Any?, patch : JSON::Any, node_type : Schemas::NodeType?) : JSON::Any
-      if node_type && !node_type.id_attribute_key
-        return JSON::Any.new(hash_items(base) + hash_items(patch))
-      end
+    private def same_item(attribute : Attributes::Attribute, base : Array(Value), item : Schemas::HeldItem) : Value?
+      node_type = item.node_type || return nil
+      own = node_type.given_id(item.value.as_h) || return nil
 
-      merged = base.try(&.as_h?).try(&.dup) || {} of String => JSON::Any
-      patch.as_h?.try &.each do |key, entry|
-        held = merged[key]?.try(&.as_h?)
-        incoming = entry.as_h?
-        if node_type && held && incoming
-          merge_into(held, incoming, node_type)
+      @schema.held_items(attribute, Value.new(base)).find do |existing|
+        existing.node_type.try(&.name) == node_type.name && node_type.given_id(existing.value.as_h) == own
+      end.try(&.value)
+    end
+
+    private def merge_hashes(attribute : Attributes::Attribute, base : Value?, patch : Value) : Value
+      held = @schema.held?(attribute)
+      return Value.new(hash_items(base) + hash_items(patch)) if held && @schema.keyless?(attribute)
+
+      merged = base.try(&.as_h?).try(&.dup) || {} of String => Value
+      @schema.held_items(attribute, patch).each do |item|
+        key = item.key || next
+        existing = merged[key]?
+        node_type = item.node_type if held
+        if node_type && existing && @schema.held_type(attribute, existing).try(&.name) == node_type.name
+          merge_into(existing.as_h, item.value.as_h, node_type)
         else
-          merged[key] = entry
+          merged[key] = item.value
         end
       end
 
-      JSON::Any.new(merged)
+      Value.new(merged)
     end
 
-    private def hash_items(value : JSON::Any?) : Array(JSON::Any)
-      value.try { |held| held.as_a? || held.as_h?.try(&.values) } || [] of JSON::Any
+    private def hash_items(value : Value?) : Array(Value)
+      value.try { |held| held.as_a? || held.as_h?.try(&.values) } || [] of Value
     end
 
-    private def list_items(value : JSON::Any?) : Array(JSON::Any)
-      value.try(&.as_a?).try(&.dup) || [] of JSON::Any
-    end
-
-    private def item_id(item : JSON::Any, node_type : Schemas::NodeType) : String?
-      item.as_h?.try { |object| node_type.given_id(object) }
+    private def list_items(value : Value?) : Array(Value)
+      value.try(&.as_a?).try(&.dup) || [] of Value
     end
   end
 end

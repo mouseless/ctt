@@ -1,0 +1,77 @@
+/* values, of two */
+@source schema {
+  text-numbers: text-number*;
+  number-texts: number-text*;
+
+  text-number {
+    id: string;
+    one: string | number?;
+    many: string | number*;
+    keyed: string | number#;
+    values: string | number*;
+  }
+
+  number-text {
+    id: string;
+    one: number | string?;
+    values: number | string*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "textNumbers": [
+    { "id": "TextNumberTree", "one": 2, "many": [2, "t"], "keyed": { "a": 2, "b": "t" } },
+    { "id": "TextNumberRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  text-number#text-number-rule {
+    one: "t";
+    many: "t", 2;
+    keyed: "a" "t", "b" 2;
+  }
+
+  number-text#number-text-rule { one: 2; }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  text-number#text-number-tree { values: attr(one), attr(many), attr(keyed); }
+  text-number#text-number-rule { values: attr(one), attr(many), attr(keyed); }
+  number-text#number-text-tree { values: attr(one); }
+  number-text#number-text-rule { values: attr(one); }
+}
+
+@map {
+  :root {   /* the target's Rule, from the source's */
+    text-numbers: select(text-number#text-number-rule);
+    number-texts: select(number-text#number-text-rule);
+  }
+
+  text-number#text-number-rule {   /* the source's items, attached */
+    many: select(::many);
+    keyed: select(::keyed > *);
+  }
+}
+
+/* the second union; the tree gives its members backwards, target.json the first's */
+@target tree {
+  "numberTexts": [{ "id": "NumberTextTree", "one": "t" }]
+}
+
+/* each union's members in order */
+@target {
+  text-number#text-number-rule { one: "t"; }
+  text-number::many, text-number::keyed { content: auto; }   /* a value, as the source's */
+
+  number-text#number-text-rule { one: 2; }
+}
+
+/* the Rule read, a tier after it's given; a call reads its source */
+@target !derived {
+  text-number#text-number-rule { values: attr(one), attr(many), attr(keyed); }
+  number-text#number-text-rule { values: attr(one); }
+}

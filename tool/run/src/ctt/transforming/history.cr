@@ -39,13 +39,13 @@ module Ctt::Transforming
       value.try do |held|
         HistoryLine.new(
           Action::Init, name, nil, nil, [] of Int32, shown(node, name, held),
-          json: json?(node, name), named: !named(node, name, held).nil?,
+          json: json?(held), named: !named(node, name, held).nil?,
         )
       end
     end
 
-    def self.json?(node : Trees::Node, name : String) : Bool
-      node.node_type.attribute_named(name).try(&.json?) || false
+    def self.json?(value : Trees::Value) : Bool
+      value.json? || value.items.try(&.any?(&.json?)) || false
     end
 
     def self.named(node : Trees::Node, name : String, value : Trees::Value) : String?
@@ -56,18 +56,22 @@ module Ctt::Transforming
 
     def self.shown(node : Trees::Node, name : String, value : Trees::Value, items : Bool = false) : String
       named(node, name, value).try { |listed| return listed }
-      attribute = node.node_type.attribute_named(name) || return value.to_json
-      return value.to_json unless attribute.json?
+      return json_written(value).to_json if value.json?
 
       if list = value.as_a?
-        return json_written(list.first).to_json if items && list.size == 1
-        return list.map { |item| json_written(item) }.to_json unless attribute.collection.single?
-      end
-      if hash = value.as_h?
-        return hash.transform_values { |item| json_written(item) }.to_json if attribute.collection.hash?
-      end
+        return value.to_json if list.none?(&.json?)
+        return written(list.first).to_json if items && list.size == 1
 
-      json_written(value).to_json
+        return list.map { |item| written(item) }.to_json
+      end
+      hash = value.as_h? || return value.to_json
+      return value.to_json if hash.each_value.none?(&.json?)
+
+      hash.transform_values { |item| written(item) }.to_json
+    end
+
+    private def self.written(item : Trees::Value) : String | Trees::Value
+      item.json? ? json_written(item) : item
     end
 
     def self.json_written(value : Trees::Value) : String
@@ -125,7 +129,7 @@ module Ctt::Transforming
         action, declaration.name, declaration.rule, declaration.order, declaration.paths(node), shown,
         unchanged: unchanged,
         written: (written(declaration.syntax.value) unless attached), attached: attached, built: built, mapped: mapped,
-        kept: kept, json: value.is_a?(Trees::Value) && History.json?(node, declaration.name),
+        kept: kept, json: value.is_a?(Trees::Value) && History.json?(value),
         named: value.is_a?(Trees::Value) && !History.named(node, declaration.name, value).nil?, slot: slot,
       )
       log(node, entry)

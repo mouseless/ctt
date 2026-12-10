@@ -1,0 +1,85 @@
+/* JSON beside a node */
+@source schema {
+  json-firsts: json-first*;
+  first-jsons: first-json*;
+
+  json-first {
+    id: string;
+    one: json | first?;
+    many: json | first*;
+    keyed: json | first#;
+    values: json*;
+    names: string*;
+  }
+
+  first-json {
+    id: string;
+    one: first | json?;
+    values: json*;
+    names: string*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "jsonFirsts": [
+    {
+      "id": "JsonFirstTree",
+      "one": { "$type": "First", "name": "first" },
+      "many": [{ "$type": "First", "name": "first" }, { "a": 1 }],
+      "keyed": { "a": { "$type": "First", "name": "first" }, "b": { "a": 1 } }
+    },
+    { "id": "JsonFirstRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  json-first#json-first-rule {
+    one: json({ "a": 1 });
+    many: json({ "a": 1 }), first { name: "first"; };
+    keyed: "a" json({ "a": 1 }), "b" first { name: "first"; };
+  }
+
+  first-json#first-json-rule { one: first { name: "first"; } }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  json-first#json-first-tree !allow-mixed-type { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+  json-first#json-first-rule !allow-mixed-type { values: attr(one); names: select(::many > *::name), select(::keyed > *::name); }
+  first-json#first-json-tree !allow-mixed-type { values: attr(one); }
+  first-json#first-json-rule !allow-mixed-type { names: attr(name of attr(one)); }
+}
+
+@map {
+  :root {   /* the target's Rule, from the source's */
+    json-firsts: select(json-first#json-first-rule);
+    first-jsons: select(first-json#first-json-rule);
+  }
+
+  json-first#json-first-rule {   /* the source's items, attached */
+    many: select(::many);
+    keyed: select(::keyed > *);
+  }
+}
+
+/* the second union; the tree gives its members backwards, target.json the first's */
+@target tree {
+  "firstJsons": [{ "id": "FirstJsonTree", "one": { "a": 1 } }]
+}
+
+/* each union's members in order */
+@target {
+  json-first#json-first-rule { one: json({ "a": 1 }); }
+  json-first::many, json-first::keyed { content: auto; }   /* a value, as the source's */
+  json-first::many(:first), json-first::keyed(:first) { content: first { name: "first"; } }
+
+  first-json#first-json-rule { one: first { name: "first"; } }
+}
+
+/* the Rule read, a tier after it's given; a call reads its source */
+@target !derived {
+  json-first#json-first-rule !allow-mixed-type { values: attr(one); names: select(::many > *::name), select(::keyed > *::name); }
+  first-json#first-json-rule !allow-mixed-type { names: attr(name of attr(one)); }
+}

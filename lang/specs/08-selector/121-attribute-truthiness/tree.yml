@@ -46,6 +46,9 @@ expected:
       jsonObjectTruthy: true
       jsonNullTruthy: true
       jsonZeroTruthy: true
+      setting:
+        a: 1
+      settingTruthy: true
     - id: JsonFalsy
       jsonObject: {}
       jsonArray: []
@@ -53,6 +56,7 @@ expected:
       jsonNull: null
       jsonFalse: false
       jsonZero: 0
+      setting: {}
     - id: "Null"
     - id: Missing
   target:

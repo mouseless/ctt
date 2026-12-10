@@ -1,0 +1,77 @@
+/* an enum beside a value */
+@source schema {
+  level-numbers: level-number*;
+  number-levels: number-level*;
+
+  level-number {
+    id: string;
+    one: enum(low, high) | number?;
+    many: enum(low, high) | number*;
+    keyed: enum(low, high) | number#;
+    values: enum(low, high) | number*;
+  }
+
+  number-level {
+    id: string;
+    one: number | enum(low, high)?;
+    values: number | enum(low, high)*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "levelNumbers": [
+    { "id": "LevelNumberTree", "one": 2, "many": [2, "low"], "keyed": { "a": 2, "b": "low" } },
+    { "id": "LevelNumberRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  level-number#level-number-rule {
+    one: low;
+    many: low, 2;
+    keyed: "a" low, "b" 2;
+  }
+
+  number-level#number-level-rule { one: 2; }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  level-number#level-number-tree { values: attr(one), attr(many), attr(keyed); }
+  level-number#level-number-rule { values: attr(one), attr(many), attr(keyed); }
+  number-level#number-level-tree { values: attr(one); }
+  number-level#number-level-rule { values: attr(one); }
+}
+
+@map {
+  :root {   /* the target's Rule, from the source's */
+    level-numbers: select(level-number#level-number-rule);
+    number-levels: select(number-level#number-level-rule);
+  }
+
+  level-number#level-number-rule {   /* the source's items, attached */
+    many: select(::many);
+    keyed: select(::keyed > *);
+  }
+}
+
+/* the second union; the tree gives its members backwards, target.json the first's */
+@target tree {
+  "numberLevels": [{ "id": "NumberLevelTree", "one": "low" }]
+}
+
+/* each union's members in order */
+@target {
+  level-number#level-number-rule { one: low; }
+  level-number::many, level-number::keyed { content: auto; }   /* a value, as the source's */
+
+  number-level#number-level-rule { one: 2; }
+}
+
+/* the Rule read, a tier after it's given; a call reads its source */
+@target !derived {
+  level-number#level-number-rule { values: attr(one), attr(many), attr(keyed); }
+  number-level#number-level-rule { values: attr(one); }
+}

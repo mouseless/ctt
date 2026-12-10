@@ -43,11 +43,7 @@ module Ctt::Syntax
         return !node.keys_by_source(attribute_key) { |found| key.key?(found) }.empty?
       end
 
-      node.values[attribute_key]?.as?(Trees::Items).try do |items|
-        return items.all.any? { |item| item.key_text.try { |found| key.key?(found) } }
-      end
-
-      node[attribute_key]?.try(&.as_h?).try(&.keys.any? { |found| key.key?(found) }) || false
+      node.held(attribute_key).any? { |item| item.key_text.try { |found| key.key?(found) } }
     end
   end
 end

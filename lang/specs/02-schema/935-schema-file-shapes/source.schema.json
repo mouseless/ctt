@@ -18,7 +18,8 @@
         "severity": { "enum": ["low", "high", "low"] },
         "linked": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Ref", "$type": "Class" }] },
         "related": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Rel", "$type": "Class", "$role": "relating" }] },
-        "anything": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Any" }] }
+        "anything": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Any" }] },
+        "kindred": { "anyOf": [{ "$ref": "#/$defs/Class" }, { "enum": ["low", "class"] }] }
       }
     }
   }

@@ -189,11 +189,8 @@ module Ctt::Parsing
       key = parts.find { |part| part.kind.text? || part.kind.call? } || return parts.first.copy_with(default: default)
       others = parts - [key]
       return key.copy_with(default: default) if others.empty?
-      if key.kind.call?
-        return Syntax::Value.new(Syntax::ValueKind::Entry, key.text, key.position, [key] + others, default: default)
-      end
 
-      key.copy_with(args: others, default: default)
+      Syntax::Value.new(Syntax::ValueKind::Entry, key.text, key.position, [key] + others, default: default)
     end
 
     private def block_in_list? : Bool
@@ -216,10 +213,16 @@ module Ctt::Parsing
       return [parse_value] if entry_ahead?
 
       parts = [] of Syntax::Value
-      parts << @parsers.value.parse if cursor.current.kind.text? || call_at?(0)
+      parts << @parsers.value.parse if cursor.current.kind.text? || call_at?(0) || literal_at?(0)
       parts << read_item if type_ahead?(0)
 
       parts
+    end
+
+    private def literal_at?(offset : Int32) : Bool
+      token = cursor.peek(offset)
+
+      token.kind.number? || token.kind.name? && Syntax::Value::BOOLEANS.has_key?(token.text)
     end
 
     private def entry_ahead? : Bool

@@ -1,0 +1,112 @@
+{
+  "textNumbers": [
+    {
+      "id": "TextNumberTree",
+      "one": 2,
+      "many": [2, "t"],
+      "keyed": { "a": 2, "b": "t" }
+    }
+  ],
+  "textNumberFlags": [
+    {
+      "id": "TextNumberFlagTree",
+      "one": true,
+      "many": [true, 2, "t"],
+      "keyed": { "a": true, "b": 2, "c": "t" }
+    }
+  ],
+  "levelNumbers": [
+    {
+      "id": "LevelNumberTree",
+      "one": 2,
+      "many": [2, "low"],
+      "keyed": { "a": 2, "b": "low" }
+    }
+  ],
+  "levelTexts": [
+    {
+      "id": "LevelTextTree",
+      "one": "t",
+      "many": ["t", "low"],
+      "keyed": { "a": "t", "b": "low" }
+    }
+  ],
+  "jsonTexts": [
+    {
+      "id": "JsonTextTree",
+      "one": "t",
+      "many": ["t", { "a": 1 }],
+      "keyed": { "a": "t", "b": { "a": 1 } }
+    }
+  ],
+  "firstSeconds": [
+    {
+      "id": "FirstSecondTree",
+      "one": { "$type": "Second", "name": "second" },
+      "many": [
+        { "$type": "Second", "name": "second" },
+        { "$type": "First", "name": "first" }
+      ],
+      "keyed": {
+        "a": { "$type": "Second", "name": "second" },
+        "b": { "$type": "First", "name": "first" }
+      }
+    }
+  ],
+  "firstSecondThirds": [
+    {
+      "id": "FirstSecondThirdTree",
+      "one": { "$type": "Third", "name": "third" },
+      "many": [
+        { "$type": "Third", "name": "third" },
+        { "$type": "Second", "name": "second" },
+        { "$type": "First", "name": "first" }
+      ],
+      "keyed": {
+        "a": { "$type": "Third", "name": "third" },
+        "b": { "$type": "Second", "name": "second" },
+        "c": { "$type": "First", "name": "first" }
+      }
+    }
+  ],
+  "textFirsts": [
+    {
+      "id": "TextFirstTree",
+      "one": { "$type": "First", "name": "first" },
+      "many": [{ "$type": "First", "name": "first" }, "t"],
+      "keyed": { "a": { "$type": "First", "name": "first" }, "b": "t" }
+    }
+  ],
+  "textFirstSeconds": [
+    {
+      "id": "TextFirstSecondTree",
+      "one": { "$type": "Second", "name": "second" },
+      "many": [
+        { "$type": "Second", "name": "second" },
+        { "$type": "First", "name": "first" },
+        "t"
+      ],
+      "keyed": {
+        "a": { "$type": "Second", "name": "second" },
+        "b": { "$type": "First", "name": "first" },
+        "c": "t"
+      }
+    }
+  ],
+  "levelFirsts": [
+    {
+      "id": "LevelFirstTree",
+      "one": { "$type": "First", "name": "first" },
+      "many": [{ "$type": "First", "name": "first" }, "low"],
+      "keyed": { "a": { "$type": "First", "name": "first" }, "b": "low" }
+    }
+  ],
+  "jsonFirsts": [
+    {
+      "id": "JsonFirstTree",
+      "one": { "$type": "First", "name": "first" },
+      "many": [{ "$type": "First", "name": "first" }, { "a": 1 }],
+      "keyed": { "a": { "$type": "First", "name": "first" }, "b": { "a": 1 } }
+    }
+  ]
+}

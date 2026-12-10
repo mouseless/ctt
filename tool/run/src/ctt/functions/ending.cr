@@ -28,17 +28,8 @@ module Ctt::Functions
         held = owner.node_type.attribute_named(name)
         next related(owner, name).each { |node| yield Trees::Attachment.new(node) } unless held && held.holds_values?
 
-        given = owner.attribute_value(name) || next
-        if held.holds_json?
-          yield Trees::Attachment.new(owner, held.key, given) if kept(1).any?
-        elsif hash = given.as_h?
-          pairs = hash.to_a
-          kept(pairs.size).each { |at| yield Trees::Attachment.new(owner, held.key, pairs[at][1], key: pairs[at][0]) }
-        elsif list = given.as_a?
-          kept(list.size).each { |at| yield Trees::Attachment.new(owner, held.key, list[at], index: at) }
-        elsif kept(1).any?
-          yield Trees::Attachment.new(owner, held.key, given)
-        end
+        items = owner.held(held.key)
+        kept(items.size).each { |at| yield items[at].attached_as(owner, held.key, at) }
       end
     end
 
@@ -53,11 +44,10 @@ module Ctt::Functions
 
     def each_entry(node : Trees::Node, & : Trees::Attachment ->) : Nil
       each_hash(node) do |attribute, id|
-        attribute_key = attribute.key
-        pairs = node.values[attribute_key]?.as?(Trees::Items).try(&.all.compact_map { |item| entry_pair(item) })
-        pairs ||= node[attribute_key]?.try(&.as_h?).try(&.to_a) || [] of Entry
-        pairs.each do |found, value|
-          yield Trees::Attachment.new(node, attribute_key, value, key: found) if every? || id.try(&.key?(found))
+        node.held(attribute.key).each_with_index do |item, at|
+          attachment = item.attached_as(node, attribute.key, at)
+          found = attachment.entry.try(&.first) || next
+          yield attachment if every? || id.try(&.key?(found))
         end
       end
     end
@@ -80,13 +70,6 @@ module Ctt::Functions
       end
     end
 
-    private def entry_pair(item : Trees::Item) : Entry?
-      entry = item.as?(Trees::Entry) || return nil
-      key = entry.key || return nil
-
-      {key, entry.value}
-    end
-
     private def owners(context : Context) : Array(Trees::Node)
       first = owner.compounds.first?
       return [context.node] unless first && (owner.compounds.size > 1 || !first.simple_selectors.empty?)
@@ -99,7 +82,7 @@ module Ctt::Functions
       return nodes.concat(related(owner, name)) unless attribute && attribute.holds_values?
 
       given = owner.attribute_value(name) || return
-      held = (given.items unless attribute.holds_json?) || [given]
+      held = given.items || [given]
 
       values.concat(kept(held.size).map { |at| held[at] })
     end

@@ -1,0 +1,53 @@
+/* a mark with a node */
+@source schema {
+  mark-firsts: mark-first*;
+  first-marks: first-mark*;
+
+  mark-first {
+    id: string;
+    one: mark(string) | first?;
+    many: mark(string) | first*;
+    keyed: mark(string) | first#;
+    values: string*;
+    names: string*;
+  }
+
+  first-mark {
+    id: string;
+    one: first | mark(string)?;
+    values: string*;
+    names: string*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "markFirsts": [
+    {
+      "id": "MarkFirstTree",
+      "one": { "$type": "First", "name": "first" },
+      "many": [{ "$type": "First", "name": "first" }, "m"],
+      "keyed": { "a": { "$type": "First", "name": "first" }, "b": "m" }
+    },
+    { "id": "MarkFirstRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  mark-first#mark-first-rule {
+    one: "m";
+    many: "m", first { name: "first"; };
+    keyed: "a" "m", "b" first { name: "first"; };
+  }
+
+  first-mark#first-mark-rule { one: first { name: "first"; } }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  mark-first#mark-first-tree !allow-mixed-type { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+  mark-first#mark-first-rule !allow-mixed-type { values: attr(one); names: select(::many > *::name), select(::keyed > *::name); }
+  first-mark#first-mark-tree !allow-mixed-type { values: attr(one); }
+  first-mark#first-mark-rule !allow-mixed-type { names: attr(name of attr(one)); }
+}

@@ -5,7 +5,7 @@ module Ctt::Declarations::Values
       result = call.evaluate(context)
       return result if result.error
 
-      Functions::Result.new(result.value || Trees::NONE)
+      Functions::Result.new(result.value.try { |given| Trees::Value.json(given) unless given.none? } || Trees::NONE)
     end
   end
 end

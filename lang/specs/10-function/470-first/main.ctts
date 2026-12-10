@@ -7,10 +7,12 @@
 @source schema {
   parent {
     aliases: string*;
-    eithers: string | child*;
+    eithers: string | other | child*;
   }
 
   child { code: string?; }
+
+  other { code: string?; }
 }
 
 @target schema {

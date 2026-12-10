@@ -22,6 +22,7 @@
     value-of: string?;
     origin: string?;
     settings: json?;
+    setting: json | string?;
   }
 }
 
@@ -67,6 +68,7 @@
 
   child { inherited: var(--namespace); }   /* P's on C, inherited; none under Q */
   child { settings: var(--settings); }     /* JSON inherited too: A and C */
+  child { setting: var(--settings); }      /* into a union holding json, as into json */
 
   :root { --site: "S"; }
   child { site: var(--site); }             /* the root's, above top-level nodes too */

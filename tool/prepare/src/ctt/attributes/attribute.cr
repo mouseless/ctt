@@ -72,7 +72,7 @@ module Ctt::Attributes
       json? || union.try(&.value_types.any?(JsonType)) || false
     end
 
-    def holds_json? : Bool
+    def takes_null? : Bool
       json? && collection.single?
     end
 
@@ -130,8 +130,26 @@ module Ctt::Attributes
       shown_value unless holds_nodes?
     end
 
-    def values_in(value : JSON::Any) : Array(JSON::Any)?
+    def values_in(value : Trees::Value) : Array(Trees::Value)?
       collection.hash? ? value.as_h?.try(&.values) : value.as_a?
+    end
+
+    def held_value(value : Trees::Value) : Trees::Value
+      return held_item(value) if collection.single?
+
+      if entries = value.as_h?
+        return Trees::Value.new(entries.transform_values { |entry| held_item(entry) }) if collection.hash?
+      end
+      items = value.as_a? || return held_item(value)
+
+      Trees::Value.new(items.map { |item| held_item(item) })
+    end
+
+    def held_item(value : Trees::Value) : Trees::Value
+      return value unless takes_json?
+      return value if DataType.flat(data_types).any? { |type| !type.json? && type.takes?(value) }
+
+      Trees::Value.json(value)
     end
 
     def empty_value(syntax : Syntax::Declaration) : Trees::Value

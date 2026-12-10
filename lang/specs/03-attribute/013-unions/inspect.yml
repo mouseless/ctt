@@ -86,3 +86,18 @@
             selectors: ["outer#q"]
             reason: null
     hint: null
+- command: cttt inspect source 'parent#q::setting'
+  expected:
+  - nodes:
+    - node: Q
+      names:
+      - name: setting
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: 'json({"rows":5})'
+        - standing: false
+          action: init
+          result: applied
+          value: compact

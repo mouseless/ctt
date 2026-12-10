@@ -1,0 +1,869 @@
+match: exact
+expected:
+  source:
+    textNumbers:
+    - id: TextNumberTree
+      one: 2
+      many: [2, t]
+      keyed:
+        a: 2
+        b: t
+      values: [2, 2, t, 2, t]
+    - id: TextNumberRule
+      one: t
+      many: [t, 2]
+      keyed:
+        a: t
+        b: 2
+      values: [t, t, 2, t, 2]
+    numberTexts:
+    - id: NumberTextTree
+      one: t
+      values: [t]
+    - id: NumberTextRule
+      one: 2
+      values: [2]
+    textNumberFlags:
+    - id: TextNumberFlagTree
+      one: true
+      many: [true, 2, t]
+      keyed:
+        a: true
+        b: 2
+        c: t
+      values: [true, true, 2, t, true, 2, t]
+    - id: TextNumberFlagRule
+      one: t
+      many: [t, 2, true]
+      keyed:
+        a: t
+        b: 2
+        c: true
+      values: [t, t, 2, true, t, 2, true]
+    flagNumberTexts:
+    - id: FlagNumberTextTree
+      one: t
+      values: [t]
+    - id: FlagNumberTextRule
+      one: true
+      values: [true]
+    levelNumbers:
+    - id: LevelNumberTree
+      one: 2
+      many: [2, low]
+      keyed:
+        a: 2
+        b: low
+      values: [2, 2, low, 2, low]
+    - id: LevelNumberRule
+      one: low
+      many: [low, 2]
+      keyed:
+        a: low
+        b: 2
+      values: [low, low, 2, low, 2]
+    numberLevels:
+    - id: NumberLevelTree
+      one: low
+      values: [low]
+    - id: NumberLevelRule
+      one: 2
+      values: [2]
+    levelTexts:
+    - id: LevelTextTree
+      one: t
+      many: [t, low]
+      keyed:
+        a: t
+        b: low
+      values: [t, t, low, t, low]
+    - id: LevelTextRule
+      one: low
+      many: [low, t]
+      keyed:
+        a: low
+        b: t
+      values: [low, low, t, low, t]
+    textLevels:
+    - id: TextLevelTree
+      one: low
+      values: [low]
+    - id: TextLevelRule
+      one: t
+      values: [t]
+    jsonTexts:
+    - id: JsonTextTree
+      one: t
+      many:
+      - t
+      - a: 1
+      keyed:
+        a: t
+        b:
+          a: 1
+      values:
+      - t
+      - t
+      - a: 1
+      - t
+      - a: 1
+    - id: JsonTextRule
+      one:
+        a: 1
+      many:
+      - a: 1
+      - t
+      keyed:
+        a:
+          a: 1
+        b: t
+      values:
+      - a: 1
+      - a: 1
+      - t
+      - a: 1
+      - t
+    textJsons:
+    - id: TextJsonTree
+      one:
+        a: 1
+      values:
+      - a: 1
+    - id: TextJsonRule
+      one: t
+      values: [t]
+    markeds:
+    - id: MarkedTree
+      one: 3
+      many: [3, m]
+      keyed:
+        a: 3
+        b: m
+      values: [3, 3, m, 3, m]
+    - id: MarkedRule
+      one: m
+      many: [m, 3]
+      keyed:
+        a: m
+        b: 3
+      values: [m, m, 3, m, 3]
+    markedBacks:
+    - id: MarkedBackTree
+      one: m
+      values: [m]
+    - id: MarkedBackRule
+      one: 3
+      values: [3]
+    markTexts:
+    - id: MarkTextTree
+      one: t
+      many: [t, true]
+      keyed:
+        a: t
+        b: true
+      values: [t, t, true, t, true]
+    - id: MarkTextRule
+      one: true
+      many: [true, t]
+      keyed:
+        a: true
+        b: t
+      values: [true, true, t, true, t]
+    textMarks:
+    - id: TextMarkTree
+      one: true
+      values: [true]
+    - id: TextMarkRule
+      one: t
+      values: [t]
+    firstSeconds:
+    - id: FirstSecondTree
+      one:
+        $type: Second
+        name: second
+      many:
+      - $type: Second
+        name: second
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: Second
+          name: second
+        b:
+          $type: First
+          name: first
+      names: [second, second, first, second, first]
+    - id: FirstSecondRule
+      one:
+        $type: First
+        name: first
+      many:
+      - $type: First
+        name: first
+      - $type: Second
+        name: second
+      keyed:
+        a:
+          $type: First
+          name: first
+        b:
+          $type: Second
+          name: second
+      names: [first, first, second, first, second]
+    secondFirsts:
+    - id: SecondFirstTree
+      one:
+        $type: First
+        name: first
+      names: [first]
+    - id: SecondFirstRule
+      one:
+        $type: Second
+        name: second
+      names: [second]
+    firstSecondThirds:
+    - id: FirstSecondThirdTree
+      one:
+        $type: Third
+        name: third
+      many:
+      - $type: Third
+        name: third
+      - $type: Second
+        name: second
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: Third
+          name: third
+        b:
+          $type: Second
+          name: second
+        c:
+          $type: First
+          name: first
+      names: [third, third, second, first, third, second, first]
+    - id: FirstSecondThirdRule
+      one:
+        $type: First
+        name: first
+      many:
+      - $type: First
+        name: first
+      - $type: Second
+        name: second
+      - $type: Third
+        name: third
+      keyed:
+        a:
+          $type: First
+          name: first
+        b:
+          $type: Second
+          name: second
+        c:
+          $type: Third
+          name: third
+      names: [first, first, second, third, first, second, third]
+    thirdSecondFirsts:
+    - id: ThirdSecondFirstTree
+      one:
+        $type: First
+        name: first
+      names: [first]
+    - id: ThirdSecondFirstRule
+      one:
+        $type: Third
+        name: third
+      names: [third]
+    markFirsts:
+    - id: MarkFirstTree
+      one:
+        $type: First
+        name: first
+      many:
+      - $type: First
+        name: first
+      - m
+      keyed:
+        a:
+          $type: First
+          name: first
+        b: m
+      names: [first, first, first]
+    - id: MarkFirstRule
+      one: m
+      many:
+      - m
+      - $type: First
+        name: first
+      keyed:
+        a: m
+        b:
+          $type: First
+          name: first
+      values: [m]
+      names: [first, first]
+    firstMarks:
+    - id: FirstMarkTree
+      one: m
+      values: [m]
+    - id: FirstMarkRule
+      one:
+        $type: First
+        name: first
+      names: [first]
+    textFirsts:
+    - id: TextFirstTree
+      one:
+        $type: First
+        name: first
+      many:
+      - $type: First
+        name: first
+      - t
+      keyed:
+        a:
+          $type: First
+          name: first
+        b: t
+      names: [first, first, first]
+    - id: TextFirstRule
+      one: t
+      many:
+      - t
+      - $type: First
+        name: first
+      keyed:
+        a: t
+        b:
+          $type: First
+          name: first
+      values: [t]
+      names: [first, first]
+    firstTexts:
+    - id: FirstTextTree
+      one: t
+      values: [t]
+    - id: FirstTextRule
+      one:
+        $type: First
+        name: first
+      names: [first]
+    textFirstSeconds:
+    - id: TextFirstSecondTree
+      one:
+        $type: Second
+        name: second
+      many:
+      - $type: Second
+        name: second
+      - $type: First
+        name: first
+      - t
+      keyed:
+        a:
+          $type: Second
+          name: second
+        b:
+          $type: First
+          name: first
+        c: t
+      names: [second, second, first, second, first]
+    - id: TextFirstSecondRule
+      one: t
+      many:
+      - t
+      - $type: First
+        name: first
+      - $type: Second
+        name: second
+      keyed:
+        a: t
+        b:
+          $type: First
+          name: first
+        c:
+          $type: Second
+          name: second
+      values: [t]
+      names: [first, second, first, second]
+    secondFirstTexts:
+    - id: SecondFirstTextTree
+      one: t
+      values: [t]
+    - id: SecondFirstTextRule
+      one:
+        $type: Second
+        name: second
+      names: [second]
+    levelFirsts:
+    - id: LevelFirstTree
+      one:
+        $type: First
+        name: first
+      many:
+      - $type: First
+        name: first
+      - low
+      keyed:
+        a:
+          $type: First
+          name: first
+        b: low
+      names: [first, first, first]
+    - id: LevelFirstRule
+      one: low
+      many:
+      - low
+      - $type: First
+        name: first
+      keyed:
+        a: low
+        b:
+          $type: First
+          name: first
+      values: [low]
+      names: [first, first]
+    firstLevels:
+    - id: FirstLevelTree
+      one: low
+      values: [low]
+    - id: FirstLevelRule
+      one:
+        $type: First
+        name: first
+      names: [first]
+    jsonFirsts:
+    - id: JsonFirstTree
+      one:
+        $type: First
+        name: first
+      many:
+      - $type: First
+        name: first
+      - a: 1
+      keyed:
+        a:
+          $type: First
+          name: first
+        b:
+          a: 1
+      names: [first, first, first]
+    - id: JsonFirstRule
+      one:
+        a: 1
+      many:
+      - a: 1
+      - $type: First
+        name: first
+      keyed:
+        a:
+          a: 1
+        b:
+          $type: First
+          name: first
+      values:
+      - a: 1
+      names: [first, first]
+    firstJsons:
+    - id: FirstJsonTree
+      one:
+        a: 1
+      values:
+      - a: 1
+    - id: FirstJsonRule
+      one:
+        $type: First
+        name: first
+      names: [first]
+    markTextFirsts:
+    - id: MarkTextFirstTree
+      one:
+        $type: First
+        name: first
+      many:
+      - $type: First
+        name: first
+      - t
+      - true
+      keyed:
+        a:
+          $type: First
+          name: first
+        b: t
+        c: true
+      names: [first, first, first]
+    - id: MarkTextFirstRule
+      one: true
+      many:
+      - true
+      - t
+      - $type: First
+        name: first
+      keyed:
+        a: true
+        b: t
+        c:
+          $type: First
+          name: first
+      values: [true]
+      names: [first, first]
+    firstTextMarks:
+    - id: FirstTextMarkTree
+      one: true
+      values: [true]
+    - id: FirstTextMarkRule
+      one:
+        $type: First
+        name: first
+      names: [first]
+  target:
+    textNumbers:
+    - id: TextNumberTree
+      one: 2
+      many: [2, t]
+      keyed:
+        a: 2
+        b: t
+    - one: t
+      many: [t, 2]
+      keyed:
+        a: t
+        b: 2
+      values: [t, t, 2, t, 2]
+    numberTexts:
+    - id: NumberTextTree
+      one: t
+    - one: 2
+      values: [2]
+    textNumberFlags:
+    - id: TextNumberFlagTree
+      one: true
+      many: [true, 2, t]
+      keyed:
+        a: true
+        b: 2
+        c: t
+    - one: t
+      many: [t, 2, true]
+      keyed:
+        a: t
+        b: 2
+        c: true
+      values: [t, t, 2, true, t, 2, true]
+    flagNumberTexts:
+    - id: FlagNumberTextTree
+      one: t
+    - one: true
+      values: [true]
+    levelNumbers:
+    - id: LevelNumberTree
+      one: 2
+      many: [2, low]
+      keyed:
+        a: 2
+        b: low
+    - one: low
+      many: [low, 2]
+      keyed:
+        a: low
+        b: 2
+      values: [low, low, 2, low, 2]
+    numberLevels:
+    - id: NumberLevelTree
+      one: low
+    - one: 2
+      values: [2]
+    levelTexts:
+    - id: LevelTextTree
+      one: t
+      many: [t, low]
+      keyed:
+        a: t
+        b: low
+    - one: low
+      many: [low, t]
+      keyed:
+        a: low
+        b: t
+      values: [low, low, t, low, t]
+    textLevels:
+    - id: TextLevelTree
+      one: low
+    - one: t
+      values: [t]
+    jsonTexts:
+    - id: JsonTextTree
+      one: t
+      many:
+      - t
+      - a: 1
+      keyed:
+        a: t
+        b:
+          a: 1
+    - one:
+        a: 1
+      many:
+      - a: 1
+      - t
+      keyed:
+        a:
+          a: 1
+        b: t
+      values:
+      - a: 1
+      - a: 1
+      - t
+      - a: 1
+      - t
+    textJsons:
+    - id: TextJsonTree
+      one:
+        a: 1
+    - one: t
+      values: [t]
+    firstSeconds:
+    - id: FirstSecondTree
+      one:
+        $type: Second
+        name: second
+      many:
+      - $type: Second
+        name: second
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: Second
+          name: second
+        b:
+          $type: First
+          name: first
+    - one:
+        $type: First
+        name: first
+      many:
+      - $type: First
+        name: first
+      - $type: Second
+        name: second
+      keyed:
+        a:
+          $type: First
+          name: first
+        b:
+          $type: Second
+          name: second
+      names: [first, first, second, first, second]
+    secondFirsts:
+    - id: SecondFirstTree
+      one:
+        $type: First
+        name: first
+    - one:
+        $type: Second
+        name: second
+      names: [second]
+    firstSecondThirds:
+    - id: FirstSecondThirdTree
+      one:
+        $type: Third
+        name: third
+      many:
+      - $type: Third
+        name: third
+      - $type: Second
+        name: second
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: Third
+          name: third
+        b:
+          $type: Second
+          name: second
+        c:
+          $type: First
+          name: first
+    - one:
+        $type: First
+        name: first
+      many:
+      - $type: First
+        name: first
+      - $type: Second
+        name: second
+      - $type: Third
+        name: third
+      keyed:
+        a:
+          $type: First
+          name: first
+        b:
+          $type: Second
+          name: second
+        c:
+          $type: Third
+          name: third
+      names: [first, first, second, third, first, second, third]
+    thirdSecondFirsts:
+    - id: ThirdSecondFirstTree
+      one:
+        $type: First
+        name: first
+    - one:
+        $type: Third
+        name: third
+      names: [third]
+    textFirsts:
+    - id: TextFirstTree
+      one:
+        $type: First
+        name: first
+      many:
+      - $type: First
+        name: first
+      - t
+      keyed:
+        a:
+          $type: First
+          name: first
+        b: t
+    - one: t
+      many:
+      - t
+      - $type: First
+        name: first
+      keyed:
+        a: t
+        b:
+          $type: First
+          name: first
+      values: [t]
+      names: [first, first]
+    firstTexts:
+    - id: FirstTextTree
+      one: t
+    - one:
+        $type: First
+        name: first
+      names: [first]
+    textFirstSeconds:
+    - id: TextFirstSecondTree
+      one:
+        $type: Second
+        name: second
+      many:
+      - $type: Second
+        name: second
+      - $type: First
+        name: first
+      - t
+      keyed:
+        a:
+          $type: Second
+          name: second
+        b:
+          $type: First
+          name: first
+        c: t
+    - one: t
+      many:
+      - t
+      - $type: First
+        name: first
+      - $type: Second
+        name: second
+      keyed:
+        a: t
+        b:
+          $type: First
+          name: first
+        c:
+          $type: Second
+          name: second
+      values: [t]
+      names: [first, second, first, second]
+    secondFirstTexts:
+    - id: SecondFirstTextTree
+      one: t
+    - one:
+        $type: Second
+        name: second
+      names: [second]
+    levelFirsts:
+    - id: LevelFirstTree
+      one:
+        $type: First
+        name: first
+      many:
+      - $type: First
+        name: first
+      - low
+      keyed:
+        a:
+          $type: First
+          name: first
+        b: low
+    - one: low
+      many:
+      - low
+      - $type: First
+        name: first
+      keyed:
+        a: low
+        b:
+          $type: First
+          name: first
+      values: [low]
+      names: [first, first]
+    firstLevels:
+    - id: FirstLevelTree
+      one: low
+    - one:
+        $type: First
+        name: first
+      names: [first]
+    jsonFirsts:
+    - id: JsonFirstTree
+      one:
+        $type: First
+        name: first
+      many:
+      - $type: First
+        name: first
+      - a: 1
+      keyed:
+        a:
+          $type: First
+          name: first
+        b:
+          a: 1
+    - one:
+        a: 1
+      many:
+      - a: 1
+      - $type: First
+        name: first
+      keyed:
+        a:
+          a: 1
+        b:
+          $type: First
+          name: first
+      values:
+      - a: 1
+      names: [first, first]
+    firstJsons:
+    - id: FirstJsonTree
+      one:
+        a: 1
+    - one:
+        $type: First
+        name: first
+      names: [first]

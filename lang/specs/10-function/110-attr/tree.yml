@@ -32,6 +32,10 @@ expected:
       - a: 1
       dataCopy:
         rows: 10
+      setting:
+        rows: 10
+      blank: {}
+      blankSetting: {}
       firstPlugin:
         a: 1
       nameJson: first
@@ -62,6 +66,9 @@ expected:
         rows: 1
     - id: Unnamed
       aliases: []
+      data: [1, 2]
+      dataCopy: [1, 2]
+      setting: [1, 2]
       fallback: none
       own: fb
       ownCopy: none
@@ -106,6 +113,7 @@ expected:
       sized: unset
       levelCopied: high
     - name: target
+      data: [1, 2]
       hashValues: [value-b, value-a, value-of-id-key, Unnamed]
       texts:
         Unnamed: value-of-id-key

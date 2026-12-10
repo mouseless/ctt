@@ -67,7 +67,7 @@ module Ctt::Syntax
     private def json_value : Trees::Value
       return Trees::NONE unless args.empty?
 
-      JSON.parse(text).to_value(Trees::NULL)
+      JSON.parse(text).to_json_value
     end
   end
 end

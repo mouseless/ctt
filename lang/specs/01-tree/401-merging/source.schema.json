@@ -12,7 +12,9 @@
         "texts": { "type": "object", "additionalProperties": { "type": "string" } },
         "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Field" } },
         "data": {},
-        "nulled": {}
+        "nulled": {},
+        "holders": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/Unnamed" }, { "$ref": "#/$defs/Field" }] } },
+        "keyedHolders": { "type": "object", "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/Unnamed" }, { "$ref": "#/$defs/Field" }] } }
       }
     },
     "Field": {

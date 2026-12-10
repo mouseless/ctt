@@ -5,8 +5,10 @@
 @source schema {
   classes: class*;
   archive: archive?;
+  shelf: spare | archive?;
 
   archive { classes: class*; }
+  spare { note: string?; }
 
   class {
     id: string;
@@ -31,4 +33,8 @@
 
 @import source tree "./archived.json" {   /* written by an export of its own */
   archive: content();
+}
+
+@import source tree "./shelved.json" {   /* on a union, its "$type" naming which */
+  shelf: content();
 }

@@ -1,5 +1,21 @@
+require "./tree_text"
+
 module Ctt::Imports
-  record JsonText, shown : String, text : String, origin : Position? = nil, captures : Array(String) = [] of String do
+  struct JsonText < TreeText
+    getter text : String
+
+    def initialize(
+      shown : String, @text : String,
+      origin : Position? = nil,
+      captures : Array(String) = [] of String,
+    )
+      super(shown, origin, captures)
+    end
+
+    def read : Trees::Value
+      parse.to_value
+    end
+
     def parse : JSON::Any
       JSON.parse(text)
     rescue error : JSON::ParseException

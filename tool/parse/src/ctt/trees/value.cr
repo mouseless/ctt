@@ -1,9 +1,18 @@
 module Ctt::Trees
   record None
-  record Null
+
+  record Json, value : JSON::Any do
+    def clone : Json
+      Json.new(value.clone)
+    end
+  end
 
   struct Value
-    alias Type = None | Null | Bool | Int64 | Float64 | String | Array(Value) | Hash(String, Value)
+    alias Type = None | Json | Bool | Int64 | Float64 | String | Array(Value) | Hash(String, Value)
+
+    def self.json(value : Value) : Value
+      value.json? ? value : new(Json.new(JSON.parse(value.to_json)))
+    end
 
     getter raw : Type
 
@@ -14,8 +23,12 @@ module Ctt::Trees
       raw.is_a?(None)
     end
 
-    def null? : Bool
-      raw.is_a?(Null)
+    def json? : Bool
+      raw.is_a?(Json)
+    end
+
+    def as_json? : JSON::Any?
+      raw.as?(Json).try(&.value)
     end
 
     def as_s? : String?
@@ -72,26 +85,39 @@ module Ctt::Trees
       Value.new(raw.clone)
     end
 
+    def plain : Value
+      case held = raw
+      in Json                               then held.value.to_value
+      in Array(Value)                       then Value.new(held.map(&.plain))
+      in Hash(String, Value)                then Value.new(held.transform_values(&.plain))
+      in None, Bool, Int64, Float64, String then self
+      end
+    end
+
     def to_json(json : JSON::Builder) : Nil
-      held = raw
-      held.is_a?(None) || held.is_a?(Null) ? json.null : held.to_json(json)
+      case held = raw
+      in None                                                            then json.null
+      in Json                                                            then held.value.to_json(json)
+      in Bool, Int64, Float64, String, Array(Value), Hash(String, Value) then held.to_json(json)
+      end
     end
 
     def to_s(io : IO) : Nil
-      held = raw
-      return if held.is_a?(None)
-
-      held.is_a?(Null) ? io << "null" : held.to_s(io)
+      case held = raw
+      in None                                                            then nil
+      in Json                                                            then held.value.to_s(io)
+      in Bool, Int64, Float64, String, Array(Value), Hash(String, Value) then held.to_s(io)
+      end
     end
 
     def inspect(io : IO) : Nil
-      held = raw
-      return io << "none" if held.is_a?(None)
-
-      held.is_a?(Null) ? io << "null" : held.inspect(io)
+      case held = raw
+      in None                                                            then io << "none"
+      in Json                                                            then held.value.inspect(io)
+      in Bool, Int64, Float64, String, Array(Value), Hash(String, Value) then held.inspect(io)
+      end
     end
   end
 
   NONE = Value.new(None.new)
-  NULL = Value.new(Null.new)
 end

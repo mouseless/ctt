@@ -80,7 +80,6 @@ module Ctt::Functions
     nodes : Array(Trees::Node) = [] of Trees::Node,
     error : Error? = nil,
     entry : Entry? = nil,
-    json : Bool = false,
     text : Bool = false,
     named : Bool = false,
     items : Array(Listed)? = nil do
@@ -181,7 +180,7 @@ module Ctt::Functions
   def self.keys(written : Declarations::Value, context : Context, & : -> Error?) : Array(String) | Error
     result = written.evaluate(context)
     result.error.try { |error| return error }
-    yield.try { |error| return error } if result.json
+    yield.try { |error| return error } if result.value.try(&.json?)
 
     given = result.value
     if blank?(given) && (found = result.nodes.first?)

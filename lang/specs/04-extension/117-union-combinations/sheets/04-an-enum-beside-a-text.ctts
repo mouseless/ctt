@@ -1,0 +1,77 @@
+/* an enum beside a text */
+@source schema {
+  level-texts: level-text*;
+  text-levels: text-level*;
+
+  level-text {
+    id: string;
+    one: enum(low, high) | string?;
+    many: enum(low, high) | string*;
+    keyed: enum(low, high) | string#;
+    values: enum(low, high) | string*;
+  }
+
+  text-level {
+    id: string;
+    one: string | enum(low, high)?;
+    values: string | enum(low, high)*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "levelTexts": [
+    { "id": "LevelTextTree", "one": "t", "many": ["t", "low"], "keyed": { "a": "t", "b": "low" } },
+    { "id": "LevelTextRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  level-text#level-text-rule {
+    one: low;
+    many: low, "t";
+    keyed: "a" low, "b" "t";
+  }
+
+  text-level#text-level-rule { one: "t"; }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  level-text#level-text-tree { values: attr(one), attr(many), attr(keyed); }
+  level-text#level-text-rule { values: attr(one), attr(many), attr(keyed); }
+  text-level#text-level-tree { values: attr(one); }
+  text-level#text-level-rule { values: attr(one); }
+}
+
+@map {
+  :root {   /* the target's Rule, from the source's */
+    level-texts: select(level-text#level-text-rule);
+    text-levels: select(text-level#text-level-rule);
+  }
+
+  level-text#level-text-rule {   /* the source's items, attached */
+    many: select(::many);
+    keyed: select(::keyed > *);
+  }
+}
+
+/* the second union; the tree gives its members backwards, target.json the first's */
+@target tree {
+  "textLevels": [{ "id": "TextLevelTree", "one": "low" }]
+}
+
+/* each union's members in order */
+@target {
+  level-text#level-text-rule { one: low; }
+  level-text::many, level-text::keyed { content: auto; }   /* a value, as the source's */
+
+  text-level#text-level-rule { one: "t"; }
+}
+
+/* the Rule read, a tier after it's given; a call reads its source */
+@target !derived {
+  level-text#level-text-rule { values: attr(one), attr(many), attr(keyed); }
+  text-level#text-level-rule { values: attr(one); }
+}

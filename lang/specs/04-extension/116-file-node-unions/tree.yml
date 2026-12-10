@@ -26,9 +26,15 @@ expected:
         rows: 10
   target:
     outers:
-    - {}
-    - {}
-    - {}
+    - either: Parent
+      data:
+        rows: 1
+    - either: Node
+      data:
+        rows: 1
+    - either: Json
+      data:
+        rows: 1
     loaded:
     - id: Parent
       either: text

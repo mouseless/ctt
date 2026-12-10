@@ -35,7 +35,6 @@ module Ctt::Selectors
 
       @given.try { |given| return computed_mismatch(given) }
       return (literal unless @expected.kind.number?) if @matcher.on_numbers?
-      return literal if @data_type.json? != @expected.kind.json?
       return named_mismatch if @expected.kind.name?
       return quoted_name if quoted_name?
 

@@ -46,7 +46,8 @@ module Ctt::Syntax
     position : Position,
     block : SchemaBlock,
     exact : Bool = false,
-    bare : Bool = false
+    bare : Bool = false,
+    key : String? = nil
   record SchemaAttribute,
     name : String,
     position : Position,
@@ -54,13 +55,18 @@ module Ctt::Syntax
     optional : Bool,
     list : Bool,
     hash : Position? = nil,
-    exact : Bool = false
+    exact : Bool = false,
+    key : String? = nil,
+    default : Trees::Value? = nil,
+    required : Bool = false
 
   alias AttributeType = NamedType | LiteralType | DefaultsType | MarkType | RefType | EnumType | UnionType
   alias UnionMember = NamedType | LiteralType | DefaultsType | MarkType | RefType | EnumType
   record UnionType, members : Array(UnionMember), text : String, position : Position
   record NamedType, name : String, position : Position, exact : Bool = false
-  record EnumType, names : Array(NamedType), position : Position
+  record EnumType, names : Array(NamedType), position : Position, written : String = EnumType::WRITTEN do
+    WRITTEN = "enum()"
+  end
   record LiteralType, primitive : String, default : Trees::Value, position : Position
   record DefaultEntry, key : LiteralType?, value : LiteralType
 

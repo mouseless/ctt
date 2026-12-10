@@ -1,0 +1,92 @@
+/* nodes, of three */
+@source schema {
+  first-second-thirds: first-second-third*;
+  third-second-firsts: third-second-first*;
+
+  first-second-third {
+    id: string;
+    one: first | second | third?;
+    many: first | second | third*;
+    keyed: first | second | third#;
+    names: string*;
+  }
+
+  third-second-first {
+    id: string;
+    one: third | second | first?;
+    names: string*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "firstSecondThirds": [
+    {
+      "id": "FirstSecondThirdTree",
+      "one": { "$type": "Third", "name": "third" },
+      "many": [
+        { "$type": "Third", "name": "third" },
+        { "$type": "Second", "name": "second" },
+        { "$type": "First", "name": "first" }
+      ],
+      "keyed": {
+        "a": { "$type": "Third", "name": "third" },
+        "b": { "$type": "Second", "name": "second" },
+        "c": { "$type": "First", "name": "first" }
+      }
+    },
+    { "id": "FirstSecondThirdRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  first-second-third#first-second-third-rule {
+    one: first { name: "first"; }
+    many: first { name: "first"; }, second { name: "second"; }, third { name: "third"; };
+    keyed: "a" first { name: "first"; }, "b" second { name: "second"; }, "c" third { name: "third"; };
+  }
+
+  third-second-first#third-second-first-rule { one: third { name: "third"; } }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  first-second-third#first-second-third-tree { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+  first-second-third#first-second-third-rule { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+  third-second-first#third-second-first-tree { names: attr(name of attr(one)); }
+  third-second-first#third-second-first-rule { names: attr(name of attr(one)); }
+}
+
+@map {
+  :root {   /* the target's Rule, from the source's */
+    first-second-thirds: select(first-second-third#first-second-third-rule);
+    third-second-firsts: select(third-second-first#third-second-first-rule);
+  }
+
+  first-second-third#first-second-third-rule {   /* the source's items, attached */
+    many: select(::many);
+    keyed: select(::keyed > *);
+  }
+}
+
+/* the second union; the tree gives its members backwards, target.json the first's */
+@target tree {
+  "thirdSecondFirsts": [{ "id": "ThirdSecondFirstTree", "one": { "$type": "First", "name": "first" } }]
+}
+
+/* each union's members in order */
+@target {
+  first-second-third#first-second-third-rule { one: first { name: "first"; } }
+  first-second-third::many(:first), first-second-third::keyed(:first) { content: first { name: "first"; } }
+  first-second-third::many(:second), first-second-third::keyed(:second) { content: second { name: "second"; } }
+  first-second-third::many(:third), first-second-third::keyed(:third) { content: third { name: "third"; } }
+
+  third-second-first#third-second-first-rule { one: third { name: "third"; } }
+}
+
+/* the Rule read, a tier after it's given; a call reads its source */
+@target !derived {
+  first-second-third#first-second-third-rule { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+  third-second-first#third-second-first-rule { names: attr(name of attr(one)); }
+}

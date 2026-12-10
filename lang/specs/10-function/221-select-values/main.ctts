@@ -22,12 +22,14 @@
     held: ref(child)*;
     settings: json*;
     one-setting: json?;
+    one-set: json?;
   }
 
   child {
     code: string?;
     boss: ref(parent)?;
     settings: json?;
+    setting: json | string?;
     level: enum(low, high)?;
   }
 }
@@ -48,7 +50,7 @@
       "texts": { "k": "Key", "m": "Mid" },
       "aliases": ["a", "x"],
       "children": [
-        { "id": "A", "code": "a", "settings": { "x": 1 } },
+        { "id": "A", "code": "a", "settings": { "x": 1 }, "setting": { "a": 1 } },
         { "id": "B" },
         { "id": "C", "code": "c", "settings": [2] }
       ]
@@ -73,6 +75,7 @@
   child { boss: select(::parent); }               /* its parent, a shadow attribute */
   parent { settings: select(> child::settings); } /* JSON values into a list of json */
   parent { one-setting: select(> child#a::settings); }   /* one where one goes */
+  parent !allow-mixed-type { one-set: select(> child#a::setting); }   /* JSON on a union, whole as on json */
 
   child#a { level: high; }
 }

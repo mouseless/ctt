@@ -4,10 +4,11 @@ module Ctt::Attributes
   abstract struct DataType
     def self.of(value : Trees::Value?) : DataType?
       case raw = value.try(&.raw)
-      when Bool   then BooleanType.new
-      when Int    then IntegerType.new
-      when Float  then raw == raw.trunc ? IntegerType.new : NumberType.new
-      when String then StringType.new
+      when Bool        then BooleanType.new
+      when Int         then IntegerType.new
+      when Float       then raw == raw.trunc ? IntegerType.new : NumberType.new
+      when String      then StringType.new
+      when Trees::Json then JsonType.new
       end
     end
 
@@ -58,13 +59,17 @@ module Ctt::Attributes
       types.as?(Array(DataType)) || [] of DataType
     end
 
-    def takes?(value : JSON::Any | Trees::Value) : Bool
-      takes?(value.is_a?(JSON::Any) ? value.to_value : value.as(Trees::Value?))
+    def takes_written?(value : Trees::Value) : Bool
+      takes?(value) || takes?(Trees::Value.json(value))
     end
 
     abstract def name : String
     abstract def takes?(value : Trees::Value?) : Bool
     abstract def empty : Trees::Value?
+
+    def ==(other : DataType) : Bool
+      other.class == self.class
+    end
 
     def shown : String
       name.naming.article

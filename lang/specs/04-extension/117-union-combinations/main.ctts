@@ -1,0 +1,29 @@
+/* CASE: Every shape of a union, given by the tree and by a rule, and read. */
+
+/* NOTE: a sheet per shape in sheets/; the target's schema from a file, holding no mark. */
+
+@require "../../layers";
+
+@import source tree "./source.json";            /* the second union of each pair */
+@import target schema "./target.schema.json";
+@import target tree "./target.json";            /* the first union of each pair */
+
+/* the node types the unions hold */
+@source schema {
+  first {
+    id: string?;
+    name: string?;
+  }
+
+  second {
+    id: string?;
+    name: string?;
+  }
+
+  third {
+    id: string?;
+    name: string?;
+  }
+}
+
+@require "./sheets/*";

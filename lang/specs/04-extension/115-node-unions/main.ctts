@@ -7,7 +7,7 @@
 
   parent {
     id: string;
-    either: string | child;            /* a text, or a node */
+    either: string | other | child;    /* a text, or a node */
     held: child | other?;              /* one of two node types */
     data: json | child?;               /* JSON, or a node */
     level: enum(low, high) | child?;   /* an enum beside a node type */
@@ -15,9 +15,9 @@
     pointer: ref(child)?;
     note: string?;
     text: string?;
-    eithers: string | child*;          /* texts and nodes in one list */
-    flag: boolean | child?;
-    count: number | child?;
+    eithers: other | string | child*;  /* texts and nodes in one list */
+    flag: child | boolean?;
+    count: number | other | child?;
   }
 
   child {
@@ -43,12 +43,12 @@
 
   outer {
     id: string;
-    either: string | inner?;
+    either: string | other | inner?;
     held: inner | other?;
     data: json | inner?;
     level: enum(low, high) | inner?;
     swapped: inner | tag | bare?;
-    flag: boolean | inner?;
+    flag: inner | boolean?;
     count: number | inner?;
   }
 
@@ -187,8 +187,9 @@
   parent#node-over-value { either: child { name: "node"; } }  /* the tree's value dropped */
 
   parent#tier-value {   /* in one tier, the later wins */
+    --last: "last";
     either: child { name: "first"; }
-    either: "last";
+    either: var(--last);   /* a read value */
   }
 
   parent#tier-node {
@@ -281,9 +282,9 @@
     either: inner { name: "default"; } !default    /* skipped: a value held */
   }
 
-  outer#valued {
+  outer#valued !allow-mixed-type {   /* the source's level holds its name */
     data: json({ "rows": 10 });   /* JSON, beside a node */
-    level: low;                   /* the enum's value, beside a node */
+    level: attr(level);           /* the enum's value read, beside a node */
   }
 
   outer#value-over-node { either: "value"; }               /* the earlier tier's node dropped */

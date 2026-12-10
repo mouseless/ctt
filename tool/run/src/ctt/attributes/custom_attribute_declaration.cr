@@ -21,14 +21,12 @@ module Ctt::Attributes
       end
 
       value = given.value || return
-      node.set_custom(name, value, state.tree.building_rank, kind(given))
+      node.set_custom(name, value, state.tree.building_rank, text?(given))
       state.history.record(node, self, Transforming::Action::Edit, value)
     end
 
-    private def kind(given : Functions::Result) : Trees::CustomKind?
-      return Trees::CustomKind::Json if values.any?(&.kind.json?)
-
-      Trees::CustomKind::Text if given.text || values.all?(&.kind.text?)
+    private def text?(given : Functions::Result) : Bool
+      given.text || values.all?(&.kind.text?)
     end
 
     private def changed(list : Functions::ListFunction, context : Functions::Context) : Functions::Result

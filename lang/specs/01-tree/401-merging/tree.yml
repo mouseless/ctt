@@ -27,6 +27,16 @@ expected:
       data:
         b: 2
       nulled: null
+      holders:
+      - $type: Field
+        id: Held
+        label: first
+        kind: inline
+      keyedHolders:
+        h:
+          $type: Field
+          label: first
+          kind: inline
     - id: InlineOnly
   target:
     pages:
@@ -55,4 +65,14 @@ expected:
       data:
         b: 2
       nulled: null
+      holders:
+      - $type: DataTable
+        id: Held
+        label: first
+        kind: inline
+      keyedHolders:
+        h:
+          $type: DataTable
+          label: first
+          kind: inline
     - id: InlineOnly

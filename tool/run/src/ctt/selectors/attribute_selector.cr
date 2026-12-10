@@ -13,13 +13,14 @@ module Ctt::Selectors
       empty_hash_falsy : Bool = false,
     ) : Bool
       case raw = value.try(&.raw)
-      when Nil, Trees::None, Trees::Null, false then false
-      when Int64                                then raw != 0
-      when Float64                              then raw != 0
-      when String                               then !raw.empty?
-      when Array                                then !raw.empty?
-      when Hash                                 then !(empty_hash_falsy && raw.empty?)
-      else                                           true
+      when Trees::Json             then truthy?(raw.value.to_value, true)
+      when Nil, Trees::None, false then false
+      when Int64                   then raw != 0
+      when Float64                 then raw != 0
+      when String                  then !raw.empty?
+      when Array                   then !raw.empty?
+      when Hash                    then !(empty_hash_falsy && raw.empty?)
+      else                              true
       end
     end
 
@@ -68,9 +69,7 @@ module Ctt::Selectors
       actual = value(node)
 
       shown = actual ? written(node, actual) : "missing"
-      if actual && node.node_type.attribute_named(name).try(&.holds_json?)
-        shown = Transforming::History.json_written(actual)
-      end
+      shown = Transforming::History.json_written(actual) if actual && actual.json?
 
       Miss.new.text("expected ").value(to_s).text(" but #{name} is ").value(shown)
     end
@@ -106,7 +105,7 @@ module Ctt::Selectors
         return items.any? { |item| empty ? empty?(item) : item.none? }
       end
       return false unless matcher.equal?
-      return actual.try(&.as_h?).try(&.empty?) || false if empty && attribute.try(&.json?)
+      return actual.try(&.as_json?).try(&.as_h?).try(&.empty?) || false if empty && actual.try(&.json?)
 
       empty ? empty?(actual) : actual.nil? || actual.none?
     end
@@ -126,6 +125,7 @@ module Ctt::Selectors
 
     private def empty?(value : Trees::Value?) : Bool
       case raw = value.try(&.raw)
+      when Trees::Json         then raw.value.as_h?.try(&.empty?) || false
       when String, Array, Hash then raw.empty?
       when Int64, Float64      then raw == 0
       else                          false
@@ -179,7 +179,7 @@ module Ctt::Selectors
       when String     then Syntax::Value.new(Syntax::ValueKind::Text, raw, at)
       when Int, Float then Syntax::Value.new(Syntax::ValueKind::Number, raw.to_s, at)
       when Bool       then Syntax::Value.new(Syntax::ValueKind::Boolean, raw.to_s, at)
-      when Trees::Null, Array, Hash
+      when Trees::Json, Array, Hash
         Syntax::Value.new(Syntax::ValueKind::Json, given.to_json, at)
       else Syntax::Value.new(Syntax::ValueKind::None, Syntax::Value::WORD_NONE, at)
       end

@@ -32,6 +32,8 @@
     json-object-truthy: mark?;
     json-null-truthy: mark?;
     json-zero-truthy: mark?;
+    setting: json | string?;
+    setting-truthy: mark?;
   }
 
   child {
@@ -69,12 +71,13 @@
       "id": "JsonTruthy",
       "jsonObject": { "a": 1 }, "jsonArray": [0], "jsonText": "x",
       "jsonNull": "null", "jsonFalse": true, "jsonZero": 0.5,
-      "either": "x"
+      "either": "x", "setting": { "a": 1 }
     },
     {
       "id": "JsonFalsy",
       "jsonObject": {}, "jsonArray": [], "jsonText": "",
-      "jsonNull": null, "jsonFalse": false, "jsonZero": 0
+      "jsonNull": null, "jsonFalse": false, "jsonZero": 0,
+      "setting": {}
     },
     { "id": "Null", "text": null },
     { "id": "Missing" }
@@ -95,6 +98,7 @@
   parent[json-object] { json-object-truthy: auto; }   /* JSON's falsy are {}, [], "", null, false and 0 */
   parent[json-null] { json-null-truthy: auto; }
   parent[json-zero] { json-zero-truthy: auto; }
+  parent[setting] { setting-truthy: auto; }           /* JSON on a union, falsy as on json: JsonTruthy alone */
 }
 
 @map {

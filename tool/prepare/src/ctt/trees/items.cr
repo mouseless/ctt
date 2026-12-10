@@ -20,6 +20,10 @@ module Ctt::Trees
     def initialize(@all : Array(Item) = [] of Item)
     end
 
+    def as_items : Array(Item)
+      @all
+    end
+
     def nodes : Array(Node)
       @nodes ||= @all.compact_map(&.as?(Node))
     end

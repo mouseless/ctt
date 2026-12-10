@@ -1,0 +1,46 @@
+/* a mark with a value */
+@source schema {
+  mark-texts: mark-text*;
+  text-marks: text-mark*;
+
+  mark-text {
+    id: string;
+    one: mark | string?;
+    many: mark | string*;
+    keyed: mark | string#;
+    values: boolean | string*;
+  }
+
+  text-mark {
+    id: string;
+    one: string | mark?;
+    values: string | boolean*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "markTexts": [
+    { "id": "MarkTextTree", "one": "t", "many": ["t", true], "keyed": { "a": "t", "b": true } },
+    { "id": "MarkTextRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  mark-text#mark-text-rule {
+    one: true;
+    many: true, "t";
+    keyed: "a" true, "b" "t";
+  }
+
+  text-mark#text-mark-rule { one: "t"; }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  mark-text#mark-text-tree { values: attr(one), attr(many), attr(keyed); }
+  mark-text#mark-text-rule { values: attr(one), attr(many), attr(keyed); }
+  text-mark#text-mark-tree { values: attr(one); }
+  text-mark#text-mark-rule { values: attr(one); }
+}

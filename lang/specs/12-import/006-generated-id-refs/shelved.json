@@ -1,0 +1,19 @@
+{
+  "$type": "Archive",
+  "classes": [
+    {
+      "id": "Invoice",
+      "tags": [
+        { "text": "c", "id": "xad4f7809f2ba0f89" }
+      ],
+      "pick": "Invoice/xad4f7809f2ba0f89",
+      "link": "Order"
+    },
+    {
+      "id": "Refund",
+      "tags": [],
+      "pick": "Order/x013e01218075ad61",
+      "link": "Invoice"
+    }
+  ]
+}

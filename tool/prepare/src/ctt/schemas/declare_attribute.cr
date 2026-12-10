@@ -74,6 +74,7 @@ module Ctt::Schemas
     private def declare(type : Syntax::RefType) : Nil
       refuse_source_only(type.position, Attributes::AttributeType::Ref, type.relation)
       @attribute.hash.try { |position| raise Schemas::RefHashError.new(position, @attribute.name, type.relation) }
+      refuse_any_node(type)
       refuse_id(type.offset)
       node_type = @schema.node_type(type.node_type)
       raise Schemas::UnknownNodeTypeError.new(type.offset, type.node_type, @schema.keywords) unless node_type
@@ -82,6 +83,13 @@ module Ctt::Schemas
       types = [items ? Schemas::Schema::TYPE_LIST : Schemas::Schema::REF_TYPE]
       default = EMPTY_LIST if @attribute.list
       declare_attribute(types, default, items: items, ref: node_type.name, relation: relation(type))
+    end
+
+    private def refuse_any_node(type : Syntax::RefType) : Nil
+      return unless type.node_type == UnionMembers::NODE
+
+      any_node = type.relation ? Schemas::Schema::REL_NODE : Schemas::Schema::REF_NODE
+      raise UnbuiltTypeError.new(type.position, "#{@attribute.name}: #{any_node}")
     end
 
     private def relation(type : Syntax::RefType) : Attributes::Relation?
@@ -165,7 +173,7 @@ module Ctt::Schemas
       return if @before_file && @schema.declared?(@keyword, @attribute.name)
 
       attribute = Attributes::Attribute.new(
-        @schema.attribute_key(@keyword, @attribute.name, @attribute.exact),
+        @attribute.key || @schema.attribute_key(@keyword, @attribute.name, @attribute.exact),
         attribute_type: kind || attribute_type(mark, !nodes.empty?, ref),
         collection: collection(items, list),
         node_types: ref.try { |name| [name] } || nodes,
@@ -176,8 +184,15 @@ module Ctt::Schemas
         relation: relation,
         declared: @attribute.position,
       )
+      given = @attribute.default.try { |value| attribute.held_value(value) }
+      return @schema.declare(@keyword, attribute) unless given
 
+      attribute = attribute.copy_with(default: given)
       @schema.declare(@keyword, attribute)
+      node_type = @keyword.try { |keyword| @schema.node_type(keyword) } || @schema.root
+      Trees::TreeTypeCheck.new(@schema).check_default(node_type, attribute).each do |mismatch|
+        @errors << mismatch.error(@attribute.position)
+      end
     end
 
     private def attribute_type(mark : Bool, node : Bool, ref : String?) : Attributes::AttributeType
@@ -223,6 +238,8 @@ module Ctt::Schemas
     end
 
     private def required_at : Position?
+      return @attribute.position if @attribute.required
+
       @attribute.optional || @attribute.list || hash? ? nil : @attribute.position
     end
   end

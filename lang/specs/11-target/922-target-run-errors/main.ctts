@@ -9,8 +9,8 @@
     codes: string*;
     pick: child?;
     kind: enum(low, high)?;
-    either: string | child?;
-    valued: string | child?;
+    either: child | parent | string?;
+    valued: string | parent | child?;
   }
 
   child {
@@ -31,7 +31,7 @@
     ids: string*;
     keys: string*;
     note: string?;
-    either-copy: string | inner?;
+    either-copy: inner | string?;
   }
 
   inner { id: string; }

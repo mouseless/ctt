@@ -20,6 +20,9 @@
     data: json?;
     plugins: json*;
     data-copy: json?;
+    setting: json | string?;
+    blank: json?;
+    blank-setting: json | string?;
     first-plugin: json?;
     name-json: json?;
     aliases-json: json?;
@@ -34,10 +37,10 @@
     ranked: number | enum(unset)?;
     size: number | enum(unset)?;
     level-copied: enum(low, high)?;
-    either: string | plain?;
+    either: string | parent | plain?;
     either-text: string?;
-    either-copy: string | plain?;
-    options: json | plain?;
+    either-copy: plain | parent | string?;
+    options: plain | json?;
     options-copy: json?;
   }
 
@@ -70,9 +73,9 @@
     {
       "id": "Named", "aliases": ["only"], "data": { "rows": 10 }, "plugins": [{ "a": 1 }],
       "level": "high", "levels": ["low", "high"], "rank": 3, "size": "unset",
-      "either": "text", "options": { "rows": 1 }
+      "either": "text", "options": { "rows": 1 }, "blank": {}
     },
-    { "id": "Unnamed", "aliases": [], "alias": "old" }
+    { "id": "Unnamed", "aliases": [], "alias": "old", "data": [1, 2] }
   ]
 }
 
@@ -102,7 +105,9 @@
   parent !+10 { alias: attr(aliases); }   /* its one alias; none from Unnamed's empty list */
 
   parent !+10 {
-    data-copy: attr(data);                /* JSON into another json attribute */
+    data-copy: attr(data);                /* JSON into another json attribute, an array whole */
+    setting: attr(data);                  /* into a union holding json, as into json */
+    blank-setting: attr(blank);           /* {} kept, as json keeps it */
     first-plugin: attr(plugins);          /* its one item, where one goes */
     name-json: json(attr(name));          /* a text as JSON; none on Unnamed */
     aliases-json: json(attr(aliases));    /* a list as an array, [] when empty */

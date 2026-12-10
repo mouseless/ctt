@@ -136,7 +136,7 @@ module Ctt::Attributes
       result.error.try { |failure| return failed(errors, failure) }
 
       given = result.value
-      if result.entry.nil? && !attribute.json?
+      if result.entry.nil? && !given.try(&.json?)
         return failed(errors, attached_list(attribute)) if given.try { |held| held.as_a? || held.as_h? }
         if attribute.collection.hash? && given
           return failed(errors, Collections::EntriesExpectedError.new(value.position, name, DataType.shown(given)))

@@ -22,11 +22,11 @@ module Ctt::Attributes
     end
 
     def takes?(value : Trees::Value?) : Bool
-      !value.nil? && !value.none?
+      value.try(&.json?) || false
     end
 
     def empty : Trees::Value?
-      Trees::Value.new({} of String => Trees::Value)
+      Trees::Value.json(Trees::Value.new({} of String => Trees::Value))
     end
   end
 end

@@ -4,15 +4,18 @@
 
 @source schema {
   parents: parent*;
-  parent { id: string; }
+  parent {
+    id: string;
+    kind: enum(text, node)?;
+  }
 }
 
 @target schema {
   outers: outer*;
 
   outer {
-    either: string | inner?;
-    held: inner | other?;
+    either: string | other | inner?;
+    held: other | inner?;
   }
 
   inner { text: string?; }
@@ -23,7 +26,7 @@
   "parents": [
     { "id": "Given" },
     { "id": "Mapped" },
-    { "id": "Valued" },
+    { "id": "Valued", "kind": "text" },
     { "id": "Missing" },
     { "id": "AutoNode" },
     { "id": "AutoValue" },
@@ -42,7 +45,7 @@
 @target {
   outer#given { held: inner; }        /* on its parent's source */
   outer#mapped { held: other; }       /* on the one mapped */
-  outer#valued { either: "text"; }    /* a value configured */
+  outer#valued { either: attr(kind); }   /* a value read: an enum, into the text */
 
   outer#auto-node { held: auto; }     /* asks for one */
   outer#auto-node { held: inner !derived; }

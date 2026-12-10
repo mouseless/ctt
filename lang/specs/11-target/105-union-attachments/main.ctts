@@ -16,8 +16,8 @@
   outers: outer*;
 
   outer {
-    eithers: string | inner*;
-    named: string | inner#;
+    eithers: inner | enum(x, y, text)*;
+    named: enum(x, y) | inner#;
     asked: string | inner*;
     asked-named: string | inner#;
     whole: string | inner*;
@@ -58,7 +58,7 @@
 
 @target {
   outer::eithers(#a), outer::eithers(#b) { content: inner; }   /* A's and B's: nodes */
-  outer::eithers(#c) { content: "text"; }                      /* C's a text; D's left out, x and y auto */
+  outer::eithers(#c) { content: text; }                        /* C's a text; D's left out, x and y auto */
   outer::named(#a) { content: inner; }
 
   outer::asked { content: auto; }        /* fills x and y, asks on A's */

@@ -1,0 +1,578 @@
+{
+  "properties": {
+    "textNumbers": { "type": "array", "items": { "$ref": "#/$defs/TextNumber" } },
+    "numberTexts": { "type": "array", "items": { "$ref": "#/$defs/NumberText" } },
+    "textNumberFlags": { "type": "array", "items": { "$ref": "#/$defs/TextNumberFlag" } },
+    "flagNumberTexts": { "type": "array", "items": { "$ref": "#/$defs/FlagNumberText" } },
+    "levelNumbers": { "type": "array", "items": { "$ref": "#/$defs/LevelNumber" } },
+    "numberLevels": { "type": "array", "items": { "$ref": "#/$defs/NumberLevel" } },
+    "levelTexts": { "type": "array", "items": { "$ref": "#/$defs/LevelText" } },
+    "textLevels": { "type": "array", "items": { "$ref": "#/$defs/TextLevel" } },
+    "jsonTexts": { "type": "array", "items": { "$ref": "#/$defs/JsonText" } },
+    "textJsons": { "type": "array", "items": { "$ref": "#/$defs/TextJson" } },
+    "firstSeconds": { "type": "array", "items": { "$ref": "#/$defs/FirstSecond" } },
+    "secondFirsts": { "type": "array", "items": { "$ref": "#/$defs/SecondFirst" } },
+    "firstSecondThirds": { "type": "array", "items": { "$ref": "#/$defs/FirstSecondThird" } },
+    "thirdSecondFirsts": { "type": "array", "items": { "$ref": "#/$defs/ThirdSecondFirst" } },
+    "textFirsts": { "type": "array", "items": { "$ref": "#/$defs/TextFirst" } },
+    "firstTexts": { "type": "array", "items": { "$ref": "#/$defs/FirstText" } },
+    "textFirstSeconds": { "type": "array", "items": { "$ref": "#/$defs/TextFirstSecond" } },
+    "secondFirstTexts": { "type": "array", "items": { "$ref": "#/$defs/SecondFirstText" } },
+    "levelFirsts": { "type": "array", "items": { "$ref": "#/$defs/LevelFirst" } },
+    "firstLevels": { "type": "array", "items": { "$ref": "#/$defs/FirstLevel" } },
+    "jsonFirsts": { "type": "array", "items": { "$ref": "#/$defs/JsonFirst" } },
+    "firstJsons": { "type": "array", "items": { "$ref": "#/$defs/FirstJson" } }
+  },
+  "$defs": {
+    "TextNumber": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "type": "string" },
+            { "type": "number" },
+            { "type": "null" }
+          ]
+        },
+        "many": {
+          "type": "array",
+          "items": {
+            "anyOf": [{ "type": "string" }, { "type": "number" }]
+          }
+        },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" }
+            ]
+          }
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" }
+            ]
+          }
+        }
+      }
+    },
+    "NumberText": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "type": "number" },
+            { "type": "string" },
+            { "type": "null" }
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "number" },
+              { "type": "string" }
+            ]
+          }
+        }
+      }
+    },
+    "TextNumberFlag": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "type": "string" },
+            { "type": "number" },
+            { "type": "boolean" },
+            { "type": "null" }
+          ]
+        },
+        "many": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          }
+        },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          }
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          }
+        }
+      }
+    },
+    "FlagNumberText": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "type": "boolean" },
+            { "type": "number" },
+            { "type": "string" },
+            { "type": "null" }
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "boolean" },
+              { "type": "number" },
+              { "type": "string" }
+            ]
+          }
+        }
+      }
+    },
+    "LevelNumber": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "enum": ["low", "high"] },
+            { "type": "number" },
+            { "type": "null" }
+          ]
+        },
+        "many": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "enum": ["low", "high"] },
+              { "type": "number" }
+            ]
+          }
+        },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "enum": ["low", "high"]
+              },
+              { "type": "number" }
+            ]
+          }
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "enum": ["low", "high"] },
+              { "type": "number" }
+            ]
+          }
+        }
+      }
+    },
+    "NumberLevel": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "type": "number" },
+            { "enum": ["low", "high"] },
+            { "type": "null" }
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "number" },
+              { "enum": ["low", "high"] }
+            ]
+          }
+        }
+      }
+    },
+    "LevelText": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "enum": ["low", "high"] },
+            { "type": "string" },
+            { "type": "null" }
+          ]
+        },
+        "many": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "enum": ["low", "high"] },
+              { "type": "string" }
+            ]
+          }
+        },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              { "enum": ["low", "high"] },
+              { "type": "string" }
+            ]
+          }
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "enum": ["low", "high"] },
+              { "type": "string" }
+            ]
+          }
+        }
+      }
+    },
+    "TextLevel": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "type": "string" },
+            { "enum": ["low", "high"] },
+            { "type": "null" }
+          ]
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              { "enum": ["low", "high"] }
+            ]
+          }
+        }
+      }
+    },
+    "JsonText": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": { "anyOf": [{}, { "type": "string" }, { "type": "null" }] },
+        "many": { "type": "array", "items": { "anyOf": [{}, { "type": "string" }] } },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": { "anyOf": [{}, { "type": "string" }] }
+        },
+        "values": {
+          "type": "array",
+          "items": { "anyOf": [{}, { "type": "string" }] }
+        }
+      }
+    },
+    "TextJson": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": { "anyOf": [{ "type": "string" }, {}, { "type": "null" }] },
+        "values": {
+          "type": "array",
+          "items": { "anyOf": [{ "type": "string" }, {}] }
+        }
+      }
+    },
+    "FirstSecond": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "$ref": "#/$defs/First" },
+            { "$ref": "#/$defs/Second" },
+            { "type": "null" }
+          ]
+        },
+        "many": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "$ref": "#/$defs/First" },
+              { "$ref": "#/$defs/Second" }
+            ]
+          }
+        },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/First"
+              },
+              {
+                "$ref": "#/$defs/Second"
+              }
+            ]
+          }
+        },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "SecondFirst": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "$ref": "#/$defs/Second" },
+            { "$ref": "#/$defs/First" },
+            { "type": "null" }
+          ]
+        },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "FirstSecondThird": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "$ref": "#/$defs/First" },
+            { "$ref": "#/$defs/Second" },
+            { "$ref": "#/$defs/Third" },
+            { "type": "null" }
+          ]
+        },
+        "many": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "$ref": "#/$defs/First" },
+              { "$ref": "#/$defs/Second" },
+              { "$ref": "#/$defs/Third" }
+            ]
+          }
+        },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/First"
+              },
+              {
+                "$ref": "#/$defs/Second"
+              },
+              {
+                "$ref": "#/$defs/Third"
+              }
+            ]
+          }
+        },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "ThirdSecondFirst": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "$ref": "#/$defs/Third" },
+            { "$ref": "#/$defs/Second" },
+            { "$ref": "#/$defs/First" },
+            { "type": "null" }
+          ]
+        },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "TextFirst": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "type": "string" },
+            { "$ref": "#/$defs/First" },
+            { "type": "null" }
+          ]
+        },
+        "many": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              { "$ref": "#/$defs/First" }
+            ]
+          }
+        },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              { "type": "string" },
+              { "$ref": "#/$defs/First" }
+            ]
+          }
+        },
+        "values": { "type": "array", "items": { "type": "string" } },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "FirstText": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "$ref": "#/$defs/First" },
+            { "type": "string" },
+            { "type": "null" }
+          ]
+        },
+        "values": { "type": "array", "items": { "type": "string" } },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "TextFirstSecond": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "type": "string" },
+            { "$ref": "#/$defs/First" },
+            { "$ref": "#/$defs/Second" },
+            { "type": "null" }
+          ]
+        },
+        "many": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              { "$ref": "#/$defs/First" },
+              { "$ref": "#/$defs/Second" }
+            ]
+          }
+        },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              { "type": "string" },
+              {
+                "$ref": "#/$defs/First"
+              },
+              {
+                "$ref": "#/$defs/Second"
+              }
+            ]
+          }
+        },
+        "values": { "type": "array", "items": { "type": "string" } },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "SecondFirstText": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "$ref": "#/$defs/Second" },
+            { "$ref": "#/$defs/First" },
+            { "type": "string" },
+            { "type": "null" }
+          ]
+        },
+        "values": { "type": "array", "items": { "type": "string" } },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "LevelFirst": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "enum": ["low", "high"] },
+            { "$ref": "#/$defs/First" },
+            { "type": "null" }
+          ]
+        },
+        "many": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "enum": ["low", "high"] },
+              { "$ref": "#/$defs/First" }
+            ]
+          }
+        },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              { "enum": ["low", "high"] },
+              { "$ref": "#/$defs/First" }
+            ]
+          }
+        },
+        "values": { "type": "array", "items": { "enum": ["low", "high"] } },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "FirstLevel": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "$ref": "#/$defs/First" },
+            { "enum": ["low", "high"] },
+            { "type": "null" }
+          ]
+        },
+        "values": { "type": "array", "items": { "enum": ["low", "high"] } },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "JsonFirst": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": { "anyOf": [{}, { "$ref": "#/$defs/First" }, { "type": "null" }] },
+        "many": {
+          "type": "array",
+          "items": { "anyOf": [{}, { "$ref": "#/$defs/First" }] }
+        },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {},
+              { "$ref": "#/$defs/First" }
+            ]
+          }
+        },
+        "values": { "type": "array", "items": {} },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "FirstJson": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": { "anyOf": [{ "$ref": "#/$defs/First" }, {}, { "type": "null" }] },
+        "values": { "type": "array", "items": {} },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "First": { "properties": { "id": { "type": "string" }, "name": { "type": "string" } } },
+    "Second": { "properties": { "id": { "type": "string" }, "name": { "type": "string" } } },
+    "Third": { "properties": { "id": { "type": "string" }, "name": { "type": "string" } } }
+  }
+}

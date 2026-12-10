@@ -8,11 +8,13 @@
     data: json?;
     other: json?;
     plugins: json*;
+    setting: json | string?;
     held-null: mark?;
     reordered-keys: mark?;
     reordered-items: mark?;
     holds: mark?;
     same-as-other: mark?;
+    set-object: mark?;
   }
 }
 
@@ -30,7 +32,8 @@
       "id": "Object",
       "data": { "b": 2, "a": 1 },
       "other": { "a": 1, "b": 2 },
-      "plugins": [{ "name": "auth" }, [1, 2]]
+      "plugins": [{ "name": "auth" }, [1, 2]],
+      "setting": { "a": 1 }
     },
     { "id": "Array", "data": [2, 1], "other": [1, 2] }
   ]
@@ -42,6 +45,7 @@
   parent[data=json([1, 2])] !optional { reordered-items: auto; }   /* items in their order: never Array */
   parent[plugins~=json([1, 2])] { holds: auto; }                  /* a whole item */
   parent[data=attr(other)] { same-as-other: auto; }               /* read from another json; both missing match too */
+  parent[setting=json({ "a": 1 })] { set-object: auto; }          /* on a union holding json, as on json */
 }
 
 @map {

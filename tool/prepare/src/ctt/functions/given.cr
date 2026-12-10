@@ -50,7 +50,14 @@ module Ctt::Functions
 
       return nodes(attribute.pointed.not_nil!.naming.kebab) if attribute.attribute_type.ref?
 
-      nodes(schema.node_types(attribute).first?.try(&.keyword) || attribute.held_keywords.first)
+      nodes(keyword(attribute, schema) || attribute.held_keywords.first)
+    end
+
+    def self.keyword(attribute : Attributes::Attribute, schema : Schemas::Schema) : String?
+      held = schema.node_types(attribute)
+      return NODE if held.size > 1
+
+      held.first?.try(&.keyword)
     end
 
     def node_or_warn(call : Declarations::Value, attribute : String, selectors : Selectors::SelectorChecker) : String?
