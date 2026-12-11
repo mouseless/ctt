@@ -96,6 +96,7 @@ module Ctt::Declarations
       declaration : Syntax::Declaration, types : Attributes::Taken,
       call : Value? = nil,
       named : Bool = false,
+      keyed : String? = nil,
     ) : Nil
       return if kind.none?
       raise Attributes::TypeMismatchError.new(position, declaration.property, types, describe) if kind.entry?
@@ -116,6 +117,7 @@ module Ctt::Declarations
 
       shown = Attributes::DataType.shown_refused(literals, held) ? text : given.shown
       tip = call.try { |read| Functions.tip(read, given, data) }
+      tip ||= keyed.try { |type| Attributes::TypeMismatchError.key_tip(text, type) } if kind.text?
       written = Attributes::DataType.enum_of(data).try(&.written(text)) if kind.text?
 
       raise Attributes::TypeMismatchError.new(position, declaration.property, types, shown, tip, written)

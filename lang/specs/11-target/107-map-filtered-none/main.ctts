@@ -1,0 +1,22 @@
+/* CASE: A map rule's `none` with a filter drops the attachments it picks. */
+
+@source schema {
+  parents: parent*;
+  parent { id: string; }
+}
+
+@source tree { "parents": [{ "id": "a" }, { "id": "b" }, { "id": "c" }] }
+
+@target schema {
+  rows: row*;
+  row { from: string?; }
+}
+
+@map {
+  :root { rows: select(parent); }
+  :root::rows(:first-child) { content: none; }   /* a's attachment dropped, the rest kept */
+}
+
+@target {
+  row { from: attr(id); }   /* each row's source */
+}

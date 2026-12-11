@@ -27,3 +27,7 @@ expected:
   file: main.ctts
   line: 32
   message: "'either' holds child nodes; a target rule can't add, take out or reorder them, as sort() does"
+- code: fill-outside-map
+  file: main.ctts
+  line: 33
+  message: "'mixed' holds child nodes; a target rule can't add, take out or reorder them, as insert() does"

@@ -1,0 +1,86 @@
+/* CASE: `insert()` puts values into a list at a position, warning on a missing neighbour. */
+
+/* NOTE: twinned on @source and @target; a target rule inserts into values it gave, as move() reorders them. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    first: string*;
+    last: string*;
+    after: string*;
+    before: string*;
+    at: string*;
+    past: string*;
+    lacking: string*;
+    several: string*;
+    spread: string*;
+    calls: string*;
+    unset: string*;
+    codes: number*;
+    tags: mark(string)*;
+    levels: enum(low, high)*;
+    eithers: string | child*;
+  }
+}
+
+@target schema {
+  built: outer*;
+
+  outer {
+    names: string*;
+    lacking: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Parent",
+      "first": ["a", "c"],
+      "last": ["a", "c"],
+      "after": ["a", "c"],
+      "before": ["a", "c"],
+      "at": ["a", "c"],
+      "past": ["a", "c"],
+      "lacking": ["a", "c"],
+      "several": ["a", "c"],
+      "spread": ["a", "c"],
+      "calls": ["y", "a", "z"],
+      "codes": [1, 2],
+      "levels": ["low"],
+      "eithers": ["a", { "$type": "Child", "id": "N" }]
+    }
+  ]
+}
+
+@source {
+  parent[tags~="new"] { flag: true; }   /* reads the list after the insert below, built first */
+
+  parent { first: insert(first, "b"); }                     /* b, a, c */
+  parent { last: insert(last, "b"); }                       /* a, c, b */
+  parent { after: insert(after("a"), "b"); }                /* a, b, c */
+  parent { before: insert(before("c"), "b"); }              /* a, b, c */
+  parent { at: insert(2, "b"); }                            /* counts from 1: a, b, c */
+  parent { past: insert(9, "b"); }                          /* past the end, last: a, c, b */
+  parent { lacking: insert(after("z"), "b"); }              /* a neighbour it lacks puts it last: a, c, b, missing-item */
+  parent { several: insert(2, "x", "y"); }                  /* several, in order: a, x, y, c */
+  parent { spread: insert(2, split("x.y", ".")); }          /* a list's items each: a, x, y, c */
+  parent { calls: insert(after(split("y/z", "/")), "x"); }  /* after the last it holds: y, a, z, x */
+  parent { unset: insert(first, "x"); }                     /* a node lacking the list gets one */
+  parent { codes: insert(first, 0); }                       /* any list of values: 0, 1, 2 */
+  parent { tags: insert(first, "new"); }                    /* a list of marks */
+  parent { levels: insert(first, high); }                   /* a name: high, low */
+  parent { eithers: insert(2, "t"); }                       /* a union's list, in the configure: a, t, N */
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { names: "a", "c"; }
+  outer { names: insert(after("a"), "b"); }   /* values it gave: a, b, c */
+  outer { lacking: "a"; }
+  outer { lacking: insert(before("z"), "b"); }   /* last: a, b, missing-item */
+}

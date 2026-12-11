@@ -116,7 +116,8 @@ conflict.
   none.
 - `aliases: "a", "b";`: replaces a list of values. A write on a list holding
   nodes, a union's too, adds, as `tags: "new" { ... };` does.
-- `aliases: append("a");`, `remove("a")`: adds at the end, takes out.
+- `aliases: append("a");`, `insert(first, "a")`, `remove("a")`: adds at the
+  end, puts at a position, takes out.
 - `texts: "a" "A", "b" "B";`: hash entries, commas between; a list there
   `type-mismatch`.
 - `label: attr(title, attr(name));`: the attribute, or the fallback.
@@ -135,9 +136,9 @@ conflict.
   `entity: auto { route: kebab(attr(name of attr(type))); }`.
 - Commas make a list, no brackets; a call among the items gives its value, a
   list spreading, as `aliases: "a", upper(attr(name));`. `auto`, `none`,
-  `empty`, `append()`, `move()`, `remove()` and `sort()` stand alone; two
-  strings side by side are a hash entry. `append()` and `remove()` take what a
-  list takes; `remove()` takes out every match.
+  `empty`, `append()`, `insert()`, `move()`, `remove()` and `sort()` stand
+  alone; two strings side by side are a hash entry. `append()`, `insert()` and
+  `remove()` take what a list takes; `remove()` takes out every match.
 - A wrong type is `type-mismatch`; several values on a single attribute
   `too-many-values`, several nodes `too-many-nodes`; a one-item list gives its
   item.

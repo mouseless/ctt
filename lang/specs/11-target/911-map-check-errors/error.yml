@@ -38,7 +38,7 @@ expected:
 - code: conversion-in-map
   file: main.ctts
   line: 31
-  message: "a map rule only picks and orders what select() finds, and insert() converts it; convert it in a target rule"
+  message: "a map rule only picks and orders what select() finds, and with() converts it; convert it in a target rule"
 - code: conversion-in-map
   file: main.ctts
   line: 32

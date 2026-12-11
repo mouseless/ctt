@@ -11,6 +11,8 @@
     either: string | other | box?;
     either-copy: string | box?;
     pointer: ref(box)?;
+    boxes: string | box*;
+    notes: string*;
   }
 
   child { peer: ref(child)?; }
@@ -47,4 +49,7 @@
     note: attr(id of attr(either));   /* where of takes a node */
     pointer: attr(either);            /* where a ref takes one */
   }
+
+  parent#parent { boxes: "text", box; }
+  parent#parent !allow-mixed-type { notes: attr(boxes); }   /* a whole list, a box among its texts */
 }

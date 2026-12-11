@@ -1,10 +1,10 @@
 expected:
 - code: type-mismatch
   line: 13
-  message: "'insert()' takes values, not a child"
+  message: "'with()' takes values, not a child"
 - code: type-mismatch
   line: 14
-  message: "'insert()' takes values, not a child"
+  message: "'with()' takes values, not a child"
 - code: type-mismatch
   line: 16
   message: "'levels' takes low or high, not hihg; did you mean 'high'?"

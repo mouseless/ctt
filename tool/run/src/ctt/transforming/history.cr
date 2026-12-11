@@ -33,7 +33,13 @@ module Ctt::Transforming
   end
 
   class History
-    WRITTEN_CALLS = {Functions::Append::NAME, Functions::Move::NAME, Functions::Remove::NAME, Functions::Sort::NAME}
+    WRITTEN_CALLS = {
+      Functions::Append::NAME,
+      Functions::Insert::NAME,
+      Functions::Move::NAME,
+      Functions::Remove::NAME,
+      Functions::Sort::NAME,
+    }
 
     def self.init(node : Trees::Node, name : String, value : Trees::Value?) : HistoryLine?
       value.try do |held|

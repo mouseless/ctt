@@ -10,6 +10,7 @@
 
 @target schema {
   outers: outer*;
+  tops: inner | other*;
 
   outer {
     held: inner | other;      /* required: no rule gives it */
@@ -17,6 +18,8 @@
     either: string | inner;   /* required: a value fills it too */
     helds: inner | other*;
     eithers: string | inner*;
+    dropped: inner | other*;
+    droppeds: string | inner*;
   }
 
   inner; other;
@@ -35,11 +38,20 @@
     helds: select(:root parent);           /* a node's attachment */
     eithers: select(:root parent);
     eithers: select(:root parent::count);  /* and a number's */
+    dropped: select(:root parent);
+    droppeds: select(:root parent);
   }
+
+  :root { tops: select(parent); }
 }
 
 @target {
   outer { asked: auto; }
   outer::helds { content: auto; }     /* asks on each, and no rule names its type */
   outer::eithers { content: auto; }   /* the number fits no type */
+  outer::dropped { content: auto; }
+  outer::dropped(#order) { content: none; }   /* cancels it on that attachment */
+  outer::droppeds { content: auto; }
+  outer::droppeds(#order) { content: none; }   /* beside a value type too */
+  :root::tops { content: auto; }     /* on the root */
 }

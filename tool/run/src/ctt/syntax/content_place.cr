@@ -1,32 +1,19 @@
 module Ctt::Syntax
   struct ContentPlace
-    def keeps?(attachments : Array(Trees::Attachment), at : Int32) : Bool
-      key.try { |id| return attachments[at].held_key.try { |found| id.key?(found) } || false } if entries
-      part = kept || return true
-      attachment = attachments[at]
-      key = attachment.held_key
-      ids, others = if key
-                      part.simple_selectors.partition(Selectors::IdSelector)
-                    else
-                      {[] of Selectors::SimpleSelector, part.simple_selectors}
-                    end
-      return false unless ids.all? { |id| id.as(Selectors::IdSelector).key?(key.not_nil!) }
+    def picked(list : Array(T)) : Set(Int32) forall T
+      indices = (0...list.size)
+      id = key
+      return indices.select { |at| list[at].keyed_by?(id) }.to_set if entries && id
+      part = kept || return indices.to_set
+      nodes = list.compact_map(&.ranked_among.as(Trees::Node?))
+      positions = part.simple_selectors.compact_map(&.as?(Selectors::PositionSelector))
+      ranks = positions.map { |position| {position, position.ranked(nodes)} }
+      compound = Compound.new(part.simple_selectors.reject(Selectors::PositionSelector), part.position)
 
-      positions, others = others.partition(Selectors::PositionSelector)
-      placed = positions.all? { |position| placed?(position.as(Selectors::PositionSelector), attachments, at) }
-      return false unless placed
-
-      Compound.new(others, part.position).matches?(attachment.anchor)
-    end
-
-    private def placed?(
-      position : Selectors::PositionSelector,
-      attachments : Array(Trees::Attachment),
-      at : Int32,
-    ) : Bool
-      return position.at?(at, attachments.size) if attachments[at].attribute
-
-      position.matches?(attachments[at].anchor, attachments.map(&.anchor))
+      indices.select do |at|
+        item = list[at]
+        ranks.all? { |position, ranked| item.placed_by?(position, ranked, at, list.size) } && item.picked_by?(compound)
+      end.to_set
     end
 
     def reaches?(node : Trees::Node) : Bool
@@ -34,7 +21,7 @@ module Ctt::Syntax
         attribute_key = node.node_type.attribute_key(attribute) || return false
         attachments = node.attachments(attribute_key) || return true
 
-        return attachments.each_index.any? { |at| keeps?(attachments, at) }
+        return !picked(attachments).empty?
       end
 
       key = self.key || return true

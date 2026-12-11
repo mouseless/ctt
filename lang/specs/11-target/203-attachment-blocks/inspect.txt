@@ -22,5 +22,5 @@ $ cttt inspect target 'outer::filtered > #b::note'
 ::built > outer#p::filtered > spot#b
  L.. child P/B
 + note
-    M~B+0000 ~~~ "picked" - outer::filtered(#b) > * -> main.ctts:91:34
+    M~B+0000 ~~~ "picked" - outer::filtered(#b) > * -> main.ctts:93:34
                  i B's alone, A's as auto builds it, each in its place

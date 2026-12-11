@@ -28,6 +28,7 @@
     unmapped: spot?;
     unmapped-list: spot*;
     unmapped-hash: spot#;
+    valued: spot*;
   }
 
   spot {
@@ -65,6 +66,7 @@
     one-dropped: first(select(> child#a));
     one-emptied: first(select(> child#a));
     unfound: select(> child#none);   /* finds nothing */
+    valued: select(> child::name);   /* a's and b's values */
   }
 }
 
@@ -93,6 +95,12 @@
   outer { emptied: { note: "x"; } }
   outer { one-dropped: { note: "x"; } one-emptied: { note: "x"; } }
   outer::one-dropped(#a) { content: none; }    /* a single node dropped */
+
+  outer::valued([id="a"]) { content: { note: "a"; }; }               /* the value "a" itself */
+  outer::valued([id="B"]) !optional { content: { note: "B"; }; }     /* B holds "b", but reads no value */
+  outer::valued(:child) !optional { content: { note: "child"; }; }   /* a value has no type */
+  outer::valued([id^="b"]) { content: { note: "b"; }; }              /* "b", by a prefix */
+  outer::valued([id^="z"]) !optional { content: { note: "z"; }; }    /* no value starts so */
 }
 
 @target !derived {

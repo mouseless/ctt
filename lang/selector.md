@@ -377,6 +377,17 @@ rule gives directly has no attachment, so no `#key` finds it:
 locale::texts > #menu   /* the entry attached to the source's menu entry */
 ```
 
+A value attachment's source is the value itself. Its ID is the value, so `#x`
+and `[id="x"]` read it, as a locale's texts are found by their text. A value
+has no type and no other attribute. So a type selector or a test of another
+attribute never matches it:
+
+```css
+page::labels(#menu)         /* the value "menu" attached */
+page::labels([id="menu"])   /* the same */
+page::labels(:property)     /* no value: a value has no type */
+```
+
 A target selector names the target's node type, not its source's. So these
 warn per source type, as in a compound that names no type:
 

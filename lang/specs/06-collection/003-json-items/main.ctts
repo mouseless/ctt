@@ -38,7 +38,7 @@
 
   parent { plugins: append(json("log")); }               /* added as any value is */
   parent { plugins: remove(json([1, 2])); }              /* found by its whole value */
-  parent { plugins: insert(attr(plugins), first, json(null)); }   /* JSON's null is an item */
+  parent { plugins: insert(first, json(null)); }         /* JSON's null is an item */
   parent { options: "page" json({ "rows": 20 }), "extra" json(true); }   /* page renewed whole by its key */
 
   parent {

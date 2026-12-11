@@ -28,6 +28,10 @@ module Ctt::Attributes
       tip.try { |text| " (tip: #{text})" } || ""
     end
 
+    def self.key_tip(text : String, keyword : String) : String
+      "'\"#{text}\" #{keyword}' gives it as #{keyword.naming.article}'s key"
+    end
+
     def self.holder(attribute : String?) : String
       attribute ? "'#{attribute}'" : Schemas::Schema::ROOT_NAME
     end

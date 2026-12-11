@@ -181,7 +181,7 @@ module Ctt::Extensions
       value = compiled
       reordering = value.list.as?(Functions::ReorderingFunction)
       return reorder(node, attribute_key, reordering, state) if reordering
-      return append(node, attribute_key, state) if value.list.is_a?(Functions::Append)
+      return append(node, attribute_key, state) if value.list.is_a?(Functions::AddingFunction)
       return remove(node, attribute_key, state) if value.list
       if value.kind.empty? || value.kind.none?
         filtered = node.attachments(attribute_key) if syntax.place.try(&.kept)
@@ -193,6 +193,7 @@ module Ctt::Extensions
         end
 
         attachments.try &.each { |attachment| node.tried << {attribute_key, attachment} }
+        return drop_picked(node, attribute_key, syntax.place.not_nil!, state) if syntax.drops_picked?
 
         return clear_held(node, attribute, value.kind.empty?, state)
       end
@@ -240,11 +241,10 @@ module Ctt::Extensions
     ) : Nil
       items = node.hold_items(attribute_key)
       by_attachment, by_key = item_places(items)
-      each_kept(attachments) do |attachment, index|
+      each_answered(node, attribute_key, attachments, state) do |attachment|
         key = attached_key(compiled, node, attachment, state) if compiled.kind.entry?
         next state.errors << key if key.is_a?(Error)
 
-        state.requests.filled(node, attribute_key, index + 1)
         key ||= hash_key(node, attribute_key, attachment)
         at = by_attachment[attachment]? || key.try { |text| by_key[text]? }
         held = at.try { |found| items.all[found] }
@@ -287,6 +287,8 @@ module Ctt::Extensions
       return keep(node, state) if kept?(node, attribute_key, entry, key, lookup)
 
       held = lookup.keyed(key)
+      return sourceless(node, state) if held.nil? && state.read_root
+
       at = node.hold_items(attribute_key).put_at(Trees::Entry.new(Trees::NONE, key, slot, part), lookup.place(key))
       lookup.placed(key, at)
       drop(node, [held], state) if held.is_a?(Trees::Node)
@@ -422,6 +424,8 @@ module Ctt::Extensions
       state : Transforming::RunState,
     ) : Nil
       attribute_key = attribute.key
+      return if attachments.all? { |attachment| node.tried?(attribute_key, attachment) }
+
       items = node.hold_items(attribute_key)
       held = items.all.compact_map(&.attachment).to_set
       each_kept(attachments) do |attachment, index|
@@ -454,7 +458,7 @@ module Ctt::Extensions
     private def hash_key(node : Trees::Node, attribute_key : String, attachment : Trees::Attachment) : String?
       attribute = node.node_type.attribute(attribute_key) || return nil
 
-      union_key(attribute, attachment) if attribute.union
+      union_key(attribute, attachment) if attribute.union && attachment.value.nil?
     end
 
     private def union_key(attribute : Attributes::Attribute, attachment : Trees::Attachment) : String?
@@ -499,8 +503,7 @@ module Ctt::Extensions
       lookup = KeyedChildren.new(node, attribute_key)
       at = ChildNodeDeclaration.key_of(entry).try(&.position) || entry.position
       given = Set(String).new
-      each_kept(attachments) do |attachment, index|
-        state.requests.filled(node, attribute_key, index + 1)
+      each_answered(node, attribute_key, attachments, state) do |attachment|
         written = attached_key(entry, node, attachment, state)
         key = written.as?(String)
         error = written.as?(Error)
@@ -597,24 +600,33 @@ module Ctt::Extensions
       taken = (items & result.nodes) | named
       held = node.values[attribute_key]?.as?(Trees::Items)
       before = held.try(&.all.size)
-      edit_items(held, result)
+      edited = edit_items(held, result, context)
+      return state.errors << edited if edited.is_a?(Error)
+
       gone = held.try(&.all.size) != before
       drop(node, taken, state)
 
       state.history.record(node, self, Transforming::Action::Remove, unchanged: taken.empty? && !gone)
     end
 
-    private def edit_items(held : Trees::Items?, result : Functions::Result) : Array(Trees::Value)
+    private def edit_items(
+      held : Trees::Items?,
+      result : Functions::Result,
+      context : Functions::Context,
+    ) : Array(Trees::Value) | Error
       values = result.value.try { |given| Functions.items(given) } || [] of Trees::Value
-      compiled.list.not_nil!.edit(held, values, compiled)
-      values
+      edited = compiled.list.not_nil!.edit(held, values, compiled, context)
+      edited.is_a?(Error) ? edited : values
     end
 
     private def append(node : Trees::Node, attribute_key : String, state : Transforming::RunState) : Nil
-      result = compiled.evaluate(state.context(self, node))
+      context = state.context(self, node)
+      result = compiled.evaluate(context)
       result.error.try { |error| return state.errors << error }
 
-      values = edit_items(node.hold_items(attribute_key), result)
+      values = edit_items(node.hold_items(attribute_key), result, context)
+      return state.errors << values if values.is_a?(Error)
+
       state.history.record(node, self, Transforming::Action::Add, Trees::Value.new(values), unchanged: values.empty?)
     end
 
@@ -625,7 +637,7 @@ module Ctt::Extensions
       attachments : Array(Trees::Attachment),
       state : Transforming::RunState,
     ) : Nil
-      each_kept(attachments) do |attachment|
+      each_answered(node, attribute_key, attachments, state) do |attachment|
         node.tried << {attribute_key, attachment}
         existing = node.items(attribute_key).find { |item| item.attachment == attachment }
         next drop_item(node, existing, state) unless compiled.kind.empty?
@@ -637,6 +649,24 @@ module Ctt::Extensions
         state.history.record(node, self, Transforming::Action::Add, built: existing)
       end
       in_attachment_order(node, attribute_key, attachments)
+    end
+
+    private def drop_picked(
+      node : Trees::Node,
+      attribute_key : String,
+      place : Syntax::ContentPlace,
+      state : Transforming::RunState,
+    ) : Nil
+      items = node.values[attribute_key]?.as?(Trees::Items)
+      held = items.try(&.as_items) || [] of Trees::Item
+      picked = place.picked(held)
+      if items && !picked.empty?
+        nodes = picked.compact_map { |at| held[at].as?(Trees::Node) }
+        items.drop_entries(picked)
+        drop(node, nodes, state) unless nodes.empty?
+      end
+
+      state.history.record(node, self, Transforming::Action::Remove, unchanged: picked.empty?)
     end
 
     private def drop_item(node : Trees::Node, existing : Trees::Node?, state : Transforming::RunState) : Nil

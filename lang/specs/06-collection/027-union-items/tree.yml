@@ -4,12 +4,10 @@ expected:
     parents:
     - id: Mixed
       eithers:
-      - a
       - $type: Child
         name: x
       - b
       named:
-        k: v
         m:
           $type: Child
           name: m
@@ -17,6 +15,8 @@ expected:
       - rows: 10
       - $type: Child
         name: d
+      sizes: [1, 2]
+      rolled: [1, 2]
   target:
     loaded:
     - id: Mixed

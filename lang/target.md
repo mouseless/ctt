@@ -119,7 +119,7 @@ place.
 
 [`sort(key)`](functions/sort.md) orders the whole list. A function that converts
 the items is a [`conversion-in-map`](errors.md#conversion-in-map): a text
-function, `concat()`, `insert()` or `join()`.
+function, `concat()`, `join()` or `with()`.
 
 ```css
 @map {
@@ -142,6 +142,13 @@ gives its default, else empty, and asks nothing, as on the source.
 
 `empty` drops every attachment, so a single attribute is left with none. `none`
 removes the attribute. Any other literal [fails](errors.md#value-in-map).
+
+With a filter, `none` drops the attachments it picks, and the rest stay:
+
+```css
+@map { page { rows: select(> row); } }
+@map { page::rows(:first-child) { content: none; } }   /* the first row's attachment dropped */
+```
 
 > [!NOTE]
 >
@@ -257,14 +264,14 @@ attachments where no target rule gives one
 
 A built node's ID is its key, else a generated one, as on the source
 ([Tree](tree.md#id)). A node built from an entry leaves the entry's value
-unplaced, as nothing says which attribute takes it. A node type that declares no
-ID takes no key, or it's an [error](errors.md#generated-id).
+unplaced, as nothing says which attribute takes it. A node built from a value
+takes a generated ID. In a hash, that ID is its key. A node type that declares
+no ID takes no key, or it's an [error](errors.md#generated-id).
 
 A value of another type gets nothing, such as a number from a string, a name
 the target's [enum](data-types/enum.md) doesn't list, or a hash from nodes. A
-target rule fills its attachment. Otherwise it's
-[`required-missing`](errors.md#required-missing) at the end, as any value's
-attachment still empty is.
+target rule fills its attachment. Otherwise it's left out of its list or hash,
+as any value's attachment still empty is ([Values](#values)).
 
 ```css
 @target schema {
@@ -312,8 +319,8 @@ and the run reports [`nothing-built`](errors.md#nothing-built).
 ```
 
 A union holding a node type is never given `auto` on its own. Written, `auto`
-asks for one of its node types and builds nothing
-([Transformation](transformation.md#a-union)).
+asks for one and builds nothing. A rule gives one of its node types, or a value
+where it holds one ([Transformation](transformation.md#a-union)).
 
 A list of child nodes gets an item per attachment, but for one `content: none`
 drops. `content: auto` on one builds its node with the defaults, and gives a
@@ -324,15 +331,17 @@ node built already the defaults it lacks. So with none it stays empty:
 @target { page { rows: auto; } }   /* [] */
 ```
 
-A target rule never adds, takes out or reorders the items of a list of child
-nodes, mapped or loaded. It builds and fills each node. On the list,
-[`append()`](functions/append.md), [`remove()`](functions/remove.md),
-[`move()`](functions/move.md) and [`sort()`](functions/sort.md)
+A target rule never adds, takes out or reorders the items of a list or a hash
+of child nodes, mapped or loaded. It builds and fills each node.
+
+On either, [`append()`](functions/append.md), [`insert()`](functions/insert.md),
+[`remove()`](functions/remove.md), [`move()`](functions/move.md) and
+[`sort()`](functions/sort.md)
 [fail](errors.md#fill-outside-map).
 
-`none` and `empty` clear a mapped list's nodes. `none` removes the list, and
+`none` and `empty` clear a mapped list's or hash's nodes. `none` removes it, and
 `empty` leaves it empty. The attachments stay, as they're the map rules'. A
-loaded list takes neither: they fail there too.
+loaded one takes neither: they fail there too, as the rule runs.
 
 A union's list holding a node type is such a list on the target, mixed or not.
 A list of values isn't. With nothing attached, a target rule changes it as on

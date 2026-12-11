@@ -10,5 +10,9 @@ module Ctt::Syntax
     def value : Value
       values.first
     end
+
+    def drops_picked? : Bool
+      value.kind.none? && place.try(&.picks?) == true
+    end
   end
 end

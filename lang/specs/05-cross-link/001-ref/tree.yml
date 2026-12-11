@@ -14,14 +14,25 @@ expected:
         id: h
       toHeld: ToMarked/h
       toMarked: true
+      rolled:
+        $type: Box
+        id: r
     - id: ToOther
       pointer: ToMarked
       toNamed: true
+      toHeld: ToMarked/h
+      toBox: ToMarked/r
     - id: ToNothing
   target:
     built:
-    - {}
+    - heldBoxes: []
+      rolledBoxes: []
     - toMarkedBy: [{}, {}, {}, {}]
       flag: true
+      heldBoxes: [{}]
+      rolledBoxes: [{}]
     - toNamedBy: [{}, {}, {}, {}]
-    - {}
+      heldBoxes: []
+      rolledBoxes: []
+    - heldBoxes: []
+      rolledBoxes: []

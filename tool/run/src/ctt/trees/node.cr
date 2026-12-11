@@ -72,6 +72,22 @@ module Ctt::Trees
       written.reverse_each.select { |set, _| set < rank }.max_by?(&.[0]).try(&.[1])
     end
 
+    def keyed_by?(id : Selectors::IdSelector) : Bool
+      key_text.try { |found| id.key?(found) } || false
+    end
+
+    def ranked_among : Node?
+      nil
+    end
+
+    def placed_by?(position : Selectors::PositionSelector, ranked : Set(UInt64), at : Int32, size : Int32) : Bool
+      position.at?(at, size)
+    end
+
+    def picked_by?(compound : Syntax::Compound) : Bool
+      compound.matches?(self)
+    end
+
     def match_node : Node?
       tree_name.match_node_of(self)
     end

@@ -1,0 +1,26 @@
+/* CASE: `with()`'s neighbour may be a call, its values each: after the last, before the first. */
+
+/* NOTE: no twin on purpose; a map rule takes no `with()`, and a target rule's reads the same. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    after: string*;
+    before: string*;
+    lacking: string*;
+  }
+}
+
+@source tree {
+  "parents": [{ "id": "P" }]
+}
+
+@config { --marks: "a", "c"; }
+
+@source {
+  parent { after: with(split("a/b/c/d", "/"), after(var(--marks)), "x"); }          /* after c: a, b, c, x, d */
+  parent { before: with(split("a/b/c/d", "/"), before(split("c/b", "/")), "x"); }   /* before b: a, x, b, c, d */
+  parent { lacking: with(split("a/b", "/"), after(split("y/z", "/")), "x"); }       /* none held: last, missing-item */
+}

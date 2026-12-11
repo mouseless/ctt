@@ -15,17 +15,23 @@ expected:
   line: 22
   message: "'sort()' stands alone, not in a call"
 - code: syntax-error
-  line: 26
+  line: 23
+  message: "'insert()' stands alone, not in a list"
+- code: syntax-error
+  line: 24
+  message: "'insert()' stands alone, not in a call"
+- code: syntax-error
+  line: 28
   message: "'auto' stands alone, not in a list"
 - code: syntax-error
-  line: 30
+  line: 32
   message: "'none' stands alone, not in a list"
 - code: syntax-error
-  line: 31
-  message: "'auto' stands alone, not in a call"
-- code: syntax-error
-  line: 32
+  line: 33
   message: "'auto' stands alone, not in a call"
 - code: syntax-error
   line: 34
+  message: "'auto' stands alone, not in a call"
+- code: syntax-error
+  line: 36
   message: "a custom attribute has nothing for 'auto' to fill"

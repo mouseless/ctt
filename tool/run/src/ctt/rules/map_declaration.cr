@@ -24,6 +24,8 @@ module Ctt::Rules
 
         return record_mapped(state, node, Transforming::Action::Edit)
       end
+      return drop_picked(node, attribute, syntax.place.not_nil!, state) if syntax.drops_picked?
+
       if value.kind.none?
         state.requests.withdraw_mapped(node, attribute.key)
         node.detach(attribute.key)
@@ -31,6 +33,7 @@ module Ctt::Rules
 
         return record_mapped(state, node, Transforming::Action::Remove)
       end
+
       if value.auto?
         record_mapped(state, node, Transforming::Action::Add)
         return state.requests.ask_mapped(node, attribute.key, syntax.position) if attribute.collection.single?
@@ -41,6 +44,7 @@ module Ctt::Rules
 
       context = state.context(self, node)
       return remove(node, attribute, value, context, state) if value.list.is_a?(Functions::Remove)
+
       reordering = value.list.as?(Functions::ReorderingFunction)
       return reorder(node, attribute, reordering, value, context, state) if reordering
 
@@ -66,6 +70,21 @@ module Ctt::Rules
         record_mapped(state, node, Transforming::Action::Add, attached: attachment)
       end
       fill(node, attribute, state) if attribute.attaches_values?
+    end
+
+    private def drop_picked(
+      node : Trees::Node,
+      attribute : Attributes::Attribute,
+      place : Syntax::ContentPlace,
+      state : Transforming::RunState,
+    ) : Nil
+      attachments = node.attachments(attribute.key) || [] of Trees::Attachment
+      picked = place.picked(attachments)
+      left = attachments.each_with_index.reject { |_, at| picked.includes?(at) }.map(&.[0]).to_a
+      unchanged = left.size == attachments.size
+      node.attach(attribute.key, left, replace: true) unless unchanged
+      fill(node, attribute, state) if attribute.attaches_values?
+      record_mapped(state, node, Transforming::Action::Remove, unchanged: unchanged)
     end
 
     private def remove(

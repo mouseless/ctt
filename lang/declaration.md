@@ -119,9 +119,19 @@ class::methods { content: method { ... }; }   /* class { methods: method { ... }
 
 On a pseudo-node:
 
+- `none` with a filter drops what it picks: an item, an entry or a node, the
+  rest kept
 - `empty` clears it, and an entry keeps its key
 - `auto` keeps an entry as it is
 - a node is added as any declaration adds one
+
+```css
+class::methods(:first-child) { content: none; }   /* the first method dropped */
+class::tags(:first-child) { content: none; }      /* the first tag dropped */
+```
+
+On the target, `none` drops the node and keeps its attachment
+([Target](target.md#auto)).
 
 A hash's entry given a new key is replaced by it. It takes the place of an entry
 that already holds that key. Given no value, it's dropped, as `none` drops it.
@@ -205,8 +215,8 @@ class { aliases: attr(name), split(attr(note), ","); }
 
 `auto`, `none` and `empty` stand alone, as CSS's `inherit` does. So do the calls
 that change a list instead of giving one: [`append()`](functions/append.md),
-[`move()`](functions/move.md), [`remove()`](functions/remove.md) and
-[`sort()`](functions/sort.md). One of them among a list's items, or in a
+[`insert()`](functions/insert.md), [`move()`](functions/move.md),
+[`remove()`](functions/remove.md) and [`sort()`](functions/sort.md). One of them among a list's items, or in a
 call, is a [syntax error](errors.md#syntax-error):
 
 ```css

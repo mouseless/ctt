@@ -97,7 +97,7 @@ item, none when empty, more `too-many-values`. A wrong argument is
 - Each text function converts a text; a list converts each item; none gives
   none. A number or a boolean is `type-mismatch`, so `string()` goes first,
   `kebab(string(attr(rank)))`; a node is too.
-- A map rule calling one, `concat()`, `join()` or `insert()` is
+- A map rule calling one, `concat()`, `join()` or `with()` is
   `conversion-in-map`.
 
 ## `kebab` `snake` `camel` `pascal` `constant`
@@ -138,9 +138,9 @@ item, none when empty, more `too-many-values`. A wrong argument is
   item once; `without(list, items...)` leaves items out.
 - Each takes values or nodes, a map rule too.
 
-## `insert`
+## `with`
 
-- `insert(list, position, item)` takes `first`, `last`, `after(x)`, `before(x)`
+- `with(list, position, item)` takes `first`, `last`, `after(x)`, `before(x)`
   or a number, else puts it last; an `after(x)` or `before(x)` naming no item
   warns `missing-item`. `x` is a value or a call, its values each: after the
   last held, before the first: `after(var(--marks))`.

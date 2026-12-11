@@ -43,7 +43,12 @@ module Ctt::Functions
       attachment.entry || attachment.value || attachment.anchor
     end
 
-    def edit(items : Trees::Items?, values : Array(Trees::Value), call : Declarations::Value) : Trees::Items?
+    def edit(
+      items : Trees::Items?,
+      values : Array(Trees::Value),
+      call : Declarations::Value,
+      context : Context,
+    ) : Trees::Items? | Error
       items
     end
 

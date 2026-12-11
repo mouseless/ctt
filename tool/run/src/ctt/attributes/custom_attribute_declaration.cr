@@ -38,7 +38,10 @@ module Ctt::Attributes
       end
       listed = given.value.try { |value| Functions.items(value) } || [] of Trees::Value
 
-      Functions::Result.new(list.edit(held, listed, compiled).try(&.value(false)))
+      edited = list.edit(held, listed, compiled, context)
+      return Functions::Result.new(error: edited) if edited.is_a?(Error)
+
+      Functions::Result.new(edited.try(&.value(false)))
     end
 
     private def entries(values : Array(Declarations::Value), context : Functions::Context) : Functions::Result

@@ -18,6 +18,8 @@
   parent { aliases: remove(remove("X")); }
   parent { aliases: append(auto); }
   parent { aliases: append(sort(item())); }
+  parent { aliases: insert(first, auto); }
+  parent { aliases: insert(first, sort(item())); }
 }
 
 @target {
@@ -27,4 +29,6 @@
   outer { aliases: remove(remove("X")); }
   outer { aliases: append(auto); }
   outer { aliases: append(sort(item())); }
+  outer { aliases: insert(first, auto); }
+  outer { aliases: insert(first, sort(item())); }
 }

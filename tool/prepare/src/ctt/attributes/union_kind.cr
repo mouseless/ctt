@@ -10,6 +10,14 @@ module Ctt::Attributes
     end
 
     struct Mixed < UnionKind
+      def splits?(union : UnionType, collection : Collection, checker : UnionChecker) : Bool
+        schema = checker.selectors.schema
+        return checker.values.all? { |each| value_given?(each, schema) } if collection.single?
+        return false unless collection.list? && union.node_types.empty? && union.marks_or_values?
+
+        checker.written? && !checker.marks_take?
+      end
+
       def value_given?(value : Declarations::Value, schema : Schemas::Schema) : Bool
         return false if value.kind.none? || value.kind.block?
         named = value.named_type || return true
@@ -46,6 +54,10 @@ module Ctt::Attributes
 
     def attribute_type : AttributeType
       AttributeType::DataType
+    end
+
+    def splits?(union : UnionType, collection : Collection, checker : UnionChecker) : Bool
+      false
     end
 
     def value_given?(value : Declarations::Value, schema : Schemas::Schema) : Bool

@@ -4,6 +4,7 @@ module Ctt::Declarations::Values
       declaration : Syntax::Declaration, types : Attributes::Taken,
       call : Value? = nil,
       named : Bool = false,
+      keyed : String? = nil,
     ) : Nil
       super if args.empty? || Attributes::DataType.flat(Attributes::DataType.data(types)).none?(&.json?)
     end

@@ -1,0 +1,30 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Parent
+      first: [b, a, c]
+      last: [a, c, b]
+      after: [a, b, c]
+      before: [a, b, c]
+      at: [a, b, c]
+      past: [a, c, b]
+      lacking: [a, c, b]
+      several: [a, x, y, c]
+      spread: [a, x, y, c]
+      calls: [y, a, z, x]
+      unset: [x]
+      codes: [0, 1, 2]
+      tags: [new]
+      levels: [high, low]
+      eithers:
+      - a
+      - t
+      - $type: Child
+        id: "N"
+      flag: true
+      children: []
+  target:
+    built:
+    - names: [a, b, c]
+      lacking: [a, b]

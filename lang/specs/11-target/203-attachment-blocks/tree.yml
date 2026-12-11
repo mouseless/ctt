@@ -30,5 +30,8 @@ expected:
       - note: x
       oneEmptied: {}
       unfound: []
+      valued:
+      - note: a
+      - note: b
       unmapped:
         note: x

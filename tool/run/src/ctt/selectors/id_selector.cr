@@ -26,7 +26,7 @@ module Ctt::Selectors
       IdSelector.shown(node, exact?)
     end
 
-    def entry_failure(key : String) : Miss
+    def key_failure(key : String) : Miss
       Miss.new.text(expected_opening).value(to_s).text(" but its entry is ").value(IdSelector.text(key, exact?))
     end
 

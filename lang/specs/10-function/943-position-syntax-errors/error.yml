@@ -23,3 +23,9 @@ expected:
 - code: syntax-error
   line: 21
   message: "expected a whole number from 1, found '\"a\"'"
+- code: syntax-error
+  line: 22
+  message: "expected first, last, after(), before() or a number, found 'nth'"
+- code: syntax-error
+  line: 23
+  message: "expected a whole number from 1, found '1.5'"

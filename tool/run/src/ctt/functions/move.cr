@@ -53,8 +53,14 @@ module Ctt::Functions
       case listed
       in Trees::Node  then id ? id.matches?(listed) : listed.id.text == item.text
       in Entry        then id ? id.key?(listed[0]) : listed[0] == item.text
-      in Trees::Value then id.nil? && listed.as_s? == context.spelled(item.syntax)
+      in Trees::Value then id.nil? && value_named?(listed, item, context)
       end
+    end
+
+    private def value_named?(listed : Trees::Value, item : Declarations::Value, context : Context) : Bool
+      listed.as_s?.try { |text| return text == context.spelled(item.syntax) }
+
+      listed == item.syntax.to_value
     end
   end
 end

@@ -124,8 +124,8 @@ Trees, as under B:
 | 26-12-06 | 7.5 ms   | 13 ms     | 98 ms     | 141 ms     |
 
 A-2026-12-06-3: one run of every bench after ctt: Build Relations' JSON Exit:
-nodes keep no JSON, values are `Trees::Value`, refs hold their nodes. `insert()`
-on nodes left `function_bench.cr`, as `insert()` refuses nodes since the gate
+nodes keep no JSON, values are `Trees::Value`, refs hold their nodes. `with()`
+on nodes left `function_bench.cr`, as `with()` refuses nodes since the gate
 probe. Every bench now collects garbage before each timed step: a GC pause had
 landed on one step of each run, `distinct()` on 20,000 values at 35 ms, and
 `without()` on 20,000 nodes at 34 and 45, where alone it read 8 to 11. Against
@@ -196,7 +196,7 @@ Changing and building:
 | 26-11-13 | —          | —      | —        | —       | —      | —         |
 
 Functions, on 20,000 items: Values is `concat()`, `join()`, `nth()`,
-`distinct()`, `without()`, `insert()` and `move()` on names; Nodes the last
+`distinct()`, `without()`, `with()` and `move()` on names; Nodes the last
 five on items; Sorts `to-sorted()` and `sort()` on both; Growth each time on
 20,000 items over its time on 10,000.
 

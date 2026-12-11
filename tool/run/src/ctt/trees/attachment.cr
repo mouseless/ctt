@@ -26,6 +26,26 @@ module Ctt::Trees
       key || value.try { |held| held.as_s? || held.to_json }
     end
 
+    def keyed_by?(id : Selectors::IdSelector) : Bool
+      held_key.try { |found| id.key?(found) } || false
+    end
+
+    def ranked_among : Node
+      anchor
+    end
+
+    def placed_by?(position : Selectors::PositionSelector, ranked : Set(UInt64), at : Int32, size : Int32) : Bool
+      return position.at?(at, size) if attribute
+
+      ranked.includes?(anchor.object_id)
+    end
+
+    def picked_by?(compound : Syntax::Compound) : Bool
+      held_key.try { |found| return compound.key?(found) }
+
+      compound.matches?(anchor)
+    end
+
     def entry_key : String
       held_key || anchor.id.text
     end

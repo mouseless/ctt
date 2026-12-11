@@ -21,12 +21,16 @@
     asked: string | inner*;
     asked-named: string | inner#;
     whole: string | inner*;
+    built-named: string | spot#;
+    plain-named: spot#;
   }
 
   inner {
     id: string?;
     from: string?;
   }
+
+  spot { id: string?; }
 }
 
 @source tree {
@@ -53,6 +57,8 @@
     asked-named: select(::aliases);
     whole: select(> child#a);
     whole: select(::aliases);
+    built-named: select(::aliases);
+    plain-named: select(::aliases);
   }
 }
 
@@ -70,4 +76,7 @@
   outer::whole(#a) { content: inner; }
 
   inner { from: key(content()); }   /* its source's ID */
+
+  outer::built-named { content: spot; }   /* a node from a value: a generated key */
+  outer::plain-named { content: spot; }   /* as without a union */
 }

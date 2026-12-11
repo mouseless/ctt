@@ -60,7 +60,10 @@ module Ctt::Attributes
       state : Transforming::RunState,
     ) : Nil
       held = node.values[attribute.key]?.as?(Trees::Items)
-      edited = function.edit(held.try { |items| Trees::Items.new(items.all.dup) }, values, compiled)
+      copied = held.try { |items| Trees::Items.new(items.all.dup) }
+      edited = function.edit(copied, values, compiled, state.context(self, node))
+      return state.errors << edited if edited.is_a?(Error)
+
       given = edited.try(&.value(attribute.collection.hash?))
       return unchanged(node, state.history, shown) if given.nil? || given == node[attribute.key]?
 
@@ -209,7 +212,7 @@ module Ctt::Attributes
     private def spelled(attribute : Attribute) : Trees::Value?
       listing = attribute.enum_type || return nil
       first = syntax.value
-      given = first.kind.call? ? first.args : syntax.values
+      given = first.kind.call? ? Functions.added(first) : syntax.values
 
       Syntax::Value.combined(given.map { |each| listing.spelled(each) })
     end

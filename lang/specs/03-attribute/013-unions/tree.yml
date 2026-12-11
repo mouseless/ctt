@@ -23,6 +23,12 @@ expected:
       sized:
         x: unset
         y: 4
+      grade: low
+      grades: [low]
+      byText: true
+      rank: low
+      ranks: [low]
+      byRank: true
   target:
     outers:
     - id: O
@@ -51,3 +57,9 @@ expected:
       sized:
         x: unset
         y: 4
+      grade: low
+      grades: [low]
+      byText: true
+      rank: low
+      ranks: [low]
+      byRank: true

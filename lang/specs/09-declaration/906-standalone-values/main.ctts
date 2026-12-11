@@ -20,6 +20,8 @@
 
   parent { name: join(append("X"), ", "); }      /* in a call */
   parent { name: concat(sort(attr(aliases))); }  /* in any call */
+  parent { aliases: "Y", insert(first, "X"); }
+  parent { name: join(insert(first, "X"), ", "); }
 }
 
 @map {

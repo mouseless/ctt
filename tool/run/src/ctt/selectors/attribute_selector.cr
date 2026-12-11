@@ -1,5 +1,7 @@
 module Ctt::Selectors
   struct AttributeSelector
+    ID = "id"
+
     def self.truthy?(node : Trees::Node, name : String) : Bool
       attribute = node.node_type.attribute_named(name)
       return true if attribute && attribute.holds_nodes? && !node.children_of(attribute.key).empty?
@@ -49,18 +51,24 @@ module Ctt::Selectors
 
       text = actual.try(&.as_s?)
       return named?(node, text) if expected.kind.name?
+      text_matches?(text, expected).try { |matched| return matched }
 
       case matcher
-      in .includes?         then node.holds?(name, expected_value)
-      in .prefix?           then !!text.try(&.starts_with?(expected.text))
-      in .suffix?           then !!text.try(&.ends_with?(expected.text))
-      in .substring?        then !!text.try(&.includes?(expected.text))
-      in .equal?            then expected.kind.text? ? text == expected.text : actual == expected_value
-      in .less?             then compared(actual, expected_value) { |given, wanted| given < wanted }
-      in .less_or_equal?    then compared(actual, expected_value) { |given, wanted| given <= wanted }
-      in .greater?          then compared(actual, expected_value) { |given, wanted| given > wanted }
-      in .greater_or_equal? then compared(actual, expected_value) { |given, wanted| given >= wanted }
+      in .prefix?, .suffix?, .substring? then false
+      in .includes?                      then node.holds?(name, expected_value)
+      in .equal?                         then actual == expected_value
+      in .less?                          then compared(actual, expected_value) { |given, wanted| given < wanted }
+      in .less_or_equal?                 then compared(actual, expected_value) { |given, wanted| given <= wanted }
+      in .greater?                       then compared(actual, expected_value) { |given, wanted| given > wanted }
+      in .greater_or_equal?              then compared(actual, expected_value) { |given, wanted| given >= wanted }
       end
+    end
+
+    def key?(key : String) : Bool
+      return false if computed? || !name.naming.same?(ID)
+
+      expected = self.expected || return true
+      text_matches?(key, expected) || false
     end
 
     def failure(node : Trees::Node) : Miss
@@ -182,6 +190,17 @@ module Ctt::Selectors
       when Trees::Json, Array, Hash
         Syntax::Value.new(Syntax::ValueKind::Json, given.to_json, at)
       else Syntax::Value.new(Syntax::ValueKind::None, Syntax::Value::WORD_NONE, at)
+      end
+    end
+
+    private def text_matches?(text : String?, expected : Syntax::Value) : Bool?
+      case matcher
+      in .prefix?    then !!text.try(&.starts_with?(expected.text))
+      in .suffix?    then !!text.try(&.ends_with?(expected.text))
+      in .substring? then !!text.try(&.includes?(expected.text))
+      in .equal?     then text == expected.text if expected.kind.text?
+      in .includes?, .less?, .less_or_equal?, .greater?, .greater_or_equal?
+        nil
       end
     end
 

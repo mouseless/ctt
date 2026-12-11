@@ -97,7 +97,7 @@ module Ctt::Attributes
         check_entries(attribute.data_types, checking) unless loose
       elsif !auto
         types = attribute.data_types
-        check_literals(types, typeless_names) unless types.empty?
+        check_literals(types, typeless_names, attribute) unless types.empty?
       end
 
       attribute.empty_value(syntax) if value.kind.empty?
@@ -107,8 +107,9 @@ module Ctt::Attributes
       Functions::Listing.new(attribute.item_types, syntax.property, syntax)
     end
 
-    private def check_literals(types : Array(DataType), named : Bool) : Nil
-      values.each(&.check_literal(syntax, types, named: named))
+    private def check_literals(types : Array(DataType), named : Bool, attribute : Attribute) : Nil
+      keyed = attribute.union.try(&.keyed_type(selectors.schema)).try(&.keyword)
+      values.each(&.check_literal(syntax, types, named: named, keyed: keyed))
     end
 
     private def check_entries(

@@ -62,8 +62,9 @@ a package marks its defaults, and an app's `@config` overrides them wherever it
 stands. In a rule, [`!default`](../declaration.md#default) sets it only where
 `var()` gives none on the node.
 
-A rule may change an inherited list too: [`append()`](append.md) and
-[`remove()`](remove.md) start from what `var()` gives on the node, as in
+A rule may change an inherited list too: [`append()`](append.md),
+[`insert()`](insert.md) and [`remove()`](remove.md) start from what `var()`
+gives on the node, as in
 `--names: remove("Process");`.
 
 > [!NOTE]

@@ -39,6 +39,11 @@
 
   parent { levels: append(hihg); }   /* a name outside the list */
   parent { levels: remove(hihg); }
+  parent { flag: insert(first, true); }   /* insert() the same */
+  parent { aliases: insert(first, 1); }
+  parent { texts: insert(first, "x"); }
+  parent { aliases: insert(first, select(> child)); }
+  parent { levels: insert(first, hihg); }
 }
 
 @target {
@@ -55,4 +60,7 @@
   outer { texts: remove("x"); }
 
   outer { tags: remove(#x); }   /* a target rule never takes remove(#x) */
+  outer { flag: insert(first, true); }
+  outer { aliases: insert(first, 1); }
+  outer { texts: insert(first, "x"); }
 }

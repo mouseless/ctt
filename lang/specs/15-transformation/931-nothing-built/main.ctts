@@ -12,6 +12,8 @@
     side: panel?;
     either: string | panel?;
     eithers: string | panel*;
+    named: string | panel#;
+    rolled: panel | string*;
   }
   box { id: string; }
   panel;
@@ -44,4 +46,8 @@
   outer { side: auto; }                           /* none left nothing to build on */
   *::loaded > outer { either: panel; }            /* a union's node: the loaded outer has no source */
   outer { eithers: "a", panel; }                  /* a union's list: nothing attached, for a text too */
+  outer { eithers: "z"; }                         /* a value alone, nothing attached */
+  outer { named: "k" "z"; }                       /* in a hash too */
+  outer { rolled: "z"; }                          /* rolled */
+  *::loaded > outer { eithers: "z"; }             /* the loaded outer has no source */
 }

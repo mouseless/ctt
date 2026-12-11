@@ -30,8 +30,8 @@ title(attr(id of first(select(property#name))))
 └ a function of the result
 ```
 
-`append()`, `attr()`, `json()`, `move()`, `remove()`, `select()`, `source-var()`
-and `var()` take more than values. Each function's page shows its arguments.
+`append()`, `attr()`, `insert()`, `json()`, `move()`, `remove()`, `select()`,
+`source-var()`, `var()` and `with()` take more than values. Each function's page shows its arguments.
 Commas separate them, as in CSS, so `attr(name "x")` is a
 [syntax error](errors.md#syntax-error).
 
@@ -52,6 +52,7 @@ errors and examples.
 | [`content()`](functions/content.md)       | what a rule reads from             |
 | [`current()`](functions/current.md)       | the rule's node                    |
 | [`enum()`](functions/enum.md)             | a text as an enum's name           |
+| [`insert()`](functions/insert.md)         | values put at a position in a list |
 | [`json()`](functions/json.md)             | a JSON value                       |
 | [`key()`](functions/key.md)               | a hash entry's key, or a node's ID |
 | [`move()`](functions/move.md)             | an item moved to a position        |
@@ -162,13 +163,13 @@ item, as [`:nth-child(1)`](selectors/nth-child.md) is the first position.
 | [`concat()`](functions/concat.md)       | texts or lists in a row           |
 | [`distinct()`](functions/distinct.md)   | a list with each value once       |
 | [`first()`](functions/first.md)         | a list's first item               |
-| [`insert()`](functions/insert.md)       | a list with an item at a position |
 | [`item()`](functions/item.md)           | the current item of a list        |
 | [`join()`](functions/join.md)           | one text of a list                |
 | [`keys()`](functions/keys.md)           | a hash's keys, or each node's ID  |
 | [`last()`](functions/last.md)           | a list's last item                |
 | [`nth()`](functions/nth.md)             | a list's nth item                 |
 | [`to-sorted()`](functions/to-sorted.md) | a list in its keys' order         |
+| [`with()`](functions/with.md)           | a list with an item at a position |
 | [`without()`](functions/without.md)     | the rest of a list                |
 
 ---

@@ -61,7 +61,7 @@ module Ctt::Parsing
         cursor.current.kind.right_paren? ? [] of Syntax::Value : cursor.separated do
           at += 1
           refuse_count if function.is_a?(Functions::Nth) && at == Functions::Nth::POSITION
-          next parse_argument(function) unless function.is_a?(Functions::Insert) && at == Functions::Insert::POSITION
+          next parse_argument(function) unless function.position?(at)
 
           parse_position { parse_argument(function) }
         end

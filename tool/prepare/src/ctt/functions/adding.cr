@@ -1,5 +1,5 @@
 module Ctt::Functions
-  struct Append
+  abstract struct AddingFunction
     def check(
       syntax : Syntax::Declaration,
       call : Declarations::Value,
@@ -7,13 +7,17 @@ module Ctt::Functions
       checking : Checking,
     ) : Nil
       single = attribute.collection.single? || attribute.holds_value_hash?
-      raise AppendOnSingleError.new(call.position, syntax.property) if single
+      raise AddOnSingleError.new(call.position, call.text, syntax.property) if single
 
+      check_place(call, checking)
       names = attribute.item_types
-      call.args.each do |argument|
+      call.args[added_from..].each do |argument|
         argument.check_literal(syntax, names)
         check_values(call, argument, checking)
       end
+    end
+
+    private def check_place(call : Declarations::Value, checking : Checking) : Nil
     end
 
     private def check_values(call : Declarations::Value, argument : Declarations::Value, checking : Checking) : Nil

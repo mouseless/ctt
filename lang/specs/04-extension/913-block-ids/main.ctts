@@ -12,6 +12,11 @@
     either: string | tag?;
     sized: number | tag?;
     eithers: string | tag*;
+    exts: child | tag*;
+    rolled: tag | child*;
+    ext: child | tag?;
+    counted: number | child?;
+    tagged: tag | string*;
   }
 
   child { id: string; }
@@ -26,6 +31,9 @@
     id: string;
     inners: inner*;
     tags: tag*;
+    exts: inner | tag*;
+    rolled: tag | inner*;
+    ext: inner | tag?;
   }
 
   inner { id: string; }
@@ -50,9 +58,20 @@
   parent { sized: "new"; }        /* a text alone is a value, never a key */
   parent { eithers: {}; }         /* in a union's list too */
   parent { eithers: "main" {}; }  /* a key before it */
+  parent { exts: "text"; }        /* a text alone, on an extension union */
+  parent { rolled: "text"; }
+  parent { ext: "text"; }
+  parent::exts { content: "text"; }
+  parent { counted: "text"; }
+  parent { eithers: { text: "x"; }; }   /* a block with a body, a union's list item */
+  parent { tagged: { text: "x"; }; }
 }
 
 @target {
   outer { tags: "new" { text: "New"; } }
   outer { inners: "new" tag; }
+  outer { exts: "text"; }   /* a text alone, on an extension union */
+  outer { rolled: "text"; }
+  outer { ext: "text"; }
+  outer::exts { content: "text"; }
 }

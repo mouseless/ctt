@@ -14,6 +14,12 @@ module Ctt::Selectors
       place(node, list).try { |at, size| at?(at, size) } || false
     end
 
+    def ranked(list : Array(Trees::Node)) : Set(UInt64)
+      listed = of.try { |selectors| list.select { |node| selectors.any?(&.matches?(node)) } } || list
+
+      listed.each_with_index.select { |_, at| at?(at, listed.size) }.map(&.[0].object_id).to_set
+    end
+
     def failure(node : Trees::Node) : Miss
       placed(Miss.new.text("expected ").value(to_s), node)
     end

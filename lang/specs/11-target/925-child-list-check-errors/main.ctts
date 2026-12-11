@@ -30,4 +30,5 @@
   :root { mixed: remove("x"); }
   :root { mixed: move("x", first); }
   :root { either: sort(attr(id of item())); }   /* and an extension union's */
+  :root { mixed: insert(first, "x"); }
 }

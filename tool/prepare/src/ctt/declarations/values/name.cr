@@ -4,6 +4,7 @@ module Ctt::Declarations::Values
       declaration : Syntax::Declaration, types : Attributes::Taken,
       call : Value? = nil,
       named : Bool = false,
+      keyed : String? = nil,
     ) : Nil
       property = declaration.property
       if listing = Attributes::DataType.enum_of(Attributes::DataType.data(types))

@@ -1,0 +1,11 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: a
+    - id: b
+    - id: c
+  target:
+    rows:
+    - from: b
+    - from: c

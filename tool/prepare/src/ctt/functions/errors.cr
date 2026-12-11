@@ -7,8 +7,8 @@ module Ctt::Functions
     CODE = "call-failed"
   end
 
-  sheet_error AppendOnSingleError < CallFailedError, attribute : String,
-    message: "'append()' adds items to a list, and '#{attribute}' isn't one"
+  sheet_error AddOnSingleError < CallFailedError, function : String, attribute : String,
+    message: "'#{function}()' adds items to a list, and '#{attribute}' isn't one"
 
   sheet_error ArgumentCountError < CallFailedError, function : String, arguments : Range(Int32, Int32),
     given : Int32, message: "'#{function}()' takes #{ArgumentCountError.counted(arguments)}, not #{given}" do

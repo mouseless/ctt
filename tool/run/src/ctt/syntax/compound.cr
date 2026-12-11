@@ -31,27 +31,31 @@ module Ctt::Syntax
       held && Compound.new(part.simple_selectors, part.position).matches?(node)
     end
 
+    def key?(key : String) : Bool
+      simple_selectors.all?(&.key?(key))
+    end
+
     def failure(node : Trees::Node) : Selectors::Miss?
       simple_selector = simple_selectors.find { |simple_selector| !matched?(simple_selector, node) } || return nil
       simple_selector = simple_selector.at(node.match_node || node)
-      entry_key(simple_selector, node).try { |key| return simple_selector.as(Selectors::IdSelector).entry_failure(key) }
-      match_node = simple_selector.match_node(node) || return simple_selector.sourceless
+      match_node = simple_selector.match_node(node)
+      unless match_node
+        return attached_key(node).try { |key| simple_selector.key_failure(key) } || simple_selector.sourceless
+      end
 
       simple_selector.failure(match_node)
     end
 
     private def matched?(simple_selector : Selectors::SimpleSelector, node : Trees::Node) : Bool
       simple_selector = simple_selector.at(node.match_node || node)
-      entry_key(simple_selector, node).try { |key| return simple_selector.as(Selectors::IdSelector).key?(key) }
-      match_node = simple_selector.match_node(node) || return false
+      match_node = simple_selector.match_node(node)
+      return simple_selector.matches?(match_node) if match_node
 
-      simple_selector.matches?(match_node)
+      attached_key(node).try { |key| simple_selector.key?(key) } || false
     end
 
-    private def entry_key(simple_selector : Selectors::SimpleSelector, node : Trees::Node) : String?
-      return nil unless simple_selector.is_a?(Selectors::IdSelector) && node.match_node.nil?
-
-      node.attachment.try(&.entry).try(&.[0])
+    private def attached_key(node : Trees::Node) : String?
+      node.attachment.try(&.held_key)
     end
 
     def any_type? : Bool

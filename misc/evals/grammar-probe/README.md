@@ -629,7 +629,7 @@ dangerous rule standing, the `"primary"` line struck under it.
 - `@config { --app-title: "Baked"; }` and `title: concat(var(--app-title), "
   (", attr(name), ")");`, a custom property every node reads.
 - `codes: to-sorted(keys(attr(texts)), item());`, `item()` each key.
-- `api-path: join(insert(lower(words(attr(name))), first, "api"), "/");`, each
+- `api-path: join(with(lower(words(attr(name))), first, "api"), "/");`, each
   call taking the list the one inside gives.
 - `second-property: nth(select(property), 2);`, none past the end.
 - `:root { verbs: without(distinct(words(select(type > method::name))),

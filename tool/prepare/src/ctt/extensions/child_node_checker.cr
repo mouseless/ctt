@@ -13,54 +13,6 @@ module Ctt::Extensions
       end
     end
 
-    def value_given? : Bool
-      attribute = union_attribute || return false
-      union = attribute.union.not_nil!
-      return marks_split?(union) if attribute.collection.list?
-      return false unless attribute.collection.single?
-
-      union.kind.value_given?(value, selectors.schema)
-    end
-
-    private def marks_split?(union : Attributes::UnionType) : Bool
-      return false unless union.node_types.empty? && union.marks_or_values?
-      return false if value.list || value.auto? || value.kind.none? || value.kind.empty?
-
-      !marks_take?
-    end
-
-    def marks_take? : Bool
-      union = union_attribute.try(&.union) || return false
-      named = rule.selectors.first?.try { |selector| selectors.named_type_of(selector) }
-      checking = calls(named)
-
-      syntax.values.all? do |each|
-        given = Declarations::Value.of(each).given(checking).try(&.values) || next false
-
-        union.marks_take?(Attributes::DataType.flat(given))
-      end
-    end
-
-    def configures? : Bool
-      held_attribute.try(&.union).try(&.kind.configures?(value)) || false
-    end
-
-    def items : {Array(Syntax::Value), Array(Syntax::Value)}
-      attribute = held_attribute
-      kind = attribute.try(&.union).try(&.kind) unless attribute.try(&.collection.single?)
-      return {[] of Syntax::Value, syntax.values} unless kind
-
-      syntax.values.partition { |each| kind.item_given?(Declarations::Value.of(each), selectors.schema) }
-    end
-
-    private def union_attribute : Attributes::Attribute?
-      selectors.given_on(rule) do |node_type|
-        attribute = node_type.attribute_named(syntax.property) || next
-
-        attribute if attribute.union
-      end
-    end
-
     private def held_attribute : Attributes::Attribute?
       schema = selectors.schema
       selectors.given_on(rule) do |node_type|
@@ -102,6 +54,7 @@ module Ctt::Extensions
       end
 
       refuse_typeless(children)
+      refuse_text_alone(children)
       values.each { |each| check_key(each, children) }
       return if syntax.values.all? { |each| entry?(each, children) }
       named = value.kind.name? && selectors.schema.node_type(value.text)
@@ -116,6 +69,16 @@ module Ctt::Extensions
 
       written = "#{children.first.keyword} { ... }"
       raise Attributes::TypeMismatchError.new(value.position, syntax.property, taken(children), BLOCK, written: written)
+    end
+
+    private def refuse_text_alone(children : Array(Schemas::NodeType)) : Nil
+      union = held_attribute.try(&.union) || return
+      text = values.find { |each| each.kind.text? && each.type_name.nil? } || return
+      return if Attributes::DataType.takes?(union.value_types, text.syntax.to_value)
+
+      keyed = union.keyed_type(selectors.schema)
+      tip = keyed.try { |child| Attributes::TypeMismatchError.key_tip(text.text, child.keyword) }
+      raise Attributes::TypeMismatchError.new(text.position, syntax.property, taken(children), text.describe, tip: tip)
     end
 
     private def taken(children : Array(Schemas::NodeType)) : Attributes::Taken

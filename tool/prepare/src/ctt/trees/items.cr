@@ -102,12 +102,22 @@ module Ctt::Trees
       changed
     end
 
+    def drop_entries(picked : Set(Int32)) : Nil
+      @all = @all.each_with_index.reject { |item, at| item.is_a?(Entry) && picked.includes?(at) }.map(&.[0]).to_a
+      changed
+    end
+
     def placed(place : Int32) : Array(Entry)
       @all.compact_map { |item| item.as?(Entry).try { |entry| entry if entry.place == place } }
     end
 
     def remove(gone : Set(UInt64)) : Nil
       @all.reject! { |item| item.is_a?(Node) && gone.includes?(item.object_id) }
+      changed
+    end
+
+    def insert(at : Int32, given : Array(Item)) : Nil
+      @all[at, 0] = given
       changed
     end
 

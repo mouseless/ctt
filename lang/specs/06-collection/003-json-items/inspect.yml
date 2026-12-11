@@ -6,18 +6,18 @@
       - name: plugins
         history:
         - standing: true
-          action: edit
+          action: add
           result: applied
-          value: ['json(null)', 'json({"name":"auth"})', 'json({"name":"cache","ttl":60})', 'json("log")']
-        - standing: false
+          value: 'json(null)'
+        - standing: true
           action: remove
           result: applied
           value: 'json([1,2])'
-        - standing: false
+        - standing: true
           action: add
           result: applied
           value: 'json("log")'
-        - standing: false
+        - standing: true
           action: edit
           result: applied
           value: ['json({"name":"auth"})', 'json({"name":"cache","ttl":60})', 'json([1,2])']

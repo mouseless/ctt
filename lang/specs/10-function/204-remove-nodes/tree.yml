@@ -15,6 +15,12 @@ expected:
       labels: {b: B}
       eithers: [a, b]
       named: {a: A}
+      names:
+        n: {$type: Note}
+      moved:
+        c: C
+        a: A
+        b: {$type: Note}
     - id: Mixed
       tags: []
       children:

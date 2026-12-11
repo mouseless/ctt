@@ -11,6 +11,8 @@
   kept: row*;
   removed: row*;
   emptied: row*;
+  removed-mixes: string | row*;
+  emptied-mixes: row | string*;
 
   row { id: string?; }
 }
@@ -21,9 +23,12 @@
     removed: select(parent);
     emptied: select(parent);
   }
+  :root { removed-mixes: select(parent); emptied-mixes: select(parent); }
 }
 
 @target {
   :root { removed: none; }    /* the list removed, its nodes with it */
   :root { emptied: empty; }   /* the list left empty */
+  :root { removed-mixes: none; }    /* a union's list holding a node type: removed */
+  :root { emptied-mixes: empty; }   /* and rolled, left empty */
 }

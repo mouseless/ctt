@@ -1,65 +1,79 @@
 # `insert()`
 
-`insert()` gives a list with an item at a position.
+`insert()` puts values into a list of values, at a position.
 
 ## Syntax
 
 ```text
 <insert> =
-insert ── ( ── <value> ── , ── <position> ── , ── <value> ── ) ──▶
+insert ── ( ── <position> ── , ──┬── <listed> ──┬── ) ──▶
+                                 ▲              ▼
+                                 ╰───── , ──────╯
 ```
 
-| Nonterminal  | Defined in           |
-| ------------ | -------------------- |
-| `<position>` | [Layer](../layer.md) |
+| Nonterminal  | Defined in                              |
+| ------------ | --------------------------------------- |
+| `<position>` | [Layer](../layer.md)                    |
+| `<listed>`   | [Declaration](../declaration.md#values) |
 
 ```css
-insert(list, position, item)
+insert(first, "en")
+insert(after("en"), "us", "en-US")
+insert(2, var(--extra-aliases))
+insert(before("Sale"), lower(attr(name)))
 ```
 
 ## Parameters
 
-- `list`: the list.
-- `<position>`: the one an entry's [index](../layer.md) takes: `first`, `last`,
-  `before()` or `after()` an item, or a number counting from 1, as `nth()` does.
-  `before()` and `after()` take a value or a call, `var()` too, a list's
+- `<position>`: the one an entry's [index](../layer.md) takes: `first`,
+  `last`, `before()` or `after()` an item, or a number counting from 1, as
+  `nth()` does. `before()` and `after()` take a value or a call, a list's
   items each: after the last the list holds, before the first.
-- `item`: the item to put there. A list puts its items there, in order, as
-  lists never nest.
+- `<listed>`: a list's item, as [`append()`](append.md) takes it: a string, a
+  number or a name, of the list's item type, or a call. A call's value goes in
+  its place, a list's items each.
+
+`auto`, `none` and `empty` stand alone, and so do `append()`, `insert()`,
+`move()`, `remove()` and `sort()`.
 
 ## Return value
 
-The list with the item at the position. A number past the end puts it last. So
+None: it changes the list its attribute holds. The values go at the position,
+in order, and what's there stays. A number past the end puts them last. So
 does `before()` or `after()` naming none of the list's items, and the run
-[warns](../errors.md#missing-item).
+[warns](../errors.md#missing-item). A node that lacks the list gets one.
 
 ## Errors
 
+- [type-mismatch](../errors.md#type-mismatch): a value not of the list's item
+  type, or nodes as an item, as it takes values.
 - [missing-item](../errors.md#missing-item), a warning, as the rule runs: an
   item that `before()` or `after()` names, which the list lacks.
-- [type-mismatch](../errors.md#type-mismatch), as the rules are checked: nodes
-  as its list or item, as it takes values.
-- [conversion-in-map](../errors.md#conversion-in-map), as the rules are checked:
-  a call in a map rule.
-- [call-failed](../errors.md#call-failed), as the rules are checked: a count of
-  arguments its syntax doesn't take.
+- [fill-outside-map](../errors.md#fill-outside-map), as the rules are checked:
+  in a target rule, on a union's list holding a node type.
+- [syntax-error](../errors.md#syntax-error): `auto`, `none`, `empty`,
+  `append()`, `insert()`, `move()`, `remove()` or `sort()` in it. A call as
+  the position, or a number that isn't whole, fails too.
+- [call-failed](../errors.md#call-failed), as the rules are checked: an
+  attribute that isn't a list, or a count of arguments its syntax doesn't take.
 
 ## Description
 
-A source rule and a target rule take it in any value. A map rule never does, as
-it only picks and orders what `select()` finds.
+It runs in its attribute's phase. For a list of marks, that's the build. On a
+list of a union holding a node type, it runs in the configure and takes values
+alone ([Collection](../collection.md#a-union)).
 
-On a list of a union holding a node type, it runs in the configure and takes
-values alone ([Collection](../collection.md#a-union)).
+[`with()`](with.md) gives a list with the values at a position instead.
 
 ## Examples
 
 ```css
-insert(split("a/c", "/"), 2, "b")            /* "a", "b", "c" */
-insert(split("a/c", "/"), after("a"), "b")   /* the same */
-insert(split("a", "/"), 5, "b")              /* past the end: last, "a", "b" */
-insert(split("a", "/"), after("z"), "b")     /* an item the list lacks: last, missing-item */
-insert(split("a/b/c", "/"), after(var(--marks)), "x")   /* --marks "a", "b": after b */
+@source {
+  locale { aliases: insert(first, "en"); }                     /* "en" first */
+  locale#en-us { aliases: insert(after("en"), "us", "en-US"); }   /* several, in order */
+  locale { aliases: insert(2, var(--extra-aliases)); }         /* a list's items each */
+  locale#fr { aliases: insert(before("Sale"), "x"); }          /* missing-item: no Sale, x goes last */
+}
 ```
 
 ---
@@ -67,5 +81,7 @@ insert(split("a/b/c", "/"), after(var(--marks)), "x")   /* --marks "a", "b": aft
 **Related:**
 
 - [Function](../function.md)
-- [List functions](../function.md#list-functions)
+- [Collection](../collection.md)
+- [`append()`](append.md)
 - [`move()`](move.md)
+- [`with()`](with.md)

@@ -139,7 +139,7 @@ class { settings: json(["Sale", "Purchase"]); }
 A call that fails as the rules compile. It got too many or too few arguments,
 or one of a wrong type the schema already shows. These fail that way:
 
-- `append()` or `remove()` on an attribute that isn't a list
+- `append()`, `insert()` or `remove()` on an attribute that isn't a list
 - `sort()` or `move()` on an attribute that holds a single value
 - `item()` outside a `sort()` or `to-sorted()` key, `:some()` or `:every()`
 - [`enum()`](functions/enum.md) where no enum goes
@@ -235,7 +235,7 @@ that closes the loop:
 ## `conversion-in-map`
 
 A [map rule](target.md#map-rules) that calls a function to convert what
-`select()` finds: a text function, `concat()`, `join()`, `insert()`, or a
+`select()` finds: a text function, `concat()`, `join()`, `with()`, or a
 conversion ([`string()`](functions/string.md),
 [`number()`](functions/number.md), [`boolean()`](functions/boolean.md) and
 [`enum()`](functions/enum.md)). A map rule only picks and orders what it finds.
@@ -456,6 +456,9 @@ nodes. The nodes come from a `select()`, an `attr()` or a `content()`. A target
 rule's `remove(select(...))` fails the same way. It's found as the rules are
 checked.
 
+A union holding a node type owns child nodes too. So this is its error, not a
+type mismatch.
+
 Rules build child nodes or remove them. Only a [map rule](target.md#map-rules)
 fills an attribute with nodes found elsewhere.
 
@@ -464,11 +467,13 @@ list or hash whose items map rules attached. Reordering them with
 [`move()`](functions/move.md) or [`sort()`](functions/sort.md) fails too. A
 target rule fills each attachment, never the list or the hash.
 
-On a list of child nodes, a target rule fails as the rules are checked when it
-adds, takes out or reorders items, mapped or loaded ([Target](target.md#auto)).
-On a loaded list, `none` and `empty` fail too, as the rule runs. A union's list
-holding a node type is one. The message names the call or the keyword:
-`append()`, `remove()`, `move()`, `sort()`, `none` or `empty`.
+On a list or a hash of child nodes, a target rule fails as the rules are
+checked when it adds, takes out or reorders items, mapped or loaded
+([Target](target.md#auto)). A union's list holding a node type is one.
+
+On a loaded one, `none` and `empty` fail too, as the rule runs. The message
+names the call or the keyword: `append()`, `insert()`, `remove()`, `move()`,
+`sort()`, `none` or `empty`.
 
 ```css
 class#invoice { methods: select(:root class#order > method); }
@@ -867,14 +872,14 @@ Correct the name, or define the entry it names:
 ## `missing-item`
 
 A warning, as the rule still runs: [`move()`](functions/move.md) names an item
-the list lacks, or `after()` or `before()` names one, in `move()` or
-[`insert()`](functions/insert.md). The list stays as it is, or the item goes
-last. It's checked on each node the rule hits.
+the list lacks, or `after()` or `before()` names one, in `move()`,
+[`insert()`](functions/insert.md) or [`with()`](functions/with.md). The list
+stays as it is, or the item goes last. It's checked on each node the rule hits.
 
 ```css
 class { aliases: move("Sale", first); }
 class#order { aliases: move("Deal", after("Sale")); }
-class#order { title: join(insert(attr(aliases), before("Sale"), "New"), " "); }
+class#order { title: join(with(attr(aliases), before("Sale"), "New"), " "); }
 ```
 
 ```text
@@ -889,7 +894,7 @@ miss on some nodes takes [`!allow-missing-item`](rule.md#allowed-codes):
 ```css
 class[aliases~="Sale"] { aliases: move("Sale", first); }
 class#order !allow-missing-item { aliases: move("Deal", after("Sale")); }
-class#order !allow-missing-item { title: join(insert(attr(aliases), before("Sale"), "New"), " "); }
+class#order !allow-missing-item { title: join(with(attr(aliases), before("Sale"), "New"), " "); }
 ```
 
 ## `missing-node-type`
@@ -975,8 +980,9 @@ takes and one it doesn't:
   differently ([Target rules](target.md#target-rules))
 
 The run still judges each node. A node holding a type that doesn't fit is a
-[type mismatch](#type-mismatch). Where none of the types fits, it's that error
-as the rules compile.
+[type mismatch](#type-mismatch). A mixed union's value given to `of` is a
+[`call-failed`](#call-failed) instead. Where none of the types fits, it's that
+error as the rules compile.
 
 ```css
 @source {
@@ -1773,7 +1779,8 @@ A value of a type its attribute doesn't take:
 - on a union holding a node type, a block that names no type, `{ ... }` or
   `auto { ... }`. The message names the type to write
 - on a union holding a node type, a text where none of its types takes one. A
-  text alone is a value, never a node's key
+  text alone is a value, never a node's key. A tip names the first of its node
+  types that declares an ID: `(tip: '"main" label' gives it as a label's key)`
 - on a union, a node type it doesn't hold
 - `empty` given to a boolean, an enum, a union, a single ref or a to-one
   relation, which have no empty value, or compared with one
@@ -1787,7 +1794,8 @@ A value of a type its attribute doesn't take:
 - a tree's object on a union holding a node type, with no `"$type"` or one
   naming a type the union doesn't hold, as the trees load, unless the union
   holds `json`. One naming a type the union holds, not PascalCased, as `"row"`,
-  gets a tip with its spelling: `(tip: "$type": "Row" gives it as a row)`
+  is named as written, with a tip on its spelling:
+  `not "$type": "row" (tip: "$type": "Row" gives it as a row)`
 - an attribute selector's matcher that can't match its attribute's type, or its
   operand's ([`:attr()`](selectors/attr.md#matchers)). `none` and `empty` take
   `=` and `~=` alone. On a union, only where none of its types can match. In a
@@ -1870,10 +1878,10 @@ main.ctts:29:15: error: 'size' takes a number or an enum, not a string [type-mis
 main.ctts:30:16: error: 'severity' is low or high, so '=' never matches hihg; did you mean 'high'? [type-mismatch]
 main.ctts:31:16: error: 'severity' is an enum, so '=' never matches a string; write high [type-mismatch]
 main.ctts:32:15: error: 'severity' is an enum, so '^=' never matches it [type-mismatch]
-main.ctts:33:12: error: 'size' is a number or an enum, so '=' never matches a string [type-mismatch]
+main.ctts:33:12: error: 'size' is a number or an enum, so '=' never matches a string; write unset [type-mismatch]
 main.ctts:34:15: error: 'settings' is JSON, so '^=' never matches it [type-mismatch]
 main.ctts:35:15: error: 'title' takes a string or a label, not a block; write label { ... } [type-mismatch]
-main.ctts:36:14: error: 'size' takes a number or a label, not a string [type-mismatch]
+main.ctts:36:14: error: 'size' takes a number or a label, not a string (tip: '"main" label' gives it as a label's key) [type-mismatch]
 main.ctts:37:15: error: 'title' takes a string or a label, not a badge [type-mismatch]
 ```
 

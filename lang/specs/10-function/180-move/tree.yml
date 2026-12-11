@@ -14,6 +14,9 @@ expected:
       texts: { b: B, a: A }
       picks: [Parent/GetDrafts, Parent/Id, Parent/Name]
       levels: [high, low]
+      counts: [2, 3, 1]
+      sizes: [unset, 2, 1]
+      rolled: [unset, 2, 1]
       eithers:
       - b
       - $type: Child
@@ -35,3 +38,4 @@ expected:
       - from: Name
       - from: GetDrafts
       - from: Id
+      nums: [2, 1]

@@ -13,6 +13,7 @@
     to-box: ref(box)?;
     held: string | box?;
     to-held: ref(box)?;   /* reaches the node held */
+    rolled: box | string?;
   }
 
   box { id: string?; }
@@ -25,6 +26,8 @@
     to-marked-by: hit*;
     to-named-by: hit*;
     flag: boolean?;
+    held-boxes: hit*;
+    rolled-boxes: hit*;
   }
 
   hit;
@@ -45,6 +48,11 @@
   parent[pointer#to-marked] { to-named: auto; }   /* the node it points at is ToMarked */
 
   parent#marked { box: "n"; }   /* re-keyed: the ref follows, Marked/n */
+
+  parent#to-marked { rolled: "r" box; }
+  parent#to-other { to-held: first(select(:root > parent#to-marked::held > box)); }   /* a union's box: ToMarked/h */
+  parent#to-other { to-box: first(select(:root > parent#to-marked::rolled > box)); }  /* rolled: ToMarked/r */
+  parent#to-nothing { to-held: first(select(::held > box)); }                         /* no box: none */
 }
 
 @map {
@@ -54,8 +62,11 @@
 
   outer[pointer.marked] { to-marked-by: select(:root > parent); }   /* across the source's ref */
   outer[pointer#to-marked] { to-named-by: select(:root > parent); }
+  outer { held-boxes: select(::held > box); }       /* a union's box: on ToMarked's alone */
+  outer { rolled-boxes: select(::rolled > box); }   /* rolled */
 }
 
 @target {
   outer[pointer.marked] { flag: true; }   /* across the source's ref */
 }
+

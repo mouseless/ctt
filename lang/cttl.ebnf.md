@@ -72,7 +72,7 @@ layer           ::= "@layer" "{" ( axis entries )* "}" ;
 axis            ::= "tier" | "level" ;
 entries         ::= "{" ( NAME "{" [ index ] "}" )* "}" ;
 index           ::= "index" ":" WS position ";" ;
-/* A place in a list, for an entry's index or insert(). It's first, last, or
+/* A place in a list, for an entry's index or with(). It's first, last, or
    after() or before() an item the list holds. A number counts from 1, and one
    past the end means last. */
 position        ::= "first" | "last" | ( "after" | "before" ) "(" value ")" | INDEX ;
@@ -322,10 +322,10 @@ pseudo-node     ::= "::" NAME [ "(" subtype-selectors ")" ] ;
 
 /* `auto`, `none` and `empty` stand alone. A list's items are strings,
    numbers and other names, `true` and `false` among them, and calls. A call
-   gives its value in its place, a list spreading its items. append(), move(),
-   remove() and sort() change a list, so they stand alone too: among items
-   they're a syntax error. `auto` goes only to a declaration. In a call it
-   means nothing, so it's a syntax error. */
+   gives its value in its place, a list spreading its items. append(),
+   insert(), move(), remove() and sort() change a list, so they stand alone
+   too: among items they're a syntax error. `auto` goes only to a
+   declaration. In a call it means nothing, so it's a syntax error. */
 values          ::= value | "auto" | listed ( "," listed )+ ;
 value           ::= item | "none" | "empty" | call ;
 listed          ::= item | call ;
@@ -337,6 +337,7 @@ item            ::= STRING | NUMBER | NAME ;
    Most calls take values. Those that take anything else have their own rule:
      select()     selectors
      append()     items and calls, as a list takes them
+     insert()     where they go, then items and calls, as a list takes them
      remove()     items and calls, as a list takes them; `#` and `select()`
                   take out nodes and entries too
      move()       a value by text, or a node or entry by `#`, then where it
@@ -348,14 +349,15 @@ item            ::= STRING | NUMBER | NAME ;
    hint, not a syntax error.
    A function's rule shows the arguments it takes. Too many or too few still
    parse, and fail as `call-failed`. */
-call            ::= append | attr | boolean | content | current | enum-of | item-of | json | key-of | move | number
+call            ::= append | attr | boolean | content | current | enum-of | insert | item-of | json | key-of | move
+                  | number
                   | remove | scope
                   | select | sort | source-var | string | value-of | var
                   | article | camel | constant | kebab | lower | pascal | plural
                   | replace | replace-all | sentence | singular | snake | split | to-title
                   | upper | without-words | words
-                  | concat | distinct | first | insert | join | keys | last | nth
-                  | to-sorted | without
+                  | concat | distinct | first | join | keys | last | nth
+                  | to-sorted | with | without
                   | NAME "(" [ value ( "," value )* ] ")" ;
 append          ::= "append" "(" listed ( "," listed )* ")" ;
 attr            ::= "attr" "(" NAME [ "of" value ] [ "," value ] ")" ;
@@ -371,6 +373,9 @@ current         ::= "current" "(" [ value ] ")" ;
 /* `enum()` reads a text as an enum's name, in any case, as `kebab()`
    converts it. A text never is one by itself. */
 enum-of         ::= "enum" "(" value ")" ;
+/* `insert()` puts items at a position, as `append()` adds them at the
+   end. */
+insert          ::= "insert" "(" position "," listed ( "," listed )* ")" ;
 /* `item()` reads the item a `sort()` or `to-sorted()` key is on, or the one
    `:some()` and `:every()` test the node for. */
 item-of         ::= "item" "(" ")" ;
@@ -433,7 +438,6 @@ words           ::= "words" "(" value ")" ;
 concat          ::= "concat" "(" value ( "," value )* ")" ;
 distinct        ::= "distinct" "(" value ")" ;
 first           ::= "first" "(" value [ "," value ] ")" ;
-insert          ::= "insert" "(" value "," position "," value ")" ;
 join            ::= "join" "(" value [ "," value ] ")" ;
 keys            ::= "keys" "(" value ")" ;
 last            ::= "last" "(" value [ "," value ] ")" ;
@@ -441,6 +445,7 @@ nth             ::= "nth" "(" value "," value ")" ;
 /* `to-sorted(list, key)` reads the key per item, and `item()` gives the
    item. */
 to-sorted       ::= "to-sorted" "(" value "," value ")" ;
+with            ::= "with" "(" value "," position "," value ")" ;
 without         ::= "without" "(" value ( "," value )+ ")" ;
 /* Tokens */
 

@@ -15,6 +15,14 @@ module Ctt::Selectors
       node.match_node
     end
 
+    def key?(key : String) : Bool
+      false
+    end
+
+    def key_failure(key : String) : Miss
+      sourceless
+    end
+
     def sourceless : Miss
       Miss.new.text(expected_opening).value(to_s).text(" but it has no source")
     end

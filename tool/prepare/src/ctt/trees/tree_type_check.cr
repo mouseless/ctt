@@ -104,7 +104,9 @@ module Ctt::Trees
       return found << mismatch(name, attribute.data_types, value, @at.dup) unless typed
 
       shown = typed.naming.kebab.naming.article
-      found << Mismatch.new(name, attribute.data_types, shown, @at.dup, tip: spelled(attribute, typed, shown))
+      tip = spelled(attribute, typed, shown)
+      refused = tip ? %("#{Schemas::Schema::TREE_TYPE}": "#{typed}") : shown
+      found << Mismatch.new(name, attribute.data_types, refused, @at.dup, tip: tip)
     end
 
     private def spelled(attribute : Attributes::Attribute, typed : String, shown : String) : String?

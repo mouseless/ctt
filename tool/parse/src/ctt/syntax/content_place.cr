@@ -4,5 +4,9 @@ module Ctt::Syntax
     entries : Bool = false,
     key : Selectors::IdSelector? = nil,
     loose : Bool = false,
-    kept : PseudoNode? = nil
+    kept : PseudoNode? = nil do
+    def picks? : Bool
+      !kept.nil? || (entries && !key.nil?)
+    end
+  end
 end

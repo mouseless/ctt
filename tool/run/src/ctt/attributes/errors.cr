@@ -10,7 +10,7 @@ module Ctt::Attributes
     by_rule : Bool = false,
     place : Int32? = nil,
     mapped : Bool = !place.nil?,
-    message: "#{RequiredMissingError.owner(node)} is missing #{RequiredMissingError.missing(attribute, place)}, " \
+    message: "#{RequiredMissingError.named(node)} is missing #{RequiredMissingError.missing(attribute, place)}, " \
              "but #{RequiredMissingError.requirer(by_rule, mapped)} requires it",
     hint: RequiredMissingError.next_step(node, attribute) do
     def self.missing(attribute : String, place : Int32?) : String
@@ -23,13 +23,9 @@ module Ctt::Attributes
       by_rule ? "this rule" : "the schema"
     end
 
-    def self.owner(node : Trees::Node) : String
+    def self.named(node : Trees::Node) : String
       return Schemas::Schema::ROOT_NAME if node.root?
 
-      RequiredMissingError.named(node)
-    end
-
-    def self.named(node : Trees::Node) : String
       attachment = node.attachment if node.id.generated? && node.attachment != node.owner.try(&.attachment)
       source = attachment.try(&.anchor)
       source = nil if source.nil? || source.same?(node) || source.root?

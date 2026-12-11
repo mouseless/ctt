@@ -13,6 +13,8 @@
     labels: string#;
     eithers: string | child*;
     named: string | child#;
+    names: string | note#;
+    moved: string | note#;
   }
 
   tag {
@@ -89,6 +91,10 @@
   parent#bare !+10 { eithers: remove(#main); }               /* a union's list: the node by #, its texts stay */
   parent#bare { named: "a" "A", "keyed" child; }
   parent#bare !+10 { named: remove(#keyed); }                /* a union's hash: the entry of that key */
+  parent#bare { names: "k" "K", "n" note; }
+  parent#bare !+10 { names: remove(#k); }                    /* a union's hash: a value's entry by its key */
+  parent#bare { moved: "a" "A", "b" note, "c" "C"; }
+  parent#bare !+10 { moved: move(#c, first); }               /* and moved by it: c, a, b */
 }
 
 @map {

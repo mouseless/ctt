@@ -12,7 +12,12 @@ module Ctt::Functions
       call.args.compact_map { |argument| Move.id_selector(argument) }
     end
 
-    def edit(items : Trees::Items?, values : Array(Trees::Value), call : Declarations::Value) : Trees::Items?
+    def edit(
+      items : Trees::Items?,
+      values : Array(Trees::Value),
+      call : Declarations::Value,
+      context : Context,
+    ) : Trees::Items? | Error
       held = items || return nil
       taken = values.to_set
       held.substitute do |item|

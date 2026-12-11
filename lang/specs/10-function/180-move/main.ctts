@@ -19,6 +19,9 @@
     picks: ref(child)*;
     levels: enum(low, high)*;
     eithers: string | child*;
+    counts: number*;
+    sizes: number | enum(unset)*;
+    rolled: enum(unset) | number*;
   }
 }
 
@@ -30,6 +33,7 @@
     inners: inner*;
     texts: string#;
     kids: inner*;
+    nums: number*;
   }
 
   inner { from: string?; }
@@ -49,6 +53,9 @@
       "missing": ["a", "b", "c"],
       "texts": { "a": "A", "b": "B" },
       "levels": ["low", "high"],
+      "counts": [1, 2, 3],
+      "sizes": [1, "unset", 2],
+      "rolled": [1, "unset", 2],
       "eithers": ["a", { "$type": "Child", "id": "N" }, "b"],
       "picks": ["Parent/Id", "Parent/Name", "Parent/GetDrafts"],
       "children": [{ "id": "Id" }, { "id": "Name" }, { "id": "GetDrafts" }]
@@ -73,6 +80,9 @@
   parent { levels: move(high, first); }           /* a name: high, low */
   parent { eithers: move("a", last); }            /* a text: moved in the configure, after the build: b, N, a */
   parent { eithers: move(#n, last); }             /* a node: moved in the build, past b: a, b, N */
+  parent { counts: move(1, last); }               /* a number: 2, 3, 1 */
+  parent { sizes: move(1, last); }                /* beside an enum: unset, 2, 1 */
+  parent { rolled: move(1, last); }               /* rolled: unset, 2, 1 */
 }
 
 @map {
@@ -91,4 +101,6 @@
   outer { names: "a", "b"; }
   outer { names: move("b", first); }   /* values it gave: b, a */
   inner { from: attr(id); }            /* its source's ID */
+  outer { nums: 1, 2; }
+  outer { nums: move(2, first); }      /* a number it gave: 2, 1 */
 }

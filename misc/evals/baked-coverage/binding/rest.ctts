@@ -83,35 +83,35 @@
     --rp1: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=1]))), "}");
 
     > api-action {
-      route-parts: insert(attr(route-parts), 2, var(--rp1));
+      route-parts: insert(2, var(--rp1));
     }
   }
   method:has(> parameter.api-parameter([from="route"][route-position=2])) !optional !api-route max-4 {
     --rp2: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=2]))), "}");
 
     > api-action {
-      route-parts: insert(attr(route-parts), 3, var(--rp2));
+      route-parts: insert(3, var(--rp2));
     }
   }
   method:has(> parameter.api-parameter([from="route"][route-position=3])) !optional !api-route max-3 {
     --rp3: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=3]))), "}");
 
     > api-action {
-      route-parts: insert(attr(route-parts), 4, var(--rp3));
+      route-parts: insert(4, var(--rp3));
     }
   }
   method:has(> parameter.api-parameter([from="route"][route-position=4])) !optional !api-route max-2 {
     --rp4: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=4]))), "}");
 
     > api-action {
-      route-parts: insert(attr(route-parts), 5, var(--rp4));
+      route-parts: insert(5, var(--rp4));
     }
   }
   method:has(> parameter.api-parameter([from="route"][route-position=5])) !optional !api-route max-1 {
     --rp5: concat("{", attr(parameter-name of first(select(> parameter > api-parameter[from="route"][route-position=5]))), "}");
 
     > api-action {
-      route-parts: insert(attr(route-parts), 6, var(--rp5));
+      route-parts: insert(6, var(--rp5));
     }
   }
   api-action !api-route max {

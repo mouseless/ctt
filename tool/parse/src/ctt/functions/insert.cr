@@ -1,12 +1,20 @@
-require "./converting"
+require "./adding"
 require "./positioning"
 
 module Ctt::Functions
-  struct Insert < ConvertingFunction
+  struct Insert < AddingFunction
     include Positioning
 
     NAME = "insert"
 
-    POSITION = 1
+    POSITION = 0
+
+    def position?(at : Int32) : Bool
+      at == POSITION
+    end
+
+    def added_from : Int32
+      POSITION + 1
+    end
   end
 end

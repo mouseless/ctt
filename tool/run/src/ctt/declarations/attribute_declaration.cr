@@ -59,10 +59,23 @@ module Ctt::Declarations
       state.history.record(node, self, action, emptied ? EMPTIED : "null", unchanged: unchanged)
     end
 
+    private def each_answered(
+      node : Trees::Node,
+      attribute_key : String,
+      attachments : Array(Trees::Attachment),
+      state : Transforming::RunState,
+      & : Trees::Attachment, Int32 ->
+    ) : Nil
+      each_kept(attachments) do |attachment, index|
+        state.requests.filled(node, attribute_key, index + 1)
+        yield attachment, index
+      end
+    end
+
     private def each_kept(attachments : Array(Trees::Attachment), & : Trees::Attachment, Int32 ->) : Nil
-      place = syntax.place
+      picked = syntax.place.try(&.picked(attachments))
       attachments.each_with_index do |attachment, index|
-        yield attachment, index if place.nil? || place.keeps?(attachments, index)
+        yield attachment, index if picked.nil? || picked.includes?(index)
       end
     end
   end

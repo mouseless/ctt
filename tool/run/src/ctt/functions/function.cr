@@ -215,7 +215,12 @@ module Ctt::Functions
   end
 
   abstract struct ListFunction
-    abstract def edit(items : Trees::Items?, values : Array(Trees::Value), call : Declarations::Value) : Trees::Items?
+    abstract def edit(
+      items : Trees::Items?,
+      values : Array(Trees::Value),
+      call : Declarations::Value,
+      context : Context,
+    ) : Trees::Items? | Error
     abstract def action : Transforming::Action
 
     def evaluate(call : Declarations::Value, context : Context) : Result

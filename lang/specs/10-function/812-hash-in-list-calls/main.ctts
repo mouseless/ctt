@@ -29,7 +29,7 @@
   parent { picked: distinct(attr(texts)); }                          /* Alpha, Beta */
   parent { kept: without(attr(texts), "Alpha"); }                    /* Beta */
   parent { sorted: to-sorted(attr(texts), item()); }                 /* Alpha, Beta */
-  parent { added: insert(attr(texts), first, "Zeta"); }              /* Zeta, Alpha, Beta */
+  parent { added: with(attr(texts), first, "Zeta"); }                /* Zeta, Alpha, Beta */
   parent { loud: upper(select(::texts > *)); }                       /* ALPHA, BETA */
   parent { found: join(select(::texts > *), "/"); }                  /* Alpha/Beta */
   parent { kebabs: kebab(attr(texts)); }                             /* alpha, beta: attr() too */

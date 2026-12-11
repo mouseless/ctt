@@ -1,25 +1,29 @@
 expected:
 - code: missing-node-type
   file: main.ctts
-  line: 15
+  line: 16
   message: "'held' of outer 'Order' has no node type"
 - code: required-missing
   file: main.ctts
-  line: 17
+  line: 18
   message: "outer 'Order' is missing 'either', but the schema requires it"
 - code: missing-node-type
   file: main.ctts
-  line: 42
+  line: 49
   message: "'asked' of outer 'Order' has no node type"
 - code: missing-node-type
   file: main.ctts
-  line: 43
+  line: 50
   message: "'helds' 1 of outer 'Order' has no node type"
 - code: required-missing
   file: main.ctts
-  line: 44
+  line: 51
   message: "outer 'Order' is missing a value at 'eithers' 1, but this rule requires it"
 - code: required-missing
   file: main.ctts
-  line: 44
+  line: 51
   message: "outer 'Order' is missing a value at 'eithers' 2, but this rule requires it"
+- code: missing-node-type
+  file: main.ctts
+  line: 56
+  message: "'tops' 1 of cttl has no node type"

@@ -10,9 +10,12 @@
     texts: string#;
     picks: ref(child)*;
     named: string | child#;
+    actions: child | badge*;
+    rolled: badge | child*;
   }
 
   child { rank: number?; }
+  badge { id: string?; rank: number?; }
 }
 
 @target schema {
@@ -21,6 +24,7 @@
   outer {
     names: string*;
     inners: inner*;
+    ordered: inner*;
   }
 
   inner { from: string?; }
@@ -34,6 +38,12 @@
       "texts": { "b": "B", "a": "A" },
       "named": { "b": "B", "a": { "$type": "Child", "rank": 1 } },
       "picks": ["Parent/A", "Parent/B", "Parent/C", "Parent/D"],
+      "actions": [
+        { "$type": "Child", "id": "X", "rank": 3 },
+        { "$type": "Badge", "id": "V", "rank": 1 },
+        { "$type": "Child", "id": "Y", "rank": 2 }
+      ],
+      "rolled": [{ "$type": "Child", "id": "Z", "rank": 2 }, { "$type": "Badge", "id": "W", "rank": 1 }],
       "children": [
         { "id": "A", "rank": 2 },
         { "id": "B", "rank": 1 },
@@ -50,6 +60,8 @@
   parent { children: sort(attr(rank of item())); }   /* child nodes by number: B and D as they stood, A, then C with none */
   parent { picks: sort(attr(rank of item())); }      /* refs, by the node each points at: B, D, A, C */
   parent { named: sort(key(item())); }               /* a union's hash: a text's key and a node's alike: a, b */
+  parent { actions: sort(attr(rank of item())); }    /* a union's list, by what both its types hold: V, Y, X */
+  parent { rolled: sort(attr(rank of item())); }     /* rolled: W, Z */
 }
 
 @map {
@@ -57,6 +69,9 @@
   outer { inners: select(::children > child#c); }   /* attached first */
   outer { inners: select(::children > child:not(#c)); }
   outer { inners: sort(attr(rank of item())); }     /* every attachment, the earlier rule's too: B, D, A, C */
+  outer { ordered: select(::rolled > *); }
+  outer { ordered: select(::actions > *); }
+  outer { ordered: sort(attr(rank of item())); }    /* a union's items, both rules' attachments: W, V, Z, Y, X */
 }
 
 @target {

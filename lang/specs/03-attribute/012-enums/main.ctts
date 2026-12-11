@@ -54,12 +54,12 @@
   parent#p { levels: append(low); }                        /* low, high, low */
   parent#p { levels: remove(low); }                        /* high */
   parent#q { levels: high; }
-  parent#q { levels: insert(attr(levels), first, low); }   /* low, high */
+  parent#q { levels: insert(first, low); }                 /* low, high */
   parent#p { ranks: "a" low, "b" high; }                   /* a hash of names */
   parent#p { ranks: "a" high; }                            /* a renewed by key */
 
   parent#q { methods: `GET`; }
-  parent#q { methods: insert(attr(methods), first, post); }   /* in the schema's spelling: POST, GET */
+  parent#q { methods: insert(first, post); }               /* in the schema's spelling: POST, GET */
   parent#p { verbs: `GET`, `POST`; }
   parent#p { verbs: without(attr(verbs), get); }              /* GET taken out: POST */
   parent#p { moved: `POST`, `GET`; }
@@ -82,7 +82,7 @@
   outer#p { levels: low, high; }
   outer#p { levels: append(low); }
   outer#p { levels: remove(low); }
-  outer#q { levels: insert(attr(levels), first, high); }   /* the source's low, high read */
+  outer#q { levels: with(attr(levels), first, high); }     /* the source's low, high read */
   outer#p { ranks: "a" low, "b" high; }
   outer#p { ranks: "a" high; }
 }

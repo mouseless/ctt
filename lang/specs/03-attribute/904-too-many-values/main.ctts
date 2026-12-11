@@ -8,6 +8,8 @@
     note: string?;
     aliases: string*;
     copy: string?;
+    either: string | child?;
+    rolled: child | string?;
   }
 }
 
@@ -17,6 +19,8 @@
   outer {
     note: string?;
     copy: string?;
+    either: string | inner?;
+    rolled: inner | string?;
   }
 }
 
@@ -31,6 +35,10 @@
     note: "first", "second";
   }
   parent { copy: attr(aliases); }
+  parent { either: "a", child; }   /* a value and a node */
+  parent { either: child, "a"; }
+  parent { rolled: "a", child; }
+  parent { rolled: child, "a"; }
 }
 
 @map {
@@ -42,4 +50,8 @@
     note: "first", "second";
   }
   outer { copy: attr(aliases); }   /* its source's aliases */
+  outer { either: "a", inner; }    /* a value and a node */
+  outer { either: inner, "a"; }
+  outer { rolled: "a", inner; }
+  outer { rolled: inner, "a"; }
 }

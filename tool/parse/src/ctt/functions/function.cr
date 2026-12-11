@@ -43,6 +43,7 @@ module Ctt::Functions
     Upper::NAME        => Upper.new.as(Function),
     Value::NAME        => Value.new.as(Function),
     Var::NAME          => Var.new.as(Function),
+    With::NAME         => With.new.as(Function),
     Without::NAME      => Without.new.as(Function),
     WithoutWords::NAME => WithoutWords.new.as(Function),
     Words::NAME        => Words.new.as(Function),
@@ -53,19 +54,31 @@ module Ctt::Functions
     "kebab", "snake", "camel", "pascal", "constant", "title", "sentence", "upper", "lower",
     "plural", "singular", "words", "split", "replace", "replace-all",
     "concat", "join", "first", "last", "nth", "without", "keys", "rel", "opposite",
-    "content", "item", "key", "value", "move", "insert", "sort", "to-sorted", "distinct", "without-words",
+    "content", "item", "key", "value", "move", "insert", "with", "sort", "to-sorted", "distinct", "without-words",
     "current", "scope", "source-var",
   }
 
-  EDITING = {"append", "move", "remove", "sort"}
+  EDITING = {"append", "insert", "move", "remove", "sort"}
 
-  abstract struct Function; end
+  abstract struct Function
+    def position?(at : Int32) : Bool
+      false
+    end
+
+    def added_from : Int32
+      0
+    end
+  end
 
   abstract struct ListFunction < Function
     abstract def calls : Enumerable(String)
   end
 
   abstract struct ReadingFunction < Function; end
+
+  def self.added(call : Syntax::Value) : Array(Syntax::Value)
+    call.args[(FUNCTIONS[call.text]?.try(&.added_from) || 0)..]
+  end
 
   def self.built?(name : String) : Bool
     FUNCTIONS.has_key?(name)

@@ -28,7 +28,7 @@
   outer { names: article(select(::id)); }                           /* article() */
   outer { names: concat(select(::id), "x"); }                       /* concat() */
   outer { names: join(select(::id)); }                              /* join() */
-  outer { names: insert(select(::id), last, "x"); }                 /* insert() */
+  outer { names: with(select(::id), last, "x"); }                   /* with() */
   outer { names: kebab(select(::id)); }                             /* a case conversion */
   outer { names: plural(select(::id)); }                            /* plural() */
   outer { names: replace(select(::id), "found", "replacement"); }   /* replace() */

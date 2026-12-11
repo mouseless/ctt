@@ -43,8 +43,8 @@ A [`select()`](select.md) takes out nodes too. One that names a type gives the l
 that names no type takes out only the list's items among its nodes. One that
 ends on `::x` or an entry takes out its values.
 
-`auto`, `none` and `empty` stand alone, and so do `append()`, `move()`,
-`remove()` and `sort()`.
+`auto`, `none` and `empty` stand alone, and so do `append()`, `insert()`,
+`move()`, `remove()` and `sort()`.
 
 ## Return value
 
@@ -63,7 +63,7 @@ and every ref that points at it goes with it.
   rule's `remove("text")` on a list that map rules attached, as giving it
   values fails there.
 - [syntax-error](../errors.md#syntax-error): `auto`, `none`, `empty`,
-  `append()`, `move()`, `remove()` or `sort()` in it.
+  `append()`, `insert()`, `move()`, `remove()` or `sort()` in it.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of
   arguments its syntax doesn't take.
 

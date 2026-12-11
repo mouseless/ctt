@@ -58,7 +58,7 @@ index ── : ── <position> ── ; ──▶
 }
 ```
 
-An index is a position, as [`insert()`](functions/insert.md)'s is. It's
+An index is a position, as [`with()`](functions/with.md)'s is. It's
 `first`, `last`, or `after()` or `before()` another entry. It can also be a
 whole number from 1: the place among the entries placed so far, where one past
 the end means last. An entry with no index goes last.

@@ -1,21 +1,61 @@
 expected:
 - code: too-many-values
   file: main.ctts
-  line: 31
+  line: 35
   severity: error
   message: "'note' takes one value, not 2, on parent 'Order'"
 - code: too-many-values
   file: main.ctts
-  line: 33
+  line: 37
   severity: error
   message: "'copy' takes one value, not 2, on parent 'Order'"
 - code: too-many-values
   file: main.ctts
-  line: 42
+  line: 38
+  severity: error
+  message: "'either' takes one value, not 2, on parent 'Order'"
+- code: too-many-values
+  file: main.ctts
+  line: 39
+  severity: error
+  message: "'either' takes one value, not 2, on parent 'Order'"
+- code: too-many-values
+  file: main.ctts
+  line: 40
+  severity: error
+  message: "'rolled' takes one value, not 2, on parent 'Order'"
+- code: too-many-values
+  file: main.ctts
+  line: 41
+  severity: error
+  message: "'rolled' takes one value, not 2, on parent 'Order'"
+- code: too-many-values
+  file: main.ctts
+  line: 50
   severity: error
   message: "'note' takes one value, not 2, on outer 'Order'"
 - code: too-many-values
   file: main.ctts
-  line: 44
+  line: 52
   severity: error
   message: "'copy' takes one value, not 2, on outer 'Order'"
+- code: too-many-values
+  file: main.ctts
+  line: 53
+  severity: error
+  message: "'either' takes one value, not 2, on outer 'Order'"
+- code: too-many-values
+  file: main.ctts
+  line: 54
+  severity: error
+  message: "'either' takes one value, not 2, on outer 'Order'"
+- code: too-many-values
+  file: main.ctts
+  line: 55
+  severity: error
+  message: "'rolled' takes one value, not 2, on outer 'Order'"
+- code: too-many-values
+  file: main.ctts
+  line: 56
+  severity: error
+  message: "'rolled' takes one value, not 2, on outer 'Order'"

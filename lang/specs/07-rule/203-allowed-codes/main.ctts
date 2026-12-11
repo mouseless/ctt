@@ -72,7 +72,7 @@
   parent#hit !allow-empty-block {}
   parent[id=attr(id)] !allow-self-comparing-operand { flag: true; }   /* always true */
   parent#hit !allow-missing-item { tags: move("z", first); }           /* Hit has no z */
-  parent#hit !allow-missing-item { picks: insert(attr(tags), before("z"), "b"); }   /* no z: b goes last, a, b */
+  parent#hit !allow-missing-item { picks: with(attr(tags), before("z"), "b"); }     /* no z: b goes last, a, b */
   parent#hit !allow-missing-item { picks: move("a", after("z")); }                  /* no z: a goes last, b, a */
 }
 

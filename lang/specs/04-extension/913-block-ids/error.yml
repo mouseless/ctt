@@ -1,61 +1,116 @@
 expected:
 - code: id-edited
   file: main.ctts
-  line: 43
+  line: 51
   severity: error
   message: "'id' is the node's ID and can't be given"
 - code: type-mismatch
   file: main.ctts
-  line: 44
+  line: 52
   severity: error
   message: "'children' takes a child, not a tag"
 - code: generated-id
   file: main.ctts
-  line: 45
+  line: 53
   severity: error
   message: "tag declares no ID, so it can't take the key 'attr(id)'"
 - code: generated-id
   file: main.ctts
-  line: 46
+  line: 54
   severity: error
   message: "tag declares no ID, so it can't take the key 'new'"
 - code: type-mismatch
   file: main.ctts
-  line: 47
+  line: 55
   severity: error
   message: "'either' takes a string or a tag, not a block; write tag { ... }"
 - code: type-mismatch
-  file: main.ctts
-  line: 48
-  severity: error
-  message: "'either' takes a string or a tag, not a block; write tag { ... }"
-- code: type-mismatch
-  file: main.ctts
-  line: 49
-  severity: error
-  message: "'either' takes a string or a tag, not a child"
-- code: type-mismatch
-  file: main.ctts
-  line: 50
-  severity: error
-  message: "'sized' takes a number or a tag, not a string"
-- code: type-mismatch
-  file: main.ctts
-  line: 51
-  severity: error
-  message: "'eithers' takes a string or a tag, not a block; write tag { ... }"
-- code: type-mismatch
-  file: main.ctts
-  line: 52
-  severity: error
-  message: "'eithers' takes a string or a tag, not a block; write tag { ... }"
-- code: generated-id
   file: main.ctts
   line: 56
   severity: error
-  message: "tag declares no ID, so it can't take the key 'new'"
+  message: "'either' takes a string or a tag, not a block; write tag { ... }"
 - code: type-mismatch
   file: main.ctts
   line: 57
   severity: error
+  message: "'either' takes a string or a tag, not a child"
+- code: type-mismatch
+  file: main.ctts
+  line: 58
+  severity: error
+  message: "'sized' takes a number or a tag, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 59
+  severity: error
+  message: "'eithers' takes a string or a tag, not a block; write tag { ... }"
+- code: type-mismatch
+  file: main.ctts
+  line: 60
+  severity: error
+  message: "'eithers' takes a string or a tag, not a block; write tag { ... }"
+- code: type-mismatch
+  file: main.ctts
+  line: 61
+  severity: error
+  message: "'exts' takes a child or a tag, not a string (tip: '\"text\" child' gives it as a child's key)"
+- code: type-mismatch
+  file: main.ctts
+  line: 62
+  severity: error
+  message: "'rolled' takes a tag or a child, not a string (tip: '\"text\" child' gives it as a child's key)"
+- code: type-mismatch
+  file: main.ctts
+  line: 63
+  severity: error
+  message: "'ext' takes a child or a tag, not a string (tip: '\"text\" child' gives it as a child's key)"
+- code: type-mismatch
+  file: main.ctts
+  line: 64
+  severity: error
+  message: "'exts' takes a child or a tag, not a string (tip: '\"text\" child' gives it as a child's key)"
+- code: type-mismatch
+  file: main.ctts
+  line: 65
+  severity: error
+  message: "'counted' takes a number or a child, not a string (tip: '\"text\" child' gives it as a child's key)"
+- code: type-mismatch
+  file: main.ctts
+  line: 66
+  severity: error
+  message: "'eithers' takes a string or a tag, not a block; write tag { ... }"
+- code: type-mismatch
+  file: main.ctts
+  line: 67
+  severity: error
+  message: "'tagged' takes a string or a tag, not a block; write tag { ... }"
+- code: generated-id
+  file: main.ctts
+  line: 71
+  severity: error
+  message: "tag declares no ID, so it can't take the key 'new'"
+- code: type-mismatch
+  file: main.ctts
+  line: 72
+  severity: error
   message: "'inners' takes an inner, not a tag"
+- code: type-mismatch
+  file: main.ctts
+  line: 73
+  severity: error
+  message: "'exts' takes an inner or a tag, not a string (tip: '\"text\" inner' gives it as an inner's key)"
+- code: type-mismatch
+  file: main.ctts
+  line: 74
+  severity: error
+  message: "'rolled' takes a tag or an inner, not a string (tip: '\"text\" inner' gives it as an inner's key)"
+- code: type-mismatch
+  file: main.ctts
+  line: 75
+  severity: error
+  message: "'ext' takes an inner or a tag, not a string (tip: '\"text\" inner' gives it as an inner's key)"
+- code: type-mismatch
+  file: main.ctts
+  line: 76
+  severity: error
+  message: "'exts' takes an inner or a tag, not a string (tip: '\"text\" inner' gives it as an inner's key)"

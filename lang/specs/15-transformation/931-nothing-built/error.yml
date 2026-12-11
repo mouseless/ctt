@@ -9,25 +9,41 @@ expected:
   message: "outer 'Mapped' is missing 'head', but the schema requires it"
 - code: nothing-built
   file: main.ctts
-  line: 39
-  message: "'boxes' builds nothing, as none of the nodes ':root' hits has a source for it"
-- code: nothing-built
-  file: main.ctts
-  line: 40
-  message: "'boxes' builds nothing, as none of the nodes ':root' hits has a source for it"
-- code: nothing-built
-  file: main.ctts
   line: 41
+  message: "'boxes' builds nothing, as none of the nodes ':root' hits has a source for it"
+- code: nothing-built
+  file: main.ctts
+  line: 42
+  message: "'boxes' builds nothing, as none of the nodes ':root' hits has a source for it"
+- code: nothing-built
+  file: main.ctts
+  line: 43
   message: "'panel' builds nothing, as none of the nodes '*::loaded > outer' hits has a source for it"
 - code: nothing-built
   file: main.ctts
-  line: 44
+  line: 46
   message: "'side' builds nothing, as none of the nodes 'outer' hits has a source for it"
 - code: nothing-built
   file: main.ctts
-  line: 45
+  line: 47
   message: "'either' builds nothing, as none of the nodes '*::loaded > outer' hits has a source for it"
 - code: nothing-built
   file: main.ctts
-  line: 46
+  line: 48
   message: "'eithers' builds nothing, as none of the nodes 'outer' hits has a source for it"
+- code: nothing-built
+  file: main.ctts
+  line: 49
+  message: "'eithers' builds nothing, as none of the nodes 'outer' hits has a source for it"
+- code: nothing-built
+  file: main.ctts
+  line: 50
+  message: "'named' builds nothing, as none of the nodes 'outer' hits has a source for it"
+- code: nothing-built
+  file: main.ctts
+  line: 51
+  message: "'rolled' builds nothing, as none of the nodes 'outer' hits has a source for it"
+- code: nothing-built
+  file: main.ctts
+  line: 52
+  message: "'eithers' builds nothing, as none of the nodes '*::loaded > outer' hits has a source for it"

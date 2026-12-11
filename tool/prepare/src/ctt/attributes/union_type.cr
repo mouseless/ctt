@@ -23,6 +23,10 @@ module Ctt::Attributes
       node_types.empty? && !marks.empty? && marks.size == value_types.size
     end
 
+    def keyed_type(schema : Schemas::Schema) : Schemas::NodeType?
+      node_types.compact_map { |name| schema.node_types[name]? }.find(&.id_attribute_key)
+    end
+
     def marks_or_values? : Bool
       !marks.empty? && value_types.any? { |type| !marks.includes?(type) }
     end

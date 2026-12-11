@@ -11,6 +11,9 @@
     named: string | child#;
     note: string?;
     members: member*;   /* what the target maps from */
+    copied: string*;
+    joined: string?;
+    valued: string*;
   }
 
   child {
@@ -27,6 +30,8 @@
   outer {
     eithers: string | inner*;   /* each item on an attachment, one per write */
     named: string | inner#;
+    copied: string*;
+    joined: string?;
   }
 
   inner {
@@ -88,6 +93,13 @@
   parent#removed { eithers: remove(#x); }                    /* a node: gone in the build */
   parent#removed { eithers: remove("a"); }                   /* a text this tier gave */
   parent#removed::eithers > child { name: "configured"; }    /* the configure finds y alone */
+
+  parent#twice !allow-mixed-type {   /* texts alone, so each fits */
+    copied: attr(eithers);           /* a whole read: its texts */
+    joined: join(attr(eithers), ".");
+  }
+  parent#twice { named: "k" "v"; }
+  parent#twice !allow-mixed-type { valued: attr(named); }   /* a hash where a list goes: its values */
 }
 
 @map {
@@ -108,4 +120,11 @@
 @target !derived {
   outer#renewed { eithers: key(content()) inner { name: "renewed"; }; }   /* a keyed node renews in place */
   outer#hashed { named: key(content()) inner; }                         /* a node over a value, by key */
+}
+
+@target {
+  outer#twice !allow-mixed-type {   /* the source's texts */
+    copied: attr(eithers);
+    joined: join(attr(eithers), ".");
+  }
 }

@@ -50,6 +50,14 @@ expected:
       eithers:
       - a
       - a
+      copied:
+      - a
+      - a
+      joined: a.a
+      named:
+        k: v
+      valued:
+      - v
     - id: Emptied
       eithers: []
       named: {}
@@ -106,7 +114,10 @@ expected:
       - $type: Inner
         id: B
         name: renewed
-    - {}
+    - copied:
+      - a
+      - a
+      joined: a.a
     - {}
     - {}
     - {}

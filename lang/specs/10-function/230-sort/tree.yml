@@ -11,6 +11,23 @@ expected:
           rank: 1
         b: B
       picks: [Parent/B, Parent/D, Parent/A, Parent/C]
+      actions:
+      - $type: Badge
+        id: V
+        rank: 1
+      - $type: Child
+        id: "Y"
+        rank: 2
+      - $type: Child
+        id: X
+        rank: 3
+      rolled:
+      - $type: Badge
+        id: W
+        rank: 1
+      - $type: Child
+        id: Z
+        rank: 2
       children:
       - id: B
         rank: 1
@@ -27,3 +44,9 @@ expected:
       - from: D
       - from: A
       - from: C
+      ordered:
+      - from: W
+      - from: V
+      - from: Z
+      - from: "Y"
+      - from: X

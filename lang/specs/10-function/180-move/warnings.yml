@@ -1,13 +1,13 @@
 expected:
 - code: missing-item
-  line: 66
+  line: 73
   message: "no item 'z' in 'lacking' on parent 'Parent', so 'a' goes last"
 - code: missing-item
-  line: 67
+  line: 74
   message: "no item 'z' in 'missing' on parent 'Parent', so nothing moves"
 - code: missing-item
-  line: 68
+  line: 75
   message: "no item 'a' in 'unset' on parent 'Parent', so nothing moves"
 - code: missing-item
-  line: 82
+  line: 92
   message: "no item '#gone' in 'inners' on outer 'Parent', so nothing moves"

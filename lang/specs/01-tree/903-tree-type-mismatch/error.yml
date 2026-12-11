@@ -106,7 +106,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 6
-  message: "'either' takes a string or a child, not a child (tip: \"$type\": \"Child\" gives it as a child)"
+  message: "'either' takes a string or a child, not \"$type\": \"child\" (tip: \"$type\": \"Child\" gives it as a child)"
 - code: type-mismatch
   file: main.ctts
   line: 6
@@ -222,7 +222,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 30
-  message: "'either' takes a string or an inner, not an inner (tip: \"$type\": \"Inner\" gives it as an inner)"
+  message: "'either' takes a string or an inner, not \"$type\": \"inner\" (tip: \"$type\": \"Inner\" gives it as an inner)"
 - code: type-mismatch
   file: main.ctts
   line: 30

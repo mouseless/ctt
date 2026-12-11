@@ -29,6 +29,9 @@
     keyed-texts: string#;
     tier: enum(gold, silver)?;
     size: number | enum(unset)?;
+    mixes: string | inner*;
+    rolled: inner | string*;
+    exts: inner | spot*;
   }
 
   spot { at: string?; }
@@ -41,6 +44,7 @@
   outer { sizes: select(::text); labels: select(:root parent); keyed-texts: select(::text); }
 
   :root { picks: select(parent, parent > child); }   /* picks from parents and children */
+  outer { mixes: select(:root parent); rolled: select(:root parent); exts: select(:root parent); }
 }
 
 @target {
@@ -84,4 +88,7 @@
 
   outer { spots: move(#a, first); }   /* a list of child nodes takes no reordering */
   outer { spots: sort(item()); }
+  outer::mixes { content: content(); }    /* a union's list owns child nodes too */
+  outer::rolled { content: content(); }
+  outer::exts { content: content(); }
 }

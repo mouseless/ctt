@@ -1,11 +1,7 @@
-require "./function"
+require "./adding"
 
 module Ctt::Functions
-  struct Append < ListFunction
+  struct Append < AddingFunction
     NAME = "append"
-
-    def calls : Enumerable(String)
-      DESIGNED.reject { |name| EDITING.includes?(name) }
-    end
   end
 end

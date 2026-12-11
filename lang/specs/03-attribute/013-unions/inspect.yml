@@ -20,7 +20,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 58
+            line: 70
             column: 3
             order: M~B+0000
             selectors: ["parent#q"]
@@ -32,7 +32,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 57
+            line: 69
             column: 3
             order: M~B+0000
             selectors: ["parent#q"]
@@ -68,7 +68,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 74
+            line: 96
             column: 3
             order: M~B+0000
             selectors: ["outer#q"]
@@ -80,7 +80,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 73
+            line: 95
             column: 3
             order: M~B+0000
             selectors: ["outer#q"]

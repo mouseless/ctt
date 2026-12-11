@@ -84,6 +84,7 @@ A rule's values replace it in the order written. A value given twice is kept
 twice, since a list isn't a set. Instead of replacing it:
 
 - [`append()`](functions/append.md) adds values at the end
+- [`insert()`](functions/insert.md) puts values at a position
 - [`remove()`](functions/remove.md) takes every match out
 - `empty` empties the list
 

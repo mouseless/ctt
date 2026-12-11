@@ -48,16 +48,31 @@ Below, `NAME` is a node type's [name](../sheet.md#names).
 
 - [invalid-type](../errors.md#invalid-type): a literal, `any`, a ref or a
   relation among its types, a type twice, a second `enum()`, or an enum's name
-  that is also one of its node types, as in `enum(label) | label`. In a schema
-  file, `array` or `object` in a `type` list that isn't all six, `anyOf`
-  inside `anyOf`, or a `$ref` to `$Ref`, `$Rel` or `$Any` in `anyOf`.
+  that is also one of its node types, as in `enum(label) | label`. A literal
+  mark, as `mark("a")`, fails too. So does a mark taking a type the union holds
+  beside it, as `mark(string) | string`. In a schema file, `array` or `object`
+  in a `type` list that isn't all six, `anyOf` inside `anyOf`, or a `$ref` to
+  `$Ref`, `$Rel` or `$Any` in `anyOf`.
 - [type-mismatch](../errors.md#type-mismatch): `empty`, as a union has no empty
-  value.
+  value. A block naming no type, `auto { ... }` and a node type the union
+  doesn't hold fail too. So does a tree's object with no `"$type"`, or one
+  naming a type the union doesn't hold.
 - [mixed-type](../errors.md#mixed-type): a read where only some of its types
   fit.
 - [not-supported](../errors.md#not-supported): `node` or a family among its
   types. In a schema file, an `anyOf` holding a `$ref` to `$Node` or to a
   family.
+- [fill-outside-map](../errors.md#fill-outside-map): a target rule giving
+  existing nodes to a union holding a node type. On its list, one adding,
+  taking out or reordering items fails too.
+- [generated-id](../errors.md#generated-id): a key on a node type declaring no
+  ID.
+- [missing-node-type](../errors.md#missing-node-type): a union of node types
+  alone, required or asked for with `auto`, that no rule gives a node.
+- [required-missing](../errors.md#required-missing): the same on a union a value
+  fills too.
+- [source-only-attribute](../errors.md#source-only-attribute): a mark among its
+  types on the target.
 
 ## Description
 
@@ -95,6 +110,11 @@ A value union holds values alone: primitives, enums and `json`, as in
 
 A value fits a union when it fits one of its types. So
 `enum(low, high) | number` takes `low` and `3`.
+
+An enum's name is its text in a tree. So beside `string`, as in
+`string | enum(low, high)`, the name `low` and the text `"low"` are one value.
+The enum only lets the name go unquoted. Each matches the other, in a matcher,
+in [`remove()`](../functions/remove.md) and in a tree.
 
 A read of a union may give any of its types. Where its attribute takes only
 some, the run judges each node. `!allow-mixed-type` on the rule says every node
@@ -181,9 +201,9 @@ before, from the same place. A ref to the node dropped is unset, as to any
 dropped node:
 
 ```css
-page { title: label { text: "x"; } }   /* builds a label */
-page { title: label { text: "y"; } }   /* renews it */
-page { title: badge; }                 /* a badge in its place, its ID kept */
+page { heading: label { text: "x"; } }   /* heading: label | badge; builds a label */
+page { heading: label { text: "y"; } }   /* renews it */
+page { heading: badge; }                 /* a badge in its place, its ID kept */
 ```
 
 One holding a mark is built whole, a call too, as a mark alone is. So a
@@ -255,6 +275,9 @@ page { caption: attr(title); }               /* a string: a node fails */
 page { caption: attr(text of attr(title)); } /* of takes a node: a value fails */
 page { subtitle: attr(title); }              /* string | label: a node fails */
 ```
+
+A value given to `of` fails as a [`call-failed`](../errors.md#call-failed), not
+a type mismatch, as `of` takes a node alone.
 
 `mark | string` holds both. A value the mark takes is given in the build, and a
 text by the split. A call goes by the type `cttt check` shows it gives. One that

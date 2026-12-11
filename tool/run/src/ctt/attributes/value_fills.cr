@@ -18,11 +18,10 @@ module Ctt::Attributes
     ) : Nil
       context = state.context(self, node)
       fills = node.fills(attribute.key)
-      each_kept(attachments) do |attachment, index|
+      each_answered(node, attribute.key, attachments, state) do |attachment|
         next if default? && node.rule_filled?(attribute.key, attachment)
 
         key = attachment.entry_key
-        state.requests.filled(node, attribute.key, index + 1)
         next fills.delete(attachment) if compiled.kind.none?
         if compiled.kind.empty?
           empty = attribute.data_type.try(&.empty) || return state.errors << no_empty(attribute)

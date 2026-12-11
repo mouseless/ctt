@@ -28,8 +28,8 @@ append(lower(attr(name)))
   number or a name, of the list's item type, or a call. A call's value is added
   in its place, a list's items each.
 
-`auto`, `none` and `empty` stand alone, and so do `append()`, `move()`,
-`remove()` and `sort()`.
+`auto`, `none` and `empty` stand alone, and so do `append()`, `insert()`,
+`move()`, `remove()` and `sort()`.
 
 ## Return value
 
@@ -43,7 +43,7 @@ what's there stays. A node that lacks the list gets one.
 - [fill-outside-map](../errors.md#fill-outside-map), as the rules are checked:
   in a target rule, on a union's list holding a node type.
 - [syntax-error](../errors.md#syntax-error): `auto`, `none`, `empty`,
-  `append()`, `move()`, `remove()` or `sort()` in it.
+  `append()`, `insert()`, `move()`, `remove()` or `sort()` in it.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of
   arguments its syntax doesn't take.
 

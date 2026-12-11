@@ -1,4 +1,4 @@
-/* CASE: `move()` and `insert()` take a position and an item only in their syntax. */
+/* CASE: `move()`, `insert()` and `with()` take a position and an item only in their syntax. */
 
 @import source schema "../../source.schema.json";
 
@@ -12,10 +12,12 @@
 @source { parent { aliases: move("a", end); } }                       /* no such position */
 @source { parent { aliases: move(attr(label), first); } }             /* a call as the item parses, as in remove() */
 @source { parent { aliases: move(b, first); } }                       /* and a bare name */
-@source { parent { aliases: insert(attr(aliases), nth(2), "x"); } }   /* a call as the position */
+@source { parent { aliases: insert(nth(2), "x"); } }                  /* a call as the position */
 @source { parent { aliases: move("a", -1); } }                        /* a count from the end */
-@source { parent { aliases: insert(attr(aliases), 1.5, "x"); } }      /* not a whole number */
+@source { parent { aliases: insert(1.5, "x"); } }                     /* not a whole number */
 @source { parent { aliases: move("a", 0); } }                         /* counted from 1 */
 @source { parent { label: nth(attr(aliases), 0); } }                  /* nth() counts from 1 too */
 @source { parent { label: nth(attr(aliases), 1.5); } }                /* nor a fraction */
 @source { parent { label: nth(attr(aliases), "a"); } }                /* nor a text */
+@source { parent { aliases: with(attr(aliases), nth(2), "x"); } }     /* with() the same */
+@source { parent { aliases: with(attr(aliases), 1.5, "x"); } }

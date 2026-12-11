@@ -17,6 +17,14 @@
         "datas": {
           "type": "array",
           "items": { "anyOf": [{}, { "$ref": "#/$defs/Child" }] }
+        },
+        "sizes": {
+          "type": "array",
+          "items": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] }
+        },
+        "rolled": {
+          "type": "array",
+          "items": { "anyOf": [{ "enum": ["unset"] }, { "type": "number" }] }
         }
       }
     },

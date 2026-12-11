@@ -6,13 +6,13 @@ implementation, then the target's specifics. The rest is in
 
 **Pick up here:** ctt: Any Child Nodes, planned whole on 2026-12-10, its tasks
 checked against the code. Its Bug Fixes are built, and its Spec Gaps are
-settled. Design Hardening is on: the Union gate probe ran, its findings in four
-tasks, the JCs first for the user. Then, with the user's go, as ctt: Node Unions
-went: each gap written into the page it names, a task at a time, and a stop for
-review; the corpus, every case the sections name written pending, and a stop;
-then a section at a time, code and refactor per case, and a stop for code
-review. No grammar probe at this parking: the target's child lists changed
-only what a target rule may do there, and Closing runs one.
+settled. Design Hardening is on: the Union probe's bugs, at the first unticked.
+Then, with the user's go, as ctt: Node Unions went: each gap written into the
+page it names, a task at a time, and a stop for review; the corpus, every case
+the sections name written pending, and a stop; then a section at a time, code
+and refactor per case, and a stop for code review. No grammar probe at this
+parking: the target's child lists changed only what a target rule may do there,
+and Closing runs one.
 
 ## ctt: Any Child Nodes
 
@@ -64,104 +64,10 @@ The bugs above came of design: a rule written in two readers, a walk written
 five times, a value that doesn't know its kind. After Bug Fixes, such issues
 are looked for before they show as bugs.
 
-- [x] **Union gate probe, w/ Opus:** a gate probe on unions alone
-  ([specific.md](.agents/specific.md#parking)), to spot the bugs still left.
-- [ ] **Union probe: bugs:** each run again and confirmed; a line in the case
-  named, then the fix:
-  - a whole read of a union list or hash holding a node type gives nothing,
-    silently: `a: attr(others);` and `join(attr(others), ",")` on `string |
-    label*` leave `a` and the join missing, on both trees, where union.md
-    says the values come and a node fails as the rule runs
-    (06-collection/027-union-items)
-  - `content: none` on one item of a mixed list or hash drops the whole
-    attribute: `::eithers(:first-child)` and `::named > #k` on `string |
-    label*` and `string | label#`, where `string | number*` drops the one item
-    (06-collection/027-union-items)
-  - `select(::one > label)` on `string | label?` is typed a value at check:
-    `first(select(::one > label))` into `ref(label)?` is a `type-mismatch`,
-    where `remove(select(...))` and a rule selector take it
-    (05-cross-link/001-ref)
-  - `one: "a", label;` on `string | label?` is an `unquoted-text`, where
-    `label, "a"` is a `too-many-values` (04-extension/913-block-ids)
-  - a text alone on an extension union builds a node of its first type, keyed
-    by the text, on both trees: `ext(#a) { content: "text"; }` on `inner |
-    other*` gives an Inner `text`, where union.md says a text is never a
-    node's key: a `type-mismatch` (04-extension/913-block-ids,
-    11-target/921-target-check-errors)
-  - a target value written to a union list or hash holding a node type is
-    added, loaded or not: `fresh: "z";` on `string | inner*` gives `["z"]`
-    where collection.md says `nothing-built`, and a loaded one gains it where
-    the settlement says a target rule never adds items
-    (15-transformation/931-nothing-built,
-    11-target/926-loaded-child-list-run-errors)
-  - `content: none` on an attachment doesn't cancel a written `auto` on a
-    union list: `::each { content: auto; } ::each(#a) { content: none; }` on
-    `string | inner*` is a `required-missing`, on `inner | other*` a
-    `missing-node-type`, where a `number*` list's is cancelled; the second's
-    message names the root `cttl ''`, the first's `cttl`
-    (15-transformation/932-union-unbuilt)
-  - a `::x(...)` filter on a value attachment builds the node but drops its
-    block: `::l2([id="a"]) { content: inner { text: "p"; } }` on `inner*`,
-    attached a's tags, gives `[{}]`, as the configure doesn't match what the
-    build did; on a node attachment it holds (11-target/203-attachment-blocks)
-  - `content: content();` on a union list holding a node type, attached
-    nodes, passes `cttt check` and fails as the rule runs; on `inner*` it
-    fails at check (11-target/921-target-check-errors)
-  - `move(1, first)` on `number*` never finds the 1: a `missing-item`, on both
-    trees and on `number | enum(unset)*`, where `remove(1)` finds it
-    (10-function/180-move)
-  - a tree's `"$type": "orderLine"` says `'held' takes an order-line or an
-    other, not an order-line`, naming the type it refuses as one it takes
-    (01-tree/903-tree-type-mismatch)
-- [ ] **Union probe: pages:** where a page and the corpus or the tool differ,
-  the page fixed:
-  - [target.md](lang/target.md#values): a value of another type, no rule
-    filling it, is left out, as its own list and hash paragraph and
-    [collection.md](lang/collection.md#a-union) say, not `required-missing`
-  - [target.md](lang/target.md#auto): a written `auto` on a mixed union asks
-    for a node type or a value, as
-    [transformation.md](lang/transformation.md#a-union) and
-    15-transformation/302-union-node have it
-  - [target.md](lang/target.md#auto): a hash holding child nodes takes the
-    list's rule, as the tool does already: `move()` fails at check, `none` on
-    a loaded one as the rule runs; and `insert()` is named beside `append()`,
-    in errors.md's `fill-outside-map` too
-  - [union.md](lang/data-types/union.md#extension-union): the renewal sample's
-    `title: badge;` stands on `string | label`, which holds no badge, as
-    04-extension/913-block-ids pins; it gets its own union of node types
-  - [union.md](lang/data-types/union.md#errors)'s Errors list names what the
-    corpus pins: `type-mismatch` for a block naming no type, `auto { ... }`, a
-    type it doesn't hold and a tree's object; `invalid-type` for a literal
-    mark and two members taking one type; `generated-id`,
-    `source-only-attribute`, `missing-node-type`, `required-missing` and
-    `fill-outside-map`
-  - [union.md](lang/data-types/union.md#mixed-union) and
-    [errors.md](lang/errors.md#mixed-type): a mixed read given to `of` is a
-    `call-failed`, as 10-function/914-attr-of-run-errors pins, not a type
-    mismatch
-  - [errors.md](lang/errors.md#type-mismatch)'s `badge[size="unset"]` message
-    ends `; write unset`, as the tool says
-- [ ] **Union probe: cases:** behaviour right, no case pinning it:
-  - a union hash's value entry taken out by key and moved:
-    `names: remove(#k);` and `moved: move(#c, first);` on `string | label#`
-    (10-function/204-remove-nodes)
-  - `none` and `empty` on a mapped `string | inner*`, its attachments kept
-    (11-target/106-cleared-child-lists)
-  - an enum's name in a list function on a union list: `sizes: remove(unset);`
-    on `number | enum(unset)*` (06-collection/027-union-items)
-  - a block naming no type as a union list's item, a `type-mismatch`:
-    `titles: { ... };` on `string | label*` (04-extension/913-block-ids)
-- [ ] **Union probe: JCs:** the user's to settle:
-  - `string | enum(low)`: the tool takes `"low"` and `low` as one, in a
-    matcher, `remove()` and a tree; the pages say a value fits a union when it
-    fits one type, not when it fits two: an `invalid-type`, as for a mark's
-    two members, or one member first
-  - a node built from a value attachment in a hash: `string | inner#` keys it
-    by the value, `inner#` gives a generated key; target.md's table says the
-    value goes unplaced
-  - what a `::x(...)` filter reads on a value attachment: today `:parent` and
-    `[id="a"]` read the value's owner, `#a` matches none of a's values, and
-    `#t1` matches the value `"t1"`
+- [ ] **Union gate probe again, w/ Opus:** once the fixes above are built, a
+  gate probe on unions alone ([specific.md](.agents/specific.md#parking)), to
+  see they hold and spot what's still left. It takes in `insert()`, now a list
+  function, and `with()`, its old form renamed, on lists and union lists.
 
 ### Revise the Plan w/ Fable
 

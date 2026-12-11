@@ -37,6 +37,9 @@ value goes. Where one value goes, finding no value or entry gives none.
 An `x` that holds nodes gives those nodes: a child node, a ref or the
 [parent](../tree.md#parent).
 
+On a [union](../data-types/union.md) of values and nodes, a step past `::x` to
+a node type gives nodes. So `::held > box`, on `string | box`, gives a box.
+
 From a node, `> #key` reaches its entries in every hash and a child node with
 that ID. So the tree decides what it gives, and `::x` names the hash to settle
 it.

@@ -86,6 +86,8 @@
   parent { --entry: "custom" "from-var"; }
   parent::texts > #custom { content: var(--entry); }               /* a custom attribute gives an entry */
   parent::texts > #given, parent::texts > #missing { content: "given" "new"; }   /* each selector must hit */
+  parent::tags { content: "gone" { label: "gone"; }; }
+  parent::tags(#gone) { content: none; }                           /* a filter drops its node alone */
 }
 
 @map {
