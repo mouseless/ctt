@@ -4,7 +4,8 @@ module Ctt::Parsing
   class SchemaBlockParser
     include RegisteredParser
 
-    UNBUILT_TYPES = ["node", "any"]
+    UNBUILT_TYPES     = ["any"]
+    UNBUILT_FAR_TYPES = ["node", "any"]
 
     WORD_MARK     = "mark"
     WORD_REF      = "ref"
@@ -180,7 +181,7 @@ module Ctt::Parsing
       ref = cursor.advance
       node_type = cursor.parenthesized(ref.text) { far_type(ref) }
 
-      Syntax::RefType.new(node_type.text, ref.position, node_type.position)
+      Syntax::RefType.new(node_type.text, ref.position, node_type.position, exact: node_type.exact)
     end
 
     private def parse_rel : Syntax::RefType
@@ -188,12 +189,14 @@ module Ctt::Parsing
       node_type, role = cursor.parenthesized(rel.text) { {far_type(rel), parse_role} }
       opposite, opposite_role = parse_opposite
 
-      Syntax::RefType.new(node_type.text, rel.position, node_type.position, true, role, opposite, opposite_role)
+      Syntax::RefType.new(
+        node_type.text, rel.position, node_type.position, true, role, opposite, opposite_role, node_type.exact,
+      )
     end
 
     private def far_type(word : Token) : Token
       node_type = @parsers.token.name
-      if UNBUILT_TYPES.includes?(node_type.text)
+      if !node_type.exact && UNBUILT_FAR_TYPES.includes?(node_type.text)
         raise Diagnostics::NotSupportedError.new(word.position, "#{word.text}(#{node_type.text})")
       end
 

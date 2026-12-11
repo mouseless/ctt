@@ -7,6 +7,10 @@ expected:
       kept: {}
       named:
         text: own
+      typed:
+        id: T
+      pointer: A/T
+      valued: {}
   target:
     outers:
     - id: A
@@ -15,3 +19,5 @@ expected:
       named:
         text: own
         hits: [{}]
+      typed: {}
+      valued: {}

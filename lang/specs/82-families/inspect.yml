@@ -1,0 +1,26 @@
+- command: cttt inspect target 'page.list::content'
+  expected:
+  - nodes:
+    - attachment: { node: GetPending }
+      names:
+      - name: content
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: data-panel
+          rule:
+            order: M±B+0000
+- command: cttt inspect target 'page:not(.list)::title'
+  expected:
+  - nodes:
+    - attachment: { node: GetSummary }
+      names:
+      - name: title
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: remote
+          rule:
+            order: M±B+0000

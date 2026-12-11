@@ -42,12 +42,16 @@ module Ctt::Transforming
     }
 
     def self.init(node : Trees::Node, name : String, value : Trees::Value?) : HistoryLine?
-      value.try do |held|
-        HistoryLine.new(
-          Action::Init, name, nil, nil, [] of Int32, shown(node, name, held),
-          json: json?(held), named: !named(node, name, held).nil?,
-        )
-      end
+      return held_init(node, name) unless value
+
+      HistoryLine.new(
+        Action::Init, name, nil, nil, [] of Int32, shown(node, name, value),
+        json: json?(value), named: !named(node, name, value).nil?,
+      )
+    end
+
+    private def self.held_init(node : Trees::Node, name : String) : HistoryLine?
+      node.child(name).try { |child| HistoryLine.new(Action::Init, name, nil, nil, [] of Int32, nil, built: child) }
     end
 
     def self.json?(value : Trees::Value) : Bool
@@ -157,6 +161,7 @@ module Ctt::Transforming
     private def written(value : Syntax::Value) : String?
       case value.kind
       when .none?, .empty? then value.to_s
+      when .name?          then value.to_s if value.auto?
       when .call?          then value.to_s if WRITTEN_CALLS.includes?(value.text)
       end
     end

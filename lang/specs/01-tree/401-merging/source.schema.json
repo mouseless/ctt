@@ -14,7 +14,8 @@
         "data": {},
         "nulled": {},
         "holders": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/Unnamed" }, { "$ref": "#/$defs/Field" }] } },
-        "keyedHolders": { "type": "object", "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/Unnamed" }, { "$ref": "#/$defs/Field" }] } }
+        "keyedHolders": { "type": "object", "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/Unnamed" }, { "$ref": "#/$defs/Field" }] } },
+        "holder": { "$ref": "#/$defs/$Node" }
       }
     },
     "Field": {
@@ -27,6 +28,12 @@
     "Unnamed": {
       "properties": {
         "text": { "type": "string" }
+      }
+    },
+    "Tag": {
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" }
       }
     }
   }

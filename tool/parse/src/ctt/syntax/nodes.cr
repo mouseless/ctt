@@ -87,7 +87,8 @@ module Ctt::Syntax
     relation : Bool = false,
     role : NamedType? = nil,
     opposite : NamedType? = nil,
-    opposite_role : NamedType? = nil
+    opposite_role : NamedType? = nil,
+    exact : Bool = false
 
   record LayerEntry, axis : String, name : String, position : Position, index : LayerIndex
 

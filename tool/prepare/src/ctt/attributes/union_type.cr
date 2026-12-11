@@ -12,12 +12,24 @@ module Ctt::Attributes
 
     def initialize(@members : Array(UnionMember))
       @value_types = @members.compact_map(&.value_type)
-      @node_types = @members.compact_map(&.node_type)
+      @node_types = @members.flat_map(&.node_types)
       @marks = @members.compact_map(&.mark)
       @kind = UnionKind.of(@value_types, @node_types, @marks)
     end
 
     def_equals_and_hash @members
+
+    def block_written(keyword : String) : String?
+      members.compact_map(&.block_written(keyword)).first?
+    end
+
+    def refused_name(position : Position, name : String, keywords : Array(String)) : ::Ctt::Error?
+      members.compact_map(&.refused_name(position, name, keywords)).first?
+    end
+
+    def refused_empty(position : Position, attribute : String) : ::Ctt::Error?
+      members.compact_map(&.refused_empty(position, attribute)).first?
+    end
 
     def marks_only? : Bool
       node_types.empty? && !marks.empty? && marks.size == value_types.size

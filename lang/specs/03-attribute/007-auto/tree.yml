@@ -14,6 +14,9 @@ expected:
       enumRequired: low
       unionRequired: 3
       eitherRequired: value
+      nodeRequired:
+        $type: Child
+        id: Given
       children: []
     - id: AutoEmpty
       stringRequired: value
@@ -36,6 +39,9 @@ expected:
       unionDefaulted: unset
       eitherRequired: value
       eitherDefaulted: file
+      nodeRequired:
+        $type: Child
+        id: Given
       children: []
     - id: Kept
       stringRequired: tree
@@ -63,6 +69,12 @@ expected:
         $type: Child
         id: Tree
       eitherOptional: tree
+      nodeRequired:
+        $type: Child
+        id: Required
+      nodeOptional:
+        $type: Child
+        id: Optional
       children: []
   target:
     built:
@@ -77,6 +89,8 @@ expected:
       enumRequired: low
       unionRequired: 3
       eitherRequired: value
+      nodeRequired:
+        $type: Inner
     - stringRequired: value
       stringDefaulted: default
       stringOptionalDefaulted: default
@@ -97,6 +111,8 @@ expected:
       unionDefaulted: unset
       eitherRequired: value
       eitherDefaulted: file
+      nodeRequired:
+        $type: Inner
     - stringRequired: given
       stringOptional: given
       stringDefaulted: given
@@ -121,3 +137,7 @@ expected:
       eitherRequired:
         $type: Inner
       eitherOptional: given
+      nodeRequired:
+        $type: Inner
+      nodeOptional:
+        $type: Inner

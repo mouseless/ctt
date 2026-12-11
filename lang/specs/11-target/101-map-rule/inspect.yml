@@ -26,3 +26,14 @@
           result: applied
           attachment:
             node: Second
+- command: cttt inspect map 'outer::holder'
+  expected:
+  - nodes:
+    - names:
+      - name: holder
+        history:
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            node: Second

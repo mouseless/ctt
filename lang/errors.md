@@ -235,11 +235,14 @@ that closes the loop:
 ## `conversion-in-map`
 
 A [map rule](target.md#map-rules) that calls a function to convert what
-`select()` finds: a text function, `concat()`, `join()`, `with()`, or a
-conversion ([`string()`](functions/string.md),
-[`number()`](functions/number.md), [`boolean()`](functions/boolean.md) and
-[`enum()`](functions/enum.md)). A map rule only picks and orders what it finds.
-A `sort()` or `to-sorted()` key only orders, so it may convert:
+`select()` finds. That's a text function, `concat()`, `join()` or `with()`.
+
+Or it's a conversion: [`string()`](functions/string.md),
+[`number()`](functions/number.md), [`boolean()`](functions/boolean.md) or
+[`enum()`](functions/enum.md).
+
+A map rule only picks and orders what it finds. A `sort()` or `to-sorted()` key
+only orders, so it may convert:
 `to-sorted(select(> property), lower(attr(id of item())))`.
 
 ```css
@@ -397,6 +400,7 @@ Give it a member, in this sheet or a later one:
 An extension selector (`.x`) on primitive data, which `[x]` tests. Primitive
 data is a primitive, a list or a hash of them, or `json`. The same holds on a
 relation's side, which `..x` selects ([Cross-link](cross-link.md#reading)).
+
 Its mirror is `..x` on what isn't a relation: a value, which `[x]` tests, or a
 ref, which `[x]` selects.
 
@@ -662,9 +666,10 @@ Name the file inside `out-dir`. To move every export, set `out-dir`
 
 A tree, in a file or written in place, or a [`json()`](functions/json.md)
 call, that isn't valid JSON. It points at the line and column where the JSON
-stops being valid, or at the call. A number out of range is a
-[syntax error](#syntax-error) instead, in JSON as in a sheet. It's reported as
-the tree loads, beside the others.
+stops being valid, or at the call.
+
+A number out of range is a [syntax error](#syntax-error) instead, in JSON as in
+a sheet. It's reported as the tree loads, beside the others.
 
 ```json
 { "classes": [{ "id": "Order" },] }
@@ -689,22 +694,26 @@ A type the language refuses, in a schema block or file:
 - a schema file's `$Mark` typed as an object or an array alone, as a mark holds
   a primitive or all of JSON; a block refuses that as a
   [syntax error](#syntax-error)
+- a `$type` beside a schema file's `$Mark` other than `"$Any"`, or a `type`
+  beside that one
 - a schema file's root, definition or property that isn't an object
 - a [literal](data-types/literal.md) in a union, as a literal is a default and
   a union takes none
 - a type twice in a [union](data-types/union.md), a node type as any other,
-  or a second `enum()`, whose names belong in the first
+  `node` beside a node type, which it holds already, or a second `enum()`,
+  whose names belong in the first
 - a name in a union's `enum()` that is also one of its node types, as in
-  `enum(label) | label`, since a rule's bare `label` would name both
-- a ref or a relation in a [union](data-types/union.md), or `any`, which
-  already takes every value
+  `enum(label) | label`, since a rule's bare `label` would name both; beside
+  `node`, any node type of the schema
+- a ref or a relation in a [union](data-types/union.md), or `any` beside a
+  value type, an enum or a mark, which it takes already
 - a literal inside a union's mark member, as in `mark("a") | button`, as each
   mark member is typed
 - two members of a union taking one type, as in `mark(string) | string` or
   `mark | boolean`, since a value goes to the member whose type takes it
 - a schema file's union of `array` or `object` in a `type` list that isn't all
-  six, or of `anyOf` inside `anyOf`, or an `anyOf` holding a `$ref` to `$Ref`,
-  `$Rel` or `$Any`
+  six, or of `anyOf` inside `anyOf`, or an `anyOf` holding a `$ref` to `$Ref`
+  or `$Rel`, or to `$Any` beside anything but node types
 - a schema file's `enum` holding anything but strings, or a `const`, which
   `enum` says
 - a name twice in an [enum](data-types/enum.md)
@@ -736,18 +745,18 @@ main.ctts:3:23: error: 'links' is a hash of refs, which only a list holds [inval
 main.ctts:4:23: error: 'parts' is a hash of relations, which only a list holds [invalid-type]
 main.ctts:5:9: error: class's ID 'id' must be a string [invalid-type]
 main.ctts:6:20: error: 'size' holds "unset" beside a number; a literal is a default, and a union takes none; write enum(unset) [invalid-type]
-main.ctts:7:20: error: 'kind' holds string twice [invalid-type]
+main.ctts:7:20: error: 'kind' already covers 'string'; simplify the union [invalid-type]
 main.ctts:8:25: error: 'severity' lists 'low' twice [invalid-type]
 main.ctts:9:17: error: 'width' lists 'auto', which a rule reads as auto; write it in backticks [invalid-type]
 main.ctts:10:24: error: 'level' holds a second enum(); its names go in the first [invalid-type]
-main.ctts:11:21: error: 'value' holds any beside a string; any stands alone, never in a union [invalid-type]
-main.ctts:12:16: error: 'tone' lists 'label', also a node type it holds; a rule's bare label would name both [invalid-type]
+main.ctts:11:21: error: 'value' holds any beside a string, which any takes already [invalid-type]
+main.ctts:12:16: error: 'tone' lists 'label', also a node type it holds [invalid-type]
 ```
 
 Give the refs and relations a list, and the ID a string. Give a union an enum's
-name in place of a literal, each type once, one `enum()`, and `any` alone. Give
-an enum each name once, a keyword in backticks, and no name of a node type
-beside it:
+name in place of a literal, each type once, one `enum()`, and `any` beside node
+types alone. Give an enum each name once, a keyword in backticks, and no name of
+a node type beside it:
 
 ```css
 @source schema {
@@ -901,8 +910,9 @@ class#order !allow-missing-item { title: join(with(attr(aliases), before("Sale")
 
 No target rule gives a node type to a `node` attribute
 ([Transformation](transformation.md#child-nodes)). That attribute is a required
-`node`, an optional one given `auto`, or an item of a list of `node`. A
-[union](data-types/union.md) of node types alone, as `table | panel`, fails
+`node`, an optional one given `auto`, or a list's item an `auto` asks for.
+
+A [union](data-types/union.md) of node types alone, as `table | panel`, fails
 the same way. A union a value fills too is
 [`required-missing`](#required-missing) instead
 ([Transformation](transformation.md#a-union)).
@@ -1077,9 +1087,11 @@ hits. The target never builds a node without a source
 A list's item takes its own source, from a map rule's attachment. So does a
 value in a [union](data-types/union.md)'s list or hash
 ([Collection](collection.md#a-union)). A single child node takes its parent's,
-which a loaded node lacks. A block on a child that's already there renews it and
-builds nothing new, so it needs no source. A required node left unbuilt this way
-is also [`required-missing`](#required-missing) at the end.
+which a loaded node lacks.
+
+A block on a child that's already there renews it and builds nothing new, so it
+needs no source. A required node left unbuilt this way is also
+[`required-missing`](#required-missing) at the end.
 
 ```css
 @target schema {
@@ -1384,6 +1396,7 @@ It holds for the way back too: a far end declaring `queried-by: string?` under
   property { label: string?; }
   class { locates: rel(class, locatable) opposite(queried-by, query)?; }
   class { queried-by: string?; }
+  class { owner: rel(node, owner)?; }
 }
 ```
 
@@ -1391,6 +1404,7 @@ It holds for the way back too: a far end declaring `queried-by: string?` under
 main.ctts:2:28: error: 'base' is both the relation and its role on class [role-conflict]
 main.ctts:4:14: error: 'label' is a string on property, and the role 'label' of class gives it [role-conflict]
 main.ctts:6:11: error: 'queried-by' is a string on class, and the way back 'queried-by' of class gives it [role-conflict]
+main.ctts:7:28: error: 'owner' is both the relation and its role on class [role-conflict]
 ```
 
 Give the role another name, and the far end's own attribute the role's type or
@@ -1403,6 +1417,7 @@ another name:
   property { label: mark?; }
   class { locates: rel(class, locatable) opposite(queried-by, query)?; }
   class { query-text: string?; }
+  class { owner: rel(node, owned)?; }
 }
 ```
 
@@ -1782,6 +1797,8 @@ A value of a type its attribute doesn't take:
   text alone is a value, never a node's key. A tip names the first of its node
   types that declares an ID: `(tip: '"main" label' gives it as a label's key)`
 - on a union, a node type it doesn't hold
+- on a `node`, a block, a key or a text that names no type, `empty`, or the
+  root's type. The message names the type to write, or the root
 - `empty` given to a boolean, an enum, a union, a single ref or a to-one
   relation, which have no empty value, or compared with one
 - a hash entry (two texts side by side) given to an attribute that isn't a
@@ -1796,6 +1813,8 @@ A value of a type its attribute doesn't take:
   holds `json`. One naming a type the union holds, not PascalCased, as `"row"`,
   is named as written, with a tip on its spelling:
   `not "$type": "row" (tip: "$type": "Row" gives it as a row)`
+- a tree's object on a `node` with no `"$type"`, or one naming no node type, as
+  the trees load
 - an attribute selector's matcher that can't match its attribute's type, or its
   operand's ([`:attr()`](selectors/attr.md#matchers)). `none` and `empty` take
   `=` and `~=` alone. On a union, only where none of its types can match. In a
@@ -1846,6 +1865,8 @@ badge[settings^=json("c")] { visible: false; }
 card { title: { text: "x"; } }   /* title: string | label */
 card { size: "main"; }           /* size: number | label */
 card { title: badge; }
+card { holder: { text: "x"; } }   /* holder: node */
+card { holder: cttl; }
 ```
 
 ```text
@@ -1883,6 +1904,8 @@ main.ctts:34:15: error: 'settings' is JSON, so '^=' never matches it [type-misma
 main.ctts:35:15: error: 'title' takes a string or a label, not a block; write label { ... } [type-mismatch]
 main.ctts:36:14: error: 'size' takes a number or a label, not a string (tip: '"main" label' gives it as a label's key) [type-mismatch]
 main.ctts:37:15: error: 'title' takes a string or a label, not a badge [type-mismatch]
+main.ctts:38:16: error: 'holder' takes a node, not a block; write its type, as label { ... } [type-mismatch]
+main.ctts:39:16: error: 'holder' takes a node, not the root [type-mismatch]
 ```
 
 Give a value of the attribute's type ([Attribute](attribute.md)). Join texts
@@ -1927,6 +1950,8 @@ badge[settings=json("c")] { visible: false; }
 card { title: label { text: "x"; } }
 card { size: "main" label; }
 card { title: label; }
+card { holder: label { text: "x"; } }
+card { holder: label; }
 ```
 
 ## `unexpected-character`
@@ -2173,8 +2198,8 @@ Make `out-dir` writable, or set it elsewhere ([Config](config.md)).
 
 A ref or a relation given a node of another type, or of a type outside the
 family it names. A tree gives it, or a rule as it runs, where the schema can't
-tell the type before. That's a `select()` that names no type, a family, or a
-parent of several types.
+tell the type before. That's a `select()` that names no type, a family, a
+parent of several types, or a `node`'s `attr()`. A `ref(node)` takes any.
 
 Where the schema can tell, it's a [type mismatch](#type-mismatch) as the rules
 compile.

@@ -9,6 +9,7 @@
     child: child?;
     box: box?;
     either: string | child?;
+    holder: node?;
   }
 
   box {
@@ -62,7 +63,7 @@
   "parents": [
     { "id": "Direct", "child": {}, "either": "x" },
     { "id": "Boxed", "box": { "child": {} }, "either": { "$type": "Child" } },
-    { "id": "Nested", "box": { "box": { "child": {} } } }
+    { "id": "Nested", "box": { "box": { "child": {} } }, "holder": { "$type": "Child" } }
   ],
   "boxes": [
     {}
@@ -70,7 +71,7 @@
 }
 
 @source {
-  parent > child { stepped: true; }      /* Direct's, and Boxed's union node */
+  parent > child { stepped: true; }      /* Direct's, Boxed's union node and Nested's node of any type */
 
   parent child { walked: true; }         /* every child */
 

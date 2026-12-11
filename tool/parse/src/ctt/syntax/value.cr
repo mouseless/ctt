@@ -31,6 +31,13 @@ module Ctt::Syntax
 
     BOOLEANS = {"true" => true, "false" => false}
 
+    def type_name : Value?
+      return args.last?.try { |last| last if last.kind.name? } if kind.entry?
+      return args.find { |arg| arg.kind.name? && !arg.auto? } if kind.block?
+
+      args.find(&.kind.name?) if kind.text?
+    end
+
     def auto? : Bool
       kind.name? && !exact && text == WORD_AUTO
     end

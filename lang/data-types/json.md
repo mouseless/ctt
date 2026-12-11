@@ -34,10 +34,10 @@ json
 
 - [type-mismatch](../errors.md#type-mismatch): a bare literal, or a call giving
   another type:
-  `'data' takes JSON, not a string (tip: json("compact") gives it as JSON)`. Or
-  `json()` on an attribute of another type: `'note' takes a string, not JSON`.
-  Or a matcher it doesn't take ([Matchers](#matchers)), or a bare literal as
-  its operand.
+  `'data' takes JSON, not a string (tip: json("compact") gives it as JSON)`.
+- [type-mismatch](../errors.md#type-mismatch): `json()` on an attribute of
+  another type, as `'note' takes a string, not JSON`. Or a matcher it doesn't
+  take ([Matchers](#matchers)), or a bare literal as its operand.
 
 ## Description
 
@@ -49,10 +49,12 @@ into it. It takes any JSON value, written in [`json()`](../functions/json.md):
 - `json(null)`, JSON's own null
 
 It takes `json()` alone, or a call that reads JSON: `attr()` of a `json`
-attribute, or `var()` of a custom attribute holding JSON. A bare literal is a
-[type mismatch](../errors.md#type-mismatch), and so is a call giving another
-type. `json()` around either makes it JSON. `none`, `empty` and `auto` stay
-bare. `json(null)` on any attribute but a `json` one is a type mismatch.
+attribute, or `var()` of a custom attribute holding JSON.
+
+A bare literal is a [type mismatch](../errors.md#type-mismatch), and so is a
+call giving another type. `json()` around either makes it JSON. `none`, `empty`
+and `auto` stay bare. `json(null)` on any attribute but a `json` one is a type
+mismatch.
 
 `empty` gives `{}` ([Declaration](../declaration.md#auto-none-and-empty)).
 

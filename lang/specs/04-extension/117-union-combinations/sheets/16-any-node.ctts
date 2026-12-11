@@ -1,0 +1,64 @@
+/* a node of any type */
+@source schema {
+  any-nodes: any-node*;
+
+  any-node {
+    id: string;
+    one: node?;
+    many: node*;
+    keyed: node#;
+    names: string*;
+  }
+}
+
+/* the tree gives its types backwards */
+@source tree {
+  "anyNodes": [
+    {
+      "id": "AnyNodeTree",
+      "one": { "$type": "Second", "name": "second" },
+      "many": [{ "$type": "Second", "name": "second" }, { "$type": "First", "name": "first" }],
+      "keyed": {
+        "a": { "$type": "Second", "name": "second" },
+        "b": { "$type": "First", "name": "first" }
+      }
+    },
+    { "id": "AnyNodeRule" }
+  ]
+}
+
+/* each type in order */
+@source {
+  any-node#any-node-rule {
+    one: first { name: "first"; }
+    many: first { name: "first"; }, second { name: "second"; };
+    keyed: "a" first { name: "first"; }, "b" second { name: "second"; };
+  }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  any-node#any-node-tree { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+  any-node#any-node-rule { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+}
+
+@map {
+  :root { any-nodes: select(any-node#any-node-rule); }   /* the target's Rule, from the source's */
+
+  any-node#any-node-rule {   /* the source's items, attached */
+    many: select(::many);
+    keyed: select(::keyed > *);
+  }
+}
+
+/* each type in order; target.json gives the tree */
+@target {
+  any-node#any-node-rule { one: first { name: "first"; } }
+  any-node::many(:first), any-node::keyed(:first) { content: first { name: "first"; } }
+  any-node::many(:second), any-node::keyed(:second) { content: second { name: "second"; } }
+}
+
+/* the Rule read, a tier after it's given; a call reads its source */
+@target !derived {
+  any-node#any-node-rule { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+}

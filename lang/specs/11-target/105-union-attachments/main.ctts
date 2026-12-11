@@ -29,6 +29,11 @@
     rolled-single: inner | string?;
     listed: string | inner*;
     given: string | inner?;
+    holders: node*;
+    keyed: node#;
+    valued: string | node*;
+    spotted: node*;
+    asked-nodes: node*;
   }
 
   inner {
@@ -71,6 +76,16 @@
     rolled-single: select(> child#c);
     listed: select(> child#c);
     given: auto;
+    holders: select(> child#a);
+    holders: select(> child#b);
+    holders: select(:root > parent);   /* the parent too, of another type */
+    keyed: select(> child#a);
+    keyed: select(> child#b);
+    valued: select(> child#c);
+    valued: select(> child#d);
+    valued: select(::aliases);
+    spotted: select(::aliases);
+    asked-nodes: select(> child#a);
   }
 }
 
@@ -101,4 +116,13 @@
   outer::rolled-single { content: attr(id of content()); }
   outer::listed { content: attr(id of content()); }          /* the list's twin: [C] */
   outer { given: "v"; }                                       /* over a map rule's auto: v */
+
+  outer::holders(:child) { content: inner; }          /* a node of any type: the children's inners */
+  outer::holders(:parent) { content: spot; }          /* and another type for the rest */
+  outer::holders(#b) { content: "kb" inner {}; }      /* a key and a block, with the type */
+  outer::keyed { content: inner; }                    /* each item keyed by its source */
+  outer::valued(#c) { content: inner; }               /* x and y by the implied auto; D's left out */
+  outer::spotted { content: spot; }                   /* a node from a value, the value unplaced */
+  outer::asked-nodes { content: auto; }               /* asks on A's */
+  outer::asked-nodes(#a) { content: inner; }          /* a later rule names its type */
 }

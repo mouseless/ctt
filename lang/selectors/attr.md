@@ -253,12 +253,23 @@ class.ui-data([rank#order])   /* error: rank is a number, inside parentheses too
 On a [union](../data-types/union.md) holding a node type, they test the node.
 A value fails them, never an error. They're checked against each node type the
 union holds, an [error](../errors.md#unknown-attribute) only where none has the
-attribute. `page > label` and `page::title > label` step into the node, as into
-any child node:
+attribute.
+
+`page > label` and `page::title > label` step into the node, as into any child
+node:
 
 ```css
 page[title[text]]       /* a label whose text is truthy; a string fails */
 page.title(#main)       /* the node's ID is main */
+```
+
+On a [`node`](../extension.md#child-nodes), they're checked against every node
+type, an error only where none has the attribute. A node whose type lacks it
+fails them:
+
+```css
+card[holder[text]]      /* holder: node; a node whose text is truthy */
+card.holder(#x)         /* the node's ID is x */
 ```
 
 ## Examples

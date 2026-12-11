@@ -25,3 +25,9 @@ expected:
       note: both
       texts:
         a: "1"
+      holder:
+        $type: Inner
+      held:
+        $type: Tag
+        id: k
+        content: block

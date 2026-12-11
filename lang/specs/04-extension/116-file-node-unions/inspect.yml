@@ -1,0 +1,11 @@
+- command: cttt inspect source 'parent#node::held'
+  expected:
+  - nodes:
+    - node: Node
+      names:
+      - name: held
+        history:
+        - standing: true
+          action: init
+          value: null
+          type: child

@@ -29,6 +29,8 @@
     union-optional: number | enum(unset)?;
     either-required: string | child;
     either-optional: string | child?;
+    node-required: node;
+    node-optional: node?;
   }
 }
 
@@ -56,6 +58,8 @@
     union-optional: number | enum(unset)?;
     either-required: string | inner;
     either-optional: string | inner?;
+    node-required: node;
+    node-optional: node?;
   }
 }
 
@@ -86,7 +90,9 @@
       "unionRequired": "unset",
       "unionOptional": 5,
       "eitherRequired": { "$type": "Child", "id": "Tree" },
-      "eitherOptional": "tree"
+      "eitherOptional": "tree",
+      "nodeRequired": { "$type": "Child", "id": "Required" },
+      "nodeOptional": { "$type": "Child", "id": "Optional" }
     }
   ]
 }
@@ -126,6 +132,8 @@
     either-required: auto;  /* asks, never building a node */
     either-optional: auto;
     either-defaulted: auto; /* a file's default, a value */
+    node-required: auto;    /* asks, never building a node of any type */
+    node-optional: auto;
   }
 
   parent#kept {   /* auto keeps every value */
@@ -151,6 +159,8 @@
     union-optional: auto;
     either-required: auto;
     either-optional: auto;
+    node-required: auto;
+    node-optional: auto;
   }
 
   parent#auto-empty {   /* none cancels what auto asked of an optional one */
@@ -162,6 +172,7 @@
     enum-optional: none;
     union-optional: none;
     either-optional: none;
+    node-optional: none;
   }
 
   parent#loaded {   /* the required ones, given where the tree has none */
@@ -173,6 +184,7 @@
     enum-required: low;
     union-required: 3;
     either-required: "value";
+    node-required: "Given" child;
   }
 
   parent#auto-empty {
@@ -184,6 +196,7 @@
     enum-required: low;
     union-required: 3;
     either-required: "value";
+    node-required: "Given" child;
   }
 }
 
@@ -226,6 +239,8 @@
     either-required: auto;  /* asks, never building a node */
     either-optional: auto;
     either-defaulted: auto; /* a file's default, a value */
+    node-required: auto;    /* asks, never building a node of any type */
+    node-optional: auto;
   }
 
   outer#kept {   /* a value on each for auto to keep */
@@ -251,6 +266,8 @@
     union-optional: 5;
     either-required: inner;
     either-optional: "given";
+    node-required: inner;
+    node-optional: inner;
   }
 
   outer#kept {   /* auto keeps every value */
@@ -276,6 +293,8 @@
     union-optional: auto;
     either-required: auto;
     either-optional: auto;
+    node-required: auto;
+    node-optional: auto;
   }
 
   outer#auto-empty {   /* none cancels what auto asked of an optional one */
@@ -287,6 +306,7 @@
     enum-optional: none;
     union-optional: none;
     either-optional: none;
+    node-optional: none;
   }
 
   outer#loaded {   /* the required ones, given where no rule gave one */
@@ -298,6 +318,7 @@
     enum-required: low;
     union-required: 3;
     either-required: "value";
+    node-required: inner;
   }
 
   outer#auto-empty {
@@ -309,5 +330,6 @@
     enum-required: low;
     union-required: 3;
     either-required: "value";
+    node-required: inner;
   }
 }

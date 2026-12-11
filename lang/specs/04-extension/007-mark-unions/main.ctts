@@ -15,6 +15,7 @@
     sizes: mark(string) | mark(number)*;
     sized: mark(string) | mark(number)#;
     tags: mark(string) | child*;
+    flagged: node | mark(string)?;        /* a node of any type, or a marked text */
     flags: mark | string*;
     either: boolean | string?;
     seen-flag: string?;
@@ -40,7 +41,9 @@
       "fileSize": "s",
       "fileSizes": [1, "s"],
       "fileSized": { "a": 1 },
-      "fileTags": [{ "$type": "Child", "id": "G" }, "u"]
+      "fileTags": [{ "$type": "Child", "id": "G" }, "u"],
+      "flagged": { "$type": "Child", "id": "N" },
+      "fileFlagged": "w"
     },
     { "id": "Literal" },
     { "id": "Call" },
@@ -61,7 +64,8 @@
     { "id": "Removed" },
     { "id": "Appended" },
     { "id": "Inserted" },
-    { "id": "Moved" }
+    { "id": "Moved" },
+    { "id": "Flagged", "flagged": "t" }
   ]
 }
 

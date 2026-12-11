@@ -24,8 +24,9 @@ enum("in-progress")
 The list's name the text spells. The text is read in any case: it's converted
 as [`kebab()`](kebab.md) converts it, then the name of that kebab case is
 found. So `"in-progress"`, `"InProgress"`, `"in_progress"` and `"IN PROGRESS"`
-all give `InProgress`. A name is itself. A list gives a list, item by item, and
-none gives none.
+all give `InProgress`.
+
+A name is itself. A list gives a list, item by item, and none gives none.
 
 ## Errors
 

@@ -9,41 +9,45 @@ expected:
   message: "outer 'Mapped' is missing 'head', but the schema requires it"
 - code: nothing-built
   file: main.ctts
-  line: 41
-  message: "'boxes' builds nothing, as none of the nodes ':root' hits has a source for it"
-- code: nothing-built
-  file: main.ctts
   line: 42
   message: "'boxes' builds nothing, as none of the nodes ':root' hits has a source for it"
 - code: nothing-built
   file: main.ctts
   line: 43
+  message: "'boxes' builds nothing, as none of the nodes ':root' hits has a source for it"
+- code: nothing-built
+  file: main.ctts
+  line: 44
   message: "'panel' builds nothing, as none of the nodes '*::loaded > outer' hits has a source for it"
 - code: nothing-built
   file: main.ctts
-  line: 46
+  line: 47
   message: "'side' builds nothing, as none of the nodes 'outer' hits has a source for it"
 - code: nothing-built
   file: main.ctts
-  line: 47
+  line: 48
   message: "'either' builds nothing, as none of the nodes '*::loaded > outer' hits has a source for it"
 - code: nothing-built
   file: main.ctts
-  line: 48
-  message: "'eithers' builds nothing, as none of the nodes 'outer' hits has a source for it"
-- code: nothing-built
-  file: main.ctts
   line: 49
-  message: "'eithers' builds nothing, as none of the nodes 'outer' hits has a source for it"
+  message: "'holder' builds nothing, as none of the nodes '*::loaded > outer' hits has a source for it"
 - code: nothing-built
   file: main.ctts
   line: 50
-  message: "'named' builds nothing, as none of the nodes 'outer' hits has a source for it"
+  message: "'eithers' builds nothing, as none of the nodes 'outer' hits has a source for it"
 - code: nothing-built
   file: main.ctts
   line: 51
-  message: "'rolled' builds nothing, as none of the nodes 'outer' hits has a source for it"
+  message: "'eithers' builds nothing, as none of the nodes 'outer' hits has a source for it"
 - code: nothing-built
   file: main.ctts
   line: 52
+  message: "'named' builds nothing, as none of the nodes 'outer' hits has a source for it"
+- code: nothing-built
+  file: main.ctts
+  line: 53
+  message: "'rolled' builds nothing, as none of the nodes 'outer' hits has a source for it"
+- code: nothing-built
+  file: main.ctts
+  line: 54
   message: "'eithers' builds nothing, as none of the nodes '*::loaded > outer' hits has a source for it"

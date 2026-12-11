@@ -2,10 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet:
->
-> - `node` and `any`
-> - an attribute typed with a family
+> Not built yet: an attribute typed with a family.
 
 Marks and child nodes are [attributes](attribute.md) that extend the tree. So
 they decide what a [selector](selector.md) can match.
@@ -64,6 +61,7 @@ mark ──┬──────────────────────
     route: mark(string)?;
     keywords: mark(string)*;
     hidden: mark(false);
+    note: mark(any)?;
   }
 }
 ```
@@ -79,7 +77,8 @@ mark ──┬──────────────────────
         "entity": { "$ref": "#/$defs/$Mark" },
         "route": { "$ref": "#/$defs/$Mark", "type": "string" },
         "keywords": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "string" } },
-        "hidden": { "$ref": "#/$defs/$Mark", "default": false }
+        "hidden": { "$ref": "#/$defs/$Mark", "default": false },
+        "note": { "$ref": "#/$defs/$Mark", "$type": "$Any" }
       },
       "required": ["hidden"]
     }
@@ -87,11 +86,16 @@ mark ──┬──────────────────────
 }
 ```
 
-A `$Mark` without a `default` or a `type` is `mark(true)`. One with a `default`
-and no `type` takes the default's type, as a block's literal does. So `hidden`
-is `mark(false)`. One typed with all six JSON types is `mark(json)`, as a
-[`json` property](data-types/json.md) is. One with an `enum` of strings is an
-enum's mark, its names spelled as the file has them.
+A `$Mark` alone is `mark(true)`. With a `default` and no `type`, it takes the
+default's type, as a block's literal does. So `hidden` is `mark(false)`.
+
+All six JSON types make it `mark(json)`, as on a
+[`json` property](data-types/json.md). An `enum` of strings makes it an enum's
+mark, its names spelled as the file has them.
+
+`"$type": "$Any"` makes it `mark(any)`, as JSON Schema can't tell `any` from
+`json`. Any other `$type`, or a `type` beside `"$Any"`, is an
+[invalid type](errors.md#invalid-type).
 
 `$Mark` is one of the language's own types. These are `$defs` it knows by name,
 prefixed with `$`, and never node types themselves. A property refers to one by
@@ -115,10 +119,13 @@ A mark most nodes lack is optional (`mark?`), and missing until a rule gives it.
 Several literals are a collection's default, as an
 [attribute's](data-types/literal.md) are. So `mark("a", "b")` takes no `?`.
 
-A mark holds a primitive, an enum or JSON. So anything else in the parentheses
-is a [syntax error](errors.md#syntax-error), such as `mark(method)`. A
-`mark(json)` takes [`json()`](functions/json.md), as a `json` attribute does. It
-selects while its JSON is truthy.
+A mark holds a primitive, an enum, JSON or [`any`](data-types/any.md). So
+anything else in the parentheses is a [syntax error](errors.md#syntax-error),
+such as `mark(method)`.
+
+A `mark(json)` takes [`json()`](functions/json.md), as a `json` attribute does.
+It selects while its JSON is truthy. A `mark(any)` takes what an `any` takes,
+and selects while it's truthy.
 
 A mark joins a [union](data-types/union.md) on the source, as marks are the
 source's alone. A union of marks takes the place of a union inside `mark()`.
@@ -136,9 +143,10 @@ Each mark member is typed, `mark` alone being the boolean one:
 
 A value goes to the member whose type takes it. So two members taking one type
 are an [invalid type](errors.md#invalid-type), as in `mark(string) | string`.
+
 A union of marks alone takes `*` and `#` as a mark does. On a target, a union
-holding a mark is a
-[source-only attribute](errors.md#source-only-attribute), as a mark is.
+holding a mark is a [source-only attribute](errors.md#source-only-attribute), as
+a mark is.
 
 Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked. A mark
 selects while it's [truthy](selectors/attr.md#truthiness). So `0`, `""` and an
@@ -219,6 +227,18 @@ An attribute typed with a node type takes `{ ... }` or its node type's name. A
 before either gives the node its ID, as in `"main" { ... }` or `"main" badge`.
 [Collection](collection.md#child-nodes) shows more.
 
+On a `node`, `{ ... }`, `"main"` and `"main" { ... }` name no type. Each is a
+[type mismatch](errors.md#type-mismatch), and so are `empty` and the root's
+type. A name no node type has is [unknown](errors.md#unknown-name). A key on a
+type declaring no ID is a [`generated-id`](errors.md#generated-id).
+
+A node of the type held renews it. One of another type takes its place, its ID
+kept, as on a [union](data-types/union.md#building).
+
+A tree's object on a `node` carries its `"$type"`. With none, or one naming no
+node type, it's a type mismatch as the trees load. Where two trees give one ID
+two types, the later one takes the place.
+
 An attribute typed with a [family](schema.md#family) works as a `node` one
 does, but takes only the family's members. A node of another type is a
 [type mismatch](errors.md#type-mismatch):
@@ -263,34 +283,6 @@ into it:
 `class.entity property#id > ui-data` and
 `class.entity property#id::ui-data > ui-data` say the same.
 
-`any` takes any value: a literal, JSON, or a node of any type. A node is
-written with its type, as `node` takes one:
-
-```css
-@source schema {
-  inline { value: any; }
-}
-
-@source {
-  inline#count { value: 10; }                         /* a literal */
-  inline#options { value: json({ "rows": 10 }); }     /* JSON */
-  inline#badge { value: badge { text: "entity"; } }   /* a node, with its type */
-}
-```
-
-<details>
-<summary>JSON Schema</summary>
-
-`$Any` is another of the language's own `$` types:
-
-```json
-{ "$defs": { "Inline": { "properties": { "value": { "$ref": "#/$defs/$Any" } } } } }
-```
-
-`dialect: plain` writes it as `{}`, any JSON.
-
-</details>
-
 ### Example
 
 ```css
@@ -308,15 +300,8 @@ written with its type, as `node` takes one:
 }
 ```
 
-The tree stores a child node as its object. One in a `node`, `any`, family or
-union attribute carries its type, as in
-`{ "$type": "Badge", "text": "entity" }`.
-
-> [!IMPORTANT]
->
-> Read from a tree, an object in an `any` attribute is a node when it maps to
-> one. That means its `$type` names a node type and the rest fits it. Otherwise
-> the object is JSON.
+The tree stores a child node as its object. One in a `node`, family or union
+attribute carries its type, as in `{ "$type": "Badge", "text": "entity" }`.
 
 ---
 

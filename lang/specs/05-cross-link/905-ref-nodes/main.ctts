@@ -7,6 +7,7 @@
     id: string;
     children: child*;
     others: other*;
+    held: node?;
     pointer: ref(child)?;
     mate: rel(child, mated)?;
     partner: rel(child) opposite(partner-of)?;   /* the way back takes the same checks */
@@ -22,7 +23,8 @@
     {
       "id": "Parent",
       "children": [{ "id": "A" }, { "id": "B" }],
-      "others": [{ "id": "X" }]
+      "others": [{ "id": "X" }],
+      "held": { "$type": "Other", "id": "H" }
     }
   ]
 }
@@ -35,6 +37,8 @@
   parent {
     pointer: first(select(#x));   /* naming no type: an other, found as it runs */
   }
+
+  parent { pointer: attr(held); }   /* a node of any type: an other, found as it runs */
 
   parent { mate: select(child); }
   parent { mate: first(select(#x)); }   /* naming no type: an other, found as it runs */

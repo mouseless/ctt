@@ -16,6 +16,9 @@ expected:
       content:
         $type: DataTable
         title: Built
+      holder:
+        $type: DataTable
+        title: Built
     loaded:
     - flag: true
       inners: []
@@ -23,3 +26,10 @@ expected:
         $type: DataTable
         title: Orders
       caption: Orders
+      holder:
+        $type: Badge
+        title: Held
+      keyed:
+        k:
+          $type: Badge
+          title: Keyed

@@ -1,7 +1,7 @@
 $ cttt inspect source 'parent#cancel::dangerous'
 parent Cancel
 + dangerous
-    M±O+0000 +++ parent#cancel -> main.ctts:30:3
+    M±O+0000 +++ auto - parent#cancel -> main.ctts:30:3
                  i the mark is an override, so it runs after the removal
   X M±B+0000 --- none - parent#cancel -> main.ctts:33:3 X
                  i a cancelled node can be reopened

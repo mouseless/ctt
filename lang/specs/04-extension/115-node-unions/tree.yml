@@ -40,6 +40,12 @@ expected:
         name: level
       swapped:
         $type: Bare
+      body:
+        $type: Tag
+        name: body
+      blob:
+        $type: Child
+        name: blob
     - id: Keyed
       either:
         $type: Child
@@ -78,6 +84,9 @@ expected:
       data:
         rows: 10
       level: low
+      body: text
+      blob:
+        rows: 10
     - id: ValueOverNode
       either: value
     - id: NodeOverValue
@@ -162,6 +171,27 @@ expected:
       count:
         $type: Child
         name: count
+    - id: Bodied
+      either: text
+      body:
+        $type: Tag
+        name: body
+      blob:
+        $type: Child
+        name: blob
+    - id: BodiedOther
+      either: text
+      body:
+        $type: Child
+        name: body
+      blob:
+        $type: Tag
+        name: blob
+    - id: BlobJson
+      either: text
+      blob:
+        $type: Nope
+        rows: 10
   target:
     outers:
     - {}
@@ -178,6 +208,12 @@ expected:
         name: level
       swapped:
         $type: Bare
+      body:
+        $type: Tag
+        name: body
+      blob:
+        $type: Inner
+        name: blob
     - either:
         $type: Inner
         id: alone
@@ -205,6 +241,9 @@ expected:
     - data:
         rows: 10
       level: low
+      body: text
+      blob:
+        rows: 10
     - either: value
     - either:
         $type: Inner
@@ -250,6 +289,9 @@ expected:
       count:
         $type: Inner
         name: count
+    - {}
+    - {}
+    - {}
     loaded:
     - id: Parent
       either: text
@@ -275,5 +317,23 @@ expected:
     - id: Json
       either: json
       data:
+        $type: Nope
+        rows: 10
+    - id: Bodied
+      body:
+        $type: Tag
+        name: body
+      blob:
+        $type: Inner
+        name: blob
+    - id: BodiedOther
+      body:
+        $type: Inner
+        name: body
+      blob:
+        $type: Tag
+        name: blob
+    - id: BlobJson
+      blob:
         $type: Nope
         rows: 10

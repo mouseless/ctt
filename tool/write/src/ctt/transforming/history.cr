@@ -34,11 +34,12 @@ module Ctt::Transforming
         return [node.root? ? node.node_type.keyword : "#{HistoryLine.own_id(node).to_json} #{node.node_type.keyword}"]
       end
 
-      written.try { |text| return [text] }
+      said = written.try { |text| [text] } || [] of String
+      return said unless written == Syntax::Value::WORD_AUTO || said.empty?
       return [VALUE_SLOT] if slot
-      return [] of String if action.add? || action.remove?
+      return said if action.add? || action.remove?
 
-      held = value || return [] of String
+      held = value || return said
 
       HistoryLine.items_of(held, json)
     end

@@ -1,25 +1,29 @@
 expected:
 - code: too-many-nodes
   file: main.ctts
-  line: 32
+  line: 34
   message: "'pointer' takes one child, not 2: 'Parent/A', 'Parent/B'"
 - code: wrong-node-type
   file: main.ctts
-  line: 36
+  line: 38
   message: "'pointer' takes a child, not other 'Parent/X'"
+- code: wrong-node-type
+  file: main.ctts
+  line: 41
+  message: "'pointer' takes a child, not other 'Parent/H'"
 - code: too-many-nodes
   file: main.ctts
-  line: 39
+  line: 43
   message: "'mate' takes one child, not 2: 'Parent/A', 'Parent/B'"
 - code: wrong-node-type
   file: main.ctts
-  line: 40
+  line: 44
   message: "'mate' takes a child, not other 'Parent/X'"
 - code: too-many-nodes
   file: main.ctts
-  line: 42
+  line: 46
   message: "'partner-of' takes one parent, not 3: 'Parent', 'Parent/A', 'Parent/B'"
 - code: wrong-node-type
   file: main.ctts
-  line: 43
+  line: 47
   message: "'partner-of' takes a parent, not other 'Parent/X'"

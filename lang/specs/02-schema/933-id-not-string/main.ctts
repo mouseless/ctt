@@ -17,4 +17,6 @@
 
 @target schema {
   inner { id: number; }
+
+  gadget { id: node; }   /* node too */
 }

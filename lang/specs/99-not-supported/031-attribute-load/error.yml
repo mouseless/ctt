@@ -6,8 +6,4 @@ expected:
 - code: not-supported
   file: target.schema.json
   line: null
-  message: "'anything: string | node' is not supported yet"
-- code: not-supported
-  file: target.schema.json
-  line: null
   message: "'panel: oneOf' is not supported yet"

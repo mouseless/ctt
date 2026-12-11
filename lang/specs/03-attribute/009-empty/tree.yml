@@ -9,6 +9,7 @@ expected:
       rank: 0
       count: 0
       data: {}
+      holders: []
       children:
       - id: Child
         note: []
@@ -21,5 +22,6 @@ expected:
       rank: 0
       count: 0
       data: {}
+      holders: []
       inners:
       - note: []

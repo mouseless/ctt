@@ -229,7 +229,7 @@ describe "cttt help attribute <name>" do
   it "lists the data type topics under attribute" do
     actual = cli(["--human", "help"], scratch_dir)
 
-    actual.output.should match(/^  attribute +Attribute\n +attribute <name> +boolean, enum, json, /m)
+    actual.output.should match(/^  attribute +Attribute\n +attribute <name> +any, boolean, enum, json, /m)
   end
 end
 

@@ -1,0 +1,19 @@
+- command: cttt inspect target 'outer#mapped::holder'
+  expected:
+  - nodes:
+    - attachment: { node: Mapped }
+      names:
+      - name: holder
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: sized
+          rule:
+            order: D±B+0000
+        - standing: false
+          action: add
+          value: null
+          type: sized
+          rule:
+            order: M±B+0000

@@ -24,11 +24,18 @@
     boxes: inner*;
     texts: string#;
     note: string?;
+    holder: node?;
+    held: node?;
   }
 
   box { content: string?; }
 
   inner { content: string?; }
+
+  tag {
+    id: string?;
+    content: string?;
+  }
 }
 
 @source tree {
@@ -62,4 +69,6 @@
   outer::box > * { content: "inside"; }                      /* the box, not the place */
   outer > #c { content: "again"; }                           /* by its source's ID, though outer has entries */
   outer::note, outer::boxes > #d { content: "both"; }        /* a place and a node, each its own */
+  outer::holder { content: inner; }                          /* a node of any type, by its type */
+  outer::held { content: "k" tag { content: "block"; } }     /* a key and a block too */
 }

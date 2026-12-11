@@ -8,12 +8,18 @@
         "id": { "type": "string" },
         "children": { "type": "array", "items": { "$ref": "#/$defs/Child" } },
         "otherChildren": { "type": "array", "items": { "$ref": "#/$defs/Child" } },
-        "either": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Child" }] }
+        "either": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Child" }] },
+        "holder": { "$ref": "#/$defs/$Node" }
       }
     },
     "Child": {
       "properties": {
         "flag": { "type": "boolean" }
+      }
+    },
+    "Badge": {
+      "properties": {
+        "text": { "type": "string" }
       }
     }
   }

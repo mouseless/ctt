@@ -72,6 +72,7 @@ module Ctt::Imports::JsonSchema
       case ref
       when REF_DEF, REL_DEF then return pointing(shape, ref == REL_DEF)
       when ANY_DEF          then return Syntax::NamedType.new(Schemas::UnionMembers::ANY, @at)
+      when NODE_DEF         then return Syntax::NamedType.new(Schemas::UnionMembers::NODE, @at)
       end
 
       return nil unless ref.starts_with?(REF_LOCAL)
@@ -158,7 +159,7 @@ module Ctt::Imports::JsonSchema
 
     private def unbuilt?(member : JSON::Any) : Bool
       ref = member[KEY_REF]?.try(&.as_s?) || return false
-      return false if ref.in?(REF_DEF, REL_DEF, ANY_DEF, MARK_DEF)
+      return false if ref.in?(REF_DEF, REL_DEF, ANY_DEF, MARK_DEF, NODE_DEF)
 
       name = ref.lchop(REF_LOCAL)
       name.starts_with?('$') || @families.includes?(name)

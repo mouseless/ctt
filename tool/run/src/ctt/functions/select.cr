@@ -16,12 +16,12 @@ module Ctt::Functions
     end
 
     def attachments(call : Declarations::Value, context : Context) : Array(Trees::Attachment)
-      attachments = [] of Trees::Attachment
+      placed = [] of {Trees::Attachment, Ending::Place}
       started(call, context).each do |selector|
-        Ending.new(selector).each_attachment(context) { |found| attachments << found }
+        Ending.new(selector).each_attachment(context) { |found, place| placed << {found, place} }
       end
 
-      attachments.uniq.sort_by { |found| tree_place(found) }
+      placed.uniq(&.[0]).sort_by!(&.[1]).map(&.[0])
     end
 
     private def started(call : Declarations::Value, context : Context) : Array(Syntax::Selector)
@@ -29,14 +29,6 @@ module Ctt::Functions
       return selectors unless context.on_value
 
       selectors.select(&.compounds.first.root?)
-    end
-
-    private def tree_place(found : Trees::Attachment) : {Int32, Int32, Int32}
-      anchor = found.anchor
-      attribute = found.attribute || return {anchor.index, -1, -1}
-      place = found.index || found.key.try { |key| anchor[attribute]?.try(&.as_h?).try(&.keys.index(key)) } || 0
-
-      {anchor.index, anchor.values.keys.index(attribute) || 0, place}
     end
 
     private def entries(endings : Array(Ending), context : Context) : Result

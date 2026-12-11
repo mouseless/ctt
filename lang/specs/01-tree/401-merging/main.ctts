@@ -46,6 +46,15 @@
   ]
 }
 
+/* one ID given two types: the later takes its place */
+@source tree {
+  "entities": [{ "id": "Swapped", "holder": { "$type": "Field", "id": "H", "kind": "first" } }]
+}
+
+@source tree {
+  "entities": [{ "id": "Swapped", "holder": { "$type": "Tag", "id": "H", "label": "later" } }]
+}
+
 @target tree {
   "pages": [
     {
@@ -87,4 +96,12 @@
     },
     { "id": "InlineOnly" }
   ]
+}
+
+@target tree {
+  "pages": [{ "id": "Swapped", "holder": { "$type": "DataTable", "id": "H", "kind": "first" } }]
+}
+
+@target tree {
+  "pages": [{ "id": "Swapped", "holder": { "$type": "Tag", "id": "H", "label": "later" } }]
 }

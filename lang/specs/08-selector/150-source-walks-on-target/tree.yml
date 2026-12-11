@@ -19,6 +19,12 @@ expected:
       eitherXBy: [{}, {}]
       eitherStepped: true
       eitherSteppedBy: [{}, {}]
+      holderTruthy: true
+      holderTruthyBy: [{}, {}]
+      holderNode: true
+      holderNodeBy: [{}, {}]
+      holderY: true
+      holderYBy: [{}, {}]
     - inners: []
       linked: true
       matedToA: true
@@ -28,3 +34,7 @@ expected:
       eitherTruthyBy: [{}, {}]
       eitherText: true
       eitherTextBy: [{}, {}]
+      holderTruthy: true
+      holderTruthyBy: [{}, {}]
+      holderOther: true
+      holderOtherBy: [{}, {}]

@@ -21,13 +21,6 @@ module Ctt::Syntax
       args.index { |arg| arg.kind.text? || arg.kind.call? } if kind.block?
     end
 
-    def type_name : Value?
-      return args.last?.try { |last| last if last.kind.name? } if kind.entry?
-      return args.find { |arg| arg.kind.name? && !arg.auto? } if kind.block?
-
-      args.find(&.kind.name?) if kind.text?
-    end
-
     def named_type : Value?
       type_name || (self if kind.name? && !auto?)
     end

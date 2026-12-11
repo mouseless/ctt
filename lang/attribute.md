@@ -2,8 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: a schema file's `$` types, except `$Mark` and `$Ref`. For
-> unions, see [Union](data-types/union.md).
+> Not built yet: for unions, see [Union](data-types/union.md).
 
 An attribute is a node's named value. It's declared with its attribute type in
 its [node type](schema.md#node-type)'s block. Below, `NAME` is a
@@ -108,9 +107,10 @@ the run. Otherwise the run [fails](errors.md#required-missing) and points to it.
 ```
 
 In a schema file, an optional attribute is one that its `required` leaves out.
-`dir` is one in the `locale` node type's JSON Schema above. A `null` among a
-property's types makes it optional too, as `?` does, except on a
-[`json`](data-types/json.md) property. How `?` meets `auto` is under
+`dir` is one in the `locale` node type's JSON Schema above.
+
+A `null` among a property's types makes it optional too, as `?` does, except on
+a [`json`](data-types/json.md) property. How `?` meets `auto` is under
 [Declaration](declaration.md#auto-none-and-empty).
 
 ## Values
@@ -124,8 +124,9 @@ of its type.
 
 An [enum](data-types/enum.md) and a
 [value union](data-types/union.md#value-union) are values, as a primitive is.
-Where a page says a primitive, it means them too. An
-[extension union](data-types/union.md#extension-union) and a
+Where a page says a primitive, it means them too.
+
+An [extension union](data-types/union.md#extension-union) and a
 [mixed union](data-types/union.md#mixed-union) hold
 [extensions](extension.md), which rules build.
 
@@ -163,7 +164,7 @@ Where a page says a primitive, it means them too. An
 
 </details>
 
-### Primitives
+### Data types
 
 ```text
 <primitive> =
@@ -173,31 +174,17 @@ Where a page says a primitive, it means them too. An
   ╰─ boolean ─╯
 ```
 
-| Data type                                 | Holds                     |
-| ----------------------------------------- | ------------------------- |
-| [`boolean`](data-types/boolean.md)        | `true` or `false`         |
-| [`integer`](data-types/number.md#integer) | a number with no fraction |
-| [`number`](data-types/number.md)          | a number                  |
-| [`string`](data-types/string.md)          | a text                    |
-
-### Fixed values
-
-| Data type                        | Holds                           |
-| -------------------------------- | ------------------------------- |
-| [`enum()`](data-types/enum.md)   | one of its names                |
-| [Literal](data-types/literal.md) | one value, or a block's default |
-
-### JSON
-
-| Data type                    | Holds                               |
-| ---------------------------- | ----------------------------------- |
-| [`json`](data-types/json.md) | any JSON value, written in `json()` |
-
-### Unions
-
-| Data type                    | Holds                       |
-| ---------------------------- | --------------------------- |
-| [Union](data-types/union.md) | what any of its types holds |
+| Data type                                 | Holds                                 |
+| ----------------------------------------- | ------------------------------------- |
+| [`boolean`](data-types/boolean.md)        | `true` or `false`                     |
+| [`integer`](data-types/number.md#integer) | a number with no fraction             |
+| [`number`](data-types/number.md)          | a number                              |
+| [`string`](data-types/string.md)          | a text                                |
+| [Literal](data-types/literal.md)          | one value, or a block's default       |
+| [`json`](data-types/json.md)              | any JSON value, written in `json()`   |
+| [`any`](data-types/any.md)                | a string, a number, a boolean or JSON |
+| [`enum()`](data-types/enum.md)            | one of its names                      |
+| [Union](data-types/union.md)              | what any of its types holds           |
 
 ### In a schema file
 

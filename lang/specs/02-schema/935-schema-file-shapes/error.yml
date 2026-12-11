@@ -19,10 +19,10 @@ expected:
   message: "'size' holds a const; write \"enum\": [\"unset\"]"
 - code: invalid-type
   file: source.schema.json
-  message: "'kind' holds string twice"
+  message: "'kind' already covers 'string'; simplify the union"
 - code: invalid-type
   file: source.schema.json
-  message: "'kinds' holds string twice"
+  message: "'kinds' already covers 'string'; simplify the union"
 - code: invalid-type
   file: source.schema.json
   message: "'tier' holds a second enum; its names go in the first"
@@ -40,7 +40,10 @@ expected:
   message: "'anything' holds any beside a string; any stands alone, never in a union"
 - code: invalid-type
   file: source.schema.json
-  message: "'kindred' lists 'class', also a node type it holds; a rule's bare class would name both"
+  message: "'kindred' lists 'class', also a node type it holds"
+- code: invalid-type
+  file: source.schema.json
+  message: "'doubled' already covers 'class'; simplify the union"
 - code: invalid-type
   file: target.schema.json
   message: "a schema file's root must be an object"

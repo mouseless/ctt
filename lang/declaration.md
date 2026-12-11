@@ -2,12 +2,9 @@
 
 > [!WARNING]
 >
-> Not built yet:
->
-> - `content` giving a `node` its type on the target
-> - every other value: built are literals, `auto`, `none`, `empty`, commas, a
->   hash's entries, a child node's `{ ... }` or `auto { ... }`, key or type
->   name, and calls
+> Not built yet: every other value. Built are literals, `auto`, `none`, `empty`,
+> commas, a hash's entries, a child node's `{ ... }` or `auto { ... }`, key or
+> type name, and calls.
 
 A declaration in a [rule](rule.md) gives an attribute a value. The attribute's
 type decides what the value can be ([Attribute](attribute.md)).
@@ -216,8 +213,10 @@ class { aliases: attr(name), split(attr(note), ","); }
 `auto`, `none` and `empty` stand alone, as CSS's `inherit` does. So do the calls
 that change a list instead of giving one: [`append()`](functions/append.md),
 [`insert()`](functions/insert.md), [`move()`](functions/move.md),
-[`remove()`](functions/remove.md) and [`sort()`](functions/sort.md). One of them among a list's items, or in a
-call, is a [syntax error](errors.md#syntax-error):
+[`remove()`](functions/remove.md) and [`sort()`](functions/sort.md).
+
+One of them among a list's items, or in a call, is a
+[syntax error](errors.md#syntax-error):
 
 ```css
 class { aliases: "Sale", auto; }               /* error */

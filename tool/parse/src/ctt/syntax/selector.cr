@@ -64,28 +64,21 @@ module Ctt::Syntax
       Selector.new(compounds.map(&.undefaulted), text)
     end
 
-    def holding(attribute : String, block : Position, default : Bool = false) : Selector
+    def holding(attribute : String, block : Position, default : Bool = false, type : Value? = nil) : Selector
       place = compounds.last.pseudo_node
-      return held_at(place, block, default) if place && attribute == CONTENT
+      return Selector.new(compounds + [held(block, default, type)], "#{text} > *") if place && attribute == CONTENT
 
       last = compounds.last.copy_with(pseudo_node: PseudoNode.new(attribute, compounds.last.position))
-      held = Compound.new(
-        [Selectors::ItemSelector.new(block, default)] of Selectors::SimpleSelector,
-        last.position,
-        combinator: Child.new,
-      )
 
-      Selector.new(compounds[0...-1] + [last, held], "#{text}::#{attribute} > *")
+      Selector.new(compounds[0...-1] + [last, held(block, default, type)], "#{text}::#{attribute} > *")
     end
 
-    private def held_at(place : PseudoNode, block : Position, default : Bool) : Selector
-      held = Compound.new(
-        [Selectors::ItemSelector.new(block, default)] of Selectors::SimpleSelector,
+    private def held(block : Position, default : Bool, type : Value?) : Compound
+      Compound.new(
+        [Selectors::ItemSelector.new(block, default, type.try(&.text))] of Selectors::SimpleSelector,
         compounds.last.position,
         combinator: Child.new,
       )
-
-      Selector.new(compounds + [held], "#{text} > *")
     end
 
     protected def placed_at(at : Compound) : Array(Compound)

@@ -18,6 +18,7 @@
     level: enum(low, high)?;
     tier: enum(gold, silver)?;
     size: number | enum(unset)?;
+    holder: node?;
   }
 
   child {
@@ -39,6 +40,8 @@
   parent { children: attr(nmae) child; }   /* a child node's key too */
   parent { copy: attr(pointed); }           /* a ref gives its node */
   parent { copy: attr(id of attr(copy)); }  /* of a value, not a node */
+  parent { copy: attr(nmae of attr(holder)); }   /* of a node of any type: no node type has nmae */
+  parent { copy: attr(holder); }            /* a node where a text goes */
   parent { children: attr(children); }      /* found nodes where nodes are built */
   parent { texts: attr(name); }             /* a value where entries go */
   parent { texts: attr(name, child) "v"; }   /* a node type as a key */

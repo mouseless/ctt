@@ -13,6 +13,10 @@ expected:
         $type: Box
         id: h
       toHeld: ToMarked/h
+      holder:
+        $type: Box
+        id: o
+      toHolder: ToMarked/o
       toMarked: true
       rolled:
         $type: Box

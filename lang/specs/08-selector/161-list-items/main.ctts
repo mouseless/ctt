@@ -7,6 +7,7 @@
     id: string;
     children: child*;
     eithers: string | child*;   /* texts beside the nodes */
+    holders: node*;             /* nodes of two types */
   }
 
   child {
@@ -14,6 +15,8 @@
     walked: boolean?;
     held: boolean?;
   }
+
+  other { held: boolean?; }
 }
 
 @target schema {
@@ -22,6 +25,7 @@
   outer {
     inners: inner*;
     eithers: string | inner*;
+    holders: node*;
   }
 
   inner {
@@ -29,17 +33,24 @@
     walked: boolean?;
     held: boolean?;
   }
+
+  other { held: boolean?; }
 }
 
 @source tree {
   "parents": [
-    { "id": "Parent", "children": [{}, {}], "eithers": ["a", { "$type": "Child" }] }
+    {
+      "id": "Parent",
+      "children": [{}, {}],
+      "eithers": ["a", { "$type": "Child" }],
+      "holders": [{ "$type": "Child" }, { "$type": "Other" }]
+    }
   ]
 }
 
 @target tree {
   "loaded": [
-    { "eithers": ["a", { "$type": "Inner" }] }
+    { "eithers": ["a", { "$type": "Inner" }], "holders": [{ "$type": "Inner" }, { "$type": "Other" }] }
   ]
 }
 
@@ -49,6 +60,8 @@
   parent child { walked: true; }
 
   parent::children > * { held: true; }
+
+  parent::holders > other { held: true; }   /* the other alone */
 }
 
 @map {
@@ -62,4 +75,6 @@
   outer inner { walked: true; }
 
   outer::inners > * { held: true; }
+
+  outer::holders > other { held: true; }   /* the other alone */
 }

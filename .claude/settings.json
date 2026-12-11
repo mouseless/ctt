@@ -1,5 +1,6 @@
 {
   "maxProseWidth": 80,
+  "autoMemoryEnabled": false,
   "sandbox": {
     "enabled": true,
     "autoAllowBashIfSandboxed": true
@@ -43,11 +44,15 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-code-comments.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/no-code-comments.sh"
           },
           {
             "type": "command",
-            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/long-lines.sh"
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/long-lines.sh"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/long-paragraphs.sh"
           },
           {
             "type": "command",

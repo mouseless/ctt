@@ -15,7 +15,8 @@
       "otherChildren": [
         { "flag": false }
       ],
-      "either": { "$type": "Child", "flag": false }
+      "either": { "$type": "Child", "flag": false },
+      "holder": { "$type": "Badge", "text": "b" }
     }
   ]
 }
@@ -32,7 +33,8 @@
       "otherInners": [
         { "flag": false }
       ],
-      "either": { "$type": "Inner", "flag": false }
+      "either": { "$type": "Inner", "flag": false },
+      "holder": { "$type": "Badge", "text": "b" }
     }
   ]
 }

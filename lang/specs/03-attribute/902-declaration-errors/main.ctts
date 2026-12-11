@@ -20,6 +20,7 @@
     counted: integer | enum(unset)?;
     levels: enum(low, high)*;
     pick: number | child?;
+    held: node?;
   }
 
   child {
@@ -68,6 +69,8 @@
   parent { sized: empty; }    /* a union has no empty value */
   parent { pick: true; }      /* a value no type of a node's union takes */
   parent { pick: empty; }     /* nor has it an empty value */
+  parent { held: true; }      /* a value, where it holds a node of any type */
+  parent { held: empty; }     /* nor has it an empty value */
 
   parent { levels: low, hihg; }   /* an item outside the list */
 }

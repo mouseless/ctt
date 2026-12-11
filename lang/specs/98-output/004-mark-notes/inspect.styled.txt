@@ -1,7 +1,7 @@
 $ cttt inspect source 'child::dangerous' --misses
 [light-blue]child Order/Delete[/]
 [green]+[/] [magenta]dangerous[/]
-    [gray bold]M±B+0000[/] [green]+++[/] parent.entity child#delete → [gray link]main.ctts:39:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]auto[/] parent.entity child#delete → [gray link]main.ctts:39:3[/]
                  [cyan bold]i[/] [gray italic]deleting an entity's child can't be undone[/]
 [light-blue]child Order/Cancel[/]
 [red]-[/] [magenta]dangerous[/]

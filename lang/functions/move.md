@@ -31,16 +31,15 @@ move(#total, before(select(> property.audit)))
 
 ## Parameters
 
-- `<id>`: the items. A value names a list's value: a string, a number or a
-  name, of the list's item type, or a call, as [`remove()`](remove.md) takes
-  it, a list's items each: `var(--first-aliases)`. `#` names a node by its ID,
-  or a hash's entry by its key, as a selector's `#` does: `#get-drafts` finds
-  `GetDrafts`, and ``#`GetDrafts` `` names it exactly. On a list of nodes or a
-  hash, a string is a type mismatch. A map rule's list holds source nodes, so
-  its items go by their source's ID. A [`select()`](select.md) names the
-  items it finds, as in `remove()`: one that names a type, the list's nodes;
-  one that names no type, only the list's items among its nodes; one that
-  ends on `::x` or an entry, its values.
+- `<id>`: the items, as [`remove()`](remove.md) names them:
+  - a value of the list's item type: a string, a number or a name
+  - a call, its list's items each: `var(--first-aliases)`
+  - `#x`, a node by its ID or a hash's entry by its key, as a selector's `#`:
+    `#get-drafts` finds `GetDrafts`, ``#`GetDrafts` `` exactly. On a map rule's
+    list, the source's ID. On a list of nodes or a hash, a string is a type
+    mismatch
+  - a [`select()`](select.md): naming a type, the list's nodes; naming none,
+    the list's items among its nodes; ending on `::x` or an entry, its values
 - the position, as [`insert()`](insert.md) takes it: `first`, `last`,
   `after()` or `before()` another item, or a number counting from 1. The other
   item is named the same way. A number past the end puts it last. So does an
@@ -50,9 +49,11 @@ move(#total, before(select(> property.audit)))
 ## Return value
 
 None: it changes the list or hash its attribute holds. The others keep their
-order. Several items move together, in the list's order, to the position;
-`after()` naming several puts them after the last, `before()` before the
-first. A list or hash that lacks the item stays as it is, and the run
+order.
+
+Several items move together, in the list's order, to the position. `after()`
+naming several puts them after the last, `before()` before the first. A list or
+hash that lacks the item stays as it is, and the run
 [warns](../errors.md#missing-item).
 
 ## Errors

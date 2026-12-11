@@ -27,3 +27,7 @@ expected:
   file: source.schema.json
   line: null
   message: "'either' takes a string or a child, not a hash"
+- code: type-mismatch
+  file: source.schema.json
+  line: null
+  message: "'holder' takes a node, not a hash"

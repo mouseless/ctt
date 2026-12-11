@@ -18,6 +18,8 @@
     eithers: other | string | child*;  /* texts and nodes in one list */
     flag: child | boolean?;
     count: number | other | child?;
+    body: string | node?;              /* a text, or a node of any type */
+    blob: node | json?;                /* a node of any type, or JSON */
   }
 
   child {
@@ -50,6 +52,8 @@
     swapped: inner | tag | bare?;
     flag: inner | boolean?;
     count: number | inner?;
+    body: string | node?;
+    blob: node | json?;
   }
 
   inner {
@@ -119,7 +123,20 @@
     { "id": "Deep", "either": "text" },
     { "id": "Typed", "either": "text" },
     { "id": "Rekeyed", "either": "text", "swapped": { "$type": "Child", "id": "Tree", "name": "tree" } },
-    { "id": "TypedNode", "either": "text" }
+    { "id": "TypedNode", "either": "text" },
+    {
+      "id": "Bodied",
+      "either": "text",
+      "body": { "$type": "Tag", "name": "body" },
+      "blob": { "$type": "Child", "name": "blob" }
+    },
+    {
+      "id": "BodiedOther",
+      "either": "text",
+      "body": { "$type": "Child", "name": "body" },
+      "blob": { "$type": "Tag", "name": "blob" }
+    },
+    { "id": "BlobJson", "either": "text", "blob": { "$type": "Nope", "rows": 10 } }
   ]
 }
 
@@ -143,7 +160,10 @@
       "id": "Json",
       "either": "json",
       "data": { "$type": "Nope", "rows": 10 }
-    }
+    },
+    { "id": "Bodied", "body": { "$type": "Tag", "name": "body" }, "blob": { "$type": "Inner", "name": "blob" } },
+    { "id": "BodiedOther", "body": { "$type": "Inner", "name": "body" }, "blob": { "$type": "Tag", "name": "blob" } },
+    { "id": "BlobJson", "blob": { "$type": "Nope", "rows": 10 } }
   ]
 }
 
@@ -157,6 +177,8 @@
     either: child { name: "either"; }    /* a name and a block */
     data: child { name: "data"; }        /* a node, beside JSON */
     level: child { name: "level"; }      /* the node, beside the enum */
+    body: tag { name: "body"; }          /* a node of any type, beside a text */
+    blob: child { name: "blob"; }        /* a node of any type, beside JSON */
   }
 
   parent#keyed {
@@ -180,6 +202,8 @@
   parent#valued {
     data: json({ "rows": 10 });   /* JSON, beside a node */
     level: low;                   /* the enum's value, beside a node */
+    body: "text";                 /* a text, beside a node of any type */
+    blob: json({ "rows": 10 });   /* JSON, beside a node of any type */
   }
 }
 
@@ -265,6 +289,8 @@
     either: inner { name: "either"; }    /* a name and a block */
     data: inner { name: "data"; }        /* a node, beside JSON */
     level: inner { name: "level"; }      /* the node, beside the enum */
+    body: tag { name: "body"; }          /* a node of any type, beside a text */
+    blob: inner { name: "blob"; }        /* a node of any type, beside JSON */
   }
 
   outer#keyed {
@@ -287,6 +313,8 @@
 
   outer#valued !allow-mixed-type {   /* the source's level holds its name */
     data: json({ "rows": 10 });   /* JSON, beside a node */
+    body: "text";                 /* a text, beside a node of any type */
+    blob: json({ "rows": 10 });   /* JSON, beside a node of any type */
     level: attr(level);           /* the enum's value read, beside a node */
   }
 

@@ -24,6 +24,8 @@
     data: json | needy?;            /* a node lacking what its type requires */
     either: string | needy;         /* a union never given */
     nodes: needy | spare;           /* node types alone, never given */
+    held: node;                     /* a node of any type, never given */
+    asked: node?;
   }
 
   needy { id: string; need: string; }
@@ -64,6 +66,7 @@
     cleared: none;
     defaulted: none;
     listed: none;
+    asked: auto;   /* asks for a node of any type, and no rule names one */
   }
 
   :root { root-asked: auto; }   /* the root too */

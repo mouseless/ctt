@@ -1,5 +1,7 @@
 module Ctt::Functions
   struct Ending
+    alias Place = {Int32, Int32, Int32, Int32}
+
     def reach(context : Context, values : Array(Trees::Value), nodes : Array(Trees::Node)) : Nil
       if key || every?
         owners(context).each { |node| each_entry(node) { |entry| values << entry.value.not_nil! } }
@@ -11,25 +13,29 @@ module Ctt::Functions
       end
     end
 
-    def each_attachment(context : Context, & : Trees::Attachment ->) : Nil
+    def each_attachment(context : Context, & : Trees::Attachment, Place ->) : Nil
       if key || every?
         owners(context).each do |owner|
-          each_entry(owner) { |entry| yield entry }
+          each_entry(owner) { |entry, place| yield entry, place }
         end
         return unless loose? || every?
 
-        return search(@selector, context).each { |node| yield Trees::Attachment.new(node) }
+        return search(@selector, context).each { |node| yield Trees::Attachment.new(node), place(node) }
       end
 
       name = attribute
-      return search(@selector, context).each { |node| yield Trees::Attachment.new(node) } unless name
+      return search(@selector, context).each { |node| yield Trees::Attachment.new(node), place(node) } unless name
 
       owners(context).each do |owner|
         held = owner.node_type.attribute_named(name)
-        next related(owner, name).each { |node| yield Trees::Attachment.new(node) } unless held && held.holds_values?
+        unless held && held.holds_values?
+          next related(owner, name).each { |node| yield Trees::Attachment.new(node), place(node) }
+        end
 
-        items = owner.held(held.key)
-        kept(items.size).each { |at| yield items[at].attached_as(owner, held.key, at) }
+        picked = kept(owner.held(held.key).size).to_set
+        each_placed(owner, held.key) do |item, at, place|
+          yield item.attached_as(owner, held.key, at), place if picked.includes?(at)
+        end
       end
     end
 
@@ -42,14 +48,34 @@ module Ctt::Functions
       nodes.concat(search(@selector, context)) if loose? || every?
     end
 
-    def each_entry(node : Trees::Node, & : Trees::Attachment ->) : Nil
+    def each_entry(node : Trees::Node, & : Trees::Attachment, Place ->) : Nil
       each_hash(node) do |attribute, id|
-        node.held(attribute.key).each_with_index do |item, at|
+        each_placed(node, attribute.key) do |item, at, place|
           attachment = item.attached_as(node, attribute.key, at)
           found = attachment.entry.try(&.first) || next
-          yield attachment if every? || id.try(&.key?(found))
+          yield attachment, place if every? || id.try(&.key?(found))
         end
       end
+    end
+
+    private def each_placed(owner : Trees::Node, attribute_key : String, & : Trees::Item, Int32, Place ->) : Nil
+      slot = owner.values.keys.index(attribute_key) || 0
+      before = owner
+      owner.held(attribute_key).each_with_index do |item, at|
+        if node = item.as?(Trees::Node)
+          yield item, at, place(node)
+          before = node
+          while last = before.children.last?
+            before = last
+          end
+        else
+          yield item, at, {before.index, 1, slot, at}
+        end
+      end
+    end
+
+    private def place(node : Trees::Node) : Place
+      {node.index, 0, 0, 0}
     end
 
     private def each_keyed_node(node : Trees::Node, & : Trees::Node ->) : Nil

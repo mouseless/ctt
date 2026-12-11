@@ -70,11 +70,13 @@ missing, while a `null` item in a list or entry in a hash is an error:
 @target tree { "pages": [{ "id": "Orders" }, null] }                 /* an error */
 ```
 
-On a `json` attribute, a tree's `null` is JSON's null. It's held and exported,
+On a `json` attribute, a tree's `null` is `json(null)`. It's held and exported,
 as `settings: json(null);` gives it. A key left out is what `settings: none;`
-gives. So `json?` makes the key optional and `json` requires it, its value any
-JSON, `null` included. A `null` item in a `json` list or entry in a `json` hash
-is held too. A held `null` is a value, so [`!default`](declaration.md#default)
+gives.
+
+So `json?` makes the key optional and `json` requires it, its value any JSON,
+`null` included. A `null` item in a `json` list or entry in a `json` hash is
+held too. A held `null` is a value, so [`!default`](declaration.md#default)
 skips it:
 
 ```css
@@ -82,6 +84,10 @@ skips it:
 @source tree { "badges": [{ "id": "a" }] }                     /* no settings */
 @source tree { "badges": [{ "id": "a", "plugins": [null] }] }  /* plugins: json*, held */
 ```
+
+`json` among the types decides. On a [union](data-types/union.md) holding it,
+and on [`any`](data-types/any.md), a `null` is `json(null)` as on `json`,
+single, as an item and as an entry.
 
 ## ID
 
@@ -247,6 +253,9 @@ class.cttl                                /* a top-level class */
 
 A space or `>` never walks it, as with a ref. So `child::parent child` matches
 nothing.
+
+A node under a [`node`](extension.md#child-nodes) holds its parent the same way.
+So any node type may test it, as in `child[parent#a]`.
 
 > [!NOTE]
 >

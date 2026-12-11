@@ -7,6 +7,7 @@
     id: string;
     held: held?;
     either: string | tag?;
+    holder: node?;
   }
 
   tag { path: string?; }
@@ -36,7 +37,10 @@
   "parents": [
     { "id": "Order" },
     { "id": "Valued" },
-    { "id": "Noded" }
+    { "id": "Noded" },
+    { "id": "Built" },
+    { "id": "Swapped" },
+    { "id": "Asked" }
   ]
 }
 
@@ -59,6 +63,16 @@
     either: "first";
     either: tag { path: "orders"; }
   }
+
+  parent#built { holder: held { path: "orders"; } }   /* a node of any type: its ID, then its type */
+
+  parent#swapped {   /* another type takes its place, its ID kept */
+    holder: tag { path: "first"; }
+    holder: held { path: "orders"; }
+  }
+
+  parent#asked { holder: auto; }   /* asks, and the rule below names its type */
+  parent#asked { holder: held; }
 }
 
 @map {

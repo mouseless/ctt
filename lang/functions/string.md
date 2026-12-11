@@ -40,6 +40,7 @@ by item, and none gives none.
 A number or a boolean is never given as text by itself. A text attribute, a text
 function, `concat()`, `join()`, a hash entry's key, `#(...)` and an operand
 against a text each refuse one as a [type mismatch](../errors.md#type-mismatch).
+
 A call's message names `string()`. An enum's name needs no call, as it's given
 as text already ([Text functions](../function.md#text-functions)).
 

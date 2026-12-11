@@ -502,9 +502,10 @@ records.
 For misses, a replay runs the program again on a copy of the tree from before
 the run. As each rule runs, it snapshots why the rule missed, only on the nodes
 asked about. So a miss judges a rule as it ran, without recording every rule on
-every node. Map and target misses need no replay. Their selectors read the
-source, final before the target pass, and the target node's path, fixed once
-built.
+every node.
+
+Map and target misses need no replay. Their selectors read the source, final
+before the target pass, and the target node's path, fixed once built.
 
 The result keeps only the trees, the history, the replay and the checks.
 

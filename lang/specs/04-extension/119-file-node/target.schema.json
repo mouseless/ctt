@@ -1,0 +1,27 @@
+{
+  "properties": {
+    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
+  },
+  "$defs": {
+    "Outer": {
+      "properties": {
+        "id": { "type": "string" },
+        "holder": { "$ref": "#/$defs/$Node" },
+        "holders": { "type": "array", "items": { "$ref": "#/$defs/$Node" } },
+        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/$Node" } }
+      }
+    },
+    "Inner": {
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" }
+      }
+    },
+    "Node": {
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" }
+      }
+    }
+  }
+}

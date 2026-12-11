@@ -8,6 +8,7 @@
   parent {
     aliases: string*;
     either: string | child?;
+    holder: node?;
     mark: mark?;
     starts: mark?;
     ends: mark?;
@@ -17,6 +18,7 @@
     truthy: mark?;
     marked: mark?;
     eithered: mark?;
+    held: mark?;
   }
 }
 
@@ -31,7 +33,8 @@
     { "id": "Marked", "mark": true },
     { "id": "Noded", "either": { "$type": "Child", "id": "N" } },
     { "id": "Texted", "either": "x" },
-    { "id": "Blank", "either": "" }
+    { "id": "Blank", "either": "" },
+    { "id": "Held", "holder": { "$type": "Child", "id": "H" } }
   ]
 }
 
@@ -44,4 +47,5 @@
   parent:attr( flag ) { truthy: auto; }                /* Flagged, as [flag] */
   parent:attr(mark) { marked: auto; }                  /* Marked, as .mark */
   parent.either { eithered: auto; }                    /* Noded and Texted, as [either] on a union */
+  parent.holder { held: auto; }                        /* Held, as [holder] on a node of any type */
 }

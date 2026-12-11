@@ -19,6 +19,9 @@ expected:
       data: null
       level: high
       eithers: [tree]
+      holder:
+        $type: Core
+        note: tree
     - id: Emptied
       title: ""
       note: later
@@ -33,6 +36,9 @@ expected:
       data: {}
       level: low
       eithers: []
+      holder:
+        $type: Core
+        note: default
     - id: Missing
       title: Untitled
       note: default
@@ -50,6 +56,9 @@ expected:
       level: low
       either: won
       eithers: [a]
+      holder:
+        $type: Core
+        note: default
   target:
     built:
     - title: first
@@ -64,6 +73,9 @@ expected:
       tag: given
       settings: null
       level: high
+      holder:
+        $type: Box
+        content: given
     - title: later
       label: Emptied
       box:
@@ -76,6 +88,9 @@ expected:
       tag: default
       settings: 1
       level: low
+      holder:
+        $type: Box
+        content: block
     - title: Untitled
       label: given
       box:
@@ -89,3 +104,6 @@ expected:
       settings: 1
       level: low
       either: won
+      holder:
+        $type: Box
+        content: block

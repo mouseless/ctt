@@ -91,7 +91,9 @@ title: concat("row-", attr(rank));          /* type mismatch: a number */
 So `title: 3;`, `[title=3]` and `concat("a", 3)` are a [type
 mismatch](errors.md#type-mismatch). A tree's number on a text attribute is one
 too. A boolean never converts by itself either, and `string()` gives it as text
-too. Nor does a text convert to a number, a boolean or an enum's name by itself:
+too.
+
+Nor does a text convert to a number, a boolean or an enum's name by itself:
 [`number()`](functions/number.md), [`boolean()`](functions/boolean.md) and
 [`enum()`](functions/enum.md) read it. JSON, a node and a hash are never
 converted.

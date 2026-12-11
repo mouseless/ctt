@@ -1,0 +1,147 @@
+/* CASE: A `node` attribute holds a node of any type; a tree or a rule gives it. */
+
+@require "../../layers";
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    holder: node?;
+    holders: node*;
+    keyed: node#;
+    pointer: ref(child)?;
+  }
+
+  child {
+    id: string?;
+    name: string?;
+  }
+
+  tag {
+    id: string?;
+    name: string?;
+  }
+}
+
+@target schema {
+  outers: outer*;
+  loaded: outer*;   /* the target tree's, beside the map's */
+
+  outer {
+    id: string;
+    holder: node?;
+    holders: node*;
+    keyed: node#;
+  }
+
+  inner {
+    id: string?;
+    name: string?;
+  }
+
+  label {
+    id: string?;
+    name: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "Held",
+      "holder": { "$type": "Child", "name": "holder" },
+      "holders": [{ "$type": "Child", "name": "a" }, { "$type": "Tag", "name": "b" }],
+      "keyed": { "a": { "$type": "Tag", "name": "a" }, "b": { "$type": "Child", "name": "b" } }
+    },
+    { "id": "Other", "holder": { "$type": "Tag", "name": "holder" } },
+    { "id": "Named" },
+    { "id": "Keyed" },
+    { "id": "Renewed", "holder": { "$type": "Child", "id": "Tree", "name": "tree" } },
+    { "id": "Replaced", "holder": { "$type": "Child", "id": "Tree", "name": "tree" }, "pointer": "Replaced/Tree" },
+    { "id": "Cleared", "holder": { "$type": "Child", "id": "Tree", "name": "tree" } },
+    { "id": "Defaulted", "holder": { "$type": "Child", "id": "Tree", "name": "tree" } },
+    { "id": "Listed" },
+    { "id": "Rekeyed", "keyed": { "a": { "$type": "Tag", "name": "tree" } } },
+    { "id": "PerKey" },
+    { "id": "Asked" }
+  ]
+}
+
+@target tree {
+  "loaded": [
+    {
+      "id": "Held",
+      "holder": { "$type": "Inner", "name": "holder" },
+      "holders": [{ "$type": "Inner", "name": "a" }, { "$type": "Label", "name": "b" }],
+      "keyed": { "a": { "$type": "Label", "name": "a" }, "b": { "$type": "Inner", "name": "b" } }
+    },
+    { "id": "Other", "holder": { "$type": "Label", "name": "holder" } }
+  ]
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+
+  outer {   /* its source's items */
+    holders: select(:scope::holders > *);
+    keyed: select(:scope::keyed > *);
+  }
+}
+
+@source {
+  parent#named {
+    holder: child;                                       /* a name alone: an empty child */
+    holders: tag { name: "a"; }, child { name: "b"; };   /* names and blocks, of two types */
+  }
+
+  parent#keyed {
+    holder: "main" tag;                                  /* a key before a name: its ID */
+    keyed: "a" child { name: "a"; }, "b" tag { name: "b"; };
+  }
+
+  parent#renewed { holder: child { name: "block"; } }              /* the same type renews it, the tree's go */
+  parent#replaced { holder: tag { name: "tag"; } }                 /* another type: its ID kept, the ref unset */
+  parent#cleared { holder: none; }
+  parent#defaulted { holder: tag { name: "default"; } !default }   /* skipped: a node held */
+  parent#listed { holders: "k" child, tag; }                       /* a key before one item: its ID */
+  parent#rekeyed { keyed: "a" tag { name: "renewed"; }; }          /* the tree's entry renewed */
+  parent#per-key { keyed: split("x.z", ".") child; }               /* a call before a type: a node per key */
+  parent#asked { holder: auto; }                                   /* asks, and a later rule names its type */
+  parent#asked { holder: child; }
+}
+
+@target {   /* what the source tree holds, a tier before the rules below */
+  outer#renewed { holder: "Tree" inner { name: "tree"; } }
+  outer#replaced { holder: "Tree" inner { name: "tree"; } }
+  outer#cleared { holder: "Tree" inner { name: "tree"; } }
+  outer#defaulted { holder: "Tree" inner { name: "tree"; } }
+  outer#rekeyed { keyed: "a" label { name: "tree"; }; }
+}
+
+@target !derived {
+  outer#named {
+    holder: inner;                   /* a name alone: an empty inner */
+    holders: inner { name: "b"; };   /* a block on each attachment */
+  }
+
+  outer#named::holders(:tag) { content: label { name: "a"; } }   /* the tag's: another type */
+
+  outer#keyed {
+    holder: "main" label;           /* a key before a name: its ID */
+    keyed: inner { name: "a"; };    /* a block on each attachment */
+  }
+
+  outer#keyed::keyed(:tag) { content: label { name: "b"; } }   /* the tag's: another type */
+
+  outer#renewed { holder: inner { name: "block"; } }                /* the same type renews it, the earlier tier's go */
+  outer#replaced { holder: label { name: "label"; } }               /* another type: its ID kept */
+  outer#cleared { holder: none; }
+  outer#defaulted { holder: label { name: "default"; } !default }   /* skipped: a node held */
+  outer#listed { holders: label; }
+  outer#listed::holders(:child) { content: "k" inner; }             /* a key before one item: its ID */
+  outer#rekeyed { keyed: "a" label { name: "renewed"; }; }          /* the earlier tier's entry renewed */
+  outer#per-key { keyed: attr(id of content()) inner; }             /* a call before a type: its key */
+  outer#asked { holder: auto; }                                     /* asks, and a later rule names its type */
+  outer#asked { holder: inner; }
+}

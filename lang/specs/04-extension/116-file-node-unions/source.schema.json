@@ -9,7 +9,9 @@
         "id": { "type": "string" },
         "either": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Child" }] },
         "held": { "anyOf": [{ "$ref": "#/$defs/Child" }, { "$ref": "#/$defs/Other" }, { "type": "null" }] },
-        "data": { "anyOf": [{}, { "$ref": "#/$defs/Child" }, { "type": "null" }] }
+        "data": { "anyOf": [{}, { "$ref": "#/$defs/Child" }, { "type": "null" }] },
+        "body": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Node" }] },
+        "blob": { "anyOf": [{ "$ref": "#/$defs/$Node" }, {}, { "type": "null" }] }
       }
     },
     "Child": {

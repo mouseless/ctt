@@ -203,9 +203,10 @@ line each. The build's line lists every item in the order written, a value as
 
 On `mark | string`, a call that may give either shows its configure
 above its build. A build that gave a text shows `<value>`, as above.
+
 A build that gave `true` shows `true`, and its configure shows only if it gave
-something else, the `true` then struck. Here `flag: attr(copied);` gave
-`true`, then `"word"`:
+something else, the `true` then struck. Here `flag: attr(copied);` gave `true`,
+then `"word"`:
 
 ```text
 + flag
@@ -215,9 +216,10 @@ something else, the `true` then struck. Here `flag: attr(copied);` gave
 
 A relation's line is a ref's. The declaration giving or removing a relation is
 also the line under what it set up on the far end: its role, `+++` when reached
-and `---` when unbound, and its way back. A part moving to another whole shows
-it too, as a `---` in the old whole's list. Each shows that declaration's
-order, selector, location and reason.
+and `---` when unbound, and its way back.
+
+A part moving to another whole shows it too, as a `---` in the old whole's list.
+Each shows that declaration's order, selector, location and reason.
 
 Here one rule's relation gives the role, and a later rule changing the relation
 strikes it:

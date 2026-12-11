@@ -39,3 +39,9 @@ expected:
     - id: Blank
       either: ""
       children: []
+    - id: Held
+      holder:
+        $type: Child
+        id: H
+      held: true
+      children: []

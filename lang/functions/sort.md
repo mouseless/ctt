@@ -41,10 +41,11 @@ None: it changes the list or hash its attribute holds in place, as
 ## Description
 
 It runs in its attribute's phase. A source or a map rule takes it. It never
-takes a list, but sorts the one its attribute holds. On a list of a union
-holding a node type, it runs in the configure, and its key reads each item, a
-value or a node ([Collection](../collection.md#a-union)).
+takes a list, but sorts the one its attribute holds.
 [`to-sorted()`](to-sorted.md) gives a sorted list instead.
+
+On a list of a union holding a node type, it runs in the configure. Its key
+reads each item, a value or a node ([Collection](../collection.md#a-union)).
 
 A target rule's `sort()` reorders a list of values it gave its items. On items
 map rules attached, it's a [fill-outside-map](../errors.md#fill-outside-map) as

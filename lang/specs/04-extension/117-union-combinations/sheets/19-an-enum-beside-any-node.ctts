@@ -1,0 +1,85 @@
+/* an enum beside a node of any type */
+@source schema {
+  level-nodes: level-node*;
+  node-levels: node-level*;
+
+  level-node {
+    id: string;
+    one: enum(low, high) | node?;
+    many: node | enum(low, high)*;
+    keyed: enum(low, high) | node#;
+    values: enum(low, high)*;
+    names: string*;
+  }
+
+  node-level {
+    id: string;
+    one: node | enum(low, high)?;
+    values: enum(low, high)*;
+    names: string*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "levelNodes": [
+    {
+      "id": "LevelNodeTree",
+      "one": { "$type": "First", "name": "first" },
+      "many": ["low", { "$type": "First", "name": "first" }],
+      "keyed": { "a": { "$type": "First", "name": "first" }, "b": "low" }
+    },
+    { "id": "LevelNodeRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  level-node#level-node-rule {
+    one: low;
+    many: first { name: "first"; }, low;
+    keyed: "a" low, "b" first { name: "first"; };
+  }
+
+  node-level#node-level-rule { one: first { name: "first"; } }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  level-node#level-node-tree !allow-mixed-type { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+  level-node#level-node-rule !allow-mixed-type { values: attr(one); names: select(::many > *::name), select(::keyed > *::name); }
+  node-level#node-level-tree !allow-mixed-type { values: attr(one); }
+  node-level#node-level-rule !allow-mixed-type { names: attr(name of attr(one)); }
+}
+
+@map {
+  :root {   /* the target's Rule, from the source's */
+    level-nodes: select(level-node#level-node-rule);
+    node-levels: select(node-level#node-level-rule);
+  }
+
+  level-node#level-node-rule {   /* the source's items, attached */
+    many: select(::many);
+    keyed: select(::keyed > *);
+  }
+}
+
+/* the second union; the tree gives its members backwards, target.json the first's */
+@target tree {
+  "nodeLevels": [{ "id": "NodeLevelTree", "one": "low" }]
+}
+
+/* each union's members in order */
+@target {
+  level-node#level-node-rule { one: low; }
+  level-node::many, level-node::keyed { content: auto; }   /* a value, as the source's */
+  level-node::many(:first), level-node::keyed(:first) { content: first { name: "first"; } }
+
+  node-level#node-level-rule { one: first { name: "first"; } }
+}
+
+/* the Rule read, a tier after it's given; a call reads its source */
+@target !derived {
+  level-node#level-node-rule !allow-mixed-type { values: attr(one); names: select(::many > *::name), select(::keyed > *::name); }
+  node-level#node-level-rule !allow-mixed-type { names: attr(name of attr(one)); }
+}

@@ -2,7 +2,7 @@ $ cttt inspect source 'parent#second'
 parent Second
 - marked
     M±B+0010 --- none - parent#second -> main.ctts:34:3
-  X M±B+0000 +++ parent#second -> main.ctts:32:3 X
+  X M±B+0000 +++ auto - parent#second -> main.ctts:32:3 X
                  i first and second are marked
 
 $ cttt inspect source 'parent#third::marked' --misses
@@ -10,7 +10,7 @@ parent Third
 + marked
     M±B+0010 ... parent#second -> main.ctts:34:3
                  ! expected ID to be #second but it is #third
-    M±B+0000 +++ parent#third -> main.ctts:36:3
+    M±B+0000 +++ auto - parent#third -> main.ctts:36:3
     M±B+0000 ... parent#first -> main.ctts:32:3
                  i first and second are marked
                  ! expected ID to be #first but it is #third

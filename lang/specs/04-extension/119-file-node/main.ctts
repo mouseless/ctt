@@ -1,0 +1,28 @@
+/* CASE: A schema file's `$Node` holds a node of any type. */
+
+@import source schema "./source.schema.json";   /* a $def named Node too, a node type */
+@import target schema "./target.schema.json";
+
+@source tree {
+  "parents": [
+    {
+      "id": "Held",
+      "holder": { "$type": "Child", "name": "holder" },
+      "holders": [{ "$type": "Child", "name": "a" }, { "$type": "Node", "name": "b" }],
+      "keyed": { "a": { "$type": "Node", "name": "a" }, "b": { "$type": "Child", "name": "b" } }
+    },
+    { "id": "Other", "holder": { "$type": "Node", "name": "holder" } }
+  ]
+}
+
+@target tree {
+  "outers": [
+    {
+      "id": "Held",
+      "holder": { "$type": "Inner", "name": "holder" },
+      "holders": [{ "$type": "Inner", "name": "a" }, { "$type": "Node", "name": "b" }],
+      "keyed": { "a": { "$type": "Node", "name": "a" }, "b": { "$type": "Inner", "name": "b" } }
+    },
+    { "id": "Other", "holder": { "$type": "Node", "name": "holder" } }
+  ]
+}

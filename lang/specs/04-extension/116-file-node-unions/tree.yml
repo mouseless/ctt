@@ -24,6 +24,22 @@ expected:
       data:
         $type: Nope
         rows: 10
+    - id: Bodied
+      either: text
+      body:
+        $type: Other
+        name: body
+      blob:
+        $type: Child
+        name: blob
+    - id: BodiedOther
+      either: text
+      body:
+        $type: Child
+        name: body
+      blob:
+        $type: Other
+        name: blob
   target:
     outers:
     - either: Parent
@@ -33,6 +49,12 @@ expected:
       data:
         rows: 1
     - either: Json
+      data:
+        rows: 1
+    - either: Bodied
+      data:
+        rows: 1
+    - either: BodiedOther
       data:
         rows: 1
     loaded:
@@ -57,4 +79,22 @@ expected:
       either: json
       data:
         $type: Nope
+        rows: 10
+    - id: Bodied
+      body:
+        $type: Other
+        name: body
+      blob:
+        $type: Inner
+        name: blob
+      data:
+        rows: 10
+    - id: BodiedOther
+      body:
+        $type: Inner
+        name: body
+      blob:
+        $type: Other
+        name: blob
+      data:
         rows: 10

@@ -174,12 +174,35 @@
         - standing: true
           value: answered
           rule:
-            line: 90
+            line: 94
         - standing: true
           value: <value>
           rule:
-            line: 90
+            line: 94
         - standing: false
           value: <value>
           rule:
-            line: 89
+            line: 93
+- command: cttt inspect source 'parent#over::tag'
+  expected:
+  - nodes:
+    - node: Over
+      names:
+      - name: tag
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: child
+          rule:
+            order: M±B+0000
+        - standing: false
+          action: edit
+          value: x
+          rule:
+            order: M±B+0000
+        - standing: false
+          action: add
+          value: <value>
+          rule:
+            order: M±B+0000

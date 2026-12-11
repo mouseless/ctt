@@ -20,6 +20,11 @@
     eithers: string | inner*;
     dropped: inner | other*;
     droppeds: string | inner*;
+    holder: node;             /* required: no rule gives it */
+    asking: node?;            /* auto asks, no rule names one */
+    cancelled: node?;         /* auto asks, none cancels it */
+    holders: node*;
+    others: node*;
   }
 
   inner; other;
@@ -40,6 +45,8 @@
     eithers: select(:root parent::count);  /* and a number's */
     dropped: select(:root parent);
     droppeds: select(:root parent);
+    holders: select(:root parent);
+    others: select(:root parent);
   }
 
   :root { tops: select(parent); }
@@ -47,7 +54,11 @@
 
 @target {
   outer { asked: auto; }
+  outer { asking: auto; }
+  outer { cancelled: auto; cancelled: none; }   /* none after it: nothing fails */
   outer::helds { content: auto; }     /* asks on each, and no rule names its type */
+  outer::holders { content: auto; }   /* a node of any type's too */
+  outer { others: auto; }             /* the list's own auto, on each attachment */
   outer::eithers { content: auto; }   /* the number fits no type */
   outer::dropped { content: auto; }
   outer::dropped(#order) { content: none; }   /* cancels it on that attachment */

@@ -5,8 +5,8 @@
 
 @source schema {
   other { flg: boolean?; }   /* another type has flg, so a rule may name it */
-  parent { data: json?; level: enum(low, high)?; pick: string | child?; }
-  child { data: string?; pick: string?; }
+  parent { data: json?; level: enum(low, high)?; pick: string | child?; holder: node?; }
+  child { data: string?; pick: string?; holder: child?; }
 }
 
 @target schema {
@@ -17,6 +17,7 @@
     data: json?;
     level: enum(low, high)?;
     pick: string | inner?;
+    holder: node?;
   }
 
   hit;
@@ -26,7 +27,7 @@
     flg-by: hit*;
   }
 
-  inner { data: string?; pick: string?; }
+  inner { data: string?; pick: string?; holder: inner?; }
 }
 
 @source tree {
@@ -47,10 +48,9 @@
   }
 
   #shared { data: empty; }   /* each its own type's empty: {} for json, "" for text */
-
   #shared { level: high; }   /* an enum's name: the child, which has no level, skipped */
-
   #shared { pick: "x"; }     /* a union on the parent, a text on the child: each in its own phase */
+  #shared { holder: "Held" child { data: "x"; } }   /* a node of any type on the parent, a child on the child */
 
   #shared !optional {   /* fits no node, but may */
     flg: true;
@@ -81,10 +81,10 @@
   }
 
   #shared { data: empty; }   /* each its own type's empty: {} for json, "" for text */
-
   #shared { level: high; }
-
   #shared { pick: "x"; }     /* a union on the outer, a text on the inner: each in its own phase */
+  #shared { holder: "Held" inner { data: "x"; } }   /* a node of any type on the outer, an inner on the inner */
+  #shared #shared { holder: none; }                 /* the built Held stands on Shared too: no Held in it */
 
   #shared !optional {   /* fits no node, but may */
     flg: true;

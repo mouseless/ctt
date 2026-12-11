@@ -21,7 +21,14 @@
     "levelFirsts": { "type": "array", "items": { "$ref": "#/$defs/LevelFirst" } },
     "firstLevels": { "type": "array", "items": { "$ref": "#/$defs/FirstLevel" } },
     "jsonFirsts": { "type": "array", "items": { "$ref": "#/$defs/JsonFirst" } },
-    "firstJsons": { "type": "array", "items": { "$ref": "#/$defs/FirstJson" } }
+    "firstJsons": { "type": "array", "items": { "$ref": "#/$defs/FirstJson" } },
+    "anyNodes": { "type": "array", "items": { "$ref": "#/$defs/AnyNode" } },
+    "textNodes": { "type": "array", "items": { "$ref": "#/$defs/TextNode" } },
+    "nodeTexts": { "type": "array", "items": { "$ref": "#/$defs/NodeText" } },
+    "levelNodes": { "type": "array", "items": { "$ref": "#/$defs/LevelNode" } },
+    "nodeLevels": { "type": "array", "items": { "$ref": "#/$defs/NodeLevel" } },
+    "jsonNodes": { "type": "array", "items": { "$ref": "#/$defs/JsonNode" } },
+    "nodeJsons": { "type": "array", "items": { "$ref": "#/$defs/NodeJson" } }
   },
   "$defs": {
     "TextNumber": {
@@ -567,6 +574,136 @@
       "properties": {
         "id": { "type": "string" },
         "one": { "anyOf": [{ "$ref": "#/$defs/First" }, {}, { "type": "null" }] },
+        "values": { "type": "array", "items": {} },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "AnyNode": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": { "$ref": "#/$defs/$Node" },
+        "many": { "type": "array", "items": { "$ref": "#/$defs/$Node" } },
+        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/$Node" } },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "TextNode": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "type": "string" },
+            { "$ref": "#/$defs/$Node" },
+            { "type": "null" }
+          ]
+        },
+        "many": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "$ref": "#/$defs/$Node" },
+              { "type": "string" }
+            ]
+          }
+        },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              { "type": "string" },
+              { "$ref": "#/$defs/$Node" }
+            ]
+          }
+        },
+        "values": { "type": "array", "items": { "type": "string" } },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "NodeText": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "$ref": "#/$defs/$Node" },
+            { "type": "string" },
+            { "type": "null" }
+          ]
+        },
+        "values": { "type": "array", "items": { "type": "string" } },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "LevelNode": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "enum": ["low", "high"] },
+            { "$ref": "#/$defs/$Node" },
+            { "type": "null" }
+          ]
+        },
+        "many": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "$ref": "#/$defs/$Node" },
+              { "enum": ["low", "high"] }
+            ]
+          }
+        },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              { "enum": ["low", "high"] },
+              { "$ref": "#/$defs/$Node" }
+            ]
+          }
+        },
+        "values": { "type": "array", "items": { "enum": ["low", "high"] } },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "NodeLevel": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": {
+          "anyOf": [
+            { "$ref": "#/$defs/$Node" },
+            { "enum": ["low", "high"] },
+            { "type": "null" }
+          ]
+        },
+        "values": { "type": "array", "items": { "enum": ["low", "high"] } },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "JsonNode": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": { "anyOf": [{}, { "$ref": "#/$defs/$Node" }, { "type": "null" }] },
+        "many": {
+          "type": "array",
+          "items": { "anyOf": [{ "$ref": "#/$defs/$Node" }, {}] }
+        },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              {},
+              { "$ref": "#/$defs/$Node" }
+            ]
+          }
+        },
+        "values": { "type": "array", "items": {} },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "NodeJson": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": { "anyOf": [{ "$ref": "#/$defs/$Node" }, {}, { "type": "null" }] },
         "values": { "type": "array", "items": {} },
         "names": { "type": "array", "items": { "type": "string" } }
       }

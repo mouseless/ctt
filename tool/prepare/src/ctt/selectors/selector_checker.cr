@@ -6,7 +6,8 @@ module Ctt::Selectors
     ANY_NODE_TYPE = "*"
 
     def self.node_type_of(compound : Syntax::Compound) : String
-      compound.find(Selectors::TypeSelector).try(&.name) || ANY_NODE_TYPE
+      compound.find(Selectors::TypeSelector).try(&.name) || compound.find(Selectors::ItemSelector).try(&.type) ||
+        ANY_NODE_TYPE
     end
 
     def self.root?(compound : Syntax::Compound) : Bool
@@ -647,11 +648,12 @@ module Ctt::Selectors
       reached : Array(Schemas::NodeType),
       simple_selector : Selectors::SimpleSelector,
     ) : NoReturn
+      at = after(simple_selector.position, marker_size(simple_selector))
+      names = reached.flat_map { |node_type| schema.readable_names(node_type) }.uniq
+      raise AnyNodeTypeAttributeError.new(at, simple_selector.name, names) if reached.size == schema.node_types.size
+
       raise Attributes::UnknownAttributeError.new(
-        after(simple_selector.position, marker_size(simple_selector)),
-        Ctt::Wording.listed(reached.map(&.keyword), "or"),
-        simple_selector.name,
-        reached.flat_map { |node_type| schema.readable_names(node_type) }.uniq,
+        at, Ctt::Wording.listed(reached.map(&.keyword), "or"), simple_selector.name, names,
       )
     end
 

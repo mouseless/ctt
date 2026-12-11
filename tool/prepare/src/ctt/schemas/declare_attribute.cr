@@ -19,6 +19,8 @@ module Ctt::Schemas
     end
 
     private def declare(type : Syntax::NamedType) : Nil
+      return declare(Syntax::UnionType.new([type] of Syntax::UnionMember, type.name, type.position)) if node?(type)
+
       node_type = @schema.node_type_or_value(type.name, type.position, type.exact)
       return declare_value(type.name, nil, type.position) unless node_type
 
@@ -67,6 +69,10 @@ module Ctt::Schemas
       )
     end
 
+    private def node?(type : Syntax::NamedType) : Bool
+      !type.exact && type.name == UnionMembers::NODE
+    end
+
     private def enum_names : EnumNames
       EnumNames.new(@attribute.name, @errors)
     end
@@ -86,7 +92,7 @@ module Ctt::Schemas
     end
 
     private def refuse_any_node(type : Syntax::RefType) : Nil
-      return unless type.node_type == UnionMembers::NODE
+      return if type.exact || type.node_type != UnionMembers::NODE
 
       any_node = type.relation ? Schemas::Schema::REL_NODE : Schemas::Schema::REF_NODE
       raise UnbuiltTypeError.new(type.position, "#{@attribute.name}: #{any_node}")

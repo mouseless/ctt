@@ -20,6 +20,7 @@ module Ctt::Extensions
       tree, index, history, errors = state.tree, state.index, state.history, state.errors
       attribute_key = attribute.key
       node_type = named_type(tree.schema.node_types(attribute)) || return
+      history.start_attribute(node, name) if attribute.collection.single?
       node.forget_role(attribute_key)
       state.requests.building(syntax.position, node) if state.read_root && !rule.allows?(NothingBuiltError::CODE)
       values = syntax.values
@@ -73,9 +74,7 @@ module Ctt::Extensions
       refused(node, attribute_key, node_type, key, at).try { |error| return errors << error }
 
       block = syntax.value.position if syntax.value.kind.block?
-      if existing && !cleared && existing.node_type.name != node_type.name
-        key ||= existing.given_id.presence if node_type.id_attribute_key
-      elsif existing && !cleared
+      if existing && !cleared && existing.node_type == node_type
         return build_child(node, attribute_key, node_type, existing, state, key: key, block: block)
       end
 
@@ -83,10 +82,17 @@ module Ctt::Extensions
       source = node.attachment if unmapped
       return sourceless(node, state) if state.read_root && !cleared && source.nil?
 
+      filled = auto || compiled.auto_block?
+      if existing && !cleared
+        return replace(
+          node, attribute_key, node_type, existing, state,
+          key: key, block: block, attachment: source, filled: filled,
+        )
+      end
+
       drop(node, [existing], state) if existing
       return history.record(node, self, Transforming::Action::Remove) if cleared
 
-      filled = auto || compiled.auto_block?
       build_child(
         node, attribute_key, node_type, nil, state,
         key: key, block: block, attachment: source, filled: filled,
@@ -96,7 +102,7 @@ module Ctt::Extensions
     private def ask(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       state.requests.ask(node, attribute.key, syntax.position) unless attribute.required?
 
-      state.history.record(node, self, Transforming::Action::Add, unchanged: true)
+      state.history.record(node, self, Transforming::Action::Add)
     end
 
     private def named_type(children : Array(Schemas::NodeType)) : Schemas::NodeType?
@@ -504,6 +510,12 @@ module Ctt::Extensions
             existing.add_block(entry.position)
             next keep(node, state)
           end
+          unless existing.node_type == node_type
+            next replace(
+              node, attribute_key, node_type, existing, state,
+              key: key, block: entry.position, attachment: attachment, filled: entry.auto_block?,
+            )
+          end
         else
           key ||= attachment.key
         end
@@ -513,6 +525,21 @@ module Ctt::Extensions
           key: key, block: entry.position, attachment: attachment, filled: entry.auto_block?, lookup: lookup,
         )
       end
+    end
+
+    private def replace(
+      node : Trees::Node, attribute_key : String, node_type : Schemas::NodeType, existing : Trees::Node,
+      state : Transforming::RunState,
+      key : String?, block : Position?, attachment : Trees::Attachment?, filled : Bool,
+    ) : Nil
+      key ||= existing.given_id.presence if node_type.id_attribute_key
+      child = build_child(
+        node, attribute_key, node_type, nil, state,
+        block: block, attachment: attachment, filled: filled,
+      )
+      node.values[attribute_key]?.as?(Trees::Items).try(&.put(child, existing))
+      drop(node, [existing], state)
+      give_key(child, key, state.tree)
     end
 
     private def attached_key(

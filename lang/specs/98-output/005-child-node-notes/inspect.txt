@@ -1,44 +1,61 @@
 $ cttt inspect source 'parent#order'
 parent Order
 + held
-    M±B+0000 +++ "xa0d529" held - parent#order -> main.ctts:45:3
+    M±B+0000 +++ "xa0d529" held - parent#order -> main.ctts:49:3
                  i orders get a route
 
-$ cttt inspect source 'held'
+$ cttt inspect source 'parent#order held'
 held Order/xa0d529
 + path
-    M~B+0000 ~~~ "orders" - parent#order::held > * -> main.ctts:46:11
+    M~B+0000 ~~~ "orders" - parent#order::held > * -> main.ctts:50:11
 + rank
-    M~B+0000 ~~~ 2 - parent#order::held > * -> main.ctts:46:11
+    M~B+0000 ~~~ 2 - parent#order::held > * -> main.ctts:50:11
 + hidden
-    M~B+0000 ~~~ false - parent#order::held > * -> main.ctts:46:11
+    M~B+0000 ~~~ false - parent#order::held > * -> main.ctts:50:11
 
 $ cttt inspect target 'outer#order'
 ::built > outer#order
  L.. parent Order
 + held
-    M±B+0000 +++ "x9248e5" held - outer#order -> main.ctts:70:3
+    M±B+0000 +++ "x9248e5" held - outer#order -> main.ctts:84:3
                  i orders get a route
 
 $ cttt inspect target 'held'
 ::built > outer#order::held > held#order
  L.. parent Order
 + path
-    M~B+0000 ~~~ "orders" - outer#order::held > * -> main.ctts:71:11
+    M~B+0000 ~~~ "orders" - outer#order::held > * -> main.ctts:85:11
 + rank
-    M~B+0000 ~~~ 2 - outer#order::held > * -> main.ctts:71:11
+    M~B+0000 ~~~ 2 - outer#order::held > * -> main.ctts:85:11
 + hidden
-    M~B+0000 ~~~ false - outer#order::held > * -> main.ctts:71:11
+    M~B+0000 ~~~ false - outer#order::held > * -> main.ctts:85:11
 
 $ cttt inspect source 'parent#valued'
 parent Valued
 + either
-    M~B+0000 ~~~ "orders" - parent#valued -> main.ctts:53:3
+    M~B+0000 ~~~ "orders" - parent#valued -> main.ctts:57:3
     M±B+0000 +++ <value>
-  X M±B+0000 +++ "xc251cbab67b66fd6" tag - parent#valued -> main.ctts:53:3 X
+  X M±B+0000 +++ "xc251cbab67b66fd6" tag - parent#valued -> main.ctts:57:3 X
 
 $ cttt inspect source 'parent#noded'
 parent Noded
 + either
-    M±B+0000 +++ "x1ee53c" tag - parent#noded -> main.ctts:58:3
-  X M±B+0000 +++ <value> - parent#noded -> main.ctts:58:3 X
+    M±B+0000 +++ "x1ee53c" tag - parent#noded -> main.ctts:62:3
+  X M±B+0000 +++ <value> - parent#noded -> main.ctts:62:3 X
+
+$ cttt inspect source 'parent#built'
+parent Built
++ holder
+    M±B+0000 +++ "x706cef" held - parent#built -> main.ctts:67:3
+
+$ cttt inspect source 'parent#swapped'
+parent Swapped
++ holder
+    M±B+0000 +++ "x8071cc" held - parent#swapped -> main.ctts:69:3
+  X M±B+0000 +++ "x8071cc491b72fec7" tag - parent#swapped -> main.ctts:69:3 X
+
+$ cttt inspect source 'parent#asked'
+parent Asked
++ holder
+    M±B+0000 +++ "x19027f" held - parent#asked -> main.ctts:75:3
+  X M±B+0000 +++ auto - parent#asked -> main.ctts:74:3 X

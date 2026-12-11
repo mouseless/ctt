@@ -1,722 +1,153 @@
 # Plan
 
-This week's items, in order, up to two milestones: the language's
-implementation, then the target's specifics. The rest is in
-[ROADMAP.md](ROADMAP.md). The first is next, the rest planned when they start.
+This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Any Child Nodes, planned whole on 2026-12-10, its tasks
-checked against the code. Its Bug Fixes are built, and its Spec Gaps are
-settled. Design Hardening is built, and the tasks are revised on its code.
-Then, with the user's go, as ctt: Node Unions went: each gap written into the
-page it names, a task at a time, and a stop for review; the corpus, every case
-the sections name written pending, and a stop; then a section at a time, code
-and refactor per case, and a stop for code review. No grammar probe at this
-parking: the target's child lists changed only what a target rule may do there,
-and Closing runs one.
+**Pick up here:** ctt: Any Child Nodes, at Cross-links `ref(node)`: its lines
+first, in `05-cross-link/001-ref`.
 
 ## ctt: Any Child Nodes
 
-`node` and `any` on both trees, and `ref(node)` and `rel(node, role)` on the
-source, as [extension.md](lang/extension.md#child-nodes) and
-[cross-link.md](lang/cross-link.md#references) have them. On the target: a
-schema's `node` attributes, a tree's `"$type"`, as [tree.md](lang/tree.md)'s and
-[target.md](lang/target.md)'s samples write it, and a target rule giving a node
-its type, a required, an optional or a listed one
-([transformation.md](lang/transformation.md#child-nodes)), with
-[`missing-node-type`](lang/errors.md#missing-node-type).
+`node`, `any`, `ref(node)` and `rel(node, role)`, as the pages have them:
+[extension.md](lang/extension.md#child-nodes),
+[any.md](lang/data-types/any.md), [union.md](lang/data-types/union.md),
+[cross-link.md](lang/cross-link.md#references), and on the target
+[transformation.md](lang/transformation.md#child-nodes).
 
-- `auto` on a `node` asks for a type and builds none, and `auto { ... }` is a
-  `type-mismatch`, as [declaration.md](lang/declaration.md#building-child-nodes)
-  says: no type to build. A line in that error's case.
-- `node` in a union, `json | node` among them, on what ctt: Node Unions built.
-- `any` is any value type, settled with the user on 2026-12-08: a literal or
-  JSON, never a node, a mark, a ref or a relation. `mark(any)` takes it, and
-  `ref(any)` is an `invalid-type`. In a union it stands beside node types alone,
-  `any | node`, settled 2026-12-10. [extension.md](lang/extension.md)'s `any`,
-  [union.md](lang/data-types/union.md) and [cttl.ebnf.md](lang/cttl.ebnf.md)
-  change with it.
+`node` is a union of every node type, and `any` the union `string | number |
+boolean | json`. So both build on ctt: Node Unions. A task changes where the
+type is declared or read, and its lines go into the case that holds the concept
+already ([specific.md](.agents/specific.md)), the union's mostly. A line that
+passes with no code shows the reuse holds. One that fails names the code to fix.
 
-A `node` is a union of every node type its schema has, and rides on what ctt:
-Node Unions built for one: a rule naming the type, a tree's `"$type"`, the
-export writing it, a list's items, `missing-node-type`. So an attribute says
-"every node type" where a union lists some, and whatever asks a union for its
-node types asks a `node` the same. The set closes once every sheet is read, as a
-later sheet adds node types. ctt: Families puts a named set between the two.
-
-`any` is a data type, as a union of values is: it holds what `string | number |
-boolean | json` holds, and nothing built for nodes knows it. A `ref(node)` and a
-`rel(node, role)` are a ref and a relation whose far end is every node type.
-Calls know that already (`Given::NODE`), so only the schema and the role's
-set-up are new.
-
-A case's are `holder: node?`, `holders: node*`, `keyed: node#`, `anything:
-any?`, `owner: ref(node)?` and `related: rel(node, relative)*`, as the
-`99-not-supported` cases name them, with `inner` for `child` on the target,
-declared in the case's own schema block. A write is twinned on the target, a
-read in a map rule's and a target rule's selector. A ref and a relation are the
-source's alone, so theirs has no target twin. An existing case only gains lines.
-The `99-not-supported` lines leaving are named under Read as built, for the
-user's go at the corpus stop.
-
-### Revise the Plan w/ Fable
-
-Once Bug Fixes and Design Hardening are built, the sections below are read
-again against the code they left, before Spec Gaps are written into the pages.
-
-- [x] **The tasks, on the code as refactored:** known so far:
-  - Every node type, not a list of them: its readers, a tree's being one walk
-    by then
-  - A schema file's `$Node`, and The type under `any`: they name `FileUnion`
-    and `Attribute#holds_json?`, changed or gone by then
-  - A tree's node: it names `TreeReader` and `TreeTypeCheck`, on the one walk
-    by then
-
-### Spec Gaps (14)
-
-A gap marked settled was decided with the user on its date. One marked following
-from follows from a page's rule or from what an earlier item settled, and asks
-nothing. One marked open carries a proposal and waits for the user. The tasks in
-the sections below follow them. Each task is one settlement, written into the
-page it names exactly as said, nothing around it reworded. A message is a
-proposal, final when it's built.
-
-- [ ] **`auto` on a `node`:** settled 2026-12-10: the pages stand, the item's
-  bullet having misquoted them.
-  [declaration.md](lang/declaration.md#auto-none-and-empty)'s table and
-  [transformation.md](lang/transformation.md#an-optional-node) say it already,
-  so no page changes. `auto` asks for a node and builds none, and only `auto {
-  ... }` is the `type-mismatch`. A `none` after it cancels the ask.
-  - following from a union of node types alone: one still asked at the end is
-    `required-missing` on the source and `missing-node-type` on the target
-- [ ] **A `node` list's item no rule names:** settled 2026-12-10: left out, as a
-  union's list leaves it. `missing-node-type` is a single required `node`'s, or
-  what an `auto` asked for. A map rule attaches three methods, and a target rule
-  types one of them:
-
-  ```css
-  @target schema {
-    toolbar { actions: node*; }   /* or: button | link* */
-    button { label: string?; }
-    link { text: string?; }
-  }
-
-  @map { toolbar { actions: select(method); } }   /* Create, Cancel, Delete */
-
-  @target {
-    toolbar::actions(:method.initializer) { content: button; } /* Create */
-    button { label: attr(id); }
-  }
-  ```
-
-  Cancel and Delete give no item and nothing fails, on `node*` as on `button |
-  link*` today ([collection.md](lang/collection.md#a-union)):
-
-  ```json
-  { "toolbar": { "actions": [{ "$type": "Button", "label": "Create" }] } }
-  ```
-
-  `content: auto;`, or `auto` on the attribute, asks for each, and one no rule
-  names is then a `missing-node-type`, as `15-transformation/932-union-unbuilt`
-  has `inner | other*`.
-  [transformation.md](lang/transformation.md#a-list-of-node)'s section, its
-  table's row and its closing alert, and
-  [errors.md](lang/errors.md#missing-node-type)'s opening, say "an item of a
-  list of `node`" needs its type, 2026-11-22's words. They say "one an `auto`
-  asks for" in its place.
-- [ ] **What `any` holds:** settled 2026-12-08: any value type, never a node.
-  The pages are behind it, still saying "`any` takes any value: a literal, JSON,
-  or a node of any type", so they're rewritten:
-  [extension.md](lang/extension.md#child-nodes)'s paragraph on `any`, its sample
-  and its closing alert, [cttl.ebnf.md](lang/cttl.ebnf.md)'s comment on
-  `extension`, and [export.md](lang/export.md#type-key)'s first sentence, which
-  loses `any`. Nothing is asked: the bullets below follow from it and from a
-  union's rules. `any` holds what `string | number | boolean | json` holds:
-  `anything: 10;`, `"x"`, `true` and `json({ ... })`, each held as its own type,
-  as a union holds JSON apart from a text:
-
-  ```css
-  @source schema {
-    inline { value: any?; note: string?; }
-    badge { text: string?; }
-  }
-
-  @source tree {
-    "inlines": [
-      { "id": "A", "value": "x" },                               /* a text */
-      { "id": "B", "value": { "$type": "Badge", "text": "x" } }  /* JSON */
-    ]
-  }
-
-  @source {
-    inline#c { value: 10; }                      /* a number */
-    inline#d { value: json({ "rows": 10 }); }    /* JSON */
-    inline#e { value: badge { text: "x"; } }     /* type-mismatch: a node */
-    inline#f { value: high; }                    /* unquoted-text */
-    inline { note: attr(value); }                /* mixed-type */
-    inline[value="x"] { note: "A alone"; }       /* a matcher, as on a union */
-  }
-  ```
-
-  - a tree's text, number and boolean read as themselves, an object and an array
-    as JSON. An object carrying `"$type"` is JSON too, its `"$type"` a key as
-    any. So the alert on an object that "maps to" a node leaves the page
-  - a node given, `anything: child { ... }`, is a `type-mismatch`: `'anything'
-    takes any value, not a node`. A bare word is `unquoted-text`, `any` listing
-    no names
-  - a union's rules hold. `auto` gives a schema file's default, else asks.
-    `empty` is a `type-mismatch`. A read is the `mixed-type` warning where only
-    one type goes, and none into another `any`. A call's enum's name is given as
-    text
-  - `[anything]` is truthiness. A matcher is judged as on a union, a
-    `type-mismatch` only where none of the four can match. `.anything` is
-    `extension-selector`
-  - a schema file's `$Any` takes a `default`, a value's or JSON
-  - `ref(any)` and `rel(any, role)` are an `invalid-type`
-  - on the target it's configured. A list of them takes what a list of values
-    takes, the implied `auto` filling every value attached, as each fits
-- [ ] **An enum on `any`:** settled 2026-12-10: none, an enum's names being
-  listed on its attribute alone and `any` listing none. An enum's name is a text
-  underneath. On `size: enum(low, high) | string`, a rule's bare `high` is
-  matched by `[size="high"]` today, and exported as `"high"`. An `any` lists no
-  names, so:
-
-  ```css
-  /* level: enum(low, high); anything: any?; */
-  badge { anything: attr(level); }     /* a read of an enum */
-  badge { anything: high; }            /* a bare name */
-  badge[anything=high] { }             /* a bare name in a matcher */
-  badge { anything: enum("HIGH"); }    /* enum(), with no list to look in */
-  ```
-
-  So an enum's name reaches an `any` by a read, whole and with no warning, and
-  is held as the text it is, so `[anything="high"]` matches it. A bare name
-  stays `unquoted-text`, in a value and in a matcher: `any` lists none, and
-  beside a node a bare word is a node type's name. `enum()` there is the
-  `call-failed` "no enum goes there". `any | enum(low)` is the `invalid-type` a
-  type twice is.
-- [ ] **A tree's `null` beside `json`:** settled 2026-12-10: `json` among the
-  types decides. On `json`, on a union holding it and on `any`, a tree's `null`
-  is `json(null)`, held and exported, as a list's item and a hash's entry too.
-  On any other attribute it stays `none`, and an item's an error. A sentence in
-  [tree.md](lang/tree.md) after the `json` paragraph, and a line in
-  [union.md](lang/data-types/union.md)'s note on `json`. Found probing, where
-  today a union reads otherwise:
-
-  ```css
-  @source schema {
-    parent { plain: json?; data: json | string?; datas: json | string*; }
-  }
-
-  @source tree {
-    "parents": [{ "id": "A", "plain": null, "data": null, "datas": [null] }]
-  }
-  ```
-
-  ```text
-  plain   json(null), exported as null
-  data    none
-  datas   error: 'datas' takes JSON or a string, not null [type-mismatch]
-  ```
-
-  A rule gives both today, `data: json(null); datas: json(null), "a";`, and the
-  export writes `"data": null, "datas": [null, "a"]`. So the file reads back as
-  written. It changes what ctt: Unions and Enums built, lines in
-  `03-attribute/013-unions`.
-- [ ] **`mark(any)`:** settled 2026-12-08 in a block, 2026-12-10 in a file.
-  [extension.md](lang/extension.md#marks): a mark holds a primitive, an enum,
-  JSON or `any`. `mark(any)` takes what `any` takes, and selects while it's
-  truthy. As a union's member it's typed, so `mark(any) | string` is the
-  `invalid-type` two members taking one type are:
-
-  ```css
-  @source schema { class { note: mark(any)?; } }
-
-  @source {
-    class#order { note: "sale"; }                  /* a text */
-    class#audit { note: json({ "rows": 10 }); }    /* JSON */
-    class.note { title: "Noted"; }                 /* both selected */
-  }
-  ```
-
-  A schema file has no shape for it. A mark is a `$ref` to `$Mark` with a `type`
-  beside it, an `any` attribute a `$ref` to `$Any`, and a property takes one
-  `$ref`:
-
-  ```text
-  "route": { "$ref": "#/$defs/$Mark", "type": "string" }          mark(string)
-  "data":  { "$ref": "#/$defs/$Mark", "type": [all six types] }   mark(json)
-  "value": { "$ref": "#/$defs/$Any" }                             any
-  "note":  ?                                                      mark(any)
-  ```
-
-  JSON Schema's own keywords can't tell `any` from `json`, both taking every
-  JSON value: only the language types a text apart from JSON. So the shape needs
-  a word of the language's, as `$type`, `$role` and `$opposite` are beside a
-  `$Ref` and a `$Rel`. Settled 2026-12-10, here and not in ctt: Schema Exports,
-  the user's word:
-
-  ```json
-  "note": { "$ref": "#/$defs/$Mark", "$type": "$Any" }
-  ```
-
-  `$type` beside a `$Mark` names the `$` type it holds, as beside a `$Ref` it
-  names the node type pointed at. [extension.md](lang/extension.md#marks)'s JSON
-  Schema details, a sentence and a line in its sample. Its sentence "A mark
-  holds a primitive, an enum or JSON" gains `any`, and so does
-  [cttl.ebnf.md](lang/cttl.ebnf.md)'s `mark` rule.
-  - following from it: any other `$type` beside a `$Mark`, or a `type` beside
-    that one, is an `invalid-type`, a line in `02-schema/935-schema-file-shapes`
-- [ ] **`node` in a union:** following from the item's own words and from
-  [union.md](lang/data-types/union.md)'s rules, `node` standing for every node
-  type: nothing is asked. [union.md](lang/data-types/union.md)'s warning, its
-  Errors and its Extension union, and [errors.md](lang/errors.md#invalid-type)'s
-  bullets. `string | node`, `json | node` and, on the source, `mark(string) |
-  node` hold what a union of every node type would, extension or mixed by the
-  same rule:
-
-  ```css
-  @source schema {
-    panel {
-      body: string | node?;            /* a text, or a node of any type */
-      data: json | node?;              /* JSON, or a node of any type */
-      wrong: badge | node?;            /* invalid-type: a badge twice */
-      level: enum(low, badge) | node?; /* invalid-type: badge is a type */
-    }
-    badge { text: string?; }
-  }
-
-  @source tree {
-    "panels": [
-      { "id": "A", "data": { "$type": "Badge", "text": "x" } },   /* a badge */
-      { "id": "B", "data": { "$type": "Nope", "text": "x" } },    /* JSON */
-      { "id": "C", "data": { "rows": 10 } }                       /* JSON */
-    ]
-  }
-
-  @source {
-    panel#d { body: "plain"; }
-    panel#e { body: badge { text: "x"; } }
-  }
-  ```
-
-  - `child | node` is an `invalid-type`, `node` taking a child already, as two
-    members taking one type are. `node | node` is a type twice
-  - an enum beside it, `enum(low, high) | node`: a name that is also a node type
-    of the schema is the `invalid-type` `enum(label) | label` is. It's judged
-    once every sheet is read, as a later sheet adds node types
-  - in a tree, on `json | node`, an object whose `"$type"` names a node type is
-    that node, its errors the node's. Any other object is JSON. That's the
-    page's "In a tree" as it stands, "one of the union's node types" being any
-  - a schema file's `anyOf` takes `{ "$ref": "#/$defs/$Node" }`
-- [ ] **`any` beside a node:** settled 2026-12-10: a mixed union. Today `any` in
-  a union is an `invalid-type`, [union.md](lang/data-types/union.md) saying it
-  "already takes every value". It took a node too then. Now it holds values
-  alone, so a node beside it adds something: `any | node` is what `any` was, any
-  value or a node of any type.
-
-  ```css
-  @source schema {
-    inline {
-      value: any | node?;     /* any value, or a node of any type */
-      shown: any | badge?;    /* any value, or a badge */
-      wrong: any | string?;   /* invalid-type: any takes a string already */
-      worse: mark | any?;     /* invalid-type: any takes a boolean already */
-    }
-    badge { text: string?; }
-  }
-
-  @source tree {
-    "inlines": [
-      { "id": "A", "value": { "$type": "Badge", "text": "x" } },  /* a badge */
-      { "id": "B", "value": { "$type": "Nope" } },                /* JSON */
-      { "id": "C", "value": "x" }                                 /* a text */
-    ]
-  }
-
-  @source {
-    inline#d { value: 10; }
-    inline#e { value: json({ "rows": 10 }); }
-    inline#f { value: badge { text: "x"; } }
-  }
-  ```
-
-  So `any` joins a union beside node types alone, `node` among them, a mixed
-  union read and written as `json | node` is. Beside a value type, an enum or a
-  mark it's the `invalid-type` a type twice is, `any` taking theirs already. A
-  schema file's `anyOf` takes `{ "$ref": "#/$defs/$Any" }` beside a node type's
-  `$ref` or `$Node`'s. `ref(any)` stays an `invalid-type`.
-  [union.md](lang/data-types/union.md)'s Errors, its sentence on `any` and its
-  Mixed union say so, and [errors.md](lang/errors.md#invalid-type)'s two bullets
-  naming `any`.
-- [ ] **A node given with its type:** following from a union's, settled
-  2026-12-08. [extension.md](lang/extension.md#child-nodes)'s paragraph on what
-  a `node` takes, and bullets with a sample line each in
-  [errors.md](lang/errors.md#type-mismatch). A rule names the type: `holder:
-  child;`, `holder: child { ... }`, `holder: "main" child { ... }`.
-  - `{ ... }`, `"main"` and `"main" { ... }` name no type, a `type-mismatch`:
-    `'holder' takes a node, not a block; write its type, as child { ... }`. A
-    text alone is no value there either
-  - a name no node type has is an [`unknown-name`](lang/errors.md#unknown-name),
-    with its did-you-mean. The root's `cttl` is no type to give, a
-    `type-mismatch`: `'holder' takes a node, not the root`
-  - a node of the type held renews it. One of another type takes its place, its
-    ID kept, as on a union
-  - a key goes to a type declaring an ID, else it's `generated-id`, a hash's key
-    in a tree too
-  - a tree's object carries `"$type"`. With none, or one naming no node type,
-    it's a `type-mismatch` as the trees load: `'holder' takes a node, not an
-    object with no "$type"`. Two trees giving one ID two types: the later one
-    takes the place, as a union's does today
-  - `empty` is a `type-mismatch`, as
-    [declaration.md](lang/declaration.md#auto-none-and-empty)'s row has it
-- [ ] **Reading a `node`:** following from a call that knows no type, as built.
-  [selectors/attr.md](lang/selectors/attr.md#selectors-on-the-node-it-holds)'s
-  last paragraph and [attr.md](lang/functions/attr.md)'s Errors gain "a `node`".
-  What follows it, `[holder[text]]`, `.holder(#x)` and `attr(text of
-  attr(holder))`, is checked against every node type, an `unknown-attribute`
-  only where none has it, as `attr(x of first(select(> *)))` is today. On a node
-  whose type lacks it, a selector fails and `attr()` gives none.
-  - `attr(holder)` gives a node whose type only the run knows. Given to a typed
-    ref it's judged running, a `wrong-node-type`. Given to a `ref(node)`, any
-    fits
-  - a node under a `node` holds its parent under the parent's type's name, as
-    any node does ([tree.md](lang/tree.md#parent)). So every node type may test
-    it, `child[parent#a]`
-- [ ] **The root as a far end:** settled 2026-12-10: refused. A typed ref never
-  takes the root, as today's build has it. A `ref(node)` is the first that
-  could:
-
-  ```css
-  @source schema {
-    parent { owner: ref(parent)?; any-owner: ref(node)?; }
-  }
-
-  @source {
-    parent { owner: first(select(:root)); }     /* takes a parent, not a cttl */
-    parent { any-owner: first(select(:root)); } /* takes a node, not the root */
-  }
-  ```
-
-  A ref is stored as its node's ref ID, and the root's is empty. So the export
-  would write `"anyOwner": ""`, and read back that's none. So the root is no
-  node a `node` takes. It's `'any-owner' takes a node, not the root`, a
-  `type-mismatch` where the schema shows it and a `wrong-node-type` where only
-  the run does. A `rel(node, role)`'s role lands on every node type and never on
-  the root. A sentence in [cross-link.md](lang/cross-link.md#references).
-- [ ] **A role on every node type:** following from
-  [cross-link.md](lang/cross-link.md#roles). A sentence there, and a sample line
-  in [errors.md](lang/errors.md#role-conflict). `rel(node, role)` declares its
-  role on every node type of the source schema, a later sheet's too. It's a
-  mark, or a child node where a node type is named after it, on that type's own
-  nodes too.
-  - `role-conflict` is judged on each: a node type declaring the role's name
-    with another type. One declaring it with the role's own type holds one
-    attribute
-  - a relation named as its role, `owner: rel(node, owner)?`, is always the
-    conflict, its own node type being among them
-  - `rel(node)` names no role and declares nothing
-  - `opposite()` on it stays `not-supported`, ctt: Richer Cross-links'
-- [ ] **A node type named `node` or `any`:** following from "a word is a keyword
-  only where the grammar expects one" ([sheet.md](lang/sheet.md#names)). A line
-  there. In a schema block `node` and `any` are the keywords. A node type so
-  named, a file's `$defs` `Node` among them, takes backticks: `` held: `node`?;
-  `` and `` ref(`node`) ``, which is refused as `ref(node)` today. A rule's
-  value expects no keyword there, so `holder: node;` gives a node of the node
-  type `node`, an `unknown-name` where the schema has none.
-- [ ] **Read as built:** the pages say what this item builds as built.
-  - [extension.md](lang/extension.md)'s warning loses `node` and `any`, and
-    [cross-link.md](lang/cross-link.md)'s `rel(node, role)` and `ref(node)`.
-    [schema.md](lang/schema.md)'s loses "`node` and `any`",
-    [attribute.md](lang/attribute.md)'s its `$` types, and
-    [declaration.md](lang/declaration.md)'s "`content` giving a `node` its type
-    on the target". [union.md](lang/data-types/union.md)'s,
-    [transformation.md](lang/transformation.md)'s and
-    [target.md](lang/target.md)'s keep a family
-  - `99-not-supported/040-extension-read` goes whole, and so does
-    `030-attribute-read`, its one line being `string | node`, with the user's go
-  - `99-not-supported/031-attribute-load` loses `$Any` and `anything: string |
-    node`, keeping `panel: oneOf`, with the user's go
-  - `99-not-supported/050-cross-link-read` and `051-cross-link-load` each keep
-    one line, a `rel(node, role)` with an `opposite()`, and lose the rest, with
-    the user's go
-
-### The Types
-
-- [ ] **Every node type, not a list of them:** stepping back first, before any
-  case. Today an attribute lists the node types it holds
-  (`Attribute#node_types`, `UnionType#node_types`), and a union's `NodeMember`
-  names one. Each reader takes the list:
-  - as the rules are checked: `Schema#node_types(attribute)` with `held?`,
-    `keyless?` and `parents`, `Attribute#held_keywords`, `Given.keyword`,
-    `ChildNodeChecker`, `SelectorChecker`'s steps and `UnionKind`
-  - a tree's readers, all through `Schema#held_items` and its `held_type`:
-    `TreeReader`, `TreeTypeCheck`, `TreeIdCheck` and `Merge`
-  - as the rules run: `ChildNodeDeclaration`, `Program#build_required`, `Roles`
-    and `NodeIndex`
-
-  A `node` holds every node type of its schema, a set closed only once every
-  sheet is read, where `DeclareRelations` runs today. The attribute says which
-  it holds, the listed ones or every one, and each reader asks it. In a union
-  the member says it: `node` is a `UnionMember` of its own, beside `NodeMember`.
-  A message says "a node" where it would list them. ctt: Families adds a third
-  answer, a family's members. Nothing built changes: the suite as it stands is
-  its check.
-- [ ] **`node` in a schema block:** `SchemaBlockParser::UNBUILT_TYPES` loses
-  `node`, and `UnionMembers` takes it where `refuse_unbuilt` stops it.
-  `DeclareAttribute` declares it single, as a list and as a hash, alone and in a
-  union. `UnionMembers#refuse_enum_node` judges an enum's name beside `node`
-  against every node type. Each is defined before any attribute is declared, a
-  later sheet's too, so it's judged once.
-  - a case in `04-extension/` after `116-file-node-unions`: `holder`, `holders`
-    and `keyed`, with `either: string | node?` and `data: json | node?`, on both
-    schemas, and `flagged: mark(string) | node?` on the source, the tree giving
-    each a node of two types
-  - lines in `03-attribute/910-block-type-errors`: `child | node`, `node |
-    node`, and an enum's name that a node type has, one of them a later sheet's
-  - lines in `02-schema/102-keyword-names`: a node type `` `node` `` beside a
-    `node` attribute, held by `` `node`? `` and pointed at by `` ref(`node`) ``,
-    and a rule's `held: node;` giving one; a node type `` `any` `` the same,
-    held by `` `any`? ``
-  - a line in `02-schema/933-id-not-string` for an ID typed `node`
-  - the `99-not-supported` lines, as Read as built has them
-- [ ] **A schema file's `$Node`:** `BlockReader#unbuilt` stops reporting
-  `$Node` as an `UnbuiltTypeError`. `ShapeReader#referred` reads a `$ref` to it
-  (`NODE_DEF`) as `node`, in `items` and `additionalProperties` too.
-  `ShapeReader#any_of` reads one among its members, where `unbuilt?` stops it.
-  - a case beside the block's: its attributes from a file, `either` and `data`
-    each an `anyOf` holding `$Node`, a `{ "type": "null" }` making one optional,
-    and a `$def` named `Node`, a node type
-  - a line in `03-attribute/906-file-defaults`: an object as the default of
-    `holder`, a `type-mismatch`, as on a union
-  - a line in `02-schema/935-schema-file-shapes`: an `anyOf` holding `$Node`
-    beside a node type's `$ref`, a type twice
-
-### Trees
-
-- [ ] **A tree's node:** `Schema#held_type` names an object on a `node` by its
-  `"$type"`, as on a union. Each reader of `held_items` has it from there:
-  `TreeReader`, `TreeTypeCheck`, `TreeIdCheck` and `Merge`.
-  `TreeTypeCheck#check_union` reports a misfit on a `node` as on a union.
-  - in the block case and the file case: a node of each type, single, listed and
-    keyed; on `data`, an object naming a node type read as the node, any other
-    as JSON, and a `null` held as `json(null)`; twinned in `@target tree`, a
-    loaded node
-  - lines in `01-tree/903-tree-type-mismatch`: an object with no `"$type"`, one
-    naming no node type, a text where the node goes, and on `data` a node whose
-    own attribute doesn't fit
-  - a line in `01-tree/401-merging`: two trees giving one ID two types
-  - a line in `01-tree/103-generated-id` and in `201-parent`: a node under
-    `holder`, its ID from its place, and its parent tested from two node types
-  - a line in `01-tree/912-hash-key-generated-id`: `keyed` holding a type that
-    declares no ID
-  - a line in `05-cross-link/001-ref`: a typed ref reaching a node a `node`
-    holds
-- [ ] **The export:** `TreeExport` writes `"$type"` on a node a `node` holds.
-  - a line in `13-export/001-export-tree`: a loaded node and one a rule built,
-    and one in `keyed`, its key outside and its `"$type"` inside
-
-### Writing
-
-- [ ] **A node given:** `ChildNodeChecker` takes any node type's name on a
-  `node`, and the run builds that type.
-  - a case in `04-extension/` after the block case: a name alone, a name and a
-    block, a key before them; renewed by the same type; replaced by another, its
-    ID kept and a ref to it unset; `none`; `!default` skipped on a node held; in
-    `holders` and `keyed`, entries of two types, a keyed one renewed, and a call
-    before a type giving a node per key; on `either`, a text and a node by the
-    split, and on `data`, `json({ ... })` and `child { ... }`; twinned on the
-    target, where the node stands on its parent's source
-  - lines in `04-extension/912-block-errors`: `{ ... }`, `"main"`, `"main" { ...
-    }` and `auto { ... }` on `holder`, `{ ... }` in `holders`, a name no node
-    type has, and `cttl { ... }`, the root's type; in `913-block-ids`, a key on
-    a type declaring no ID
-  - lines in `03-attribute/007-auto`: `auto` asking on `holder` and building
-    none, and `none` after it; in `009-empty`, `empty` on it; in
-    `901-required-missing`, a required one never given and an asked one never
-    named, on the source
-  - a line in `03-attribute/003-typeless-rule`: a rule naming no type, its
-    attribute a `node` on one type and a child node on another
-  - a line in `09-declaration/005-default` and in `006-default-keys`: `!default`
-    on a `node`, and on a keyed entry of `holders`
-- [ ] **A call's node:** `Functions::Given` says a node of any type for a read
-  of a `node`, and each checker judges it.
-  - lines in `10-function/110-attr` and `111-attr-of`: `attr(holder)` read into
-    a `ref(node)`, and `attr(text of attr(holder))` on nodes of two types, none
-    where the type lacks it
-  - lines in `10-function/913-attr-errors`: `of` naming an attribute no node
-    type has, and `attr(holder)` where a text goes
-  - a line in `10-function/914-attr-of-run-errors` and in
-    `11-target/922-target-run-errors`: `attr(holder)` given to a typed ref, on a
-    node of another type
-
-### Reading
-
-- [ ] **Selectors:** `SelectorChecker` steps from a `node` into every node type,
-  and checks what follows against each.
-  - lines in `08-selector/121-attribute-truthiness` and
-    `127-attr-pseudo-extension`: `[holder]` and `.holder`, on a node and on none
-  - lines in `126-nested-selectors`: `[holder[text]]` and `.holder(#x)`, failing
-    on a node whose type lacks `text`
-  - lines in `160-child-combinator`, `161-list-items` and `501-attribute-step`:
-    `parent > child`, `parent::holders > other` and `parent::holder > *`
-  - a line in `200-positions`: a position over `holders`, its items of two types
-  - lines in `150-source-walks-on-target`: each of them in a map rule's and a
-    target rule's selector
-  - a line in `911-unknown-selector-attribute`: an attribute no node type has,
-    after `holder`
-- [ ] **The trace:** the history shows a `node`'s build as any build, its ID
-  then its type.
-  - `inspect.yml` in the Writing case: a node built, one that took another
-    type's place, and an `auto`'s ask beside the rule that named its type
-  - a line in `98-output/005-child-node-notes`: the text people read for each
+Each task is its lines first, then the code to green, then a stop. A line's
+attribute is `anything: any?`, `owner: ref(node)?` or `related: rel(node,
+relative)*`, with `inner` for `child` on the target, under another name where
+the case has it taken. A write is twinned on the target, a read in a map rule's
+and a target rule's selector. A ref and a relation have no twin. An existing
+case only gains lines. No grammar probe before Closing.
 
 ### Cross-links
+
+A ref and a relation are no unions, so these two are their own code.
 
 - [ ] **`ref(node)`:** `SchemaBlockParser#far_type` takes `node`, and reads a
   backticked name as the node type it names. `ShapeReader#pointing` reads a
   `$Ref` with no `$type` as `node` already, and
-  `DeclareAttribute#refuse_any_node` stops refusing it. A ref to every node type
-  checks no type, in a tree or by a rule.
-  - a case in `05-cross-link/` after `011-ref-dropped-below`: `owner` and
-    `owners: ref(node)*`, from a block and from a file; the tree naming nodes of
-    two types by ref ID, and one naming none, its warning; a rule giving
-    `first(select(...))` of each type, and a `select()` naming none; `::owner ->
-    child` and `::owner -> *`; `[owner[id^="A"]]` and `[owner=current()]`;
-    `attr(id of attr(owner))`; a ref dropped with its node; each read in a map
-    rule's and a target rule's selector
-  - lines in `05-cross-link/903-ref-values` and `905-ref-nodes`: a text given,
-    and the root, by `select(:root)` and by a `select()` only the run resolves,
-    to `owner` and to `related`
-  - a line in `05-cross-link/907-source-only-attribute`: one on a target
-  - lines in `03-attribute/910-block-type-errors`: `ref(any)` and `rel(any,
-    relative)`
-  - a line in `13-export/003-generated-id-refs`: a `ref(node)` to a node whose
-    ID is generated
+  `DeclareAttribute#refuse_any_node` stops refusing it. Its `Attribute#pointed`
+  is none, so each reader of it checks no type there, in a tree or by a rule,
+  but refuses the root. Calls know such a far end already (`Given::NODE`).
+  - `05-cross-link/001-ref`: `owner` and `owners: ref(node)*`, the tree naming
+    nodes of two types by ref ID, and one naming none, its warning.
+    `[owner[id^="A"]]` and `[owner=current()]`, each in a map rule's and a
+    target rule's selector too. In `005-file-ref`, the same from a file
+  - `05-cross-link/008-ref-by-rule`: a rule giving `first(select(...))` of each
+    type, and a `select()` naming none. In `006-ref-walk`, `::owner -> child`
+    and `::owner -> *`. In `011-ref-dropped-below`, one dropped with its node
+  - `10-function/110-attr` and `111-attr-of`: `attr(holder)` read into `owner`,
+    and `attr(id of attr(owner))`
+  - `05-cross-link/903-ref-values` and `905-ref-nodes`: a text given, and the
+    root, by `select(:root)` and by a `select()` only the run resolves, to
+    `owner` and to `related`
+  - `05-cross-link/907-source-only-attribute`: one on a target
+  - `03-attribute/910-block-type-errors`: `ref(any)` and `rel(any, relative)`
+  - `13-export/003-generated-id-refs`: one to a node whose ID is generated
 - [ ] **`rel(node, role)`:** `DeclareRelations` declares the role on every node
-  type. `ShapeReader#pointing` reads a `$Rel` with no `$type` as `node` already,
-  past `refuse_any_node` by then.
-  - a case in `05-cross-link/` after `023-relation-by-rule`: `related`, a to-one
-    beside it, and a `rel(node)` with no role, from a block and from a file; the
-    tree and a rule each reaching nodes of two types, each `.relative`; another
-    role named after a node type, built on each node it reaches; the role given
-    by a rule with no relation; a node type declaring `relative: mark?` itself,
-    holding the one attribute; a later sheet's node type taking the role;
-    `..related`, `::related -> *` and `[related[id]]`; `*.relative` in a map
-    rule's and a target rule's selector
-  - lines in `05-cross-link/911-role-conflict`: a node type declaring `relative`
-    as a text, and a relation named as its own role
-  - a line in `98-output/021-relation-far-end`: the far end's note on a node of
-    each type
-  - `99-not-supported/050-cross-link-read` and `051-cross-link-load`, as Read as
-    built has them
-
-### The Target
-
-- [ ] **A node type given:** `Program#build_required` leaves a `node` as it
-  leaves a union, and the end's check reports `missing-node-type` on one.
-  - a case in `15-transformation/` after `302-union-node`: a required `holder`
-    given `inner`, on its parent's source, `inner`'s own rules configuring it;
-    one a map rule maps to another source; an optional one a rule gives, and one
-    no rule does, left missing; `auto` in one tier and its type in a later one;
-    a later tier giving another type, what the first gave gone; a loaded node
-    keeping its `"$type"`
-  - lines in `15-transformation/932-union-unbuilt`: a required `node` no rule
-    gives, and one `auto` asks for that no rule names, each `missing-node-type`;
-    `none` after the `auto`, nothing failing
-  - a line in `15-transformation/931-nothing-built`: a type given under a loaded
-    node
-  - a line in `11-target/101-map-rule`: a map rule on a single `node`, a source
-    and no node yet
-- [ ] **A list's items:** a target rule's `content:` names each attachment's
-  type, on a list and a hash of `node`.
-  - a case in `11-target/` after `105-union-attachments`: nodes attached,
-    `::holders(:child) { content: inner; }` and another type for the rest; a
-    block and a key with the type; `keyed`, each item keyed by its source; a
-    value attached, its node built and the value unplaced; on `eithers: string |
-    node*`, a value attached filled by the implied `auto` beside a node given
-    its type; one no rule names, left out; a written `auto` asking on each, a
-    later rule naming its type
-  - lines in `09-declaration/004-node-content`: `content: inner;` and `content:
-    "k" inner { ... }`
-  - lines in `15-transformation/932-union-unbuilt`: `::holders { content: auto;
-    }` and `holders: auto;`, each attachment no rule names a `missing-node-type`
+  type, where it declares it on one today. `ShapeReader#pointing` reads a `$Rel`
+  with no `$type` as `node` already.
+  - `05-cross-link/020-relations`: `related`, a to-one beside it, and a
+    `rel(node)` with no role, the tree reaching nodes of two types, each
+    `.relative`. `..related`, `::related -> *` and `[related[id]]`, and
+    `*.relative` in a map rule's and a target rule's selector. In
+    `022-relation-file`, the same from a file
+  - `05-cross-link/021-relation-roles`: another role named after a node type,
+    built on each node it reaches. A node type declaring `relative: mark?`
+    itself, holding the one attribute. A later sheet's node type taking the role
+  - `05-cross-link/023-relation-by-rule`: a rule reaching nodes of two types,
+    and the role given by a rule with no relation
+  - `05-cross-link/911-role-conflict`: a node type declaring `relative` as a
+    text, and a relation named as its own role
+  - `98-output/021-relation-far-end`: the far end's note on a node of each type
+  - `99-not-supported/050-cross-link-read` and `051-cross-link-load` each keep
+    one line, a `rel(node, role)` with an `opposite()`, and lose the rest, with
+    the user's go
 
 ### `any`
 
-- [ ] **The type:** `Attributes::DataType` gains `any`, holding what `string`,
-  `number`, `boolean` and `json` hold. `UNBUILT_TYPES` loses it, and
-  `SchemaBlockParser#parse_held` takes it in `mark()`. `BlockReader#unbuilt`
-  stops reporting `$Any`. `ShapeReader#referred` gives the type for a property's
-  `$ref` to it already, and `mark_typed` reads `"$type": "$Any"` beside a
-  `$Mark` (`JsonSchema.mark_def?`). A tree's `null` is held on an `any` and on a
-  union holding `json`, single, as an item and as an entry. Today `TreeReader`
+- [ ] **Declared:** `UNBUILT_TYPES` loses `any`, and `DeclareAttribute` declares
+  it as the union of `string`, `number`, `boolean` and `json`, marked so it
+  shows "any". `BlockReader#unbuilt` stops reporting `$Any`, which
+  `ShapeReader#referred` reads already (`ANY_DEF`).
+  - `03-attribute/013-unions`: `anything`, `anythings: any*` and `named: any#`,
+    the tree giving a text, a number, a boolean, an array, and an object
+    carrying `"$type"`, kept as JSON. The export writing each as given. Twinned
+    on the target
+  - `03-attribute/014-file-unions-enums`: the same from a file, with a `default`
+  - `04-extension/117-union-combinations`: a sheet for `any`, as its sheets are
+  - `02-schema/933-id-not-string`: an ID typed `any`
+  - `01-tree/401-merging`: an `anything`'s JSON replaced whole by a later tree
+- [ ] **A tree's `null` beside `json`:** a union holding `json` holds a tree's
+  `null` as `json(null)`, single, as an item and as an entry. Today `TreeReader`
   and `Merge` ask `Attribute#takes_null?`, a single `json` alone, and
   `TreeTypeCheck#item_taken?` asks a list's types. `Attribute#takes_json?` and
   `held_item` know a union holding `json` already.
-  - a case in `03-attribute/` after `014-file-unions-enums`: `anything`,
-    `anythings: any*` and `named: any#`, from a block and from a file with a
-    `default`; the tree giving a text, a number, a boolean, an array, and an
-    object carrying `"$type"`, kept as JSON; a `null` held, single, as an item
-    and as a hash's entry; the export writing each as given; twinned on the
-    target
-  - lines in `03-attribute/013-unions`: `json | string` holding a tree's `null`,
-    single and as an item, and `number | string` reading one as none; in
-    `13-export/001-export-tree`, a rule's `json(null)` on each and on
-    `anything`, written as `null`
-  - lines in `04-extension/006-json-marks`: `mark(any)` given a text and JSON,
-    by a tree and by a rule, selected while truthy; in `005-file-marks`, a
-    `$Mark` whose `$type` is `$Any`; in `906-mark-type-syntax`, `mark(any) |
-    string`
-  - a line in `02-schema/935-schema-file-shapes`: another `$type` beside a
-    `$Mark`, and a `type` beside `$Any`'s
-  - a line in `02-schema/933-id-not-string` for an ID typed `any`, and in
-    `01-tree/401-merging`: an `anything`'s JSON replaced whole by a later tree
-  - the `99-not-supported` lines, as Read as built has them
-- [ ] **A value given:** `ValueChecker` takes a literal, `json()` and a call of
-  any value type.
-  - in the case: a text, a number, `true` and `json({ ... })`; `none`; `auto`
-    giving the file's default, and asking where there's none; a call's enum's
-    name given as text, with no warning, and matched by `[anything="high"]`; a
-    list's items of several types, and `remove()` of one
-  - lines in `03-attribute/902-declaration-errors`: a node given, a bare word,
-    and `empty`; in `901-required-missing`, a required one never given, on both
+  - `013-unions`: `json | string` and `anything` each holding a `null`, single,
+    as an item and as an entry, and `number | string` reading one as none
+  - `115` and `116`: a `null` on the `json | node?`
+  - `13-export/001-export-tree`: a rule's `json(null)` on each, written `null`
+- [ ] **A value given:** no code expected. `ValueChecker` takes a literal,
+  `json()` and a call of any of a union's value types.
+  - `013-unions`: a text, a number, `true` and `json({ ... })`. `none`. `auto`
+    giving the file's default in `014`, and asking where there's none. A call's
+    enum's name given as text, with no warning, and matched by
+    `[anything="high"]`. A list's items of several types, and `remove()` of one
+  - `03-attribute/902-declaration-errors`: a node given, a bare word, and
+    `empty`. In `901-required-missing`, a required one never given, on both
     trees
-  - a line in `10-function/919-conversion-check-errors`: `enum("HIGH")` on
-    `anything`, where no enum goes
-  - lines in `11-target/102-values`: values of several types attached to
-    `anythings`, each filled by the implied `auto`
-- [ ] **Read and matched:** a read of one gives any of its types, and a matcher
-  is judged against each.
-  - lines in `10-function/110-attr`: one read into a text under
-    `!allow-mixed-type`, into another `any` with no warning, and into a `json`
-  - a line in `07-rule/204-allow-one-warning`: the `mixed-type` warning on a
-    text
-  - lines in `08-selector/120-attribute-selectors` and
-    `121-attribute-truthiness`: `[anything="x"]`, `[anything>3]`, and
-    `[anything]` on each type; in `128-json-matchers`, `[anything=json({ ...
-    })]`
-  - lines in `08-selector/912-selectors-on-values`: `.anything`,
-    `[anything[id]]`, `[anything=current()]`, which never matches a node, and a
-    bare name, `[anything=high]`
-- [ ] **`any` beside a node:** `UnionMembers#refuse_alone` lets `any` stand
-  beside node types and `node`, and refuses it beside a value type, an enum or a
-  mark as a type twice (`UnionTwiceError`). `ShapeReader#any_of` takes a `$ref`
-  to `$Any` the same way. The union is mixed (`UnionKind`), its values what
-  `any` holds.
-  - in the case: `value: any | node?`, `shown: any | child?` and `values: any |
-    node*`, from a block and from a file; the tree giving a text, an object
-    naming a node type, read as the node, and any other, kept as JSON; a `null`
-    held; a rule giving `10`, `json({ ... })` and `child { ... }`, a value and a
-    node by the split; the export writing each; twinned on the target, a value
-    attached filled by the implied `auto` and a node given its type
-  - lines in `03-attribute/910-block-type-errors`: `any | string`, `any | json`,
-    `any | enum(low)`, `mark | any` and `any | any`; in
+  - `10-function/919-conversion-check-errors`: `enum("HIGH")` on `anything`,
+    where no enum goes
+  - `11-target/102-values`: values of several types attached to `anythings`,
+    each filled by the implied `auto`
+- [ ] **Read and matched:** no code expected. A read gives any of its types, and
+  a matcher is judged against each.
+  - `10-function/110-attr`: one read into a text under `!allow-mixed-type`, into
+    another `any` with no warning, and into a `json`
+  - `07-rule/204-allow-one-warning`: the `mixed-type` warning on a text
+  - `08-selector/120-attribute-selectors` and `121-attribute-truthiness`:
+    `[anything="x"]`, `[anything>3]`, and `[anything]` on each type. In
+    `128-json-matchers`, `[anything=json({ ... })]`
+  - `08-selector/912-selectors-on-values`: `.anything`, `[anything[id]]`,
+    `[anything=current()]`, which never matches a node, and a bare name,
+    `[anything=high]`
+- [ ] **In a mark:** `SchemaBlockParser#parse_held` takes `any` in `mark()`, and
+  `ShapeReader#mark_typed` reads `"$type": "$Any"` beside a `$Mark`
+  (`JsonSchema.mark_def?`).
+  - `04-extension/006-json-marks`: `mark(any)` given a text and JSON, by a tree
+    and by a rule, selected while truthy. In `005-file-marks`, a `$Mark` whose
+    `$type` is `$Any`. In `906-mark-type-syntax`, `mark(any) | string`
+  - `02-schema/935-schema-file-shapes`: another `$type` beside a `$Mark`, and a
+    `type` beside `$Any`'s
+  - `99-not-supported/031-attribute-load` loses `$Any` and `anything: string |
+    node`, keeping `panel: oneOf`, with the user's go
+- [ ] **Beside a node:** `UnionMembers#refuse_alone` lets `any` stand beside
+  node types and `node`, and refuses it beside a value type, an enum or a mark
+  as a type twice (`UnionTwiceError`). `ShapeReader#any_of` takes a `$ref` to
+  `$Any` the same way. The union is mixed (`UnionKind`), its values what `any`
+  holds.
+  - `115` and `116`: `value: any | node?`, `shown: any | child?` and `values:
+    any | node*`. The tree giving a text, an object naming a node type, read as
+    the node, and any other, kept as JSON. A `null` held. A rule giving `10`,
+    `json({ ... })` and `child { ... }`, a value and a node by the split. The
+    export writing each. In `117`, a sheet for `any` beside a node
+  - `11-target/105-union-attachments`: on `values`, a value attached filled by
+    the implied `auto` and a node given its type
+  - `03-attribute/910-block-type-errors`: `any | string`, `any | json`, `any |
+    enum(low)`, `mark | any` and `any | any`. In
     `02-schema/935-schema-file-shapes`, an `anyOf` holding `$Any` beside a
     `type`
-  - a line in `03-attribute/902-declaration-errors`: a bare word no node type
-    has on `value`, as on `either`
-  - lines in `10-function/110-attr` and `08-selector/126-nested-selectors`:
-    `attr(value)` giving a value or a node, and `[value[text]]`
+  - `03-attribute/902-declaration-errors`: a bare word no node type has on
+    `value`, as on a `string | node?`
+  - `10-function/110-attr` and `08-selector/126-nested-selectors`: `attr(value)`
+    giving a value or a node, and `[value[text]]`
 
 ### Coverage
 
@@ -770,6 +201,12 @@ Families, in target and source schemas alike, as
   error's case.
 - a family in a union, baked's `json | data?` among them
   ([union.md](lang/data-types/union.md)), on what ctt: Node Unions built.
+- note: the docs on unions gain a family wherever they name node types.
+  [union.md](lang/data-types/union.md)'s Mixed union says `any` stands beside
+  node types alone, `node` among them, and so do its Errors,
+  [errors.md](lang/errors.md#invalid-type)'s bullet and
+  [cttl.ebnf.md](lang/cttl.ebnf.md)'s comment: a family joins them, as in `any |
+  data?`.
 
 ### To plan w/ Fable
 
@@ -860,6 +297,33 @@ items build on:
   waits, and its `tree.yml` extended
 - the gaps met between a rule and its page: reported first, fixes as specs,
   then code
+- a bench run, `make bench`, its row and a note in [speed.md](docs/speed.md),
+  with:
+  - B's `inspect source 'method'`: a bench run on B, as B-2026-12-05 read 9 ms
+    against 3 at B-2026-12-02-2; on A it was noise ([speed.md](docs/speed.md))
+  - inspect on A: `inspect source 'method'` read 10 ms in A-2026-12-06-2,
+    against 4 in A-2026-11-30-2; it reads 4 or 10 to 12 at any commit since, so
+    trace it ([speed.md](docs/speed.md))
+  - a relation's role taken back: `Roles#reached_as?` scans every referrer of
+    the far end, so a node many refs reach pays that on each unbind; time one
+    reached by thousands, and key the role's givers by attribute ID if it
+    shows
+  - ctt: Node Unions' loops made linear on 2026-12-09, by reading the code,
+    nothing timed: a list rewritten in one pass (`Items#substitute`),
+    attachments found by hash (`place_attached`, `fill_attached`,
+    `build_attached`), keys through `KeyedChildren`, an item's position cached
+    (`Items#place_of`), inspect's build lines in one pass (`built_end`). And
+    a `mark | string` call now runs twice, in the build and the configure
+  - no bench has those shapes, so each gains a row: a map rule attaching
+    thousands of values to a `string | child*` list, call-given keys, as
+    `split(...) label`, by the thousand, a position selector over a long item
+    list, a `mark | string` call on many nodes, single and listed, and
+    `inspect` on a long split list
+  - ctt: Any Child Nodes' `select` of a mixed list or hash: each value is placed
+    after the node before it, by walking that node's last children down
+    (`Ending#each_placed`), a cost added on 2026-12-11, nothing timed; a row
+    for a long mixed list of deep nodes, and walk only when a value follows a
+    node if it shows
 
 ### To plan w/ Fable
 
@@ -1017,28 +481,7 @@ The iteration's close, on what ctt: Rules Go Live - I left:
     reasoning that drives price and time
   - an option for a shorter YAML answer from `inspect`, for later: text output
     is smaller but costs more to parse, so it stays YAML
-- a bench run, `make bench`, its row and a note in [speed.md](docs/speed.md),
-  with:
-  - B's `inspect source 'method'`: a bench run on B, as B-2026-12-05 read 9 ms
-    against 3 at B-2026-12-02-2; on A it was noise ([speed.md](docs/speed.md))
-  - inspect on A: `inspect source 'method'` read 10 ms in A-2026-12-06-2,
-    against 4 in A-2026-11-30-2; it reads 4 or 10 to 12 at any commit since, so
-    trace it ([speed.md](docs/speed.md))
-  - a relation's role taken back: `Roles#reached_as?` scans every referrer of
-    the far end, so a node many refs reach pays that on each unbind; time one
-    reached by thousands, and key the role's givers by attribute ID if it
-    shows
-  - ctt: Node Unions' loops made linear on 2026-12-09, by reading the code,
-    nothing timed: a list rewritten in one pass (`Items#substitute`),
-    attachments found by hash (`place_attached`, `fill_attached`,
-    `build_attached`), keys through `KeyedChildren`, an item's position cached
-    (`Items#place_of`), inspect's build lines in one pass (`built_end`). And
-    a `mark | string` call now runs twice, in the build and the configure
-  - no bench has those shapes, so each gains a row: a map rule attaching
-    thousands of values to a `string | child*` list, call-given keys, as
-    `split(...) label`, by the thousand, a position selector over a long item
-    list, a `mark | string` call on many nodes, single and listed, and
-    `inspect` on a long split list
+- a bench run, `make bench`, its row and a note in [speed.md](docs/speed.md)
 
 ### To plan w/ Fable
 

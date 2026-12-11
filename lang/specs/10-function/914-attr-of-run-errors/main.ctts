@@ -15,6 +15,7 @@
     notes: string*;
     inserted: string | box*;
     copied: string | box*;
+    holder: node?;
   }
 
   child { peer: ref(child)?; }
@@ -30,9 +31,10 @@
       "id": "Parent",
       "children": [{ "id": "A" }, { "id": "B" }],
       "keys": ["Parent/A", "Parent/B"],
-      "either": { "$type": "Box", "id": "E" }
+      "either": { "$type": "Box", "id": "E" },
+      "holder": { "$type": "Box", "id": "H" }
     },
-    { "id": "Valued", "either": "text" }
+    { "id": "Valued", "either": "text", "holder": { "$type": "Other", "id": "O" } }
   ]
 }
 
@@ -56,4 +58,5 @@
   parent#parent !allow-mixed-type { notes: attr(boxes); }   /* a whole list, a box among its texts */
   parent#parent !allow-mixed-type { inserted: insert(first, attr(boxes)); }   /* its box, where insert() takes values */
   parent#parent !allow-mixed-type { copied: attr(boxes); }   /* a union's list into another: its box fails */
+  parent { pointer: attr(holder); }   /* a node of any type into a ref: Parent's box, not Valued's other */
 }

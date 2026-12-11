@@ -12,6 +12,7 @@
     children: child*;
     either: string | child?;
     shadows: shadow*;
+    holder: node?;   /* a node of any type holds its parent too */
   }
 
   child {
@@ -62,6 +63,7 @@
     inners: inner*;
     either: string | inner?;
     shades: shade*;
+    holder: node?;
   }
 
   inner {
@@ -109,7 +111,8 @@
       ],
       "shadows": [
         { "id": "Shadow", "parent": "Hit" }
-      ]
+      ],
+      "holder": { "$type": "Grandchild" }
     },
     {
       "id": "Other",
@@ -120,7 +123,8 @@
       "either": { "$type": "Child", "id": "Either" },
       "shadows": [
         { "id": "Shadow", "parent": "Elsewhere" }
-      ]
+      ],
+      "holder": { "$type": "Child", "id": "Held" }
     }
   ],
   "types": [
@@ -138,7 +142,8 @@
       ],
       "shades": [
         { "id": "Shadow", "outer": "Hit" }
-      ]
+      ],
+      "holder": { "$type": "Core" }
     },
     {
       "id": "Other",
@@ -149,7 +154,8 @@
       "either": { "$type": "Inner", "id": "Either" },
       "shades": [
         { "id": "Shadow", "outer": "Elsewhere" }
-      ]
+      ],
+      "holder": { "$type": "Inner", "id": "Held" }
     }
   ],
   "tables": [

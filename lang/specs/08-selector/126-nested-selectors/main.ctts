@@ -11,6 +11,7 @@
     children: child*;
     either: string | child?;
     held: child | other?;
+    holder: node?;
     nested: mark?;
     deep: mark?;
     listed: mark?;
@@ -18,6 +19,8 @@
     either-id: mark?;
     either-x: mark?;
     held-path: mark?;
+    holder-path: mark?;
+    holder-y: mark?;
   }
 
   child {
@@ -42,7 +45,8 @@
         { "path": "hit" }
       ],
       "either": { "$type": "Child", "id": "x" },
-      "held": { "$type": "Child", "path": "hit" }
+      "held": { "$type": "Child", "path": "hit" },
+      "holder": { "$type": "Child", "id": "y", "path": "hit" }
     },
     {
       "id": "Other",
@@ -52,7 +56,8 @@
         { "path": "else" }
       ],
       "either": "x",
-      "held": { "$type": "Other", "name": "other" }
+      "held": { "$type": "Other", "name": "other" },
+      "holder": { "$type": "Other", "name": "other" }
     },
     { "id": "Pathless", "child": {} },
     { "id": "Childless" }
@@ -67,4 +72,6 @@
   parent[either[id]] { either-id: auto; }             /* a union's node: Hit, not Other's text */
   parent.either(#x) { either-x: auto; }               /* its node's ID: Hit */
   parent[held[path]] { held-path: auto; }             /* child's alone: Hit, not Other's other */
+  parent[holder[path]] { holder-path: auto; }         /* a node of any type's too */
+  parent.holder(#y) { holder-y: auto; }               /* its node's ID: Hit */
 }

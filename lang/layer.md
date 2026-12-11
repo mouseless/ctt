@@ -327,9 +327,10 @@ after it. A global offset past `absolutemax` or before `absolutemin` is an
 >
 > On equal orders, the one read later wins, in the order the sheets are read. A
 > required sheet is read where its `@require` stands. So a rule after the
-> `@require` wins over it, and one before loses. With a glob require, that's
-> file name order. Give a rule that must win the order that says so
-> (`!override`, `!+10`).
+> `@require` wins over it, and one before loses.
+>
+> With a glob require, that's file name order. Give a rule that must win the
+> order that says so (`!override`, `!+10`).
 
 > [!WARNING]
 >

@@ -1,0 +1,85 @@
+/* a text beside a node of any type */
+@source schema {
+  text-nodes: text-node*;
+  node-texts: node-text*;
+
+  text-node {
+    id: string;
+    one: string | node?;
+    many: node | string*;
+    keyed: string | node#;
+    values: string*;
+    names: string*;
+  }
+
+  node-text {
+    id: string;
+    one: node | string?;
+    values: string*;
+    names: string*;
+  }
+}
+
+/* the first union; the tree gives its members backwards, source.json the second's */
+@source tree {
+  "textNodes": [
+    {
+      "id": "TextNodeTree",
+      "one": { "$type": "First", "name": "first" },
+      "many": ["t", { "$type": "First", "name": "first" }],
+      "keyed": { "a": { "$type": "First", "name": "first" }, "b": "t" }
+    },
+    { "id": "TextNodeRule" }
+  ]
+}
+
+/* each union's members in order */
+@source {
+  text-node#text-node-rule {
+    one: "t";
+    many: first { name: "first"; }, "t";
+    keyed: "a" "t", "b" first { name: "first"; };
+  }
+
+  node-text#node-text-rule { one: first { name: "first"; } }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  text-node#text-node-tree !allow-mixed-type { names: attr(name of attr(one)), select(::many > *::name), select(::keyed > *::name); }
+  text-node#text-node-rule !allow-mixed-type { values: attr(one); names: select(::many > *::name), select(::keyed > *::name); }
+  node-text#node-text-tree !allow-mixed-type { values: attr(one); }
+  node-text#node-text-rule !allow-mixed-type { names: attr(name of attr(one)); }
+}
+
+@map {
+  :root {   /* the target's Rule, from the source's */
+    text-nodes: select(text-node#text-node-rule);
+    node-texts: select(node-text#node-text-rule);
+  }
+
+  text-node#text-node-rule {   /* the source's items, attached */
+    many: select(::many);
+    keyed: select(::keyed > *);
+  }
+}
+
+/* the second union; the tree gives its members backwards, target.json the first's */
+@target tree {
+  "nodeTexts": [{ "id": "NodeTextTree", "one": "t" }]
+}
+
+/* each union's members in order */
+@target {
+  text-node#text-node-rule { one: "t"; }
+  text-node::many, text-node::keyed { content: auto; }   /* a value, as the source's */
+  text-node::many(:first), text-node::keyed(:first) { content: first { name: "first"; } }
+
+  node-text#node-text-rule { one: first { name: "first"; } }
+}
+
+/* the Rule read, a tier after it's given; a call reads its source */
+@target !derived {
+  text-node#text-node-rule !allow-mixed-type { values: attr(one); names: select(::many > *::name), select(::keyed > *::name); }
+  node-text#node-text-rule !allow-mixed-type { names: attr(name of attr(one)); }
+}

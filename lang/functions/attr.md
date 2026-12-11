@@ -40,7 +40,9 @@ at. A to-many one gives its list.
 
 - [unknown-attribute](../errors.md#unknown-attribute): an attribute the node
   type lacks. A shadow one is fine: the [parent](../tree.md#parent) or a
-  generated ID.
+  generated ID. Of a [`node`](../extension.md#child-nodes), as in
+  `attr(text of attr(holder))`, only one no node type has. On a node whose type
+  lacks it, `attr()` gives none.
 - [too-many-nodes](../errors.md#too-many-nodes), as the rule runs: more than one
   node given to `of`.
 - [type-mismatch](../errors.md#type-mismatch): a node it gives where data goes.
@@ -51,8 +53,10 @@ at. A to-many one gives its list.
 
 On a target node, `attr()` reads its [source](../tree.md#target-tree), which a
 loaded node lacks. In a rule on a [pseudo-node](../selector.md#pseudo-nodes) or
-a hash entry, it reads the node that holds it. On a target attachment, it reads
-that attachment's source, as [map rules](../target.md#map-rules) attach it:
+a hash entry, it reads the node that holds it.
+
+On a target attachment, it reads that attachment's source, as
+[map rules](../target.md#map-rules) attach it:
 `:root::locales(:locale) { content: attr(id) locale; }` keys each locale by its
 own.
 

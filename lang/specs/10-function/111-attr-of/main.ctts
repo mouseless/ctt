@@ -14,6 +14,9 @@
     either-id: string?;
     either-parent: string?;
     either-ref: ref(child)?;
+    holder: node?;
+    holder-id: string?;
+    holder-parent: string?;
   }
 
   child {
@@ -41,8 +44,10 @@
       "pointed": "Full/A",
       "single": { "id": "L" },
       "either": { "$type": "Child", "id": "E" },
+      "holder": { "$type": "Child", "id": "H" },
       "children": [{ "id": "A" }]
     },
+    { "id": "Othered", "holder": { "$type": "Other", "id": "O" } },
     { "id": "Empty" }
   ]
 }
@@ -54,6 +59,8 @@
   parent { single-id: attr(id of attr(single), "none"); }     /* through a child node */
   parent { only-id: attr(id of attr(children), "none"); }     /* one child gives it, none the fallback */
   parent { own-id: attr(id of content()); }                   /* the long form of attr(id) */
+  parent { holder-id: attr(id of attr(holder), "none"); }     /* through a node of any type; none on Empty */
+  parent { holder-parent: attr(parent-id of attr(holder), "none"); }   /* child's alone: none on Othered */
 
   parent !allow-mixed-type {   /* either holds a node on Full */
     either-id: attr(id of attr(either), "none");   /* through a union's node; none on Empty */

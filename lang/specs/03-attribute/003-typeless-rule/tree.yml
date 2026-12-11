@@ -7,21 +7,38 @@ expected:
       data: {}
       level: high
       pick: x
+      holder:
+        $type: Child
+        id: Held
+        data: x
       children: []
     - id: Owner
       children:
       - id: Shared
         data: ""
         pick: x
+        holder:
+          id: Held
+          data: x
   target:
     outers: []
     built:
-    - inners: []
+    - inners:
+      - {}
       flagBy: [{}, {}]
       flag: true
       data: {}
       level: high
       pick: x
+      holder:
+        $type: Inner
+        id: Held
+        data: x
+        pick: x
     - inners:
       - data: ""
         pick: x
+        holder:
+          id: Held
+          data: x
+          pick: x

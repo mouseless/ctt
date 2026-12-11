@@ -19,6 +19,7 @@
     level: enum(low, high)?;
     either: string | core?;
     eithers: string | core*;
+    holder: node?;
   }
 
   box {
@@ -44,6 +45,7 @@
     level: enum(low, high)?;
     twin: twin;                      /* required: built on its own */
     either: string | box?;
+    holder: node?;
   }
 
   box { content: string?; }
@@ -65,7 +67,8 @@
       "box": { "id": "B", "content": "tree" },
       "data": null,
       "level": "high",
-      "eithers": ["tree"]
+      "eithers": ["tree"],
+      "holder": { "$type": "Core", "note": "tree" }
     },
     { "id": "Emptied", "title": "", "aliases": [], "codes": [], "data": {}, "eithers": [] },
     { "id": "Missing" }
@@ -85,6 +88,7 @@
     level: low !default;                                     /* Emptied and Missing: Given has high */
     eithers: "a" !default;                                   /* Missing only: Emptied keeps [] */
     eithers: core !default;                                  /* a node with no key: skipped, as Missing holds a */
+    holder: core { note: "default"; } !default               /* a node of any type: Emptied and Missing */
   }
 
   parent#given { note: "first"; }
@@ -130,6 +134,9 @@
 
   outer#given { box: { content: "given"; } }
   outer { box: { content: "block"; } !default }   /* a block's: skipped on Given */
+
+  outer#given { holder: box { content: "given"; } }
+  outer { holder: box { content: "block"; } !default }   /* a node of any type's: skipped on Given */
 
   row { from: key(content()); }
 

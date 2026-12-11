@@ -26,6 +26,10 @@ expected:
       - $type: Child
         id: G
       - u
+      flagged:
+        $type: Child
+        id: N
+      fileFlagged: w
       seenTag: main
       seenFlag: derived
       seenSize: main
@@ -93,3 +97,5 @@ expected:
       flags: [z, w, v]
     - id: Moved
       flags: [v, w]
+    - id: Flagged
+      flagged: t

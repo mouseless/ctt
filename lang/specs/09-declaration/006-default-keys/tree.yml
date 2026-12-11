@@ -22,6 +22,13 @@ expected:
       named:
         en: Order
         fr: Commande
+      holders:
+      - $type: Tag
+        id: novel
+        text: tree
+      - $type: Tag
+        id: warm
+        text: hot
     - id: Emptied
       texts:
         en: Default
@@ -41,6 +48,13 @@ expected:
       named:
         en: Default
         fr: Commande
+      holders:
+      - $type: Tag
+        id: novel
+        text: block
+      - $type: Tag
+        id: warm
+        text: hot
     - id: Bare
       tags:
       - id: old

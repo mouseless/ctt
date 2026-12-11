@@ -44,7 +44,7 @@ module Ctt::Parsing
       order : Syntax::OrderSpec?,
       rules : Array(Syntax::Rule),
     ) : Nil
-      parse(node_rule(rule, declaration, reason, order, !node.default.nil?), rules)
+      parse(node_rule(rule, declaration, reason, order, node), rules)
       @parsers.declaration.end_block
     end
 
@@ -53,9 +53,10 @@ module Ctt::Parsing
       declaration : Syntax::Declaration,
       reason : String?,
       order : Syntax::OrderSpec?,
-      default : Bool,
+      node : Syntax::Value,
     ) : Syntax::Rule
-      held = rule.selectors.map(&.undefaulted.holding(declaration.property, cursor.current.position, default))
+      at, default, type = cursor.current.position, !node.default.nil?, node.type_name
+      held = rule.selectors.map(&.undefaulted.holding(declaration.property, at, default, type))
       orders = rule.orders + [declaration.order, order].compact
 
       Syntax::Rule.new(

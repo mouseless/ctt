@@ -56,6 +56,10 @@ A member lives in the lowest stage using it; later stages reopen the type.
 
 The language's acceptance contract. Never edit a fixture to pass.
 
+- A failing case is fixed one at a time, the pages read first: the fix and its
+  why, from the pages, never "to make it pass". A line breaking the pages gets
+  the valid form that keeps its intent; no line is dropped to go green.
+
 - A case is a folder with `main.ctts` and `tree.yml` or `error.yml`; optional
   `inspect.yml` and `warnings.yml`. Shared schemas at the root, reached by
   `../../`.

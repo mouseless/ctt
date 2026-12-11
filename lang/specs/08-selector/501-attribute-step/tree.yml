@@ -24,3 +24,6 @@ expected:
       either:
         $type: Child
         stepped: true
+      holder:
+        $type: Child
+        stepped: true

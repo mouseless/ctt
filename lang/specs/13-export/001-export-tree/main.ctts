@@ -21,9 +21,16 @@
   outer {
     content: string | data-table?;   /* a node, written with its "$type" */
     caption: string | data-table?;   /* a value, written as it is */
+    holder: node?;                   /* a node of any type, written with its "$type" */
+    keyed: node#;                    /* its key outside, its "$type" inside */
   }
 
   data-table { title: string?; }
+
+  badge {
+    id: string?;
+    title: string?;
+  }
 }
 
 @source tree {
@@ -34,7 +41,12 @@
 
 @target tree {
   "loaded": [
-    { "content": { "$type": "DataTable", "title": "Orders" }, "caption": "Orders" }
+    {
+      "content": { "$type": "DataTable", "title": "Orders" },
+      "caption": "Orders",
+      "holder": { "$type": "Badge", "title": "Held" },
+      "keyed": { "k": { "$type": "Badge", "title": "Keyed" } }
+    }
   ]
 }
 
@@ -49,4 +61,5 @@
 @target {
   outer { flag: true; }
   outer#exported { content: data-table { title: "Built"; } }   /* a node a rule built, written with its "$type" */
+  outer#exported { holder: data-table { title: "Built"; } }
 }

@@ -22,5 +22,9 @@
   "secondFirstTexts": [{ "id": "SecondFirstTextTree", "one": "t" }, { "id": "SecondFirstTextRule" }],
   "firstLevels": [{ "id": "FirstLevelTree", "one": "low" }, { "id": "FirstLevelRule" }],
   "firstJsons": [{ "id": "FirstJsonTree", "one": { "a": 1 } }, { "id": "FirstJsonRule" }],
-  "firstTextMarks": [{ "id": "FirstTextMarkTree", "one": true }, { "id": "FirstTextMarkRule" }]
+  "firstTextMarks": [{ "id": "FirstTextMarkTree", "one": true }, { "id": "FirstTextMarkRule" }],
+  "nodeMarks": [{ "id": "NodeMarkTree", "one": "m" }, { "id": "NodeMarkRule" }],
+  "nodeTexts": [{ "id": "NodeTextTree", "one": "t" }, { "id": "NodeTextRule" }],
+  "nodeLevels": [{ "id": "NodeLevelTree", "one": "low" }, { "id": "NodeLevelRule" }],
+  "nodeJsons": [{ "id": "NodeJsonTree", "one": { "a": 1 } }, { "id": "NodeJsonRule" }]
 }

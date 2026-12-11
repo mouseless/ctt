@@ -14,11 +14,14 @@ expected:
       size: unset
       either:
         $type: Child
+      holder:
+        $type: Child
       booleanTruthy: true
       numberTruthy: true
       listTruthy: true
       childTruthy: true
       eitherTruthy: true
+      holderTruthy: true
       numberThree: true
       starts: true
       contains: true

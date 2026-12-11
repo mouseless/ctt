@@ -20,17 +20,17 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 45
+            line: 49
             column: 3
             order: M±B+0000
             selectors: ["parent#order"]
             reason: orders get a route
     hint: null
-- command: cttt inspect source 'held'
+- command: cttt inspect source 'parent#order held'
   match: exact
   expected:
   - rule-kind: source
-    selector: "held"
+    selector: "parent#order held"
     id: false
     misses: false
     nodes:
@@ -48,7 +48,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 46
+            line: 50
             column: 11
             order: M~B+0000
             selectors: ["parent#order::held > *"]
@@ -64,7 +64,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 46
+            line: 50
             column: 11
             order: M~B+0000
             selectors: ["parent#order::held > *"]
@@ -80,7 +80,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 46
+            line: 50
             column: 11
             order: M~B+0000
             selectors: ["parent#order::held > *"]
@@ -110,7 +110,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 70
+            line: 84
             column: 3
             order: M±B+0000
             selectors: ["outer#order"]
@@ -140,7 +140,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 71
+            line: 85
             column: 11
             order: M~B+0000
             selectors: ["outer#order::held > *"]
@@ -156,7 +156,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 71
+            line: 85
             column: 11
             order: M~B+0000
             selectors: ["outer#order::held > *"]
@@ -172,7 +172,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 71
+            line: 85
             column: 11
             order: M~B+0000
             selectors: ["outer#order::held > *"]

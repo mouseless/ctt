@@ -93,6 +93,21 @@ page { --level: "high"; }                /* a text: a type mismatch as it runs *
 page { --level: high; }                  /* unquoted text: no list to name */
 ```
 
+### In an `any`
+
+An [`any`](any.md) is no enum, so it holds no names. A name read into it is held
+as the text it is. A bare name there is
+[unquoted text](../errors.md#unquoted-text), and
+[`enum()`](../functions/enum.md) [fails](../errors.md#call-failed):
+
+```css
+/* level: enum(low, high); value: any?; */
+inline { value: attr(level); }      /* the text "high" */
+inline[value="high"] { }            /* matches it */
+inline { value: high; }             /* unquoted text */
+inline { value: enum("HIGH"); }     /* call-failed: no enum goes there */
+```
+
 ### Spelling
 
 A rule's name finds the schema's by its kebab case, as
@@ -144,11 +159,12 @@ names of one kebab case both match it, as `#http-server` matches two IDs. A name
 in backticks matches one ([Spelling](#spelling)).
 
 A bare name against any other attribute is
-[unquoted text](../errors.md#unquoted-text), as the rules compile. In a compound
-selector that names no type, and in a target selector reading several source
-types, it's a warning instead. It then skips each type whose attribute is no
-enum or whose list lacks the name. It's unquoted text only when no type's
-attribute is an enum ([`:attr()`](../selectors/attr.md#matchers)).
+[unquoted text](../errors.md#unquoted-text), as the rules compile.
+
+In a compound selector that names no type, and in a target selector reading
+several source types, it's a warning instead. It then skips each type whose
+attribute is no enum or whose list lacks the name. It's unquoted text only when
+no type's attribute is an enum ([`:attr()`](../selectors/attr.md#matchers)).
 
 ## Examples
 

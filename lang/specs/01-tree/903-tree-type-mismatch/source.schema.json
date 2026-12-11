@@ -24,7 +24,9 @@
         "sizedHash": {
           "type": "object",
           "additionalProperties": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] }
-        }
+        },
+        "holder": { "$ref": "#/$defs/$Node" },
+        "blob": { "anyOf": [{ "$ref": "#/$defs/$Node" }, {}] }
       }
     },
     "Child": {

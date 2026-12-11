@@ -258,6 +258,7 @@ module Ctt::Trees
 
       owner = self.owner
       return Id.shortest(roots.map(&.id))[id.text] unless owner
+      return id.text unless owner.children.any?(&.same?(self))
 
       owner.shown_ids[id.text]? || id.text
     end

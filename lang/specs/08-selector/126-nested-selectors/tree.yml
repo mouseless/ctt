@@ -15,6 +15,10 @@ expected:
       held:
         $type: Child
         path: hit
+      holder:
+        $type: Child
+        id: "y"
+        path: hit
       nested: true
       deep: true
       listed: true
@@ -22,6 +26,8 @@ expected:
       eitherId: true
       eitherX: true
       heldPath: true
+      holderPath: true
+      holderY: true
     - id: Other
       child:
         path: other
@@ -32,6 +38,9 @@ expected:
       - path: else
       either: x
       held:
+        $type: Other
+        name: other
+      holder:
         $type: Other
         name: other
       dotted: true

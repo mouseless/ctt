@@ -1,0 +1,46 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Held
+      holder:
+        $type: Child
+        name: holder
+      holders:
+      - $type: Child
+        name: a
+      - $type: Node
+        name: b
+      keyed:
+        a:
+          $type: Node
+          name: a
+        b:
+          $type: Child
+          name: b
+    - id: Other
+      holder:
+        $type: Node
+        name: holder
+  target:
+    outers:
+    - id: Held
+      holder:
+        $type: Inner
+        name: holder
+      holders:
+      - $type: Inner
+        name: a
+      - $type: Node
+        name: b
+      keyed:
+        a:
+          $type: Node
+          name: a
+        b:
+          $type: Inner
+          name: b
+    - id: Other
+      holder:
+        $type: Node
+        name: holder

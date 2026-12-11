@@ -1,4 +1,0 @@
-expected:
-- code: not-supported
-  line: 9
-  message: "'string | node' is not supported yet"

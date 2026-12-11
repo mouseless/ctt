@@ -3,7 +3,7 @@ $ cttt inspect source 'parent#derived'
 [red]-[/] [magenta]marked[/]
     [gray bold]D±B+0000[/] [red]---[/] [yellow]none[/] parent#derived → [gray link]main.ctts:29:3[/]
                  [cyan bold]i[/] [gray italic]derived keeps nodes plain[/]
-    [gray strike]M±B+0000 +++ parent → [/][gray strike link]main.ctts:31:3[/]
+    [gray strike]M±B+0000 +++ auto parent → [/][gray strike link]main.ctts:31:3[/]
 
 $ cttt inspect map ':root::main'
 [light-blue]cttl[/]

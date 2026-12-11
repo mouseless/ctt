@@ -69,3 +69,11 @@
         - action: edit
           result: missed
           expected: "expected ID to be #dropped but it is #xf8e17b"
+- command: cttt inspect source 'badge'
+  expected:
+  - nodes:
+    - node: Parent/x724bb0634ff77d31
+- command: cttt inspect target 'badge'
+  expected:
+  - nodes:
+    - node: Parent/x724bb0634ff77d31

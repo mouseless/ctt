@@ -191,3 +191,31 @@
         - action: add
           result: missed
           expected: expected [held[path]] but it has no held
+- command: cttt inspect source 'parent::holder-path' --misses
+  expected:
+  - nodes:
+    - node: Hit
+      names:
+      - name: holder-path
+        rules: 1
+    - node: Other
+      names:
+      - name: holder-path
+        history:
+        - action: add
+          result: missed
+          expected: expected [holder[path]] but its holder's path is missing
+    - node: Pathless
+      names:
+      - name: holder-path
+        history:
+        - action: add
+          result: missed
+          expected: expected [holder[path]] but it has no holder
+    - node: Childless
+      names:
+      - name: holder-path
+        history:
+        - action: add
+          result: missed
+          expected: expected [holder[path]] but it has no holder

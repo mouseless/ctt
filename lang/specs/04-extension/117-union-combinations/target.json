@@ -108,5 +108,43 @@
       "many": [{ "$type": "First", "name": "first" }, { "a": 1 }],
       "keyed": { "a": { "$type": "First", "name": "first" }, "b": { "a": 1 } }
     }
+  ],
+  "anyNodes": [
+    {
+      "id": "AnyNodeTree",
+      "one": { "$type": "Second", "name": "second" },
+      "many": [
+        { "$type": "Second", "name": "second" },
+        { "$type": "First", "name": "first" }
+      ],
+      "keyed": {
+        "a": { "$type": "Second", "name": "second" },
+        "b": { "$type": "First", "name": "first" }
+      }
+    }
+  ],
+  "textNodes": [
+    {
+      "id": "TextNodeTree",
+      "one": { "$type": "First", "name": "first" },
+      "many": ["t", { "$type": "First", "name": "first" }],
+      "keyed": { "a": { "$type": "First", "name": "first" }, "b": "t" }
+    }
+  ],
+  "levelNodes": [
+    {
+      "id": "LevelNodeTree",
+      "one": { "$type": "First", "name": "first" },
+      "many": ["low", { "$type": "First", "name": "first" }],
+      "keyed": { "a": { "$type": "First", "name": "first" }, "b": "low" }
+    }
+  ],
+  "jsonNodes": [
+    {
+      "id": "JsonNodeTree",
+      "one": { "$type": "First", "name": "first" },
+      "many": [{ "a": 1 }, { "$type": "First", "name": "first" }],
+      "keyed": { "a": { "$type": "First", "name": "first" }, "b": { "a": 1 } }
+    }
   ]
 }

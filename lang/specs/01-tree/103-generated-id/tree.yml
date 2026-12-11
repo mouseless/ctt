@@ -12,6 +12,9 @@ expected:
       either:
         $type: Child
         flag: true
+      holder:
+        $type: Badge
+        text: b
   target:
     outers:
     - id: Parent
@@ -24,6 +27,9 @@ expected:
       either:
         $type: Inner
         flag: true
+      holder:
+        $type: Badge
+        text: b
     built:
     - inners:
       - flag: true

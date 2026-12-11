@@ -31,7 +31,8 @@
         "fileTags": {
           "type": "array",
           "items": { "anyOf": [{ "$ref": "#/$defs/$Mark", "type": "string" }, { "$ref": "#/$defs/Child" }] }
-        }
+        },
+        "fileFlagged": { "anyOf": [{ "$ref": "#/$defs/$Node" }, { "$ref": "#/$defs/$Mark", "type": "string" }] }
       }
     },
     "Child": {

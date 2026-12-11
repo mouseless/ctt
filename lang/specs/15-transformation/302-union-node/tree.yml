@@ -5,13 +5,30 @@ expected:
     - held:
         $type: Inner
         text: Given
+      holder:
+        $type: Other
+        text: Given
     - held:
         $type: Other
         text: Elsewhere
+      holder:
+        $type: Sized
+        text: Elsewhere
+        size: 1
     - either: text
     - {}
     - held:
         $type: Inner
         text: AutoNode
+      holder:
+        $type: Other
+        text: AutoNode
     - either: text
     - {}
+    - holder:
+        $type: Other
+        text: Retyped
+    loaded:
+    - holder:
+        $type: Tag
+        text: loaded

@@ -38,6 +38,11 @@ expected:
           label: first
           kind: inline
     - id: InlineOnly
+    - id: Swapped
+      holder:
+        $type: Tag
+        id: H
+        label: later
   target:
     pages:
     - id: Merged
@@ -76,3 +81,8 @@ expected:
           label: first
           kind: inline
     - id: InlineOnly
+    - id: Swapped
+      holder:
+        $type: Tag
+        id: H
+        label: later

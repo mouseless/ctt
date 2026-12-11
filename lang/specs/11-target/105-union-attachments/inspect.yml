@@ -1,0 +1,19 @@
+- command: cttt inspect target 'outer::holders'
+  expected:
+  - nodes:
+    - attachment: { node: Parent }
+      names:
+      - name: holders
+        history:
+        - action: add
+          type: inner
+          rule:
+            line: 122
+        - action: add
+          type: spot
+          rule:
+            line: 121
+        - action: add
+          type: inner
+          rule:
+            line: 120

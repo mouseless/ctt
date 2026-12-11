@@ -19,7 +19,14 @@
     tone: enum(child) | child;        /* an enum name also a node type */
     marked: mark("a") | child;        /* a literal inside a union's mark */
     named: mark(string) | string;     /* two members taking one type */
+    doubled: child | node;            /* node, which holds child already */
+    rolled: node | child;
+    repeated: node | node;            /* node twice */
+    graded: node | enum(gadget);      /* an enum name also a node type, a later block's */
+    tripled: child | node | gadget;   /* each one node holds */
   }
 
   child {}
 }
+
+@source schema { gadget {} }

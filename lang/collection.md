@@ -147,8 +147,9 @@ A text alone is no entry. A hash takes entries, and any other attribute
 
 A key that a call gives is text. An enum's name is given as text
 ([Text functions](function.md#text-functions)), and a number by
-[`string()`](functions/string.md). Any other value is a
-[type mismatch](errors.md#type-mismatch), and none
+[`string()`](functions/string.md).
+
+Any other value is a [type mismatch](errors.md#type-mismatch), and none
 [fails](errors.md#call-failed) the call. An entry's value is one value, so a
 list there is a type mismatch.
 
@@ -218,7 +219,9 @@ is one item, an array. A list a call gives isn't JSON, so it's a
 
 A list or hash of an [enum](data-types/enum.md) or a
 [union](data-types/union.md) holds items written as its value is. A name is
-bare. [`append()`](functions/append.md), [`insert()`](functions/insert.md),
+bare.
+
+[`append()`](functions/append.md), [`insert()`](functions/insert.md),
 [`move()`](functions/move.md), [`remove()`](functions/remove.md) and
 [`without()`](functions/without.md) take a name where the list holds an enum:
 
@@ -385,9 +388,10 @@ values. One before a type gives a node per key, as in
 
 A hash's entry is `"k" "v"`, a value, or `"k" label { ... }`, a node whose ID is
 `k`. A node with no key takes a generated one. A value with no key is a
-[type mismatch](errors.md#type-mismatch), as on any hash. Its keys are one
-namespace, as its JSON is one object. A key written again takes the place of
-what holds it, a value or a node:
+[type mismatch](errors.md#type-mismatch), as on any hash.
+
+Its keys are one namespace, as its JSON is one object. A key written again takes
+the place of what holds it, a value or a node:
 
 ```css
 page { names: "k" "v", "m" label; }   /* names: string | label# */
@@ -439,21 +443,25 @@ writes the same.
 
 On the target, a map rule gives an attachment per source. A target rule fills
 each with a node type, as `content: label;`, or a value, as
-`content: content();`. An implied `auto` fills only a value its type fits. An
-attachment no rule fills is left out, as a value's is
-([Values](target.md#values)), never an error.
+`content: content();`.
+
+An implied `auto` fills only a value its type fits. An attachment no rule fills
+is left out, as a value's is ([Values](target.md#values)), never an error.
 
 So the target's list or hash holds only what map rules attach, beside what the
-target tree loads. With no map rule, it stays as loaded, or missing. A target
-rule writing items there, with nothing attached, is
+target tree loads. With no map rule, it stays as loaded, or missing.
+
+A target rule writing items there, with nothing attached, is
 [`nothing-built`](errors.md#nothing-built), as on a list of nodes. Nor does a
 target rule add, take out or reorder its items ([Target](target.md#auto)).
 
 A written `auto`, on the attribute or as `page::titles { content: auto; }`,
 asks for each attachment it names. So an item is required there, in a list and
-in a hash. It fills a value its type fits. On a node's attachment it only asks,
-and a rule names the type. One still unfilled is the error at the end, as on a
-single union ([Transformation](transformation.md#a-union)).
+in a hash. It fills a value its type fits.
+
+On a node's attachment it only asks, and a rule names the type. One still
+unfilled is the error at the end, as on a single union
+([Transformation](transformation.md#a-union)).
 
 ## References
 
@@ -490,9 +498,11 @@ already.
 
 A to-many [relation](cross-link.md#relations) (`rel(...)*`) is an ordered map.
 Like a list of [references](#references), it's keyed by the ref ID of each node
-it reaches. It holds each node once, and keeps a node given twice only once.
-A rule's write adds to it, and `empty` clears it, as on a list of references.
-A list whose last node moves to another stays, empty.
+it reaches.
+
+It holds each node once, and keeps a node given twice only once. A rule's write
+adds to it, and `empty` clears it, as on a list of references. A list whose
+last node moves to another stays, empty.
 
 ### Hash
 

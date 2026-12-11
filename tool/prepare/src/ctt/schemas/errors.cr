@@ -25,9 +25,9 @@ module Ctt::Schemas
   located_error UnionAloneError < InvalidTypeError, attribute : String, type : String, beside : String,
     message: "'#{attribute}' holds #{type} beside #{beside}; #{type} stands alone, never in a union"
   located_error UnionTwiceError < InvalidTypeError, attribute : String, type : String,
-    message: "'#{attribute}' holds #{type} twice"
+    message: "'#{attribute}' already covers '#{type}'; simplify the union"
   located_error UnionEnumNodeError < InvalidTypeError, attribute : String, name : String,
-    message: "'#{attribute}' lists '#{name}', also a node type it holds; a rule's bare #{name} would name both"
+    message: "'#{attribute}' lists '#{name}', also a node type it holds"
   located_error UnionEnumTwiceError < InvalidTypeError, attribute : String, written : String = "enum()",
     message: "'#{attribute}' holds a second #{written}; its names go in the first"
   located_error TypeListShapeError < InvalidTypeError, attribute : String, type : String,

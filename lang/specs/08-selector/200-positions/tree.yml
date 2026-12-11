@@ -43,6 +43,13 @@ expected:
       - $type: Child
         id: Seven
         last: true
+    - id: D
+      holders:
+      - $type: Box
+      - $type: Child
+        id: Eight
+        second: true
+        last: true
   target:
     built:
     - inners:
@@ -60,3 +67,9 @@ expected:
         first: true
       - second: true
         last: true
+    - inners:
+      - parts: []
+        first: true
+        last: true
+      lone:
+        only: true

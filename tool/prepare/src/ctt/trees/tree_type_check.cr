@@ -28,7 +28,7 @@ module Ctt::Trees
 
     def check_default(node_type : Schemas::NodeType, attribute : Attributes::Attribute) : Array(Mismatch)
       default = attribute.default || return found
-      return found if attribute.attribute_type.node_type?
+      return found if attribute.attribute_type.node_type? && !attribute.union
 
       check({attribute.key => default.plain}, node_type)
       found

@@ -4,58 +4,54 @@ module Ctt::Schemas
     NODE = "node"
     MARK = "mark"
 
-    getter node_types = [] of String
-    getter marks = [] of Attributes::DataType
-
     def initialize(@schema : Schema, @union : Syntax::UnionType, @attribute : String, @enums : EnumNames)
     end
 
     def read : Attributes::UnionType
-      types = [] of Attributes::DataType
       members = [] of Attributes::UnionMember
       @union.members.each_with_index do |member, index|
         read = read(member, index)
-        next members << Attributes::NodeMember.new(@node_types.last) unless read
-
-        type = type(read, types)
-        types << type
-        members << Attributes::ValueMember.new(type, member.is_a?(Syntax::MarkType))
+        refuse_twice(members, read, member)
+        members << read
       end
-      refuse_enum_node
+      union = Attributes::UnionType.new(members)
+      refuse_enum_node(union.node_types)
 
-      Attributes::UnionType.new(members)
+      union
     end
 
-    private def read(member : Syntax::UnionMember, index : Int32) : {Attributes::DataType, Syntax::UnionMember}?
+    private def read(member : Syntax::UnionMember, index : Int32) : Attributes::UnionMember
       refuse_alone(member, index)
       case member
       when Syntax::EnumType
-        {@enums.read(member), member}
+        Attributes::ValueMember.new(@enums.read(member))
       when Syntax::MarkType
-        marked(member)
+        Attributes::MarkMember.new(member.names.try { |names| @enums.read(names) } || named(member.held))
       when Syntax::NamedType
-        refuse_unbuilt if node?(member)
-        node_type = @schema.node_type_or_value(member.name, member.position, member.exact)
-        return held(node_type, member) if node_type
+        return Attributes::EveryNodeMember.new(@schema.node_types.keys) if node?(member)
 
-        {Attributes::DataType.named(member.name).not_nil!, member}
+        node_type = @schema.node_type_or_value(member.name, member.position, member.exact)
+        return Attributes::NodeMember.new(node_type.name, node_type.keyword) if node_type
+
+        Attributes::ValueMember.new(named(member.name))
       else
         refuse_unbuilt
       end
     end
 
-    private def type(
-      read : {Attributes::DataType, Syntax::UnionMember},
-      types : Array(Attributes::DataType),
-    ) : Attributes::DataType
-      type, member = read
-      if type.is_a?(Attributes::EnumType)
-        raise UnionEnumTwiceError.new(member.position, @attribute, written(member)) if types.any?(Attributes::EnumType)
-      elsif types.includes?(type)
-        raise UnionTwiceError.new(member.position, @attribute, type.name)
-      end
+    private def named(name : String) : Attributes::DataType
+      Attributes::DataType.named(name).not_nil!
+    end
 
-      type
+    private def refuse_twice(
+      members : Array(Attributes::UnionMember),
+      read : Attributes::UnionMember,
+      member : Syntax::UnionMember,
+    ) : Nil
+      members.each do |held|
+        covered = held.covers?(read) ? read : (held if read.covers?(held))
+        covered.try { |twice| raise twice.twice(member.position, @attribute, written(member)) }
+      end
     end
 
     private def written(member : Syntax::UnionMember) : String
@@ -64,27 +60,12 @@ module Ctt::Schemas
       names.try(&.written) || Syntax::EnumType::WRITTEN
     end
 
-    private def marked(member : Syntax::MarkType) : {Attributes::DataType, Syntax::UnionMember}
-      type = member.names.try { |names| @enums.read(names) } || Attributes::DataType.named(member.held).not_nil!
-      @marks << type
-
-      {type, member}
-    end
-
-    private def held(node_type : NodeType, member : Syntax::NamedType) : Nil
-      raise UnionTwiceError.new(member.position, @attribute, node_type.keyword) if @node_types.includes?(node_type.name)
-
-      @node_types << node_type.name
-
-      nil
-    end
-
-    private def refuse_enum_node : Nil
+    private def refuse_enum_node(node_types : Array(String)) : Nil
       @union.members.each do |member|
         next unless member.is_a?(Syntax::EnumType)
 
         member.names.each do |name|
-          next unless @node_types.any? { |node_type| node_type.naming.kebab == name.name }
+          next unless node_types.any? { |node_type| node_type.naming.kebab == name.name }
 
           raise UnionEnumNodeError.new(name.position, @attribute, name.name)
         end

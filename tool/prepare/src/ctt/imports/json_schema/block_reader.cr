@@ -89,7 +89,7 @@ module Ctt::Imports::JsonSchema
     private def unbuilt(name : String, property : JSON::Any) : String?
       entry = property[KEY_ITEMS]? || hash_entry(property)
       own = local_name(property) || entry.try { |item| local_name(item) }
-      built_in = [MARK_DEF, REF_DEF, REL_DEF]
+      built_in = [MARK_DEF, REF_DEF, REL_DEF, NODE_DEF]
       return own if own && own.starts_with?('$') && !built_in.includes?("#{REF_LOCAL}#{own}")
 
       "#{name}: #{KEY_ANY_KEY}" if property[KEY_ANY_KEY]? && !hash_entry(property)

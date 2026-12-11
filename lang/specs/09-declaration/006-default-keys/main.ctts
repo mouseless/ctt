@@ -12,6 +12,7 @@
     badges: tag*;
     mixed: string | tag*;
     named: string | tag#;
+    holders: node*;
   }
 
   tag {
@@ -28,7 +29,8 @@
       "tags": [{ "id": "new", "text": "tree" }],
       "badges": [{ "id": "kept", "text": "tree" }],
       "mixed": ["tree", { "$type": "Tag", "id": "neu", "text": "tree" }],
-      "named": { "en": "Order" }
+      "named": { "en": "Order" },
+      "holders": [{ "$type": "Tag", "id": "novel", "text": "tree" }]
     },
     { "id": "Emptied", "badges": [] },
     { "id": "Bare" },
@@ -43,6 +45,7 @@
     tags: "new" { text: "block"; } !default, "hot" { text: "hot"; };   /* new where it's missing */
     mixed: "y" !default, "neu" tag { text: "block"; } !default, "x";   /* y where there's no list, neu by key */
     named: "en" "Default" !default, "fr" "Commande";                   /* each entry its own: Keyed keeps en */
+    holders: "novel" tag { text: "block"; } !default, "warm" tag { text: "hot"; };   /* by key, as tags */
   }
 
   parent#bare {

@@ -5,6 +5,7 @@
   places: locale#;
   listed: locale*;
   mixed: string | locale#;   /* a union's hash keys its nodes too */
+  keyed: node#;              /* a node of any type's too */
 
   locale { texts: string#; }
 }
@@ -14,6 +15,7 @@
   places: locale#;
   listed: locale*;
   mixed: string | locale#;
+  keyed: node#;
 
   locale { texts: string#; }
 }
@@ -43,6 +45,9 @@
   "mixed": {
     "a": "x",
     "en": { "$type": "Locale" }
+  },
+  "keyed": {
+    "en": { "$type": "Locale" }
   }
 }
 
@@ -52,6 +57,9 @@
   },
   "mixed": {
     "a": "x",
+    "en": { "$type": "Locale" }
+  },
+  "keyed": {
     "en": { "$type": "Locale" }
   }
 }

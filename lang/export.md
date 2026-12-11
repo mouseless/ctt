@@ -196,8 +196,7 @@ without its key:
 
 ### Type key
 
-A node in a `node`, `any`, family or union attribute carries its type,
-PascalCased.
+A node in a `node`, family or union attribute carries its type, PascalCased.
 Nothing else says what the attribute holds. A node whose attribute names its
 type carries none:
 

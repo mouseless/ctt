@@ -3,6 +3,8 @@
 @import source schema "./source.schema.json";
 @import target schema "./target.schema.json";
 
+@import source tree "./source.json";   /* a file's errors come first */
+
 @source tree {
   "parents": [
     { "id": "Mistyped", "flag": "yes", "aliases": ["One", 2] },
@@ -23,9 +25,15 @@
     { "id": "Cased", "either": { "$type": "child" } },
     { "id": "Number", "either": 5 },
     { "id": "Misfit", "data": { "$type": "Child", "id": 5 } },
-    { "id": "Listed", "eithers": ["a", { "id": "C" }, 5] }
+    { "id": "Listed", "eithers": ["a", { "id": "C" }, 5] },
+    { "id": "Untyped", "holder": { "id": "C" } },
+    { "id": "Unknown", "holder": { "$type": "Nope" } },
+    { "id": "Text", "holder": "x" },
+    { "id": "Blob", "blob": { "$type": "Child", "id": 5 } }
   ]
 }
+
+@import target tree "./target.json";
 
 @target tree {
   "outers": [
@@ -47,9 +55,10 @@
     { "id": "Cased", "either": { "$type": "inner" } },
     { "id": "Number", "either": 5 },
     { "id": "Misfit", "data": { "$type": "Inner", "id": 5 } },
-    { "id": "Listed", "eithers": ["a", { "id": "C" }, 5] }
+    { "id": "Listed", "eithers": ["a", { "id": "C" }, 5] },
+    { "id": "Untyped", "holder": { "id": "C" } },
+    { "id": "Unknown", "holder": { "$type": "Nope" } },
+    { "id": "Text", "holder": "x" },
+    { "id": "Blob", "blob": { "$type": "Inner", "id": 5 } }
   ]
 }
-
-@import source tree "./source.json";   /* a file's errors come first */
-@import target tree "./target.json";

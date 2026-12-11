@@ -520,6 +520,195 @@ expected:
         $type: First
         name: first
       names: [first]
+    anyNodes:
+    - id: AnyNodeTree
+      one:
+        $type: Second
+        name: second
+      many:
+      - $type: Second
+        name: second
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: Second
+          name: second
+        b:
+          $type: First
+          name: first
+      names: [second, second, first, second, first]
+    - id: AnyNodeRule
+      one:
+        $type: First
+        name: first
+      many:
+      - $type: First
+        name: first
+      - $type: Second
+        name: second
+      keyed:
+        a:
+          $type: First
+          name: first
+        b:
+          $type: Second
+          name: second
+      names: [first, first, second, first, second]
+    markNodes:
+    - id: MarkNodeTree
+      one:
+        $type: First
+        name: first
+      many:
+      - m
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: First
+          name: first
+        b: m
+      names: [first, first, first]
+    - id: MarkNodeRule
+      one: m
+      many:
+      - $type: First
+        name: first
+      - m
+      keyed:
+        a: m
+        b:
+          $type: First
+          name: first
+      values: [m]
+      names: [first, first]
+    nodeMarks:
+    - id: NodeMarkTree
+      one: m
+      values: [m]
+    - id: NodeMarkRule
+      one:
+        $type: First
+        name: first
+      names: [first]
+    textNodes:
+    - id: TextNodeTree
+      one:
+        $type: First
+        name: first
+      many:
+      - t
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: First
+          name: first
+        b: t
+      names: [first, first, first]
+    - id: TextNodeRule
+      one: t
+      many:
+      - $type: First
+        name: first
+      - t
+      keyed:
+        a: t
+        b:
+          $type: First
+          name: first
+      values: [t]
+      names: [first, first]
+    nodeTexts:
+    - id: NodeTextTree
+      one: t
+      values: [t]
+    - id: NodeTextRule
+      one:
+        $type: First
+        name: first
+      names: [first]
+    levelNodes:
+    - id: LevelNodeTree
+      one:
+        $type: First
+        name: first
+      many:
+      - low
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: First
+          name: first
+        b: low
+      names: [first, first, first]
+    - id: LevelNodeRule
+      one: low
+      many:
+      - $type: First
+        name: first
+      - low
+      keyed:
+        a: low
+        b:
+          $type: First
+          name: first
+      values: [low]
+      names: [first, first]
+    nodeLevels:
+    - id: NodeLevelTree
+      one: low
+      values: [low]
+    - id: NodeLevelRule
+      one:
+        $type: First
+        name: first
+      names: [first]
+    jsonNodes:
+    - id: JsonNodeTree
+      one:
+        $type: First
+        name: first
+      many:
+      - a: 1
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: First
+          name: first
+        b:
+          a: 1
+      names: [first, first, first]
+    - id: JsonNodeRule
+      one:
+        a: 1
+      many:
+      - $type: First
+        name: first
+      - a: 1
+      keyed:
+        a:
+          a: 1
+        b:
+          $type: First
+          name: first
+      values:
+      - a: 1
+      names: [first, first]
+    nodeJsons:
+    - id: NodeJsonTree
+      one:
+        a: 1
+      values:
+      - a: 1
+    - id: NodeJsonRule
+      one:
+        $type: First
+        name: first
+      names: [first]
   target:
     textNumbers:
     - id: TextNumberTree
@@ -861,6 +1050,143 @@ expected:
       names: [first, first]
     firstJsons:
     - id: FirstJsonTree
+      one:
+        a: 1
+    - one:
+        $type: First
+        name: first
+      names: [first]
+    anyNodes:
+    - id: AnyNodeTree
+      one:
+        $type: Second
+        name: second
+      many:
+      - $type: Second
+        name: second
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: Second
+          name: second
+        b:
+          $type: First
+          name: first
+    - one:
+        $type: First
+        name: first
+      many:
+      - $type: First
+        name: first
+      - $type: Second
+        name: second
+      keyed:
+        x66b5174f0d52480c:
+          $type: First
+          name: first
+        xf536fc25fa38a0c8:
+          $type: Second
+          name: second
+      names: [first, first, second, first, second]
+    textNodes:
+    - id: TextNodeTree
+      one:
+        $type: First
+        name: first
+      many:
+      - t
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: First
+          name: first
+        b: t
+    - one: t
+      many:
+      - $type: First
+        name: first
+      - t
+      keyed:
+        a: t
+        xfdb29f6c1403f336:
+          $type: First
+          name: first
+      values: [t]
+      names: [first, first]
+    nodeTexts:
+    - id: NodeTextTree
+      one: t
+    - one:
+        $type: First
+        name: first
+      names: [first]
+    levelNodes:
+    - id: LevelNodeTree
+      one:
+        $type: First
+        name: first
+      many:
+      - low
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: First
+          name: first
+        b: low
+    - one: low
+      many:
+      - $type: First
+        name: first
+      - low
+      keyed:
+        a: low
+        xa05c561f52884736:
+          $type: First
+          name: first
+      values: [low]
+      names: [first, first]
+    nodeLevels:
+    - id: NodeLevelTree
+      one: low
+    - one:
+        $type: First
+        name: first
+      names: [first]
+    jsonNodes:
+    - id: JsonNodeTree
+      one:
+        $type: First
+        name: first
+      many:
+      - a: 1
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: First
+          name: first
+        b:
+          a: 1
+    - one:
+        a: 1
+      many:
+      - $type: First
+        name: first
+      - a: 1
+      keyed:
+        a:
+          a: 1
+        x90c7baf662f2cb45:
+          $type: First
+          name: first
+      values:
+      - a: 1
+      names: [first, first]
+    nodeJsons:
+    - id: NodeJsonTree
       one:
         a: 1
     - one:

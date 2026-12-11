@@ -238,6 +238,11 @@ number: number?;     /* an attribute named number, of type number */
 held: `string`?;     /* the node type string, not the primitive */
 ```
 
+In a schema block, `node` and `any` are keywords. A node type so named, a
+schema file's `Node` among them, takes backticks there, as in `` `node`? `` and
+`` ref(`node`) ``. A rule's value expects no keyword, so `holder: node;` gives
+a node of the type `node`, [unknown](errors.md#unknown-name) where none exists.
+
 Outside backticks, an uppercase letter is
 [unexpected](errors.md#unexpected-character): `#order` finds `Order`, never
 `#Order`. Inside them, case counts:

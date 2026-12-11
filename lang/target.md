@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: target rules giving a node type to a `node` or a family.
+> Not built yet: target rules giving a node type to a family.
 
 Map rules give the target tree attachments, each attached to its
 [anchor](#map-rules). Target rules build what each holds and transform it. The
@@ -170,10 +170,12 @@ The attachment stays empty until a target rule fills it, with [`auto`](#auto) or
 [`content()`](functions/content.md).
 
 A list or a hash keeps an item only for an attachment that gets a value. One
-left empty is left out, as `content: none` leaves it. The schema can't require
-an item, so `content: auto`, or `auto` on the attribute, asks for each one it
-names: its own value where its type fits, else the first item of the schema's
-default. One it still can't fill is an [error](errors.md#required-missing):
+left empty is left out, as `content: none` leaves it.
+
+The schema can't require an item, so `content: auto`, or `auto` on the
+attribute, asks for each one it names. It gives its own value where its type
+fits, else the first item of the schema's default. One it still can't fill is
+an [error](errors.md#required-missing):
 
 ```css
 @target schema { page { sizes: number*; ranks: 0*; } }
@@ -264,9 +266,11 @@ attachments where no target rule gives one
 
 A built node's ID is its key, else a generated one, as on the source
 ([Tree](tree.md#id)). A node built from an entry leaves the entry's value
-unplaced, as nothing says which attribute takes it. A node built from a value
-takes a generated ID. In a hash, that ID is its key. A node type that declares
-no ID takes no key, or it's an [error](errors.md#generated-id).
+unplaced, as nothing says which attribute takes it.
+
+A node built from a value takes a generated ID. In a hash, that ID is its key. A
+node type that declares no ID takes no key, or it's an
+[error](errors.md#generated-id).
 
 A value of another type gets nothing, such as a number from a string, a name
 the target's [enum](data-types/enum.md) doesn't list, or a hash from nodes. A

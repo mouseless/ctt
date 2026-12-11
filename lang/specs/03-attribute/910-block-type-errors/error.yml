@@ -22,7 +22,7 @@ expected:
   message: "'size' holds \"unset\" beside a number; a literal is a default, and a union takes none; write enum(unset)"
 - code: invalid-type
   line: 13
-  message: "'kind' holds string twice"
+  message: "'kind' already covers 'string'; simplify the union"
 - code: invalid-type
   line: 14
   message: "'tier' holds a second enum(); its names go in the first"
@@ -37,13 +37,28 @@ expected:
   message: "'anything' holds any beside a string; any stands alone, never in a union"
 - code: invalid-type
   line: 18
-  message: "'twice' holds child twice"
+  message: "'twice' already covers 'child'; simplify the union"
 - code: invalid-type
   line: 19
-  message: "'tone' lists 'child', also a node type it holds; a rule's bare child would name both"
+  message: "'tone' lists 'child', also a node type it holds"
 - code: invalid-type
   line: 20
   message: "'marked' holds mark(\"a\") beside a child; a union's mark is typed, never a literal; write mark(string)"
 - code: invalid-type
   line: 21
-  message: "'named' holds string twice"
+  message: "'named' already covers 'string'; simplify the union"
+- code: invalid-type
+  line: 22
+  message: "'doubled' already covers 'child'; simplify the union"
+- code: invalid-type
+  line: 23
+  message: "'rolled' already covers 'child'; simplify the union"
+- code: invalid-type
+  line: 24
+  message: "'repeated' already covers 'node'; simplify the union"
+- code: invalid-type
+  line: 25
+  message: "'graded' lists 'gadget', also a node type it holds"
+- code: invalid-type
+  line: 26
+  message: "'tripled' already covers 'child'; simplify the union"

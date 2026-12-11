@@ -24,6 +24,10 @@ expected:
           child:
             walked: true
             retried: true
+      holder:
+        $type: Child
+        stepped: true
+        walked: true
     boxes:
     - topmost: true
   target:

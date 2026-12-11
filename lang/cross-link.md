@@ -2,11 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet:
->
-> - `rel(node, role)`
-> - `ref(node)`
-> - a ref or a relation to a family
+> Not built yet: a ref or a relation to a family.
 
 References and relations are [attributes](attribute.md) that link a node to
 others across the tree. A reference points one way, at one node. A relation may
@@ -95,15 +91,24 @@ backticks ([Tree](tree.md#ref-id)). A ref names one node, since a node's
 children each have their own ID [across its attributes](errors.md#duplicate-id).
 So a `ref(node)` holds a ref ID too, and its JSON Schema leaves out `$type`.
 
+No ref takes the root. Its ref ID is empty, so it would read back as none. A
+`rel(node, role)`'s role lands on every node type, never on the root.
+
+The root given to a ref is a [type mismatch](errors.md#type-mismatch) where the
+schema shows it, and a [wrong node type](errors.md#wrong-node-type) where only
+the run does: `'owner' takes a node, not the root`.
+
 The run drops a ref naming no node, as if it were `none`. For a tree's ref, it
 gives a [warning](errors.md#dangling-ref). The run also drops a ref to a node
 that a rule takes out of the tree.
 
 A rule gives a ref only a node or `none`, and `first()` of no match gives
-`none`. So no ref points nowhere. A ref naming a node of another type is never
-dropped. In the tree, or by a rule whose `select()` names no type, it's an
-[error](errors.md#wrong-node-type); where the schema shows the type, a
-[type mismatch](errors.md#type-mismatch) as the rules compile.
+`none`. So no ref points nowhere.
+
+A ref naming a node of another type is never dropped. In the tree, or by a rule
+whose `select()` names no type, it's an [error](errors.md#wrong-node-type).
+Where the schema shows the type, it's a [type mismatch](errors.md#type-mismatch)
+as the rules compile.
 
 > [!TIP]
 >
@@ -288,6 +293,11 @@ attribute. Both the relation and rules write it:
   property { label: mark?; }   /* the same type: one attribute, no conflict */
 }
 ```
+
+`rel(node, role)` declares its role on every node type of the source schema, a
+later sheet's too. Each is judged as above, so a relation named as its role, as
+`owner: rel(node, owner)?`, is always the conflict. `rel(node)` names no role
+and declares none.
 
 ### Reading
 

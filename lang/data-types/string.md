@@ -52,8 +52,9 @@ Two texts side by side are a hash entry and are never joined.
 ([Declaration](../declaration.md#auto-none-and-empty)).
 
 A call's [enum](enum.md)'s name is given as text where a text goes, as in
-`title: attr(severity);` ([Text functions](../function.md#text-functions)). A
-number never is, so `title: 3;` and `title: attr(rank);` are a
+`title: attr(severity);` ([Text functions](../function.md#text-functions)).
+
+A number never is, so `title: 3;` and `title: attr(rank);` are a
 [type mismatch](../errors.md#type-mismatch).
 [`string()`](../functions/string.md) gives a number as text.
 

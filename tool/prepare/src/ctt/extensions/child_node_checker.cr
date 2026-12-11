@@ -3,6 +3,7 @@ require "../declarations/checker"
 module Ctt::Extensions
   struct ChildNodeChecker < Declarations::Checker
     BLOCK = "a block"
+    ROOT  = "the root"
 
     def held : {Array(Schemas::NodeType), Bool}?
       held_attribute.try do |attribute|
@@ -58,16 +59,27 @@ module Ctt::Extensions
       values.each { |each| check_key(each, children) }
       return if syntax.values.all? { |each| entry?(each, children) }
       named = value.kind.name? && selectors.schema.node_type(value.text)
+      refuse_unnamed unless named
       return if !named && (value.checked_auto? || value.kind.none? || value.kind.empty?)
 
       shown = named ? value.text.naming.article : value.describe
       raise Attributes::TypeMismatchError.new(value.position, syntax.property, taken(children), shown)
     end
 
-    private def refuse_typeless(children : Array(Schemas::NodeType)) : Nil
-      return unless held_attribute.try(&.union) && value.kind.block? && value.type_name.nil?
+    private def refuse_unnamed : Nil
+      union = held_attribute.try(&.union) || return
+      if value.kind.empty? && held_attribute.try(&.collection.single?)
+        union.refused_empty(value.position, syntax.property).try { |error| raise error }
+      elsif value.kind.name? && !value.auto?
+        union.refused_name(value.position, value.text, selectors.schema.keywords).try { |error| raise error }
+      end
+    end
 
-      written = "#{children.first.keyword} { ... }"
+    private def refuse_typeless(children : Array(Schemas::NodeType)) : Nil
+      union = held_attribute.try(&.union) || return
+      return unless value.kind.block? && value.type_name.nil?
+
+      written = union.block_written(children.first.keyword)
       raise Attributes::TypeMismatchError.new(value.position, syntax.property, taken(children), BLOCK, written: written)
     end
 
@@ -87,6 +99,10 @@ module Ctt::Extensions
       [union] of Attributes::DataType
     end
 
+    private def shown_type(keyword : String) : String
+      keyword == selectors.schema.root.keyword ? ROOT : keyword.naming.article
+    end
+
     private def entry?(value : Syntax::Value, children : Array(Schemas::NodeType)) : Bool
       return true if value.kind.block? || value.kind.text?
 
@@ -100,7 +116,7 @@ module Ctt::Extensions
           type.position,
           syntax.property,
           taken(children),
-          type.text.naming.article,
+          shown_type(type.text),
         )
       end
 

@@ -1,7 +1,7 @@
 $ cttt inspect source 'child::dangerous' --misses
 child Order/Delete
 + dangerous
-    M±B+0000 +++ parent.entity child#delete -> main.ctts:39:3
+    M±B+0000 +++ auto - parent.entity child#delete -> main.ctts:39:3
                  i deleting an entity's child can't be undone
 child Order/Cancel
 - dangerous
@@ -16,7 +16,7 @@ child Draft/Delete
 $ cttt inspect source 'child::dangerous' --misses --limit 2
 child Order/Delete
 + dangerous
-    M±B+0000 +++ parent.entity child#delete -> main.ctts:39:3
+    M±B+0000 +++ auto - parent.entity child#delete -> main.ctts:39:3
                  i deleting an entity's child can't be undone
 child Order/Cancel
 - dangerous

@@ -2,7 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet: target rules giving a node type to a `node` or a family.
+> Not built yet: target rules giving a node type to a family.
 
 A run transforms in two passes. First the source rules build the source tree,
 to the end. Then map and target rules build the target tree depth first, over a
@@ -150,11 +150,12 @@ main.ctts:2:9: error: the build goes deeper than 2 levels [max-depth-reached]
 ## Child nodes
 
 The target never builds a node without a source. A list's item stands on a map
-rule's attachment, and a single child node on its own or its parent's. A
-declaration that builds on none of the nodes it hits is
-[`nothing-built`](errors.md#nothing-built). Only a loaded node has no source.
-A target rule never adds, takes out or reorders a list's child nodes
-([Target](target.md#auto)).
+rule's attachment, and a single child node on its own or its parent's. Only a
+loaded node has no source.
+
+A declaration that builds on none of the nodes it hits is
+[`nothing-built`](errors.md#nothing-built). A target rule never adds, takes out
+or reorders a list's child nodes ([Target](target.md#auto)).
 
 A node's attributes are built as its [schema](schema.md) says:
 
@@ -176,8 +177,8 @@ A node's attributes are built as its [schema](schema.md) says:
 |                                | per value or node, target rules filling   |
 |                                | each; with no attachment, target rules    |
 |                                | give its items, as on the source          |
-| a list of `node`               | as a list, a target rule giving each item |
-|                                | its node type                             |
+| a list of `node`               | as a list, a target rule giving an item   |
+|                                | its node type; one no rule names left out |
 
 An attribute typed with a [family](schema.md#family) builds as a `node` one
 does. A target rule gives one of its members.
@@ -346,9 +347,10 @@ Empty until map rules add its items, each a child node on its own source.
 
 ### A list of `node`
 
-As a list, where each item needs its node type from a target rule, as a
-required `node` does. `::x(...)` picks the items by their source
-([Target](target.md#target-rules)).
+As a list, where a target rule gives an item its node type. An item no rule
+names is left out, as on a [union](#a-union)'s list. One an `auto` asks for
+needs its node type, as a required `node` does. `::x(...)` picks the items by
+their source ([Target](target.md#target-rules)).
 
 ```css
 @target schema {
@@ -371,8 +373,8 @@ required `node` does. `::x(...)` picks the items by their source
 > [!IMPORTANT]
 >
 > A required attribute that no rule fills is an
-> [error](errors.md#required-missing). So is a required `node`, or an item of a
-> list of `node`, that no target rule gives a
+> [error](errors.md#required-missing). So is a required `node`, or one an `auto`
+> asks for, that no target rule gives a
 > [node type](errors.md#missing-node-type).
 
 ## In-place and imported nodes

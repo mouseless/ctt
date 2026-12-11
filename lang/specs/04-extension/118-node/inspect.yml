@@ -1,0 +1,96 @@
+- command: cttt inspect source 'parent#named::holder'
+  expected:
+  - nodes:
+    - node: Named
+      names:
+      - name: holder
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: child
+          rule:
+            order: M±B+0000
+- command: cttt inspect source 'parent#replaced::holder'
+  expected:
+  - nodes:
+    - node: Replaced
+      names:
+      - name: holder
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: tag
+          rule:
+            order: M±B+0000
+        - standing: false
+          action: init
+          value: null
+          type: child
+- command: cttt inspect target 'outer#named::holder'
+  expected:
+  - nodes:
+    - attachment: { node: Named }
+      names:
+      - name: holder
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: inner
+          rule:
+            order: D±B+0000
+- command: cttt inspect target 'outer#replaced::holder'
+  expected:
+  - nodes:
+    - attachment: { node: Replaced }
+      names:
+      - name: holder
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: label
+          rule:
+            order: D±B+0000
+        - standing: false
+          action: add
+          value: null
+          type: inner
+          rule:
+            order: M±B+0000
+- command: cttt inspect source 'parent#asked::holder'
+  expected:
+  - nodes:
+    - node: Asked
+      names:
+      - name: holder
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: child
+          rule:
+            order: M±B+0000
+        - standing: false
+          action: add
+          rule:
+            order: M±B+0000
+- command: cttt inspect target 'outer#asked::holder'
+  expected:
+  - nodes:
+    - attachment: { node: Asked }
+      names:
+      - name: holder
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: inner
+          rule:
+            order: D±B+0000
+        - standing: false
+          action: add
+          rule:
+            order: D±B+0000

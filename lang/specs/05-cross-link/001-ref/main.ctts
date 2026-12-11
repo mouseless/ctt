@@ -14,6 +14,8 @@
     held: string | box?;
     to-held: ref(box)?;   /* reaches the node held */
     rolled: box | string?;
+    holder: node?;
+    to-holder: ref(box)?;   /* reaches the node a node of any type holds */
   }
 
   box { id: string?; }
@@ -36,7 +38,14 @@
 @source tree {
   "parents": [
     { "id": "Marked", "marked": true, "box": { "id": "m" }, "toBox": "Marked/m" },
-    { "id": "ToMarked", "pointer": "Marked", "held": { "$type": "Box", "id": "h" }, "toHeld": "ToMarked/h" },
+    {
+      "id": "ToMarked",
+      "pointer": "Marked",
+      "held": { "$type": "Box", "id": "h" },
+      "toHeld": "ToMarked/h",
+      "holder": { "$type": "Box", "id": "o" },
+      "toHolder": "ToMarked/o"
+    },
     { "id": "ToOther", "pointer": "ToMarked" },
     { "id": "ToNothing", "pointer": "Missing" }
   ]

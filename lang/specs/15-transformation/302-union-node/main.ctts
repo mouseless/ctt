@@ -12,14 +12,18 @@
 
 @target schema {
   outers: outer*;
+  loaded: outer*;   /* the target tree's, beside the map's */
 
   outer {
     either: string | other | inner?;
     held: other | inner?;
+    holder: node?;
   }
 
   inner { text: string?; }
   other { text: string?; }
+  tag { text: string?; }
+  sized { text: string?; size: 1; }   /* a default */
 }
 
 @source tree {
@@ -31,31 +35,48 @@
     { "id": "AutoNode" },
     { "id": "AutoValue" },
     { "id": "Cancelled" },
+    { "id": "Retyped" },
     { "id": "Elsewhere" }
+  ]
+}
+
+@target tree {
+  "loaded": [
+    { "holder": { "$type": "Tag", "text": "loaded" } }
   ]
 }
 
 @map {
   :root { outers: select(parent:not(#elsewhere)); }   /* an outer per parent, but Elsewhere */
 
-  outer#mapped { held: select(:root parent#elsewhere); }   /* another source */
+  outer#mapped {   /* another source */
+    held: select(:root parent#elsewhere);
+    holder: select(:root parent#elsewhere);
+  }
+
   outer#valued { either: select(:root parent#elsewhere); }   /* skipped: a value holds it */
 }
 
 @target {
-  outer#given { held: inner; }        /* on its parent's source */
-  outer#mapped { held: other; }       /* on the one mapped */
+  outer#given { held: inner; holder: other; }    /* on its parent's source; holder: a node of any type */
+  outer#mapped { held: other; holder: sized; }   /* on the one mapped */
+  outer#mapped { holder: auto !derived; }        /* the sized kept, its defaults filled */
   outer#valued { either: attr(kind); }   /* a value read: an enum, into the text */
 
-  outer#auto-node { held: auto; }     /* asks for one */
-  outer#auto-node { held: inner !derived; }
+  outer#auto-node { held: auto; holder: auto; }   /* asks for one */
+  outer#auto-node { held: inner !derived; holder: other !derived; }
   outer#auto-value { either: auto; }
   outer#auto-value { either: "text" !derived; }
 
   outer#cancelled {   /* none cancels the ask */
     held: auto;
     held: none;
+    holder: auto;
+    holder: none;
   }
 
-  inner, other { text: attr(id, "none"); }   /* its source's ID */
+  outer#retyped { holder: inner { text: "first"; } }
+  outer#retyped { holder: other !derived; }   /* another type a tier later: the inner gone */
+
+  inner, other, sized { text: attr(id, "none"); }   /* its source's ID */
 }
