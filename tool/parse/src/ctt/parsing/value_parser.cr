@@ -20,7 +20,6 @@ module Ctt::Parsing
         Functions::Select::NAME    => ->(name : Token) { @parsers.select.parse(name) },
         Functions::Attr::NAME      => ->(name : Token) { parse_attr(name) },
         Syntax::Value::WORD_JSON   => ->(name : Token) { parse_json(name) },
-        Functions::Move::NAME      => ->(name : Token) { parse_move(name) },
         Functions::Var::NAME       => ->(name : Token) { parse_var(name) },
         Functions::SourceVar::NAME => ->(name : Token) { parse_var(name) },
       }
@@ -60,17 +59,14 @@ module Ctt::Parsing
         at = -1
         cursor.current.kind.right_paren? ? [] of Syntax::Value : cursor.separated do
           at += 1
-          refuse_count if function.is_a?(Functions::Nth) && at == Functions::Nth::POSITION
-          next parse_argument(function) unless function.position?(at)
-
-          parse_position { parse_argument(function) }
+          function.argument(at).parse(self, function)
         end
       end
 
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
     end
 
-    private def refuse_count : Nil
+    def refuse_count : Nil
       token = cursor.current
       return unless token.kind.number? || token.kind.text?
       return if token.kind.number? && token.text.to_i?.try(&.>= 1)
@@ -131,10 +127,12 @@ module Ctt::Parsing
       Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
     end
 
-    private def parse_argument(function : Functions::Function) : Syntax::Value
-      token = cursor.current
-      return parse_item if function.is_a?(Functions::Remove) && token.kind.hash?
+    def parse_named(function : Functions::Function) : Syntax::Value
+      cursor.current.kind.hash? ? parse_item : parse_argument(function)
+    end
 
+    def parse_argument(function : Functions::Function) : Syntax::Value
+      token = cursor.current
       list = function.as?(Functions::ListFunction)
       if call_ahead? && Functions::EDITING.includes?(token.text) && !(list && list.calls.includes?(token.text))
         alone = list ? StandAloneError::LIST : StandAloneError::CALL
@@ -157,17 +155,6 @@ module Ctt::Parsing
     POSITIONED = "first, last, after(), before() or a number"
     COUNTED    = "a whole number from 1"
 
-    private def parse_move(name : Token) : Syntax::Value
-      arguments = cursor.parenthesized(name.text) do
-        item = parse_item
-        cursor.expect(TokenKind::Comma)
-
-        [item, parse_position { parse_item }]
-      end
-
-      Syntax::Value.new(Syntax::ValueKind::Call, name.text, name.position, arguments)
-    end
-
     private def parse_item : Syntax::Value
       return parse unless cursor.current.kind.hash?
 
@@ -178,7 +165,7 @@ module Ctt::Parsing
       Syntax::Value.new(Syntax::ValueKind::Name, text, marker.position, exact: id.exact)
     end
 
-    private def parse_position(& : -> Syntax::Value) : Syntax::Value
+    def parse_position(& : -> Syntax::Value) : Syntax::Value
       token = cursor.current
       if token.kind.number?
         raise ExpectedError.new(token.position, COUNTED, cursor.describe(token)) unless token.text.to_i?.try(&.>= 1)

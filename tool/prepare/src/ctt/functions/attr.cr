@@ -52,7 +52,8 @@ module Ctt::Functions
       return nil unless read.all?(&.shape.==(shape))
 
       types = Attributes::DataType.flat(read.flat_map { |given| given.values.not_nil! }).uniq
-      Given.values([Attributes::UnionType.new(types).as(Attributes::DataType)], shape)
+      members = types.map { |type| Attributes::ValueMember.new(type).as(Attributes::UnionMember) }
+      Given.values([Attributes::UnionType.new(members).as(Attributes::DataType)], shape)
     end
 
     private def given_on(name : String, node_type : Schemas::NodeType, schema : Schemas::Schema) : Given?

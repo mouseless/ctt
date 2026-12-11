@@ -7,7 +7,7 @@ module Ctt::Attributes
     end
 
     private def give(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Nil
-      if attribute.attaches_values? && (attachments = given_attachments(node, attribute.key, state))
+      if (attribute.attaches_values? || syntax.place) && (attachments = given_attachments(node, attribute.key, state))
         return state.errors << attached_list(attribute) unless function.nil? && values.size == 1
         return fill_asked(node, attribute, attachments, state) if compiled.auto?
         return fill(node, attribute, attachments, state) unless clears?
@@ -96,12 +96,6 @@ module Ctt::Attributes
       end
 
       Trees::Value.new(added)
-    end
-
-    private def failed(errors : Array(Error), error : Error) : Nil
-      errors << error
-
-      nil
     end
 
     private def replacing(node : Trees::Node, attribute : Attribute, value : Trees::Value, adds : Bool) : Trees::Value

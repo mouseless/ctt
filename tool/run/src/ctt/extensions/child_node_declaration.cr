@@ -166,8 +166,7 @@ module Ctt::Extensions
       history = state.history
       if auto
         attached = node.attachments(attribute_key)
-        return fill_attached(node, attribute, attached, state) if attached && attribute.union
-        return build_attached(node, attribute_key, node_type, attached, state) if attached
+        return build_attached(node, attribute, node_type, attached, state) if attached
 
         if node.values.has_key?(attribute_key)
           return history.record(node, self, Transforming::Action::Add, unchanged: true)
@@ -203,19 +202,18 @@ module Ctt::Extensions
           return state.errors << Attributes::AttachedListError.new(syntax.value.position, name, "list")
         end
 
-        if attribute.union.try(&.kind.item_given?(compiled, state.tree.schema))
+        if given_items.includes?(0)
           return place_attached(node, attribute_key, attachments, state)
         end
 
         return build_on_attachments(node, attribute_key, node_type, attachments, values.first, state)
       end
 
-      kind = attribute.union.try(&.kind)
       children = state.tree.schema.node_types(attribute)
       part = -1
       lookup = KeyedChildren.new(node, attribute_key)
-      values.each do |entry|
-        if kind.try(&.item_given?(entry, state.tree.schema))
+      values.each_with_index do |entry, at|
+        if given_items.includes?(at)
           next place_value(node, attribute_key, entry, part += 1, lookup, state)
         end
         if found = found_nodes(entry, node, state)
@@ -241,11 +239,12 @@ module Ctt::Extensions
     ) : Nil
       items = node.hold_items(attribute_key)
       by_attachment, by_key = item_places(items)
+      hashed = node.node_type.attribute(attribute_key).try(&.collection.hash?)
       each_answered(node, attribute_key, attachments, state) do |attachment|
         key = attached_key(compiled, node, attachment, state) if compiled.kind.entry?
         next state.errors << key if key.is_a?(Error)
 
-        key ||= hash_key(node, attribute_key, attachment)
+        key ||= attachment.entry_key if hashed && attachment.value.nil?
         at = by_attachment[attachment]? || key.try { |text| by_key[text]? }
         held = at.try { |found| items.all[found] }
         next keep(node, state) if held && (compiled.syntax.default || syntax.default)
@@ -376,21 +375,35 @@ module Ctt::Extensions
 
     private def build_attached(
       node : Trees::Node,
-      attribute_key : String,
+      attribute : Attributes::Attribute,
       node_type : Schemas::NodeType,
       attachments : Array(Trees::Attachment),
       state : Transforming::RunState,
     ) : Nil
-      built_from = {} of Trees::Attachment => Trees::Node
-      node.items(attribute_key).each { |item| item.attachment.try { |attachment| built_from[attachment] ||= item } }
+      attribute_key = attribute.key
+      return if attachments.all? { |attachment| node.tried?(attribute_key, attachment) }
+
+      built_from = {} of Trees::Attachment => Trees::Item
+      node.held(attribute_key).each { |item| item.attachment.try { |attachment| built_from[attachment] ||= item } }
       attached = attachments.to_set
       lookup = KeyedChildren.new(node, attribute_key)
       at = syntax.value.position
+      default = attribute.default.try(&.clone)
       placed = !built_from.empty?
-      each_kept(attachments) do |attachment|
+      each_kept(attachments) do |attachment, index|
         next if node.tried?(attribute_key, attachment)
         if built = built_from[attachment]?
-          next fill_built(node, built, state)
+          next built.as?(Trees::Node).try { |child| fill_built(node, child, state) }
+        end
+        if asked = asked_value(attribute, attachment, default)
+          placed = true
+          next fill_value(node, attribute, attachment, asked, state)
+        end
+        if attribute.union
+          next unless syntax.value.auto?
+
+          state.requests.leave_unfilled(node, attribute_key, index + 1, syntax.value.position)
+          next state.history.record(node, self, Transforming::Action::Add, unchanged: true)
         end
 
         key = attachment.key
@@ -419,32 +432,6 @@ module Ctt::Extensions
       state.history.record(node, self, Transforming::Action::Add, built: built)
     end
 
-    private def fill_attached(
-      node : Trees::Node, attribute : Attributes::Attribute, attachments : Array(Trees::Attachment),
-      state : Transforming::RunState,
-    ) : Nil
-      attribute_key = attribute.key
-      return if attachments.all? { |attachment| node.tried?(attribute_key, attachment) }
-
-      items = node.hold_items(attribute_key)
-      held = items.all.compact_map(&.attachment).to_set
-      each_kept(attachments) do |attachment, index|
-        next if node.tried?(attribute_key, attachment) || held.includes?(attachment)
-
-        value = attachment.value
-        fitting = value if value && Attributes::DataType.takes?(attribute.data_types, value)
-        if fitting
-          held << attachment
-          next fill_value(node, attribute, attachment, fitting, state)
-        end
-        next unless syntax.value.auto?
-
-        state.requests.leave_unfilled(node, attribute_key, index + 1, syntax.value.position)
-        state.history.record(node, self, Transforming::Action::Add, unchanged: true)
-      end
-      in_attachment_order(node, attribute_key, attachments)
-    end
-
     private def fill_value(
       node : Trees::Node, attribute : Attributes::Attribute, attachment : Trees::Attachment, value : Trees::Value,
       state : Transforming::RunState,
@@ -453,12 +440,6 @@ module Ctt::Extensions
       entry.attachment = attachment
       node.hold_items(attribute.key) << entry
       state.history.record(node, self, Transforming::Action::Add, value)
-    end
-
-    private def hash_key(node : Trees::Node, attribute_key : String, attachment : Trees::Attachment) : String?
-      attribute = node.node_type.attribute(attribute_key) || return nil
-
-      union_key(attribute, attachment) if attribute.union && attachment.value.nil?
     end
 
     private def union_key(attribute : Attributes::Attribute, attachment : Trees::Attachment) : String?
@@ -524,7 +505,7 @@ module Ctt::Extensions
             next keep(node, state)
           end
         else
-          key ||= attachment.key || hash_key(node, attribute_key, attachment)
+          key ||= attachment.key
         end
 
         build_child(

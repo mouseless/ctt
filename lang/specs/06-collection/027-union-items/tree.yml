@@ -17,6 +17,9 @@ expected:
         name: d
       sizes: [1, 2]
       rolled: [1, 2]
+      texts: [a, b]
+      copied: [a, b]
+      rolledCopied: [a, b]
   target:
     loaded:
     - id: Mixed

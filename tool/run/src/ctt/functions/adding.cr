@@ -1,7 +1,11 @@
 module Ctt::Functions
   abstract struct AddingFunction
     def evaluate(call : Declarations::Value, context : Context) : Result
-      Functions.listed(call.args[added_from..], context)
+      result = Functions.listed(call.args[added_from..], context)
+      node = result.nodes.first? || return result
+
+      article = node.node_type.keyword.naming.article
+      Result.new(error: Attributes::CustomNodeError.new(call.position, "#{call.text}()", article))
     end
 
     def edit(

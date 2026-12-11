@@ -77,7 +77,10 @@ module Ctt::Attributes
     end
 
     def packed(entries : Array({String, Trees::Value})) : Trees::Value
-      collection.hash? ? Trees::Value.new(entries.to_h) : Trees::Value.new(entries.map(&.[1]))
+      return Trees::Value.new(entries.to_h) if collection.hash?
+      return entries.last?.try(&.[1]) || Trees::NONE if collection.single?
+
+      Trees::Value.new(entries.map(&.[1]))
     end
 
     def json? : Bool

@@ -5,6 +5,8 @@ expected:
     - id: Parent
       children: []
       path: a/c
+      levels: [low]
+      mixes: [a]
       first: [b, a, c]
       last: [a, c, b]
       after: [a, b, c]
@@ -16,6 +18,8 @@ expected:
       - a
       - b
       - c
+      texts: [high, low]
+      out: [z, a]
   target:
     built:
     - number: [a, b, c]

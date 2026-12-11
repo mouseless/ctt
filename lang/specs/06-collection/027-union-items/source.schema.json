@@ -25,6 +25,18 @@
         "rolled": {
           "type": "array",
           "items": { "anyOf": [{ "enum": ["unset"] }, { "type": "number" }] }
+        },
+        "texts": {
+          "type": "array",
+          "items": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Child" }] }
+        },
+        "copied": {
+          "type": "array",
+          "items": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Child" }] }
+        },
+        "rolledCopied": {
+          "type": "array",
+          "items": { "anyOf": [{ "$ref": "#/$defs/Child" }, { "type": "string" }] }
         }
       }
     },

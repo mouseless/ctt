@@ -164,3 +164,22 @@
             order: M±B+0000
         - standing: true
           value: true
+- command: cttt inspect source 'parent#asked::flag'
+  expected:
+  - nodes:
+    - node: Asked
+      names:
+      - name: flag
+        history:
+        - standing: true
+          value: answered
+          rule:
+            line: 90
+        - standing: true
+          value: <value>
+          rule:
+            line: 90
+        - standing: false
+          value: <value>
+          rule:
+            line: 89

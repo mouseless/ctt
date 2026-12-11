@@ -85,3 +85,11 @@ expected:
       flags: [true, word, w]
     - id: Ordered
       flags: [word, true]
+    - id: Removed
+      flags: [v]
+    - id: Appended
+      flags: [w, v, z]
+    - id: Inserted
+      flags: [z, w, v]
+    - id: Moved
+      flags: [v, w]

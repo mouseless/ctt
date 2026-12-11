@@ -50,3 +50,6 @@ expected:
         note:
           $type: Col
         Other: Line
+      emptied:
+        k: ""
+      joined: [Hello, Hi]

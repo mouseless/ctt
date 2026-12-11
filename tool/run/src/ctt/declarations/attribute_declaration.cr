@@ -72,6 +72,66 @@ module Ctt::Declarations
       end
     end
 
+    private def asked_value(
+      attribute : Attributes::Attribute,
+      attachment : Trees::Attachment,
+      default : Trees::Value?,
+    ) : Trees::Value?
+      attachment.value_for(attribute).try { |value| return value }
+
+      key = attachment.entry_key
+      default.try { |given| given.as_a?.try(&.first?) || given.as_h?.try(&.[key]?) }
+    end
+
+    private def attached_value(
+      value : Value,
+      key : String,
+      attribute : Attributes::Attribute,
+      context : Functions::Context,
+      state : Transforming::RunState,
+    ) : {String, Trees::Value}?
+      errors = state.errors
+      result = value.evaluate(context)
+      result.error.try { |failure| return failed(errors, failure) }
+
+      given = result.value
+      if result.entry.nil? && !given.try(&.json?)
+        return failed(errors, attached_list(attribute)) if given.try { |held| held.as_a? || held.as_h? }
+        if attribute.collection.hash? && given
+          shown = Attributes::DataType.shown(given)
+          return failed(errors, Collections::EntriesExpectedError.new(value.position, name, shown))
+        end
+      end
+
+      pair = result.entry.try { |found| found unless found[1].none? } || {key, given || return nil}
+      return emptied(pair[0], value, attribute, errors) if value.kind.entry? && value.args.last.kind.empty?
+      attribute.mismatch(pair[1], value.position, syntax).try { |mismatch| return failed(errors, mismatch) }
+
+      pair
+    end
+
+    private def emptied(
+      key : String,
+      value : Value,
+      attribute : Attributes::Attribute,
+      errors : Array(Error),
+    ) : {String, Trees::Value}?
+      type = attribute.data_type || return nil
+      empty = type.empty || return failed(errors, Attributes::NoEmptyValueError.new(value.position, name, type.shown))
+
+      {key, empty}
+    end
+
+    private def attached_list(attribute : Attributes::Attribute) : Attributes::AttachedListError
+      Attributes::AttachedListError.new(syntax.value.position, name, attribute.collection_name)
+    end
+
+    private def failed(errors : Array(Error), error : Error) : Nil
+      errors << error
+
+      nil
+    end
+
     private def each_kept(attachments : Array(Trees::Attachment), & : Trees::Attachment, Int32 ->) : Nil
       picked = syntax.place.try(&.picked(attachments))
       attachments.each_with_index do |attachment, index|

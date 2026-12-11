@@ -7,21 +7,17 @@ expected:
       - $type: Inner
         from: B
       - text
-      - x
-      - "y"
       named:
-        A:
+        xc4f891861d037bca:
           $type: Inner
           from: A
-        x: x
-        "y": "y"
       asked:
       - $type: Inner
         from: A
       - x
       - "y"
       askedNamed:
-        A:
+        x23f2794b29c0d2d5:
           $type: Inner
           from: A
         x: x
@@ -36,6 +32,16 @@ expected:
           $type: Spot
         xdfd73afa0ec29466:
           $type: Spot
+      replaced:
+      - $type: Inner
+        from: A
+      rolled:
+      - $type: Inner
+        from: A
+      single: C
+      rolledSingle: C
+      listed: [C]
+      given: v
       plainNamed:
         x1f28d8b8e6e8fc33: {}
         xba0b61b2987104fd: {}

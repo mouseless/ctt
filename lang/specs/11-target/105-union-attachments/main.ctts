@@ -23,6 +23,12 @@
     whole: string | inner*;
     built-named: string | spot#;
     plain-named: spot#;
+    replaced: string | inner*;
+    rolled: inner | string*;
+    single: string | inner?;
+    rolled-single: inner | string?;
+    listed: string | inner*;
+    given: string | inner?;
   }
 
   inner {
@@ -48,9 +54,9 @@
 
   outer {
     eithers: select(> child);       /* an attachment per child */
-    eithers: select(::aliases);     /* and per text */
-    named: select(> child#a);       /* keyed by each source */
-    named: select(::aliases);
+    eithers: select(::aliases);     /* and per text, which no name takes */
+    named: select(> child#a);       /* a generated key for a node */
+    named: select(::aliases);       /* texts again: no name takes them */
     asked: select(> child#a);
     asked: select(::aliases);
     asked-named: select(> child#a);
@@ -59,6 +65,12 @@
     whole: select(::aliases);
     built-named: select(::aliases);
     plain-named: select(::aliases);
+    replaced: select(> child#a);
+    rolled: select(> child#a);
+    single: select(> child#c);
+    rolled-single: select(> child#c);
+    listed: select(> child#c);
+    given: auto;
   }
 }
 
@@ -79,4 +91,14 @@
 
   outer::built-named { content: spot; }   /* a node from a value: a generated key */
   outer::plain-named { content: spot; }   /* as without a union */
+
+  outer::replaced { content: "v"; }
+  outer::replaced { content: inner; }   /* the later declaration: the node in the value's place */
+  outer::rolled { content: "v"; }
+  outer::rolled { content: inner; }
+
+  outer::single { content: attr(id of content()); }          /* a value from its attachment: C */
+  outer::rolled-single { content: attr(id of content()); }
+  outer::listed { content: attr(id of content()); }          /* the list's twin: [C] */
+  outer { given: "v"; }                                       /* over a map rule's auto: v */
 }

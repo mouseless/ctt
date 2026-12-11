@@ -9,8 +9,8 @@ module Ctt::Functions
 
     POSITION = 1
 
-    def position?(at : Int32) : Bool
-      at == POSITION
+    def argument(at : Int32) : Argument
+      at == POSITION ? Argument::PLACED : Argument::PLAIN
     end
   end
 end

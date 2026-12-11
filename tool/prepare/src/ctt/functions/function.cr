@@ -48,8 +48,8 @@ module Ctt::Functions
   def self.check_item(item : Declarations::Value, checking : Checking) : Nil
     listing = checking.listing
     declaration = listing.try(&.declaration)
-    named = item.kind.name? && !checking.schema.node_type(item.text)
-    return check(item, checking) unless listing && declaration && named
+    literal = item.kind.name? ? !checking.schema.node_type(item.text) : !item.literal_type.nil?
+    return check(item, checking) unless listing && declaration && literal
 
     item.check_literal(declaration, listing.types)
   end

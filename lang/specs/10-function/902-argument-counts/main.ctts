@@ -66,4 +66,6 @@
   outer { name: first(attr(codes), word); }   /* a bare word, not text */
   outer { name: first(attr(codes), child); }  /* a node type, not text */
   outer { name: attr(name, child); }
+  outer { codes: insert(first); }
+  outer { codes: with(attr(texts), 1); }
 }

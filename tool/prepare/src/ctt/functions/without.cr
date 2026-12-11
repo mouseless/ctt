@@ -1,6 +1,9 @@
 module Ctt::Functions
   struct Without
+    include ListItems
+
     def check(call : Declarations::Value, checking : Checking) : Nil
+      checking = item_checking(call, checking)
       call.args.each { |argument| Functions.check_item(argument, checking) }
     end
 

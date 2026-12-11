@@ -7,6 +7,9 @@
     aliases: string*;
     codes: string*;
     texts: string#;
+    mixed: string | child*;
+    cut: string | child*;
+    rolled: child | string*;
   }
 }
 
@@ -22,6 +25,12 @@
 @source tree {
   "parents": [
     { "id": "Listed", "aliases": ["a", "b", "c", "a"] },
+    {
+      "id": "Mixed",
+      "mixed": ["s", { "$type": "Child", "id": "M" }],
+      "cut": ["s", "k"],
+      "rolled": ["s", "k"]
+    },
     { "id": "Entries", "aliases": ["x", "y"], "codes": ["x", "y"], "texts": { "k": "x" } }
   ]
 }
@@ -29,6 +38,7 @@
 @source {
   parent { aliases: remove("a", "b"); }
   parent#entries { aliases: remove(select(::texts > *)); }   /* an entry's value */
+  parent#mixed !allow-mixed-type { cut: remove(attr(mixed)); rolled: remove(attr(mixed)); }   /* a mixed read's values: s out */
 }
 
 @map {

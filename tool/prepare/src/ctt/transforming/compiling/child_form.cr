@@ -11,16 +11,17 @@ module Ctt::Transforming::Compiling
 
     private def emit(declared : Declared, emitter : Emitter) : Nil
       syntax, union = declared.syntax, declared.union
-      given, built = union.items
+      items = union.given_items
+      given = syntax.values.each_with_index.select { |_, at| items.includes?(at) }.map(&.first).to_a
+      built = syntax.values.each_with_index.reject { |_, at| items.includes?(at) }.map(&.first).to_a
       return entry(declared, emitter) if built.empty? && syntax.place.try(&.entries)
       declared.with_values(built).child_checker.check(@children) unless built.empty?
 
       value = syntax.value
       cleared = Trees::NONE if value.kind.none?
       slot = emitter.slot unless given.empty?
-      phase = union.node_phase(declared.phase)
-      fields = emitter.fields(declared, Attributes::AttributeType::NodeType, cleared, value.auto?, phase, slot)
-      emitter << Extensions::ChildNodeDeclaration.new(**fields)
+      fields = emitter.fields(declared, Attributes::AttributeType::NodeType, cleared, value.auto?, declared.phase, slot)
+      emitter << Extensions::ChildNodeDeclaration.new(**fields, given_items: items)
       slot.try { |held| placed_values(declared.with_values(given), emitter, held) }
     end
 

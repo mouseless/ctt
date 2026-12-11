@@ -10,6 +10,7 @@
     notes: string*;
     texts: string#;
     pointers: ref(child)*;
+    picked: string | parent?;
   }
 }
 
@@ -29,4 +30,5 @@
   parent { texts: select(> child::id); }                             /* a list where entries go */
   parent { pointers: select(> child, > child::id); }                 /* values beside nodes in a ref */
   parent { pointers: select(::texts > #k); }                         /* an entry's value in a ref */
+  parent { picked: first(select(:root parent)); }                   /* existing nodes to a single union */
 }

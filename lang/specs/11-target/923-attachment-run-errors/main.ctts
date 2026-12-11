@@ -7,6 +7,7 @@
   parent {
     text: string?;
     texts: string#;
+    names: string*;
   }
 }
 
@@ -30,6 +31,14 @@
     sorted: spot*;
     moved: spot*;
     asked: number*;
+    inserted: string*;
+    appended: string*;
+    mixes: string | spot*;
+    spread: string | spot*;
+    mixed-hash: string | spot#;
+    mixed-one: string | spot?;
+    levels: enum(low, high)*;
+    twice: string*;
   }
 
   spot {
@@ -44,7 +53,7 @@
 
 @source tree {
   "parents": [
-    { "id": "Parent", "text": "value", "texts": { "k": "v" }, "children": [{ "id": "Child" }] }
+    { "id": "Parent", "text": "value", "texts": { "k": "v" }, "names": ["low", "x"], "children": [{ "id": "Child" }] }
   ]
 }
 
@@ -69,6 +78,11 @@
   }
 
   outer { asked: select(::text); }
+  outer { mixes: select(> child); mixed-hash: select(> child); mixed-one: select(> child); }
+  outer { inserted: select(::text); appended: select(::text); }
+  outer { spread: select(::text); }
+  outer { levels: select(::names); }
+  outer { twice: select(::names); }
 }
 
 @target {
@@ -87,4 +101,12 @@
   outer::cut(#k) { content: none; }                  /* k dropped, its attachment kept */
 
   outer::asked { content: auto; }   /* a string, and no default: auto can't fill it */
+  outer { inserted: insert(first, "z"); }   /* insert() into values map rules attached */
+  outer { appended: append("z"); }          /* and append() */
+  outer::mixes(#zz) { content: spot; }      /* a union's list: no attachment kept either */
+  outer::mixed-hash(#zz) { content: spot; }
+  outer::mixed-one(#zz) { content: spot; }
+  outer::spread { content: split("p.q", "."); }   /* two values for one attachment of a union's list */
+  outer { levels: auto; }   /* texts, where a text never passes for a name: each asked */
+  outer { twice: append("z"); }   /* on two attachments: one error */
 }

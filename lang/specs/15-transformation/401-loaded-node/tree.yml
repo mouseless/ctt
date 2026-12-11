@@ -10,6 +10,10 @@ expected:
     - id: Loaded
       inners:
       - id: Kept
+      names:
+        k: v
+      mixed:
+        k: v
       walked:
       - {}
       flag: true
@@ -17,6 +21,10 @@ expected:
       step: global
     - inners:
       - {}
+      names:
+        One: One
+      mixed:
+        One: One
       walked:
       - {}
       flag: true

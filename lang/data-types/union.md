@@ -62,15 +62,16 @@ Below, `NAME` is a node type's [name](../sheet.md#names).
 - [not-supported](../errors.md#not-supported): `node` or a family among its
   types. In a schema file, an `anyOf` holding a `$ref` to `$Node` or to a
   family.
-- [fill-outside-map](../errors.md#fill-outside-map): a target rule giving
-  existing nodes to a union holding a node type. On its list, one adding,
+- [fill-outside-map](../errors.md#fill-outside-map): a rule giving existing
+  nodes to a union holding a node type. On its list, a target rule adding,
   taking out or reordering items fails too.
 - [generated-id](../errors.md#generated-id): a key on a node type declaring no
   ID.
-- [missing-node-type](../errors.md#missing-node-type): a union of node types
-  alone, required or asked for with `auto`, that no rule gives a node.
+- [missing-node-type](../errors.md#missing-node-type): on the target, a union of
+  node types alone, required or asked for with `auto`, that no rule gives a
+  node.
 - [required-missing](../errors.md#required-missing): the same on a union a value
-  fills too.
+  fills too, and on the source either one.
 - [source-only-attribute](../errors.md#source-only-attribute): a mark among its
   types on the target.
 

@@ -146,13 +146,16 @@ module Ctt::Functions
       raise Attributes::TypeMismatchError.new(call.position, syntax.property, [pointed], shown)
     end
 
-    def shown_misfit_nodes(held : String) : String?
-      return shown_item if only_values?
+    def shown_misfit_item(held : Array(String), taken : Array(Attributes::DataType)) : String?
+      if keyword = node
+        return nil if keyword == NODE || held.includes?(keyword)
 
-      keyword = node
-      return nil if keyword.nil? || keyword == NODE || keyword == held
+        return keyword.naming.article
+      end
+      return shown_item if taken.empty? && only_values?
+      return nil if taken.empty?
 
-      keyword.naming.article
+      misfit_value(taken).try(&.shown)
     end
 
     def shown_misfit_values(taken : Array(Attributes::DataType), names : Bool = true) : String?

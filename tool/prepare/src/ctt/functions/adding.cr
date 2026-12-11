@@ -9,7 +9,7 @@ module Ctt::Functions
       single = attribute.collection.single? || attribute.holds_value_hash?
       raise AddOnSingleError.new(call.position, call.text, syntax.property) if single
 
-      check_place(call, checking)
+      check_place(syntax, call, attribute, checking)
       names = attribute.item_types
       call.args[added_from..].each do |argument|
         argument.check_literal(syntax, names)
@@ -17,7 +17,12 @@ module Ctt::Functions
       end
     end
 
-    private def check_place(call : Declarations::Value, checking : Checking) : Nil
+    private def check_place(
+      syntax : Syntax::Declaration,
+      call : Declarations::Value,
+      attribute : Attributes::Attribute,
+      checking : Checking,
+    ) : Nil
     end
 
     private def check_values(call : Declarations::Value, argument : Declarations::Value, checking : Checking) : Nil

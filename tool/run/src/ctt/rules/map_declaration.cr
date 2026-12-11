@@ -48,7 +48,7 @@ module Ctt::Rules
       reordering = value.list.as?(Functions::ReorderingFunction)
       return reorder(node, attribute, reordering, value, context, state) if reordering
 
-      attachments = attachments(value, context, state) || return
+      attachments = values.flat_map { |each| attachments(each, context, state) || return }
       if attribute.collection.single? && attachments.size > 1
         if attachments.any?(&.attribute)
           return state.errors << Attributes::TooManyValuesError.new(value.position, name, attachments.size, node)
@@ -220,18 +220,15 @@ module Ctt::Rules
     end
 
     private def fill(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
-      types = attribute.data_types
       fills = node.fills(attribute.key)
       fills.clear
       state.requests.fill_again(node, attribute.key)
       attached(node, attribute).each do |attachment|
-        value = attachment.value
-        next unless value && Attributes::DataType.takes?(types, value)
-
+        value = attachment.value_for(attribute) || next
         fills[attachment] = {attachment.entry_key, value}
       end
 
-      node.write_attribute(attribute.key, attribute.packed(fills.values))
+      node.write_attribute(attribute.key, attribute.packed(node.loaded_entries(attribute.key) + fills.values))
     end
   end
 end

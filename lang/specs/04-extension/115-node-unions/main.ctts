@@ -118,6 +118,7 @@
     { "id": "Alone", "either": "text" },
     { "id": "Deep", "either": "text" },
     { "id": "Typed", "either": "text" },
+    { "id": "Rekeyed", "either": "text", "swapped": { "$type": "Child", "id": "Tree", "name": "tree" } },
     { "id": "TypedNode", "either": "text" }
   ]
 }
@@ -232,6 +233,8 @@
     flag: child { name: "flag"; }
     count: child { name: "count"; }
   }
+
+  parent#rekeyed { swapped: "Fresh" tag { name: "tag"; } }   /* another type and a key: the key's ID */
 }
 
 @source !derived {   /* a later tier wins */

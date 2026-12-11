@@ -375,7 +375,7 @@ current         ::= "current" "(" [ value ] ")" ;
 enum-of         ::= "enum" "(" value ")" ;
 /* `insert()` puts items at a position, as `append()` adds them at the
    end. */
-insert          ::= "insert" "(" position "," listed ( "," listed )* ")" ;
+insert          ::= "insert" "(" place "," listed ( "," listed )* ")" ;
 /* `item()` reads the item a `sort()` or `to-sorted()` key is on, or the one
    `:some()` and `:every()` test the node for. */
 item-of         ::= "item" "(" ")" ;
@@ -386,12 +386,14 @@ json            ::= "json" "(" ( JSON-VALUE | call ) ")" ;
 key-of          ::= "key" "(" value ")" ;
 /* `move()` takes the places a position takes, and names an item the same
    way. */
-move            ::= "move" "(" id "," ( "first" | "last"
-                    | ( "after" | "before" ) "(" id ")" | INDEX ) ")" ;
+move            ::= "move" "(" id "," place ")" ;
 /* A list's value, or a node by its ID or an entry by its key, by `#` as a
    selector finds it: `#get-drafts`. A call's values, a `select()`'s finds
    too, move together. */
 id              ::= listed | "#" NAME ;
+/* A position whose after() or before() names an item as an id does, for
+   insert() and move(). */
+place           ::= "first" | "last" | ( "after" | "before" ) "(" id ")" | INDEX ;
 /* `number()` reads a text as a number, as a sheet writes one. A text never
    is by itself. */
 number          ::= "number" "(" value ")" ;

@@ -15,6 +15,12 @@
     named: string | child#;
     names: string | note#;
     moved: string | note#;
+    node-pair: memo | note*;
+    rolled-nodes: note | memo*;
+    rolled-mixed: memo | string*;
+    moved-nodes: memo | note*;
+    hashed: string | memo#;
+    rolled-hash: memo | string#;
   }
 
   tag {
@@ -26,6 +32,10 @@
   }
 
   note {
+    id: string;
+  }
+
+  memo {
     id: string;
   }
 }
@@ -95,6 +105,16 @@
   parent#bare !+10 { names: remove(#k); }                    /* a union's hash: a value's entry by its key */
   parent#bare { moved: "a" "A", "b" note, "c" "C"; }
   parent#bare !+10 { moved: move(#c, first); }               /* and moved by it: c, a, b */
+  parent#bare { node-pair: "p" memo, "q" note; rolled-nodes: "r" note, "s" memo; }
+  parent#bare !+20 { node-pair: remove(select(> note)); }          /* nodes of its second type out: p stays */
+  parent#bare !+20 { rolled-nodes: remove(select(> memo)); }       /* rolled: r stays */
+  parent#bare { rolled-mixed: "t" memo, "u"; }
+  parent#bare !+20 { rolled-mixed: remove(select(> memo)); }       /* a node out of a mixed list: u stays */
+  parent#bare { moved-nodes: "v" memo, "w" note; }
+  parent#bare !+20 { moved-nodes: move(select(> note), first); }   /* moved by its second type: w, v */
+  parent#bare { hashed: "h" "H", "g" memo; rolled-hash: "i" memo, "j" "J"; }
+  parent#bare !+20 { hashed: remove(select(> memo)); }            /* a union's hash: the node's entry out */
+  parent#bare !+20 { rolled-hash: remove(select(> memo)); }       /* rolled: j stays */
 }
 
 @map {

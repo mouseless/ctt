@@ -21,6 +21,16 @@ expected:
         c: C
         a: A
         b: {$type: Note}
+      nodePair:
+      - {$type: Memo, id: p}
+      rolledNodes:
+      - {$type: Note, id: r}
+      rolledMixed: [u]
+      movedNodes:
+      - {$type: Note, id: w}
+      - {$type: Memo, id: v}
+      hashed: {h: H}
+      rolledHash: {j: J}
     - id: Mixed
       tags: []
       children:

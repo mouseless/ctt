@@ -22,9 +22,30 @@ expected:
       - t
       - $type: Child
         id: "N"
+      beforeCalls: [x, y, a, z]
+      builtEithers:
+      - a
+      - t
+      - $type: Child
+      sizes: [1, unset, 5, 2]
+      rolled: [1, unset, 5, 2]
+      byId:
+      - a
+      - $type: Child
+        id: M
+      - z
+      - b
+      byIdRolled:
+      - a
+      - z
+      - $type: Child
+        id: K
+      - b
       flag: true
       children: []
   target:
     built:
     - names: [a, b, c]
       lacking: [a, b]
+      sizes: [1, 0, unset]
+      rolled: [1, 0, unset]

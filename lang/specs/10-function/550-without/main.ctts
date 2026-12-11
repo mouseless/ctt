@@ -7,12 +7,15 @@
     id: string;
     first: string*;
     levels: enum(low, high)*;
+    kept: enum(low, high)*;
+    texts: string*;
   }
 }
 
-@source tree { "parents": [{ "id": "P", "levels": ["low", "high"] }] }
+@source tree { "parents": [{ "id": "P", "levels": ["low", "high"], "kept": ["low", "high"] }] }
 
 @source {
   parent { first: without(split("A.B", "."), "A"); }   /* "B" */
   parent { levels: without(attr(levels), low); }       /* a name taken out: high */
+  parent { texts: without(attr(kept), low); }         /* a name, judged by the list read: high */
 }

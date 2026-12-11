@@ -6,19 +6,10 @@ module Ctt::Functions
       call : Declarations::Value,
       context : Context,
     ) : Int32 | Error
-      items = held.all
+      items = held.all.map { |item| Functions.listed(item) }
       place(call.args[POSITION], items.size, context, shown(values), listed: false) do |neighbour|
-        found = neighbour.evaluate(context)
-        found.error || indices(items, found.value)
+        named(items, neighbour, context)
       end
-    end
-
-    private def indices(items : Array(Trees::Item), near : Trees::Value?) : Array(Int32)
-      named = near.try { |given| Functions.items(given).to_set } || return [] of Int32
-
-      items.each_index.select do |index|
-        items[index].as?(Trees::Entry).try { |entry| named.includes?(entry.value) }
-      end.to_a
     end
 
     private def shown(values : Array(Trees::Value)) : String

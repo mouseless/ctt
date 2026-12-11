@@ -83,7 +83,7 @@ expected:
   file: main.ctts
   line: 67
   severity: error
-  message: "'tagged' takes a string or a tag, not a block; write tag { ... }"
+  message: "'tagged' takes a tag or a string, not a block; write tag { ... }"
 - code: generated-id
   file: main.ctts
   line: 71

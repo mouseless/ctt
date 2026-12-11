@@ -13,6 +13,7 @@ module Ctt::Trees
     @custom_ranks : Hash(String, Array({Int32, Trees::Value}))? = nil
     @custom_texts : Set(String)? = nil
     @fills : Hash(String, Hash(Attachment, {String, Trees::Value}))? = nil
+    @loaded_entries : Hash(String, Array({String, Trees::Value}))? = nil
     @ruled : Set({String, Attachment})? = nil
     @slots : Hash(String, Int32)? = nil
 
@@ -131,6 +132,13 @@ module Ctt::Trees
       attachments = @attachments ||= {} of String => Array(Attachment)
       attachments.delete(attribute) if replace
       (attachments[attribute] ||= [] of Attachment).concat(given).uniq!
+    end
+
+    def loaded_entries(attribute : String) : Array({String, Trees::Value})
+      loaded = @loaded_entries ||= {} of String => Array({String, Trees::Value})
+      loaded[attribute] ||= held(attribute).compact_map do |item|
+        item.as?(Entry).try { |entry| {entry.key.to_s, entry.value} unless entry.attachment }
+      end
     end
 
     def fills(attribute : String) : Hash(Attachment, {String, Trees::Value})

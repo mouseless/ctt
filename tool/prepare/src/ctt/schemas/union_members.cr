@@ -12,10 +12,18 @@ module Ctt::Schemas
 
     def read : Attributes::UnionType
       types = [] of Attributes::DataType
-      @union.members.each_with_index { |member, index| read(member, index).try { |type| types << type(type, types) } }
+      members = [] of Attributes::UnionMember
+      @union.members.each_with_index do |member, index|
+        read = read(member, index)
+        next members << Attributes::NodeMember.new(@node_types.last) unless read
+
+        type = type(read, types)
+        types << type
+        members << Attributes::ValueMember.new(type, member.is_a?(Syntax::MarkType))
+      end
       refuse_enum_node
 
-      Attributes::UnionType.new(types, @node_types, @marks)
+      Attributes::UnionType.new(members)
     end
 
     private def read(member : Syntax::UnionMember, index : Int32) : {Attributes::DataType, Syntax::UnionMember}?

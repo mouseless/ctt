@@ -15,10 +15,9 @@ module Ctt::Extensions
         held = item.as?(Trees::Entry)
         next nil unless held && held.place == place
 
-        reading = held.attachment.try do |attachment|
-          context.copy_with(node: attachment.anchor, entry: attachment.entry, held: attachment.value, place: nil)
-        end
-        filled = filled(values[held.part], attribute, reading || context)
+        entry = values[held.part]
+        filled = held.attachment.try { |attachment| attached(entry, held, attachment, attribute, context, state) }
+        filled ||= filled(entry, attribute, context)
         if filled.is_a?(Error)
           state.errors << filled
           next nil
@@ -30,6 +29,16 @@ module Ctt::Extensions
 
       state.history.start_attribute(node, name)
       state.history.record(node, self, Transforming::Action::Edit, Trees::Value.new(given))
+    end
+
+    private def attached(
+      entry : Declarations::Value, held : Trees::Entry, attachment : Trees::Attachment,
+      attribute : Attributes::Attribute, context : Functions::Context, state : Transforming::RunState,
+    ) : Array(Trees::Value)
+      reading = context.copy_with(node: attachment.anchor, entry: attachment.entry, held: attachment.value, place: nil)
+      pair = attached_value(entry, held.key || attachment.entry_key, attribute, reading, state)
+
+      pair ? [pair[1]] : [] of Trees::Value
     end
 
     private def filled(

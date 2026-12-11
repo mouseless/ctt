@@ -23,9 +23,11 @@
     level: enum(low, high);         /* an enum, never given */
     data: json | needy?;            /* a node lacking what its type requires */
     either: string | needy;         /* a union never given */
+    nodes: needy | spare;           /* node types alone, never given */
   }
 
   needy { id: string; need: string; }
+  spare;
 }
 
 @target schema {

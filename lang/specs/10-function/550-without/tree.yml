@@ -5,3 +5,5 @@ expected:
     - id: P
       first: ["B"]
       levels: [high]
+      kept: [low, high]
+      texts: [high]

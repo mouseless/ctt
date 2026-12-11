@@ -35,6 +35,8 @@
     ranks: enum(low, high)#;
     ranked: enum(low, high)#;
     mixed: string | col#;
+    emptied: string#;
+    joined: string*;
   }
 
   row {
@@ -84,6 +86,8 @@
     ranks: select(::ranks);                    /* names the target lists, each filled by auto */
     ranked: select(::texts);                   /* texts: no names, so they get nothing */
     mixed: select(::notes > *);                /* a union's hash, an attachment per entry */
+    emptied: select(::texts > #greeting);
+    joined: select(::texts > #greeting), select(::notes > #note);   /* an attachment per select: Hello, Hi */
   }
 }
 
@@ -109,4 +113,6 @@
   outer::sparse { content: first(without(content(), "Hello")); }   /* Hello's gives none, left out: Line */
   outer::ranked { content: key(content()) high; }                  /* left for a target rule */
   outer::mixed > #note { content: col; }                           /* a node keeps the entry's key; Line a text */
+  outer::emptied { content: "k" empty; }                           /* a text's empty value: k, "" */
+  outer { joined: auto; }
 }

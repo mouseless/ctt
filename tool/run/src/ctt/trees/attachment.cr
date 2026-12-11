@@ -49,5 +49,20 @@ module Ctt::Trees
     def entry_key : String
       held_key || anchor.id.text
     end
+
+    def value_for(taking : Attributes::Attribute) : Trees::Value?
+      held = value || return nil
+      types = Attributes::DataType.flat(taking.data_types)
+      types = types.reject(Attributes::EnumType) if text?
+
+      held if Attributes::DataType.takes?(types, held)
+    end
+
+    private def text? : Bool
+      key = attribute || return false
+      return false unless value.try(&.as_s?)
+
+      !anchor.node_type.attribute(key).try(&.holds_names?)
+    end
   end
 end

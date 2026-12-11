@@ -9,6 +9,7 @@
   rows: row*;
   mixed: row | string*;
   either: row | spot*;
+  rolled: string | row*;
 
   row { id: string?; }
   spot { at: string?; }
@@ -19,6 +20,7 @@
     rows: select(parent);
     mixed: select(parent);
     either: select(parent);
+    rolled: select(parent);
   }
 }
 
@@ -31,4 +33,5 @@
   :root { mixed: move("x", first); }
   :root { either: sort(attr(id of item())); }   /* and an extension union's */
   :root { mixed: insert(first, "x"); }
+  :root { rolled: insert(first, "x"); }       /* rolled: the same */
 }

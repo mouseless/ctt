@@ -10,6 +10,8 @@
     walked: inner*;
     label: string?;
     step: string?;
+    names: string#;
+    mixed: string | inner#;
   }
 }
 
@@ -30,7 +32,9 @@
       "id": "Loaded",
       "inners": [
         { "id": "Kept" }
-      ]
+      ],
+      "names": { "k": "v" },
+      "mixed": { "k": "v" }
     }
   ]
 }
@@ -43,6 +47,8 @@
   outer {                                /* Loaded and Built alike */
     inners: select(::children > *);      /* Built's own; the root's on Loaded, which has none */
     walked: select(child);               /* from the root on Loaded, as it has no source */
+    names: select(> child::id);          /* a hash: Built's own; Loaded keeps k, as loaded */
+    mixed: select(> child::id);          /* a union's hash, the same */
   }
 
   outer#loaded !optional {               /* misses: #x reads the source's ID */

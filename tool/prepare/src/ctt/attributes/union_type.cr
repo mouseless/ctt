@@ -4,20 +4,20 @@ module Ctt::Attributes
   struct UnionType < DataType
     NAME = Schemas::Schema::TYPE_UNION
 
+    getter members : Array(UnionMember)
     getter value_types : Array(DataType)
     getter node_types : Array(String)
     getter marks : Array(DataType)
     getter kind : UnionKind
 
-    def initialize(
-      @value_types : Array(DataType),
-      @node_types : Array(String) = [] of String,
-      @marks : Array(DataType) = [] of DataType,
-    )
+    def initialize(@members : Array(UnionMember))
+      @value_types = @members.compact_map(&.value_type)
+      @node_types = @members.compact_map(&.node_type)
+      @marks = @members.compact_map(&.mark)
       @kind = UnionKind.of(@value_types, @node_types, @marks)
     end
 
-    def_equals_and_hash @value_types, @node_types, @marks
+    def_equals_and_hash @members
 
     def marks_only? : Bool
       node_types.empty? && !marks.empty? && marks.size == value_types.size
@@ -56,15 +56,11 @@ module Ctt::Attributes
     end
 
     def shown : String
-      Ctt::Wording.listed(value_types.map(&.shown_taken) + shown_nodes, "or")
+      Ctt::Wording.listed(members.map(&.shown_taken), "or")
     end
 
     def shown_listed : String
-      Ctt::Wording.listed(value_types.map(&.shown_listed) + shown_nodes, "or")
-    end
-
-    private def shown_nodes : Array(String)
-      node_types.map(&.naming.kebab.wording.article)
+      Ctt::Wording.listed(members.map(&.shown_listed), "or")
     end
 
     def shown_refused(value : Trees::Value?) : String?

@@ -57,7 +57,11 @@
     { "id": "NumberSize" },
     { "id": "Listed" },
     { "id": "Flags", "copied": "w" },
-    { "id": "Ordered" }
+    { "id": "Ordered" },
+    { "id": "Removed" },
+    { "id": "Appended" },
+    { "id": "Inserted" },
+    { "id": "Moved" }
   ]
 }
 
@@ -93,4 +97,12 @@
   parent#listed { tags: "t", "c" child { name: "n"; }; }   /* a text and a node, in one build */
   parent#flags { flags: true, "word", attr(copied); }      /* per item: true in the build, the texts in the configure */
   parent#ordered { flags: "word", true; }                  /* the written order kept */
+  parent#removed { flags: "w", "v"; }
+  parent#removed { flags: remove("w"); }                  /* a list function in the tier of the write: v */
+  parent#appended { flags: "w", "v"; }
+  parent#appended { flags: append("z"); }                 /* w, v, z */
+  parent#inserted { flags: "w", "v"; }
+  parent#inserted { flags: insert(first, "z"); }          /* z, w, v */
+  parent#moved { flags: "w", "v"; }
+  parent#moved { flags: move("v", first); }               /* v, w */
 }

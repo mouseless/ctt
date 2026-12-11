@@ -159,3 +159,11 @@ expected:
   file: main.ctts
   line: 68
   message: "'name' takes a string, not a child"
+- code: call-failed
+  file: main.ctts
+  line: 69
+  message: "'insert()' takes at least two arguments, not 1"
+- code: call-failed
+  file: main.ctts
+  line: 70
+  message: "'with()' takes three arguments, not 2"

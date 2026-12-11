@@ -18,6 +18,8 @@
     rank: enum(low, high) | string?;   /* rolled: the same */
     ranks: enum(low, high) | string*;
     by-rank: boolean?;
+    fit: number | enum(`auto`)?;
+    fits: enum(`auto`) | number?;
   }
 }
 
@@ -38,6 +40,8 @@
     rank: enum(low, high) | string?;
     ranks: enum(low, high) | string*;
     by-rank: boolean?;
+    fit: number | enum(`auto`)?;
+    fits: enum(`auto`) | number?;
   }
 }
 
@@ -83,6 +87,7 @@
   parent#q { ranks: remove(high); }              /* the name takes out the text */
   parent[rank=low] { by-rank: true; }            /* and matches it */
   parent[rank="high"] !optional { by-rank: false; }
+  parent#q { fit: `auto`; fits: `auto`; }        /* a keyword name, in backticks */
 }
 
 @map {
@@ -106,4 +111,5 @@
   outer#q { ranks: remove(high); }
   outer:parent[rank=low] { by-rank: true; }
   outer:parent[rank="high"] !optional { by-rank: false; }
+  outer#q { fit: `auto`; fits: `auto`; }
 }

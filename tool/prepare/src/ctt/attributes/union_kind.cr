@@ -12,7 +12,7 @@ module Ctt::Attributes
     struct Mixed < UnionKind
       def splits?(union : UnionType, collection : Collection, checker : UnionChecker) : Bool
         schema = checker.selectors.schema
-        return checker.values.all? { |each| value_given?(each, schema) } if collection.single?
+        return checker.values.all? { |each| checker.value_item?(each) } if collection.single?
         return false unless collection.list? && union.node_types.empty? && union.marks_or_values?
 
         checker.written? && !checker.marks_take?
@@ -27,10 +27,21 @@ module Ctt::Attributes
 
       def configures?(value : Declarations::Value) : Bool
         return false if value.list.nil?
+        return true if value.args.empty?
 
-        named = value.args.first? || return true
+        value.args.any? { |argument| names_value?(argument) }
+      end
 
-        !(Functions::Move.id_name(named.syntax) || named.kind.call? && named.text == Functions::Select::NAME)
+      private def names_value?(argument : Declarations::Value) : Bool
+        return false if argument.kind.name? && Functions::Positioning::WORDS.includes?(argument.text)
+        return false if Functions::Move.id_name(argument.syntax)
+        return argument.args.any? { |each| names_value?(each) } if neighbour?(argument)
+
+        !(argument.kind.call? && argument.text == Functions::Select::NAME)
+      end
+
+      private def neighbour?(argument : Declarations::Value) : Bool
+        argument.kind.call? && Functions::Positioning::NEIGHBOURS.includes?(argument.text)
       end
 
       def item_given?(value : Declarations::Value, schema : Schemas::Schema) : Bool

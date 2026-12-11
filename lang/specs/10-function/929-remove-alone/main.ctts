@@ -1,4 +1,4 @@
-/* CASE: `remove()` and `append()` take what a list takes, nothing else. */
+/* CASE: `remove()`, `append()` and `insert()` take what a list takes, nothing else. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";

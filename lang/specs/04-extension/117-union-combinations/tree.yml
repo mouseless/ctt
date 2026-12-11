@@ -652,10 +652,10 @@ expected:
       - $type: Second
         name: second
       keyed:
-        a:
+        xa9f1bb932ce6fff0:
           $type: First
           name: first
-        b:
+        xba9e399dc25d2346:
           $type: Second
           name: second
       names: [first, first, second, first, second]
@@ -701,13 +701,13 @@ expected:
       - $type: Third
         name: third
       keyed:
-        a:
+        xe4dcff310c0ffa8c:
           $type: First
           name: first
-        b:
+        x68671a1b323beb11:
           $type: Second
           name: second
-        c:
+        x2120a6d3705a9c10:
           $type: Third
           name: third
       names: [first, first, second, third, first, second, third]
@@ -741,7 +741,7 @@ expected:
         name: first
       keyed:
         a: t
-        b:
+        x2f10354c8bf2865b:
           $type: First
           name: first
       values: [t]
@@ -781,10 +781,10 @@ expected:
         name: second
       keyed:
         a: t
-        b:
+        xcf07e120b7ea3ce1:
           $type: First
           name: first
-        c:
+        xed9dc5d1d49c54f5:
           $type: Second
           name: second
       values: [t]
@@ -817,7 +817,7 @@ expected:
         name: first
       keyed:
         a: low
-        b:
+        xe668b165308367d0:
           $type: First
           name: first
       values: [low]
@@ -853,7 +853,7 @@ expected:
       keyed:
         a:
           a: 1
-        b:
+        xae85c86c46ef09f0:
           $type: First
           name: first
       values:

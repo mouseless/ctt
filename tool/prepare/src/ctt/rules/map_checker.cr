@@ -19,8 +19,8 @@ module Ctt::Rules
         return attributes.each { |attribute| reordering.check(syntax, value, attribute, checking) }
       end
 
-      if removal?
-        return value.args.each do |argument|
+      if list = value.list
+        return value.args[list.added_from..].each do |argument|
           check_found(argument)
           Functions.check(argument, checking)
         end

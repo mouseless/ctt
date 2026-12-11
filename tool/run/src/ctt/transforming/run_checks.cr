@@ -35,7 +35,7 @@ module Ctt::Transforming
       errors = [] of Error
       Trees::TreeName.all.each { |name| required_in(name.tree(@trees), errors) }
       @requests.each_mapped do |node, attribute_key, at|
-        next if node.removed?
+        next if node.removed? || node.has_attribute?(attribute_key)
         next unless (node.attachments(attribute_key) || [] of Trees::Attachment).empty?
 
         name = attribute_key.naming.kebab

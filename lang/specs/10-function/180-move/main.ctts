@@ -22,6 +22,9 @@
     counts: number*;
     sizes: number | enum(unset)*;
     rolled: enum(unset) | number*;
+    placed: string | child*;
+    rolled-placed: child | string*;
+    counted: string | child*;
   }
 }
 
@@ -34,6 +37,7 @@
     texts: string#;
     kids: inner*;
     nums: number*;
+    mixes: string | inner*;
   }
 
   inner { from: string?; }
@@ -83,6 +87,12 @@
   parent { counts: move(1, last); }               /* a number: 2, 3, 1 */
   parent { sizes: move(1, last); }                /* beside an enum: unset, 2, 1 */
   parent { rolled: move(1, last); }               /* rolled: unset, 2, 1 */
+  parent { placed: "a", "b", "p" child; }
+  parent { placed: move(#p, before("a")); }      /* a text written in its tier, before the node: p, a, b */
+  parent { rolled-placed: "a", "b", "r" child; }
+  parent { rolled-placed: move(#r, before("a")); }   /* rolled: r, a, b */
+  parent { counted: split("a.b", "."), "q" child; }
+  parent { counted: move(#q, 2); }               /* the split's items counted each: a, q, b */
 }
 
 @map {
@@ -95,12 +105,18 @@
   outer { texts: move(#b, first); }              /* an entry's attachment by its key: b, a */
   outer { kids: select(::children > child); }
   outer { kids: move(#`Name`, first); }          /* by its source's ID, exactly: Name, GetDrafts, Id */
+
+  outer { mixes: select(::children > child#name); mixes: select(::first); }   /* a union list: Name, a, b, c */
+  outer { mixes: move("c", first); }    /* a value attachment: c, Name, a, b */
+  outer { mixes: move(#name, last); }   /* a node one: c, a, b, Name */
 }
 
 @target {
   outer { names: "a", "b"; }
   outer { names: move("b", first); }   /* values it gave: b, a */
   inner { from: attr(id); }            /* its source's ID */
+  outer { mixes: auto; }
+  outer::mixes(#name) { content: inner; }
   outer { nums: 1, 2; }
   outer { nums: move(2, first); }      /* a number it gave: 2, 1 */
 }

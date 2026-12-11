@@ -5,9 +5,14 @@ module Ctt::Functions
   struct Move < ReorderingFunction
     include Positioning
 
-    NAME = "move"
-
+    NAME    = "move"
     ID_MARK = '#'
+
+    POSITION = 1
+
+    def argument(at : Int32) : Argument
+      at == POSITION ? Argument::PLACED_BY_ID : Argument::BY_ID
+    end
 
     def self.id_name(item : Syntax::Value) : String?
       return nil unless item.kind.name? && item.text.starts_with?(ID_MARK)

@@ -9,7 +9,7 @@ module Ctt::Transforming::Compiling
     union : Attributes::UnionChecker,
     form : Form do
     def phase : Layers::Phase?
-      form.phase(types)
+      union.list_phase(form.phase(types))
     end
 
     def selectors : Selectors::SelectorChecker

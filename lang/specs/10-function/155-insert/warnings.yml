@@ -1,7 +1,7 @@
 expected:
 - code: missing-item
-  line: 66
+  line: 79
   message: "no item 'z' in 'lacking' on parent 'Parent', so 'b' goes last"
 - code: missing-item
-  line: 85
+  line: 105
   message: "no item 'z' in 'lacking' on outer 'Parent', so 'b' goes last"

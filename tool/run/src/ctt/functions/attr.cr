@@ -47,9 +47,7 @@ module Ctt::Functions
       linked = attribute ? !attribute.holds_values? : !node_type.id?(name)
       nodes = node.related(name) if linked || attribute.try(&.holds_nodes?)
       if attribute && (items = mixed(node, attribute))
-        return Result.new(nodes: nodes, items: items) if nodes && !nodes.empty?
-
-        return Result.new(listed_value(node, attribute), items: items)
+        return Result.new(listed_value(node, attribute), nodes || [] of Trees::Node, items: items)
       end
       return Result.new(nodes: nodes) if nodes && !nodes.empty?
       return nil if linked

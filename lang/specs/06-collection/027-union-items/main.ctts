@@ -26,6 +26,7 @@
       "named": { "k": "v", "m": { "$type": "Child", "name": "m" } },
       "datas": [{ "rows": 10 }, { "$type": "Child", "name": "d" }],
       "sizes": [1, "unset", 2],
+      "texts": ["a", "b"],
       "rolled": [1, "unset", 2]
     }
   ]
@@ -47,4 +48,5 @@
   parent::named > #k { content: none; }              /* k's entry dropped, m kept */
   parent { sizes: remove(unset); }                   /* an enum's name among numbers: 1, 2 */
   parent { rolled: remove(unset); }                  /* rolled: 1, 2 */
+  parent !allow-mixed-type { copied: attr(texts); rolled-copied: attr(texts); }   /* a union's list into another, texts alone: each goes in */
 }

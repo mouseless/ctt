@@ -21,6 +21,12 @@
     tags: mark(string)*;
     levels: enum(low, high)*;
     eithers: string | child*;
+    before-calls: string*;
+    built-eithers: string | child*;
+    sizes: number | enum(unset)*;
+    rolled: enum(unset) | number*;
+    by-id: string | child*;
+    by-id-rolled: child | string*;
   }
 }
 
@@ -30,6 +36,8 @@
   outer {
     names: string*;
     lacking: string*;
+    sizes: number | enum(unset)*;
+    rolled: enum(unset) | number*;
   }
 }
 
@@ -47,8 +55,13 @@
       "several": ["a", "c"],
       "spread": ["a", "c"],
       "calls": ["y", "a", "z"],
+      "beforeCalls": ["y", "a", "z"],
       "codes": [1, 2],
       "levels": ["low"],
+      "sizes": [1, "unset", 2],
+      "rolled": [1, "unset", 2],
+      "byId": ["a", { "$type": "Child", "id": "M" }, "b"],
+      "byIdRolled": ["a", { "$type": "Child", "id": "K" }, "b"],
       "eithers": ["a", { "$type": "Child", "id": "N" }]
     }
   ]
@@ -72,6 +85,13 @@
   parent { tags: insert(first, "new"); }                    /* a list of marks */
   parent { levels: insert(first, high); }                   /* a name: high, low */
   parent { eithers: insert(2, "t"); }                       /* a union's list, in the configure: a, t, N */
+  parent { before-calls: insert(before(split("z/y", "/")), "x"); }   /* before the first it holds: x, y, a, z */
+  parent { built-eithers: "a", child {}; }
+  parent { built-eithers: insert(2, "t"); }                 /* counts the node the build gave: a, t, child */
+  parent { sizes: insert(after(unset), 5); }                /* a value union's list, by a name: 1, unset, 5, 2 */
+  parent { rolled: insert(after(unset), 5); }               /* rolled: the same */
+  parent { by-id: insert(after(#m), "z"); }                 /* a node by its ID: a, M, z, b */
+  parent { by-id-rolled: insert(before(#k), "z"); }         /* rolled: a, z, K, b */
 }
 
 @map {
@@ -83,4 +103,7 @@
   outer { names: insert(after("a"), "b"); }   /* values it gave: a, b, c */
   outer { lacking: "a"; }
   outer { lacking: insert(before("z"), "b"); }   /* last: a, b, missing-item */
+  outer { sizes: 1, unset; rolled: 1, unset; }
+  outer { sizes: insert(before(unset), 0); }     /* a value union's list it gave: 1, 0, unset */
+  outer { rolled: insert(before(unset), 0); }
 }

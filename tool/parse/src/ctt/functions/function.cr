@@ -61,8 +61,8 @@ module Ctt::Functions
   EDITING = {"append", "insert", "move", "remove", "sort"}
 
   abstract struct Function
-    def position?(at : Int32) : Bool
-      false
+    def argument(at : Int32) : Argument
+      Argument::PLAIN
     end
 
     def added_from : Int32

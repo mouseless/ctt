@@ -13,7 +13,7 @@ insert ── ( ── <position> ── , ──┬── <listed> ──┬─
 
 | Nonterminal  | Defined in                              |
 | ------------ | --------------------------------------- |
-| `<position>` | [Layer](../layer.md)                    |
+| `<position>` | [Parameters](#parameters)               |
 | `<listed>`   | [Declaration](../declaration.md#values) |
 
 ```css
@@ -25,10 +25,9 @@ insert(before("Sale"), lower(attr(name)))
 
 ## Parameters
 
-- `<position>`: the one an entry's [index](../layer.md) takes: `first`,
-  `last`, `before()` or `after()` an item, or a number counting from 1, as
-  `nth()` does. `before()` and `after()` take a value or a call, a list's
-  items each: after the last the list holds, before the first.
+- `<position>`: `first`, `last`, `before()` or `after()` an item, or a
+  number counting from 1. The item is a value, a call's values, or a node by
+  `#` and its ID: after the last named, before the first.
 - `<listed>`: a list's item, as [`append()`](append.md) takes it: a string, a
   number or a name, of the list's item type, or a call. A call's value goes in
   its place, a list's items each.
@@ -49,6 +48,10 @@ does `before()` or `after()` naming none of the list's items, and the run
   type, or nodes as an item, as it takes values.
 - [missing-item](../errors.md#missing-item), a warning, as the rule runs: an
   item that `before()` or `after()` names, which the list lacks.
+- [value-in-map](../errors.md#value-in-map): in a map rule, as it gives
+  values.
+- [fill-outside-map](../errors.md#fill-outside-map), as the rule runs: in a
+  target rule, on a list of values map rules attached.
 - [fill-outside-map](../errors.md#fill-outside-map), as the rules are checked:
   in a target rule, on a union's list holding a node type.
 - [syntax-error](../errors.md#syntax-error): `auto`, `none`, `empty`,

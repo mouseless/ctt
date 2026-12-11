@@ -17,6 +17,21 @@ expected:
       counts: [2, 3, 1]
       sizes: [unset, 2, 1]
       rolled: [unset, 2, 1]
+      placed:
+      - $type: Child
+        id: p
+      - a
+      - b
+      rolledPlaced:
+      - $type: Child
+        id: r
+      - a
+      - b
+      counted:
+      - a
+      - $type: Child
+        id: q
+      - b
       eithers:
       - b
       - $type: Child
@@ -39,3 +54,9 @@ expected:
       - from: GetDrafts
       - from: Id
       nums: [2, 1]
+      mixes:
+      - c
+      - a
+      - b
+      - $type: Inner
+        from: Name

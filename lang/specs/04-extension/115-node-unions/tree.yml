@@ -148,6 +148,12 @@ expected:
       either: text
       flag: true
       count: 2
+    - id: Rekeyed
+      either: text
+      swapped:
+        $type: Tag
+        id: Fresh
+        name: tag
     - id: TypedNode
       either: text
       flag:
@@ -237,6 +243,7 @@ expected:
           name: inner
     - flag: true
       count: 2
+    - {}
     - flag:
         $type: Inner
         name: flag

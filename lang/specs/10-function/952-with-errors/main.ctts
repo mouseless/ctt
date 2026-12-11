@@ -14,4 +14,5 @@
   parent { names: with(attr(names), last, select(> child)); }    /* nodes as the item */
 
   parent { levels: with(attr(levels), first, hihg); }     /* a name outside the list */
+  parent { levels: with(attr(levels), after("low"), high); }   /* a text for a name, as in insert() and move() */
 }

@@ -42,4 +42,6 @@
   outer { data: select(::flag); }   /* a single json: only a target rule fills it */
   outer { level: select(::flag); }  /* an enum: only a target rule gives a name */
   outer { size: select(::flag); }   /* a union too */
+  outer { inners: insert(first, "z"); }   /* what insert() gives, as remove() */
+  outer { inners: append("z"); }          /* and append() */
 }

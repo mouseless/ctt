@@ -29,6 +29,8 @@ expected:
       rank: low
       ranks: [low]
       byRank: true
+      fit: auto
+      fits: auto
   target:
     outers:
     - id: O
@@ -63,3 +65,5 @@ expected:
       rank: low
       ranks: [low]
       byRank: true
+      fit: auto
+      fits: auto

@@ -1,4 +1,4 @@
-/* CASE: `remove()` and `append()` take fitting items, on lists only. */
+/* CASE: `remove()`, `append()` and `insert()` take fitting items, on lists only. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
@@ -11,6 +11,10 @@
     texts: string#;
     picked: child*;
     levels: enum(low, high)*;
+    eithers: string | child*;
+    either: string | child?;
+    either-hash: string | child#;
+    nodes: child | tag*;
   }
 
   tag { text: string?; }
@@ -44,6 +48,12 @@
   parent { texts: insert(first, "x"); }
   parent { aliases: insert(first, select(> child)); }
   parent { levels: insert(first, hihg); }
+  parent { eithers: insert(first, select(> child)); }   /* nodes on a union list taking them */
+  parent { eithers: append(select(> child)); }
+  parent { either: insert(first, "x"); }   /* a single union */
+  parent { either-hash: insert(first, "x"); }
+  parent { nodes: insert(first, "x"); }    /* a value on a union of node types */
+  parent { levels: insert(after("low"), high); }   /* a text for a name, as move() refuses it */
 }
 
 @target {

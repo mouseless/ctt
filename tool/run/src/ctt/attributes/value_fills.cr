@@ -1,9 +1,5 @@
 module Ctt::Attributes
   struct ValueDeclaration
-    private def attached_list(attribute : Attribute) : AttachedListError
-      AttachedListError.new(syntax.value.position, name, attribute.collection_name)
-    end
-
     private def clears? : Bool
       value = compiled
 
@@ -35,7 +31,7 @@ module Ctt::Attributes
           held: attachment.value,
           place: nil,
         )
-        pair = attached_value(key, attribute, reading, state)
+        pair = attached_value(compiled, key, attribute, reading, state)
         node.rule_filled(attribute.key, attachment) if pair
         next fills[attachment] = pair if pair
 
@@ -56,18 +52,13 @@ module Ctt::Attributes
       attachments : Array(Trees::Attachment),
       state : Transforming::RunState,
     ) : Nil
-      types = attribute.data_types
       fills = node.fills(attribute.key)
       default = attribute.default.try(&.clone)
       each_kept(attachments) do |attachment, index|
         next if fills.has_key?(attachment)
 
-        value = attachment.value
-        key = attachment.entry_key
-        next fills[attachment] = {key, value} if value && DataType.takes?(types, value)
-
-        fallback = default.try { |given| given.as_a?.try(&.first?) || given.as_h?.try(&.[key]?) }
-        next fills[attachment] = {key, fallback} if fallback
+        asked = asked_value(attribute, attachment, default)
+        next fills[attachment] = {attachment.entry_key, asked} if asked
 
         state.requests.leave_unfilled(node, attribute.key, index + 1, syntax.value.position)
       end
@@ -82,7 +73,7 @@ module Ctt::Attributes
       state : Transforming::RunState,
     ) : Nil
       filled = attachments.compact_map { |attachment| fills[attachment]? }
-      given = attribute.packed(filled)
+      given = attribute.packed(node.loaded_entries(attribute.key) + filled)
       state.history.start_attribute(node, name)
       node.edit_attribute(name, given)
       state.history.record(node, self, Transforming::Action::Edit, given)
@@ -90,31 +81,6 @@ module Ctt::Attributes
 
     private def no_empty(attribute : Attribute) : NoEmptyValueError
       NoEmptyValueError.new(syntax.value.position, syntax.property, attribute.data_type.try(&.shown) || "")
-    end
-
-    private def attached_value(
-      key : String,
-      attribute : Attribute,
-      context : Functions::Context,
-      state : Transforming::RunState,
-    ) : {String, Trees::Value}?
-      value = compiled
-      errors = state.errors
-      result = value.evaluate(context)
-      result.error.try { |failure| return failed(errors, failure) }
-
-      given = result.value
-      if result.entry.nil? && !given.try(&.json?)
-        return failed(errors, attached_list(attribute)) if given.try { |held| held.as_a? || held.as_h? }
-        if attribute.collection.hash? && given
-          return failed(errors, Collections::EntriesExpectedError.new(value.position, name, DataType.shown(given)))
-        end
-      end
-
-      pair = result.entry.try { |found| found unless found[1].none? } || {key, given || return nil}
-      attribute.mismatch(pair[1], value.position, syntax).try { |mismatch| return failed(errors, mismatch) }
-
-      pair
     end
   end
 end

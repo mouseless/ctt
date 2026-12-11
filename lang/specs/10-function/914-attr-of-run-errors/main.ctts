@@ -13,6 +13,8 @@
     pointer: ref(box)?;
     boxes: string | box*;
     notes: string*;
+    inserted: string | box*;
+    copied: string | box*;
   }
 
   child { peer: ref(child)?; }
@@ -52,4 +54,6 @@
 
   parent#parent { boxes: "text", box; }
   parent#parent !allow-mixed-type { notes: attr(boxes); }   /* a whole list, a box among its texts */
+  parent#parent !allow-mixed-type { inserted: insert(first, attr(boxes)); }   /* its box, where insert() takes values */
+  parent#parent !allow-mixed-type { copied: attr(boxes); }   /* a union's list into another: its box fails */
 }

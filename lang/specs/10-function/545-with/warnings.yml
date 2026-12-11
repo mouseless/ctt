@@ -1,4 +1,7 @@
 expected:
+- code: mixed-type
+  line: 47
+  message: "'mixes' may hold a child, which 'with()' doesn't take"
 - code: missing-item
-  line: 51
+  line: 57
   message: "no item 'z' in the list on outer 'Parent', so 'b' goes last"

@@ -5,6 +5,14 @@ expected:
     - id: Listed
       aliases: [c]
       children: []
+    - id: Mixed
+      mixed:
+      - s
+      - $type: Child
+        id: M
+      cut: [k]
+      rolled: [k]
+      children: []
     - id: Entries
       aliases: [y]
       codes: [x, y]
@@ -14,4 +22,5 @@ expected:
   target:
     built:
     - aliases: [c]
+    - {}
     - mapped: [y]

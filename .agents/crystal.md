@@ -13,7 +13,8 @@ Reusable as-is across Crystal repos; general rules live in
 - One error class per error, holding its message; a folder's errors share its
   `errors.cr`, alphabetical.
 - Members: `include`, constants (grouped by prefix), nested types, class
-  members, then fields, properties, constructor, methods.
+  members, then fields, properties, constructor, methods. A `self.` method goes
+  above every instance member, its getters too.
 - A closed set the code branches on is an enum matched with `case ... in`.
 - Blank line before a method's last expression after several statements, after
   a guard, after a multi-line `end`.

@@ -6,7 +6,7 @@ implementation, then the target's specifics. The rest is in
 
 **Pick up here:** ctt: Any Child Nodes, planned whole on 2026-12-10, its tasks
 checked against the code. Its Bug Fixes are built, and its Spec Gaps are
-settled. Design Hardening is on: the Union probe's bugs, at the first unticked.
+settled. Design Hardening is built, and the tasks are revised on its code.
 Then, with the user's go, as ctt: Node Unions went: each gap written into the
 page it names, a task at a time, and a stop for review; the corpus, every case
 the sections name written pending, and a stop; then a section at a time, code
@@ -58,23 +58,12 @@ source's alone, so theirs has no target twin. An existing case only gains lines.
 The `99-not-supported` lines leaving are named under Read as built, for the
 user's go at the corpus stop.
 
-### Design Hardening
-
-The bugs above came of design: a rule written in two readers, a walk written
-five times, a value that doesn't know its kind. After Bug Fixes, such issues
-are looked for before they show as bugs.
-
-- [ ] **Union gate probe again, w/ Opus:** once the fixes above are built, a
-  gate probe on unions alone ([specific.md](.agents/specific.md#parking)), to
-  see they hold and spot what's still left. It takes in `insert()`, now a list
-  function, and `with()`, its old form renamed, on lists and union lists.
-
 ### Revise the Plan w/ Fable
 
 Once Bug Fixes and Design Hardening are built, the sections below are read
 again against the code they left, before Spec Gaps are written into the pages.
 
-- [ ] **The tasks, on the code as refactored:** known so far:
+- [x] **The tasks, on the code as refactored:** known so far:
   - Every node type, not a list of them: its readers, a tree's being one walk
     by then
   - A schema file's `$Node`, and The type under `any`: they name `FileUnion`
@@ -455,15 +444,23 @@ proposal, final when it's built.
 
 - [ ] **Every node type, not a list of them:** stepping back first, before any
   case. Today an attribute lists the node types it holds
-  (`Attribute#node_types`, `UnionType#node_types`), and each reader takes the
-  list: `Schema#node_types(attribute)`, `held_type` and `parents`,
-  `ChildNodeChecker`, `TreeTypeCheck#check_union`, `TreeReader`,
-  `SelectorChecker`'s steps, `NodeIndex`, `UnionKind` and `UnionType#shown`. A
-  `node` holds every node type of its schema, a set closed only once every sheet
-  is read, where `DeclareRelations` runs today. The attribute says which it
-  holds, the listed ones or every one, and each reader asks it. A message says
-  "a node" where it would list them. ctt: Families adds a third answer, a
-  family's members. Nothing built changes: the suite as it stands is its check.
+  (`Attribute#node_types`, `UnionType#node_types`), and a union's `NodeMember`
+  names one. Each reader takes the list:
+  - as the rules are checked: `Schema#node_types(attribute)` with `held?`,
+    `keyless?` and `parents`, `Attribute#held_keywords`, `Given.keyword`,
+    `ChildNodeChecker`, `SelectorChecker`'s steps and `UnionKind`
+  - a tree's readers, all through `Schema#held_items` and its `held_type`:
+    `TreeReader`, `TreeTypeCheck`, `TreeIdCheck` and `Merge`
+  - as the rules run: `ChildNodeDeclaration`, `Program#build_required`, `Roles`
+    and `NodeIndex`
+
+  A `node` holds every node type of its schema, a set closed only once every
+  sheet is read, where `DeclareRelations` runs today. The attribute says which
+  it holds, the listed ones or every one, and each reader asks it. In a union
+  the member says it: `node` is a `UnionMember` of its own, beside `NodeMember`.
+  A message says "a node" where it would list them. ctt: Families adds a third
+  answer, a family's members. Nothing built changes: the suite as it stands is
+  its check.
 - [ ] **`node` in a schema block:** `SchemaBlockParser::UNBUILT_TYPES` loses
   `node`, and `UnionMembers` takes it where `refuse_unbuilt` stops it.
   `DeclareAttribute` declares it single, as a list and as a hash, alone and in a
@@ -482,10 +479,10 @@ proposal, final when it's built.
     held by `` `any`? ``
   - a line in `02-schema/933-id-not-string` for an ID typed `node`
   - the `99-not-supported` lines, as Read as built has them
-- [ ] **A schema file's `$Node`:** `DefReader#unbuilt` stops reporting `$Node`
-  as an `UnbuiltTypeError`, and `DefReader` reads a `$ref` to it, in `items` and
-  `additionalProperties` too, and `FileUnion#any_of` one among its members,
-  where `unbuilt?` stops it.
+- [ ] **A schema file's `$Node`:** `BlockReader#unbuilt` stops reporting
+  `$Node` as an `UnbuiltTypeError`. `ShapeReader#referred` reads a `$ref` to it
+  (`NODE_DEF`) as `node`, in `items` and `additionalProperties` too.
+  `ShapeReader#any_of` reads one among its members, where `unbuilt?` stops it.
   - a case beside the block's: its attributes from a file, `either` and `data`
     each an `anyOf` holding `$Node`, a `{ "type": "null" }` making one optional,
     and a `$def` named `Node`, a node type
@@ -496,8 +493,10 @@ proposal, final when it's built.
 
 ### Trees
 
-- [ ] **A tree's node:** `TreeReader` and `TreeTypeCheck` read an object on a
-  `node` by its `"$type"`, as on a union.
+- [ ] **A tree's node:** `Schema#held_type` names an object on a `node` by its
+  `"$type"`, as on a union. Each reader of `held_items` has it from there:
+  `TreeReader`, `TreeTypeCheck`, `TreeIdCheck` and `Merge`.
+  `TreeTypeCheck#check_union` reports a misfit on a `node` as on a union.
   - in the block case and the file case: a node of each type, single, listed and
     keyed; on `data`, an object naming a node type read as the node, any other
     as JSON, and a `null` held as `json(null)`; twinned in `@target tree`, a
@@ -574,9 +573,10 @@ proposal, final when it's built.
 ### Cross-links
 
 - [ ] **`ref(node)`:** `SchemaBlockParser#far_type` takes `node`, and reads a
-  backticked name as the node type it names. `DefReader#reference` reads a
-  `$Ref` with no `$type`. A ref to every node type checks no type, in a tree or
-  by a rule.
+  backticked name as the node type it names. `ShapeReader#pointing` reads a
+  `$Ref` with no `$type` as `node` already, and
+  `DeclareAttribute#refuse_any_node` stops refusing it. A ref to every node type
+  checks no type, in a tree or by a rule.
   - a case in `05-cross-link/` after `011-ref-dropped-below`: `owner` and
     `owners: ref(node)*`, from a block and from a file; the tree naming nodes of
     two types by ref ID, and one naming none, its warning; a rule giving
@@ -593,7 +593,8 @@ proposal, final when it's built.
   - a line in `13-export/003-generated-id-refs`: a `ref(node)` to a node whose
     ID is generated
 - [ ] **`rel(node, role)`:** `DeclareRelations` declares the role on every node
-  type, and `DefReader` reads a `$Rel` with no `$type`.
+  type. `ShapeReader#pointing` reads a `$Rel` with no `$type` as `node` already,
+  past `refuse_any_node` by then.
   - a case in `05-cross-link/` after `023-relation-by-rule`: `related`, a to-one
     beside it, and a `rel(node)` with no role, from a block and from a file; the
     tree and a rule each reaching nodes of two types, each `.relative`; another
@@ -644,12 +645,14 @@ proposal, final when it's built.
 
 - [ ] **The type:** `Attributes::DataType` gains `any`, holding what `string`,
   `number`, `boolean` and `json` hold. `UNBUILT_TYPES` loses it, and
-  `SchemaBlockParser#parse_held` takes it in `mark()`. `DefReader#unbuilt` stops
-  reporting `$Any`, a property's `$ref` to it gives the type, and a `$Mark`
-  reads `"$type": "$Any"` beside it (`JsonShape.mark_def?`). A tree's `null` is
-  held on an `any` and on a union holding `json`, single, as an item and as an
-  entry: `TreeReader`, `Merge` and `TreeTypeCheck#item_taken?` ask a `json`
-  attribute alone today, by `Attribute#holds_json?`.
+  `SchemaBlockParser#parse_held` takes it in `mark()`. `BlockReader#unbuilt`
+  stops reporting `$Any`. `ShapeReader#referred` gives the type for a property's
+  `$ref` to it already, and `mark_typed` reads `"$type": "$Any"` beside a
+  `$Mark` (`JsonSchema.mark_def?`). A tree's `null` is held on an `any` and on a
+  union holding `json`, single, as an item and as an entry. Today `TreeReader`
+  and `Merge` ask `Attribute#takes_null?`, a single `json` alone, and
+  `TreeTypeCheck#item_taken?` asks a list's types. `Attribute#takes_json?` and
+  `held_item` know a union holding `json` already.
   - a case in `03-attribute/` after `014-file-unions-enums`: `anything`,
     `anythings: any*` and `named: any#`, from a block and from a file with a
     `default`; the tree giving a text, a number, a boolean, an array, and an
@@ -697,9 +700,9 @@ proposal, final when it's built.
     bare name, `[anything=high]`
 - [ ] **`any` beside a node:** `UnionMembers#refuse_alone` lets `any` stand
   beside node types and `node`, and refuses it beside a value type, an enum or a
-  mark as a type twice (`UnionTwiceError`). `FileUnion#any_of` takes a `$ref` to
-  `$Any` the same way. The union is mixed (`UnionKind`), its values what `any`
-  holds.
+  mark as a type twice (`UnionTwiceError`). `ShapeReader#any_of` takes a `$ref`
+  to `$Any` the same way. The union is mixed (`UnionKind`), its values what
+  `any` holds.
   - in the case: `value: any | node?`, `shown: any | child?` and `values: any |
     node*`, from a block and from a file; the tree giving a text, an object
     naming a node type, read as the node, and any other, kept as JSON; a `null`

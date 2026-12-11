@@ -26,7 +26,7 @@ module Ctt::Attributes
       marks_take? ? Layers::Phase::Build : Layers::Phase::Configure
     end
 
-    def node_phase(phase : Layers::Phase?) : Layers::Phase?
+    def list_phase(phase : Layers::Phase?) : Layers::Phase?
       configures? ? Layers::Phase::Configure : phase
     end
 
@@ -34,21 +34,28 @@ module Ctt::Attributes
       union_attribute.try(&.union).try(&.kind.configures?(value)) || false
     end
 
-    def items : {Array(Syntax::Value), Array(Syntax::Value)}
-      attribute = union_attribute
-      kind = attribute.try(&.union).try(&.kind) unless attribute.try(&.collection.single?)
-      return {[] of Syntax::Value, syntax.values} unless kind
+    def given_items : Set(Int32)
+      given = Set(Int32).new
+      attribute = union_attribute || return given
+      return given if attribute.collection.single?
 
-      syntax.values.partition do |each|
+      kind = attribute.union.not_nil!.kind
+      syntax.values.each_with_index do |each, at|
         value = Declarations::Value.of(each)
-        kind.item_given?(value, selectors.schema) && !gives_nodes?(value)
+        given << at if kind.item_given?(value, selectors.schema) && !gives_nodes?(value)
       end
+
+      given
+    end
+
+    def value_item?(value : Declarations::Value) : Bool
+      union_attribute.not_nil!.union.not_nil!.kind.value_given?(value, selectors.schema) && !gives_nodes?(value)
     end
 
     private def gives_nodes?(value : Declarations::Value) : Bool
       return false unless value.reading
 
-      value.given(checking).try(&.reaches_nodes?) || false
+      value.given(checking).try { |given| !given.node.nil? } || false
     end
 
     private def checking : Functions::Checking

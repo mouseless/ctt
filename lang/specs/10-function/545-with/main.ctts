@@ -13,6 +13,10 @@
     before: string*;
     several: string*;
     eithers: string | child*;
+    levels: enum(low, high)*;
+    texts: string*;
+    mixes: string | child*;
+    out: string*;
   }
 }
 
@@ -28,7 +32,7 @@
 
 @source tree {
   "parents": [
-    { "id": "Parent", "path": "a/c" }
+    { "id": "Parent", "path": "a/c", "levels": ["low"], "mixes": ["a"] }
   ]
 }
 
@@ -39,6 +43,8 @@
   parent { before: with(split(attr(path), "/"), before("a"), "b"); }   /* b, a, c */
   parent { several: with(split(attr(path), "/"), 2, split("x.y", ".")); }     /* a list's items, never nested: a, x, y, c */
   parent { eithers: "n" child, with(split(attr(path), "/"), 2, "b"); }          /* after a node: n, a, b, c */
+  parent { texts: with(attr(levels), first, high); }                  /* a name, judged by the list read: high, low */
+  parent { out: with(attr(mixes), first, "z"); }                      /* a mixed read: one mixed-type, z, a */
 }
 
 @map {

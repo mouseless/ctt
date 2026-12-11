@@ -1,33 +1,37 @@
 expected:
 - code: fill-outside-map
   file: main.ctts
-  line: 26
+  line: 28
   message: "'rows' holds child nodes; a target rule can't add, take out or reorder them, as move() does"
 - code: fill-outside-map
   file: main.ctts
-  line: 27
+  line: 29
   message: "'rows' holds child nodes; a target rule can't add, take out or reorder them, as sort() does"
 - code: fill-outside-map
   file: main.ctts
-  line: 28
+  line: 30
   message: "'rows' builds its rows; remove() takes out existing ones"
 - code: fill-outside-map
   file: main.ctts
-  line: 29
+  line: 31
   message: "'mixed' holds child nodes; a target rule can't add, take out or reorder them, as append() does"
 - code: fill-outside-map
   file: main.ctts
-  line: 30
+  line: 32
   message: "'mixed' holds child nodes; a target rule can't add, take out or reorder them, as remove() does"
 - code: fill-outside-map
   file: main.ctts
-  line: 31
+  line: 33
   message: "'mixed' holds child nodes; a target rule can't add, take out or reorder them, as move() does"
 - code: fill-outside-map
   file: main.ctts
-  line: 32
+  line: 34
   message: "'either' holds child nodes; a target rule can't add, take out or reorder them, as sort() does"
 - code: fill-outside-map
   file: main.ctts
-  line: 33
+  line: 35
   message: "'mixed' holds child nodes; a target rule can't add, take out or reorder them, as insert() does"
+- code: fill-outside-map
+  file: main.ctts
+  line: 36
+  message: "'rolled' holds child nodes; a target rule can't add, take out or reorder them, as insert() does"
