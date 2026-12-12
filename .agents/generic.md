@@ -32,6 +32,16 @@ A new task or item needs the user's yes.
 Markdown is hard-wrapped at 80 columns, but code, tables and headings. Link
 other `.md` files, never name them as code.
 
+## Planning
+
+- To plan an item, read its text, the pages, the cases and the code, judge
+  what's missing, and write its tasks. Touch no page, case or code.
+- A task is a page to write, a gap's line among them, or the cases to write,
+  each under its group. None says how to code it: what the code showed goes in
+  a notes list, no task.
+- What the build's behaviour or a design sheet settles isn't asked.
+- The planner doesn't build: the plan parks for whoever does.
+
 ## Cold start
 
 Read every file AGENTS.md lists, then git, then answer with the next action in

@@ -91,7 +91,7 @@
 
 @target {
   data-container !override {
-    content: chart { value: 42; }                   /* any takes a literal */      
+    content: chart { value: 42; }                   /* any takes a literal */
   }
 
   data-table {
