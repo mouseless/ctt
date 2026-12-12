@@ -4,14 +4,14 @@ module Ctt::Parsing
   class SchemaBlockParser
     include RegisteredParser
 
-    UNBUILT_TYPES     = ["any"]
-    UNBUILT_FAR_TYPES = ["node", "any"]
-
+    WORD_ANY      = Schemas::Schema::TYPE_ANY
     WORD_MARK     = "mark"
     WORD_REF      = "ref"
     WORD_REL      = "rel"
     WORD_OPPOSITE = "opposite"
     WORD_FAMILY   = "family"
+
+    TYPE_CALLS = {WORD_MARK, WORD_REF, WORD_REL, WORD_OPPOSITE}
 
     MARK_DEFAULT = Trees::Value.new(true)
 
@@ -87,7 +87,7 @@ module Ctt::Parsing
     private def parse_attribute_type : Syntax::AttributeType
       start = cursor.index
       first = parse_member
-      return refuse_unbuilt(first) unless cursor.current.kind.pipe?
+      return first unless cursor.current.kind.pipe?
 
       members = [first] of Syntax::UnionMember
       while cursor.accept?(TokenKind::Pipe)
@@ -106,14 +106,6 @@ module Ctt::Parsing
       name = parse_type
 
       Syntax::NamedType.new(name.text, name.position, name.exact)
-    end
-
-    private def refuse_unbuilt(type : Syntax::UnionMember) : Syntax::AttributeType
-      if type.is_a?(Syntax::NamedType) && !type.exact && UNBUILT_TYPES.includes?(type.name)
-        raise Diagnostics::NotSupportedError.new(type.position, type.name)
-      end
-
-      type
     end
 
     private def defaults(type : Syntax::AttributeType) : Syntax::DefaultsType?
@@ -179,14 +171,14 @@ module Ctt::Parsing
 
     private def parse_ref : Syntax::RefType
       ref = cursor.advance
-      node_type = cursor.parenthesized(ref.text) { far_type(ref) }
+      node_type = cursor.parenthesized(ref.text) { far_type }
 
       Syntax::RefType.new(node_type.text, ref.position, node_type.position, exact: node_type.exact)
     end
 
     private def parse_rel : Syntax::RefType
       rel = cursor.advance
-      node_type, role = cursor.parenthesized(rel.text) { {far_type(rel), parse_role} }
+      node_type, role = cursor.parenthesized(rel.text) { {far_type, parse_role} }
       opposite, opposite_role = parse_opposite
 
       Syntax::RefType.new(
@@ -194,10 +186,10 @@ module Ctt::Parsing
       )
     end
 
-    private def far_type(word : Token) : Token
+    private def far_type : Token
       node_type = @parsers.token.name
-      if !node_type.exact && UNBUILT_FAR_TYPES.includes?(node_type.text)
-        raise Diagnostics::NotSupportedError.new(word.position, "#{word.text}(#{node_type.text})")
+      if node_type.keyword == WORD_ANY
+        raise ExpectedError.new(node_type.position, "a node type or node", cursor.describe(node_type))
       end
 
       node_type

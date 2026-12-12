@@ -34,6 +34,7 @@
     valued: string | node*;
     spotted: node*;
     asked-nodes: node*;
+    values: any | node*;
   }
 
   inner {
@@ -86,6 +87,8 @@
     valued: select(::aliases);
     spotted: select(::aliases);
     asked-nodes: select(> child#a);
+    values: select(> child#d);
+    values: select(::aliases);
   }
 }
 
@@ -93,30 +96,23 @@
   outer::eithers(#a), outer::eithers(#b) { content: inner; }   /* A's and B's: nodes */
   outer::eithers(#c) { content: text; }                        /* C's a text; D's left out, x and y auto */
   outer::named(#a) { content: inner; }
-
   outer::asked { content: auto; }        /* fills x and y, asks on A's */
   outer::asked(#a) { content: inner; }   /* a later rule names its type */
   outer::asked-named { content: auto; }
   outer::asked-named(#a) { content: inner; }
-
   outer { whole: auto; }                 /* on the attribute, the same */
   outer::whole(#a) { content: inner; }
-
   inner { from: key(content()); }   /* its source's ID */
-
   outer::built-named { content: spot; }   /* a node from a value: a generated key */
   outer::plain-named { content: spot; }   /* as without a union */
-
   outer::replaced { content: "v"; }
   outer::replaced { content: inner; }   /* the later declaration: the node in the value's place */
   outer::rolled { content: "v"; }
   outer::rolled { content: inner; }
-
   outer::single { content: attr(id of content()); }          /* a value from its attachment: C */
   outer::rolled-single { content: attr(id of content()); }
   outer::listed { content: attr(id of content()); }          /* the list's twin: [C] */
   outer { given: "v"; }                                       /* over a map rule's auto: v */
-
   outer::holders(:child) { content: inner; }          /* a node of any type: the children's inners */
   outer::holders(:parent) { content: spot; }          /* and another type for the rest */
   outer::holders(#b) { content: "kb" inner {}; }      /* a key and a block, with the type */
@@ -125,4 +121,5 @@
   outer::spotted { content: spot; }                   /* a node from a value, the value unplaced */
   outer::asked-nodes { content: auto; }               /* asks on A's */
   outer::asked-nodes(#a) { content: inner; }          /* a later rule names its type */
+  outer::values(#d) { content: inner; }               /* any value or a node: x and y by the implied auto */
 }

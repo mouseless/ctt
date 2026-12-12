@@ -48,7 +48,6 @@
   }
 
   parent#edited > child { direct: "edited"; }   /* `>` says the same */
-
   parent#edited::child > child { named: "edited"; }   /* and so does naming its attribute */
 
   parent#childless child !optional {   /* a node without one has nothing to edit */
@@ -72,7 +71,6 @@
   }
 
   outer#edited > inner { direct: "edited"; }   /* `>` says the same */
-
   outer#edited::inner > inner { named: "edited"; }   /* and so does naming its attribute */
 
   outer#childless::spare > inner !optional {   /* a node without one has nothing to edit */

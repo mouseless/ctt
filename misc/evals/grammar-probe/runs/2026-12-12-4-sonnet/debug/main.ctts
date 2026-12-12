@@ -1,0 +1,16 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@export source tree "model.baked.json";
+
+@layer {
+  level {
+    override { index: last; }
+  }
+}
+
+@require "./rules/*";

@@ -28,6 +28,5 @@
 
 @map {
   :root { pages: select(class); }   /* a page per class */
-
   page { error: select(:root > class); }
 }

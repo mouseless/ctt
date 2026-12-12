@@ -174,15 +174,15 @@
         - standing: true
           value: answered
           rule:
-            line: 94
+            line: 91
         - standing: true
           value: <value>
           rule:
-            line: 94
+            line: 91
         - standing: false
           value: <value>
           rule:
-            line: 93
+            line: 90
 - command: cttt inspect source 'parent#over::tag'
   expected:
   - nodes:

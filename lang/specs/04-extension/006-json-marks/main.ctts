@@ -12,13 +12,17 @@
     matched: mark?;
     file-truthy: mark?;
     flag: boolean?;
+    note: mark(any)?;   /* any value, selected while truthy */
+    noted: mark?;
   }
 }
 
 @source tree {
   "parents": [
-    { "id": "Object", "fileSetting": { "a": 1 } },
-    { "id": "Falsy", "fileSetting": {} }
+    { "id": "Object", "fileSetting": { "a": 1 }, "note": "text" },
+    { "id": "Falsy", "fileSetting": {}, "note": {} },
+    { "id": "Ruled" },
+    { "id": "RuledFalsy" }
   ]
 }
 
@@ -31,8 +35,10 @@
   }
 
   parent#falsy { setting: json(0); }
-
   parent.setting { truthy: auto; }                          /* Object alone: 0 is JSON's falsy */
   parent[setting=json({ "rows": 10 })] { matched: auto; }   /* compared as JSON */
   parent.file-setting { file-truthy: auto; }                /* the file's: Object alone, {} is falsy */
+  parent#ruled { note: json({ "rows": 10 }); }
+  parent#ruled-falsy { note: ""; }
+  parent.note { noted: auto; }   /* Object's text and Ruled's JSON: {} and "" are falsy */
 }

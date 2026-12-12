@@ -60,7 +60,6 @@
   outer { flag: true; }                         /* the loaded outer and the built one */
   outer#loaded !optional { flag: false; }       /* never: #x reads a source, which Loaded lacks */
   outer { label: attr(id, "no source"); }       /* Built's ID; the fallback on Loaded */
-
   outer !derived { step: "derived"; }           /* a later tier, on Loaded too */
   outer !global max { step: "global"; }         /* runs last of all */
 }

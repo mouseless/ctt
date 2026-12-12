@@ -76,14 +76,14 @@ expected:
   column: 22
   message: "'codes' takes a number, not a string (tip: number(attr(name)) tries it as the rule runs)"
 - code: type-mismatch
-  line: 57
+  line: 56
   message: "'copy' takes a string, not JSON"
 - code: type-mismatch
-  line: 59
+  line: 57
   message: "'level' takes an enum, not a string (tip: enum(attr(name)) tries it as the rule runs)"
 - code: type-mismatch
-  line: 60
+  line: 58
   message: "'tier' takes gold or silver, not low or high"
 - code: type-mismatch
-  line: 62
+  line: 59
   message: "'flag' takes a boolean, not a number or an enum"

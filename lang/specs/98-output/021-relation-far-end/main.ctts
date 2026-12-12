@@ -7,6 +7,7 @@
     id: string;
     children: child*;
     label: rel(child, labelled)?;
+    related: rel(node, relative)*;
   }
 
   child {
@@ -22,7 +23,8 @@
         { "id": "Code" },
         { "id": "Name" }
       ]
-    }
+    },
+    { "id": "Other" }
   ]
 }
 
@@ -31,4 +33,7 @@
 
   /* labelled by its code instead */
   parent#order { label: first(select(child#code)); }
+
+  /* related across types */
+  parent#order { related: select(child#name, :root parent#other); }
 }

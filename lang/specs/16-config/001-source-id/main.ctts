@@ -52,7 +52,6 @@
 
 @source {
   parent[pointer#named] { id: "given"; }   /* `id` is any attribute now */
-
   parent { copy: attr(id, "none"); }      /* so attr(id) reads it, not the ID */
 }
 
@@ -62,6 +61,5 @@
 
 @target {
   outer#named { flag: true; }         /* `#` finds a node by its source's name */
-
   outer { key: key(content()); }      /* key() gives the source's ID */
 }

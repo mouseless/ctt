@@ -79,14 +79,10 @@
 @target {
   outer { title: attr(pick); }           /* a node on parent, a text on child: told running */
   outer { inners: attr(flag) inner; }    /* a key that isn't text */
-
   outer { names: "a", "b"; }             /* several values to a list its map rule attached */
   outer { names: remove("value"); }      /* a removal too */
-
   holder { first: attr(id of first(select(> child))); }   /* a loaded node: no source to start from */
-
   pick !allow-mixed-type { kind: attr(kind); }   /* allowed, but the child's text fails running */
-
   outer !allow-mixed-type { note: attr(either); }                /* the source's node, where a text goes */
   outer !allow-mixed-type { either-copy: attr(either); }         /* the source's node, into its own kind */
   outer !allow-mixed-type { note: attr(id of attr(valued)); }    /* the source's value, where of takes a node */

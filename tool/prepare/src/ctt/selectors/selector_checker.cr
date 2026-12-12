@@ -119,7 +119,7 @@ module Ctt::Selectors
     end
 
     private def reached(attribute : Attributes::Attribute, combinator : Syntax::Cross) : Array(Schemas::NodeType)
-      @schema.pointed(attribute).try { |pointed| [pointed] } || [] of Schemas::NodeType
+      @schema.pointed(attribute)
     end
 
     private def reached(
@@ -613,7 +613,7 @@ module Ctt::Selectors
       attribute = node_type.attribute_named(name) || return [@schema.parent(node_type, name)].compact
       return @schema.node_types(attribute) if attribute.holds_nodes?
 
-      [@schema.pointed(attribute)].compact
+      @schema.pointed(attribute)
     end
 
     private def check_held(

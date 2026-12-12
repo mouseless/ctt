@@ -11,7 +11,9 @@
         "held": { "anyOf": [{ "$ref": "#/$defs/Inner" }, { "$ref": "#/$defs/Other" }, { "type": "null" }] },
         "data": { "anyOf": [{}, { "$ref": "#/$defs/Inner" }, { "type": "null" }] },
         "body": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Node" }, { "type": "null" }] },
-        "blob": { "anyOf": [{ "$ref": "#/$defs/$Node" }, {}, { "type": "null" }] }
+        "blob": { "anyOf": [{ "$ref": "#/$defs/$Node" }, {}, { "type": "null" }] },
+        "value": { "anyOf": [{ "$ref": "#/$defs/$Any" }, { "$ref": "#/$defs/$Node" }] },
+        "shown": { "anyOf": [{ "$ref": "#/$defs/$Any" }, { "$ref": "#/$defs/Inner" }] }
       }
     },
     "Inner": {

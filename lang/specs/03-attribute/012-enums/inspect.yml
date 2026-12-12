@@ -62,7 +62,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 77
+            line: 75
             column: 3
             order: M~B+0000
             selectors: ["outer#q"]
@@ -74,7 +74,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 76
+            line: 74
             column: 3
             order: M~B+0000
             selectors: ["outer#q"]

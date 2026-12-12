@@ -39,7 +39,6 @@
   parent::flag { flag: true; }        /* a place takes content only */
   parent::texts > #k { note: "x"; }   /* an entry takes content only */
   parent > #x { content: "x" "w"; }   /* entry x takes it, a box can't */
-
   parent { held: json({ "path": "x" }); }   /* JSON on a child node: no node is built from it */
   parent { sealed: json(true); }            /* on a mark, which takes its own type */
   parent { data: json(attr(held)); }        /* no node is read as JSON either */

@@ -81,7 +81,6 @@
   first-second-third::many(:first), first-second-third::keyed(:first) { content: first { name: "first"; } }
   first-second-third::many(:second), first-second-third::keyed(:second) { content: second { name: "second"; } }
   first-second-third::many(:third), first-second-third::keyed(:third) { content: third { name: "third"; } }
-
   third-second-first#third-second-first-rule { one: third { name: "third"; } }
 }
 

@@ -33,7 +33,6 @@
   parent !global max+3 { step: 10; }
   parent !global absolutemax-3 { step: 11; }
   parent !global absolutemax { step: 12; }     /* the very last */
-
   parent !global max { inner: 1 !global max+5; }   /* a global order inside one: after max+4 */
   parent !global max+4 { inner: 2; }
 }
@@ -55,7 +54,6 @@
   outer !global max+3 { step: 10; }
   outer !global absolutemax-3 { step: 11; }
   outer !global absolutemax { step: 12; }     /* the very last */
-
   outer !global max { inner: 1 !global max+5; }   /* a global order inside one: after max+4 */
   outer !global max+4 { inner: 2; }
 }

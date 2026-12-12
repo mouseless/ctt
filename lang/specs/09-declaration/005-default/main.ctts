@@ -94,16 +94,12 @@
   parent#given { note: "first"; }
   parent { note: "default" !default; }   /* skipped on Given: the rule above ran first */
   parent#emptied { note: "later"; }      /* wins over the default */
-
   parent#missing { ordered: "B" !default !+10; }   /* runs after A below, by its order: skipped */
   parent#missing { ordered: "A"; }
-
   parent#given { kit: { content: "given"; } }
   parent { kit: auto { content: "auto"; } !default }   /* Emptied and Missing: Given has one */
-
   parent#given { relabel: "x"; }
   parent#given { relabel: none; relabel: "d" !default; }   /* none leaves no value, so d */
-
   parent#given box { core: {}; }
   parent#given { box: { content: "x"; > core { note: "n"; } } !default }   /* skipped, as Given has a box; its nested rule still reaches that box's core */
 
@@ -115,7 +111,6 @@
 
 @map {
   :root { built: select(parent); }                           /* an outer per parent */
-
   outer#given { twin: select(:root parent#missing); }
   outer { twin: select(:root parent#emptied) !default; }     /* attaches only where none is */
   outer#given { rows: select(:root parent#emptied); }
@@ -124,32 +119,23 @@
 
 @target {
   twin { name: key(content()); }           /* its source's ID */
-
   outer#given { title: "first"; }
   outer { title: "Untitled" !default; }    /* a value: skipped on Given */
   outer#emptied { title: "later"; }        /* wins over the default */
-
   outer#missing { label: "given"; }
   outer { label: key(content()) !default; }   /* a call's: skipped on Missing */
-
   outer#given { box: { content: "given"; } }
   outer { box: { content: "block"; } !default }   /* a block's: skipped on Given */
-
   outer#given { holder: box { content: "given"; } }
   outer { holder: box { content: "block"; } !default }   /* a node of any type's: skipped on Given */
-
   row { from: key(content()); }
-
   outer#given { texts: "en" "E"; }
   outer { texts: "en" "X", "fr" "F" !default; }   /* each entry by its key: Given keeps en */
-
   outer#given { --tag: "given"; }
   outer { --tag: "default" !default; }   /* a custom attribute: skipped on Given */
   outer { tag: var(--tag); }
-
   outer#given { settings: json(null); }
   outer { settings: json(1) !default; }   /* skipped on Given: its null is a value */
-
   outer#given { level: high; }
   outer { level: low !default; }   /* an enum's name: skipped on Given */
 

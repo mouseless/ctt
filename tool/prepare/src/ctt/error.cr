@@ -50,6 +50,22 @@ module Ctt
       merged + pending
     end
 
+    NODE_LEAD = /\A[a-z][a-z0-9-]* '[^']*'/
+
+    def self.grouped(diagnostics : Array(Diagnostics::Diagnostic)) : Array(Diagnostics::Diagnostic)
+      diagnostics.each_with_index.group_by { |diagnostic, index| same(diagnostic, index) }.values.map do |alike|
+        alike.first[0].copy_with(more: alike.size - 1)
+      end
+    end
+
+    private def self.same(diagnostic : Diagnostics::Diagnostic, index : Int32) : Tuple
+      problem = diagnostic.problem
+      return {index} unless diagnostic.line && problem.matches?(NODE_LEAD)
+
+      place = {diagnostic.file, diagnostic.line, diagnostic.column}
+      {diagnostic.code, place, diagnostic.severity, problem.sub(NODE_LEAD, "")}
+    end
+
     private def self.place(diagnostic : Diagnostics::Diagnostic) : {Int32, Int32}
       {diagnostic.line || 0, diagnostic.column || 0}
     end

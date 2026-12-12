@@ -109,61 +109,61 @@ expected:
   message: "'words()' takes one argument, not 2"
 - code: call-failed
   file: main.ctts
-  line: 53
+  line: 52
   message: "'string()' takes one argument, not 0"
 - code: call-failed
   file: main.ctts
-  line: 54
+  line: 53
   message: "'string()' takes one argument, not 2"
 - code: call-failed
   file: main.ctts
-  line: 55
+  line: 54
   message: "'number()' takes one argument, not 0"
 - code: call-failed
   file: main.ctts
-  line: 56
+  line: 55
   message: "'number()' takes one argument, not 2"
 - code: call-failed
   file: main.ctts
-  line: 57
+  line: 56
   message: "'boolean()' takes one argument, not 0"
 - code: call-failed
   file: main.ctts
-  line: 58
+  line: 57
   message: "'boolean()' takes one argument, not 2"
 - code: call-failed
   file: main.ctts
-  line: 59
+  line: 58
   message: "'enum()' takes one argument, not 0"
 - code: call-failed
   file: main.ctts
-  line: 60
+  line: 59
   message: "'enum()' takes one argument, not 2"
 - code: call-failed
   file: main.ctts
-  line: 64
+  line: 63
   message: "'keys()' takes one argument, not 2"
 - code: call-failed
   file: main.ctts
-  line: 65
+  line: 64
   message: "'keys()' takes a hash or nodes, not a string"
 - code: unquoted-text
   file: main.ctts
-  line: 66
+  line: 65
   message: "expected a value, found 'word'; quote text, as in \"word\""
+- code: type-mismatch
+  file: main.ctts
+  line: 66
+  message: "'name' takes a string, not a child"
 - code: type-mismatch
   file: main.ctts
   line: 67
   message: "'name' takes a string, not a child"
-- code: type-mismatch
-  file: main.ctts
-  line: 68
-  message: "'name' takes a string, not a child"
 - code: call-failed
   file: main.ctts
-  line: 69
+  line: 68
   message: "'insert()' takes at least two arguments, not 1"
 - code: call-failed
   file: main.ctts
-  line: 70
+  line: 69
   message: "'with()' takes three arguments, not 2"

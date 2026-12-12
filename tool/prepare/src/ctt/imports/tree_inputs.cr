@@ -142,7 +142,7 @@ module Ctt::Imports
       at = text.origin || text.shown
       tree.wrong_references.map do |wrong|
         name = wrong.attribute.key.naming.kebab
-        pointed = wrong.attribute.pointed.not_nil!.naming.kebab
+        pointed = wrong.attribute.pointing.not_nil!.keyword
         rank = listed_rank(tree, wrong.node, wrong.attribute)
         CrossLinks::WrongNodeTypeError.new(at, name, pointed, wrong.target).ranked(rank).as(Error)
       end

@@ -20,7 +20,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 74
+            line: 105
             column: 3
             order: M~B+0000
             selectors: ["parent#q"]
@@ -32,7 +32,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 73
+            line: 104
             column: 3
             order: M~B+0000
             selectors: ["parent#q"]
@@ -68,7 +68,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 101
+            line: 143
             column: 3
             order: M~B+0000
             selectors: ["outer#q"]
@@ -80,7 +80,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 100
+            line: 142
             column: 3
             order: M~B+0000
             selectors: ["outer#q"]
@@ -101,3 +101,18 @@
           action: init
           result: applied
           value: compact
+- command: cttt inspect source 'parent#q::anything'
+  expected:
+  - nodes:
+    - node: Q
+      names:
+      - name: anything
+        history:
+        - standing: true
+          value: 'json({"rows":5})'
+        - standing: false
+          value: true
+        - standing: false
+          value: 2
+        - standing: false
+          value: text

@@ -6,7 +6,6 @@ module Ctt::Rules
   sheet_error ConversionInMapError, function : String,
     message: "a map rule only picks and orders what select() finds, and #{function}() converts it; " \
              "convert it in a target rule"
-
   sheet_error ValueInMapError, problem : String, message: problem do
     def self.literal(position : Position, given : String) : ValueInMapError
       new(position, "a map rule gives only what select() finds, auto, empty or none, not #{given}; " \

@@ -16,6 +16,8 @@
     pairs: "hi" "Hello"*;          /* an entry where values go */
     keywords: mark("a", 1);
     related: rel(parent)#;         /* a hash of relations, as of refs */
+    owners: ref(node)#;            /* to any type too */
+    relatives: rel(node, relative)#;
   }
 }
 

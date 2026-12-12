@@ -17,6 +17,11 @@ expected:
         $type: Box
         id: o
       toHolder: ToMarked/o
+      owner: ToMarked
+      owners:
+      - Marked
+      - ToMarked/o
+      selfOwned: true
       toMarked: true
       rolled:
         $type: Box
@@ -26,6 +31,8 @@ expected:
       toNamed: true
       toHeld: ToMarked/h
       toBox: ToMarked/r
+      owner: ToMarked/h
+      boxOwned: true
     - id: ToNothing
   target:
     built:
@@ -35,8 +42,12 @@ expected:
       flag: true
       heldBoxes: [{}]
       rolledBoxes: [{}]
+      selfOwnedBy: [{}, {}, {}, {}]
+      selfOwned: true
     - toNamedBy: [{}, {}, {}, {}]
       heldBoxes: []
       rolledBoxes: []
+      boxOwnedBy: [{}, {}, {}, {}]
+      boxOwned: true
     - heldBoxes: []
       rolledBoxes: []

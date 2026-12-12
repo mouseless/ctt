@@ -186,6 +186,13 @@ def matched(have : Array(JSON::Any), want : Array(JSON::Any)) : Array(JSON::Any)
 end
 
 def failure(dir : Path) : Array(Ctt::Diagnostics::Diagnostic)
+  grouped = File.exists?(dir / "error.yml") && expectations(dir, "error.yml")["group-diagnostics"]? == true
+  diagnostics = failed(dir)
+
+  grouped ? Ctt::Errors.grouped(diagnostics) : diagnostics
+end
+
+def failed(dir : Path) : Array(Ctt::Diagnostics::Diagnostic)
   run_case(dir)
 
   raise "expected the run to fail"

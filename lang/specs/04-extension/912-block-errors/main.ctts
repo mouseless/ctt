@@ -56,9 +56,7 @@
   parent { built: {} }   /* leaves out a required attribute */
   parent { auto-built: auto; }   /* as auto does, it having no default */
   parent { defaulted: {} }       /* a block fills no default */
-
   parent { single: {}, {}; }   /* two blocks for one child node */
-
   parent { held: "main"; }
   parent { children: "main"; }   /* held holds main */
   parent { children: "xe9867dcfbb75b52f"; }   /* listed holds it, generated */
@@ -87,9 +85,7 @@
   outer { built: {} }   /* leaves out a required attribute */
   outer { auto-built: auto; }   /* as auto does, it having no default */
   outer { defaulted: {} }       /* a block fills no default */
-
   outer { single: {}, {}; }   /* two blocks for one child node */
-
   outer { held: "main"; }
   outer { inners: "main"; }   /* held holds main */
   outer { inners: "x869903f8a1183012"; }   /* listed holds it, generated */

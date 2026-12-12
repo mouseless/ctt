@@ -79,7 +79,6 @@
   text-first-second::many, text-first-second::keyed { content: auto; }   /* a value, as the source's */
   text-first-second::many(:first), text-first-second::keyed(:first) { content: first { name: "first"; } }
   text-first-second::many(:second), text-first-second::keyed(:second) { content: second { name: "second"; } }
-
   second-first-text#second-first-text-rule { one: second { name: "second"; } }
 }
 

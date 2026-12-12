@@ -1,34 +1,37 @@
 expected:
 - code: type-mismatch
-  line: 27
+  line: 28
   message: "'string()' takes a number, a boolean or a string, not JSON"
 - code: type-mismatch
-  line: 28
+  line: 29
   message: "'string()' takes a number, a boolean or a string, not a child"
 - code: type-mismatch
-  line: 29
+  line: 30
   message: "'boolean()' takes a string or a boolean, not a number"
 - code: type-mismatch
-  line: 30
+  line: 31
   message: "'string()' takes a number, a boolean or a string, not a hash"
 - code: type-mismatch
-  line: 31
+  line: 32
   message: "'number()' takes a string or a number, not a hash"
 - code: type-mismatch
-  line: 32
+  line: 33
   message: "'boolean()' takes a string or a boolean, not a hash"
 - code: type-mismatch
   line: 34
   message: "'number()' takes a string or a number, not an enum"
 - code: type-mismatch
-  line: 36
+  line: 35
   message: "'enum()' takes a string or an enum, not a number"
 - code: call-failed
-  line: 37
+  line: 36
   message: "'enum()' gives an enum's name, and 'name' holds no enum"
+- code: call-failed
+  line: 37
+  message: "'enum()' gives an enum's name, and 'anything' holds no enum"
 - code: type-mismatch
   line: 45
   message: "'boolean()' takes a string or a boolean, not an enum"
 - code: type-mismatch
-  line: 47
+  line: 46
   message: "'enum()' takes a string or an enum, not a boolean"

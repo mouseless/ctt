@@ -4,6 +4,6 @@ expected:
   column: 16
   message: "expected ':', found 'true'"
 - code: syntax-error
-  line: 9
+  line: 10
   column: 11
   message: "unclosed comment"

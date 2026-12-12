@@ -21,6 +21,8 @@ module Ctt
       OPTION_MISSES    = "--misses"
       OPTION_ID        = "--id"
       OPTION_LIMIT     = "--limit"
+      LIMIT_HUMAN      = 20
+      LIMIT_AGENT      =  5
       OPTION_SEARCH    = "--search"
       SCOPED_OPTIONS   = {
         OPTION_DRY       => [COMMAND_RUN],
@@ -55,7 +57,7 @@ module Ctt
       getter scoped = [] of String
       getter libs = [] of String
       getter search : String?
-      getter limit = Output::Explainer::LIMIT
+      @limit : Int32?
       getter max_depth = Transforming::Program::DEFAULT_MAX_DEPTH
       getter? misses = false
       getter misses_selector : String?
@@ -63,6 +65,7 @@ module Ctt
       getter? help = false
       getter? version = false
       getter? timings = false
+      getter? group_diagnostics = true
       getter? dry = false
 
       def initialize
@@ -100,6 +103,10 @@ module Ctt
 
       def prod? : Bool
         @mode == MODE_PROD
+      end
+
+      def limit : Int32
+        @limit || (for_agent? ? LIMIT_AGENT : LIMIT_HUMAN)
       end
 
       def for_agent? : Bool
@@ -170,6 +177,10 @@ module Ctt
           described("Print each stage's time on stderr: parse, prepare, run, write"),
         ) { @timings = true }
         options.on(
+          "--no-group-diagnostics",
+          described("Print an error repeated at one place on every node, not once with a count"),
+        ) { @group_diagnostics = false }
+        options.on(
           "--guest",
           described("Talk to the parent process over JSON, as #{ENV_GUEST}=1 does (not supported yet)"),
         ) { @unsupported << "--guest" }
@@ -195,7 +206,7 @@ module Ctt
         ) { scoped(OPTION_ID) { @id = true } }
         options.on(
           "#{OPTION_LIMIT} N",
-          described("Stop the answer at N lines (default: #{Output::Explainer::LIMIT})"),
+          described("Stop the answer at N lines (default: #{LIMIT_HUMAN}, #{LIMIT_AGENT} for an agent)"),
         ) { |count| scoped(OPTION_LIMIT) { @limit = limit(count) } }
       end
 

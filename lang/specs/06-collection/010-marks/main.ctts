@@ -42,19 +42,15 @@
 @source {
   parent#tagged { tags: "sale", "new"; }
   parent#tagged { tags: "sale"; }   /* replaces the list */
-
   parent.tags { flag: true; }     /* .tags passes on a list that isn't empty */
   parent.labels { flag: true; }   /* .labels on a hash that isn't empty */
-
   parent#emptied, parent#removed { tags: "old"; }   /* empty, none and auto work as on any list */
   parent#emptied { tags: empty; }
   parent#removed { tags: none; }
   parent#removed { tags: auto; }
-
   parent#emptied { labels: empty; }   /* builds, run before .labels above, so it flags neither */
   parent#removed { labels: none; }
   parent#removed { labels: auto; }
-
   parent#written { labels: "menu" "sale"; }   /* an entry, a build too: .labels above flags it */
 
   parent#defaulted {   /* each default, which only auto gives */

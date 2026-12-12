@@ -11,11 +11,22 @@
         "held": { "anyOf": [{ "$ref": "#/$defs/Child" }, { "$ref": "#/$defs/Other" }, { "type": "null" }] },
         "data": { "anyOf": [{}, { "$ref": "#/$defs/Child" }, { "type": "null" }] },
         "body": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Node" }] },
-        "blob": { "anyOf": [{ "$ref": "#/$defs/$Node" }, {}, { "type": "null" }] }
+        "blob": { "anyOf": [{ "$ref": "#/$defs/$Node" }, {}, { "type": "null" }] },
+        "value": { "anyOf": [{ "$ref": "#/$defs/$Any" }, { "$ref": "#/$defs/$Node" }] },
+        "shown": { "anyOf": [{ "$ref": "#/$defs/$Any" }, { "$ref": "#/$defs/Child" }] },
+        "values": {
+          "type": "array",
+          "items": { "anyOf": [{ "$ref": "#/$defs/$Any" }, { "$ref": "#/$defs/$Node" }] }
+        },
+        "named": {
+          "type": "object",
+          "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/$Node" }, { "$ref": "#/$defs/$Any" }] }
+        }
       }
     },
     "Child": {
       "properties": {
+        "id": { "type": "string" },
         "name": { "type": "string" }
       }
     },

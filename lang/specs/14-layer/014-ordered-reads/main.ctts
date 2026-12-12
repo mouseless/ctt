@@ -33,17 +33,13 @@
 @source {
   parent.flag !-10 { seen: auto; }        /* a build before the build below: sees the tree's flag */
   parent { flag: none; }
-
   parent[label] !optional !+10 { note: "later"; }   /* a configure after the configure below: sees label gone */
   parent { label: none; }
-
   parent[kept] !-10 { note: "earlier"; }  /* a configure before the configure below: sees the tree's kept */
   parent { kept: "rule"; }
   parent !+10 { copied: attr(kept); }     /* an attr() after it: reads rule */
-
   parent[rank] !derived { ranked: auto; }   /* a build in a later tier, after main configures: sees rank */
   parent { rank: 1; }
-
   parent[aliases~="tree"] !-10 { counted: true; }     /* a list's lookup before the write below */
   parent { aliases: "rule"; }
   parent[aliases~="rule"] !+10 { recounted: true; }   /* and after it: sees the new list */

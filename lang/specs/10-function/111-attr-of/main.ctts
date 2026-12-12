@@ -17,6 +17,8 @@
     holder: node?;
     holder-id: string?;
     holder-parent: string?;
+    holder-ref: ref(node)?;
+    holder-ref-id: string?;
   }
 
   child {
@@ -61,6 +63,8 @@
   parent { own-id: attr(id of content()); }                   /* the long form of attr(id) */
   parent { holder-id: attr(id of attr(holder), "none"); }     /* through a node of any type; none on Empty */
   parent { holder-parent: attr(parent-id of attr(holder), "none"); }   /* child's alone: none on Othered */
+  parent { holder-ref: attr(holder); }                                 /* a node of any type, into a ref to any */
+  parent { holder-ref-id: attr(id of attr(holder-ref), "none"); }      /* through a ref to any type */
 
   parent !allow-mixed-type {   /* either holds a node on Full */
     either-id: attr(id of attr(either), "none");   /* through a union's node; none on Empty */

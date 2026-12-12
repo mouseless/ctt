@@ -9,29 +9,29 @@ expected:
   line: 43
   message: "'peer' takes a child, not parent 'Parent'"
 - code: too-many-nodes
-  line: 45
+  line: 44
   message: "'of' takes one child, not 2: 'Parent/A', 'Parent/B'"
 - code: type-mismatch
-  line: 48
+  line: 47
   message: "'note' takes a string, not a box"
 - code: fill-outside-map
-  line: 49
+  line: 48
   message: "'either-copy' builds its either-copy; attr() gives existing ones"
 - code: call-failed
-  line: 53
+  line: 52
   message: "'attr()' takes a node after 'of', not a string"
 - code: type-mismatch
-  line: 54
+  line: 53
   message: "'pointer' takes a box, not a string"
 - code: type-mismatch
-  line: 58
+  line: 57
   message: "'notes' takes a string, not a box"
 - code: type-mismatch
-  line: 59
+  line: 58
   message: "'insert()' takes values, not a box"
 - code: fill-outside-map
-  line: 60
+  line: 59
   message: "'copied' builds its copied; attr() gives existing ones"
 - code: wrong-node-type
-  line: 61
+  line: 60
   message: "'pointer' takes a box, not other 'Valued/O'"

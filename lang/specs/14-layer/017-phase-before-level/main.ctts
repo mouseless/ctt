@@ -28,7 +28,6 @@
 
 @source {
   parent.marked !infra min { note: "seen"; }   /* a configure, after the build below */
-
   parent !override max { marked: auto; }
 }
 
@@ -38,6 +37,5 @@
 
 @target {
   outer > panel !infra min { note: "seen"; }   /* a configure, after the build below */
-
   outer !override max { panel: {}; }
 }

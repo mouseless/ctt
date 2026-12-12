@@ -42,10 +42,8 @@
   }
 
   parent { pointers: select(child.marked); }   /* none marked yet */
-
   child#b { peer: first(select(:root child#a)); }          /* a search from the top */
   child#a { other: first(select(:root[ready] child#b)); }  /* from the top, testing it */
-
   child#a { marked: auto; }   /* too late for pointers, and no warning */
 }
 

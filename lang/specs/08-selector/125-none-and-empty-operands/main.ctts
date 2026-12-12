@@ -54,7 +54,6 @@
 
 @map {
   :root { built: select(parent); }   /* an outer per parent */
-
   outer[label=none] { no-label-by: select(:root > parent); }
   outer[aliases~=empty] { empty-alias-by: select(:root > parent); }
 }

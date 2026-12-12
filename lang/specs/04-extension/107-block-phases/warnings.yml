@@ -1,5 +1,5 @@
 expected:
 - line: 54
   message: "reads 'path', which main.ctts:49:12 edits after this build, in the configure phase; build it in a later tier"
-- line: 57
-  message: "reads 'text', which main.ctts:56:3 edits after this build, in the configure phase; build it in a later tier"
+- line: 56
+  message: "reads 'text', which main.ctts:55:3 edits after this build, in the configure phase; build it in a later tier"

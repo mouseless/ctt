@@ -23,7 +23,6 @@
 
 @source {
   parent[tags~="new"] { flag: true; }   /* reads the list after the append below, built first */
-
   parent#listed { aliases: append("b"); }        /* after the tree's a */
   parent#listed { aliases: append("c", "d"); }   /* several, in order */
   parent#listed { aliases: append("a"); }        /* one it holds, kept twice */

@@ -18,7 +18,7 @@ module Ctt::CrossLinks
       end
       return if auto || value.kind.none? || value.kind.empty?
 
-      pointed = attribute.pointed.not_nil!.naming.kebab
+      pointed = attribute.pointing.not_nil!.keyword
       checking = Functions::Checking.new(node_type, selectors, syntax.place)
       if function = value.checked_list
         return function.check(syntax, value, attribute, checking)
@@ -28,11 +28,15 @@ module Ctt::CrossLinks
         Functions.check(value, checking)
         given = value.given(checking) || return
 
-        if given.or_node.try { |keyword| keyword == pointed || keyword == Functions::Given::NODE }
+        held = attribute.held_keywords
+        if given.or_node.try { |keyword| keyword == Functions::Given::NODE || held.includes?(keyword) }
           return given.value_or_warn(value, syntax.property, selectors)
         end
 
-        return given.check_ref(syntax, value, pointed, !selectors.schema.node_type(pointed).nil?)
+        shown = given.shown_item if given.values
+        shown ||= given.shown_misfit_item(held, [] of Attributes::DataType) || return
+
+        raise Attributes::TypeMismatchError.new(value.position, syntax.property, [pointed], shown)
       end
 
       raise Attributes::TypeMismatchError.new(

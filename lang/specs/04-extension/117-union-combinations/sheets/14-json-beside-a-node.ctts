@@ -74,7 +74,6 @@
   json-first#json-first-rule { one: json({ "a": 1 }); }
   json-first::many, json-first::keyed { content: auto; }   /* a value, as the source's */
   json-first::many(:first), json-first::keyed(:first) { content: first { name: "first"; } }
-
   first-json#first-json-rule { one: first { name: "first"; } }
 }
 

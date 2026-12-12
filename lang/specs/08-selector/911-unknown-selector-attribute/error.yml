@@ -33,29 +33,29 @@ expected:
   line: 53
   message: "parent has no attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
+  line: 54
+  message: "parent has no attribute 'rnak'; did you mean 'rank'?"
+- code: unknown-attribute
   line: 55
   message: "parent has no attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
   line: 56
-  message: "parent has no attribute 'rnak'; did you mean 'rank'?"
-- code: unknown-attribute
-  line: 57
   message: "child or other has no attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
-  line: 58
+  line: 57
   message: "no node type has an attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
-  line: 63
+  line: 62
+  message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"
+- code: unknown-attribute
+  line: 66
   message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
   line: 67
-  message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"
-- code: unknown-attribute
-  line: 68
   message: "outer has no attribute 'sub-itm'; did you mean 'sub-item'?"
 - code: unknown-attribute
-  line: 69
+  line: 68
   message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"
 - code: unknown-attribute
-  line: 70
+  line: 69
   message: "no source node type has an attribute 'rnak'; did you mean 'rank'?"

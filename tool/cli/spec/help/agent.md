@@ -1,8 +1,8 @@
 # Sample
 
-A link in parentheses gives its command after a comma (Layer,
-'cttt help layer'); one in a sentence, as Sheet ('cttt help sheet') is, gives it
-in parentheses. A link whose text names a file is the command alone: see
+A link in parentheses gives its command after a comma (Schema,
+'cttt help schema'); one in a sentence, as Sheet ('cttt help sheet') is, gives
+it in parentheses. A link whose text names a file is the command alone: see
 tool.md, and 'cttt help <topic>'. Any other keeps its text: cttl.ebnf.md, a
 section and a site.
 
@@ -46,7 +46,7 @@ Inline code, `@source`, keeps its backticks.
 }
 ```
 
-- A list item whose link, Layer ('cttt help layer'), takes it past the line's
+- A list item whose link, Schema ('cttt help schema'), takes it past the line's
   end once it is a command.
 - A list item:
 
@@ -67,8 +67,8 @@ Inline code, `@source`, keeps its backticks.
 
 > [!IMPORTANT]
 >
-> An important point, whose link to Layer ('cttt help layer') takes it past the
-> line's end once it is a command.
+> An important point, whose link to Schema ('cttt help schema') takes it past
+> the line's end once it is a command.
 
 > [!WARNING]
 >

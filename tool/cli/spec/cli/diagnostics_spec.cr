@@ -14,6 +14,18 @@ describe "cttt diagnostics" do
     )
   end
 
+  it "reports an error repeated at one place on every node with --no-group-diagnostics" do
+    cwd = project_with(REPEATED_ERROR_SHEET)
+
+    grouped = cli(["--human"], cwd)
+    ungrouped = cli(["--human", "--no-group-diagnostics"], cwd)
+
+    grouped.errors.lines.count(&.includes?("error:")).should eq(1)
+    ungrouped.code.should eq(1)
+    ungrouped.errors.lines.count(&.includes?("error:")).should eq(3)
+    ungrouped.errors.should_not contain("more node")
+  end
+
   it "fails on a warning with --mode production" do
     cwd = project_with(WARNING_SHEET)
 

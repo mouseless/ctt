@@ -23,9 +23,7 @@
 
 @map {
   :root { built: select(parent); }   /* an outer per parent */
-
   outer#overridden !override { held: first(select(> child#a)); }
-
   outer { held: first(select(> child#b)); }
 }
 

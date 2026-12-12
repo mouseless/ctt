@@ -1,0 +1,129 @@
+@layer {
+  tier {
+    derived { index: after(main); }
+    late { index: after(derived); }
+  }
+}
+
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+  --default-kind: "entity";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@source schema {
+  verbs: string*;
+  locales: locale#;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+    data: json?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    second-property: ref(property)?;
+    api-path: string?;
+    tags: string*;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    named: mark?;
+    settings: json?;
+    paged: mark?;
+    kind: enum(entity, report)?;
+    reporting: mark?;
+    page-size: number | enum(unset)?;
+    large: mark?;
+    size-text: string?;
+    heading: string | heading?;
+    badges: string | badge*;
+    sample: any?;
+    sampled: mark?;
+    widget: node?;
+  }
+  method { anchor: rel(node, anchored)?; }
+  heading {
+    text: string;
+    level: number;
+  }
+  badge { name: string; }
+}
+
+@source {
+  /* locales: Turkish lacks Order */
+  locale#tr { texts: "Order" "Sipariş"; }
+  locale {
+    codes: to-sorted(keys(attr(texts)), item());
+    title: concat(var(--app-title), " (", attr(name), ")");
+    data: json(attr(texts));
+  }
+
+  :root { verbs: without(distinct(words(select(type > method::name))), "Quantity", "Monthly", "Sales"); }
+
+  type#order-line { display-name: "Order Line"; }
+}
+
+@source !derived {
+  type {
+    label: attr(display-name, attr(name));
+    default-sort: first(select(> property[name="Name"]), first(select(> property), none));
+    second-property: nth(select(> property), 2);
+    api-path: join(concat("api", lower(words(attr(name)))), "/");
+    display: first(select(> property[name="Name"]), first(select(> property), none));
+  }
+  type:has(::display -> [name="Name"]) { named: true; }
+  type { editors: select(> method:has(> parameter)); }
+  method { anchor: first(select(> parameter), attr(type)); }
+
+  type { settings: json({ "pageSize": 20 }); }
+  type#order { settings: json({ "pageSize": 50, "sort": "Number" }); }
+  type:not(:has(> property)) { settings: json(null); }
+
+  type { kind: enum(var(--default-kind)); }
+  type:not(:has(> property)) { kind: report; }
+
+  type { page-size: 20; }
+  type#order { page-size: 50; }
+  type[kind=report] { page-size: unset; }
+
+  type { sample: attr(page-size); }
+  type#order { sample: json({ "rows": 2 }); }
+
+}
+
+@source !late {
+  type { badges: attr(kind); }
+  type { badges: attr(tags) badge; }
+  type[settings] { paged: true; }
+  type[kind=report] { reporting: true; }
+  type[page-size>20] { large: true; }
+  type { size-text: string(attr(page-size)); }
+  type[sample>10] { sampled: true; }
+
+  type[kind=entity] { heading: heading { text: attr(label of attr(type)); level: 1; }; }
+  type#order { heading: heading { text: attr(label of attr(type)); level: 2; }; }
+  type[kind=report] { heading: attr(label); }
+
+  type[kind=report] { widget: heading { text: attr(label of attr(type)); level: 3; }; }
+  type[kind=entity] { widget: "entity" badge; }
+}
+
+@source {
+  type { tags: "domain"; }
+  type#order { tags: append("sales"); }
+  type:not(:has(> property)) { tags: remove("domain"); }
+}
+
+@export source tree "model.baked.json";

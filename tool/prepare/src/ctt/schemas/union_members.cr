@@ -1,6 +1,6 @@
 module Ctt::Schemas
   class UnionMembers
-    ANY  = "any"
+    ANY  = Schemas::Schema::TYPE_ANY
     NODE = "node"
     MARK = "mark"
 
@@ -11,7 +11,7 @@ module Ctt::Schemas
       members = [] of Attributes::UnionMember
       @union.members.each_with_index do |member, index|
         read = read(member, index)
-        refuse_twice(members, read, member)
+        refuse_covered(members, read, index)
         members << read
       end
       union = Attributes::UnionType.new(members)
@@ -29,6 +29,7 @@ module Ctt::Schemas
         Attributes::MarkMember.new(member.names.try { |names| @enums.read(names) } || named(member.held))
       when Syntax::NamedType
         return Attributes::EveryNodeMember.new(@schema.node_types.keys) if node?(member)
+        return Attributes::AnyMember.new if any?(member)
 
         node_type = @schema.node_type_or_value(member.name, member.position, member.exact)
         return Attributes::NodeMember.new(node_type.name, node_type.keyword) if node_type
@@ -43,14 +44,18 @@ module Ctt::Schemas
       Attributes::DataType.named(name).not_nil!
     end
 
-    private def refuse_twice(
+    private def refuse_covered(
       members : Array(Attributes::UnionMember),
       read : Attributes::UnionMember,
-      member : Syntax::UnionMember,
+      index : Int32,
     ) : Nil
-      members.each do |held|
-        covered = held.covers?(read) ? read : (held if read.covers?(held))
-        covered.try { |twice| raise twice.twice(member.position, @attribute, written(member)) }
+      member = @union.members[index]
+      members.each_with_index do |held, at|
+        coverer, covered, covered_at = held.covers?(read) ? {held, read, index} : {read, held, at}
+        next unless coverer.covers?(covered)
+
+        beside = shown(@union.members[covered_at])
+        raise coverer.covering_error(covered, member.position, @attribute, written(member), beside)
       end
     end
 
@@ -79,8 +84,6 @@ module Ctt::Schemas
         raise UnionLiteralError.new(member.position, @attribute, literal.to_json, beside(index), literal.as_s?)
       when Syntax::RefType
         raise UnionAloneError.new(member.position, @attribute, shown(member), beside(index))
-      when Syntax::NamedType
-        raise UnionAloneError.new(member.position, @attribute, ANY, beside(index)) if any?(member)
       when Syntax::MarkType
         refuse_mark_literal(member, index)
       end

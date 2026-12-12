@@ -1,57 +1,29 @@
 # Unbuilt
 
-What isn't built yet; `cttt help language` has what is. Each part fails with
-`not-supported`, unchecked past its first unbuilt part. Don't plan a sheet that
-must run today around any of it. No sample below, fenced as `cttl unbuilt`, runs
-today. A task needing an unbuilt part still writes it, commented out under a
-`// waits for: ...` line, as `cttt help examples` does; what's built stays live.
+Each fails `not-supported`, unchecked past the first; write it commented out
+under `// waits for: ...`.
 
 ## Names and schema
 
-- Attribute types: `node`, `any`, families (`panel family { data-panel; }`), a
-  union holding `node` or a family, `ref(component)`, a relation to a family,
-  `ref(node)` and `rel(node, role)`; a schema file's `$` types but `$Mark`,
-  `$Ref` and `$Rel`.
-- In a schema block: inline JSON Schema, a node type inside another
-  (`data-table--column`).
-- Imported schemas merging by key; a single child node merging key by key. A
-  tree import's glob is built.
-- A line and column for an error inside a schema or tree file.
+- Families, `panel family { query-page; }`; a union, ref or relation to one;
+  `ref(component)`; schema file `$` types but `$Mark`, `$Ref`, `$Rel`,
+  `$Node`, `$Any`.
+- Inline JSON Schema; nested node types, `data-table--column`.
+- Merging imported schemas by key, a child node key by key.
+- An error's line and column inside a schema or tree file.
 
 ## Selectors
 
-- On targets: `:target-is()` and `:target-not()`.
+`:target-is()`, `:target-not()`.
 
 ## Declarations and functions
 
-- `@error "text";`; on the target, `content:` giving a type to an attribute
-  typed `node` or a family, `content: query-page;` on `component: node;`, where
-  a concrete type, `button*`, runs.
+`@error "text";`; target `content:` giving a type to a family attribute.
 
 ## Targets
 
-Target rules giving a node type to a `node` or a family. Map rules, the rest
-of target rules and the target's export by path run, as `cttt help target`
-has them.
-
-```cttl unbuilt
-@import target schema "./target.schema.json";
-
-@map {
-  :root { pages: select(class); }
-  query-page table { columns: select(property:not(.hidden)); }
-}
-
-@target {
-  page { component: query-page; }
-  query-page { title: plural(attr(id)); }
-  column { title: title(attr(id)); }
-}
-
-@export target tree "pages.json";
-```
+Target rules giving a node type to a family; the rest run.
 
 ## Exports
 
-A schema's export, `@export source schema "x.json";`, and a tree's export
-rules, `@export target tree { page { file: "x.json"; } }`, on either tree.
+`@export source schema "x.json";`; `@export target tree { ... }`.

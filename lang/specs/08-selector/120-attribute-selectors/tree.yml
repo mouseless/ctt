@@ -16,6 +16,8 @@ expected:
       sized: true
       larger: true
       eithered: true
+      anything: x
+      texted: true
       children: []
     - id: CdAb
       severity: low
@@ -28,10 +30,14 @@ expected:
         id: X
       contained: true
       got: true
+      anything: 5
+      counted: true
       children: []
     - id: CdAbCd
       level: low
       contained: true
+      anything:
+        a: 1
       children: []
     - id: Cd
       level: low
@@ -42,10 +48,12 @@ expected:
     - inners: []
       leveled: true
       coded: true
+      texted: true
     - inners: []
       suffixed: true
       gotExact: true
       unsized: true
+      countedBy: [{}, {}, {}, {}]
     - inners: []
     - inners: []
       exact: true

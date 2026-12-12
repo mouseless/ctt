@@ -42,13 +42,9 @@
 
 @source {
   parent#parent { child: "main"; }
-
   parent child#main { matched: true; }
-
   parent child#main { marked: auto; }   /* a mark in the build phase finds it */
-
   parent#keeps { child: { marked: true; } }   /* the tree's ID stays, its matched goes */
-
   parent#replaces { child: "other" {} }       /* a key replaces its ID */
 }
 
@@ -63,12 +59,8 @@
 
 @target !derived {
   outer#parent { inner: "main"; }
-
   outer inner#parent { matched: true; }   /* its source's ID, Parent, never its key main */
-
   outer inner#parent { marked: true; }
-
   outer#keeps { inner: { marked: true; } }   /* the earlier ID stays, its matched goes */
-
   outer#replaces { inner: "other" {} }       /* a key replaces its ID */
 }

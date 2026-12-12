@@ -2,7 +2,7 @@ $ cttt inspect target 'head'
 ::head > head
  L.. cttl
 + note
-    M~B+0000 ~~~ "n" - head -> main.ctts:55:3
+    M~B+0000 ~~~ "n" - head -> main.ctts:54:3
 
 $ cttt inspect target 'page::names'
 page x5523c0
@@ -13,34 +13,34 @@ $ cttt inspect target 'outer::keyed'
 ::built > outer#p
  L.. parent P
 + keyed
-    M~B+0000 ~~~ "a" "z" - outer::keyed > #a -> main.ctts:56:3
+    M~B+0000 ~~~ "a" "z" - outer::keyed > #a -> main.ctts:55:3
 
 $ cttt inspect target 'outer::keyed > #a'
 ::built > outer#p
  L.. parent P
 + keyed > #a
-    M~B+0000 ~~~ "z" - outer::keyed > #a -> main.ctts:56:3
+    M~B+0000 ~~~ "z" - outer::keyed > #a -> main.ctts:55:3
 
 $ cttt inspect target 'outer::given' --misses
 ::built > outer#p
  L.. parent P
 + given
-    M~B+0000 ... outer::given > #a -> main.ctts:58:3
+    M~B+0000 ... outer::given > #a -> main.ctts:57:3
                  ! expected an entry attached to #a but it has none
-    M~B+0000 ~~~ "a" "x" - outer -> main.ctts:57:3
+    M~B+0000 ~~~ "a" "x" - outer -> main.ctts:56:3
 
-$ cttt inspect target main.ctts:59:3 --misses
+$ cttt inspect target main.ctts:58:3 --misses
 ::built > outer#p
  L.. parent P
 - title
-    M~B+0000 ... outer:child -> main.ctts:59:3
+    M~B+0000 ... outer:child -> main.ctts:58:3
                  ! expected source type to be child but it is parent
 
-$ cttt inspect map main.ctts:51:3 --misses
+$ cttt inspect map main.ctts:50:3 --misses
 ::built > outer#p
  L.. parent P
 - kids
-    M±B+0000 ... outer:child -> main.ctts:51:3
+    M±B+0000 ... outer:child -> main.ctts:50:3
                  ! expected source type to be child but it is parent
 
 $ cttt inspect target 'spot'

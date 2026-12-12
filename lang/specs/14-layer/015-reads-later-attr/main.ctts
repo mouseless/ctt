@@ -34,7 +34,6 @@
   child { --copy: var(--name); }                /* and inherited from it */
   parent { data: json(attr(name)); }            /* inside json() too */
   parent { --either: attr(either); }            /* a union its tier gives later */
-
   parent { name: "given"; }
   parent { --name: "given"; }
   parent { either: given; }
@@ -48,6 +47,5 @@
 @target {
   outer { --copy: var(--name); }   /* runs first, so it reads no --name */
   inner { --copy: var(--name); }   /* and inherited from its outer */
-
   outer { --name: "given"; }
 }

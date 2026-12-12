@@ -42,9 +42,7 @@
 
 @source {
   parent.children([first="a"][second="b"]) { both: auto; }   /* one item passes both */
-
   parent.children([second="b"]) { one: auto; }   /* any item may pass */
-
   parent:attr(children[first="a"][second="b"]) { long-form: auto; }   /* the long form */
 }
 

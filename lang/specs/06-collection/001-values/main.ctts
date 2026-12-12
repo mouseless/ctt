@@ -87,7 +87,6 @@
   parent { defaulted: auto; }   /* a hash's default is {}, as a list's is [] */
   parent { emptied: empty; }
   parent { removed: none; }
-
   parent { written: "added" "c"; }                          /* adds a key, keeping the tree's */
   parent { written: "Spaced Key" "renewed", "two" "d"; }   /* renews one, adds another */
   parent { switches: "on" true; }   /* true is a value, never a node type */
@@ -133,7 +132,6 @@
   outer { defaulted: auto; }   /* a hash's default is {}, as a list's is [] */
   outer { emptied: empty; }
   outer { removed: none; }
-
   outer { written: "added" "c"; }                          /* adds a key, keeping the earlier ones */
   outer { written: "Spaced Key" "renewed", "two" "d"; }   /* renews one, adds another */
   outer { switches: "on" true; }   /* true is a value, never a node type */

@@ -19,7 +19,9 @@ module Ctt::Schemas
     end
 
     private def declare(type : Syntax::NamedType) : Nil
-      return declare(Syntax::UnionType.new([type] of Syntax::UnionMember, type.name, type.position)) if node?(type)
+      if node?(type.name, type.exact)
+        return declare(Syntax::UnionType.new([type] of Syntax::UnionMember, type.name, type.position))
+      end
 
       node_type = @schema.node_type_or_value(type.name, type.position, type.exact)
       return declare_value(type.name, nil, type.position) unless node_type
@@ -69,8 +71,8 @@ module Ctt::Schemas
       )
     end
 
-    private def node?(type : Syntax::NamedType) : Bool
-      !type.exact && type.name == UnionMembers::NODE
+    private def node?(name : String, exact : Bool) : Bool
+      !exact && name == UnionMembers::NODE
     end
 
     private def enum_names : EnumNames
@@ -80,22 +82,25 @@ module Ctt::Schemas
     private def declare(type : Syntax::RefType) : Nil
       refuse_source_only(type.position, Attributes::AttributeType::Ref, type.relation)
       @attribute.hash.try { |position| raise Schemas::RefHashError.new(position, @attribute.name, type.relation) }
-      refuse_any_node(type)
       refuse_id(type.offset)
-      node_type = @schema.node_type(type.node_type)
-      raise Schemas::UnknownNodeTypeError.new(type.offset, type.node_type, @schema.keywords) unless node_type
 
       items = [Schemas::Schema::REF_TYPE] if @attribute.list
       types = [items ? Schemas::Schema::TYPE_LIST : Schemas::Schema::REF_TYPE]
       default = EMPTY_LIST if @attribute.list
-      declare_attribute(types, default, items: items, ref: node_type.name, relation: relation(type))
+      declare_attribute(types, default, items: items, pointing: pointing(type), relation: relation(type))
     end
 
-    private def refuse_any_node(type : Syntax::RefType) : Nil
-      return if type.exact || type.node_type != UnionMembers::NODE
+    private def pointing(type : Syntax::RefType) : Attributes::NodesMember
+      if node?(type.node_type, type.exact)
+        type.opposite.try { |opposite| raise OppositeFarError.new(opposite.position, @attribute.name, type.node_type) }
 
-      any_node = type.relation ? Schemas::Schema::REL_NODE : Schemas::Schema::REF_NODE
-      raise UnbuiltTypeError.new(type.position, "#{@attribute.name}: #{any_node}")
+        return Attributes::EveryNodeMember.new(@schema.node_types.keys)
+      end
+
+      node_type = @schema.node_type(type.node_type)
+      raise Schemas::UnknownNodeTypeError.new(type.offset, type.node_type, @schema.keywords) unless node_type
+
+      Attributes::NodeMember.new(node_type.name, node_type.keyword)
     end
 
     private def relation(type : Syntax::RefType) : Attributes::Relation?
@@ -172,7 +177,7 @@ module Ctt::Schemas
       kind : Attributes::AttributeType? = nil,
       list : Bool = false,
       items : Array(String)? = nil,
-      ref : String? = nil,
+      pointing : Attributes::NodesMember? = nil,
       relation : Attributes::Relation? = nil,
       data_type : Attributes::DataType? = nil,
     ) : Nil
@@ -180,15 +185,16 @@ module Ctt::Schemas
 
       attribute = Attributes::Attribute.new(
         @attribute.key || @schema.attribute_key(@keyword, @attribute.name, @attribute.exact),
-        attribute_type: kind || attribute_type(mark, !nodes.empty?, ref),
+        attribute_type: kind || attribute_type(mark, !nodes.empty?, pointing),
         collection: collection(items, list),
-        node_types: ref.try { |name| [name] } || nodes,
+        node_types: pointing.try(&.node_types) || nodes,
         data_type: data_type || Attributes::DataType.first(items || types),
         optional: @attribute.optional,
         default: default,
         required: required_at,
         relation: relation,
         declared: @attribute.position,
+        pointing: pointing,
       )
       given = @attribute.default.try { |value| attribute.held_value(value) }
       return @schema.declare(@keyword, attribute) unless given
@@ -201,8 +207,12 @@ module Ctt::Schemas
       end
     end
 
-    private def attribute_type(mark : Bool, node : Bool, ref : String?) : Attributes::AttributeType
-      return Attributes::AttributeType::Ref if ref
+    private def attribute_type(
+      mark : Bool,
+      node : Bool,
+      pointing : Attributes::NodesMember?,
+    ) : Attributes::AttributeType
+      return Attributes::AttributeType::Ref if pointing
       return Attributes::AttributeType::NodeType if node
       return Attributes::AttributeType::Mark if mark
 

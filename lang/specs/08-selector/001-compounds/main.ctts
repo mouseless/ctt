@@ -59,9 +59,7 @@
 
 @source {
   parent.marked child#hit { two-compounds: auto; }                 /* Marked/Hit only */
-
   parent.marked child#hit grandchild { three-compounds: auto; }    /* Marked/Hit's only */
-
   parent#marked.marked { both: auto; }      /* in any order, every test must pass */
   parent.marked#unmarked !optional { both: auto; }    /* Unmarked isn't marked: nothing */
 }
@@ -69,7 +67,6 @@
 @map {
   :root { built: select(parent); }   /* an outer per parent */
   outer { inners: select(> child); }
-
   outer.marked inner#hit { two-compounds-by: select(:root > parent); }   /* each compound reads its node's source */
   outer#marked.marked { both-by: select(:root > parent); }
 }

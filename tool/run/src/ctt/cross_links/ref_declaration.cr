@@ -10,7 +10,8 @@ module Ctt::CrossLinks
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       errors = state.errors
       attribute_key = attribute.key
-      node_type = attribute.pointed.not_nil!.naming.kebab
+      pointing = attribute.pointing.not_nil!
+      node_type = pointing.keyword
       value = compiled
       context = state.placed_context(self, node)
       reordering = value.list.as?(Functions::ReorderingFunction)
@@ -25,7 +26,7 @@ module Ctt::CrossLinks
       list = !attribute.collection.single?
       return errors << TooManyNodesError.new(value.position, name, node_type, targets) if !list && targets.size > 1
 
-      if wrong = targets.find { |target| target.node_type.keyword != node_type }
+      if wrong = targets.find { |target| !pointing.holds?(target.node_type.name) }
         return errors << WrongNodeTypeError.new(value.position, name, node_type, wrong)
       end
 

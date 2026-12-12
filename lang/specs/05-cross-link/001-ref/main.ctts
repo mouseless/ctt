@@ -16,6 +16,10 @@
     rolled: box | string?;
     holder: node?;
     to-holder: ref(box)?;   /* reaches the node a node of any type holds */
+    owner: ref(node)?;      /* a node of any type */
+    owners: ref(node)*;
+    box-owned: mark?;
+    self-owned: mark?;
   }
 
   box { id: string?; }
@@ -30,6 +34,10 @@
     flag: boolean?;
     held-boxes: hit*;
     rolled-boxes: hit*;
+    box-owned-by: hit*;
+    self-owned-by: hit*;
+    box-owned: boolean?;
+    self-owned: boolean?;
   }
 
   hit;
@@ -44,24 +52,25 @@
       "held": { "$type": "Box", "id": "h" },
       "toHeld": "ToMarked/h",
       "holder": { "$type": "Box", "id": "o" },
-      "toHolder": "ToMarked/o"
+      "toHolder": "ToMarked/o",
+      "owner": "ToMarked",
+      "owners": ["Marked", "ToMarked/o"]
     },
-    { "id": "ToOther", "pointer": "ToMarked" },
-    { "id": "ToNothing", "pointer": "Missing" }
+    { "id": "ToOther", "pointer": "ToMarked", "owner": "ToMarked/h" },
+    { "id": "ToNothing", "pointer": "Missing", "owner": "Nowhere" }
   ]
 }
 
 @source {
   parent[pointer.marked] { to-marked: auto; }   /* the node it points at is marked */
-
   parent[pointer#to-marked] { to-named: auto; }   /* the node it points at is ToMarked */
-
   parent#marked { box: "n"; }   /* re-keyed: the ref follows, Marked/n */
-
   parent#to-marked { rolled: "r" box; }
   parent#to-other { to-held: first(select(:root > parent#to-marked::held > box)); }   /* a union's box: ToMarked/h */
   parent#to-other { to-box: first(select(:root > parent#to-marked::rolled > box)); }  /* rolled: ToMarked/r */
   parent#to-nothing { to-held: first(select(::held > box)); }                         /* no box: none */
+  parent[owner[id^="h"]] { box-owned: auto; }     /* ToOther: a box's ID, across a ref to any type */
+  parent[owner=current()] { self-owned: auto; }   /* ToMarked: it names itself */
 }
 
 @map {
@@ -73,9 +82,13 @@
   outer[pointer#to-marked] { to-named-by: select(:root > parent); }
   outer { held-boxes: select(::held > box); }       /* a union's box: on ToMarked's alone */
   outer { rolled-boxes: select(::rolled > box); }   /* rolled */
+  outer[owner[id^="h"]] { box-owned-by: select(:root > parent); }   /* across the source's ref to any type */
+  outer[owner=current()] { self-owned-by: select(:root > parent); }
 }
 
 @target {
   outer[pointer.marked] { flag: true; }   /* across the source's ref */
+  outer[owner[id^="h"]] { box-owned: true; }   /* across the source's ref to any type */
+  outer[owner=current()] { self-owned: true; }
 }
 

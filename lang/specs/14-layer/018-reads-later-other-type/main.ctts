@@ -42,6 +42,7 @@
   .marked { seen: auto; }          /* naming no type, it reads other's marked: warns */
   other { marked: auto; }
   other { rank: 2; }
+
   other {
     tag: {
       rank: 3;   /* tag's, edited in the configure phase */

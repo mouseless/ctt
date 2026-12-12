@@ -103,6 +103,7 @@ module Ctt::Imports::JsonSchema
     end
 
     private def marked(shape : JSON::Any, collected : Bool) : Syntax::MarkType?
+      shape[REF_NODE_TYPE]?.try { |type| return mark_any(shape, type) }
       return mark_typed(shape) if shape[KEY_TYPE]?
       if names = shape[ENUM]?.try { enumerated(shape) }
         return Syntax::MarkType.new(Schemas::Schema::TYPE_ENUM, nil, @at, @at, names: names)
@@ -115,6 +116,15 @@ module Ctt::Imports::JsonSchema
 
       default = Parsing::SchemaBlockParser::MARK_DEFAULT unless collected
       Syntax::MarkType.new(Schemas::Schema::MARK_TYPE, default, @at, @at)
+    end
+
+    private def mark_any(shape : JSON::Any, type : JSON::Any) : Syntax::MarkType?
+      any = ANY_DEF.lchop(REF_LOCAL)
+      written = type.as_s? || type.to_json
+      return refuse(Schemas::MarkNodeTypeError.new(@at, @attribute, written, any)) unless written == any
+      return refuse(Schemas::MarkTypedBothError.new(@at, @attribute, any)) if shape[KEY_TYPE]?
+
+      Syntax::MarkType.new(Schemas::Schema::TYPE_ANY, nil, @at, @at)
     end
 
     private def mark_typed(shape : JSON::Any) : Syntax::MarkType?

@@ -100,12 +100,10 @@
   outer { inners: select(::children > child); }   /* as the source rules left them: GetDrafts, Name, Id */
   outer { inners: move(#get-drafts, last); }      /* by its source's ID: Name, Id, GetDrafts */
   outer { inners: move(#gone, first); }           /* an item it lacks: as it stands, missing-item */
-
   outer { texts: select(::texts > *); }
   outer { texts: move(#b, first); }              /* an entry's attachment by its key: b, a */
   outer { kids: select(::children > child); }
   outer { kids: move(#`Name`, first); }          /* by its source's ID, exactly: Name, GetDrafts, Id */
-
   outer { mixes: select(::children > child#name); mixes: select(::first); }   /* a union list: Name, a, b, c */
   outer { mixes: move("c", first); }    /* a value attachment: c, Name, a, b */
   outer { mixes: move(#name, last); }   /* a node one: c, a, b, Name */

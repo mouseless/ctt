@@ -41,31 +41,31 @@ expected:
   message: "defaulted 'xe0f669/x97643e' is missing 'value', but the schema requires it"
 - code: too-many-values
   file: main.ctts
-  line: 60
+  line: 59
   severity: error
   message: "'single' takes one value, not 2, on parent 'Parent'"
 - code: duplicate-id
   file: main.ctts
-  line: 63
+  line: 61
   severity: error
   message: "'children' can't hold 'main', which 'held' holds"
 - code: duplicate-id
   file: main.ctts
-  line: 64
+  line: 62
   severity: error
   message: "'children' can't hold 'xe9867dcfbb75b52f', which 'listed' holds"
 - code: too-many-values
   file: main.ctts
-  line: 91
+  line: 88
   severity: error
   message: "'single' takes one value, not 2, on outer 'Parent'"
 - code: duplicate-id
   file: main.ctts
-  line: 94
+  line: 90
   severity: error
   message: "'inners' can't hold 'main', which 'held' holds"
 - code: duplicate-id
   file: main.ctts
-  line: 95
+  line: 91
   severity: error
   message: "'inners' can't hold 'x869903f8a1183012', which 'listed' holds"

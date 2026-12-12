@@ -59,7 +59,6 @@
   :root { lower: lower("GetUsers"); }          /* getusers */
   :root { words: words("GetUsers"); }          /* Get, Users */
   :root { singular: singular("People"); }      /* Person */
-
   parent { far-label: camel(attr(label of attr(next of attr(next)))); }   /* near-one's: farOne, two refs away */
   parent { first-part: pascal(first(attr(parts of first(select(> child))))); }   /* near-one's: FirstWord */
   parent { replaced: title(replace(attr(id), "-", "_")); }       /* near_one: Near One */

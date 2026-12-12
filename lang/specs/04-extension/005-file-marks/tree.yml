@@ -17,6 +17,8 @@ expected:
       defaulted: []
       marked:
         menu: true
+      note:
+        rows: 1
   target:
     outers: []
     built:

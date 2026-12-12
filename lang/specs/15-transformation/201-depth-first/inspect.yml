@@ -10,7 +10,7 @@
     - node: xdf1bdee7254ff26a/x4324566ddf84d145/x30ff5daf5d980592
       attachment:
         node: Audit/When
-- command: cttt inspect map 'main.ctts:55:3' --misses
+- command: cttt inspect map 'main.ctts:54:3' --misses
   expected:
   - nodes:
     - node: x5523c0f126398e60

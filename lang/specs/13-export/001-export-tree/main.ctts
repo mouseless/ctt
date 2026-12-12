@@ -12,6 +12,9 @@
     data: json?;
     nulled: json?;
     method: enum(`GET`, `POST`)?;
+    setting: json | string?;
+    anything: any?;
+    blob: json | node?;
   }
 }
 
@@ -23,6 +26,9 @@
     caption: string | data-table?;   /* a value, written as it is */
     holder: node?;                   /* a node of any type, written with its "$type" */
     keyed: node#;                    /* its key outside, its "$type" inside */
+    setting: json | string?;
+    anything: any?;
+    blob: json | node?;
   }
 
   data-table { title: string?; }
@@ -52,6 +58,12 @@
 
 @source {
   parent { flag: true; method: get; }   /* written GET, the schema's spelling */
+
+  parent {   /* JSON's null, written null */
+    setting: json(null);
+    anything: json(null);
+    blob: json(null);
+  }
 }
 
 @map {
@@ -62,4 +74,10 @@
   outer { flag: true; }
   outer#exported { content: data-table { title: "Built"; } }   /* a node a rule built, written with its "$type" */
   outer#exported { holder: data-table { title: "Built"; } }
+
+  outer#exported {
+    setting: json(null);
+    anything: json(null);
+    blob: json(null);
+  }
 }

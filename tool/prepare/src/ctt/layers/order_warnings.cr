@@ -212,8 +212,11 @@ module Ctt::Layers
       owner = declaration.rule.selectors.first?.try { |selector| selectors.named_type_of(selector) } || return none
       attribute = owner.attribute_named(declaration.name) || return none
       relation = attribute.relation || return none
-      far = selectors.schema.pointed(attribute) || return none
-      built = [{relation.role, far}, {relation.opposite, far}, {relation.opposite_role, owner}]
+      fars = selectors.schema.pointed(attribute)
+      return none if fars.empty?
+
+      built = fars.flat_map { |far| [{relation.role, far}, {relation.opposite, far}] }
+      built << {relation.opposite_role, owner}
 
       built.compact_map do |name, on|
         name.try { |found| {found.naming.id, Edit.new(declaration, [on.keyword.naming.id], verb(on, found))} }

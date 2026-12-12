@@ -56,11 +56,8 @@
 
 @source {
   parent > child { stepped: true; }
-
   parent child { walked: true; }
-
   parent::children > * { held: true; }
-
   parent::holders > other { held: true; }   /* the other alone */
 }
 
@@ -71,10 +68,7 @@
 
 @target {
   outer > inner { stepped: true; }
-
   outer inner { walked: true; }
-
   outer::inners > * { held: true; }
-
   outer::holders > other { held: true; }   /* the other alone */
 }

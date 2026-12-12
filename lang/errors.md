@@ -514,46 +514,38 @@ The fixes:
 
 ```css
 @source schema { class { approvals: ref(method)*; } }
-
 @source { class#invoice { approvals: select(:root class#order > method); } }
-
 @target { page::sizes { content: 5; } }
-
 @map { page { labels: move("Name", first); sizes: sort(item()); } }
 ```
 
 ## `generated-id`
 
 A key given to a node type that declares no ID, so its IDs are all
-[generated](tree.md):
+[generated](tree.md). A rule's key, or a tree's hash key, as in `badges: tag#;`,
+with the error at the tree:
 
 ```css
 @source schema {
-  class { tags: tag*; }
+  classes: class*;
+  class { id: string; tags: tag*; badges: tag#; }
   tag { text: string?; }
 }
 
+@source tree { "classes": [{ "id": "Order", "badges": { "sale": {} } }] }
+
 @source {
-  class#order { tags: "new" { text: "New"; }; }
+  class#order { tags: "new" { text: "New"; }; }  // reported only after the tree's error is fixed
 }
 ```
 
 ```text
-main.ctts:7:23: error: tag declares no ID, so it can't take the key 'new' [generated-id]
-```
-
-A tree's hash keys it too, as in `badges: tag#;`, with the error at the tree:
-
-```css
-@source tree { "classes": [{ "id": "Order", "badges": { "sale": {} } }] }
-```
-
-```text
-main.ctts:1:14: error: tag declares no ID, so it can't take the key 'sale' [generated-id]
+main.ctts:7:14: error: tag declares no ID, so it can't take the key 'sale' [generated-id]
+main.ctts:10:23: error: tag declares no ID, so it can't take the key 'new' [generated-id]
 ```
 
 Leave the rule's key out, or declare the ID as in
-`tag { id: string; text: string?; }`:
+`tag { id: string; text: string?; }`, which a tree's hash takes too:
 
 ```css
 @source {
@@ -690,6 +682,8 @@ Correct the file. A trailing comma, as here, is the usual cause:
 A type the language refuses, in a schema block or file:
 
 - a hash of refs or relations, since a list is already keyed by ref ID
+- `opposite()` on a relation to a family or to `node`, as it takes a relation
+  to a node type only ([Cross-link](cross-link.md#relations))
 - an ID declared as anything but a string
 - a schema file's `$Mark` typed as an object or an array alone, as a mark holds
   a primitive or all of JSON; a block refuses that as a

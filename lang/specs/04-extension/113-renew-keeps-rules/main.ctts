@@ -47,7 +47,6 @@
 @source {
   parent#built { child: { marked: auto; leaf: auto; note: "kept"; } }   /* a mark, a child node, a configured note */
   parent#built { child: { path: "second"; } }                           /* renews it: mark and leaf go, the note comes after */
-
   parent#loaded child { marked: auto; note: "kept"; }   /* on the tree's node */
   parent#loaded { child: { path: "renewed"; } }         /* renews it: the tree's path and the mark go */
 }
@@ -63,7 +62,6 @@
 @target !derived {
   outer#built { inner: { core: auto; note: "kept"; } }   /* a child node, a configured note */
   outer#built { inner: { path: "second"; } }             /* renews it: the core goes, the note comes after */
-
   outer#loaded inner { note: "kept"; }               /* on the earlier tier's node */
   outer#loaded { inner: { path: "renewed"; } }       /* renews it: the earlier tier's path goes */
 }

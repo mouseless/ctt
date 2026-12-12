@@ -8,6 +8,7 @@
     box: box?;
     to-inner: ref(box)?;
     to-inners: ref(box)*;
+    owner: ref(node)?;   /* a ref to any type drops as well */
   }
 
   box { id: string; inner: box?; }
@@ -19,7 +20,8 @@
       "id": "Parent",
       "box": { "id": "outer", "inner": { "id": "inner" } },
       "toInner": "Parent/outer/inner",
-      "toInners": ["Parent/outer/inner"]
+      "toInners": ["Parent/outer/inner"],
+      "owner": "Parent/outer/inner"
     }
   ]
 }

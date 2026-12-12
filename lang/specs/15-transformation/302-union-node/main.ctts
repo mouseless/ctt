@@ -62,7 +62,6 @@
   outer#mapped { held: other; holder: sized; }   /* on the one mapped */
   outer#mapped { holder: auto !derived; }        /* the sized kept, its defaults filled */
   outer#valued { either: attr(kind); }   /* a value read: an enum, into the text */
-
   outer#auto-node { held: auto; holder: auto; }   /* asks for one */
   outer#auto-node { held: inner !derived; holder: other !derived; }
   outer#auto-value { either: auto; }
@@ -77,6 +76,5 @@
 
   outer#retyped { holder: inner { text: "first"; } }
   outer#retyped { holder: other !derived; }   /* another type a tier later: the inner gone */
-
   inner, other, sized { text: attr(id, "none"); }   /* its source's ID */
 }

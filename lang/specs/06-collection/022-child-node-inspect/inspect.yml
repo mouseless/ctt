@@ -46,7 +46,7 @@
         history:
         - action: edit
           result: missed
-          expected: expected the item the block at 33:47 adds
+          expected: expected the item the block at 32:47 adds
 - command: cttt inspect map 'outer::inners'
   expected:
   - nodes:

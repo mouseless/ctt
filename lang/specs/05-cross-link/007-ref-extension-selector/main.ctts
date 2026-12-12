@@ -34,7 +34,6 @@
 
 @source {
   parent.pointer { pointing: auto; }
-
   parent.pointer(.marked) { to-marked: auto; }
 }
 

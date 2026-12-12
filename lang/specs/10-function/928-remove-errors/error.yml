@@ -45,32 +45,40 @@ expected:
   message: "'texts' takes hash entries, not a string"
 - code: type-mismatch
   file: main.ctts
+  line: 40
+  message: "'append()' takes values, not a child"
+- code: type-mismatch
+  file: main.ctts
   line: 41
   message: "'append()' takes values, not a child"
 - code: type-mismatch
   file: main.ctts
   line: 42
-  message: "'append()' takes values, not a child"
-- code: type-mismatch
-  file: main.ctts
-  line: 44
   message: "'levels' takes low or high, not hihg; did you mean 'high'?"
 - code: type-mismatch
   file: main.ctts
-  line: 45
+  line: 43
   message: "'levels' takes low or high, not hihg; did you mean 'high'?"
 - code: call-failed
   file: main.ctts
-  line: 46
+  line: 44
   message: "'insert()' adds items to a list, and 'flag' isn't one"
 - code: type-mismatch
   file: main.ctts
-  line: 47
+  line: 45
   message: "'aliases' takes a string, not a number"
 - code: call-failed
   file: main.ctts
-  line: 48
+  line: 46
   message: "'insert()' adds items to a list, and 'texts' isn't one"
+- code: type-mismatch
+  file: main.ctts
+  line: 47
+  message: "'insert()' takes values, not a child"
+- code: type-mismatch
+  file: main.ctts
+  line: 48
+  message: "'levels' takes low or high, not hihg; did you mean 'high'?"
 - code: type-mismatch
   file: main.ctts
   line: 49
@@ -78,88 +86,80 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 50
-  message: "'levels' takes low or high, not hihg; did you mean 'high'?"
-- code: type-mismatch
-  file: main.ctts
-  line: 51
-  message: "'insert()' takes values, not a child"
-- code: type-mismatch
-  file: main.ctts
-  line: 52
   message: "'append()' takes values, not a child"
 - code: call-failed
   file: main.ctts
-  line: 53
+  line: 51
   message: "'insert()' adds items to a list, and 'either' isn't one"
 - code: call-failed
   file: main.ctts
-  line: 54
+  line: 52
   message: "'insert()' adds items to a list, and 'either-hash' isn't one"
 - code: type-mismatch
   file: main.ctts
-  line: 55
+  line: 53
   message: "'nodes' takes a child or a tag, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 56
+  line: 54
   message: "'levels' takes an enum, not a string; write low"
 - code: call-failed
   file: main.ctts
-  line: 60
+  line: 58
   message: "'remove()' takes items out of a list, and 'flag' isn't one"
 - code: type-mismatch
   file: main.ctts
-  line: 61
+  line: 59
   message: "'aliases' takes a string, not a number"
 - code: call-failed
   file: main.ctts
-  line: 62
+  line: 60
   message: "'remove()' takes items out of a list, and 'single' isn't one"
 - code: unquoted-text
   file: main.ctts
-  line: 63
+  line: 61
   message: "expected a value, found 'x'; quote text, as in \"x\""
 - code: fill-outside-map
   file: main.ctts
-  line: 64
+  line: 62
   message: "'aliases' fills its values; remove() takes out found ones"
 - code: type-mismatch
   file: main.ctts
-  line: 65
+  line: 63
   message: "'tags' takes a tag, not a string"
 - code: fill-outside-map
   file: main.ctts
-  line: 66
+  line: 64
   message: "'tags' builds its tags; remove() takes out existing ones"
 - code: call-failed
   file: main.ctts
-  line: 67
+  line: 65
   message: "'append()' adds items to a list, and 'flag' isn't one"
 - code: type-mismatch
   file: main.ctts
-  line: 68
+  line: 66
   message: "'aliases' takes a string, not a number"
 - code: call-failed
   file: main.ctts
-  line: 69
+  line: 67
   message: "'append()' adds items to a list, and 'texts' isn't one"
 - code: type-mismatch
   file: main.ctts
-  line: 70
+  line: 68
   message: "'texts' takes hash entries, not a string"
 - code: fill-outside-map
   file: main.ctts
-  line: 72
+  line: 69
   message: "'tags' builds its tags; remove() takes out existing ones"
 - code: call-failed
   file: main.ctts
-  line: 73
+  line: 70
   message: "'insert()' adds items to a list, and 'flag' isn't one"
 - code: type-mismatch
   file: main.ctts
-  line: 74
+  line: 71
   message: "'aliases' takes a string, not a number"
 - code: call-failed
   file: main.ctts
-  line: 75
+  line: 72
   message: "'insert()' adds items to a list, and 'texts' isn't one"

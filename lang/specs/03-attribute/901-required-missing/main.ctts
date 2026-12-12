@@ -26,6 +26,7 @@
     nodes: needy | spare;           /* node types alone, never given */
     held: node;                     /* a node of any type, never given */
     asked: node?;
+    anything: any;                  /* any value, never given */
   }
 
   needy { id: string; need: string; }
@@ -42,6 +43,7 @@
     auto-on-optional: string?;
     head: head;   /* required, but the loaded outer has no source to build it on */
     either: string | head;
+    anything: any;
   }
 
   holder { built: built?; }

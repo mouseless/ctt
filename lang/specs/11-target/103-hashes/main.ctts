@@ -99,16 +99,11 @@
   row { owner: attr(id); }             /* the entry's holder, Hashed */
   row { peers: select(> parent::id); } /* an entry holds no nodes: [] */
   stamp { owner: attr(id); }           /* a value's holder too */
-
   outer::labels { content: attr(id) "label"; }   /* each node gives its key and value */
-
   outer::keyed > #greeting { content: "salut" "Hi"; }   /* found by its attachment's source, rekeyed */
-
   outer { direct: "hi" "Hello"; }
   outer::direct > #hi !optional { content: "hi" "Hey"; }   /* given directly: no #hi finds it */
-
   outer { keyed-cols: key(content()) col; }   /* keyed by each member's key, where cols take generated IDs */
-
   outer::loud { content: key(content()) upper(content()); }   /* key() reads each entry's key */
   outer::sparse { content: first(without(content(), "Hello")); }   /* Hello's gives none, left out: Line */
   outer::ranked { content: key(content()) high; }                  /* left for a target rule */

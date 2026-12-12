@@ -3,29 +3,29 @@ expected:
   file: main.ctts
   line: 33
   severity: warning
-  message: "reads '.marked', which main.ctts:40:3 marks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.marked', which main.ctts:38:3 marks later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
   line: 34
   severity: warning
-  message: "reads '.marked', which main.ctts:40:3 marks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.marked', which main.ctts:38:3 marks later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
   line: 35
   severity: warning
-  message: "reads '.marked', which main.ctts:40:3 marks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.marked', which main.ctts:38:3 marks later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 42
+  line: 39
   severity: warning
-  message: "reads '.unmarked', which main.ctts:44:3 unmarks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.unmarked', which main.ctts:40:3 unmarks later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 46
+  line: 41
   severity: warning
-  message: "reads '.first', which main.ctts:47:3 marks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.first', which main.ctts:42:3 marks later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 48
+  line: 43
   severity: warning
-  message: "reads '.third', which main.ctts:49:3 marks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.third', which main.ctts:44:3 marks later at the same order; give one of them an order to say which runs first"

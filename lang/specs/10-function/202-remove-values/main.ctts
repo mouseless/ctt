@@ -43,7 +43,6 @@
 
 @map {
   :root { built: select(parent); }   /* an outer per parent */
-
   outer#entries { mapped: select(::codes); }               /* x and y, which no source rule edits */
   outer#entries { mapped: remove(select(::texts > *)); }   /* an entry's value: x's attachment out */
 }

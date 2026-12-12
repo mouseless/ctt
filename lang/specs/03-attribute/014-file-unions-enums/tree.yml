@@ -20,6 +20,24 @@ expected:
         b: 2
       defaultLevel: low
       defaultSize: 4
+      anything:
+        $type: Parent
+        id: C
+      anythings:
+      - text
+      - 2
+      - true
+      - [1, 2]
+      - $type: Parent
+        id: C
+      named:
+        a: text
+        b: 2
+        c: true
+        d: [1, 2]
+        e:
+          $type: Parent
+          id: C
     - id: Q
       severity: low
       sized: unset
@@ -27,3 +45,5 @@ expected:
       setting: compact
       defaultLevel: high
       defaultSize: unset
+      anything:
+        rows: 1

@@ -3,19 +3,19 @@ parent Derived
 - marked
     D±B+0000 --- none - parent#derived -> main.ctts:29:3
                  i derived keeps nodes plain
-  X M±B+0000 +++ auto - parent -> main.ctts:31:3 X
+  X M±B+0000 +++ auto - parent -> main.ctts:30:3 X
 
 $ cttt inspect map ':root::main'
 cttl
  L.. cttl
 + main
-    M±B+0000 +++ "Derived" parent - :root -> main.ctts:36:3
-  X M±B+0000 +++ "Plain" parent - :root -> main.ctts:35:3 X
+    M±B+0000 +++ "Derived" parent - :root -> main.ctts:35:3
+  X M±B+0000 +++ "Plain" parent - :root -> main.ctts:34:3 X
 
 $ cttt inspect target 'page'
 ::main > page#derived
  L.. parent Derived
 + rank
-    D~B+0000 ~~~ 2 - page#derived -> main.ctts:43:3
+    D~B+0000 ~~~ 2 - page#derived -> main.ctts:42:3
                  i derived pages rank second
-  X M~B+0000 ~~~ 1 - page -> main.ctts:45:3 X
+  X M~B+0000 ~~~ 1 - page -> main.ctts:43:3 X

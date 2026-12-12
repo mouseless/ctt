@@ -22,13 +22,10 @@ module Ctt::Attributes
     default : Trees::Value? = nil,
     required : Position | String | Nil = nil,
     relation : Relation? = nil,
-    declared : Position | String | Nil = nil do
+    declared : Position | String | Nil = nil,
+    pointing : NodesMember? = nil do
     def data_types : Array(DataType)
       data_type.try { |type| [type] } || [] of DataType
-    end
-
-    def pointed : String?
-      node_types.first? if attribute_type.ref?
     end
 
     def held_keywords : Array(String)
@@ -92,11 +89,11 @@ module Ctt::Attributes
     end
 
     def takes_json? : Bool
-      json? || union.try(&.value_types.any?(JsonType)) || false
+      DataType.flat(data_types).any?(JsonType)
     end
 
     def takes_null? : Bool
-      json? && collection.single?
+      takes_json? && collection.single?
     end
 
     def holds_names? : Bool

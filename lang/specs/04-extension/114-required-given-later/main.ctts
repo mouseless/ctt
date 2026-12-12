@@ -33,7 +33,6 @@
 @source {
   parent { built: {} }           /* leaves required out */
   parent { auto-built: auto; }   /* asks a later rule for it */
-
   parent built { required: "later"; }
 }
 
@@ -44,6 +43,5 @@
 @target {
   outer { built: {} }           /* leaves required out */
   outer { auto-built: auto; }   /* asks a later rule for it */
-
   outer core { required: "later"; }
 }

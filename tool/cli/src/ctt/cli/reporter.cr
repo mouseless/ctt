@@ -31,19 +31,19 @@ module Ctt
 
       def failed(errors : Array(Error)) : Int32
         if document = @document
-          errors.each { |error| document.diagnostic(entered(error.diagnostic)) }
+          shown_errors(errors).each { |diagnostic| document.diagnostic(diagnostic) }
 
           return finish(document, EXIT_BUILD_ERROR)
         end
 
         paint = paint(@errors)
 
-        fail(errors.join('\n') { |error| Output::DiagnosticText.new(entered(error.diagnostic), paint).to_s })
+        fail(shown_errors(errors).join('\n') { |diagnostic| Output::DiagnosticText.new(diagnostic, paint).to_s })
       end
 
       def failed(failure : Errors) : Int32
         warnings = failure.warnings.map { |warning| shown(warning) }
-        diagnostics = Errors.by_line(failure.errors.map { |error| entered(error.diagnostic) }, warnings)
+        diagnostics = grouped(Errors.by_line(failure.errors.map { |error| entered(error.diagnostic) }, warnings))
         if document = @document
           diagnostics.each { |diagnostic| document.diagnostic(diagnostic) }
 
@@ -56,14 +56,21 @@ module Ctt
       end
 
       def report(warnings : Array(Diagnostics::Diagnostic)) : Bool
-        warnings.each do |warning|
-          shown = shown(warning)
+        grouped(warnings.map { |warning| shown(warning) }).each do |shown|
           next @document.try(&.diagnostic(shown)) if @document
 
           @errors.puts Output::DiagnosticText.new(shown, paint(@errors))
         end
 
         !@options.prod? || warnings.empty?
+      end
+
+      private def shown_errors(errors : Array(Error)) : Array(Diagnostics::Diagnostic)
+        grouped(errors.map { |error| entered(error.diagnostic) })
+      end
+
+      private def grouped(diagnostics : Array(Diagnostics::Diagnostic)) : Array(Diagnostics::Diagnostic)
+        @options.group_diagnostics? ? Errors.grouped(diagnostics) : diagnostics
       end
 
       private def shown(warning : Diagnostics::Diagnostic) : Diagnostics::Diagnostic

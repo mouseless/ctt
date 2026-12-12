@@ -47,3 +47,7 @@ expected:
   file: main.ctts
   line: 21
   message: "gadget's ID 'id' must be a string"
+- code: invalid-type
+  file: main.ctts
+  line: 23
+  message: "widget's ID 'id' must be a string"

@@ -45,7 +45,6 @@
   parent::first > * { stepped: true; }     /* not second's, of the same type */
   parent::either > child { stepped: true; }   /* a union's node */
   parent::holder > * { stepped: true; }       /* a node of any type */
-
   parent::second child { walked: true; }   /* second's and its inner one */
 
   parent {
@@ -59,7 +58,6 @@
   }
 
   parent { picked: first(select(::second > *)); }   /* in select() too: the parent's own second */
-
   parent::items(.chosen) > * { kept: true; }   /* only the items passing, never descending */
   parent { choices: select(::items(.chosen)); }        /* ending on the step too: Picked */
   parent::links(.chosen) -> child { linked: true; }   /* before ->: Picked, not Other */

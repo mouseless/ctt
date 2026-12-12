@@ -11,6 +11,10 @@
     list-to-marked-by: hit*;
     to-marked: boolean?;
     list-to-marked: boolean?;
+    child-owned-by: hit*;
+    self-owned-by: hit*;
+    child-owned: boolean?;
+    self-owned: boolean?;
   }
 
   hit;
@@ -18,15 +22,22 @@
 
 @source tree {
   "parents": [
-    { "id": "Marked", "marked": true },
-    { "id": "ToMarked", "pointer": "Marked", "pointers": ["Marked"] }
+    { "id": "Marked", "marked": true, "owner": "Marked", "children": [{ "id": "h" }] },
+    {
+      "id": "ToMarked",
+      "pointer": "Marked",
+      "pointers": ["Marked"],
+      "owner": "Marked/h",
+      "owners": ["Marked", "Marked/h", "Nowhere"]
+    }
   ]
 }
 
 @source {
   parent[pointer.marked] { to-marked: auto; }
-
   parent[pointers.marked] { list-to-marked: auto; }
+  parent[owner[id^="h"]] { child-owned: auto; }   /* ToMarked: a child's ID, across a file's ref to any type */
+  parent[owner=current()] { self-owned: auto; }   /* Marked: it names itself */
 }
 
 @map {
@@ -36,9 +47,13 @@
 
   outer[pointer.marked] { to-marked-by: select(:root > parent); }   /* across the source's file refs */
   outer[pointers.marked] { list-to-marked-by: select(:root > parent); }
+  outer[owner[id^="h"]] { child-owned-by: select(:root > parent); }
+  outer[owner=current()] { self-owned-by: select(:root > parent); }
 }
 
 @target {
   outer[pointer.marked] { to-marked: true; }   /* across the source's file refs */
   outer[pointers.marked] { list-to-marked: true; }
+  outer[owner[id^="h"]] { child-owned: true; }
+  outer[owner=current()] { self-owned: true; }
 }

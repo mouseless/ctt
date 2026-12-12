@@ -28,7 +28,10 @@
     "levelNodes": { "type": "array", "items": { "$ref": "#/$defs/LevelNode" } },
     "nodeLevels": { "type": "array", "items": { "$ref": "#/$defs/NodeLevel" } },
     "jsonNodes": { "type": "array", "items": { "$ref": "#/$defs/JsonNode" } },
-    "nodeJsons": { "type": "array", "items": { "$ref": "#/$defs/NodeJson" } }
+    "nodeJsons": { "type": "array", "items": { "$ref": "#/$defs/NodeJson" } },
+    "anyValues": { "type": "array", "items": { "$ref": "#/$defs/AnyValue" } },
+    "valueNodes": { "type": "array", "items": { "$ref": "#/$defs/ValueNode" } },
+    "nodeValues": { "type": "array", "items": { "$ref": "#/$defs/NodeValue" } }
   },
   "$defs": {
     "TextNumber": {
@@ -705,6 +708,44 @@
         "id": { "type": "string" },
         "one": { "anyOf": [{ "$ref": "#/$defs/$Node" }, {}, { "type": "null" }] },
         "values": { "type": "array", "items": {} },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "AnyValue": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": { "$ref": "#/$defs/$Any" },
+        "many": { "type": "array", "items": { "$ref": "#/$defs/$Any" } },
+        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/$Any" } },
+        "values": { "type": "array", "items": { "$ref": "#/$defs/$Any" } }
+      }
+    },
+    "ValueNode": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": { "anyOf": [{ "$ref": "#/$defs/$Any" }, { "$ref": "#/$defs/$Node" }] },
+        "many": {
+          "type": "array",
+          "items": { "anyOf": [{ "$ref": "#/$defs/$Node" }, { "$ref": "#/$defs/$Any" }] }
+        },
+        "keyed": {
+          "type": "object",
+          "additionalProperties": {
+            "anyOf": [
+              { "$ref": "#/$defs/$Any" },
+              { "$ref": "#/$defs/$Node" }
+            ]
+          }
+        },
+        "values": { "type": "array", "items": { "$ref": "#/$defs/$Any" } },
+        "names": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "NodeValue": {
+      "properties": {
+        "id": { "type": "string" },
+        "one": { "anyOf": [{ "$ref": "#/$defs/$Node" }, { "$ref": "#/$defs/$Any" }] },
+        "values": { "type": "array", "items": { "$ref": "#/$defs/$Any" } },
         "names": { "type": "array", "items": { "type": "string" } }
       }
     },

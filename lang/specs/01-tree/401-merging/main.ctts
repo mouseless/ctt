@@ -17,7 +17,8 @@
       "data": { "a": 1, "b": 1 },
       "nulled": { "x": 1 },
       "holders": [{ "$type": "Field", "id": "Held", "label": "first" }],
-      "keyedHolders": { "h": { "$type": "Field", "label": "first" } }
+      "keyedHolders": { "h": { "$type": "Field", "label": "first" } },
+      "anything": { "$type": "Field", "id": "H", "kind": "first" }
     }
   ]
 }
@@ -40,7 +41,8 @@
       "data": { "b": 2 },
       "nulled": null,
       "holders": [{ "$type": "Field", "id": "Held", "kind": "inline" }],
-      "keyedHolders": { "h": { "$type": "Field", "kind": "inline" } }
+      "keyedHolders": { "h": { "$type": "Field", "kind": "inline" } },
+      "anything": { "$type": "Field", "id": "H", "label": "inline" }
     },
     { "id": "InlineOnly" }
   ]
@@ -69,7 +71,8 @@
       "data": { "a": 1, "b": 1 },
       "nulled": { "x": 1 },
       "holders": [{ "$type": "DataTable", "id": "Held", "label": "first" }],
-      "keyedHolders": { "h": { "$type": "DataTable", "label": "first" } }
+      "keyedHolders": { "h": { "$type": "DataTable", "label": "first" } },
+      "anything": { "$type": "DataTable", "id": "H", "kind": "first" }
     }
   ]
 }
@@ -92,7 +95,8 @@
       "data": { "b": 2 },
       "nulled": null,
       "holders": [{ "$type": "DataTable", "id": "Held", "kind": "inline" }],
-      "keyedHolders": { "h": { "$type": "DataTable", "kind": "inline" } }
+      "keyedHolders": { "h": { "$type": "DataTable", "kind": "inline" } },
+      "anything": { "$type": "DataTable", "id": "H", "label": "inline" }
     },
     { "id": "InlineOnly" }
   ]

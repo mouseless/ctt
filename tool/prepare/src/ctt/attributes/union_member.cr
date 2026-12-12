@@ -23,7 +23,15 @@ module Ctt::Attributes
     def refused_empty(position : Position, attribute : String) : ::Ctt::Error?
     end
 
-    abstract def twice(position : Position, attribute : String, written : String) : ::Ctt::Error
+    abstract def covered_error(position : Position, attribute : String, written : String) : ::Ctt::Error
+
+    def covering_error(
+      covered : UnionMember, position : Position, attribute : String,
+      written : String, beside : String,
+    ) : ::Ctt::Error
+      covered.covered_error(position, attribute, written)
+    end
+
     abstract def shown_taken : String
 
     def shown_listed : String
@@ -45,10 +53,10 @@ module Ctt::Attributes
       @type.is_a?(EnumType) ? held.is_a?(EnumType) : held == @type
     end
 
-    def twice(position : Position, attribute : String, written : String) : ::Ctt::Error
-      return Schemas::UnionEnumTwiceError.new(position, attribute, written) if @type.is_a?(EnumType)
+    def covered_error(position : Position, attribute : String, written : String) : ::Ctt::Error
+      return Schemas::UnionCoversEnumError.new(position, attribute, written) if @type.is_a?(EnumType)
 
-      Schemas::UnionTwiceError.new(position, attribute, @type.name)
+      Schemas::UnionCoversError.new(position, attribute, @type.name)
     end
 
     def shown_taken : String
@@ -69,8 +77,42 @@ module Ctt::Attributes
     end
   end
 
-  struct NodeMember < UnionMember
+  struct AnyMember < TypedMember
+    def initialize
+      super(UnionType.any)
+    end
+
+    def covers?(other : UnionMember) : Bool
+      !other.value_type.nil?
+    end
+
+    def covered_error(position : Position, attribute : String, written : String) : ::Ctt::Error
+      Schemas::UnionCoversError.new(position, attribute, Schemas::UnionMembers::ANY)
+    end
+
+    def covering_error(
+      covered : UnionMember, position : Position, attribute : String,
+      written : String, beside : String,
+    ) : ::Ctt::Error
+      return super if covered.is_a?(AnyMember)
+
+      Schemas::UnionCoveredError.new(position, attribute, Schemas::UnionMembers::ANY, beside)
+    end
+  end
+
+  abstract struct NodesMember < UnionMember
+    abstract def keyword : String
+    abstract def holds?(name : String) : Bool
+  end
+
+  struct NodeMember < NodesMember
+    getter keyword : String
+
     def initialize(@name : String, @keyword : String)
+    end
+
+    def holds?(name : String) : Bool
+      name == @name
     end
 
     def node_types : Array(String)
@@ -85,8 +127,8 @@ module Ctt::Attributes
       "#{keyword} { ... }"
     end
 
-    def twice(position : Position, attribute : String, written : String) : ::Ctt::Error
-      Schemas::UnionTwiceError.new(position, attribute, @keyword)
+    def covered_error(position : Position, attribute : String, written : String) : ::Ctt::Error
+      Schemas::UnionCoversError.new(position, attribute, @keyword)
     end
 
     def shown_taken : String
@@ -94,10 +136,21 @@ module Ctt::Attributes
     end
   end
 
-  struct EveryNodeMember < UnionMember
+  struct EveryNodeMember < NodesMember
     SHOWN = "a node"
 
+    @held : Set(String)
+
     def initialize(@names : Array(String))
+      @held = @names.to_set
+    end
+
+    def keyword : String
+      Schemas::UnionMembers::NODE
+    end
+
+    def holds?(name : String) : Bool
+      @held.includes?(name)
     end
 
     def node_types : Array(String)
@@ -120,8 +173,8 @@ module Ctt::Attributes
       NoEmptyValueError.new(position, attribute, SHOWN)
     end
 
-    def twice(position : Position, attribute : String, written : String) : ::Ctt::Error
-      Schemas::UnionTwiceError.new(position, attribute, Schemas::UnionMembers::NODE)
+    def covered_error(position : Position, attribute : String, written : String) : ::Ctt::Error
+      Schemas::UnionCoversError.new(position, attribute, Schemas::UnionMembers::NODE)
     end
 
     def shown_taken : String

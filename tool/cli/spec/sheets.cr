@@ -218,3 +218,36 @@ TARGET_SCHEMA_JSON = <<-JSON
   }
 
   JSON
+
+MANY_SHEET = <<-SHEET
+  @source schema {
+    parents: parent*;
+    parent { id: string; entity: mark?; }
+  }
+
+  @source tree {
+    "parents": [#{(1..25).map { |index| %({ "id": "P#{index}" }) }.join(", ")}]
+  }
+
+  @source {
+    parent { entity: auto; }
+  }
+
+  SHEET
+
+REPEATED_ERROR_SHEET = <<-SHEET
+  @source schema {
+    parents: parent*;
+    parent { id: string; held: held?; }
+    held { path: string; }
+  }
+
+  @source tree {
+    "parents": [{ "id": "Order" }, { "id": "Customer" }, { "id": "Invoice" }]
+  }
+
+  @source {
+    parent { held: {}; }
+  }
+
+  SHEET

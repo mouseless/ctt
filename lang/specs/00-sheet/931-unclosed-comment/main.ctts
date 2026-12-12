@@ -6,6 +6,7 @@
 
 @target {
   outer { flag true; }   /* stands */
+
   outer { /* the rest is a comment, the open blocks too
     flag: true;
   }

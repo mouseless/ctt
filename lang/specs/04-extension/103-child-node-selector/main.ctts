@@ -41,9 +41,7 @@
 
 @source {
   parent.child { with-child: auto; }   /* the child node is there */
-
   parent.child([path="match"]) { child-selected: auto; }   /* the child node passes the subtype selectors */
-
   parent:attr(child[path="match"]) { long-form: auto; }   /* the long form says the same */
 }
 

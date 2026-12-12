@@ -23,8 +23,6 @@
 
 @source {
   parent#derived !derived { flag: false; }
-
   parent { flag: true; }   /* main runs after derived now */
-
   parent#beyond !beyond { flag: false; }   /* after derived and main */
 }

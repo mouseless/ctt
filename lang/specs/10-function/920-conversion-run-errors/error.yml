@@ -27,8 +27,8 @@ expected:
   line: 31
   message: "'boolean()' takes \"true\" or \"false\", not \" true\""
 - code: type-mismatch
-  line: 33
+  line: 32
   message: "'enum()' takes a text naming low or high, not \"hihg\"; did you mean 'high'?"
 - code: ambiguous-name
-  line: 34
+  line: 33
   message: "\"get\" names two names 'verb' lists, Get and GET; spell one exactly"

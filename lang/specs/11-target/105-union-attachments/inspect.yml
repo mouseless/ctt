@@ -8,12 +8,12 @@
         - action: add
           type: inner
           rule:
-            line: 122
+            line: 118
         - action: add
           type: spot
           rule:
-            line: 121
+            line: 117
         - action: add
           type: inner
           rule:
-            line: 120
+            line: 116

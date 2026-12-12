@@ -1,0 +1,150 @@
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+  --default-kind: "entity";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@export source tree "model.baked.json";
+
+@layer {
+  tier {
+    derived { index: after(main); }
+    settled { index: after(derived); }
+    final { index: after(settled); }
+  }
+}
+
+@source schema {
+  locales: locale#;
+  verbs: string*;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+    data: json?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    second-property: ref(property)?;
+    tags: string*;
+    api-path: string?;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    named: mark?;
+    settings: json?;
+    paged: boolean?;
+    kind: enum(entity, report)?;
+    reporting: boolean?;
+    page-size: number | enum(unset)?;
+    large: boolean?;
+    size-text: string?;
+    heading: string | heading?;
+    badges: string | badge*;
+    sample: any?;
+    sampled: boolean?;
+    widget: node?;
+  }
+  method { anchor: rel(node, anchored)?; }
+  heading {
+    text: string?;
+    level: number?;
+  }
+  badge { name: string; }
+}
+
+@source {
+  /* the Turkish file lacks Order */
+  locale#tr { texts: "Order" "Sipariş" !default; }
+
+  /* a locale is titled after the app and its language */
+  locale { title: concat(var(--app-title), " (", attr(name), ")"); }
+
+  /* OrderLine reads as two words */
+  type#order-line { display-name: "Order Line"; }
+
+  /* sort by Name, else the first property */
+  type { default-sort: first(select(> property#name), first(select(> property))); }
+
+  type { second-property: nth(select(> property), 2); }
+
+  /* every type is domain; Order is sales too; Reports isn't domain */
+  type { tags: "domain"; }
+  type#order { tags: append("sales"); }
+  type#reports { tags: remove("domain"); }
+
+  type { api-path: lower(join(concat("api", words(attr(name))), "/")); }
+
+  /* every verb a method's name holds, its nouns left out */
+  :root { verbs: without(distinct(words(select(method::name))), "Quantity", "Monthly", "Sales"); }
+
+  /* a type displays as its Name, else its first property */
+  type { display: first(select(> property#name), first(select(> property))); }
+
+  /* a method taking parameters edits its type */
+  type { editors: select(> method:has(> parameter)); }
+
+  /* a type displayed by its Name is named */
+  type:has(::display -> [name="Name"]) { named: auto; }
+
+  type { settings: json({ "pageSize": 20 }); }
+  type#order { settings: json({ "pageSize": 50, "sort": "Number" }); }
+  type#reports { settings: json(null); }
+
+  /* the kind @config defaults to, a report where nothing is held */
+  type { kind: enum(var(--default-kind)); }
+  type:not(:has(> property)) { kind: report; }
+
+  /* a method anchors on its first parameter, else its type */
+  method { anchor: first(select(> parameter), attr(type)); }
+}
+
+@source !derived {
+  locale { codes: to-sorted(keys(attr(texts)), item()); }
+  locale { data: json(attr(texts)); }
+
+  type { label: attr(display-name, attr(name)); }
+
+  /* settings holding something page */
+  type[settings] { paged: true; }
+
+  type[kind=report] { reporting: true; }
+
+  type { page-size: 20; }
+  type#order { page-size: 50; }
+  type[kind=report] { page-size: unset; }
+
+  /* a kind's name, then a badge per tag */
+  type { badges: attr(kind), attr(tags) badge; }
+
+  type[kind=report] { widget: heading { level: 3; }; }
+  type[kind=entity] { widget: attr(kind) badge; }
+}
+
+@source !settled {
+  type[page-size>20] { large: true; }
+
+  type { size-text: string(attr(page-size)); }
+
+  type[kind=entity] { heading: heading { text: attr(label of attr(type)); level: 1; }; }
+  type#order > heading { level: 2; }
+  type[kind=report] { heading: attr(label); }
+
+  type { sample: attr(page-size); }
+  type#order { sample: json({ "rows": 2 }); }
+}
+
+@source !final {
+  type[sample>10] { sampled: true; }
+}

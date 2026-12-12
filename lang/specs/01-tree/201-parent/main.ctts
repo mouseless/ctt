@@ -175,7 +175,6 @@
   child::parent > child !optional { by-id: false; }                       /* nor does > */
   member[enum-type#t] { hit: true; }                            /* hash entries too, under a multi-word type */
   parent[cttl] { top: true; }                                   /* top-level: the root, cttl, is their parent */
-
   child { parent-id: attr(id of attr(parent)); }               /* its parent's ID: attr() reads the parent */
   child::parent -> parent#hit > child { crossed: true; }        /* Hit's child nodes, across the parent as a ref */
 }
@@ -213,7 +212,6 @@
 
 @target {
   inner { core: auto; }                                    /* each core on its grandchild */
-
   inner[parent#hit] { by-id: true; }                       /* the source's parent, not the outer */
   inner[parent[flag]] { by-attribute: true; }              /* Other's child, as its source's parent is flagged */
   core[child[parent#hit]] { by-grandparent: true; }        /* Hit's, through its source's parent's parent */

@@ -43,15 +43,10 @@
 @source {
   parent#added { picks: select(child.marked); }   /* B, C */
   parent#added { picks: select(child); }   /* A joins; B and C kept once, each .picked */
-
   parent#emptied { picks: empty; }   /* A loses .picked */
-
   parent#removed { picks: remove(select(child#a)); }   /* A out, its role with it; B stays */
-
   parent#moved { picks: move(#b, first); }   /* B, A, both keeping their role */
-
   parent#sorted { picks: sort(attr(rank of item())); }   /* B, A */
-
   parent#unparted { parts: empty; }                           /* A loses part-of and .part; no .whole left */
   parent#unlisted { parts: remove(select(child#a)); }         /* A unbound; B keeps its way back, .whole stays */
   parent#ranked { parts: sort(attr(rank of item())); }        /* B, A, both keeping their way back */

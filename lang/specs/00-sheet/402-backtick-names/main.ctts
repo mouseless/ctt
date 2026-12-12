@@ -16,7 +16,6 @@
   }
 
   parent#`orderline` !optional { flag: true; }   /* not OrderLine: case and all */
-
   parent#`Tick``ed` { flag: true; }   /* a backtick doubled */
 }
 
@@ -28,7 +27,6 @@
   }
 
   outer#`orderline` !optional { inners: select(> child); }   /* not OrderLine: case and all */
-
   outer#`Tick``ed` { inners: select(> child); }   /* a backtick doubled */
 }
 
@@ -38,6 +36,5 @@
   }
 
   outer#`orderline` !optional { flag: true; }   /* not OrderLine: case and all */
-
   outer#`Tick``ed` { flag: true; }   /* a backtick doubled */
 }

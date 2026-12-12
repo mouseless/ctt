@@ -34,6 +34,7 @@
   parent {
     note: "first", "second";
   }
+
   parent { copy: attr(aliases); }
   parent { either: "a", child; }   /* a value and a node */
   parent { either: child, "a"; }
@@ -49,6 +50,7 @@
   outer {
     note: "first", "second";
   }
+
   outer { copy: attr(aliases); }   /* its source's aliases */
   outer { either: "a", inner; }    /* a value and a node */
   outer { either: inner, "a"; }

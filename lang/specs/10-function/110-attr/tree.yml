@@ -13,6 +13,7 @@ expected:
         owner: Named
         ownId: x8d60ef782c4cc0ac
         copy: x8d60ef782c4cc0ac
+        heldBy: Named
       texts:
         key-b: value-b
         key-a: value-a
@@ -64,6 +65,11 @@ expected:
         rows: 1
       optionsCopy:
         rows: 1
+      anything: text
+      anythingText: text
+      anythingCopy: text
+      value: text
+      valueText: text
     - id: Unnamed
       aliases: []
       data: [1, 2]
@@ -77,6 +83,7 @@ expected:
         owner: Unnamed
         ownId: x7d80e46a57c7fb00
         copy: x7d80e46a57c7fb00
+        heldBy: Unnamed
       texts:
         key-b: value-b
         key-a: value-a
@@ -96,6 +103,18 @@ expected:
         Unnamed: value-of-id-key
         key-of-id-value: Unnamed
       children: []
+      anything:
+        rows: 1
+      anythingCopy:
+        rows: 1
+      anythingJson:
+        rows: 1
+      value:
+        $type: Plain
+        owner: tree
+        copy: xe27b96a3d6a85da2
+        heldBy: Unnamed
+      valueText: tree
   target:
     built:
     - name: target

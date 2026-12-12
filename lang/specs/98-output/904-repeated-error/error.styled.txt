@@ -1,0 +1,5 @@
+[bold link]main.ctts:11:10:[/] [red bold]error:[/] held 'Order/xa0d529' is missing 'path', but the schema requires it [[required-missing]]
+[gray]11 |[/]   held { path: string; }
+[gray]   |[/]          [bold]^[/]
+  [cyan]hint:[/] cttt inspect source 'Order/xa0d529::path' --id --misses
+  [gray](and 2 more nodes, same error)[/]

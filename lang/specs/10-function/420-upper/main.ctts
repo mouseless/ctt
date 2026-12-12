@@ -24,7 +24,6 @@
   parent { first: upper("get-users"); }                          /* "GET-USERS" */
   parent { listed: upper(split("get-users;get-users", ";")); }   /* a list gives a list */
   parent { none: upper(attr(missing)); }                         /* none gives none */
-
   parent { level: high; }
 }
 

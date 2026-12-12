@@ -46,13 +46,9 @@
 
 @source {
   parent#added { pointers: select(child.marked); }   /* B, C */
-
   parent#added { pointers: select(child); }   /* A joins; B and C are kept once */
-
   parent#emptied { pointers: empty; }
-
   parent#pruned { children: empty; }   /* takes its last item's node out, so the list stays, empty */
-
   parent#listed { pointers: select(child#c, child#a); }   /* tree order: A, then C */
 }
 

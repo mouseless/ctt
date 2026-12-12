@@ -78,7 +78,8 @@ The language's acceptance contract. Never edit a fixture to pass.
 - `expected` is a subset unless `match: exact`. YAML is block style; selectors
   quoted.
 - Sheet style: schema, tree, rules; one declaration a line; every declaration
-  ends with `;`.
+  ends with `;`. One-line rules sit together; a multi-line rule, or a comment
+  line heading a rule, gets a blank line before and after, but first and last.
 
 ## Working on this repo
 

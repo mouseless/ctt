@@ -12,6 +12,8 @@
     level: enum(low, mid, high)?;
     either: child | string?;
     title: string?;
+    anything: any?;
+    text: string?;
   }
 
   child { name: string?; }
@@ -34,6 +36,7 @@
   parent#hit { note: "later"; }
   parent#hit !allow-no-hit { width: attr(size); }   /* still mixed-type: size may hold unset */
   parent#hit !allow-no-hit { title: attr(either); }  /* still mixed-type: either may hold a child */
+  parent#hit !allow-no-hit { text: attr(anything); }   /* still mixed-type: anything may hold a number */
 }
 
 @map {

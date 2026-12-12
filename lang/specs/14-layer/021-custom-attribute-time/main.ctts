@@ -36,11 +36,9 @@
 @source {
   parent { note: var(--tag); }   /* written first, it still reads --tag */
   parent { --tag: "set"; }
-
   parent { rank: 1; }
   parent !derived { --rank: attr(rank); }   /* reads what main left */
   parent !derived { copied: var(--rank); }
-
   parent { --tier: "main"; }
   parent !derived { --tier: "derived"; }
   parent { kept: var(--tier); }   /* main's, never a later tier's */
@@ -53,11 +51,9 @@
 @target {
   outer { note: var(--label); }   /* written first, it still reads --label */
   outer { --label: "set"; }
-
   outer { rank: 2; }
   outer !derived { --level: attr(rank); }   /* attr() reads the source's rank, 1 */
   outer !derived { copied: var(--level); }
-
   outer { --tier: "main"; }
   outer !derived { --tier: "derived"; }
   outer { kept: var(--tier); }   /* main's, never a later tier's */

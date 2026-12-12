@@ -1,0 +1,22 @@
+@source schema {
+  type {
+    sample: any?;
+    sampled: boolean?;
+    widget: node?;
+  }
+
+  method { anchor: rel(node, anchored)?; }
+}
+
+@source !derived {   /* page-size and kind are configured in main */
+  type { sample: attr(page-size); }   /* a number, or unset's name as text */
+  type#order { sample: json({ "rows": 2 }); }
+  type[sample>10] { sampled: true; }
+
+  type[kind=report] { widget: heading { level: 3; } }
+  type[kind=entity] { widget: attr(kind) badge; }
+}
+
+@source {
+  method { anchor: first(select(> parameter), attr(type)); }
+}

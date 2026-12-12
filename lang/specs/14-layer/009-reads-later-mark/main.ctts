@@ -33,16 +33,11 @@
   parent.marked !optional { reader: auto; }           /* never sees the mark below */
   parent:is(.marked) !optional { is-reader: auto; }   /* as parent.marked */
   parent:not(.marked) { not-reader: auto; }           /* as parent.marked too */
-
   parent { pointer: first(select(parent.marked)); }   /* a select() never warns */
   :root:has(> parent.marked) !optional { has-reader: auto; }   /* nor does :has() */
-
   parent { marked: auto; }
-
   parent.unmarked { other-reader: auto; }   /* sees the mark the rule below takes */
-
   parent { unmarked: none; }
-
   parent.first !optional !+10 { second: auto; }   /* runs after the pair below, warns first */
   parent { first: auto !+10; }
   parent.third !optional { fourth: auto; }

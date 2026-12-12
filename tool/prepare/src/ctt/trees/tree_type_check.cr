@@ -118,7 +118,7 @@ module Ctt::Trees
     end
 
     private def item_taken?(types : Array(Attributes::DataType), item : Value) : Bool
-      return types.any?(&.json?) if item.none?
+      return Attributes::DataType.flat(types).any?(&.json?) if item.none?
 
       takes?(types, item)
     end

@@ -49,7 +49,6 @@
   parent#q { method: post; }    /* a later rule wins, in the schema's spelling */
   parent#p { size: none; }      /* none removes */
   parent#q { size: `auto`; }    /* a keyword, in backticks */
-
   parent#p { levels: low, high; }                          /* a list of names */
   parent#p { levels: append(low); }                        /* low, high, low */
   parent#p { levels: remove(low); }                        /* high */
@@ -57,7 +56,6 @@
   parent#q { levels: insert(first, low); }                 /* low, high */
   parent#p { ranks: "a" low, "b" high; }                   /* a hash of names */
   parent#p { ranks: "a" high; }                            /* a renewed by key */
-
   parent#q { methods: `GET`; }
   parent#q { methods: insert(first, post); }               /* in the schema's spelling: POST, GET */
   parent#p { verbs: `GET`, `POST`; }
@@ -78,7 +76,6 @@
   outer#p { size: fill; }
   outer#p { size: none; }         /* none removes */
   outer#q { size: `auto`; }       /* a keyword, in backticks */
-
   outer#p { levels: low, high; }
   outer#p { levels: append(low); }
   outer#p { levels: remove(low); }

@@ -11,6 +11,7 @@
     settings: json?;
     texts: string#;
     level: enum(low, high)?;
+    anything: any?;
   }
 }
 
@@ -30,11 +31,10 @@
   parent { name: string(attr(texts)); }                /* a hash */
   parent { rank: number(attr(texts)); }
   parent { flag: boolean(attr(texts)); }
-
   parent { rank: number(attr(level)); }   /* an enum's name */
-
   parent { level: enum(attr(rank)); }    /* a number */
   parent { name: enum(attr(level)); }    /* no enum goes in a text */
+  parent { anything: enum("HIGH"); }     /* nor in an any */
 }
 
 @map {
@@ -43,6 +43,5 @@
 
 @target {
   outer { flag: boolean(attr(level)); }   /* the source's */
-
   outer { level: enum(true); }   /* a boolean */
 }

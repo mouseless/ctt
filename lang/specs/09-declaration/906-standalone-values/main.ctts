@@ -17,7 +17,6 @@
   parent { aliases: "Y", remove("X"); }
   parent { aliases: "Y", empty; }
   parent { name: attr(name, auto); }   /* as a fallback too */
-
   parent { name: join(append("X"), ", "); }      /* in a call */
   parent { name: concat(sort(attr(aliases))); }  /* in any call */
   parent { aliases: "Y", insert(first, "X"); }
@@ -32,6 +31,5 @@
   outer { aliases: none, "Y"; }
   outer { name: first(auto); }
   outer { name: last(first(auto)); }   /* nested */
-
   outer { --page: auto; }   /* a custom attribute has nothing to fill */
 }

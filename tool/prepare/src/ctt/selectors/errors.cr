@@ -11,7 +11,6 @@ module Ctt::Selectors
              "'#{attribute}'#{attribute.naming.hint(attributes)}" do
     CODE = Attributes::UnknownAttributeError::CODE
   end
-
   sheet_error ExtensionSelectorError, name : String, held : String,
     message: "'#{name}' is #{held}; '[#{name}]' tests its value"
   sheet_error HeldNodeSelectorError < Diagnostics::SheetError, name : String, held : String, selector : String,
@@ -28,11 +27,10 @@ module Ctt::Selectors
     message: "'::#{place}' has no attribute '#{attribute}', only '#{Syntax::Declaration::CONTENT}'" do
     CODE = Attributes::UnknownAttributeError::CODE
   end
-
-  sheet_error SelfComparingOperandError, written : String, name : String,
-    message: "'#{written}' compares '#{name}' with itself"
   sheet_error SelectorOnValueError, name : String, held : String, list : Bool,
     message: "'#{name}' is #{held}, not #{list ? "nodes" : "a node"}; selectors after it test nothing"
+  sheet_error SelfComparingOperandError, written : String, name : String,
+    message: "'#{written}' compares '#{name}' with itself"
   sheet_error SourceOnlySelectorError, combinator : String,
     message: "'#{combinator}' reads the source only; it can't select a target node"
   sheet_error SourceTypeOnSourceError, node_type : String, written : String,

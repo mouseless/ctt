@@ -70,3 +70,8 @@ expected:
       plainNamed:
         x1f28d8b8e6e8fc33: {}
         xba0b61b2987104fd: {}
+      values:
+      - $type: Inner
+        from: D
+      - x
+      - "y"

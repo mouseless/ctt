@@ -1,0 +1,6 @@
+group-diagnostics: true
+expected:
+- code: required-missing
+  line: 11
+  message: "held 'Order/xa0d529' is missing 'path', but the schema requires it"
+  more: 2

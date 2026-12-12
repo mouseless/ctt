@@ -56,7 +56,6 @@
   parent[id=string(attr(rank))] { matched: true; }      /* a computed operand: 3 alone */
   parent { --pair: "k" 2.5; }
   parent { paired: string(var(--pair)); }               /* an entry: its value, "2.5" */
-
   parent#other { level: high; }
   parent#other !+10 { level-text: string(attr(level)); }   /* an enum's name: "high" */
 }
@@ -73,6 +72,5 @@
   outer[id=string(attr(rank))] { matched: true; }
   outer { --pair: "k" 2.5; }
   outer { paired: string(var(--pair)); }
-
   outer#other { level-text: string(attr(level)); }        /* the source's */
 }

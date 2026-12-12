@@ -5,21 +5,31 @@ expected:
     - id: First
       children:
       - id: Kid
+        owned: true
+        ownedAny: true
+        ownedFromList: true
+        listedAny: true
       reached: true
       reachedAny: true
       fromChild: true
     - id: Second
       reachedFromList: true
+      listedAny: true
     - id: Third
       reachedFromList: true
       picked: true
     - id: Single
       pointer: First
+      owner: First/Kid
       copied: First
+      ownedId: Kid
     - id: Many
       pointers: [Second, Third]
+      owners: [Second, First/Kid]
+      listedKids: [First/Kid]
   target:
     reached: [{}]
     fromList: [{}, {}]
     fromChild: [{}]
-    built: [{}, {}, {}, {reached: First}, {}]
+    fromOwners: [{}, {}]
+    built: [{}, {}, {}, {reached: First, ownedId: Kid, listed: [{}]}, {listed: [{}, {}], ownedId: Kid}]

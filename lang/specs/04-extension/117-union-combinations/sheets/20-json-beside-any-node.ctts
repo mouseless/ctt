@@ -74,7 +74,6 @@
   json-node#json-node-rule { one: json({ "a": 1 }); }
   json-node::many, json-node::keyed { content: auto; }   /* a value, as the source's */
   json-node::many(:first), json-node::keyed(:first) { content: first { name: "first"; } }
-
   node-json#node-json-rule { one: first { name: "first"; } }
 }
 

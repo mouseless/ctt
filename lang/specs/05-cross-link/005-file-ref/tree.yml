@@ -4,17 +4,28 @@ expected:
     parents:
     - id: Marked
       marked: true
+      owner: Marked
+      children:
+      - id: h
+      selfOwned: true
     - id: ToMarked
       pointer: Marked
       pointers: [Marked]
+      owner: Marked/h
+      owners: [Marked, Marked/h]
       toMarked: true
       listToMarked: true
+      childOwned: true
   target:
     outers: []
     built:
     - inners: []
+      selfOwnedBy: [{}, {}]
+      selfOwned: true
     - inners: []
       toMarkedBy: [{}, {}]
       listToMarkedBy: [{}, {}]
       toMarked: true
       listToMarked: true
+      childOwnedBy: [{}, {}]
+      childOwned: true

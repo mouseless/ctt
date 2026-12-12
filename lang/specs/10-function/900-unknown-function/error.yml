@@ -3,5 +3,17 @@ expected:
   line: 13
   message: "unknown function 'remov'; did you mean 'remove'?"
 - code: unknown-name
+  line: 14
+  message: "unknown function 'rel'; 'rel()' is a schema type, declared in a schema block, never called in a rule"
+- code: unknown-name
+  line: 15
+  message: "unknown function 'opposite'; 'opposite()' is a schema type, declared in a schema block, never called in a rule"
+- code: unknown-name
+  line: 16
+  message: "unknown function 'ref'; 'ref()' is a schema type, declared in a schema block, never called in a rule"
+- code: unknown-name
   line: 17
+  message: "unknown function 'mark'; 'mark()' is a schema type, declared in a schema block, never called in a rule"
+- code: unknown-name
+  line: 21
   message: "unknown function 'add'"

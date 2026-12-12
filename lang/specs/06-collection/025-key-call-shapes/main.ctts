@@ -54,7 +54,6 @@
 
 @source {
   child#d { skipped: auto; }
-
   parent { groups: distinct(select(> child::section)) { key: "section"; }; }   /* one step down: a, b */
   parent { tabs: distinct(select(> child.action([verb="GET"]):not(.skipped)::tab)) { key: "tab"; }; }   /* its extension's test, and :not(): first-tab */
   parent#one { sections: distinct(select(:root *.route([parent-path=scope(attr(path of attr(route)))]) > route::section)) { key: "route"; }; }   /* from :root, scope() in an operand: x, y */

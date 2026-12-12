@@ -66,7 +66,6 @@
 @target {
   text-number#text-number-rule { one: "t"; }
   text-number::many, text-number::keyed { content: auto; }   /* a value, as the source's */
-
   number-text#number-text-rule { one: 2; }
 }
 

@@ -1,0 +1,146 @@
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+  --default-kind: "entity";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@export source tree "model.baked.json";
+
+@layer {
+  tier {
+    second { index: after(main); }
+    third { index: after(second); }
+    fourth { index: after(third); }
+  }
+}
+
+@source schema {
+  locales: locale#;
+  verbs: string*;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+    data: json?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+    api-path: string?;
+    second-property: ref(property)?;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    named: mark?;
+    settings: json?;
+    paged: boolean?;
+    kind: enum(entity, report)?;
+    reporting: boolean?;
+    page-size: number | enum(unset)?;
+    large: boolean?;
+    size-text: string?;
+    heading: string | heading?;
+    badges: string | badge*;
+    sample: any?;
+    sampled: boolean?;
+    widget: node?;
+  }
+  heading {
+    text: string?;
+    level: number?;
+  }
+  badge { name: string; }
+  method { anchor: rel(node, anchored)?; }
+}
+
+/* the locale files, in place: no import loads a glob into a hash */
+@source tree {
+  "locales": {
+    "en": { "texts": { "Customer": "Customer", "Order": "Order", "OrderLine": "Order line" } },
+    "tr": { "texts": { "Customer": "Müşteri", "OrderLine": "Sipariş satırı" } }
+  }
+}
+
+@source {
+  /* the Turkish file lacks Order */
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  /* a locale is titled after the app and its language */
+  locale { title: concat(var(--app-title), " (", attr(name), ")"); }
+
+  type#order-line { display-name: "Order Line"; }
+
+  /* sort by Name, else the first property */
+  type { default-sort: first(select(> property#name), first(select(> property), none)); }
+
+  type { tags: "domain"; }
+  type#order { tags: append("sales"); }
+  type#reports { tags: remove("domain"); }
+
+  /* api, then the name's words */
+  type { api-path: join(with(lower(words(attr(name))), first, "api"), "/"); }
+
+  type { second-property: nth(select(> property), 2); }
+
+  /* every word of a method's name, nouns left out */
+  :root { verbs: distinct(without(words(select(method::name)), "Quantity", "Monthly", "Sales")); }
+
+  /* display by Name, else the first property */
+  type { display: first(select(> property#name), first(select(> property), none)); }
+
+  /* methods taking parameters edit their type */
+  type { editors: select(> method:has(> parameter)); }
+
+  /* a type displayed by its Name */
+  type:has(::display -> property#name) { named: auto; }
+
+  type { settings: json({ "pageSize": 20 }); }
+  type#order { settings: json({ "pageSize": 50, "sort": "Number" }); }
+  type#reports { settings: json(null); }
+
+  type { kind: enum(var(--default-kind)); }
+  type:not(:has(> property)) { kind: report; }
+
+  type { page-size: 20; }
+  type#order { page-size: 50; }
+
+  /* the first parameter, else the type */
+  method { anchor: first(select(> parameter), attr(type)); }
+}
+
+@source !second {
+  type { label: attr(display-name, attr(name)); }
+  locale { codes: to-sorted(keys(attr(texts)), item()); }
+  locale { data: json(attr(texts)); }
+  type[settings] { paged: true; }
+  type[kind=report] { reporting: true; }
+  type[kind=report] { page-size: unset; }
+}
+
+@source !third {
+  type[page-size>20] { large: true; }
+  type { size-text: string(attr(page-size)); }
+  type { sample: attr(page-size); }
+  type#order { sample: json({ "rows": 2 }); }
+
+  type[kind=entity] { heading: heading { text: attr(label of attr(type)); level: 1; } }
+  type#order > heading { level: 2; }
+  type[kind=report] { heading: attr(label); }
+
+  type { badges: attr(kind); }
+  type { badges: attr(tags) badge; }
+
+  type[kind=report] { widget: heading { level: 3; } }
+  type[kind=entity] { widget: attr(kind) badge; }
+}
+
+@source !fourth {
+  type[sample>10] { sampled: true; }
+}

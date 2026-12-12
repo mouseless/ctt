@@ -122,13 +122,11 @@
   :root { loose: select(::loose > *); }
   outer { tags: select(::tags > *); }
   outer { inners: select(> child); }
-
   outer#order { tags: remove(select(> tag[text="b"])); }   /* b's attachment out */
   outer#kept { inners: remove(select(> child#l)); }        /* L's attachment out of a node list */
   outer#bare { extras: remove(select(> tag)); }            /* lacking the list, it keeps lacking it */
   outer#kept { tags: remove(select(> *)); }                /* the tag out; K, not a tag, stays an inner */
   :root { loose: remove(select(> tag[text="x"])); }        /* out of a root list */
-
   outer { picks: select(> child); }
   outer#mixed { picks: remove(#c); }                       /* by #, C's attachment out */
   outer { codes: select(::labels > *); }

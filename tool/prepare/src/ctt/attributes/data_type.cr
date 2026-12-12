@@ -28,6 +28,7 @@ module Ctt::Attributes
       when Schemas::Schema::TYPE_INTEGER then IntegerType.new
       when Schemas::Schema::TYPE_BOOLEAN then BooleanType.new
       when Schemas::Schema::TYPE_JSON    then JsonType.new
+      when Schemas::Schema::TYPE_ANY     then UnionType.any
       end
     end
 
@@ -48,7 +49,7 @@ module Ctt::Attributes
     end
 
     def self.flat(types : Array(DataType)) : Array(DataType)
-      types.flat_map { |type| type.as?(UnionType).try(&.value_types) || [type] }
+      types.flat_map { |type| type.as?(UnionType).try { |union| flat(union.value_types) } || [type] }
     end
 
     def self.enum_of(types : Array(DataType)) : EnumType?

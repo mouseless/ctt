@@ -28,8 +28,6 @@
   parent#hashed { texts: "greeting" "Hi"; }   /* the entry's history: the tree's, then this */
   parent#other !optional { texts: "greeting" "Hey"; }   /* names the key: a miss on Hashed's entry */
   parent#other !optional { texts: "farewell" "Bye"; }   /* names another key: never this entry's */
-
   #greeting !optional { flag: true; }   /* finds the entries, which take no declaration */
-
   parent::options > #page { content: "page" json({ "rows": 20 }); }   /* one json entry, given whole */
 }

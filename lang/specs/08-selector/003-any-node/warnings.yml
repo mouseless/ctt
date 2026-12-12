@@ -1,37 +1,37 @@
 expected:
 - code: extension-selector
-  line: 105
+  line: 104
   message: "'rank' is a number on valued; '[rank]' tests its value"
 - code: selector-on-value
-  line: 106
+  line: 105
   message: "'item' is a string on valued, not a node; selectors after it test nothing"
 - code: nothing-to-cross
-  line: 107
+  line: 106
   message: "'->' crosses a ref, a relation or the parent; 'crossed' is a number on valued"
 - code: extension-selector
-  line: 110
+  line: 108
   message: "'mate' is a relation on parent; '..mate' selects a parent that has one"
 - code: extension-selector
-  line: 110
+  line: 108
   message: "'mate' is a number on valued; '[mate]' tests its value"
 - code: extension-selector
-  line: 111
+  line: 109
   message: "'mate' is a number on valued; '[mate]' tests its value"
 - code: extension-selector
-  line: 117
+  line: 114
   message: "'rank' is a number on valued; '[rank]' tests its value"
 - code: selector-on-value
-  line: 118
+  line: 115
   message: "'item' is a string on valued, not a node; selectors after it test nothing"
 - code: extension-selector
-  line: 120
+  line: 116
   message: "'mate' is a number on valued; '[mate]' tests its value"
 - code: extension-selector
-  line: 127
+  line: 123
   message: "'rank' is a number on valued; '[rank]' tests its value"
 - code: selector-on-value
-  line: 128
+  line: 124
   message: "'item' is a string on valued, not a node; selectors after it test nothing"
 - code: extension-selector
-  line: 130
+  line: 125
   message: "'mate' is a number on valued; '[mate]' tests its value"

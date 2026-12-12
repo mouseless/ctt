@@ -3,7 +3,8 @@ module Ctt::Attributes
     message: "'#{attribute}' holds what map rules attached; a target rule fills each, not the #{collection}" do
     CODE = Extensions::FillOutsideMapError::CODE
   end
-
+  located_error MissingNodeTypeError, node : Trees::Node, attribute : String, place : Int32? = nil,
+    message: "'#{attribute}'#{" #{place}" if place} of #{RequiredMissingError.named(node)} has no node type"
   located_error RequiredMissingError,
     node : Trees::Node,
     attribute : String,
@@ -46,10 +47,6 @@ module Ctt::Attributes
       Diagnostics::Question.new(kind, "#{source.shown_ref_id}::#{attribute}", id: true, misses: true)
     end
   end
-
-  located_error MissingNodeTypeError, node : Trees::Node, attribute : String, place : Int32? = nil,
-    message: "'#{attribute}'#{" #{place}" if place} of #{RequiredMissingError.named(node)} has no node type"
-
   located_error TooManyValuesError, attribute : String, count : Int32, node : Trees::Node,
     message: "'#{attribute}' takes one value, not #{count}, on #{RequiredMissingError.named(node)}"
 end

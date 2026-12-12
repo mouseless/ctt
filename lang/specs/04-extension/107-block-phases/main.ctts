@@ -52,7 +52,6 @@
   }
 
   parent child[path="x"] !optional { marked: auto; }   /* a build, so the path isn't there yet */
-
   parent { text: "late"; }
   parent { tags: attr(text) {} }   /* a build, reading the tree's "p" */
 }
@@ -74,7 +73,6 @@
   }
 
   outer inner[path="x"] !optional { seen: auto; }   /* a build reading its source's path, never the target's "x" */
-
   outer { text: "late"; }
   outer { tags: attr(text) {} }   /* a build, reading its source's text as the source rules left it */
 }

@@ -3,6 +3,10 @@ expected:
   file: source.schema.json
   line: null
   message: "'linked' is a hash of refs, which only a list holds"
+- code: invalid-type
+  file: source.schema.json
+  line: null
+  message: "'owned-by' is a hash of refs, which only a list holds"
 - code: type-mismatch
   file: main.ctts
   line: 8
@@ -47,27 +51,35 @@ expected:
   file: main.ctts
   line: 18
   message: "'related' is a hash of relations, which only a list holds"
-- code: type-mismatch
+- code: invalid-type
   file: main.ctts
-  line: 24
-  message: "'sizes' takes hash entries, not a number"
-- code: type-mismatch
+  line: 19
+  message: "'owners' is a hash of refs, which only a list holds"
+- code: invalid-type
   file: main.ctts
-  line: 25
-  message: "'ranks' takes a number, not a string"
+  line: 20
+  message: "'relatives' is a hash of relations, which only a list holds"
 - code: type-mismatch
   file: main.ctts
   line: 26
-  message: "'flags' takes a boolean, not a number"
+  message: "'sizes' takes hash entries, not a number"
 - code: type-mismatch
   file: main.ctts
   line: 27
-  message: "'texts' takes a string, not a number"
+  message: "'ranks' takes a number, not a string"
 - code: type-mismatch
   file: main.ctts
   line: 28
-  message: "'names' takes hash entries, not a string"
+  message: "'flags' takes a boolean, not a number"
 - code: type-mismatch
   file: main.ctts
   line: 29
+  message: "'texts' takes a string, not a number"
+- code: type-mismatch
+  file: main.ctts
+  line: 30
+  message: "'names' takes hash entries, not a string"
+- code: type-mismatch
+  file: main.ctts
+  line: 31
   message: "'pairs' takes a string, not a hash entry"

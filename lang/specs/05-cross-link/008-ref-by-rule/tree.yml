@@ -9,15 +9,19 @@ expected:
         marked: true
         reached: true
       pointer: Given/Second
+      owner: Given/Second
+      owners: [Given/First, Given/Second, Changed]
       flag: true
     - id: Changed
       children:
       - id: First
       - id: Second
       pointer: Changed/Second
+      owner: Given
     - id: Cleared
       children:
       - id: Only
+      owners: [Unmatched]
     - id: Unmatched
       children:
       - id: Only
@@ -31,6 +35,7 @@ expected:
       - id: First
       - id: Second
       pointer: Nested/First
+      owner: Nested/Second
     - id: Dropped
       children: []
     - id: Slashed

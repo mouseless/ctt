@@ -31,22 +31,15 @@
 @source {
   /* a list adds */
   parent#order { tags: { label: "sales"; } }
-
   parent#order { tags: { label: "billing"; }, { label: "support"; } }
 
   /* a single child node renews */
   parent#order { owner: { team: "core"; } }
-
   parent#order { owner: { team: "finance"; } }
-
   parent { labels: "b", "c"; }
-
   parent#order { labels: empty; }
-
   parent#order { labels: append("d"); }
-
   parent#order { labels: remove("d"); }
-
   parent#other { labels: none; }
 }
 

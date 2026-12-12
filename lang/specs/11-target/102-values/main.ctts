@@ -50,6 +50,7 @@
   levels: enum(low, high)*;
   named: enum(low, high)*;
   tier: enum(low, mid, high)?;
+  anythings: any*;
 }
 
 @source tree {
@@ -104,6 +105,7 @@
     settings: select(parent::data);
     levels: select(parent::levels);         /* names the target lists, each filled by auto */
     named: select(parent::text);            /* a text: no name, so it gets nothing */
+    anythings: select(parent::text, parent::number, parent::boolean, parent::data, parent::level);   /* values of several types, auto implied; the name as text */
   }
 
   :root { looped: select(parent::aliases); }   /* adds to what auto loops over, as a map rule writes nothing */
@@ -120,11 +122,9 @@
   :root::sizes { content: 1; }                            /* a value of another type given */
   :root { counts: 7; }                                    /* a value fills every attachment, one each */
   :root::rekeyed { content: key(content()) content(); }   /* a hash keyed by each entry's key */
-
   :root { given: "a", "b"; }   /* no attachment: its items given, as on the source */
   :root { given: remove("a"); }
   :root { unfound: "a", "b"; }   /* its map rule found none, so as given */
-
   :root::picked(#a) { content: "q"; }                      /* a's alone; b's as auto gives it */
   :root::picked-keys(#b) { content: key(content()) "q"; }  /* in a hash too */
   :root::picked-sizes(#a) { content: 1; }                  /* no auto: each filter its own */
@@ -143,6 +143,5 @@
   :root::empty-texts { content: content() "x"; }           /* nor {} */
   :root::settings { content: content(); }                  /* the source's JSON, as it is */
   :root::named { content: high; }                          /* left for a target rule */
-
   :root { tier: attr(level of first(select(parent))); }   /* the source's enum into its own, listing every name */
 }

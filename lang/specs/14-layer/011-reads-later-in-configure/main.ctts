@@ -22,6 +22,5 @@
   parent[rank] !optional { ranked: auto; }   /* a build: rank comes in the configure phase, after it */
   parent { --rank: attr(rank); }             /* a custom attribute, set before the configure too */
   parent { --ranked: attr(ranked); }         /* and before the build */
-
   parent { rank: 1; }
 }

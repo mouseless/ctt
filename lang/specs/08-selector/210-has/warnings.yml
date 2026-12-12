@@ -1,7 +1,7 @@
 expected:
 - code: nothing-to-cross
-  line: 83
+  line: 77
   message: "'->' crosses a ref, a relation or the parent; 'pointer' is a mark on child"
 - code: nothing-to-cross
-  line: 85
+  line: 79
   message: "'->' crosses a ref, a relation or the parent; 'pointer' is a mark on child"

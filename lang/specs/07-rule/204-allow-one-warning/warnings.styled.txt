@@ -1,15 +1,18 @@
-[bold link]main.ctts:44:3:[/] [yellow bold]warning:[/] 'outer' has an empty block [[empty-block]]
-[gray]44 |[/]   outer !allow-reads-later {}                        /* still empty-block */
+[bold link]main.ctts:47:3:[/] [yellow bold]warning:[/] 'outer' has an empty block [[empty-block]]
+[gray]47 |[/]   outer !allow-reads-later {}                        /* still empty-block */
 [gray]   |[/]   [bold]^[/]
-[bold link]main.ctts:35:42:[/] [yellow bold]warning:[/] 'size' may hold unset, which 'width' doesn't take [[mixed-type]]
-[gray]35 |[/]   parent#hit !allow-no-hit { width: attr(size); }   /* still mixed-type: size may hold unset */
+[bold link]main.ctts:37:42:[/] [yellow bold]warning:[/] 'size' may hold unset, which 'width' doesn't take [[mixed-type]]
+[gray]37 |[/]   parent#hit !allow-no-hit { width: attr(size); }   /* still mixed-type: size may hold unset */
 [gray]   |[/]                                          [bold]^[/]
-[bold link]main.ctts:36:42:[/] [yellow bold]warning:[/] 'either' may hold a child, which 'title' doesn't take [[mixed-type]]
-[gray]36 |[/]   parent#hit !allow-no-hit { title: attr(either); }  /* still mixed-type: either may hold a child */
+[bold link]main.ctts:38:42:[/] [yellow bold]warning:[/] 'either' may hold a child, which 'title' doesn't take [[mixed-type]]
+[gray]38 |[/]   parent#hit !allow-no-hit { title: attr(either); }  /* still mixed-type: either may hold a child */
 [gray]   |[/]                                          [bold]^[/]
-[bold link]main.ctts:33:42:[/] [yellow bold]warning:[/] reads 'note', which main.ctts:34:3 edits later at the same order; give one of them an order to say which runs first [[reads-later]]
-[gray]33 |[/]   parent#hit !allow-no-hit { label: attr(note); }   /* still reads-later */
+[bold link]main.ctts:39:41:[/] [yellow bold]warning:[/] 'anything' may hold a number, which 'text' doesn't take [[mixed-type]]
+[gray]39 |[/]   parent#hit !allow-no-hit { text: attr(anything); }   /* still mixed-type: anything may hold a number */
+[gray]   |[/]                                         [bold]^[/]
+[bold link]main.ctts:35:42:[/] [yellow bold]warning:[/] reads 'note', which main.ctts:36:3 edits later at the same order; give one of them an order to say which runs first [[reads-later]]
+[gray]35 |[/]   parent#hit !allow-no-hit { label: attr(note); }   /* still reads-later */
 [gray]   |[/]                                          [bold]^[/]
-[bold link]main.ctts:45:40:[/] [yellow bold]warning:[/] 'level' may hold mid, which 'severity' doesn't take [[mixed-type]]
-[gray]45 |[/]   outer !allow-no-hit { severity: attr(level); }     /* still mixed-type: level may hold mid */
+[bold link]main.ctts:48:40:[/] [yellow bold]warning:[/] 'level' may hold mid, which 'severity' doesn't take [[mixed-type]]
+[gray]48 |[/]   outer !allow-no-hit { severity: attr(level); }     /* still mixed-type: level may hold mid */
 [gray]   |[/]                                        [bold]^[/]

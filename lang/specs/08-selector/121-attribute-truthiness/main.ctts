@@ -36,6 +36,8 @@
     json-zero-truthy: mark?;
     setting: json | string?;
     setting-truthy: mark?;
+    anything: any?;
+    anything-truthy: mark?;
   }
 
   child {
@@ -57,6 +59,8 @@
     json-array-truthy: boolean?;
     json-text-truthy: boolean?;
     json-false-truthy: boolean?;
+    anything-truthy: boolean?;
+    anything-truthy-by: hit*;
   }
 
   hit;
@@ -66,22 +70,26 @@
   "parents": [
     {
       "id": "Truthy", "boolean": true, "number": 3, "text": "x", "list": ["x"], "hash": { "a": "b" }, "child": {},
-      "level": "high", "size": "unset", "either": { "$type": "Child" }, "holder": { "$type": "Child" }
+      "level": "high", "size": "unset", "either": { "$type": "Child" }, "holder": { "$type": "Child" },
+      "anything": "x"
     },
-    { "id": "Falsy", "boolean": false, "number": 0, "text": "", "list": [], "hash": {}, "size": 0, "either": "" },
+    {
+      "id": "Falsy", "boolean": false, "number": 0, "text": "", "list": [], "hash": {}, "size": 0, "either": "",
+      "anything": 0
+    },
     {
       "id": "JsonTruthy",
       "jsonObject": { "a": 1 }, "jsonArray": [0], "jsonText": "x",
       "jsonNull": "null", "jsonFalse": true, "jsonZero": 0.5,
-      "either": "x", "setting": { "a": 1 }
+      "either": "x", "setting": { "a": 1 }, "anything": true
     },
     {
       "id": "JsonFalsy",
       "jsonObject": {}, "jsonArray": [], "jsonText": "",
       "jsonNull": null, "jsonFalse": false, "jsonZero": 0,
-      "setting": {}
+      "setting": {}, "anything": {}
     },
-    { "id": "Null", "text": null },
+    { "id": "Null", "text": null, "anything": null },
     { "id": "Missing" }
   ]
 }
@@ -97,16 +105,17 @@
   parent[text^=""] { starts: auto; }            /* "" too, but not null or missing */
   parent[text*=""] { contains: auto; }
   parent[level] { level-truthy: auto; }         /* an enum's name: Truthy, not Missing */
-
   parent[json-object] { json-object-truthy: auto; }   /* JSON's falsy are {}, [], "", null, false and 0 */
   parent[json-null] { json-null-truthy: auto; }
   parent[json-zero] { json-zero-truthy: auto; }
   parent[setting] { setting-truthy: auto; }           /* JSON on a union, falsy as on json: JsonTruthy alone */
+  parent[anything] { anything-truthy: auto; }         /* each type's own: Truthy's x and JsonTruthy's true */
 }
 
 @map {
   :root { built: select(parent); }   /* an outer per parent */
   outer[text] { text-truthy-by: select(:root > parent); }   /* the source's value */
+  outer[anything] { anything-truthy-by: select(:root > parent); }
 }
 
 @target {
@@ -119,4 +128,5 @@
   outer[json-array] { json-array-truthy: true; }
   outer[json-text] { json-text-truthy: true; }
   outer[json-false] { json-false-truthy: true; }
+  outer[anything] { anything-truthy: true; }
 }

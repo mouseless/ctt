@@ -42,7 +42,6 @@
 @map {
   :root { outers: select(parent); }
   outer { sizes: select(::text); labels: select(:root parent); keyed-texts: select(::text); }
-
   :root { picks: select(parent, parent > child); }   /* picks from parents and children */
   outer { mixes: select(:root parent); rolled: select(:root parent); exts: select(:root parent); }
 }
@@ -50,21 +49,17 @@
 @target {
   outer { title: attr(nmae); }                 /* no source node type has it */
   outer:parent { title: attr(children); }      /* its source type known, nodes where text goes */
-
   outer { inners: select(> child); }           /* found nodes into a list that builds its own */
   outer:parent { inners: attr(children); }     /* an attr()'s too, its source type known */
   outer::inners { content: content(); }        /* and a content()'s */
   outer { inners: remove(select(> child)); }   /* a target list holds no source nodes */
-
   outer { spots: "key" {} }                    /* a key for a type declaring no ID */
   outer::sizes { content: "x"; }               /* a value its attachment can't take */
-
   outer { names: remove(select(::id)); }       /* nor found values */
   outer::spots(:nope) { content: spot; }       /* an unknown type in ::x(...) */
   outer:parent { title: content(); }           /* its source type known: a parent where text goes */
   outer { inners: remove("x"); }               /* a text where an inner goes */
   outer::names(:child) { content: attr(flag); }   /* read on each attachment's source, a child */
-
   outer { title: attr(children); }          /* only parent has children: nodes */
   outer { one: attr(children); }            /* a single child node takes none either */
   outer::sizes { content: content(); }      /* each attached text, where a number goes */
@@ -78,14 +73,10 @@
   outer { title: key(attr(text)); }         /* nor a text read */
   outer { title: attr(id of attr(text)); }  /* after of too: a text, not a node */
   outer { title: attr(id, attr(children)); }   /* and as a fallback */
-
   outer:has(> child#(current(attr(nme)))) { title: "x"; }   /* current() reads its source: parent has no nme */
-
   outer:parent { tier: attr(level); }   /* the source's enum shares no name with it */
   outer:parent { size: attr(text); }    /* a text, on a union holding no string */
-
   pick { kind: attr(kind); }   /* an enum on parent, a text on child: warned */
-
   outer { spots: move(#a, first); }   /* a list of child nodes takes no reordering */
   outer { spots: sort(item()); }
   outer::mixes { content: content(); }    /* a union's list owns child nodes too */

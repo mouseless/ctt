@@ -12,6 +12,24 @@ expected:
       sized:
         a: unset
         b: 2
+      anything:
+        $type: Child
+        id: C
+      anythings:
+      - text
+      - 2
+      - true
+      - [1, 2]
+      - $type: Child
+        id: C
+      named:
+        a: text
+        b: 2
+        c: true
+        d: [1, 2]
+        e:
+          $type: Child
+          id: C
     - id: Q
       children: []
       size: 4
@@ -31,6 +49,40 @@ expected:
       byRank: true
       fit: auto
       fits: auto
+      anything:
+        rows: 5
+      anythings:
+      - text
+      - true
+      - rows: 5
+      named:
+        a: text
+        b: 2
+        c: true
+        d: [1]
+    - id: R
+      children: []
+      size: 1
+      label: r
+      level: 1
+      setting: null
+      settings: [null, s]
+      keyedSettings:
+        a: null
+        b: s
+      anything: null
+      anythings: [null, s]
+      named:
+        a: null
+        b: s
+    - id: S
+      children: []
+      size: 1
+      label: s
+      level: high
+      setting: s
+      anything: high
+      byAny: true
   target:
     outers:
     - id: O
@@ -43,6 +95,39 @@ expected:
       sizes: [unset]
       sized:
         c: 3
+      anything:
+        $type: Inner
+        id: C
+      anythings:
+      - text
+      - 2
+      - true
+      - [1, 2]
+      - $type: Inner
+        id: C
+      named:
+        a: text
+        b: 2
+        c: true
+        d: [1, 2]
+        e:
+          $type: Inner
+          id: C
+    - id: N
+      inners: []
+      size: 1
+      label: n
+      level: 1
+      setting: null
+      settings: [null, s]
+      keyedSettings:
+        a: null
+        b: s
+      anything: null
+      anythings: [null, s]
+      named:
+        a: null
+        b: s
     built:
     - inners: []
       size: unset
@@ -67,3 +152,26 @@ expected:
       byRank: true
       fit: auto
       fits: auto
+      anything:
+        rows: 5
+      anythings:
+      - text
+      - true
+      - rows: 5
+      named:
+        a: text
+        b: 2
+        c: true
+        d: [1]
+    - inners: []
+      size: 1
+      label: r
+      level: 1
+      setting: r
+    - inners: []
+      size: 1
+      label: s
+      level: high
+      setting: s
+      anything: high
+      byAny: true

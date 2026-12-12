@@ -17,7 +17,8 @@
         "labeled": { "$ref": "#/$defs/$Mark" },
         "defaulted": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "default": "x" } },
         "marked": { "type": "object", "additionalProperties": { "$ref": "#/$defs/$Mark" } },
-        "flag": { "type": "boolean" }
+        "flag": { "type": "boolean" },
+        "note": { "$ref": "#/$defs/$Mark", "$type": "$Any" }
       }
     },
     "$Mark": { "description": "the language's mark, defined for other tools" }

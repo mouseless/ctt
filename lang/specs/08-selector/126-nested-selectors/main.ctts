@@ -21,6 +21,8 @@
     held-path: mark?;
     holder-path: mark?;
     holder-y: mark?;
+    value: any | node?;
+    value-path: mark?;
   }
 
   child {
@@ -46,7 +48,8 @@
       ],
       "either": { "$type": "Child", "id": "x" },
       "held": { "$type": "Child", "path": "hit" },
-      "holder": { "$type": "Child", "id": "y", "path": "hit" }
+      "holder": { "$type": "Child", "id": "y", "path": "hit" },
+      "value": { "$type": "Child", "path": "hit" }
     },
     {
       "id": "Other",
@@ -57,7 +60,8 @@
       ],
       "either": "x",
       "held": { "$type": "Other", "name": "other" },
-      "holder": { "$type": "Other", "name": "other" }
+      "holder": { "$type": "Other", "name": "other" },
+      "value": { "path": "other" }
     },
     { "id": "Pathless", "child": {} },
     { "id": "Childless" }
@@ -74,4 +78,5 @@
   parent[held[path]] { held-path: auto; }             /* child's alone: Hit, not Other's other */
   parent[holder[path]] { holder-path: auto; }         /* a node of any type's too */
   parent.holder(#y) { holder-y: auto; }               /* its node's ID: Hit */
+  parent[value[path]] { value-path: auto; }           /* any value or a node: Hit's node, not Other's JSON */
 }

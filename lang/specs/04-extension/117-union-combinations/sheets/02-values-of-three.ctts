@@ -71,7 +71,6 @@
 @target {
   text-number-flag#text-number-flag-rule { one: "t"; }
   text-number-flag::many, text-number-flag::keyed { content: auto; }   /* a value, as the source's */
-
   flag-number-text#flag-number-text-rule { one: true; }
 }
 

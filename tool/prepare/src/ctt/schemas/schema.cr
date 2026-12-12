@@ -7,9 +7,7 @@ module Ctt::Schemas
 
     NAME_NESTED = "--"
     TREE_TYPE   = "$type"
-    REF_NODE    = "ref(node)"
     REF_TYPE    = "string"
-    REL_NODE    = "rel(node)"
 
     def self.empty(id : String) : Schema
       new(
@@ -134,8 +132,10 @@ module Ctt::Schemas
       value.as_h?.try(&.[TREE_TYPE]?).try(&.as_s?)
     end
 
-    def pointed(attribute : Attributes::Attribute) : NodeType?
-      attribute.pointed.try { |name| node_types[name]? }
+    def pointed(attribute : Attributes::Attribute) : Array(NodeType)
+      return [] of NodeType unless attribute.attribute_type.ref?
+
+      attribute.node_types.compact_map { |name| node_types[name]? }
     end
 
     def readable_names(node_type : NodeType) : Array(String)

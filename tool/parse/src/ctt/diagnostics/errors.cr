@@ -28,6 +28,5 @@ module Ctt::Diagnostics
       said.sub(CHAR, "unexpected character ")
     end
   end
-
   sheet_error NotSupportedError, what : String, message: "'#{what}' is not supported yet"
 end

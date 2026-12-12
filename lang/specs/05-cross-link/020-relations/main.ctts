@@ -26,6 +26,13 @@
     first-pick: string?;
     last-pick: string?;
     pick-keys: string*;
+    related: rel(node, relative)*;                        /* nodes of any type */
+    partner: rel(node, relative)?;                        /* a to-one beside it, the same role */
+    linked: rel(node)*;                                   /* no role */
+    related-kin: mark?;
+    has-related: mark?;
+    reached-related: mark?;
+    is-relative: mark?;
   }
 
   child {
@@ -37,6 +44,9 @@
     mate-of-p: mark?;
     mate-of-id: string?;
     has-way-back: mark?;
+    reached-related: mark?;
+    is-relative: mark?;
+    reached-child: mark?;
   }
 }
 
@@ -44,6 +54,7 @@
   built: outer*;
   pointed: inner*;
   backs: outer*;
+  relatives: kin*;
 
   outer {
     inners: inner*;
@@ -61,6 +72,13 @@
     mate-of-id: string?;
     has-way-back: boolean?;
   }
+
+  kin {
+    by: hit*;
+    marked: boolean?;
+  }
+
+  hit;
 }
 
 @source tree {
@@ -103,7 +121,15 @@
       "pointers": ["Lost/H", "Lost/Gone"],
       "parts": ["Lost/Missing"]
     },
-    { "id": "Ordered", "children": [{ "id": "A" }, { "id": "C" }], "pointers": ["Ordered/C", "Ordered/A"] }
+    { "id": "Ordered", "children": [{ "id": "A" }, { "id": "C" }], "pointers": ["Ordered/C", "Ordered/A"] },
+    {
+      "id": "Related",
+      "children": [{ "id": "R" }, { "id": "S" }],
+      "related": ["Related/R", "Kin"],
+      "partner": "Related/S",
+      "linked": ["Related"]
+    },
+    { "id": "Kin" }
   ]
 }
 
@@ -112,30 +138,32 @@
   parent#p::pointers -> child { reached-listed: auto; }         /* each item: A, B */
   parent#p::mate -> child { reached-mate: auto; }               /* B, from the owner */
   parent#p > child::mate-of -> parent { reached-back: auto; }   /* P, from the far end */
-
   parent#p[pointer[id="A"]] { pointer-a: auto; }                /* its far end tested */
   parent#p > child[mate-of[id="P"]] { mate-of-p: auto; }        /* B: the way back's far end tested */
-
   parent#p > child.pointed { is-pointed: auto; }                /* A: the role on the far end */
   parent#p.mating { is-mating: auto; }                          /* the way back's role on this end */
-
   parent#p { pointer-id: attr(id of attr(pointer)); }           /* A */
   parent#p { copied: attr(pointers); }                          /* a to-many gives its list: A, B */
   parent#p > child { mate-of-id: attr(id of attr(mate-of)); }   /* B: P, from the far end; none on the rest */
-
   parent..pointer { has-pointer: auto; }                 /* a to-one reaching one: P, Back */
   parent:rel(pointers) { has-pointers: auto; }           /* the long form, a to-many: P, Given */
   parent:not(..mate) { no-mate: auto; }                  /* Listed, Part */
   parent:has(> child..part-of) { holds-part: auto; }     /* a way back, inside :has(): P, Listed, Part */
   child..mate-of { has-way-back: auto; }                 /* P/B, Given/A, Back/B, Both/C */
-
   parent#lost { copied: attr(pointers of first(select(:root #ordered))); }   /* another node's list, in its order: C, A */
+
   parent#ordered {
     first-pick: attr(id of first(attr(pointers)));   /* C */
     last-pick: attr(id of last(attr(pointers)));     /* A */
     pick-keys: keys(attr(pointers));                 /* C, A */
     walked: select(::pointers -> *);                 /* a walk finds in tree order: A, C */
   }
+
+  parent#related::related -> * { reached-related: auto; }   /* of either type: Related/R, Kin */
+  parent#related::related -> child { reached-child: auto; } /* filtered by type: Related/R */
+  parent[related[id="Kin"]] { related-kin: auto; }          /* Related */
+  parent..related { has-related: auto; }                    /* Related */
+  *.relative { is-relative: auto; }                         /* on both types: Related/R, Related/S, Kin */
 }
 
 @map {
@@ -143,9 +171,11 @@
     built: select(parent#p);
     pointed: select(parent#p::pointer -> child);
     backs: select(parent#p > child::mate-of -> parent);
+    relatives: select(*.relative);
   }
 
   outer { inners: select(> child); }
+  *.relative { by: select(:root > parent#related); }   /* a role on nodes of either type */
 }
 
 @target {
@@ -156,8 +186,8 @@
   outer { pointer-id: attr(id of attr(pointer)); }
   inner { mate-of-id: attr(id of attr(mate-of)); }
   outer { walked-id: attr(id of first(select(::mate -> child))); }   /* select() crosses from its source */
-
   outer..pointer { has-pointer: true; }                  /* on the source's relation */
   outer:rel(pointers) { has-pointers: true; }
   inner..mate-of { has-way-back: true; }
+  *.relative { marked: true; }
 }

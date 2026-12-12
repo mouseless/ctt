@@ -4,6 +4,7 @@ module Ctt::Output
     PLACE_MISSES_SELECTOR = "misses-selector"
 
     PSEUDO = "::"
+    ENTRY  = '>'
 
     REF_ID_THEN_SELECTOR = /\A([^\s>]+)(\s*>.*|\s.*)\z/m
 
@@ -148,8 +149,14 @@ module Ctt::Output
     private def source_nodes : {String?, Array(Trees::Node), Array(Trees::Attachment)}
       if @question.id
         ref_id, _, pseudo = @question.selector.partition(PSEUDO)
+        nodes = by_ref_id(ref_id)
+        return {pseudo.presence, nodes, [] of Trees::Attachment} unless pseudo.includes?(ENTRY)
 
-        return {pseudo.presence, by_ref_id(ref_id), [] of Trees::Attachment}
+        held = nodes.flat_map do |node|
+          entries(parse_selector("#{compounds(node)}#{PSEUDO}#{pseudo}", PLACE_SELECTOR), @result.source.index)
+        end
+
+        return {nil, [] of Trees::Node, held}
       end
 
       on_selector(@result.source.index)

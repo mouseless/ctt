@@ -9,12 +9,19 @@
   outer {
     inners: inner*;
     has-mate: boolean?;
+    has-related: boolean?;
+    by: hit*;
+    marked: boolean?;
   }
 
   inner {
     part: boolean?;
     mate-of-p: boolean?;
+    by: hit*;
+    marked: boolean?;
   }
+
+  hit;
 }
 
 @source tree {
@@ -33,7 +40,15 @@
       "parts": ["P/B", "P/C"],
       "whole": true,
       "held": "P/C"
-    }
+    },
+    {
+      "id": "Related",
+      "children": [{ "id": "R" }, { "id": "S" }],
+      "related": ["Related/R", "Kin"],
+      "partner": "Related/S",
+      "linked": ["Related"]
+    },
+    { "id": "Kin" }
   ]
 }
 
@@ -44,10 +59,13 @@
   }
 
   outer { inners: select(> child); }
+  *.relative { by: select(:root > parent#related); }   /* a role on nodes of either type */
 }
 
 @target {
   outer..mate { has-mate: true; }               /* on the source's relation */
   inner.part { part: true; }                    /* the role on the far end */
   inner[mate-of[id="P"]] { mate-of-p: true; }   /* across the way back */
+  outer..related { has-related: true; }         /* a relation to any type */
+  *.relative { marked: true; }                  /* Related/R, Related/S, Kin */
 }

@@ -1,0 +1,24 @@
+/* CASE: An error at one place, on several nodes, prints once, the rest counted. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    held: held?;
+  }
+
+  held { path: string; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Order" },
+    { "id": "Customer" },
+    { "id": "Invoice" }
+  ]
+}
+
+@source {
+  parent { held: {}; }
+}

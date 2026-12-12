@@ -20,6 +20,13 @@
     by-rank: boolean?;
     fit: number | enum(`auto`)?;
     fits: enum(`auto`) | number?;
+    anything: any?;                    /* a text, a number, a boolean or JSON */
+    anythings: any*;
+    named: any#;
+    by-any: boolean?;
+    maybe-label: number | string?;     /* a tree's null: none */
+    settings: json | string*;          /* a tree's null: json(null), as on setting */
+    keyed-settings: json | string#;
   }
 }
 
@@ -42,6 +49,13 @@
     by-rank: boolean?;
     fit: number | enum(`auto`)?;
     fits: enum(`auto`) | number?;
+    anything: any?;
+    anythings: any*;
+    named: any#;
+    by-any: boolean?;
+    maybe-label: number | string?;
+    settings: json | string*;
+    keyed-settings: json | string#;
   }
 }
 
@@ -49,9 +63,18 @@
   "parents": [
     {
       "id": "P", "size": 3, "label": "a", "level": "low", "setting": { "rows": 10 },
-      "maybe": "unset", "sizes": [1, "unset"], "sized": { "a": "unset", "b": 2 }
+      "maybe": "unset", "sizes": [1, "unset"], "sized": { "a": "unset", "b": 2 },
+      "anything": { "$type": "Child", "id": "C" },
+      "anythings": ["text", 2, true, [1, 2], { "$type": "Child", "id": "C" }],
+      "named": { "a": "text", "b": 2, "c": true, "d": [1, 2], "e": { "$type": "Child", "id": "C" } }
     },
-    { "id": "Q", "size": "unset", "label": 2, "level": 5, "setting": "compact" }
+    { "id": "Q", "size": "unset", "label": 2, "level": 5, "setting": "compact" },
+    {
+      "id": "R", "size": 1, "label": "r", "level": 1, "setting": null,
+      "maybeLabel": null, "settings": [null, "s"], "keyedSettings": { "a": null, "b": "s" },
+      "anything": null, "anythings": [null, "s"], "named": { "a": null, "b": "s" }
+    },
+    { "id": "S", "size": 1, "label": "s", "level": "high", "setting": "s", "anythings": ["tree"] }
   ]
 }
 
@@ -59,7 +82,15 @@
   "outers": [
     {
       "id": "O", "size": "unset", "label": 1.5, "level": "high", "setting": [1, 2],
-      "maybe": 4, "sizes": ["unset"], "sized": { "c": 3 }
+      "maybe": 4, "sizes": ["unset"], "sized": { "c": 3 },
+      "anything": { "$type": "Inner", "id": "C" },
+      "anythings": ["text", 2, true, [1, 2], { "$type": "Inner", "id": "C" }],
+      "named": { "a": "text", "b": 2, "c": true, "d": [1, 2], "e": { "$type": "Inner", "id": "C" } }
+    },
+    {
+      "id": "N", "size": 1, "label": "n", "level": 1, "setting": null,
+      "maybeLabel": null, "settings": [null, "s"], "keyedSettings": { "a": null, "b": "s" },
+      "anything": null, "anythings": [null, "s"], "named": { "a": null, "b": "s" }
     }
   ]
 }
@@ -88,6 +119,17 @@
   parent[rank=low] { by-rank: true; }            /* and matches it */
   parent[rank="high"] !optional { by-rank: false; }
   parent#q { fit: `auto`; fits: `auto`; }        /* a keyword name, in backticks */
+  parent#q { anything: auto; }                   /* no default: asks a later rule */
+  parent#q { anything: "text"; }
+  parent#q { anything: 2; }
+  parent#q { anything: true; }
+  parent#q { anything: json({ "rows": 5 }); }    /* each later rule gives another type's */
+  parent#q { anythings: "text", 2, true, json({ "rows": 5 }); }   /* items of several types */
+  parent#q { anythings: remove(2); }
+  parent#q { named: "a" "text", "b" 2, "c" true, "d" json([1]); }
+  parent#s { anythings: none; }                  /* none removes */
+  parent#s { anything: attr(level); }            /* the enum's name, held as text */
+  parent[anything="high"] { by-any: true; }      /* and matched as one */
 }
 
 @map {
@@ -112,4 +154,31 @@
   outer:parent[rank=low] { by-rank: true; }
   outer:parent[rank="high"] !optional { by-rank: false; }
   outer#q { fit: `auto`; fits: `auto`; }
+
+  outer#r {
+    size: 1;
+    label: "r";
+    level: 1;
+    setting: "r";
+  }
+
+  outer#s {
+    size: 1;
+    label: "s";
+    level: high;
+    setting: "s";
+  }
+
+  outer#q { anything: auto; }
+  outer#q { anything: "text"; }
+  outer#q { anything: 2; }
+  outer#q { anything: true; }
+  outer#q { anything: json({ "rows": 5 }); }
+  outer#q { anythings: "text", 2, true, json({ "rows": 5 }); }
+  outer#q { anythings: remove(2); }
+  outer#q { named: "a" "text", "b" 2, "c" true, "d" json([1]); }
+  outer#s { anythings: "tree"; }
+  outer#s { anythings: none; }
+  outer#s { anything: attr(level); }
+  outer:parent[anything="high"] { by-any: true; }   /* its source's, read the same */
 }

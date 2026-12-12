@@ -24,14 +24,11 @@
 
 @map {
   :root[parents] { built: select(parent#first); }   /* [parents] reads the source's root */
-
   outer { inners: select(> child); }
   outer { inners: select(> child); }                /* reached twice, attached once */
   outer { inners: remove(select(> child#gone)); }   /* remove() takes one out */
-
   outer { held: select(:root > parent#first); }
   outer { held: select(:root > parent#second); }    /* a single attribute: the later replaces */
-
   outer { either: select(:root > parent#second); }  /* a union holding a node: no value-in-map */
   outer { holder: select(:root > parent#second); }  /* a node of any type: a source, and no node yet */
 }

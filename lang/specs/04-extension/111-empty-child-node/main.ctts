@@ -43,15 +43,10 @@
 
 @source {
   parent#built { child: empty; }     /* builds it, empty */
-
   parent#renewed { child: empty; }   /* renews it: the tree's go */
-
   parent#block-built { child: {} }   /* builds it with what the block gives: nothing, no default */
-
   parent#block-renewed { child: {} }
-
   parent#type-built { child: child; }     /* its node type's name, as {} */
-
   parent#type-renewed { child: child; }
 }
 
@@ -67,14 +62,9 @@
 
 @target !derived {
   outer#built { inner: empty; }     /* builds it, empty */
-
   outer#renewed { inner: empty; }   /* renews it: the earlier tier's go */
-
   outer#block-built { inner: {} }   /* builds it with what the block gives: nothing, no default */
-
   outer#block-renewed { inner: {} }
-
   outer#type-built { inner: inner; }     /* its node type's name, as {} */
-
   outer#type-renewed { inner: inner; }
 }

@@ -27,7 +27,7 @@ module Ctt::Parsing
 
     def parse : Syntax::Value
       token = cursor.current
-      unbuilt(token)
+      refuse(token)
       return parse_call if call_ahead?
 
       item = read_item
@@ -36,18 +36,16 @@ module Ctt::Parsing
       item
     end
 
-    private def unbuilt(token : Token) : Nil
+    private def refuse(token : Token) : Nil
       raise BracketListError.new(token.position) if token.kind.left_bracket?
 
       raise BareJsonError.new(token.position) if token.kind.json?
       return unless token.kind.name?
       return unless call_ahead? && !Functions.built?(token.text) && !@own_calls.has_key?(token.text)
 
-      unless Functions::DESIGNED.includes?(token.text)
-        raise UnknownFunctionError.new(token.position, token.text, Functions::DESIGNED)
-      end
+      raise SchemaTypeCallError.new(token.position, token.text) if SchemaBlockParser::TYPE_CALLS.includes?(token.text)
 
-      raise Diagnostics::NotSupportedError.new(token.position, "#{token.text}()")
+      raise UnknownFunctionError.new(token.position, token.text, Functions::DESIGNED)
     end
 
     private def parse_call : Syntax::Value

@@ -21,6 +21,8 @@
     levels: enum(low, high)*;
     pick: number | child?;
     held: node?;
+    anything: any?;
+    value: any | node?;
   }
 
   child {
@@ -46,23 +48,19 @@
   * { note: "x"; }                    /* node takes it, child doesn't */
   parent, child { declared: "x"; }    /* each type a list names */
   :root { parnts: "x"; }              /* the root too */
-
   parent { `Declared`: "x"; }         /* backticks match exactly: not declared */
-
   parent { data: "compact"; }    /* a bare literal: a json attribute takes json() */
   parent { data: 10; }
   parent { data: attr(note); }   /* a call giving a text */
   parent { note: json("x"); }    /* json() on a text attribute */
   parent { flag: json(null); }   /* JSON's null is a value, never none */
   * { data: json(1); }           /* parent's data takes it, child's doesn't */
-
   parent { severity: hihg; }     /* a name outside the list */
   parent { severity: "high"; }   /* a quoted name */
   parent { severity: "wide"; }   /* a quoted text, no name */
   parent { severity: 5; }
   parent { severity: empty; }    /* an enum has no empty value */
   * { kind: high; }              /* parent's kind takes the name, child's text doesn't */
-
   parent { sized: "wide"; }   /* a text, where the union holds no string */
   parent { sized: true; }
   parent { counted: 1.5; }    /* a fraction, where it holds integer */
@@ -71,7 +69,10 @@
   parent { pick: empty; }     /* nor has it an empty value */
   parent { held: true; }      /* a value, where it holds a node of any type */
   parent { held: empty; }     /* nor has it an empty value */
-
+  parent { anything: child { kind: "x"; } }   /* a node, where it holds any value */
+  parent { anything: high; }                  /* a bare word: no enum goes there */
+  parent { anything: empty; }                 /* nor has it an empty value */
+  parent { value: nope; }                     /* a word no node type has, as on string | node? */
   parent { levels: low, hihg; }   /* an item outside the list */
 }
 

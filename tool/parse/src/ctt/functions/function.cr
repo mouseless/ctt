@@ -53,7 +53,7 @@ module Ctt::Functions
     "select", "append", "remove", "attr", "var", "json", "string", "number", "boolean", "article",
     "kebab", "snake", "camel", "pascal", "constant", "title", "sentence", "upper", "lower",
     "plural", "singular", "words", "split", "replace", "replace-all",
-    "concat", "join", "first", "last", "nth", "without", "keys", "rel", "opposite",
+    "concat", "join", "first", "last", "nth", "without", "keys",
     "content", "item", "key", "value", "move", "insert", "with", "sort", "to-sorted", "distinct", "without-words",
     "current", "scope", "source-var",
   }

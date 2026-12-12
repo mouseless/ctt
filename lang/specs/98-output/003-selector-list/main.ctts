@@ -30,9 +30,7 @@
 @source {
   /* first and second are marked */
   parent#first, parent#second { marked: auto; }
-
   parent#second !+10 { marked: none; }
-
   parent#third { marked: auto; }
 }
 
@@ -46,6 +44,5 @@
 @target {
   /* first and second are titled */
   page#first, page#second { title: "Top"; }
-
   page#third { title: "Third"; }
 }

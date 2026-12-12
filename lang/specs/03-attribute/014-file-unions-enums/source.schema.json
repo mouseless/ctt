@@ -34,7 +34,10 @@
           "additionalProperties": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] }
         },
         "defaultLevel": { "enum": ["low", "high"], "default": "high" },
-        "defaultSize": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }], "default": "unset" }
+        "defaultSize": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }], "default": "unset" },
+        "anything": { "$ref": "#/$defs/$Any", "default": { "rows": 1 } },
+        "anythings": { "type": "array", "items": { "$ref": "#/$defs/$Any" } },
+        "named": { "type": "object", "additionalProperties": { "$ref": "#/$defs/$Any" } }
       }
     }
   }

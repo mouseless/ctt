@@ -1,0 +1,60 @@
+/* any value */
+@source schema {
+  any-values: any-value*;
+
+  any-value {
+    id: string;
+    one: any?;
+    many: any*;
+    keyed: any#;
+    values: any*;
+  }
+}
+
+/* the tree gives its types backwards */
+@source tree {
+  "anyValues": [
+    {
+      "id": "AnyValueTree",
+      "one": { "a": 1 },
+      "many": [{ "a": 1 }, true, 2, "t"],
+      "keyed": { "a": { "a": 1 }, "b": true, "c": 2, "d": "t" }
+    },
+    { "id": "AnyValueRule" }
+  ]
+}
+
+/* each type in order */
+@source {
+  any-value#any-value-rule {
+    one: "t";
+    many: "t", 2, true, json({ "a": 1 });
+    keyed: "a" "t", "b" 2, "c" true, "d" json({ "a": 1 });
+  }
+}
+
+/* each read, a tier after it's given */
+@source !derived {
+  any-value#any-value-tree { values: attr(one), attr(many), attr(keyed); }
+  any-value#any-value-rule { values: attr(one), attr(many), attr(keyed); }
+}
+
+@map {
+  :root { any-values: select(any-value#any-value-rule); }   /* the target's Rule, from the source's */
+
+  any-value#any-value-rule {   /* the source's items, attached */
+    many: select(::many);
+    keyed: select(::keyed > *);
+  }
+}
+
+/* each type in order; target.json gives the tree */
+@target {
+  any-value#any-value-rule { one: "t"; }
+  any-value::many, any-value::keyed { content: auto; }   /* a value, as the source's */
+}
+
+/* the Rule read, a tier after it's given; a call reads its source */
+@target !derived {
+  any-value#any-value-rule { values: attr(one), attr(many), attr(keyed); }
+}

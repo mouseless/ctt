@@ -69,7 +69,6 @@
 
 @source {
   parent[tags~="new"] { flag: true; }   /* reads the list after the insert below, built first */
-
   parent { first: insert(first, "b"); }                     /* b, a, c */
   parent { last: insert(last, "b"); }                       /* a, c, b */
   parent { after: insert(after("a"), "b"); }                /* a, b, c */

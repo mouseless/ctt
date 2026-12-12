@@ -2,8 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Any Child Nodes, at Cross-links `ref(node)`: its lines
-first, in `05-cross-link/001-ref`.
+**Pick up here:** ctt: Any Child Nodes, at Closing's Grammar probe.
 
 ## ctt: Any Child Nodes
 
@@ -26,165 +25,24 @@ the case has it taken. A write is twinned on the target, a read in a map rule's
 and a target rule's selector. A ref and a relation have no twin. An existing
 case only gains lines. No grammar probe before Closing.
 
-### Cross-links
-
-A ref and a relation are no unions, so these two are their own code.
-
-- [ ] **`ref(node)`:** `SchemaBlockParser#far_type` takes `node`, and reads a
-  backticked name as the node type it names. `ShapeReader#pointing` reads a
-  `$Ref` with no `$type` as `node` already, and
-  `DeclareAttribute#refuse_any_node` stops refusing it. Its `Attribute#pointed`
-  is none, so each reader of it checks no type there, in a tree or by a rule,
-  but refuses the root. Calls know such a far end already (`Given::NODE`).
-  - `05-cross-link/001-ref`: `owner` and `owners: ref(node)*`, the tree naming
-    nodes of two types by ref ID, and one naming none, its warning.
-    `[owner[id^="A"]]` and `[owner=current()]`, each in a map rule's and a
-    target rule's selector too. In `005-file-ref`, the same from a file
-  - `05-cross-link/008-ref-by-rule`: a rule giving `first(select(...))` of each
-    type, and a `select()` naming none. In `006-ref-walk`, `::owner -> child`
-    and `::owner -> *`. In `011-ref-dropped-below`, one dropped with its node
-  - `10-function/110-attr` and `111-attr-of`: `attr(holder)` read into `owner`,
-    and `attr(id of attr(owner))`
-  - `05-cross-link/903-ref-values` and `905-ref-nodes`: a text given, and the
-    root, by `select(:root)` and by a `select()` only the run resolves, to
-    `owner` and to `related`
-  - `05-cross-link/907-source-only-attribute`: one on a target
-  - `03-attribute/910-block-type-errors`: `ref(any)` and `rel(any, relative)`
-  - `13-export/003-generated-id-refs`: one to a node whose ID is generated
-- [ ] **`rel(node, role)`:** `DeclareRelations` declares the role on every node
-  type, where it declares it on one today. `ShapeReader#pointing` reads a `$Rel`
-  with no `$type` as `node` already.
-  - `05-cross-link/020-relations`: `related`, a to-one beside it, and a
-    `rel(node)` with no role, the tree reaching nodes of two types, each
-    `.relative`. `..related`, `::related -> *` and `[related[id]]`, and
-    `*.relative` in a map rule's and a target rule's selector. In
-    `022-relation-file`, the same from a file
-  - `05-cross-link/021-relation-roles`: another role named after a node type,
-    built on each node it reaches. A node type declaring `relative: mark?`
-    itself, holding the one attribute. A later sheet's node type taking the role
-  - `05-cross-link/023-relation-by-rule`: a rule reaching nodes of two types,
-    and the role given by a rule with no relation
-  - `05-cross-link/911-role-conflict`: a node type declaring `relative` as a
-    text, and a relation named as its own role
-  - `98-output/021-relation-far-end`: the far end's note on a node of each type
-  - `99-not-supported/050-cross-link-read` and `051-cross-link-load` each keep
-    one line, a `rel(node, role)` with an `opposite()`, and lose the rest, with
-    the user's go
-
-### `any`
-
-- [ ] **Declared:** `UNBUILT_TYPES` loses `any`, and `DeclareAttribute` declares
-  it as the union of `string`, `number`, `boolean` and `json`, marked so it
-  shows "any". `BlockReader#unbuilt` stops reporting `$Any`, which
-  `ShapeReader#referred` reads already (`ANY_DEF`).
-  - `03-attribute/013-unions`: `anything`, `anythings: any*` and `named: any#`,
-    the tree giving a text, a number, a boolean, an array, and an object
-    carrying `"$type"`, kept as JSON. The export writing each as given. Twinned
-    on the target
-  - `03-attribute/014-file-unions-enums`: the same from a file, with a `default`
-  - `04-extension/117-union-combinations`: a sheet for `any`, as its sheets are
-  - `02-schema/933-id-not-string`: an ID typed `any`
-  - `01-tree/401-merging`: an `anything`'s JSON replaced whole by a later tree
-- [ ] **A tree's `null` beside `json`:** a union holding `json` holds a tree's
-  `null` as `json(null)`, single, as an item and as an entry. Today `TreeReader`
-  and `Merge` ask `Attribute#takes_null?`, a single `json` alone, and
-  `TreeTypeCheck#item_taken?` asks a list's types. `Attribute#takes_json?` and
-  `held_item` know a union holding `json` already.
-  - `013-unions`: `json | string` and `anything` each holding a `null`, single,
-    as an item and as an entry, and `number | string` reading one as none
-  - `115` and `116`: a `null` on the `json | node?`
-  - `13-export/001-export-tree`: a rule's `json(null)` on each, written `null`
-- [ ] **A value given:** no code expected. `ValueChecker` takes a literal,
-  `json()` and a call of any of a union's value types.
-  - `013-unions`: a text, a number, `true` and `json({ ... })`. `none`. `auto`
-    giving the file's default in `014`, and asking where there's none. A call's
-    enum's name given as text, with no warning, and matched by
-    `[anything="high"]`. A list's items of several types, and `remove()` of one
-  - `03-attribute/902-declaration-errors`: a node given, a bare word, and
-    `empty`. In `901-required-missing`, a required one never given, on both
-    trees
-  - `10-function/919-conversion-check-errors`: `enum("HIGH")` on `anything`,
-    where no enum goes
-  - `11-target/102-values`: values of several types attached to `anythings`,
-    each filled by the implied `auto`
-- [ ] **Read and matched:** no code expected. A read gives any of its types, and
-  a matcher is judged against each.
-  - `10-function/110-attr`: one read into a text under `!allow-mixed-type`, into
-    another `any` with no warning, and into a `json`
-  - `07-rule/204-allow-one-warning`: the `mixed-type` warning on a text
-  - `08-selector/120-attribute-selectors` and `121-attribute-truthiness`:
-    `[anything="x"]`, `[anything>3]`, and `[anything]` on each type. In
-    `128-json-matchers`, `[anything=json({ ... })]`
-  - `08-selector/912-selectors-on-values`: `.anything`, `[anything[id]]`,
-    `[anything=current()]`, which never matches a node, and a bare name,
-    `[anything=high]`
-- [ ] **In a mark:** `SchemaBlockParser#parse_held` takes `any` in `mark()`, and
-  `ShapeReader#mark_typed` reads `"$type": "$Any"` beside a `$Mark`
-  (`JsonSchema.mark_def?`).
-  - `04-extension/006-json-marks`: `mark(any)` given a text and JSON, by a tree
-    and by a rule, selected while truthy. In `005-file-marks`, a `$Mark` whose
-    `$type` is `$Any`. In `906-mark-type-syntax`, `mark(any) | string`
-  - `02-schema/935-schema-file-shapes`: another `$type` beside a `$Mark`, and a
-    `type` beside `$Any`'s
-  - `99-not-supported/031-attribute-load` loses `$Any` and `anything: string |
-    node`, keeping `panel: oneOf`, with the user's go
-- [ ] **Beside a node:** `UnionMembers#refuse_alone` lets `any` stand beside
-  node types and `node`, and refuses it beside a value type, an enum or a mark
-  as a type twice (`UnionTwiceError`). `ShapeReader#any_of` takes a `$ref` to
-  `$Any` the same way. The union is mixed (`UnionKind`), its values what `any`
-  holds.
-  - `115` and `116`: `value: any | node?`, `shown: any | child?` and `values:
-    any | node*`. The tree giving a text, an object naming a node type, read as
-    the node, and any other, kept as JSON. A `null` held. A rule giving `10`,
-    `json({ ... })` and `child { ... }`, a value and a node by the split. The
-    export writing each. In `117`, a sheet for `any` beside a node
-  - `11-target/105-union-attachments`: on `values`, a value attached filled by
-    the implied `auto` and a node given its type
-  - `03-attribute/910-block-type-errors`: `any | string`, `any | json`, `any |
-    enum(low)`, `mark | any` and `any | any`. In
-    `02-schema/935-schema-file-shapes`, an `anyOf` holding `$Any` beside a
-    `type`
-  - `03-attribute/902-declaration-errors`: a bare word no node type has on
-    `value`, as on a `string | node?`
-  - `10-function/110-attr` and `08-selector/126-nested-selectors`: `attr(value)`
-    giving a value or a node, and `[value[text]]`
-
-### Coverage
-
-- [ ] **Real combinations:** lines in the cases above, each as a coverage sheet
-  or a page writes it. The sheets' `node` and `any` sit in families, so none
-  goes live before ctt: Rules Go Live - I.
-  - `content: inline { value: 42; }`: an `any` on a node itself given with its
-    type, as `data.ctts` and `82-families` write it
-  - `page { component: query-page; }` beside `query-page { title:
-    plural(attr(id)); }`, its required `table` built by itself under the type
-    given, as the [README](lang/README.md)'s sheet has it
-  - `page.query { aside: auto; }` and `aside: badge !derived;`, as
-    [transformation.md](lang/transformation.md#an-optional-node) has it
-  - `toolbar::actions(:method.initializer) { content: button; }` and
-    `:not(.initializer)` a `link`, as
-    [transformation.md](lang/transformation.md#a-list-of-node) has it
-
 ### Closing
 
-- [ ] **Editor:** `misc/editors/nvim/syntax/ctts.vim` has `node` and `any` among
-  its types already. It's checked on the item's samples, a type's name after a
-  key and `content: inner;`, and gains a line only where one isn't coloured.
-- [ ] **Architecture:** [architecture.md](docs/architecture.md)'s Prepare says
-  an attribute holds the node types it lists or every one, the set closed once
-  every sheet is read, and that `any` is a data type.
-- [ ] **Examples:** the Full sheet in [examples](lang/examples/README.md) and in
-  the agents' `examples` loses its two `// waits for:` lines, and the page's
-  opening says what still waits. The spec running the pages' sheets is its
-  check.
-- [ ] **Agent docs gap:** `node`, `any`, `ref(node)` and `rel(node, role)` in
-  the agents' pages (`cttt help language`, `attribute`, `selector`, `target`),
-  with a target rule giving a `node` its type, and `unbuilt` narrowed to what a
-  family still holds back, as the last items did.
 - [ ] **Grammar probe:** a run per [its
   README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku, its
   tasks reaching a `node` given its type on the target and an `any`; its gaps
   proposed for this item, its answer key brought up to date.
+- [ ] **Probe cost, proposed 2026-12-12:** the docs and tool cut, then the gaps
+  runs show fixed until a run scores 100% on Opus and Sonnet and 95%+ on Haiku,
+  its tasks untouched; its cost recorded as it comes, with no target. Run 2's
+  Opus net 70.5K: E 22.8K, B3 22.0K, C 9.5K, F 12.3K, D 3.9K. Of it, help
+  printed ~7.5K in E and ~5.5K in B3 (Sonnet ~8K and ~7K, five whole topics in
+  B3), files and run output ~4K, the prompts ~4K; the rest, ~45K, is the agent's
+  own writing and the outputs of its retries. Each retry, detour or doubt costs
+  a turn of thought. The cuts are in; the next run measures them.
+- [x] **Inspect `--id` on an entry, proposed 2026-12-12:** `cttt inspect source
+  'tr::texts > #order' --id` answers `has: false, declared: false` where
+  `'locale#tr::texts > #order'` finds the entry and its history; the `--id` path
+  reaches a hash's entry as the selector does, with a case.
 
 ## ctt: Families
 
@@ -201,6 +59,9 @@ Families, in target and source schemas alike, as
   error's case.
 - a family in a union, baked's `json | data?` among them
   ([union.md](lang/data-types/union.md)), on what ctt: Node Unions built.
+- `opposite()` on a relation to a family, an `invalid-type` as on one to `node`
+  ([cross-link.md](lang/cross-link.md#relations)). A line in
+  `03-attribute/910-block-type-errors` and `02-schema/935-schema-file-shapes`.
 - note: the docs on unions gain a family wherever they name node types.
   [union.md](lang/data-types/union.md)'s Mixed union says `any` stands beside
   node types alone, `node` among them, and so do its Errors,
@@ -286,19 +147,10 @@ The coverage check's rules that ctt: Node Unions through ctt: Target Selectors
 freed run, tested with real runs. The sheets catch up here, before the next
 items build on:
 
-- the gate probes ([specific.md](.agents/specific.md#parking)), with bug probes
-  beside them, on what ctt: Build Relations through ctt: Target Selectors
-  built; findings reported first, fixes as specs, then code
-- the schema sheets, uncommented whole: `components.ctts`, `data.ctts`,
-  `actions.ctts` and `reactions.ctts`, which every UI rule builds on
-- the coverage check's rules that then run uncommented, in
-  [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md): each hits a
-  node of its `model.json`, its `// waits for:` line narrowed to what still
-  waits, and its `tree.yml` extended
-- the gaps met between a rule and its page: reported first, fixes as specs,
-  then code
 - a bench run, `make bench`, its row and a note in [speed.md](docs/speed.md),
   with:
+  - NOTE: this time we'll run before any gap fixes to make sure perf improvement
+    don't cause a drift away by duplication
   - B's `inspect source 'method'`: a bench run on B, as B-2026-12-05 read 9 ms
     against 3 at B-2026-12-02-2; on A it was noise ([speed.md](docs/speed.md))
   - inspect on A: `inspect source 'method'` read 10 ms in A-2026-12-06-2,
@@ -324,6 +176,18 @@ items build on:
     (`Ending#each_placed`), a cost added on 2026-12-11, nothing timed; a row
     for a long mixed list of deep nodes, and walk only when a value follows a
     node if it shows
+- the gate probes ([specific.md](.agents/specific.md#parking)), with bug probes
+  beside them, on what ctt: Build Relations through ctt: Target Selectors
+  built; findings reported first, fixes as specs, then code
+- the schema sheets, uncommented whole: `components.ctts`, `data.ctts`,
+  `actions.ctts` and `reactions.ctts`, which every UI rule builds on
+- the coverage check's rules that then run uncommented, in
+  [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md): each hits a
+  node of its `model.json`, its `// waits for:` line narrowed to what still
+  waits, and its `tree.yml` extended
+- the gaps met between a rule and its page: reported first, fixes as specs,
+  then code
+- a final bench run to make sure above fixes doesn't cause a slowdown
 
 ### To plan w/ Fable
 
@@ -482,6 +346,11 @@ The iteration's close, on what ctt: Rules Go Live - I left:
   - an option for a shorter YAML answer from `inspect`, for later: text output
     is smaller but costs more to parse, so it stays YAML
 - a bench run, `make bench`, its row and a note in [speed.md](docs/speed.md)
+- "not supported" gone for good, the first release's end: no `not-supported`
+  code, no `NotSupportedError` or unbuilt list in the code, no
+  `cttt help unbuilt`, no "waits for" or "not supported yet" in the docs, agent
+  pages, examples or probes; what's designed and still unbuilt either built or
+  taken out of the spec. Later items are fixes and improvements only.
 
 ### To plan w/ Fable
 
@@ -553,12 +422,13 @@ tree`.
   out of `IGNORED_FIXTURES`: the last item it needs
 - settle where the `l` texts live. Baked gives a text only where it builds the
   component. The coverage sheets give them on the source, to every member, so
-  111 of 144 aren't in `locale.en.json`. A source rule can't see the target.
-  So either target rules give them on the component node, or the locale export
-  takes only the texts a built component reads. No new syntax either way.
-  Two more wait on the same: `ux/data-table-defaults.ctts` renames an action's
-  event, and baked does it only in a table's actions. `ux/actions-as-buttons.ctts`
-  gives a `back` alias, for a form page's title only.
+  111 of 144 aren't in `locale.en.json`. A source rule can't see the target. So
+  either target rules give them on the component node, or the locale export
+  takes only the texts a built component reads. No new syntax either way. Two
+  more wait on the same: `ux/data-table-defaults.ctts` renames an action's
+  event, and baked does it only in a table's actions.
+  `ux/actions-as-buttons.ctts` gives a `back` alias, for a form page's title
+  only.
 
 ### To plan w/ Fable
 

@@ -44,7 +44,6 @@
   outer { panel: auto; }              /* built on its outer's source */
   panel#first { note: "on First"; }   /* #x reads that source */
   panel { title: attr(id); }          /* attr() reads it too */
-
   outer { flag: false; }                           /* the in-place outer too: its type alone selects it */
   outer[flag] { seen: "source"; }                  /* First's flag, never the outer's own */
   outer#in-place !optional { seen: "in place"; }   /* never: #x reads a source, which it lacks */

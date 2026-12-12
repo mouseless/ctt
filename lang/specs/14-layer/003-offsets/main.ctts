@@ -20,10 +20,7 @@
 
 @target {
   outer !max-5 { flag: false; }
-
   outer#highest !absolutemax { flag: true; }
-
   outer#shifted !+10 { flag: true; }
-
   outer !min+5 { flag: true; }
 }

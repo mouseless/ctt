@@ -1,0 +1,47 @@
+@layer {
+  level { theme { index: before(base); } }
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@target schema {
+  pages: page*;
+  page { component: node?; }
+  query-page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+@source schema {
+  method { dangerous: mark?; }
+}
+
+@source {
+  /* Order's Cancel is dangerous */
+  type[name="Order"] > method[name="Cancel"] { dangerous: auto; }
+}
+
+@map {
+  :root { pages: select(type); }
+
+  /* updaters: methods with parameters, on types with properties, in name order; Cancel first */
+  page ::actions !allow-missing-item {
+    content: to-sorted(select(:scope:has(> property) > method:has(> parameter)), attr(name of item()));
+    content: move(select(:scope > method[name="Cancel"]), first);
+  }
+}
+
+@target {
+  page { component: query-page; }
+
+  page ::actions { content: button { label: title(attr(name)); variant: "primary" !theme; }; }
+  page ::actions(:method.dangerous) { content: button { variant: "danger"; }; }
+}
+
+@export target tree "pages.json";

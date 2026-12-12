@@ -33,7 +33,6 @@
 
 @source {
   parent > * { content: key(content()) "z"; }   /* every entry, a and b */
-
   holder::named > #k { content: key(content()) "z"; }   /* a value's entry */
   holder::named > #n { name: "reached"; }               /* a node */
 }

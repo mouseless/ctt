@@ -31,6 +31,8 @@ expected:
       eitherParent: Full
       holderId: H
       holderParent: Full
+      holderRef: Full/H
+      holderRefId: H
     - id: Othered
       holder:
         $type: Other
@@ -44,6 +46,8 @@ expected:
       eitherParent: none
       holderId: O
       holderParent: none
+      holderRef: Othered/O
+      holderRefId: O
     - id: Empty
       children: []
       pointedId: none
@@ -54,6 +58,7 @@ expected:
       eitherParent: none
       holderId: none
       holderParent: none
+      holderRefId: none
   target:
     built:
     - pointedId: A

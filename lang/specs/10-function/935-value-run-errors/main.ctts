@@ -27,7 +27,6 @@
 
 @source {
   parent { note: value(select(::texts > *)); }   /* two entries */
-
   parent { size: unset; level: mid; }
   parent !allow-mixed-type !+10 { width: attr(size); }       /* allowed, but Two's size is unset */
   parent !allow-mixed-type !+10 { severity: attr(level); }   /* and its level mid, which severity lacks */

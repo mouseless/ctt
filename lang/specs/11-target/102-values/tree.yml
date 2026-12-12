@@ -44,3 +44,9 @@ expected:
     - rows: 10
     levels: [low, high]
     named: [high]
+    anythings:
+    - value
+    - 2.5
+    - false
+    - rows: 10
+    - high

@@ -7,6 +7,8 @@
     id: string;
     pointer: ref(parent)?;
     pointers: ref(parent)*;
+    owner: ref(node)?;
+    owners: ref(node)*;
     children: child*;
     reached: mark?;
     reached-any: mark?;
@@ -15,10 +17,17 @@
     walked: mark?;
     from-child: mark?;
     copied: string?;
+    listed-any: mark?;
+    owned-id: string?;
+    listed-kids: ref(child)*;
   }
 
   child {
     id: string;
+    owned: mark?;
+    owned-any: mark?;
+    owned-from-list: mark?;
+    listed-any: mark?;
   }
 }
 
@@ -26,8 +35,16 @@
   reached: outer*;
   from-list: outer*;
   from-child: outer*;
+  from-owners: outer*;
   built: outer*;
-  outer { reached: string?; }
+
+  outer {
+    reached: string?;
+    owned-id: string?;
+    listed: hit*;
+  }
+
+  hit;
 }
 
 @source tree {
@@ -38,25 +55,25 @@
     },
     { "id": "Second" },
     { "id": "Third" },
-    { "id": "Single", "pointer": "First" },
-    { "id": "Many", "pointers": ["Second", "Third"] }
+    { "id": "Single", "pointer": "First", "owner": "First/Kid" },
+    { "id": "Many", "pointers": ["Second", "Third"], "owners": ["Second", "First/Kid"] }
   ]
 }
 
 @source {
   parent#single::pointer -> parent { reached: auto; }
-
   parent#single::pointer -> * { reached-any: auto; }   /* `*` lands on any type */
-
+  parent#single::owner -> child { owned: auto; }   /* a ref to any type, landing on a child */
+  parent#single::owner -> * { owned-any: auto; }
   parent#many::pointers -> parent { reached-from-list: auto; }   /* each item */
-
   parent#many::pointers -> parent#third { picked: auto; }   /* the compound selector tests where it lands */
-
+  parent#many::owners -> child { owned-from-list: auto; }   /* a list of two types: its child alone */
+  parent#many::owners -> * { listed-any: auto; }             /* each item, of either type */
   parent#single parent !optional { walked: auto; }   /* a space never walks a ref */
-
   child::parent -> parent { from-child: auto; }   /* the parent, crossed as a ref */
-
   parent#single { copied: attr(id of first(select(::pointer -> parent))); }   /* select() crosses from its node */
+  parent#single { owned-id: attr(id of first(select(::owner -> *))); }        /* a ref to any type: Kid */
+  parent#many { listed-kids: select(::owners -> child); }                     /* a list of two types: Kid alone */
 }
 
 @map {
@@ -64,10 +81,16 @@
     reached: select(parent#single::pointer -> parent);
     from-list: select(parent#many::pointers -> parent);
     from-child: select(child::parent -> parent);
+    from-owners: select(parent#many::owners -> *);
     built: select(parent);
   }
+
+  outer#many { listed: select(::owners -> *); }        /* from its source's list of two types */
+  outer#single { listed: select(::owner -> child); }   /* its ref to any type */
 }
 
 @target {
   outer#single { reached: attr(id of first(select(::pointer -> parent))); }   /* from its source */
+  outer#single { owned-id: attr(id of first(select(::owner -> *))); }         /* its ref to any type: Kid */
+  outer#many { owned-id: attr(id of first(select(::owners -> child))); }      /* its list of two types: Kid */
 }

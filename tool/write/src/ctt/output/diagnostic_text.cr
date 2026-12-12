@@ -1,5 +1,7 @@
 module Ctt::Output
   struct DiagnosticText
+    NODE = "node"
+
     def initialize(@diagnostic : Diagnostics::Diagnostic, @paint : Paint)
     end
 
@@ -12,8 +14,16 @@ module Ctt::Output
       lines.concat(snippet)
       hint = @paint.style(Diagnostics::Diagnostic::HINT, :cyan)
       @diagnostic.hint_text.try { |next_step| lines << "#{AnswerText::LAYOUT_INDENT}#{hint} #{next_step}" }
+      more.try { |counted| lines << "#{AnswerText::LAYOUT_INDENT}#{@paint.gray(counted)}" }
 
       io << lines.join('\n')
+    end
+
+    private def more : String?
+      count = @diagnostic.more
+      return if count <= 0
+
+      "(and #{count} more #{count == 1 ? NODE : NODE.wording.plural}, same error)"
     end
 
     private def snippet : Array(String)

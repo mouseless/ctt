@@ -20,6 +20,5 @@ module Ctt::CrossLinks
     message: "'#{attribute}' of '#{node.shown_ref_id}' reaches '#{target.shown_ref_id}', " \
              "whose '#{opposite}' names '#{named.shown_ref_id}'"
   located_error WrongNodeTypeError, attribute : String, node_type : String, node : Trees::Node,
-    message: "'#{attribute}' takes #{node_type.naming.article}, " \
-             "not #{node.node_type.keyword} '#{node.shown_ref_id}'"
+    message: "'#{attribute}' takes #{node_type.naming.article}, not #{node.shown}"
 end

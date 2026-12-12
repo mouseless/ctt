@@ -51,7 +51,6 @@
 
 @source {
   parent { aliases: empty; holders: empty; }   /* empties the list, a node of any type's too */
-
   parent { codes: none; }   /* removes the list; auto gives it back empty */
   parent { codes: auto; }
 
@@ -72,9 +71,7 @@
 
 @target {
   outer { aliases: "Tree"; codes: 1; holders: inner; }   /* what the source tree holds, as a built outer starts empty */
-
   outer { aliases: empty; holders: empty; }   /* empties the list, a node of any type's too */
-
   outer { codes: none; }   /* removes the list; auto gives it back empty */
   outer { codes: auto; }
 

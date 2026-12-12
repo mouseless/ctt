@@ -27,7 +27,10 @@
             "$opposite": ["partOf", "whole"]
           }
         },
-        "held": { "$ref": "#/$defs/$Rel", "$type": "Child", "$opposite": ["holder"] }
+        "held": { "$ref": "#/$defs/$Rel", "$type": "Child", "$opposite": ["holder"] },
+        "related": { "type": "array", "items": { "$ref": "#/$defs/$Rel", "$role": "relative" } },
+        "partner": { "$ref": "#/$defs/$Rel", "$role": "relative" },
+        "linked": { "type": "array", "items": { "$ref": "#/$defs/$Rel" } }
       }
     },
     "Child": {

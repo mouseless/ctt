@@ -6,5 +6,6 @@
   parent {
     held: mark(parent);   /* a node type */
     linked: mark(ref(parent));
+    noted: mark(any) | string;   /* any parses, in a union's mark too */
   }
 }

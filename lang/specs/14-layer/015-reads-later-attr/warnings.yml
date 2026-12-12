@@ -8,39 +8,39 @@ expected:
   file: main.ctts
   line: 31
   severity: warning
-  message: "reads 'name', which main.ctts:38:3 edits later at the same order; give one of them an order to say which runs first"
+  message: "reads 'name', which main.ctts:37:3 edits later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
   line: 32
   severity: warning
-  message: "reads '--name', which main.ctts:39:3 sets later at the same order; give one of them an order to say which runs first"
+  message: "reads '--name', which main.ctts:38:3 sets later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
   line: 33
   severity: warning
-  message: "reads 'name', which main.ctts:38:3 edits later at the same order; give one of them an order to say which runs first"
+  message: "reads 'name', which main.ctts:37:3 edits later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
   line: 34
   severity: warning
-  message: "reads '--name', which main.ctts:39:3 sets later at the same order; give one of them an order to say which runs first"
+  message: "reads '--name', which main.ctts:38:3 sets later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
   line: 35
   severity: warning
-  message: "reads 'name', which main.ctts:38:3 edits later at the same order; give one of them an order to say which runs first"
+  message: "reads 'name', which main.ctts:37:3 edits later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
   line: 36
   severity: warning
-  message: "reads 'either', which main.ctts:40:3 edits after this custom attribute, in the configure phase; set it in a later tier"
+  message: "reads 'either', which main.ctts:39:3 edits after this custom attribute, in the configure phase; set it in a later tier"
+- code: reads-later
+  file: main.ctts
+  line: 48
+  severity: warning
+  message: "reads '--name', which main.ctts:50:3 sets later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
   line: 49
   severity: warning
-  message: "reads '--name', which main.ctts:52:3 sets later at the same order; give one of them an order to say which runs first"
-- code: reads-later
-  file: main.ctts
-  line: 50
-  severity: warning
-  message: "reads '--name', which main.ctts:52:3 sets later at the same order; give one of them an order to say which runs first"
+  message: "reads '--name', which main.ctts:50:3 sets later at the same order; give one of them an order to say which runs first"

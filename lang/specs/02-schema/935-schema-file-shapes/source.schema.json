@@ -20,7 +20,10 @@
         "related": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Rel", "$type": "Class", "$role": "relating" }] },
         "anything": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Any" }] },
         "kindred": { "anyOf": [{ "$ref": "#/$defs/Class" }, { "enum": ["low", "class"] }] },
-        "doubled": { "anyOf": [{ "$ref": "#/$defs/$Node" }, { "$ref": "#/$defs/Class" }] }
+        "doubled": { "anyOf": [{ "$ref": "#/$defs/$Node" }, { "$ref": "#/$defs/Class" }] },
+        "paired": { "$ref": "#/$defs/$Rel", "$opposite": ["pairOf"] },
+        "noted": { "$ref": "#/$defs/$Mark", "$type": "Class" },
+        "held": { "$ref": "#/$defs/$Mark", "$type": "$Any", "type": "string" }
       }
     }
   }

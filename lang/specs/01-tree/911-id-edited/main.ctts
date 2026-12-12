@@ -5,7 +5,6 @@
 
 @source {
   parent { id: "Edited"; }
-
   unnamed { id: "Given"; }   /* a node type declaring no id has none to give */
 }
 

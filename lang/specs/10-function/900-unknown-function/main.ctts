@@ -11,6 +11,10 @@
 
 @source {
   parent { aliases: remov("x"); }   /* a typo */
+  parent { aliases: rel(child, linked); }   /* a schema type, never a call */
+  parent { aliases: opposite(back, whole); }
+  parent { aliases: ref(child); }
+  parent { aliases: mark(string); }
 }
 
 @map {

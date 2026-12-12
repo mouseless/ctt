@@ -52,7 +52,6 @@
 @map {
   :root { built: select(parent); }     /* an outer per parent */
   outer { inners: select(> child); }   /* an inner per child */
-
   outer#listed, inner#listed { listed-by: select(:root > parent); }
 }
 

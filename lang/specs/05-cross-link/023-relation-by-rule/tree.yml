@@ -173,6 +173,26 @@ expected:
       children:
       - id: A
       box: {}
+    - id: Kinned
+      children:
+      - id: A
+        relative: true
+      related: [Kinned/A, Lone]
+    - id: Lone
+      children:
+      - id: A
+        relative: true
+      relative: true
+    - id: Unrelated
+      children:
+      - id: A
+      related: [Away]
+    - id: Unkinned
+      children:
+      - id: A
+    - id: Close
+    - id: Away
+      relative: true
   target:
     built:
     - inners:

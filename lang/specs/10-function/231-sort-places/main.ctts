@@ -60,6 +60,7 @@
 
 @map {
   :root { fieldsets: select(method); }   /* a fieldset per method */
+
   fieldset {
     fields: to-sorted(
       select(::return-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible])),

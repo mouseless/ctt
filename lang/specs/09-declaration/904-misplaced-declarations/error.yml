@@ -12,20 +12,20 @@ expected:
   line: 41
   message: "'content' takes a string, not a hash entry"
 - code: type-mismatch
-  line: 43
+  line: 42
   message: "'held' takes a child, not JSON"
 - code: type-mismatch
-  line: 44
+  line: 43
   message: "'sealed' takes a boolean, not JSON"
 - code: type-mismatch
-  line: 45
+  line: 44
   message: "'json()' takes values, not a child"
 - code: type-mismatch
-  line: 46
+  line: 45
   message: "'json-mark' takes JSON, not a string (tip: json(\"x\") gives it as JSON)"
 - code: type-mismatch
-  line: 50
+  line: 49
   message: "'flag' takes a boolean, not a node"
 - code: type-mismatch
-  line: 51
+  line: 50
   message: "'note' takes a string, not a boolean"

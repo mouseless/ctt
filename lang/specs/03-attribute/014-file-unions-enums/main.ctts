@@ -10,8 +10,15 @@
       "id": "P", "severity": "high", "level": "low", "method": "GET", "size": "auto",
       "mode": "unset", "sized": 3, "label": "a", "setting": { "rows": 10 },
       "maybe": "unset", "maybeLabel": null, "sizes": [1, "unset"], "levels": ["low", "high"],
-      "sizedHash": { "a": "unset", "b": 2 }, "defaultLevel": "low", "defaultSize": 4
+      "sizedHash": { "a": "unset", "b": 2 }, "defaultLevel": "low", "defaultSize": 4,
+      "anything": { "$type": "Parent", "id": "C" },
+      "anythings": ["text", 2, true, [1, 2], { "$type": "Parent", "id": "C" }],
+      "named": { "a": "text", "b": 2, "c": true, "d": [1, 2], "e": { "$type": "Parent", "id": "C" } }
     },
     { "id": "Q", "severity": "low", "sized": "unset", "label": 2, "setting": "compact" }
   ]
+}
+
+@source {
+  parent#q { anything: auto; }   /* the file's default */
 }

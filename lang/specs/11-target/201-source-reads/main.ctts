@@ -64,7 +64,6 @@
   inner { parent-name: attr(name of attr(parent)); }                      /* of, on the source's parent */
   outer:parent { first-child: attr(name of first(select(> child))); }     /* select() from the source, naming its types */
   outer { root-child: attr(id of first(select(:root parent#second))); }   /* :root, the source's root, on the loaded outer too */
-
   outer:parent { typed: "parent"; }              /* its source is a parent: the loaded outer has none */
   outer:source-type(parent) { long: "parent"; }  /* the long form */
   inner:child { typed: "child"; }

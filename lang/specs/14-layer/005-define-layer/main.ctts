@@ -37,20 +37,12 @@
 
 @source {
   parent#derived, parent#unindexed !derived { flag: true; }
-
   parent !audit { flag: false; }
-
   parent { flag: true; }
-
   parent#unindexed !unindexed { flag: false; }
-
   parent#redefined !redefined { flag: true; }
-
   parent#early !late { flag: false; }
-
   parent#early !early { flag: true; }   /* last, after late */
-
   parent#twice !first-after { flag: true; }   /* runs after second-after */
-
   parent#twice !second-after { flag: false; }
 }

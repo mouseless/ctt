@@ -192,6 +192,57 @@ expected:
       blob:
         $type: Nope
         rows: 10
+    - id: AnyTree
+      either: text
+      value:
+        $type: Tag
+        name: value
+      shown:
+        $type: Tag
+        name: shown
+      values:
+      - text
+      - $type: Child
+        name: child
+      - rows: 10
+      - null
+      named:
+        a: text
+        b:
+          $type: Child
+          name: child
+        c:
+          rows: 10
+        d: null
+    - id: AnyText
+      either: text
+      value: text
+      shown:
+        $type: Child
+        name: shown
+    - id: AnyNull
+      either: text
+      blob: null
+      value: null
+      shown: null
+    - id: AnyRule
+      either: text
+      value: 10
+      shown:
+        $type: Child
+        name: shown
+      values:
+      - 10
+      - rows: 10
+      - $type: Child
+        name: a
+      named:
+        a: 10
+        b:
+          rows: 10
+        c:
+          $type: Child
+          name: c
   target:
     outers:
     - {}
@@ -292,6 +343,13 @@ expected:
     - {}
     - {}
     - {}
+    - {}
+    - {}
+    - {}
+    - value: 10
+      shown:
+        $type: Inner
+        name: shown
     loaded:
     - id: Parent
       either: text
@@ -337,3 +395,19 @@ expected:
       blob:
         $type: Nope
         rows: 10
+    - id: AnyTree
+      value:
+        $type: Tag
+        name: value
+      shown:
+        $type: Tag
+        name: shown
+    - id: AnyText
+      value: text
+      shown:
+        $type: Inner
+        name: shown
+    - id: AnyNull
+      blob: null
+      value: null
+      shown: null

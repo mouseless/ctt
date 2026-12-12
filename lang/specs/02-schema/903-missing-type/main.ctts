@@ -1,4 +1,4 @@
-/* CASE: A type left out of its parentheses fails. */
+/* CASE: A type left out of its parentheses, or another word, fails. */
 
 /* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
 
@@ -8,5 +8,7 @@
   parent {
     marked: mark()?;
     level: enum()?;
+    owner: ref(any)?;   /* any holds values, never a node */
+    related: rel(any, relative)*;
   }
 }

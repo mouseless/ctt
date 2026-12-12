@@ -16,6 +16,8 @@
   child {
     id: string?;
     name: string?;
+    anything: any?;
+    main: mark?;
   }
 
   tag {
@@ -38,6 +40,7 @@
   inner {
     id: string?;
     name: string?;
+    anything: any?;
   }
 
   label {
@@ -64,7 +67,10 @@
     { "id": "Listed" },
     { "id": "Rekeyed", "keyed": { "a": { "$type": "Tag", "name": "tree" } } },
     { "id": "PerKey" },
-    { "id": "Asked" }
+    { "id": "Asked" },
+    { "id": "Valued" },
+    { "id": "AskedLater" },
+    { "id": "Picked", "holders": [{ "$type": "Child", "name": "a", "main": true }, { "$type": "Child", "name": "b" }] }
   ]
 }
 
@@ -109,6 +115,12 @@
   parent#per-key { keyed: split("x.z", ".") child; }               /* a call before a type: a node per key */
   parent#asked { holder: auto; }                                   /* asks, and a later rule names its type */
   parent#asked { holder: child; }
+  parent#valued { holder: child { anything: 42; } }                /* an any in a node given its type */
+  parent#asked-later { holder: auto; }                             /* asks, and a later tier names its type */
+}
+
+@source !derived {
+  parent#asked-later { holder: child; }
 }
 
 @target {   /* what the source tree holds, a tier before the rules below */
@@ -117,6 +129,7 @@
   outer#cleared { holder: "Tree" inner { name: "tree"; } }
   outer#defaulted { holder: "Tree" inner { name: "tree"; } }
   outer#rekeyed { keyed: "a" label { name: "tree"; }; }
+  outer#asked-later { holder: auto; }   /* asks, and a later tier names its type */
 }
 
 @target !derived {
@@ -133,7 +146,6 @@
   }
 
   outer#keyed::keyed(:tag) { content: label { name: "b"; } }   /* the tag's: another type */
-
   outer#renewed { holder: inner { name: "block"; } }                /* the same type renews it, the earlier tier's go */
   outer#replaced { holder: label { name: "label"; } }               /* another type: its ID kept */
   outer#cleared { holder: none; }
@@ -144,4 +156,8 @@
   outer#per-key { keyed: attr(id of content()) inner; }             /* a call before a type: its key */
   outer#asked { holder: auto; }                                     /* asks, and a later rule names its type */
   outer#asked { holder: inner; }
+  outer#asked-later { holder: inner; }
+  outer#valued { holder: inner { anything: 42; } }                  /* an any in a node given its type */
+  outer#picked::holders(:child.main) { content: inner; }            /* items by their source's mark */
+  outer#picked::holders(:child:not(.main)) { content: label; }
 }

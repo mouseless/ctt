@@ -65,11 +65,8 @@
   }
 
   class-type--member { type-name: "rule"; }   /* ClassType's $defs' Member */
-
   `Odd Type` { flag: true; }
-
   holder--kid { name: "block"; }
-
   ui-data { note: "n"; }   /* the file's UIData: a capital run before its last */
 }
 
@@ -87,6 +84,5 @@
   }
 
   data-table--column { title: "rule"; }   /* DataTable's $defs' Column */
-
   `Odd Type` { flag: true; }
 }

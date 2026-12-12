@@ -10,7 +10,17 @@
         "pointers": { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$type": "Parent" } },
         "marked": { "$ref": "#/$defs/$Mark" },
         "toMarked": { "$ref": "#/$defs/$Mark" },
-        "listToMarked": { "$ref": "#/$defs/$Mark" }
+        "listToMarked": { "$ref": "#/$defs/$Mark" },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/Child" } },
+        "owner": { "$ref": "#/$defs/$Ref" },
+        "owners": { "type": "array", "items": { "$ref": "#/$defs/$Ref" } },
+        "childOwned": { "$ref": "#/$defs/$Mark" },
+        "selfOwned": { "$ref": "#/$defs/$Mark" }
+      }
+    },
+    "Child": {
+      "properties": {
+        "id": { "type": "string" }
       }
     },
     "$Mark": { "description": "the language's mark, defined for other tools" },

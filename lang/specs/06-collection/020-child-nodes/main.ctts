@@ -74,29 +74,21 @@
   parent#built { children: { first: "block"; }, { second: "block"; } }   /* each block its own item */
   parent#mixed { children: { first: "block"; }, child, "keyed"; }        /* a block, a type and a key mix */
   parent#mixed { children: child, { second: "block"; }; }                /* a block after one too */
-
   parent#added { children: { first: "block"; } }    /* the tree's item stays */
   parent#added { children: { second: "block"; } }   /* a later rule adds after */
   parent#added { children: child; }                 /* the node type's name adds an empty one */
-
   parent#edited { children: "new", "other"; }   /* keys, each an empty entry */
-
   parent#edited child#new { first: "edited"; }   /* a rule edits one by selecting it */
-
   parent#renewed { children: "kept" { second: "block"; } }                         /* renews the tree's entry in place */
   parent#renewed { children: "twice" { first: "a"; }, "twice" { second: "b"; } }   /* a key twice renews */
   parent#renewed-generated { children: "x3f4a6128b9d0734c" { second: "block"; } }   /* a generated ID's key renews it too */
-
   parent#typed { children: child { first: "typed"; }, "named" child { second: "named"; } }   /* the type's name before a block */
   parent#typed { children: "bare" child; }                                                  /* or after a key */
-
   parent#keyed { keyed: "new" { first: "block"; } }   /* a hash adds by key, as a list does */
   parent#keyed { keyed: { second: "block"; } }        /* no key: a generated one keys it */
-
   parent#keyed-edited { keyed: "tree" { second: "block"; } }       /* renews by key, as a list does */
   parent#keyed-edited::keyed > #tree { first: "edited"; }          /* a rule edits one through the hash */
   parent#keyed-edited { keyed: remove(select(> child#gone)); }      /* remove() takes one out */
-
   parent#called { children: attr(label) child; }                   /* a call gives the key */
   parent#called { children: attr(id) { first: "block"; } }         /* before a block too */
   parent#called { keyed: attr(note) child { second: "typed"; } }   /* a type and a block, in a hash */

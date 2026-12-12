@@ -49,41 +49,41 @@ expected:
   message: "'need' builds nothing, as none of the nodes 'outer' hits has a source for it"
 - code: required-missing
   file: main.ctts
-  line: 103
+  line: 102
   message: "outer 'Parent' is missing a value at 'asked' 1, but this rule requires it"
 - code: fill-outside-map
   file: main.ctts
-  line: 104
+  line: 103
   message: "'inserted' holds what map rules attached; a target rule fills each, not the list"
 - code: fill-outside-map
   file: main.ctts
-  line: 105
+  line: 104
   message: "'appended' holds what map rules attached; a target rule fills each, not the list"
 - code: no-hit
   file: main.ctts
-  line: 106
+  line: 105
   message: "'outer::mixes(#zz)' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 107
+  line: 106
   message: "'outer::mixed-hash(#zz)' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 108
+  line: 107
   message: "'outer::mixed-one(#zz)' hits no node"
 - code: fill-outside-map
   file: main.ctts
-  line: 109
+  line: 108
   message: "'spread' holds what map rules attached; a target rule fills each, not the list"
 - code: required-missing
   file: main.ctts
-  line: 110
+  line: 109
   message: "outer 'Parent' is missing a value at 'levels' 1, but this rule requires it"
 - code: required-missing
   file: main.ctts
-  line: 110
+  line: 109
   message: "outer 'Parent' is missing a value at 'levels' 2, but this rule requires it"
 - code: fill-outside-map
   file: main.ctts
-  line: 111
+  line: 110
   message: "'twice' holds what map rules attached; a target rule fills each, not the list"

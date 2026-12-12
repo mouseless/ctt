@@ -27,29 +27,18 @@
 
 @source {
   parent.held !optional { reader: auto; }   /* never sees the child node below */
-
   parent[held[path="x"]] !optional { rank: 1; }   /* nor its path */
-
   parent[held[path]] !optional { reader: auto; }   /* a mark reads the node itself too */
-
   parent::held > held !optional { seen: auto; }   /* and through a step */
-
   parent[pointer] !optional { reader: auto; }   /* a ref, a build as well */
-
   parent { held: {}; }
   held { path: "x"; }   /* a held's own rule, still read above */
   parent { pointer: first(select(:root > parent)); }
-
   parent[related] !optional { reader: auto; }   /* a relation, a build too */
-
   child.pointed !optional { noticed: auto; }   /* its role, a mark on the far end */
-
   child[holder] !optional { noticed: auto; }   /* its way back, a build on the far end */
-
   parent { related: first(select(> child)); }
-
   parent..related !optional { reader: auto; } /* the relation, written from its far end below */
   parent.holding !optional { reader: auto; }  /* this end's role, given by that write too */
-
   child !optional { holder: first(select(:root > parent)); }   /* no child in the tree: the order alone warns */
 }

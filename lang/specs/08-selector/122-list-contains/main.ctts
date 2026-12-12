@@ -39,7 +39,6 @@
 
 @source {
   parent#listed { tags: "sale"; }
-
   parent[aliases~="Sale"] { matched: true; }
   parent[aliases~="sale"] !optional { lowered: true; }   /* as written, so Sale isn't sale */
   parent[eithers~="a"] { contained: true; }               /* a text beside a node: Listed's */

@@ -64,16 +64,11 @@
 
 @source {
   parent#auto { children: auto; }   /* gives it an empty list */
-
   parent#kept { children: auto; }   /* keeps the tree's items */
-
   parent#emptied { children: empty; }   /* takes the items out: an edit, ~~~ */
-
   parent#readded { children: empty; }                 /* empties it, */
   parent#readded { children: { path: "block"; } }   /* then adds to it */
-
   parent#removed { children: none; }   /* removes the list */
-
   parent#auto { keyed: auto; }       /* a hash: {} */
   parent#kept { keyed: auto; }       /* keeps the tree's */
   parent#emptied { keyed: empty; }   /* {} too */

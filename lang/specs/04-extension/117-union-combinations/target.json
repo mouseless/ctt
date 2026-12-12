@@ -146,5 +146,21 @@
       "many": [{ "a": 1 }, { "$type": "First", "name": "first" }],
       "keyed": { "a": { "$type": "First", "name": "first" }, "b": { "a": 1 } }
     }
+  ],
+  "anyValues": [
+    {
+      "id": "AnyValueTree",
+      "one": { "a": 1 },
+      "many": [{ "a": 1 }, true, 2, "t"],
+      "keyed": { "a": { "a": 1 }, "b": true, "c": 2, "d": "t" }
+    }
+  ],
+  "valueNodes": [
+    {
+      "id": "ValueNodeTree",
+      "one": { "$type": "First", "name": "first" },
+      "many": [{ "a": 1 }, { "$type": "First", "name": "first" }],
+      "keyed": { "a": { "$type": "First", "name": "first" }, "b": { "a": 1 } }
+    }
   ]
 }

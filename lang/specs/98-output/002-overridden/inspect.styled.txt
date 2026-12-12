@@ -3,19 +3,19 @@ $ cttt inspect source 'parent#derived'
 [red]-[/] [magenta]marked[/]
     [gray bold]D±B+0000[/] [red]---[/] [yellow]none[/] parent#derived → [gray link]main.ctts:29:3[/]
                  [cyan bold]i[/] [gray italic]derived keeps nodes plain[/]
-    [gray strike]M±B+0000 +++ auto parent → [/][gray strike link]main.ctts:31:3[/]
+    [gray strike]M±B+0000 +++ auto parent → [/][gray strike link]main.ctts:30:3[/]
 
 $ cttt inspect map ':root::main'
 [light-blue]cttl[/]
  [gray]╰┄[/] [gray italic]cttl[/]
 [green]+[/] [magenta]main[/]
-    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"Derived" parent[/] :root → [gray link]main.ctts:36:3[/]
-    [gray strike]M±B+0000 +++ "Plain" parent :root → [/][gray strike link]main.ctts:35:3[/]
+    [gray bold]M±B+0000[/] [green]+++[/] [yellow]"Derived" parent[/] :root → [gray link]main.ctts:35:3[/]
+    [gray strike]M±B+0000 +++ "Plain" parent :root → [/][gray strike link]main.ctts:34:3[/]
 
 $ cttt inspect target 'page'
 [light-blue]::main > page#derived[/]
  [gray]╰┄[/] [gray italic]parent Derived[/]
 [green]+[/] [magenta]rank[/]
-    [gray bold]D~B+0000[/] [yellow]~~~[/] [yellow]2[/] page#derived → [gray link]main.ctts:43:3[/]
+    [gray bold]D~B+0000[/] [yellow]~~~[/] [yellow]2[/] page#derived → [gray link]main.ctts:42:3[/]
                  [cyan bold]i[/] [gray italic]derived pages rank second[/]
-    [gray strike]M~B+0000 ~~~ 1 page → [/][gray strike link]main.ctts:45:3[/]
+    [gray strike]M~B+0000 ~~~ 1 page → [/][gray strike link]main.ctts:43:3[/]

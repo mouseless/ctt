@@ -72,13 +72,9 @@
 
 @source {
   parent > child { stepped: true; }      /* Direct's, Boxed's union node and Nested's node of any type */
-
   parent child { walked: true; }         /* every child */
-
   parent > box child { retried: true; }  /* Nested's too, by its outer box */
-
   > box { topmost: true; }               /* :root > box */
-
   box box { inside: true; }              /* the inner box only, not the outer one too */
 
   parent {
@@ -96,7 +92,6 @@
 
   outer { inner: select(> child); box: select(> box); }
   box { inner: select(> child); box: select(> box); }
-
   outer > inner { stepped-by: select(:root > parent); }      /* the target's own path */
   outer inner { walked-by: select(:root > parent); }
   outer > box inner { retried-by: select(:root > parent); }
@@ -115,7 +110,6 @@
   outer.box { box: auto; }
   box.child { inner: auto; }
   box.box { box: auto; }
-
   outer > inner { stepped: true; }      /* the target's own path */
   outer inner { walked: true; }
   outer > box inner { retried: true; }

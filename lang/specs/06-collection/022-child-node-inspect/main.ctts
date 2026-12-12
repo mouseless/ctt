@@ -29,9 +29,7 @@
 @source {
   parent { children: "first"; }
   parent { children: "second"; }   /* adds after, the first standing */
-
   parent#other !optional { children: "missed" { path: "missed"; } }   /* a miss on an add, and on its block */
-
   parent child#tree { path: "edited"; }
   parent child#tree { path: "later"; }   /* the later edit wins */
 }

@@ -49,7 +49,6 @@
   parent { name: upper(attr(name), "extra"); }
   parent { name: without-words(attr(name)); }          /* no word */
   parent { codes: words(attr(name), "extra"); }
-
   parent { name: string(); }
   parent { name: string(attr(name), "extra"); }
   parent { rank: number(); }

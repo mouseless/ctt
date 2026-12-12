@@ -15,7 +15,8 @@
         "nulled": {},
         "holders": { "type": "array", "items": { "anyOf": [{ "$ref": "#/$defs/Unnamed" }, { "$ref": "#/$defs/Field" }] } },
         "keyedHolders": { "type": "object", "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/Unnamed" }, { "$ref": "#/$defs/Field" }] } },
-        "holder": { "$ref": "#/$defs/$Node" }
+        "holder": { "$ref": "#/$defs/$Node" },
+        "anything": { "$ref": "#/$defs/$Any" }
       }
     },
     "Field": {

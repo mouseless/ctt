@@ -19,6 +19,9 @@
     sized: mark?;
     larger: mark?;
     eithered: mark?;
+    anything: any?;
+    texted: mark?;
+    counted: mark?;
   }
 }
 
@@ -32,15 +35,20 @@
     got-exact: boolean?;
     unsized: boolean?;
     coded: boolean?;
+    texted: boolean?;
+    counted-by: hit*;
   }
+
+  hit;
 }
 
 @source tree {
   "parents": [
-    { "id": "AbCd", "severity": "high", "level": "high", "method": "Get", "size": 3, "code": "x-1", "either": "x" },
+    { "id": "AbCd", "severity": "high", "level": "high", "method": "Get", "size": 3, "code": "x-1", "either": "x",
+      "anything": "x" },
     { "id": "CdAb", "severity": "low", "level": "high", "method": "GET", "size": "unset", "code": "unset",
-      "either": { "$type": "Child", "id": "X" } },
-    { "id": "CdAbCd", "level": "low" },
+      "either": { "$type": "Child", "id": "X" }, "anything": 5 },
+    { "id": "CdAbCd", "level": "low", "anything": { "a": 1 } },
     { "id": "Cd", "level": "low" }
   ]
 }
@@ -54,10 +62,13 @@
   parent[size=3] { sized: auto; }         /* a union's number: AbCd */
   parent[size>2] { larger: auto; }        /* '>' on its numbers: AbCd */
   parent[either="x"] { eithered: auto; }  /* a union's text: AbCd, not CdAb's node */
+  parent[anything="x"] { texted: auto; }  /* an any's text: AbCd */
+  parent[anything>3] { counted: auto; }   /* '>' on its numbers: CdAb, not CdAbCd's JSON */
 }
 
 @map {
   :root { built: select(parent); }   /* an outer per parent */
+  outer[anything>3] { counted-by: select(:root > parent); }   /* the source's number: CdAb's */
 }
 
 @target {
@@ -67,4 +78,5 @@
   outer[method=`GET`] { got-exact: true; }         /* backticked, one name: CdAb's */
   outer[size=unset] { unsized: true; }             /* a union's name: CdAb's */
   outer[code^="x"] { coded: true; }                /* '^=' on its text: AbCd's */
+  outer[anything="x"] { texted: true; }            /* an any's text: AbCd's */
 }

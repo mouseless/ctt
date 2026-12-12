@@ -24,7 +24,8 @@ start; these choices are about structure, not tuning.
 - The tree is parsed once and never copied, and its node list is built once.
 - The trace is recorded only when asked for, and misses are judged only for the
   nodes asked about, in a replay.
-- An answer stops at 1000 lines (`--limit`), and what's past it isn't built.
+- An answer stops at 20 lines, an agent's at 5 (`--limit`), and what's past
+  it isn't built.
 - Each stage is timed on its own: `--timings` prints how long each took, so a
   slowdown points at one stage, and `make bench` measures parsing, a run, and
   `inspect`, with and without misses, on 10,000 rules.

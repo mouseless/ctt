@@ -19,6 +19,12 @@ expected:
   message: "'size' holds a const; write \"enum\": [\"unset\"]"
 - code: invalid-type
   file: source.schema.json
+  message: "'noted' holds \"$type\": \"Class\" beside a mark; only \"$Any\" goes there"
+- code: invalid-type
+  file: source.schema.json
+  message: "'held' is a mark with \"type\" or \"$type\": \"$Any\", not both"
+- code: invalid-type
+  file: source.schema.json
   message: "'kind' already covers 'string'; simplify the union"
 - code: invalid-type
   file: source.schema.json
@@ -37,13 +43,16 @@ expected:
   message: "'related' holds a relation beside a string; a relation stands alone, never in a union"
 - code: invalid-type
   file: source.schema.json
-  message: "'anything' holds any beside a string; any stands alone, never in a union"
+  message: "'anything' holds any beside a string, which any takes already"
 - code: invalid-type
   file: source.schema.json
   message: "'kindred' lists 'class', also a node type it holds"
 - code: invalid-type
   file: source.schema.json
   message: "'doubled' already covers 'class'; simplify the union"
+- code: invalid-type
+  file: source.schema.json
+  message: "'paired' holds opposite() on a relation to node; opposite() takes a relation to a node type only"
 - code: invalid-type
   file: target.schema.json
   message: "a schema file's root must be an object"

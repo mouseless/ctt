@@ -253,6 +253,12 @@ module Ctt::Trees
       Id.joined(owner.try(&.shown_ref_id), shown_id)
     end
 
+    def shown : String
+      return Sheets::Naming::ROOT if root?
+
+      "#{node_type.keyword} '#{shown_ref_id}'"
+    end
+
     def shown_id : String
       return id.quoted unless id.generated?
 

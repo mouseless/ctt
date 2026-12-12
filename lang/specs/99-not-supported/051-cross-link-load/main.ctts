@@ -1,3 +1,0 @@
-/* CASE: A schema file's `$Ref` or `$Rel` with no `$type` isn't built yet. */
-
-@import source schema "./source.schema.json";

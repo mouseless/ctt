@@ -24,8 +24,9 @@ own files under `.agents/`.
 - [ROADMAP.md](../ROADMAP.md): every item not in PLAN, in working order.
 
 Items are `## <repo>: <Title>`, a what-and-why, and a milestone block. A task is
-one thing to build, never a TDD step. Done: tick it and stop. "ok" removes a
-ticked task and I stop so the user commits; "next" or "go" starts what follows.
+one thing to build, never a TDD step. Done means green: tick it unasked, the
+tick saying it's finished, and stop. "ok" removes a ticked task and I stop so
+the user commits; "next" or "go" starts what follows.
 A new task or item needs the user's yes.
 
 Markdown is hard-wrapped at 80 columns, but code, tables and headings. Link

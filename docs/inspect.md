@@ -513,7 +513,7 @@ tag Order.sale                          ← an item with its ID given
 tag Order/x8c01e4                       ← one with a generated ID, shortened to the
 + label                                   shortest prefix unique among its
                                           siblings, 6 digits at least
-(stopped at 1000 lines; narrow the selector or raise --limit)
+(stopped at 20 lines; narrow the selector or raise --limit)
 ```
 
 `--format json` and `yaml` keep generated IDs and `json` values whole, and give
@@ -521,7 +521,8 @@ an enum's name as a text's value is given. They give each line its `action`, as
 its mark: `add` for `+++`, `remove` for `---`, `edit` for `~~~`. A miss's action
 is what the rule meant to do.
 
-The limit counts a rule's lines, not the messages under them.
+The limit counts a rule's lines, not the messages under them: 20 by default,
+an agent's 5, and `--limit` raises it.
 
 Each selector of a comma list gets its own miss line and warning. The rule's
 order, location and reason show once, on the first. Plain output shows only the

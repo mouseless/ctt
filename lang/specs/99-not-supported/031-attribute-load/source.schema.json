@@ -5,8 +5,7 @@
   "$defs": {
     "Parent": {
       "properties": {
-        "id": { "type": "string" },
-        "anything": { "$ref": "#/$defs/$Any" }
+        "id": { "type": "string" }
       }
     }
   }

@@ -23,11 +23,9 @@
   parent#p { --names: remove("Process"); }   /* @config's, Process taken out: Execute */
   parent#q { --names: append("Run"); }       /* @config's, Run added: Execute, Process, Run */
   parent !+10 { names: var(--names); }
-
   parent { --own: "x", "y"; }
   parent !+10 { --own: remove("x"); }        /* its own: y */
   parent !+20 { own: var(--own); }
-
   parent { --fresh: remove("q") !default; }  /* nothing to take out: none */
   parent !+10 { fresh: var(--fresh); }
 }

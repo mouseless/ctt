@@ -18,7 +18,6 @@
 
 @target {
   outer { label: var(--sizes); }
-
   outer { label: var(--settings); }    /* JSON into text, as the rules compile */
   outer { inners: var(--settings); }   /* nor to a child node */
 }

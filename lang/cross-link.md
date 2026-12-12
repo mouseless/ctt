@@ -176,11 +176,8 @@ So `opposite(queried-by, query)` marks the class holding `locates` with
 }
 ```
 
-> [!WARNING]
->
-> A relation to a family or to `node` takes no `opposite()` yet. Its way back
-> would land on every member, or on every node type. And a family holds no
-> attributes. It's [not supported](errors.md#not-supported).
+`opposite()` takes a relation to a node type only. On a relation to a family or
+to `node`, it's an [invalid type](errors.md#invalid-type).
 
 <details>
 <summary>JSON Schema</summary>

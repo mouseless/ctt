@@ -5,7 +5,6 @@ module Ctt::Rules
     message: "none of the nodes '#{selectors}' hits has '#{attribute}'" do
     CODE = Attributes::UnknownAttributeError::CODE
   end
-
   sheet_error NoHitError,
     selectors : String,
     rule_at : Position? = nil,

@@ -9,6 +9,9 @@ expected:
       nulled: null
       method: GET
       children: []
+      setting: null
+      anything: null
+      blob: null
   target:
     outers:
     - flag: true
@@ -19,6 +22,9 @@ expected:
       holder:
         $type: DataTable
         title: Built
+      setting: null
+      anything: null
+      blob: null
     loaded:
     - flag: true
       inners: []

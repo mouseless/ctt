@@ -423,6 +423,18 @@ its data type, its default and whether it's required. A union and an enum are
 data types, as a primitive is. A union may hold a node type, and its `UnionKind`
 says what that makes of the attribute.
 
+`any` is a data type too: the union of `string`, `number`, `boolean` and `json`.
+
+An attribute holding nodes holds the node types it lists, or, as `node`, every
+one. `SchemaBlocks` defines the node types of every block and file before it
+declares an attribute, so the set `node` holds is closed once every sheet is
+read:
+
+```text
+every SchemaBlock ─▶ define its node types ─▶ declare the attributes
+                                                 node ─▶ every node type
+```
+
 `Compiler` checks every rule against the schema. It turns each written
 declaration into a `Declaration`, placed by its order:
 

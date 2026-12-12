@@ -709,6 +709,97 @@ expected:
         $type: First
         name: first
       names: [first]
+    anyValues:
+    - id: AnyValueTree
+      one:
+        a: 1
+      many:
+      - a: 1
+      - true
+      - 2
+      - t
+      keyed:
+        a:
+          a: 1
+        b: true
+        c: 2
+        d: t
+      values:
+      - a: 1
+      - a: 1
+      - true
+      - 2
+      - t
+      - a: 1
+      - true
+      - 2
+      - t
+    - id: AnyValueRule
+      one: t
+      many:
+      - t
+      - 2
+      - true
+      - a: 1
+      keyed:
+        a: t
+        b: 2
+        c: true
+        d:
+          a: 1
+      values:
+      - t
+      - t
+      - 2
+      - true
+      - a: 1
+      - t
+      - 2
+      - true
+      - a: 1
+    valueNodes:
+    - id: ValueNodeTree
+      one:
+        $type: First
+        name: first
+      many:
+      - a: 1
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: First
+          name: first
+        b:
+          a: 1
+      names: [first, first, first]
+    - id: ValueNodeRule
+      one:
+        a: 1
+      many:
+      - $type: First
+        name: first
+      - a: 1
+      keyed:
+        a:
+          a: 1
+        b:
+          $type: First
+          name: first
+      values:
+      - a: 1
+      names: [first, first]
+    nodeValues:
+    - id: NodeValueTree
+      one:
+        a: 1
+      values:
+      - a: 1
+    - id: NodeValueRule
+      one:
+        $type: First
+        name: first
+      names: [first]
   target:
     textNumbers:
     - id: TextNumberTree
@@ -1187,6 +1278,81 @@ expected:
       names: [first, first]
     nodeJsons:
     - id: NodeJsonTree
+      one:
+        a: 1
+    - one:
+        $type: First
+        name: first
+      names: [first]
+    anyValues:
+    - id: AnyValueTree
+      one:
+        a: 1
+      many:
+      - a: 1
+      - true
+      - 2
+      - t
+      keyed:
+        a:
+          a: 1
+        b: true
+        c: 2
+        d: t
+    - one: t
+      many:
+      - t
+      - 2
+      - true
+      - a: 1
+      keyed:
+        a: t
+        b: 2
+        c: true
+        d:
+          a: 1
+      values:
+      - t
+      - t
+      - 2
+      - true
+      - a: 1
+      - t
+      - 2
+      - true
+      - a: 1
+    valueNodes:
+    - id: ValueNodeTree
+      one:
+        $type: First
+        name: first
+      many:
+      - a: 1
+      - $type: First
+        name: first
+      keyed:
+        a:
+          $type: First
+          name: first
+        b:
+          a: 1
+    - one:
+        a: 1
+      many:
+      - $type: First
+        name: first
+      - a: 1
+      keyed:
+        a:
+          a: 1
+        xf93a3bc01bdeb5e6:
+          $type: First
+          name: first
+      values:
+      - a: 1
+      names: [first, first]
+    nodeValues:
+    - id: NodeValueTree
       one:
         a: 1
     - one:

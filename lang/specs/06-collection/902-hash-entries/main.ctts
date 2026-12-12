@@ -35,13 +35,10 @@
   parent { labels: "a"; }
   parent { codes: "a" "b"; }   /* the value's type checked as any */
   parent { pointer: "a" "b"; }
-
   parent { options: json({ "a": 1 }); }   /* a lone JSON value, where entries go */
   parent { options: "a" "b"; }            /* an entry's value takes json() too */
   parent { data: "a" json(1); }           /* an entry, where one JSON value goes */
-
   parent { ranks: "a" hihg; }   /* an entry's value outside the list */
-
   parent { named: "a"; }   /* a union's hash: a text with no key */
 }
 

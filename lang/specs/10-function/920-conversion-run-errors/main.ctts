@@ -29,7 +29,6 @@
   parent { flag: boolean("yes"); }
   parent { flag: boolean("1"); }
   parent { flag: boolean(" true"); }   /* a space */
-
   parent { severity: enum("hihg"); }   /* no name of the list */
   parent { verb: enum("get"); }        /* two names' kebab case, spelled as neither */
 }

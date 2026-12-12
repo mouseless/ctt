@@ -76,7 +76,6 @@
   parent { settings: select(> child::settings); } /* JSON values into a list of json */
   parent { one-setting: select(> child#a::settings); }   /* one where one goes */
   parent !allow-mixed-type { one-set: select(> child#a::setting); }   /* JSON on a union, whole as on json */
-
   child#a { level: high; }
 }
 
@@ -86,6 +85,5 @@
 
 @target {
   outer { codes: select(> child::code); }   /* found values to a list no map rule attached */
-
   outer { level: first(select(> child::level)); }   /* the source's enum value given to one */
 }

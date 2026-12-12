@@ -1,24 +1,24 @@
 expected:
 - code: unknown-attribute
-  line: 43
+  line: 45
   message: "parent has no attribute 'declard'; did you mean 'declared'?"
 - code: unknown-attribute
-  line: 44
+  line: 46
   message: "parent has no attribute 'holder'"
 - code: type-mismatch
-  line: 45
+  line: 47
   message: "'flag' is a boolean and has no empty value"
 - code: type-mismatch
-  line: 46
+  line: 48
   message: "'note' takes a number, not a string"
 - code: unknown-attribute
-  line: 47
+  line: 49
   message: "child has no attribute 'declared'"
 - code: unknown-attribute
-  line: 48
+  line: 50
   message: "cttl has no attribute 'parnts'; did you mean 'parents'?"
 - code: unknown-attribute
-  line: 50
+  line: 51
   message: "parent has no attribute 'Declared'; did you mean 'declared'?"
 - code: type-mismatch
   line: 52
@@ -39,71 +39,83 @@ expected:
   line: 57
   message: "'data' takes a string, not JSON"
 - code: type-mismatch
-  line: 59
+  line: 58
   message: "'severity' takes low or high, not hihg; did you mean 'high'?"
 - code: type-mismatch
-  line: 60
+  line: 59
   message: "'severity' takes an enum, not a string; write high"
 - code: type-mismatch
-  line: 61
+  line: 60
   message: "'severity' takes an enum, not a string"
 - code: type-mismatch
-  line: 62
+  line: 61
   message: "'severity' takes an enum, not a number"
 - code: type-mismatch
-  line: 63
+  line: 62
   message: "'severity' is an enum and has no empty value"
 - code: type-mismatch
-  line: 64
+  line: 63
   message: "'kind' takes a string, not high; write \"high\""
 - code: type-mismatch
-  line: 66
+  line: 64
   message: "'sized' takes a number or an enum, not a string"
 - code: type-mismatch
-  line: 67
+  line: 65
   message: "'sized' takes a number or an enum, not a boolean"
 - code: type-mismatch
-  line: 68
+  line: 66
   message: "'counted' takes an integer or an enum, not 1.5"
 - code: type-mismatch
-  line: 69
+  line: 67
   message: "'sized' is a number or an enum and has no empty value"
 - code: type-mismatch
-  line: 70
+  line: 68
   message: "'pick' takes a number or a child, not a boolean"
 - code: type-mismatch
-  line: 71
+  line: 69
   message: "'pick' is a number or a child and has no empty value"
 - code: type-mismatch
-  line: 72
+  line: 70
   message: "'held' takes a node, not a boolean"
 - code: type-mismatch
-  line: 73
+  line: 71
   message: "'held' is a node and has no empty value"
 - code: type-mismatch
+  line: 72
+  message: "'anything' takes any value, not a node"
+- code: unquoted-text
+  line: 73
+  message: "expected a value, found 'high'; quote text, as in \"high\""
+- code: type-mismatch
+  line: 74
+  message: "'anything' is any value and has no empty value"
+- code: unquoted-text
   line: 75
+  message: "expected a value, found 'nope'; quote text, as in \"nope\""
+- code: type-mismatch
+  line: 76
   message: "'levels' takes low or high, not hihg; did you mean 'high'?"
 - code: unknown-attribute
-  line: 79
+  line: 80
   message: "cttl has no attribute 'outrs'; did you mean 'outers'?"
 - code: unknown-attribute
-  line: 83
+  line: 84
   message: "inner has no attribute 'flag'"
 - code: type-mismatch
-  line: 86
-  message: "'flag' takes a boolean, not a string"
-- code: type-mismatch
   line: 87
-  message: "'integer' takes an integer, not 1.5"
+  message: "'flag' takes a boolean, not a string"
 - code: type-mismatch
   line: 88
+  message: "'integer' takes an integer, not 1.5"
+- code: type-mismatch
+  line: 89
   message: "'number' takes a number, not a string"
 - code: type-mismatch
-  line: 91
+  line: 92
   message: "'flag' takes a boolean, not a string"
 - code: type-mismatch
-  line: 92
+  line: 93
   message: "'label' takes a string, not a number"
 - code: type-mismatch
-  line: 92
+  line: 93
   message: "'size' takes a number, not a string"

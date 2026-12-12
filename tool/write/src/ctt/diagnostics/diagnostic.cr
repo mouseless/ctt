@@ -15,6 +15,7 @@ module Ctt::Diagnostics
         json.field "severity", severity
         json.field "message", problem
         json.field "hint", hint_text
+        json.field "more", more if more > 0
       end
     end
   end

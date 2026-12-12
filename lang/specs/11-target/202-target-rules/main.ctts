@@ -71,7 +71,6 @@
 
 @map {
   :root { pages: select(class); }   /* a page per class */
-
   page.query page-title { actions: select(> method); }        /* its source the page's class */
   page.query data-table { columns: select(> property); }
 }
@@ -89,7 +88,6 @@
   }
 
   data-table::columns(.label) data-table--column { frozen: true; }   /* not starting at :root: anywhere */
-
   page { panel: { panel: {} } }        /* on the loaded page too, by its type */
   page ::panel > * { note: "any"; }    /* with a space: any panel below a page */
   page::panel > * { note: "own"; }     /* the page's own panel */

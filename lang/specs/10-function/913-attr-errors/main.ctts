@@ -53,11 +53,8 @@
   parent { texts: attr(flag) "z"; }         /* a boolean */
   parent { texts: attr(codes) "w"; }        /* a list */
   parent { codes: 1, attr(name); }          /* a call among items too */
-
   parent { copy: attr(settings); }   /* JSON into text, whatever the tree holds there */
-
   parent { level: attr(name); }   /* a text, where a name goes */
   parent { tier: attr(level); }   /* an enum sharing no name with it */
-
   parent { flag: attr(size); }   /* a union none of whose types fits: still the error */
 }

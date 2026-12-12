@@ -1,9 +1,9 @@
 # Examples
 
 Sheets in the language of the pages in [lang/](../README.md). The first two run
-today, on one source tree. One shows what's built. The other is the full sheet,
-with its unbuilt parts commented out, each under a `// waits for:` line. The
-rest waits for a node type given to a `node`.
+today, on one source tree: a short one, then the full sheet. The rest assume
+trees and sheets of their own, and Locale's export waits for `@export target
+tree { ... }`.
 
 The sheets and trees below are this page's own. The project in this folder is a
 separate one, with its own `main.ctts` and `source.json`.
@@ -147,26 +147,24 @@ The same idea as a whole sheet, a page per entity in the target:
   type.entity method#delete { dangerous: auto; }
 }
 
-// waits for: a node type given to a `node`
-// @map {
-//   /* a page per entity */
-//   :root { pages: select(type.entity); }
-//
-//   /* each query page's table, its source the page's type */
-//   query-page table { columns: select(property:not(.hidden)); }
-// }
+@map {
+  /* a page per entity */
+  :root { pages: select(type.entity); }
 
-// waits for: a node type given to a `node`
-// @target {
-//   /* every page is a query page */
-//   page { component: query-page; }
-//
-//   /* a query page is titled after its type's plural */
-//   query-page !theme { title: plural(attr(id)); }
-//
-//   /* a column is titled after its property */
-//   column { title: title(attr(id)); }
-// }
+  /* each query page's table, its source the page's type */
+  query-page table { columns: select(property:not(.hidden)); }
+}
+
+@target {
+  /* every page is a query page */
+  page { component: query-page; }
+
+  /* a query page is titled after its type's plural */
+  query-page !theme { title: plural(attr(id)); }
+
+  /* a column is titled after its property */
+  column { title: title(attr(id)); }
+}
 
 @export source tree "source.json";
 

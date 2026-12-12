@@ -58,7 +58,6 @@
   child:is(parent[flag] > *) { flagged-path: auto; }           /* Flagged's two: the path ends at the child */
   child:is(parent#plain > #other, #listed) { either: auto; }   /* Plain/Other, and both Listed */
   child:is(parent) !optional { ends-elsewhere: auto; }         /* nothing: the path ends at a parent */
-
   child:is([id="Other"], [id="Missing"]) { other: auto; }                           /* both Others: tests of one attribute */
   child:is(#`Listed`, #missing, .flagged-path) { listed-or-flagged: auto; }         /* all but Plain/Other: IDs beside an extension */
   child:is(.parent(#flagged), .parent(#none)) { under-flagged: auto; }              /* Flagged's two: one extension, different tests */
@@ -77,21 +76,16 @@
 @map {
   :root { built: select(parent); }     /* an outer per parent */
   outer { inners: select(> child); }   /* an inner per child */
-
   inner:is(parent child#other) { walked-by: select(:root > parent); }   /* both Others: a space walks down */
-
   outer { names: select(> child); }   /* a name per child */
-
   outer#flagged { reached-by: select(:root parent:is(parent#plain::mate -> *)); }   /* Flagged: in select() */
   outer#plain { mated-by: select(:root parent:is(..mate)); }                        /* Plain */
 }
 
 @target {
   inner:is(parent[flag] > *) { flagged-path: true; }   /* Flagged's two: the path walks the source */
-
   outer:is(:root parent[flag])::names { content: "flagged"; }   /* Flagged's two: a path, before a pseudo-node */
   outer::names(:is(parent#plain > *)) { content: "plain"; }     /* Plain's two: in the pseudo-node's parentheses */
-
   outer:is(parent#plain::mate -> *) { mate-reached: true; }           /* Flagged's: the path walks the source */
   outer:is(parent#flagged::pointer -> *) { pointer-reached: true; }   /* Plain's */
   outer:is(..mate) { has-mate: true; }                                /* Plain's */

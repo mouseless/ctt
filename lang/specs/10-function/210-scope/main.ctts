@@ -62,7 +62,6 @@
   parent#(scope(attr(main))) { named-by-top: auto; }               /* Orders: in a rule's selector, the top node */
   parent#(attr(main of scope())) { named-by-top-node: auto; }      /* Orders */
   parent { echoed: scope(attr(main)); }                            /* all: outside select(), the top node */
-
   parent:has(> child#(scope(attr(main)))) { child-named-by-top: auto; }              /* Item: a :has() keeps the top node */
   parent { kid-holder: first(select(:root > parent:has(> child#(scope(attr(plural)))))); }   /* Order's: Item, the rule's node */
 }

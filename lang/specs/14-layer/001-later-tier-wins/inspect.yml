@@ -17,7 +17,7 @@
           value: true
           rule:
             order: 'M~B+0000'
-- command: cttt inspect source 'main.ctts:17:3'
+- command: cttt inspect source 'main.ctts:16:3'
   expected:
   - nodes:
     - node: Plain
@@ -71,7 +71,7 @@
     line: 5
     column: 1
     message: no rule starts here
-- command: cttt inspect source 'main.ctts:17:3' --limit 1
+- command: cttt inspect source 'main.ctts:16:3' --limit 1
   expected:
   - truncated: true
     nodes:

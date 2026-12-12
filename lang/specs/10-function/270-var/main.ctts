@@ -69,10 +69,8 @@
   child { inherited: var(--namespace); }   /* P's on C, inherited; none under Q */
   child { settings: var(--settings); }     /* JSON inherited too: A and C */
   child { setting: var(--settings); }      /* into a union holding json, as into json */
-
   :root { --site: "S"; }
   child { site: var(--site); }             /* the root's, above top-level nodes too */
-
   parent { --gone: none; }
   child { gone: var(--gone); }             /* none: nothing given */
 
@@ -84,7 +82,6 @@
   }
 
   child#c { label: var(--texts); }         /* an entry reads as its value */
-
   parent#q { --origin: "Q"; }
   child { origin: var(--origin); }         /* B's; C, Q's pointer, gets none through it */
 
@@ -108,10 +105,8 @@
   }
 
   inner { inherited: var(--place); }       /* P's on C's inner, inherited down the target; none under Q's */
-
   :root { --top: "S"; }
   inner { site: var(--top); }              /* the root's, above top-level nodes too */
-
   outer { --dropped: none; }
   inner { gone: var(--dropped); }          /* none: nothing given */
 
@@ -123,10 +118,8 @@
   }
 
   inner#c { label: var(--pairs); }         /* an entry reads as its value */
-
   outer#q { --from: "Q"; }
   inner { origin: var(--from); }           /* B's inner */
-
   inner { base: var(--base); }             /* @config's */
 
   inner#a {
@@ -137,7 +130,6 @@
   inner { from-source: source-var(--namespace); }                            /* its source's: P on C's, own on A's */
   inner { source-settings: source-var(--settings); }                         /* a source's JSON: A's and C's */
   inner { found: attr(id of first(select(:root > parent#(var(--place))))); }   /* C's: P, as var() in select() reads the target */
-
   outer#q { --level: attr(level); }   /* holds the source's name */
   inner#b { level: var(--level); }    /* the name, where the list has it */
 }

@@ -1,0 +1,61 @@
+@config { source-id: "name"; }
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@source schema {
+  method { dangerous: mark?; }
+}
+
+@target schema {
+  pages: page*;
+  page { component: node?; }
+  query-page { title: title; }
+  title { actions: button*; }
+  button {
+    label: string?;
+    variant: string?;
+  }
+}
+
+@layer {
+  level { theme { index: before(base); } }
+}
+
+@source {
+  /* cancelling an order can't be undone */
+  type#order method#cancel { dangerous: auto; }
+}
+
+@map {
+  /* a page per type */
+  :root { pages: select(type); }
+
+  /* a title's actions are its type's updaters: methods taking parameters, on a type with properties */
+  title { actions: select(:scope:has(> property) > method:has(> parameter)); }
+
+  /* in name order */
+  title !+1 { actions: sort(attr(name of item())); }
+
+  /* Cancel first */
+  title !allow-missing-item !+2 { actions: move(#cancel, first); }
+}
+
+@target {
+  /* every page is a query page */
+  page { component: query-page; }
+
+  /* a button per action, labelled with its method's name */
+  title::actions { content: button { label: title(attr(name)); }; }
+
+  /* buttons are primary by default */
+  button !theme { variant: "primary"; }
+
+  /* a dangerous method's button warns */
+  button.dangerous { variant: "danger"; }
+}
+
+@export source tree "model.baked.json";
+@export target tree "pages.json";

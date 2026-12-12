@@ -74,7 +74,6 @@
   text-node#text-node-rule { one: "t"; }
   text-node::many, text-node::keyed { content: auto; }   /* a value, as the source's */
   text-node::many(:first), text-node::keyed(:first) { content: first { name: "first"; } }
-
   node-text#node-text-rule { one: first { name: "first"; } }
 }
 

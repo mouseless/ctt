@@ -10,6 +10,8 @@
     pointer: rel(child, pointed)?;
     mate: rel(child) opposite(mate-of)?;
     grader: rel(child, graded)?;
+    related: rel(node, relative)*;
+    owner: rel(node, owner)?;                            /* named as its role, which lands on parent too */
   }
 
   child {
@@ -17,5 +19,6 @@
     pointed: string?;           /* the role's name, of another type */
     mate-of: string?;           /* the way back's name, of another type */
     graded: enum(low, high)?;   /* the role's name, an enum */
+    relative: string?;          /* the name of a role on every type, of another type */
   }
 }

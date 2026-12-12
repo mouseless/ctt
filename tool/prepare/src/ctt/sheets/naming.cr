@@ -1,6 +1,7 @@
 module Ctt::Sheets
   struct Naming
     WORDS = {Schemas::Schema::TYPE_LIST => "list", Schemas::Schema::TYPE_HASH => "hash"}
+    ROOT  = "the root"
 
     HINT_NODE_TYPES = 5
 
@@ -15,6 +16,10 @@ module Ctt::Sheets
 
     def article : String
       WORDS.fetch(@name, @name).wording.article
+    end
+
+    def shown_node : String
+      @name == Schemas::Schema::ROOT_NAME ? ROOT : article
     end
 
     def same?(other : String) : Bool

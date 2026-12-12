@@ -15,13 +15,21 @@
     holds: mark?;
     same-as-other: mark?;
     set-object: mark?;
+    anything: any?;
+    any-object: mark?;
   }
 }
 
 @target schema {
   built: outer*;
 
-  outer { held-null: boolean?; }
+  outer {
+    held-null: boolean?;
+    any-object: boolean?;
+    any-object-by: hit*;
+  }
+
+  hit;
 }
 
 @source tree {
@@ -33,9 +41,10 @@
       "data": { "b": 2, "a": 1 },
       "other": { "a": 1, "b": 2 },
       "plugins": [{ "name": "auth" }, [1, 2]],
-      "setting": { "a": 1 }
+      "setting": { "a": 1 },
+      "anything": { "b": 2, "a": 1 }
     },
-    { "id": "Array", "data": [2, 1], "other": [1, 2] }
+    { "id": "Array", "data": [2, 1], "other": [1, 2], "anything": "x" }
   ]
 }
 
@@ -46,12 +55,15 @@
   parent[plugins~=json([1, 2])] { holds: auto; }                  /* a whole item */
   parent[data=attr(other)] { same-as-other: auto; }               /* read from another json; both missing match too */
   parent[setting=json({ "a": 1 })] { set-object: auto; }          /* on a union holding json, as on json */
+  parent[anything=json({ "a": 1, "b": 2 })] { any-object: auto; }  /* on an any, as on json: Object, not Array's text */
 }
 
 @map {
   :root { built: select(parent); }   /* an outer per parent */
+  outer[anything=json({ "a": 1, "b": 2 })] { any-object-by: select(:root > parent); }
 }
 
 @target {
   outer[data=json(null)] { held-null: true; }   /* the source's value */
+  outer[anything=json({ "a": 1, "b": 2 })] { any-object: true; }
 }

@@ -1,59 +1,75 @@
 # Attribute
 
-Data types, in short; `cttt help language` has the rest, `cttt help attribute
-<name>` one section, the names of one heading sharing it.
+Data types in brief; more in `cttt help language`.
 
 ## `string` `number` `boolean` `literal`
 
-- `string`, `number`, `boolean`: a value; a rule gives a literal, `auto`,
-  `none`, `empty`.
+- A rule gives a literal, `auto`, `none` or `empty`.
 
 ## `json`
 
-- `json`: free-form JSON, a value no selector walks into; a rule gives
-  `json(...)`, an `attr()` or `var()` holding JSON, `none`, or `empty`, `{}`. A
-  bare literal or a call giving another type is `type-mismatch`;
-  `json(attr(name))` makes it JSON. `json()` where another type goes is
-  `type-mismatch` too: `copy: json("x");` on a `string`.
-- Bare braces are no JSON: a `{` after `:` opens a node's block, so
-  `settings: { "rows": 10 };` is a `syntax-error`.
-- A tree's `null` on `json` is held, as `json(null)` gives; `none` removes.
-- `json*`, `json#` and `mark(json)` take one `json()` per item.
-  `json([1, 2])` is one item, an array; two items are `json(1), json(2)`.
+- Free-form JSON: `json(...)`, an `attr()`/`var()` holding JSON, `none`,
+  `empty` (`{}`). A bare literal, another type's call, or `json()` on another
+  type, `copy: json("x");` on a `string`, is `type-mismatch`; `json(attr(x))`
+  converts. Bare `{ ... }` is a `syntax-error`. A tree's `null` is
+  `json(null)`; `none` removes.
+- `json*`, `json#`, `mark(json)`: one `json()` per item.
+
+## `any`
+
+- `string | number | boolean | json`: a literal, `json(...)`, a call giving
+  one, an enum name (as text), `none`, `auto`. A bare word is `unquoted-text`;
+  a node or `empty`, `type-mismatch`. A tree's object is JSON.
+- Read where one type goes, it warns `mixed-type`; into `any` or `json`, not.
+- `mark(any)`, `any | node` are built; beside a value type, an enum or a mark,
+  `invalid-type`.
 
 ## `enum`
 
-- `enum(low, high)`: an enum; a rule gives a name bare, `severity: high;`,
-  found by its kebab case, so `get` finds `GET`; backticks match exactly, and
-  write a keyword, ``size: enum(`auto`, fill);``. A bare name is kebab-case
-  itself: `Report` outside backticks is `unexpected-character`. A name outside
-  the list, a quoted `"high"` or `empty` is `type-mismatch`; a name two of the
-  list's kebab-case to is `ambiguous-name`. A schema file's `enum` of strings is
-  one.
+- `enum(low, high)`: a bare name, `severity: high;`, matched by kebab case;
+  backticks match exactly and allow keywords, ``enum(`auto`)``. A non-kebab
+  bare name is `unexpected-character`; an unlisted or quoted name or `empty`,
+  `type-mismatch`; one matching two, `ambiguous-name`.
+- A text never gives a name (`type-mismatch`); `enum(attr(x))` reads it as one.
 
 ## `union`
 
-- `number | enum(unset)`: a union, taking a value of any of its types; `?`,
-  `*` and `#` follow the whole union. A literal in it, `number | "unset"`, is
-  `invalid-type`: a fixed value is an enum's name, `enum(unset)`.
-- `title: string | label`, `tag: mark(string) | label`: a union holding node
-  types, and marks on the source. A rule gives a node with its type,
-  `title: label { text: "x"; }`, and a tree's object carries `"$type"`, else
-  `type-mismatch`. A value union is configured, an extension union built, and a
-  mixed one split in two.
-  A key before the type is the node's ID, `"main" label`; on a type declaring
-  no ID it's an error, `generated-id`. A text alone is a value. `{ ... }` and
-  `auto { ... }` name no type, `type-mismatch`; `auto` builds no node and gives
-  no mark, so alone, `caption: auto;`, it's an error even on an optional
-  union, `required-missing`.
-- On a mixed union, a later node drops a value and a later value a node. A
-  value takes its place in the build, given in the configure, so a later
-  `!default` node skips: `caption: "y"; caption: label !default;` holds `"y"`.
-  On `mark | string`, a call that may give either runs in both phases, a `true`
-  marking until the configure's result wins.
-- `titles: string | label*`: values and nodes side by side, a write adding to
-  the list: `titles: "a", label { text: "x"; }, "main" label;`. Each item takes
-  its place in the build, a value computed there in the configure. A write of
-  values alone adds too: `titles: "a";`, then `titles: "b";`, holds both.
-- A read given where only some of its types or names fit, `width: attr(size);`
-  on a `number`, warns `mixed-type`, and the run judges each node.
+- `number | enum(unset)`: any member's value; `?`, `*`, `#` apply to the whole.
+  `invalid-type`: a literal member, `mark("a")`, `mark(string) | string`.
+  A text is no name: on `number | enum(unset)`, `size: "unset";` is
+  `type-mismatch`. Beside `string`, as in `string | enum(low, high)`, `low` and
+  `"low"` are one value, a matcher's `[level="low"]` matching `low`.
+- `title: string | label`: give `label { ... }` or `label`, its ID generated.
+  A key before it, `"main" label`, is its ID: where `label` declares none, as
+  `label { text: string?; }`, an error, `generated-id`. Text alone is a value;
+  a tree's object needs `"$type"`. An unheld type, `{ ... }`,
+  `auto { ... }`: `type-mismatch`. `caption: auto;` alone is
+  `required-missing` even if optional, `missing-node-type` on the target.
+- A node of another type replaces the held one. Existing nodes (from
+  `select()`) are `fill-outside-map`.
+- Mixed: a later node drops a value and vice versa, in one rule too:
+  `caption: label; caption: "y";` holds `"y"`; values are set in the
+  configure, so `caption: "y"; caption: label !default;` holds `"y"`.
+- `titles: string | label*`: values and nodes; each write adds.
+- A read where only some types fit warns `mixed-type`.
+
+## `node`
+
+- `node`, `node?`, `node*`, `node#`: a child of any type, given
+  `holder: child { ... }` or `holder: child;`. A text is `type-mismatch`; a
+  bare word no node type has, `unknown-name`.
+- `holder: auto;` leaves the type to a later rule or tier; never typed,
+  `required-missing` (`missing-node-type` on the target).
+- `node | child` is `invalid-type`. `ref(node)`, `rel(node, role)` (no
+  `opposite()`) reach any node.
+
+## `rel`
+
+- `rel(type, role)`: a ref whose far end gets `role` (a mark, or a child node
+  if a node type is so named); `opposite(back, role)` adds a to-one way back:
+  `parts: rel(class, part) opposite(part-of, whole)*;`, the class getting
+  `part-of`. Writing either end binds both, `class { part-of: ...; }` too. A
+  to-one given several nodes, `select()` unwrapped, is `too-many-nodes`. The
+  relation is its holder's: `property:rel(display)` is `unknown-attribute`.
+- A rule gives a ref, `display: first(select(> property));`; `rel()`,
+  `opposite()`, `ref()`, `mark()` in a rule are `unknown-name`.

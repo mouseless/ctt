@@ -7,6 +7,8 @@
     id: string;
     children: child*;
     pointer: ref(child)?;
+    owner: ref(node)?;
+    owners: ref(node)*;
     flag: boolean?;
   }
 
@@ -30,12 +32,16 @@
     {
       "id": "Cleared",
       "children": [{ "id": "Only" }],
-      "pointer": "Cleared/Only"
+      "pointer": "Cleared/Only",
+      "owner": "Cleared/Only",
+      "owners": ["Cleared/Only", "Unmatched"]
     },
     {
       "id": "Unmatched",
       "children": [{ "id": "Only" }],
-      "pointer": "Unmatched/Only"
+      "pointer": "Unmatched/Only",
+      "owner": "Cleared",
+      "owners": ["Unmatched/Only", "Cleared"]
     },
     {
       "id": "Defaulted",
@@ -59,24 +65,21 @@
 
 @source {
   parent[pointer.marked] { flag: true; }   /* a configure, so it sees the ref given below */
-
   parent#given { pointer: first(select(child.marked)); }   /* its first marked child */
-
   parent#given::pointer -> child { reached: auto; }   /* crosses the ref the rule gave */
-
   parent#changed { pointer: first(select(child)); }
-
   parent#changed { pointer: first(select(child#second)); }   /* a later rule changes it */
-
   parent#cleared { pointer: none; }
-
   parent#unmatched { pointer: first(select(child.marked)); }   /* no match gives none, which clears it */
-
   parent#defaulted { pointer: first(select(child.marked), select(child#second)); }   /* none marked, so its default */
-
   parent#nested { pointer: first(select(child.marked), first(select(child))); }   /* a call nests as the default */
-
   parent#dropped { children: empty; }   /* takes its node out, so the ref drops */
-
   parent#slashed { pointer: first(select(child)); }   /* an ID holding a slash, in backticks */
+  parent#given { owner: first(select(child.marked)); }             /* a ref to any type takes a child */
+  parent#changed { owner: first(select(:root > parent#given)); }   /* and a parent */
+  parent#nested { owner: first(select(#second)); }                 /* a select() naming no type */
+  parent#given { owners: select(> child, :root > parent#changed); }   /* a list of both types, in tree order */
+  parent#cleared { owner: none; }                                     /* a child unset */
+  parent#cleared { owners: remove(select(> child)); }                 /* the child out by its type: Unmatched stays */
+  parent#unmatched { owner: none; owners: none; }                     /* a parent unset, and the list */
 }

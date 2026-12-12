@@ -89,12 +89,14 @@ tree of classes, shaped by `domain.schema.json`, into a target tree of pages.
 
 @target schema {
   pages: page*;
+  page { component: node; }
 
-  page {
+  query-page {
     title: string;
-    columns: column*;
+    table: table;
   }
 
+  table { columns: column*; }
   column { title: string; }
 }
 
@@ -107,13 +109,16 @@ tree of classes, shaped by `domain.schema.json`, into a target tree of pages.
   /* a page per class */
   :root { pages: select(class); }
 
-  /* a column per shown property */
-  page { columns: select(property:not(.hidden)); }
+  /* a query page's table reads its page's class */
+  query-page table { columns: select(property:not(.hidden)); }
 }
 
 @target {
-  /* a page is titled after its class's plural */
-  page { title: plural(attr(id)); }
+  /* every page is a query page */
+  page { component: query-page; }
+
+  /* a query page is titled after its class's plural */
+  query-page { title: plural(attr(id)); }
 
   /* a column is titled after its property */
   column { title: title(attr(id)); }
@@ -128,11 +133,16 @@ tree of classes, shaped by `domain.schema.json`, into a target tree of pages.
 {
   "pages": [
     {
-      "title": "Orders",
-      "columns": [
-        { "title": "Total" },
-        { "title": "Placed at" }
-      ]
+      "component": {
+        "$type": "QueryPage",
+        "table": {
+          "columns": [
+            { "title": "Total" },
+            { "title": "Placed at" }
+          ]
+        },
+        "title": "Orders"
+      }
     }
   ]
 }
@@ -150,7 +160,7 @@ $ cttt inspect source 'property::hidden'
 
 property Order/Id
 + hidden
-    M±B+0000 +++ property#id -> main.ctts:23:3
+    M±B+0000 +++ auto - property#id -> main.ctts:25:3
                  i ids stay hidden
 property Order/Total
 - hidden

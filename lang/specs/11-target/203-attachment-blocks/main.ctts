@@ -95,7 +95,6 @@
   outer { emptied: { note: "x"; } }
   outer { one-dropped: { note: "x"; } one-emptied: { note: "x"; } }
   outer::one-dropped(#a) { content: none; }    /* a single node dropped */
-
   outer::valued([id="a"]) { content: { note: "a"; }; }               /* the value "a" itself */
   outer::valued([id="B"]) !optional { content: { note: "B"; }; }     /* B holds "b", but reads no value */
   outer::valued(:child) !optional { content: { note: "child"; }; }   /* a value has no type */

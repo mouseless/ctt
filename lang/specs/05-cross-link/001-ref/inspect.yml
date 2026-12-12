@@ -49,7 +49,7 @@
         history:
         - action: add
           result: missed
-          expected: expected [pointer.marked] but its pointer has .to-marked
+          expected: expected [pointer.marked] but its pointer has .to-marked, .self-owned
 - command: cttt inspect target 'outer::flag' --misses
   expected:
   - nodes:
@@ -74,7 +74,7 @@
         history:
         - action: edit
           result: missed
-          expected: expected [pointer.marked] but its pointer has .to-marked
+          expected: expected [pointer.marked] but its pointer has .to-marked, .self-owned
     - node: xa8689f7dd6600483
       names:
       - name: flag

@@ -7,3 +7,4 @@ expected:
       - text: b
         id: x013e01218075ad61
       pick: Order/x013e01218075ad61
+      owner: Order/x013e01218075ad61

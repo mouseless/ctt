@@ -10,7 +10,8 @@
         "linked": {
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/$Ref", "$type": "Parent" }
-        }
+        },
+        "ownedBy": { "type": "object", "additionalProperties": { "$ref": "#/$defs/$Ref" } }
       }
     }
   }

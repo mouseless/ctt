@@ -28,14 +28,9 @@
 
 @source {
   parent[tags~="sale"] !optional { flag: true; }   /* reads the list after the remove below, built first */
-
   parent { aliases: remove("Sale"); }   /* takes a value out */
-
   parent { tags: remove("sale"); }   /* from a list of marks too */
-
   parent#readded { aliases: "Sale"; }               /* written after, so Sale is back */
-
   parent#readded { aliases: remove("Absent"); }   /* nothing to take out */
-
   parent { eithers: remove("Sale"); }   /* a union's list: the text out, the node stays */
 }

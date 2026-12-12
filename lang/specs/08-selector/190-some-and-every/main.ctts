@@ -67,13 +67,10 @@
   parent:some(attr(aliases), [id]) { aliased: auto; }                                   /* Execute and Other: empty or none, never */
   parent:some(select(> child), [aliases~=attr(id of item())]) { alias-of-child: auto; }   /* Execute: an item that is a node */
   parent:some(var(--required-aliases), :has(> child#(item()))) { child-named: auto; }   /* Execute: :has() inside reads the item */
-
   parent:every(var(--required-aliases), [aliases~=item()]) { all-required: auto; }      /* Execute: Go and Run */
   parent:every(attr(aliases), [id=item()]) { only-self-aliased: auto; }                 /* all but Execute: empty or none, always */
   parent:every(select(> child), [aliases~=attr(id of item())]) { children-aliased: auto; }   /* all but Execute: Stop isn't one */
-
   parent:some(var(--command-names), :every(attr(aliases), [id=item()])) { nested: auto; }   /* all but Execute: the inner item */
-
   parent child:some(var(--required-aliases), #(item())) { named-required: auto; }                  /* Run: in the last compound */
   parent child:every(var(--required-aliases), :is(parent[aliases~=item()] > *)) { under-all-required: auto; }   /* Run and Stop */
   parent:has(> child:some(var(--required-aliases), #(item()))) { has-required-child: auto; }       /* Execute: inside :has() */
@@ -84,7 +81,6 @@
 
 @map {
   :root { built: select(parent); }   /* an outer per parent */
-
   outer:some(var(--command-names), #(item())) { commanded-by: select(:root > parent); }          /* Execute's and Process's */
   outer:some(attr(aliases), [id=item()]) { self-aliased-by: select(:root > parent); }           /* Other's */
   outer:every(var(--required-aliases), [aliases~=item()]) { all-required-by: select(:root > parent); }   /* Execute's */

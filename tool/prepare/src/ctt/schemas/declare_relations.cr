@@ -15,8 +15,11 @@ module Ctt::Schemas
     end
 
     private def declare(owner : String?, attribute : Attributes::Attribute) : Nil
+      attribute.node_types.each { |far| declare(owner, attribute, @schema.node_types[far].keyword) }
+    end
+
+    private def declare(owner : String?, attribute : Attributes::Attribute, far : String) : Nil
       relation = attribute.relation.not_nil!
-      far = @schema.node_types[attribute.pointed.not_nil!].keyword
       name = attribute.key.naming.kebab
       relation.role.try do |role|
         next @errors << SelfRoleError.new(relation.at, role, far) if far == owner && role.naming.same?(name)
@@ -78,14 +81,17 @@ module Ctt::Schemas
     end
 
     private def way_back(owner : String?, relation : Attributes::Relation) : Attributes::Attribute
+      pointed = owner ? @schema.node_type(owner).not_nil! : @schema.root
+
       Attributes::Attribute.new(
         relation.opposite.not_nil!,
         attribute_type: Attributes::AttributeType::Ref,
-        node_types: [(owner ? @schema.node_type(owner).not_nil! : @schema.root).name],
+        node_types: [pointed.name],
         data_type: Attributes::StringType.new,
         optional: true,
         relation: relation,
         declared: relation.at,
+        pointing: Attributes::NodeMember.new(pointed.name, pointed.keyword),
       )
     end
 

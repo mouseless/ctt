@@ -29,8 +29,6 @@
 
 @source {
   parent { pointers: select(#x); }   /* naming no type: an other, found as it runs */
-
   parent { mixed: select(*); }   /* A is a child, X isn't */
-
   parent { picks: select(#x); }   /* naming no type: an other, found as it runs */
 }

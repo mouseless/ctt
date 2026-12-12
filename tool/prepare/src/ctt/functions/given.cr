@@ -48,7 +48,7 @@ module Ctt::Functions
       attribute.union.try { |union| union.kind.read(union, attribute, schema).try { |given| return given } }
       return values(attribute.data_types, SHAPES[attribute.collection]) if attribute.holds_values?
 
-      return nodes(attribute.pointed.not_nil!.naming.kebab) if attribute.attribute_type.ref?
+      return nodes(attribute.pointing.not_nil!.keyword) if attribute.attribute_type.ref?
 
       nodes(keyword(attribute, schema) || attribute.held_keywords.first)
     end
@@ -133,24 +133,11 @@ module Ctt::Functions
       values.try(&.find { |type| !Given.takes?(types, type) }).try(&.shown)
     end
 
-    def check_ref(
-      syntax : Syntax::Declaration,
-      call : Declarations::Value,
-      pointed : String,
-      concrete : Bool,
-    ) : Nil
-      shown = shown_item if values
-      shown ||= node.try { |keyword| keyword.naming.article unless keyword == NODE || keyword == pointed || !concrete }
-      return unless shown
-
-      raise Attributes::TypeMismatchError.new(call.position, syntax.property, [pointed], shown)
-    end
-
     def shown_misfit_item(held : Array(String), taken : Array(Attributes::DataType)) : String?
       if keyword = node
         return nil if keyword == NODE || held.includes?(keyword)
 
-        return keyword.naming.article
+        return keyword.naming.shown_node
       end
       return shown_item if taken.empty? && only_values?
       return nil if taken.empty?

@@ -19,12 +19,9 @@
 @source {
   parent { label: move("x", first); }   /* one value */
   parent { label: sort(item()); }
-
   parent { children: move("GetDrafts", first); }   /* a string names no node */
-
   parent { plugins: sort(item()); }               /* JSON keys have no order */
   parent { plugins: to-sorted(attr(plugins), item()); }   /* nor a list of JSON */
-
   parent { levels: sort(item()); }                        /* an enum's names have no order */
   parent { levels: to-sorted(attr(levels), item()); }
 }

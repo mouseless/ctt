@@ -3,7 +3,6 @@ require "../declarations/checker"
 module Ctt::Extensions
   struct ChildNodeChecker < Declarations::Checker
     BLOCK = "a block"
-    ROOT  = "the root"
 
     def held : {Array(Schemas::NodeType), Bool}?
       held_attribute.try do |attribute|
@@ -99,10 +98,6 @@ module Ctt::Extensions
       [union] of Attributes::DataType
     end
 
-    private def shown_type(keyword : String) : String
-      keyword == selectors.schema.root.keyword ? ROOT : keyword.naming.article
-    end
-
     private def entry?(value : Syntax::Value, children : Array(Schemas::NodeType)) : Bool
       return true if value.kind.block? || value.kind.text?
 
@@ -116,7 +111,7 @@ module Ctt::Extensions
           type.position,
           syntax.property,
           taken(children),
-          shown_type(type.text),
+          type.text.naming.shown_node,
         )
       end
 

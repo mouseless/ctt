@@ -51,7 +51,6 @@
   :scope > parent { top-level: true; }        /* A: B is nested */
   parent { itself: first(select(:scope)); }   /* in select(), the rule's node */
   parent { kids: select(:scope > child); }    /* its children, as > child */
-
   parent { holder: first(select(:root > parent:has(:scope))); }   /* B's: A, holding the rule's node */
   parent:has(:scope > parent) !optional { above-top: true; }      /* never: the top node, not the parent tested */
   parent { first-kids: select(:scope::children(:first-child) > *); }   /* A's Kid: ::x(...) on :scope keeps its positions */

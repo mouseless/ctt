@@ -6,8 +6,8 @@ expected:
   line: 20
   message: "'label' takes a string, not a list"
 - code: type-mismatch
-  line: 22
+  line: 21
   message: "'label' takes a string, not JSON"
 - code: type-mismatch
-  line: 23
+  line: 22
   message: "'inners' takes an inner, not JSON"

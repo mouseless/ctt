@@ -413,7 +413,8 @@ Could move up to right after the heavy probe.
 What [cross-link.md](lang/cross-link.md) leaves out for now: a union as a ref's
 or relation's far end, and `opposite()` on a relation to a family or to `node`.
 A ref or relation in a union, as in `ref(order) | ref(invoice)`, is an
-`invalid-type` until then ([union.md](lang/data-types/union.md)).
+`invalid-type` until then ([union.md](lang/data-types/union.md)), and so is
+such an `opposite()` ([cross-link.md](lang/cross-link.md#relations)).
 
 ## ctt: Setters in Misses
 

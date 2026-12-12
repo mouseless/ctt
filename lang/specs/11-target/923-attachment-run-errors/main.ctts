@@ -99,7 +99,6 @@
   outer::filtered(#zz) { content: { note: "z"; }; }  /* keeps no attachment */
   outer { need: { note: "n"; } }                     /* nothing to build on, so missing */
   outer::cut(#k) { content: none; }                  /* k dropped, its attachment kept */
-
   outer::asked { content: auto; }   /* a string, and no default: auto can't fill it */
   outer { inserted: insert(first, "z"); }   /* insert() into values map rules attached */
   outer { appended: append("z"); }          /* and append() */

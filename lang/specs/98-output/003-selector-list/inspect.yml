@@ -20,7 +20,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 34
+            line: 33
             column: 3
             order: M±B+0010
             selectors: ["parent#second"]
@@ -61,7 +61,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 34
+            line: 33
             column: 3
             order: M±B+0010
             selectors: ["parent#second"]
@@ -73,7 +73,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 36
+            line: 34
             column: 3
             order: M±B+0000
             selectors: ["parent#third"]
@@ -133,7 +133,7 @@
             node: First
           rule:
             file: main.ctts
-            line: 43
+            line: 41
             column: 3
             order: M±B+0000
             selectors: ["page#first", "page#second"]
@@ -164,7 +164,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 43
+            line: 41
             column: 3
             order: M±B+0000
             selectors: ["page#first", "page#second"]
@@ -176,7 +176,7 @@
           paths: [1]
           rule:
             file: main.ctts
-            line: 43
+            line: 41
             column: 3
             order: M±B+0000
             selectors: ["page#first", "page#second"]
@@ -207,7 +207,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 50
+            line: 47
             column: 3
             order: M~B+0000
             selectors: ["page#third"]
@@ -219,7 +219,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 48
+            line: 46
             column: 3
             order: M~B+0000
             selectors: ["page#first", "page#second"]
@@ -231,7 +231,7 @@
           paths: [1]
           rule:
             file: main.ctts
-            line: 48
+            line: 46
             column: 3
             order: M~B+0000
             selectors: ["page#first", "page#second"]

@@ -29,7 +29,6 @@
 
 @source {
   parent[pointers.marked] { to-marked: auto; }   /* one item is marked */
-
   parent[pointers#plain] { to-named: auto; }   /* one item is Plain */
 }
 

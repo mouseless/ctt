@@ -43,19 +43,22 @@
 |             |                                | functions, sorts, `attr()`     |
 | a section   | [lang/agents/target.md]        | any `@map` or `@target` rule,  |
 |             |                                | and their answers              |
+| a section   | [lang/agents/layer.md]         | a rule's order: tiers, levels, |
+|             |                                | `!default`, `!allow-<code>`    |
 | when stuck  | [lang/agents/examples.md]      | whole sheets, in and out: one  |
 |             |                                | built, one full with the rest  |
 |             |                                | commented                      |
-| when stuck  | [lang/agents/unbuilt.md]       | what isn't built yet: `node`,  |
-|             |                                | families and more              |
+| when stuck  | [lang/agents/unbuilt.md]       | what isn't built yet: `$`      |
+|             |                                | types, families and more       |
 | never       | [tool.md], [inspect.md]        | people: the same, as text      |
 | never       | [lang/cttl.ebnf.md]            | the full grammar;              |
 |             |                                | the first row has it short     |
 | never       | [architecture.md], [speed.md]  | building cttt itself, not      |
 |             |                                | using it                       |
 
-Of a topic read by section, print only the section a task needs, never the
-whole topic: `cttt help selector has`. `cttt help` lists each topic's section
+Of a topic read by section, print only the section a task needs, never the whole
+topic, even for many questions: `cttt help attribute union`,
+`cttt help selector has`, one call each. `cttt help` lists each topic's section
 names, and `cttt help --search <words>` finds the sections holding them.
 
 What isn't built fails with "not supported yet", so don't plan a sheet that must
@@ -81,5 +84,6 @@ See [../README.md](../README.md) at the repo root for a quick start.
 [lang/agents/function.md]: ../lang/agents/function.md
 [lang/agents/target.md]: ../lang/agents/target.md
 [lang/agents/examples.md]: ../lang/agents/examples.md
+[lang/agents/layer.md]: ../lang/agents/layer.md
 [lang/agents/unbuilt.md]: ../lang/agents/unbuilt.md
 [lang/cttl.ebnf.md]: ../lang/cttl.ebnf.md

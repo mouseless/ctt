@@ -17,12 +17,30 @@ expected:
       tagger: P/A
       owned: P/A
       kin: P/A
+    - id: Q
+      children:
+      - id: B
+        relative: true
+        note:
+          seen: true
+      guests:
+      - id: G
+        relative: true
+        note:
+          seen: true
+      related: [Q, Q/B, Q/G]
+      noted: [Q, Q/B, Q/G]
+      relative: true
+      note:
+        seen: true
   target:
     built:
     - inners:
       - labelled: true
         owned: true
       owns: true
+    - inners:
+      - {}
     owners:
     - inners:
       - labelled: true

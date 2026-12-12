@@ -47,7 +47,6 @@
   }
 
   page { names: select(:root parent::text); }   /* on the loaded page too */
-
   outer:child !optional { kids: select(> child); }   /* misses: its source is a parent */
 }
 

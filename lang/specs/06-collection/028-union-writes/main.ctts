@@ -66,20 +66,14 @@
 @source {
   parent#shapes { eithers: "a", child, child { name: "block"; }, "main" child, "keyed" child { name: "keyed"; }, "b"; }
   parent#shapes { named: "v" "text", "n" child, "b" child { name: "block"; }, child { name: "bare"; }; }
-
   parent#added { eithers: "a", child; }   /* after the tree's items */
   parent#added { eithers: "b"; }          /* a second write adds again */
-
   parent#renewed { eithers: "main" child { name: "renewed"; }; }   /* a keyed node renews in place */
-
   parent#twice { eithers: "a", "a"; }   /* a text given twice, kept twice */
-
   parent#emptied { eithers: empty; named: empty; }
   parent#cleared { eithers: none; }
-
   parent#called { eithers: split(attr(note), "."); }          /* a call alone: texts */
   parent#called { eithers: split(attr(note), ".") child; }    /* before a type: a node per key */
-
   parent#hashed { named: "k" "again"; }                    /* a key written again takes its place */
   parent#hashed { named: "v" child { name: "node"; }; }    /* a node over a value */
   parent#hashed { named: "n" "value"; }                    /* a value over a node */
@@ -98,13 +92,13 @@
     copied: attr(eithers);           /* a whole read: its texts */
     joined: join(attr(eithers), ".");
   }
+
   parent#twice { named: "k" "v"; }
   parent#twice !allow-mixed-type { valued: attr(named); }   /* a hash where a list goes: its values */
 }
 
 @map {
   :root { outers: select(parent); }   /* an outer per parent */
-
   outer:is(#shapes, #added, #renewed) { eithers: select(> member); }   /* an attachment per member */
   outer:is(#shapes, #hashed) { named: select(> member); }
 }

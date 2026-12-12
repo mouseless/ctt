@@ -13,6 +13,8 @@
     mate: rel(child, mated) opposite(mate-of, mating)?;   /* one-to-one */
     parts: rel(child, part) opposite(part-of, whole)*;    /* one-to-many */
     box: box?;
+    related: rel(node, relative)*;                        /* to any type */
+    kin: rel(node, relative)?;
   }
 
   child {
@@ -76,84 +78,68 @@
     { "id": "Robber" },
     { "id": "Wed", "children": [{ "id": "C" }], "mate": "Wed/C" },
     { "id": "Wooer", "children": [{ "id": "B" }] },
-    { "id": "Renewed", "children": [{ "id": "A" }] }
+    { "id": "Renewed", "children": [{ "id": "A" }] },
+    { "id": "Kinned", "children": [{ "id": "A" }] },
+    { "id": "Lone", "children": [{ "id": "A" }] },
+    { "id": "Unrelated", "children": [{ "id": "A" }], "related": ["Unrelated/A", "Away"], "kin": "Close" },
+    { "id": "Unkinned", "children": [{ "id": "A" }], "related": ["Unkinned/A", "Close"], "kin": "Unkinned/A" },
+    { "id": "Close" },
+    { "id": "Away" }
   ]
 }
 
 @source {
   parent#given { pointer: first(select(child.marked)); }   /* B gets .pointed */
-
   parent#changed { pointer: first(select(child)); }
   parent#changed { pointer: first(select(child#b)); }   /* A loses .pointed, B gets it */
-
   parent#cleared { pointer: none; }   /* the tree's relation, A's role with it */
-
   parent#unmatched { pointer: first(select(child.marked)); }   /* none: unset, no role */
-
   parent#featured { featured: first(select(child)); }   /* A's badge, built with its default */
-
   parent#mated { mate: first(select(child#a)); }   /* A gets mate-of, the parent .mating */
   parent#mated { mate: first(select(child#b)); }   /* A unbound, B bound */
-
   parent#far > child { mate-of: first(select(:root parent#far)); }   /* from the far end: Far's mate too */
-
   parent#unmated { mate: none; }   /* A's mate-of and role go, and .mating */
-
   parent#unbound > child { mate-of: none; }   /* from the far end: Unbound's mate goes */
-
   parent#whole { parts: select(child#a, child#b); }
-
   parent#taker { parts: select(:root parent#kept > child); }   /* D moves, out of Kept's parts */
-
   parent#left > child { part-of: first(select(:root parent#right)); }   /* E moves to Right's parts */
-
   parent#early { mate: first(select(child#a)) !+10; }   /* the later order wins, though earlier in the sheet: A */
   parent#early > child#b { mate-of: first(select(:root parent#early)); }
-
   parent#late > child#b { mate-of: first(select(:root parent#late)) !+10; }   /* B */
   parent#late { mate: first(select(child#a)); }
-
   parent#same { mate: first(select(child#a)); }
   parent#same > child#b { mate-of: first(select(:root parent#same)); }   /* one order: the later in the sheet, B */
-
   parent#marked > child#a { pointed: auto; }   /* marked, with no relation */
   parent#marked > child#b { badge: auto; }
   parent#marked > child.badge > badge { shown: false; }   /* a role that's a node, edited */
-
   parent#stayed > child { pointed: auto; }
   parent#stayed { pointer: first(select(child)); }   /* reaches the mark a rule wrote */
   parent#stayed { pointer: none; }   /* the rule's mark stays */
-
   parent#taken { pointer: first(select(child)); }
   parent#taken { pointer: none; }   /* only the relation gave the role, so it goes */
-
   parent#before > child { pointed: none; }
   parent#before { pointer: first(select(child)); }   /* the later write: .pointed */
-
   parent#after { pointer: first(select(child)); }
   parent#after > child { pointed: none; }   /* the later write: no .pointed, the relation kept */
-
   parent#ordered > child { pointed: none !+10; }
   parent#ordered { pointer: first(select(child)); }   /* the later order wins: no .pointed */
-
   parent#loaded { pointer: none; }   /* A's role goes with the tree's relation; B's, a mark, stays */
-
   parent#claimed { featured: first(select(child)); }
   parent#claimed > child { badge: auto; }   /* a rule gives the badge the relation built */
   parent#claimed { featured: none; }        /* so the badge stays */
-
   parent#stored { pointer: none; }   /* the stored role is the tree's relation's: it goes */
-
   parent#missed { featured: first(select(child.marked)); }   /* no match gives none: it unsets it, the badge going */
-
   parent#emptied { children: empty; }            /* its far ends removed: mating and whole go, parts stays empty */
   :root { parents: remove(select(> #gone)); }    /* the owner removed: A's pointed and B's mated go */
-
   parent#robber { mate: first(select(:root #robbed > #a)); }   /* taken from Robbed, losing mate and .mating */
   parent#wooer > child#b { mate-of: first(select(:root #wed)); }   /* the way back takes Wed: C loses mate-of and .mated */
-
   parent#renewed { box: auto { kept: first(select(:root #renewed > child)); }; }
   parent#renewed !+10 { box: {}; }   /* renewing the box drops its relation: A loses held and kept-by */
+  parent#kinned { related: select(child, :root parent#lone); }   /* nodes of two types, each .relative */
+  parent#lone > child { relative: auto; }                          /* marked, with no relation */
+  parent#unrelated { kin: none; }                          /* a parent unset; Unkinned's list still reaches Close */
+  parent#unrelated { related: remove(select(> child)); }   /* the child out by its type, losing .relative */
+  parent#unkinned { related: none; kin: none; }            /* the list and a child unset: no role left */
 }
 
 @map {

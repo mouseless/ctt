@@ -9,12 +9,12 @@
           action: remove
           result: applied
           rule:
-            line: 87
+            line: 94
         - standing: false
           action: add
           result: applied
           rule:
-            line: 86
+            line: 93
     - node: Changed/B
       names:
       - name: pointed
@@ -23,7 +23,7 @@
           action: add
           result: applied
           rule:
-            line: 87
+            line: 94
 - command: cttt inspect source 'Featured/A::badge' --id
   expected:
   - nodes:
@@ -35,7 +35,7 @@
           action: add
           result: applied
           rule:
-            line: 93
+            line: 97
 - command: cttt inspect source 'Mated::mating' --id
   expected:
   - nodes:
@@ -47,7 +47,7 @@
           action: add
           result: applied
           rule:
-            line: 95
+            line: 98
 - command: cttt inspect source 'parent#mated > child::mate-of'
   expected:
   - nodes:
@@ -59,13 +59,13 @@
           action: remove
           result: applied
           rule:
-            line: 96
+            line: 99
         - standing: false
           action: edit
           result: applied
           value: Mated
           rule:
-            line: 95
+            line: 98
     - node: Mated/B
       names:
       - name: mate-of
@@ -75,7 +75,7 @@
           result: applied
           value: Mated
           rule:
-            line: 96
+            line: 99
 - command: cttt inspect source 'parent#mated > child::mated'
   expected:
   - nodes:
@@ -87,12 +87,12 @@
           action: remove
           result: applied
           rule:
-            line: 96
+            line: 99
         - standing: false
           action: add
           result: applied
           rule:
-            line: 95
+            line: 98
     - node: Mated/B
       names:
       - name: mated
@@ -101,7 +101,7 @@
           action: add
           result: applied
           rule:
-            line: 96
+            line: 99
 - command: cttt inspect source 'Far::mate' --id
   expected:
   - nodes:
@@ -114,7 +114,7 @@
           result: applied
           value: Far/A
           rule:
-            line: 98
+            line: 100
 - command: cttt inspect source 'Kept/D::part-of' --id
   expected:
   - nodes:
@@ -127,7 +127,7 @@
           result: applied
           value: Taker
           rule:
-            line: 106
+            line: 104
         - standing: false
           action: init
           result: applied
@@ -144,7 +144,7 @@
           result: applied
           value: Kept/D
           rule:
-            line: 106
+            line: 104
         - standing: true
           action: init
           result: applied
@@ -160,12 +160,12 @@
           action: add
           result: applied
           rule:
-            line: 131
+            line: 121
         - standing: false
           action: remove
           result: unchanged
           rule:
-            line: 130
+            line: 120
 - command: cttt inspect source 'parent#after > child::pointed'
   expected:
   - nodes:
@@ -177,12 +177,12 @@
           action: remove
           result: applied
           rule:
-            line: 134
+            line: 123
         - standing: false
           action: add
           result: applied
           rule:
-            line: 133
+            line: 122
 - command: cttt inspect source 'parent#stayed > child::pointed'
   expected:
   - nodes:
@@ -194,7 +194,7 @@
           action: add
           result: applied
           rule:
-            line: 123
+            line: 115
 - command: cttt inspect source 'parent#taken > child::pointed'
   expected:
   - nodes:
@@ -206,12 +206,12 @@
           action: remove
           result: applied
           rule:
-            line: 128
+            line: 119
         - standing: false
           action: add
           result: applied
           rule:
-            line: 127
+            line: 118
 - command: cttt inspect source 'Loaded/A::pointed' --id
   expected:
   - nodes:
@@ -223,7 +223,7 @@
           action: remove
           result: applied
           rule:
-            line: 139
+            line: 126
         - standing: false
           action: init
           result: applied
@@ -239,7 +239,7 @@
           action: remove
           result: applied
           rule:
-            line: 150
+            line: 133
         - standing: false
           action: init
           result: applied

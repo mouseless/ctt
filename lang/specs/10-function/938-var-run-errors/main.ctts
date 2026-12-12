@@ -41,13 +41,11 @@
   child { ints: var(--pair); }       /* and a whole entry */
   parent { --pairs: "a" "x", "b" "y"; }
   child { label: var(--pairs); }     /* a hash where one value goes */
-
   child { aliases: "a", var(--n), "c"; }   /* the second of three wrong: the error at it */
   parent { --settings: json(1); }
   child { label: var(--settings); }        /* a rule's JSON into text, as it runs */
   parent { children: var(--settings); }    /* nor to a child node */
   child { label: kebab(var(--n)); }        /* a number into a text function, as it runs */
-
   parent { --tone: "high"; }
   child { level: var(--tone); }   /* a rule's text, where a name goes, as it runs */
 }
@@ -63,7 +61,6 @@
   inner { ints: "k" var(--half); }   /* an entry's value too */
   outer { --pair: "k" 2.5; }
   inner { label: var(--pair); }      /* an entry reads as its value */
-
   outer { --tone: "high"; }
   inner { size: var(--tone); }    /* and on a union holding no string */
 }

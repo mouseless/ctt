@@ -24,8 +24,6 @@
 
 @source {
   parent#parent { pointer: first(select(child[flag])); }
-
   parent#built { children: {} }   /* a block's item without an ID */
-
   parent#built { pointer: first(select(child)); }
 }

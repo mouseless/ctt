@@ -3,8 +3,8 @@ expected:
   line: 31
   message: "'pointers' takes a child, not other 'Parent/X'"
 - code: wrong-node-type
-  line: 33
+  line: 32
   message: "'mixed' takes a child, not other 'Parent/X'"
 - code: wrong-node-type
-  line: 35
+  line: 33
   message: "'picks' takes a child, not other 'Parent/X'"

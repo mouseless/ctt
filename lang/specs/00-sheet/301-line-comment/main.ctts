@@ -29,7 +29,6 @@
   // the later comment
   // is the reason
   parent#replaced { flag: true; }
-
   parent#ordered !+10 // an order ends at a line comment
   { flag: true; }
 
@@ -66,7 +65,6 @@
   // the later comment
   // is the reason
   outer#replaced { inners: select(> child); }
-
   outer#ordered !+10 // an order ends at a line comment
   { inners: select(> child); }
 
@@ -97,7 +95,6 @@
   // the later comment
   // is the reason
   outer#replaced { flag: true; }
-
   outer#ordered !+10 // an order ends at a line comment
   { flag: true; }
 

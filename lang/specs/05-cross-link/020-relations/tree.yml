@@ -120,6 +120,27 @@ expected:
       firstPick: C
       lastPick: A
       pickKeys: [C, A]
+    - id: Related
+      children:
+      - id: R
+        relative: true
+        reachedRelated: true
+        isRelative: true
+        reachedChild: true
+      - id: S
+        relative: true
+        isRelative: true
+      related: [Related/R, Kin]
+      partner: Related/S
+      linked: [Related]
+      noMate: true
+      relatedKin: true
+      hasRelated: true
+    - id: Kin
+      relative: true
+      noMate: true
+      reachedRelated: true
+      isRelative: true
   target:
     built:
     - inners:
@@ -149,3 +170,10 @@ expected:
       walkedId: B
       hasPointer: true
       hasPointers: true
+    relatives:
+    - by: [{}]
+      marked: true
+    - by: [{}]
+      marked: true
+    - by: [{}]
+      marked: true

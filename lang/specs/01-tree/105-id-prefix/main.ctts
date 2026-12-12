@@ -31,13 +31,9 @@
 
 @source {
   child#x562f2f { prefix: true; }
-
   child#x562f2 !optional { short: true; }   /* 5 hex digits are too few */
-
   child#`x562f2f` !optional { exact-prefix: true; }            /* backticks match exactly: no prefix */
-
   child#`x562f2f596145ba5f` { exact-whole: true; }   /* the whole ID does */
-
   parent#xabcdef !optional { hex-prefix: true; }   /* a given ID, however hex it looks, matches only as a name */
 }
 
@@ -57,12 +53,8 @@
 
 @target {
   inner#x562f2f { prefix: true; }   /* the source's generated ID, by its prefix */
-
   inner#x562f2 !optional { short: true; }   /* 5 hex digits are too few */
-
   inner#`x562f2f` !optional { exact-prefix: true; }            /* backticks match exactly: no prefix */
-
   inner#`x562f2f596145ba5f` { exact-whole: true; }   /* the whole ID does */
-
   outer#xabcdef !optional { hex-prefix: true; }   /* a given ID, however hex it looks, matches only as a name */
 }

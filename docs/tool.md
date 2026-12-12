@@ -146,8 +146,10 @@ through it, as a private repository needs.
 |                                  |           | on the selector's nodes if given   |
 | `--id`                           | `inspect` | reads the first selector as a ref  |
 |                                  |           | ID, never `--misses`' one          |
+| `--no-group-diagnostics`         | all       | prints an error repeated at one    |
+|                                  |           | place on every node, not once      |
 | `--limit <n>`                    | `inspect` | stops the answer at `n`            |
-|                                  |           | lines, 1000 by default             |
+|                                  |           | lines, 20 by default, an agent's 5 |
 | `--guest`, `CTT_GUEST=1`         | all       | talks to a parent process          |
 |                                  |           | over JSON; not built               |
 
@@ -177,6 +179,10 @@ it out.
 
 A run reports every error it finds, and with any error it writes nothing. The
 same input always prints the same output.
+
+One problem at one place, on several nodes, prints once, the first node's, then
+`(and 5 more nodes, same error)`. `--format json` and `yaml` give it `more: 5`.
+`--no-group-diagnostics` prints each.
 
 A run prints a line per file it writes: `wrote`, or `would write` with `--dry`.
 It prints the first 7 only, then `(... 3 more)` for the rest. `--format json`

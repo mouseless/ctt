@@ -33,9 +33,14 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 38
+            line: 42
             column: 3
             order: M±B+0000
             selectors: ["section#audit"]
             reason: null
+    - node: x5523c0f126398e60/x00dda54d04e1cfc0/x857ff706b544120f
+      type: section
+      attachment:
+        node: Order
+      names: []
     hint: null

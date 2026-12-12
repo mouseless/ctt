@@ -7,3 +7,11 @@ expected:
   file: main.ctts
   line: 10
   message: "expected a name, found ')'"
+- code: syntax-error
+  file: main.ctts
+  line: 11
+  message: "expected a node type or node, found 'any'"
+- code: syntax-error
+  file: main.ctts
+  line: 12
+  message: "expected a node type or node, found 'any'"

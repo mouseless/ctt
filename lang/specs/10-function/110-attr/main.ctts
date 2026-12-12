@@ -42,12 +42,19 @@
     either-copy: plain | parent | string?;
     options: plain | json?;
     options-copy: json?;
+    anything: any?;
+    anything-text: string?;
+    anything-copy: any?;
+    anything-json: json?;
+    value: any | node?;
+    value-text: string?;
   }
 
   plain {
     copy: string?;
     owner: string?;
     own-id: string?;
+    held-by: ref(node)?;
   }
 }
 
@@ -73,9 +80,12 @@
     {
       "id": "Named", "aliases": ["only"], "data": { "rows": 10 }, "plugins": [{ "a": 1 }],
       "level": "high", "levels": ["low", "high"], "rank": 3, "size": "unset",
-      "either": "text", "options": { "rows": 1 }, "blank": {}
+      "either": "text", "options": { "rows": 1 }, "blank": {}, "anything": "text", "value": "text"
     },
-    { "id": "Unnamed", "aliases": [], "alias": "old", "data": [1, 2] }
+    {
+      "id": "Unnamed", "aliases": [], "alias": "old", "data": [1, 2], "anything": { "rows": 1 },
+      "value": { "$type": "Plain", "owner": "tree" }
+    }
   ]
 }
 
@@ -85,12 +95,12 @@
   parent !+10 { fallback: attr(name, "none"); }          /* the fallback where it has none */
   parent !+10 { called-fallback: attr(name, attr(id)); }   /* a call too */
   parent !+10 { none-fallback: attr(name, none); }        /* as attr(name): none on Unnamed */
-
   parent { plain: { owner: attr(id of attr(parent)); own-id: attr(id); } }   /* the block's node: plain */
   plain !+10 { copy: attr(id); }   /* a generated ID */
-
+  plain { held-by: attr(parent); }   /* its parent node, into a ref to any type */
   parent { texts: "key-b" "value-b", "key-a" "value-a"; }
   parent !+10 { hash-values: attr(texts); }       /* its values, where a list goes */
+
   parent#unnamed {
     own: "rule";
     own: attr(own, "fb");          /* not its own rule's "rule" */
@@ -98,10 +108,8 @@
   }
 
   parent !+20 { texts: attr(id) "value-of-id-key", "key-of-id-value" attr(id); }   /* a key and a value from a call */
-
   parent { copied: "own" "x"; }
   parent !+30 { copied: attr(texts); }   /* adds texts' entries, keeping own */
-
   parent !+10 { alias: attr(aliases); }   /* its one alias; none from Unnamed's empty list */
 
   parent !+10 {
@@ -122,6 +130,7 @@
     children: attr(level) child;                     /* a child node's key */
     level-copied: attr(level);                       /* an enum into one listing the same names: no warning */
   }
+
   parent#named !+20 { level-found: attr(id of first(select(> child#(current(attr(level)))))); }   /* in #(...) */
   parent#named[level-text=attr(level)] !+20 { level-matched: true; }   /* a computed operand against a text */
 
@@ -129,6 +138,18 @@
     either-text: attr(either);     /* into a text */
     either-copy: attr(either);     /* into its own kind */
     options-copy: attr(options);   /* JSON into a json */
+  }
+
+  parent !+10 { anything-copy: attr(anything); }   /* into another any: no warning */
+
+  parent#named !allow-mixed-type !+10 {   /* each holds a text */
+    anything-text: attr(anything);   /* into a text */
+    value-text: attr(value);         /* a value, beside a node */
+  }
+
+  parent#unnamed !allow-mixed-type !+10 {   /* each holds JSON, and a node */
+    anything-json: attr(anything);            /* into a json */
+    value-text: attr(owner of attr(value));   /* the node, beside a value */
   }
 }
 

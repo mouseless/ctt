@@ -1,25 +1,25 @@
 $ cttt inspect source 'parent'
 parent Order
 + tags
-    M±B+0000 +++ "xb738f5" tag - parent#order -> main.ctts:35:3
+    M±B+0000 +++ "xb738f5" tag - parent#order -> main.ctts:34:3
              +++ "xb763d3" tag
     M±B+0000 +++ "x013e01" tag - parent#order -> main.ctts:33:3
                  i a list adds
 + owner
-    M±B+0000 +++ "x14d3e5" owner - parent#order -> main.ctts:40:3
-  X M±B+0000 +++ "x14d3e5" owner - parent#order -> main.ctts:38:3 X
+    M±B+0000 +++ "x14d3e5" owner - parent#order -> main.ctts:38:3
+  X M±B+0000 +++ "x14d3e5" owner - parent#order -> main.ctts:37:3 X
                  i a single child node renews
 + labels
-    M~B+0000 --- remove("d") - parent#order -> main.ctts:48:3
-    M~B+0000 +++ append("d") - parent#order -> main.ctts:46:3
-    M~B+0000 ~~~ empty - parent#order -> main.ctts:44:3
-  X M~B+0000 ~~~ "b" - parent -> main.ctts:42:3 X
+    M~B+0000 --- remove("d") - parent#order -> main.ctts:42:3
+    M~B+0000 +++ append("d") - parent#order -> main.ctts:41:3
+    M~B+0000 ~~~ empty - parent#order -> main.ctts:40:3
+  X M~B+0000 ~~~ "b" - parent -> main.ctts:39:3 X
   X          ~~~ "c" X
   X ··INIT·· ~~~ "a" X
 parent Other
 - labels
-    M~B+0000 --- none - parent#other -> main.ctts:50:3
-  X M~B+0000 ~~~ "b" - parent -> main.ctts:42:3 X
+    M~B+0000 --- none - parent#other -> main.ctts:43:3
+  X M~B+0000 ~~~ "b" - parent -> main.ctts:39:3 X
   X          ~~~ "c" X
   X ··INIT·· ~~~ "a" X
 
@@ -30,25 +30,25 @@ tag Order/x013e01
                  i a list adds
 tag Order/xb738f5
 + label
-    M~B+0000 ~~~ "billing" - parent#order::tags > * -> main.ctts:35:24
+    M~B+0000 ~~~ "billing" - parent#order::tags > * -> main.ctts:34:24
 tag Order/xb763d3
 + label
-    M~B+0000 ~~~ "support" - parent#order::tags > * -> main.ctts:35:47
+    M~B+0000 ~~~ "support" - parent#order::tags > * -> main.ctts:34:47
 
 $ cttt inspect map ':root::pages'
 cttl
  L.. cttl
 + pages
-    M±B+0000 --- "Other" parent - :root -> main.ctts:55:3
-    M±B+0000 +++ "Order" parent - :root -> main.ctts:54:3
+    M±B+0000 --- "Other" parent - :root -> main.ctts:48:3
+    M±B+0000 +++ "Order" parent - :root -> main.ctts:47:3
   X          +++ "Other" parent X
 
 $ cttt inspect source 'parent#order::labels' --limit 5
 parent Order
 + labels
-    M~B+0000 --- remove("d") - parent#order -> main.ctts:48:3
-    M~B+0000 +++ append("d") - parent#order -> main.ctts:46:3
-    M~B+0000 ~~~ empty - parent#order -> main.ctts:44:3
-  X M~B+0000 ~~~ "b" - parent -> main.ctts:42:3 X
+    M~B+0000 --- remove("d") - parent#order -> main.ctts:42:3
+    M~B+0000 +++ append("d") - parent#order -> main.ctts:41:3
+    M~B+0000 ~~~ empty - parent#order -> main.ctts:40:3
+  X M~B+0000 ~~~ "b" - parent -> main.ctts:39:3 X
   X          ~~~ "c" X
 (stopped at 5 lines; narrow the selector or raise --limit)

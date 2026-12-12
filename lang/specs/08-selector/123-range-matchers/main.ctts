@@ -41,7 +41,6 @@
 
 @map {
   :root { built: select(parent); }   /* an outer per parent */
-
   outer[rank>1] { above-by: select(:root > parent); }   /* Mid and High */
 }
 

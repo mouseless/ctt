@@ -31,7 +31,6 @@
   :root { last: with(split("a/c", "/"), last, "b"); }                   /* a, c, b */
   :root { after: with(split("a/c", "/"), after("a"), "b"); }            /* a, b, c */
   :root { before: with(split("a/c", "/"), before("c"), "b"); }          /* a, b, c */
-
   parent { kept: without(attr(name), ""); }   /* one text: Get's [Get], Empty's [] */
 }
 

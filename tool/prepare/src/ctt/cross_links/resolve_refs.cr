@@ -36,8 +36,9 @@ module Ctt::CrossLinks
         return
       end
 
+      pointing = attribute.pointing.not_nil!
       targets.each do |target|
-        @wrong << WrongReference.new(node, attribute, target) unless target.node_type.name == attribute.pointed
+        @wrong << WrongReference.new(node, attribute, target) unless pointing.holds?(target.node_type.name)
       end
 
       return node.delete(attribute_key) if targets.empty? && held.is_a?(Trees::Value) && !held.as_a?

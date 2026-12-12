@@ -1,0 +1,6 @@
+expected:
+- code: dangling-ref
+  file: main.ctts
+  line: 23
+  severity: warning
+  message: "'owners' names no node, 'Nowhere', so it's dropped"

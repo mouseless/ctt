@@ -5,9 +5,9 @@ expected:
   message: "'id' is the node's ID and can't be given"
 - code: unknown-attribute
   file: main.ctts
-  line: 9
+  line: 8
   message: "unnamed has no attribute 'id'"
 - code: id-edited
   file: main.ctts
-  line: 13
+  line: 12
   message: "'id' is the node's ID and can't be given"

@@ -84,7 +84,6 @@
 @map {
   :root { built: select(parent); }     /* an outer per parent */
   outer { inners: select(> child); }   /* an inner per child */
-
   outer#(attr(label)) { self-named-by: select(:root > parent); }
   outer { twin-by: select(:root > parent#(scope(attr(plural)))); }   /* Order's: Orders */
 }
@@ -92,7 +91,6 @@
 @target {
   outer#(attr(label)) { self-named: true; }   /* on the outer's source */
   outer#(var(--wanted)) { wanted: true; }
-
   outer { --label: attr(label); }
   outer > inner#(current(var(--label))) { labelled-by-outer: true; }   /* Item's Kid: passed down the target */
 }

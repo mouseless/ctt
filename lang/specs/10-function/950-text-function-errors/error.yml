@@ -9,14 +9,14 @@ expected:
   line: 29
   message: "'article()' takes a string, not a number (tip: string(attr(count)) gives it as text)"
 - code: type-mismatch
-  line: 31
+  line: 30
   message: "'upper()' takes a string, not JSON"
 - code: type-mismatch
-  line: 39
+  line: 38
   message: "'plural()' takes a string, not a number (tip: string(attr(count)) gives it as text)"
 - code: type-mismatch
-  line: 40
+  line: 39
   message: "'split()' takes a string, not a child"
 - code: type-mismatch
-  line: 41
+  line: 40
   message: "'article()' takes a string, not a number (tip: string(attr(count)) gives it as text)"

@@ -26,5 +26,6 @@
   "nodeMarks": [{ "id": "NodeMarkTree", "one": "m" }, { "id": "NodeMarkRule" }],
   "nodeTexts": [{ "id": "NodeTextTree", "one": "t" }, { "id": "NodeTextRule" }],
   "nodeLevels": [{ "id": "NodeLevelTree", "one": "low" }, { "id": "NodeLevelRule" }],
-  "nodeJsons": [{ "id": "NodeJsonTree", "one": { "a": 1 } }, { "id": "NodeJsonRule" }]
+  "nodeJsons": [{ "id": "NodeJsonTree", "one": { "a": 1 } }, { "id": "NodeJsonRule" }],
+  "nodeValues": [{ "id": "NodeValueTree", "one": { "a": 1 } }, { "id": "NodeValueRule" }]
 }

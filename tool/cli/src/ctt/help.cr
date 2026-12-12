@@ -16,7 +16,7 @@ module Ctt
       Topic.new("target", doc("lang/target.md"), doc("lang/agents/target.md")),
       Topic.new("import", doc("lang/import.md"), nil),
       Topic.new("export", doc("lang/export.md"), nil),
-      Topic.new("layer", doc("lang/layer.md"), nil),
+      Topic.new("layer", doc("lang/layer.md"), doc("lang/agents/layer.md")),
       Topic.new("transformation", doc("lang/transformation.md"), nil),
       Topic.new("config", doc("lang/config.md"), nil),
       Topic.new("errors", doc("lang/errors.md"), nil),

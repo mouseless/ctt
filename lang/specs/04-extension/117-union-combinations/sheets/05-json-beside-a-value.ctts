@@ -71,7 +71,6 @@
 @target {
   json-text#json-text-rule { one: json({ "a": 1 }); }
   json-text::many, json-text::keyed { content: auto; }   /* a value, as the source's */
-
   text-json#text-json-rule { one: "t"; }
 }
 

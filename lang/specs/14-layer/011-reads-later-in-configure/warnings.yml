@@ -3,12 +3,12 @@ expected:
   file: main.ctts
   line: 22
   severity: warning
-  message: "reads 'rank', which main.ctts:26:3 edits after this build, in the configure phase; build it in a later tier"
+  message: "reads 'rank', which main.ctts:25:3 edits after this build, in the configure phase; build it in a later tier"
 - code: reads-later
   file: main.ctts
   line: 23
   severity: warning
-  message: "reads 'rank', which main.ctts:26:3 edits after this custom attribute, in the configure phase; set it in a later tier"
+  message: "reads 'rank', which main.ctts:25:3 edits after this custom attribute, in the configure phase; set it in a later tier"
 - code: reads-later
   file: main.ctts
   line: 24

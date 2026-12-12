@@ -1,8 +1,0 @@
-/* CASE: `ref(node)` and `rel(node)` aren't built yet. */
-
-@import source schema "../../source.schema.json";
-
-@source schema {
-  parent { owner: ref(node)?; }
-  parent { related: rel(node, owner)*; }
-}

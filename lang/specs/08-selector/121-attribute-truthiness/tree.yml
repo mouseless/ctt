@@ -26,6 +26,8 @@ expected:
       starts: true
       contains: true
       levelTruthy: true
+      anything: x
+      anythingTruthy: true
     - id: Falsy
       boolean: false
       number: 0
@@ -36,6 +38,7 @@ expected:
       either: ""
       starts: true
       contains: true
+      anything: 0
     - id: JsonTruthy
       either: x
       eitherTruthy: true
@@ -52,6 +55,8 @@ expected:
       setting:
         a: 1
       settingTruthy: true
+      anything: true
+      anythingTruthy: true
     - id: JsonFalsy
       jsonObject: {}
       jsonArray: []
@@ -60,7 +65,9 @@ expected:
       jsonFalse: false
       jsonZero: 0
       setting: {}
+      anything: {}
     - id: "Null"
+      anything: null
     - id: Missing
   target:
     built:
@@ -70,11 +77,15 @@ expected:
       ends: true
       holds: true
       sizeTruthy: true
+      anythingTruthy: true
+      anythingTruthyBy: [{}, {}, {}, {}, {}, {}]
     - booleanFalse: true
       ends: true
     - jsonArrayTruthy: true
       jsonTextTruthy: true
       jsonFalseTruthy: true
+      anythingTruthy: true
+      anythingTruthyBy: [{}, {}, {}, {}, {}, {}]
     - {}
     - {}
     - {}

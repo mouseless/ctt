@@ -21,6 +21,5 @@
 
 @source {
   parent !audit { flag: false; }   /* last, after derived */
-
   parent#derived !derived { flag: true; }
 }

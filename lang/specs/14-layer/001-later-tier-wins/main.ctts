@@ -13,7 +13,6 @@
 
 @source {
   parent#derived !derived { flag: false; }
-
   parent { flag: true; }
 }
 
@@ -25,6 +24,5 @@
 
 @target {
   outer#derived !derived { flag: false; }   /* target rules take orders too */
-
   outer { flag: true; }
 }

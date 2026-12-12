@@ -9,29 +9,29 @@ expected:
   line: 27
   message: "'--kids' takes values, not a child"
 - code: type-mismatch
-  line: 29
+  line: 28
   message: "'ranks' takes a number, not a string"
 - code: type-mismatch
-  line: 31
+  line: 29
   message: "'level' takes an enum, not a string (tip: enum(var(--severity)) tries it as the rule runs)"
 - code: unknown-name
-  line: 40
+  line: 38
   message: "unknown custom attribute '--nothing'"
 - code: type-mismatch
-  line: 41
+  line: 39
   message: "'--owner' takes values, not a child"
 - code: type-mismatch
-  line: 42
+  line: 40
   message: "'--held' takes values, not a child"
 - code: type-mismatch
-  line: 43
+  line: 41
   message: "'--kids' takes values, not a child"
 - code: unknown-name
-  line: 45
+  line: 42
   message: "unknown custom attribute '--nobody'"
 - code: unknown-name
-  line: 48
+  line: 44
   message: "unknown custom attribute '--mine'"
 - code: type-mismatch
-  line: 50
+  line: 45
   message: "'size' takes a number or an enum, not a string"

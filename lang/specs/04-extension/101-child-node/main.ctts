@@ -50,16 +50,11 @@
 
 @source {
   parent#auto { child: auto; }   /* builds it, its defaults filled in */
-
   parent#kept { child: auto; }   /* keeps the one there */
-
   parent#built { child: { first: "block"; defaulted: auto; } }   /* builds it with what the block gives, a default by auto */
-
   child[parent#built] { under-built: auto; }   /* the built one holds its parent */
-
   parent#renewed { child: { first: "block"; defaulted: auto; } }   /* renews it: the tree's go, the blocks' stay */
   parent#renewed { child: { second: "block"; } }
-
   parent#cleared { child: none; }   /* clears it */
 }
 
@@ -75,15 +70,10 @@
 
 @target !derived {
   outer#auto { inner: auto; }   /* builds it, its defaults filled in */
-
   outer#kept { inner: auto; }   /* keeps the one there */
-
   outer#built { inner: { first: "block"; defaulted: auto; } }   /* builds it with what the block gives, a default by auto */
-
   inner#built { under-built: true; }   /* the built one reads its parent's source */
-
   outer#renewed { inner: { first: "block"; defaulted: auto; } }   /* renews it: the earlier tier's go, the blocks' stay */
   outer#renewed { inner: { second: "block"; } }
-
   outer#cleared { inner: none; }   /* clears it */
 }

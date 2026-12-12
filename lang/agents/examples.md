@@ -1,18 +1,7 @@
 # Examples
 
-Two sheets on one source tree: what runs today, then the full one, its unbuilt
-parts commented out, `// waits for: ...` above each.
-
-In, `source.json`:
-
-```json
-{
-  "types": [
-    { "id": "Order", "properties": [{ "id": "Id" }, { "id": "Total" }], "methods": [{ "id": "Delete" }, { "id": "Cancel" }] },
-    { "id": "Customer", "methods": [{ "id": "Delete" }] }
-  ]
-}
-```
+Two sheets running today on one `source.json`: types `Order` (properties `Id`,
+`Total`; methods `Delete`, `Cancel`) and `Customer` (method `Delete`).
 
 ## Built
 
@@ -52,20 +41,9 @@ In, `source.json`:
 @export source tree "source.json";
 ```
 
-Out, `.ctt/source.json`:
-
-```json
-{
-  "types": [
-    {
-      "id": "Order", "entity": true, "sortBy": "Order/Id", "uiRoute": { "path": "orders" },
-      "properties": [{ "id": "Id", "hidden": true }, { "id": "Total" }],
-      "methods": [{ "id": "Delete", "dangerous": true }, { "id": "Cancel" }]
-    },
-    { "id": "Customer", "methods": [{ "id": "Delete" }] }
-  ]
-}
-```
+Out, `.ctt/source.json`: Order gets `"entity": true`, `"sortBy": "Order/Id"`,
+`"uiRoute": { "path": "orders" }`; its `Id` `"hidden": true`, its `Delete`
+`"dangerous": true`.
 
 ## Full
 
@@ -109,40 +87,30 @@ Out, `.ctt/source.json`:
   type.entity method#delete { dangerous: auto; }
 }
 
-// waits for: a node type given to a `node`
-// @map {
-//   /* a page per entity */
-//   :root { pages: select(type.entity); }
-//
-//   /* each query page's table, its source the page's type */
-//   query-page table { columns: select(property:not(.hidden)); }
-// }
+@map {
+  /* a page per entity */
+  :root { pages: select(type.entity); }
 
-// waits for: a node type given to a `node`
-// @target {
-//   /* every page is a query page */
-//   page { component: query-page; }
-//
-//   /* a query page is titled after its type's plural */
-//   query-page !theme { title: plural(attr(id)); }
-//
-//   /* a column is titled after its property */
-//   column { title: title(attr(id)); }
-// }
+  /* each query page's table, its source the page's type */
+  query-page table { columns: select(property:not(.hidden)); }
+}
+
+@target {
+  /* every page is a query page */
+  page { component: query-page; }
+
+  /* a query page is titled after its type's plural */
+  query-page !theme { title: plural(attr(id)); }
+
+  /* a column is titled after its property */
+  column { title: title(attr(id)); }
+}
 
 @export source tree "source.json";
 
 @export target tree "pages.json";
 ```
 
-Out today, `.ctt/source.json`: `Id` is hidden, Order is an entity and its
-`Delete` dangerous. `.ctt/pages.json` is `{}`, as its map and target rules wait.
-
-```json
-{
-  "types": [
-    { "id": "Order", "entity": true, "properties": [{ "id": "Id", "hidden": true }, { "id": "Total" }], "methods": [{ "id": "Delete", "dangerous": true }, { "id": "Cancel" }] },
-    { "id": "Customer", "methods": [{ "id": "Delete" }] }
-  ]
-}
-```
+Out: `.ctt/source.json` as above without `sortBy`, `uiRoute`; `.ctt/pages.json`
+holds Order's page, its query page titled `Orders`, its table one `Total`
+column.

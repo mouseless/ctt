@@ -28,6 +28,10 @@ expected:
       heldPath: true
       holderPath: true
       holderY: true
+      value:
+        $type: Child
+        path: hit
+      valuePath: true
     - id: Other
       child:
         path: other
@@ -44,6 +48,8 @@ expected:
         $type: Other
         name: other
       dotted: true
+      value:
+        path: other
     - id: Pathless
       child: {}
     - id: Childless

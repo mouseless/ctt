@@ -32,10 +32,10 @@
     tags: "sale";
     defaulted: auto;          /* an item's default types it, filling nothing */
     marked: "menu" true;      /* a hash of boolean marks */
+    note: json({ "rows": 1 });   /* a mark(any), from $Any: JSON too */
   }
 
   parent.entity[tags~="sale"] { flag: true; }   /* built, so a configure reads them */
-
   parent.labels { labeled: auto; }   /* a hash of marks, an object of them */
 }
 
@@ -45,12 +45,10 @@
   }
 
   outer.entity[tags~="sale"] { flag-by: select(:root > parent); }   /* the source's file marks */
-
   outer.labels { labeled-by: select(:root > parent); }
 }
 
 @target {
   outer.entity[tags~="sale"] { flag: true; }   /* the source's file marks */
-
   outer.labels { labeled: true; }
 }

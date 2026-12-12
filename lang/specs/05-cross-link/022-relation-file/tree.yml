@@ -24,6 +24,17 @@ expected:
       parts: [P/B, P/C]
       whole: true
       held: P/C
+    - id: Related
+      children:
+      - id: R
+        relative: true
+      - id: S
+        relative: true
+      related: [Related/R, Kin]
+      partner: Related/S
+      linked: [Related]
+    - id: Kin
+      relative: true
   target:
     built:
     - inners:
@@ -32,6 +43,15 @@ expected:
         mateOfP: true
       - part: true
       hasMate: true
+    - inners:
+      - by: [{}]
+        marked: true
+      - by: [{}]
+        marked: true
+      hasRelated: true
+    - inners: []
+      by: [{}]
+      marked: true
     listing:
     - inners:
       - {}

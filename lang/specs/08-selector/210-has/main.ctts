@@ -56,30 +56,24 @@
   parent:has(> child#hit) { own: auto; }               /* Own alone: a child of its own */
   parent:has(::children > #other) { stepped: auto; }   /* Deep and None: from its own attribute */
   parent:has(::pointer -> #own) { crossed: auto; }     /* Deep: across a ref */
-
   parent:has(> child > child[id="Hit"]) { two-steps: auto; }          /* Deep: two child steps */
   parent:has(> child:has(> #hit)) { nested-has: auto; }               /* Deep: a :has() inside */
   parent:not(#own):has(> #other):has(child #hit) { several: auto; }   /* Deep: three on one compound */
   child[parent:has(> child > child)] { under-deep: auto; }            /* Deep/Other: on the node its parent is */
-
   parent:has(::mate -> #deep) { crossed-rel: auto; }          /* Own: across a relation */
   parent:has(::pointer -> ..mate) { reaches-mating: auto; }   /* Deep: its ref reaches Own, which has a mate */
 }
 
 @map {
   :root { built: select(parent); }   /* an outer per parent */
-
   outer:has(> #hit, child child) { either-by: select(:root > parent); }   /* Own and Deep: a list */
-
   outer#own { crossed-by: select(:root parent:has(::pointer -> #own)); }   /* Deep: in select() */
   outer#own { mating-by: select(:root parent:has(::pointer -> ..mate)); }  /* Deep */
 }
 
 @target {
   outer:has(> child#hit) { own: true; }   /* Own alone: the source's own children */
-
   outer:parent:not(#own):has(> #other) { picked: true; }   /* Deep and None: beside :parent */
-
   outer:has(::pointer -> #own) { crossed: true; }            /* Deep's: across the source's ref */
   outer:has(::mate -> #deep) { crossed-rel: true; }          /* Own's: across its relation */
   outer:has(::pointer -> ..mate) { reaches-mating: true; }   /* Deep's */

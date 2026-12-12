@@ -27,7 +27,6 @@
 
 @map !derived {
   outer#overridden !override { held: first(select(> child#a)); }   /* !derived override */
-
   outer !max { held: first(select(> child#b)); }                   /* !derived base max */
 }
 

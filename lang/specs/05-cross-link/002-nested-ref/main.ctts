@@ -42,9 +42,7 @@
 
 @source {
   parent[pointer[flag]] { to-flagged: auto; }   /* brackets nest */
-
   parent:attr(pointer :attr(flag)) { long-form: auto; }   /* the long form says the same */
-
   parent[pointer.child([path="match"])] { to-matching-child: auto; }   /* its child node passes */
 }
 

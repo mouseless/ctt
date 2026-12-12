@@ -28,6 +28,7 @@
     size: number | enum(unset)?;
     kind: enum(gold, silver)?;
     tier: enum(gold, silver)?;
+    anything: any?;
   }
 
   child {
@@ -84,7 +85,6 @@
   parent[boolean=empty] { flag: true; }            /* a boolean has no empty value */
   parent#(attr(texts)) { flag: true; }             /* a computed list, never one ID */
   parent:has(::texts(:nth-child(1 of [flag]))) { flag: true; }   /* of S on strings: it tests nothing */
-
   parent.mate { flag: true; }                  /* a relation's side: ..mate selects it */
   parent..text { flag: true; }                 /* a value: [text] tests it */
   parent..pointer { flag: true; }              /* a ref: [pointer] selects it */
@@ -94,18 +94,19 @@
   parent[kid=current()] { flag: true; }        /* a parent, which kid never holds */
   parent[pointers=current()] { flag: true; }   /* = on a list */
   parent[pointer~=current()] { flag: true; }   /* ~= on a to-one */
-
   parent[kin=current()] { flag: true; }        /* a parent, which kin never reaches */
   parent[mates=current()] { flag: true; }      /* = on a to-many */
   parent[mate~=current()] { flag: true; }      /* ~= on a to-one */
-
   parent[data="compact"] { flag: true; }    /* a bare literal: JSON goes in json() */
   parent[data^=json("c")] { flag: true; }   /* ^= compares text */
   parent[data<json(3)] { flag: true; }      /* < compares numbers */
   parent.data { flag: true; }               /* JSON is a value */
   parent[data[id="x"]] { flag: true; }      /* selectors after it */
   parent.plugins { flag: true; }            /* a list of them too */
-
+  parent.anything { flag: true; }               /* any value is a value */
+  parent[anything[id="x"]] { flag: true; }      /* selectors after it */
+  parent[anything=current()] { flag: true; }    /* a node, which it never holds */
+  parent[anything=high] { flag: true; }         /* a bare name: no enum goes there */
   parent[severity=hihg] { flag: true; }        /* a name outside the list */
   parent[severity="high"] { flag: true; }      /* a quoted name */
   parent[severity^="h"] { flag: true; }        /* ^= compares text */
@@ -138,9 +139,7 @@
   outer[text=attr(texts)] { flag: true; }            /* a computed list: warns too */
   outer[text$=empty] { flag: true; }                 /* empty ends every text: warns too */
   outer:has(::texts(:nth-child(1 of [flag]))) { flag: true; }   /* of S on strings: warns per source type */
-
   outer.mate { flag: true; }                   /* a relation's side: warns per source type */
   outer..text { flag: true; }                  /* a value: warns too */
-
   outer[kind=gold] { flag: true; }   /* its source types: child's kind is no enum, so it warns */
 }

@@ -9,6 +9,8 @@
     children: child*;
     mate: rel(child, mated)?;
     partner: rel(child) opposite(partner-of)?;   /* the way back takes the same checks */
+    owner: ref(node)?;
+    related: rel(node, relative)*;
   }
 
   child { id: string; }
@@ -34,7 +36,10 @@
   parent { mate: empty; }
   parent { mate: "Other"; }
   parent { mate: first(select(:root parent)); }   /* a parent, where a child goes */
-
   child { partner-of: empty; }
   child { partner-of: first(select(:root child)); }   /* a child, where a parent goes */
+  parent { owner: "Other"; }           /* a ref to any type takes a node alone */
+  parent { owner: select(:root); }     /* never the root */
+  parent { related: "Other"; }
+  parent { related: select(:root); }
 }

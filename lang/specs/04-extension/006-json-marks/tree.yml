@@ -13,7 +13,18 @@ expected:
       matched: true
       fileTruthy: true
       flag: true
+      note: text
+      noted: true
     - id: Falsy
       fileSetting: {}
       children: []
       setting: 0
+      note: {}
+    - id: Ruled
+      children: []
+      note:
+        rows: 10
+      noted: true
+    - id: RuledFalsy
+      children: []
+      note: ""

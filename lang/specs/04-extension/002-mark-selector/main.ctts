@@ -29,9 +29,7 @@
   }
 
   parent.either { either-given: auto; }   /* a truthy text, and a node */
-
   parent.late { flag: true; }      /* a configure, so it sees the mark given below */
-
   parent#unmarked { late: high; }
 }
 

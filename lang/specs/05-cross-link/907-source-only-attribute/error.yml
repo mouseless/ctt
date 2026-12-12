@@ -74,3 +74,8 @@ expected:
   line: 15
   column: 19
   message: "'related' is a relation, which only the source holds"
+- code: source-only-attribute
+  file: main.ctts
+  line: 16
+  column: 19
+  message: "'held-by' is a reference, which only the source holds"

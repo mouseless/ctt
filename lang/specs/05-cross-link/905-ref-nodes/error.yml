@@ -1,23 +1,23 @@
 expected:
 - code: too-many-nodes
   file: main.ctts
-  line: 34
+  line: 36
   message: "'pointer' takes one child, not 2: 'Parent/A', 'Parent/B'"
 - code: wrong-node-type
   file: main.ctts
-  line: 38
+  line: 40
   message: "'pointer' takes a child, not other 'Parent/X'"
 - code: wrong-node-type
   file: main.ctts
-  line: 41
+  line: 43
   message: "'pointer' takes a child, not other 'Parent/H'"
 - code: too-many-nodes
   file: main.ctts
-  line: 43
+  line: 44
   message: "'mate' takes one child, not 2: 'Parent/A', 'Parent/B'"
 - code: wrong-node-type
   file: main.ctts
-  line: 44
+  line: 45
   message: "'mate' takes a child, not other 'Parent/X'"
 - code: too-many-nodes
   file: main.ctts
@@ -27,3 +27,11 @@ expected:
   file: main.ctts
   line: 47
   message: "'partner-of' takes a parent, not other 'Parent/X'"
+- code: wrong-node-type
+  file: main.ctts
+  line: 48
+  message: "'owner' takes a node, not the root"
+- code: wrong-node-type
+  file: main.ctts
+  line: 49
+  message: "'related' takes a node, not the root"

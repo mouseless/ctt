@@ -7,7 +7,6 @@
 
 @source {
   parent# x { flag: true; }
-
   parent::--namespace { content: "x"; }   /* a custom attribute: inspect only */
 }
 

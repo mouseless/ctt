@@ -84,6 +84,17 @@ describe "cttt inspect" do
     )
   end
 
+  it "answers a hash's entry by its owner's ID as by a selector" do
+    cwd = project_with(VALUES_SHEET)
+
+    expected = cli(["inspect", "source", "parent#order::texts > #menu"], cwd)
+    actual = cli(["inspect", "source", "Order::texts > #menu", "--id"], cwd)
+
+    expected.output.should start_with("parent Order\n+ texts > #menu\n")
+    actual.code.should eq(0)
+    actual.output.should eq(expected.output)
+  end
+
   it "answers a run that fails only at its end, as a required-missing hint asks" do
     cwd = project_with(REQUIRED_SHEET)
 
@@ -204,13 +215,17 @@ describe "cttt inspect" do
     actual.errors.lines.first.should match(/\Aparse \d+\.\d ms, prepare \d+\.\d ms, run \d+\.\d ms\z/)
   end
 
-  it "stops the answer at --limit lines" do
-    cwd = project_with(MARKS_SHEET)
+  it "stops the answer at --limit lines, by default 20, an agent's 5" do
+    cwd = project_with(MANY_SHEET)
 
-    actual = cli(["inspect", "source", "child::dangerous", "--misses", "--limit", "1"], cwd)
+    limited = cli(["inspect", "source", "parent::entity", "--limit", "1"], cwd)
+    person = cli(["inspect", "source", "parent::entity"], cwd)
+    agent = cli(["--agent", "inspect", "source", "parent::entity"], cwd)
 
-    actual.code.should eq(0)
-    actual.output.lines.last.should eq("(stopped at 1 line; narrow the selector or raise --limit)")
+    limited.code.should eq(0)
+    limited.output.lines.last.should eq("(stopped at 1 line; narrow the selector or raise --limit)")
+    person.output.lines.last.should eq("(stopped at 20 lines; narrow the selector or raise --limit)")
+    agent.output.scan("action: add").size.should eq(5)
   end
 
   it "takes a number of lines above 0 for --limit" do

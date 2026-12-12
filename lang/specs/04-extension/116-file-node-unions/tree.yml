@@ -40,6 +40,39 @@ expected:
       blob:
         $type: Other
         name: blob
+    - id: AnyTree
+      either: text
+      value:
+        $type: Other
+        name: value
+      shown:
+        $type: Other
+        name: shown
+      values:
+      - text
+      - $type: Child
+        name: child
+      - rows: 10
+      - null
+      named:
+        a: text
+        b:
+          $type: Child
+          name: child
+        c:
+          rows: 10
+        d: null
+    - id: AnyText
+      either: text
+      value: text
+      shown:
+        $type: Child
+        name: shown
+    - id: AnyNull
+      either: text
+      blob: null
+      value: null
+      shown: null
   target:
     outers:
     - either: Parent
@@ -55,6 +88,15 @@ expected:
       data:
         rows: 1
     - either: BodiedOther
+      data:
+        rows: 1
+    - either: AnyTree
+      data:
+        rows: 1
+    - either: AnyText
+      data:
+        rows: 1
+    - either: AnyNull
       data:
         rows: 1
     loaded:
@@ -96,5 +138,27 @@ expected:
       blob:
         $type: Other
         name: blob
+      data:
+        rows: 10
+    - id: AnyTree
+      value:
+        $type: Other
+        name: value
+      shown:
+        $type: Other
+        name: shown
+      data:
+        rows: 10
+    - id: AnyText
+      value: text
+      shown:
+        $type: Inner
+        name: shown
+      data:
+        rows: 10
+    - id: AnyNull
+      blob: null
+      value: null
+      shown: null
       data:
         rows: 10

@@ -27,7 +27,6 @@
   parent { name: kebab(attr(count)); }        /* a number */
   parent { names: words(select(> child)); }   /* nodes */
   parent { name: article(attr(count)); }      /* a number, to article() */
-
   parent { name: upper(attr(settings)); }   /* JSON, a JSON string too, is no text */
 }
 

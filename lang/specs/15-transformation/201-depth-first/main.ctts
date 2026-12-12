@@ -51,7 +51,6 @@
 @map {
   table { columns: select(property); }   /* written first, run after its page's: the table's source, its class */
   :root { pages: select(class); }        /* a page per class */
-
   #never !optional { flags: select(property); }   /* tests a page, its table, then the next page */
 }
 

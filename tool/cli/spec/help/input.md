@@ -1,6 +1,6 @@
 # Sample
 
-A link in parentheses gives its command after a comma ([Layer](layer.md)); one
+A link in parentheses gives its command after a comma ([Schema](schema.md)); one
 in a sentence, as [Sheet](sheet.md#paths) is, gives it in parentheses. A link
 whose text names a file is the command alone: see [tool.md](../docs/tool.md),
 and [lang/](README.md). Any other keeps its text: [cttl.ebnf.md](cttl.ebnf.md),
@@ -46,7 +46,7 @@ Inline code, `@source`, keeps its backticks.
 }
 ```
 
-- A list item whose link, [Layer](layer.md), takes it past the line's end once
+- A list item whose link, [Schema](schema.md), takes it past the line's end once
   it is a command.
 - A list item:
 
@@ -67,7 +67,7 @@ Inline code, `@source`, keeps its backticks.
 
 > [!IMPORTANT]
 >
-> An important point, whose link to [Layer](layer.md) takes it past the line's
+> An important point, whose link to [Schema](schema.md) takes it past the line's
 > end once it is a command.
 
 > [!WARNING]

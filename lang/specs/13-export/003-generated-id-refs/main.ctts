@@ -9,6 +9,7 @@
     id: string;
     tags: tag*;
     pick: ref(tag)?;
+    owner: ref(node)?;
   }
 
   tag { text: string?; }
@@ -28,5 +29,6 @@
 
 @source {
   class#order { pick: first(select(> tag[text="b"])); }   /* b, at tags/2 */
+  class#order { owner: first(select(> tag[text="b"])); }  /* a ref to any type, the same */
   class#order { tags: remove(select(> tag[text="a"])); }   /* b now at tags/1, its ID exported by it */
 }

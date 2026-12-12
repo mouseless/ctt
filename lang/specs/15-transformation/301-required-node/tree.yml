@@ -9,3 +9,8 @@ expected:
       mapped:
         text: Audit
         auditedBy: [{}]
+      component:
+        $type: QueryPage
+        title: Orders
+        table:
+          text: Order

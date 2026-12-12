@@ -6,14 +6,9 @@ expected:
   message: "'note' takes one value, not 2, on parent 'Order'"
 - code: too-many-values
   file: main.ctts
-  line: 37
-  severity: error
-  message: "'copy' takes one value, not 2, on parent 'Order'"
-- code: too-many-values
-  file: main.ctts
   line: 38
   severity: error
-  message: "'either' takes one value, not 2, on parent 'Order'"
+  message: "'copy' takes one value, not 2, on parent 'Order'"
 - code: too-many-values
   file: main.ctts
   line: 39
@@ -23,7 +18,7 @@ expected:
   file: main.ctts
   line: 40
   severity: error
-  message: "'rolled' takes one value, not 2, on parent 'Order'"
+  message: "'either' takes one value, not 2, on parent 'Order'"
 - code: too-many-values
   file: main.ctts
   line: 41
@@ -31,31 +26,36 @@ expected:
   message: "'rolled' takes one value, not 2, on parent 'Order'"
 - code: too-many-values
   file: main.ctts
-  line: 50
+  line: 42
+  severity: error
+  message: "'rolled' takes one value, not 2, on parent 'Order'"
+- code: too-many-values
+  file: main.ctts
+  line: 51
   severity: error
   message: "'note' takes one value, not 2, on outer 'Order'"
 - code: too-many-values
   file: main.ctts
-  line: 52
+  line: 54
   severity: error
   message: "'copy' takes one value, not 2, on outer 'Order'"
 - code: too-many-values
   file: main.ctts
-  line: 53
-  severity: error
-  message: "'either' takes one value, not 2, on outer 'Order'"
-- code: too-many-values
-  file: main.ctts
-  line: 54
-  severity: error
-  message: "'either' takes one value, not 2, on outer 'Order'"
-- code: too-many-values
-  file: main.ctts
   line: 55
+  severity: error
+  message: "'either' takes one value, not 2, on outer 'Order'"
+- code: too-many-values
+  file: main.ctts
+  line: 56
+  severity: error
+  message: "'either' takes one value, not 2, on outer 'Order'"
+- code: too-many-values
+  file: main.ctts
+  line: 57
   severity: error
   message: "'rolled' takes one value, not 2, on outer 'Order'"
 - code: too-many-values
   file: main.ctts
-  line: 56
+  line: 58
   severity: error
   message: "'rolled' takes one value, not 2, on outer 'Order'"

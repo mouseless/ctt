@@ -54,6 +54,7 @@
   }
 
   parent#hit !optional { still-given: true; }   /* hits, so it gives */
+
   parent#hit, parent#hti !optional {             /* covers each selector */
     flag: true;
   }
@@ -83,6 +84,7 @@
   }
 
   outer#hit !optional { still-given-by: select(:root > parent); }   /* hits, so it gives */
+
   outer#hit, outer#hti !optional {                                   /* covers each selector */
     flag-by: select(:root > parent);
   }
@@ -110,6 +112,7 @@
   }
 
   outer#hit !optional { still-given: true; }   /* hits, so it gives */
+
   outer#hit, outer#hti !optional {             /* covers each selector */
     flag: true;
   }

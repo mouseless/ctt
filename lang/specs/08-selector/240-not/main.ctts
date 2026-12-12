@@ -70,7 +70,6 @@
   child:not(parent[flag] > *) { unflagged-path: auto; }          /* Plain's two */
   child:not(parent#plain > #other, #listed) { neither: auto; }   /* Flagged/Other alone */
   child:not(parent) { ends-elsewhere: auto; }                    /* every child: the path ends at a parent */
-
   child:not(#listed) { not-listed: auto; }                                 /* both Others: one ID */
   child:not(.neither) { not-neither: auto; }                               /* all but Flagged/Other: one extension */
   parent:not([flag]) { unflagged: auto; }                                  /* Plain: one attribute */
@@ -81,13 +80,11 @@
   child:not(.parent(#plain)) { not-under-plain: auto; }                    /* Flagged's two: an extension's own tests */
   child:not([parent[flag]]) { not-under-flagged: auto; }                   /* Plain's two: a ref's own tests */
   parent:not([flag]) > child { under-unflagged: auto; }                    /* Plain's two: on an earlier compound */
-
   parent:not(:has(> child.neither)) { without-neither: auto; }              /* Plain: a :has() inside */
   parent:not(:has(> child:not(.unflagged-path))) { all-unflagged: auto; }   /* Plain: a :not() inside that */
   parent:not([flag], :has(> #missing)) { kept: auto; }                      /* Plain: a :has() in its list */
   child:not(:is(parent[flag] *, #other)) { outside: auto; }                 /* Plain/Listed: an :is() inside */
   child:not(#other).unflagged-path:not(.neither) { several: auto; }         /* Plain/Listed: two on one compound */
-
   parent:not(parent#plain::mate -> *) { not-mate-reached: auto; }           /* Plain: across a relation */
   parent:not(parent#flagged::pointer -> *) { not-pointer-reached: auto; }   /* Flagged: across a ref */
   parent:not(..mate) { no-mate: auto; }                                     /* Flagged */
@@ -96,24 +93,19 @@
 @map {
   :root { built: select(parent); }     /* an outer per parent */
   outer { inners: select(> child); }   /* an inner per child */
-
   outer:not([flag]) { unflagged-by: select(:root > parent); }   /* Plain: a compound alone tests the node */
-
   outer { others-by: select(> child:not(#listed)); }                        /* its Other: at select()'s end */
   outer { plain-by: select(:root parent:not([flag])::children > *); }       /* Plain's two: before a pseudo-node */
   inner { crossed-by: select(::parent -> parent:not([flag]) > #listed); }   /* Plain/Listed, for Plain's: after -> */
   outer { names: select(> child); }                                         /* a name per child */
-
   outer#flagged { unmated-by: select(:root parent:not(..mate)); }                    /* Flagged: in select() */
   outer#plain { unreached-by: select(:root parent:not(parent#plain::mate -> *)); }   /* Plain */
 }
 
 @target {
   inner:not(parent[flag] > *) { unflagged-path: true; }   /* Plain's two: the path walks the source */
-
   outer[flag]::names { content: "flagged"; }
   outer:not([flag])::names { content: "plain"; }   /* Plain's two: before a pseudo-node */
-
   outer:not(parent#plain::mate -> *) { not-mate-reached: true; }           /* Plain's: the path walks the source */
   outer:not(parent#flagged::pointer -> *) { not-pointer-reached: true; }   /* Flagged's */
   outer:not(..mate) { no-mate: true; }                                     /* Flagged's */

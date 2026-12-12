@@ -26,9 +26,14 @@ expected:
       holds: true
       sameAsOther: true
       setObject: true
+      anything:
+        b: 2
+        a: 1
+      anyObject: true
     - id: Array
       data: [2, 1]
       other: [1, 2]
+      anything: x
       children: []
   target:
     outers: []
@@ -37,4 +42,6 @@ expected:
       heldNull: true
     - inners: []
     - inners: []
+      anyObject: true
+      anyObjectBy: [{}, {}, {}, {}]
     - inners: []

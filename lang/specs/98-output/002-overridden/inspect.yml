@@ -32,7 +32,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 31
+            line: 30
             column: 3
             order: M±B+0000
             selectors: ["parent"]
@@ -62,7 +62,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 43
+            line: 42
             column: 3
             order: D~B+0000
             selectors: ["page#derived"]
@@ -74,7 +74,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 45
+            line: 43
             column: 3
             order: M~B+0000
             selectors: ["page"]

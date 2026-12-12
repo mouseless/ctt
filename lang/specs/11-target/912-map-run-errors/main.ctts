@@ -51,6 +51,7 @@
   outer { tags: select(::texts); }           /* a key for a type declaring no ID */
   outer { kept: none; }                      /* removes a required node */
   outer { spot: select(::aliases); }         /* one value, given two */
+
   outer {
     labels: select(:root > parent#first);   /* a node: nothing fills a string's attachment, so left out */
     keyed: select(:root > parent#first);    /* nor a hash's */

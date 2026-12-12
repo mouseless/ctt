@@ -74,7 +74,6 @@
   level-node#level-node-rule { one: low; }
   level-node::many, level-node::keyed { content: auto; }   /* a value, as the source's */
   level-node::many(:first), level-node::keyed(:first) { content: first { name: "first"; } }
-
   node-level#node-level-rule { one: first { name: "first"; } }
 }
 

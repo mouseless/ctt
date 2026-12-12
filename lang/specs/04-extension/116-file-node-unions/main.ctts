@@ -33,7 +33,17 @@
       "either": "text",
       "body": { "$type": "Child", "name": "body" },
       "blob": { "$type": "Other", "name": "blob" }
-    }
+    },
+    {
+      "id": "AnyTree",
+      "either": "text",
+      "value": { "$type": "Other", "name": "value" },
+      "shown": { "$type": "Other", "name": "shown" },
+      "values": ["text", { "$type": "Child", "name": "child" }, { "rows": 10 }, null],
+      "named": { "a": "text", "b": { "$type": "Child", "name": "child" }, "c": { "rows": 10 }, "d": null }
+    },
+    { "id": "AnyText", "either": "text", "value": "text", "shown": { "$type": "Child", "name": "shown" } },
+    { "id": "AnyNull", "either": "text", "value": null, "shown": null, "blob": null }
   ]
 }
 
@@ -57,7 +67,15 @@
       "data": { "$type": "Nope", "rows": 10 }
     },
     { "id": "Bodied", "body": { "$type": "Other", "name": "body" }, "blob": { "$type": "Inner", "name": "blob" }, "data": { "rows": 10 } },
-    { "id": "BodiedOther", "body": { "$type": "Inner", "name": "body" }, "blob": { "$type": "Other", "name": "blob" }, "data": { "rows": 10 } }
+    { "id": "BodiedOther", "body": { "$type": "Inner", "name": "body" }, "blob": { "$type": "Other", "name": "blob" }, "data": { "rows": 10 } },
+    {
+      "id": "AnyTree",
+      "value": { "$type": "Other", "name": "value" },
+      "shown": { "$type": "Other", "name": "shown" },
+      "data": { "rows": 10 }
+    },
+    { "id": "AnyText", "value": "text", "shown": { "$type": "Inner", "name": "shown" }, "data": { "rows": 10 } },
+    { "id": "AnyNull", "value": null, "shown": null, "blob": null, "data": { "rows": 10 } }
   ]
 }
 
