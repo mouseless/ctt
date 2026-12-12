@@ -1,0 +1,4 @@
+expected:
+  code: syntax-error
+  line: 15
+  message: "expected a family's name, found ')'"

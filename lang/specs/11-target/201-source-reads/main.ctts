@@ -10,6 +10,8 @@
   }
 
   child { name: string?; }
+
+  piece family { parent; child; }
 }
 
 @target schema {
@@ -23,11 +25,15 @@
     typed: string?;
     long: string?;
     kids: hit*;
+    membered: string?;
+    sourced: string?;
+    sourced-long: string?;
   }
 
   inner {
     parent-name: string?;
     typed: string?;
+    membered: string?;
   }
 
   hit;
@@ -67,4 +73,8 @@
   outer:parent { typed: "parent"; }              /* its source is a parent: the loaded outer has none */
   outer:source-type(parent) { long: "parent"; }  /* the long form */
   inner:child { typed: "child"; }
+  outer:*piece { membered: "piece"; }            /* its source a member of piece: the loaded outer has none */
+  inner:*piece { membered: "piece"; }
+  outer:* { sourced: "any"; }                    /* a source of any type: the loaded outer has none */
+  outer:source-type(*) { sourced-long: "any"; }  /* the long form */
 }

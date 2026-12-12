@@ -1,0 +1,52 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: A
+      holder:
+        $type: Extra
+        id: E
+      holders:
+      - $type: Child
+        id: C
+      - $type: Spare
+        id: S
+      keyed:
+        T:
+          $type: Tag
+          name: n
+      either:
+        $type: Tag
+        id: U
+      data:
+        $type: Child
+        id: D
+    - id: B
+      either: text
+      data:
+        rows: 5
+  target:
+    outers:
+    - id: A
+      holder:
+        $type: More
+        id: M
+      holders:
+      - $type: Inner
+        id: I
+      - $type: Gap
+        id: G
+      keyed:
+        L:
+          $type: Label
+          text: t
+      either: text
+      data:
+        $type: Inner
+        id: D
+    - id: B
+      either:
+        $type: Label
+        id: U
+      data:
+        rows: 5

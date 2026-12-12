@@ -13,11 +13,14 @@
     partner: rel(child) opposite(partner-of)?;   /* the way back takes the same checks */
     owner: ref(node)?;
     related: rel(node, relative)*;
+    member: ref(piece)?;
   }
 
   child { id: string; }
 
   other { id: string; }
+
+  piece family { child; }
 }
 
 @source tree {
@@ -47,4 +50,6 @@
   child#a { partner-of: first(select(:root #parent > #x)); }   /* naming no type: an other, found as it runs */
   parent { owner: first(select(:root > #parent::cttl -> *)); }   /* naming no type: the root, found as it runs */
   parent { related: select(:root > #parent::cttl -> *); }
+  parent { member: first(select(#x)); }   /* a ref to a family, naming no type: an other, found as it runs */
+  parent { member: attr(held); }          /* a node of any type: an other, found as it runs */
 }

@@ -12,7 +12,8 @@ module Ctt::Functions
     shape : GivenShape = GivenShape::Value,
     either : Bool = false,
     several : Bool = false,
-    or_node : String? = nil do
+    or_node : String? = nil,
+    members : Array(Attributes::NodesMember)? = nil do
     NODE  = "node"
     VALUE = "a value"
     ENTRY = "a hash entry"
@@ -45,6 +46,15 @@ module Ctt::Functions
     end
 
     def self.read(attribute : Attributes::Attribute, schema : Schemas::Schema) : Given
+      given = read_held(attribute, schema)
+
+      members = attribute.union.try(&.nodes_members) || return given
+      return given if members.empty?
+
+      given.copy_with(members: members)
+    end
+
+    private def self.read_held(attribute : Attributes::Attribute, schema : Schemas::Schema) : Given
       attribute.union.try { |union| union.kind.read(union, attribute, schema).try { |given| return given } }
       return values(attribute.data_types, SHAPES[attribute.collection]) if attribute.holds_values?
 

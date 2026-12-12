@@ -4,7 +4,7 @@
 >
 > Not built yet:
 >
-> - a family as a type selector
+> - a family in a selector: `*NAME`, `:*NAME` and `:*`, and their long forms
 > - `::x` other than as a step to a child node, a ref, the parent or a hash's
 >   entries, or ending a rule that gives `content`
 
@@ -64,8 +64,7 @@ class.entity method#delete[id^="Del"]
 
 As in CSS, a selector list holds complex selectors. A complex selector is
 compound selectors joined by combinators. A compound selector is a type selector
-and its subtype selectors. `TYPE` is a node type's or a
-[family](schema.md#family)'s [name](sheet.md#names):
+and its subtype selectors. `TYPE` is a node type's [name](sheet.md#names):
 
 ```text
 <selector-list> =
@@ -117,13 +116,18 @@ is `*.entity`, while `:root` alone is the root node.
 A compound selector is never empty. It holds at least a type selector, `&`, a
 subtype selector or a pseudo-node.
 
-A type selector that names a [family](schema.md#family) behaves exactly as
-`:is()` of its members, a member family's own included. On a target it behaves
-as `:target-is()` of them, since `:is()` reads the source there:
+A type selector never names a [family](schema.md#family). `*` right before a
+family's name matches its members, a member family's included: `*panel` is any
+panel, as `*` is any node.
+
+It's [`:family()`](selectors/family.md), a subtype selector, so it follows a
+type or an ID. A rule on it is checked as the list of its members:
 
 ```css
-panel { visible: true; }            /* :target-is(data-panel, data-container) */
-page > panel.list { title: "x"; }   /* page > :target-is(data-panel, data-container).list */
+*panel { visible: true; }            /* a data-panel or a data-container */
+page > *panel { title: "x"; }        /* each member checked for title */
+data-panel*component { }             /* a data-panel that's a component too */
+panel { visible: true; }             /* unknown-name: 'panel' is a family: write '*panel' */
 ```
 
 ## Nesting
@@ -178,13 +182,16 @@ attribute, as in `select(::locates -> class)`.
 Each subtype selector has a page. Every short one but `#x` has a long form as a
 pseudo-extension. Spaces are allowed there but not needed:
 
-| Short         | Long                   | Page                                         |
-| ------------- | ---------------------- | -------------------------------------------- |
-| `#order`      |                        | [ID selector](selectors/id.md)               |
-| `[id^="Get"]` | `:attr(id ^= "Get")`   | [`:attr()`](selectors/attr.md)               |
-| `.entity`     | `:attr(entity)`        | [`:attr()`](selectors/attr.md)               |
-| `..label`     | `:rel(label)`          | [`:rel()`](selectors/rel.md)                 |
-| `:method`     | `:source-type(method)` | [`:source-type()`](selectors/source-type.md) |
+| Short         | Long                    | Page                                             |
+| ------------- | ----------------------- | ------------------------------------------------ |
+| `#order`      |                         | [ID selector](selectors/id.md)                   |
+| `[id^="Get"]` | `:attr(id ^= "Get")`    | [`:attr()`](selectors/attr.md)                   |
+| `.entity`     | `:attr(entity)`         | [`:attr()`](selectors/attr.md)                   |
+| `..label`     | `:rel(label)`           | [`:rel()`](selectors/rel.md)                     |
+| `*panel`      | `:family(panel)`        | [`:family()`](selectors/family.md)               |
+| `:method`     | `:source-type(method)`  | [`:source-type()`](selectors/source-type.md)     |
+| `:*`          | `:source-type(*)`       | [`:source-type()`](selectors/source-type.md)     |
+| `:*panel`     | `:source-family(panel)` | [`:source-family()`](selectors/source-family.md) |
 
 `#x` is an ID selector, `.x` is an extension selector, `[x]` is an attribute
 selector and `:x` is a pseudo-extension. Below, the uppercase words name:
@@ -197,6 +204,7 @@ selector and `:x` is a pseudo-extension. Below, the uppercase words name:
 |             | [ref](cross-link.md#references)'s, [parent](tree.md#parent)'s or |
 |             | [role](cross-link.md#roles)'s name                               |
 | `RELATION`  | a [relation](cross-link.md#relations)'s                          |
+| `FAMILY`    | a [family](schema.md#family)'s                                   |
 | `ATTRIBUTE` | any attribute's                                                  |
 
 ```text
@@ -207,6 +215,9 @@ selector and `:x` is a pseudo-extension. Below, the uppercase words name:
   │                   ╰─ ( ── <subtype-selectors> ── ) ─┤
   ├─ .. ── RELATION ────────────────────────────────────┤
   ├─ [ ── <attribute-selector> ── ] ────────────────────┤
+  ├─ * ── FAMILY ───────────────────────────────────────┤
+  ├─ :* ──┬──────────────┬──────────────────────────────┤
+  │       ╰─ FAMILY ─────╯                              │
   ╰─ <pseudo-extension> ────────────────────────────────╯
 
 <subtype-selectors> =
@@ -243,6 +254,7 @@ only a target node, as their pages say too:
 | -------------------------------------------------- | -------------------------------------------- | ----------- |
 | [`:attr()`](selectors/attr.md)                     | a node by an attribute, as `[...]` or `.x`   |             |
 | [`:every()`](selectors/every.md)                   | selectors that hold for every item of a list |             |
+| [`:family()`](selectors/family.md)                 | a node whose type is a family's member       |             |
 | [`:first-child`](selectors/first-child.md)         | the first position                           |             |
 | [`:has()`](selectors/has.md)                       | a node with a match under it                 |             |
 | [`:is()`](selectors/is.md)                         | a node that any of its selectors matches     |             |
@@ -255,6 +267,7 @@ only a target node, as their pages say too:
 | [`:root`](selectors/root.md)                       | the tree's top node                          |             |
 | [`:scope`](selectors/scope.md)                     | the node a selector starts from              |             |
 | [`:some()`](selectors/some.md)                     | selectors that hold for some item of a list  |             |
+| [`:source-family()`](selectors/source-family.md)   | a target node by its source's family         | yes         |
 | [`:source-type()`](selectors/source-type.md)       | a target node by its source's type           | yes         |
 | [`:target-is()`](selectors/target-is.md)           | a target node by its own ancestors           | yes         |
 | [`:target-not()`](selectors/target-not.md)         | a target node whose ancestors match none     | yes         |
@@ -365,6 +378,15 @@ Every subtype selector of a target rule reads the node's
 button:method.initializer          /* its source is an initializer method */
 page:has(property#id)              /* its source has an Id property */
 page-title::actions(:only-child)   /* the only attachment */
+```
+
+[`*x`](selectors/family.md) is the one that doesn't. It reads the target node's
+own type, as a type selector does, and
+[`:*x`](selectors/source-family.md) reads its source's:
+
+```css
+*widget { }          /* a member of the target's widget family */
+label:*piece { }     /* a label built on a member of the source's piece */
 ```
 
 A list's positions are the one part of the target a selector counts.

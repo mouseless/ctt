@@ -30,7 +30,10 @@
         "held": { "$ref": "#/$defs/$Rel", "$type": "Child", "$opposite": ["holder"] },
         "related": { "type": "array", "items": { "$ref": "#/$defs/$Rel", "$role": "relative" } },
         "partner": { "$ref": "#/$defs/$Rel", "$role": "relative" },
-        "linked": { "type": "array", "items": { "$ref": "#/$defs/$Rel" } }
+        "linked": { "type": "array", "items": { "$ref": "#/$defs/$Rel" } },
+        "allied": { "type": "array", "items": { "$ref": "#/$defs/$Rel", "$type": "Piece", "$role": "ally" } },
+        "allyPartner": { "$ref": "#/$defs/$Rel", "$type": "Piece", "$role": "ally" },
+        "bound": { "type": "array", "items": { "$ref": "#/$defs/$Rel", "$type": "Piece" } }
       }
     },
     "Child": {
@@ -38,6 +41,7 @@
         "id": { "type": "string" }
       }
     },
+    "Piece": { "oneOf": [{ "$ref": "#/$defs/Parent" }, { "$ref": "#/$defs/Child" }] },
     "$Rel": { "description": "the language's relation, defined for other tools" }
   }
 }

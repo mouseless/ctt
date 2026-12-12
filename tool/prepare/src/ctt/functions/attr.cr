@@ -1,14 +1,16 @@
 module Ctt::Functions
   struct Attr
     def check(call : Declarations::Value, checking : Checking) : Nil
+      schema = checking.schema
       read_on = checking.node_type
-      call.from.first?.try { |of| read_on = checked_of(of, checking) }
-      check_attribute(call.args.first, read_on, checking)
+      members = read_on.try { |node_type| [schema.node_member(node_type)] of Attributes::NodesMember }
+      call.from.first?.try { |of| members = checked_of(of, checking) }
+      check_read(call.args.first, members || [schema.every_node_member] of Attributes::NodesMember, checking)
 
       call.args.skip(1).each { |argument| Functions.check(argument, checking) }
     end
 
-    private def checked_of(of : Declarations::Value, checking : Checking) : Schemas::NodeType?
+    private def checked_of(of : Declarations::Value, checking : Checking) : Array(Attributes::NodesMember)?
       raise OfValueError.new(of.position, of.describe) unless of.kind.call?
 
       Functions.check(of, checking)
@@ -16,7 +18,20 @@ module Ctt::Functions
       raise OfValueError.new(of.position, given.shown) unless given.reaches_nodes?
 
       given.value_or_warn(of, Syntax::Value::OF, checking.selectors)
-      given.any_node.try { |keyword| checking.schema.node_type(keyword) }
+      given.members.try { |members| return members }
+      schema = checking.schema
+      node_type = given.any_node.try { |keyword| schema.node_type(keyword) } || return nil
+
+      [schema.node_member(node_type)] of Attributes::NodesMember
+    end
+
+    private def check_read(
+      name : Declarations::Value, members : Array(Attributes::NodesMember), checking : Checking,
+    ) : Nil
+      schema = checking.schema
+      return if members.any?(&.reads?(name.position, name.text, schema))
+
+      members.each(&.check_read(name.position, name.text, schema, checking.read_tree))
     end
 
     def given(call : Declarations::Value, checking : Checking) : Given?
@@ -69,27 +84,6 @@ module Ctt::Functions
 
     def fallbacks(call : Declarations::Value) : Array(Declarations::Value)
       call.args[1..]
-    end
-
-    private def check_attribute(
-      name : Declarations::Value,
-      node_type : Schemas::NodeType?,
-      checking : Checking,
-    ) : Nil
-      schema = checking.schema
-      text = name.text
-      if node_type
-        node_type.check_name(text, name.position)
-        return if schema.readable?(node_type, text, id: true)
-
-        names = schema.readable_names(node_type)
-
-        raise Attributes::UnknownAttributeError.new(name.position, node_type.keyword, text, names)
-      end
-      return if schema.node_type(text) || text == Schemas::Schema::ROOT_NAME
-      return if schema.node_types_and_root.any? { |any| any.attribute_key(text) || any.id?(text) }
-
-      raise Selectors::AnyNodeTypeAttributeError.new(name.position, text, schema.attribute_names, checking.read_tree)
     end
 
     def attribute_read(call : Syntax::Value) : Syntax::Value?

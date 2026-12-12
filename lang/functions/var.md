@@ -41,7 +41,7 @@ the rule runs.
 - [type-mismatch](../errors.md#type-mismatch): a value that doesn't suit its
   attribute. `@config`'s is checked as the rules compile, as a literal's is. A
   rule's is checked as it runs, on each node that holds it.
-- [value-in-map](../errors.md#value-in-map): a map rule setting or reading one.
+- [value-in-map](../errors.md#value-in-map): a map rule setting one.
 
 ## Description
 
@@ -50,11 +50,11 @@ A rule sets one on its nodes, as in `--page-name: attr(id);`.
 
 A node's descendants inherit it as in CSS, unless they set their own. Refs and
 relations pass nothing on, and it's never exported. On a target, a node's own
-attributes are never read. So it passes values down to target rules only, since
-a map rule only maps.
+attributes are never read. So it passes values down to target and map rules, as
+a node's custom attributes are set before its map rules run.
 
-In a target rule, it reads the target node's wherever it stands, `select()`
-included. A source's goes into a target or a map rule by
+In a target or a map rule, it reads the target node's wherever it stands,
+`select()` included. A source's goes into a target or a map rule by
 [`source-var()`](source-var.md).
 
 In `@config`, `!default` sets it only if no sheet has set it yet, as in Sass. So

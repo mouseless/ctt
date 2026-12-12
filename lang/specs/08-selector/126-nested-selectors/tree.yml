@@ -32,6 +32,12 @@ expected:
         $type: Child
         path: hit
       valuePath: true
+      member:
+        $type: Child
+        id: z
+        path: hit
+      memberPath: true
+      memberZ: true
     - id: Other
       child:
         path: other
@@ -50,6 +56,9 @@ expected:
       dotted: true
       value:
         path: other
+      member:
+        $type: Other
+        name: other
     - id: Pathless
       child: {}
     - id: Childless

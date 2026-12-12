@@ -47,7 +47,8 @@ module Ctt::Syntax
     block : SchemaBlock,
     exact : Bool = false,
     bare : Bool = false,
-    key : String? = nil
+    key : String? = nil,
+    family : Bool = false
   record SchemaAttribute,
     name : String,
     position : Position,

@@ -1,0 +1,90 @@
+/* CASE: A family types attributes, its members counted across sheets. */
+
+@require "./later.ctts";
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    holder: piece?;
+    holders: piece*;
+    keyed: piece#;
+    either: string | piece?;
+    data: json | piece?;
+    value: any | piece?;
+    flagged: mark(string) | piece?;
+  }
+
+  piece family {
+    child { id: string; }    /* defined here */
+    tag { id: string; }      /* a block here, and one in group */
+    group;                   /* a member family */
+  }
+
+  group family {
+    tag { name: string?; }   /* tag in two families */
+    filler;                  /* filled by the later sheet */
+  }
+
+  filler family;
+  piece;                     /* a bare name naming a family: adds nothing */
+  other { id: string; }      /* in no family */
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    holder: widget?;
+    holders: widget*;
+    keyed: widget#;
+    either: string | widget?;
+    data: json | widget?;
+    value: any | widget?;
+  }
+
+  widget family {
+    inner { id: string; }
+    label { id: string; }
+    panel;
+  }
+
+  panel family {
+    label { text: string?; }
+    spacer;
+  }
+
+  spacer family;
+  widget;
+  stray { id: string; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "holder": { "$type": "Extra", "id": "E" },
+      "holders": [{ "$type": "Child", "id": "C" }, { "$type": "Spare", "id": "S" }],
+      "keyed": { "T": { "$type": "Tag", "id": "T", "name": "n" } },
+      "either": { "$type": "Tag", "id": "U" },
+      "data": { "$type": "Child", "id": "D" }
+    },
+    { "id": "B", "either": "text", "data": { "rows": 5 } }
+  ]
+}
+
+@target tree {
+  "outers": [
+    {
+      "id": "A",
+      "holder": { "$type": "More", "id": "M" },
+      "holders": [{ "$type": "Inner", "id": "I" }, { "$type": "Gap", "id": "G" }],
+      "keyed": { "L": { "$type": "Label", "id": "L", "text": "t" } },
+      "either": "text",
+      "data": { "$type": "Inner", "id": "D" }
+    },
+    { "id": "B", "either": { "$type": "Label", "id": "U" }, "data": { "rows": 5 } }
+  ]
+}

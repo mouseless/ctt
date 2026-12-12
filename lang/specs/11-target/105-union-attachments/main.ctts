@@ -35,6 +35,9 @@
     spotted: node*;
     asked-nodes: node*;
     values: any | node*;
+    widgets: widget*;
+    widget-keyed: widget#;
+    widget-eithers: string | widget*;
   }
 
   inner {
@@ -43,6 +46,8 @@
   }
 
   spot { id: string?; }
+
+  widget family { inner; spot; }
 }
 
 @source tree {
@@ -89,6 +94,14 @@
     asked-nodes: select(> child#a);
     values: select(> child#d);
     values: select(::aliases);
+    widgets: select(> child#a);
+    widgets: select(> child#b);
+    widgets: select(:root > parent);
+    widget-keyed: select(> child#a);
+    widget-keyed: select(> child#b);
+    widget-eithers: select(> child#c);
+    widget-eithers: select(> child#d);
+    widget-eithers: select(::aliases);
   }
 }
 
@@ -122,4 +135,8 @@
   outer::asked-nodes { content: auto; }               /* asks on A's */
   outer::asked-nodes(#a) { content: inner; }          /* a later rule names its type */
   outer::values(#d) { content: inner; }               /* any value or a node: x and y by the implied auto */
+  outer::widgets(:child) { content: inner; }          /* a family's list: the children's inners */
+  outer::widgets(:parent) { content: spot; }          /* and another member for the rest */
+  outer::widget-keyed(#a) { content: inner; }         /* a family's hash: B's, no rule naming it, left out */
+  outer::widget-eithers(#c) { content: inner; }       /* x and y by the implied auto; D's left out */
 }

@@ -56,6 +56,8 @@ expected:
       - {}
       - {}
       - title: last
+      lead:
+        title: one
     - inners: []
       heads: [{}]
       picked: []
@@ -63,3 +65,5 @@ expected:
       firstTags: [x]
       cols:
       - title: first
+      lead:
+        title: solo

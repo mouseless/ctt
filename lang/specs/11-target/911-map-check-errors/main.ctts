@@ -24,7 +24,7 @@
   outer { inners: remove("x"); }    /* and so is what remove() takes out */
   outer { inners: first(select(> child)); }   /* nodes a call gives: fine */
   outer { --from-map: "M"; }        /* a custom attribute: only a target rule sets one */
-  outer { inners: var(--names); }   /* or reads one */
+  outer { inners: var(--names); }   /* or gives what select() doesn't find */
   outer { names: article(select(::id)); }                           /* article() */
   outer { names: concat(select(::id), "x"); }                       /* concat() */
   outer { names: join(select(::id)); }                              /* join() */

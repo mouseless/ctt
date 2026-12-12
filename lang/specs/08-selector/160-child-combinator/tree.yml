@@ -28,6 +28,11 @@ expected:
         $type: Child
         stepped: true
         walked: true
+    - id: Membered
+      member:
+        $type: Child
+        stepped: true
+        walked: true
     boxes:
     - topmost: true
   target:
@@ -35,25 +40,26 @@ expected:
     - inner:
         stepped: true
         walked: true
-        steppedBy: [{}, {}, {}]
-        walkedBy: [{}, {}, {}]
+        steppedBy: [{}, {}, {}, {}]
+        walkedBy: [{}, {}, {}, {}]
     - box:
         inner:
           walked: true
           retried: true
           relative: true
-          walkedBy: [{}, {}, {}]
-          retriedBy: [{}, {}, {}]
-          relativeBy: [{}, {}, {}]
+          walkedBy: [{}, {}, {}, {}]
+          retriedBy: [{}, {}, {}, {}]
+          relativeBy: [{}, {}, {}, {}]
     - box:
         box:
           inside: true
-          insideBy: [{}, {}, {}]
+          insideBy: [{}, {}, {}, {}]
           inner:
             walked: true
             retried: true
-            walkedBy: [{}, {}, {}]
-            retriedBy: [{}, {}, {}]
+            walkedBy: [{}, {}, {}, {}]
+            retriedBy: [{}, {}, {}, {}]
+    - {}
     boxes:
     - topmost: true
-      topmostBy: [{}, {}, {}]
+      topmostBy: [{}, {}, {}, {}]

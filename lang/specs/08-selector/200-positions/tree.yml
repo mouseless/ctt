@@ -50,6 +50,16 @@ expected:
         id: Eight
         second: true
         last: true
+    - id: E
+      pieces:
+      - $type: Box
+      - $type: Child
+        id: Nine
+        second: true
+        secondLast: true
+      - $type: Child
+        id: Ten
+        last: true
   target:
     built:
     - inners:
@@ -70,6 +80,13 @@ expected:
     - inners:
       - parts: []
         first: true
+        last: true
+      lone:
+        only: true
+    - inners:
+      - parts: []
+        first: true
+      - second: true
         last: true
       lone:
         only: true

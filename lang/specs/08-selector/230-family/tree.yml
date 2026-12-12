@@ -1,0 +1,64 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: A
+      holder:
+        $type: Child
+        id: C
+        name: c
+        main: true
+        inside:
+          $type: Sub
+          id: S2
+          name: s2
+          hits: [piece, group, is, not, named, inside]
+        hits: [piece, under-parent, id, typed, not, named, main]
+        label: x
+        note: y
+      holders:
+      - $type: Tag
+        id: T
+        name: t
+        hits: [piece, under-parent, in-holders, both, long, named]
+        label: x
+        note: y
+      - $type: Sub
+        id: S
+        name: s
+        hits: [piece, group, under-parent, in-holders, is, not, named]
+      others:
+      - id: O
+        name: o
+        hits: [is, long]
+      hits: [has]
+      picked: s
+    - id: B
+      holder:
+        $type: Tag
+        id: T2
+        hits: [piece, under-parent, both, long]
+        label: x
+        note: y
+      made:
+        $type: Child
+        name: made
+        hits: [piece, under-parent, typed, not, named, nested]
+        label: x
+        note: y
+  target:
+    outers:
+    - inners:
+      - hits: [widget, under-outer, from-child, is]
+        walkedBy: [{}, {}]
+      labels:
+      - hits: [widget, under-outer, source-named, both, is]
+        walkedBy: [{}, {}]
+      - hits: [widget, under-outer, source-named, both, long, is]
+        walkedBy: [{}, {}]
+    - inners:
+      - hits: [widget, under-outer, from-child, is]
+        walkedBy: [{}, {}]
+      labels:
+      - hits: [widget, under-outer, both, is]
+        walkedBy: [{}, {}]

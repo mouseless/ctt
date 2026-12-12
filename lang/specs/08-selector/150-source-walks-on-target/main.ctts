@@ -12,11 +12,13 @@
     enumerated: enum(low, high)?;
     either: string | child?;
     holder: node?;
+    member: piece?;
   }
 
   child { id: string; name: string?; }
 
   other;
+  piece family { child; other; }
 }
 
 @target schema {
@@ -52,6 +54,14 @@
     holder-y-by: hit*;
     holder-other: boolean?;
     holder-other-by: hit*;
+    member-truthy: boolean?;
+    member-truthy-by: hit*;
+    member-node: boolean?;
+    member-node-by: hit*;
+    member-z: boolean?;
+    member-z-by: hit*;
+    member-other: boolean?;
+    member-other-by: hit*;
   }
 
   inner { after-one: boolean?; }
@@ -62,8 +72,10 @@
 @source tree {
   "parents": [
     { "id": "A", "children": [{ "id": "One" }, { "id": "Two" }], "data": { "rows": 10 }, "enumerated": "low",
-      "either": { "$type": "Child", "id": "X" }, "holder": { "$type": "Child", "id": "Y", "name": "y" } },
-    { "id": "B", "link": "A", "children": [], "mate": "A", "either": "x", "holder": { "$type": "Other" } }
+      "either": { "$type": "Child", "id": "X" }, "holder": { "$type": "Child", "id": "Y", "name": "y" },
+      "member": { "$type": "Child", "id": "Z", "name": "z" } },
+    { "id": "B", "link": "A", "children": [], "mate": "A", "either": "x", "holder": { "$type": "Other" },
+      "member": { "$type": "Other" } }
   ]
 }
 
@@ -81,6 +93,10 @@
   outer[holder[name]] { holder-node-by: select(:root > parent); }         /* A's child, not B's other */
   outer.holder(#y) { holder-y-by: select(:root > parent); }               /* A's child */
   outer:has(::holder > other) { holder-other-by: select(:root > parent); }   /* B's other */
+  outer[member] { member-truthy-by: select(:root > parent); }             /* a family's: A's child and B's other */
+  outer[member[name]] { member-node-by: select(:root > parent); }         /* A's child, not B's other */
+  outer.member(#z) { member-z-by: select(:root > parent); }               /* A's child */
+  outer:has(::member > other) { member-other-by: select(:root > parent); }   /* B's other */
 }
 
 @target {
@@ -102,4 +118,8 @@
   outer[holder[name]] { holder-node: true; }                       /* A's child, not B's other */
   outer.holder(#y) { holder-y: true; }                             /* A's child */
   outer:has(::holder > other) { holder-other: true; }              /* B's other */
+  outer[member] { member-truthy: true; }                           /* a family's: A's child and B's other */
+  outer[member[name]] { member-node: true; }                       /* A's child, not B's other */
+  outer.member(#z) { member-z: true; }                             /* A's child */
+  outer:has(::member > other) { member-other: true; }              /* B's other */
 }

@@ -14,9 +14,11 @@
         "size": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }], "default": true },
         "either": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Child" }], "default": { "name": "x" } },
         "data": { "anyOf": [{}, { "$ref": "#/$defs/Child" }], "default": { "name": "x" } },
-        "holder": { "$ref": "#/$defs/$Node", "default": { "name": "x" } }
+        "holder": { "$ref": "#/$defs/$Node", "default": { "name": "x" } },
+        "member": { "$ref": "#/$defs/Piece", "default": { "name": "x" } }
       }
     },
+    "Piece": { "oneOf": [{ "$ref": "#/$defs/Child" }] },
     "Child": {
       "properties": {
         "name": { "type": "string" }

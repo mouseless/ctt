@@ -51,16 +51,10 @@ module Ctt::Trees
 
     def children : Array(Node)
       @children ||= begin
-        several = [] of Node
-        single = [] of Node
-        node_type.attributes.each_key do |attribute_key|
-          case held = values[attribute_key]?
-          when Items then several.concat(held.nodes)
-          when Node  then single << held
-          end
-        end
+        held = [] of Node
+        node_type.attributes.each_key { |attribute_key| held.concat(children_of(attribute_key)) }
 
-        several + single
+        held
       end
     end
 

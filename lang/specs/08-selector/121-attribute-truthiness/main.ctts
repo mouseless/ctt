@@ -38,11 +38,15 @@
     setting-truthy: mark?;
     anything: any?;
     anything-truthy: mark?;
+    member: piece?;
+    member-truthy: mark?;
   }
 
   child {
     flag: boolean?;
   }
+
+  piece family { child; }
 }
 
 @target schema {
@@ -71,7 +75,7 @@
     {
       "id": "Truthy", "boolean": true, "number": 3, "text": "x", "list": ["x"], "hash": { "a": "b" }, "child": {},
       "level": "high", "size": "unset", "either": { "$type": "Child" }, "holder": { "$type": "Child" },
-      "anything": "x"
+      "anything": "x", "member": { "$type": "Child" }
     },
     {
       "id": "Falsy", "boolean": false, "number": 0, "text": "", "list": [], "hash": {}, "size": 0, "either": "",
@@ -101,6 +105,7 @@
   parent[child] { child-truthy: auto; }        /* a child node with no attributes too */
   parent[either] { either-truthy: auto; }      /* a union's node, or a truthy text: Truthy and JsonTruthy */
   parent[holder] { holder-truthy: auto; }      /* a node of any type, one with no attributes too: Truthy alone */
+  parent[member] { member-truthy: auto; }      /* a family's member, the same */
   parent[number=3] { number-three: auto; }      /* numbers and booleans are bare */
   parent[text^=""] { starts: auto; }            /* "" too, but not null or missing */
   parent[text*=""] { contains: auto; }

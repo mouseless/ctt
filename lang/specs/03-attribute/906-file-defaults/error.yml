@@ -31,3 +31,7 @@ expected:
   file: source.schema.json
   line: null
   message: "'holder' takes a node, not a hash"
+- code: type-mismatch
+  file: source.schema.json
+  line: null
+  message: "'member' takes a piece, not a hash"

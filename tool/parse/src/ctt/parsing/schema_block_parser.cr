@@ -14,6 +14,13 @@ module Ctt::Parsing
     TYPE_CALLS = {WORD_MARK, WORD_REF, WORD_REL, WORD_OPPOSITE}
 
     MARK_DEFAULT = Trees::Value.new(true)
+    EMPTY_BLOCK  = Syntax::SchemaBlock.new([] of Syntax::SchemaAttribute, [] of Syntax::SchemaNodeType)
+
+    enum Within
+      Schema
+      NodeType
+      Family
+    end
 
     @type_word_parsers : Hash(String, Proc(Syntax::AttributeType))
 
@@ -26,18 +33,19 @@ module Ctt::Parsing
       }
     end
 
-    def parse : Syntax::SchemaBlock
+    def parse(within : Within = Within::NodeType) : Syntax::SchemaBlock
       open = cursor.expect(TokenKind::LeftBrace)
       attributes = [] of Syntax::SchemaAttribute
       node_types = [] of Syntax::SchemaNodeType
       recovery.statements(open) do
         name = @parsers.token.name
-        refuse_family(name)
         refuse_root(name)
+        next node_types << parse_family(name, within) if family?
         next node_types << parse_node_type(name) if cursor.current.kind.left_brace?
         next node_types << bare_node_type(name) if cursor.accept?(TokenKind::Semicolon)
 
         raise SemicolonBeforeBraceError.new(cursor.current.position) if cursor.current.kind.right_brace?
+        raise FamilyAttributeError.new(name.position) if within.family?
 
         attributes << parse_attribute(@parsers.token.attribute_name(name))
       end
@@ -49,6 +57,22 @@ module Ctt::Parsing
       Syntax::SchemaNodeType.new(name.text, name.position, parse, name.exact)
     end
 
+    private def family? : Bool
+      current = cursor.current
+
+      current.kind.name? && current.text == WORD_FAMILY
+    end
+
+    private def parse_family(name : Token, within : Within) : Syntax::SchemaNodeType
+      raise FamilyInFamilyError.new(name.position, name.text) if within.family?
+      raise FamilyInNodeTypeError.new(name.position) if within.node_type?
+
+      cursor.advance
+      block = cursor.accept?(TokenKind::Semicolon) ? EMPTY_BLOCK : parse(Within::Family)
+
+      Syntax::SchemaNodeType.new(name.text, name.position, block, name.exact, family: true)
+    end
+
     private def refuse_root(name : Token) : Nil
       return if name.exact || name.text != Schemas::Schema::ROOT_NAME
       return unless cursor.current.kind.left_brace? || cursor.current.kind.semicolon?
@@ -56,17 +80,8 @@ module Ctt::Parsing
       raise RootBlockError.new(name.position)
     end
 
-    private def refuse_family(name : Token) : Nil
-      current = cursor.current
-      return unless current.kind.name? && current.text == WORD_FAMILY
-
-      raise Diagnostics::NotSupportedError.new(name.position, "#{name.text} #{WORD_FAMILY}")
-    end
-
     private def bare_node_type(name : Token) : Syntax::SchemaNodeType
-      empty = Syntax::SchemaBlock.new([] of Syntax::SchemaAttribute, [] of Syntax::SchemaNodeType)
-
-      Syntax::SchemaNodeType.new(name.text, name.position, empty, name.exact, bare: true)
+      Syntax::SchemaNodeType.new(name.text, name.position, EMPTY_BLOCK, name.exact, bare: true)
     end
 
     private def parse_attribute(name : Token) : Syntax::SchemaAttribute

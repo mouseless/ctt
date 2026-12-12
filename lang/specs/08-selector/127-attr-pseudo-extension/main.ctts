@@ -19,7 +19,11 @@
     marked: mark?;
     eithered: mark?;
     held: mark?;
+    member: piece?;
+    membered: mark?;
   }
+
+  piece family { child; }
 }
 
 @source tree {
@@ -34,7 +38,8 @@
     { "id": "Noded", "either": { "$type": "Child", "id": "N" } },
     { "id": "Texted", "either": "x" },
     { "id": "Blank", "either": "" },
-    { "id": "Held", "holder": { "$type": "Child", "id": "H" } }
+    { "id": "Held", "holder": { "$type": "Child", "id": "H" } },
+    { "id": "Membered", "member": { "$type": "Child", "id": "M" } }
   ]
 }
 
@@ -48,4 +53,5 @@
   parent:attr(mark) { marked: auto; }                  /* Marked, as .mark */
   parent.either { eithered: auto; }                    /* Noded and Texted, as [either] on a union */
   parent.holder { held: auto; }                        /* Held, as [holder] on a node of any type */
+  parent.member { membered: auto; }                    /* Membered, as [member] on a family */
 }

@@ -21,6 +21,8 @@
   }
 
   other { name: string?; }
+
+  piece family { child; other; }
 }
 
 @target schema {
@@ -55,6 +57,7 @@
   parent:rel(rnak) { ranked: auto; }   /* and its long form */
   parent[held[rnak]] { ranked: auto; }   /* a union's node types: neither has rnak */
   parent[holder[rnak]] { ranked: auto; }   /* a node of any type: no node type has rnak */
+  parent:has(> *piece[rnak]) { ranked: auto; }   /* a family: no member has rnak */
 }
 
 @map {

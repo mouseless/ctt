@@ -20,6 +20,7 @@
     either: string | core?;
     eithers: string | core*;
     holder: node?;
+    kept: piece?;
   }
 
   box {
@@ -29,6 +30,7 @@
   }
 
   core { note: string?; }
+  piece family { box; core; }
 }
 
 @target schema {
@@ -46,8 +48,10 @@
     twin: twin;                      /* required: built on its own */
     either: string | box?;
     holder: node?;
+    kept: widget?;
   }
 
+  widget family { box; twin; }
   box { content: string?; }
 
   twin { name: string?; }
@@ -68,7 +72,8 @@
       "data": null,
       "level": "high",
       "eithers": ["tree"],
-      "holder": { "$type": "Core", "note": "tree" }
+      "holder": { "$type": "Core", "note": "tree" },
+      "kept": { "$type": "Core", "note": "tree" }
     },
     { "id": "Emptied", "title": "", "aliases": [], "codes": [], "data": {}, "eithers": [] },
     { "id": "Missing" }
@@ -89,6 +94,7 @@
     eithers: "a" !default;                                   /* Missing only: Emptied keeps [] */
     eithers: core !default;                                  /* a node with no key: skipped, as Missing holds a */
     holder: core { note: "default"; } !default               /* a node of any type: Emptied and Missing */
+    kept: core { note: "default"; } !default                 /* a member: Emptied and Missing */
   }
 
   parent#given { note: "first"; }
@@ -128,6 +134,8 @@
   outer { box: { content: "block"; } !default }   /* a block's: skipped on Given */
   outer#given { holder: box { content: "given"; } }
   outer { holder: box { content: "block"; } !default }   /* a node of any type's: skipped on Given */
+  outer#given { kept: box { content: "given"; } }
+  outer { kept: box { content: "block"; } !default }     /* a member's: skipped on Given */
   row { from: key(content()); }
   outer#given { texts: "en" "E"; }
   outer { texts: "en" "X", "fr" "F" !default; }   /* each entry by its key: Given keeps en */

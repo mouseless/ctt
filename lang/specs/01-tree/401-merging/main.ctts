@@ -3,6 +3,16 @@
 @import source schema "./source.schema.json";
 @import target schema "./target.schema.json";
 
+@source schema {
+  entity { member: piece?; }
+  piece family { field; tag; }
+}
+
+@target schema {
+  page { member: part?; }
+  part family { data-table; tag; }
+}
+
 @source tree {
   "entities": [
     {
@@ -48,13 +58,19 @@
   ]
 }
 
-/* one ID given two types: the later takes its place */
+/* one ID given two types, on a node and on a family: the later takes its place */
 @source tree {
-  "entities": [{ "id": "Swapped", "holder": { "$type": "Field", "id": "H", "kind": "first" } }]
+  "entities": [
+    { "id": "Swapped", "holder": { "$type": "Field", "id": "H", "kind": "first" } },
+    { "id": "Shifted", "member": { "$type": "Field", "id": "M", "kind": "first" } }
+  ]
 }
 
 @source tree {
-  "entities": [{ "id": "Swapped", "holder": { "$type": "Tag", "id": "H", "label": "later" } }]
+  "entities": [
+    { "id": "Swapped", "holder": { "$type": "Tag", "id": "H", "label": "later" } },
+    { "id": "Shifted", "member": { "$type": "Tag", "id": "M", "label": "later" } }
+  ]
 }
 
 @target tree {
@@ -103,9 +119,15 @@
 }
 
 @target tree {
-  "pages": [{ "id": "Swapped", "holder": { "$type": "DataTable", "id": "H", "kind": "first" } }]
+  "pages": [
+    { "id": "Swapped", "holder": { "$type": "DataTable", "id": "H", "kind": "first" } },
+    { "id": "Shifted", "member": { "$type": "DataTable", "id": "M", "kind": "first" } }
+  ]
 }
 
 @target tree {
-  "pages": [{ "id": "Swapped", "holder": { "$type": "Tag", "id": "H", "label": "later" } }]
+  "pages": [
+    { "id": "Swapped", "holder": { "$type": "Tag", "id": "H", "label": "later" } },
+    { "id": "Shifted", "member": { "$type": "Tag", "id": "M", "label": "later" } }
+  ]
 }

@@ -9,6 +9,7 @@
     pointer: ref(child)?;
     owner: ref(node)?;
     owners: ref(node)*;
+    member: ref(piece)?;
     flag: boolean?;
   }
 
@@ -17,6 +18,8 @@
     marked: mark?;
     reached: mark?;
   }
+
+  piece family { parent; child; }
 }
 
 @source tree {
@@ -82,4 +85,8 @@
   parent#cleared { owner: none; }                                     /* a child unset */
   parent#cleared { owners: remove(select(> child)); }                 /* the child out by its type: Unmatched stays */
   parent#unmatched { owner: none; owners: none; }                     /* a parent unset, and the list */
+  parent#given { member: first(select(child.marked)); }               /* a ref to a family takes one member */
+  parent#changed { member: first(select(:root > parent#given)); }     /* and another */
+  parent#defaulted { member: first(select(*piece#second)); }          /* a select() naming the family */
+  parent#nested { member: first(select(#first)); }                    /* and one naming no type */
 }

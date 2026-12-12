@@ -23,7 +23,12 @@
     holder-y: mark?;
     value: any | node?;
     value-path: mark?;
+    member: piece?;
+    member-path: mark?;
+    member-z: mark?;
   }
+
+  piece family { child; other; }
 
   child {
     id: string?;
@@ -49,7 +54,8 @@
       "either": { "$type": "Child", "id": "x" },
       "held": { "$type": "Child", "path": "hit" },
       "holder": { "$type": "Child", "id": "y", "path": "hit" },
-      "value": { "$type": "Child", "path": "hit" }
+      "value": { "$type": "Child", "path": "hit" },
+      "member": { "$type": "Child", "id": "z", "path": "hit" }
     },
     {
       "id": "Other",
@@ -61,7 +67,8 @@
       "either": "x",
       "held": { "$type": "Other", "name": "other" },
       "holder": { "$type": "Other", "name": "other" },
-      "value": { "path": "other" }
+      "value": { "path": "other" },
+      "member": { "$type": "Other", "name": "other" }
     },
     { "id": "Pathless", "child": {} },
     { "id": "Childless" }
@@ -79,4 +86,6 @@
   parent[holder[path]] { holder-path: auto; }         /* a node of any type's too */
   parent.holder(#y) { holder-y: auto; }               /* its node's ID: Hit */
   parent[value[path]] { value-path: auto; }           /* any value or a node: Hit's node, not Other's JSON */
+  parent[member[path]] { member-path: auto; }         /* a family's: Hit's child, not Other's other, which has no path */
+  parent.member(#z) { member-z: auto; }               /* its node's ID: Hit */
 }

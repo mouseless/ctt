@@ -23,8 +23,18 @@
         "doubled": { "anyOf": [{ "$ref": "#/$defs/$Node" }, { "$ref": "#/$defs/Class" }] },
         "paired": { "$ref": "#/$defs/$Rel", "$opposite": ["pairOf"] },
         "noted": { "$ref": "#/$defs/$Mark", "$type": "Class" },
-        "held": { "$ref": "#/$defs/$Mark", "$type": "$Any", "type": "string" }
+        "held": { "$ref": "#/$defs/$Mark", "$type": "$Any", "type": "string" },
+        "chosen": { "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/Class" }] },
+        "picked": { "anyOf": [{ "$ref": "#/$defs/Part" }, { "$ref": "#/$defs/Class" }] },
+        "partnered": { "$ref": "#/$defs/$Rel", "$type": "Part", "$opposite": ["partOf"] }
       }
+    },
+    "Part": { "oneOf": [{ "$ref": "#/$defs/Class" }] },
+    "Blended": { "oneOf": [{ "$ref": "#/$defs/Class" }], "properties": {} },
+    "Loose": { "oneOf": [{ "type": "string" }] },
+    "Outer": {
+      "properties": { "id": { "type": "string" } },
+      "$defs": { "Deep": { "oneOf": [{ "$ref": "#/$defs/Class" }] } }
     }
   }
 }

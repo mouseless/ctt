@@ -91,7 +91,7 @@ module Ctt::Schemas
         optional: true,
         relation: relation,
         declared: relation.at,
-        pointing: Attributes::NodeMember.new(pointed.name, pointed.keyword),
+        pointing: @schema.node_member(pointed),
       )
     end
 

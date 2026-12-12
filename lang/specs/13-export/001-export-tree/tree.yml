@@ -22,6 +22,9 @@ expected:
       holder:
         $type: DataTable
         title: Built
+      member:
+        $type: Badge
+        title: Built
       setting: null
       anything: null
       blob: null
@@ -39,3 +42,10 @@ expected:
         k:
           $type: Badge
           title: Keyed
+      member:
+        $type: Badge
+        title: Member
+      members:
+        m:
+          $type: DataTable
+          title: Keyed member

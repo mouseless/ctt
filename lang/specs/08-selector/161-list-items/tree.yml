@@ -21,6 +21,12 @@ expected:
         walked: true
       - $type: Other
         held: true
+      pieces:
+      - $type: Child
+        stepped: true
+        walked: true
+      - $type: Other
+        held: true
   target:
     built:
     - inners:
@@ -37,6 +43,12 @@ expected:
         stepped: true
         walked: true
       holders:
+      - $type: Inner
+        stepped: true
+        walked: true
+      - $type: Other
+        held: true
+      widgets:
       - $type: Inner
         stepped: true
         walked: true

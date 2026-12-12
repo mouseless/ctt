@@ -1,0 +1,141 @@
+/* CASE: A family's member stands on its parent's source, as a union's node does. */
+
+@require "../../layers";
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    ui-action: mark?;
+    kind: string?;
+  }
+}
+
+@target schema {
+  outers: outer*;
+  loaded: outer*;   /* the target tree's, beside the map's */
+  pages: page*;     /* a list of a family */
+
+  outer {
+    holder: widget;            /* required: a target rule gives its member */
+    spare: widget?;
+    query: data?;
+    action: action?;
+    constraint: constraint?;   /* named as the family it holds */
+  }
+
+  widget family {
+    inner;
+    label;
+  }
+
+  data family {
+    remote;
+    merged;
+    route;
+  }
+
+  action family {
+    request;
+    navigate;
+  }
+
+  constraint family {
+    is;
+  }
+
+  page family {
+    form-page;
+    list-page;
+  }
+
+  inner {
+    text: string?;
+    size: number?;
+    body: data?;
+  }
+
+  label {
+    text: string?;
+    size: number?;
+    body: data?;
+    note: string?;
+  }
+
+  remote { headers: json | data?; }   /* a member holding its own family */
+  merged { fragments: data*; }
+  route { name: string?; }
+
+  request {                           /* a member chaining its family */
+    post-action: action?;
+    steps: action*;
+  }
+
+  navigate { to: string?; }
+  is { value: string?; }
+  form-page { content: widget?; }     /* an attribute named content */
+  list-page { title: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Given", "uiAction": true },
+    { "id": "Spared", "kind": "list" },
+    { "id": "Asked" }
+  ]
+}
+
+@target tree {
+  "loaded": [
+    { "holder": { "$type": "Label", "text": "loaded" } }
+  ]
+}
+
+@map {
+  :root {   /* an outer and a page per parent */
+    outers: select(parent);
+    pages: select(parent);
+  }
+
+  outer#spared::query > merged {   /* a list's item, from a source */
+    fragments: select(:scope);
+  }
+}
+
+@target {
+  outer#given { holder: inner; }                  /* on its parent's source */
+
+  outer#spared {                                  /* an optional one a rule gives; the others' left missing */
+    holder: label;
+    spare: label;
+  }
+
+  outer#asked { holder: auto; }                   /* asks for one */
+  outer#asked { holder: label !derived; }         /* its member, a tier later */
+  inner { text: attr(id, "none"); }               /* the member's own rule: its source's ID */
+  *widget { size: 1; }                            /* the family's, on every member, the loaded label's too */
+  *:parent { query: remote; }                     /* naming no type: the nodes lacking query skipped */
+  *:parent.ui-action { action: request; }         /* Given's */
+
+  outer#spared {                                  /* a member in a member */
+    query: merged {
+      fragments: route {
+        name: "orders";
+      }
+    }
+  }
+
+  request {                                       /* a member chaining its family */
+    post-action: navigate {
+      to: "home";
+    }
+  }
+
+  outer#asked { constraint: is; }
+  outer::constraint > is { value: "set"; }        /* a step into an attribute named as its family */
+  *widget:parent[kind="list"]::body { content: merged; }        /* Spared's labels, its page's too */
+  *widget#given !allow-unknown-attribute { note: "default"; }   /* Given's page's label; its inner has none: skipped, unwarned */
+  :root::pages(:parent) { content: form-page; }   /* each item of a family's list given its member */
+  form-page { content: label { text: "Orders"; } }
+}

@@ -173,6 +173,7 @@ module Ctt::Extensions
       if auto
         attached = node.attachments(attribute_key)
         return build_attached(node, attribute, node_type, attached, state) if attached
+        return unless syntax.value.auto?
 
         if node.values.has_key?(attribute_key)
           return history.record(node, self, Transforming::Action::Add, unchanged: true)
@@ -387,6 +388,11 @@ module Ctt::Extensions
       state : Transforming::RunState,
     ) : Nil
       attribute_key = attribute.key
+      if attachments.empty?
+        node.hold_items(attribute_key)
+
+        return
+      end
       return if attachments.all? { |attachment| node.tried?(attribute_key, attachment) }
 
       built_from = {} of Trees::Attachment => Trees::Item

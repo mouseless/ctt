@@ -1,0 +1,29 @@
+expected:
+- code: empty-family
+  file: schema.json
+  line: null
+  message: "family 'empty' has no members"
+- code: empty-family
+  file: main.ctts
+  line: 6
+  message: "family 'lone' has no members"
+- code: empty-family
+  file: main.ctts
+  line: 7
+  message: "family 'bare' has no members"
+- code: empty-family
+  file: main.ctts
+  line: 8
+  message: "family 'wrapper' has no members"
+- code: empty-family
+  file: main.ctts
+  line: 9
+  message: "family 'ping' has no members"
+- code: empty-family
+  file: main.ctts
+  line: 10
+  message: "family 'pong' has no members"
+- code: empty-family
+  file: main.ctts
+  line: 14
+  message: "family 'blank' has no members"

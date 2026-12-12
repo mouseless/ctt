@@ -1,0 +1,18 @@
+/* CASE: A family's block holds node types, at a schema's top level only. */
+
+@source schema {
+  piece family {
+    title: string;            /* an attribute */
+    group family { child; }   /* a family */
+    child { id: string; }
+  }
+
+  holder {
+    inner family { child; }   /* a family in a node type */
+  }
+}
+
+@target schema {
+  widget family { label: string; }   /* the target's alike */
+  label;
+}

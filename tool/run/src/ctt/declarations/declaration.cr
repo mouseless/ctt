@@ -10,6 +10,14 @@ module Ctt::Declarations
       false
     end
 
+    def maps? : Bool
+      false
+    end
+
+    def sets_custom? : Bool
+      false
+    end
+
     def on_loaded?(node : Trees::Node, read_root : Trees::Node?) : Bool
       !read_root.nil? && node.attachment.nil?
     end

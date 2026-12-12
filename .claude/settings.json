@@ -11,7 +11,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -nc --arg c \"REPLY RULE (.agents/generic.md, top): one sentence, at most 20 words: the one next step, or one question with its reason. No summary, no recap, no list of changes, files, counts or results; the user reads the files, not the reply, and an ok never answers a question buried in one.\" '{hookSpecificOutput:{hookEventName:\"UserPromptSubmit\",additionalContext:$c}}'"
+            "command": "jq -nc --arg c \"REPLY RULE (.agents/generic.md, top): one sentence, at most 20 words. No summary, no recap, no list of changes, files, counts or results; the user reads the files, not the reply, and an ok never answers a question buried in one.\" '{hookSpecificOutput:{hookEventName:\"UserPromptSubmit\",additionalContext:$c}}'"
           }
         ]
       }

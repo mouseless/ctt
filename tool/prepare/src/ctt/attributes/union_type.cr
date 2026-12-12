@@ -42,6 +42,10 @@ module Ctt::Attributes
       members.compact_map(&.refused_empty(position, attribute)).first?
     end
 
+    def nodes_members : Array(NodesMember)
+      members.compact_map(&.as?(NodesMember))
+    end
+
     def marks_only? : Bool
       node_types.empty? && !marks.empty? && marks.size == value_types.size
     end

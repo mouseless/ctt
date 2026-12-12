@@ -11,9 +11,12 @@
     partner: rel(child) opposite(partner-of)?;   /* the way back takes the same checks */
     owner: ref(node)?;
     related: rel(node, relative)*;
+    member: ref(piece)?;
   }
 
   child { id: string; }
+
+  piece family { parent; }
 }
 
 @source {
@@ -42,4 +45,5 @@
   parent { owner: select(:root); }     /* never the root */
   parent { related: "Other"; }
   parent { related: select(:root); }
+  parent { member: first(select(> child)); }   /* a node type outside the family */
 }

@@ -25,6 +25,12 @@ expected:
       holderNodeBy: [{}, {}]
       holderY: true
       holderYBy: [{}, {}]
+      memberTruthy: true
+      memberTruthyBy: [{}, {}]
+      memberNode: true
+      memberNodeBy: [{}, {}]
+      memberZ: true
+      memberZBy: [{}, {}]
     - inners: []
       linked: true
       matedToA: true
@@ -38,3 +44,7 @@ expected:
       holderTruthyBy: [{}, {}]
       holderOther: true
       holderOtherBy: [{}, {}]
+      memberTruthy: true
+      memberTruthyBy: [{}, {}]
+      memberOther: true
+      memberOtherBy: [{}, {}]

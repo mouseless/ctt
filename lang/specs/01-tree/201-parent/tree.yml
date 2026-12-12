@@ -26,6 +26,9 @@ expected:
       holder:
         $type: Grandchild
         byAnyType: true
+      kept:
+        $type: Grandchild
+        byAnyType: true
     - id: Other
       flag: true
       top: true
@@ -49,6 +52,10 @@ expected:
         id: Held
         byAttribute: true
         parentId: Other
+      kept:
+        $type: Member
+        id: M
+        hit: true
     types:
     - id: T
       members:
@@ -100,13 +107,13 @@ expected:
       - byId: true
         byAnyType: true
         byIdBy: [{}, {}]
-      - byId: true
-        byAnyType: true
-        byIdBy: [{}, {}]
         core:
           byGrandparent: true
           byDottedParent: true
           byTruthyParent: true
+      - byId: true
+        byAnyType: true
+        byIdBy: [{}, {}]
       shades:
       - {}
     - top: true

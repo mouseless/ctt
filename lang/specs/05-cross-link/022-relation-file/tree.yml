@@ -35,6 +35,14 @@ expected:
       linked: [Related]
     - id: Kin
       relative: true
+      ally: true
+    - id: Allied
+      children:
+      - id: T
+        ally: true
+      allied: [Allied/T, Kin]
+      allyPartner: Kin
+      bound: [Allied/T, Allied]
   target:
     built:
     - inners:
@@ -52,6 +60,8 @@ expected:
     - inners: []
       by: [{}]
       marked: true
+    - inners:
+      - marked: true
     listing:
     - inners:
       - {}

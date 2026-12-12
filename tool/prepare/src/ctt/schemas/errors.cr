@@ -13,12 +13,32 @@ module Ctt::Schemas
 
   located_error ConstError < InvalidTypeError, attribute : String, value : String,
     message: "'#{attribute}' holds a const; write \"enum\": [#{value}]"
+  located_error EmptyFamilyError, family : String, message: "family '#{family}' has no members"
   located_error EnumKeywordError < InvalidTypeError, attribute : String, name : String,
     message: "'#{attribute}' lists '#{name}', which a rule reads as #{name}; write it in backticks"
   located_error EnumNameTwiceError < InvalidTypeError, attribute : String, name : String,
     message: "'#{attribute}' lists '#{name}' twice"
   located_error EnumNotNameError < InvalidTypeError, attribute : String, value : String,
     message: "'#{attribute}' lists #{value}; an enum holds names"
+  located_error FamilyBelowTopError < InvalidTypeError, name : String,
+    message: "'#{name}' holds oneOf below the top level; a family is a top-level $def"
+  located_error FamilyBesideKeysError < InvalidTypeError, name : String,
+    message: "'#{name}' holds oneOf beside other keys; a family's $def holds oneOf alone"
+  located_error FamilyConflictError, name : String, family : Bool, declared : Position,
+    message: "'#{name}' is #{FamilyConflictError.kind(family)}, declared #{FamilyConflictError.place(declared)}, " \
+             "so it can't be #{FamilyConflictError.kind(!family)} too" do
+    def self.kind(family : Bool) : String
+      family ? "a family" : "a node type"
+    end
+
+    def self.place(declared : Position) : String
+      declared.line.zero? ? "in #{declared.file}" : "at #{declared}"
+    end
+  end
+  sheet_error FamilyNamedError < Diagnostics::UnknownNameError, family : String,
+    message: "unknown node type '#{family}'; '#{family}' is a family: name one of its members"
+  located_error FamilyRefsError < InvalidTypeError, name : String,
+    message: "'#{name}' holds oneOf of more than $refs; a family's oneOf holds $refs alone"
   located_error FarEndTypeError < RoleConflictError, attribute : String, shown : String, far_type : String,
     giver : String, owner : String,
     message: "'#{attribute}' is #{shown} on #{far_type}, and the #{giver} '#{attribute}' of #{owner} gives it"
@@ -36,6 +56,8 @@ module Ctt::Schemas
   located_error OppositeFarError < InvalidTypeError, attribute : String, far : String,
     message: "'#{attribute}' holds opposite() on a relation to #{far}; " \
              "opposite() takes a relation to a node type only"
+  located_error PropertyOneOfError < InvalidTypeError, attribute : String,
+    message: "'#{attribute}' holds oneOf; a property's union writes anyOf"
   located_error PropertyShapeError < InvalidTypeError, node_type : String, attribute : String,
     message: "#{node_type}'s property '#{attribute}' must be an object"
   located_error RefHashError < InvalidTypeError, attribute : String, relation : Bool,
@@ -68,6 +90,8 @@ module Ctt::Schemas
     message: "'#{attribute}' holds a second #{written}; its names go in the first"
   located_error UnionCoversError < InvalidTypeError, attribute : String, type : String,
     message: "'#{attribute}' already covers '#{type}'; simplify the union"
+  located_error UnionCoversMemberError < InvalidTypeError, attribute : String, member : String, family : String,
+    message: "'#{attribute}' already covers '#{member}', a member of '#{family}'; simplify the union"
   located_error UnionEnumNodeError < InvalidTypeError, attribute : String, name : String,
     message: "'#{attribute}' lists '#{name}', also a node type it holds"
   located_error UnionLiteralError < InvalidTypeError, attribute : String, literal : String, beside : String,
@@ -83,7 +107,8 @@ module Ctt::Schemas
     CODE = Diagnostics::UnknownNameError::CODE
   end
   sheet_error UnknownNodeTypeError < Diagnostics::UnknownNameError, node_type : String, node_types : Enumerable(String),
-    message: node_type.naming.unknown_node_type(node_types.to_a)
+    families : Array(String) = [] of String,
+    message: node_type.naming.unknown_node_type(node_types.to_a, families)
   located_error UnknownRefNodeTypeError < Error, node_type : String, node_types : Array(String),
     message: node_type.naming.unknown_node_type(node_types) do
     CODE = Diagnostics::UnknownNameError::CODE

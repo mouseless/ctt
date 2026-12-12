@@ -67,9 +67,13 @@ expected:
           a: 1
         found: P
       kin: [{}]
+      lifted: [{}]
+      deep: []
     - inners:
       - site: S
         origin: Q
         base: B
         level: high
-      kin: []
+      kin: [{}]
+      lifted: [{}]
+      deep: []

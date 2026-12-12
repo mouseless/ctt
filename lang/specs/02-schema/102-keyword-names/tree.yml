@@ -11,6 +11,7 @@ expected:
         id: T
       pointer: A/T
       valued: {}
+      family: {}
   target:
     outers:
     - id: A
@@ -21,3 +22,4 @@ expected:
         hits: [{}]
       typed: {}
       valued: {}
+      family: {}

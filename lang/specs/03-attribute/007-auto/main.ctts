@@ -31,7 +31,11 @@
     either-optional: string | child?;
     node-required: node;
     node-optional: node?;
+    family-required: piece;
+    family-optional: piece?;
   }
+
+  piece family { child; }
 }
 
 @target schema {
@@ -60,7 +64,11 @@
     either-optional: string | inner?;
     node-required: node;
     node-optional: node?;
+    family-required: widget;
+    family-optional: widget?;
   }
+
+  widget family { inner; }
 }
 
 @source tree {
@@ -92,7 +100,9 @@
       "eitherRequired": { "$type": "Child", "id": "Tree" },
       "eitherOptional": "tree",
       "nodeRequired": { "$type": "Child", "id": "Required" },
-      "nodeOptional": { "$type": "Child", "id": "Optional" }
+      "nodeOptional": { "$type": "Child", "id": "Optional" },
+      "familyRequired": { "$type": "Child", "id": "FamilyRequired" },
+      "familyOptional": { "$type": "Child", "id": "FamilyOptional" }
     }
   ]
 }
@@ -134,6 +144,8 @@
     either-defaulted: auto; /* a file's default, a value */
     node-required: auto;    /* asks, never building a node of any type */
     node-optional: auto;
+    family-required: auto;  /* asks, never building a member */
+    family-optional: auto;
   }
 
   parent#kept {   /* auto keeps every value */
@@ -161,6 +173,8 @@
     either-optional: auto;
     node-required: auto;
     node-optional: auto;
+    family-required: auto;
+    family-optional: auto;
   }
 
   parent#auto-empty {   /* none cancels what auto asked of an optional one */
@@ -173,6 +187,7 @@
     union-optional: none;
     either-optional: none;
     node-optional: none;
+    family-optional: none;
   }
 
   parent#loaded {   /* the required ones, given where the tree has none */
@@ -185,6 +200,7 @@
     union-required: 3;
     either-required: "value";
     node-required: "Given" child;
+    family-required: "Member" child;
   }
 
   parent#auto-empty {
@@ -197,6 +213,7 @@
     union-required: 3;
     either-required: "value";
     node-required: "Given" child;
+    family-required: "Member" child;
   }
 }
 
@@ -241,6 +258,8 @@
     either-defaulted: auto; /* a file's default, a value */
     node-required: auto;    /* asks, never building a node of any type */
     node-optional: auto;
+    family-required: auto;  /* asks, never building a member */
+    family-optional: auto;
   }
 
   outer#kept {   /* a value on each for auto to keep */
@@ -268,6 +287,8 @@
     either-optional: "given";
     node-required: inner;
     node-optional: inner;
+    family-required: inner;
+    family-optional: inner;
   }
 
   outer#kept {   /* auto keeps every value */
@@ -295,6 +316,8 @@
     either-optional: auto;
     node-required: auto;
     node-optional: auto;
+    family-required: auto;
+    family-optional: auto;
   }
 
   outer#auto-empty {   /* none cancels what auto asked of an optional one */
@@ -307,6 +330,7 @@
     union-optional: none;
     either-optional: none;
     node-optional: none;
+    family-optional: none;
   }
 
   outer#loaded {   /* the required ones, given where no rule gave one */
@@ -319,6 +343,7 @@
     union-required: 3;
     either-required: "value";
     node-required: inner;
+    family-required: inner;
   }
 
   outer#auto-empty {
@@ -331,5 +356,6 @@
     union-required: 3;
     either-required: "value";
     node-required: inner;
+    family-required: inner;
   }
 }

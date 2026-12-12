@@ -48,6 +48,7 @@
     anything-json: json?;
     value: any | node?;
     value-text: string?;
+    value-member: ref(piece)?;
   }
 
   plain {
@@ -56,6 +57,8 @@
     own-id: string?;
     held-by: ref(node)?;
   }
+
+  piece family { plain; }
 }
 
 @target schema {
@@ -150,6 +153,7 @@
   parent#unnamed !allow-mixed-type !+10 {   /* each holds JSON, and a node */
     anything-json: attr(anything);            /* into a json */
     value-text: attr(owner of attr(value));   /* the node, beside a value */
+    value-member: attr(value);                /* the node, a member, into a ref to a family */
   }
 }
 

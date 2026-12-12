@@ -103,7 +103,12 @@ module Ctt::Trees
       typed = @schema.written_type(value)
       return found << mismatch(name, attribute.data_types, value, @at.dup) unless typed
 
-      shown = typed.naming.kebab.naming.article
+      keyword = typed.naming.kebab
+      if @schema.family?(keyword)
+        return found << Mismatch.new(name, ["#{keyword}'s member"], "the family #{keyword}", @at.dup)
+      end
+
+      shown = keyword.naming.article
       tip = spelled(attribute, typed, shown)
       refused = tip ? %("#{Schemas::Schema::TREE_TYPE}": "#{typed}") : shown
       found << Mismatch.new(name, attribute.data_types, refused, @at.dup, tip: tip)

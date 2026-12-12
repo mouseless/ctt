@@ -13,6 +13,7 @@
     either: string | child?;
     shadows: shadow*;
     holder: node?;   /* a node of any type holds its parent too */
+    kept: piece?;    /* and so does a family's member */
   }
 
   child {
@@ -47,6 +48,8 @@
     id: string;
     hit: boolean?;
   }
+
+  piece family { grandchild; member; }
 }
 
 @target schema {
@@ -112,7 +115,8 @@
       "shadows": [
         { "id": "Shadow", "parent": "Hit" }
       ],
-      "holder": { "$type": "Grandchild" }
+      "holder": { "$type": "Grandchild" },
+      "kept": { "$type": "Grandchild" }
     },
     {
       "id": "Other",
@@ -124,7 +128,8 @@
       "shadows": [
         { "id": "Shadow", "parent": "Elsewhere" }
       ],
-      "holder": { "$type": "Child", "id": "Held" }
+      "holder": { "$type": "Child", "id": "Held" },
+      "kept": { "$type": "Member", "id": "M" }
     }
   ],
   "types": [
@@ -177,6 +182,7 @@
   parent[cttl] { top: true; }                                   /* top-level: the root, cttl, is their parent */
   child { parent-id: attr(id of attr(parent)); }               /* its parent's ID: attr() reads the parent */
   child::parent -> parent#hit > child { crossed: true; }        /* Hit's child nodes, across the parent as a ref */
+  member[parent[flag]] { hit: true; }                           /* a member under kept: Other's, as Other is flagged */
 }
 
 @map {

@@ -1,0 +1,60 @@
+/* baked's components, and the data a prop's `| data` takes. */
+
+@target schema {
+  tables: data-table*;
+
+  data-table {
+    columns: column*;
+    data-key: string?;
+    paginator: boolean | data?;
+    rows-per-page: number | data?;
+    data: json | data?;
+  }
+
+  column {
+    key: string;
+    title: string | data?;
+    hidden: boolean | data?;
+  }
+
+  data family {
+    remote {
+      path: string;
+      headers: json | data?;
+      query: json | data?;
+      params: json | data?;
+      attributes: string#;
+      target-prop: string?;
+    }
+
+    use-nuxt-route {                                /* a composable, `use-` first */
+      property: string?;
+      target-prop: string?;
+    }
+
+    use-localization {
+      key: string;
+      target-prop: string?;
+    }
+
+    use-nuxt-error {
+      target-prop: string?;
+    }
+
+    context {                                       /* the component's own attributes */
+      key: string;
+      prop: string?;
+      target-prop: string?;
+    }
+
+    merged {
+      fragments: data*;
+      target-prop: string?;
+    }
+
+    inline {
+      value: any;
+      target-prop: string?;
+    }
+  }
+}

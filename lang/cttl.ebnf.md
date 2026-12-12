@@ -26,7 +26,9 @@ the places below, and a rule names `WS` where it's required:
   does. So `attr(name)` is a call and `attr (name)` is an error. The same holds
   for `mark()`, `ref()`, `after()` and `match()`.
 - A name follows `#`, `.` and `::` with no whitespace, as in CSS. So
-  `class#order` is an ID selector and `class# order` is an error.
+  `class#order` is an ID selector and `class# order` is an error. The same
+  holds for `*` and `:*` before a family's name: `*panel` is a family, and
+  `* panel` a `panel` below any node.
 
 ```mermaid
 railroad-ebnf-beta
@@ -141,11 +143,13 @@ collection      ::= "*" | "#" ;
    So it stands alone, never in a union, which takes no default. A fixed
    value in a union is an enum's name: `number | enum(unset)`. A ref and a
    relation stand alone too. `any` takes any value: a string, a number, a
-   boolean or JSON, never a node. In a union it stands beside node types
-   alone. */
+   boolean or JSON, never a node. In a union it stands beside node types and
+   families alone. */
 attribute-type  ::= literal | cross-link | "any" | union ;
-/* One member alone is that type, as `string`. A NAME is a node type, alone
-   or beside values: `data-table | data-panel`, `string | label`. A mark is
+/* One member alone is that type, as `string`. A NAME is a node type or a
+   family, alone or beside values: `data-table | data-panel`, `string | label`,
+   `json | data`. A family holds its members, so beside one of them, beside
+   `node` or beside a family sharing a member, it's a type twice. A mark is
    the source's alone. */
 union           ::= union-member ( "|" union-member )* ;
 union-member    ::= primitive | "json" | enum | mark | NAME | "node" | "any" ;
@@ -260,10 +264,9 @@ complex-selector ::= [ ">" ] compound-selector ( combinator compound-selector )*
 combinator      ::= WS | [ WS ] ( ">" | "->" | "~" ) [ WS ] ;
 
 /* A compound selector is never empty. Its type selector is a NAME for a node
-   type or a family. A family reads as `:is()` of its members, and `cttl`
-   names the root node's type. A type selector left out is `*`, the universal
-   selector. `&` stands in one compound selector of a complex selector at
-   most. */
+   type, never a family, and `cttl` names the root node's type. A type
+   selector left out is `*`, the universal selector. `&` stands in one
+   compound selector of a complex selector at most. */
 compound-selector ::= ( ( NAME | "*" | "cttl" ) [ "&" ] | "&" ) subtype-selector* [ pseudo-node ]
                     | subtype-selector+ [ pseudo-node ]
                     | pseudo-node ;
@@ -273,9 +276,15 @@ compound-selector ::= ( ( NAME | "*" | "cttl" ) [ "&" ] | "&" ) subtype-selector
    `[x subtype-selectors]`. It matches where a child node, one item of a list
    or the node a ref points at passes every one of its subtype selectors.
    Every short selector has a long form as a pseudo-extension. `[x ...]` and
-   `.x` are `:attr(x ...)`, and `..x` is `:rel(x)`. */
+   `.x` are `:attr(x ...)`, and `..x` is `:rel(x)`. `*x` is `:family(x)`, a
+   node whose type is a member of family `x`, a member family's included. It
+   reads a target node's own type, as a type selector does. `:*x` is
+   `:source-family(x)`, which reads a target node's source, and `:*` alone is
+   `:source-type(*)`, any source type. A rule on `*x` is checked as the list
+   of its members. */
 subtype-selector ::= "#" NAME | "#(" value ")" | "." NAME [ "(" subtype-selectors ")" ]
-                    | ".." NAME | "[" attribute-selector "]" | pseudo-extension ;
+                    | ".." NAME | "[" attribute-selector "]" | "*" NAME | ":*" [ NAME ]
+                    | pseudo-extension ;
 subtype-selectors ::= subtype-selector+ ;
 
 /* An attribute compared to a value, or an attribute that holds a node. That
@@ -298,14 +307,16 @@ operand         ::= STRING | NUMBER | NAME | "true" | "false" | "none" | "empty"
                                         node per item
      :attr                              attribute-selector, spaces allowed
      :rel                               NAME, read as a selector-list
-     :source-type                       NAME
+     :source-type                       NAME, or `*` for any source type
+     :family, :source-family            NAME, a family's
      :nth-child, :nth-last-child        NUMBER, then `of` and a selector-list,
                                         optional
      :first-child, :last-child,
      :only-child, :root, :scope,
      a node type's name                 none
    A node type's name is short for `:source-type(NAME)`, on a target node
-   only. A pseudo-extension of the language's own wins over it, so
+   only. A family's name there is an error, as `:*NAME` names it. A
+   pseudo-extension of the language's own wins over it, so
    `:source-type(root)` reaches a node type named `root`. A complex selector
    inside `:is()`, `:not()`, `:target-is()` or `:target-not()` ends at the
    node, as in CSS. Its ancestors lead down to it, and it never ends at a

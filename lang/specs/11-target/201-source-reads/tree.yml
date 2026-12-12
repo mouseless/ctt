@@ -22,12 +22,19 @@ expected:
       typed: parent
       long: parent
       kids: [{}]
+      membered: piece
+      sourced: any
+      sourcedLong: any
       inners:
       - parentName: First name
         typed: child
+        membered: piece
     - fallback: Second
       rootChild: Second
       typed: parent
       long: parent
       kids: []
+      membered: piece
+      sourced: any
+      sourcedLong: any
       inners: []

@@ -1,0 +1,25 @@
+{
+  "properties": {
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" } }
+  },
+  "$defs": {
+    "Parent": {
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string" },
+        "holder": { "anyOf": [{ "$ref": "#/$defs/Piece" }, { "type": "null" }] },
+        "holders": { "type": "array", "items": { "$ref": "#/$defs/Piece" } },
+        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Piece" } },
+        "either": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Piece" }, { "type": "null" }] },
+        "data": { "anyOf": [{}, { "$ref": "#/$defs/Piece" }] },
+        "value": { "anyOf": [{ "$ref": "#/$defs/$Any" }, { "$ref": "#/$defs/Piece" }] }
+      }
+    },
+    "Piece": { "oneOf": [{ "$ref": "#/$defs/Child" }, { "$ref": "#/$defs/Tag" }, { "$ref": "#/$defs/Group" }] },
+    "Group": { "oneOf": [{ "$ref": "#/$defs/Tag" }, { "$ref": "#/$defs/Spare" }] },
+    "Child": { "properties": { "id": { "type": "string" } } },
+    "Tag": { "properties": { "id": { "type": "string" }, "name": { "type": "string" } } },
+    "Spare": { "properties": { "id": { "type": "string" } } },
+    "Other": { "properties": { "id": { "type": "string" } } }
+  }
+}

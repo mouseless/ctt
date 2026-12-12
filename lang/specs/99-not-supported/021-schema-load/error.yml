@@ -5,3 +5,6 @@ expected:
 - code: not-supported
   line: 16
   message: "'bare;' is not supported yet"
+- code: not-supported
+  line: 20
+  message: "'nested { ... }' is not supported yet"

@@ -1,0 +1,5 @@
+{
+  "$defs": {
+    "Panel": { "properties": { "id": { "type": "string" } } }
+  }
+}

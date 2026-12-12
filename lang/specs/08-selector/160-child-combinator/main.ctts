@@ -10,7 +10,10 @@
     box: box?;
     either: string | child?;
     holder: node?;
+    member: piece?;
   }
+
+  piece family { child; }
 
   box {
     topmost: boolean?;
@@ -63,7 +66,8 @@
   "parents": [
     { "id": "Direct", "child": {}, "either": "x" },
     { "id": "Boxed", "box": { "child": {} }, "either": { "$type": "Child" } },
-    { "id": "Nested", "box": { "box": { "child": {} } }, "holder": { "$type": "Child" } }
+    { "id": "Nested", "box": { "box": { "child": {} } }, "holder": { "$type": "Child" } },
+    { "id": "Membered", "member": { "$type": "Child" } }
   ],
   "boxes": [
     {}
@@ -71,7 +75,7 @@
 }
 
 @source {
-  parent > child { stepped: true; }      /* Direct's, Boxed's union node and Nested's node of any type */
+  parent > child { stepped: true; }      /* Direct's, Boxed's union node, Nested's node of any type and Membered's member */
   parent child { walked: true; }         /* every child */
   parent > box child { retried: true; }  /* Nested's too, by its outer box */
   > box { topmost: true; }               /* :root > box */

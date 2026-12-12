@@ -26,6 +26,7 @@
     note: string?;
     holder: node?;
     held: node?;
+    member: widget?;
   }
 
   box { content: string?; }
@@ -36,6 +37,8 @@
     id: string?;
     content: string?;
   }
+
+  widget family { inner; tag; }
 }
 
 @source tree {
@@ -71,4 +74,5 @@
   outer::note, outer::boxes > #d { content: "both"; }        /* a place and a node, each its own */
   outer::holder { content: inner; }                          /* a node of any type, by its type */
   outer::held { content: "k" tag { content: "block"; } }     /* a key and a block too */
+  outer::member { content: inner; }                          /* a family's, by its member */
 }

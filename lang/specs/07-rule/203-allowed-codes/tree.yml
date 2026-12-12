@@ -8,6 +8,7 @@ expected:
       tags: [a]
       picks: [b, a]
       flag: true
+      kind: family
   target:
     built:
     - {}

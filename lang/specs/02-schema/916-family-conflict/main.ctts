@@ -1,0 +1,24 @@
+/* CASE: A name is a family or a node type, never both. */
+
+/* later.ctts is required at the end, so this sheet is read first */
+@import source schema "./schema.json";
+
+@source schema {
+  gear family { child; }
+  gear { id: string; }                       /* a family, then a node type */
+  part { id: string; }
+  part family { child; }                     /* a node type, then a family */
+  late family { child; }                     /* the later sheet's late is a node type */
+  holder family { boxed { id: string; } }    /* boxed written with a block */
+  boxed family { child; }
+  panel family { child; }                    /* the file's Panel is a node type */
+  child { id: string; }
+}
+
+@target schema {
+  widget family { inner; }
+  widget { id: string; }                     /* the target's alike */
+  inner { id: string; }
+}
+
+@require "./later.ctts";

@@ -11,11 +11,14 @@
     tags: string*;
     picks: string*;
     child: child?;
+    kind: string?;
   }
 
   child {
     path: string?;
   }
+
+  piece family { parent; child; }
 }
 
 @target schema {
@@ -67,6 +70,7 @@
   }
 
   #hit !allow-unknown-attribute { path: "allowed"; }      /* Hit has no path */
+  *piece !allow-unknown-attribute { kind: "family"; }     /* child has no kind: skipped, with no warning */
   parent#hit !allow-reads-later { label: attr(note); }    /* the note as loaded */
   parent#hit { note: "later"; }
   parent#hit !allow-empty-block {}

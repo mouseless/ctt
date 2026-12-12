@@ -3,6 +3,16 @@
 @import source schema "./source.schema.json";
 @import target schema "./target.schema.json";
 
+@source schema {
+  parent { member: piece?; }   /* a family on the file's node type */
+  piece family { child; }
+}
+
+@target schema {
+  outer { member: widget?; }
+  widget family { inner; }
+}
+
 @import source tree "./source.json";   /* a file's errors come first */
 
 @source tree {
@@ -29,7 +39,10 @@
     { "id": "Untyped", "holder": { "id": "C" } },
     { "id": "Unknown", "holder": { "$type": "Nope" } },
     { "id": "Text", "holder": "x" },
-    { "id": "Blob", "blob": { "$type": "Child", "id": 5 } }
+    { "id": "Blob", "blob": { "$type": "Child", "id": 5 } },
+    { "id": "Stranger", "member": { "$type": "Parent" } },
+    { "id": "Familied", "member": { "$type": "Piece" } },
+    { "id": "Typeless", "member": { "id": "C" } }
   ]
 }
 
@@ -59,6 +72,9 @@
     { "id": "Untyped", "holder": { "id": "C" } },
     { "id": "Unknown", "holder": { "$type": "Nope" } },
     { "id": "Text", "holder": "x" },
-    { "id": "Blob", "blob": { "$type": "Inner", "id": 5 } }
+    { "id": "Blob", "blob": { "$type": "Inner", "id": 5 } },
+    { "id": "Stranger", "member": { "$type": "Outer" } },
+    { "id": "Familied", "member": { "$type": "Widget" } },
+    { "id": "Typeless", "member": { "id": "C" } }
   ]
 }

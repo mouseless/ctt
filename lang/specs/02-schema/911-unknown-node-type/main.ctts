@@ -2,6 +2,7 @@
 
 @source schema {
   declared {}
+  group family { declared; }   /* left out of the hint's node types */
 }
 
 @target schema {

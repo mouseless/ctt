@@ -11,6 +11,7 @@
     typed: `node`?;
     pointer: ref(`node`)?;
     valued: `any`?;
+    family: family?;   /* an attribute and a node type named family */
   }
 
   `string` { text: string?; }
@@ -23,6 +24,7 @@
   }
 
   `any` { text: string?; }
+  family { text: string?; }
 }
 
 @target schema {
@@ -35,12 +37,14 @@
     named: `cttl`?;
     typed: `node`?;
     valued: `any`?;
+    family: family?;
   }
 
   `string` { text: string?; }
   `none` { text: string?; }
   `node` { text: string?; }
   `any` { text: string?; }
+  family { text: string?; }
 
   `cttl` {
     text: string?;
@@ -64,7 +68,8 @@
       "kept": { "text": "n" },
       "named": { "text": "c" },
       "typed": { "text": "t" },
-      "valued": { "text": "v" }
+      "valued": { "text": "v" },
+      "family": { "text": "f" }
     }
   ]
 }
@@ -76,6 +81,7 @@
     named: `cttl`;    /* a cttl node, not the root */
     typed: `node`;
     valued: `any`;
+    family: family;   /* an empty family node */
   }
 
   `cttl` { text: "own"; }   /* the node type cttl, never the root */
@@ -92,6 +98,7 @@
     named: `cttl`;    /* a cttl node, not the root */
     typed: `node`;
     valued: `any`;
+    family: family;
   }
 
   `cttl` { text: "own"; }   /* the node type cttl, never the root */

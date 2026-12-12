@@ -2,8 +2,9 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Families, planned with Fable on 2026-12-12 and parked for
-Opus: its first task, The pages, with the user's go.
+**Pick up here:** ctt: Families, planned with Fable on 2026-12-12: every task
+through The Target is coded. Coverage and Closing edit cases, sheets and docs,
+so they wait.
 
 ## ctt: Families
 
@@ -29,308 +30,15 @@ Families, in target and source schemas alike, as
 
 Read on 2026-12-12: the pages, the corpus and the code. Nothing waits for the
 user. A task is a page to write or the cases of a corpus group; what the code
-showed is in Code notes, no task. The pages hold a family whole but for the
-three below: the user settled the first two, and the build's behaviour the
-third. `82-families` rewritten with unions for its families, and a list of
+showed is in Code notes, no task. The pages hold a family whole. `82-families`
+rewritten with unions for its families, and a list of
 members for its `panel` rule, runs today and gives its `tree.yml`. A case's are
 `piece family { child; tag; }` on the source and `widget family { inner; label;
 }` on the target, `other` outside both, with `04-extension/118-node`'s
 attributes typed by the family.
 
-### Missing in the pages (3)
-
-- **A family in a selector:** settled 2026-12-12, the user's word: a family's
-  name is never a type selector, as [selector.md](lang/selector.md) has it.
-  `*NAME` matches a node whose type is a member, a member family's included:
-  `*panel`, any panel, as `*` is any node. It reads the tree the rule walks, a
-  source node on the source and the target node's own type on a target. `:*NAME`
-  matches a target node by its source's, as `:method` does by its type, and `:*`
-  alone is any source type, so `data-table:*` is `data-table`. Each is a subtype
-  selector, so they chain and follow a type or an ID. Their long forms are
-  `:family(NAME)`, `:source-family(NAME)` and `:source-type(*)`. Settled after
-  `^`, `##`, `<`, `'`, `<panel>` and `(panel)`, and `.panel`, which would read
-  the source on a target.
-
-  ```css
-  *piece { name: "x"; }                                    /* a source rule */
-  *panel:method[return-type.enumerable]::content { ... }   /* baked's: a target's panel, on a method */
-  label:*piece { text: "x"; }                              /* a label built on a member of piece */
-  *panel*component { }                                     /* in both families */
-  data-panel*component { }                                 /* a type, then a family */
-  data-table:* { }                                         /* any source type: data-table */
-  :family(piece):source-family(other) { }                  /* the long forms */
-  panel { visible: true; }                                 /* unknown node type 'panel' */
-  ```
-- **A rule on a family:** settled 2026-12-12, the user's word: a rule on
-  `*panel` is checked as the list of its members, so it makes sure every member
-  has the attribute. A member lacking it is a warning, `unknown-attribute`, and
-  is skipped, so `!allow-unknown-attribute` makes it a skip where one is meant.
-  [selector.md](lang/selector.md) words a family as `:is()` of its members,
-  which is checked on every type having the attribute, `page` here.
-
-  ```css
-  page { content: panel; }                              /* schema */
-  *panel { content: data-table; }                       /* 82-families: each member */
-  data-panel, data-container { content: data-table; }   /* the same, and runs today */
-  *panel { title: "x"; }                                /* warning: data-container has no attribute 'title' */
-  *panel !allow-unknown-attribute { title: "x"; }       /* data-container skipped */
-  :is(data-panel, data-container) { content: ...; }     /* today: type-mismatch on page */
-  ```
-
-  Checked on the coverage sheets, which write the family as a type selector
-  today: `panel:method[...]::content`, in `ux/list-is-data-table.ctts`, names a
-  `content` both members have. `layout#default`, in `theme/default.ctts`, gives
-  `side-menu` and `header`, which `modal-layout` lacks: the one rule that takes
-  the allow.
-
-- **A file's `oneOf` that's no family:** a schema file's property holding a
-  `oneOf` is read as nothing today, in silence, and a rule on it says the
-  attribute doesn't exist. [schema.md](lang/schema.md#json-schema) reads a
-  `oneOf` as a family alone. The build refuses a file's other wrong shapes as
-  `invalid-type` (`02-schema/935-schema-file-shapes`), so this one too, a
-  property's saying to write `anyOf`.
-
-### The Pages
-
-- [ ] **The pages:** the two lines missing, and what the pages say of a `node`
-  or a node type that holds for a family too.
-  - `lang/selectors/family.md` and `lang/selectors/source-family.md`, new,
-    shaped as [source-type.md](lang/selectors/source-type.md).
-    [selector.md](lang/selector.md): `TYPE` is a node type's name alone, its
-    family paragraph and two samples say `*panel`, and its list of selectors
-    gains the two, with `*NAME` and `:*NAME` their short forms.
-    [cttl.ebnf.md](lang/cttl.ebnf.md): `*NAME` and `:*NAME` among the subtype
-    selectors, the compound selector's comment, and the two with a `NAME` among
-    the pseudo-extensions, `:source-type` taking `*` too.
-    [source-type.md](lang/selectors/source-type.md): `:*`, any source type
-  - [errors.md](lang/errors.md): a name no family has after `*`, a node type's
-    among them; a family's name as a type selector, its message saying `*NAME`;
-    `:*NAME` on a source node, beside
-    [source-type-on-source](lang/errors.md#source-type-on-source)
-  - a rule on `*NAME` is checked as the list of its members, on the new page. A
-    member lacking the attribute is a warning: a line in
-    [errors.md](lang/errors.md#unknown-attribute), and "error, warning" in
-    [rule.md](lang/rule.md#allowed-codes)'s table, with its sentence below it
-  - [schema.md](lang/schema.md#json-schema), with a bullet in
-    [errors.md](lang/errors.md#invalid-type): a `oneOf` anywhere but a top-level
-    `$def` holding `$ref`s alone
-  - [union.md](lang/data-types/union.md): `NAME` is a node type's or a family's;
-    a family beside its member, beside `node`, or beside a family sharing a
-    member is a type twice; an enum's name a member has is the `invalid-type`
-    `enum(label) | label` is; `any` stands beside a family as beside a node
-    type; its `not-supported` bullet and its JSON Schema's "one to a family is
-    not supported" go. [errors.md](lang/errors.md#invalid-type)'s bullets and
-    [cttl.ebnf.md](lang/cttl.ebnf.md)'s comment on a union the same
-  - [cross-link.md](lang/cross-link.md#roles): a `rel()` to a family declares
-    its role on every member, said of `node` alone today
-  - [selectors/attr.md](lang/selectors/attr.md#selectors-on-the-node-it-holds)
-    and [attr.md](lang/functions/attr.md)'s Errors: what follows a family
-    attribute is checked against its members, said of `node` alone today
-
-### The Types
-
-- [ ] **A family in a schema block:** `NAME family`, with a block of node types
-  or a `;`, at the top level of a source and a target schema. Its members are
-  counted once every sheet is read, a member family's with them. An attribute is
-  typed with one, single, listed, keyed and in a union.
-  - the first of `02-schema`'s `2xx`: a member family, a later sheet's member, a
-    node type in two families, one written with a block in each, a bare name at
-    the top level naming a family, a family declared `;` and filled by a later
-    sheet; `holder: piece?`, `holders: piece*`, `keyed: piece#`, `either: string
-    | piece?`, `data: json | piece?` and `value: any | piece?` on both schemas,
-    and `flagged: mark(string) | piece?` on the source
-  - a case in `02-schema/` after `915-misspelled-bare-name` for
-    `family-conflict`: each kind first, a later sheet's, a member written with a
-    block where its name is a family, and a file's `$def` against a block's
-  - a case beside it for `empty-family`: `;`, `{ }`, one holding an empty family
-    alone, two naming each other, and a file's `"oneOf": []`
-  - a case beside it for a family's block, each a `syntax-error` by
-    [cttl.ebnf.md](lang/cttl.ebnf.md)'s rule: an attribute in one, a family in
-    one, a family in a node type
-  - lines in `03-attribute/910-block-type-errors`: `piece | child`, `piece |
-    node`, two families sharing a member, and an enum's name a member has, one
-    of them a later sheet's
-  - a line in `02-schema/102-keyword-names`: a node type and an attribute named
-    `family`; in `933-id-not-string`: an ID typed with a family; in
-    `911-unknown-node-type`: a name no node type or family has
-  - `99-not-supported/020-schema-read` goes whole, with the user's go, a family
-    read now; `021-schema-load` gains a member's block holding a block
-- [ ] **A schema file's family:** a top-level `$def` holding only a `oneOf` of
-  `$ref`s. A `$ref` to one types a property, in `items`, `additionalProperties`
-  and `anyOf` too. Any other `oneOf` is the `invalid-type`.
-  - a case beside the block's: its families and attributes from a file, `either`
-    and `data` each an `anyOf` holding the family's `$ref`, a `{ "type": "null"
-    }` making one optional, a family naming a family, and a block adding a
-    member to the file's
-  - lines in `02-schema/935-schema-file-shapes`: each `oneOf` that is no family,
-    and an `anyOf` holding a family beside its member
-  - a line in `03-attribute/906-file-defaults`: an object as the default of
-    `holder`, a `type-mismatch`, as on a union
-  - `99-not-supported/031-attribute-load` goes whole, with the user's go, a
-    file's family read now
-
-### Trees
-
-- [ ] **A tree's member:** a tree's object on a family attribute is read by its
-  `"$type"`, a member's alone, and the export writes it back.
-  - in the block case and the file case: a node of each member, single, listed
-    and keyed, a member family's among them; on `data`, an object naming a
-    member read as the node, any other as JSON; twinned in `@target tree`, a
-    loaded node
-  - lines in `01-tree/903-tree-type-mismatch`: a `"$type"` naming a node type
-    outside the family, one naming the family, and none
-  - a line in `01-tree/401-merging`: two trees giving one ID two members; in
-    `201-parent`: a node under `holder`, its parent tested from two members
-  - a line in `13-export/001-export-tree`: a loaded member, and one in `keyed`,
-    its key outside and its `"$type"` inside
-
-### Writing
-
-- [ ] **A member given:** a rule gives a family attribute a member by its name,
-  as it gives a `node` a node type. Any other node type is a `type-mismatch`.
-  - a case in `02-schema/` after the file case: a name alone, a name and a
-    block, a key before them; renewed by the same member; replaced by another,
-    its ID kept and a ref to it unset; `none`; `!default` skipped on a node
-    held; in `holders` and `keyed`, entries of two members, a keyed one renewed;
-    on `either`, a text and a member by the split, and on `data`, `json({ ...
-    })` and `child { ... }`; twinned on the target, where the node stands on its
-    parent's source
-  - lines in `04-extension/912-block-errors`: a node type outside the family, a
-    `type-mismatch`; the family's own name, no node type's; `{ ... }`, `"main"`
-    and `auto { ... }` on `holder`; in `913-block-ids`, a key on a member
-    declaring no ID
-  - lines in `03-attribute/007-auto`: `auto` asking on `holder` and building
-    none, and `none` after it; in `009-empty`, `empty` on it; in
-    `901-required-missing`, a required one never given and an asked one never
-    named, on the source
-  - a line in `09-declaration/005-default`: `!default` on a family attribute; in
-    `13-export/001-export-tree`: a member a rule built
-
-### Reading
-
-- [ ] **`*NAME`, a family in a selector:** it matches a node of any member, a
-  member family's too, in tree order. A family's name as a type selector is an
-  error.
-  - a case in `08-selector/` after `220-is`: `*piece`, a family holding a
-    family, `parent > *piece`, `parent::holders > *piece`, `#a*piece`,
-    `child*piece` and `other*piece`, a type beside it, in `:is()`, `:not()`,
-    `:has()` and `select()`, a node a rule builds found by it, two chained,
-    `*piece*other-family`, on a node type in two families, and `:family(piece)`,
-    the long form, once
-  - `inspect.yml` there: `inspect source '*piece'`, and `--misses` on a node
-    outside it
-  - a case in `08-selector/` after `953-bare-pseudo-typo`: `*nope`, `*child`, a
-    node type's name, `* piece`, a space between, `piece { }`, a family's name
-    as a type selector, and `:family(nope)`, `:family` and `:family()`, the long
-    form with no family
-- [ ] **A rule on a family:** a rule on `*NAME` is checked as the list of its
-  members. A declaration, a compound's subtype selectors and its step are
-  checked on each member. A member lacking the attribute is the warning, and is
-  skipped. A type beside it, `child*piece`, is checked on that type alone.
-  - in the selector case: an attribute every member has, a nested rule, and
-    `*piece[name]`, `*piece.main`, `*piece::holder > *`; an attribute one member
-    lacks, its warning and the member skipped, and the same rule under
-    `!allow-unknown-attribute`
-  - lines in `03-attribute/902-declaration-errors`: an attribute no member has,
-    and a value suiting one member and not another; in
-    `07-rule/203-allowed-codes`: the allow on a family's rule
-  - lines in `08-selector/911-unknown-selector-attribute` and
-    `951-unknown-step`: an attribute and a step no member has
-- [ ] **What follows a family attribute:** a step from a family attribute goes
-  into its members, and what follows is checked against each, as from a `node`
-  into every type.
-  - lines in `08-selector/121-attribute-truthiness` and
-    `127-attr-pseudo-extension`: `[holder]` and `.holder`, on a node and on none
-  - lines in `126-nested-selectors`: `[holder[name]]` and `.holder(#x)`, failing
-    on a node whose member lacks `name`
-  - lines in `160-child-combinator`, `161-list-items` and `501-attribute-step`:
-    `parent > child`, `parent::holders > tag` and `parent::holder > *`
-  - a line in `200-positions`: a position over `holders`, its items of two
-    members; in `150-source-walks-on-target`: each of them in a map rule's and a
-    target rule's selector
-- [ ] **A call's node:** a read of a family attribute gives a node whose type
-  only the run knows, as a read of a `node` does.
-  - a line in `10-function/111-attr-of`: `attr(name of attr(holder))` on nodes
-    of two members, none where the member lacks it
-  - a line in `10-function/913-attr-errors`: `of` naming an attribute no member
-    has; in `914-attr-of-run-errors`: `attr(holder)` given to a typed ref, on a
-    node of another member
-
-### Cross-links
-
-- [ ] **`ref()` to a family:** it points at a node of any member. A call naming
-  one node type is judged as the rules compile, one naming a family or no type
-  as it runs ([errors.md](lang/errors.md#wrong-node-type)).
-  - lines in `05-cross-link/001-ref` and `005-file-ref`: `owner: ref(piece)?`
-    and `owners: ref(piece)*`, from a block and from a file, the tree naming
-    nodes of two members by ref ID
-  - lines in `008-ref-by-rule`: `first(select(...))` of each member, of the
-    family, and of no type; in `006-ref-walk`: `::owner -> child`, `::owner ->
-    *` and `[owner[name]]`; in `011-ref-dropped-below`: one dropped with its
-    node
-  - lines in `905-ref-nodes` and `906-tree-ref-type`: a call naming a node type
-    outside the family, a `select()` only the run resolves, and a tree's ref ID,
-    each a node outside it; in `902-unknown-ref-type`: a name no node type or
-    family has
-  - a line in `10-function/110-attr`: `attr(holder)` read into a `ref(piece)`
-- [ ] **`rel()` to a family:** its role lands on every member, as `rel(node,
-  role)`'s does on every type. `opposite()` on it is the `invalid-type`.
-  - lines in `05-cross-link/020-relations` and `022-relation-file`: `related:
-    rel(piece, relative)*`, a to-one beside it, and a `rel(piece)` with no role,
-    the tree and a rule each reaching nodes of two members
-  - lines in `021-relation-roles`: each member `.relative`, a member family's
-    and a later sheet's too, and `other` never; `*piece.relative` in a map
-    rule's selector
-  - lines in `911-role-conflict`: a member declaring `relative` as a text, and a
-    relation named as its role on a member
-  - lines in `03-attribute/910-block-type-errors` and
-    `02-schema/935-schema-file-shapes`: `opposite()` on a relation to a family
-
-### The Target
-
-- [ ] **`*NAME` on a target, and `:*NAME`:** in a target rule and a map rule,
-  `*widget` matches the target node's own type and `:*piece` its source's. What
-  follows `:*NAME` is checked against its members, as what follows
-  `:source-type()` against its type.
-  - in the selector case: `*widget { ... }` as a target rule and as a map rule,
-    `outer > *widget`, `*widget:child` and `label:*piece[name]`, two chained,
-    and `:source-family(piece)`, the long form, once; in `:is()` there, which
-    reads the source, `*piece`
-  - a line in `11-target/202-target-rules`: a member's own rule beside its
-    family's, the later one winning by order; in `201-source-reads`: `:*piece`
-    beside `:source-type()`, and `label:*` and `label:source-type(*)`, each
-    matching what `label` does
-  - a line in `08-selector/941-source-type-on-source`: `:*piece` and `:*` on a
-    source node; in the family's error case: `*piece` on a target, a
-    source family's name, `:*widget`, a target's, and `label:piece`, the short
-    `:source-type()` with a family's name
-  - a line in `05-cross-link/021-relation-roles`: `*widget.relative` in a target
-    rule's selector
-- [ ] **A member given by a target rule:** a family attribute waits for a target
-  rule to give it a member, as a `node` does. A required one no rule gives is a
-  `missing-node-type`.
-  - a case in `15-transformation/` after `302-union-node`: a required `holder:
-    widget` given `inner`, on its parent's source, `inner`'s own rules and
-    `widget`'s configuring it; an optional one a rule gives, and one no rule
-    does, left missing; `auto` in one tier and its member in a later one; a
-    loaded node keeping its `"$type"`
-  - lines in `15-transformation/932-union-unbuilt`: a required family no rule
-    gives, and one `auto` asks for that no rule names, each `missing-node-type`
-  - a line in `11-target/921-target-check-errors`: a node type outside the
-    family given by a target rule
-- [ ] **A list's items:** a target rule's `content:` names each attachment's
-  member, on a list and a hash of a family.
-  - lines in `11-target/105-union-attachments`: nodes attached,
-    `::holders(:child) { content: inner; }` and another member for the rest; one
-    no rule names, left out; on `eithers: string | widget*`, a value attached
-    filled by the implied `auto` beside a node given its member
-  - a line in `09-declaration/004-node-content`: `content: inner;` on a family's
-    item, and `content: other;`, the error
-
 ### Coverage
 
-- [ ] **`82-families`:** its `panel` rule is written `*panel`, and it leaves
-  `IGNORED_FIXTURES`, its `tree.yml` and `inspect.yml` as written.
 - [ ] **Real combinations:** lines in the cases above, each as a coverage sheet
   or a page writes it.
   - `headers: json | data?` on `remote`, itself a member of `data`, and
@@ -352,6 +60,9 @@ attributes typed by the family.
   - `page { content: text { value: "Orders"; } }`, as
     [extension.md](lang/extension.md#child-nodes) has it, and `shown-as:
     ref(component)?`, as [cross-link.md](lang/cross-link.md#references) has it
+  - all went to `15-transformation/303-family-node`, renamed to its own types,
+    but `shown-as`: a ref to a family is `05-cross-link/001-ref`'s
+    `member-owner`
 
 - [ ] **Baked coverage:** what runs with families is uncommented in
   [baked-coverage](misc/evals/baked-coverage/README.md), each live rule hitting
@@ -416,6 +127,9 @@ No tasks: what the scan on 2026-12-12 found, for whoever writes the code.
 - a call: `Functions::Given` names one keyword or `Given::NODE`. A union of
   several node types reads as `NODE`, judged as it runs.
 - `82-families` is in `IGNORED_FIXTURES` (`tool/write/spec/fixtures_spec.cr`).
+- `label:*` matches every label but one written in place or loaded: settled
+  2026-12-12, the user's word, as it has no attachment
+  ([source-type.md](lang/selectors/source-type.md)).
 - probed on today's build: `data-panel, data-container { title: "x"; }` is
   "data-container has no attribute 'title'"; the same under `:is()` passes;
   `:is()`, `*`, `#a > *` and `page > *` giving `content: data-table` are each a
@@ -618,6 +332,10 @@ invalid JSON points at where it breaks, in a file or in place.
   change, each needing the user's go.
 - an error inside `json()` points at its call, as a tree written in place points
   at its `{`: it gains its own place here.
+- a schema file's errors, placeless, come in as raised: those read with the
+  file first, then those of the declaring. `02-schema/935-schema-file-shapes`'
+  `error.yml` lists `chosen`, `blended`, `loose` and `deep` after `held` for
+  that; with places they sort by line, and go back to the file's order.
 
 ## ctt: Export Rules
 

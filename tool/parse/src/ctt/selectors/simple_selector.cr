@@ -20,6 +20,10 @@ module Ctt::Selectors
     def source_type_name : String?
     end
 
+    def source? : Bool
+      false
+    end
+
     def pasted_type_name : String?
       node_type_name
     end

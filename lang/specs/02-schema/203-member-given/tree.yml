@@ -1,0 +1,216 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Held
+      holder:
+        $type: Child
+        name: holder
+      holders:
+      - $type: Child
+        name: a
+      - $type: Tag
+        name: b
+      keyed:
+        a:
+          $type: Tag
+          name: a
+        b:
+          $type: Child
+          name: b
+    - id: Other
+      holder:
+        $type: Tag
+        name: holder
+    - id: Named
+      holder:
+        $type: Child
+      holders:
+      - $type: Tag
+        name: a
+      - $type: Child
+        name: b
+    - id: Keyed
+      holder:
+        $type: Tag
+        id: main
+      keyed:
+        a:
+          $type: Child
+          name: a
+        b:
+          $type: Tag
+          name: b
+    - id: Renewed
+      holder:
+        $type: Child
+        id: Tree
+        name: block
+    - id: Replaced
+      holder:
+        $type: Tag
+        id: Tree
+        name: tag
+    - id: Cleared
+    - id: Defaulted
+      holder:
+        $type: Child
+        id: Tree
+        name: tree
+    - id: Listed
+      holders:
+      - $type: Child
+        id: k
+      - $type: Tag
+    - id: Rekeyed
+      keyed:
+        a:
+          $type: Tag
+          name: renewed
+    - id: PerKey
+      keyed:
+        x:
+          $type: Child
+        z:
+          $type: Child
+    - id: Asked
+      holder:
+        $type: Child
+    - id: Valued
+      holder:
+        $type: Child
+        anything: 42
+    - id: AskedLater
+      holder:
+        $type: Child
+    - id: Picked
+      holders:
+      - $type: Child
+        name: a
+        main: true
+      - $type: Child
+        name: b
+    - id: Split
+      either: text
+      data:
+        rows: 5
+    - id: Membered
+      either:
+        $type: Tag
+        name: either
+      data:
+        $type: Child
+        name: data
+  target:
+    outers:
+    - {}
+    - holders: []
+      keyed: {}
+    - holder:
+        $type: Inner
+      holders:
+      - $type: Label
+        name: a
+      - $type: Inner
+        name: b
+      keyed: {}
+    - holder:
+        $type: Label
+        id: main
+      keyed:
+        x8b679657e03f91eb:
+          $type: Inner
+          name: a
+        x703e18e126d1570d:
+          $type: Label
+          name: b
+      holders: []
+    - holder:
+        $type: Inner
+        id: Tree
+        name: block
+      holders: []
+      keyed: {}
+    - holder:
+        $type: Label
+        id: Tree
+        name: label
+      holders: []
+      keyed: {}
+    - holders: []
+      keyed: {}
+    - holder:
+        $type: Inner
+        id: Tree
+        name: tree
+      holders: []
+      keyed: {}
+    - holders:
+      - $type: Inner
+        id: k
+      - $type: Label
+      keyed: {}
+    - keyed:
+        a:
+          $type: Label
+          name: renewed
+      holders: []
+    - keyed:
+        x:
+          $type: Inner
+        z:
+          $type: Inner
+      holders: []
+    - holder:
+        $type: Inner
+      holders: []
+      keyed: {}
+    - holder:
+        $type: Inner
+        anything: 42
+      holders: []
+      keyed: {}
+    - holder:
+        $type: Inner
+      holders: []
+      keyed: {}
+    - holders:
+      - $type: Inner
+      - $type: Label
+      keyed: {}
+    - either: text
+      data:
+        rows: 5
+      holders: []
+      keyed: {}
+    - either:
+        $type: Label
+        name: either
+      data:
+        $type: Inner
+        name: data
+      holders: []
+      keyed: {}
+    loaded:
+    - id: Held
+      holder:
+        $type: Inner
+        name: holder
+      holders:
+      - $type: Inner
+        name: a
+      - $type: Label
+        name: b
+      keyed:
+        a:
+          $type: Label
+          name: a
+        b:
+          $type: Inner
+          name: b
+    - id: Other
+      holder:
+        $type: Label
+        name: holder
+      holders: []
+      keyed: {}

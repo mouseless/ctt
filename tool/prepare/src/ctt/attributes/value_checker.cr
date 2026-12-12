@@ -9,7 +9,7 @@ module Ctt::Attributes
         node_type = selectors.named_type_of(selector)
         raise Trees::IdEditedError.new(syntax.position, syntax.property) if edited && node_type.nil?
 
-        given = node_types_given(node_type)
+        given = node_types_given(selector, node_type)
         named = given.any? { |_, attribute| attribute.holds_names? }
         check_names unless named
         given.each do |each, attribute|
@@ -37,11 +37,19 @@ module Ctt::Attributes
       types unless attribute.attribute_type.ref? || types.empty?
     end
 
-    private def node_types_given(node_type : Schemas::NodeType?) : Array({Schemas::NodeType, Attribute})
+    private def node_types_given(
+      selector : Syntax::Selector,
+      node_type : Schemas::NodeType?,
+    ) : Array({Schemas::NodeType, Attribute})
       unless node_type
-        node_types = selectors.schema.node_types.values
+        families = selectors.families(selector.compounds.last)
+        node_types = selectors.members_of(families).try do |members|
+          selectors.members_holding(families, members, syntax.property, syntax.position) do |member|
+            !member.attribute_named(syntax.property).nil?
+          end
+        end
 
-        return node_types.compact_map do |any|
+        return (node_types || selectors.schema.node_types.values).compact_map do |any|
           any.attribute_named(syntax.property).try { |attribute| {any, attribute} }
         end
       end

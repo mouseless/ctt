@@ -22,6 +22,9 @@ expected:
       holder:
         $type: Core
         note: tree
+      kept:
+        $type: Core
+        note: tree
     - id: Emptied
       title: ""
       note: later
@@ -37,6 +40,9 @@ expected:
       level: low
       eithers: []
       holder:
+        $type: Core
+        note: default
+      kept:
         $type: Core
         note: default
     - id: Missing
@@ -59,6 +65,9 @@ expected:
       holder:
         $type: Core
         note: default
+      kept:
+        $type: Core
+        note: default
   target:
     built:
     - title: first
@@ -76,6 +85,9 @@ expected:
       holder:
         $type: Box
         content: given
+      kept:
+        $type: Box
+        content: given
     - title: later
       label: Emptied
       box:
@@ -89,6 +101,9 @@ expected:
       settings: 1
       level: low
       holder:
+        $type: Box
+        content: block
+      kept:
         $type: Box
         content: block
     - title: Untitled
@@ -105,5 +120,8 @@ expected:
       level: low
       either: won
       holder:
+        $type: Box
+        content: block
+      kept:
         $type: Box
         content: block

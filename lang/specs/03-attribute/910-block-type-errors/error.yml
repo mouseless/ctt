@@ -79,4 +79,19 @@ expected:
   message: "'tripled' already covers 'child'; simplify the union"
 - code: invalid-type
   line: 32
+  message: "'held' already covers 'child', a member of 'piece'; simplify the union"
+- code: invalid-type
+  line: 33
+  message: "'spread' already covers 'piece'; simplify the union"
+- code: invalid-type
+  line: 34
+  message: "'shared' already covers 'child', a member of 'piece'; simplify the union"
+- code: invalid-type
+  line: 35
+  message: "'picked' lists 'gizmo', also a node type it holds"
+- code: invalid-type
+  line: 36
   message: "'paired' holds opposite() on a relation to node; opposite() takes a relation to a node type only"
+- code: invalid-type
+  line: 37
+  message: "'partnered' holds opposite() on a relation to piece; opposite() takes a relation to a node type only"

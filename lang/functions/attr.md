@@ -40,9 +40,11 @@ at. A to-many one gives its list.
 
 - [unknown-attribute](../errors.md#unknown-attribute): an attribute the node
   type lacks. A shadow one is fine: the [parent](../tree.md#parent) or a
-  generated ID. Of a [`node`](../extension.md#child-nodes), as in
-  `attr(text of attr(holder))`, only one no node type has. On a node whose type
-  lacks it, `attr()` gives none.
+  generated ID.
+- [unknown-attribute](../errors.md#unknown-attribute) of a
+  [`node`](../extension.md#child-nodes), as in `attr(text of attr(holder))`:
+  only one no node type has. Of a [family](../schema.md#family)'s, only one no
+  member has. On a node whose type lacks it, `attr()` gives none.
 - [too-many-nodes](../errors.md#too-many-nodes), as the rule runs: more than one
   node given to `of`.
 - [type-mismatch](../errors.md#type-mismatch): a node it gives where data goes.

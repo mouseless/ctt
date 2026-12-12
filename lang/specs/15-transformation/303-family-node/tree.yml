@@ -1,0 +1,62 @@
+match: exact
+expected:
+  target:
+    outers:
+    - holder:
+        $type: Inner
+        text: Given
+        size: 1
+      query:
+        $type: Remote
+      action:
+        $type: Request
+        postAction:
+          $type: Navigate
+          to: home
+    - holder:
+        $type: Label
+        size: 1
+        body:
+          $type: Merged
+      spare:
+        $type: Label
+        size: 1
+        body:
+          $type: Merged
+      query:
+        $type: Merged
+        fragments:
+        - $type: Route
+          name: orders
+    - holder:
+        $type: Label
+        size: 1
+      query:
+        $type: Remote
+      constraint:
+        $type: Is
+        value: set
+    loaded:
+    - holder:
+        $type: Label
+        text: loaded
+        size: 1
+    pages:
+    - $type: FormPage
+      content:
+        $type: Label
+        text: Orders
+        size: 1
+        note: default
+    - $type: FormPage
+      content:
+        $type: Label
+        text: Orders
+        size: 1
+        body:
+          $type: Merged
+    - $type: FormPage
+      content:
+        $type: Label
+        text: Orders
+        size: 1

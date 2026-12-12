@@ -2,12 +2,14 @@
 
 @source schema {
   ready: boolean?;
+  codes: string*;
   parents: parent*;
 
   parent {
     id: string;
     children: child*;
     pointers: ref(child)*;
+    codes: string*;
   }
 
   child {
@@ -31,6 +33,7 @@
 
 @source tree {
   "ready": true,
+  "codes": ["x", "y"],
   "parents": [
     { "id": "P", "children": [{ "id": "A" }, { "id": "B" }] }
   ]
@@ -44,7 +47,9 @@
   parent { pointers: select(child.marked); }   /* none marked yet */
   child#b { peer: first(select(:root child#a)); }          /* a search from the top */
   child#a { other: first(select(:root[ready] child#b)); }  /* from the top, testing it */
+  child#b { other: first(select(:root parent::children > #a)); }   /* a list's item by its ID */
   child#a { marked: auto; }   /* too late for pointers, and no warning */
+  parent { codes: select(:root::codes); }   /* the root alone, then its step */
 }
 
 @map {

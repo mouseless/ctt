@@ -272,6 +272,15 @@ card[holder[text]]      /* holder: node; a node whose text is truthy */
 card.holder(#x)         /* the node's ID is x */
 ```
 
+On a [family](../schema.md#family), they're checked against each of its
+members, a member family's included, an error only where none has the
+attribute. A node whose member lacks it fails them:
+
+```css
+card[part[text]]        /* part: piece; a member whose text is truthy */
+card::part > *          /* the member it holds, of any type */
+```
+
 ## Examples
 
 ```css

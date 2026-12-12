@@ -21,9 +21,14 @@ expected:
       - id: Other
       links: [Parent/Picked, Parent/Other]
       choices: [Parent/Picked]
+      codes: [a, b, c]
+      pickedCodes: [b]
       either:
         $type: Child
         stepped: true
       holder:
+        $type: Child
+        stepped: true
+      member:
         $type: Child
         stepped: true

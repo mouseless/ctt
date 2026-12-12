@@ -1,0 +1,40 @@
+/* CASE: A schema file's families type attributes, as a block's do. */
+
+@import source schema "./source.schema.json";   /* Group, a family naming a family */
+@import target schema "./target.schema.json";
+
+@source schema {
+  piece family { extra { id: string; } }   /* a block adds a member to the file's */
+}
+
+@target schema {
+  widget family { more { id: string; } }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "holder": { "$type": "Extra", "id": "E" },
+      "holders": [{ "$type": "Child", "id": "C" }, { "$type": "Spare", "id": "S" }],
+      "keyed": { "T": { "$type": "Tag", "id": "T", "name": "n" } },
+      "either": "text",
+      "data": { "$type": "Child", "id": "D" }
+    },
+    { "id": "B", "either": { "$type": "Tag", "id": "U" }, "data": { "rows": 5 } }
+  ]
+}
+
+@target tree {
+  "outers": [
+    {
+      "id": "A",
+      "holder": { "$type": "More", "id": "M" },
+      "holders": [{ "$type": "Inner", "id": "I" }, { "$type": "Gap", "id": "G" }],
+      "keyed": { "L": { "$type": "Label", "id": "L", "text": "t" } },
+      "either": "text",
+      "data": { "$type": "Inner", "id": "D" }
+    },
+    { "id": "B", "either": { "$type": "Label", "id": "U" }, "data": { "rows": 5 } }
+  ]
+}

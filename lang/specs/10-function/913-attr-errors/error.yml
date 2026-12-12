@@ -1,89 +1,92 @@
 expected:
 - code: unknown-attribute
-  line: 31
+  line: 34
   message: "parent has no attribute 'nmae'; did you mean 'name'?"
 - code: unknown-attribute
-  line: 32
+  line: 35
   message: "no node type has an attribute 'nmae'; did you mean 'name'?"
 - code: unknown-attribute
-  line: 33
+  line: 36
   message: "child has no attribute 'parnt'; did you mean 'parent'?"
 - code: type-mismatch
-  line: 34
+  line: 37
   message: "'copy' takes a string, not a parent"
 - code: type-mismatch
-  line: 35
+  line: 38
   message: "'rank' takes a number, not a string (tip: number(attr(name)) tries it as the rule runs)"
 - code: type-mismatch
-  line: 36
+  line: 39
   message: "'copy' takes a string, not a hash"
 - code: type-mismatch
-  line: 37
+  line: 40
   message: "'codes' takes a number, not a string (tip: number(keys(attr(texts))) tries it as the rule runs)"
 - code: type-mismatch
-  line: 38
+  line: 41
   message: "'codes' takes a number, not a string (tip: number(keys(attr(children))) tries it as the rule runs)"
 - code: type-mismatch
-  line: 39
+  line: 42
   message: "'copy' takes a string, not a number (tip: string(attr(name, 1)) gives it as text)"
 - code: unknown-attribute
-  line: 40
+  line: 43
   message: "parent has no attribute 'nmae'; did you mean 'name'?"
 - code: type-mismatch
-  line: 41
+  line: 44
   message: "'copy' takes a string, not a child"
 - code: call-failed
-  line: 42
+  line: 45
   message: "'attr()' takes a node after 'of', not a string"
 - code: unknown-attribute
-  line: 43
-  message: "no node type has an attribute 'nmae'; did you mean 'name'?"
-- code: type-mismatch
-  line: 44
-  message: "'copy' takes a string, not a node"
-- code: fill-outside-map
-  line: 45
-  message: "'children' builds its children; attr() gives existing ones"
-- code: type-mismatch
   line: 46
-  message: "'texts' takes hash entries, not a string"
-- code: type-mismatch
+  message: "no node type has an attribute 'nmae'; did you mean 'name'?"
+- code: unknown-attribute
   line: 47
-  message: "a key of 'texts' takes a string, not a child"
+  message: "no member of piece has an attribute 'pere'; did you mean 'peer'?"
 - code: type-mismatch
   line: 48
-  message: "'texts' takes a string, not a child"
-- code: type-mismatch
+  message: "'copy' takes a string, not a node"
+- code: fill-outside-map
   line: 49
-  message: "'texts' takes hash entries, not a child"
-- code: ambiguous-name
+  message: "'children' builds its children; attr() gives existing ones"
+- code: type-mismatch
   line: 50
-  message: "'api-url' names two keys of parent; escape one in backticks: `apiUrl` or `apiURL`"
+  message: "'texts' takes hash entries, not a string"
 - code: type-mismatch
   line: 51
-  message: "'peer' takes a child, not a parent"
+  message: "a key of 'texts' takes a string, not a child"
 - code: type-mismatch
   line: 52
-  message: "a key of 'texts' takes a string, not a number (tip: string(attr(rank)) gives it as text)"
+  message: "'texts' takes a string, not a child"
 - code: type-mismatch
   line: 53
-  message: "a key of 'texts' takes a string, not a boolean (tip: string(attr(flag)) gives it as text)"
-- code: type-mismatch
+  message: "'texts' takes hash entries, not a child"
+- code: ambiguous-name
   line: 54
-  message: "a key of 'texts' takes a string, not a list"
+  message: "'api-url' names two keys of parent; escape one in backticks: `apiUrl` or `apiURL`"
 - code: type-mismatch
   line: 55
+  message: "'peer' takes a child, not a parent"
+- code: type-mismatch
+  line: 56
+  message: "a key of 'texts' takes a string, not a number (tip: string(attr(rank)) gives it as text)"
+- code: type-mismatch
+  line: 57
+  message: "a key of 'texts' takes a string, not a boolean (tip: string(attr(flag)) gives it as text)"
+- code: type-mismatch
+  line: 58
+  message: "a key of 'texts' takes a string, not a list"
+- code: type-mismatch
+  line: 59
   column: 22
   message: "'codes' takes a number, not a string (tip: number(attr(name)) tries it as the rule runs)"
 - code: type-mismatch
-  line: 56
+  line: 60
   message: "'copy' takes a string, not JSON"
 - code: type-mismatch
-  line: 57
+  line: 61
   message: "'level' takes an enum, not a string (tip: enum(attr(name)) tries it as the rule runs)"
 - code: type-mismatch
-  line: 58
+  line: 62
   message: "'tier' takes gold or silver, not low or high"
 - code: type-mismatch
-  line: 59
+  line: 63
   message: "'flag' takes a boolean, not a number or an enum"

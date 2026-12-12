@@ -5,10 +5,13 @@ expected:
     - id: First
       children:
       - id: Kid
+        name: kid
         owned: true
         ownedAny: true
         ownedFromList: true
         listedAny: true
+        memberOwned: true
+        memberOwnedAny: true
       reached: true
       reachedAny: true
       fromChild: true
@@ -21,6 +24,8 @@ expected:
     - id: Single
       pointer: First
       owner: First/Kid
+      member: First/Kid
+      memberNamed: true
       copied: First
       ownedId: Kid
     - id: Many

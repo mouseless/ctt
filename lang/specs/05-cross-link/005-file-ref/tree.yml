@@ -13,6 +13,8 @@ expected:
       pointers: [Marked]
       owner: Marked/h
       owners: [Marked, Marked/h]
+      memberOwner: Marked/h
+      memberOwners: [Marked, Marked/h]
       toMarked: true
       listToMarked: true
       childOwned: true

@@ -69,7 +69,7 @@
     content: data-container;
   }
 
-  panel {                                           /* each member of the family */
+  *panel {                                          /* each member of the family */
     content: data-table;
   }
 }

@@ -17,6 +17,9 @@ expected:
       nodeRequired:
         $type: Child
         id: Given
+      familyRequired:
+        $type: Child
+        id: Member
       children: []
     - id: AutoEmpty
       stringRequired: value
@@ -42,6 +45,9 @@ expected:
       nodeRequired:
         $type: Child
         id: Given
+      familyRequired:
+        $type: Child
+        id: Member
       children: []
     - id: Kept
       stringRequired: tree
@@ -75,6 +81,12 @@ expected:
       nodeOptional:
         $type: Child
         id: Optional
+      familyRequired:
+        $type: Child
+        id: FamilyRequired
+      familyOptional:
+        $type: Child
+        id: FamilyOptional
       children: []
   target:
     built:
@@ -90,6 +102,8 @@ expected:
       unionRequired: 3
       eitherRequired: value
       nodeRequired:
+        $type: Inner
+      familyRequired:
         $type: Inner
     - stringRequired: value
       stringDefaulted: default
@@ -112,6 +126,8 @@ expected:
       eitherRequired: value
       eitherDefaulted: file
       nodeRequired:
+        $type: Inner
+      familyRequired:
         $type: Inner
     - stringRequired: given
       stringOptional: given
@@ -140,4 +156,8 @@ expected:
       nodeRequired:
         $type: Inner
       nodeOptional:
+        $type: Inner
+      familyRequired:
+        $type: Inner
+      familyOptional:
         $type: Inner

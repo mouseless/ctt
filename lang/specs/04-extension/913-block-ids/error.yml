@@ -1,104 +1,94 @@
 expected:
 - code: id-edited
   file: main.ctts
-  line: 53
+  line: 55
   severity: error
   message: "'id' is the node's ID and can't be given"
 - code: type-mismatch
   file: main.ctts
-  line: 54
+  line: 56
   severity: error
   message: "'children' takes a child, not a tag"
 - code: generated-id
   file: main.ctts
-  line: 55
+  line: 57
   severity: error
   message: "tag declares no ID, so it can't take the key 'attr(id)'"
 - code: generated-id
   file: main.ctts
-  line: 56
+  line: 58
   severity: error
   message: "tag declares no ID, so it can't take the key 'new'"
 - code: type-mismatch
   file: main.ctts
-  line: 57
-  severity: error
-  message: "'either' takes a string or a tag, not a block; write tag { ... }"
-- code: type-mismatch
-  file: main.ctts
-  line: 58
-  severity: error
-  message: "'either' takes a string or a tag, not a block; write tag { ... }"
-- code: type-mismatch
-  file: main.ctts
   line: 59
   severity: error
-  message: "'either' takes a string or a tag, not a child"
+  message: "'either' takes a string or a tag, not a block; write tag { ... }"
 - code: type-mismatch
   file: main.ctts
   line: 60
   severity: error
-  message: "'sized' takes a number or a tag, not a string"
+  message: "'either' takes a string or a tag, not a block; write tag { ... }"
 - code: type-mismatch
   file: main.ctts
   line: 61
   severity: error
-  message: "'eithers' takes a string or a tag, not a block; write tag { ... }"
+  message: "'either' takes a string or a tag, not a child"
 - code: type-mismatch
   file: main.ctts
   line: 62
   severity: error
-  message: "'eithers' takes a string or a tag, not a block; write tag { ... }"
+  message: "'sized' takes a number or a tag, not a string"
 - code: type-mismatch
   file: main.ctts
   line: 63
   severity: error
-  message: "'exts' takes a child or a tag, not a string (tip: '\"text\" child' gives it as a child's key)"
+  message: "'eithers' takes a string or a tag, not a block; write tag { ... }"
 - code: type-mismatch
   file: main.ctts
   line: 64
   severity: error
-  message: "'rolled' takes a tag or a child, not a string (tip: '\"text\" child' gives it as a child's key)"
+  message: "'eithers' takes a string or a tag, not a block; write tag { ... }"
 - code: type-mismatch
   file: main.ctts
   line: 65
   severity: error
-  message: "'ext' takes a child or a tag, not a string (tip: '\"text\" child' gives it as a child's key)"
+  message: "'exts' takes a child or a tag, not a string (tip: '\"text\" child' gives it as a child's key)"
 - code: type-mismatch
   file: main.ctts
   line: 66
   severity: error
-  message: "'exts' takes a child or a tag, not a string (tip: '\"text\" child' gives it as a child's key)"
+  message: "'rolled' takes a tag or a child, not a string (tip: '\"text\" child' gives it as a child's key)"
 - code: type-mismatch
   file: main.ctts
   line: 67
   severity: error
-  message: "'counted' takes a number or a child, not a string (tip: '\"text\" child' gives it as a child's key)"
+  message: "'ext' takes a child or a tag, not a string (tip: '\"text\" child' gives it as a child's key)"
 - code: type-mismatch
   file: main.ctts
   line: 68
   severity: error
-  message: "'eithers' takes a string or a tag, not a block; write tag { ... }"
+  message: "'exts' takes a child or a tag, not a string (tip: '\"text\" child' gives it as a child's key)"
 - code: type-mismatch
   file: main.ctts
   line: 69
   severity: error
-  message: "'tagged' takes a tag or a string, not a block; write tag { ... }"
+  message: "'counted' takes a number or a child, not a string (tip: '\"text\" child' gives it as a child's key)"
 - code: type-mismatch
   file: main.ctts
   line: 70
   severity: error
-  message: "'holder' takes a node, not a block; write its type, as parent { ... }"
+  message: "'eithers' takes a string or a tag, not a block; write tag { ... }"
 - code: type-mismatch
   file: main.ctts
   line: 71
   severity: error
-  message: "'holder' takes a node, not a block; write its type, as parent { ... }"
+  message: "'tagged' takes a tag or a string, not a block; write tag { ... }"
 - code: type-mismatch
   file: main.ctts
   line: 72
   severity: error
-  message: "'holder' takes a node, not a string (tip: '\"main\" parent' gives it as a parent's key)"
+  message: "'holder' takes a node, not a block; write its type, as parent { ... }"
 - code: type-mismatch
   file: main.ctts
   line: 73
@@ -108,49 +98,89 @@ expected:
   file: main.ctts
   line: 74
   severity: error
-  message: "'holders' takes a node, not a block; write its type, as parent { ... }"
-- code: unknown-name
+  message: "'holder' takes a node, not a string (tip: '\"main\" parent' gives it as a parent's key)"
+- code: type-mismatch
   file: main.ctts
   line: 75
   severity: error
-  message: "unknown node type 'nope'; the schema's node types are parent, child and tag"
+  message: "'holder' takes a node, not a block; write its type, as parent { ... }"
 - code: type-mismatch
   file: main.ctts
   line: 76
   severity: error
-  message: "'holder' takes a node, not the root"
-- code: generated-id
+  message: "'holders' takes a node, not a block; write its type, as parent { ... }"
+- code: unknown-name
   file: main.ctts
   line: 77
   severity: error
-  message: "tag declares no ID, so it can't take the key 'new'"
+  message: "unknown node type 'nope'; the schema's node types are parent, child and tag"
+- code: type-mismatch
+  file: main.ctts
+  line: 78
+  severity: error
+  message: "'holder' takes a node, not the root"
 - code: generated-id
+  file: main.ctts
+  line: 79
+  severity: error
+  message: "tag declares no ID, so it can't take the key 'new'"
+- code: type-mismatch
+  file: main.ctts
+  line: 80
+  severity: error
+  message: "'member' takes a piece, not a block; write a member, as child { ... }"
+- code: type-mismatch
   file: main.ctts
   line: 81
   severity: error
-  message: "tag declares no ID, so it can't take the key 'new'"
+  message: "'member' takes a piece, not a block; write a member, as child { ... }"
 - code: type-mismatch
   file: main.ctts
   line: 82
   severity: error
-  message: "'inners' takes an inner, not a tag"
+  message: "'member' takes a piece, not a string (tip: '\"main\" child' gives it as a child's key)"
 - code: type-mismatch
   file: main.ctts
   line: 83
   severity: error
+  message: "'member' takes a piece, not a parent"
+- code: unknown-name
+  file: main.ctts
+  line: 84
+  severity: error
+  message: "unknown node type 'piece'; 'piece' is a family: name one of its members"
+- code: generated-id
+  file: main.ctts
+  line: 85
+  severity: error
+  message: "tag declares no ID, so it can't take the key 'new'"
+- code: generated-id
+  file: main.ctts
+  line: 89
+  severity: error
+  message: "tag declares no ID, so it can't take the key 'new'"
+- code: type-mismatch
+  file: main.ctts
+  line: 90
+  severity: error
+  message: "'inners' takes an inner, not a tag"
+- code: type-mismatch
+  file: main.ctts
+  line: 91
+  severity: error
   message: "'exts' takes an inner or a tag, not a string (tip: '\"text\" inner' gives it as an inner's key)"
 - code: type-mismatch
   file: main.ctts
-  line: 84
+  line: 92
   severity: error
   message: "'rolled' takes a tag or an inner, not a string (tip: '\"text\" inner' gives it as an inner's key)"
 - code: type-mismatch
   file: main.ctts
-  line: 85
+  line: 93
   severity: error
   message: "'ext' takes an inner or a tag, not a string (tip: '\"text\" inner' gives it as an inner's key)"
 - code: type-mismatch
   file: main.ctts
-  line: 86
+  line: 94
   severity: error
   message: "'exts' takes an inner or a tag, not a string (tip: '\"text\" inner' gives it as an inner's key)"

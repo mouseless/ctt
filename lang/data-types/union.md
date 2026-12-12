@@ -5,7 +5,8 @@
 > Not built yet: a union holding a family, as in `title: string | data;`.
 
 A union holds what any of its types holds, as TypeScript's union does.
-Below, `NAME` is a node type's [name](../sheet.md#names).
+Below, `NAME` is a node type's or a [family](../schema.md#family)'s
+[name](../sheet.md#names).
 
 ## Syntax
 
@@ -47,23 +48,24 @@ Below, `NAME` is a node type's [name](../sheet.md#names).
 
 - [invalid-type](../errors.md#invalid-type): a literal, a ref or a relation
   among its types, a type twice, a second `enum()`, or an enum's name that is
-  also one of its node types, as in `enum(label) | label`.
+  also one of its node types, as in `enum(label) | label`, a family's member's
+  too.
 - [invalid-type](../errors.md#invalid-type): `any` beside a value type, an enum
-  or a mark, and `node` beside a node type, each a type twice. A literal mark,
-  as `mark("a")`, or a mark taking a type the union holds beside it, as
-  `mark(string) | string`.
+  or a mark, and `node` beside a node type or a family, each a type twice. A
+  literal mark, as `mark("a")`, or a mark taking a type the union holds beside
+  it, as `mark(string) | string`.
+- [invalid-type](../errors.md#invalid-type): a family beside its member, or
+  beside a family sharing a member, a type twice.
 - [invalid-type](../errors.md#invalid-type), in a schema file: `array` or
   `object` in a `type` list that isn't all six, `anyOf` inside `anyOf`, or a
   `$ref` to `$Ref` or `$Rel` in `anyOf`. So is one to `$Any` beside anything
-  but node types.
+  but node types and families, and a family's beside its member's.
 - [type-mismatch](../errors.md#type-mismatch): `empty`, as a union has no empty
   value. A block naming no type, `auto { ... }` and a node type the union
   doesn't hold fail too. So does a tree's object with no `"$type"`, or one
   naming a type the union doesn't hold.
 - [mixed-type](../errors.md#mixed-type): a read where only some of its types
   fit.
-- [not-supported](../errors.md#not-supported): a family among its types. In a
-  schema file, an `anyOf` holding a `$ref` to a family.
 - [fill-outside-map](../errors.md#fill-outside-map): a rule giving existing
   nodes to a union holding a node type. On its list, a target rule adding,
   taking out or reordering items fails too.
@@ -182,8 +184,8 @@ marks on the source:
 A union holding it holds what a union of every node type would. It's an
 extension union or a mixed one by the same rule.
 
-Beside a node type, `node` holds it already, a type twice. An enum's name beside
-it is judged against every node type, once every sheet is read:
+Beside a node type or a family, `node` holds it already, a type twice. An enum's
+name beside it is judged against every node type, once every sheet is read:
 
 ```css
 @source schema {
@@ -249,11 +251,42 @@ page[tag="sale"] { title: "On sale"; }   /* a configure of the same tier selects
 
 #### Families
 
-A union may hold a [family](../schema.md#family) too. Its member is given the
-same way:
+A union may hold a [family](../schema.md#family) too. It holds each member, a
+member family's included, as if each were written in its place. So a member is
+given the same way, by its type:
 
 ```css
-page { title: string | data; }   /* a text, or a member of the data family */
+@source schema {
+  page {
+    title: string | data?;      /* a text, or a member of the data family */
+    body: json | data?;         /* JSON, or a member */
+    value: any | data?;         /* any value, or a member */
+  }
+  data family { remote; merged; }
+  remote { url: string?; }
+  merged;
+}
+
+@source {
+  page { title: remote { url: "/orders"; } }   /* a member, by its type */
+}
+```
+
+Its members count once every sheet is read, as `node`'s do. So a type twice is
+judged on them then.
+
+A family beside its member, beside `node`, or beside a family sharing a member
+holds a type twice, an [invalid type](../errors.md#invalid-type). An enum's name
+that a member has is one too, as in `enum(label) | label`:
+
+```css
+@source schema {
+  page {
+    wrong: remote | data?;              /* invalid-type: remote twice */
+    worse: data | node?;                /* invalid-type: node holds data */
+    level: enum(low, merged) | data?;   /* invalid-type: merged is a member */
+  }
+}
 ```
 
 ### Mixed union
@@ -277,10 +310,12 @@ page { data: json({ "rows": 10 }); }   /* JSON */
 page { data: button { label: "x"; } }  /* a button */
 ```
 
-[`any`](any.md) joins a union beside node types alone, `node` among them. It
-takes every value already. So beside a value type, an enum or a mark it's a
-type twice, an [invalid type](../errors.md#invalid-type). `any | node` holds
-any value, or a node of any type. It's read and written as `json | node` is:
+[`any`](any.md) joins a union beside node types alone, `node` and families among
+them. It takes every value already. So beside a value type, an enum or a mark
+it's a type twice, an [invalid type](../errors.md#invalid-type).
+
+`any | node` holds any value, or a node of any type. It's read and written as
+`json | node` is:
 
 ```css
 @source schema {
@@ -386,8 +421,8 @@ same shapes make a list and a hash. A `default` is read and checked as any:
 
 A `$ref` to `$Ref` or `$Rel` among them is an
 [invalid type](../errors.md#invalid-type). So is one to `$Any` beside anything
-but a node type's `$ref` or `$Node`'s. One to `$Node` holds `node`. One to a
-family is [not supported](../errors.md#not-supported).
+but a node type's `$ref`, a family's or `$Node`'s. One to `$Node` holds `node`.
+One to a family holds the family, and beside its member's it's a type twice.
 
 A `default` on a union is a value's. An object there is a
 [type mismatch](../errors.md#type-mismatch), unless the union holds `json`.
@@ -410,6 +445,9 @@ The [export](../export.md#type-key) writes it the same way:
 ```json
 "title": { "$type": "Label", "text": "Orders" }
 ```
+
+On a family, `"$type"` names a member, never the family:
+`{ "$type": "Remote", "url": "/orders" }`.
 
 An object with no `"$type"`, or one naming a type the union doesn't hold, is a
 [type mismatch](../errors.md#type-mismatch) as the trees load. Beside `json`,

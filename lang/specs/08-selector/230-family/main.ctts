@@ -1,0 +1,128 @@
+/* CASE: `*NAME` matches a node whose type is a family's member. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    holder: piece?;
+    holders: piece*;
+    made: piece?;
+    others: other*;
+    picked: string?;
+    hits: string*;
+  }
+
+  piece family { child; tag; group; }   /* group: a family holding a family */
+  group family { sub; }
+  mixed family { tag; other; }          /* tag in two families */
+
+  child {
+    id: string?;
+    name: string?;
+    main: mark?;
+    inside: piece?;
+    label: string?;
+    note: string?;
+    hits: string*;
+  }
+
+  tag {
+    id: string?;
+    name: string?;
+    main: mark?;
+    inside: piece?;
+    label: string?;
+    note: string?;
+    hits: string*;
+  }
+
+  sub {   /* no label, no note */
+    id: string?;
+    name: string?;
+    main: mark?;
+    inside: piece?;
+    hits: string*;
+  }
+
+  other {
+    id: string?;
+    name: string?;
+    hits: string*;
+  }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    inners: inner*;
+    labels: label*;
+  }
+
+  widget family { inner; label; }
+  panel family { label; }
+
+  inner {
+    hits: string*;
+    walked-by: hit*;
+  }
+
+  label {
+    hits: string*;
+    walked-by: hit*;
+  }
+
+  hit;
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "holder": { "$type": "Child", "id": "C", "name": "c", "main": true, "inside": { "$type": "Sub", "id": "S2", "name": "s2" } },
+      "holders": [{ "$type": "Tag", "id": "T", "name": "t" }, { "$type": "Sub", "id": "S", "name": "s" }],
+      "others": [{ "id": "O", "name": "o" }]
+    },
+    { "id": "B", "holder": { "$type": "Tag", "id": "T2" } }
+  ]
+}
+
+@source {
+  parent#b { made: child { name: "made"; } }                 /* built first, so the rules below find it */
+  *piece { hits: append("piece"); }                          /* every member, group's sub among them */
+  *group { hits: append("group"); }                          /* sub alone */
+  parent > *piece { hits: append("under-parent"); }          /* a parent's own members, not C's inside */
+  parent::holders > *piece { hits: append("in-holders"); }
+  #c*piece { hits: append("id"); }
+  child*piece { hits: append("typed"); }                     /* a type beside it */
+  other*piece !optional { name: "never"; }                   /* other is no member */
+  :is(*group, other) { hits: append("is"); }
+  *piece:not(tag) { hits: append("not"); }
+  parent:has(> *group) { hits: append("has"); }              /* A, holding S */
+  *piece*mixed { hits: append("both"); }                     /* two chained: tag, in both families */
+  :family(mixed) { hits: append("long"); }                   /* the long form: tag and other */
+  *piece[name] { hits: append("named"); }                    /* an attribute every member has */
+  *piece.main { hits: append("main"); }
+  *piece::inside > * { hits: append("inside"); }
+  *piece { &[name="made"] { hits: append("nested"); } }      /* a nested rule */
+  *piece { label: "x"; }                                     /* warning: sub has no label, and is skipped */
+  *piece !allow-unknown-attribute { note: "y"; }             /* sub skipped, with no warning */
+  parent#a { picked: attr(name of first(select(> *group))); }   /* in select() */
+}
+
+@map {
+  :root { outers: select(parent); }       /* an outer per parent */
+  outer { inners: select(> child); labels: select(> *piece:not(child)); }
+  *widget { walked-by: select(:root > parent); }   /* a map rule on a family: each member */
+}
+
+@target {
+  *widget { hits: append("widget"); }                    /* the target node's own type */
+  outer > *widget { hits: append("under-outer"); }
+  *widget:child { hits: append("from-child"); }          /* its source a child */
+  label:*piece[name] { hits: append("source-named"); }   /* its source a member of piece, named */
+  *widget*panel { hits: append("both"); }                /* two chained: label */
+  :source-family(group) { hits: append("long"); }        /* the long form: its source a sub */
+  *widget:is(*piece) { hits: append("is"); }             /* :is() reads the source */
+}

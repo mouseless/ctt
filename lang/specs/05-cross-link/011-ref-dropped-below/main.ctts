@@ -9,9 +9,12 @@
     to-inner: ref(box)?;
     to-inners: ref(box)*;
     owner: ref(node)?;   /* a ref to any type drops as well */
+    member: ref(piece)?;   /* and a ref to a family */
   }
 
   box { id: string; inner: box?; }
+
+  piece family { box; }
 }
 
 @source tree {
@@ -21,7 +24,8 @@
       "box": { "id": "outer", "inner": { "id": "inner" } },
       "toInner": "Parent/outer/inner",
       "toInners": ["Parent/outer/inner"],
-      "owner": "Parent/outer/inner"
+      "owner": "Parent/outer/inner",
+      "member": "Parent/outer/inner"
     }
   ]
 }

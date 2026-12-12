@@ -23,13 +23,19 @@ expected:
         relative: true
         note:
           seen: true
+        fellow: true
       guests:
       - id: G
         relative: true
         note:
           seen: true
+        fellow: true
+      boxes:
+      - id: X
+        fellow: true
       related: [Q, Q/B, Q/G]
       noted: [Q, Q/B, Q/G]
+      fellows: [Q/B, Q/X, Q/G]
       relative: true
       note:
         seen: true
@@ -40,7 +46,8 @@ expected:
         owned: true
       owns: true
     - inners:
-      - {}
+      - fellowsBy: [{}]
+        related: true
     owners:
     - inners:
       - labelled: true

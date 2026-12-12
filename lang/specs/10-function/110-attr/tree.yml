@@ -114,7 +114,9 @@ expected:
         owner: tree
         copy: xe27b96a3d6a85da2
         heldBy: Unnamed
+        id: xe27b96a3d6a85da2
       valueText: tree
+      valueMember: Unnamed/xe27b96a3d6a85da2
   target:
     built:
     - name: target

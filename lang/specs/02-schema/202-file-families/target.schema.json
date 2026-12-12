@@ -1,0 +1,25 @@
+{
+  "properties": {
+    "outers": { "type": "array", "items": { "$ref": "#/$defs/Outer" } }
+  },
+  "$defs": {
+    "Outer": {
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string" },
+        "holder": { "anyOf": [{ "$ref": "#/$defs/Widget" }, { "type": "null" }] },
+        "holders": { "type": "array", "items": { "$ref": "#/$defs/Widget" } },
+        "keyed": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Widget" } },
+        "either": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Widget" }, { "type": "null" }] },
+        "data": { "anyOf": [{}, { "$ref": "#/$defs/Widget" }] },
+        "value": { "anyOf": [{ "$ref": "#/$defs/$Any" }, { "$ref": "#/$defs/Widget" }] }
+      }
+    },
+    "Widget": { "oneOf": [{ "$ref": "#/$defs/Inner" }, { "$ref": "#/$defs/Label" }, { "$ref": "#/$defs/Panel" }] },
+    "Panel": { "oneOf": [{ "$ref": "#/$defs/Label" }, { "$ref": "#/$defs/Gap" }] },
+    "Inner": { "properties": { "id": { "type": "string" } } },
+    "Label": { "properties": { "id": { "type": "string" }, "text": { "type": "string" } } },
+    "Gap": { "properties": { "id": { "type": "string" } } },
+    "Stray": { "properties": { "id": { "type": "string" } } }
+  }
+}

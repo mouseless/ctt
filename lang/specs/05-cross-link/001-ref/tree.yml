@@ -21,6 +21,10 @@ expected:
       owners:
       - Marked
       - ToMarked/o
+      memberOwner: ToMarked/o
+      memberOwners:
+      - Marked
+      - ToMarked/h
       selfOwned: true
       toMarked: true
       rolled:
@@ -32,6 +36,7 @@ expected:
       toHeld: ToMarked/h
       toBox: ToMarked/r
       owner: ToMarked/h
+      memberOwner: Marked
       boxOwned: true
     - id: ToNothing
   target:

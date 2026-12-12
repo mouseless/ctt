@@ -1,53 +1,57 @@
 expected:
 - code: type-mismatch
   file: main.ctts
-  line: 21
+  line: 24
   message: "'pointer' is a ref and has no empty value"
 - code: type-mismatch
   file: main.ctts
-  line: 25
+  line: 28
   message: "'pointer' takes a parent, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 29
+  line: 32
   message: "'pointer' takes a parent, not a child"
 - code: type-mismatch
   file: main.ctts
-  line: 33
+  line: 36
   message: "'pointer' takes a parent, not JSON"
 - code: type-mismatch
   file: main.ctts
-  line: 36
+  line: 39
   message: "'mate' is a relation and has no empty value"
 - code: type-mismatch
   file: main.ctts
-  line: 37
+  line: 40
   message: "'mate' takes a child, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 38
+  line: 41
   message: "'mate' takes a child, not a parent"
 - code: type-mismatch
   file: main.ctts
-  line: 39
+  line: 42
   message: "'partner-of' is a relation and has no empty value"
 - code: type-mismatch
   file: main.ctts
-  line: 40
+  line: 43
   message: "'partner-of' takes a parent, not a child"
 - code: type-mismatch
   file: main.ctts
-  line: 41
+  line: 44
   message: "'owner' takes a node, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 42
+  line: 45
   message: "'owner' takes a node, not the root"
 - code: type-mismatch
   file: main.ctts
-  line: 43
+  line: 46
   message: "'related' takes a node, not a string"
 - code: type-mismatch
   file: main.ctts
-  line: 44
+  line: 47
   message: "'related' takes a node, not the root"
+- code: type-mismatch
+  file: main.ctts
+  line: 48
+  message: "'member' takes a piece, not a child"

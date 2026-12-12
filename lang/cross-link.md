@@ -296,6 +296,23 @@ later sheet's too. Each is judged as above, so a relation named as its role, as
 `owner: rel(node, owner)?`, is always the conflict. `rel(node)` names no role
 and declares none.
 
+A relation to a [family](schema.md#family) declares its role on every member
+alike, a member family's and a later sheet's included, and on no other type.
+Each member is judged as above:
+
+```css
+@source schema {
+  class { related: rel(piece, relative)*; }
+  piece family { child; tag; }
+  child { relative: string?; }   /* role-conflict: child already has a relative of another type */
+}
+
+@source {
+  child.relative { }             /* a child the relation reaches */
+  *piece.relative { }            /* any member it reaches */
+}
+```
+
 ### Reading
 
 These read a relation `x`:

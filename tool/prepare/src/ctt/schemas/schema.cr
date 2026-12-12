@@ -19,6 +19,7 @@ module Ctt::Schemas
 
     getter root : NodeType
     getter node_types : Hash(String, NodeType)
+    getter families = {} of String => Array(String)
     getter errors = [] of Error
 
     getter id : String
@@ -35,6 +36,44 @@ module Ctt::Schemas
       node_type(keyword) || NodeType.new(name, id, exact: exact).tap do |node_type|
         @node_types[node_type.name] = node_type
       end
+    end
+
+    def define_family(keyword : String, members : Array(String)) : Nil
+      @families[keyword] = (@families[keyword]? || [] of String) + members
+    end
+
+    def family?(keyword : String) : Bool
+      @families.has_key?(keyword)
+    end
+
+    def family_member(keyword : String) : Attributes::FamilyMember
+      Attributes::FamilyMember.new(keyword, members(keyword).map { |node_type| node_member(node_type) })
+    end
+
+    def node_member(node_type : NodeType) : Attributes::NodeMember
+      Attributes::NodeMember.new(node_type.name, node_type.keyword)
+    end
+
+    def every_node_member : Attributes::EveryNodeMember
+      Attributes::EveryNodeMember.new(node_types.keys)
+    end
+
+    def node_type_named(name : String) : NodeType?
+      node_types[name]? || (root if root.name == name)
+    end
+
+    def join_families : Nil
+      @families.each_key do |family|
+        members(family).each { |node_type| node_type.family_ids << family.naming.id }
+      end
+    end
+
+    def members(family : String, seen : Set(String) = Set(String).new) : Array(NodeType)
+      return [] of NodeType unless seen.add?(family)
+
+      @families[family].flat_map do |member|
+        family?(member) ? members(member, seen) : node_type(member).try { |held| [held] } || [] of NodeType
+      end.uniq
     end
 
     def declared?(keyword : String?, name : String) : Bool

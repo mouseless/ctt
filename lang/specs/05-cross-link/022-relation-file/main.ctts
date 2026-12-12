@@ -48,7 +48,14 @@
       "partner": "Related/S",
       "linked": ["Related"]
     },
-    { "id": "Kin" }
+    { "id": "Kin" },
+    {
+      "id": "Allied",
+      "children": [{ "id": "T" }],
+      "allied": ["Allied/T", "Kin"],
+      "allyPartner": "Kin",
+      "bound": ["Allied/T", "Allied"]
+    }
   ]
 }
 
@@ -68,4 +75,5 @@
   inner[mate-of[id="P"]] { mate-of-p: true; }   /* across the way back */
   outer..related { has-related: true; }         /* a relation to any type */
   *.relative { marked: true; }                  /* Related/R, Related/S, Kin */
+  *.ally { marked: true; }                      /* a family's members: Allied/T, Kin */
 }

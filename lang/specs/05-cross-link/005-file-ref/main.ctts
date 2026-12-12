@@ -28,7 +28,9 @@
       "pointer": "Marked",
       "pointers": ["Marked"],
       "owner": "Marked/h",
-      "owners": ["Marked", "Marked/h", "Nowhere"]
+      "owners": ["Marked", "Marked/h", "Nowhere"],
+      "memberOwner": "Marked/h",
+      "memberOwners": ["Marked", "Marked/h"]
     }
   ]
 }

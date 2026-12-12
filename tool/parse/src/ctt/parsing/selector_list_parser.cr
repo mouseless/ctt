@@ -101,7 +101,7 @@ module Ctt::Parsing
     end
 
     private def type_selector_start? : Bool
-      cursor.current.kind.name? || cursor.current.kind.star?
+      cursor.current.kind.name? || (cursor.current.kind.star? && !@parsers.subtype_selector.family_start?)
     end
   end
 end

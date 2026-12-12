@@ -189,10 +189,15 @@ errors.
 | [selector-on-value]      | warning        |                |
 | [self-comparing-operand] | warning        |                |
 | [type-mismatch]          | warning        |                |
-| [unknown-attribute]      | error          | yes            |
+| [unknown-attribute]      | error, warning | yes            |
 
-unknown-attribute is allowed only for a rule that names no type and hits
-nodes, none with the attribute. A name that no node type has stays an error.
+unknown-attribute is allowed for a rule that names no type and hits nodes, none
+with the attribute, and for a rule on a family. A name that no node type has
+stays an error.
+
+A rule on a [family](selectors/family.md) warns on each member that lacks the
+attribute. Allowing it skips those members in silence. A name no member has
+stays an error.
 
 [empty-block]: errors.md#empty-block
 [extension-selector]: errors.md#extension-selector
@@ -219,6 +224,7 @@ A warning that no rule raises can't be allowed:
 ```css
 class#draft !allow-no-hit { entity: auto; }       /* may hit no node */
 #order !allow-unknown-attribute { dir: "rtl"; }   /* may hit no node with dir */
+*panel !allow-unknown-attribute { title: "x"; }   /* members without a title skipped */
 outer !allow-no-hit !allow-nothing-built { panel: {}; }
 outer !optional { panel: {}; }                    /* the same three at once */
 api-action !allow-reads-later { route-parts: kebab(attr(route-parts)); }

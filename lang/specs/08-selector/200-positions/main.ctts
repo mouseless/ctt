@@ -10,7 +10,10 @@
     box: box?;
     eithers: string | child*;   /* a text counts as an item */
     holders: node*;             /* so does a node of any type */
+    pieces: piece*;             /* and a family's member */
   }
+
+  piece family { box; child; }
 
   child {
     id: string;
@@ -74,16 +77,17 @@
     },
     { "id": "B", "children": [{ "id": "Solo" }] },
     { "id": "C", "eithers": ["a", { "$type": "Child", "id": "Six" }, { "$type": "Child", "id": "Seven" }] },
-    { "id": "D", "holders": [{ "$type": "Box" }, { "$type": "Child", "id": "Eight" }] }
+    { "id": "D", "holders": [{ "$type": "Box" }, { "$type": "Child", "id": "Eight" }] },
+    { "id": "E", "pieces": [{ "$type": "Box" }, { "$type": "Child", "id": "Nine" }, { "$type": "Child", "id": "Ten" }] }
   ]
 }
 
 @source {
   parent > child:first-child { first: auto; }                 /* One, Five and Solo, a list at a time; not Six */
-  child:last-child { last: auto; }                            /* Four, Five, Solo, Seven and Eight */
+  child:last-child { last: auto; }                            /* Four, Five, Solo, Seven, Eight and Ten */
   child:only-child { only: auto; }                            /* Five and Solo */
-  child:nth-child(2) { second: auto; }                        /* Two, Six after C's text and Eight after D's box */
-  child:nth-last-child(2) { second-last: auto; }              /* Three and Six */
+  child:nth-child(2) { second: auto; }                        /* Two, Six after C's text, Eight after D's box and Nine after E's */
+  child:nth-last-child(2) { second-last: auto; }              /* Three, Six and Nine */
   child:nth-child(1 of [kept]) { first-kept: auto; }          /* Two: the first kept */
   child:nth-last-child(1 of [kept]) { last-kept: auto; }      /* Three: the last kept */
   parent > box:only-child { only: auto; }                     /* not a list: a list of one */
@@ -92,17 +96,17 @@
 
 @map {
   :root { built: select(parent); }                            /* an outer per parent */
-  outer { inners: select(> child:not(:first-child)); }       /* Two's to Four's, Six's, Seven's and Eight's */
-  outer { lone: first(select(> box)); }                       /* A's box, and D's among its holders */
+  outer { inners: select(> child:not(:first-child)); }       /* Two's to Four's, Six's to Eight's, Nine's and Ten's */
+  outer { lone: first(select(> box)); }                       /* A's box, D's among its holders and E's among its pieces */
   outer > inner:first-child { parts: select(> part); }        /* Two's: first as attached, not in the source */
 }
 
 @target {
-  outer > inner:first-child { first: true; }                  /* Two's, Six's and Eight's */
-  inner:last-child { last: true; }                            /* Four's, Seven's and Eight's */
-  inner:nth-child(2) { second: true; }                        /* Three's and Seven's */
+  outer > inner:first-child { first: true; }                  /* Two's, Six's, Eight's and Nine's */
+  inner:last-child { last: true; }                            /* Four's, Seven's, Eight's and Ten's */
+  inner:nth-child(2) { second: true; }                        /* Three's, Seven's and Ten's */
   inner:nth-child(1 of [kept]) { first-kept: true; }          /* Two's: [kept] reads the source */
   inner:nth-last-child(1 of [kept]) { last-kept: true; }      /* Three's */
-  outer:has(> box) { lone: auto; }                           /* built on A's and D's box, its attachment */
+  outer:has(> box) { lone: auto; }                           /* built on A's, D's and E's box, its attachment */
   outer > lone:only-child { only: true; }                     /* not a list: a list of one */
 }

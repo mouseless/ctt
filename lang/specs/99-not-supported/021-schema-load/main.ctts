@@ -15,4 +15,8 @@
   outer {
     bare;
   }
+
+  widget family {
+    holder { nested { flag: boolean?; } }   /* a member's block holding a block */
+  }
 }

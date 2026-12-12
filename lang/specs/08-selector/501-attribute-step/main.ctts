@@ -15,7 +15,12 @@
     links: ref(child)*;
     either: string | child?;
     holder: node?;
+    member: piece?;
+    codes: string*;
+    picked-codes: string*;
   }
+
+  piece family { child; }
 
   child {
     id: string?;
@@ -36,7 +41,8 @@
       "id": "Parent", "first": {}, "second": { "inner": {} },
       "items": [{ "id": "Picked", "chosen": true }, { "id": "Other" }],
       "links": ["Parent/Picked", "Parent/Other"],
-      "either": { "$type": "Child" }, "holder": { "$type": "Child" }
+      "codes": ["a", "b", "c"],
+      "either": { "$type": "Child" }, "holder": { "$type": "Child" }, "member": { "$type": "Child" }
     }
   ]
 }
@@ -45,6 +51,7 @@
   parent::first > * { stepped: true; }     /* not second's, of the same type */
   parent::either > child { stepped: true; }   /* a union's node */
   parent::holder > * { stepped: true; }       /* a node of any type */
+  parent::member > * { stepped: true; }       /* a family's member */
   parent::second child { walked: true; }   /* second's and its inner one */
 
   parent {
@@ -61,4 +68,5 @@
   parent::items(.chosen) > * { kept: true; }   /* only the items passing, never descending */
   parent { choices: select(::items(.chosen)); }        /* ending on the step too: Picked */
   parent::links(.chosen) -> child { linked: true; }   /* before ->: Picked, not Other */
+  parent { picked-codes: select(::codes(#b)); }       /* a value's ID is the value: b alone */
 }

@@ -278,6 +278,19 @@ A top-level `$def` that holds only a `oneOf` of `$ref`s is a
 [family](#family). Each `$ref` is a member: a node type or another family. A
 [schema export](export.md#schema) writes a family this way.
 
+A `oneOf` anywhere else is an [invalid type](errors.md#invalid-type): in a
+property, in a nested `$def`, beside other keys, or holding anything but
+`$ref`s.
+
+A property holding either type writes `anyOf`
+([Union](data-types/union.md#in-a-schema-file)). So the first line is the
+error, and the second its fix:
+
+```json
+"title": { "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/Label" }] }
+"title": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Label" }] }
+```
+
 A schema of types, their properties and methods, abridged:
 
 ```json

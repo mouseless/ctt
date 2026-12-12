@@ -1,0 +1,28 @@
+expected:
+- code: unknown-name
+  line: 29
+  message: "unknown family 'nope'; the schema's only family is piece"
+- code: unknown-name
+  line: 30
+  message: "unknown family 'child'; 'child' is a node type: write 'child'"
+- code: unknown-name
+  line: 31
+  message: "unknown node type 'piece'; 'piece' is a family: write '*piece'"
+- code: unknown-name
+  line: 32
+  message: "unknown node type 'piece'; 'piece' is a family: write '*piece'"
+- code: unknown-name
+  line: 33
+  message: "unknown family 'nope'; the schema's only family is piece"
+- code: unknown-name
+  line: 37
+  message: "unknown family 'piece'; 'piece' is a source family: write ':*piece'"
+- code: unknown-name
+  line: 38
+  message: "unknown source family 'widget'; 'widget' is a target family: write '*widget'"
+- code: unknown-name
+  line: 39
+  message: "unknown node type 'piece'; 'piece' is a family: write ':*piece'"
+- code: unknown-name
+  line: 40
+  message: "unknown node type 'family'; ':family()' takes a family's name, as ':family(widget)'"

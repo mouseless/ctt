@@ -1,0 +1,7 @@
+match: exact
+expected:
+  target:
+    pages:
+    - name: Order
+    drafts:
+    - name: Order

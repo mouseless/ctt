@@ -25,6 +25,18 @@ expected:
   message: "'held' is a mark with \"type\" or \"$type\": \"$Any\", not both"
 - code: invalid-type
   file: source.schema.json
+  message: "'chosen' holds oneOf; a property's union writes anyOf"
+- code: invalid-type
+  file: source.schema.json
+  message: "'blended' holds oneOf beside other keys; a family's $def holds oneOf alone"
+- code: invalid-type
+  file: source.schema.json
+  message: "'loose' holds oneOf of more than $refs; a family's oneOf holds $refs alone"
+- code: invalid-type
+  file: source.schema.json
+  message: "'deep' holds oneOf below the top level; a family is a top-level $def"
+- code: invalid-type
+  file: source.schema.json
   message: "'kind' already covers 'string'; simplify the union"
 - code: invalid-type
   file: source.schema.json
@@ -53,6 +65,12 @@ expected:
 - code: invalid-type
   file: source.schema.json
   message: "'paired' holds opposite() on a relation to node; opposite() takes a relation to a node type only"
+- code: invalid-type
+  file: source.schema.json
+  message: "'picked' already covers 'class', a member of 'part'; simplify the union"
+- code: invalid-type
+  file: source.schema.json
+  message: "'partnered' holds opposite() on a relation to part; opposite() takes a relation to a node type only"
 - code: invalid-type
   file: target.schema.json
   message: "a schema file's root must be an object"

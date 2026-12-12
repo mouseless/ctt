@@ -17,9 +17,10 @@ module Ctt::Selectors
 
     def from(selector : Syntax::Selector, node : Trees::Node, ampersand : Trees::Node = node) : Array(Trees::Node)
       compounds = selector.compounds
-      if compounds.first.root? && compounds.size > 1
+      if compounds.first.root?
         root = @root || Functions::Context.top(node)
         return [] of Trees::Node unless compounds.first.matches?(root)
+        return [root] if compounds.size == 1
         return walk(selector, root) if compounds.first.pseudo_node
 
         index = @index

@@ -5,4 +5,6 @@
 @source schema {
   parent { block-pointer: ref(parnt)?; }
   parent { block-related: rel(parnt)?; }
+  parent { block-member: ref(pice)?; }   /* no node type or family: the family is close */
+  piece family { parent; }
 }

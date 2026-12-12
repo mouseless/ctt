@@ -1,5 +1,9 @@
 module Ctt::Attributes
   struct CustomAttributeDeclaration
+    def sets_custom? : Bool
+      true
+    end
+
     def run(node : Trees::Node, state : Transforming::RunState) : Nil
       context = state.context(self, node)
       return keep(node, state) if default? && Functions::Var.read(name, context)

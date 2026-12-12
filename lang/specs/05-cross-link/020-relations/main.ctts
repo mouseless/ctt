@@ -33,6 +33,10 @@
     has-related: mark?;
     reached-related: mark?;
     is-relative: mark?;
+    allied: rel(piece, ally)*;                            /* members of a family */
+    ally-partner: rel(piece, ally)?;                      /* a to-one beside it, the same role */
+    bound: rel(piece)*;                                   /* no role */
+    reached-ally: mark?;
   }
 
   child {
@@ -47,7 +51,10 @@
     reached-related: mark?;
     is-relative: mark?;
     reached-child: mark?;
+    reached-ally: mark?;
   }
+
+  piece family { parent; child; }
 }
 
 @target schema {
@@ -129,7 +136,14 @@
       "partner": "Related/S",
       "linked": ["Related"]
     },
-    { "id": "Kin" }
+    { "id": "Kin" },
+    {
+      "id": "Allied",
+      "children": [{ "id": "T" }],
+      "allied": ["Allied/T", "Kin"],
+      "allyPartner": "Kin",
+      "bound": ["Allied/T", "Allied"]
+    }
   ]
 }
 
@@ -164,6 +178,7 @@
   parent[related[id="Kin"]] { related-kin: auto; }          /* Related */
   parent..related { has-related: auto; }                    /* Related */
   *.relative { is-relative: auto; }                         /* on both types: Related/R, Related/S, Kin */
+  parent#allied::allied -> * { reached-ally: auto; }       /* a family's members: Allied/T, Kin */
 }
 
 @map {

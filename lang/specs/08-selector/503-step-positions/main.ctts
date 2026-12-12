@@ -50,6 +50,7 @@
     last-id: string?;
     first-tags: string*;
     cols: col*;
+    lead: col?;
   }
 
   inner {
@@ -113,6 +114,7 @@
   outer { picked: select(::picks(:first-child) -> child); }          /* Three's: before -> inside select() */
   outer::inners(:first-child) > inner { parts: select(> part); }     /* Two's: first as attached */
   outer { cols: select(> child); }                                   /* a col per child */
+  outer { lead: first(select(> child)); }                            /* One's and Solo's */
 }
 
 @target {
@@ -125,4 +127,6 @@
   outer { first-tags: select(::tags(:first-child)); }                                /* a, x: from its source */
   outer::cols(:last-child) { content: col { title: "last"; }; }     /* built first, it still counts last */
   outer::cols(:first-child) { content: col { title: "first"; }; }   /* One's and Solo's */
+  outer::lead(#one) { content: col { title: "one"; } }             /* a single node's position: A's alone */
+  outer::lead(#solo) { content: col { title: "solo"; } }           /* B's alone */
 }

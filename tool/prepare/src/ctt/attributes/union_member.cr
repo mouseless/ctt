@@ -103,6 +103,14 @@ module Ctt::Attributes
   abstract struct NodesMember < UnionMember
     abstract def keyword : String
     abstract def holds?(name : String) : Bool
+    abstract def reads?(position : Position, name : String, schema : Schemas::Schema) : Bool
+    abstract def unread_error(
+      position : Position, name : String, schema : Schemas::Schema, tree : Trees::TreeName?,
+    ) : ::Ctt::Error
+
+    def check_read(position : Position, name : String, schema : Schemas::Schema, tree : Trees::TreeName?) : Nil
+      raise unread_error(position, name, schema, tree) unless reads?(position, name, schema)
+    end
   end
 
   struct NodeMember < NodesMember
@@ -113,6 +121,21 @@ module Ctt::Attributes
 
     def holds?(name : String) : Bool
       name == @name
+    end
+
+    def reads?(position : Position, name : String, schema : Schemas::Schema) : Bool
+      node_type = schema.node_type_named(@name) || return true
+      node_type.check_name(name, position)
+
+      schema.readable?(node_type, name, id: true)
+    end
+
+    def unread_error(
+      position : Position, name : String, schema : Schemas::Schema, tree : Trees::TreeName?,
+    ) : ::Ctt::Error
+      names = schema.node_type_named(@name).try { |node_type| schema.readable_names(node_type) } || [] of String
+
+      UnknownAttributeError.new(position, @keyword, name, names)
     end
 
     def node_types : Array(String)
@@ -136,6 +159,79 @@ module Ctt::Attributes
     end
   end
 
+  struct FamilyMember < NodesMember
+    getter keyword : String
+    getter node_types : Array(String)
+
+    @held : Set(String)
+
+    def initialize(@keyword : String, @members : Array(NodeMember))
+      @node_types = @members.flat_map(&.node_types)
+      @held = @node_types.to_set
+    end
+
+    def holds?(name : String) : Bool
+      @held.includes?(name)
+    end
+
+    def reads?(position : Position, name : String, schema : Schemas::Schema) : Bool
+      member_types(schema).any? { |member| schema.readable?(member, name, id: true) }
+    end
+
+    def unread_error(
+      position : Position, name : String, schema : Schemas::Schema, tree : Trees::TreeName?,
+    ) : ::Ctt::Error
+      names = member_types(schema).flat_map { |member| schema.readable_names(member) }.uniq
+
+      Selectors::NoMemberAttributeError.new(position, @keyword, name, names)
+    end
+
+    private def member_types(schema : Schemas::Schema) : Array(Schemas::NodeType)
+      @node_types.compact_map { |member| schema.node_types[member]? }
+    end
+
+    def covers?(other : UnionMember) : Bool
+      !shared(other).nil? && !held_within?(other)
+    end
+
+    def block_written(keyword : String) : String?
+      "a member, as #{keyword} { ... }"
+    end
+
+    def refused_name(position : Position, name : String, keywords : Array(String)) : ::Ctt::Error?
+      Schemas::FamilyNamedError.new(position, name) if name == @keyword
+    end
+
+    def covering_error(
+      covered : UnionMember, position : Position, attribute : String,
+      written : String, beside : String,
+    ) : ::Ctt::Error
+      member = shared(covered) || return super
+
+      Schemas::UnionCoversMemberError.new(position, attribute, member.keyword, @keyword)
+    end
+
+    def covered_error(position : Position, attribute : String, written : String) : ::Ctt::Error
+      Schemas::UnionCoversError.new(position, attribute, @keyword)
+    end
+
+    def shown_taken : String
+      @keyword.wording.article
+    end
+
+    private def shared(other : UnionMember) : NodeMember?
+      held = other.node_types.to_set
+
+      @members.find { |member| member.node_types.any? { |name| held.includes?(name) } }
+    end
+
+    private def held_within?(other : UnionMember) : Bool
+      held = other.node_types.to_set
+
+      held.size > @held.size && @held.subset_of?(held)
+    end
+  end
+
   struct EveryNodeMember < NodesMember
     SHOWN = "a node"
 
@@ -151,6 +247,18 @@ module Ctt::Attributes
 
     def holds?(name : String) : Bool
       @held.includes?(name)
+    end
+
+    def reads?(position : Position, name : String, schema : Schemas::Schema) : Bool
+      return true if schema.node_type(name) || name == Schemas::Schema::ROOT_NAME
+
+      schema.node_types_and_root.any? { |any| any.attribute_key(name) || any.id?(name) }
+    end
+
+    def unread_error(
+      position : Position, name : String, schema : Schemas::Schema, tree : Trees::TreeName?,
+    ) : ::Ctt::Error
+      Selectors::AnyNodeTypeAttributeError.new(position, name, schema.attribute_names, tree)
     end
 
     def node_types : Array(String)

@@ -16,6 +16,7 @@
     inserted: string | box*;
     copied: string | box*;
     holder: node?;
+    member: piece?;
   }
 
   child { peer: ref(child)?; }
@@ -23,6 +24,8 @@
   box { id: string?; }
 
   other { id: string?; }
+
+  piece family { box; other; }
 }
 
 @source tree {
@@ -32,9 +35,10 @@
       "children": [{ "id": "A" }, { "id": "B" }],
       "keys": ["Parent/A", "Parent/B"],
       "either": { "$type": "Box", "id": "E" },
-      "holder": { "$type": "Box", "id": "H" }
+      "holder": { "$type": "Box", "id": "H" },
+      "member": { "$type": "Box", "id": "M" }
     },
-    { "id": "Valued", "either": "text", "holder": { "$type": "Other", "id": "O" } }
+    { "id": "Valued", "either": "text", "holder": { "$type": "Other", "id": "O" }, "member": { "$type": "Other", "id": "N" } }
   ]
 }
 
@@ -58,4 +62,5 @@
   parent#parent !allow-mixed-type { inserted: insert(first, attr(boxes)); }   /* its box, where insert() takes values */
   parent#parent !allow-mixed-type { copied: attr(boxes); }   /* a union's list into another: its box fails */
   parent { pointer: attr(holder); }   /* a node of any type into a ref: Parent's box, not Valued's other */
+  parent { pointer: attr(member); }   /* a family's member into a ref: Parent's box, not Valued's other */
 }

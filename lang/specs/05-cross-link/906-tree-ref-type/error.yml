@@ -1,13 +1,17 @@
 expected:
 - code: wrong-node-type
   file: main.ctts
-  line: 17
+  line: 20
   message: "'pointer' takes a child, not parent 'Q'"
 - code: wrong-node-type
   file: main.ctts
-  line: 17
+  line: 20
   message: "'pointers' takes a child, not parent 'Q'"
 - code: wrong-node-type
   file: main.ctts
-  line: 17
+  line: 20
+  message: "'member' takes a piece, not parent 'Q'"
+- code: wrong-node-type
+  file: main.ctts
+  line: 20
   message: "'related' takes a child, not parent 'Q'"

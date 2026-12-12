@@ -45,3 +45,9 @@ expected:
         id: H
       held: true
       children: []
+    - id: Membered
+      member:
+        $type: Child
+        id: M
+      membered: true
+      children: []

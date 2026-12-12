@@ -81,7 +81,7 @@ module Ctt::Functions
       owners = hash_owners(schema, selectors)
       owners.each do |owner|
         held = owner.attribute_named(name) || next
-        return Given.read(held, schema).copy_with(shape: GivenShape::List) if held.union && held.holds_nodes?
+        return Given.read(held, schema).copy_with(shape: GivenShape::List) if held.holds_nodes?
       end
 
       Given.values(types(owners, name), GivenShape::List)

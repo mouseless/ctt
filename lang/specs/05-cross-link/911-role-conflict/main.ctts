@@ -12,6 +12,8 @@
     grader: rel(child, graded)?;
     related: rel(node, relative)*;
     owner: rel(node, owner)?;                            /* named as its role, which lands on parent too */
+    fellows: rel(piece, fellow)*;
+    member: rel(piece, member)?;                         /* named as its role, which lands on parent, a member */
   }
 
   child {
@@ -20,5 +22,8 @@
     mate-of: string?;           /* the way back's name, of another type */
     graded: enum(low, high)?;   /* the role's name, an enum */
     relative: string?;          /* the name of a role on every type, of another type */
+    fellow: string?;            /* the name of a role on every member, of a member */
   }
+
+  piece family { parent; child; }
 }

@@ -25,9 +25,12 @@
     cancelled: node?;         /* auto asks, none cancels it */
     holders: node*;
     others: node*;
+    member: widget;           /* required: no rule gives it */
+    wanted: widget?;          /* auto asks, no rule names one */
   }
 
   inner; other;
+  widget family { inner; other; }
 }
 
 @source tree {
@@ -65,4 +68,5 @@
   outer::droppeds { content: auto; }
   outer::droppeds(#order) { content: none; }   /* beside a value type too */
   :root::tops { content: auto; }     /* on the root */
+  outer { wanted: auto; }            /* a family's too */
 }

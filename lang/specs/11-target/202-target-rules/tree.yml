@@ -4,6 +4,8 @@ expected:
     pages:
     - panel:
         note: own
+        kind: family
+        tone: member
     - path: Order
       title:
         text: Order
@@ -17,5 +19,9 @@ expected:
         - {}
       panel:
         note: own
+        kind: family
+        tone: member
         panel:
           note: any
+          kind: family
+          tone: member

@@ -3,6 +3,7 @@ expected:
     parents:
     - id: P
       pointers: []
+      codes: [x, y]
       children:
       - id: A
         peer: P/B
@@ -10,6 +11,7 @@ expected:
         marked: true
       - id: B
         peer: P/A
+        other: P/A
   target:
     built:
     - inners:

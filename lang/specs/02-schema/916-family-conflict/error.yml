@@ -1,0 +1,25 @@
+expected:
+- code: family-conflict
+  file: main.ctts
+  line: 8
+  message: "'gear' is a family, declared at main.ctts:7:3, so it can't be a node type too"
+- code: family-conflict
+  file: main.ctts
+  line: 10
+  message: "'part' is a node type, declared at main.ctts:9:3, so it can't be a family too"
+- code: family-conflict
+  file: main.ctts
+  line: 13
+  message: "'boxed' is a node type, declared at main.ctts:12:19, so it can't be a family too"
+- code: family-conflict
+  file: main.ctts
+  line: 14
+  message: "'panel' is a node type, declared in schema.json, so it can't be a family too"
+- code: family-conflict
+  file: main.ctts
+  line: 20
+  message: "'widget' is a family, declared at main.ctts:19:3, so it can't be a node type too"
+- code: family-conflict
+  file: later.ctts
+  line: 2
+  message: "'late' is a family, declared at main.ctts:11:3, so it can't be a node type too"

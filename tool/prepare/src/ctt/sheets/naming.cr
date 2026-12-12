@@ -26,23 +26,38 @@ module Ctt::Sheets
       @name == other || id == other.naming.id
     end
 
-    def unknown_node_type(node_types : Array(String)) : String
-      text = "unknown node type '#{@name}'"
-      hint = self.hint(node_types)
-      return text + hint if node_types.empty?
+    def unknown_node_type(node_types : Array(String), families : Array(String) = [] of String) : String
+      hinted = node_types + families
+      family = Levenshtein.find(@name, hinted, HINT_DISTANCE).try { |match| families.includes?(match) }
+      kind = family ? "node type or family" : "node type"
 
-      listed = listed(node_types)
+      unknown(kind, "node type", "node types", node_types, hinted)
+    end
+
+    def unknown_family(families : Array(String), kind : String) : String
+      unknown(kind, "family", "families", families)
+    end
+
+    private def unknown(
+      kind : String, one : String, many : String, names : Array(String),
+      hinted : Array(String) = names,
+    ) : String
+      text = "unknown #{kind} '#{@name}'"
+      hint = self.hint(hinted)
+      return text + hint if names.empty?
+
+      listed = listed(one, many, names)
       hint.empty? ? "#{text}; the #{listed}" : "#{text}#{hint} The #{listed}"
     end
 
-    private def listed(node_types : Array(String)) : String
-      return "schema's only node type is #{node_types.first}" if node_types.size == 1
-      return "schema's node types are #{Ctt::Wording.listed(node_types)}" if node_types.size <= HINT_NODE_TYPES
+    private def listed(one : String, many : String, names : Array(String)) : String
+      return "schema's only #{one} is #{names.first}" if names.size == 1
+      return "schema's #{many} are #{Ctt::Wording.listed(names)}" if names.size <= HINT_NODE_TYPES
 
-      closest = node_types.each_with_index.to_a.sort_by { |name, index| {Levenshtein.distance(@name, name), index} }
+      closest = names.each_with_index.to_a.sort_by { |name, index| {Levenshtein.distance(@name, name), index} }
 
       listed = Ctt::Wording.listed(closest.first(HINT_NODE_TYPES).map(&.[0]))
-      "closest node types are #{listed} (#{node_types.size} in all)"
+      "closest #{many} are #{listed} (#{names.size} in all)"
     end
 
     def pascal : String

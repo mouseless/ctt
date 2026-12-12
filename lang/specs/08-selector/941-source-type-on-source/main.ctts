@@ -7,6 +7,7 @@
 
 @source schema {
   parent { picked: ref(child)*; }
+  piece family { child; }
 }
 
 @source {
@@ -14,6 +15,8 @@
   #a:parent { flag: true; }               /* after another selector */
   parent { picked: select(> :child); }    /* in select() */
   parent:source-type(parent) { flag: true; }   /* the long form */
+  :*piece { flag: true; }                 /* a source family */
+  parent:* { flag: true; }                /* any source type */
 }
 
 @map {

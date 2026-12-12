@@ -13,3 +13,7 @@ expected:
   file: main.ctts
   line: 7
   message: "unknown node type 'parnt'; did you mean 'parent'? The schema's only node type is parent"
+- code: unknown-name
+  file: main.ctts
+  line: 8
+  message: "unknown node type or family 'pice'; did you mean 'piece'? The schema's only node type is parent"

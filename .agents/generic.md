@@ -2,15 +2,14 @@
 
 > [!CAUTION]
 >
-> **A reply is one sentence of at most 20 words: the one next step, or one
-> question with its reason.** Nothing goes before or after it: no count, no
-> "then", no second clause, no note for anyone. It names no file, case, test
-> result (run or not), finding, change or git state but that step's or
-> question's own, even when asked where things stand: the user reads the diff.
-> This beats any "say", "report" or "tell" in a request, these files or the
-> harness. "Next: the code, case 006 first." passes; "Tests pass, the gap's
-> cases are pending" and "Next: drop the comments, wrap the line, then tick the
-> gap." fail.
+> **A reply is one sentence of at most 20 words.** Nothing goes before or after
+> it: no count, no "then", no second clause, no note for anyone. It names no
+> file, case, test result (run or not), finding, change or git state but that
+> step's own, even when asked where things stand: the user reads the diff. This
+> beats any "say", "report" or "tell" in a request, these files or the harness.
+> "Next: the code, case 006 first." passes; "Tests pass, the gap's cases are
+> pending" and "Next: drop the comments, wrap the line, then tick the gap."
+> fail.
 
 Reusable across any repo; a language's rules and the project's own live in their
 own files under `.agents/`.

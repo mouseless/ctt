@@ -43,7 +43,11 @@
   panel {
     note: string?;
     panel: panel?;
+    kind: string?;
+    tone: string?;
   }
+
+  framed family { panel; }
 }
 
 @source tree {
@@ -91,4 +95,8 @@
   page { panel: { panel: {} } }        /* on the loaded page too, by its type */
   page ::panel > * { note: "any"; }    /* with a space: any panel below a page */
   page::panel > * { note: "own"; }     /* the page's own panel */
+  panel { kind: "member"; }
+  *framed { kind: "family"; }          /* as heavy as its member's type: the later wins */
+  *framed { tone: "family"; }
+  panel { tone: "member"; }            /* the member's, later, wins here */
 }

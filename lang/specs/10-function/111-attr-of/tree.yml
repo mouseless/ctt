@@ -18,6 +18,11 @@ expected:
         id: H
         parentId: Full
         owner: Full
+      member:
+        $type: Child
+        id: M
+        parentId: Full
+        owner: Full
       children:
       - id: A
         parentId: Full
@@ -33,10 +38,15 @@ expected:
       holderParent: Full
       holderRef: Full/H
       holderRefId: H
+      memberId: M
+      memberParent: Full
     - id: Othered
       holder:
         $type: Other
         id: O
+      member:
+        $type: Other
+        id: P
       children: []
       pointedId: none
       singleId: none
@@ -48,6 +58,8 @@ expected:
       holderParent: none
       holderRef: Othered/O
       holderRefId: O
+      memberId: P
+      memberParent: none
     - id: Empty
       children: []
       pointedId: none
@@ -59,6 +71,8 @@ expected:
       holderId: none
       holderParent: none
       holderRefId: none
+      memberId: none
+      memberParent: none
   target:
     built:
     - pointedId: A

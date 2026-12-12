@@ -32,11 +32,14 @@
     mixes: string | inner*;
     rolled: inner | string*;
     exts: inner | spot*;
+    member: widget?;
   }
 
   spot { at: string?; }
 
   pick { kind: enum(low, high)?; }
+
+  widget family { inner; }
 }
 
 @map {
@@ -82,4 +85,6 @@
   outer::mixes { content: content(); }    /* a union's list owns child nodes too */
   outer::rolled { content: content(); }
   outer::exts { content: content(); }
+  outer { member: spot; }               /* a node type outside the family */
+  outer::member { content: spot; }      /* and by content */
 }

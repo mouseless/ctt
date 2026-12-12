@@ -46,6 +46,11 @@ module Ctt::Parsing
   sheet_error ExportPathGlobError < InvalidExportPathError, path : String,
     message: "'#{path}' is a glob; an export writes one file"
   sheet_error ExportPathOutsideError < InvalidExportPathError, path : String, message: "'#{path}' leaves out-dir"
+  sheet_error FamilyAttributeError < Diagnostics::SyntaxError, message: "a family holds node types, not attributes"
+  sheet_error FamilyInFamilyError < Diagnostics::SyntaxError, name : String,
+    message: "a family goes at a schema's top level; name it here bare, as '#{name};'"
+  sheet_error FamilyInNodeTypeError < Diagnostics::SyntaxError,
+    message: "a family goes at a schema's top level, not in a node type"
   sheet_error GlobalAnchorError < Diagnostics::SyntaxError,
     message: "a global order takes an anchor: min, max, absolutemin or absolutemax"
   sheet_error ItemsShapeError < Diagnostics::SyntaxError, pseudo_extension : String,

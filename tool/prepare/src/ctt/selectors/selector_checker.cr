@@ -79,11 +79,50 @@ module Ctt::Selectors
 
     def given_on(rule : Syntax::Rule, & : Schemas::NodeType -> T?) : T? forall T
       rule.selectors.each do |selector|
-        @schema.node_types_for(named_type_of(selector)).each do |node_type|
+        node_types_of(selector).each do |node_type|
           found = yield node_type
           return found unless found.nil?
         end
       end
+    end
+
+    def node_types_of(selector : Syntax::Selector) : Array(Schemas::NodeType)
+      named_type_of(selector).try { |named| return [named] }
+
+      members_of(families(selector.compounds.last)) || @schema.node_types_and_root
+    end
+
+    def families(
+      compound : Syntax::Compound,
+      kind : Selectors::MemberSelector.class = Selectors::FamilySelector,
+    ) : Array(Selectors::MemberSelector)
+      compound.simple_selectors.compact_map do |simple_selector|
+        simple_selector.as(Selectors::MemberSelector) if simple_selector.class == kind
+      end
+    end
+
+    def members_of(
+      families : Array(Selectors::MemberSelector),
+      schema : Schemas::Schema = @schema,
+    ) : Array(Schemas::NodeType)?
+      return nil if families.empty?
+
+      schema.node_types.values.select { |node_type| families.all? { |family| node_type.member_of?(family.id) } }
+    end
+
+    def members_holding(
+      families : Array(Selectors::MemberSelector), members : Array(Schemas::NodeType), name : String, at : Position,
+      & : Schemas::NodeType -> Bool
+    ) : Array(Schemas::NodeType)
+      holding, lacking = members.partition { |member| yield member }
+      if holding.empty?
+        raise NoMemberAttributeError.new(at, families.first.name, name, members.flat_map(&.attribute_names).uniq)
+      end
+      lacking.each do |member|
+        warn(Attributes::UnknownAttributeError.new(at, member.keyword, name, member.attribute_names))
+      end
+
+      holding
     end
 
     def named_type_of(selector : Syntax::Selector) : Schemas::NodeType?
@@ -372,6 +411,12 @@ module Ctt::Selectors
       at_name = after(part.position, PSEUDO_NODE_MARKER.size)
       node_type.try(&.check_name(part.name, at_name))
       check_kept(part, node_type)
+      families = families(selector.compounds[at])
+      members = members_of(families) unless node_type
+      if members
+        members_holding(families, members, part.name, at_name) { |member| step?(@schema, member, part.name) }
+        return
+      end
       return if @schema.node_types_for(node_type).any? { |candidate| step?(@schema, candidate, part.name) }
       raise AnyNodeTypeAttributeError.new(at_name, part.name, @schema.attribute_names) unless node_type
 
@@ -413,6 +458,8 @@ module Ctt::Selectors
         typed.try do |name|
           return check_attributes(source, source.node_type(name) || return, compound.simple_selectors)
         end
+        sourced = families(compound, Selectors::SourceFamilySelector)
+        members_of(sourced, source).try { |members| return check_members(source, compound, sourced, members) }
 
         return check_on_source(source, compound.simple_selectors)
       end
@@ -422,8 +469,23 @@ module Ctt::Selectors
       if named != ANY_NODE_TYPE
         return check_attributes(@schema, @schema.node_type(named) || return, compound.simple_selectors)
       end
+      families = families(compound)
+      members_of(families).try { |members| return check_members(@schema, compound, families, members) }
 
       warn_on_values(@schema, compound.simple_selectors)
+    end
+
+    private def check_members(
+      schema : Schemas::Schema, compound : Syntax::Compound,
+      families : Array(Selectors::MemberSelector), members : Array(Schemas::NodeType),
+    ) : Nil
+      compound.simple_selectors.each do |simple_selector|
+        at = after(simple_selector.position, marker_size(simple_selector))
+        holding = members_holding(families, members, simple_selector.name, at) do |member|
+          readable?(schema, member, simple_selector)
+        end
+        holding.each { |member| check_attributes(schema, member, [simple_selector]) }
+      end
     end
 
     private def warn_on_values(schema : Schemas::Schema, simple_selectors : Array(Selectors::SimpleSelector)) : Nil
@@ -671,6 +733,10 @@ module Ctt::Selectors
     private def check_node_types(simple_selectors : Array(Selectors::SimpleSelector)) : Nil
       simple_selectors.each do |simple_selector|
         check_node_types(simple_selector.simple_selectors) if simple_selector.is_a?(Selectors::AttributeNodeSelector)
+        check_family(simple_selector) if simple_selector.is_a?(Selectors::MemberSelector)
+        if simple_selector.is_a?(Selectors::AnySourceSelector) && !read_source
+          raise SourceAnyOnSourceError.new(simple_selector.position)
+        end
         next unless simple_selector.is_a?(Selectors::TypeSelector)
 
         if simple_selector.pseudo?
@@ -679,6 +745,7 @@ module Ctt::Selectors
             next if source.keywords.includes?(name)
 
             refuse_bare_typo(simple_selector)
+            refuse_family_name(simple_selector, source)
             raise Schemas::UnknownNodeTypeError.new(simple_selector.position, name, source.keywords)
           end
 
@@ -689,8 +756,39 @@ module Ctt::Selectors
         next if @node_types.includes?(simple_selector.name)
 
         refuse_bare_typo(simple_selector) if simple_selector.pseudo?
+        refuse_family_name(simple_selector, @schema)
         raise Schemas::UnknownNodeTypeError.new(simple_selector.position, simple_selector.name, @node_types)
       end
+    end
+
+    private def check_family(family : Selectors::MemberSelector) : Nil
+      name = family.name
+      schema, other = family.schemas(@schema, read_source)
+      unless schema
+        return unless @schema.family?(name)
+
+        raise SourceFamilyOnSourceError.new(family.position, family.counterpart.to_s, family.to_s)
+      end
+      return if schema.family?(name)
+
+      if other.try(&.family?(name))
+        raise OtherTreeFamilyError.new(family.position, name, family.kind, family.other_tree, family.counterpart.to_s)
+      end
+      if schema.node_type(name)
+        raise NodeTypeFamilyError.new(family.position, name, family.type_selector.to_s)
+      end
+
+      raise UnknownFamilyError.new(family.position, name, schema.families.keys, family.kind)
+    end
+
+    private def refuse_family_name(type : Selectors::TypeSelector, schema : Schemas::Schema) : Nil
+      name = type.name
+      if schema.family?(name)
+        raise FamilyTypeSelectorError.new(type.position, name, type.family_selector.to_s)
+      end
+      return unless type.pseudo? && name == Selectors::FamilySelector::NAME
+
+      raise FamilyPseudoBareError.new(type.position, @schema.families.each_key.first? || name)
     end
 
     private def refuse_bare_typo(simple_selector : Selectors::TypeSelector) : Nil

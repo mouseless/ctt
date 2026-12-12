@@ -694,11 +694,12 @@ A type the language refuses, in a schema block or file:
 - a [literal](data-types/literal.md) in a union, as a literal is a default and
   a union takes none
 - a type twice in a [union](data-types/union.md), a node type as any other,
-  `node` beside a node type, which it holds already, or a second `enum()`,
+  `node` beside a node type or a family, which it holds already, a family
+  beside its member or beside a family sharing a member, or a second `enum()`,
   whose names belong in the first
 - a name in a union's `enum()` that is also one of its node types, as in
   `enum(label) | label`, since a rule's bare `label` would name both; beside
-  `node`, any node type of the schema
+  `node`, any node type of the schema; beside a family, any of its members
 - a ref or a relation in a [union](data-types/union.md), or `any` beside a
   value type, an enum or a mark, which it takes already
 - a literal inside a union's mark member, as in `mark("a") | button`, as each
@@ -707,9 +708,12 @@ A type the language refuses, in a schema block or file:
   `mark | boolean`, since a value goes to the member whose type takes it
 - a schema file's union of `array` or `object` in a `type` list that isn't all
   six, or of `anyOf` inside `anyOf`, or an `anyOf` holding a `$ref` to `$Ref`
-  or `$Rel`, or to `$Any` beside anything but node types
+  or `$Rel`, or to `$Any` beside anything but node types and families
 - a schema file's `enum` holding anything but strings, or a `const`, which
   `enum` says
+- a schema file's `oneOf` anywhere but a top-level `$def` holding it alone,
+  of `$ref`s alone, which is a [family](schema.md#json-schema). A property's
+  says to write `anyOf`
 - a name twice in an [enum](data-types/enum.md)
 - a keyword bare in an enum: `auto`, `none`, `empty`, `true` or `false`, which
   a declaration reads as itself
@@ -727,10 +731,12 @@ A type the language refuses, in a schema block or file:
     level: enum(low) | enum(high);
     value: string | any;
     tone: enum(label) | label;
+    pick: label | part?;
   }
 
   method {}
   label {}
+  part family { label; }
 }
 ```
 
@@ -745,6 +751,7 @@ main.ctts:9:17: error: 'width' lists 'auto', which a rule reads as auto; write i
 main.ctts:10:24: error: 'level' holds a second enum(); its names go in the first [invalid-type]
 main.ctts:11:21: error: 'value' holds any beside a string, which any takes already [invalid-type]
 main.ctts:12:16: error: 'tone' lists 'label', also a node type it holds [invalid-type]
+main.ctts:13:19: error: 'pick' already covers 'label', a member of 'part'; simplify the union [invalid-type]
 ```
 
 Give the refs and relations a list, and the ID a string. Give a union an enum's
@@ -765,10 +772,12 @@ a node type beside it:
     level: enum(low, high);
     value: any;
     tone: enum(caption) | label;
+    pick: part?;
   }
 
   method {}
   label {}
+  part family { label; }
 }
 ```
 
@@ -1530,18 +1539,26 @@ Select on the source instead, such as by a mark a source rule gives. Or use
 
 A `:source-type()` pseudo-extension, or its short form such as `:method`, on a
 source node, `select()` included. It matches a target node by its source's type.
+So does `:*`, any source type, and `:source-family()`, or `:*part`, by its
+source's [family](selectors/source-family.md).
 
 ```css
 @source { :method { dangerous: auto; } }
+@source { :*part { dangerous: auto; } }
+@source { method:* { dangerous: auto; } }
 ```
 
 ```text
 main.ctts:1:11: error: write the type as a type selector, 'method', not ':method' [source-type-on-source]
+main.ctts:2:11: error: write the family as '*part', not ':*part' [source-type-on-source]
+main.ctts:3:17: error: a source node's own type is read by its type selector; leave out ':*' [source-type-on-source]
 ```
 
-Name the type with a type selector:
+Name the type with a type selector, and the family with `*`:
 
 ```css
+@source { method { dangerous: auto; } }
+@source { *part { dangerous: auto; } }
 @source { method { dangerous: auto; } }
 ```
 
@@ -1995,6 +2012,11 @@ A declaration in such a rule must still fit one of the nodes it hits, checked as
 the rule runs, unless the rule is `!optional` or
 [`!allow-unknown-attribute`](rule.md#allowed-codes).
 
+A rule on a family, as `*part`, is checked on each of its
+[members](selectors/family.md). A member lacking the attribute is a warning, and
+the rule skips it. A production build fails on it. Where no member has the
+attribute, it's an error.
+
 ```css
 @source {
   class { entty: auto; }
@@ -2012,6 +2034,8 @@ the rule runs, unless the rule is `!optional` or
 }
 
 @config { source-id: "nmae"; }
+@source schema { part family { class; method; } }
+@source { *part { entity: auto; } }   /* entity: class's alone */
 ```
 
 ```text
@@ -2023,7 +2047,8 @@ main.ctts:8:13: error: no source node type has an attribute 'entty'; did you mea
 main.ctts:11:4: error: no node type has an attribute 'ui-rout'; did you mean 'ui-route'? [unknown-attribute]
 main.ctts:12:16: error: '::note' has no attribute 'title', only 'content' [unknown-attribute]
 main.ctts:13:22: error: no source node type has an attribute 'nmae'; did you mean 'name'? [unknown-attribute]
-main.ctts:17:22: error: no source node type has an attribute 'nmae'; did you mean 'name'? [unknown-attribute]
+main.ctts:16:22: error: no source node type has an attribute 'nmae'; did you mean 'name'? [unknown-attribute]
+main.ctts:18:19: warning: method has no attribute 'entity' [unknown-attribute]
 ```
 
 Correct the spelling, or declare the attribute in the node type's
@@ -2046,13 +2071,23 @@ Correct the spelling, or declare the attribute in the node type's
 }
 
 @config { source-id: "name"; }
+@source schema { part family { class; method; } }
+@source { *part !allow-unknown-attribute { entity: auto; } }
 ```
 
 ## `unknown-name`
 
 A name that nothing defines, in a sheet or a schema file. It's an at-rule, a
-node type, a data type, a tier, a level, a function, a pseudo-extension or
-a setting. A custom attribute that no sheet sets fails too.
+node type, a family, a data type, a tier, a level, a function, a
+pseudo-extension or a setting. A custom attribute that no sheet sets fails too.
+
+A [family](schema.md#family)'s name goes in a selector only after `*` or `:*`.
+Where a node type's goes, as a type selector or after `:`, its message names
+the form to write, `*part` or `:*part`.
+
+A name after `*` or `:*` that no family has fails, a node type's among them. On
+a target, `*x` names a target family and `:*x` a source one, so the other
+tree's family fails the same.
 
 The message names the closest known one, when one is close. For a node type it
 also lists the schema's: its only one, all of a few, or the five closest of a
@@ -2066,8 +2101,8 @@ schema of seven node types:
 @source schema {
   class { title: strng; }
   method {}
-  card {}
-  grid {}
+  card { title: string?; }
+  grid { title: string?; }
   image {}
   list {}
   table {}
@@ -2079,6 +2114,10 @@ schema of seven node types:
 @source !derive { class { title: "x"; } }
 @config { --title: "x"; }
 @source { class { title: var(--titel); } }
+@source schema { part family { card; grid; } }
+@source { part { title: "x"; } }
+@source { *prat { title: "x"; } }
+@source { *class { title: "x"; } }
 ```
 
 Each [stage](#errors) stops the run. So these come over several runs, a stage
@@ -2091,10 +2130,14 @@ main.ctts:12:11: error: unknown node type 'clas'; did you mean 'class'? The clos
 main.ctts:13:11: error: unknown node type 'slider'; the closest node types are grid, list, class, card and image (7 in all) [unknown-name]
 main.ctts:14:10: error: unknown tier or level 'derive' [unknown-name]
 main.ctts:16:30: error: unknown custom attribute '--titel'; did you mean '--title'? [unknown-name]
+main.ctts:18:11: error: unknown node type 'part'; 'part' is a family: write '*part' [unknown-name]
+main.ctts:19:11: error: unknown family 'prat'; did you mean 'part'? [unknown-name]
+main.ctts:20:11: error: unknown family 'class'; 'class' is a node type: write 'class' [unknown-name]
 ```
 
-Correct the spelling, or define the name. A node type goes in a
-[schema](schema.md), and a tier or a level in [`@layer`](layer.md):
+Correct the spelling, or define the name. A node type or a family goes in a
+[schema](schema.md), and a tier or a level in [`@layer`](layer.md). A family
+takes `*` before its name, and a node type none:
 
 ```css
 @layer { tier { derived { index: after(main); } } }
@@ -2102,6 +2145,9 @@ Correct the spelling, or define the name. A node type goes in a
 @source schema {
   class { title: string; }
   slider { title: string?; }
+  card { title: string?; }
+  grid { title: string?; }
+  part family { card; grid; }
 }
 
 @source { class { title: "x"; } }
@@ -2109,6 +2155,8 @@ Correct the spelling, or define the name. A node type goes in a
 @source !derived { class { title: "x"; } }
 @config { --title: "x"; }
 @source { class { title: var(--title); } }
+@source { *part { title: "x"; } }
+@source { class { title: "x"; } }
 ```
 
 ## `unquoted-text`
@@ -2149,7 +2197,7 @@ A [map rule](target.md#map-rules) that does what only a target rule does:
   `none`
 - gives anything to a single value, a primitive or `json`, which only a target
   rule fills
-- sets or reads a custom attribute, as a map rule only maps
+- sets a custom attribute, as a map rule only maps
 
 ```css
 @map { page { columns: "Name"; } }

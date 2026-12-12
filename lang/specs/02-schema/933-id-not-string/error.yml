@@ -29,25 +29,29 @@ expected:
   message: "other's ID 'id' must be a string"
 - code: invalid-type
   file: main.ctts
-  line: 11
+  line: 10
   message: "badge's ID 'id' must be a string"
 - code: invalid-type
   file: main.ctts
-  line: 13
+  line: 11
   message: "pair's ID 'id' must be a string"
 - code: invalid-type
   file: main.ctts
-  line: 15
+  line: 12
   message: "holder's ID 'id' must be a string"
 - code: invalid-type
   file: main.ctts
-  line: 19
+  line: 13
+  message: "keeper's ID 'id' must be a string"
+- code: invalid-type
+  file: main.ctts
+  line: 18
   message: "inner's ID 'id' must be a string"
 - code: invalid-type
   file: main.ctts
-  line: 21
+  line: 19
   message: "gadget's ID 'id' must be a string"
 - code: invalid-type
   file: main.ctts
-  line: 23
+  line: 20
   message: "widget's ID 'id' must be a string"

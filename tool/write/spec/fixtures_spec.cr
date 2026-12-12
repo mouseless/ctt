@@ -3,7 +3,6 @@ require "./spec_helper"
 SPECS_ROOT       = Path[__DIR__].parent.parent.parent / "lang" / "specs"
 IGNORED_FIXTURES = Set{
   "80-locale",
-  "82-families",
 }
 
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds

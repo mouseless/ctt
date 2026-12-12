@@ -3,7 +3,8 @@ module Ctt::Schemas
     name : String,
     id_name : String,
     attributes : Hash(String, Attributes::Attribute) = {} of String => Attributes::Attribute,
-    exact : Bool = false do
+    exact : Bool = false,
+    family_ids : Set(Int32) = Set(Int32).new do
     def_equals_and_hash @name, @id_name, @attributes, @exact
 
     getter keyword_id : Int32 = 0
@@ -12,8 +13,13 @@ module Ctt::Schemas
       @name : String, @id_name : String,
       @attributes : Hash(String, Attributes::Attribute) = {} of String => Attributes::Attribute,
       @exact : Bool = false,
+      @family_ids : Set(Int32) = Set(Int32).new,
     )
       @keyword_id = keyword.naming.id
+    end
+
+    def member_of?(family_id : Int32) : Bool
+      @family_ids.includes?(family_id)
     end
 
     def id_attribute_key : String?

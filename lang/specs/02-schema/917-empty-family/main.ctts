@@ -1,0 +1,15 @@
+/* CASE: A family with no members once every sheet merges fails. */
+
+@import source schema "./schema.json";   /* "oneOf": [] */
+
+@source schema {
+  lone family;                /* no block */
+  bare family { }             /* an empty block */
+  wrapper family { lone; }    /* only an empty family */
+  ping family { pong; }       /* two naming each other */
+  pong family { ping; }
+}
+
+@target schema {
+  blank family;               /* the target's alike */
+}

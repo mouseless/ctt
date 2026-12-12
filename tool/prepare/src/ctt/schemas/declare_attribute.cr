@@ -19,7 +19,7 @@ module Ctt::Schemas
     end
 
     private def declare(type : Syntax::NamedType) : Nil
-      if node?(type.name, type.exact)
+      if node?(type.name, type.exact) || @schema.family?(type.name)
         return declare(Syntax::UnionType.new([type] of Syntax::UnionMember, type.name, type.position))
       end
 
@@ -91,16 +91,20 @@ module Ctt::Schemas
     end
 
     private def pointing(type : Syntax::RefType) : Attributes::NodesMember
-      if node?(type.node_type, type.exact)
-        type.opposite.try { |opposite| raise OppositeFarError.new(opposite.position, @attribute.name, type.node_type) }
+      name = type.node_type
+      family = @schema.family?(name)
+      if family || node?(name, type.exact)
+        type.opposite.try { |opposite| raise OppositeFarError.new(opposite.position, @attribute.name, name) }
 
-        return Attributes::EveryNodeMember.new(@schema.node_types.keys)
+        return family ? @schema.family_member(name) : @schema.every_node_member
       end
 
-      node_type = @schema.node_type(type.node_type)
-      raise Schemas::UnknownNodeTypeError.new(type.offset, type.node_type, @schema.keywords) unless node_type
+      node_type = @schema.node_type(name)
+      unless node_type
+        raise Schemas::UnknownNodeTypeError.new(type.offset, name, @schema.keywords, @schema.families.keys)
+      end
 
-      Attributes::NodeMember.new(node_type.name, node_type.keyword)
+      @schema.node_member(node_type)
     end
 
     private def relation(type : Syntax::RefType) : Attributes::Relation?

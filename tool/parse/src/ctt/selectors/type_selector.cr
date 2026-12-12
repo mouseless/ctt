@@ -21,6 +21,14 @@ module Ctt::Selectors
       name if pseudo?
     end
 
+    def source? : Bool
+      pseudo?
+    end
+
+    def family_selector : MemberSelector
+      pseudo? ? SourceFamilySelector.new(name, position) : FamilySelector.new(name, position)
+    end
+
     def to_s(io : IO) : Nil
       return io << ":" << Parsing::SubtypeSelectorParser::SOURCE_TYPE << '(' << name << ')' if long?
 

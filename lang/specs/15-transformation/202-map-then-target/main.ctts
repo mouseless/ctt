@@ -1,0 +1,26 @@
+/* CASE: A node's map rules attach before its target rules, whatever their order in the sheet. */
+
+@source schema {
+  classes: class*;
+
+  class { id: string; }
+}
+
+@target schema {
+  pages: page*;
+
+  page { name: string?; }
+}
+
+@source tree {
+  "classes": [{ "id": "Order" }]
+}
+
+@target {
+  :root::pages { content: page; }   /* written before the map rule, built on its attachment */
+  page { name: attr(id); }
+}
+
+@map {
+  :root { pages: select(class); }
+}

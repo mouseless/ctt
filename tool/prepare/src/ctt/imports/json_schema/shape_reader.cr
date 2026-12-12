@@ -4,16 +4,14 @@ module Ctt::Imports::JsonSchema
 
     getter? optional = false
 
-    def initialize(
-      @at : Position, @attribute : String, @errors : Array(Error),
-      @names : Set(String), @families : Set(String),
-    )
+    def initialize(@at : Position, @attribute : String, @errors : Array(Error), @names : Set(String))
     end
 
     def read(shape : JSON::Any, collected : Bool) : Syntax::AttributeType?
       if value = shape[KEY_CONST]?
         return refuse(Schemas::ConstError.new(@at, @attribute, value.to_json))
       end
+      return refuse(Schemas::PropertyOneOfError.new(@at, @attribute)) if shape[KEY_ONE_OF]?
       return marked(shape, collected) if JsonSchema.mark_def?(shape)
 
       ref = shape[KEY_REF]?.try(&.as_s?)
@@ -171,8 +169,7 @@ module Ctt::Imports::JsonSchema
       ref = member[KEY_REF]?.try(&.as_s?) || return false
       return false if ref.in?(REF_DEF, REL_DEF, ANY_DEF, MARK_DEF, NODE_DEF)
 
-      name = ref.lchop(REF_LOCAL)
-      name.starts_with?('$') || @families.includes?(name)
+      ref.lchop(REF_LOCAL).starts_with?('$')
     end
 
     private def null?(member : JSON::Any) : Bool

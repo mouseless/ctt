@@ -28,11 +28,12 @@ module Ctt::Schemas
       when Syntax::MarkType
         Attributes::MarkMember.new(member.names.try { |names| @enums.read(names) } || named(member.held))
       when Syntax::NamedType
-        return Attributes::EveryNodeMember.new(@schema.node_types.keys) if node?(member)
+        return @schema.every_node_member if node?(member)
         return Attributes::AnyMember.new if any?(member)
+        return @schema.family_member(member.name) if @schema.family?(member.name)
 
         node_type = @schema.node_type_or_value(member.name, member.position, member.exact)
-        return Attributes::NodeMember.new(node_type.name, node_type.keyword) if node_type
+        return @schema.node_member(node_type) if node_type
 
         Attributes::ValueMember.new(named(member.name))
       else

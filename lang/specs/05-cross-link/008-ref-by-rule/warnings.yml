@@ -1,6 +1,6 @@
 expected:
 - code: reads-later
   file: main.ctts
-  line: 69
+  line: 72
   severity: warning
-  message: "reads '::pointer', which main.ctts:70:3 builds later at the same order; give one of them an order to say which runs first"
+  message: "reads '::pointer', which main.ctts:73:3 builds later at the same order; give one of them an order to say which runs first"

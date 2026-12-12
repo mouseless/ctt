@@ -31,3 +31,5 @@ expected:
         $type: Tag
         id: k
         content: block
+      member:
+        $type: Inner

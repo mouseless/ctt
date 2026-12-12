@@ -29,9 +29,15 @@
     setting: json | string?;
     anything: any?;
     blob: json | node?;
+    member: widget?;                 /* a member, written with its "$type" */
+    members: widget#;                /* its key outside, its "$type" inside */
   }
 
-  data-table { title: string?; }
+  widget family { data-table; badge; }
+  data-table {
+    id: string;
+    title: string?;
+  }
 
   badge {
     id: string?;
@@ -51,7 +57,9 @@
       "content": { "$type": "DataTable", "title": "Orders" },
       "caption": "Orders",
       "holder": { "$type": "Badge", "title": "Held" },
-      "keyed": { "k": { "$type": "Badge", "title": "Keyed" } }
+      "keyed": { "k": { "$type": "Badge", "title": "Keyed" } },
+      "member": { "$type": "Badge", "title": "Member" },
+      "members": { "m": { "$type": "DataTable", "title": "Keyed member" } }
     }
   ]
 }
@@ -74,6 +82,7 @@
   outer { flag: true; }
   outer#exported { content: data-table { title: "Built"; } }   /* a node a rule built, written with its "$type" */
   outer#exported { holder: data-table { title: "Built"; } }
+  outer#exported { member: badge { title: "Built"; } }         /* a member a rule built */
 
   outer#exported {
     setting: json(null);

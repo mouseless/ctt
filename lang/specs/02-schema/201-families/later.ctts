@@ -1,0 +1,9 @@
+@source schema {
+  piece family { extra { id: string; } }   /* a later sheet's member */
+  filler family { spare { id: string; } }
+}
+
+@target schema {
+  widget family { more { id: string; } }
+  spacer family { gap { id: string; } }
+}

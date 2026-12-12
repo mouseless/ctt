@@ -75,3 +75,18 @@ expected:
         from: D
       - x
       - "y"
+      widgets:
+      - $type: Inner
+        from: A
+      - $type: Inner
+        from: B
+      - $type: Spot
+      widgetKeyed:
+        x695f5d5631941d8f:
+          $type: Inner
+          from: A
+      widgetEithers:
+      - $type: Inner
+        from: C
+      - x
+      - "y"

@@ -1,0 +1,16 @@
+/* CASE: `:family()` with no name fails as a syntax error. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    flag: boolean?;
+  }
+
+  piece family { parent; }
+}
+
+@source {
+  :family() { flag: true; }
+}

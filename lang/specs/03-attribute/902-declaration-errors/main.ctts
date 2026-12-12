@@ -30,6 +30,8 @@
     data: string?;
     kind: string?;
   }
+
+  piece family { parent; child; }
 }
 
 @target schema {
@@ -74,6 +76,8 @@
   parent { anything: empty; }                 /* nor has it an empty value */
   parent { value: nope; }                     /* a word no node type has, as on string | node? */
   parent { levels: low, hihg; }   /* an item outside the list */
+  *piece { declard: "x"; }        /* no member has it: an error */
+  *piece { kind: high; }          /* parent's kind takes the name, child's text doesn't */
 }
 
 @map {

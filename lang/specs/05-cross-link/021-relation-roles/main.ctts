@@ -13,6 +13,8 @@
     kin: rel(child, kin)?;                             /* a role named as its relation, on another type */
     related: rel(node, relative)*;                     /* a role on every node type */
     noted: rel(node, note)*;                           /* a role as a node, on every node type */
+    boxes: box*;
+    fellows: rel(piece, fellow)*;                      /* a role on every member: a member family's, a later sheet's */
   }
 
   child {                     /* the far type, declared after its relations */
@@ -28,6 +30,11 @@
   note {
     seen: true;
   }
+
+  box { id: string; }
+
+  piece family { child; group; }   /* parent, label and note never take fellow */
+  group family { box; }
 }
 
 @require "./later";   /* its node type takes the roles too */
@@ -44,7 +51,12 @@
   inner {
     labelled: boolean?;
     owned: boolean?;
+    fellows-by: hit*;
+    related: boolean?;
   }
+
+  hit;
+  widget family { inner; }
 }
 
 @source tree {
@@ -65,7 +77,9 @@
       "children": [{ "id": "B" }],
       "guests": [{ "id": "G" }],
       "related": ["Q", "Q/B", "Q/G"],
-      "noted": ["Q", "Q/B", "Q/G"]
+      "noted": ["Q", "Q/B", "Q/G"],
+      "boxes": [{ "id": "X" }],
+      "fellows": ["Q/B", "Q/X", "Q/G"]
     }
   ]
 }
@@ -77,10 +91,12 @@
   }
 
   outer { inners: select(> child); }
+  :*piece.fellow { fellows-by: select(:root > parent#q); }   /* a source member having the role: Q/B's inner */
 }
 
 @target {
   outer..owned { owns: true; }            /* on the source's relation */
   inner.label { labelled: true; }         /* the role, a node, on the far end */
   inner[owner[id="P"]] { owned: true; }   /* across the way back */
+  *widget.relative { related: true; }     /* a target family, its source's role: Q/B's inner */
 }

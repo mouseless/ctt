@@ -141,6 +141,17 @@ expected:
       noMate: true
       reachedRelated: true
       isRelative: true
+      ally: true
+      reachedAlly: true
+    - id: Allied
+      children:
+      - id: T
+        ally: true
+        reachedAlly: true
+      allied: [Allied/T, Kin]
+      allyPartner: Kin
+      bound: [Allied/T, Allied]
+      noMate: true
   target:
     built:
     - inners:

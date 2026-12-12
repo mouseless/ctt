@@ -1,0 +1,33 @@
+- command: cttt inspect source '*group::name'
+  expected:
+  - nodes:
+    - node: A/C/S2
+      names:
+      - name: name
+        history:
+        - standing: true
+          action: init
+          result: applied
+          value: s2
+    - node: A/S
+      names:
+      - name: name
+        history:
+        - standing: true
+          action: init
+          result: applied
+          value: s
+- command: cttt inspect source 'other::name' --misses
+  expected:
+  - nodes:
+    - node: A/O
+      names:
+      - name: name
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected *piece but other is no member of piece'
+        - standing: true
+          action: init
+          result: applied
+          value: o

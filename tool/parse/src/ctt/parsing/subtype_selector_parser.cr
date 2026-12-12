@@ -20,8 +20,17 @@ module Ctt::Parsing
     }
 
     NOT_BUILT = {"target-is", "target-not"}
-    CALLED    = [ATTR, SOURCE_TYPE, Selectors::RelSelector::NAME] + Selectors::PositionSelector::COUNTED.to_a +
-                Selectors::ItemsSelector::NAMES.keys + LOGICAL_SELECTORS.keys + NOT_BUILT.to_a
+    FAMILIES  = {
+      Selectors::FamilySelector::NAME => ->(name : String, position : Position, long : Bool) do
+        Selectors::FamilySelector.new(name, position, long).as(Selectors::MemberSelector)
+      end,
+      Selectors::SourceFamilySelector::NAME => ->(name : String, position : Position, long : Bool) do
+        Selectors::SourceFamilySelector.new(name, position, long).as(Selectors::MemberSelector)
+      end,
+    }
+    CALLED = [ATTR, SOURCE_TYPE, Selectors::RelSelector::NAME] + FAMILIES.keys +
+             Selectors::PositionSelector::COUNTED.to_a +
+             Selectors::ItemsSelector::NAMES.keys + LOGICAL_SELECTORS.keys + NOT_BUILT.to_a
     BARE = Selectors::PositionSelector::NAMES.to_a +
            [Selectors::RootSelector::NAME, Selectors::ScopeSelector::NAME]
     PSEUDO_EXTENSIONS = CALLED.map { |name| ":#{name}()" } + BARE.map { |name| ":#{name}" }
@@ -29,12 +38,25 @@ module Ctt::Parsing
     def start? : Bool
       kind = cursor.current.kind
 
-      kind.colon? || kind.hash? || kind.dot? || kind.dot_dot? || kind.left_bracket?
+      kind.colon? || kind.hash? || kind.dot? || kind.dot_dot? || kind.left_bracket? || family_start?
+    end
+
+    def family_start?(offset : Int32 = 0) : Bool
+      cursor.peek(offset).kind.star? && cursor.attached?(TokenKind::Name, offset + 1)
     end
 
     def parse : Selectors::SimpleSelector
       marker = cursor.advance
       return @parsers.attribute_selector.parse(marker) if marker.kind.left_bracket?
+      return parse_family(marker, marker, FAMILIES[Selectors::FamilySelector::NAME]) if marker.kind.star?
+      if marker.kind.colon? && family_start?
+        return parse_family(marker, cursor.advance, FAMILIES[Selectors::SourceFamilySelector::NAME])
+      end
+      if marker.kind.colon? && cursor.attached?(TokenKind::Star)
+        cursor.advance
+
+        return Selectors::AnySourceSelector.new(marker.position)
+      end
 
       if marker.kind.hash? && cursor.attached?(TokenKind::LeftParen)
         value = cursor.parenthesized(Selectors::ComputedIdSelector::TEXT) { @parsers.value.parse }
@@ -71,6 +93,7 @@ module Ctt::Parsing
     private def parse_pseudo_extension(marker : Token, name : Token) : Selectors::SimpleSelector
       if cursor.attached?(TokenKind::LeftParen)
         return parse_source_type(marker) if name.text == SOURCE_TYPE
+        FAMILIES[name.text]?.try { |family| return parse_long_family(marker, name, family) }
         return parse_counted(marker, name) if name.text.in?(Selectors::PositionSelector::COUNTED)
         Selectors::ItemsSelector::NAMES[name.text]?.try { |items| return parse_items(marker, name, items) }
         LOGICAL_SELECTORS[name.text]?.try { |logical| return parse_logical(marker, name, logical) }
@@ -173,8 +196,31 @@ module Ctt::Parsing
       Selectors::RelSelector.new(name.text, marker.position, long: true)
     end
 
+    private def parse_family(
+      marker : Token,
+      star : Token,
+      family : String, Position, Bool -> Selectors::MemberSelector,
+    ) : Selectors::SimpleSelector
+      family.call(@parsers.token.attached_name(star).text, marker.position, false)
+    end
+
+    private def parse_long_family(
+      marker : Token,
+      name : Token,
+      family : String, Position, Bool -> Selectors::MemberSelector,
+    ) : Selectors::SimpleSelector
+      named = cursor.parenthesized(name.text) { cursor.expect(TokenKind::Name, "a family's name") }
+
+      family.call(named.text, marker.position, true)
+    end
+
     private def parse_source_type(marker : Token) : Selectors::SimpleSelector
-      type = cursor.parenthesized(SOURCE_TYPE) { cursor.expect(TokenKind::Name, "a node type's name") }
+      type = cursor.parenthesized(SOURCE_TYPE) do
+        next if cursor.accept?(TokenKind::Star)
+
+        cursor.expect(TokenKind::Name, "a node type's name")
+      end
+      return Selectors::AnySourceSelector.new(marker.position, long: true) unless type
 
       Selectors::TypeSelector.new(type.text, marker.position, pseudo: true, long: true)
     end

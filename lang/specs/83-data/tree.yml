@@ -1,0 +1,23 @@
+match: exact
+expected:
+  target:
+    tables:
+    - data:
+        $type: Merged
+        fragments:
+        - $type: Remote
+          path: GetPending
+        - $type: Remote
+          path: GetSummary
+      columns:
+      - key: Title
+    - data:
+        $type: Merged
+        fragments:
+        - $type: Inline
+          value: Customer
+        - $type: Remote
+          path: customers/count
+      columns:
+      - key: Name
+      - key: Email

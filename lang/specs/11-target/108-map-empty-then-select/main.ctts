@@ -1,0 +1,31 @@
+/* CASE: A map rule's `empty` or `none` drops attachments, never the nodes target rules build. */
+
+@source schema {
+  classes: class*;
+
+  class { id: string; }
+}
+
+@target schema {
+  pages: page*;
+  drafts: page*;
+
+  page { name: string?; }
+}
+
+@source tree {
+  "classes": [{ "id": "Order" }]
+}
+
+@map {
+  :root { pages: empty; }            /* writes nothing on the target */
+  :root { pages: select(class); }    /* Order's, after the empty */
+  :root { drafts: none; }            /* writes nothing either */
+  :root { drafts: select(class); }   /* Order's, after the none */
+}
+
+@target {
+  :root::pages { content: page; }
+  :root::drafts { content: page; }
+  page { name: attr(id); }
+}

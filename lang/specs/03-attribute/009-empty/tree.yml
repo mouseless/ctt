@@ -10,6 +10,7 @@ expected:
       count: 0
       data: {}
       holders: []
+      pieces: []
       children:
       - id: Child
         note: []
@@ -23,5 +24,6 @@ expected:
       count: 0
       data: {}
       holders: []
+      widgets: []
       inners:
       - note: []

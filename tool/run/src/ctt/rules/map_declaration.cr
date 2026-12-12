@@ -8,6 +8,10 @@ module Ctt::Rules
       false
     end
 
+    def maps? : Bool
+      true
+    end
+
     def given?(node : Trees::Node, attribute : Attributes::Attribute) : Bool
       node.attachments(attribute.key).try { |attachments| !attachments.empty? } || false
     end
@@ -94,6 +98,8 @@ module Ctt::Rules
       context : Functions::Context,
       state : Transforming::RunState,
     ) : Nil
+      return unless node.attachments(attribute.key)
+
       gone = value.args.flat_map { |argument| attachments(argument, context, state) || [] of Trees::Attachment }.to_set
       gone_values = gone.compact_map(&.value).to_set
       held = attached(node, attribute)

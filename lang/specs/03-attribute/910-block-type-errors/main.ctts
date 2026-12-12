@@ -29,10 +29,20 @@
     repeated: node | node;            /* node twice */
     graded: node | enum(gadget);      /* an enum name also a node type, a later block's */
     tripled: child | node | gadget;   /* each one node holds */
+    held: piece | child;              /* a family beside its member */
+    spread: piece | node;             /* node, which holds piece already */
+    shared: piece | crate;            /* two families sharing a member */
+    picked: enum(gizmo) | piece;      /* an enum name a member has, a later block's */
     paired: rel(node) opposite(pair-of)?;   /* a way back from any node type */
+    partnered: rel(piece) opposite(partner-of)?;   /* and from a family's members */
   }
 
   child {}
+  piece family { child; }
+  crate family { child; }
 }
 
-@source schema { gadget {} }
+@source schema {
+  gadget {}
+  piece family { gizmo; }
+}

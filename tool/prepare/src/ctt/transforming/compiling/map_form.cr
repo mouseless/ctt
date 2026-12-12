@@ -7,21 +7,16 @@ module Ctt::Transforming::Compiling
     end
 
     private def emit(declared : Declared, emitter : Emitter) : Nil
-      syntax = declared.syntax
-      checker = Rules::MapChecker.new(declared.rule, syntax, declared.selectors, declared.reads)
-      checker.check
+      Rules::MapChecker.new(declared.rule, declared.syntax, declared.selectors, declared.reads).check
       node_type = Attributes::AttributeType::NodeType
       emitter << Rules::MapDeclaration.new(**emitter.fields(declared, node_type, nil, false))
       return unless declared.held.try(&.[1])
-      return implied(declared, emitter, nil, true) unless checker.keyword?
-      return if syntax.drops_picked?
 
-      value = syntax.value
-      implied(declared, emitter, value.kind.none? ? Trees::NONE : nil, value.auto?)
+      implied(declared, emitter)
     end
 
-    private def implied(declared : Declared, emitter : Emitter, value : Trees::Value?, auto : Bool) : Nil
-      fields = emitter.fields(declared, Attributes::AttributeType::NodeType, value, auto)
+    private def implied(declared : Declared, emitter : Emitter) : Nil
+      fields = emitter.fields(declared, Attributes::AttributeType::NodeType, nil, true)
       emitter << Extensions::ChildNodeDeclaration.new(**fields)
     end
   end

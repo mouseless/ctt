@@ -11,6 +11,8 @@
   child {
     path: string?;
   }
+
+  piece family { parent; child; }
 }
 
 @target schema {
@@ -24,6 +26,7 @@
   *::chlid > * { path: "x"; }        /* nor does any node type */
   *::child > * { path: "x"; }        /* parent has it */
   :root::parnts > * { child: auto; }  /* nor does the root */
+  *piece::chlid > * { path: "x"; }   /* nor does any member */
 }
 
 @target {

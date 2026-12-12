@@ -1,0 +1,4 @@
+expected:
+- code: unknown-attribute
+  line: 109
+  message: "sub has no attribute 'label'"

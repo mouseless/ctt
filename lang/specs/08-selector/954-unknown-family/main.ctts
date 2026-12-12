@@ -1,0 +1,41 @@
+/* CASE: A family selector naming no family of its tree fails. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    holder: piece?;
+    flag: boolean?;
+  }
+
+  piece family { child; }
+  child { id: string?; }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    holder: widget?;
+    flag: boolean?;
+  }
+
+  widget family { label; }
+  label { flag: boolean?; }
+}
+
+@source {
+  *nope { flag: true; }           /* a name no family has */
+  *child { flag: true; }          /* a node type's name */
+  * piece { flag: true; }         /* a space between: piece below any node */
+  piece { flag: true; }           /* a family's name as a type selector */
+  :family(nope) { flag: true; }   /* the long form */
+}
+
+@target {
+  *piece { flag: true; }          /* a source family's name, on a target */
+  :*widget { flag: true; }        /* a target family's, after ':' */
+  label:piece { flag: true; }     /* the short :source-type() with a family's name */
+  outer:family { flag: true; }    /* :family with no name */
+}

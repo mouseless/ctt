@@ -28,6 +28,9 @@ expected:
       levelTruthy: true
       anything: x
       anythingTruthy: true
+      member:
+        $type: Child
+      memberTruthy: true
     - id: Falsy
       boolean: false
       number: 0

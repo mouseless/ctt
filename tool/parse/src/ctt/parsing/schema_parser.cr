@@ -9,7 +9,7 @@ module Ctt::Parsing
     def parse : Syntax::TreeInput
       at_rule = cursor.advance
       cursor.advance
-      block = @parsers.schema_block.parse
+      block = @parsers.schema_block.parse(SchemaBlockParser::Within::Schema)
 
       Syntax::TreeInput.new(
         Syntax::TreeName.parse(at_rule.text.lchop),

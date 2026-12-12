@@ -47,6 +47,11 @@ expected:
         $type: Tag
         id: H
         label: later
+    - id: Shifted
+      member:
+        $type: Tag
+        id: M
+        label: later
   target:
     pages:
     - id: Merged
@@ -93,4 +98,9 @@ expected:
       holder:
         $type: Tag
         id: H
+        label: later
+    - id: Shifted
+      member:
+        $type: Tag
+        id: M
         label: later

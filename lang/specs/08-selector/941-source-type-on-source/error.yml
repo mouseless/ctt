@@ -1,25 +1,31 @@
 expected:
 - code: source-type-on-source
-  line: 13
-  message: "write the type as a type selector, 'parent', not ':parent'"
-- code: source-type-on-source
   line: 14
   message: "write the type as a type selector, 'parent', not ':parent'"
 - code: source-type-on-source
   line: 15
-  message: "write the type as a type selector, 'child', not ':child'"
+  message: "write the type as a type selector, 'parent', not ':parent'"
 - code: source-type-on-source
   line: 16
+  message: "write the type as a type selector, 'child', not ':child'"
+- code: source-type-on-source
+  line: 17
   message: "write the type as a type selector, 'parent', not ':source-type(parent)'"
+- code: source-type-on-source
+  line: 18
+  message: "write the family as '*piece', not ':*piece'"
+- code: source-type-on-source
+  line: 19
+  message: "a source node's own type is read by its type selector; leave out ':*'"
 - code: source-only-selector
-  line: 20
+  line: 23
   message: "'->' reads the source only; it can't select a target node"
 - code: source-only-selector
-  line: 21
+  line: 24
   message: "'~' reads the source only; it can't select a target node"
 - code: source-only-selector
-  line: 25
+  line: 28
   message: "'->' reads the source only; it can't select a target node"
 - code: source-only-selector
-  line: 26
+  line: 29
   message: "'~' reads the source only; it can't select a target node"

@@ -46,7 +46,11 @@
     level: enum(low, high)?;
   }
 
-  outer { kin: hit*; }
+  outer {
+    kin: hit*;
+    lifted: hit*;
+    deep: hit*;
+  }
 
   hit;
 }
@@ -95,6 +99,9 @@
   :root { built: select(parent); }   /* an outer per parent */
   outer { inners: select(> child); }
   outer { kin: select(:root > parent#(scope(source-var(--namespace)))); }   /* P's: its source's, in a map rule */
+  outer { kin: select(:root > parent#(var(--from))); }      /* Q's: its own, set before its map rules */
+  outer { lifted: select(:root > parent#(var(--lead))); }   /* both: the root's, inherited */
+  outer { deep: select(:root > parent#(var(--deep))); }     /* none: an inner's never reaches its outer */
 }
 
 @target {   /* names of their own, so none reads a source rule's */
@@ -106,6 +113,8 @@
 
   inner { inherited: var(--place); }       /* P's on C's inner, inherited down the target; none under Q's */
   :root { --top: "S"; }
+  :root { --lead: "Q"; }                   /* read by a map rule below it */
+  inner { --deep: "P"; }                   /* never read by its outer's map rule */
   inner { site: var(--top); }              /* the root's, above top-level nodes too */
   outer { --dropped: none; }
   inner { gone: var(--dropped); }          /* none: nothing given */

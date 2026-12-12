@@ -302,7 +302,7 @@ with a schema default starts with it, as `inners: []`.
 
 Target rules select on these sources. Their subtype selectors, `#x` included,
 and `attr()` read the source, never the target node. A type selector names the
-target node's own type.
+target node's own type, and so does [`*x`](selectors/family.md), a family's.
 
 A sheet can also write target nodes in place or import them. Those have no
 source node attached, so a selector that tests the source never matches them.

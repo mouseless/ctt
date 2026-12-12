@@ -8,6 +8,7 @@
     children: child*;
     eithers: string | child*;   /* texts beside the nodes */
     holders: node*;             /* nodes of two types */
+    pieces: piece*;             /* members of a family */
   }
 
   child {
@@ -17,6 +18,7 @@
   }
 
   other { held: boolean?; }
+  piece family { child; other; }
 }
 
 @target schema {
@@ -26,6 +28,7 @@
     inners: inner*;
     eithers: string | inner*;
     holders: node*;
+    widgets: widget*;
   }
 
   inner {
@@ -35,6 +38,7 @@
   }
 
   other { held: boolean?; }
+  widget family { inner; other; }
 }
 
 @source tree {
@@ -43,14 +47,19 @@
       "id": "Parent",
       "children": [{}, {}],
       "eithers": ["a", { "$type": "Child" }],
-      "holders": [{ "$type": "Child" }, { "$type": "Other" }]
+      "holders": [{ "$type": "Child" }, { "$type": "Other" }],
+      "pieces": [{ "$type": "Child" }, { "$type": "Other" }]
     }
   ]
 }
 
 @target tree {
   "loaded": [
-    { "eithers": ["a", { "$type": "Inner" }], "holders": [{ "$type": "Inner" }, { "$type": "Other" }] }
+    {
+      "eithers": ["a", { "$type": "Inner" }],
+      "holders": [{ "$type": "Inner" }, { "$type": "Other" }],
+      "widgets": [{ "$type": "Inner" }, { "$type": "Other" }]
+    }
   ]
 }
 
@@ -59,6 +68,7 @@
   parent child { walked: true; }
   parent::children > * { held: true; }
   parent::holders > other { held: true; }   /* the other alone */
+  parent::pieces > other { held: true; }    /* a family's list too */
 }
 
 @map {
@@ -71,4 +81,5 @@
   outer inner { walked: true; }
   outer::inners > * { held: true; }
   outer::holders > other { held: true; }   /* the other alone */
+  outer::widgets > other { held: true; }   /* a family's list too */
 }

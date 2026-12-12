@@ -14,6 +14,8 @@
         "children": { "type": "array", "items": { "$ref": "#/$defs/Child" } },
         "owner": { "$ref": "#/$defs/$Ref" },
         "owners": { "type": "array", "items": { "$ref": "#/$defs/$Ref" } },
+        "memberOwner": { "$ref": "#/$defs/$Ref", "$type": "Piece" },
+        "memberOwners": { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$type": "Piece" } },
         "childOwned": { "$ref": "#/$defs/$Mark" },
         "selfOwned": { "$ref": "#/$defs/$Mark" }
       }
@@ -23,6 +25,7 @@
         "id": { "type": "string" }
       }
     },
+    "Piece": { "oneOf": [{ "$ref": "#/$defs/Parent" }, { "$ref": "#/$defs/Child" }] },
     "$Mark": { "description": "the language's mark, defined for other tools" },
     "$Ref": { "description": "the language's ref, defined for other tools" }
   }

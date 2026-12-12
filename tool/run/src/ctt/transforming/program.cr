@@ -11,6 +11,8 @@ module Ctt::Transforming
 
       getter automaton : Automaton
       getter declarations : Array(Declarations::Declaration)
+      getter setting : Array({Declarations::Declaration, Int32})
+      getter mapping : Array({Declarations::Declaration, Int32})
       getter building : Array({Declarations::Declaration, Int32})
       getter implied : Array({Declarations::Declaration, Int32})
       getter configuring : Array({Declarations::Declaration, Int32})
@@ -22,6 +24,8 @@ module Ctt::Transforming
       def initialize(
         @automaton : Automaton,
         @declarations : Array(Declarations::Declaration),
+        @setting : Array({Declarations::Declaration, Int32}),
+        @mapping : Array({Declarations::Declaration, Int32}),
         @building : Array({Declarations::Declaration, Int32}),
         @implied : Array({Declarations::Declaration, Int32}),
         @configuring : Array({Declarations::Declaration, Int32}),
@@ -134,7 +138,21 @@ module Ctt::Transforming
       implied, building = building.partition { |declaration, _| !read_root.nil? && declaration.implied?(positions) }
       hits = Array.new(declarations.size) { [] of Trees::Node }
       automaton = Automaton.new(declarations.map(&.rule))
-      walk = Walk.new(automaton, declarations, building, implied, configuring, state, hits, positions, max_depth)
+      setting, building = building.partition { |declaration, _| declaration.sets_custom? }
+      mapping, building = building.partition { |declaration, _| declaration.maps? }
+      walk = Walk.new(
+        automaton,
+        declarations,
+        setting,
+        mapping,
+        building,
+        implied,
+        configuring,
+        state,
+        hits,
+        positions,
+        max_depth,
+      )
       tree.root_node.try { |root| visit(root, nil, walk, -1, 0, {} of String => Trees::Value) }
       declarations.each_with_index do |declaration, rank|
         reached = entries_reached(declaration, hits[rank])
@@ -162,6 +180,8 @@ module Ctt::Transforming
       situation = situation(node, entered, floor, inherited) if node.built?
       return circle(node, walk) if situation && !walk.path.add?(situation)
 
+      run_on(node, entered, walk, walk.setting, floor)
+      run_on(node, entered, walk, walk.mapping, floor)
       run_on(node, entered, walk, walk.building, floor)
       run_on(node, entered, walk, walk.implied, floor)
       build_required(node, walk.state)

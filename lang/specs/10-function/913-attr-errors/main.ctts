@@ -19,12 +19,15 @@
     tier: enum(gold, silver)?;
     size: number | enum(unset)?;
     holder: node?;
+    member: piece?;
   }
 
   child {
     copy: string?;
     peer: ref(child)?;
   }
+
+  piece family { child; }
 }
 
 @source {
@@ -41,6 +44,7 @@
   parent { copy: attr(pointed); }           /* a ref gives its node */
   parent { copy: attr(id of attr(copy)); }  /* of a value, not a node */
   parent { copy: attr(nmae of attr(holder)); }   /* of a node of any type: no node type has nmae */
+  parent { copy: attr(pere of attr(member)); }   /* of a family's member: no member has pere */
   parent { copy: attr(holder); }            /* a node where a text goes */
   parent { children: attr(children); }      /* found nodes where nodes are built */
   parent { texts: attr(name); }             /* a value where entries go */
