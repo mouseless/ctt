@@ -1,0 +1,125 @@
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+  --default-kind: "entity";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@export source tree "model.baked.json";
+
+@layer {
+  tier {
+    pass1 { index: after(main); }
+    pass2 { index: after(pass1); }
+    pass3 { index: after(pass2); }
+  }
+}
+
+@source schema {
+  locales: locale#;
+  verbs: string*;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+    data: json?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+    api-path: string?;
+    second-property: ref(property)?;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    named: mark?;
+    settings: json?;
+    paged: mark?;
+    kind: enum(entity, report)?;
+    reporting: mark?;
+    page-size: number | enum(unset)?;
+    large: mark?;
+    size-text: string?;
+    heading: string | heading?;
+    badges: string | badge*;
+    sample: any?;
+    sampled: mark?;
+    widget: node?;
+  }
+  heading { text: string?; level: number?; }
+  badge { name: string; }
+  method { anchor: rel(node, anchored)?; }
+}
+
+@source {
+  /* the Turkish file lacks Order */
+  locale#tr { texts: "Order" "Sipariş"; }
+
+  type#order-line { display-name: "Order Line"; }
+
+  type { tags: "domain"; }
+  type#order { tags: append("sales"); }
+  type#reports { tags: remove("domain"); }
+
+  type { settings: json({ "pageSize": 20 }); }
+  type#order { settings: json({ "pageSize": 50, "sort": "Number" }); }
+  type#reports { settings: json(null); }
+
+  type { kind: enum(var(--default-kind)); }
+  /* no properties, a report */
+  type:not(:has(> property)) { kind: report; }
+
+  type { page-size: 20; }
+  type#order { page-size: 50; }
+
+  type { api-path: join(concat("api", lower(words(attr(name)))), "/"); }
+  type { second-property: first(select(> property:nth-child(2))); }
+
+  type { display: first(select(> property[name="Name"]), first(select(> property))); }
+  type { editors: select(> method:has(> parameter)); }
+  type:has(> property[name="Name"]) { default-sort: first(select(> property[name="Name"])); }
+  type:not(:has(> property[name="Name"])) { default-sort: first(select(> property)); }
+
+  method { anchor: first(select(> parameter), attr(type)); }
+
+  :root { verbs: distinct(without(words(select(method::name)), "Quantity", "Monthly", "Sales")); }
+
+  type[display[name="Name"]] { named: auto; }
+}
+
+@source !pass1 {
+  type { label: attr(display-name, attr(name)); }
+  locale { codes: to-sorted(keys(attr(texts)), item()); }
+  locale { data: json(attr(texts)); }
+  locale { title: concat(var(--app-title), " (", attr(name), ")"); }
+  type[settings] { paged: auto; }
+  type[kind=report] { reporting: auto; page-size: unset; }
+}
+
+@source !pass2 {
+  type { size-text: string(attr(page-size)); }
+  type[page-size>20] { large: auto; }
+  type[kind=entity] { heading: heading { text: attr(label of attr(type)); level: 1; } }
+  type#order[kind=entity] > heading { level: 2; }
+  type[kind=report] { heading: attr(label); }
+  type { badges: string(attr(kind)); }
+  type { badges: attr(tags) badge; }
+  type { sample: attr(page-size); }
+  type#order { sample: json({ "rows": 2 }); }
+  type[kind=report] { widget: heading { level: 3; } }
+  type[kind=entity] { widget: attr(kind) badge; }
+}
+
+@source !pass3 {
+  type[sample>10] { sampled: auto; }
+}

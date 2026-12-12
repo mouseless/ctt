@@ -1,0 +1,53 @@
+@config {
+  --entity-names: "Customer", "Order", "OrderLine";
+  --reviewed-methods: "Approve", "Cancel";
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+/* reads rank, so it builds in a later tier than the rule setting it */
+@source !derived {
+  /* ranked entities can't be deleted undoably */
+  type.entity([rank]) method#delete { dangerous: auto; }
+}
+
+@source schema {
+  type {
+    entity: entity?;
+    wide: mark?;
+  }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  method { dangerous: mark?; }
+  property {
+    ui-description: mark?;
+    key: mark?;
+    secondary: mark?;
+  }
+  parameter { ui-description: mark?; }
+}
+
+@source {
+  /* every listed name is an entity, routed by its kebab plural name */
+  type:some(var(--entity-names), [name=item()]) {
+    entity: { route: kebab(plural(attr(name of attr(type)))); }
+  }
+
+  /* entities whose name starts with Order rank first */
+  type.entity[name^="Order"] > entity { rank: 1; }
+
+  type property[name$="Description"] { ui-description: auto; }
+
+  /* reviewed methods' parameters are described in the ui */
+  method:some(var(--reviewed-methods), [name=item()]) parameter { ui-description: auto; }
+
+  type.entity property:first-child { key: auto; }
+  type.entity property:not(:first-child) { secondary: auto; }
+
+  /* three properties or more */
+  type:has(> property:nth-child(3)) { wide: auto; }
+}

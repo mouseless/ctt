@@ -1,7 +1,7 @@
 # Function
 
-Wrong argument: `call-failed`. One-value list: its item, none if empty, more
-`too-many-values`.
+Wrong argument: `call-failed`. A list where one value goes: its item, none if
+empty, more `too-many-values`.
 
 ```cttl
 @import source { schema: "./source.schema.json"; tree: "./source.json"; }
@@ -55,7 +55,8 @@ Wrong argument: `call-failed`. One-value list: its item, none if empty, more
 
 - Converts text, each list item; none stays none. Number, boolean or node:
   `type-mismatch`, so `kebab(string(x))`.
-- Any, `concat()`, `join()`, `with()` in a map rule: `conversion-in-map`.
+- Any, `plural()` and the rest too, `concat()`, `join()`, `with()` in a map
+  rule: `conversion-in-map`.
 
 ## `kebab` `snake` `camel` `pascal` `constant`
 
@@ -72,8 +73,8 @@ Wrong argument: `call-failed`. One-value list: its item, none if empty, more
 
 ## `split` `words` `without-words`
 
-- `split(t, sep)`, `words(t)` flatten lists. `without-words(t, w...)`: all gone
-  `""`.
+- `split(t, sep)`, `words(t)` flatten lists, keeping case: `Change`,
+  `Quantity`. `without-words(t, w...)`: all gone `""`.
 
 ## `replace` `replace-all`
 

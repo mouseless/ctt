@@ -1337,3 +1337,32 @@ read as the type's, and 65 valid, `select()` on a to-one. C passed. F's first
 question found nothing by `inspect --id 'tr::texts > #order'`, which misses an
 entry the selector form finds, and answered by `'tr::texts' --id`. D found both
 causes and moved `!override` to the team's removal.
+
+2026-12-12-7, on all three models: a rerun after B3-only checks, unrecorded,
+Sonnet's at 127, 127, 128, 128, 127 and 128 of 128 and Haiku's at about 114,
+each miss going into the agent pages as a line: a key on a type declaring no
+ID, a text on `number | enum(unset)`, a matcher's text matching a name beside
+`string`, an enum's name read as text, and JSON having no order for `sort()`.
+`inspect --id` now reaches a hash's entry as the selector does. Pages at 27.6K
+chars. Bases 28,237, 28,248 and 28,267 tokens.
+
+- Opus: E 19,765 net tokens; B3 20,608; C 7,072; F 14,358; D 3,477. 38 tools,
+  260 s.
+- Sonnet: E 21,176 net tokens; B3 15,442; C 5,868; F 13,062; D 2,634. 36 tools,
+  175 s.
+- Haiku: E 32,527 net tokens; B3 31,196; C 19,067; F 34,040; D 6,112. 70
+  tools, 425 s.
+
+Opus's E and F matched their references. B3 scored 127 of 128, 121 the value
+and not the later label. C passed. D found both causes and gave the team's
+removal `!override` too.
+
+Sonnet's E and F matched their references. B3 scored 126 of 128: 18 invalid, a
+list of one where one value goes, and 64 invalid, the way back read as a
+mismatch. C passed. F's first question answered by `'locale#tr::texts'`, not the
+entry. D found both causes and gave the team's removal `!override` too.
+
+Haiku's E matched its reference; F missed it by the verbs' case alone,
+kebab-cased. B3 scored 118 of 128: 22, 40, 52 and 58 read the other way, 12
+valid, and 3, 11, 79, 95 and 124 answered `valid` where a choice or value was
+asked. C passed. D found both causes and dropped the base rule's `!override`.

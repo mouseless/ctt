@@ -2,47 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Any Child Nodes, at Closing's Grammar probe.
-
-## ctt: Any Child Nodes
-
-`node`, `any`, `ref(node)` and `rel(node, role)`, as the pages have them:
-[extension.md](lang/extension.md#child-nodes),
-[any.md](lang/data-types/any.md), [union.md](lang/data-types/union.md),
-[cross-link.md](lang/cross-link.md#references), and on the target
-[transformation.md](lang/transformation.md#child-nodes).
-
-`node` is a union of every node type, and `any` the union `string | number |
-boolean | json`. So both build on ctt: Node Unions. A task changes where the
-type is declared or read, and its lines go into the case that holds the concept
-already ([specific.md](.agents/specific.md)), the union's mostly. A line that
-passes with no code shows the reuse holds. One that fails names the code to fix.
-
-Each task is its lines first, then the code to green, then a stop. A line's
-attribute is `anything: any?`, `owner: ref(node)?` or `related: rel(node,
-relative)*`, with `inner` for `child` on the target, under another name where
-the case has it taken. A write is twinned on the target, a read in a map rule's
-and a target rule's selector. A ref and a relation have no twin. An existing
-case only gains lines. No grammar probe before Closing.
-
-### Closing
-
-- [ ] **Grammar probe:** a run per [its
-  README](misc/evals/grammar-probe/README.md), on Opus, Sonnet and Haiku, its
-  tasks reaching a `node` given its type on the target and an `any`; its gaps
-  proposed for this item, its answer key brought up to date.
-- [ ] **Probe cost, proposed 2026-12-12:** the docs and tool cut, then the gaps
-  runs show fixed until a run scores 100% on Opus and Sonnet and 95%+ on Haiku,
-  its tasks untouched; its cost recorded as it comes, with no target. Run 2's
-  Opus net 70.5K: E 22.8K, B3 22.0K, C 9.5K, F 12.3K, D 3.9K. Of it, help
-  printed ~7.5K in E and ~5.5K in B3 (Sonnet ~8K and ~7K, five whole topics in
-  B3), files and run output ~4K, the prompts ~4K; the rest, ~45K, is the agent's
-  own writing and the outputs of its retries. Each retry, detour or doubt costs
-  a turn of thought. The cuts are in; the next run measures them.
-- [x] **Inspect `--id` on an entry, proposed 2026-12-12:** `cttt inspect source
-  'tr::texts > #order' --id` answers `has: false, declared: false` where
-  `'locale#tr::texts > #order'` finds the entry and its history; the `--id` path
-  reaches a hash's entry as the selector does, with a case.
+**Pick up here:** ctt: Families, its "To plan w/ Fable" planned into tasks.
 
 ## ctt: Families
 

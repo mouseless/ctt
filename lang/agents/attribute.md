@@ -13,7 +13,8 @@ Data types in brief; more in `cttt help language`.
   type, `copy: json("x");` on a `string`, is `type-mismatch`; `json(attr(x))`
   converts. Bare `{ ... }` is a `syntax-error`. A tree's `null` is
   `json(null)`; `none` removes.
-- `json*`, `json#`, `mark(json)`: one `json()` per item.
+- `json*`, `json#`, `mark(json)`: one `json()` per item. JSON has no order:
+  `sort()` or `to-sorted()` on it is `call-failed`.
 
 ## `any`
 
@@ -31,6 +32,7 @@ Data types in brief; more in `cttt help language`.
   bare name is `unexpected-character`; an unlisted or quoted name or `empty`,
   `type-mismatch`; one matching two, `ambiguous-name`.
 - A text never gives a name (`type-mismatch`); `enum(attr(x))` reads it as one.
+  A name goes where a text goes, as text: `copy: attr(kind);`.
 
 ## `union`
 
@@ -47,9 +49,9 @@ Data types in brief; more in `cttt help language`.
   `required-missing` even if optional, `missing-node-type` on the target.
 - A node of another type replaces the held one. Existing nodes (from
   `select()`) are `fill-outside-map`.
-- Mixed: a later node drops a value and vice versa, in one rule too:
-  `caption: label; caption: "y";` holds `"y"`; values are set in the
-  configure, so `caption: "y"; caption: label !default;` holds `"y"`.
+- Mixed: the later declaration wins, a node dropping a value and vice versa,
+  in one rule too: `caption: "y"; caption: label;` holds the label. A value
+  set wins the build, so `caption: "y"; caption: label !default;` holds `"y"`.
 - `titles: string | label*`: values and nodes; each write adds.
 - A read where only some types fit warns `mixed-type`.
 
@@ -68,7 +70,8 @@ Data types in brief; more in `cttt help language`.
 - `rel(type, role)`: a ref whose far end gets `role` (a mark, or a child node
   if a node type is so named); `opposite(back, role)` adds a to-one way back:
   `parts: rel(class, part) opposite(part-of, whole)*;`, the class getting
-  `part-of`. Writing either end binds both, `class { part-of: ...; }` too. A
+  `part-of`. Writing either end binds both: `class { part-of: first(...); }`
+  adds the class to that node's `parts`. A
   to-one given several nodes, `select()` unwrapped, is `too-many-nodes`. The
   relation is its holder's: `property:rel(display)` is `unknown-attribute`.
 - A rule gives a ref, `display: first(select(> property));`; `rel()`,
