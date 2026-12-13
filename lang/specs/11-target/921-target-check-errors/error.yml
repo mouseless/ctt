@@ -40,7 +40,7 @@ expected:
 - code: unknown-name
   file: main.ctts
   line: 62
-  message: "unknown node type 'nope'; the schema's node types are parent and child"
+  message: "unknown node type 'nope'; node types: parent and child"
 - code: type-mismatch
   file: main.ctts
   line: 63

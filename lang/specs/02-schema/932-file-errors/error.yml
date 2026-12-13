@@ -13,7 +13,7 @@ expected:
   file: source.schema.json
   line: null
   severity: error
-  message: unknown node type 'missing'; the schema's only node type is parent
+  message: "unknown node type 'missing'; only node type: parent"
 - code: not-supported
   file: target.schema.json
   line: null
@@ -28,7 +28,7 @@ expected:
   file: target.schema.json
   line: null
   severity: error
-  message: unknown node type 'missing'; the schema's only node type is outer
+  message: "unknown node type 'missing'; only node type: outer"
 - code: unknown-name
   file: main.ctts
   line: 7

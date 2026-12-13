@@ -2,13 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet:
->
-> - several imported schemas merging: the last one wins instead
-> - in a schema block: inline JSON Schema, and a node type written inside
->   another
-> - in a schema file: a `$ref` into another file, and `items` as a list of
->   schemas
+> Not built yet: in a schema file, a `$ref` into another file, and `items` as a
+> list of schemas.
 
 A schema is a tree's shape: its node types, and the attributes each type's nodes
 have. This page covers node types, families and schema files. Attribute types
@@ -88,20 +83,14 @@ NAME ──┬─ <schema-block> ─┬──▶
 | `<schema-block>` | [Schema](#schema) |
 
 ```css
-data-table {
-  columns: column*;
-
-  column { title: string; }
-}
+paginator { size: number; }
 ```
 
 A bare name adds nothing. It takes the kind its name has elsewhere, a node type
-or a [family](#family). Otherwise it's an empty node type. Inside a node type's
-block, it's an inline one:
+or a [family](#family). Otherwise it's an empty node type:
 
 ```css
-paginator;                 /* as paginator { }, unless declared elsewhere */
-data-table { check; }      /* data-table--check */
+paginator;   /* as paginator { }, unless declared elsewhere */
 ```
 
 So a misspelled bare name declares a new node type, and no error catches it
@@ -118,20 +107,6 @@ A `$def` with no properties:
 
 </details>
 
-A node type can be written inline inside the one holding it, as `column` is
-above. It then belongs to that type, and rules always name it after both, as in
-`data-table--column`. They never name it `column` alone. A name means the same
-node type wherever it's written, and another type's `column` is a different one.
-
-So a block may use that name at the top level too. That adds to the type as
-writing it inside does. A file's `DataTable/$defs/Column` counts the same:
-
-```css
-@target schema {
-  data-table--column { width: number?; }   /* as data-table { column { width: number?; } } */
-}
-```
-
 Attributes at a block's top level belong to the root, as `pages` does in the
 `@target` schema at the top. `cttl { ... }` there is a
 [syntax error](errors.md#syntax-error), not the root's block. A node type of the
@@ -143,6 +118,94 @@ schema's own named `cttl` takes backticks:
   cttl { locales: locale#; }   /* syntax-error: the root's go at the top level */
 }
 ```
+
+### Inline node type
+
+A node type written inside another's block is inline. It belongs to the one
+holding it, and its full name is both, joined by `--`. Another type's `column`
+is a different one. A bare name there is an inline one too:
+
+```css
+data-table {
+  column { title: string; }   /* data-table--column */
+  check;                      /* data-table--check */
+}
+```
+
+<details>
+<summary>JSON Schema</summary>
+
+A `$def` nested in its holder's `$defs`, named by its path:
+`#/$defs/DataTable/$defs/Column`:
+
+```json
+{
+  "$defs": {
+    "DataTable": {
+      "$defs": {
+        "Column": { "properties": { "title": { "type": "string" } } },
+        "Check": {}
+      }
+    }
+  }
+}
+```
+
+</details>
+
+A block may use the full name at the top level too. That adds to the type as
+writing it inside does. A file's `DataTable/$defs/Column` counts the same:
+
+```css
+@target schema {
+  data-table--column { width: number?; }   /* as data-table { column { width: number?; } } */
+}
+```
+
+Inside a schema's block, an attribute's type may name an inline type by its own
+name. It's the one that block or an enclosing one writes, the nearest first.
+With none, it's the top-level type:
+
+```css
+data-table {
+  columns: column*;                  /* data-table--column */
+  footer { columns: column*; }       /* data-table--column too, an enclosing block's */
+  dialog { submit: button?; }        /* the top-level button */
+
+  column { title: string; }
+}
+```
+
+A rule's type selector reads a name the same way, after the types its compounds
+name before it. A nested rule has its parent's before it. So under a rule on
+`data-table`, `column` is `data-table--column`. The nearest type wins, then the
+ones before it, then the top-level type:
+
+```css
+data-table {
+  column { }               /* data-table--column */
+  footer { column { } }    /* data-table--footer's column if it has one, else data-table--column */
+}
+
+data-table > column { }    /* data-table--column, as nested */
+column { }                 /* the top-level column: no type before it */
+:method { column { } }     /* the top-level column too: :method names no type */
+```
+
+A selector inside `:is()`, `:not()`, `:has()` or `select()` reads it the same
+way, after the type of the node it starts from. A path in `:target-is()` or
+`:target-not()` does, after the types before it in that path. So does a source
+type, after the source types before it:
+
+```css
+data-table:has(> column) { }             /* data-table--column */
+data-table > :is(column) { }             /* data-table--column */
+:target-is(data-table column) { }        /* data-table--column */
+:class-type > :member { }                /* the source's class-type--member */
+```
+
+With no top-level type of that name, it's an
+[`unknown-name`](errors.md#unknown-name) error.
 
 ## Family
 

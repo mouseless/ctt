@@ -3,14 +3,14 @@ expected:
   file: main.ctts
   line: 13
   severity: error
-  message: "unknown node type 'other'; the schema's only node type is declared"
+  message: "unknown node type 'other'; only node type: declared"
 - code: unknown-name
   file: main.ctts
   line: 19
   severity: error
-  message: "unknown node type 'inner'; the schema's only node type is outer"
+  message: "unknown node type 'inner'; only node type: outer"
 - code: unknown-name
   file: main.ctts
   line: 25
   severity: error
-  message: "unknown node type 'core'; the schema's only node type is outer"
+  message: "unknown node type 'core'; only node type: outer"

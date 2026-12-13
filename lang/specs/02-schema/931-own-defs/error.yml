@@ -3,14 +3,14 @@ expected:
   file: main.ctts
   line: 7
   severity: error
-  message: "unknown node type 'parent'; the schema's only node type is declared"
+  message: "unknown node type 'parent'; only node type: declared"
 - code: unknown-name
   file: main.ctts
   line: 13
   severity: error
-  message: "unknown node type 'mark'; the schema's only node type is outer"
+  message: "unknown node type 'mark'; only node type: outer"
 - code: unknown-name
   file: main.ctts
   line: 19
   severity: error
-  message: "unknown node type 'mark'; the schema's only node type is outer"
+  message: "unknown node type 'mark'; only node type: outer"

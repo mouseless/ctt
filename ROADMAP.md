@@ -259,6 +259,11 @@ Open: a nested child node's ref ID, as `button#*`'s IDs repeat across groups.
 Proposed, not settled: refs and relations take a single `*`, never nested, an
 `invalid-type` otherwise.
 
+To discuss and decide: a schema file's `items` as a list of schemas, a tuple
+such as `[{ "type": "string" }, { "type": "number" }]`, one schema per
+position. No ctt list holds it, as a list has one item type, so it fails as an
+`invalid-type` (ctt: Schema Blocks). Whether a type ever writes it, and how.
+
 A rule writes a nested collection by commas, one more per level, counting from
 the innermost, `,` splitting its items or entries, `,,` the level holding it,
 and so on; a space only joins a key to its value, one key per hash level. One

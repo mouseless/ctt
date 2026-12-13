@@ -2,7 +2,8 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Schema Blocks, to plan.
+**Pick up here:** ctt: Schema Blocks, planned on 2026-12-13: Imported schemas
+merging.
 
 ## ctt: Schema Blocks
 
@@ -10,30 +11,120 @@ The rest of a `@source schema` block ([schema.md](lang/schema.md)): inline JSON
 Schema, a node type written inside another, named `data-table--column`, and
 every imported schema merging by key in require order, the last one winning
 today; a single child node in several trees merging key by key
-([tree.md](lang/tree.md#merging)).
+([tree.md](lang/tree.md#merging)). It frees `components.ctts`' twelve members
+for ctt: Rules Go Live - I.
 
-- lists of values and refs across trees: the merge replaces one whole
-  (`names: ["a","b"]` then `["b","c"]` gives `["b","c"]`), while tree.md reads
-  as if items merge, "an item with no ID given is added as new". Settle it,
-  say it in tree.md, and give it a case.
+Read on 2026-12-13: the pages, the corpus, the code and the coverage sheets.
+Today only the last imported schema file counts, and a comma list or glob of
+schema files reads its first: two files giving one type its attributes export
+an empty tree. A later tree's single child node and list of values replace the
+earlier whole. The pages hold the item whole.
 
-### To plan w/ Fable
+### The Schemas
 
-- refused today by `SchemaBlocks` (`inner { ... }` and `bare;` inside a type);
-  it frees `021-schema-load` whole. A schema file's nested `$defs` get a name
-  already (`Schema::NAME_NESTED`, `--`), so a block's nested type takes that
-  path.
-- today an attribute declared again takes its latest declaration whole
-  (`02-schema/004-redeclared-attribute`). A relation's far end attributes are
-  declared once every block is read, so the merge by key runs first, and
-  `role-conflict` judges what it gives.
-- the tree merge: a relation's list and a pair's two ends across trees, with
-  `relation-conflict` judged after the merge. Lines in its case.
+- [ ] **Imported schemas merging:** every schema file, each of a comma list or
+  glob, and every block, read in require order and within a sheet in the order
+  written, merging by key; an attribute declared again takes its latest
+  declaration whole.
+  - `02-schema/006-imported-schemas`: two files giving one type its attributes,
+    a later file redeclaring one, a block between two files, a required
+    sheet's file before the main sheet's, a comma list and a glob of two files,
+    on source and target; a family whose members two files give
+  - `05-cross-link/911-role-conflict`: a relation's roles from two files, judged
+    on the merge
+- [ ] **Inline JSON Schema:** `@source schema { "$defs": { ... } }`, a block
+  starting with a string, read as a file is, on source and target.
+  - `02-schema/007-inline-json-schema`: root attributes, a node type, a nested
+    `$def` named `a--b`, a family's `oneOf`, merging with a block and a file in
+    the order written
+  - `02-schema/935-schema-file-shapes`: a line of an inline one's wrong shape,
+    as a file's
+- [ ] **A node type inside another:** `parent { inner { ... } }` and `bare;`
+  inside a block, named `parent--inner`, on source and target, a family
+  member's block holding one too.
+  - `02-schema/307-inline-node-types`: written inline and named by rules
+    `parent--inner`; a top-level `parent--inner { }` and a file's nested `$def`
+    adding to it; a bare name inside, an empty inline type; one inside an inline
+    one, `a--b--c`; a family member's, `holder--nested`; the name lookup,
+    nearest first, a sibling's inline type and the top-level one, beside a
+    same-named top-level type
+  - `02-schema/934-inline-short-name`: a block's inline type named by its short
+    name
+  - `99-not-supported/021-schema-load`: its three lines go, and the case with
+    them
+- [ ] **Short names in rules:** a rule's type and source type selectors read an
+  inline type's own name after the types before them, as the pages above say,
+  resolved and failed when checking; an `unknown-name` lists three names at
+  most, in the label form, and an unknown short name's ends in its tip.
+  - `02-schema/934-inline-short-name`, and the ten cases whose messages took
+    the label form: `02-schema/911`, `912`, `913`, `931`, `932`,
+    `04-extension/913`, `05-cross-link/902`, `08-selector/942` and `954`,
+    `11-target/921`
+- [ ] **A single child node merging:** key by key across trees, a later one of
+  another type taking its place.
+  - `01-tree/401-merging`: a single child node with no ID merged key by key, and
+    one of another type replacing it, on source and target; a list of values
+    and one of refs replaced whole
+  - `05-cross-link/912-relation-conflict`: a pair's two ends from two trees,
+    judged after the merge
+- [ ] **A schema file's refusals:** a `$ref` into another file, ctt: External
+  Refs' in the later milestone, and `items` as a list of schemas, a tuple no
+  ctt list holds, on no roadmap, are no longer unbuilt. Each fails as an
+  `invalid-type` saying what to write instead, not `not-supported`.
+  - [schema.md](lang/schema.md)'s warning goes;
+    [errors.md](lang/errors.md#invalid-type) gains the two bullets and its
+    fix; ctt: External Refs in [ROADMAP.md](ROADMAP.md) says `invalid-type`
+  - `02-schema/932-file-errors` and `02-schema/935-schema-file-shapes`: their
+    lines take the code and message
+
+### Coverage
+
+- [ ] **Real combinations:** `74-schema-block-combinations`, with
+  `components.ctts`' shapes: a family member holding inline types, as
+  `data-table` holds `column`, `footer` and `export-options`; an inline type's
+  attribute naming a sibling, `footer`'s `columns: column*`, and a top-level
+  type, `dialog`'s `submit: button?`; another type naming one in full,
+  `page-title`'s `info-fields: fieldset--field*`; rules on
+  `data-table--column::content(...)` and `fieldset::fields > fieldset--field`.
+- [ ] **Baked coverage:** none here: ctt: Rules Go Live - I uncomments
+  `components.ctts`' twelve members and the rules they free.
+
+### Closing
+
+- [ ] **Editor:** `misc/editors/nvim/syntax/ctts.vim` is checked on the item's
+  samples: an inline JSON Schema block, a node type inside a block, and
+  `data-table--column` in a rule; a line only where one isn't coloured.
+- [ ] **Architecture:** [architecture.md](docs/architecture.md)'s Prepare says
+  how schemas merge and where an inline type's name comes from, as built.
+- [ ] **Examples:** nothing in [examples](lang/examples/README.md) waits for
+  them.
+- [ ] **Agent docs gap:** the agents' `schema` and `language` pages, inline
+  types and their lookup in blocks and rules, inline JSON Schema, schemas
+  merging; `unbuilt` loses those lines.
+- [ ] **Grammar probe:** none here. The user closed its runs on 2026-12-12,
+  until ctt: Rules Go Live - I ([specific.md](.agents/specific.md#parking)).
+
+### Code notes
+
+No tasks: what the read on 2026-12-13 found, for whoever writes the code.
+
+- `TreeInputs#declared_schema` reads only the last schema file
+  (`schemas.rindex`), and `read` takes a comma list's or glob's first; the
+  blocks follow it, `before_file` keeping a block before the file from winning.
+  Every file and block as a reader, in input order, drops both.
+- a file becomes a `Syntax::SchemaBlock` through `JsonSchema::BlockReader`,
+  nested `$defs` named with `Schema::NAME_NESTED`, `--`; the lexer reads an
+  inline JSON Schema as one JSON token already, and `SchemaParser` expects `{`.
+  So an inline one is a `BlockReader` on that JSON.
+- `SchemaBlocks#declare` refuses a node type inside a block (`keyword` set);
+  `define` walks top-level node types and family members only. A nested one is
+  defined and declared under `outer--inner`, its attribute types resolved by
+  the lookup above.
+- a relation's far end attributes are declared once every block is read
+  (`DeclareRelations`), so the merge by key runs first, and `role-conflict`
+  judges what it gives.
 - [schema.md](lang/schema.md)'s warning also lists a `$ref` into another file
   and `items` as a list of schemas: ROADMAP's, not this item's.
-- two parts of [schema.md](lang/schema.md#family) wait for it since ctt:
-  Families: a member's block inside a block, "as in `data-table--column`", and
-  families merging across imported schema files.
 
 ## ctt: Rules Go Live - I
 

@@ -2,12 +2,16 @@ expected:
 - code: unknown-name
   file: main.ctts
   line: 7
-  message: "unknown node type 'member'; the schema's node types are class-type and class-type--member"
+  message: "unknown node type 'member'; node types: class-type and class-type--member (tip: 'member' is an inline type; write 'class-type member')"
 - code: unknown-name
   file: main.ctts
-  line: 11
-  message: "unknown node type 'column'; the schema's node types are data-table and data-table--column"
+  line: 12
+  message: "unknown node type 'column'; closest of 4 node types: data-table, data-table--column and data-table--footer (tip: 'column' is an inline type; write 'data-table column' or 'data-table--footer column')"
 - code: unknown-name
   file: main.ctts
-  line: 15
-  message: "unknown node type 'column'; the schema's node types are data-table and data-table--column"
+  line: 17
+  message: "unknown node type 'column'; closest of 4 node types: data-table, data-table--column and data-table--footer (tip: 'column' is an inline type; write 'data-table column' or 'data-table--footer column')"
+- code: unknown-name
+  file: main.ctts
+  line: 28
+  message: "unknown node type 'column'; closest of 4 node types: data-table, data-table--column and data-table--footer (tip: 'column' is an inline type; write 'data-table column' or 'data-table--footer column')"

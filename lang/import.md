@@ -1,9 +1,5 @@
 # Import
 
-> [!WARNING]
->
-> Not built yet: several imported schemas merging. The last one wins instead.
-
 `@import` brings a tree's files, its schema and its data, read as JSON.
 [Schema](schema.md) and [Tree](tree.md) show how to write them in place
 instead:

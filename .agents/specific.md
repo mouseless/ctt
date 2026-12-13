@@ -37,6 +37,10 @@ table or a sample instead. A function's page reads as MDN's: Syntax, Parameters,
 Return value, Errors, Description, Examples. [errors.md](../lang/errors.md) has
 a section per code, sorted, one sample each: faulty code, messages, fix.
 
+What [ROADMAP.md](../ROADMAP.md) puts in a later milestone isn't "not built":
+the pages drop it, and the build fails it with an error saying what to write
+instead. Only ROADMAP keeps it.
+
 A message quotes every name from the sheet or tree; a node type stays bare; the
 root is `cttl`.
 

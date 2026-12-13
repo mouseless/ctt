@@ -31,4 +31,4 @@ expected:
   message: "'~' reads the source only; it can't select a target node"
 - code: unknown-name
   line: 34
-  message: "unknown node type 'dialog'; the schema's node types are outer and inner"
+  message: "unknown node type 'dialog'; node types: outer and inner"

@@ -1,7 +1,7 @@
 expected:
 - code: unknown-name
   line: 29
-  message: "unknown family 'nope'; the schema's only family is piece"
+  message: "unknown family 'nope'; only family: piece"
 - code: unknown-name
   line: 30
   message: "unknown family 'child'; 'child' is a node type: write 'child'"
@@ -13,7 +13,7 @@ expected:
   message: "unknown node type 'piece'; 'piece' is a family: write '*piece'"
 - code: unknown-name
   line: 33
-  message: "unknown family 'nope'; the schema's only family is piece"
+  message: "unknown family 'nope'; only family: piece"
 - code: unknown-name
   line: 37
   message: "unknown family 'piece'; 'piece' is a source family: write ':*piece'"

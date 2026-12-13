@@ -1,16 +1,29 @@
-/* CASE: An inline type is never named by its short name. */
+/* CASE: An inline type is named by its short name only after its type. */
 
 @import source schema "./source.schema.json";
 @import target schema "./target.schema.json";
 
 @source {
-  member { type-name: "x"; }
+  member { type-name: "x"; }                      /* no type before it */
+  class-type { member { type-name: "x"; } }       /* class-type--member */
 }
 
 @map {
-  column { title: select(class-type); }
+  column { title: select(class-type); }           /* no type before it */
+  data-table { column { title: select(class-type); } }
 }
 
 @target {
   column { title: "x"; }
+  data-table { column { title: "x"; } }            /* data-table--column */
+  data-table { footer { note: "x"; } }             /* data-table--footer */
+  data-table { footer { column { width: 1; } } }   /* the deepest: data-table--footer--column */
+  data-table footer column { width: 1; }           /* the same, written whole */
+  data-table > column { title: "x"; }              /* data-table--column */
+  data-table data-table--column { title: "x"; }    /* the full name still */
+  data-table:has(> column) { id: "x"; }            /* data-table--column */
+  data-table > :is(footer) { note: "x"; }          /* data-table--footer */
+  :class-type > :member { }                        /* the source's class-type--member */
+  :class-type > :member:target-is(data-table column) { }   /* data-table--column */
+  [id] { column { title: "x"; } }                  /* [id] names no type */
 }

@@ -54,12 +54,16 @@ one line and wait for the go.
   unasked.
 - While a change is being worked out, touch no file; write on "go".
 - Settle a point with a small sample, its input and output.
+- Never approve by default: asked what I think, even of what the user likes,
+  name the flaw I see; with none, say so plainly.
 - A file moved and rewritten goes in two steps, the move staged first.
 
 ## TDD
 
 - Specs, then code. Specs: cases and docs, run against the old code. Code: case
   by case to green, a refactor after each.
+- A spec task touches no code, even a line away: its cases stay red until the
+  code's own task.
 - No failing specs at commit time. Try every change on the real binary.
 
 ## Gaps

@@ -3,19 +3,19 @@ expected:
   file: main.ctts
   line: 24
   severity: error
-  message: "unknown node type 'lambda'; the closest node types are class, field, enum, event and method (7 in all)"
+  message: "unknown node type 'lambda'; closest of 7 node types: class, field and enum"
 - code: unknown-name
   file: main.ctts
   line: 28
   severity: error
-  message: "unknown node type 'mehtod'; did you mean 'method'? The closest node types are method, enum, event, field and class (7 in all)"
+  message: "unknown node type 'mehtod'; did you mean 'method'? Closest of 7 node types: method, enum and event"
 - code: unknown-name
   file: main.ctts
   line: 34
   severity: error
-  message: "unknown node type 'pge'; did you mean 'page'? The closest node types are page, image, card, grid and text (7 in all)"
+  message: "unknown node type 'pge'; did you mean 'page'? Closest of 7 node types: page, image and card"
 - code: unknown-name
   file: main.ctts
   line: 40
   severity: error
-  message: "unknown node type 'buton'; did you mean 'button'? The closest node types are button, card, grid, image and page (7 in all)"
+  message: "unknown node type 'buton'; did you mean 'button'? Closest of 7 node types: button, card and grid"

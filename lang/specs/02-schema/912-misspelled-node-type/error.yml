@@ -3,14 +3,14 @@ expected:
   file: main.ctts
   line: 14
   severity: error
-  message: "unknown node type 'secnd'; did you mean 'second'? The schema's node types are first and second"
+  message: "unknown node type 'secnd'; did you mean 'second'? Node types: first and second"
 - code: unknown-name
   file: main.ctts
   line: 20
   severity: error
-  message: "unknown node type 'secondry'; did you mean 'secondary'? The schema's node types are primary and secondary"
+  message: "unknown node type 'secondry'; did you mean 'secondary'? Node types: primary and secondary"
 - code: unknown-name
   file: main.ctts
   line: 26
   severity: error
-  message: "unknown node type 'primry'; did you mean 'primary'? The schema's node types are primary and secondary"
+  message: "unknown node type 'primry'; did you mean 'primary'? Node types: primary and secondary"

@@ -2093,17 +2093,21 @@ A [family](schema.md#family)'s name goes in a selector only after `*` or `:*`.
 Where a node type's goes, as a type selector or after `:`, its message names
 the form to write, `*part` or `:*part`.
 
+An [inline node type](schema.md#inline-node-type)'s own name, with no type
+before it to hold it and no top-level type of that name, fails too. Its message
+ends in a tip listing the forms to write, one for each type holding it.
+
 A name after `*` or `:*` that no family has fails, a node type's among them. On
 a target, `*x` names a target family and `:*x` a source one, so the other
 tree's family fails the same.
 
 The message names the closest known one, when one is close. For a node type it
-also lists the schema's: its only one, all of a few, or the five closest of a
-schema with more. It says how many the schema has in all.
+also lists the schema's: its only one, all of a few, or the three closest of a
+schema with more. It says how many the schema has.
 
 A name is close within two edits: letters added, removed or changed. The
 closest are the fewest edits away, and a tie keeps the schema's order. In a
-schema of seven node types:
+schema of nine node types, two of them inline:
 
 ```css
 @source schema {
@@ -2112,8 +2116,8 @@ schema of seven node types:
   card { title: string?; }
   grid { title: string?; }
   image {}
-  list {}
-  table {}
+  list { row {} }
+  table { row {} }
 }
 
 @sorce { class { title: "x"; } }
@@ -2126,6 +2130,7 @@ schema of seven node types:
 @source { part { title: "x"; } }
 @source { *prat { title: "x"; } }
 @source { *class { title: "x"; } }
+@source { row { } }
 ```
 
 Each [stage](#errors) stops the run. So these come over several runs, a stage
@@ -2134,13 +2139,14 @@ at a time:
 ```text
 main.ctts:11:1: error: unknown at-rule '@sorce'; did you mean '@source'? [unknown-name]
 main.ctts:2:18: error: unknown type 'strng'; did you mean 'string'? [unknown-name]
-main.ctts:12:11: error: unknown node type 'clas'; did you mean 'class'? The closest node types are class, card, list, grid and image (7 in all) [unknown-name]
-main.ctts:13:11: error: unknown node type 'slider'; the closest node types are grid, list, class, card and image (7 in all) [unknown-name]
+main.ctts:12:11: error: unknown node type 'clas'; did you mean 'class'? Closest of 9 node types: class, card and list [unknown-name]
+main.ctts:13:11: error: unknown node type 'slider'; closest of 9 node types: grid, list and class [unknown-name]
 main.ctts:14:10: error: unknown tier or level 'derive' [unknown-name]
 main.ctts:16:30: error: unknown custom attribute '--titel'; did you mean '--title'? [unknown-name]
 main.ctts:18:11: error: unknown node type 'part'; 'part' is a family: write '*part' [unknown-name]
 main.ctts:19:11: error: unknown family 'prat'; did you mean 'part'? [unknown-name]
 main.ctts:20:11: error: unknown family 'class'; 'class' is a node type: write 'class' [unknown-name]
+main.ctts:21:11: error: unknown node type 'row'; closest of 9 node types: grid, card and list (tip: 'row' is an inline type; write 'list row' or 'table row') [unknown-name]
 ```
 
 Correct the spelling, or define the name. A node type or a family goes in a
@@ -2155,6 +2161,7 @@ takes `*` before its name, and a node type none:
   slider { title: string?; }
   card { title: string?; }
   grid { title: string?; }
+  table { row {} }
   part family { card; grid; }
 }
 
@@ -2165,6 +2172,7 @@ takes `*` before its name, and a node type none:
 @source { class { title: var(--title); } }
 @source { *part { title: "x"; } }
 @source { class { title: "x"; } }
+@source { table row { } }
 ```
 
 ## `unquoted-text`

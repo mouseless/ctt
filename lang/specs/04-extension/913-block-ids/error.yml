@@ -113,7 +113,7 @@ expected:
   file: main.ctts
   line: 77
   severity: error
-  message: "unknown node type 'nope'; the schema's node types are parent, child and tag"
+  message: "unknown node type 'nope'; node types: parent, child and tag"
 - code: type-mismatch
   file: main.ctts
   line: 78

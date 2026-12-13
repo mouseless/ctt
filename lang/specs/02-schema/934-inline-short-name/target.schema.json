@@ -6,12 +6,26 @@
     "DataTable": {
       "properties": {
         "id": { "type": "string" },
-        "columns": { "type": "array", "items": { "$ref": "#/$defs/DataTable/$defs/Column" } }
+        "columns": { "type": "array", "items": { "$ref": "#/$defs/DataTable/$defs/Column" } },
+        "footer": { "$ref": "#/$defs/DataTable/$defs/Footer" }
       },
       "$defs": {
         "Column": {
           "properties": {
             "title": { "type": "string" }
+          }
+        },
+        "Footer": {
+          "properties": {
+            "columns": { "type": "array", "items": { "$ref": "#/$defs/DataTable/$defs/Footer/$defs/Column" } },
+            "note": { "type": "string" }
+          },
+          "$defs": {
+            "Column": {
+              "properties": {
+                "width": { "type": "number" }
+              }
+            }
           }
         }
       }

@@ -171,6 +171,10 @@ class {
 }
 ```
 
+A nested rule's type selector may name its parent's
+[inline type](schema.md#inline-node-type) by its own name:
+`data-table { column { } }` is `data-table data-table--column`.
+
 A selector inside `select()`, `:has()` or a nested rule is relative to the node
 it starts from. It may start with `>`, or with `::x` for that node's own
 attribute, as in `select(::locates -> class)`.

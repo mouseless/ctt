@@ -1,9 +1,5 @@
 # Tree
 
-> [!WARNING]
->
-> Not built yet: a single child node merging key by key.
-
 A tree is JSON data shaped by a [schema](schema.md). A run reads the source tree
 and builds the target tree from it. [Rules](rule.md) transform both, and an
 [export](export.md) writes them out:
@@ -270,8 +266,8 @@ So any node type may test it, as in `child[parent#a]`.
 > attr(id of attr(parent)) /* on a child: the ref's ID, or none without one */
 > ```
 
-An [inline type](schema.md)'s parent is named by its last word, or whole in
-backticks, since `--` joins no attribute's words:
+An [inline type](schema.md#inline-node-type)'s parent is named by its last
+word, or whole in backticks, since `--` joins no attribute's words:
 
 ```css
 data-table--column--cell[column]                  /* a cell of a column */
@@ -355,10 +351,20 @@ merged
 }
 ```
 
-List items merge by ID, and the later one wins per attribute. An item with no
-ID given is added as new. A single child node merges key by key. So does a
+List items merge by ID, and the later one wins per attribute. A node item with
+no ID given is added as new. A single child node merges key by key. So does a
 [hash](collection.md#hash), where the later wins per key. A hash of child nodes
 merges each node as a list item.
+
+A node of another type, an item of one ID or a single child, takes the earlier
+one's place whole. A list of values, refs or relations is replaced whole, as a
+value is:
+
+```text
+a.json     { "names": ["a", "b"], "holder": { "title": "a" } }
+b.json     { "names": ["b", "c"], "holder": { "icon": "b" } }
+merged     { "names": ["b", "c"], "holder": { "title": "a", "icon": "b" } }
+```
 
 Only separate trees merge. Within one tree, two items of a list with one ID are
 a [`duplicate-id`](errors.md#duplicate-id).
