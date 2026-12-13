@@ -2,38 +2,99 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Target Selectors, to plan with Fable.
+**Pick up here:** ctt: Target Selectors, planned on 2026-12-13: `:target-is()`.
 
 ## ctt: Target Selectors
 
 `:target-is()` and `:target-not()`, as
-[selector.md](lang/selector.md#pseudo-extensions-target-only) has them.
+[selector.md](lang/selector.md#target-selectors) has them: a target node matched
+by its own ancestors, for baked's rules that test the component a node sits in
+rather than its source. Cases in `08-selector`'s `310` and `320`; the not
+supported case's lines go.
 
-### To plan w/ Fable
+Read on 2026-12-13: the pages, the corpus and the code. A case's are `page`,
+`section`, `button` and `label` on the target, built on `parent` and `child`,
+with `widget family { button; label; }`, so a path names a type, a family and
+a source test at once.
 
-- refused today by `SubtypeSelectorParser::NOT_BUILT`; it frees
-  `080-selector-read` whole.
-- the target's automaton matches top-down, and no selector reads back up the
-  tree ([architecture.md](docs/architecture.md#run)). The walk keeps each
-  built node's situation on its path, its type and its source among them. So
-  an argument's paths are matched on that path, the node at its end, and
-  nothing is read from the tree.
-- on each ancestor a type selector reads the target node's type and a subtype
-  selector its source, as on the node itself
-  ([target-is.md](lang/selectors/target-is.md)). An item built from a value's
-  attachment has no source node (`TreeName::Target#match_node_of`).
-- an argument is checked on the target schema, as any target selector is, and
-  warns per source type the same way.
-- `target-only-selector` has a page and no code: on a source rule, and inside
-  `select()` on any rule. `SelectorChecker` raises its twin,
-  `SourceOnlySelectorError`, for `->` and `~` on a target.
-- a map rule takes it, its node's ancestors being built before it.
-- `inspect --misses` says why one doesn't match, as `IsSelector#failure` does.
-- no twin, being a target's alone. The error's case is on `@source` and in a
-  `select()`.
-- the coverage sheets use them in five commented blocks: three in
-  `theme/default.ctts`, one each in `ux/actions-as-buttons.ctts` and
-  `ux/enum-parameter-is-select.ctts`. They go live in ctt: Rules Go Live - I.
+### The Selectors
+
+- [ ] **`:target-is()`:** a target node by its own ancestors, on a target rule
+  and a map rule.
+  - `08-selector/310-target-is`: a path to an ancestor, `button:target-is(page
+    *)`; to a parent, `> :target-is(page > *)`; the node's own type,
+    `:target-is(button, label)`, and its family's, `:target-is(*widget)`; a
+    subtype selector on an ancestor reading its source,
+    `:target-is(page:parent.flagged *)`; a list's position in a path,
+    `:target-is(page::sections(:first-child) *)`; an item built on a value, its
+    ancestors matched, its own source tests not; a loaded node under a built
+    one; in a map rule's selector; nested under `&`; a type in a path the
+    target schema lacks, `unknown-name`; `inspect --misses` on one that fails
+  - the coverage's shapes, each a line: `:target-is(a, b):parent` opening a
+    descendant selector, `outer > :target-is(a, b):parent[x].y`, and one in a
+    nested block under `!global max`
+- [ ] **`:target-not()`:** a target node whose ancestors match none of its
+  paths.
+  - `08-selector/320-target-not`: each line of `310` turned, one path and two,
+    `&.flagged:target-not(page *)` nested as `ux/actions-as-buttons.ctts` has
+    it, and `inspect --misses`
+- [ ] **Its errors:** `target-only-selector` built, and the not supported lines
+  gone.
+  - `08-selector/942-target-only-selector`: on `@source`, in a target rule's
+    `select()` and a map rule's, inside `:is()`, `:not()`, `:has()`,
+    `:some()` and `:every()` on a target, and `->` and `~` in a path
+  - `99-not-supported/080-selector-read`: both lines go, and the case with them
+
+### Coverage
+
+- [ ] **Real combinations:** `73-target-selector-combinations`, beside the
+  families', with the five blocks' shapes the coverage sheets write: a page's
+  own types opening a rule on its source, `:target-is(simple-page,
+  tabbed-page):type`; a descendant under one of three pages, as
+  `theme/default.ctts` gives a request's params; a select's own type under an
+  input, as `ux/enum-parameter-is-select.ctts` has it; `&:target-not(form-page
+  *)` in a nested block, as `ux/actions-as-buttons.ctts` has it.
+- [ ] **Baked coverage:** the five blocks' `// waits for:` lines lose ctt:
+  Target Selectors, each still waiting for the pages, ctt: Schema Blocks'.
+
+### Closing
+
+- [ ] **Editor:** `misc/editors/nvim/syntax/ctts.vim` colours a
+  pseudo-extension by its name already. It's checked on the item's samples, a
+  path inside the parentheses among them, and gains a line only where one isn't
+  coloured.
+- [ ] **Architecture:** [architecture.md](docs/architecture.md)'s Run says how
+  the automaton matches a path, as built.
+- [ ] **Examples:** nothing in [examples](lang/examples/README.md) waits for
+  them; the spec running the pages' sheets is checked for a sample it skips.
+- [ ] **Agent docs gap:** the two in the agents' `selector` and `target` pages,
+  with `target-only-selector`; `unbuilt` loses its Selectors section.
+- [ ] **Grammar probe:** none here. The user closed its runs on 2026-12-12,
+  until ctt: Rules Go Live - I ([specific.md](.agents/specific.md#parking)).
+
+### Code notes
+
+No tasks: what the read on 2026-12-13 found, for whoever writes the code.
+
+- refused today by `SubtypeSelectorParser::NOT_BUILT`, listed beside the other
+  called pseudo-extensions; `LogicalSelector` holds a selector list and binds
+  and scopes it, as `:is()` and `:not()` do.
+- the target's `Automaton` matches top-down: `enter` builds a node's state from
+  its parent's, testing only the compound each open prefix waits for, and no
+  selector reads back up the tree
+  ([architecture.md](docs/architecture.md#run)). A path's prefixes can join
+  the automaton as any selector's do, so a compound holding `:target-is()`
+  asks whether one ended at this node, and nothing is read from the tree. Each
+  path's matches come before the compound testing them.
+- `Compound#matches?` on a target tests the anchor, `TreeName::Target#
+  match_node_of`, but for type, root and item; an item built on a value has no
+  anchor. A path's compounds read the same way, on each ancestor.
+- `SelectorChecker` raises `SourceOnlySelectorError` for `->` and `~` on a
+  target; `TargetOnlySelectorError` is new beside it, raised where a selector
+  reads the source: a source rule, `select()`, and the logical selectors on a
+  target. A path is checked on the target schema, as any target selector is,
+  and warns per source type the same way.
+- `inspect --misses` says why one fails, as `IsSelector#failure` does.
 
 ## ctt: Schema Blocks
 

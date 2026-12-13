@@ -425,7 +425,12 @@ holds when the button's source sits under an entity class.
 
 [`:target-is()`](selectors/target-is.md) and
 [`:target-not()`](selectors/target-not.md) match the target node's own ancestors
-instead.
+instead. A type there reads the target node's own type, the node's included:
+
+```css
+input > :target-is(select, select-button)   /* a select or select-button under an input */
+button:target-not(form-page *)              /* a button outside a form page */
+```
 
 No selector tests a target node's descendants or siblings, as they may come
 later in the build. There's no `:target-has()`, and `~` and `->` read the

@@ -1,9 +1,5 @@
 # `:target-not()`
 
-> [!WARNING]
->
-> Not built yet: `:target-not()`.
-
 `:target-not()` matches a target node whose own ancestors match none of its
 paths.
 
@@ -29,7 +25,10 @@ paths.
 ## Errors
 
 - [target-only-selector](../errors.md#target-only-selector): on a source node,
-  `select()` included.
+  `select()` included, and inside `:is()`, `:not()`, `:has()`, `:some()` or
+  `:every()`, which test the source.
+- [source-only-selector](../errors.md#source-only-selector): `~` or `->` in a
+  path, which steps through target nodes.
 
 ## Description
 
