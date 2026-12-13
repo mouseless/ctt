@@ -1,8 +1,0 @@
-/* CASE: A selector not built yet fails as not supported. */
-
-@import source schema "../../source.schema.json";
-
-@source {
-  parent:target-is(page) { flag: true; }
-  parent:target-not(page) { flag: true; }
-}

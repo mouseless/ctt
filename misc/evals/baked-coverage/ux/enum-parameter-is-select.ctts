@@ -7,8 +7,7 @@
 @require "../components";
 
 @target !theme {
-  // waits for: ctt: Target Selectors; the pages, which wait for ctt: Schema
-  // Blocks
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // input::content(:type[is-enum]:not(:has(::enum-values(:nth-child(4))))) {
   //   content: select-button;
   // }

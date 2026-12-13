@@ -2,10 +2,14 @@ require "./logical_selector"
 
 module Ctt::Selectors
   struct IsSelector < LogicalSelector
-    NAME = "is"
+    NAME        = "is"
+    NAME_TARGET = "target-is"
 
-    def initialize(position : Position, selectors : Array(Syntax::Selector))
-      super(NAME, position, selectors)
+    def initialize(
+      position : Position, selectors : Array(Syntax::Selector),
+      target : Bool = false,
+    )
+      super(target ? NAME_TARGET : NAME, position, selectors, target)
     end
 
     def paths? : Bool

@@ -1,0 +1,213 @@
+/* CASE: `:target-is()` and `:target-not()` in real combinations, as baked's sheets use them. */
+
+@require "../layers";
+
+@source schema {
+  types: type*;
+
+  type {
+    id: string;
+    name: string;
+    locatable: mark?;
+    is-enum: mark?;
+    flags: mark?;
+    methods: method*;
+  }
+
+  method {
+    id: string;
+    name: string;
+    ui-action: mark?;
+    http-method: string?;
+    type: ref(type)?;
+    parameters: parameter*;
+  }
+
+  parameter {
+    id: string;
+    is-nullable: mark?;
+    default-value: string?;
+    parameter-type: ref(type)?;
+  }
+}
+
+@target schema {
+  pages: page*;   /* a list of a family */
+
+  page family {
+    simple-page;
+    tabbed-page;
+    form-page;
+  }
+
+  field family {
+    select;
+    select-button;
+    text-box;
+  }
+
+  simple-page {
+    title: page-title?;
+    panels: data-panel*;
+    actions: button*;
+    requests: request*;
+  }
+
+  tabbed-page {
+    title: page-title?;
+    actions: button*;
+    requests: request*;
+  }
+
+  form-page {
+    title: page-title?;
+    actions: button*;
+    requests: request*;
+  }
+
+  page-title { text: string?; }
+  data-panel { inputs: input*; }
+
+  input {
+    default-self-managed: boolean?;
+    content: field?;
+  }
+
+  select {
+    option-label: string?;
+    option-value: string?;
+    localize-option-labels: boolean?;
+    auto-select-first: boolean?;
+  }
+
+  select-button {
+    option-label: string?;
+    option-value: string?;
+    localize-option-labels: boolean?;
+    auto-select-first: boolean?;
+  }
+
+  text-box;
+  request { params: string?; }
+  button { icon: string?; }
+}
+
+@source tree {
+  "types": [
+    {
+      "id": "Order",
+      "name": "Order",
+      "locatable": true,
+      "methods": [
+        { "id": "GetOrder", "name": "GetOrder", "httpMethod": "GET", "type": "Order" },
+        { "id": "DeleteOrder", "name": "DeleteOrder", "uiAction": true, "httpMethod": "DELETE", "type": "Order" },
+        {
+          "id": "CreateOrder",
+          "name": "CreateOrder",
+          "uiAction": true,
+          "httpMethod": "POST",
+          "type": "Order",
+          "parameters": [
+            { "id": "Status", "parameterType": "Status" },
+            { "id": "Note", "isNullable": true, "parameterType": "Text" },
+            { "id": "Tags", "parameterType": "Kind" },
+            { "id": "Mode", "defaultValue": "a", "parameterType": "Kind" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Customer",
+      "name": "Customer",
+      "methods": [
+        { "id": "DeleteCustomer", "name": "DeleteCustomer", "uiAction": true, "httpMethod": "DELETE", "type": "Customer" }
+      ]
+    },
+    { "id": "Status", "name": "Status", "isEnum": true },
+    { "id": "Kind", "name": "Kind", "isEnum": true, "flags": true },
+    { "id": "Text", "name": "Text" }
+  ]
+}
+
+@map {
+  :root { pages: select(type:has(> method)), select(type > method[http-method="POST"]); }   /* a page per type, a form per POST */
+
+  simple-page, tabbed-page {
+    actions: select(> method);
+    requests: select(> method);
+  }
+
+  simple-page { panels: select(:scope); }
+
+  form-page {
+    actions: select(:scope);
+    requests: select(:scope);
+  }
+
+  data-panel { inputs: select(> method > parameter); }
+  input { content: select(::parameter-type -> *); }   /* its parameter's type */
+}
+
+@target {
+  :root::pages(:type:not(#customer)) { content: simple-page; }
+  :root::pages(#customer) { content: tabbed-page; }
+  :root::pages(:method) { content: form-page; }
+
+  :target-is(simple-page, tabbed-page):type !min {   /* a page's own types, its source a type: the form page's not */
+    title: page-title;
+  }
+
+  page-title { text: attr(name); }
+}
+
+@target {
+  /* a locatable's requests on its own page take their params from the route */
+  *page:type {
+    --page-type: attr(name);
+  }
+
+  :target-is(simple-page, tabbed-page, form-page):type request:method[type#(current(var(--page-type)))][type.locatable] {
+    params: "route";
+  }
+}
+
+@target {
+  input::content(:type[is-enum]:not(.flags)) { content: select; }
+  input::content(:type.flags) { content: select-button; }
+  input::content(:type:not([is-enum])) { content: text-box; }
+
+  input > :target-is(select, select-button):type[is-enum] {   /* after >, its own types, then its source */
+    option-label: "label";
+    option-value: "value";
+  }
+
+  input > :target-is(select, select-button):type[is-enum].flags {
+    localize-option-labels: true;
+  }
+}
+
+@target {
+  /* a required select in a data panel, with no default, selects its first option itself */
+  data-panel::inputs > input:parameter:not([is-nullable], [default-value]) !global max {
+    default-self-managed: true;
+
+    > :target-is(select, select-button) {   /* nested, under an order */
+      auto-select-first: true;
+    }
+  }
+}
+
+@target {
+  /* icons, but not on a form page's buttons */
+  *::actions > button:method {
+    &.ui-action:target-not(form-page *) {
+      &[http-method="DELETE"] {
+        icon: "pi pi-trash";
+      }
+
+      &[http-method="POST"] {
+        icon: "pi pi-plus";
+      }
+    }
+  }
+}

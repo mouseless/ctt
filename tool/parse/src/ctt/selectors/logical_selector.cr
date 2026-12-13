@@ -5,7 +5,12 @@ module Ctt::Selectors
     getter selectors : Array(Syntax::Selector)
     protected setter selectors : Array(Syntax::Selector)
 
-    def initialize(name : String, position : Position, @selectors : Array(Syntax::Selector))
+    getter? target : Bool
+
+    def initialize(
+      name : String, position : Position, @selectors : Array(Syntax::Selector),
+      @target : Bool = false,
+    )
       super(name, position)
     end
 

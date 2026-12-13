@@ -58,6 +58,8 @@ module Ctt::Selectors
     message: "'#{combinator}' reads the source only; it can't select a target node"
   sheet_error SourceTypeOnSourceError, node_type : String, written : String,
     message: "write the type as a type selector, '#{node_type}', not '#{written}'"
+  sheet_error TargetOnlySelectorError, called : String,
+    message: "'#{called}' reads a target's ancestors; a source node has none"
   sheet_error UnknownFamilyError < Diagnostics::UnknownNameError, name : String, families : Array(String),
     kind : String,
     message: name.naming.unknown_family(families, kind)

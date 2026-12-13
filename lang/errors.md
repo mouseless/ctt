@@ -1683,9 +1683,9 @@ Write what the message expects where it points:
 ## `target-only-selector`
 
 A `:target-is()` or `:target-not()` pseudo-extension on a source node: a source
-rule's, inside `select()`, or inside `:is()`, `:not()`, `:has()`, `:some()` or
-`:every()`, which test a target node's source. It matches a target node's
-ancestors, and a source node has no target.
+rule's, inside `select()`, or inside `:is()`, `:not()` or `:has()`, which test a
+target node's source. It matches a target node's ancestors, and a source node
+has no target.
 
 ```css
 @source { method:target-is(class.entity *) { dangerous: auto; } }

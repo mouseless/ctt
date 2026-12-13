@@ -1,0 +1,34 @@
+expected:
+- code: target-only-selector
+  line: 18
+  message: "':target-is()' reads a target's ancestors; a source node has none"
+- code: target-only-selector
+  line: 19
+  message: "':target-not()' reads a target's ancestors; a source node has none"
+- code: target-only-selector
+  line: 20
+  message: "':target-is()' reads a target's ancestors; a source node has none"
+- code: target-only-selector
+  line: 24
+  message: "':target-not()' reads a target's ancestors; a source node has none"
+- code: target-only-selector
+  line: 28
+  message: "':target-is()' reads a target's ancestors; a source node has none"
+- code: target-only-selector
+  line: 29
+  message: "':target-is()' reads a target's ancestors; a source node has none"
+- code: target-only-selector
+  line: 30
+  message: "':target-is()' reads a target's ancestors; a source node has none"
+- code: target-only-selector
+  line: 31
+  message: "':target-not()' reads a target's ancestors; a source node has none"
+- code: source-only-selector
+  line: 32
+  message: "'->' reads the source only; it can't select a target node"
+- code: source-only-selector
+  line: 33
+  message: "'~' reads the source only; it can't select a target node"
+- code: unknown-name
+  line: 34
+  message: "unknown node type 'dialog'; the schema's node types are outer and inner"

@@ -1,0 +1,10 @@
+- command: cttt inspect target 'button#c1::hits' --misses --limit 30
+  expected:
+  - nodes:
+    - node: xdf1bdee7254ff26a/xb7a854d9065aaa9f
+      names:
+      - name: hits
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected :target-not(page:parent.flagged *) but page:parent.flagged * matches'

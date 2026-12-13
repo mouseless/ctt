@@ -480,7 +480,14 @@ The target is walked depth first, node by node. Entering a node:
 One automaton matches every target selector top-down on that walk. A node's
 state holds the selector prefixes that match at it, and those open below it.
 It's built from its parent's by testing only the compound each prefix waits for.
-So no selector reads back up the tree.
+So no selector reads back up the tree, but for one test.
+
+That test is `:target-is()` or `:target-not()`, an `:is()` or `:not()` marked
+as the target's. Its `match_node` is the target node itself, not its source. So
+its paths walk the node's built owners, as a source `:is()` walks the source's.
+
+Each compound on that path still reads its own way: a type the target node's,
+the rest its source.
 
 The walk keeps the situation of each built node on its path: its type, its
 source, its automaton state, the renew below which earlier rules are off, and

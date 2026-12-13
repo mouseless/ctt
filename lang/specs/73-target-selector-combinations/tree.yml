@@ -1,0 +1,97 @@
+match: exact
+expected:
+  source:
+    types:
+    - id: Order
+      name: Order
+      locatable: true
+      methods:
+      - id: GetOrder
+        name: GetOrder
+        httpMethod: GET
+        type: Order
+      - id: DeleteOrder
+        name: DeleteOrder
+        uiAction: true
+        httpMethod: DELETE
+        type: Order
+      - id: CreateOrder
+        name: CreateOrder
+        uiAction: true
+        httpMethod: POST
+        type: Order
+        parameters:
+        - id: Status
+          parameterType: Status
+        - id: Note
+          isNullable: true
+          parameterType: Text
+        - id: Tags
+          parameterType: Kind
+        - id: Mode
+          defaultValue: a
+          parameterType: Kind
+    - id: Customer
+      name: Customer
+      methods:
+      - id: DeleteCustomer
+        name: DeleteCustomer
+        uiAction: true
+        httpMethod: DELETE
+        type: Customer
+    - id: Status
+      name: Status
+      isEnum: true
+    - id: Kind
+      name: Kind
+      isEnum: true
+      flags: true
+    - id: Text
+      name: Text
+  target:
+    pages:
+    - $type: SimplePage
+      title:
+        text: Order
+      actions:
+      - {}
+      - icon: pi pi-trash
+      - icon: pi pi-plus
+      requests:
+      - params: route
+      - params: route
+      - params: route
+      panels:
+      - inputs:
+        - content:
+            $type: Select
+            optionLabel: label
+            optionValue: value
+            autoSelectFirst: true
+          defaultSelfManaged: true
+        - content:
+            $type: TextBox
+        - content:
+            $type: SelectButton
+            optionLabel: label
+            optionValue: value
+            localizeOptionLabels: true
+            autoSelectFirst: true
+          defaultSelfManaged: true
+        - content:
+            $type: SelectButton
+            optionLabel: label
+            optionValue: value
+            localizeOptionLabels: true
+    - $type: TabbedPage
+      title:
+        text: Customer
+      actions:
+      - icon: pi pi-trash
+      requests:
+      - {}
+    - $type: FormPage
+      actions:
+      - {}
+      requests:
+      - {}

@@ -340,6 +340,9 @@ module Ctt::Selectors
     private def check_paths(selector : Syntax::Selector, at : Int32) : Nil
       compound = selector.compounds[at]
       compound.simple_selectors.each do |simple_selector|
+        if simple_selector.is_a?(Selectors::LogicalSelector) && simple_selector.target?
+          next check_target_paths(simple_selector, compound)
+        end
         paths, ending = case simple_selector
                         when Selectors::LogicalSelector  then {simple_selector.selectors, simple_selector.paths?}
                         when Selectors::PositionSelector then {simple_selector.of || next, true}
@@ -361,13 +364,25 @@ module Ctt::Selectors
       end
     end
 
-    private def ending_on(path : Syntax::Selector, node : Syntax::Compound) : Syntax::Selector
+    private def check_target_paths(target : Selectors::LogicalSelector, compound : Syntax::Compound) : Nil
+      raise TargetOnlySelectorError.new(target.position, ":#{target.name}()") unless read_source
+
+      target.selectors.each do |path|
+        check_target_reads(path)
+        check_selector(ending_on(path, compound, own: true), current: @current, selecting: @selecting)
+      end
+    end
+
+    private def ending_on(
+      path : Syntax::Selector, node : Syntax::Compound,
+      own : Bool = false,
+    ) : Syntax::Selector
       last = path.compounds.last
       return path if last.root? || SelectorChecker.node_type_of(last) != ANY_NODE_TYPE
 
-      name = node_type_name(node)
+      name = node_type_name(node, own)
       unless name
-        read_source.try { |source| check_on_source(source, last.simple_selectors) }
+        read_source.try { |source| check_on_source(source, last.simple_selectors) } unless own
 
         return path
       end
@@ -377,8 +392,8 @@ module Ctt::Selectors
       Syntax::Selector.new(path.compounds[0...-1] + [typed], path.text)
     end
 
-    private def node_type_name(compound : Syntax::Compound) : String?
-      unless read_source
+    private def node_type_name(compound : Syntax::Compound, own : Bool) : String?
+      if own || !read_source
         name = SelectorChecker.node_type_of(compound)
 
         return name == ANY_NODE_TYPE || compound.root? ? nil : name

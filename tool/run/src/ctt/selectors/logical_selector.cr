@@ -8,5 +8,13 @@ module Ctt::Selectors
 
       copy
     end
+
+    def match_node(node : Trees::Node) : Trees::Node?
+      target? ? node : super
+    end
+
+    private def listed : String
+      target? ? "paths" : "selectors"
+    end
   end
 end

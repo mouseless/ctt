@@ -17,10 +17,15 @@ module Ctt::Parsing
       Selectors::HasSelector::NAME => ->(position : Position, selectors : Array(Syntax::Selector)) do
         Selectors::HasSelector.new(position, selectors).as(Selectors::LogicalSelector)
       end,
+      Selectors::IsSelector::NAME_TARGET => ->(position : Position, selectors : Array(Syntax::Selector)) do
+        Selectors::IsSelector.new(position, selectors, target: true).as(Selectors::LogicalSelector)
+      end,
+      Selectors::NotSelector::NAME_TARGET => ->(position : Position, selectors : Array(Syntax::Selector)) do
+        Selectors::NotSelector.new(position, selectors, target: true).as(Selectors::LogicalSelector)
+      end,
     }
 
-    NOT_BUILT = {"target-is", "target-not"}
-    FAMILIES  = {
+    FAMILIES = {
       Selectors::FamilySelector::NAME => ->(name : String, position : Position, long : Bool) do
         Selectors::FamilySelector.new(name, position, long).as(Selectors::MemberSelector)
       end,
@@ -30,7 +35,7 @@ module Ctt::Parsing
     }
     CALLED = [ATTR, SOURCE_TYPE, Selectors::RelSelector::NAME] + FAMILIES.keys +
              Selectors::PositionSelector::COUNTED.to_a +
-             Selectors::ItemsSelector::NAMES.keys + LOGICAL_SELECTORS.keys + NOT_BUILT.to_a
+             Selectors::ItemsSelector::NAMES.keys + LOGICAL_SELECTORS.keys
     BARE = Selectors::PositionSelector::NAMES.to_a +
            [Selectors::RootSelector::NAME, Selectors::ScopeSelector::NAME]
     PSEUDO_EXTENSIONS = CALLED.map { |name| ":#{name}()" } + BARE.map { |name| ":#{name}" }
@@ -120,10 +125,7 @@ module Ctt::Parsing
     end
 
     private def refuse_pseudo_extension(marker : Token, name : Token) : NoReturn
-      called = ":#{name.text}()"
-      raise Diagnostics::NotSupportedError.new(marker.position, called) if name.text.in?(NOT_BUILT)
-
-      raise UnknownPseudoExtensionError.new(marker.position, called, PSEUDO_EXTENSIONS)
+      raise UnknownPseudoExtensionError.new(marker.position, ":#{name.text}()", PSEUDO_EXTENSIONS)
     end
 
     private def parse_logical(

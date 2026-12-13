@@ -10,10 +10,6 @@ under `// waits for: ...`.
 - Merging imported schemas by key, a child node key by key.
 - An error's line and column inside a schema or tree file.
 
-## Selectors
-
-`:target-is()`, `:target-not()`.
-
 ## Declarations and functions
 
 `@error "text";`.

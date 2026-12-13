@@ -1,0 +1,35 @@
+/* CASE: A path of the target's own read on the source fails, and so do a path's wrong steps. */
+
+/* NOTE: no twin on purpose; :target-is() and :target-not() are a target's alone. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent { picked: ref(child)*; }
+}
+
+@target schema {
+  outer { label: string?; }
+  inner { flag: boolean?; }
+}
+
+@source {
+  parent:target-is(outer *) { flag: true; }                  /* a source rule */
+  parent:target-not(outer *) { flag: true; }
+  parent { picked: select(> child:target-is(outer *)); }     /* in select() */
+}
+
+@map {
+  outer { inners: select(> child:target-not(outer *)); }    /* in a map rule's select() */
+}
+
+@target {
+  outer { label: attr(id of first(select(:root > parent:target-is(outer *)))); }   /* in a target rule's */
+  inner:is(:target-is(outer *)) { flag: true; }              /* :is() tests the source */
+  inner:not(:target-is(outer *)) { flag: true; }             /* write :target-not(outer *) */
+  outer:has(> child:target-not(outer *)) { flag: true; }
+  inner:target-is(inner::outer -> outer) { flag: true; }     /* -> reads the source only */
+  inner:target-not(outer ~ outer *) { flag: true; }          /* ~ too */
+  inner:target-is(dialog *) { flag: true; }                  /* no such target node type */
+}

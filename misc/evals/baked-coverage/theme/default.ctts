@@ -25,7 +25,7 @@
 }
 
 @target !theme {
-  // waits for: ctt: Target Selectors; ctt: Schema Blocks, for `page-title`
+  // waits for: ctt: Schema Blocks, for `page-title`
   // /* or tabbed-page, as its route says */
   // :root::pages(:type) {
   //   content: simple-page;
@@ -264,8 +264,7 @@
 }
 
 @target !theme {
-  // waits for: ctt: Target Selectors; the pages, which wait for ctt: Schema
-  // Blocks
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // /* a locatable's actions on its own page take their params from the route */
   // *page:type {
   //   --page-type: attr(name);
@@ -529,8 +528,7 @@
 }
 
 @target !theme {
-  // waits for: ctt: Target Selectors; the pages, which wait for ctt: Schema
-  // Blocks
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // /* a required select in a data panel, with no default, selects its first
   //    option itself */
   // data-panel::inputs > input:parameter:not([is-nullable], [default-value]) !global max {

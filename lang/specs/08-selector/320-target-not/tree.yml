@@ -1,0 +1,44 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: A
+      flagged: true
+      children:
+      - id: C1
+        main: true
+        owners: [A, B]
+      - id: C2
+        owners: [B]
+      names: [n1]
+    - id: B
+      children:
+      - id: C3
+        owners: [B]
+  target:
+    pages:
+    - buttons:
+      - hits: [not-flagged, not-label, not-first-section, neither, outside]
+      sections: []
+      labels: []
+    - sections:
+      - buttons:
+        - hits: [not-page-child, not-label, nested]
+        - hits: [not-page-child, not-label]
+      - buttons:
+        - hits: [not-page-child, not-label, not-first-section, nested]
+        - hits: [not-page-child, not-label, not-first-section]
+      buttons:
+      - hits: [not-label, not-first-section, outside, some]
+      - hits: [not-label, not-first-section, outside, some, every]
+      labels:
+      - hits: [value]
+    - labels: []
+      sections:
+      - buttons:
+        - hits: [not-flagged, not-page-child, not-label, outside, nested]
+        - hits: [not-flagged, not-page-child, not-label, outside]
+        labels:
+        - hits: [value]
+      buttons:
+      - hits: [not-flagged, not-label, not-first-section, neither, outside]

@@ -47,10 +47,12 @@ Selectors in brief; more in `cttt help language`.
 - `~` and `->` outside the source and `select()` are `source-only-selector`.
 - `::texts > #key` a hash entry; `::x(...) > b` the kept items.
 
-## `is` `not` `has` `scope`
+## `is` `not` `has` `scope` `target-is` `target-not`
 
 - `:is(a, b)`, `:not(a)`; `:has(> a)` a match below, ref walks included;
   `:has(::tags(:nth-child(3)))` three items or more.
+- `:target-is(page *)`, `:target-not(form-page *)`: a target node by its own
+  built ancestors, its own type included; more in the target page's `selector`.
 - `:scope`, top-level `&`: the top node; in `select()`, the rule's, which
   `select()` searches below.
 

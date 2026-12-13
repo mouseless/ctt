@@ -2,10 +2,14 @@ require "./logical_selector"
 
 module Ctt::Selectors
   struct NotSelector < LogicalSelector
-    NAME = "not"
+    NAME        = "not"
+    NAME_TARGET = "target-not"
 
-    def initialize(position : Position, selectors : Array(Syntax::Selector))
-      super(NAME, position, selectors)
+    def initialize(
+      position : Position, selectors : Array(Syntax::Selector),
+      target : Bool = false,
+    )
+      super(target ? NAME_TARGET : NAME, position, selectors, target)
     end
 
     def paths? : Bool

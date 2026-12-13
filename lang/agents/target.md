@@ -53,6 +53,11 @@
 - `page:type` (`:source-type(type)`) matches by source type, also in
   `::actions(:method)`; `::x(.y)` filters. `:*piece` (`:source-family(piece)`)
   by a source family; `*panel` tests the target node's own type.
+- `button:target-is(page *)`, `&:target-not(form-page *)`, `input >
+  :target-is(select, select-button)`: the target node's own built ancestors and
+  type; in a path a type reads the target, the rest its source. On a source,
+  in `select()`, `:is()`, `:not()`, `:has()`: `target-only-selector`; `->`,
+  `~` in a path: `source-only-selector`.
 - Positions: map-rule order. `page::title`: own; `page ::title`: any below; not
   from `:root`: anywhere.
 
