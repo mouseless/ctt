@@ -15,15 +15,15 @@
   }
 }
 
-// waits for: components.ctts, as baked gives a text only with its component
+// waits for: its component, ctt: Schema Blocks', and where the `l` texts
+// live, ctt: UI Sheet Runs', as baked gives a text only with its component
 // @source !theme {
 //   property.ui-description {
 //     l: "dialog-label" title(attr(name));
 //   }
 // }
 @target !theme {
-  // waits for: components.ctts, content, the text
-  // functions, !default
+  // waits for: ctt: Schema Blocks, for `fieldset` and `form-page`
   // fieldset::fields > fieldset--field:property.ui-description {
   //   wide: true;
   // }

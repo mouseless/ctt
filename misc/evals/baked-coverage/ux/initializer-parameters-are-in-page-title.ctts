@@ -6,21 +6,20 @@
 @require "../components";
 
 @map !theme {
-  // waits for: components.ctts, rel(), :not(), the text
-  // functions, !default
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // tabbed-page:type.transient:not(.locatable) {
   //   inputs: select(::initializer -> method > parameter);
   // }
 }
-// waits for: components.ctts, as baked gives a text only with its component
+// waits for: its component, ctt: Schema Blocks', and where the `l` texts
+// live, ctt: UI Sheet Runs', as baked gives a text only with its component
 // @source !theme {
 //   method > parameter {
 //     l: "input" title(attr(name));
 //   }
 // }
 @target !theme {
-  // waits for: components.ctts, rel(), :not(), the text
-  // functions, !default
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // tabbed-page::inputs > input {
   //   query-bound: true;
   // }

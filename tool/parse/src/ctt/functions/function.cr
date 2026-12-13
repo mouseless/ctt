@@ -27,6 +27,7 @@ module Ctt::Functions
     Nth::NAME          => Nth.new.as(Function),
     Pascal::NAME       => Pascal.new.as(Function),
     Plural::NAME       => Plural.new.as(Function),
+    RangeOf::NAME      => RangeOf.new.as(Function),
     Remove::NAME       => Remove.new.as(Function),
     Replace::NAME      => Replace.new.as(Function),
     ReplaceAll::NAME   => ReplaceAll.new.as(Function),
@@ -53,7 +54,7 @@ module Ctt::Functions
     "select", "append", "remove", "attr", "var", "json", "string", "number", "boolean", "article",
     "kebab", "snake", "camel", "pascal", "constant", "title", "sentence", "upper", "lower",
     "plural", "singular", "words", "split", "replace", "replace-all",
-    "concat", "join", "first", "last", "nth", "without", "keys",
+    "concat", "join", "first", "last", "nth", "range", "without", "keys",
     "content", "item", "key", "value", "move", "insert", "with", "sort", "to-sorted", "distinct", "without-words",
     "current", "scope", "source-var",
   }
@@ -67,6 +68,10 @@ module Ctt::Functions
 
     def added_from : Int32
       0
+    end
+
+    def mappable? : Bool
+      true
     end
   end
 

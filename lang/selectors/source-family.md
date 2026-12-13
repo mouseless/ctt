@@ -1,9 +1,5 @@
 # `:source-family()`
 
-> [!WARNING]
->
-> Not built yet: `:source-family()` and its short form, `:*NAME`.
-
 `:source-family()` matches a target node by its source's family.
 
 ## Syntax

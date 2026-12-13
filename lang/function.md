@@ -170,6 +170,7 @@ item, as [`:nth-child(1)`](selectors/nth-child.md) is the first position.
 | [`keys()`](functions/keys.md)           | a hash's keys, or each node's ID  |
 | [`last()`](functions/last.md)           | a list's last item                |
 | [`nth()`](functions/nth.md)             | a list's nth item                 |
+| [`range()`](functions/range.md)         | the whole numbers in a span       |
 | [`to-sorted()`](functions/to-sorted.md) | a list in its keys' order         |
 | [`with()`](functions/with.md)           | a list with an item at a position |
 | [`without()`](functions/without.md)     | the rest of a list                |

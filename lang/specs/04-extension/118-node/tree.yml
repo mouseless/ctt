@@ -76,20 +76,6 @@ expected:
     - id: Asked
       holder:
         $type: Child
-    - id: Valued
-      holder:
-        $type: Child
-        anything: 42
-    - id: AskedLater
-      holder:
-        $type: Child
-    - id: Picked
-      holders:
-      - $type: Child
-        name: a
-        main: true
-      - $type: Child
-        name: b
   target:
     outers:
     - {}
@@ -153,19 +139,6 @@ expected:
     - holder:
         $type: Inner
       holders: []
-      keyed: {}
-    - holder:
-        $type: Inner
-        anything: 42
-      holders: []
-      keyed: {}
-    - holder:
-        $type: Inner
-      holders: []
-      keyed: {}
-    - holders:
-      - $type: Inner
-      - $type: Label
       keyed: {}
     loaded:
     - id: Held

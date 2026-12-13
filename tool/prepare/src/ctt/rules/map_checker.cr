@@ -53,7 +53,7 @@ module Ctt::Rules
     private def found?(given : Declarations::Value) : Bool
       return true if removal? && Functions::Move.id_name(given.syntax)
 
-      given.kind.call? && given.text != Functions::Var::NAME
+      given.kind.call? && Functions::FUNCTIONS[given.text]?.try(&.mappable?) != false
     end
 
     private def attribute_on(node_type : Schemas::NodeType?) : Attributes::Attribute?

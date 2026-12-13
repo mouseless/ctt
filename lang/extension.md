@@ -1,9 +1,5 @@
 # Extension
 
-> [!WARNING]
->
-> Not built yet: an attribute typed with a family.
-
 Marks and child nodes are [attributes](attribute.md) that extend the tree. So
 they decide what a [selector](selector.md) can match.
 

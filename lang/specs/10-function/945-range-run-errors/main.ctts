@@ -1,0 +1,26 @@
+/* CASE: `range()` fails on a value that isn't a whole number. */
+
+/* NOTE: no twin on purpose; one evaluation serves every kind. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    to: number?;
+    counts: number*;
+    texts: number*;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Half", "to": 1.5 },
+    { "id": "Unset" }
+  ]
+}
+
+@source {
+  parent { counts: range(1, attr(to)); }   /* Half's 1.5 fails; Unset's none gives none */
+  parent { texts: range("a", 2); }         /* a text fails on each */
+}

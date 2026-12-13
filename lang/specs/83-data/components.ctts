@@ -4,17 +4,10 @@
   tables: data-table*;
 
   data-table {
-    columns: column*;
     data-key: string?;
     paginator: boolean | data?;
     rows-per-page: number | data?;
     data: json | data?;
-  }
-
-  column {
-    key: string;
-    title: string | data?;
-    hidden: boolean | data?;
   }
 
   data family {
@@ -48,12 +41,7 @@
     }
 
     merged {
-      fragments: data*;
-      target-prop: string?;
-    }
-
-    inline {
-      value: any;
+      parts: any | data*;
       target-prop: string?;
     }
   }

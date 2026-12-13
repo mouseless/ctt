@@ -12,7 +12,7 @@
    type-level rule filters the position and a property-level one the owner,
    sorting later so its content replaces the type's. */
 @map !theme {
-  // waits for: components.ctts, content
+  // waits for: ctt: Schema Blocks, for `data-table--column`
   // data-table--column:property::content,
   // fieldset--field:property::content,
   // dialog:property::content {

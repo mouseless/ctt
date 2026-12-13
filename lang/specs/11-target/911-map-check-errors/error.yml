@@ -99,3 +99,7 @@ expected:
   file: main.ctts
   line: 46
   message: "a map rule gives only what select() finds, auto, empty or none, not \"z\"; give it in a target rule"
+- code: value-in-map
+  file: main.ctts
+  line: 47
+  message: "a map rule gives only what select() finds, auto, empty or none, not range(1, 2); give it in a target rule"

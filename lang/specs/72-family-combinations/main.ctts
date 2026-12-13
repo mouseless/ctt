@@ -1,6 +1,6 @@
-/* CASE: A family's member stands on its parent's source, as a union's node does. */
+/* CASE: A family in real combinations, as baked's sheets use them. */
 
-@require "../../layers";
+@require "../layers";
 
 @source schema {
   parents: parent*;
@@ -23,6 +23,7 @@
     query: data?;
     action: action?;
     constraint: constraint?;   /* named as the family it holds */
+    title: string | data?;     /* a text or a member, as a component's prop */
   }
 
   widget family {
@@ -64,7 +65,7 @@
   }
 
   remote { headers: json | data?; }   /* a member holding its own family */
-  merged { fragments: data*; }
+  merged { parts: data*; }
   route { name: string?; }
 
   request {                           /* a member chaining its family */
@@ -99,7 +100,7 @@
   }
 
   outer#spared::query > merged {   /* a list's item, from a source */
-    fragments: select(:scope);
+    parts: select(:scope);
   }
 }
 
@@ -120,7 +121,7 @@
 
   outer#spared {                                  /* a member in a member */
     query: merged {
-      fragments: route {
+      parts: route {
         name: "orders";
       }
     }
@@ -132,6 +133,8 @@
     }
   }
 
+  outer#given { title: "Orders"; }                /* the text */
+  outer#spared { title: route; }                  /* the member */
   outer#asked { constraint: is; }
   outer::constraint > is { value: "set"; }        /* a step into an attribute named as its family */
   *widget:parent[kind="list"]::body { content: merged; }        /* Spared's labels, its page's too */

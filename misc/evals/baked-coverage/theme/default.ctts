@@ -25,7 +25,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, content, :target-is(), !default
+  // waits for: ctt: Target Selectors; ctt: Schema Blocks, for `page-title`
   // /* or tabbed-page, as its route says */
   // :root::pages(:type) {
   //   content: simple-page;
@@ -47,7 +47,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, :not(), the text functions
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // ::contents > content:method !min {
   //   key: kebab(attr(name));
   // }
@@ -56,21 +56,22 @@
   // }
 }
 @map !theme {
-  // waits for: components.ctts, :not(), the text functions
+  // waits for: ctt: Schema Blocks, for `page-title`
   // page-title:type !min {
   //   actions: select(> method.ui-action:not(.initializer, .api-action([http-method="GET"])));
   // }
 }
 
 @target !theme {
-  // waits for: components.ctts, the text functions, !default
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // /* with more than one tab, a tab is titled by its group's ID, the tab name */
   // tabbed-page::tabs > tab !global max {
   //   title: title(replace(attr(name), "-", "_")) !default;
   // }
 }
 
-// waits for: components.ctts, as baked gives a text only with its component
+// waits for: its component, ctt: Schema Blocks', and where the `l` texts
+// live, ctt: UI Sheet Runs', as baked gives a text only with its component
 // /* an enum's data is its values, each labeled Type.Value, localized */
 // @source !theme {
 //   enum-value {
@@ -78,8 +79,8 @@
 //   }
 // }
 @target !theme {
-  // waits for: components.ctts, the text and
-  // list functions
+  // waits for: an ID on `label` and `remote`, for their keys; the pages, which
+  // wait for ctt: Schema Blocks
   //  *:type[is-enum] !min {
   //   options: inline;
   // }
@@ -89,15 +90,14 @@
   // }
 }
 @map !theme {
-  // waits for: components.ctts, the text and
-  // list functions
+  // waits for: a map rule filling `inline`'s `value`, an `any`
   //  *:type[is-enum] > inline !min {
   //   value: select(> enum-value);
   // }
 }
 
 @target !theme {
-  // waits for: components.ctts, rel()
+  // waits for: ctt: Schema Blocks, for `fieldset`
   // /* a fieldset of a type shows the type's own data, as any component's on a
   //    type gets; its title reads its label's prop out of that value, through
   //    self, so nothing fetches twice */
@@ -132,9 +132,9 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, content, positions, :is(); a nullable
-  // enum, primitive or locatable struct is Nullable<T>, its argument read
-  // through the dump's underlyingType
+  // waits for: the fields and columns, which wait for ctt: Schema Blocks; a
+  // nullable enum, primitive or locatable struct is Nullable<T>, its argument
+  // read through the dump's underlyingType
   // :property::content(:is(#string, #guid, #`Guid?`, #mail-address, .locatable, .primitive)) !min {
   //   content: text;
   // }
@@ -160,15 +160,17 @@
 }
 
 @target !theme {
-  // waits for: components.ctts; the enum's Type.Value keys reach the locale
-  // files through its values' `l`, whether or not its data is built
+  // waits for: the tags, on the fields and columns, which wait for ctt: Schema
+  // Blocks; the enum's Type.Value keys reach the locale files through its
+  // values' `l`, whether or not its data is built
   // tag:type[is-enum] !min {
   //   localization-prefix: attr(name);
   //   localize-text: true;
   // }
 }
 
-// waits for: components.ctts, as baked gives a text only with its component
+// waits for: its component, ctt: Schema Blocks', and where the `l` texts
+// live, ctt: UI Sheet Runs', as baked gives a text only with its component
 // @source !theme {
 //   property {
 //     l:
@@ -177,8 +179,8 @@
 //   }
 // }
 @target !theme {
-  // waits for: components.ctts, the text
-  // functions
+  // waits for: ctt: Schema Blocks, for `data-table--column` and
+  // `fieldset--field`
   // data-table--column:property.ui-data !min {
   //   key: attr(prop of attr(ui-data));
   // }
@@ -200,8 +202,8 @@
   }
 }
 
-// waits for: components.ctts: a GET, DELETE or TRACE remote action with
-// a body fails the build, an `@error`
+// waits for: `@error`: a GET, DELETE or TRACE remote action with a body fails
+// the build
 
 /* a UI action publishes an event named after its method; the target copies
    it, so a source rule may rename it */
@@ -211,21 +213,21 @@
   }
 }
 @target !theme {
-  // waits for: components.ctts, :has(), :is()
+  // waits for: the pages, which wait for ctt: Schema Blocks
   //  *:method !min {
   //   data: remote;
   // }
-  // /* the query is always merged, so later rules add fragments to it */
+  // /* the query is always merged, so later rules add parts to it */
   // remote:method !min {
   //   path: attr(route of attr(api-action));
   //   query: merged {
-  //     fragments: use-nuxt-route {
+  //     parts: use-nuxt-route {
   //       property: "query";
   //     };
   //   }
   // }
   // remote:method:has(> parameter)::query > merged !min {
-  //   fragments: context {
+  //   parts: context {
   //     key: "parent";
   //     prop: "parameters";
   //   };
@@ -262,9 +264,10 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, :target-is(), #(...)
+  // waits for: ctt: Target Selectors; the pages, which wait for ctt: Schema
+  // Blocks
   // /* a locatable's actions on its own page take their params from the route */
-  // page:type {
+  // *page:type {
   //   --page-type: attr(name);
   // }
   // :target-is(simple-page, tabbed-page, form-page):type request:method[type#(current(var(--page-type)))][type.locatable] {
@@ -275,7 +278,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, content
+  // waits for: ctt: Schema Blocks, for `form-page`
   // /* as its route says */
   // :root::pages(:method) {
   //   content: form-page;
@@ -290,14 +293,15 @@
   // }
 }
 
-// waits for: components.ctts, as baked gives a text only with its component
+// waits for: its component, ctt: Schema Blocks', and where the `l` texts
+// live, ctt: UI Sheet Runs', as baked gives a text only with its component
 // @source !theme {
 //   method {
 //     l: "data-panel-title" attr(name);
 //   }
 // }
 @target !theme {
-  // waits for: components.ctts
+  // waits for: ctt: Schema Blocks, for `button`
   // data-panel:method !min {
   //   title: select(> #data-panel-title);
   //   localize-title: true;
@@ -307,7 +311,8 @@
   // }
 }
 
-// waits for: components.ctts, as baked gives a text only with its component
+// waits for: its component, ctt: Schema Blocks', and where the `l` texts
+// live, ctt: UI Sheet Runs', as baked gives a text only with its component
 // /* a data table's data is its method's; inline or computed data, where a
 //    rule adds one, wins over remote */
 // @source !theme {
@@ -318,8 +323,7 @@
 //   }
 // }
 @target !theme {
-  // waits for: components.ctts, composites, content, the
-  // list functions
+  // waits for: ctt: Schema Blocks, for `data-table`
   // data-table:method !min {
   //   data: remote;
   // }
@@ -340,7 +344,8 @@
   // }
 }
 
-// waits for: components.ctts, as baked gives a text only with its component
+// waits for: its component, ctt: Schema Blocks', and where the `l` texts
+// live, ctt: UI Sheet Runs', as baked gives a text only with its component
 // /* a button is titled by its method; with a form in its dialog it only
 //    publishes, as the form submits. A dialog shows the method's form, or
 //    its content when there is none (one of them, or the build fails), with a
@@ -353,7 +358,7 @@
 //   }
 // }
 @target !theme {
-  // waits for: components.ctts, :not(), :has()
+  // waits for: ctt: Schema Blocks, for `button`
   // button:method !min {
   //   label: select(> #button);
   // }
@@ -370,7 +375,8 @@
   // }
 }
 
-// waits for: components.ctts, as baked gives a text only with its component
+// waits for: its component, ctt: Schema Blocks', and where the `l` texts
+// live, ctt: UI Sheet Runs', as baked gives a text only with its component
 // /* a non-GET action among the contents is a simple form, titled, with its
 //    parameters as inputs */
 // @source !theme {
@@ -379,8 +385,7 @@
 //   }
 // }
 @target !theme {
-  // waits for: components.ctts, content, :not(), the text
-  // functions
+  // waits for: ctt: Schema Blocks, for `simple-form`
   // ::contents > content:method:not(.api-action([http-method="GET"]))::content {
   //   content: simple-form;
   // }
@@ -392,8 +397,7 @@
   // }
 }
 @map !theme {
-  // waits for: components.ctts, content, :not(), the text
-  // functions
+  // waits for: ctt: Schema Blocks, for `simple-form`
   // simple-form:method !min {
   //   inputs: select(> parameter);
   // }
@@ -409,8 +413,7 @@
   }
 }
 @map !theme {
-  // waits for: components.ctts, scope(), the text and list functions, a key
-  // call giving several texts
+  // waits for: ctt: Schema Blocks, for `form-page`
   // form-page:method !min {
   //   sections: select(> group[key="section"]);
   //   &::sections > form-page--section {
@@ -419,8 +422,7 @@
   // }
 }
 @target !theme {
-  // waits for: components.ctts, the text and list functions, a key call
-  // giving several texts
+  // waits for: ctt: Schema Blocks, for `form-page`
   // form-page::sections > form-page--section !min {
   //   key: attr(name);
   //   label: title(attr(name));
@@ -439,22 +441,22 @@
 }
 
 @map !theme {
-  // waits for: components.ctts, :scope
+  // waits for: ctt: Schema Blocks, for `form-page`
   // /* a form page's input group holds its parameter's input */
   // form-page::sections > form-page--section::input-groups > form-page--input-group:parameter.api-parameter !min {
   //   inputs: select(:scope);
   // }
 }
 @target !theme {
-  // waits for: components.ctts, :scope
+  // waits for: ctt: Schema Blocks, for `form-page--input-group`
   // form-page--input-group:parameter.api-parameter !min {
   //   key: attr(input-group-name);
   // }
 }
 
 @target !theme {
-  // waits for: components.ctts, :is(), :not(), the text
-  // functions
+  // waits for: an input's `default` from a JSON `default-value`, which takes a
+  // string; the pages, which wait for ctt: Schema Blocks
   // input:parameter.api-parameter !min {
   //   name: attr(parameter-name of attr(api-parameter));
   // }
@@ -473,7 +475,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts
+  // waits for: ctt: Schema Blocks, for `simple-form`
   // simple-form::inputs > input > *,
   // form-page input > * {
   //   label: {
@@ -483,7 +485,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, content, positions, :is()
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // input::content(:is(#string, .primitive)) !min {
   //   content: input-text;
   // }
@@ -514,7 +516,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, :is()
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // input:parameter[parameter-type#`bool?`]:is(.api-parameter([from="body"]), .api-parameter([from="form"])) > input-checkbox {
   //   indeterminate: true;
   // }
@@ -527,7 +529,8 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, :not(), :target-is()
+  // waits for: ctt: Target Selectors; the pages, which wait for ctt: Schema
+  // Blocks
   // /* a required select in a data panel, with no default, selects its first
   //    option itself */
   // data-panel::inputs > input:parameter:not([is-nullable], [default-value]) !global max {
@@ -547,7 +550,8 @@
    (theme/routes.ctts). severities.json is the UI's to gather from the model's
    severity attributes; the component exports are runtime. */
 
-// waits for: components.ctts, as baked gives a text only with its component
+// waits for: its component, ctt: Schema Blocks', and where the `l` texts
+// live, ctt: UI Sheet Runs', as baked gives a text only with its component
 // @source !theme {
 //   :root {
 //     l:
@@ -562,7 +566,7 @@
 //   }
 // }
 @target !theme {
-  // waits for: components.ctts, content
+  // waits for: ctt: Schema Blocks, for `error-page`
   // app {
   //   error: error-page {
   //     error-infos:
@@ -598,14 +602,15 @@
   // }
 }
 @map !theme {
-  // waits for: components.ctts, content
+  // waits for: ctt: Schema Blocks, for `error-page`
   // error-page {
   //   safe-links: select(:root *.ui-route([error-safe-link]));
   // }
 }
 
 @target !theme {
-  // waits for: components.ctts, :not()
+  // waits for: an ID on `default-layout` and `modal-layout`, for their keys;
+  // ctt: Schema Blocks, for `side-menu` and `header`
   // /* the default layout: a side menu of the routes marked for it, and a
   //    header with every enabled route; and a modal layout */
   // :root {
@@ -617,7 +622,7 @@
   //       path: "modal";
   //     };
   // }
-  // layout#default {
+  // *layout#default !allow-unknown-attribute {
   //   side-menu: side-menu {
   //     routes: use-nuxt-route;
   //   }
@@ -638,7 +643,7 @@
   // }
 }
 @map !theme {
-  // waits for: components.ctts, :not()
+  // waits for: ctt: Schema Blocks, for `side-menu` and `header`
   // side-menu {
   //   menu: select(:root *.ui-route([side-menu]));
   // }
@@ -647,7 +652,8 @@
   // }
 }
 
-// waits for: components.ctts, as baked gives a text only with its component
+// waits for: its component, ctt: Schema Blocks', and where the `l` texts
+// live, ctt: UI Sheet Runs', as baked gives a text only with its component
 // /* a menu page links its child routes as cards; the index links every
 //    side-menu route; with sections, each is titled and the links filter,
 //    the sections grouping routes as ux/actions-are-contents.ctts's tabs
@@ -661,7 +667,7 @@
 //   }
 // }
 @map !theme {
-  // waits for: components.ctts, content, positions, :not(), :has(), scope()
+  // waits for: ctt: Schema Blocks, for `menu-page`
   // /* a section per section group, else one holding every child route; the
   //    index links every side-menu route */
   // menu-page:menu-route {
@@ -678,7 +684,7 @@
   // }
 }
 @target !theme {
-  // waits for: components.ctts, content, positions, :not(), :has()
+  // waits for: ctt: Schema Blocks, for `menu-page`
   // :root::pages(:menu-route) {
   //   content: menu-page;
   // }

@@ -36,8 +36,8 @@
 - No source, no node: `nothing-built`.
 - A union with a node type builds only when typed, `title: label { ... }` (tree:
   `"$type"`); `auto` builds nothing.
-- A `node` too; one asked by `auto`, or required, left untyped:
-  `missing-node-type`.
+- A `node` or a family too, its member on the parent's source; one asked by
+  `auto`, or required, left untyped: `missing-node-type`.
 - `string | label*`: a target rule types or values each attachment; unfilled
   dropped unless `auto`.
 - Loaded node, no source: `attr()` reads nothing, `select()` only from `:root`,
@@ -51,7 +51,8 @@
   partly fitting warns `mixed-type`. Bare-name matchers warn on non-enums,
   missing names.
 - `page:type` (`:source-type(type)`) matches by source type, also in
-  `::actions(:method)`; `::x(.y)` filters.
+  `::actions(:method)`; `::x(.y)` filters. `:*piece` (`:source-family(piece)`)
+  by a source family; `*panel` tests the target node's own type.
 - Positions: map-rule order. `page::title`: own; `page ::title`: any below; not
   from `:root`: anywhere.
 
@@ -63,7 +64,8 @@
 - Several values, found nodes, `remove()`, `insert()`, `sort()`, `move()` on map
   attachments, `names: "a", "b";`: `fill-outside-map`.
 - A `json` list attaches per value, a hash per key; `json()` replaces one.
-- `node` lists: typed per source, untyped left out; family types don't run yet.
+- `node` and family lists: typed per attachment, `:root::pages(:method) {
+  content: form-page; }`; untyped left out.
 
 ## `order`
 

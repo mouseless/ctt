@@ -1,0 +1,102 @@
+/* CASE: A union in real combinations, as baked's sheets use them. */
+
+@require "../layers";
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    either: string | other | child;    /* a text, or a node */
+    held: child | other?;              /* one of two node types */
+    flag: child | boolean?;
+    count: number | other | child?;
+  }
+
+  child {
+    name: string;
+    payload: json | other?;            /* a union inside a node a union holds */
+  }
+
+  other { name: string; }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    either: string | other | inner?;
+    held: inner | other?;
+    flag: inner | boolean?;
+    count: number | inner?;
+  }
+
+  inner {
+    name: string;
+    payload: json | other?;
+  }
+
+  other { name: string; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Ruled" },
+    { "id": "Unruled", "either": "text" },
+    { "id": "Alone", "either": "text" },
+    { "id": "Deep", "either": "text" },
+    { "id": "Typed", "either": "text" },
+    { "id": "TypedNode", "either": "text" }
+  ]
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+}
+
+@source {
+  parent#ruled { either: "rule"; }
+  parent#alone { held: other; }                     /* a type alone */
+  parent#alone > other { name: "alone"; }           /* its required name from another rule */
+
+  parent#deep {
+    held: child { name: "deep"; payload: other { name: "inner"; } }   /* a union in a node a union holds */
+    either: child { name: "json"; payload: json({ "rows": 10 }); }
+  }
+
+  parent#typed { flag: true; count: 2; }
+
+  parent#typed-node {
+    flag: child { name: "flag"; }
+    count: child { name: "count"; }
+  }
+}
+
+@source !derived {   /* a later tier */
+  parent#ruled { either: child { name: "default"; } !default }     /* skipped: a rule's value held */
+  parent#unruled { flag: child { name: "default"; } !default }     /* built: nothing held */
+}
+
+@target {
+  outer#ruled { either: "rule"; }   /* a tier before the rules below */
+}
+
+@target !derived {
+  outer#ruled { either: inner { name: "default"; } !default }     /* skipped: the earlier tier's value held */
+  outer#unruled { flag: inner { name: "default"; } !default }     /* built: nothing held */
+  outer#alone { held: other; }                                     /* a type alone */
+  outer#alone > other { name: "alone"; }                           /* its required name from another rule */
+
+  outer#deep {
+    held: inner { name: "deep"; payload: other { name: "inner"; } }   /* a union in a node a union holds */
+    either: inner { name: "json"; payload: json({ "rows": 10 }); }
+  }
+
+  outer#typed { flag: true; count: 2; }
+
+  outer#typed-node {
+    flag: inner { name: "flag"; }
+    count: inner { name: "count"; }
+  }
+}

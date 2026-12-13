@@ -21,8 +21,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, rel(), content, :not(), the
-  // text and list functions
+  // waits for: ctt: Schema Blocks, for `data-table`
   // data-panel:method[return-type..list-property]::content {
   //   content: data-table;
   // }
@@ -43,8 +42,7 @@
   // }
 }
 @map !theme {
-  // waits for: components.ctts, rel(), content, :not(), the
-  // text and list functions
+  // waits for: ctt: Schema Blocks, for `data-table`
   // data-table:method[return-type..list-property] !-10 {
   //   columns: to-sorted(
   //     select(::return-type -> type::list-property -> property::property-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible])),

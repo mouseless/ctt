@@ -65,6 +65,18 @@ Data types in brief; more in `cttt help language`.
 - `node | child` is `invalid-type`. `ref(node)`, `rel(node, role)` (no
   `opposite()`) reach any node.
 
+## `family`
+
+- `panel family { data-panel; data-container; }`: `content: panel?;`,
+  `panel*`, `string | panel`, `ref(panel)` hold any member. A rule gives one
+  with its type, `content: data-panel { ... };`, a tree with `"$type"`; a type
+  outside the family is `type-mismatch`.
+- `content: auto;` asks a later rule or tier for a member and builds none;
+  `auto { ... }` is `type-mismatch`. Never given, `required-missing`
+  (`missing-node-type` on the target).
+- `rel(panel, role)` declares the role on every member; `opposite()` on it is
+  `invalid-type`.
+
 ## `rel`
 
 - `rel(type, role)`: a ref whose far end gets `role` (a mark, or a child node

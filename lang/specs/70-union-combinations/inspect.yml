@@ -1,0 +1,26 @@
+- command: cttt inspect source 'parent#alone::held'
+  expected:
+  - nodes:
+    - node: Alone
+      names:
+      - name: held
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: other
+          rule:
+            order: M±B+0000
+- command: cttt inspect source 'parent#unruled::flag'
+  expected:
+  - nodes:
+    - node: Unruled
+      names:
+      - name: flag
+        history:
+        - standing: true
+          action: add
+          value: null
+          type: child
+          rule:
+            order: D±B+0000

@@ -1,9 +1,5 @@
 # Transformation
 
-> [!WARNING]
->
-> Not built yet: target rules giving a node type to a family.
-
 A run transforms in two passes. First the source rules build the source tree,
 to the end. Then map and target rules build the target tree depth first, over a
 source tree that no longer changes.

@@ -6,7 +6,7 @@
 @require "../components";
 
 @map !theme {
-  // waits for: components.ctts, :not()
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // simple-page:type {
   //   contents: select(> method.api-action([http-method="GET"]):not(.initializer));
   // }
@@ -22,8 +22,7 @@
   }
 }
 @map !theme {
-  // waits for: components.ctts, :not(), the list functions, a key call, scope()
-  // giving several texts
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // tabbed-page:type {
   //   tabs: select(> group[key="tab"]);
   //   &::tabs > tab {

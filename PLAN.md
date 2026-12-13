@@ -2,156 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Families, planned with Fable on 2026-12-12: every task
-through The Target is coded. Coverage and Closing edit cases, sheets and docs,
-so they wait.
-
-## ctt: Families
-
-Families, in target and source schemas alike, as
-[schema.md](lang/schema.md#family), [selector.md](lang/selector.md),
-[cross-link.md](lang/cross-link.md),
-[extension.md](lang/extension.md#child-nodes) and
-[union.md](lang/data-types/union.md) have them. Cases in `02-schema`'s `2xx`;
-`lang/specs/82-families` passes with it.
-
-- `auto` on a family asks for a member and builds none, and `auto { ... }` is a
-  `type-mismatch`, as on a `node`
-  ([declaration.md](lang/declaration.md#building-child-nodes)). A line in that
-  error's case.
-- a family in a union, baked's `json | data?` among them
-  ([union.md](lang/data-types/union.md)), on what ctt: Node Unions built.
-- `opposite()` on a relation to a family, an `invalid-type` as on one to `node`
-  ([cross-link.md](lang/cross-link.md#relations)). A line in
-  `03-attribute/910-block-type-errors` and `02-schema/935-schema-file-shapes`.
-- two parts of [schema.md](lang/schema.md#family) wait for ctt: Schema Blocks: a
-  member's block inside a block, "as in `data-table--column`", and families
-  merging across imported schema files.
-
-Read on 2026-12-12: the pages, the corpus and the code. Nothing waits for the
-user. A task is a page to write or the cases of a corpus group; what the code
-showed is in Code notes, no task. The pages hold a family whole. `82-families`
-rewritten with unions for its families, and a list of
-members for its `panel` rule, runs today and gives its `tree.yml`. A case's are
-`piece family { child; tag; }` on the source and `widget family { inner; label;
-}` on the target, `other` outside both, with `04-extension/118-node`'s
-attributes typed by the family.
-
-### Coverage
-
-- [ ] **Real combinations:** lines in the cases above, each as a coverage sheet
-  or a page writes it.
-  - `headers: json | data?` on `remote`, itself a member of `data`, and
-    `fragments: data*` on `merged`: a member holding its own family, as
-    `data.ctts` has it
-  - `constraint: constraint?`, an attribute named as the family it holds, with
-    `::constraint > is` stepping into it, as `reactions.ctts` has it
-  - `post-action: action?` and `steps: action*`, a member chaining its family,
-    as `actions.ctts` has it
-  - `*:method { data: remote; }` and `*:method.ui-action { action: request; }`,
-    a rule naming no type giving a member, and `query: merged { fragments:
-    use-nuxt-route { ... }; }`, a member in a member, as `theme/default.ctts`
-    has them
-  - `*panel:method[return-type.enumerable]::content { content: data-table; }`,
-    as `ux/list-is-data-table.ctts` has it, and `*layout#default` under
-    `!allow-unknown-attribute`, as `theme/default.ctts` needs it
-  - `:root::pages(:method) { content: form-page; }`, a list of a family, each
-    item given its member, as `theme/default.ctts` has it
-  - `page { content: text { value: "Orders"; } }`, as
-    [extension.md](lang/extension.md#child-nodes) has it, and `shown-as:
-    ref(component)?`, as [cross-link.md](lang/cross-link.md#references) has it
-  - all went to `15-transformation/303-family-node`, renamed to its own types,
-    but `shown-as`: a ref to a family is `05-cross-link/001-ref`'s
-    `member-owner`
-
-- [ ] **Baked coverage:** what runs with families is uncommented in
-  [baked-coverage](misc/evals/baked-coverage/README.md), each live rule hitting
-  a node of `model.json` and `tree.yml` growing by it. What still waits keeps
-  its `// waits for:` line, narrowed to that.
-  - `data.ctts`, `actions.ctts` and `reactions.ctts`, whole: each waits for
-    families, unions and `any` alone
-  - `components.ctts`, its families and every member that writes no node type
-    inside its block. `data-table`'s `column` and eleven more are ctt: Schema
-    Blocks', and they and what names them stay
-  - the five rules naming a family as a type selector, rewritten with `*`, live
-    or commented: `panel:method[...]` in `ux/list-is-data-table.ctts`,
-    `layout#default` and `page:type` in `theme/default.ctts`, and `page:type`
-    twice in `ux/data-table-defaults.ctts`
-  - the rules those free: `theme/routes.ctts`' three blocks waiting for
-    `component`, and each of the 114 lines naming `components.ctts` or families,
-    read again, as most also name what was built since
-- [ ] **Read as built:** the "Not built yet" warnings, once all above runs.
-  [schema.md](lang/schema.md)'s and [selector.md](lang/selector.md)'s lose their
-  family line, and those of [extension.md](lang/extension.md),
-  [cross-link.md](lang/cross-link.md), [union.md](lang/data-types/union.md),
-  [transformation.md](lang/transformation.md) and [target.md](lang/target.md) go
-  whole.
-
-### Code notes
-
-No tasks: what the scan on 2026-12-12 found, for whoever writes the code.
-
-- the block: `SchemaBlockParser#refuse_family` raises the `not-supported` today.
-  `SchemaBlocks#declare` reads every block, defines every node type, then
-  declares the attributes, then the relations. So every family's members are
-  known after the define pass, before an attribute is.
-- an attribute's node types: `NodesMember` has two kinds, `NodeMember` and
-  `EveryNodeMember` (`attributes/union_member.cr`). `node` alone is declared as
-  a one-member union, so the run, `missing-node-type`, `TreeExport`,
-  `TreeReader` and `TreeTypeCheck` go by `attribute.union`. A family fits as a
-  third kind.
-- a schema file: `BlockReader` collects the `$defs` holding a `oneOf` in
-  `@families` and reports `UnbuiltTypeError`. `ShapeReader#unbuilt?` refuses a
-  `$ref` to one in `anyOf`. A property's `oneOf` is dropped in silence there.
-- a selector's reads: `TypeSelector#matches?` is `node.keyword_id == id`, so on
-  a target a type selector reads the target node's own type, where a
-  pseudo-extension reads its source. `*NAME` reads the node itself there, as the
-  type selector does, and `:*NAME` its source, as `:source-type()`.
-  `SubtypeSelectorParser::NOT_BUILT` lists the pseudo-extensions refused today.
-  `NodeIndex` buckets by `keyword_id`: `candidates` sorts merged buckets by
-  index, `reaching` gives one bucket, `remove` marks stale keys.
-- a rule's check: `SelectorChecker#named_type_of` and `node_type_of` give a
-  `NodeType?`, `nil` for any type. `Schema#node_types_for(nil)` is every node
-  type and the root, and `given_on` walks them. One type or every type, where a
-  family is some. A selector list is checked a type at a time already. Their
-  readers: `Compiler`, `Compiling::Declared`, `Declarations::Checker`,
-  `ValueChecker`, `UnionChecker`, `ChildNodeChecker`, `CustomAttributeChecker`,
-  `MapChecker`, `OrderWarnings`, `Functions::Ending`.
-- `unknown-attribute` is an error wherever it's raised today, and allowed only
-  on a rule naming no type ([rule.md](lang/rule.md#allowed-codes)). The warning
-  on a family's member is its first.
-- refs and relations: `DeclareAttribute#pointing` gives the `NodesMember`.
-  `RefChecker`, `ResolveRefs` and `RefDeclaration` ask `pointing.holds?`.
-  `DeclareRelations` declares a role on every type in `attribute.node_types`.
-  `OppositeFarError` is `opposite()` on `node`.
-- a call: `Functions::Given` names one keyword or `Given::NODE`. A union of
-  several node types reads as `NODE`, judged as it runs.
-- `82-families` is in `IGNORED_FIXTURES` (`tool/write/spec/fixtures_spec.cr`).
-- `label:*` matches every label but one written in place or loaded: settled
-  2026-12-12, the user's word, as it has no attachment
-  ([source-type.md](lang/selectors/source-type.md)).
-- probed on today's build: `data-panel, data-container { title: "x"; }` is
-  "data-container has no attribute 'title'"; the same under `:is()` passes;
-  `:is()`, `*`, `#a > *` and `page > *` giving `content: data-table` are each a
-  `type-mismatch` on `page`'s `content`.
-
-### Closing
-
-- [ ] **Editor:** `misc/editors/nvim/syntax/ctts.vim` has `family` after a name
-  already. It's checked on the item's samples, a member's bare name,
-  `ref(piece)`, `*piece`, `:*piece` and their long forms, and gains a line only
-  where one isn't coloured.
-- [ ] **Architecture:** [architecture.md](docs/architecture.md) says what a
-  family adds, as built.
-- [ ] **Examples:** nothing in [examples](lang/examples/README.md) waits for a
-  family. The spec running the pages' sheets is checked for a sample it skips
-  for one, and takes it.
-- [ ] **Agent docs gap:** families in the agents' pages (`cttt help language`,
-  `attribute`, `selector`, `target`): declaring one, a member given with its
-  type, `*NAME` with its warning and allow, `:*NAME`, their long forms named
-  once, a ref to one. `unbuilt` and `target` lose their family lines.
-- [ ] **Grammar probe:** none here. The user closed its runs on 2026-12-12,
-  until ctt: Rules Go Live - I ([specific.md](.agents/specific.md#parking)).
+**Pick up here:** ctt: Target Selectors, to plan with Fable.
 
 ## ctt: Target Selectors
 
@@ -184,9 +35,40 @@ No tasks: what the scan on 2026-12-12 found, for whoever writes the code.
   `theme/default.ctts`, one each in `ux/actions-as-buttons.ctts` and
   `ux/enum-parameter-is-select.ctts`. They go live in ctt: Rules Go Live - I.
 
+## ctt: Schema Blocks
+
+The rest of a `@source schema` block ([schema.md](lang/schema.md)): inline JSON
+Schema, a node type written inside another, named `data-table--column`, and
+every imported schema merging by key in require order, the last one winning
+today; a single child node in several trees merging key by key
+([tree.md](lang/tree.md#merging)).
+
+- lists of values and refs across trees: the merge replaces one whole
+  (`names: ["a","b"]` then `["b","c"]` gives `["b","c"]`), while tree.md reads
+  as if items merge, "an item with no ID given is added as new". Settle it,
+  say it in tree.md, and give it a case.
+
+### To plan w/ Fable
+
+- refused today by `SchemaBlocks` (`inner { ... }` and `bare;` inside a type);
+  it frees `021-schema-load` whole. A schema file's nested `$defs` get a name
+  already (`Schema::NAME_NESTED`, `--`), so a block's nested type takes that
+  path.
+- today an attribute declared again takes its latest declaration whole
+  (`02-schema/004-redeclared-attribute`). A relation's far end attributes are
+  declared once every block is read, so the merge by key runs first, and
+  `role-conflict` judges what it gives.
+- the tree merge: a relation's list and a pair's two ends across trees, with
+  `relation-conflict` judged after the merge. Lines in its case.
+- [schema.md](lang/schema.md)'s warning also lists a `$ref` into another file
+  and `items` as a list of schemas: ROADMAP's, not this item's.
+- two parts of [schema.md](lang/schema.md#family) wait for it since ctt:
+  Families: a member's block inside a block, "as in `data-table--column`", and
+  families merging across imported schema files.
+
 ## ctt: Rules Go Live - I
 
-The coverage check's rules that ctt: Node Unions through ctt: Target Selectors
+The coverage check's rules that ctt: Node Unions through ctt: Schema Blocks
 freed run, tested with real runs. The sheets catch up here, before the next
 items build on:
 
@@ -222,10 +104,10 @@ items build on:
 - a grammar probe run on Opus, Sonnet and Haiku, the first since 2026-12-12-7:
   the user closed its runs until this item
 - the gate probes ([specific.md](.agents/specific.md#parking)), with bug probes
-  beside them, on what ctt: Build Relations through ctt: Target Selectors
+  beside them, on what ctt: Build Relations through ctt: Schema Blocks
   built; findings reported first, fixes as specs, then code
-- the schema sheets, uncommented whole: `components.ctts`, `data.ctts`,
-  `actions.ctts` and `reactions.ctts`, which every UI rule builds on
+- `components.ctts` uncommented whole: the twelve members ctt: Families left
+  for ctt: Schema Blocks, `data-table` with its `column` among them
 - the coverage check's rules that then run uncommented, in
   [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md): each hits a
   node of its `model.json`, its `// waits for:` line narrowed to what still
@@ -236,53 +118,30 @@ items build on:
 
 ### To plan w/ Fable
 
-- ctt: Families uncomments what runs with families: `data.ctts`, `actions.ctts`
+- ctt: Families uncommented what runs with families: `data.ctts`, `actions.ctts`
   and `reactions.ctts` whole, `components.ctts` but for the node types it writes
-  inside others, `column` in `data-table` and eleven more, ctt: Schema Blocks',
-  which comes after this item, and the rules those free. So here it's what
-  ctt: Target Selectors frees, and either that part of ctt: Schema Blocks moves
-  before this item or the nested types stay commented until then.
+  inside others, and the rules those free. So here it's what ctt: Target
+  Selectors and ctt: Schema Blocks free: most `// waits for:` lines name one of
+  them, or the pages, which wait for `page-title` and `form-page`.
 - `layout#default`, in `theme/default.ctts`, gives `side-menu` and `header`,
   which `modal-layout` lacks: it takes `!allow-unknown-attribute`, or names
   `default-layout`. Found planning ctt: Families.
-- 129 `// waits for:` lines today, 114 of them naming `components.ctts` or
-  families. Most also name what was built since they were written (`:not()`,
-  `:has()`, `rel()`, the text functions), so each is read again.
+- ctt: Families read every `// waits for:` line again on 2026-12-13, each
+  narrowed to what still waits: a line naming ctt: Schema Blocks or ctt: Target
+  Selectors goes live here, unless it also waits for a sheet question in Code
+  notes there.
 - 16 of those wait for where the `l` texts live, "as baked gives a text only
   with its component". ctt: UI Sheet Runs settles it, so they stay commented.
 - 8 name the API target and stay commented until ctt: More Targets. `TestPage`
   and `RequireUser` wait for `model.json` to grow.
+- three sheet questions, found reading the waits again on 2026-12-13: a key on
+  a member declaring no ID (`"login" login-page`, `"default" default-layout`,
+  `"back"` on `alias`, enum data's `label` and `remote`), a map rule filling
+  `inline`'s `value`, an `any`, and an input's `default` from a JSON
+  `default-value`.
 - the playground's pages are what a rule is read against, baked's
   `ui/playground/.baked/`. `model.json` is a slice, so `tree.yml` grows by
   what the slice builds.
-
-## ctt: Schema Blocks
-
-The rest of a `@source schema` block ([schema.md](lang/schema.md)): inline JSON
-Schema, a node type written inside another, named `data-table--column`, and
-every imported schema merging by key in require order, the last one winning
-today; a single child node in several trees merging key by key
-([tree.md](lang/tree.md#merging)).
-
-- lists of values and refs across trees: the merge replaces one whole
-  (`names: ["a","b"]` then `["b","c"]` gives `["b","c"]`), while tree.md reads
-  as if items merge, "an item with no ID given is added as new". Settle it,
-  say it in tree.md, and give it a case.
-
-### To plan w/ Fable
-
-- refused today by `SchemaBlocks` (`inner { ... }` and `bare;` inside a type);
-  it frees `021-schema-load` whole. A schema file's nested `$defs` get a name
-  already (`Schema::NAME_NESTED`, `--`), so a block's nested type takes that
-  path.
-- today an attribute declared again takes its latest declaration whole
-  (`02-schema/004-redeclared-attribute`). A relation's far end attributes are
-  declared once every block is read, so the merge by key runs first, and
-  `role-conflict` judges what it gives.
-- the tree merge: a relation's list and a pair's two ends across trees, with
-  `relation-conflict` judged after the merge. Lines in its case.
-- [schema.md](lang/schema.md)'s warning also lists a `$ref` into another file
-  and `items` as a list of schemas: ROADMAP's, not this item's.
 
 ## ctt: Declared Errors
 
@@ -394,10 +253,10 @@ included ([export.md](lang/export.md#type-key)).
 The iteration's close, on what ctt: Rules Go Live - I left:
 
 - the iteration's gate probes ([specific.md](.agents/specific.md#parking)), with
-  bug probes beside them, on what ctt: Schema Blocks through ctt: Schema
+  bug probes beside them, on what ctt: Declared Errors through ctt: Schema
   Exports built, ctt: Rules Go Live - I having taken the items before;
   findings reported first, fixes as specs, then code
-- the coverage check's rules that ctt: Schema Blocks through ctt: Schema
+- the coverage check's rules that ctt: Declared Errors through ctt: Schema
   Exports freed, run uncommented as in ctt: Rules Go Live - I
 - the grammar probe's cost, from 2026-12-07-4, where Haiku took 70 requests and
   94K output tokens against Opus's 25 and 22K, mostly in retries:
@@ -417,9 +276,9 @@ The iteration's close, on what ctt: Rules Go Live - I left:
 
 ### To plan w/ Fable
 
-- few rules wait for these five items: one `// waits for:` line names an
+- few rules wait for these four items: one `// waits for:` line names an
   `@error`, a GET action with a body in `theme/default.ctts`, and none an
-  export or a schema block. So this item is mostly its probes and its bench.
+  export. So this item is mostly its probes and its bench.
 - the coverage folder has no `@export` yet: whether its sheets write the
   playground's files here or in ctt: UI Sheet Runs is open.
 - the rules waiting for the API target (a Locate action, API parameters that

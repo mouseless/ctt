@@ -859,3 +859,23 @@ expected:
         parentPath: "/specs"
         icon: pi pi-microchip
         section: Page
+  target:
+    routes:
+    - path: "/form-sample"
+      title: "/form-sample:Title"
+      description: "/form-sample:Description"
+      icon: pi pi-file-edit
+      sideMenu: true
+      errorSafeLink: true
+    - path: "/"
+      title: Home
+      description: null
+      icon: pi pi-home
+      sideMenu: true
+      errorSafeLink: true
+    - path: "/specs/await-loading"
+      title: "/specs/await-loading:Title"
+      description: "/specs/await-loading:Description"
+      icon: pi pi-microchip
+      section: Behavior
+      parentPath: "/specs"

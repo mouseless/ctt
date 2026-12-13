@@ -145,6 +145,10 @@ module Ctt::Functions
     given.items || [given]
   end
 
+  def self.whole(given : Trees::Value) : Int64?
+    given.as_i? || given.as_f?.try { |number| number.to_i64 if number == number.to_i64 }
+  end
+
   def self.bare_value(result : Result) : Trees::Value?
     given = result.value
     given if result.nodes.empty? && !blank?(given)

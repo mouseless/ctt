@@ -4,20 +4,19 @@ expected:
     tables:
     - data:
         $type: Merged
-        fragments:
+        parts:
         - $type: Remote
           path: GetPending
         - $type: Remote
           path: GetSummary
-      columns:
-      - key: Title
     - data:
         $type: Merged
-        fragments:
-        - $type: Inline
-          value: Customer
+        parts:
         - $type: Remote
-          path: customers/count
-      columns:
-      - key: Name
-      - key: Email
+          path: GetActive
+          headers:
+            $type: Merged
+            parts:
+            - Bearer
+        - - name: Walk-in
+            email: null

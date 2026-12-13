@@ -22,39 +22,43 @@ expected:
   message: "'parent:root' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 75
+  line: 69
+  message: "'parent#other ::child > *' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 79
   message: "'outer#hit inner' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 80
+  line: 84
   message: "'outer#missing' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 81
+  line: 85
   severity: warning
   message: "'outer#hti' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 82
+  line: 86
   message: "'outer#x, outer#y' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 89
+  line: 93
   message: "'outer#hit inner' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 94
+  line: 98
   message: "'outer#missing' hits no node"
-- code: no-hit
-  file: main.ctts
-  line: 100
-  severity: warning
-  message: "'outer#hti' hits no node"
 - code: no-hit
   file: main.ctts
   line: 104
-  message: "'outer#x, outer#y' hits no node"
+  severity: warning
+  message: "'outer#hti' hits no node"
 - code: no-hit
   file: main.ctts
   line: 108
+  message: "'outer#x, outer#y' hits no node"
+- code: no-hit
+  file: main.ctts
+  line: 112
   message: "'outer:root' hits no node"

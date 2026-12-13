@@ -34,7 +34,8 @@
   }
 }
 
-// waits for: components.ctts, as baked gives a text only with its component
+// waits for: its component, ctt: Schema Blocks', and where the `l` texts
+// live, ctt: UI Sheet Runs', as baked gives a text only with its component
 // /* CSV export settings */
 // @source !theme {
 //   :root {
@@ -42,7 +43,7 @@
 //   }
 // }
 @target !theme {
-  // waits for: components.ctts
+  // waits for: ctt: Schema Blocks, for `data-table`
   // data-table:method {
   //   export-options: {
   //     button-label: select(:root > #export-label);
@@ -55,17 +56,16 @@
 }
 
 @target schema {
-  // waits for: components.ctts, content
-  // /* a string-returning action shows as text, in a data panel as the app's own
-  //    MyText, with one prop more; `type-override` is baked's call */
-  // text {
-  //   type-override: string?;
-  //   something-extra: string?;
-  // }
+  /* a string-returning action shows as text, in a data panel as the app's own
+     MyText, with one prop more; `type-override` is baked's call */
+  text {
+    type-override: string?;
+    something-extra: string?;
+  }
 }
 
 @target !theme {
-  // waits for: components.ctts, content
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // data-panel:method[return-type#string]::content {
   //   content: text;
   // }
@@ -79,8 +79,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, as theme/default.ctts's enum data, :is()
-  // the text functions
+  // waits for: theme/default.ctts's enum data
   // /* two enums keep their names unlocalized */
   // *:type:is(#cache-key, #row-count) > inline::value > *:enum-value {
   //   label: attr(name);
@@ -89,7 +88,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts
+  // waits for: ctt: Schema Blocks, for `error-page`
   // /* the error page's 503, with a custom message */
   // app error-page > error-infos {
   //   `503`: {
@@ -101,7 +100,8 @@
 }
 
 @target !theme {
-  // waits for: components.ctts
+  // waits for: an ID on `login-page` and `routed-page`, for their keys; ctt:
+  // Schema Blocks, for `side-menu`
   // /* the pages with no member, the side menu's footer, and the plugins and
   //    languages Program.cs configures; the auth plugin's anonymousApiRoutes, one
   //    per anonymous action, wait for plugins typed as nodes */

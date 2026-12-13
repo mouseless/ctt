@@ -15,7 +15,7 @@
         - action: edit
           result: missed
           expected: "expected ID to be #missing but it is #other"
-- command: cttt inspect map 'main.ctts:80:3' --misses
+- command: cttt inspect map 'main.ctts:84:3' --misses
   expected:
   - nodes:
     - node: x6fd9ad7b9c4f1407
@@ -32,7 +32,7 @@
         - action: add
           result: missed
           expected: "expected ID to be #missing but it is #other"
-- command: cttt inspect target 'main.ctts:94:3' --misses
+- command: cttt inspect target 'main.ctts:98:3' --misses
   expected:
   - nodes:
     - node: x6fd9ad7b9c4f1407
@@ -115,7 +115,7 @@
         - action: edit
           result: missed
           expected: "expected ID to be #hit but it is #other"
-- command: cttt inspect map 'main.ctts:72:3' --misses 'outer#other'
+- command: cttt inspect map 'main.ctts:76:3' --misses 'outer#other'
   expected:
   - nodes:
     - node: x6fd9ad7b9c4f1407
@@ -133,7 +133,7 @@
         - action: add
           result: missed
           expected: "expected ID to be #hit but it is #other"
-- command: cttt inspect target 'main.ctts:86:3' --misses 'outer#other'
+- command: cttt inspect target 'main.ctts:90:3' --misses 'outer#other'
   expected:
   - nodes:
     - node: x6fd9ad7b9c4f1407
@@ -180,11 +180,11 @@
             reason: null
     truncated: true
     hint: null
-- command: cttt inspect map 'main.ctts:80:3' --misses --limit 1
+- command: cttt inspect map 'main.ctts:84:3' --misses --limit 1
   match: exact
   expected:
   - rule-kind: map
-    selector: main.ctts:80:3
+    selector: main.ctts:84:3
     id: false
     misses: true
     nodes:
@@ -204,18 +204,18 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 80
+            line: 84
             column: 3
             order: M±B+0000
             selectors: [outer#missing]
             reason: null
     truncated: true
     hint: null
-- command: cttt inspect target 'main.ctts:94:3' --misses --limit 1
+- command: cttt inspect target 'main.ctts:98:3' --misses --limit 1
   match: exact
   expected:
   - rule-kind: target
-    selector: main.ctts:94:3
+    selector: main.ctts:98:3
     id: false
     misses: true
     nodes:
@@ -235,7 +235,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 94
+            line: 98
             column: 3
             order: M~B+0000
             selectors: [outer#missing]
@@ -303,11 +303,11 @@
             selectors: ["parent#missing"]
             reason: null
     hint: null
-- command: cttt inspect map 'main.ctts:80:3' --misses 'outer#hit'
+- command: cttt inspect map 'main.ctts:84:3' --misses 'outer#hit'
   match: exact
   expected:
   - rule-kind: map
-    selector: main.ctts:80:3
+    selector: main.ctts:84:3
     id: false
     misses: true
     misses-selector: outer#hit
@@ -328,17 +328,17 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 80
+            line: 84
             column: 3
             order: M±B+0000
             selectors: [outer#missing]
             reason: null
     hint: null
-- command: cttt inspect target 'main.ctts:94:3' --misses 'outer#hit'
+- command: cttt inspect target 'main.ctts:98:3' --misses 'outer#hit'
   match: exact
   expected:
   - rule-kind: target
-    selector: main.ctts:94:3
+    selector: main.ctts:98:3
     id: false
     misses: true
     misses-selector: outer#hit
@@ -359,7 +359,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 94
+            line: 98
             column: 3
             order: M~B+0000
             selectors: [outer#missing]
@@ -375,7 +375,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 94
+            line: 98
             column: 3
             order: M~B+0000
             selectors: [outer#missing]
@@ -391,7 +391,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 94
+            line: 98
             column: 3
             order: M~B+0000
             selectors: [outer#missing]

@@ -194,7 +194,8 @@
 }
 
 @target !theme {
-  // waits for: components.ctts
+  // waits for: a page's required title, a `page-title`, which waits for ctt:
+  // Schema Blocks
   // :root::pages(:type#cache-samples) {
   //   content: tabbed-page;
   // }

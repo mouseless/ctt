@@ -3,49 +3,48 @@
    data after what it holds: `value`, `options`, `title`, `routes`, ... */
 
 @target schema {
-  // waits for: families, unions, `any`
-  // data family {
-  //   remote {
-  //     path: string;
-  //     headers: json | data?;
-  //     query: json | data?;
-  //     params: json | data?;
-  //     attributes: string#;
-  //     target-prop: string?;
-  //   }
-  //
-  //   /* a composable is a type of its own, `use-` first, its options its
-  //      attributes */
-  //   use-nuxt-route {
-  //     property: string?;
-  //     target-prop: string?;
-  //   }
-  //
-  //   use-localization {
-  //     key: string;
-  //     target-prop: string?;
-  //   }
-  //
-  //   use-nuxt-error {
-  //     target-prop: string?;
-  //   }
-  //
-  //   /* `self` reads the component's own attributes (new to baked); two
-  //      attributes reading each other through it loop, baked's to catch */
-  //   context {
-  //     key: string;
-  //     prop: string?;
-  //     target-prop: string?;
-  //   }
-  //
-  //   merged {
-  //     fragments: data*;
-  //     target-prop: string?;
-  //   }
-  //
-  //   inline {
-  //     value: any;
-  //     target-prop: string?;
-  //   }
-  // }
+  data family {
+    remote {
+      path: string;
+      headers: json | data?;
+      query: json | data?;
+      params: json | data?;
+      attributes: string#;
+      target-prop: string?;
+    }
+
+    /* a composable is a type of its own, `use-` first, its options its
+       attributes */
+    use-nuxt-route {
+      property: string?;
+      target-prop: string?;
+    }
+
+    use-localization {
+      key: string;
+      target-prop: string?;
+    }
+
+    use-nuxt-error {
+      target-prop: string?;
+    }
+
+    /* `self` reads the component's own attributes (new to baked); two
+       attributes reading each other through it loop, baked's to catch */
+    context {
+      key: string;
+      prop: string?;
+      target-prop: string?;
+    }
+
+    merged {
+      parts: data*;
+      target-prop: string?;
+    }
+
+    inline {
+      value: any;
+      target-prop: string?;
+    }
+  }
 }

@@ -5,7 +5,7 @@
 @require "../components";
 
 @target !theme {
-  // waits for: components.ctts, content, positions, :is()
+  // waits for: ctt: Schema Blocks, for `data-table--column`
   // data-table--column:property:is([property-type#int], [property-type#`int?`], [property-type#long], [property-type#`long?`], [property-type#double], [property-type#`double?`], [property-type#decimal], [property-type#`decimal?`]) {
   //   align-right: true;
   // }

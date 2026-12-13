@@ -7,8 +7,8 @@
 @require "../components";
 
 @target !theme {
-  // waits for: components.ctts, content, positions, :not(), :has()
-  // :target-is()
+  // waits for: ctt: Target Selectors; the pages, which wait for ctt: Schema
+  // Blocks
   // input::content(:type[is-enum]:not(:has(::enum-values(:nth-child(4))))) {
   //   content: select-button;
   // }
@@ -32,7 +32,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, :is(), the text functions
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // /* a required enum in the query or route defaults to its first value */
   // input:parameter.required[parameter-type[is-enum]]:is(.api-parameter([from="query"]), .api-parameter([from="route"])) !+20 {
   //   default: camel(attr(name of first(select(::parameter-type -> * > enum-value))));

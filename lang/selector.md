@@ -2,11 +2,8 @@
 
 > [!WARNING]
 >
-> Not built yet:
->
-> - a family in a selector: `*NAME`, `:*NAME` and `:*`, and their long forms
-> - `::x` other than as a step to a child node, a ref, the parent or a hash's
->   entries, or ending a rule that gives `content`
+> Not built yet: `::x` other than as a step to a child node, a ref, the parent
+> or a hash's entries, or ending a rule that gives `content`.
 
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 
@@ -136,9 +133,10 @@ In a nested rule, `&` is the parent rule's node: in `method { parameter { } }`,
 `&` is the method. In a rule that isn't nested, `&` is
 [`:scope`](selectors/scope.md), as in CSS.
 
-A nested rule's selector starts at the parent's node, and a `>` steps to a child
-only. Any other selector starts at `:root`. So `> class` is `:root > class`, a
-top-level node.
+A nested selector that doesn't start with `&` takes `& ` before it.
+So `> method` is `& > method`, and `::x` is `& ::x`, an attribute of a node
+under the parent's; `&::x` is the parent's own. Any other selector starts at
+`:root`. So `> class` is `:root > class`, a top-level node.
 
 `&` may stand in any compound selector of a complex selector, but only
 [once](errors.md#double-ampersand). It puts the parent's selector there as

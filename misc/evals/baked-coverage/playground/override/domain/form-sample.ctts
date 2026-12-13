@@ -22,7 +22,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts
+  // waits for: ctt: Schema Blocks, for `form-page`
   // request:method#clear-parents[type#form-sample] !override {
   //   post-action: publish {
   //     event: "parent:update";
@@ -39,7 +39,7 @@
 }
 
 @map !theme {
-  // waits for: components.ctts, positions, move()
+  // waits for: ctt: Schema Blocks, for `form-page`
   // /* the name input group moves to the top of the first section */
   // form-page:method#new-parent[type#form-sample]::sections(:first-child) > form-page--section !override {
   //   input-groups: move(#name, first);
@@ -47,7 +47,7 @@
 }
 
 @target !override {
-  // waits for: components.ctts
+  // waits for: ctt: Schema Blocks, for `data-table`
   // /* GetParentsRole's table reloads on parent:update */
   // data-table:method#get-parents-role[type#form-sample] {
   //   reactions: {

@@ -1,0 +1,86 @@
+/* CASE: A node in real combinations, as baked's sheets use them. */
+
+@require "../layers";
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    holder: node?;
+    holders: node*;
+  }
+
+  child {
+    name: string?;
+    anything: any?;
+    main: mark?;
+  }
+}
+
+@target schema {
+  outers: outer*;
+  pages: page*;
+
+  outer {
+    id: string;
+    holder: node?;
+    holders: node*;
+  }
+
+  inner {
+    name: string?;
+    anything: any?;
+  }
+
+  label { name: string?; }
+  page { component: node; }
+
+  query-page {
+    title: string;
+    table: section;
+  }
+
+  section { text: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Valued" },
+    { "id": "AskedLater" },
+    { "id": "Picked", "holders": [{ "$type": "Child", "name": "a", "main": true }, { "$type": "Child", "name": "b" }] },
+    { "id": "Order" }
+  ]
+}
+
+@map {
+  :root {
+    outers: select(parent:not(#order));   /* an outer per parent, but Order */
+    pages: select(parent#order);
+  }
+
+  outer { holders: select(:scope::holders > *); }   /* its source's items */
+}
+
+@source {
+  parent#valued { holder: child { anything: 42; } }   /* an any in a node given its type */
+  parent#asked-later { holder: auto; }                /* asks, and a later tier names its type */
+}
+
+@source !derived {
+  parent#asked-later { holder: child; }
+}
+
+@target {
+  outer#asked-later { holder: auto; }   /* asks, and a later tier names its type */
+  page { component: query-page; }       /* a node type given: its required table built by itself, on Order */
+  query-page { title: plural(attr(id)); }
+  section { text: attr(id, "none"); }   /* its source's ID */
+}
+
+@target !derived {
+  outer#asked-later { holder: inner; }
+  outer#valued { holder: inner { anything: 42; } }                  /* an any in a node given its type */
+  outer#picked::holders(:child.main) { content: inner; }            /* items by their source's mark */
+  outer#picked::holders(:child:not(.main)) { content: label; }
+}

@@ -368,7 +368,7 @@ call            ::= append | attr | boolean | content | current | enum-of | inse
                   | article | camel | constant | kebab | lower | pascal | plural
                   | replace | replace-all | sentence | singular | snake | split | to-title
                   | upper | without-words | words
-                  | concat | distinct | first | join | keys | last | nth
+                  | concat | distinct | first | join | keys | last | nth | range
                   | to-sorted | with | without
                   | NAME "(" [ value ( "," value )* ] ")" ;
 append          ::= "append" "(" listed ( "," listed )* ")" ;
@@ -456,6 +456,7 @@ join            ::= "join" "(" value [ "," value ] ")" ;
 keys            ::= "keys" "(" value ")" ;
 last            ::= "last" "(" value [ "," value ] ")" ;
 nth             ::= "nth" "(" value "," value ")" ;
+range           ::= "range" "(" value "," value ")" ;
 /* `to-sorted(list, key)` reads the key per item, and `item()` gives the
    item. */
 to-sorted       ::= "to-sorted" "(" value "," value ")" ;

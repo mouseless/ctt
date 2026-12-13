@@ -13,6 +13,7 @@ expected:
         postAction:
           $type: Navigate
           to: home
+      title: Orders
     - holder:
         $type: Label
         size: 1
@@ -25,9 +26,11 @@ expected:
           $type: Merged
       query:
         $type: Merged
-        fragments:
+        parts:
         - $type: Route
           name: orders
+      title:
+        $type: Route
     - holder:
         $type: Label
         size: 1

@@ -17,10 +17,12 @@ let s:name = '\%([a-z]\|\\.\)\%([a-z0-9-]\|\\.\)*'
 exe 'syn match cttsWord /' . s:name . '/ contained'
 
 " Type selectors: a name a subtype selector or pseudo-node follows directly, or
-" a block, a list or a combinator: a node type (`type method#delete`).
-exe 'syn match cttsTypeSelector /' . s:name . '\ze\%(::\|:[a-z]\|[.#[&]\|\s*[{!,>~)]\|\s*->\|\s\+\%([a-z*.#[]\|::\)\)/'
-" A bare name in a schema, `paginator;` or a family's member: a node type.
-exe 'syn match cttsTypeSelector /^\s*\zs' . s:name . '\ze\s*;/'
+" a block, a list or a combinator, on its line or the next: a node type
+" (`type method#delete`, `label:*piece`).
+exe 'syn match cttsTypeSelector /' . s:name . '\ze\%(::\|:[a-z*]\|[.#[&]\|\_s*[{!,>~)]\|\_s*->\|\s\+\%([a-z*.#[]\|::\)\)/'
+" A bare name in a schema, `paginator;` or a family's member, alone on its line
+" or after a `{` or `;`, `{ inner; label; }`: a node type.
+exe 'syn match cttsTypeSelector /\%(\%(^\|[{;]\)\s*\)\@<=' . s:name . '\ze\s*;/'
 " `family` after a family's name: `component family { ... }`, `panel family;`.
 syn match cttsKeyword /\%(\S\s\+\)\@<=family\ze\s*[{;]/
 
@@ -29,6 +31,8 @@ syn match cttsKeyword /\%(\S\s\+\)\@<=family\ze\s*[{;]/
 " (`.entity`), ID selectors (`#order`, `` #`List<T>` ``), attributes in an
 " attribute selector, and its matchers.
 exe 'syn match cttsPseudoExtension /:\@<!:' . s:name . '/'
+" `:*`, a source's family, alone or before its name: `:*piece`.
+syn match cttsPseudoExtension /:\@<!:\*/
 syn match cttsScope /:\@<!:\%(root\|scope\)\>/
 exe 'syn match cttsPseudoNode /::' . s:name . '/'
 exe 'syn match cttsRelation /\.\.' . s:name . '/'

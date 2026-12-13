@@ -1,9 +1,5 @@
 # `:family()`
 
-> [!WARNING]
->
-> Not built yet: `:family()` and its short form, `*NAME`.
-
 `:family()` matches a node whose type is a member of a family.
 
 ## Syntax

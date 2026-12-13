@@ -6,6 +6,10 @@ Selectors in brief; more in `cttt help language`.
 
 - `type`, `*`, `:root`. `#order`: a kebab-case ID, else
   `unexpected-character`; `#(attr(x))`: one a call gives.
+- `*panel` (`:family(panel)`): a node of any member of family `panel`; a
+  family's name as a type, `panel`, is `unknown-name`. A rule on it setting an
+  attribute some member lacks warns `unknown-attribute` and skips that member,
+  `*panel !allow-unknown-attribute { ... }` quiet; one no member has errors.
 - In `#(...)` and operands, `attr()`/`var()` read the tested node, `current()`
   the rule's, `scope()` the `:scope` node.
 

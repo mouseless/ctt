@@ -10,8 +10,7 @@
 @require "../actions";
 
 @target !theme {
-  // waits for: components.ctts, content, :not(), :has()
-  // the list functions
+  // waits for: ctt: Schema Blocks, for `data-table`
   // ::contents > content:method.query-method::content !-10 {
   //   content: data-container;
   // }
@@ -40,7 +39,7 @@
   //   --take-key: concat(attr(name of attr(type of attr(method))), ":", attr(name of attr(method)), ":take");
   // }
   // input:parameter[paging="take"] > select !+10 {
-  //   options: [10, 20, 50, 100];
+  //   options: json([10, 20, 50, 100]);
   //   show-clear: none;
   //   stateful: true;
   //   action: publish {
@@ -52,8 +51,7 @@
   // }
 }
 @map !theme {
-  // waits for: components.ctts, content, :not(), :has()
-  // the list functions
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // data-container:method {
   //   inputs: select(> parameter);
   // }
@@ -66,8 +64,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, :not(), :has()
-  // the text functions
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // /* a paginator reads its length, and its take, from the page context,
   //    taking 10 when there's no take parameter */
   // data-container:method {
@@ -94,7 +91,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, :has()
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // /* a paginator reloads when its length, or its take, changes in the page
   //    context */
   // data-container:method paginator {
@@ -114,10 +111,10 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, content
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // /* the container's remote data adds the container parameters to its query */
   // data-container::content > * > remote:method.query-method::query > merged !+20 {
-  //   fragments: context {
+  //   parts: context {
   //     key: "parent";
   //     prop: "container-parameters";
   //   };

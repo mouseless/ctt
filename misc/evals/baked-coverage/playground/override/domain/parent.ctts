@@ -18,7 +18,7 @@
 // entity's remote data through it
 
 @map !theme {
-  // waits for: components.ctts
+  // waits for: ctt: Schema Blocks, for `page-title`
   // page-title:type#parent !override {
   //   actions: remove(select(> method#add-child));
   // }
@@ -27,14 +27,14 @@
   // }
 }
 @target !theme {
-  // waits for: components.ctts
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // ::contents > content:method#add-child[type#parent] !override {
   //   side: true;
   // }
 }
 
 @target !override {
-  // waits for: components.ctts
+  // waits for: ctt: Schema Blocks, for `fieldset` and `data-table`
   // /* the fieldset reloads on update, GetChildren's table on add-child */
   // fieldset:type#parent {
   //   reactions: {

@@ -1,0 +1,28 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Full
+      start: 2
+      counts: [1, 2, 3]
+      down: []
+      counted: [1, 2, 3, 4]
+      started: [2, 3]
+      slots:
+      - id: "1"
+        n: 1
+      - id: "2"
+        n: 2
+    - id: Bare
+      counts: [1, 2, 3]
+      down: []
+      counted: [1, 2]
+      slots:
+      - id: "1"
+        n: 1
+      - id: "2"
+        n: 2
+  target:
+    built:
+    - counts: [1, 2]
+    - counts: [1, 2]

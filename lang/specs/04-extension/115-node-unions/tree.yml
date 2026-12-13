@@ -129,48 +129,12 @@ expected:
       - "y"
       - $type: Child
         name: d
-    - id: Ruled
-      either: rule
-    - id: Unruled
-      either: text
-      flag:
-        $type: Child
-        name: default
-    - id: Alone
-      either: text
-      held:
-        $type: Other
-        name: alone
-    - id: Deep
-      either:
-        $type: Child
-        name: json
-        payload:
-          rows: 10
-      held:
-        $type: Child
-        name: deep
-        payload:
-          $type: Other
-          name: inner
-    - id: Typed
-      either: text
-      flag: true
-      count: 2
     - id: Rekeyed
       either: text
       swapped:
         $type: Tag
         id: Fresh
         name: tag
-    - id: TypedNode
-      either: text
-      flag:
-        $type: Child
-        name: flag
-      count:
-        $type: Child
-        name: count
     - id: Bodied
       either: text
       body:
@@ -313,33 +277,7 @@ expected:
     - either: own
     - {}
     - {}
-    - either: rule
-    - flag:
-        $type: Inner
-        name: default
-    - held:
-        $type: Other
-        name: alone
-    - either:
-        $type: Inner
-        name: json
-        payload:
-          rows: 10
-      held:
-        $type: Inner
-        name: deep
-        payload:
-          $type: Other
-          name: inner
-    - flag: true
-      count: 2
     - {}
-    - flag:
-        $type: Inner
-        name: flag
-      count:
-        $type: Inner
-        name: count
     - {}
     - {}
     - {}

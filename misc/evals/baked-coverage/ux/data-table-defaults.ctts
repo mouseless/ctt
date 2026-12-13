@@ -7,15 +7,15 @@
 @require "../data";
 @require "../actions";
 
-// waits for: components.ctts, as baked gives a text only with its component
+// waits for: its component, ctt: Schema Blocks', and where the `l` texts
+// live, ctt: UI Sheet Runs', as baked gives a text only with its component
 // @source !theme {
 //   property.ui-data {
 //     l: "column-title" attr(label of attr(ui-data));
 //   }
 // }
 @target !theme {
-  // waits for: components.ctts, content, #(...)
-  // the list functions, !default
+  // waits for: ctt: Schema Blocks, for `data-table`
   // data-table:method {
   //   rows-per-page: 5;
   //   paginator: true;
@@ -25,10 +25,10 @@
   //   exportable: true;
   // }
   // /* on a locatable's own page, a column pointing back to it hides */
-  // page:type {
+  // *page:type {
   //   --page-type: attr(name);
   // }
-  // page:type data-table data-table--column:property[property-type#(current(var(--page-type)))][property-type.locatable] {
+  // *page:type data-table data-table--column:property[property-type#(current(var(--page-type)))][property-type.locatable] {
   //   hidden: true;
   // }
   // /* a column's content shows its property's type (theme/theme.ctts), so
@@ -67,8 +67,7 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, rel(), content
-  // the list functions, !default
+  // waits for: ctt: Schema Blocks, for `data-table`
   // /* the content's source is the property's type, so its label is the type's,
   //    else its id property */
   // data-table::columns > data-table--column:property[property-type.locatable]::content > * {
@@ -85,8 +84,8 @@
   // }
 }
 
-// waits for: components.ctts, as baked renames it only in a table's
-// actions
+// waits for: ctt: Schema Blocks, for `data-table`, and ctt: UI Sheet Runs', as
+// baked renames it only in a table's actions
 // /* an action a data table shows in its rows publishes under its type's name, so
 //    two tables' actions don't collide; baked renames it only under a table's
 //    actions, here it follows the method wherever it shows */
@@ -97,7 +96,7 @@
 // }
 
 @map !theme {
-  // waits for: components.ctts, positions, the text functions
+  // waits for: ctt: Schema Blocks, for `data-table`
   // /* a data table reloads on its action column's events, one per UI action of
   //    the item type, its type's name first */
   // data-table:method::reactions > reactions {
@@ -105,7 +104,7 @@
   // }
 }
 @target !theme {
-  // waits for: components.ctts, positions
+  // waits for: ctt: Schema Blocks, for `data-table`
   // data-table:method {
   //   reactions: auto;
   // }

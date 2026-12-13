@@ -1,9 +1,5 @@
 # Union
 
-> [!WARNING]
->
-> Not built yet: a union holding a family, as in `title: string | data;`.
-
 A union holds what any of its types holds, as TypeScript's union does.
 Below, `NAME` is a node type's or a [family](../schema.md#family)'s
 [name](../sheet.md#names).

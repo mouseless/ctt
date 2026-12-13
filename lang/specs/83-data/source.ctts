@@ -1,4 +1,4 @@
-/* A plain reflection: types, their methods and properties. */
+/* A plain reflection: types and their methods. */
 
 @source schema {
   types: type*;
@@ -6,41 +6,26 @@
   type {
     id: string;
     methods: method*;
-    properties: property*;
   }
 
   method {
     id: string;
-    return-type: ref(type)?;
-  }
-
-  property {
-    id: string;
-    property-type: ref(type)?;
   }
 }
 
 @source tree {
   "types": [
-    { "id": "String" },
     {
       "id": "Order",
       "methods": [
-        { "id": "GetPending", "returnType": "Order" },
-        { "id": "GetSummary", "returnType": "String" }
-      ],
-      "properties": [
-        { "id": "Title", "propertyType": "String" }
+        { "id": "GetPending" },
+        { "id": "GetSummary" }
       ]
     },
     {
       "id": "Customer",
       "methods": [
-        { "id": "GetActive", "returnType": "Customer" }
-      ],
-      "properties": [
-        { "id": "Name", "propertyType": "String" },
-        { "id": "Email", "propertyType": "String" }
+        { "id": "GetActive" }
       ]
     }
   ]

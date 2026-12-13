@@ -1,9 +1,5 @@
 # Target
 
-> [!WARNING]
->
-> Not built yet: target rules giving a node type to a family.
-
 Map rules give the target tree attachments, each attached to its
 [anchor](#map-rules). Target rules build what each holds and transform it. The
 [tree](tree.md#target-tree) attaches each target node to its source.

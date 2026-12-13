@@ -7,8 +7,7 @@
 @require "../data";
 
 @target !theme {
-  // waits for: components.ctts, content, positions, the drill (U5)
-  // (theme/theme.ctts)
+  // waits for: ctt: Schema Blocks, for `data-table--column`
   // data-table--column::content(:type.ui-route) {
   //   content: nav-link;
   // }
@@ -18,14 +17,14 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, the text functions
+  // waits for: ctt: Schema Blocks, for `data-table--column`
   // /* a parent context data per ui-route param of the property's type: its
   //    prop "row." and the param's prop, its target prop the param; a hash
   //    given to a node list makes a node per entry */
   // data-table--column:property[type.ui-route] nav-link {
   //   params: merged;
   //
-  //   > merged::fragments > context {
+  //   > merged::parts > context {
   //     key: "parent";
   //     prop: concat("row.", content());
   //     target-prop: key(content());
@@ -33,8 +32,8 @@
   // }
 }
 @map !theme {
-  // waits for: components.ctts, the text functions
+  // waits for: ctt: Schema Blocks, for `data-table--column`
   // data-table--column:property[type.ui-route] nav-link > merged {
-  //   fragments: select(::type -> * > ui-route::params);
+  //   parts: select(::type -> * > ui-route::params);
   // }
 }

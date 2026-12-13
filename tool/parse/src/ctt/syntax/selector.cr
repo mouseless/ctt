@@ -13,11 +13,7 @@ module Ctt::Syntax
 
         return Selector.new(compounds[0...index] + placed + compounds[index + 1..], written_at(index, parent))
       end
-      return Selector.new(parent.compounds + compounds, "#{parent.text} #{text}") unless opens_on_attribute?
-
-      held = parent.compounds.last.copy_with(pseudo_node: compounds.first.pseudo_node)
-
-      Selector.new(parent.compounds[0...-1] + [held] + compounds[1..], "#{parent.text}#{text}")
+      Selector.new(parent.compounds + compounds, "#{parent.text} #{text}")
     end
 
     def scoped : Selector
@@ -47,12 +43,6 @@ module Ctt::Syntax
 
       own = last == "*" ? "" : last
       "#{before.rchop(typed)}#{parent.text.rchop(last)}#{typed}#{own}#{text[at + 1..]}"
-    end
-
-    private def opens_on_attribute? : Bool
-      first = compounds.first
-
-      first.simple_selectors.empty? && first.combinator.is_a?(Descendant) && !first.pseudo_node.nil?
     end
 
     def undefaulted : Selector

@@ -12,7 +12,7 @@
   //     path: "/test-page";
   //   }
   // }
-  // waits for: components.ctts, content
+  // waits for: ctt: Schema Blocks, for `page-title`
   // :root::pages(:type#test-page) !override {
   //   content: tabbed-page {
   //     path: "test-page";

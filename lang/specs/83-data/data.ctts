@@ -1,0 +1,41 @@
+/* The data family's generic rules: a table's data, a merge of parts. */
+
+@require "./indices";
+
+@source schema {
+  type {
+    data-source: enum(methods, custom)?;   // where a type's data comes from
+  }
+}
+
+@source {
+  /* a type's data is custom, unless a sheet names its source */
+  type:not([data-source]) !max { data-source: custom; }
+}
+
+@map {
+  :root { tables: select(type); }
+
+  /* its type's methods, where the type's data comes from them */
+  merged:is(type[data-source=methods]) {
+    parts: select(& > method);
+  }
+
+  /* as many of its node's indices as asked, where its data is custom or not on a type */
+  merged:is(:not(type), type[data-source=custom]) !max {
+    parts: select(&::indices > index[n<=var(--extra-parts)]);
+  }
+}
+
+@target {
+  /* a type whose data comes from its methods: a remote each */
+  :is(type[data-source=methods]) {
+    data-table& { data: merged; }
+    merged& !optional !max { parts: remote; }
+  }
+
+  /* a merge's count, cleared under it, so no merge below inherits it */
+  merged > * !min { --extra-parts: none; }
+
+  remote { path: attr(id); }
+}

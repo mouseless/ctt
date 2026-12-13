@@ -27,7 +27,7 @@
 // entity's remote data through it
 
 @map !theme {
-  // waits for: components.ctts, :is()
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // *:method[type#entity] !override {
   //   inputs: remove(select(> parameter:is(#dynamic, #guid, #timeonly, #date-time, #throw-error, #use-transaction)));
   // }

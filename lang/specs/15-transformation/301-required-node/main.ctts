@@ -14,12 +14,6 @@
   page {
     header: section;
     mapped: section;
-    component: node;
-  }
-
-  query-page {
-    title: string;
-    table: section;
   }
 
   section {
@@ -44,8 +38,6 @@
 
 @target {
   section { text: attr(id, "none"); }   /* its source's ID: Order on header, Audit on mapped; the root's is empty */
-  page { component: query-page; }       /* a node type given: its required table built by itself, on Order */
-  query-page { title: plural(attr(id)); }
   page::header > * !derived { text: "derived"; }      /* a later tier */
   page::header > * !global max { text: "global"; }    /* runs last of all */
 }

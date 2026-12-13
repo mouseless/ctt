@@ -16,6 +16,8 @@ module Ctt::Functions
   sheet_error PositionError < CallFailedError, call : String, given : String, node : Trees::Node,
     message: "'#{call}' takes a whole number from 1 as its position, not #{given}, " \
              "on #{node.node_type.keyword} '#{node.shown_ref_id}'"
+  sheet_error RangeError < CallFailedError, call : String, given : String, node : Trees::Node,
+    message: "'#{call}' takes whole numbers, not #{given}, on #{node.node_type.keyword} '#{node.shown_ref_id}'"
   sheet_error SortKeysError < CallFailedError, call : String, mixed : Array(String),
     message: "'#{call}' sorts by keys mixing #{mixed.first(2).join(" and ")}"
   located_error UnreadTextError < Attributes::TypeMismatchError, call : String, wanted : String, given : String,

@@ -36,7 +36,7 @@
 @source tree {
   "parents": [
     { "id": "Hit" },
-    { "id": "Other" }
+    { "id": "Other", "child": {} }
   ]
 }
 
@@ -64,6 +64,10 @@
   }
 
   parent:root { flag: true; }   /* a parent that is the root: none, checked as a parent */
+
+  parent#other {
+    ::child > * { path: "below"; }   /* Other's own is &::child; none under it holds one */
+  }
 }
 
 @map {

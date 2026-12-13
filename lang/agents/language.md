@@ -68,6 +68,11 @@ the rest.
   any type, `holder: child { ... }`. `ref(type)`: `first(select(...))`,
   `none`. `rel(type, role)`: schema only. `x*` a list; `x#` a hash,
   `"key" "value"`.
+- `panel family { data-panel; text { value: string?; } }`: a family, its
+  members node types named or defined in place, a member family's counting
+  too; it has no attributes. `content: panel?;`, `string | panel`,
+  `ref(panel)`, `rel(panel, role)` hold any member: `content: data-panel;`
+  (tree: `"$type"`).
 - A required attribute unset at the run's end: `required-missing`.
 - A schema's top level is the root's attributes; a tree with no schema,
   `@target tree` too: `missing-schema`.

@@ -30,6 +30,7 @@
     walked: boolean?;
     nested: boolean?;
     ampersand: boolean?;
+    spaced: boolean?;
     linked: boolean?;
     inner: child?;
   }
@@ -55,12 +56,16 @@
   parent::second child { walked: true; }   /* second's and its inner one */
 
   parent {
-    ::second > * {   /* the parent's own attribute: parent::second > * */
+    ::inner > * {   /* a node's under it: parent ::inner > *, second's inner */
       nested: true;
     }
 
-    &::first > * {   /* parent::first > * */
+    &::second > * {   /* its own: parent::second > * */
       ampersand: true;
+    }
+
+    & ::inner > * {   /* the same as ::inner */
+      spaced: true;
     }
   }
 

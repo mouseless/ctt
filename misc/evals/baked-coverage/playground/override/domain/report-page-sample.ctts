@@ -19,9 +19,9 @@
 }
 
 @target !theme {
-  // waits for: components.ctts, :is(), positions, content, :not(), json
+  // waits for: the pages, which wait for ctt: Schema Blocks
   // remote:method[type#report-page-sample] !override {
-  //   headers: { "Authorization": "token-admin-ui" };
+  //   headers: json({ "Authorization": "token-admin-ui" });
   // }
   // input:is(type#report-page-sample method#with parameter):not([is-nullable])::content !override {
   //   content: select;

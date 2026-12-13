@@ -1,9 +1,5 @@
 # Cross-link
 
-> [!WARNING]
->
-> Not built yet: a ref or a relation to a family.
-
 References and relations are [attributes](attribute.md) that link a node to
 others across the tree. A reference points one way, at one node. A relation may
 bind both of its ends, and mark the far end with a role.

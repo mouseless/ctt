@@ -1,0 +1,37 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: Valued
+      holder:
+        $type: Child
+        anything: 42
+    - id: AskedLater
+      holder:
+        $type: Child
+    - id: Picked
+      holders:
+      - $type: Child
+        name: a
+        main: true
+      - $type: Child
+        name: b
+    - id: Order
+  target:
+    outers:
+    - holder:
+        $type: Inner
+        anything: 42
+      holders: []
+    - holder:
+        $type: Inner
+      holders: []
+    - holders:
+      - $type: Inner
+      - $type: Label
+    pages:
+    - component:
+        $type: QueryPage
+        title: Orders
+        table:
+          text: Order

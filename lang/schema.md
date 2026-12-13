@@ -4,7 +4,6 @@
 >
 > Not built yet:
 >
-> - families
 > - several imported schemas merging: the last one wins instead
 > - in a schema block: inline JSON Schema, and a node type written inside
 >   another

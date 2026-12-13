@@ -1,0 +1,52 @@
+/* CASE: `range()` gives the whole numbers from one to another, both included. */
+
+@config { --count: 2; }
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    start: number?;
+    counts: number*;
+    down: number*;
+    counted: number*;
+    started: number*;
+    slots: slot*;
+  }
+
+  slot {
+    id: string;
+    n: number?;
+  }
+}
+
+@target schema {
+  built: outer*;
+  outer { counts: number*; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Full", "start": 2 },
+    { "id": "Bare" }
+  ]
+}
+
+@source {
+  parent { counts: range(1, 3); }                  /* 1, 2, 3 */
+  parent { down: range(3, 1); }                    /* empty: to is below from */
+  parent#full { --count: 4; }
+  parent { counted: range(1, var(--count)); }      /* Full: 1 to 4; Bare: the config's 1, 2 */
+  parent { started: range(attr(start), 3); }       /* Full: 2, 3; Bare: none gives none */
+  parent { slots: string(range(1, 2)) slot; }      /* a slot per number, keyed "1", "2" */
+  slot { n: number(attr(id)); }
+}
+
+@map {
+  :root { built: select(parent); }   /* an outer per parent */
+}
+
+@target {
+  outer { counts: range(1, var(--count)); }   /* the config's 1, 2 */
+}

@@ -1,0 +1,10 @@
+expected:
+- code: call-failed
+  line: 24
+  message: "'range(1, attr(to))' takes whole numbers, not 1.5, on parent 'Half'"
+- code: call-failed
+  line: 25
+  message: "'range(\"a\", 2)' takes whole numbers, not \"a\", on parent 'Half'"
+- code: call-failed
+  line: 25
+  message: "'range(\"a\", 2)' takes whole numbers, not \"a\", on parent 'Unset'"

@@ -431,9 +431,19 @@ declares an attribute, so the set `node` holds is closed once every sheet is
 read:
 
 ```text
-every SchemaBlock ─▶ define its node types ─▶ declare the attributes
-                                                 node ─▶ every node type
+every SchemaBlock ─▶ define its node types, families ─▶ declare the attributes
+                                                        node ─▶ every node type
+                                                        family ─▶ its members
 ```
+
+A family is a set of node types, its members, and holds no attributes. Between
+the two passes, `Schema#join_families` gives each member the IDs of its
+families, a family's own families included. `*NAME` and `:*NAME` match by
+`NodeType#member_of?`, a set lookup.
+
+An attribute typed with a family holds a `FamilyMember`, the third
+`NodesMember` beside `NodeMember` and `node`'s `EveryNodeMember`. So the checks,
+the run and the exports read it through `attribute.union`, as the other two.
 
 `Compiler` checks every rule against the schema. It turns each written
 declaration into a `Declaration`, placed by its order:

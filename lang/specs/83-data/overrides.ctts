@@ -1,0 +1,41 @@
+/* The app's overrides: Order's data comes from its methods, Customer's table needs its count beside its data. */
+
+@source !override {
+  type#order { data-source: methods; }
+}
+
+@map !override {
+  /* Customer's active method, as a part of its own */
+  data-table#customer > merged {
+    parts: select(#get-active);
+    parts: move(#get-active, first);   // ahead of part1
+  }
+}
+
+@target !override {
+  data-table#customer {
+    data: merged {
+      --extra-parts: 1;
+
+      /* data inlined: a row ahead of the fetched ones */
+      &::parts(#part1) {
+        content: json([
+          { "name": "Walk-in", "email": null }
+        ]);
+      }
+
+      &::parts(#get-active) {
+        content: remote {
+          /* the count's headers, merged from an index of their own */
+          headers: merged {
+            --extra-parts: 1;
+
+            &::parts(#part1) {
+              content: "Bearer";
+            }
+          }
+        }
+      }
+    }
+  }
+}

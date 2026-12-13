@@ -9,7 +9,8 @@
 @require "../data";
 @require "../actions";
 
-// waits for: components.ctts, as baked gives a text only with its component
+// waits for: its component, ctt: Schema Blocks', and where the `l` texts
+// live, ctt: UI Sheet Runs', as baked gives a text only with its component
 // @source !theme {
 //   :root {
 //     l:
@@ -19,8 +20,8 @@
 //   }
 // }
 @target !theme {
-  // waits for: components.ctts, content, positions, :not(), :has(), :is()
-  // :target-not()
+  // waits for: ctt: Target Selectors; the pages, which wait for ctt: Schema
+  // Blocks
   // *::actions(.ui-action) {
   //   content: button;
   // }
@@ -94,8 +95,9 @@
   // }
 }
 
-// waits for: components.ctts, as baked gives a text only with its component;
-// the back alias is what a form page's title drills under
+// waits for: an ID on `alias`, for its key; its component, ctt: Schema Blocks',
+// and where the `l` texts live, ctt: UI Sheet Runs', as baked gives a text only
+// with its component; the back alias is what a form page's title drills under
 // /* a form page's title gets a back button for its own method, labeled Back,
 //    redirecting back; the method's alias named back stands in for it, as
 //    baked drills back under the method */
@@ -108,15 +110,13 @@
 //   }
 // }
 @map !theme {
-  // waits for: components.ctts, content, a method's
-  // ui-action (above)
+  // waits for: ctt: Schema Blocks, for `form-page`
   // form-page page-title {
   //   actions: select(> alias#back);
   // }
 }
 @target !theme {
-  // waits for: components.ctts, content, a method's
-  // ui-action (above)
+  // waits for: ctt: Schema Blocks, for `form-page`
   // form-page page-title::actions(#back) {
   //   content: button {
   //     label: select(:root > #back-label);
