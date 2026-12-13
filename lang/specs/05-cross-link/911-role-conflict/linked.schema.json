@@ -1,0 +1,9 @@
+{
+  "$defs": {
+    "Child": {
+      "properties": {
+        "linked": { "type": "string" }
+      }
+    }
+  }
+}

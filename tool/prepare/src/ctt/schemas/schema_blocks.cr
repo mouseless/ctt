@@ -2,24 +2,22 @@ module Ctt::Schemas
   class SchemaBlocks
     getter schema : Schemas::Schema
     getter errors : Array(Error)
-    @before_file = false
     @family_names = Set(String).new
     @declared = {} of String => Position
+    @inline = InlineTypes.new(Set(String).new)
 
     def initialize(@schema : Schemas::Schema, @errors : Array(Error), @tree : Trees::TreeName)
     end
 
     def declare(readers : Array(Imports::SchemaReader)) : Nil
-      blocks = readers.map { |reader| {reader.read, reader} }
+      blocks = readers.map { |reader| InlineTypes.flatten(reader.read) }
       readers.each { |reader| @errors.concat(reader.errors) }
-      @family_names = blocks.flat_map { |block, _| block.node_types.select(&.family).map(&.name) }.to_set
-      blocks.each { |block, _| define(block) }
+      @family_names = blocks.flat_map { |block| block.node_types.select(&.family).map(&.name) }.to_set
+      blocks.each { |block| define(block) }
       refuse_empty
       @schema.join_families
-      blocks.each do |block, reader|
-        @before_file = reader.before_file?
-        declare(nil, block)
-      end
+      @inline = InlineTypes.new(@schema.keywords.to_set)
+      blocks.each { |block| declare(nil, block) }
 
       DeclareRelations.new(@schema, @errors).execute
     end
@@ -63,20 +61,12 @@ module Ctt::Schemas
     end
 
     private def declare(keyword : String?, attribute : Syntax::SchemaAttribute) : Nil
-      declaration = DeclareAttribute.new(@schema, @tree, @before_file, keyword, attribute, @errors)
+      declaration = DeclareAttribute.new(@schema, @tree, keyword, @inline.resolved(attribute, keyword), @errors)
       Diagnostics::Collecting.collect(@errors) { declaration.execute }
     end
 
     private def declare(keyword : String?, node_type : Syntax::SchemaNodeType) : Nil
-      Diagnostics::Collecting.collect(@errors) do
-        raise Diagnostics::NotSupportedError.new(node_type.position, written(node_type)) if keyword
-
-        declare(node_type.family ? nil : node_type.name, node_type.block)
-      end
-    end
-
-    private def written(node_type : Syntax::SchemaNodeType) : String
-      node_type.bare ? "#{node_type.name};" : "#{node_type.name} { ... }"
+      declare(node_type.family ? nil : node_type.name, node_type.block)
     end
   end
 end

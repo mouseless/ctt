@@ -1,0 +1,26 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: First
+      title: 1
+      note: n
+      label: 2
+      size: 3
+      rank: 4
+      mark: piece
+    children:
+    - id: Second
+      mark: piece
+  target:
+    parents:
+    - id: First
+      title: 1
+      note: n
+      label: 2
+      size: 3
+      rank: 4
+      mark: piece
+    children:
+    - id: Second
+      mark: piece

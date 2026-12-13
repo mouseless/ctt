@@ -1,10 +1,5 @@
 # Schema
 
-> [!WARNING]
->
-> Not built yet: in a schema file, a `$ref` into another file, and `items` as a
-> list of schemas.
-
 A schema is a tree's shape: its node types, and the attributes each type's nodes
 have. This page covers node types, families and schema files. Attribute types
 are on [Attribute](attribute.md), [Extension](extension.md) and
@@ -14,8 +9,8 @@ In a sheet, `@source schema` and `@target schema` write one in place:
 
 ```text
 <schema> =
-──┬─ @source ─┬── schema ──┬─ <top-block> ──┬──▶
-  ╰─ @target ─╯            ╰─ JSON-SCHEMA ──╯
+──┬─ @source ─┬── schema ── <top-block> ──▶
+  ╰─ @target ─╯
 
 <top-block> =
 { ──┬─────────────────────┬── } ──▶
@@ -50,9 +45,8 @@ In a sheet, `@source schema` and `@target schema` write one in place:
 ```
 
 A block holds [attributes](attribute.md) and [node types](#node-type). A
-schema's top level holds [families](#family) too. `JSON-SCHEMA` is inline JSON
-Schema, and then the block starts with a string. Either form writes the same
-JSON Schema a [schema file](#json-schema) holds.
+schema's top level holds [families](#family) too. It writes the same schema a
+[schema file](#json-schema) holds in JSON Schema.
 
 A block counts wherever it stands, even after the rules that use it.
 
@@ -84,6 +78,16 @@ NAME ──┬─ <schema-block> ─┬──▶
 
 ```css
 paginator { size: number; }
+```
+
+A node type is open. Each block naming it adds to it, in any sheet, and so does
+a schema file's `$def` of that name. An attribute declared again takes its
+latest declaration whole:
+
+```css
+paginator { size: number; }
+paginator { page: number?; }    /* paginator has size and page */
+paginator { size: string; }     /* size is a string now */
 ```
 
 A bare name adds nothing. It takes the kind its name has elsewhere, a node type
@@ -163,17 +167,20 @@ writing it inside does. A file's `DataTable/$defs/Column` counts the same:
 ```
 
 Inside a schema's block, an attribute's type may name an inline type by its own
-name. It's the one that block or an enclosing one writes, the nearest first.
-With none, it's the top-level type:
+name. It's the inline type of that block's type or an enclosing one's, the
+nearest first, wherever it's written, as a type is [open](#node-type). With
+none, it's the top-level type:
 
 ```css
 data-table {
   columns: column*;                  /* data-table--column */
-  footer { columns: column*; }       /* data-table--column too, an enclosing block's */
+  footer { columns: column*; }       /* data-table--column too, an enclosing type's */
   dialog { submit: button?; }        /* the top-level button */
 
   column { title: string; }
 }
+
+data-table { first: column?; }       /* data-table--column, written in another block */
 ```
 
 A rule's type selector reads a name the same way, after the types its compounds
@@ -190,6 +197,15 @@ data-table {
 data-table > column { }    /* data-table--column, as nested */
 column { }                 /* the top-level column: no type before it */
 :method { column { } }     /* the top-level column too: :method names no type */
+```
+
+A declaration's value reads a type name the same way, after its rule's types
+and the types of the values holding it:
+
+```css
+data-table { first: column; }                     /* data-table--column */
+:root { tables: data-table { first: column; } }   /* data-table--column, after the value's type */
+:method { first: column; }                        /* the top-level column */
 ```
 
 A selector inside `:is()`, `:not()`, `:has()` or `select()` reads it the same

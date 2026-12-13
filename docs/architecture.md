@@ -392,14 +392,27 @@ Bundle ─┬─▶ the sheets, in require order
 @source tree { ... } ──▶ JsonText ──▶ Value ─╯
 ```
 
-A schema file's reader builds the records the parser gives for a block.
-`SchemaBlocks` declares them all, the file first. Only `JsonSchema` knows JSON
-Schema.
+A schema file's reader builds the records the parser gives for a block. Every
+file of a list or glob, and every block, is a `SchemaReader`, read in require
+order. `SchemaBlocks` declares them all, so they merge by key, the later one
+winning. Only `JsonSchema` knows JSON Schema.
+
+`InlineTypes.flatten` hoists a type written inside another to the top level,
+named `outer--inner`, as a file's nested `$def` already is. After every type is
+defined, `InlineTypes#named` gives a short name its full one: the nearest
+holder's inline type first, by a set lookup, else the name as written.
+
+`ShortNames` rewrites the rules once, before `SelectorChecker`: each type
+selector, item and value type, after the types named before it. So the checks
+and the run see full names only.
 
 A tree text is read into one `Value`. The checks, the placing and the merge work
 on values, so none knows the format. Each text is checked against the schema
-before the merge, so an error points at its own file or block. The target loads
-the same way as the source.
+before the merge, so an error points at its own file or block.
+
+The merge matches list items by type and ID through an index, and a hash's
+entries and a single child node by type; another type takes the place whole.
+The target loads the same way as the source.
 
 A `TreeReader` reads the merged value into `Node`s once, and nothing keeps the
 value after. A node holds each attribute once:

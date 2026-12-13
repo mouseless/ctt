@@ -66,19 +66,6 @@ module Ctt::Imports
       found
     end
 
-    def self.external(json : JSON::Any) : String?
-      if object = json.as_h?
-        ref = object[KEY_REF]?.try(&.as_s?)
-        return ref if ref && !ref.starts_with?(REF_LOCAL)
-
-        object.each_value { |value| external(value).try { |found| return found } }
-      elsif array = json.as_a?
-        array.each { |value| external(value).try { |found| return found } }
-      end
-
-      nil
-    end
-
     private def self.untyped?(shape : JSON::Any) : Bool
       SHAPING_KEYS.none? { |key| shape[key]? }
     end

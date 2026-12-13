@@ -1,0 +1,35 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: First
+      parts:
+      - flag: true
+  target:
+    outers:
+    - id: First
+      inners:
+      - flag: true
+        note: n
+        mark: m
+        size: 5
+        deeps:
+        - level: 6
+      bares:
+      - {}
+      shelf:
+        held:
+          flag: false
+          size: 5
+        kept:
+          depth: 2
+      first:
+        mark: f
+        size: 5
+    inners:
+    - label: top
+    deeps:
+    - depth: 3
+    holders:
+    - inside:
+        flag: true

@@ -1,0 +1,2 @@
+@import source schema "./base.schema.json";   /* rank: string, required */
+@import target schema "./base.schema.json";

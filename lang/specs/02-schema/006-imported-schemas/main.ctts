@@ -1,0 +1,33 @@
+/* CASE: Every imported schema merges by key, in order. */
+
+@require "./sheets/base";   /* read here: rank, a required string, before every file below */
+
+@import source schema "./parents.schema.json";   /* parent: id, title */
+@import target schema "./parents.schema.json";
+
+@source schema { parent { label: string; } }     /* a block between two files */
+@target schema { parent { label: string; } }
+
+@import source schema "./notes.schema.json", "./more/*.schema.json";   /* title and label numbers now; note, size, mark */
+@import target schema "./notes.schema.json", "./more/*.schema.json";
+
+@source tree {
+  "parents": [
+    { "id": "First", "title": 1, "note": "n", "label": 2, "size": 3, "rank": 4 }
+  ],
+  "children": [
+    { "id": "Second" }
+  ]
+}
+
+@target tree {
+  "parents": [
+    { "id": "First", "title": 1, "note": "n", "label": 2, "size": 3, "rank": 4 }
+  ],
+  "children": [
+    { "id": "Second" }
+  ]
+}
+
+@source { *piece { mark: "piece"; } }   /* parent from one file, child from another */
+@target { *piece { mark: "piece"; } }

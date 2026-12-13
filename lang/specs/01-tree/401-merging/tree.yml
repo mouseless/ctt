@@ -41,6 +41,17 @@ expected:
         $type: Field
         id: H
         label: inline
+      cell:
+        text: first
+        note: inline
+      slot:
+        $type: Tag
+        label: inline
+      names:
+      - b
+      - c
+      links:
+      - Merged/Shared
     - id: InlineOnly
     - id: Swapped
       holder:
@@ -93,6 +104,15 @@ expected:
         $type: DataTable
         id: H
         label: inline
+      cell:
+        text: first
+        note: inline
+      slot:
+        $type: Tag
+        label: inline
+      names:
+      - b
+      - c
     - id: InlineOnly
     - id: Swapped
       holder:

@@ -1,5 +1,9 @@
 expected:
 - code: role-conflict
+  file: linked.schema.json
+  line: null
+  message: "'linked' is a string on child, and the role 'linked' of parent gives it"
+- code: role-conflict
   file: main.ctts
   line: 9
   message: "'looped' is both the relation and its role on parent"

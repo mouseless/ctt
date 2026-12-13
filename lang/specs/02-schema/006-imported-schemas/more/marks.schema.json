@@ -1,0 +1,14 @@
+{
+  "$defs": {
+    "Parent": {
+      "properties": {
+        "mark": { "type": "string" }
+      }
+    },
+    "Child": {
+      "properties": {
+        "mark": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 expected:
-- code: not-supported
+- code: invalid-type
   file: source.schema.json
-  message: "'tags: items as a list' is not supported yet"
+  message: "'tags' holds items as a list, a tuple no list holds; give items one schema"
 - code: invalid-type
   file: source.schema.json
   message: "class's property 'rank' must be an object"

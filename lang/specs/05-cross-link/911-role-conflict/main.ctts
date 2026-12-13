@@ -27,3 +27,6 @@
 
   piece family { parent; child; }
 }
+
+@import source schema "./pointers.schema.json";   /* the role linked, on child */
+@import source schema "./linked.schema.json";     /* linked, a string on child */

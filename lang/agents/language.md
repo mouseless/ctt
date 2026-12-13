@@ -73,6 +73,19 @@ the rest.
   too; it has no attributes. `content: panel?;`, `string | panel`,
   `ref(panel)`, `rel(panel, role)` hold any member: `content: data-panel;`
   (tree: `"$type"`).
+- `data-table { columns: column*; column { title: string; } }`: an inline
+  type, full name `data-table--column`, a file's nested `$def`. A schema, a
+  rule's selector or a value names it short after a type holding it,
+  `data-table > column`, `data-table { column { } }`, `data-table:has(column)`,
+  `data-table { first: column; }`, `:class-type > :member`; else in full,
+  nearest holder first. Alone, `column` is the top-level one, else
+  `unknown-name`.
+- A type is open: each block naming it, in any sheet, adds attributes; one
+  declared again takes the latest whole.
+- Schema files and blocks merge by key in require order, the later winning; a
+  `$ref` into another file or `items` as a list: `invalid-type`.
+- Trees merge: a list's item by type and ID, a single child node key by key,
+  another type replacing it; a list of values replaced whole.
 - A required attribute unset at the run's end: `required-missing`.
 - A schema's top level is the root's attributes; a tree with no schema,
   `@target tree` too: `missing-schema`.

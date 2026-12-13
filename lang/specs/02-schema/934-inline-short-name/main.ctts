@@ -6,11 +6,15 @@
 @source {
   member { type-name: "x"; }                      /* no type before it */
   class-type { member { type-name: "x"; } }       /* class-type--member */
+  class-type:has(> member) > member { type-name: "x"; }   /* class-type--member, both */
+  class-type > :is(member) { type-name: "x"; }    /* class-type--member */
 }
 
 @map {
   column { title: select(class-type); }           /* no type before it */
-  data-table { column { title: select(class-type); } }
+  data-table { footer { columns: select(class-type); } }   /* data-table--footer */
+  data-table:class-type { columns: select(> member); }     /* class-type--member, after its source type */
+  data-table { columns: select(class-type member); }       /* class-type--member */
 }
 
 @target {
@@ -21,9 +25,15 @@
   data-table footer column { width: 1; }           /* the same, written whole */
   data-table > column { title: "x"; }              /* data-table--column */
   data-table data-table--column { title: "x"; }    /* the full name still */
-  data-table:has(> column) { id: "x"; }            /* data-table--column */
-  data-table > :is(footer) { note: "x"; }          /* data-table--footer */
-  :class-type > :member { }                        /* the source's class-type--member */
-  :class-type > :member:target-is(data-table column) { }   /* data-table--column */
+  :class-type > :member !allow-empty-block { }     /* the source's class-type--member */
+  :class-type > :member:target-is(data-table column) !allow-empty-block { }   /* data-table--column */
+  data-table > :target-is(data-table column) { title: "x"; }                    /* data-table--column */
   [id] { column { title: "x"; } }                  /* [id] names no type */
+  data-table { footer: footer { note: "x"; } }     /* a value: data-table--footer */
+  :root { tables: data-table { footer: footer { columns: column { width: 1; } } } }   /* after the values' types: data-table--footer--column */
+  :root { tables: footer; }                        /* no type before it */
+}
+
+@target schema {
+  data-table { first: column?; }   /* a block's short name: data-table--column */
 }

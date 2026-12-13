@@ -1,0 +1,11 @@
+{
+  "$defs": {
+    "Parent": {
+      "properties": {
+        "linker": { "$ref": "#/$defs/$Rel", "$type": "Child", "$role": "linked" }
+      }
+    },
+    "Child": {},
+    "$Rel": { "description": "the language's relation, defined for other tools" }
+  }
+}

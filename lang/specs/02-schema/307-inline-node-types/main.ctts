@@ -1,0 +1,89 @@
+/* CASE: A node type written inside another is named after both. */
+
+@import target schema "./target.schema.json";   /* outer--inner: note */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    parts: part*;
+
+    part { flag: boolean?; }
+  }
+}
+
+@target schema {
+  outers: outer*;
+  inners: inner*;   /* the top-level inner */
+  deeps: deep*;
+  holders: holder*;
+
+  outer {
+    id: string;
+    inners: inner*;   /* outer--inner, the nearest */
+    bares: bare*;
+    shelf: shelf?;
+
+    inner {
+      flag: boolean?;
+      deeps: deep*;   /* outer--inner--deep */
+
+      deep { level: number?; }
+    }
+
+    bare;   /* outer--bare, an empty one */
+
+    shelf {
+      held: inner?;   /* outer--inner, an enclosing type's */
+      kept: deep?;    /* the top-level deep: a sibling's inline one isn't reached */
+    }
+  }
+
+  outer--inner { size: number?; }   /* adds to the inline one */
+
+  inner { label: string?; }
+  deep { depth: number?; }
+
+  piece family {
+    holder {
+      inside: nested?;
+
+      nested { flag: boolean?; }   /* holder--nested, a member's */
+    }
+  }
+}
+
+@target schema {
+  outer { inner { mark: string?; } }   /* opens outer--inner again */
+  outer { first: inner?; }             /* outer--inner, written in another block */
+}
+
+@source tree {
+  "parents": [{ "id": "First", "parts": [{}] }]
+}
+
+@target tree {
+  "outers": [
+    {
+      "id": "First",
+      "inners": [{ "flag": true, "note": "n", "mark": "m", "deeps": [{ "level": 1 }] }],
+      "bares": [{}],
+      "shelf": { "held": { "flag": false }, "kept": { "depth": 2 } },
+      "first": { "mark": "f" }
+    }
+  ],
+  "inners": [{ "label": "top" }],
+  "deeps": [{ "depth": 3 }],
+  "holders": [{ "inside": {} }]
+}
+
+@source {
+  parent--part { flag: true; }
+}
+
+@target {
+  outer--inner { size: 5; }          /* named after both */
+  outer--inner--deep { level: 6; }   /* one inside an inline one */
+  holder--nested { flag: true; }
+}

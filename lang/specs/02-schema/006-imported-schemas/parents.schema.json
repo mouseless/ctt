@@ -1,0 +1,21 @@
+{
+  "properties": {
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" } },
+    "children": { "type": "array", "items": { "$ref": "#/$defs/Child" } }
+  },
+  "$defs": {
+    "Parent": {
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" }
+      },
+      "required": ["id", "title"]
+    },
+    "Child": {
+      "properties": {
+        "id": { "type": "string" }
+      }
+    },
+    "Piece": { "oneOf": [{ "$ref": "#/$defs/Parent" }] }
+  }
+}

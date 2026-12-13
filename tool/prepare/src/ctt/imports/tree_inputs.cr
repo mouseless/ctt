@@ -257,31 +257,30 @@ module Ctt::Imports
 
       errors = [] of Error
       schema = Schemas::Schema.empty(@id)
-      declaring = Schemas::SchemaBlocks.new(schema, errors, @name)
-      imported_at = schemas.rindex { |input, _| input.block.nil? }
-      file = imported_at.try { |at| Diagnostics::Collecting.collect(errors) { file_schema(*schemas[at]) } }
-      readers = [file].compact.map(&.as(SchemaReader))
-      schemas.each_with_index do |(input, _), at|
-        block = input.block || next
-        readers << WrittenSchema.new(block, imported_at.try { |file_at| at < file_at } || false)
+      readers = schemas.flat_map do |input, folder|
+        next [WrittenSchema.new(input.block.not_nil!).as(SchemaReader)] if input.block
+
+        Diagnostics::Collecting.collect(errors) { file_schemas(input, folder) } || [] of SchemaReader
       end
-      declaring.declare(readers)
+      Schemas::SchemaBlocks.new(schema, errors, @name).declare(readers)
       Errors.fail(errors)
 
       schema
     end
 
-    private def file_schema(input : Syntax::TreeInput, folder : Path) : SchemaReader
-      text = read(input, folder)
+    private def file_schemas(input : Syntax::TreeInput, folder : Path) : Array(SchemaReader)
+      src = input.src.not_nil!
+      texts = texts(input, folder)
+      raise Sheets::MissingFileError.new(src.position, src.text) if texts.empty?
+
+      texts.map { |text| file_schema(text).as(SchemaReader) }
+    end
+
+    private def file_schema(text : JsonText) : SchemaReader
       json = text.parse
       raise Schemas::SchemaRootError.new(text.shown) unless json.as_h?
 
       JsonSchema::BlockReader.new(json, text.shown)
-    end
-
-    private def read(input : Syntax::TreeInput, folder : Path) : JsonText
-      src = input.src.not_nil!
-      texts(input, folder).first? || raise Sheets::MissingFileError.new(src.position, src.text)
     end
 
     private def texts(input : Syntax::TreeInput, folder : Path) : Array(JsonText)

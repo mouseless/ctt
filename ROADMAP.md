@@ -237,6 +237,11 @@ For source and target trees, there should be a lang support to switch to xml:
 - Trees will still merge
 - Consider XML Schema support on top of JSON Schema
 
+Schemas switch the same way, the user's word on 2026-12-13: `@source schema
+json { ... }`, `xml` or `kdl` writes one in place, read as an imported file of
+that format is, and `@import` reads XML and KDL tree and schema files too. Inline
+JSON Schema, taken out of ctt: Schema Blocks, waits for this.
+
 ## ctt: Nested Collections
 
 `*` and `#` stack to any depth, mixed too, each wrapping what comes before it:
@@ -457,7 +462,7 @@ the second is the heavy probe's "with cttt" arm
 ## ctt: External Refs
 
 A `$ref` into another file, `common.json#/$defs/Base`, is valid JSON Schema,
-but ctt fails it as [not-supported](lang/errors.md#not-supported). The import
+but ctt fails it as [invalid-type](lang/errors.md#invalid-type). The import
 loads that file, resolved against the schema's own place, and takes the
 definition the pointer names.
 

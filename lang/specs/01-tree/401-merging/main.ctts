@@ -4,12 +4,27 @@
 @import target schema "./target.schema.json";
 
 @source schema {
-  entity { member: piece?; }
+  entity {
+    member: piece?;
+    cell: unnamed?;   /* a single child node with no ID */
+    slot: piece?;
+    names: string*;
+    links: ref(field)*;
+  }
+
+  unnamed { note: string?; }
   piece family { field; tag; }
 }
 
 @target schema {
-  page { member: part?; }
+  page {
+    member: part?;
+    cell: text?;
+    slot: part?;
+    names: string*;
+  }
+
+  text { note: string?; }
   part family { data-table; tag; }
 }
 
@@ -28,7 +43,11 @@
       "nulled": { "x": 1 },
       "holders": [{ "$type": "Field", "id": "Held", "label": "first" }],
       "keyedHolders": { "h": { "$type": "Field", "label": "first" } },
-      "anything": { "$type": "Field", "id": "H", "kind": "first" }
+      "anything": { "$type": "Field", "id": "H", "kind": "first" },
+      "cell": { "text": "first" },
+      "slot": { "$type": "Field", "label": "first" },
+      "names": ["a", "b"],
+      "links": ["Merged/FromFirst"]
     }
   ]
 }
@@ -36,6 +55,8 @@
 @import source tree "./sources/*.json";
 
 @source tree {}   /* an empty tree merges as nothing */
+
+/* cell merges key by key; slot, of another type, takes the place whole; names and links are replaced whole */
 
 @source tree {
   "entities": [
@@ -52,7 +73,11 @@
       "nulled": null,
       "holders": [{ "$type": "Field", "id": "Held", "kind": "inline" }],
       "keyedHolders": { "h": { "$type": "Field", "kind": "inline" } },
-      "anything": { "$type": "Field", "id": "H", "label": "inline" }
+      "anything": { "$type": "Field", "id": "H", "label": "inline" },
+      "cell": { "note": "inline" },
+      "slot": { "$type": "Tag", "label": "inline" },
+      "names": ["b", "c"],
+      "links": ["Merged/Shared"]
     },
     { "id": "InlineOnly" }
   ]
@@ -88,7 +113,10 @@
       "nulled": { "x": 1 },
       "holders": [{ "$type": "DataTable", "id": "Held", "label": "first" }],
       "keyedHolders": { "h": { "$type": "DataTable", "label": "first" } },
-      "anything": { "$type": "DataTable", "id": "H", "kind": "first" }
+      "anything": { "$type": "DataTable", "id": "H", "kind": "first" },
+      "cell": { "text": "first" },
+      "slot": { "$type": "DataTable", "label": "first" },
+      "names": ["a", "b"]
     }
   ]
 }
@@ -112,7 +140,10 @@
       "nulled": null,
       "holders": [{ "$type": "DataTable", "id": "Held", "kind": "inline" }],
       "keyedHolders": { "h": { "$type": "DataTable", "kind": "inline" } },
-      "anything": { "$type": "DataTable", "id": "H", "label": "inline" }
+      "anything": { "$type": "DataTable", "id": "H", "label": "inline" },
+      "cell": { "note": "inline" },
+      "slot": { "$type": "Tag", "label": "inline" },
+      "names": ["b", "c"]
     },
     { "id": "InlineOnly" }
   ]

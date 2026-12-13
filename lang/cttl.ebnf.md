@@ -116,9 +116,8 @@ tree            ::= ( "@source" | "@target" ) "tree" JSON-OBJECT ;
 
 /* Schema */
 
-/* A schema in place, in block syntax. When the first token is a STRING, the
-   whole block is JSON Schema instead. */
-schema          ::= ( "@source" | "@target" ) "schema" ( top-block | JSON-OBJECT ) ;
+/* A schema in place, in block syntax. */
+schema          ::= ( "@source" | "@target" ) "schema" top-block ;
 /* Only a schema's top level declares families. */
 top-block       ::= "{" ( attribute | node-type | family )* "}" ;
 schema-block    ::= "{" ( attribute | node-type )* "}" ;

@@ -7,7 +7,6 @@ module Ctt::Schemas
     def initialize(
       @schema : Schemas::Schema,
       @tree : Trees::TreeName,
-      @before_file : Bool,
       @keyword : String?,
       @attribute : Syntax::SchemaAttribute,
       @errors : Array(Error) = [] of Error,
@@ -185,8 +184,6 @@ module Ctt::Schemas
       relation : Attributes::Relation? = nil,
       data_type : Attributes::DataType? = nil,
     ) : Nil
-      return if @before_file && @schema.declared?(@keyword, @attribute.name)
-
       attribute = Attributes::Attribute.new(
         @attribute.key || @schema.attribute_key(@keyword, @attribute.name, @attribute.exact),
         attribute_type: kind || attribute_type(mark, !nodes.empty?, pointing),

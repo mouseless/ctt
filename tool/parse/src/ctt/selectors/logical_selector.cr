@@ -21,8 +21,12 @@ module Ctt::Selectors
     end
 
     def scoped : LogicalSelector
+      mapped(&.scoped)
+    end
+
+    def mapped(& : Syntax::Selector -> Syntax::Selector) : LogicalSelector
       copy = dup
-      copy.selectors = selectors.map(&.scoped)
+      copy.selectors = selectors.map { |selector| yield selector }
 
       copy
     end

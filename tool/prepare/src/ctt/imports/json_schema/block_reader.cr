@@ -20,7 +20,6 @@ module Ctt::Imports::JsonSchema
     end
 
     private def read_block : Syntax::SchemaBlock
-      JsonSchema.external(@json).try { |ref| @errors << Schemas::UnbuiltRefError.new(@file, ref) }
       attributes = attributes(Schemas::Schema::ROOT_NAME, @json)
       node_types = @names.compact_map { |name| node_type(name) }
 
@@ -76,7 +75,7 @@ module Ctt::Imports::JsonSchema
       name = key.naming.kebab
       return refuse(Schemas::PropertyShapeError.new(at, owner.naming.kebab, name)) unless property.as_h?
       if property[KEY_ITEMS]?.try(&.as_a?)
-        return refuse(Schemas::UnbuiltTypeError.new(at, "#{key}: items as a list"))
+        return refuse(Schemas::ItemsTupleError.new(at, name))
       end
       unbuilt(name, property).try { |type| return refuse(Schemas::UnbuiltTypeError.new(at, type)) }
       return nil unless named?(at, property)

@@ -691,6 +691,9 @@ A type the language refuses, in a schema block or file:
 - a `$type` beside a schema file's `$Mark` other than `"$Any"`, or a `type`
   beside that one
 - a schema file's root, definition or property that isn't an object
+- a schema file's `$ref` into another file, as in `common.json#/$defs/Base`,
+  since a file's `$ref` points into the file itself
+- a schema file's `items` as a list of schemas, a tuple no list holds
 - a [literal](data-types/literal.md) in a union, as a literal is a default and
   a union takes none
 - a type twice in a [union](data-types/union.md), a node type as any other,
@@ -780,6 +783,9 @@ a node type beside it:
   part family { label; }
 }
 ```
+
+In a schema file, define the type a `$ref` names in the same file, and give
+`items` one schema.
 
 ## `layer-on-both-axes`
 

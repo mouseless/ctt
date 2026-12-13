@@ -1,0 +1,14 @@
+{
+  "$defs": {
+    "Parent": {
+      "properties": {
+        "title": { "type": "number" },
+        "note": { "type": "string" },
+        "label": { "type": "number" },
+        "rank": { "type": "number" }
+      }
+    },
+    "Child": {},
+    "Piece": { "oneOf": [{ "$ref": "#/$defs/Child" }] }
+  }
+}

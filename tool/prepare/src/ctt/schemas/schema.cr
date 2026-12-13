@@ -76,12 +76,6 @@ module Ctt::Schemas
       end.uniq
     end
 
-    def declared?(keyword : String?, name : String) : Bool
-      node_type = keyword ? node_type(keyword) : root
-
-      !node_type.try(&.attribute_key(name)).nil?
-    end
-
     def attribute_key(keyword : String?, name : String, exact : Bool) : String
       node_type = keyword ? define(keyword) : root
 

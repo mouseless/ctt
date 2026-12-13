@@ -1,0 +1,13 @@
+{
+  "$defs": {
+    "Outer": {
+      "$defs": {
+        "Inner": {
+          "properties": {
+            "note": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

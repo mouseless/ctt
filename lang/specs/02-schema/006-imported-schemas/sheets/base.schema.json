@@ -1,0 +1,10 @@
+{
+  "$defs": {
+    "Parent": {
+      "properties": {
+        "rank": { "type": "string" }
+      },
+      "required": ["rank"]
+    }
+  }
+}

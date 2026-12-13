@@ -772,7 +772,9 @@ module Ctt::Selectors
 
         refuse_bare_typo(simple_selector) if simple_selector.pseudo?
         refuse_family_name(simple_selector, @schema)
-        raise Schemas::UnknownNodeTypeError.new(simple_selector.position, simple_selector.name, @node_types)
+        name = simple_selector.name
+        tip = name.naming.inline_tip(@node_types)
+        raise Schemas::UnknownNodeTypeError.new(simple_selector.position, name, @node_types, tip: tip)
       end
     end
 

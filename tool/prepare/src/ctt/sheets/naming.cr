@@ -3,7 +3,7 @@ module Ctt::Sheets
     WORDS = {Schemas::Schema::TYPE_LIST => "list", Schemas::Schema::TYPE_HASH => "hash"}
     ROOT  = "the root"
 
-    HINT_NODE_TYPES = 5
+    HINT_NODE_TYPES = 3
 
     @@camels = {} of String => String
 
@@ -34,6 +34,14 @@ module Ctt::Sheets
       unknown(kind, "node type", "node types", node_types, hinted)
     end
 
+    def inline_tip(node_types : Enumerable(String)) : String
+      suffix = "#{Schemas::Schema::NAME_NESTED}#{@name}"
+      forms = node_types.select(&.ends_with?(suffix)).map { |inline| "'#{inline.rchop(suffix)} #{@name}'" }
+      return "" if forms.empty?
+
+      " (tip: '#{@name}' is an inline type; write #{Ctt::Wording.listed(forms, "or")})"
+    end
+
     def unknown_family(families : Array(String), kind : String) : String
       unknown(kind, "family", "families", families)
     end
@@ -47,17 +55,17 @@ module Ctt::Sheets
       return text + hint if names.empty?
 
       listed = listed(one, many, names)
-      hint.empty? ? "#{text}; the #{listed}" : "#{text}#{hint} The #{listed}"
+      hint.empty? ? "#{text}; #{listed}" : "#{text}#{hint} #{listed[0].upcase}#{listed[1..]}"
     end
 
     private def listed(one : String, many : String, names : Array(String)) : String
-      return "schema's only #{one} is #{names.first}" if names.size == 1
-      return "schema's #{many} are #{Ctt::Wording.listed(names)}" if names.size <= HINT_NODE_TYPES
+      return "only #{one}: #{names.first}" if names.size == 1
+      return "#{many}: #{Ctt::Wording.listed(names)}" if names.size <= HINT_NODE_TYPES
 
       closest = names.each_with_index.to_a.sort_by { |name, index| {Levenshtein.distance(@name, name), index} }
 
       listed = Ctt::Wording.listed(closest.first(HINT_NODE_TYPES).map(&.[0]))
-      "closest #{many} are #{listed} (#{names.size} in all)"
+      "closest of #{names.size} #{many}: #{listed}"
     end
 
     def pascal : String

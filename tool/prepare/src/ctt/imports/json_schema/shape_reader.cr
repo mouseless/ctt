@@ -73,7 +73,7 @@ module Ctt::Imports::JsonSchema
       when NODE_DEF         then return Syntax::NamedType.new(Schemas::UnionMembers::NODE, @at)
       end
 
-      return nil unless ref.starts_with?(REF_LOCAL)
+      return refuse(Schemas::ExternalRefError.new(@at, @attribute, ref)) unless ref.starts_with?(REF_LOCAL)
 
       name = ref.lchop(REF_LOCAL).gsub("/#{KEY_DEFS}/", Schemas::Schema::NAME_NESTED)
       unless @names.includes?(name)

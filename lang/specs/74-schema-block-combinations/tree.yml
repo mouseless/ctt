@@ -1,0 +1,45 @@
+match: exact
+expected:
+  target:
+    pages:
+    - heading:
+        $type: PageTitle
+        infoFields:
+        - key: Id
+        title: Order
+      table:
+        $type: DataTable
+        exportOptions:
+          fileName: orders
+        footerTemplate:
+          columns:
+          - content:
+              $type: Text
+              value: Sum
+            key: Total
+          label: Total
+        columns:
+        - content:
+            $type: Text
+            value: "No"
+          key: Id
+        - content:
+            $type: Text
+            value: Sum
+          key: Total
+      form:
+        $type: Fieldset
+        fields:
+        - label: "No"
+          key: Id
+        - label: Sum
+          key: Total
+      action:
+        $type: Dialog
+        open:
+          dialogOptions:
+            submit:
+              label: Save
+            header: Edit order
+          label: Edit
+        header: Order

@@ -8,6 +8,8 @@ module Ctt::Transforming
       @blocks : Array(Syntax::Rules), schema : Schemas::Schema, custom_attributes : Attributes::CustomAttributes,
       reads : Selectors::SelectorChecker? = nil,
     )
+      sources = reads.try { |source| Schemas::InlineTypes.new(source.schema.keywords.to_set) }
+      @blocks = Selectors::ShortNames.new(Schemas::InlineTypes.new(schema.keywords.to_set), sources).resolve(@blocks)
       @selectors = Selectors::SelectorChecker.new(schema)
       @selectors.custom_attributes = custom_attributes
       @reads = reads || @selectors

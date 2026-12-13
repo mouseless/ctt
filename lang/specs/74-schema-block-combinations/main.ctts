@@ -1,0 +1,136 @@
+/* CASE: Inline node types in real combinations, as baked's components use them. */
+
+@source schema {
+  classes: class*;
+
+  class {
+    id: string;
+    properties: property*;
+  }
+
+  property {
+    id: string;
+    title: string?;
+  }
+}
+
+@target schema {
+  pages: page*;
+
+  page {
+    heading: component?;
+    table: component?;
+    form: component?;
+    action: component?;
+  }
+
+  component family {
+    data-table {                                      /* a member holding inline types */
+      columns: column*;                               /* data-table--column */
+      export-options: export-options?;
+      footer-template: footer?;
+
+      column {
+        key: string;
+        title: string?;
+        content: component?;
+      }
+
+      footer {
+        label: string;
+        columns: column*;                             /* a sibling: data-table--column */
+      }
+
+      export-options { file-name: string?; }
+    }
+
+    fieldset {
+      fields: field*;
+
+      field {
+        key: string;
+        label: string?;
+      }
+    }
+
+    button {
+      label: string?;
+      dialog-options: dialog?;                        /* its own: button--dialog */
+
+      dialog {
+        header: string;
+        submit: button?;                              /* the top-level button */
+      }
+    }
+
+    dialog {                                          /* a member beside button--dialog */
+      header: string;
+      open: button;
+    }
+
+    page-title {
+      title: string?;
+      info-fields: fieldset--field*;                  /* another type's, named in full */
+    }
+
+    text { value: string?; }
+  }
+}
+
+@source tree {
+  "classes": [
+    {
+      "id": "Order",
+      "properties": [
+        { "id": "Id", "title": "No" },
+        { "id": "Total", "title": "Sum" }
+      ]
+    }
+  ]
+}
+
+@map {
+  :root { pages: select(class); }
+
+  page::table > data-table { columns: select(property); }
+  data-table::footer-template > footer { columns: select(property:last-child); }
+  page::form > fieldset { fields: select(property); }
+  page::heading > page-title { info-fields: select(property:first-child); }
+}
+
+@target {
+  page {
+    heading: page-title;
+    table: data-table;
+    form: fieldset;
+    action: dialog;
+  }
+
+  data-table {
+    export-options: export-options { file-name: "orders"; }   /* a value: data-table--export-options */
+    footer-template: footer;
+
+    column {                                          /* data-table--column */
+      key: attr(id);
+      content: text;
+    }
+
+    footer { label: "Total"; }                        /* data-table--footer */
+  }
+
+  data-table--column::content > text { value: attr(title); }   /* the full name, then a step into its slot */
+  fieldset::fields > field { label: attr(title); }             /* fieldset--field, after its type */
+  fieldset--field { key: attr(id); }                           /* the full name, alone: page-title's too */
+  page-title { title: attr(id); }
+
+  dialog {                                                     /* the top-level dialog */
+    header: "Order";
+    open: button {
+      label: "Edit";
+      dialog-options: dialog {                                 /* button--dialog, after the value's type */
+        header: "Edit order";
+        submit: button { label: "Save"; }
+      }
+    }
+  }
+}

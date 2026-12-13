@@ -1,9 +1,9 @@
 expected:
-- code: not-supported
+- code: invalid-type
   file: source.schema.json
   line: null
   severity: error
-  message: "'common.json#/$defs/Base' is not supported yet"
+  message: "'external' points into another file, 'common.json#/$defs/Base'; define Base in this file"
 - code: unknown-name
   file: source.schema.json
   line: null
@@ -14,11 +14,11 @@ expected:
   line: null
   severity: error
   message: "unknown node type 'missing'; only node type: parent"
-- code: not-supported
+- code: invalid-type
   file: target.schema.json
   line: null
   severity: error
-  message: "'common.json#/$defs/Base' is not supported yet"
+  message: "'external' points into another file, 'common.json#/$defs/Base'; define Base in this file"
 - code: unknown-name
   file: target.schema.json
   line: null

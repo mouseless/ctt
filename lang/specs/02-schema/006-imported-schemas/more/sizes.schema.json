@@ -1,0 +1,9 @@
+{
+  "$defs": {
+    "Parent": {
+      "properties": {
+        "size": { "type": "number" }
+      }
+    }
+  }
+}
