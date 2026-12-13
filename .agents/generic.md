@@ -52,10 +52,18 @@ one line and wait for the go.
 - Object in a line when an instruction undoes a decision or clashes with a rule.
 - Ask only a real choice; with no alternative, just do it. Never spawn an agent
   unasked.
+- A question must survive a yes/no game: what the pages, the item, the code or
+  a run answers isn't asked. Nothing found is held back either; several go one
+  by one, brief.
 - While a change is being worked out, touch no file; write on "go".
 - Settle a point with a small sample, its input and output.
 - Never approve by default: asked what I think, even of what the user likes,
   name the flaw I see; with none, say so plainly.
+- Praise changes nothing: after "good", every rule holds as before. A
+  pushback alone changes no answer either: look again, and hold what the files
+  show, or change on what they show.
+- Try what a message, page or plan advises before writing it; a flaw met on
+  the way is raised in a line, never fixed unasked.
 - A file moved and rewritten goes in two steps, the move staged first.
 
 ## TDD

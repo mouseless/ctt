@@ -58,11 +58,22 @@ module Ctt::Extensions
       values.each { |each| check_key(each, children) }
       return if syntax.values.all? { |each| entry?(each, children) }
       named = value.kind.name? && selectors.schema.node_type(value.text)
-      refuse_unnamed unless named
+      unless named
+        refuse_unnamed
+        refuse_short_name
+      end
       return if !named && (value.checked_auto? || value.kind.none? || value.kind.empty?)
 
       shown = named ? value.text.naming.article : value.describe
       raise Attributes::TypeMismatchError.new(value.position, syntax.property, taken(children), shown)
+    end
+
+    private def refuse_short_name : Nil
+      return unless value.kind.name? && !value.auto?
+
+      keywords = selectors.schema.keywords
+      tip = value.text.naming.inline_tip(keywords, full: true)
+      raise Schemas::UnknownNodeTypeError.new(value.position, value.text, keywords, tip: tip) unless tip.empty?
     end
 
     private def refuse_unnamed : Nil

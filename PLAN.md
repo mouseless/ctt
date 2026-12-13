@@ -2,86 +2,111 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - I, to plan.
+**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Bench rows.
 
 ## ctt: Rules Go Live - I
 
 The coverage check's rules that ctt: Node Unions through ctt: Schema Blocks
 freed run, tested with real runs. The sheets catch up here, before the next
-items build on:
+items build on.
 
-<!-- NOTE i changed the task order, respect that order when task planning -->
+Read on 2026-12-13: the item's notes, [speed.md](docs/speed.md), the benches,
+the coverage check's waits and the probes' pages. Freeing in a copy every rule
+waiting for ctt: Schema Blocks or the pages alone, the twelve members load
+clean, and the check fails twelve times, each a sheet's own error or question.
+The first bench runs before any fix, so a later speed-up can't hide a drift.
 
-- a bench run, `make bench`, its row and a note in [speed.md](docs/speed.md),
-  with:
-  - NOTE: this time we'll run before any gap fixes to make sure perf improvement
-    don't cause a drift away by duplication
-  - B's `inspect source 'method'`: a bench run on B, as B-2026-12-05 read 9 ms
-    against 3 at B-2026-12-02-2; on A it was noise ([speed.md](docs/speed.md))
-  - inspect on A: `inspect source 'method'` read 10 ms in A-2026-12-06-2,
-    against 4 in A-2026-11-30-2; it reads 4 or 10 to 12 at any commit since, so
-    trace it ([speed.md](docs/speed.md))
-  - a relation's role taken back: `Roles#reached_as?` scans every referrer of
-    the far end, so a node many refs reach pays that on each unbind; time one
-    reached by thousands, and key the role's givers by attribute ID if it
-    shows
-  - ctt: Node Unions' loops made linear on 2026-12-09, by reading the code,
-    nothing timed: a list rewritten in one pass (`Items#substitute`),
-    attachments found by hash (`place_attached`, `fill_attached`,
-    `build_attached`), keys through `KeyedChildren`, an item's position cached
-    (`Items#place_of`), inspect's build lines in one pass (`built_end`). And
-    a `mark | string` call now runs twice, in the build and the configure
-  - no bench has those shapes, so each gains a row: a map rule attaching
-    thousands of values to a `string | child*` list, call-given keys, as
-    `split(...) label`, by the thousand, a position selector over a long item
-    list, a `mark | string` call on many nodes, single and listed, and
-    `inspect` on a long split list
-  - ctt: Any Child Nodes' `select` of a mixed list or hash: each value is placed
-    after the node before it, by walking that node's last children down
-    (`Ending#each_placed`), a cost added on 2026-12-11, nothing timed; a row
-    for a long mixed list of deep nodes, and walk only when a value follows a
-    node if it shows
-- `components.ctts` uncommented whole: the twelve members ctt: Families left
-  for ctt: Schema Blocks, `data-table` with its `column` among them
-- the coverage check's rules that then run uncommented, in
-  [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md): each hits a
-  node of its `model.json`, its `// waits for:` line narrowed to what still
-  waits, and its `tree.yml` extended
-- the gaps met between a rule and its page: reported first, fixes as specs,
-  then code
-- the gate probes ([specific.md](.agents/specific.md#parking)), with bug probes
-  beside them, on what ctt: Build Relations through ctt: Schema Blocks
-  built; findings reported first, fixes as specs, then code
-- a grammar probe run on Opus, Sonnet and Haiku, the first since 2026-12-12-7:
-  the user closed its runs until this item
-- a final bench run to make sure above fixes doesn't cause a slowdown
+### Bench
 
-### To plan w/ Fable
+- [ ] **Bench rows:** a row for each shape no bench has: a map rule attaching
+  thousands of values to a `string | child*` list, call-given keys by the
+  thousand, as `split(...) label`, a position selector over a long item list,
+  a `mark | string` call on many nodes, single and listed, `inspect` on a long
+  split list, a `select` of a long mixed list of deep nodes, and a relation's
+  role taken back from a node thousands of refs reach.
+- [ ] **First bench:** `make bench`, two runs, before any fix; its row and a
+  note in [speed.md](docs/speed.md), the machine named.
+  - `inspect source 'method'`: B's 9 ms against 3, and A's 4 or 10 to 12 at any
+    commit since A-2026-11-30-2, traced
+  - the rows above read against what ctt: Node Unions and ctt: Any Child Nodes
+    made linear without timing; a fix only where one shows, each its own task
+  - Compile against B-2026-12-05's: `ShortNames` now rewrites every rule once,
+    splitting and joining names per type selector and value, even in a schema
+    with no inline type
 
-- ctt: Families uncommented what runs with families: `data.ctts`, `actions.ctts`
-  and `reactions.ctts` whole, `components.ctts` but for the node types it writes
-  inside others, and the rules those free. So here it's what ctt: Target
-  Selectors and ctt: Schema Blocks free: most `// waits for:` lines name one of
-  them, or the pages, which wait for `page-title` and `form-page`.
+### Coverage
+
+- [ ] **Components:** `components.ctts` uncommented whole, its twelve members
+  among them `data-table` with its `column`.
+- [ ] **Sheet fixes:** the freed rules' own errors, fixed in their sheets:
+  - `theme/default.ctts`: `#title-403` and its kin take backticks, as a word
+    never starts with a digit; `page page-title` is `*page page-title`
+  - `playground/theme/custom.ctts:90` names `error-infos` as a node type
+- [ ] **Freed rules:** every rule waiting for ctt: Schema Blocks or the pages
+  alone uncommented in
+  [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md), each
+  hitting a node of its `model.json`, `tree.yml` extended. A wait naming
+  another item too is narrowed to it: `ux/data-table-defaults.ctts:87`,
+  `ux/labels-are-frozen.ctts:15`, `theme/default.ctts:182`, and the 15
+  waiting for where the `l` texts live.
+- [ ] **Sheet questions:** reported first, each with its sample, then fixed as
+  the user decides; the rule stays commented, its wait naming the question,
+  until then:
+  - `*::actions(.ui-action) { content: button; }` reaches `data-table`'s
+    `actions`, a `data-table--column?`
+  - a page's `title: page-title`, where every page's `title` is
+    `string | data`
+  - `attr(... of attr(label))`, four times: `label` is a mark, not a node
+  - `app { error: error-page }`: `error` takes a `component`, not a page
+  - `error-infos: "403" { ... }`: `error-info` declares no ID, as the three
+    sheet questions below
+
+### Gaps
+
+- [ ] **Gaps met:** the gaps between a rule and its page met above, reported
+  first, a line each by harm; fixes as specs, then code, each a task on the
+  user's yes. Already met, from ctt: Schema Blocks:
+  - a rule of several selectors, `a, b { first: column; }`: a value's or a
+    `select()`'s short name reads after every selector's types together; the
+    pages don't say which wins
+  - a value whose name is both an enum's and an inline type's short name, as
+    `enum(column)` beside `data-table--column`, reads as the node type
+  - a bug: a `$ref` to a whole file, `"common.json"`, says "define common.json
+    in this file"
+
+### Probes
+
+- [ ] **Gate and bug probes:** on what ctt: Build Relations through ctt: Schema
+  Blocks built ([specific.md](.agents/specific.md#parking)); findings reported
+  first, fixes as specs, then code, each a task on the user's yes.
+- [ ] **Grammar probe:** a run on Opus, Sonnet and Haiku, the first since
+  2026-12-12-7, its rows in the
+  [grammar probe](misc/evals/grammar-probe/README.md).
+
+### Closing
+
+- [ ] **Final bench:** `make bench`, two runs, against the first: no fix above
+  slower; its row and note in [speed.md](docs/speed.md).
+
+### Notes
+
+No tasks: what the read on 2026-12-13 found.
+
 - `layout#default`, in `theme/default.ctts`, gives `side-menu` and `header`,
   which `modal-layout` lacks: it takes `!allow-unknown-attribute`, or names
   `default-layout`. Found planning ctt: Families.
-- ctt: Families read every `// waits for:` line again on 2026-12-13, each
-  narrowed to what still waits: a line naming ctt: Schema Blocks or ctt: Target
-  Selectors goes live here, unless it also waits for a sheet question in Code
-  notes there.
-- 16 of those wait for where the `l` texts live, "as baked gives a text only
-  with its component". ctt: UI Sheet Runs settles it, so they stay commented.
-- 8 name the API target and stay commented until ctt: More Targets. `TestPage`
-  and `RequireUser` wait for `model.json` to grow.
-- three sheet questions, found reading the waits again on 2026-12-13: a key on
-  a member declaring no ID (`"login" login-page`, `"default" default-layout`,
+- 8 waits name the API target and stay until ctt: More Targets. `TestPage` and
+  `RequireUser` wait for `model.json` to grow.
+- three sheet questions, from reading the waits on 2026-12-13: a key on a
+  member declaring no ID (`"login" login-page`, `"default" default-layout`,
   `"back"` on `alias`, enum data's `label` and `remote`), a map rule filling
   `inline`'s `value`, an `any`, and an input's `default` from a JSON
   `default-value`.
 - the playground's pages are what a rule is read against, baked's
-  `ui/playground/.baked/`. `model.json` is a slice, so `tree.yml` grows by
-  what the slice builds.
+  `ui/playground/.baked/`. `model.json` is a slice, so `tree.yml` grows by what
+  the slice builds.
+- the check here is `cttt check` alone: a freed rule's run, and what it builds,
+  wasn't tried.
 
 ## ctt: Declared Errors
 

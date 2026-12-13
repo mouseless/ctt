@@ -34,9 +34,10 @@ module Ctt::Sheets
       unknown(kind, "node type", "node types", node_types, hinted)
     end
 
-    def inline_tip(node_types : Enumerable(String)) : String
+    def inline_tip(node_types : Enumerable(String), full : Bool = false) : String
       suffix = "#{Schemas::Schema::NAME_NESTED}#{@name}"
-      forms = node_types.select(&.ends_with?(suffix)).map { |inline| "'#{inline.rchop(suffix)} #{@name}'" }
+      inlines = node_types.select(&.ends_with?(suffix))
+      forms = inlines.map { |inline| "'#{full ? inline : "#{inline.rchop(suffix)} #{@name}"}'" }
       return "" if forms.empty?
 
       " (tip: '#{@name}' is an inline type; write #{Ctt::Wording.listed(forms, "or")})"

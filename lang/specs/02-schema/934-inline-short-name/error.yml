@@ -15,7 +15,7 @@ expected:
   file: main.ctts
   line: 31
   message: "unknown node type 'column'; closest of 4 node types: data-table, data-table--column and data-table--footer (tip: 'column' is an inline type; write 'data-table column' or 'data-table--footer column')"
-- code: unquoted-text
+- code: unknown-name
   file: main.ctts
   line: 34
-  message: "expected a value, found 'footer'; quote text, as in \"footer\""
+  message: "unknown node type 'footer'; closest of 4 node types: data-table, data-table--footer and data-table--column (tip: 'footer' is an inline type; write 'data-table--footer')"
