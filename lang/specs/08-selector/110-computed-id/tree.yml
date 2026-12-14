@@ -24,6 +24,10 @@ expected:
       selfNamed: true
     - id: Item
       label: Kid
+      names:
+        one: Order
+        two: order
+        three: none
       children:
       - id: Kid
       wanted: true
@@ -38,13 +42,20 @@ expected:
     built:
     - inners: [{}]
       twinBy: [{}]
+      found: {}
     - inners: [{}]
       selfNamed: true
       selfNamedBy: [{}, {}, {}, {}]
       twinBy: []
+      found: {}
     - inners:
       - labelledByOuter: true
       wanted: true
       twinBy: []
+      found:
+        one: upper
+        two: lower
+        three: none
     - inners: [{}]
       twinBy: []
+      found: {}

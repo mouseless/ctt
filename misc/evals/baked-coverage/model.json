@@ -30,7 +30,12 @@
           "name": "Guid?",
           "isPublic": true,
           "isValueType": true,
-          "isGenericType": true
+          "isGenericType": true,
+          "genericTypeDefinition": "System/Nullable<T>",
+          "genericTypeArguments": [
+            "System/Guid"
+          ],
+          "underlyingType": "System/Guid"
         },
         {
           "name": "IEquatable<Baked.Business.Id>",
@@ -58,7 +63,12 @@
           "name": "TimeOnly?",
           "isPublic": true,
           "isValueType": true,
-          "isGenericType": true
+          "isGenericType": true,
+          "genericTypeDefinition": "System/Nullable<T>",
+          "genericTypeArguments": [
+            "System/TimeOnly"
+          ],
+          "underlyingType": "System/TimeOnly"
         },
         {
           "name": "IParsable<bool>",
@@ -115,6 +125,134 @@
           "baseTypes": [
             "object"
           ]
+        },
+        {
+          "name": "IParsable<decimal>",
+          "isPublic": true,
+          "isInterface": true,
+          "isAbstract": true,
+          "isGenericType": true,
+          "genericTypeDefinition": "System/IParsable<TSelf>",
+          "genericTypeArguments": [
+            "decimal"
+          ]
+        },
+        {
+          "name": "IParsable<double>",
+          "isPublic": true,
+          "isInterface": true,
+          "isAbstract": true,
+          "isGenericType": true,
+          "genericTypeDefinition": "System/IParsable<TSelf>",
+          "genericTypeArguments": [
+            "double"
+          ]
+        },
+        {
+          "name": "Guid",
+          "isPublic": true,
+          "isValueType": true,
+          "isSealed": true,
+          "interfaces": [
+            "System/IParsable<System.Guid>",
+            "System/IParsable<TSelf>"
+          ]
+        },
+        {
+          "name": "IParsable<System.Guid>",
+          "isPublic": true,
+          "isInterface": true,
+          "isAbstract": true,
+          "isGenericType": true,
+          "genericTypeDefinition": "System/IParsable<TSelf>",
+          "genericTypeArguments": [
+            "System/Guid"
+          ]
+        },
+        {
+          "name": "DateOnly",
+          "isPublic": true,
+          "isValueType": true,
+          "isSealed": true,
+          "interfaces": [
+            "System/IParsable<System.DateOnly>",
+            "System/IParsable<TSelf>"
+          ]
+        },
+        {
+          "name": "IParsable<System.DateOnly>",
+          "isPublic": true,
+          "isInterface": true,
+          "isAbstract": true,
+          "isGenericType": true,
+          "genericTypeDefinition": "System/IParsable<TSelf>",
+          "genericTypeArguments": [
+            "System/DateOnly"
+          ]
+        },
+        {
+          "name": "DateOnly?",
+          "isPublic": true,
+          "isValueType": true,
+          "isGenericType": true,
+          "genericTypeDefinition": "System/Nullable<T>",
+          "genericTypeArguments": [
+            "System/DateOnly"
+          ],
+          "underlyingType": "System/DateOnly"
+        },
+        {
+          "name": "TimeOnly",
+          "isPublic": true,
+          "isValueType": true,
+          "isSealed": true,
+          "interfaces": [
+            "System/IParsable<System.TimeOnly>",
+            "System/IParsable<TSelf>"
+          ]
+        },
+        {
+          "name": "IParsable<System.TimeOnly>",
+          "isPublic": true,
+          "isInterface": true,
+          "isAbstract": true,
+          "isGenericType": true,
+          "genericTypeDefinition": "System/IParsable<TSelf>",
+          "genericTypeArguments": [
+            "System/TimeOnly"
+          ]
+        },
+        {
+          "name": "DateTime?",
+          "isPublic": true,
+          "isValueType": true,
+          "isGenericType": true,
+          "genericTypeDefinition": "System/Nullable<T>",
+          "genericTypeArguments": [
+            "System/DateTime"
+          ],
+          "underlyingType": "System/DateTime"
+        },
+        {
+          "name": "FlagsAttribute",
+          "isPublic": true,
+          "isClass": true,
+          "baseType": "System/Attribute",
+          "baseTypes": [
+            "System/Attribute",
+            "object"
+          ]
+        },
+        {
+          "name": "IParsable<Baked.Core.MailAddress>",
+          "isPublic": true,
+          "isInterface": true,
+          "isAbstract": true,
+          "isGenericType": true,
+          "genericTypeDefinition": "System/IParsable<TSelf>",
+          "genericTypeArguments": [
+            "Baked/Core/MailAddress"
+          ]
         }
       ],
       "namespaces": [
@@ -162,13 +300,39 @@
                   "name": "List<Baked.Playground.Orm.Child>",
                   "isPublic": true,
                   "isClass": true,
-                  "isGenericType": true
+                  "isGenericType": true,
+                  "genericTypeDefinition": "System/Collections/Generic/List<T>",
+                  "genericTypeArguments": [
+                    "Baked/Playground/Orm/Child"
+                  ],
+                  "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
+                  "interfaces": [
+                    "System/Collections/Generic/IEnumerable<Baked.Playground.Orm.Child>",
+                    "System/Collections/Generic/IEnumerable<T>",
+                    "System/Collections/IEnumerable"
+                  ]
                 },
                 {
                   "name": "List<Baked.Playground.Orm.NameRole>",
                   "isPublic": true,
                   "isClass": true,
-                  "isGenericType": true
+                  "isGenericType": true,
+                  "genericTypeDefinition": "System/Collections/Generic/List<T>",
+                  "genericTypeArguments": [
+                    "Baked/Playground/Orm/NameRole"
+                  ],
+                  "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
+                  "interfaces": [
+                    "System/Collections/Generic/IEnumerable<Baked.Playground.Orm.NameRole>",
+                    "System/Collections/Generic/IEnumerable<T>",
+                    "System/Collections/IEnumerable"
+                  ]
                 },
                 {
                   "name": "List<string>",
@@ -332,6 +496,34 @@
                   "genericTypeDefinition": "System/Collections/Generic/IEnumerable<T>",
                   "genericTypeArguments": [
                     "Baked/Playground/Theme/Item"
+                  ],
+                  "interfaces": [
+                    "System/Collections/IEnumerable"
+                  ]
+                },
+                {
+                  "name": "IEnumerable<Baked.Playground.Orm.Child>",
+                  "isPublic": true,
+                  "isInterface": true,
+                  "isAbstract": true,
+                  "isGenericType": true,
+                  "genericTypeDefinition": "System/Collections/Generic/IEnumerable<T>",
+                  "genericTypeArguments": [
+                    "Baked/Playground/Orm/Child"
+                  ],
+                  "interfaces": [
+                    "System/Collections/IEnumerable"
+                  ]
+                },
+                {
+                  "name": "IEnumerable<Baked.Playground.Orm.NameRole>",
+                  "isPublic": true,
+                  "isInterface": true,
+                  "isAbstract": true,
+                  "isGenericType": true,
+                  "genericTypeDefinition": "System/Collections/Generic/IEnumerable<T>",
+                  "genericTypeArguments": [
+                    "Baked/Playground/Orm/NameRole"
                   ],
                   "interfaces": [
                     "System/Collections/IEnumerable"
@@ -1839,12 +2031,61 @@
                     }
                   ],
                   "properties": [
-                      {
-                        "name": "Id",
-                        "propertyType": "Baked/Business/Id",
-                        "isPublic": true,
-                        "isAutoProperty": true
-                      },
+                    {
+                      "name": "Id",
+                      "propertyType": "Baked/Business/Id",
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "Guid",
+                      "propertyType": "System/Guid?",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "String",
+                      "propertyType": "string",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "StringData",
+                      "propertyType": "string",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "Int32",
+                      "propertyType": "int?",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "Decimal",
+                      "propertyType": "decimal?",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "Double",
+                      "propertyType": "double?",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "Boolean",
+                      "propertyType": "bool?",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
                     {
                       "name": "Unique",
                       "propertyType": "string",
@@ -1853,15 +2094,22 @@
                       "isAutoProperty": true
                     },
                     {
-                      "name": "Dynamic",
-                      "propertyType": "object",
+                      "name": "Uri",
+                      "propertyType": "System/Uri",
                       "isNullable": true,
                       "isPublic": true,
                       "isAutoProperty": true
                     },
                     {
-                      "name": "Guid",
-                      "propertyType": "System/Guid?",
+                      "name": "MailAddress",
+                      "propertyType": "Baked/Core/MailAddress?",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "Dynamic",
+                      "propertyType": "object",
                       "isNullable": true,
                       "isPublic": true,
                       "isAutoProperty": true
@@ -1887,6 +2135,20 @@
                       "isAutoProperty": true
                     },
                     {
+                      "name": "DateTime",
+                      "propertyType": "System/DateTime?",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "DateOnly",
+                      "propertyType": "System/DateOnly?",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
                       "name": "TimeOnly",
                       "propertyType": "System/TimeOnly?",
                       "isNullable": true,
@@ -1895,6 +2157,138 @@
                     }
                   ],
                   "methods": [
+                    {
+                      "name": "Update",
+                      "isPublic": true,
+                      "returnType": "System/Threading/Tasks/Task",
+                      "declaringType": "Baked/Playground/Orm/Entity",
+                      "parameters": [
+                        {
+                          "name": "guid",
+                          "parameterType": "System/Guid?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "string",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "stringData",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "int32",
+                          "parameterType": "int?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "decimal",
+                          "parameterType": "decimal?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "double",
+                          "parameterType": "double?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "boolean",
+                          "parameterType": "bool?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "unique",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "uri",
+                          "parameterType": "System/Uri",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "mailAddress",
+                          "parameterType": "Baked/Core/MailAddress?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "dynamic",
+                          "parameterType": "object",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "enum",
+                          "parameterType": "Baked/Playground/Orm/Enumeration?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "flagsEnum",
+                          "parameterType": "Baked/Playground/Orm/FlagsEnumeration?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "status",
+                          "parameterType": "Baked/Playground/Orm/EntityStatus?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "dateTime",
+                          "parameterType": "System/DateTime?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "dateOnly",
+                          "parameterType": "System/DateOnly?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "useTransaction",
+                          "parameterType": "bool",
+                          "isOptional": true,
+                          "defaultValue": false
+                        },
+                        {
+                          "name": "throwError",
+                          "parameterType": "bool",
+                          "isOptional": true,
+                          "defaultValue": false
+                        }
+                      ]
+                    },
                     {
                       "name": "UpdateString",
                       "isPublic": true,
@@ -2081,13 +2475,23 @@
                   "name": "Enumeration?",
                   "isPublic": true,
                   "isValueType": true,
-                  "isGenericType": true
+                  "isGenericType": true,
+                  "genericTypeDefinition": "System/Nullable<T>",
+                  "genericTypeArguments": [
+                    "Baked/Playground/Orm/Enumeration"
+                  ],
+                  "underlyingType": "Baked/Playground/Orm/Enumeration"
                 },
                 {
                   "name": "FlagsEnumeration?",
                   "isPublic": true,
                   "isValueType": true,
-                  "isGenericType": true
+                  "isGenericType": true,
+                  "genericTypeDefinition": "System/Nullable<T>",
+                  "genericTypeArguments": [
+                    "Baked/Playground/Orm/FlagsEnumeration"
+                  ],
+                  "underlyingType": "Baked/Playground/Orm/FlagsEnumeration"
                 },
                 {
                   "name": "LocatableLabel",
@@ -2179,6 +2583,109 @@
                       "isVirtual": true,
                       "returnType": "bool",
                       "declaringType": "Baked/Playground/Orm/IParentInterface"
+                    }
+                  ]
+                },
+                {
+                  "name": "NameRole",
+                  "isPublic": true,
+                  "isClass": true,
+                  "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
+                  "constructors": [
+                    {
+                      "name": ".ctor",
+                      "isPublic": true,
+                      "parameters": [
+                        {
+                          "name": "Name",
+                          "parameterType": "string"
+                        },
+                        {
+                          "name": "Role",
+                          "parameterType": "Baked/Playground/Orm/Role?",
+                          "isNullable": true
+                        }
+                      ]
+                    }
+                  ],
+                  "properties": [
+                    {
+                      "name": "Name",
+                      "propertyType": "string",
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "Role",
+                      "propertyType": "Baked/Playground/Orm/Role?",
+                      "isNullable": true,
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    }
+                  ],
+                  "methods": [
+                    {
+                      "name": "<Clone>$",
+                      "isPublic": true,
+                      "isVirtual": true,
+                      "returnType": "Baked/Playground/Orm/NameRole",
+                      "declaringType": "Baked/Playground/Orm/NameRole"
+                    }
+                  ]
+                },
+                {
+                  "name": "Enumeration",
+                  "isPublic": true,
+                  "isValueType": true,
+                  "isEnum": true,
+                  "isSealed": true,
+                  "enumValues": [
+                    {
+                      "name": "Member1",
+                      "value": 1
+                    },
+                    {
+                      "name": "Member2",
+                      "value": 2
+                    },
+                    {
+                      "name": "Member3",
+                      "value": 3
+                    },
+                    {
+                      "name": "Member4",
+                      "value": 4
+                    },
+                    {
+                      "name": "Member5",
+                      "value": 5
+                    }
+                  ]
+                },
+                {
+                  "name": "FlagsEnumeration",
+                  "isPublic": true,
+                  "isValueType": true,
+                  "isEnum": true,
+                  "isSealed": true,
+                  "customAttributes": [
+                    "System/FlagsAttribute"
+                  ],
+                  "enumValues": [
+                    {
+                      "name": "Flag1",
+                      "value": 1
+                    },
+                    {
+                      "name": "Flag2",
+                      "value": 2
+                    },
+                    {
+                      "name": "Flag3",
+                      "value": 4
                     }
                   ]
                 }
@@ -2618,6 +3125,12 @@
                           "defaultValue": 10
                         }
                       ]
+                    },
+                    {
+                      "name": "GetObjectWithList",
+                      "isPublic": true,
+                      "returnType": "Baked/Playground/Ux/ObjectWithListIsDataTable/ObjectWithListSample",
+                      "declaringType": "Baked/Playground/Theme/ReportPageSample"
                     }
                   ]
                 },
@@ -2988,6 +3501,32 @@
               ]
             }
           ]
+        },
+        {
+          "name": "Core",
+          "types": [
+            {
+              "name": "MailAddress",
+              "isPublic": true,
+              "isValueType": true,
+              "isSealed": true,
+              "interfaces": [
+                "System/IParsable<Baked.Core.MailAddress>",
+                "System/IParsable<TSelf>"
+              ]
+            },
+            {
+              "name": "MailAddress?",
+              "isPublic": true,
+              "isValueType": true,
+              "isGenericType": true,
+              "genericTypeDefinition": "System/Nullable<T>",
+              "genericTypeArguments": [
+                "Baked/Core/MailAddress"
+              ],
+              "underlyingType": "Baked/Core/MailAddress"
+            }
+          ]
         }
       ],
       "types": [
@@ -2995,7 +3534,29 @@
           "name": "Sort?",
           "isPublic": true,
           "isValueType": true,
-          "isGenericType": true
+          "isGenericType": true,
+          "genericTypeDefinition": "System/Nullable<T>",
+          "genericTypeArguments": [
+            "Baked/Sort"
+          ],
+          "underlyingType": "Baked/Sort"
+        },
+        {
+          "name": "Sort",
+          "isPublic": true,
+          "isValueType": true,
+          "isEnum": true,
+          "isSealed": true,
+          "enumValues": [
+            {
+              "name": "Asc",
+              "value": 0
+            },
+            {
+              "name": "Desc",
+              "value": 1
+            }
+          ]
         }
       ]
     }
@@ -3059,6 +3620,59 @@
       "isClass": true,
       "isArray": true,
       "elementType": "string"
+    },
+    {
+      "name": "decimal",
+      "isPublic": true,
+      "isValueType": true,
+      "isSealed": true,
+      "interfaces": [
+        "System/IParsable<decimal>",
+        "System/IParsable<TSelf>"
+      ]
+    },
+    {
+      "name": "decimal?",
+      "isPublic": true,
+      "isValueType": true,
+      "isGenericType": true,
+      "genericTypeDefinition": "System/Nullable<T>",
+      "genericTypeArguments": [
+        "decimal"
+      ],
+      "underlyingType": "decimal"
+    },
+    {
+      "name": "double",
+      "isPublic": true,
+      "isValueType": true,
+      "isSealed": true,
+      "interfaces": [
+        "System/IParsable<double>",
+        "System/IParsable<TSelf>"
+      ]
+    },
+    {
+      "name": "double?",
+      "isPublic": true,
+      "isValueType": true,
+      "isGenericType": true,
+      "genericTypeDefinition": "System/Nullable<T>",
+      "genericTypeArguments": [
+        "double"
+      ],
+      "underlyingType": "double"
+    },
+    {
+      "name": "bool?",
+      "isPublic": true,
+      "isValueType": true,
+      "isGenericType": true,
+      "genericTypeDefinition": "System/Nullable<T>",
+      "genericTypeArguments": [
+        "bool"
+      ],
+      "underlyingType": "bool"
     }
   ]
 }

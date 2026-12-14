@@ -25,6 +25,7 @@ module Ctt::Selectors
     @current : Schemas::NodeType? = nil
     @selecting = false
     @item : Functions::Given? = nil
+    @content : Functions::Given? = nil
     @target_side = false
 
     def initialize(@schema : Schemas::Schema)
@@ -204,14 +205,17 @@ module Ctt::Selectors
       selecting : Bool = false,
       item : Functions::Given? = nil,
       target_side : Bool = @target_side,
+      content : Functions::Given? = nil,
     ) : Nil
       outer = @current
       outer_selecting = @selecting
       outer_item = @item
+      outer_content = @content
       outer_target_side = @target_side
       @current = current
       @selecting = selecting
       @item = item if item
+      @content = content if content
       @target_side = target_side
       selector.compounds.each_with_index do |compound, at|
         check_node_types(compound.simple_selectors)
@@ -226,6 +230,7 @@ module Ctt::Selectors
       @current = outer
       @selecting = outer_selecting
       @item = outer_item
+      @content = outer_content
       @target_side = outer_target_side
     end
 
@@ -261,7 +266,7 @@ module Ctt::Selectors
       checking = operand_checking(tested)
       Functions.check(value, checking)
       given = value.given(checking) || return
-      return if given.shape.value? && given.node.nil?
+      return if (given.shape.value? || given.shape.entry?) && given.node.nil?
 
       raise Attributes::TypeMismatchError.new(
         simple_selector.value.position,
@@ -279,9 +284,15 @@ module Ctt::Selectors
 
     private def operand_checking(tested : Schemas::NodeType?) : Functions::Checking
       source = read_source || return Functions::Checking.new(
-        tested, self, current: @current, testing: true, selecting: @selecting, item: @item, target_side: @target_side)
+        tested, self,
+        current: @current, testing: true, selecting: @selecting, item: @item, target_side: @target_side,
+        content: @content,
+      )
 
-      Functions::Checking.new(nil, source_checker(source), read_tree: Trees::TreeName::Source.new, item: @item)
+      Functions::Checking.new(
+        nil, source_checker(source),
+        read_tree: Trees::TreeName::Source.new, item: @item, content: @content,
+      )
     end
 
     private def source_checker(source : Schemas::Schema) : SelectorChecker

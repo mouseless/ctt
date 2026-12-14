@@ -6,10 +6,9 @@
 @require "../components";
 
 @map !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // simple-page:type {
-  //   contents: select(> method.api-action([http-method="GET"]):not(.initializer));
-  // }
+  simple-page:type {
+    contents: select(> method.api-action([http-method="GET"]):not(.initializer));
+  }
 }
 
 /* a tab group per tab name its GET actions carry, in the order they first
@@ -22,11 +21,10 @@
   }
 }
 @map !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // tabbed-page:type {
-  //   tabs: select(> group[key="tab"]);
-  //   &::tabs > tab {
-  //     contents: select(& > method.api-action([http-method="GET"]):not(.initializer)[tab-name=scope(attr(name))]);
-  //   }
-  // }
+  tabbed-page:type {
+    tabs: select(> group[key="tab"]);
+    &::tabs > tab {
+      contents: select(& > method.api-action([http-method="GET"]):not(.initializer)[tab-name=scope(attr(name))]);
+    }
+  }
 }

@@ -9,6 +9,7 @@ module Ctt::Functions
           selecting: true,
           item: checking.item,
           target_side: target_side,
+          content: Content.new.given(call, checking),
         )
       end
     end

@@ -14,40 +14,40 @@
   }
 }
 
-// waits for: API values that aren't members (the API target): a Locate action, and the
+// waits for: API values that aren't members (the API target): a Locate action,
+// and the
 // entity's remote data through it
 
 @map !theme {
-  // waits for: ctt: Schema Blocks, for `page-title`
-  // page-title:type#parent !override {
-  //   actions: remove(select(> method#add-child));
-  // }
-  // simple-page:type#parent !override {
-  //   contents: select(> method#add-child);
-  // }
+  page-title:type#parent !override {
+    actions: remove(select(> method#add-child));
+  }
+  simple-page:type#parent !override {
+    contents: select(> method#add-child);
+  }
 }
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // ::contents > content:method#add-child[type#parent] !override {
-  //   side: true;
-  // }
+  ::contents > content:method#add-child[type#parent] !override {
+    side: true;
+  }
 }
 
 @target !override {
-  // waits for: ctt: Schema Blocks, for `fieldset` and `data-table`
-  // /* the fieldset reloads on update, GetChildren's table on add-child */
-  // fieldset:type#parent {
-  //   reactions: {
-  //     reload: on {
-  //       event: "update";
-  //     }
-  //   }
-  // }
-  // data-table:method#get-children[type#parent] {
-  //   reactions: {
-  //     reload: on {
-  //       event: "add-child";
-  //     }
-  //   }
-  // }
+  /* the fieldset reloads on update, GetChildren's table on add-child */
+  fieldset:type#parent {
+    reactions: {
+      // waits for: Constant items on indices (PLAN)
+      // reload: on {
+      //   event: "update";
+      // }
+    }
+  }
+  data-table:method#get-children[type#parent] {
+    reactions: {
+      // waits for: Constant items on indices (PLAN)
+      // reload: on {
+      //   event: "add-child";
+      // }
+    }
+  }
 }

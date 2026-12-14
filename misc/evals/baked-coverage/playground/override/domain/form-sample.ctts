@@ -22,38 +22,37 @@
 }
 
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `form-page`
-  // request:method#clear-parents[type#form-sample] !override {
-  //   post-action: publish {
-  //     event: "parent:update";
-  //   }
-  // }
+  request:method#clear-parents[type#form-sample] !override {
+    post-action: publish {
+      event: "parent:update";
+    }
+  }
+  // waits for: Constant items on indices (PLAN)
   // form-page:method#new-parent[type#form-sample] !override {
   //   validations: {
   //     name: "useFormSampleValidation";
   //   }
   // }
-  // form-page:method#new-parent[type#form-sample] form-page--input-group !override {
-  //   wide: true;
-  // }
+  form-page:method#new-parent[type#form-sample] input-group !override {
+    wide: true;
+  }
 }
 
 @map !theme {
-  // waits for: ctt: Schema Blocks, for `form-page`
-  // /* the name input group moves to the top of the first section */
-  // form-page:method#new-parent[type#form-sample]::sections(:first-child) > form-page--section !override {
-  //   input-groups: move(#name, first);
-  // }
+  /* the name input group moves to the top of the first section */
+  form-page:method#new-parent[type#form-sample]::sections(:first-child) > section !override {
+    input-groups: move(#name, first);
+  }
 }
 
 @target !override {
-  // waits for: ctt: Schema Blocks, for `data-table`
-  // /* GetParentsRole's table reloads on parent:update */
-  // data-table:method#get-parents-role[type#form-sample] {
-  //   reactions: {
-  //     reload: on {
-  //       event: "parent:update";
-  //     }
-  //   }
-  // }
+  /* GetParentsRole's table reloads on parent:update */
+  data-table:method#get-parents-role[type#form-sample] {
+    reactions: {
+      // waits for: Constant items on indices (PLAN)
+      // reload: on {
+      //   event: "parent:update";
+      // }
+    }
+  }
 }

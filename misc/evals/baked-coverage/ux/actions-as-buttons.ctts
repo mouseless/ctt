@@ -9,116 +9,101 @@
 @require "../data";
 @require "../actions";
 
-// waits for: its component, ctt: Schema Blocks', and where the `l` texts
-// live, ctt: UI Sheet Runs', as baked gives a text only with its component
-// @source !theme {
-//   :root {
-//     l:
-//       "confirm-message" "Are you sure?",
-//       "save-label" "Save",
-//       "cancel-label" "Cancel";
-//   }
-// }
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // *::actions(.ui-action) {
-  //   content: button;
-  // }
-  // *::actions > button:method {
-  //   &.ui-route {
-  //     action: use-redirect {
-  //       route: attr(path of attr(ui-route));
-  //     }
-  //   }
-  //   &:not(.ui-route):is(:has(> parameter), .api-action([http-method="DELETE"])) {
-  //     dialog-options: auto;
-  //   }
-  //   &:is(:not(:has(::parameters(:nth-child(4)))), .api-action([http-method="DELETE"])) > button--dialog {
-  //     mode: "Confirm";
-  //   }
-  //
-  //   /* icons, but not on a form page's buttons */
-  //   &.ui-action:target-not(form-page *) {
-  //     &.api-action([http-method="DELETE"]) {
-  //       icon: "pi pi-trash";
-  //     }
-  //     &:is(.api-action([http-method="PATCH"]), .api-action([http-method="PUT"])) {
-  //       icon: "pi pi-pencil";
-  //     }
-  //     &.api-action([http-method="POST"]):is([name^="Add"], [name^="Create"], [name^="New"]) {
-  //       icon: "pi pi-plus";
-  //     }
-  //   }
-  // }
-  // form-page request:method.ui-action([route-path-back]) {
-  //   post-action: use-redirect {
-  //     route: attr(route-path-back of attr(ui-action));
-  //   }
-  // }
-  // button > button--dialog {
-  //   cancel: auto;
-  //
-  //   &::content {
-  //     content: text;
-  //   }
-  //   > text {
-  //     value: use-localization {
-  //       key: select(:root > #confirm-message);
-  //     }
-  //   }
-  // }
-  // button:method:has(> parameter) > button--dialog {
-  //   form: simple-form;
-  // }
-  //
-  // /* a dialog closes once its form's request is done */
-  // button--dialog::form > simple-form::action > request {
-  //   post-action: publish {
-  //     event: "close-dialog";
-  //   }
-  // }
-  // ::submit > button {
-  //   severity: "primary";
-  //
-  //   &:method.api-action([http-method="DELETE"]) {
-  //     severity: "danger";
-  //   }
-  // }
-  // form-page::submit > button {
-  //   label: select(:root > #save-label);
-  // }
-  // ::cancel > button {
-  //   label: select(:root > #cancel-label);
-  //   variant: "text";
-  //   action: none;
-  // }
+  /* not a data table's, one column holding them all (ux/list-is-data-table.ctts) */
+  page-title::actions(.ui-action), data-container::actions(.ui-action) {
+    content: button;
+  }
+  *::actions > button:method {
+    &.ui-route {
+      action: use-redirect {
+        route: attr(path of attr(ui-route));
+      }
+    }
+    &:not(.ui-route):is(:has(> parameter), .api-action([http-method="DELETE"])) {
+      dialog-options: auto;
+    }
+    &:is(:not(:has(::parameters(:nth-child(4)))), .api-action([http-method="DELETE"])) > button--dialog {
+      mode: "Confirm";
+    }
+
+    /* icons, but not on a form page's buttons */
+    &.ui-action:target-not(form-page *) {
+      &.api-action([http-method="DELETE"]) {
+        icon: "pi pi-trash";
+      }
+      &:is(.api-action([http-method="PATCH"]), .api-action([http-method="PUT"])) {
+        icon: "pi pi-pencil";
+      }
+      &.api-action([http-method="POST"]):is([name^="Add"], [name^="Create"], [name^="New"]) {
+        icon: "pi pi-plus";
+      }
+    }
+  }
+  form-page request:method.ui-action([route-path-back]) {
+    post-action: use-redirect {
+      route: attr(route-path-back of attr(ui-action));
+    }
+  }
+  button > dialog {
+    cancel: auto;
+
+    &::content {
+      content: text;
+    }
+    > text {
+      value: use-localization {
+        key: "Are you sure?";
+      }
+    }
+  }
+  button:method:has(> parameter) > dialog {
+    form: simple-form;
+  }
+
+  /* a dialog closes once its form's request is done */
+  button--dialog::form > simple-form::action > request {
+    post-action: publish {
+      event: "close-dialog";
+    }
+  }
+  ::submit > button {
+    severity: "primary";
+
+    &:method.api-action([http-method="DELETE"]) {
+      severity: "danger";
+    }
+  }
+  form-page::submit > button {
+    label: lstring { key: "Save"; }
+  }
+  ::cancel > button {
+    label: lstring { key: "Cancel"; }
+    variant: "text";
+    action: none;
+  }
 }
 
-// waits for: an ID on `alias`, for its key; its component, ctt: Schema Blocks',
-// and where the `l` texts live, ctt: UI Sheet Runs', as baked gives a text only
-// with its component; the back alias is what a form page's title drills under
+// waits for: an ID on `alias`, for its key; the back alias is what a form
+// page's title drills under
 // /* a form page's title gets a back button for its own method, labeled Back,
 //    redirecting back; the method's alias named back stands in for it, as
 //    baked drills back under the method */
 // @source !theme {
-//   :root {
-//     l: "back-label" "Back";
-//   }
 //   method.ui-action {
 //     aliases: "back";
 //   }
 // }
 @map !theme {
-  // waits for: ctt: Schema Blocks, for `form-page`
-  // form-page page-title {
-  //   actions: select(> alias#back);
-  // }
+  form-page page-title {
+    actions: select(> alias#back);
+  }
 }
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `form-page`
+  // waits for: the back alias, which waits for an ID on `alias` (above)
   // form-page page-title::actions(#back) {
   //   content: button {
-  //     label: select(:root > #back-label);
+  //     label: lstring { key: "Back"; }
   //     variant: "text";
   //     action: use-redirect-back;
   //   }

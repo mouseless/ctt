@@ -10,77 +10,75 @@
 @require "../actions";
 
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `data-table`
-  // ::contents > content:method.query-method::content !-10 {
-  //   content: data-container;
-  // }
-  // data-panel:method.query-method::content {
-  //   content: data-container;
-  // }
-  // input:parameter.paging !+10 {
-  //   required: true;
-  //   numeric: true;
-  // }
-  // data-container data-table {
-  //   virtual-scroller-options: none;
-  // }
-  // data-container data-table:method:has(> parameter[paging="skip"]) !+10 {
-  //   paginator: none;
-  //   data-length-context-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
-  // }
-  // input:parameter[paging="skip"]::content !+10 {
-  //   content: paginator;
-  // }
-  // input:parameter[paging="take"]::content !+10 {
-  //   content: select;
-  // }
-  // /* the select's source is the parameter's type, so the input passes the key */
-  // input:parameter[paging="take"] {
-  //   --take-key: concat(attr(name of attr(type of attr(method))), ":", attr(name of attr(method)), ":take");
-  // }
-  // input:parameter[paging="take"] > select !+10 {
-  //   options: json([10, 20, 50, 100]);
-  //   show-clear: none;
-  //   stateful: true;
-  //   action: publish {
-  //     page-context-key: var(--take-key);
-  //     data: context {
-  //       key: "model";
-  //     }
-  //   }
-  // }
+  ::contents > content:method.query-method::content !-10 {
+    content: data-container;
+  }
+  data-panel:method.query-method::content {
+    content: data-container;
+  }
+  input:parameter.paging !+10 {
+    required: true;
+    numeric: true;
+  }
+  data-container data-table {
+    virtual-scroller-options: none;
+  }
+  data-container data-table:method:has(> parameter[paging="skip"]) !+10 {
+    paginator: none;
+    data-length-context-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
+  }
+  input:parameter[paging="skip"]::content !+10 {
+    content: paginator;
+  }
+  input:parameter[paging="take"]::content !+10 {
+    content: select;
+  }
+  /* the select's source is the parameter's type, so the input passes the key */
+  input:parameter[paging="take"] {
+    --take-key: concat(attr(name of attr(type of attr(method))), ":", attr(name of attr(method)), ":take");
+  }
+  input:parameter[paging="take"] > select !+10 {
+    options: json([10, 20, 50, 100]);
+    show-clear: none;
+    stateful: true;
+    action: publish {
+      page-context-key: var(--take-key);
+      data: context {
+        key: "model";
+      }
+    }
+  }
 }
 @map !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // data-container:method {
-  //   inputs: select(> parameter);
-  // }
-  // data-panel:method.query-method !+10 {
-  //   inputs: remove(select(> parameter.paging, > parameter.sorting));
-  // }
-  // data-panel data-container !+10 {
-  //   inputs: remove(select(> parameter:not(.paging, .sorting)));
-  // }
+  data-container:method {
+    inputs: select(> parameter);
+  }
+  data-panel:method.query-method !+10 {
+    inputs: remove(select(> parameter.paging, > parameter.sorting));
+  }
+  data-panel data-container !+10 {
+    inputs: remove(select(> parameter:not(.paging, .sorting)));
+  }
 }
 
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // /* a paginator reads its length, and its take, from the page context,
-  //    taking 10 when there's no take parameter */
-  // data-container:method {
-  //   --length-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
-  //   --take-key: concat(attr(name of attr(type)), ":", attr(name), ":take");
-  // }
-  // data-container:method:has(> parameter[paging="take"]) paginator {
-  //   length: context {
-  //     key: "page";
-  //     prop: var(--length-key);
-  //   }
-  //   take: context {
-  //     key: "page";
-  //     prop: var(--take-key);
-  //   }
-  // }
+  /* a paginator reads its length, and its take, from the page context,
+     taking 10 when there's no take parameter */
+  data-container:method {
+    --length-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
+    --take-key: concat(attr(name of attr(type)), ":", attr(name), ":take");
+  }
+  data-container:method:has(> parameter[paging="take"]) paginator {
+    length: context {
+      key: "page";
+      prop: var(--length-key);
+    }
+    take: context {
+      key: "page";
+      prop: var(--take-key);
+    }
+  }
+  // waits for: a node to hit: every query action in the slice takes a take
   // data-container:method:not(:has(> parameter[paging="take"])) paginator {
   //   length: context {
   //     key: "page";
@@ -91,33 +89,39 @@
 }
 
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // /* a paginator reloads when its length, or its take, changes in the page
-  //    context */
-  // data-container:method paginator {
-  //   reactions: {
-  //     reload: when {
-  //       prop: var(--length-key);
-  //     }
-  //   }
-  // }
-  // data-container:method:has(> parameter[paging="take"]) paginator {
-  //   reactions: {
-  //     reload: when {
-  //       prop: var(--take-key);
-  //     }
-  //   }
-  // }
+  /* a paginator reloads when its length, or its take, changes in the page
+     context */
+  data-container:method paginator {
+    reactions: {
+      // waits for: Constant items on indices (PLAN)
+      // reload: when {
+      //   prop: var(--length-key);
+      // }
+    }
+  }
+  data-container:method:has(> parameter[paging="take"]) paginator {
+    reactions: {
+      // waits for: Constant items on indices (PLAN)
+      // reload: when {
+      //   prop: var(--take-key);
+      // }
+    }
+  }
 }
 
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // /* the container's remote data adds the container parameters to its query */
+  /* the container's remote data adds the container parameters to its query */
+  // waits for: the bug of a child node given again, which drops a data
+  // table's merged query (PLAN, Bugs)
   // data-container::content > * > remote:method.query-method::query > merged !+20 {
-  //   parts: context {
-  //     key: "parent";
-  //     prop: "container-parameters";
-  //   };
+  //   --extra-parts: 3;
+  //
+  //   &::parts(#part3) {
+  //     content: context {
+  //       key: "parent";
+  //       prop: "container-parameters";
+  //     }
+  //   }
   // }
 }
 

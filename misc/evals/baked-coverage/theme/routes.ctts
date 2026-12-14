@@ -25,7 +25,6 @@
     menu: mark?;               /* builds a menu page */
     ui-route: ui-route;
     groups: group*;
-    l: string#;
   }
 }
 
@@ -40,18 +39,6 @@
     ui-route: auto {
       path: "/";
     }
-  }
-
-  /* a route's title and description are locale keys, from its path; the
-     index has no description */
-  *.ui-route {
-    l: "route-title" concat(attr(path of attr(ui-route)), ":Title");
-  }
-  *.ui-route:not(menu-route#index) {
-    l: "route-description" concat(attr(path of attr(ui-route)), ":Description");
-  }
-  *.ui-route([disabled-reason]) !optional {
-    l: "disabled-reason" attr(disabled-reason of attr(ui-route));
   }
 
   /* a root, unless dynamic, is in the side menu and a safe link; baked's
@@ -86,15 +73,15 @@
 
   route {
     path: string;
-    title: string;
-    description: string?;
+    title: lstring;
+    description: lstring?;
     icon: string?;
     section: string?;
     parent-path: string?;
     side-menu: boolean?;
     error-safe-link: boolean?;
     disabled: boolean?;
-    disabled-reason: string?;
+    disabled-reason: lstring?;
   }
 }
 
@@ -106,16 +93,39 @@
 }
 
 @target !theme {
+  /* a route's title and description are locale keys, from its path; said
+     once, for whatever shows the route; the index has no description */
+  *.ui-route {
+    --route-title: concat(attr(path of attr(ui-route)), ":Title");
+  }
+  *.ui-route:not(menu-route#index) {
+    --route-description: concat(attr(path of attr(ui-route)), ":Description");
+  }
+
+  /* a page's path is its route's name: the path without its first slash,
+     and the index's is index */
+  *page.ui-route !min {
+    path: replace(attr(path of attr(ui-route)), "/", "");
+  }
+  *page:menu-route#index !min {
+    path: "index";
+  }
+
   route {
     path: attr(path of attr(ui-route));
-    title: select(> #route-title);
-    description: select(> #route-description);
+    title: { key: var(--route-title); }
     icon: attr(icon of attr(ui-route));
     section: attr(section of attr(ui-route));
     parent-path: attr(parent-path of attr(ui-route));
     side-menu: attr(side-menu of attr(ui-route));
     error-safe-link: attr(error-safe-link of attr(ui-route));
     disabled: attr(disabled of attr(ui-route));
-    disabled-reason: select(> #disabled-reason);
+  }
+
+  route:not(menu-route#index) {
+    description: { key: var(--route-description); }
+  }
+  route.ui-route([disabled-reason]) !optional {
+    disabled-reason: { key: attr(disabled-reason of attr(ui-route)); }
   }
 }

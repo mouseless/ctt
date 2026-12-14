@@ -9,31 +9,34 @@
           action: add
           result: applied
           attachment:
-            entry:
-              node: OrderLine
-              attribute: l
-              key: page-title
+            value:
+              attribute: key
+              value: Order Line
         - standing: true
           action: add
           result: applied
           attachment:
-            entry:
-              node: OrderLine
-              attribute: l
-              key: menu
+            value:
+              attribute: key
+              value: Quantity
         - standing: true
           action: add
           result: applied
           attachment:
-            entry:
-              node: Invoice
-              attribute: l
-              key: page-title
+            value:
+              attribute: key
+              value: Unit Price
         - standing: true
           action: add
           result: applied
           attachment:
-            entry:
-              node: Invoice
-              attribute: l
-              key: menu
+            value:
+              attribute: key
+              value: Approve
+        - standing: true
+          action: add
+          result: applied
+          attachment:
+            value:
+              attribute: key
+              value: Reason

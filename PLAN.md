@@ -2,7 +2,8 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Components.
+**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Constant
+items on indices.
 
 ## ctt: Rules Go Live - I
 
@@ -16,45 +17,127 @@ waiting for ctt: Schema Blocks or the pages alone, the twelve members load
 clean, and the check fails twelve times, each a sheet's own error or question.
 The first bench runs before any fix, so a later speed-up can't hide a drift.
 
-### Coverage
+### Sheet questions (20)
 
-- [ ] **Components:** `components.ctts` uncommented whole, its twelve members
-  among them `data-table` with its `column`.
-- [ ] **Sheet fixes:** the freed rules' own errors, fixed in their sheets:
-  - `theme/default.ctts`: `#title-403` and its kin take backticks, as a word
-    never starts with a digit; `page page-title` is `*page page-title`
-  - `playground/theme/custom.ctts:90` names `error-infos` as a node type
-- [ ] **Freed rules:** every rule waiting for ctt: Schema Blocks or the pages
-  alone uncommented in
-  [misc/evals/baked-coverage/](misc/evals/baked-coverage/README.md), each
-  hitting a node of its `model.json`, `tree.yml` extended. A wait naming
-  another item too is narrowed to it: `ux/data-table-defaults.ctts:87`,
-  `ux/labels-are-frozen.ctts:15`, `theme/default.ctts:182`, and the 15
-  waiting for where the `l` texts live.
-- [ ] **Sheet questions:** reported first, each with its sample, then fixed as
-  the user decides; the rule stays commented, its wait naming the question,
-  until then:
-  - `*::actions(.ui-action) { content: button; }` reaches `data-table`'s
-    `actions`, a `data-table--column?`
-  - a page's `title: page-title`, where every page's `title` is
-    `string | data`
-  - `attr(... of attr(label))`, four times: `label` is a mark, not a node
-  - `app { error: error-page }`: `error` takes a `component`, not a page
-  - `error-infos: "403" { ... }`: `error-info` declares no ID, as the three
-    sheet questions below
+Each reported first, with its sample, then fixed as the user decides; its
+rules stay commented until then.
+
+- [ ] **Constant items on indices:** the eight rules waiting for a list's
+  constant items, the reloads, a paginator's triggers, a validation, a menu
+  page's lone section and its filter, take `lang/specs/83-data`'s root
+  indices, a count per list, as a merged query's parts do since 2026-12-14.
+- [ ] **Waits name their task:** every `// waits for:` in the coverage sheets
+  names the PLAN task or ROADMAP item it waits on, as it did before
+  2026-12-14, not a free-text reason.
+- [ ] **`tree.yml` catches up:** it checks what went live on 2026-12-14: a
+  merged query's parts, a nav link's params, ObjectWithListSample's table and
+  footer.
+- [ ] **A prop by `join()`:** on the user's word of 2026-12-14, a context's
+  prop, as `concat("row.", content())`, reads as a `join()`; `join()` takes
+  the list first and its separator second, `join("row" content(), ".")`.
+- [ ] **`data.ctts` requires its layers:** it uses `!theme` without requiring
+  `layers.ctts`, where each sheet requires what it uses.
+- [ ] **Baked's records:** settled by baked's own records on 2026-12-14, for
+  the user's eye: a page's `Title` is a component, so `title: component`;
+  `ErrorPage` is a component, so `error-page` moved to that family; a data
+  table's `Actions` is one column, so the button rule names its two holders,
+  `page-title` and `data-container`.
+- [ ] **A source rule for one component:** two source rules give what baked
+  gives only with a component, each for the user's word:
+  `ux/data-table-defaults.ctts` renames an action's event, where baked does it
+  only in a table's actions; `ux/actions-as-buttons.ctts` gives a `back` alias,
+  for a form page's title only.
+- [ ] **Keys on nodes with no ID:** a key on a node type that declares no ID
+  is `generated-id`: `"login" login-page` and the `routed-page`s in
+  `playground/theme/custom.ctts`; `"default" default-layout` and
+  `"modal" modal-layout`, `"back"` on `alias`, enum data's `label` and
+  `remote`, and `error-infos: "403"` in `theme/default.ctts`, `"503"` in
+  `playground/theme/custom.ctts`. `*layout#default` gives `side-menu` and
+  `header`, which `modal-layout` lacks: it takes `!allow-unknown-attribute`,
+  or names `default-layout`.
+- [ ] **An enum's data in `inline`:** `inline`'s `value` is `any`, which never
+  holds a node, so the map rule giving it the enum's values in
+  `theme/default.ctts` can't.
+- [ ] **An input's default:** `default` takes a string, and the dump's
+  `defaultValue` is any JSON, so `theme/default.ctts`'s two `default` rules
+  wait.
+- [ ] **A label's attributes:** `attr(... of attr(label))`, four times:
+  `label` is a mark, not a node.
+- [ ] **A data panel's remote data:** the schema gives `data` only to
+  `publish` and `data-table`, so a data panel's text has no remote data, and
+  both caching sheets wait on it.
+- [ ] **A `Task`'s list:** `ux/list-is-data-table.ctts` reads a return type as
+  is, where baked skips a `Task`, so ReportPageSample's tables don't build.
+- [ ] **A row action's button:** no rule makes a table's row action, a
+  composite's part, a button, and baked's own conventions fill no composite's
+  parts.
+- [ ] **TestPage:** `playground/override/domain/test-page.ctts` gave TestPage a
+  route baked doesn't give it, so it waits whole: baked builds its page only in
+  its own specs.
+- [ ] **The slice's missing cases:** `model.json` has no case for 6 rules:
+  RequireUser for `authorization/claim-based.ctts`, a required select without
+  a default in a data panel, a disabled route, a numeric column, a flags enum
+  of four or more, and a query action without a take.
+- [ ] **A data container's actions:** no rule fills them, where baked's
+  `DefaultThemeFeature.cs:530` edits them.
+- [ ] **Writing from the members:** baked edits a component after reading its
+  values, which a ctt rule never reads, so four waits are to be rewritten from
+  the members: a page title's `localize-title`, a label without text, a
+  select's option localization, a button with an icon, and
+  `ux/labels-are-frozen.ctts`'s `data-key`.
+- [ ] **A lone part:** baked's `+=` on an `IData` merges only from the second
+  part, so a remote's query, or a nav link's params, with one part is that
+  part alone; the sheets always give a `merged`.
+- [ ] **A nav link's route:** baked's nav link reads `c.Type`'s route params
+  in a property component; the sheet filters by the column's `[type.ui-route]`
+  and reads the params from the nav link's source, the property's type, and
+  which of the two baked's `c.Type` is wasn't read.
 
 ### Gaps
 
-- [ ] **Gaps met:** the gaps between a rule and its page met above, reported
-  first, a line each by harm; fixes as specs, then code, each a task on the
-  user's yes. Already met, from ctt: Schema Blocks:
-  - a rule of several selectors, `a, b { first: column; }`: a value's or a
-    `select()`'s short name reads after every selector's types together; the
-    pages don't say which wins
-  - a value whose name is both an enum's and an inline type's short name, as
-    `enum(column)` beside `data-table--column`, reads as the node type
-  - a bug: a `$ref` to a whole file, `"common.json"`, says "define common.json
-    in this file"
+Each met above, reported first, a line each by harm; fixes as specs, then code.
+
+- [ ] **Several selectors' short names:** in a rule of several selectors,
+  `a, b { first: column; }`, a value's or a `select()`'s short name reads
+  after every selector's types together; the pages don't say which wins.
+- [ ] **An enum's and an inline type's short name:** a value whose name is
+  both, as `enum(column)` beside `data-table--column`, reads as the node type.
+- [ ] **A narrowed declaration:** the check judges a declaration against every
+  type that has the attribute, whatever `:target-is()` or `:target-not()`
+  narrows, so `:target-is(simple-page, tabbed-page) { title: page-title; }`
+  and `*:target-not(data-table)::actions(...)` fail as a `type-mismatch`.
+- [ ] **An empty list exported first:** the tree export writes a node's empty
+  list before its other attributes, `{ "inputs": [], "label": ... }`.
+
+### Bugs
+
+- [ ] **A child node given again:** a node an earlier rule gives and a later
+  one gives again keeps its primitives but loses the child nodes its own rules
+  build. With `*:method !min { data: remote; }` before
+  `table:method !min { data: remote; }`, `remote:method !min { path: "p";
+  query: merged; }` gives the remote its `path` and no `query`. The coverage
+  check's data tables lose their merged query to it, as a nav link's path did.
+- [ ] **A `$ref` to a whole file:** `"common.json"` says "define common.json in
+  this file".
+- [ ] **A short name in `inspect`:** `inspect target 'data-table::columns >
+  column'` matches nothing, where a rule reads that `column` as
+  `data-table--column`.
+
+### Selectors
+
+- [ ] **Target `:is()` and `:not()`:** on the user's word of 2026-12-14, a
+  target selector's `:is()` and `:not()` read as the compound around them
+  does, the type the target's and the rest the source's:
+  `:target-is()` becomes `:is()` and `:target-not()` becomes `:not()`. What
+  they are today, their whole argument read on the source, becomes
+  `:source-is()` and `:source-not()`, and `:has()` becomes `:source-has()`.
+  A target `:has()` isn't supported, as a target rule never reads the
+  target. Pages, then cases, then code. Only these two carry `target-` today;
+  `:source-type()`, `:source-family()` and `source-var()` carry `source-`
+  already. `:target-is()` stands 40 times in the cases and `:target-not()` 22,
+  the coverage sheets included; the target `:is()`, `:not()` and `:has()` to
+  rename aren't counted yet. `source-type-on-source` says today to write a
+  source type plainly inside a target's `:not()`; its words follow the rename.
 
 ### Probes
 
@@ -67,41 +150,31 @@ The first bench runs before any fix, so a later speed-up can't hide a drift.
 
 ### Closing
 
+- [ ] **Agent docs:** what `.agents/` lost when the commit of 2026-12-06,
+  "park", shortened it, read against its history and restored where it's still
+  meant, as the task count, a task's bullets and parking were on 2026-12-14.
+- [ ] **Functions legend:** [speed.md](docs/speed.md)'s Functions legend drops
+  `with()` on nodes, gone since A-2026-12-06-3, and gains `insert()`.
 - [ ] **Final bench:** `make bench`, two runs, against the first: no fix above
-  slower; its row and note in [speed.md](docs/speed.md).
-  - its figures into the [README](README.md)'s Benchmarks: on the user's word
-    of 2026-12-14 the last run overrides them, wherever it ran; B-2026-12-14-2
-    is there now
-  - [speed.md](docs/speed.md)'s Functions legend still counts `with()` on
-    nodes, gone since A-2026-12-06-3, and misses `insert()`
-  - Keyed, noted on the user's word of 2026-12-14 for an improvement: a keyed
-    child built on each of 20,000 items reads 24 ms on B, twice the commit of
-    2026-12-06, spread over each node's build. A lead: the attribute, a
-    288-byte record copied on every lookup by key, which loading a tree, at
-    1.5 times B-2026-12-05's, pays too.
-  - the indices of `lang/specs/83-data/indices.ctts`, five nodes built on
-    every source node, cost 133 ms per 10,000 nodes on B; improving them waits
-    for the user's word.
-
-### Notes
-
-No tasks: what the read on 2026-12-13 found.
-
-- `layout#default`, in `theme/default.ctts`, gives `side-menu` and `header`,
-  which `modal-layout` lacks: it takes `!allow-unknown-attribute`, or names
-  `default-layout`. Found planning ctt: Families.
-- 8 waits name the API target and stay until ctt: More Targets. `TestPage` and
-  `RequireUser` wait for `model.json` to grow.
-- three sheet questions, from reading the waits on 2026-12-13: a key on a
-  member declaring no ID (`"login" login-page`, `"default" default-layout`,
-  `"back"` on `alias`, enum data's `label` and `remote`), a map rule filling
-  `inline`'s `value`, an `any`, and an input's `default` from a JSON
-  `default-value`.
-- the playground's pages are what a rule is read against, baked's
-  `ui/playground/.baked/`. `model.json` is a slice, so `tree.yml` grows by what
-  the slice builds.
-- the check here is `cttt check` alone: a freed rule's run, and what it builds,
-  wasn't tried.
+  slower; its row and note in [speed.md](docs/speed.md), and its figures in
+  the [README](README.md)'s Benchmarks, which on the user's word of
+  2026-12-14 the last run overrides, wherever it ran; B-2026-12-14-2 is there
+  now. The indices of `lang/specs/83-data/indices.ctts`, five nodes built on
+  every source node, cost 133 ms per 10,000 nodes on B; built once on the root
+  since 2026-12-14, on the user's word, a part reading them from there.
+  - [ ] **Lookups by key:** fixed on 2026-12-14 for a locale's text by an exact
+    key; these still scan, each for the user's word: a map rule's or a
+    `:has()`'s entry by key, which needs its place in the list; `#x` not exact
+    on a hash, each key named again; a child node by `> #x` in a `select()`,
+    though the node keeps its children by key; `::x(#key)` on either tree; and a
+    list rebuilt or filtered by its attachments, each found by a walk. Finding
+    the locale still binds the computed ID on each one tested, 10% of the
+    samples at three locales.
+  - [ ] **A keyed child's cost:** on the user's word of 2026-12-14, for an
+    improvement: a keyed child built on each of 20,000 items reads 24 ms on B,
+    twice the commit of 2026-12-06, spread over each node's build. A lead: the
+    attribute, a 288-byte record copied on every lookup by key, which loading a
+    tree, at 1.5 times B-2026-12-05's, pays too.
 
 ## ctt: Declared Errors
 
@@ -186,6 +259,9 @@ included ([export.md](lang/export.md#type-key)).
 
 - a case for two exports writing one file, the one read last winning
   ([export.md](lang/export.md)), as only these can write it differently
+- a locale run reads the UI's schema as the app exports it: `80-locale`'s
+  `locale/main.ctts` writes it again until then, and the coverage check gets
+  its locale run here, on the user's word of 2026-12-14
 
 ### To plan w/ Fable
 
@@ -285,8 +361,9 @@ two runs too. Open:
 - a custom attribute is never exported ([export.md](lang/export.md)). What the
   .NET run keeps in one doesn't reach the UI run.
 - the coverage sheets hold REST facts as source attributes
-  (`binding/rest.ctts`) and have no API target schema: it's written here. 8
-  `// waits for:` lines name the API target, the item's first rules.
+  (`binding/rest.ctts`) and have no API target schema: it's written here. 9
+  `// waits for:` lines name the API target, and one its parameter facts, the
+  item's first rules.
 - baked's KDL exports in the playground's `.baked/` check REST and data
   access ([README.md](misc/evals/baked-coverage/README.md#scope)): baked
   writes them from cttt's JSON, so this item's check is that JSON's content.
@@ -300,26 +377,12 @@ playground's `*.page.json` and `locale.*.json` (baked's
 `ui/playground/.baked/`), in baked's new shape, on the built `@export target
 tree`.
 
-- make `lang/specs/80-locale` pass, the locale as baked writes it, and take it
-  out of `IGNORED_FIXTURES`: the last item it needs
-- settle where the `l` texts live. Baked gives a text only where it builds the
-  component. The coverage sheets give them on the source, to every member, so
-  111 of 144 aren't in `locale.en.json`. A source rule can't see the target. So
-  either target rules give them on the component node, or the locale export
-  takes only the texts a built component reads. No new syntax either way. Two
-  more wait on the same: `ux/data-table-defaults.ctts` renames an action's
-  event, and baked does it only in a table's actions.
-  `ux/actions-as-buttons.ctts` gives a `back` alias, for a form page's title
-  only.
+- `lang/specs/80-locale` runs since 2026-12-14, out of `IGNORED_FIXTURES`; its
+  locale run exports the whole tree, the file per locale commented out; here
+  that goes live, the locale as baked writes it
 
 ### To plan w/ Fable
 
-- `80-locale` stops today at its `@export target tree { ... }`, ctt: Export
-  Rules'. With that line out it stops at `#(content())` in the rule ending at
-  `locale::texts`: `'#(...)' takes a string, not a node`. A bug or a page gap,
-  to read first.
-- 16 commented rules wait for where the `l` texts live, "as baked gives a text
-  only with its component". They go live with what's settled.
 - the playground's `.baked/` holds `app.json`, `default.layout.json`,
   `locale.en.json` with 251 keys, and a `*.page.json` per page, some in
   folders (`entities/[id].page.json`). So the exports need a path per node

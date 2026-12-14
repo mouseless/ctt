@@ -286,7 +286,8 @@ B. Against B-2026-12-14:
 
 Measured beside, not in a bench: the five indices of
 `lang/specs/83-data/indices.ctts` on each of 10,000 source nodes took a run 133
-ms, 2.7 µs an index, against 0.6 without them; left as it is.
+ms, 2.7 µs an index, against 0.6 without them; the sheet builds them once, on
+the root, since.
 
 B-2026-12-14: two runs of every bench, before any fix: the first since
 B-2026-12-05, with ctt: Build Relations through ctt: Schema Blocks between, and

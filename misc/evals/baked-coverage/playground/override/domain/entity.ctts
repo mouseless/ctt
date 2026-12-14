@@ -23,12 +23,12 @@
   }
 }
 
-// waits for: API values that aren't members (the API target): a Locate action, and the
+// waits for: API values that aren't members (the API target): a Locate action,
+// and the
 // entity's remote data through it
 
 @map !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // *:method[type#entity] !override {
-  //   inputs: remove(select(> parameter:is(#dynamic, #guid, #timeonly, #date-time, #throw-error, #use-transaction)));
-  // }
+  *:method[type#entity] !override {
+    inputs: remove(select(> parameter:is(#dynamic, #guid, #timeonly, #date-time, #throw-error, #use-transaction)));
+  }
 }

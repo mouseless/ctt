@@ -5,21 +5,18 @@
 @require "../layers";
 @require "../components";
 
-// waits for: its component, ctt: Schema Blocks', and where the `l` texts
-// live, ctt: UI Sheet Runs', as baked gives a text only with its component
-// @source !theme {
-//   method > parameter {
-//     l: "input" title(attr(name));
-//   }
-// }
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `simple-form`
-  // simple-form::inputs > input > *:parameter,
-  // form-page input > *:parameter {
-  //   label: {
-  //     mode: "ifta";
-  //     variant: none;
-  //     text: select(> #input) !default;
-  //   }
-  // }
+  simple-form::inputs > input:parameter,
+  form-page input:parameter {
+    /* its component's source is the parameter's type (theme/theme.ctts),
+       so the parameter's name comes from the input */
+    --parameter-name: attr(name);
+    > * {
+      label: {
+        mode: "ifta";
+        variant: none;
+        text: lstring { key: title(var(--parameter-name)); } !default;
+      }
+    }
+  }
 }

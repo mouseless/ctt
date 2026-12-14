@@ -4,9 +4,8 @@
 @require "../components";
 
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // data-panel::inputs > input > select,
-  // data-panel::inputs > input > select-button {
-  //   stateful: true;
-  // }
+  data-panel::inputs > input > select,
+  data-panel::inputs > input > select-button {
+    stateful: true;
+  }
 }

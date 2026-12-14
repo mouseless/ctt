@@ -75,11 +75,13 @@
   ]
 }
 
-@source !theme {
-  menu-route#index {
-    l: "route-title" "Home";
+@target !theme {
+  *:menu-route#index {
+    --route-title: "Home";
   }
+}
 
+@source !theme {
   /* the specs' pages, under the specs menu, in Display unless a name says
      otherwise */
   menu-route[name^="specs/"] {
@@ -194,12 +196,10 @@
 }
 
 @target !theme {
-  // waits for: a page's required title, a `page-title`, which waits for ctt:
-  // Schema Blocks
-  // :root::pages(:type#cache-samples) {
-  //   content: tabbed-page;
-  // }
-  // :root::pages(:type#report-page-sample) {
-  //   content: tabbed-page;
-  // }
+  :root::pages(:type#cache-samples) {
+    content: tabbed-page;
+  }
+  :root::pages(:type#report-page-sample) {
+    content: tabbed-page;
+  }
 }

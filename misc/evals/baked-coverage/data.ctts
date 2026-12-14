@@ -2,6 +2,8 @@
    read from baked's data fetcher (useDataFetcher.js). A component names its
    data after what it holds: `value`, `options`, `title`, `routes`, ... */
 
+@require "./indices";
+
 @target schema {
   data family {
     remote {
@@ -46,5 +48,21 @@
       value: any;
       target-prop: string?;
     }
+  }
+}
+
+/* a merge's constant parts stand on as many of the root's indices as its
+   count asks, as lang/specs/83-data shows; after the theme's rules give the
+   count */
+@map !theme {
+  merged !max {
+    parts: select(:root::indices > index[n<=var(--extra-parts)]);
+  }
+}
+
+@target {
+  /* a merge's count, cleared under it, so no merge below inherits it */
+  merged > * !min {
+    --extra-parts: none;
   }
 }

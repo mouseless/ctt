@@ -5,8 +5,9 @@ module Ctt::Functions
     def reach(context : Context, values : Array(Trees::Value), nodes : Array(Trees::Node)) : Nil
       if key || every?
         owners(context).each do |node|
-          each_entry(node) { |entry| values << entry.value.not_nil! }
-          each_keyed_node(node) { |found| nodes << found }
+          id = id_at(node)
+          each_pair(node, id) { |_, value| values << value }
+          each_keyed_node(node, id) { |found| nodes << found }
         end
         nodes.concat(search(@selector, context)) if loose? || every?
       elsif name = attribute
@@ -19,8 +20,9 @@ module Ctt::Functions
     def each_attachment(context : Context, & : Trees::Attachment, Place ->) : Nil
       if key || every?
         owners(context).each do |owner|
-          each_entry(owner) { |entry, place| yield entry, place }
-          each_keyed_node(owner) { |found| yield Trees::Attachment.new(found), place(found) }
+          id = id_at(owner)
+          each_entry(owner, id) { |entry, place| yield entry, place }
+          each_keyed_node(owner, id) { |found| yield Trees::Attachment.new(found), place(found) }
         end
         return unless loose? || every?
 
@@ -45,25 +47,55 @@ module Ctt::Functions
 
     def reach_entries(context : Context, pairs : Array(Entry), nodes : Array(Trees::Node)) : Nil
       owners(context).each do |node|
-        each_entry(node) { |entry| pairs << {entry.key.not_nil!, entry.value.not_nil!} }
-        each_keyed_node(node) { |found| nodes << found }
+        id = id_at(node)
+        each_pair(node, id) { |key, value| pairs << {key, value} }
+        each_keyed_node(node, id) { |found| nodes << found }
       end
 
       nodes.concat(search(@selector, context)) if loose? || every?
     end
 
-    def each_entry(node : Trees::Node, & : Trees::Attachment, Place ->) : Nil
-      each_hash(node) do |attribute, id|
-        each_placed(node, attribute.key) do |item, at, place|
-          attachment = item.attached_as(node, attribute.key, at)
-          found = attachment.entry.try(&.first) || next
-          yield attachment, place if every? || id.try(&.key?(found))
+    def each_entry(
+      node : Trees::Node, id : Selectors::IdSelector? = id_at(node), & : Trees::Attachment, Place ->
+    ) : Nil
+      each_hash(node) do |attribute|
+        each_scanned(node, attribute.key, id) { |attachment, place| yield attachment, place }
+      end
+    end
+
+    private def each_pair(node : Trees::Node, id : Selectors::IdSelector?, & : String, Trees::Value ->) : Nil
+      each_hash(node) do |attribute|
+        held = keyed(node, attribute.key) if id && id.exact?
+        next held[id.name]?.try { |value| yield id.name, value } if held && id
+
+        each_scanned(node, attribute.key, id) do |attachment|
+          attachment.entry.try { |key, value| yield key, value }
         end
       end
     end
 
+    private def keyed(owner : Trees::Node, attribute_key : String) : Hash(String, Trees::Value)?
+      owner.values[attribute_key]?.as?(Trees::Items).try(&.value(true).as_h?)
+    end
+
+    private def each_scanned(
+      owner : Trees::Node, attribute_key : String, id : Selectors::IdSelector?, & : Trees::Attachment, Place ->
+    ) : Nil
+      each_placed(owner, attribute_key) do |item, at, place|
+        attachment = item.attached_as(owner, attribute_key, at)
+        found = attachment.entry.try(&.first) || next
+        yield attachment, place if every? || id.try(&.key?(found))
+      end
+    end
+
+    private def slot(owner : Trees::Node, attribute_key : String) : Int32
+      owner.values.each_with_index { |(held, _), at| return at if held == attribute_key }
+
+      0
+    end
+
     private def each_placed(owner : Trees::Node, attribute_key : String, & : Trees::Item, Int32, Place ->) : Nil
-      slot = owner.values.keys.index(attribute_key) || 0
+      slot = slot(owner, attribute_key)
       before = owner
       owner.held(attribute_key).each_with_index do |item, at|
         if node = item.as?(Trees::Node)
@@ -82,27 +114,29 @@ module Ctt::Functions
       {node.index, 0, 0, 0}
     end
 
-    private def each_keyed_node(node : Trees::Node, & : Trees::Node ->) : Nil
-      id = key.try(&.at(node)).as?(Selectors::IdSelector) || return
-      named(node).each do |attribute|
+    private def id_at(node : Trees::Node) : Selectors::IdSelector?
+      key.try(&.at(node)).as?(Selectors::IdSelector)
+    end
+
+    private def each_keyed_node(node : Trees::Node, id : Selectors::IdSelector?, & : Trees::Node ->) : Nil
+      keyed = id || return
+      each_named(node) do |attribute|
         next unless attribute.holds_nodes?
 
-        node.items(attribute.key).each { |found| yield found if id.key?(found.id.text) }
+        node.items(attribute.key).each { |found| yield found if keyed.key?(found.id.text) }
       end
     end
 
-    private def each_hash(node : Trees::Node, & : Attributes::Attribute, Selectors::IdSelector? ->) : Nil
-      named(node).each do |attribute|
-        next unless attribute.holds_value_hash?
-
-        yield attribute, key.try(&.at(node)).as?(Selectors::IdSelector)
-      end
+    private def each_hash(node : Trees::Node, & : Attributes::Attribute ->) : Nil
+      each_named(node) { |attribute| yield attribute if attribute.holds_value_hash? }
     end
 
-    private def named(node : Trees::Node) : Array(Attributes::Attribute)
+    private def each_named(node : Trees::Node, & : Attributes::Attribute ->) : Nil
       node_type = node.node_type
+      name = hash_name
+      return node_type.attributes.each_value { |attribute| yield attribute } unless name
 
-      hash_name.try { |name| [node_type.attribute_named(name)].compact } || node_type.attributes.values
+      node_type.attribute_named(name).try { |attribute| yield attribute }
     end
 
     private def owners(context : Context) : Array(Trees::Node)

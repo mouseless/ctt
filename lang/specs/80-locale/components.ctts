@@ -1,0 +1,29 @@
+/* Components: what the UI is made of, each text an `lstring`. */
+
+@target schema {
+  pages: page*;
+  menu: menu-item*;
+
+  page {
+    title: lstring;
+    columns: column*;
+    buttons: button*;
+  }
+
+  column {
+    title: lstring;
+  }
+
+  button {
+    label: lstring;
+    inputs: input*;
+  }
+
+  input {
+    label: lstring;
+  }
+
+  menu-item {
+    label: lstring;
+  }
+}

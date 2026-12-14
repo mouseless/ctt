@@ -21,9 +21,9 @@
     parts: select(& > method);
   }
 
-  /* as many of its node's indices as asked, where its data is custom or not on a type */
+  /* as many of the root's indices as asked, where its data is custom or not on a type */
   merged:is(:not(type), type[data-source=custom]) !max {
-    parts: select(&::indices > index[n<=var(--extra-parts)]);
+    parts: select(:root::indices > index[n<=var(--extra-parts)]);
   }
 }
 

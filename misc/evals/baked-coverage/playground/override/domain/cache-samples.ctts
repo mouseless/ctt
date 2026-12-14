@@ -6,9 +6,8 @@
 @require "../../../components";
 
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // tabbed-page:type#cache-samples::tabs(:first-child) > tab::contents(:nth-child(1)) > content,
-  // tabbed-page:type#cache-samples::tabs(:first-child) > tab::contents(:nth-child(2)) > content !override {
-  //   narrow: true;
-  // }
+  tabbed-page:type#cache-samples::tabs(:first-child) > tab::contents(:nth-child(1)) > content,
+  tabbed-page:type#cache-samples::tabs(:first-child) > tab::contents(:nth-child(2)) > content !override {
+    narrow: true;
+  }
 }

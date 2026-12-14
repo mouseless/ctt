@@ -6,66 +6,70 @@
 @require "./reactions";
 
 @target schema {
+  /* A text to localize, wherever it shows: the locale run reads every one
+     the UI holds, so a key no component shows is in no locale file. */
+  lstring {
+    key: string;
+  }
+
   /* A slot holds a `component`, where the Vue component has an untyped one.
      Data a rule computes, such as a label's text, is a node type, not json. */
   component family {
-    // waits for: ctt: Schema Blocks, for its own node types
-    // data-table {
-    //   columns: column*;
-    //   data-key: string?;
-    //   paginator: boolean | data?;
-    //   rows-per-page: number | data?;
-    //   rows-when-loading: number | data?;
-    //   scroll-height: string | data?;
-    //   data-length-context-key: string?;
-    //   virtual-scroller-options: json | data?;
-    //   export-options: export-options?;
-    //   footer-template: footer?;
-    //   actions: column?;
-    //   data: json | data?;
-    //   rows: json | data?;
-    //   reactions: reactions?;
-    //
-    //   column {
-    //     key: string;
-    //     title: string | data?;
-    //     align-right: boolean | data?;
-    //     min-width: boolean | data?;
-    //     exportable: boolean | data?;
-    //     frozen: boolean | data?;
-    //     hidden: boolean | data?;
-    //     content: component?;
-    //   }
-    //
-    //   footer {
-    //     label: string | data;
-    //     columns: column*;
-    //   }
-    //
-    //   export-options {
-    //     csv-separator: string | data?;
-    //     file-name: string | data?;
-    //     button-label: string | data?;
-    //     formatter: string | data?;
-    //     append-parameters: boolean | data?;
-    //     parameter-separator: string | data?;
-    //     parameter-formatter: string | data?;
-    //   }
-    // }
+    data-table {
+      columns: column*;
+      data-key: string?;
+      paginator: boolean | data?;
+      rows-per-page: number | data?;
+      rows-when-loading: number | data?;
+      scroll-height: string | data?;
+      data-length-context-key: string?;
+      virtual-scroller-options: json | data?;
+      export-options: export-options?;
+      footer-template: footer?;
+      actions: column?;
+      data: json | data?;
+      rows: json | data?;
+      reactions: reactions?;
+
+      column {
+        key: string;
+        title: lstring | data?;
+        align-right: boolean | data?;
+        min-width: boolean | data?;
+        exportable: boolean | data?;
+        frozen: boolean | data?;
+        hidden: boolean | data?;
+        content: component?;
+      }
+
+      footer {
+        label: lstring | data;
+        columns: column*;
+      }
+
+      export-options {
+        csv-separator: string | data?;
+        file-name: lstring | data?;
+        button-label: lstring | data?;
+        formatter: string | data?;
+        append-parameters: boolean | data?;
+        parameter-separator: string | data?;
+        parameter-formatter: string | data?;
+      }
+    }
 
     panel;
 
-    // waits for: ctt: Schema Blocks, as it names button
-    // simple-form {
-    //   title: string | data?;
-    //   message: string | data?;
-    //   inputs: input*;
-    //   submit: button;
-    //   horizontal: boolean | data?;
-    //   show-validation-summary: boolean | data?;
-    //   action: action?;
-    //   reactions: reactions?;
-    // }
+    simple-form {
+      title: lstring | data?;
+      message: string | data?;
+      inputs: input*;
+      submit: button;
+      horizontal: boolean | data?;
+      show-validation-summary: boolean | data?;
+      action: action?;
+      reactions: reactions?;
+    }
 
     composite {
       parts: component*;
@@ -112,20 +116,19 @@
       reactions: reactions?;
     }
 
-    // waits for: ctt: Schema Blocks, for its own node types
-    // fieldset {
-    //   fields: field*;
-    //   value: json | data?;
-    //   title: string | data?;
-    //   reactions: reactions?;
-    //
-    //   field {
-    //     key: string;
-    //     label: string | data;
-    //     wide: boolean | data?;
-    //     content: component?;
-    //   }
-    // }
+    fieldset {
+      fields: field*;
+      value: json | data?;
+      title: string | data?;
+      reactions: reactions?;
+
+      field {
+        key: string;
+        label: lstring | data;
+        wide: boolean | data?;
+        content: component?;
+      }
+    }
 
     multi-select {
       label: label?;
@@ -155,28 +158,27 @@
       reactions: reactions?;
     }
 
-    // waits for: ctt: Schema Blocks, for its own node types
-    // button {
-    //   icon: string | data?;
-    //   label: string | data?;
-    //   variant: string | data?;
-    //   severity: string | data?;
-    //   rounded: boolean | data?;
-    //   size: string | data?;
-    //   action: action?;
-    //   dialog-options: dialog?;
-    //   reactions: reactions?;
-    //
-    //   dialog {
-    //     mode: string | data?;
-    //     header: string | data;
-    //     dismissable-mask: boolean | data?;
-    //     content: component?;
-    //     form: component?;
-    //     submit: button?;
-    //     cancel: button?;
-    //   }
-    // }
+    button {
+      icon: string | data?;
+      label: lstring | data?;
+      variant: string | data?;
+      severity: string | data?;
+      rounded: boolean | data?;
+      size: string | data?;
+      action: action?;
+      dialog-options: dialog?;
+      reactions: reactions?;
+
+      dialog {
+        mode: string | data?;
+        header: lstring | data;
+        dismissable-mask: boolean | data?;
+        content: component?;
+        form: component?;
+        submit: button?;
+        cancel: button?;
+      }
+    }
 
     text {
       max-length: number | data?;
@@ -197,17 +199,16 @@
       reactions: reactions?;
     }
 
-    // waits for: ctt: Schema Blocks, as it names fieldset--field
-    // page-title {
-    //   localize-title: boolean | data?;
-    //   icon: component?;
-    //   info-fields: fieldset--field*;
-    //   description: string | data?;
-    //   actions: component*;
-    //   early-wrap-actions-at: number | data?;
-    //   title: string | data?;
-    //   reactions: reactions?;
-    // }
+    page-title {
+      localize-title: boolean | data?;
+      icon: component?;
+      info-fields: fieldset--field*;
+      description: lstring | data?;
+      actions: component*;
+      early-wrap-actions-at: number | data?;
+      title: lstring | data?;
+      reactions: reactions?;
+    }
 
     tag {
       icon: string | data?;
@@ -235,14 +236,13 @@
       reactions: reactions?;
     }
 
-    // waits for: ctt: Schema Blocks, as it names button
-    // dialog {
-    //   header: string | data;
-    //   open: button;
-    //   content: component?;
-    //   action: action?;
-    //   reactions: reactions?;
-    // }
+    dialog {
+      header: lstring | data;
+      open: button;
+      content: component?;
+      action: action?;
+      reactions: reactions?;
+    }
 
     input-text {
       label: label?;
@@ -300,49 +300,46 @@
       reactions: reactions?;
     }
 
-    // waits for: ctt: Schema Blocks, as it names button
-    // message {
-    //   severity: string | data?;
-    //   icon: string | data?;
-    //   localize-message: boolean | data?;
-    //   button: button?;
-    //   value: string | data?;
-    //   reactions: reactions?;
-    // }
+    message {
+      severity: string | data?;
+      icon: string | data?;
+      localize-message: boolean | data?;
+      button: button?;
+      value: string | data?;
+      reactions: reactions?;
+    }
 
-    // waits for: ctt: Schema Blocks, for its own node types
-    // side-menu {
-    //   logo: string | data?;
-    //   large-logo: string | data?;
-    //   menu: item*;
-    //   footer: component?;
-    //   routes: json | data?;
-    //   reactions: reactions?;
-    //
-    //   item {
-    //     route: string | data;
-    //     icon: string | data;
-    //     title: string | data?;
-    //     disabled: boolean | data?;
-    //   }
-    // }
+    side-menu {
+      logo: string | data?;
+      large-logo: string | data?;
+      menu: item*;
+      footer: component?;
+      routes: json | data?;
+      reactions: reactions?;
 
-    // waits for: ctt: Schema Blocks, for its own node types
-    // header {
-    //   sitemap: item*;
-    //   routes: json | data?;
-    //   reactions: reactions?;
-    //
-    //   item {
-    //     route: string | data;
-    //     icon: string | data?;
-    //     title: string | data?;
-    //     parent-route: string | data?;
-    //   }
-    // }
+      item {
+        route: string | data;
+        icon: string | data;
+        title: lstring | data?;
+        disabled: boolean | data?;
+      }
+    }
+
+    header {
+      sitemap: item*;
+      routes: json | data?;
+      reactions: reactions?;
+
+      item {
+        route: string | data;
+        icon: string | data?;
+        title: lstring | data?;
+        parent-route: string | data?;
+      }
+    }
 
     filterable {
-      title: string | data;
+      title: lstring | data;
       content: component?;
       reactions: reactions?;
     }
@@ -350,15 +347,15 @@
     card-link {
       route: string | data;
       icon: string | data?;
-      title: string | data;
-      description: string | data?;
+      title: lstring | data;
+      description: lstring | data?;
       disabled: boolean | data?;
-      disabled-reason: string | data?;
+      disabled-reason: lstring | data?;
       reactions: reactions?;
     }
 
     filter {
-      placeholder: string | data?;
+      placeholder: lstring | data?;
       white-space-sensitive: boolean | data?;
       action: action?;
       reactions: reactions?;
@@ -396,7 +393,7 @@
 
   panel family {
     data-panel {
-      title: string | data;
+      title: lstring | data;
       collapsed: boolean | data?;
       localize-title: boolean | data?;
       toggleable: boolean | data?;
@@ -411,42 +408,58 @@
       actions: component*;
       reactions: reactions?;
     }
+
+    /* baked's ErrorPage, a component: the app's error shows it */
+    error-page {
+      error-infos: error-info#;   /* keyed by status code, e.g. `403` */
+      footer-info: string | data?;
+      safe-links: component*;
+      safe-links-message: string | data?;
+      error: json | data?;
+      reactions: reactions?;
+
+      error-info {
+        title: lstring | data;
+        message: lstring | data;
+        show-safe-links: boolean | data?;
+        custom-message: boolean | data?;
+      }
+    }
   }
 
   page family {
-    // waits for: ctt: Schema Blocks, for its own node types
-    // form-page {
-    //   path: string | data;
-    //   layout: string | data?;
-    //   title: string | data;
-    //   submit: button;
-    //   sections: section*;
-    //   show-validation-summary: boolean | data?;
-    //   validations: validation*;
-    //   action: action;
-    //   reactions: reactions?;
-    //
-    //   section {
-    //     key: string;
-    //     label: string | data;
-    //     input-groups: input-group*;
-    //   }
-    //
-    //   input-group {
-    //     key: string;
-    //     wide: boolean | data?;
-    //     inputs: input*;
-    //   }
-    //
-    //   validation {
-    //     name: string | data;
-    //   }
-    // }
+    form-page {
+      path: string | data;
+      layout: string | data?;
+      title: component;           /* baked's Title, a component */
+      submit: button;
+      sections: section*;
+      show-validation-summary: boolean | data?;
+      validations: validation*;
+      action: action;
+      reactions: reactions?;
+
+      section {
+        key: string;
+        label: string | data;
+        input-groups: input-group*;
+      }
+
+      input-group {
+        key: string;
+        wide: boolean | data?;
+        inputs: input*;
+      }
+
+      validation {
+        name: string | data;
+      }
+    }
 
     simple-page {
       path: string | data;
       layout: string | data?;
-      title: string | data;
+      title: component;           /* baked's Title, a component */
       contents: content*;
       reactions: reactions?;
     }
@@ -454,43 +467,25 @@
     tabbed-page {
       path: string | data;
       layout: string | data?;
-      title: string | data;
+      title: component;           /* baked's Title, a component */
       inputs: input*;
       tabs: tab*;
       reactions: reactions?;
     }
 
-    // waits for: ctt: Schema Blocks, for its own node types
-    // error-page {
-    //   error-infos: error-info#;   /* keyed by status code, e.g. `403` */
-    //   footer-info: string | data?;
-    //   safe-links: component*;
-    //   safe-links-message: string | data?;
-    //   error: json | data?;
-    //   reactions: reactions?;
-    //
-    //   error-info {
-    //     title: string | data;
-    //     message: string | data;
-    //     show-safe-links: boolean | data?;
-    //     custom-message: boolean | data?;
-    //   }
-    // }
+    menu-page {
+      path: string | data;
+      layout: string | data?;
+      filter-event: string | data?;
+      header: component?;
+      sections: section*;
+      reactions: reactions?;
 
-    // waits for: ctt: Schema Blocks, for its own node types
-    // menu-page {
-    //   path: string | data;
-    //   layout: string | data?;
-    //   filter-event: string | data?;
-    //   header: component?;
-    //   sections: section*;
-    //   reactions: reactions?;
-    //
-    //   section {
-    //     title: string | data?;
-    //     links: filterable*;
-    //   }
-    // }
+      section {
+        title: lstring | data?;
+        links: filterable*;
+      }
+    }
 
     /* the playground's pages with no member */
     login-page {
@@ -523,7 +518,7 @@
 
   /* an input's label, set in place by the form and panel features */
   label {
-    text: string | data?;
+    text: lstring | data?;
     mode: string | data?;
     variant: string | data?;
     show-optionality: boolean | data?;

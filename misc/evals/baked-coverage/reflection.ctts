@@ -56,4 +56,7 @@
   type[custom-attributes#allow-anonymous] {
     allow-anonymous: auto;
   }
+  type[custom-attributes#flags-attribute] {
+    flags: auto;
+  }
 }

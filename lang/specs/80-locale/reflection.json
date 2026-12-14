@@ -1,0 +1,30 @@
+{
+  "classes": [
+    {
+      "id": "OrderLine",
+      "properties": [{ "id": "Quantity" }, { "id": "UnitPrice" }],
+      "methods": [
+        { "id": "Approve", "parameters": [{ "id": "Reason" }] },
+        { "id": "Cancel" }
+      ]
+    },
+    {
+      "id": "Invoice",
+      "properties": [{ "id": "Total" }],
+      "methods": [
+        { "id": "Send", "parameters": [{ "id": "Email" }, { "id": "Reason" }] }
+      ]
+    },
+    {
+      "id": "Draft",
+      "properties": [{ "id": "Subject" }]
+    },
+    {
+      "id": "Note",
+      "properties": [{ "id": "Body" }],
+      "methods": [
+        { "id": "Archive" }
+      ]
+    }
+  ]
+}

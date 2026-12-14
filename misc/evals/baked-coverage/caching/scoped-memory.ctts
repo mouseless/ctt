@@ -7,7 +7,8 @@
 @require "../data";
 
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
+  // waits for: a data panel's remote data: the schema gives `data` only to
+  // publish and data-table, so a panel's text has none
   // remote:method[client-cache="user"] {
   //   attributes: "client-cache" "user";
   // }

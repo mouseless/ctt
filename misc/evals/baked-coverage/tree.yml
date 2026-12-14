@@ -395,9 +395,6 @@ expected:
             uiRoute:
               path: "/parents/[id]"
               parentPath: "/form-sample"
-            l:
-              route-title: "/parents/[id]:Title"
-              route-description: "/parents/[id]:Description"
             apiController:
               groupName: Parents
             groups:
@@ -562,9 +559,6 @@ expected:
             uiRoute:
               path: "/entities/[id]"
               parentPath: "/form-sample"
-            l:
-              route-title: "/entities/[id]:Title"
-              route-description: "/entities/[id]:Description"
             queryType: Baked/Playground/Orm/Entities
             properties:
             - name: Unique
@@ -642,18 +636,12 @@ expected:
               icon: pi pi-file-edit
               sideMenu: true
               errorSafeLink: true
-            l:
-              route-title: "/form-sample:Title"
-              route-description: "/form-sample:Description"
             methods:
             - name: NewParent
               allowAnonymous: true
               uiRoute:
                 path: "/form-sample/parents/new"
                 parentPath: "/form-sample"
-              l:
-                route-title: "/form-sample/parents/new:Title"
-                route-description: "/form-sample/parents/new:Description"
               apiAction:
                 actionName: Parents
                 httpMethod: POST
@@ -811,8 +799,6 @@ expected:
         icon: pi pi-home
         sideMenu: true
         errorSafeLink: true
-      l:
-        route-title: Home
     - name: specs
       menu: true
       uiRoute:
@@ -820,9 +806,6 @@ expected:
         icon: pi pi-list-check
         sideMenu: true
         errorSafeLink: true
-      l:
-        route-title: "/specs:Title"
-        route-description: "/specs:Description"
       groups:
       - name: Behavior
         key: section
@@ -844,9 +827,6 @@ expected:
         parentPath: "/specs"
         icon: pi pi-microchip
         section: Behavior
-      l:
-        route-title: "/specs/await-loading:Title"
-        route-description: "/specs/await-loading:Description"
     - name: specs/input-text
       uiRoute:
         path: "/specs/input-text"
@@ -860,22 +840,166 @@ expected:
         icon: pi pi-microchip
         section: Page
   target:
+    pages:
+    - "$type": SimplePage
+      path: "parents/[id]"
+    - "$type": SimplePage
+      path: "entities/[id]"
+      contents:
+        - key: fields
+          content:
+            fields:
+              - key: unique
+                content:
+                  "$type": Text
+              - key: string
+                content:
+                  "$type": Text
+              - key: stringData
+                content:
+                  "$type": Text
+              - key: int32
+                content:
+                  "$type": Number
+              - key: decimal
+                content:
+                  "$type": Money
+              - key: double
+                content:
+                  "$type": Rate
+              - key: boolean
+                content:
+                  "$type": Check
+              - key: uri
+                content:
+                  "$type": TextLink
+              - key: mailAddress
+                content:
+                  "$type": Text
+              - key: status
+                content:
+                  "$type": Tag
+              - key: dateTime
+                content:
+                  "$type": Date
+                  format: "dd-MM-yyyy HH:mm:ss"
+              - key: dateOnly
+                content:
+                  "$type": Date
+                  format: dd-MM-yyyy
+      title:
+        actions:
+          - "$type": Button
+            dialogOptions:
+              form:
+                inputs:
+                  - name: string
+                    content:
+                      "$type": InputText
+                  - name: stringData
+                    content:
+                      "$type": InputText
+                  - name: int32
+                    content:
+                      "$type": InputNumber
+                  - name: decimal
+                    content:
+                      "$type": InputMoney
+                  - name: double
+                    content:
+                      "$type": InputRate
+                  - name: boolean
+                    content:
+                      "$type": InputCheckbox
+                  - name: unique
+                    content:
+                      "$type": InputText
+                  - name: uri
+                    content:
+                      "$type": InputUrl
+                  - name: mailAddress
+                    content:
+                      "$type": InputMailAddress
+                  - name: enum
+                    content:
+                      "$type": Select
+                  - name: flagsEnum
+                    content:
+                      "$type": MultiSelectButton
+                  - name: status
+                    content:
+                      "$type": Select
+                  - name: dateOnly
+                    content:
+                      "$type": InputDate
+    - "$type": SimplePage
+      path: form-sample
+      contents:
+        - key: get-parents
+          content:
+            "$type": DataPanel
+            content:
+              "$type": DataContainer
+              content:
+                "$type": DataTable
+                columns:
+                  - key: name
+                    content:
+                      "$type": NavLink
+                      path: "/parents/[id]"
+                  - key: surname
+                    content:
+                      "$type": NavLink
+                      path: "/parents/[id]"
+                  - key: status
+                    content:
+                      "$type": Tag
+                  - key: description
+                    content:
+                      "$type": Dialog
+    - "$type": FormPage
+      path: form-sample/parents/new
+    - "$type": TabbedPage
+      path: report-page-sample
+      inputs:
+        - name: requiredWithDefault
+          content:
+            "$type": Select
+        - name: required
+          content:
+            "$type": Select
+        - name: optional
+          content:
+            "$type": SelectButton
+    - "$type": SimplePage
+      path: "route-parameters-sample/[id]"
+    - "$type": TabbedPage
+      path: cache-samples
+    - "$type": MenuPage
+      path: index
+    - "$type": MenuPage
+      path: specs
     routes:
     - path: "/form-sample"
-      title: "/form-sample:Title"
-      description: "/form-sample:Description"
+      title:
+        key: "/form-sample:Title"
+      description:
+        key: "/form-sample:Description"
       icon: pi pi-file-edit
       sideMenu: true
       errorSafeLink: true
     - path: "/"
-      title: Home
+      title:
+        key: Home
       description: null
       icon: pi pi-home
       sideMenu: true
       errorSafeLink: true
     - path: "/specs/await-loading"
-      title: "/specs/await-loading:Title"
-      description: "/specs/await-loading:Description"
+      title:
+        key: "/specs/await-loading:Title"
+      description:
+        key: "/specs/await-loading:Description"
       icon: pi pi-microchip
       section: Behavior
       parentPath: "/specs"

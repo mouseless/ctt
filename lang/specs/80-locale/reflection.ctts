@@ -1,0 +1,24 @@
+/* Reflection: the classes and their members, as a reflection of the code gives them. */
+
+@source schema {
+  classes: class*;
+
+  class {
+    id: string;
+    properties: property*;
+    methods: method*;
+  }
+
+  property {
+    id: string;
+  }
+
+  method {
+    id: string;
+    parameters: parameter*;
+  }
+
+  parameter {
+    id: string;
+  }
+}

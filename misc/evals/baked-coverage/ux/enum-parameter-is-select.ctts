@@ -7,32 +7,33 @@
 @require "../components";
 
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // input::content(:type[is-enum]:not(:has(::enum-values(:nth-child(4))))) {
-  //   content: select-button;
-  // }
-  // input::content(:type[is-enum]:has(::enum-values(:nth-child(4)))) {
-  //   content: select;
-  // }
-  // input::content(:type[is-enum].flags:not(:has(::enum-values(:nth-child(4))))) !+1 {
-  //   content: multi-select-button;
-  // }
+  input::content(:type[is-enum]:not(:has(::enum-values(:nth-child(4))))) {
+    content: select-button;
+  }
+  input::content(:type[is-enum]:has(::enum-values(:nth-child(4)))) {
+    content: select;
+  }
+  input::content(:type[is-enum].flags:not(:has(::enum-values(:nth-child(4))))) !+1 {
+    content: multi-select-button;
+  }
+  // waits for: a node to hit: the playground has no flags enum of four or more
   // input::content(:type[is-enum].flags:has(::enum-values(:nth-child(4)))) !+1 {
   //   content: multi-select;
   // }
-  //
-  // input > :target-is(select, select-button, multi-select, multi-select-button):type[is-enum] {
-  //   option-label: "label";
-  //   option-value: "value";
-  // }
-  // input > :target-is(select, select-button, multi-select, multi-select-button):type[is-enum].flags {
-  //   localize-option-labels: true;
-  // }
+
+  input > :target-is(select, select-button, multi-select, multi-select-button):type[is-enum] {
+    option-label: "label";
+    option-value: "value";
+  }
+  input > :target-is(select, select-button, multi-select, multi-select-button):type[is-enum].flags {
+    localize-option-labels: true;
+  }
 }
 
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // /* a required enum in the query or route defaults to its first value */
+  /* a required enum in the query or route defaults to its first value */
+  // waits for: the API target: an initializer's parameters bound to the query
+  // (coding-style/initializable-via-method-name.ctts)
   // input:parameter.required[parameter-type[is-enum]]:is(.api-parameter([from="query"]), .api-parameter([from="route"])) !+20 {
   //   default: camel(attr(name of first(select(::parameter-type -> * > enum-value))));
   // }

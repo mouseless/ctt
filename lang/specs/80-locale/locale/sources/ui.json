@@ -1,0 +1,97 @@
+{
+  "pages": [
+    {
+      "title": {
+        "key": "Order Line"
+      },
+      "columns": [
+        {
+          "title": {
+            "key": "Quantity"
+          }
+        },
+        {
+          "title": {
+            "key": "Unit Price"
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "label": {
+            "key": "Approve"
+          },
+          "inputs": [
+            {
+              "label": {
+                "key": "Reason"
+              }
+            }
+          ]
+        },
+        {
+          "inputs": [],
+          "label": {
+            "key": "Cancel"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "key": "Invoice"
+      },
+      "columns": [
+        {
+          "title": {
+            "key": "Total"
+          }
+        }
+      ],
+      "buttons": [
+        {
+          "label": {
+            "key": "Send"
+          },
+          "inputs": [
+            {
+              "label": {
+                "key": "Email"
+              }
+            },
+            {
+              "label": {
+                "key": "Reason"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "buttons": [],
+      "title": {
+        "key": "Draft"
+      },
+      "columns": [
+        {
+          "title": {
+            "key": "Subject"
+          }
+        }
+      ]
+    }
+  ],
+  "menu": [
+    {
+      "label": {
+        "key": "Order Lines"
+      }
+    },
+    {
+      "label": {
+        "key": "Invoices"
+      }
+    }
+  ]
+}

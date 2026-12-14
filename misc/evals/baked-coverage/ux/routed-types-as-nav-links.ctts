@@ -7,33 +7,38 @@
 @require "../data";
 
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `data-table--column`
-  // data-table--column::content(:type.ui-route) {
-  //   content: nav-link;
-  // }
-  // data-table--column:property.label[type.ui-route]::content !+10 {
-  //   content: nav-link;
-  // }
+  data-table column:property {
+    /* a property column's, as baked's path ends in columns, not the actions
+       column */
+    &::content(:type.ui-route) {
+      content: nav-link;
+    }
+
+    /* a parent context data per ui-route param of the type, the nav link's
+       source: its prop "row." and the param's prop, its target prop the
+       param; a hash given to a node list makes a node per entry */
+    &[type.ui-route] nav-link {
+      params: merged {
+        parts: context {
+          key: "parent";
+          prop: concat("row.", content());
+          target-prop: key(content());
+        }
+      }
+    }
+  }
 }
 
-@target !theme {
-  // waits for: ctt: Schema Blocks, for `data-table--column`
-  // /* a parent context data per ui-route param of the property's type: its
-  //    prop "row." and the param's prop, its target prop the param; a hash
-  //    given to a node list makes a node per entry */
-  // data-table--column:property[type.ui-route] nav-link {
-  //   params: merged;
-  //
-  //   > merged::parts > context {
-  //     key: "parent";
-  //     prop: concat("row.", content());
-  //     target-prop: key(content());
-  //   }
-  // }
-}
 @map !theme {
-  // waits for: ctt: Schema Blocks, for `data-table--column`
-  // data-table--column:property[type.ui-route] nav-link > merged {
-  //   parts: select(::type -> * > ui-route::params);
-  // }
+  data-table column:property[type.ui-route] {
+    /* a label's link is its type's, as baked generates the type's nav link,
+       so the rule above builds it */
+    &.label::content !+10 {
+      content: first(select(::type -> *));
+    }
+
+    nav-link > merged {
+      parts: select(> ui-route::params);
+    }
+  }
 }

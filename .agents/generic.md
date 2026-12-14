@@ -23,10 +23,13 @@ own files under `.agents/`.
 - [ROADMAP.md](../ROADMAP.md): every item not in PLAN, in working order.
 
 Items are `## <repo>: <Title>`, a what-and-why, and a milestone block. A task is
-one thing to build, never a TDD step. Done means green: tick it unasked, the
-tick saying it's finished, and stop. "ok" removes a ticked task and I stop so
-the user commits; "next" or "go" starts what follows.
-A new task or item needs the user's yes.
+one thing to build, never a TDD step; separate things are separate tasks, never
+bullets under one, and its text is the thing alone. What belongs to a task is a
+subtask under it, `  - [ ]`. A section of more than 7
+tasks carries their count in its heading, `### 01-tree Tasks (9)`, ticked ones
+included. Done means green: tick it unasked, the tick saying it's finished, and
+stop. "ok" removes a ticked task and I stop so the user commits; "next" or "go"
+starts what follows. A new task or item needs the user's yes.
 
 Markdown is hard-wrapped at 80 columns, but code, tables and headings. Link
 other `.md` files, never name them as code.
@@ -36,8 +39,8 @@ other `.md` files, never name them as code.
 - To plan an item, read its text, the pages, the cases and the code, judge
   what's missing, and write its tasks. Touch no page, case or code.
 - A task is a page to write, a gap's line among them, or the cases to write,
-  each under its group. None says how to code it: what the code showed goes in
-  a notes list, no task.
+  each under its group. None says how to code it: what the code showed melts
+  into the task it's about, never a notes list.
 - What the build's behaviour or a design sheet settles isn't asked.
 - The planner doesn't build: the plan parks for whoever does.
 
@@ -84,6 +87,10 @@ one line and wait for the go.
 
 Suite and formatter green; PLAN's pick-up line set; structural changes in the
 architecture doc; durable conventions in these files; end with the next action.
+Parking starts nothing new. Everything still open in mind goes to PLAN, as a
+task or into the task it's about, the plan double-checked against the files so
+nothing is missed. PLAN holds no notes list: a fact melts into its task, a
+settled decision into the doc it shapes.
 
 ## Git
 

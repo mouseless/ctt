@@ -67,6 +67,13 @@ saying what it waits for.
 - baked's generated UI in `ui/playground/.baked/` checks the UI: every value in
   its pages, `locale.*.json`, layouts and `app.json` comes from a rule. Content,
   not shape: baked's PBIs reshape the pages.
+- A text is an `lstring`, said by the rule that builds its component and read
+  by a second run, as `lang/specs/80-locale` shows (2026-12-14); each text is
+  on its rule, commented or live. `localize-title`, `localize-text` and
+  `localize-message` say nothing an `lstring` doesn't.
+- A tag joins its `Type.Value` keys as it runs, so they reach a locale file
+  only where the enum's data is built; `use-localization` holds a key too, so
+  a locale run reads both until one stands for the other (2026-12-14).
 
 ## The dump
 
@@ -75,7 +82,8 @@ The input is the .NET dump, assumed to exist: baked's domain model as
 `$comment`. [model.json](model.json) is a slice of the playground (`Parent`,
 `Parents`, `ScopedContext` and the types they reference), plus the members live
 rules name from other types, and a sample modelled on a baked feature where the
-playground has none (`ObjectWithListSample`).
+playground has none (`ObjectWithListSample`), shown by a method the playground
+lacks, `ReportPageSample.GetObjectWithList`.
 
 - A member's ID is its `name` (`source-id: "name"`), and a type's ref ID is
   baked's `CSharpFriendlyFullName`: `Baked.Playground.Orm.Parent`, `List<T>`,

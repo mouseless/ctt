@@ -1,0 +1,104 @@
+/* CASE: Every text the built UI shows is a key in each locale. */
+
+/* NOTE: sources/ui.json is the app's export, kept: ../main.ctts writes it there. Run after the app: cttt ./locale */
+
+/* NOTE: the UI's schema, the app's target schema written again, until ctt: Schema Exports. */
+@source schema {
+  pages: page*;
+  menu: menu-item*;
+
+  page {
+    title: lstring;
+    columns: column*;
+    buttons: button*;
+  }
+
+  column {
+    title: lstring;
+  }
+
+  button {
+    label: lstring;
+    inputs: input*;
+  }
+
+  input {
+    label: lstring;
+  }
+
+  menu-item {
+    label: lstring;
+  }
+
+  lstring {
+    key: string;
+  }
+}
+
+@import source tree "./sources/ui.json";
+
+@source schema {
+  locales: locale#;
+
+  locale {
+    id: string;
+    texts: string#;
+  }
+}
+
+@import source tree "./sources/locale.*.json" {
+  locales: match(1) {
+    texts: content();
+  }
+}
+
+@target schema {
+  locales: locale#;
+
+  locale {
+    id: string;
+    texts: string#;
+  }
+}
+
+@map {
+  :root {
+    locales: select(locale);
+  }
+
+  /* every text, wherever an `lstring` shows */
+  locale {
+    texts: select(:root lstring::key);
+  }
+}
+
+@target {
+  /* each locale keyed by its source's ID, en, fr */
+  :root::locales(:locale) {
+    content: attr(id) locale;
+  }
+
+  /* en, fr: for its texts to find it again */
+  locale {
+    --locale: attr(id);
+  }
+
+  /* a text, then the locale's own for it, else the text itself */
+  locale::texts {
+    content:
+      content()
+      first(
+        select(:root locale#(var(--locale))::texts > #(content())),
+        content()
+      );
+  }
+}
+
+@export target tree "locales.json";
+
+/* NOTE: a file per locale waits for ctt: Export Rules. */
+// @export target tree {
+//   locale::texts {
+//     file: concat("locale.", var(--locale), ".json");
+//   }
+// }

@@ -1,0 +1,7 @@
+/* Locale: a text to localize, wherever it shows. ./locale reads every one the app builds. */
+
+@target schema {
+  lstring {
+    key: string;
+  }
+}

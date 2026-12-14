@@ -12,11 +12,12 @@ expected:
     - data:
         $type: Merged
         parts:
+        - [{ name: Walk-in, email: null }]
         - $type: Remote
           path: GetActive
           headers:
             $type: Merged
             parts:
             - Bearer
-        - - name: Walk-in
-            email: null
+        - $type: Remote
+          path: Customer

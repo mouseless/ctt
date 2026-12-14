@@ -11,81 +11,67 @@
    menus read sits on a route's source, a member's ui-route or a menu route
    (theme/routes.ctts), and each maps to its route and its page. */
 @source {
-  // waits for: rel(), a ui-route's params
-  // (abstractions.ctts)
-  // /* a dynamic route's [id] param is the id property's route parameter
-  //    name, its own value */
-  // type[id-property] !infra {
-  //   --id-parameter: attr(route-name of attr(id-info of attr(id-property)));
-  //
-  //   > ui-route[path*="[id]"] {
-  //     params: var(--id-parameter) var(--id-parameter);
-  //   }
-  // }
+  /* a dynamic route's [id] param is the id property's route parameter
+     name, its own value */
+  type[id-property] !theme infra {
+    --id-parameter: attr(route-name of attr(id-info of attr(id-property)));
+
+    > ui-route[path*="[id]"] {
+      params: var(--id-parameter) var(--id-parameter);
+    }
+  }
 }
 
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `page-title`
-  // /* or tabbed-page, as its route says */
-  // :root::pages(:type) {
-  //   content: simple-page;
-  // }
-  // :target-is(simple-page, tabbed-page):type !min {
-  //   title: page-title;
-  // }
-  // page-title:type !min {
-  //   title: select(> #route-title);
-  //   description: select(> #route-description);
-  // }
-  // page page-title:type.ui-route([icon]) {
-  //   icon: avatar;
-  // }
-  // page page-title::icon > avatar {
-  //   icon: attr(icon of attr(ui-route)) !default;
-  //   size: "large" !default;
-  // }
+  /* or tabbed-page, as its route says */
+  :root::pages(:type) {
+    content: simple-page;
+  }
+  simple-page:type, tabbed-page:type !min {
+    title: page-title;
+  }
+  page-title:type !min {
+    title: lstring { key: var(--route-title); }
+    description: lstring { key: var(--route-description); }
+  }
+  *page page-title:type.ui-route([icon]) {
+    icon: avatar;
+  }
+  *page page-title::icon > avatar {
+    icon: attr(icon of attr(ui-route)) !default;
+    size: "large" !default;
+  }
 }
 
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // ::contents > content:method !min {
-  //   key: kebab(attr(name));
-  // }
-  // nav-link:type.ui-route !min {
-  //   path: attr(path of attr(ui-route));
-  // }
+  ::contents > content:method !min {
+    key: kebab(attr(name));
+  }
+  nav-link:type.ui-route !min {
+    path: attr(path of attr(ui-route));
+  }
 }
 @map !theme {
-  // waits for: ctt: Schema Blocks, for `page-title`
-  // page-title:type !min {
-  //   actions: select(> method.ui-action:not(.initializer, .api-action([http-method="GET"])));
-  // }
+  page-title:type !min {
+    actions: select(> method.ui-action:not(.initializer, .api-action([http-method="GET"])));
+  }
 }
 
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // /* with more than one tab, a tab is titled by its group's ID, the tab name */
-  // tabbed-page::tabs > tab !global max {
-  //   title: title(replace(attr(name), "-", "_")) !default;
-  // }
+  /* with more than one tab, a tab is titled by its group's ID, the tab name */
+  tabbed-page::tabs > tab !global max {
+    title: title(replace(attr(name), "-", "_")) !default;
+  }
 }
 
-// waits for: its component, ctt: Schema Blocks', and where the `l` texts
-// live, ctt: UI Sheet Runs', as baked gives a text only with its component
-// /* an enum's data is its values, each labeled Type.Value, localized */
-// @source !theme {
-//   enum-value {
-//     l: "label" concat(attr(name of attr(type)), ".", attr(name));
-//   }
-// }
+/* an enum's data is its values, each labeled Type.Value, localized */
 @target !theme {
-  // waits for: an ID on `label` and `remote`, for their keys; the pages, which
-  // wait for ctt: Schema Blocks
+  // waits for: an ID on `label` and `remote`, for their keys
   //  *:type[is-enum] !min {
   //   options: inline;
   // }
   // *:type[is-enum] > inline::value > *:enum-value !min {
-  //   label: select(> #label);
+  //   label: lstring { key: concat(attr(name of attr(type)), ".", attr(name)); }
   //   value: camel(attr(name));
   // }
 }
@@ -97,7 +83,8 @@
 }
 
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `fieldset`
+  // waits for: a sheet question: `attr(... of attr(label))`, where `label` is a
+  // mark, not a node
   // /* a fieldset of a type shows the type's own data, as any component's on a
   //    type gets; its title reads its label's prop out of that value, through
   //    self, so nothing fetches twice */
@@ -132,65 +119,48 @@
 }
 
 @target !theme {
-  // waits for: the fields and columns, which wait for ctt: Schema Blocks; a
-  // nullable enum, primitive or locatable struct is Nullable<T>, its argument
-  // read through the dump's underlyingType
-  // :property::content(:is(#string, #guid, #`Guid?`, #mail-address, .locatable, .primitive)) !min {
-  //   content: text;
-  // }
-  // :property::content(:type[is-enum]) !min {
-  //   content: tag;
-  // }
-  // :property::content(:is(#uri)) !min {
-  //   content: text-link;
-  // }
-  // :property::content(:is(#bool, #`bool?`)) !min {
-  //   content: check;
-  // }
-  // :property::content(:is(#date-only, #`DateOnly?`)) !min {
-  //   content: date {
-  //     format: "dd-MM-yyyy";
-  //   }
-  // }
-  // :property::content(:is(#date-time, #`DateTime?`)) !min {
-  //   content: date {
-  //     format: "dd-MM-yyyy HH:mm:ss";
-  //   }
-  // }
+  :property::content(:is(#string, #guid, #`Guid?`, #mail-address, .locatable, .primitive)) !min {
+    content: text;
+  }
+  :property::content(:type[is-enum]) !min {
+    content: tag;
+  }
+  :property::content(:is(#uri)) !min {
+    content: text-link;
+  }
+  :property::content(:is(#bool, #`bool?`)) !min {
+    content: check;
+  }
+  :property::content(:is(#date-only, #`DateOnly?`)) !min {
+    content: date {
+      format: "dd-MM-yyyy";
+    }
+  }
+  :property::content(:is(#date-time, #`DateTime?`)) !min {
+    content: date {
+      format: "dd-MM-yyyy HH:mm:ss";
+    }
+  }
 }
 
 @target !theme {
-  // waits for: the tags, on the fields and columns, which wait for ctt: Schema
-  // Blocks; the enum's Type.Value keys reach the locale files through its
-  // values' `l`, whether or not its data is built
-  // tag:type[is-enum] !min {
-  //   localization-prefix: attr(name);
-  //   localize-text: true;
-  // }
+  tag:type[is-enum] !min {
+    localization-prefix: attr(name);
+    localize-text: true;
+  }
 }
 
-// waits for: its component, ctt: Schema Blocks', and where the `l` texts
-// live, ctt: UI Sheet Runs', as baked gives a text only with its component
-// @source !theme {
-//   property {
-//     l:
-//       "field" title(attr(name)),
-//       "dialog-header" title(attr(name));
-//   }
-// }
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `data-table--column` and
-  // `fieldset--field`
-  // data-table--column:property.ui-data !min {
-  //   key: attr(prop of attr(ui-data));
-  // }
-  // fieldset--field:property !min {
-  //   key: camel(attr(name));
-  //   label: select(> #field);
-  // }
-  // dialog:property !min {
-  //   header: select(> #dialog-header);
-  // }
+  data-table--column:property.ui-data !min {
+    key: attr(prop of attr(ui-data));
+  }
+  fieldset--field:property !min {
+    key: camel(attr(name));
+    label: lstring { key: title(attr(name)); }
+  }
+  dialog:property !min {
+    header: lstring { key: title(attr(name)); }
+  }
 }
 
 /* Theme.Default, methods. A method's remote data and action go to its API
@@ -213,193 +183,163 @@
   }
 }
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  //  *:method !min {
-  //   data: remote;
-  // }
-  // /* the query is always merged, so later rules add parts to it */
-  // remote:method !min {
-  //   path: attr(route of attr(api-action));
-  //   query: merged {
-  //     parts: use-nuxt-route {
-  //       property: "query";
-  //     };
-  //   }
-  // }
-  // remote:method:has(> parameter)::query > merged !min {
-  //   parts: context {
-  //     key: "parent";
-  //     prop: "parameters";
-  //   };
-  // }
-  // remote:method[type.locatable] {
-  //   params: use-nuxt-route {
-  //     property: "params";
-  //   }
-  // }
-  //
-  //  *:method.ui-action !min {
-  //   action: request;
-  // }
-  // request:method !min {
-  //   path: attr(route of attr(api-action));
-  //   method: attr(http-method of attr(api-action));
-  //   post-action: publish {
-  //     event: attr(event of attr(ui-action));
-  //     data: context {
-  //       key: "response";
-  //     }
-  //   }
-  // }
-  // request:method:is([return-type#void], [return-type#task]) !min {
-  //   post-action: publish {
-  //     event: attr(event of attr(ui-action));
-  //   }
-  // }
-  // request:method:has(> parameter) {
-  //   body: context {
-  //     key: "model";
-  //   }
-  // }
+   *:method !min {
+    data: remote;
+  }
+  /* the query is always merged, so later rules add parts to it */
+  remote:method !min {
+    path: attr(route of attr(api-action));
+    query: merged {
+      --extra-parts: 1;
+
+      &::parts(#part1) {
+        content: use-nuxt-route {
+          property: "query";
+        }
+      }
+    }
+  }
+  remote:method:has(> parameter)::query > merged !min {
+    --extra-parts: 2;
+
+    &::parts(#part2) {
+      content: context {
+        key: "parent";
+        prop: "parameters";
+      }
+    }
+  }
+  remote:method[type.locatable] {
+    params: use-nuxt-route {
+      property: "params";
+    }
+  }
+
+   *:method.ui-action !min {
+    action: request;
+  }
+  request:method !min {
+    path: attr(route of attr(api-action));
+    method: attr(http-method of attr(api-action));
+    post-action: publish {
+      event: attr(event of attr(ui-action));
+      data: context {
+        key: "response";
+      }
+    }
+  }
+  request:method:is([return-type#void], [return-type#task]) !min {
+    post-action: publish {
+      event: attr(event of attr(ui-action));
+    }
+  }
+  request:method:has(> parameter) {
+    body: context {
+      key: "model";
+    }
+  }
 }
 
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // /* a locatable's actions on its own page take their params from the route */
-  // *page:type {
-  //   --page-type: attr(name);
-  // }
-  // :target-is(simple-page, tabbed-page, form-page):type request:method[type#(current(var(--page-type)))][type.locatable] {
-  //   params: use-nuxt-route {
-  //     property: "params";
-  //   }
-  // }
+  /* a locatable's actions on its own page take their params from the route */
+  *page:type {
+    --page-type: attr(name);
+  }
+  :target-is(simple-page, tabbed-page, form-page):type request:method[type#(current(var(--page-type)))][type.locatable] {
+    params: use-nuxt-route {
+      property: "params";
+    }
+  }
 }
 
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `form-page`
-  // /* as its route says */
-  // :root::pages(:method) {
-  //   content: form-page;
-  // }
-  // form-page:method !min {
-  //   title: page-title;
-  //   action: request;
-  // }
-  // page-title:method {
-  //   title: select(> #route-title);
-  //   description: select(> #route-description);
-  // }
+  /* as its route says */
+  :root::pages(:method) {
+    content: form-page;
+  }
+  form-page:method !min {
+    title: page-title;
+    action: request;
+  }
+  page-title:method {
+    title: lstring { key: var(--route-title); }
+    description: lstring { key: var(--route-description); }
+  }
 }
 
-// waits for: its component, ctt: Schema Blocks', and where the `l` texts
-// live, ctt: UI Sheet Runs', as baked gives a text only with its component
-// @source !theme {
-//   method {
-//     l: "data-panel-title" attr(name);
-//   }
-// }
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `button`
-  // data-panel:method !min {
-  //   title: select(> #data-panel-title);
-  //   localize-title: true;
-  // }
+  data-panel:method !min {
+    title: lstring { key: attr(name); }
+    localize-title: true;
+  }
+  // waits for: a rule filling a data container's actions: none is written yet,
+  // where baked's DefaultThemeFeature.cs:530 edits them
   // data-container::actions > button !min {
   //   size: "small";
   // }
 }
 
-// waits for: its component, ctt: Schema Blocks', and where the `l` texts
-// live, ctt: UI Sheet Runs', as baked gives a text only with its component
-// /* a data table's data is its method's; inline or computed data, where a
-//    rule adds one, wins over remote */
-// @source !theme {
-//   method {
-//     l:
-//       "export-file-name" concat(attr(name), ".ExportFileName"),
-//       "footer" concat(attr(name), ".FooterLabel");
-//   }
-// }
+/* a data table's data is its method's; inline or computed data, where a
+   rule adds one, wins over remote */
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `data-table`
-  // data-table:method !min {
-  //   data: remote;
-  // }
-  // data-table:method::actions > data-table--column !min {
-  //   key: "actions";
-  //   &::content {
-  //     content: composite;
-  //   }
-  // }
-  // data-table:method !min {
-  //   export-options: {
-  //     csv-separator: ";";
-  //     file-name: select(> #export-file-name);
-  //   }
-  // }
-  // data-table:method::footer-template > data-table--footer !min {
-  //   label: select(> #footer);
-  // }
+  data-table:method !min {
+    data: remote;
+  }
+  data-table:method::actions > column !min {
+    key: "actions";
+    &::content {
+      content: composite;
+    }
+  }
+  data-table:method !min {
+    export-options: {
+      csv-separator: ";";
+      file-name: lstring { key: concat(attr(name), ".ExportFileName"); }
+    }
+  }
+  data-table:method::footer-template > footer !min {
+    label: lstring { key: concat(attr(name), ".FooterLabel"); }
+  }
 }
 
-// waits for: its component, ctt: Schema Blocks', and where the `l` texts
-// live, ctt: UI Sheet Runs', as baked gives a text only with its component
-// /* a button is titled by its method; with a form in its dialog it only
-//    publishes, as the form submits. A dialog shows the method's form, or
-//    its content when there is none (one of them, or the build fails), with a
-//    submit button for content */
-// @source !theme {
-//   method {
-//     l:
-//       "button" title(attr(name)),
-//       "dialog-header" title(attr(name));
-//   }
-// }
+/* a button is titled by its method; with a form in its dialog it only
+   publishes, as the form submits. A dialog shows the method's form, or
+   its content when there is none (one of them, or the build fails), with a
+   submit button for content */
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `button`
-  // button:method !min {
-  //   label: select(> #button);
-  // }
-  // button:method:not(.ui-route):has(> parameter) !min {
-  //   action: publish {
-  //     event: attr(event of attr(ui-action));
-  //   }
-  // }
-  // button:method > button--dialog !min {
-  //   header: select(> #dialog-header);
-  // }
-  // button:method:not(:has(> parameter)) > button--dialog !min {
-  //   submit: auto;
-  // }
+  button:method !min {
+    label: lstring { key: title(attr(name)); }
+  }
+  button:method:not(.ui-route):has(> parameter) !min {
+    action: publish {
+      event: attr(event of attr(ui-action));
+    }
+  }
+  button:method > dialog !min {
+    header: lstring { key: title(attr(name)); }
+  }
+  button:method:not(:has(> parameter)) > dialog !min {
+    submit: auto;
+  }
 }
 
-// waits for: its component, ctt: Schema Blocks', and where the `l` texts
-// live, ctt: UI Sheet Runs', as baked gives a text only with its component
-// /* a non-GET action among the contents is a simple form, titled, with its
-//    parameters as inputs */
-// @source !theme {
-//   method {
-//     l: "form-title" title(attr(name));
-//   }
-// }
+/* a non-GET action among the contents is a simple form, titled, with its
+   parameters as inputs */
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `simple-form`
-  // ::contents > content:method:not(.api-action([http-method="GET"]))::content {
-  //   content: simple-form;
-  // }
-  // simple-form:method !min {
-  //   action: request;
-  // }
-  // ::contents > content > simple-form:method {
-  //   title: select(> #form-title);
-  // }
+  ::contents > content:method:not(.api-action([http-method="GET"]))::content {
+    content: simple-form;
+  }
+  simple-form:method !min {
+    action: request;
+  }
+  ::contents > content > simple-form:method {
+    title: lstring { key: title(attr(name)); }
+  }
 }
 @map !theme {
-  // waits for: ctt: Schema Blocks, for `simple-form`
-  // simple-form:method !min {
-  //   inputs: select(> parameter);
-  // }
+  simple-form:method !min {
+    inputs: select(> parameter);
+  }
 }
 
 /* a form page's sections group its parameters by their section name, each
@@ -412,20 +352,18 @@
   }
 }
 @map !theme {
-  // waits for: ctt: Schema Blocks, for `form-page`
-  // form-page:method !min {
-  //   sections: select(> group[key="section"]);
-  //   &::sections > form-page--section {
-  //     input-groups: select(& > parameter[section-name=scope(attr(name))]);
-  //   }
-  // }
+  form-page:method !min {
+    sections: select(> group[key="section"]);
+    &::sections > section {
+      input-groups: select(& > parameter[section-name=scope(attr(name))]);
+    }
+  }
 }
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `form-page`
-  // form-page::sections > form-page--section !min {
-  //   key: attr(name);
-  //   label: title(attr(name));
-  // }
+  form-page::sections > section !min {
+    key: attr(name);
+    label: title(attr(name));
+  }
 }
 
 /* Theme.Default, parameters. An input's component goes by its parameter's
@@ -440,97 +378,94 @@
 }
 
 @map !theme {
-  // waits for: ctt: Schema Blocks, for `form-page`
-  // /* a form page's input group holds its parameter's input */
-  // form-page::sections > form-page--section::input-groups > form-page--input-group:parameter.api-parameter !min {
-  //   inputs: select(:scope);
-  // }
+  /* a form page's input group holds its parameter's input */
+  form-page::sections > section::input-groups > input-group:parameter.api-parameter !min {
+    inputs: select(:scope);
+  }
 }
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `form-page--input-group`
-  // form-page--input-group:parameter.api-parameter !min {
-  //   key: attr(input-group-name);
-  // }
+  form-page--input-group:parameter.api-parameter !min {
+    key: attr(input-group-name);
+  }
 }
 
 @target !theme {
+  input:parameter.api-parameter !min {
+    name: attr(parameter-name of attr(api-parameter));
+  }
+  input:parameter.api-parameter:not([is-nullable]) {
+    required: true;
+  }
   // waits for: an input's `default` from a JSON `default-value`, which takes a
-  // string; the pages, which wait for ctt: Schema Blocks
-  // input:parameter.api-parameter !min {
-  //   name: attr(parameter-name of attr(api-parameter));
-  // }
-  // input:parameter.api-parameter:not([is-nullable]) {
-  //   required: true;
-  // }
+  // string
   // input:parameter.api-parameter {
   //   default: attr(default-value);
   // }
   // input:parameter.api-parameter[parameter-type[is-enum]] {
   //   default: camel(attr(default-value));
   // }
-  // input:parameter:is([parameter-type#int], [parameter-type#`int?`], [parameter-type#long], [parameter-type#`long?`], [parameter-type#short], [parameter-type#`short?`], [parameter-type#decimal], [parameter-type#`decimal?`], [parameter-type#double], [parameter-type#`double?`], [parameter-type#float], [parameter-type#`float?`]) {
-  //   numeric: true;
-  // }
+  input:parameter:is([parameter-type#int], [parameter-type#`int?`], [parameter-type#long], [parameter-type#`long?`], [parameter-type#short], [parameter-type#`short?`], [parameter-type#decimal], [parameter-type#`decimal?`], [parameter-type#double], [parameter-type#`double?`], [parameter-type#float], [parameter-type#`float?`]) {
+    numeric: true;
+  }
 }
 
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `simple-form`
-  // simple-form::inputs > input > *,
-  // form-page input > * {
-  //   label: {
-  //     show-optionality: true;
-  //   }
-  // }
+  simple-form::inputs > input > *,
+  form-page input > * {
+    label: {
+      show-optionality: true;
+    }
+  }
 }
 
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // input::content(:is(#string, .primitive)) !min {
-  //   content: input-text;
-  // }
-  // input::content(:is(#int, #`int?`, #long, #`long?`)) !min {
-  //   content: input-number;
-  // }
-  // input::content(:is(#decimal, #`decimal?`)) !min {
-  //   content: input-money;
-  // }
-  // input::content(:is(#double, #`double?`)) !min {
-  //   content: input-rate;
-  // }
-  // input::content(:is(#bool, #`bool?`)) !min {
-  //   content: input-checkbox;
-  // }
-  // input::content(:is(#uri)) !min {
-  //   content: input-url;
-  // }
-  // input::content(:is(#mail-address)) !min {
-  //   content: input-mail-address;
-  // }
-  // input::content(:is(#date-only, #`DateOnly?`)) !min {
-  //   content: input-date {
-  //     format: "dd/mm/yy";
-  //     use-picker: true;
-  //   }
-  // }
+  input::content(:is(#string, .primitive)) !min {
+    content: input-text;
+  }
+  input::content(:is(#int, #`int?`, #long, #`long?`)) !min {
+    content: input-number;
+  }
+  input::content(:is(#decimal, #`decimal?`)) !min {
+    content: input-money;
+  }
+  input::content(:is(#double, #`double?`)) !min {
+    content: input-rate;
+  }
+  input::content(:is(#bool, #`bool?`)) !min {
+    content: input-checkbox;
+  }
+  input::content(:is(#uri)) !min {
+    content: input-url;
+  }
+  input::content(:is(#mail-address, #`MailAddress?`)) !min {
+    content: input-mail-address;
+  }
+  input::content(:is(#date-only, #`DateOnly?`)) !min {
+    content: input-date {
+      format: "dd/mm/yy";
+      use-picker: true;
+    }
+  }
 }
 
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // input:parameter[parameter-type#`bool?`]:is(.api-parameter([from="body"]), .api-parameter([from="form"])) > input-checkbox {
-  //   indeterminate: true;
-  // }
-  // input:parameter[is-nullable] > select {
-  //   show-clear: true;
-  // }
-  // input:parameter[is-nullable] > select-button {
-  //   allow-empty: true;
-  // }
+  /* from body or form, baked's default, is an api-parameter with no from */
+  input:parameter[parameter-type#`bool?`].api-parameter(:not([from])) > input-checkbox {
+    indeterminate: true;
+  }
+  input:parameter[is-nullable] > select {
+    show-clear: true;
+  }
+  input:parameter[is-nullable] > select-button {
+    allow-empty: true;
+  }
 }
 
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // /* a required select in a data panel, with no default, selects its first
-  //    option itself */
+  /* a required select in a data panel, with no default, selects its first
+     option itself */
+  // waits for: a node to hit: the playground has no required select without a
+  // default in a data panel
   // data-panel::inputs > input:parameter:not([is-nullable], [default-value]) !global max {
   //   default-self-managed: true;
   //   > :target-is(select, select-button) {
@@ -548,67 +483,55 @@
    (theme/routes.ctts). severities.json is the UI's to gather from the model's
    severity attributes; the component exports are runtime. */
 
-// waits for: its component, ctt: Schema Blocks', and where the `l` texts
-// live, ctt: UI Sheet Runs', as baked gives a text only with its component
-// @source !theme {
-//   :root {
-//     l:
-//       "title-403" "Access Denied",
-//       "message-403" "You do not have the permission to view the address or data specified.",
-//       "title-404" "Page Not Found",
-//       "message-404" "The page you want to view is either deleted or outdated.",
-//       "title-500" "Unexpected Error",
-//       "message-500" "Please contact system administrator.",
-//       "title-999" "Application Error",
-//       "message-999" "Please contact system administrator.";
-//   }
-// }
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `error-page`
+  // waits for: a sheet question: `error-info` declares no ID, for its keys
   // app {
   //   error: error-page {
   //     error-infos:
   //       "403" {
-  //         title: select(:root > #title-403);
-  //         message: select(:root > #message-403);
+  //         title: lstring { key: "Access Denied"; }
+  //         message: lstring {
+  //           key: "You do not have the permission to view the address or data specified.";
+  //         }
   //         show-safe-links: true;
   //       },
   //       "404" {
-  //         title: select(:root > #title-404);
-  //         message: select(:root > #message-404);
+  //         title: lstring { key: "Page Not Found"; }
+  //         message: lstring { key: "The page you want to view is either deleted or outdated."; }
   //         show-safe-links: true;
   //       },
   //       "500" {
-  //         title: select(:root > #title-500);
-  //         message: select(:root > #message-500);
+  //         title: lstring { key: "Unexpected Error"; }
+  //         message: lstring { key: "Please contact system administrator."; }
   //       },
   //       "999" {
-  //         title: select(:root > #title-999);
-  //         message: select(:root > #message-999);
+  //         title: lstring { key: "Application Error"; }
+  //         message: lstring { key: "Please contact system administrator."; }
   //       };
   //     error: use-nuxt-error;
   //   }
   // }
+  // waits for: the app, which only the error page's rule builds (above)
   // app {
   //   inline-error: message {
   //     icon: "pi pi-exclamation-circle";
   //     severity: "error";
   //   }
   // }
+  // waits for: the app, which only the error page's rule builds (above)
   // error-page::safe-links > * {
   //   content: card-link;
   // }
 }
 @map !theme {
-  // waits for: ctt: Schema Blocks, for `error-page`
+  // waits for: the app, which only the error page's rule builds (above)
   // error-page {
   //   safe-links: select(:root *.ui-route([error-safe-link]));
   // }
 }
 
 @target !theme {
-  // waits for: an ID on `default-layout` and `modal-layout`, for their keys;
-  // ctt: Schema Blocks, for `side-menu` and `header`
+  // waits for: an ID on `default-layout` and `modal-layout`, for their keys
   // /* the default layout: a side menu of the routes marked for it, and a
   //    header with every enabled route; and a modal layout */
   // :root {
@@ -628,108 +551,106 @@
   //     routes: use-nuxt-route;
   //   }
   // }
-  // side-menu::menu > side-menu--item {
+  // side-menu::menu > item {
   //   route: attr(path of attr(ui-route));
   //   icon: attr(icon of attr(ui-route));
-  //   title: select(> #route-title);
+  //   title: lstring { key: var(--route-title); }
   // }
-  // header::sitemap > header--item {
+  // header::sitemap > item {
   //   route: attr(path of attr(ui-route));
-  //   title: select(> #route-title);
+  //   title: lstring { key: var(--route-title); }
   //   icon: attr(icon of attr(ui-route));
   //   parent-route: attr(parent-path of attr(ui-route));
   // }
 }
 @map !theme {
-  // waits for: ctt: Schema Blocks, for `side-menu` and `header`
+  // waits for: the layouts, which hold the side menu and header (above)
   // side-menu {
   //   menu: select(:root *.ui-route([side-menu]));
   // }
+  // waits for: the layouts, which hold the side menu and header (above)
   // header {
   //   sitemap: select(:root *.ui-route:not(.ui-route([disabled])));
   // }
 }
 
-// waits for: its component, ctt: Schema Blocks', and where the `l` texts
-// live, ctt: UI Sheet Runs', as baked gives a text only with its component
-// /* a menu page links its child routes as cards; the index links every
-//    side-menu route; with sections, each is titled and the links filter,
-//    the sections grouping routes as ux/actions-are-contents.ctts's tabs
-//    group actions */
-// @source !theme {
-//   :root {
-//     l: "filter-placeholder" "Filter";
-//   }
-//   group[key="section"] {
-//     l: "section-title" attr(name);
-//   }
-// }
+/* a menu page links its child routes as cards; the index links every
+   side-menu route; with sections, each is titled and the links filter,
+   the sections grouping routes as ux/actions-are-contents.ctts's tabs
+   group actions */
 @map !theme {
-  // waits for: ctt: Schema Blocks, for `menu-page`
-  // /* a section per section group, else one holding every child route; the
-  //    index links every side-menu route */
-  // menu-page:menu-route {
-  //   sections: select(> group[key="section"]);
-  // }
-  // menu-page:menu-route::sections > menu-page--section:group {
-  //   links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route of attr(menu-route))))][section=scope(attr(name))]));
-  // }
-  // menu-page:menu-route:not(:has(> group[key="section"]))::sections > menu-page--section {
+  /* a section per section group, else one holding every child route; the
+     index links every side-menu route */
+  menu-page:menu-route {
+    sections: select(> group[key="section"]);
+  }
+  menu-page:menu-route::sections > section:group {
+    links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route of attr(menu-route))))][section=scope(attr(name))]));
+  }
+  // waits for: the one section a menu page without section groups holds
+  // (below)
+  // menu-page:menu-route:not(:has(> group[key="section"]))::sections > section {
   //   links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route)))]));
   // }
-  // menu-page:menu-route#index::sections > menu-page--section {
+  // menu-page:menu-route#index::sections > section {
   //   links: select(:root *.ui-route([side-menu]):not(menu-route#index));
   // }
 }
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `menu-page`
-  // :root::pages(:menu-route) {
-  //   content: menu-page;
-  // }
+  :root::pages(:menu-route) {
+    content: menu-page;
+  }
+  // waits for: Constant items on indices (PLAN)
   // menu-page:menu-route:not(:has(> group[key="section"])) {
   //   sections: {
-  //   }
-  //   ;
+  //   };
   // }
-  // menu-page--section:group {
-  //   title: select(> #section-title);
+  menu-page--section:group {
+    title: lstring { key: attr(name); }
+  }
+  menu-page--section > filterable.ui-route {
+    title: lstring { key: var(--route-title); }
+  }
+  menu-page::sections > section > filterable::content {
+    content: card-link;
+  }
+  card-link.ui-route {
+    route: attr(path of attr(ui-route));
+    title: lstring { key: var(--route-title); }
+    icon: attr(icon of attr(ui-route));
+    description: lstring { key: var(--route-description); }
+  }
+  // waits for: a node to hit: no route in the playground has a disabled reason
+  // card-link.ui-route([disabled-reason]) {
+  //   disabled-reason: lstring { key: attr(disabled-reason of attr(ui-route)); }
   // }
-  // menu-page--section > filterable.ui-route {
-  //   title: select(> #route-title);
-  // }
-  // menu-page::sections > menu-page--section > filterable::content {
-  //   content: card-link;
-  // }
-  // card-link.ui-route {
-  //   route: attr(path of attr(ui-route));
-  //   title: select(> #route-title);
-  //   icon: attr(icon of attr(ui-route));
-  //   description: select(> #route-description);
-  //   disabled-reason: select(> #disabled-reason);
-  // }
-  // /* its header shows the route's title, description and icon; with
-  //    sections, a filter publishes filter-changed, which the page listens
-  //    to */
-  // menu-page:menu-route {
-  //   header: page-title;
-  // }
-  // menu-page:menu-route::header > page-title {
-  //   localize-title: true;
-  //   title: select(> #route-title);
-  //   description: select(> #route-description);
-  // }
-  // menu-page:menu-route.ui-route([icon])::header > page-title {
-  //   icon: avatar {
-  //     icon: attr(icon of attr(ui-route));
-  //     size: "large";
-  //   }
-  // }
-  // menu-page:menu-route:has(> group[key="section"]) {
-  //   filter-event: "filter-changed";
-  // }
+  /* its header shows the route's title, description and icon; with
+     sections, a filter publishes filter-changed, which the page listens
+     to */
+  menu-page:menu-route {
+    header: page-title;
+  }
+  menu-page:menu-route::header > page-title {
+    localize-title: true;
+    title: lstring { key: var(--route-title); }
+  }
+  /* the index has no description */
+  menu-page:menu-route:not(#index)::header > page-title {
+    description: lstring { key: var(--route-description); }
+  }
+  menu-page:menu-route.ui-route([icon])::header > page-title {
+    icon: avatar {
+      icon: attr(icon of attr(ui-route));
+      size: "large";
+    }
+  }
+  menu-page:menu-route:has(> group[key="section"]) {
+    filter-event: "filter-changed";
+  }
+  // waits for: Constant items on indices (PLAN)
   // menu-page:menu-route:has(> group[key="section"])::header > page-title {
   //   actions: filter {
-  //     placeholder: select(:root > #filter-placeholder);
+  //     placeholder: lstring { key: "Filter"; }
   //     action: publish {
   //       event: "filter-changed";
   //       data: context {

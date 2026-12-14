@@ -12,13 +12,14 @@
    type-level rule filters the position and a property-level one the owner,
    sorting later so its content replaces the type's. */
 @map !theme {
-  // waits for: ctt: Schema Blocks, for `data-table--column`
-  // data-table--column:property::content,
-  // fieldset--field:property::content,
-  // dialog:property::content {
-  //   content: first(select(::property-type -> *));
-  // }
-  // input:parameter::content {
-  //   content: first(select(::parameter-type -> *));
-  // }
+  /* by the type with the nullable skipped, as each of baked's property and
+     parameter component conventions skips it */
+  data-table--column:property::content,
+  fieldset--field:property::content,
+  dialog:property::content {
+    content: first(select(::property-type -> type::underlying-type -> *), first(select(::property-type -> *)));
+  }
+  input:parameter::content {
+    content: first(select(::parameter-type -> type::underlying-type -> *), first(select(::parameter-type -> *)));
+  }
 }

@@ -7,32 +7,29 @@
 @require "../components";
 
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `data-table`
-  // /* columns go by their ui-data's order, a label's -10 first
-  //    (ux/labels-are-frozen.ctts) */
-  // *panel:method[return-type.enumerable]::content {
-  //   content: data-table;
-  // }
-  // data-table:method {
-  //   actions: auto;
-  // }
+  /* columns go by their ui-data's order, a label's -10 first
+     (ux/labels-are-frozen.ctts) */
+  *panel:method[return-type.enumerable]::content {
+    content: data-table;
+  }
+  data-table:method {
+    actions: auto;
+  }
 }
 @map !theme {
-  // waits for: ctt: Schema Blocks, for `data-table`
-  // data-table:method !-10 {
-  //   columns: to-sorted(
-  //     select(::return-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible])),
-  //     attr(order of attr(ui-data of item()))
-  //   );
-  // }
-  // /* the actions column's content is a composite (theme/default.ctts) */
-  // data-table:method::actions > data-table--column > composite {
-  //   parts: select(::return-type -> type::generic-type-arguments(:first-child) -> type > method.ui-action:not(.ui-action([hide-in-lists]), .initializer, .api-action([http-method="GET"])));
-  // }
+  data-table:method !-10 {
+    columns: to-sorted(
+      select(::return-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible])),
+      attr(order of attr(ui-data of item()))
+    );
+  }
+  /* the actions column's content is a composite (theme/default.ctts) */
+  data-table:method::actions > column > composite {
+    parts: select(::return-type -> type::generic-type-arguments(:first-child) -> type > method.ui-action:not(.ui-action([hide-in-lists]), .initializer, .api-action([http-method="GET"])));
+  }
 }
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `data-table`
-  // data-table:method !-10 {
-  //   data-key: attr(route-name of attr(id-info of attr(id-property of first(attr(generic-type-arguments of attr(return-type)))))) !default;
-  // }
+  data-table:method !-10 {
+    data-key: attr(route-name of attr(id-info of attr(id-property of first(attr(generic-type-arguments of attr(return-type)))))) !default;
+  }
 }

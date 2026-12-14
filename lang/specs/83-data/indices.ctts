@@ -1,22 +1,21 @@
-/* Indices: numbered nodes on each node, for a rule to take a count of. */
+/* Indices: numbered nodes on the root, for a rule to take a count of. */
 
 @config {
   --max-indices: 5 !default;
 }
 
 @source schema {
+  indices: index*;   // nodes an override can attach
+
   index {
     id: string;
     n: number?;
   }
-
-  type { indices: index*; }       // nodes an override can attach
-  method { indices: index*; }
 }
 
 @source {
-  /* an index per number, keyed part1, part2 and on, on each node but an index */
-  *:not(index) {
+  /* an index per number, keyed part1, part2 and on, built once, on the root */
+  :root {
     indices:
       split(                                                // 4. cut: "part1", "part2", "part3"
         concat(                                             // 3. prefix the first: "part1,part2,part3"

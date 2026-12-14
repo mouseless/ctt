@@ -6,35 +6,28 @@
 @require "../layers";
 @require "../components";
 
-// waits for: its component, ctt: Schema Blocks', and where the `l` texts
-// live, ctt: UI Sheet Runs', as baked gives a text only with its component
-// @source !theme {
-//   method {
-//     l: "data-panel-title" attr(name);
-//   }
-//   method > parameter {
-//     l: "input" title(attr(name));
-//   }
-// }
 @target !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // ::contents > content:method::content {
-  //   content: data-panel;
-  // }
-  // data-panel:method {
-  //   title: select(> #data-panel-title);
-  // }
-  // data-panel::inputs > input > *:parameter {
-  //   label: {
-  //     mode: "float";
-  //     variant: "on";
-  //     text: select(> #input) !default;
-  //   }
-  // }
+  ::contents > content:method::content {
+    content: data-panel;
+  }
+  data-panel:method {
+    title: lstring { key: attr(name); }
+  }
+  data-panel::inputs > input:parameter {
+    /* its component's source is the parameter's type (theme/theme.ctts),
+       so the parameter's name comes from the input */
+    --parameter-name: attr(name);
+    > * {
+      label: {
+        mode: "float";
+        variant: "on";
+        text: lstring { key: title(var(--parameter-name)); } !default;
+      }
+    }
+  }
 }
 @map !theme {
-  // waits for: the pages, which wait for ctt: Schema Blocks
-  // data-panel:method.api-action([http-method="GET"]) {
-  //   inputs: select(> parameter);
-  // }
+  data-panel:method.api-action([http-method="GET"]) {
+    inputs: select(> parameter);
+  }
 }

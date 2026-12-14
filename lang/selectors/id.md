@@ -68,13 +68,20 @@ method#(var(--initializer-names))         /* With, from a custom attribute */
 >
 > [`current()`](../functions/current.md) reads the rule's node instead: the last
 > compound selector of the rule's own. [`scope()`](../functions/scope.md) reads
-> at `:scope`, which is the rule's node in `select()`:
+> at `:scope`, which is the rule's node in `select()`.
+>
+> [`content()`](../functions/content.md) reads what the rule reads from there
+> too, never the node being tested. One of each:
 >
 > ```css
 > class:has(> method#(attr(name of current())))   /* a method named as the class */
 >
 > class.entity {
 >   queried-by: first(select(:root class#(scope(plural(attr(name))))));   /* Orders, for Order */
+> }
+>
+> locale::texts {
+>   content: content() first(select(:root locale#en::texts > #(content())));   /* en's text for this one */
 > }
 > ```
 

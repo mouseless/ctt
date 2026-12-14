@@ -1,9 +1,7 @@
 require "./spec_helper"
 
 SPECS_ROOT       = Path[__DIR__].parent.parent.parent / "lang" / "specs"
-IGNORED_FIXTURES = Set{
-  "80-locale",
-}
+IGNORED_FIXTURES = Set(String).new
 
 # TEMP: baked's conventions as sheets, run like a case until the corpus holds
 # them (misc/evals/baked-coverage/README.md). Remove with the folder: this, its

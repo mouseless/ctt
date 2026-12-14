@@ -141,16 +141,6 @@
   locatable { is-async: false; }
 }
 
-/* the texts a rule gives to localize, each a key in every locale file */
-@source schema {
-  l: string#;
-  type { l: string#; }
-  property { l: string#; }
-  method { l: string#; }
-  parameter { l: string#; }
-  enum-value { l: string#; }
-  group { l: string#; }
-}
 
 /* The members playing a part, reached from their type as relations, each
    far end's role the attribute above: a property's label mark, its

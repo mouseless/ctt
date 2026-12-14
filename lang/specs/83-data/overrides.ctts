@@ -8,20 +8,28 @@
   /* Customer's active method, as a part of its own */
   data-table#customer > merged {
     parts: select(#get-active);
-    parts: move(#get-active, first);   // ahead of part1
+    parts: move(#get-active, after(#part1));   // between part1 and part2
   }
 }
 
 @target !override {
   data-table#customer {
     data: merged {
-      --extra-parts: 1;
+      --extra-parts: 2;
+      --id: attr(id);   // Customer, for a part off the root to find it again
 
       /* data inlined: a row ahead of the fetched ones */
       &::parts(#part1) {
         content: json([
           { "name": "Walk-in", "email": null }
         ]);
+      }
+
+      /* its source an index on the root: its member found again, by the name passed down */
+      &::parts(#part2) {
+        content: remote {
+          path: select(:root > #(var(--id))::id);
+        }
       }
 
       &::parts(#get-active) {

@@ -1,0 +1,99 @@
+match: exact
+expected:
+  source:
+    pages:
+    - title:
+        key: Order Line
+      columns:
+      - title:
+          key: Quantity
+      - title:
+          key: Unit Price
+      buttons:
+      - label:
+          key: Approve
+        inputs:
+        - label:
+            key: Reason
+      - inputs: []
+        label:
+          key: Cancel
+    - title:
+        key: Invoice
+      columns:
+      - title:
+          key: Total
+      buttons:
+      - label:
+          key: Send
+        inputs:
+        - label:
+            key: Email
+        - label:
+            key: Reason
+    - buttons: []
+      title:
+        key: Draft
+      columns:
+      - title:
+          key: Subject
+    menu:
+    - label:
+        key: Order Lines
+    - label:
+        key: Invoices
+    locales:
+      en:
+        texts:
+          Order Line: Order line
+          Order Lines: Order lines
+          Invoice: Invoice
+          Invoices: Invoices
+          Unit Price: Unit price
+          Note: Note
+          Archive: Archive
+      fr:
+        texts:
+          Order Line: Ligne de commande
+          Order Lines: Lignes de commande
+          Invoice: Facture
+          Quantity: Quantité
+          Unit Price: Prix unitaire
+          Approve: Approuver
+          Cancel: Annuler
+          Reason: Motif
+          Send: Envoyer
+  target:
+    locales:
+      en:
+        texts:
+          Order Line: Order line
+          Quantity: Quantity
+          Unit Price: Unit price
+          Approve: Approve
+          Reason: Reason
+          Cancel: Cancel
+          Invoice: Invoice
+          Total: Total
+          Send: Send
+          Email: Email
+          Draft: Draft
+          Subject: Subject
+          Order Lines: Order lines
+          Invoices: Invoices
+      fr:
+        texts:
+          Order Line: Ligne de commande
+          Quantity: Quantité
+          Unit Price: Prix unitaire
+          Approve: Approuver
+          Reason: Motif
+          Cancel: Annuler
+          Invoice: Facture
+          Total: Total
+          Send: Envoyer
+          Email: Email
+          Draft: Draft
+          Subject: Subject
+          Order Lines: Lignes de commande
+          Invoices: Invoices

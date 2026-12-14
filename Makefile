@@ -16,6 +16,8 @@ SOURCES := $(shell find $(IMPL) -name .claude -prune -o -name lib -prune -o -pat
 	$(IMPL)/cttt.cr $(IMPL)/shard.yml $(IMPL)/shard.override.yml $(wildcard $(IMPL)/*/shard.yml) \
 	$(shell find docs lang -name '*.md')
 EXAMPLES := lang/examples
+SPECS := lang/specs
+POCS := $(notdir $(patsubst %/Makefile,%,$(wildcard $(SPECS)/8*/Makefile)))
 COLOR ?= auto
 ARGS ?=
 
@@ -87,20 +89,27 @@ bench-utils:
 # every target node, an override and misses; attribute, one attribute by ::x,
 # with its misses; rule-misses, how a rule missed the nodes it could reach,
 # narrowed to entities; id-hint, a selector that's a ref ID; unstyled, source
-# again, as a pipe or NO_COLOR gets it.
+# again, as a pipe or NO_COLOR gets it. poc, a PoC under lang/specs/8*, run by
+# its own Makefile: make run SHOW=80-locale.
 run: $(CTTT)
 	@show='$(SHOW)'; color='$(COLOR)'; \
 	if [[ -z $$show && -z '$(ARGS)' && -t 0 ]]; then \
 		PS3=$$'\nrun (number): '; \
 		pick() { select show in "$$@"; do [[ -n $$show ]] && break; done; }; \
-		pick run check inspect help error; \
+		pick run check inspect help error poc; \
 		case $$show in \
 			inspect) printf '\n'; pick source map target attribute functions rule-misses id-hint unstyled;; \
 			error) printf '\n'; pick error syntax-error warning;; \
+			poc) printf '\n'; pick $(POCS);; \
 		esac; \
 		[[ -n $$show ]] || exit 0; \
 		color=always; \
 		printf '\n== make run SHOW=%s COLOR=always\n' $$show; \
+	fi; \
+	if [[ -f $(SPECS)/$$show/Makefile ]]; then \
+		CTT_AGENT=0 $(MAKE) --no-print-directory -C $(SPECS)/$$show run \
+			CTTT="$(CURDIR)/$(CTTT) --color $$color" ARGS='$(ARGS)'; \
+		exit; \
 	fi; \
 	case $${show:-run} in \
 		run) set --;; \

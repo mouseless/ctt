@@ -11,7 +11,8 @@
     allow-anonymous: auto;
   }
 
-  // waits for: RequireUser in model.json, read into a require-user with its claims
+  // waits for: RequireUser in model.json, read into a require-user with its
+  // claims
   // /* the method gets a copy of its type's */
   // type.require-user method:not(.require-user) !infra {
   //   require-user: auto {

@@ -6,41 +6,40 @@
 @require "../components";
 
 @map !theme {
-  // waits for: ctt: Schema Blocks, for `fieldset`
-  // simple-page:type:has(> property.ui-data) !-10 {
-  //   contents: select(:scope);
-  // }
-  // fieldset:type {
-  //   fields: to-sorted(select(> property.ui-data([visible])), attr(order of attr(ui-data of item())));
-  // }
+  simple-page:type:has(> property.ui-data) !-10 {
+    contents: select(:scope);
+  }
+  fieldset:type {
+    fields: to-sorted(select(> property.ui-data([visible])), attr(order of attr(ui-data of item())));
+  }
 }
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `fieldset`
-  // simple-page::contents > content:type {
-  //   key: "fields";
-  // }
-  // simple-page::contents > content:type::content {
-  //   content: fieldset;
-  // }
+  simple-page::contents > content:type {
+    key: "fields";
+  }
+  simple-page::contents > content:type::content {
+    content: fieldset;
+  }
 }
 
 @target !theme {
-  // waits for: ctt: Schema Blocks, for `fieldset--field`
-  // /* a field's content shows its property's type (theme/theme.ctts), so the
-  //    field passes its property's prop down */
-  // fieldset--field:property.ui-data {
-  //   --field-prop: attr(prop of attr(ui-data));
-  // }
+  /* a field's content shows its property's type (theme/theme.ctts), so the
+     field passes its property's prop down */
+  fieldset--field:property.ui-data {
+    --field-prop: attr(prop of attr(ui-data));
+  }
+  // waits for: a sheet question: `attr(... of attr(label))`, where `label` is a
+  // mark, not a node
   // fieldset--field:property.ui-data[property-type.locatable]::content > * {
   //   value: context {
   //     key: "parent";
   //     prop: concat("data.", var(--field-prop), ".", attr(prop of attr(ui-data of attr(label, attr(id-property)))));
   //   } !default
   // }
-  // fieldset--field:property.ui-data::content > * !theme max {
-  //   value: context {
-  //     key: "parent";
-  //     prop: concat("data.", var(--field-prop));
-  //   } !default
-  // }
+  fieldset--field:property.ui-data::content > * !theme max {
+    value: context {
+      key: "parent";
+      prop: concat("data.", var(--field-prop));
+    } !default
+  }
 }

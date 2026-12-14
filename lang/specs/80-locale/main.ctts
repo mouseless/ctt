@@ -1,125 +1,54 @@
-/* CASE: Every `l` text is a key in each locale. */
+/* CASE: A text to localize is said once, where it shows, as a node of its own type. */
 
-/* --- main sheet --- */
+/* NOTE: its export is the locale run's source, so it's written there. */
 
-@source schema {
-  classes: class*;
+@require "./reflection";
+@require "./locale";
+@require "./components";
 
-  class {
-    id: string;
-    l: string#;
-  }
-}
+@import source tree "./reflection.json";
 
-@source tree {
-  "classes": [
-    { "id": "OrderLine" },
-    { "id": "Invoice" }
-  ]
-}
-
-@target schema {
-  pages: page*;
-  menu: menu-item*;
-
-  page {
-    title: string;
-  }
-
-  menu-item {
-    label: string;
-  }
-}
-
-@source {
-  /* the keys are born on the source, two per class */
-  class {
-    l:
-      "page-title" title(attr(id)),
-      "menu" plural(title(attr(id)))
-    ;
-  }
+@config {
+  out-dir: "./locale/sources";
 }
 
 @map {
   :root {
-    pages: select(class);
-    menu: select(class);
+    pages: select(class:is(#order-line, #invoice, #draft));
+    menu: select(class:is(#order-line, #invoice));
+  }
+
+  /* a column from a property, a button from a method, an input from a parameter */
+  page {
+    columns: select(> property);
+    buttons: select(> method);
+  }
+
+  button {
+    inputs: select(> parameter);
   }
 }
 
 @target {
-  /* each place reads its own translation of the class */
   page {
-    title: select(> #page-title);
+    title: { key: title(attr(id)); }
+  }
+
+  column {
+    title: { key: title(attr(id)); }
+  }
+
+  button {
+    label: { key: title(attr(id)); }
+  }
+
+  input {
+    label: { key: title(attr(id)); }
   }
 
   menu-item {
-    label: select(> #menu);
+    label: { key: plural(title(attr(id))); }
   }
 }
 
-/* ---- locale sheet ---- */
-
-@source schema {
-  locales: locale#;
-
-  locale {
-    id: string;
-    texts: string#;
-  }
-}
-
-@import source tree "./sources/locale.*.json" {
-  locales: match(1) {
-    texts: content();
-  }
-}
-
-@target schema {
-  locales: locale#;
-
-  locale {
-    id: string;
-    texts: string#;
-  }
-}
-
-@map {
-  :root {
-    locales: select(locale);
-  }
-
-  /* every key, wherever an `l` is */
-  locale {
-    texts: select(:root ::l);
-  }
-}
-
-@target {
-  /* each locale keyed by its source's ID, en, fr */
-  :root::locales(:locale) {
-    content: attr(id) locale;
-  }
-
-  /* en, fr: for its texts to find it again */
-  locale {
-    --locale: attr(id);
-  }
-
-  /* a key, then the locale's text for it, else the key itself */
-  locale::texts {
-    content:
-      content()
-      first(
-        select(:root locale#(var(--locale))::texts > #(content())),
-        content()
-      );
-  }
-}
-
-@export target tree {
-  locale::texts {
-    file: concat("locale.", var(--locale), ".json");
-  }
-}
+@export target tree "ui.json";

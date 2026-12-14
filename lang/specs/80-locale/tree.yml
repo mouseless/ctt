@@ -1,43 +1,71 @@
+match: exact
 expected:
   source:
     classes:
     - id: OrderLine
-      l:
-        page-title: Order Line
-        menu: Order Lines
+      properties:
+      - id: Quantity
+      - id: UnitPrice
+      methods:
+      - id: Approve
+        parameters:
+        - id: Reason
+      - id: Cancel
     - id: Invoice
-      l:
-        page-title: Invoice
-        menu: Invoices
-    locales:
-      en:
-        texts:
-          Order Line: Order line
-          Order Lines: Order lines
-          Invoice: Invoice
-          Invoices: Invoices
-      fr:
-        texts:
-          Order Line: Ligne de commande
-          Order Lines: Lignes de commande
-          Invoice: Facture
+      properties:
+      - id: Total
+      methods:
+      - id: Send
+        parameters:
+        - id: Email
+        - id: Reason
+    - id: Draft
+      properties:
+      - id: Subject
+    - id: Note
+      properties:
+      - id: Body
+      methods:
+      - id: Archive
   target:
     pages:
-    - title: Order Line
-    - title: Invoice
+    - title:
+        key: Order Line
+      columns:
+      - title:
+          key: Quantity
+      - title:
+          key: Unit Price
+      buttons:
+      - label:
+          key: Approve
+        inputs:
+        - label:
+            key: Reason
+      - inputs: []
+        label:
+          key: Cancel
+    - title:
+        key: Invoice
+      columns:
+      - title:
+          key: Total
+      buttons:
+      - label:
+          key: Send
+        inputs:
+        - label:
+            key: Email
+        - label:
+            key: Reason
+    - buttons: []
+      title:
+        key: Draft
+      columns:
+      - title:
+          key: Subject
     menu:
-    - label: Order Lines
-    - label: Invoices
-    locales:
-      en:
-        texts:
-          Order Line: Order line
-          Order Lines: Order lines
-          Invoice: Invoice
-          Invoices: Invoices
-      fr:
-        texts:
-          Order Line: Ligne de commande
-          Order Lines: Lignes de commande
-          Invoice: Facture
-          Invoices: Invoices
+    - label:
+        key: Order Lines
+    - label:
+        key: Invoices

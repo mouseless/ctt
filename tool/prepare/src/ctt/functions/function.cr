@@ -12,7 +12,8 @@ module Ctt::Functions
     selecting : Bool = false,
     item : Given? = nil,
     target_side : Bool = false,
-    listing : Listing? = nil do
+    listing : Listing? = nil,
+    content : Given? = nil do
     def schema : Schemas::Schema
       selectors.schema
     end
