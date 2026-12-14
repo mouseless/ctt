@@ -260,7 +260,7 @@ module Ctt::Trees
 
       @given_id_key = given_id.naming.id
       forget_ref_ids
-      owner.try(&.children_changed)
+      (owner || @top).try(&.children_changed)
     end
 
     def write_attribute(attribute_key : String, raw : Trees::Value::Type) : Nil
@@ -279,7 +279,7 @@ module Ctt::Trees
       self[attribute_key] = id
       @given_id_key = id.naming.id
       forget_ref_ids
-      owner.try(&.children_changed)
+      (owner || @top).try(&.children_changed)
     end
 
     def attribute_value(name : String) : Trees::Value?

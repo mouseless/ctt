@@ -38,10 +38,11 @@ module Ctt::Imports
 
     private def object(item : Trees::Value, node_type : Schemas::NodeType) : Hash(String, Trees::Value)
       object = item.as_h
+      attributes = node_type.attributes
       object.reject! do |attribute_key, value|
-        attribute = node_type.attributes[attribute_key]? || next true
+        next true unless attributes.has_key?(attribute_key)
 
-        value.none? && !attribute.takes_null?
+        value.none? && !attributes[attribute_key].takes_null?
       end
       Trees::Tree.defaults(node_type) { |attribute_key, value| object[attribute_key] ||= value.clone }
 
@@ -81,10 +82,12 @@ module Ctt::Imports
           next values[attribute_key] = Trees::Items.new(items.map { |item| item(attribute, item, owner) })
         end
 
-        nodes = items.select(&.node_type).map_with_index do |item, index|
-          node(item.node_type.not_nil!, keyed(item), owner, attribute_key, index + Trees::Id::FIRST_NUMBER)
+        nodes = [] of Trees::Item
+        items.each do |item|
+          child = item.node_type || next
+          nodes << node(child, keyed(item), owner, attribute_key, nodes.size + Trees::Id::FIRST_NUMBER)
         end
-        values[attribute_key] = Trees::Items.of(nodes)
+        values[attribute_key] = Trees::Items.new(nodes)
       end
       node.children_changed
     end

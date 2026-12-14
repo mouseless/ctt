@@ -96,6 +96,10 @@ module Ctt::Attributes
       false
     end
 
+    def takes_json? : Bool
+      json?
+    end
+
     def names_only? : Bool
       types = DataType.flat([self])
 

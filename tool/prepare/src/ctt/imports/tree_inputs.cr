@@ -88,7 +88,7 @@ module Ctt::Imports
       at = text.origin || text.shown
       binding = CrossLinks::BindRelations.new(tree.nodes) { |owner, attribute_key| reader.child(owner, attribute_key) }
       conflicts = binding.execute
-      tree.reindex
+      tree.reindex if binding.built?
 
       conflicts.map do |conflict|
         name = conflict.attribute.key.naming.kebab

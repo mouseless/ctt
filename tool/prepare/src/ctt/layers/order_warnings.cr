@@ -193,13 +193,16 @@ module Ctt::Layers
     end
 
     private def editing : Hash(Int32, Array(Edit))
-      edits = @declarations.flat_map do |declaration|
+      edits = {} of Int32 => Array(Edit)
+      @declarations.each do |declaration|
         edit = Edit.new(declaration, written_types(declaration.rule), verb(declaration))
-        declaration.edited_names.map { |id| {id, edit} } +
-          (@selectors.try { |selectors| far_ends(declaration, selectors) } || [] of {Int32, Edit})
+        declaration.edited_names.each { |id| (edits[id] ||= [] of Edit) << edit }
+        @selectors.try do |selectors|
+          far_ends(declaration, selectors).each { |id, far| (edits[id] ||= [] of Edit) << far }
+        end
       end
 
-      edits.group_by(&.first).transform_values(&.map(&.last))
+      edits
     end
 
     private def far_ends(

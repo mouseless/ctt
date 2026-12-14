@@ -20,7 +20,7 @@ module Ctt::Trees
       Items.of(value) || value
     end
 
-    @shown_ids : Hash(String, String)? = nil
+    @shown_ids : Hash(UInt64, String)? = nil
     @children_by_key : Hash(Int32, Array(Node))? = nil
     @generated : Id?
     @ref_id : String? = nil
@@ -184,12 +184,24 @@ module Ctt::Trees
 
     def add_child(child : Node) : Nil
       attribute_key = child.attribute.not_nil!
-      if child.item
-        hold_items(attribute_key) << child
-      else
+      unless child.item
         values[attribute_key] = child
+
+        return children_changed
       end
+
+      hold_items(attribute_key) << child
+      by_key = @children_by_key
       children_changed
+      @children_by_key = by_key if by_key && keyed_last?(by_key, child)
+    end
+
+    private def keyed_last?(by_key : Hash(Int32, Array(Node)), child : Node) : Bool
+      keyed = by_key[child.given_id_key] ||= [] of Node
+      return false unless keyed.empty? || keyed.last.attribute == child.attribute
+
+      keyed << child
+      true
     end
 
     def children_changed : Nil
@@ -256,15 +268,16 @@ module Ctt::Trees
     def shown_id : String
       return id.quoted unless id.generated?
 
-      owner = self.owner
-      return Id.shortest(roots.map(&.id))[id.text] unless owner
-      return id.text unless owner.children.any?(&.same?(self))
-
-      owner.shown_ids[id.text]? || id.text
+      (owner || @top).try(&.shown_ids[object_id]?) || id.text
     end
 
-    protected def shown_ids : Hash(String, String)
-      @shown_ids ||= Id.shortest(children.map(&.id))
+    protected def shown_ids : Hash(UInt64, String)
+      @shown_ids ||= begin
+        shortest = Id.shortest(children.map(&.id))
+        children.each_with_object({} of UInt64 => String) do |child, shown|
+          shortest[child.id.text]?.try { |text| shown[child.object_id] = text }
+        end
+      end
     end
 
     def children_keyed(key : Int32) : Array(Node)
@@ -273,6 +286,10 @@ module Ctt::Trees
 
     def links : CrossLinks::Links
       @links ||= CrossLinks::Links.new(self)
+    end
+
+    def links? : CrossLinks::Links?
+      @links
     end
 
     def self_and_descendants : Array(Node)

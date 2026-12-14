@@ -41,8 +41,12 @@ module Ctt::Trees
     end
 
     def reindex : Nil
-      @nodes = roots.flat_map(&.self_and_descendants)
-      @nodes.each_with_index { |node, index| node.index = index }
+      nodes = [] of Node
+      root.each_descendant do |node|
+        node.index = nodes.size
+        nodes << node
+      end
+      @nodes = nodes
     end
 
     def relink : Nil

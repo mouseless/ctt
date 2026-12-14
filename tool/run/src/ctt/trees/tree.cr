@@ -52,14 +52,15 @@ module Ctt::Trees
     end
 
     def remove(nodes : Array(Node)) : Nil
-      nodes.each { |node| node.self_and_descendants.each(&.removed=(true)) }
+      below = nodes.flat_map(&.self_and_descendants)
+      below.each(&.removed=(true))
       nodes.each { |node| tried_on(node) }
       nodes.group_by { |node| {node.owner, node.attribute} }.each do |(owner, attribute), taken|
         holder = owner || root_node
         detach(holder, attribute, taken) if holder && attribute
       end
 
-      nodes.each { |node| node.self_and_descendants.each(&.unreference) }
+      below.each(&.unreference)
       @index.try { |index| nodes.each { |node| index.remove(node) } }
     end
 

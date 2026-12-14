@@ -32,19 +32,25 @@ start; these choices are about structure, not tuning.
 
 ## Measured
 
-`make bench` runs eight benches, each run on the machine its table gives, with a
+`make bench` runs ten benches, each run on the machine its table gives, with a
 release build: `parse_bench.cr`, `run_bench.cr` (10,000 rules on 11,000 nodes),
 `inspect_bench.cr` on that tree, `list_bench.cr`, a list of 20,000 items with
 given or generated IDs, `function_bench.cr`, each list function in a rule over
 10,000 and 20,000 values or nodes, and `change_bench.cr`, compiling 10,000
 rules, changing a tree's shape and a `:has()` crossing a ref on 2,000 items, a
 `select()` across a ref to an ID on each, each timed with its prepare, which the
-others leave out, and `target_bench.cr`, map rules building a page per type and
-a button per method on 1,000 and 10,000 types, `auto` implied, written, or
-beside target rules giving values, building a button on every action or on one
-in ten, or filling a list of names attached beside them, and `tree_bench.cr`,
-loading one tree of 1,000, 10,000 and 100,000 nodes from a JSON file and from a
-`@source tree` block.
+others leave out, and `target_bench.cr`, map rules building a page per type, on
+it a button per method, a panel per group holding a text or number display per
+property, and a data table per list, 43 components a page, on 250 and 2,500
+types, `auto` implied, written, or beside target rules giving values, building
+a node on every attached item or a button on one action in eight, or filling
+lists of names attached beside them, and `tree_bench.cr`, loading one tree of
+1,000, 10,000 and 100,000 nodes from a JSON file and from a `@source tree`
+block, and `union_bench.cr`, on 10,000 and 20,000 values or nodes, map rules
+attaching them to a `string | inner*` list, a `select()` of a mixed list, keys
+given by a call, a position selector, `mark | string` calls, and a split list
+written and asked about, and `relation_bench.cr`, a role taken back from a node
+2,000 and 4,000 refs reach.
 
 Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 `inspect source 'method'` there, cut at 1,000 lines, and Misses its three
@@ -54,9 +60,10 @@ Parse is per rule; Rules is the run of 10,000 rules on 11,000 nodes; Inspect is
 its run of `items: empty` on that list, and of a keyed child built on each of
 its items, none with an ID; Sibling is its run of `first(select(& >
 item#item0))` on each of 2,000 items, each holding 5 kids, and Root its run of
-`first(select(:root item#item0))` on them; Target is `target_bench.cr` on 10,000
-types, its six shapes. A dash is a bench not run yet. Times vary by a third
-from run to run.
+`first(select(:root item#item0))` on them; Target is `target_bench.cr`'s six
+shapes on 10,000 types, each a page of ten buttons, and since B-2026-12-14 on
+2,500, each a page of 43 components, as many nodes. A dash is a bench not run
+yet. Times vary by a third from run to run.
 
 ### A
 
@@ -164,6 +171,8 @@ Reading and running:
 
 |      Run | Parse      | Rules    | Inspect | Misses   | Load     | List     |
 | -------: | ---------- | -------- | ------- | -------- | -------- | -------- |
+|       #2 | 2.6–4.1 µs | 13 ms    | 4 ms    | 28–53 ms | 5–30 ms  | 13–19 ms |
+| 26-12-14 | 2.5–3.7 µs | 16 ms    | 3–4 ms  | 30–55 ms | 9–40 ms  | 13–74 ms |
 | 26-12-05 | 2.7–3.9 µs | 19 ms    | 9 ms    | 31–49 ms | 3–19 ms  | 15–16 ms |
 |       #2 | 2.7–2.8 µs | 12–13 ms | 3 ms    | 27–47 ms | 3–16 ms  | 14–22 ms |
 | 26-12-02 | 2.4–3.0 µs | 13–16 ms | 3–4 ms  | 31–54 ms | 4–18 ms  | 14–22 ms |
@@ -180,21 +189,23 @@ Reading and running:
 
 Changing and building:
 
-|      Run | Compile    | Clear  | Keyed    | Sibling | Root   | Target    |
-| -------: | ---------- | ------ | -------- | ------- | ------ | --------- |
-| 26-12-05 | 119 ms     | 6 ms   | 12 ms    | 6 ms    | 6 ms   | 92–157 ms |
-|       #2 | 102–103 ms | 6 ms   | 16–18 ms | 5–7 ms  | 4–5 ms | 79–134 ms |
-| 26-12-02 | 104–110 ms | 7 ms   | 14 ms    | 5 ms    | 5 ms   | 88–182 ms |
-|       #2 | 92–94 ms   | 5–7 ms | 11–12 ms | 5 ms    | 4 ms   | —         |
-| 26-11-27 | 94 ms      | 7 ms   | 13 ms    | 5 ms    | 6 ms   | —         |
-|       #2 | 101–103 ms | 7–8 ms | 13–21 ms | 5–6 ms  | 5 ms   | —         |
-| 26-11-26 | 157–167 ms | 6–7 ms | 14–15 ms | 6–7 ms  | 5 ms   | —         |
-| 26-11-24 | 152 ms     | 7 ms   | 19 ms    | 5 ms    | 5 ms   | —         |
-|       #3 | 118–122 ms | 5 ms   | 11–15 ms | —       | —      | —         |
-|       #2 | 113–130 ms | 5–6 ms | 11–15 ms | —       | —      | —         |
-| 26-11-23 | 103–104 ms | 5–6 ms | 15–16 ms | —       | —      | —         |
-|       #2 | —          | —      | —        | —       | —      | —         |
-| 26-11-13 | —          | —      | —        | —       | —      | —         |
+|      Run | Compile    | Clear  | Keyed    | Sibling | Root   | Target     |
+| -------: | ---------- | ------ | -------- | ------- | ------ | ---------- |
+|       #2 | 161–174 ms | 8 ms   | 24 ms    | 7 ms    | 6–7 ms | 160–348 ms |
+| 26-12-14 | 216–218 ms | 16 ms  | 26–39 ms | 7 ms    | 6–7 ms | 273–539 ms |
+| 26-12-05 | 119 ms     | 6 ms   | 12 ms    | 6 ms    | 6 ms   | 92–157 ms  |
+|       #2 | 102–103 ms | 6 ms   | 16–18 ms | 5–7 ms  | 4–5 ms | 79–134 ms  |
+| 26-12-02 | 104–110 ms | 7 ms   | 14 ms    | 5 ms    | 5 ms   | 88–182 ms  |
+|       #2 | 92–94 ms   | 5–7 ms | 11–12 ms | 5 ms    | 4 ms   | —          |
+| 26-11-27 | 94 ms      | 7 ms   | 13 ms    | 5 ms    | 6 ms   | —          |
+|       #2 | 101–103 ms | 7–8 ms | 13–21 ms | 5–6 ms  | 5 ms   | —          |
+| 26-11-26 | 157–167 ms | 6–7 ms | 14–15 ms | 6–7 ms  | 5 ms   | —          |
+| 26-11-24 | 152 ms     | 7 ms   | 19 ms    | 5 ms    | 5 ms   | —          |
+|       #3 | 118–122 ms | 5 ms   | 11–15 ms | —       | —      | —          |
+|       #2 | 113–130 ms | 5–6 ms | 11–15 ms | —       | —      | —          |
+| 26-11-23 | 103–104 ms | 5–6 ms | 15–16 ms | —       | —      | —          |
+|       #2 | —          | —      | —        | —       | —      | —          |
+| 26-11-13 | —          | —      | —        | —       | —      | —          |
 
 Functions, on 20,000 items: Values is `concat()`, `join()`, `nth()`,
 `distinct()`, `without()`, `with()` and `move()` on names; Nodes the last
@@ -203,15 +214,95 @@ five on items; Sorts `to-sorted()` and `sort()` on both; Growth each time on
 
 |      Run | Values     | Nodes      | Sorts      | Growth   |
 | -------: | ---------- | ---------- | ---------- | -------- |
+|       #2 | 1.9–3.3 ms | 2.6–5.7 ms | 3.4–14 ms  | 2.0–3.1× |
+| 26-12-14 | 2.0–3.9 ms | 2.8–7.9 ms | 3.6–14 ms  | 1.9–3.2× |
 | 26-12-05 | 1.1–2.8 ms | 2.1–4.9 ms | 2.1–6.6 ms | 1.1–6.1× |
 | 26-12-04 | 1.3–4.7 ms | 2.0–9.8 ms | 2.7–11 ms  | 1.9–2.5× |
 
 Trees, `tree_bench.cr` on 10,000 and 100,000 nodes: File is loading the tree
 from a JSON file, Block from a `@source tree` block, each its parse and prepare.
 
-|      Run | File 10k | Block 10k | File 100k | Block 100k |
-| -------: | -------- | --------- | --------- | ---------- |
-| 26-12-05 | 5.3 ms   | 9.3 ms    | 61 ms     | 98 ms      |
+|      Run | File 10k | Block 10k | File 100k  | Block 100k |
+| -------: | -------- | --------- | ---------- | ---------- |
+|       #2 | 9–12 ms  | 12–14 ms  | 103–111 ms | 141–151 ms |
+| 26-12-14 | 13–14 ms | 17–18 ms  | 169–183 ms | 201–211 ms |
+| 26-12-05 | 5.3 ms   | 9.3 ms    | 61 ms      | 98 ms      |
+
+Unions, `union_bench.cr` on 20,000 values or nodes: Attach is a map rule
+attaching them to a `string | inner*` list, `auto` implied or a text given on
+each, and Built a node built on each; Mixed is a `select()` of a mixed list, its
+nodes 5 deep; Keys is nodes keyed by a `split()` call, Position a rule on
+`:nth-child()` among them, and Calls a `mark | string` call on each, single and
+listed; Traced is texts written to a split list in a traced run, and Asked
+`inspect source` on that list; Role is `relation_bench.cr`, a role taken back
+from a node 4,000 refs reach.
+
+|      Run | Attach   | Built     | Mixed | Keys     | Position |
+| -------: | -------- | --------- | ----- | -------- | -------- |
+|       #2 | 23–27 ms | 36 ms     | 29 ms | 26 ms    | 11–12 ms |
+| 26-12-14 | 24–27 ms | 3.2–3.4 s | 30 ms | 28–29 ms | 12–15 ms |
+
+|      Run | Calls     | Traced   | Asked    | Role       |
+| -------: | --------- | -------- | -------- | ---------- |
+|       #2 | 54–76 ms  | 65–66 ms | 12–13 ms | 7 ms       |
+| 26-12-14 | 60–106 ms | 81–87 ms | 12–13 ms | 333–335 ms |
+
+B-2026-12-14-2: two runs of every bench after Slow rows, each slow row of
+B-2026-12-14 traced by sampling stacks in a small loop, `perf` being closed on
+B. Against B-2026-12-14:
+
+- A node built on every attached value took 36 ms against 3.2 to 3.4 s, and
+  twice the items 2.2 times as long: the next child's ID check rebuilt the
+  node's children by key after every child, and an appended child now joins
+  them.
+- A role taken back took 7 ms against 333 to 335: each take scanned every
+  referrer of the node, and the schema now names the attributes that give a
+  role. Twice the refs still take 2.6 to 2.9 times as long, an unlink searching
+  the node's referrers.
+- `inspect source 'item'` on generated IDs took 17 to 19 ms against 72 to 74:
+  each item's shown ID scanned its siblings, and an owner now keeps its
+  children's shown IDs by node.
+- Loading a tree took 103 to 111 ms on 100,000 nodes against 169 to 183, a
+  block's 141 to 151 against 201 to 211, and 9 to 12 on 10,000 against 13 to
+  14: each value flattened its attribute's types to ask for JSON, the tree was
+  indexed twice, relations were bound through an array per node, and refs were
+  looked for on types that hold none. B-2026-12-05's 61 and 98 stay out of
+  reach, the rest spread over the reader, the checks and JSON parsing, an
+  attribute 288 bytes and a node 456 since; a pull reader in place of the JSON
+  parse gained nothing and was dropped.
+- Compiling took 161 to 174 ms against 216 to 218, and in a loop of prepares 87
+  against 130, where the commit of 2026-12-06 read 74: `ShortNames` rewrote
+  every rule in a schema with no inline type, the order warnings grouped every
+  edit through arrays, and a node type was found by its keyword in a scan.
+- Clear took 8 ms against 16, and in a loop 4 against 10, the older commit's 3:
+  releasing roles walked every removed node though none was bound.
+- The target took 160 to 348 ms against 273 to 539, and 13 to 28 on 250 pages
+  against 20 to 38: a keyed lookup generated every built node's ID before any
+  rule asked, and now builds on its first question.
+- Keyed read 24 ms against 26 to 39, unfixed: in a loop 21 against the older
+  commit's 10, spread over each node's build, no line leading.
+- Loading the list took 5 to 30 ms against 9 to 40, and the 10,000 rules 13
+  against 16. The functions, parsing, the misses, Sibling and Root read alike.
+
+Measured beside, not in a bench: the five indices of
+`lang/specs/83-data/indices.ctts` on each of 10,000 source nodes took a run 133
+ms, 2.7 µs an index, against 0.6 without them; left as it is.
+
+B-2026-12-14: two runs of every bench, before any fix: the first since
+B-2026-12-05, with ctt: Build Relations through ctt: Schema Blocks between, and
+the first of `union_bench.cr` and `relation_bench.cr`. `target_bench.cr` builds
+pages of 43 components since, 2,500 of them as many nodes as its 10,000 types
+were. Against B-2026-12-05, past the run-to-run third: loading a tree took 13 to
+14 ms on 10,000 nodes against 5.3 and 169 to 183 on 100,000 against 61, a
+block's 17 to 18 and 201 to 211 against 9.3 and 98; loading the list 9 to 40 ms
+against 3 to 19; `inspect source 'item'` on generated IDs 72 to 74 against 16;
+compiling 216 to 218 against 119, Clear 16 against 6, Keyed 26 to 39 against 12;
+the functions up to twice their time; the target 273 to 539 against 92 to 157,
+and 20 to 38 on 250 pages. `inspect source 'method'` read 3 to 4 ms against 9.
+Parsing, the 10,000 rules, the misses, Sibling and Root read alike. Twice the
+items took a node built on every attached value 4.5 to 4.7 times as long and
+the role taken back 3.9 times, both quadratic; the rest 1.5 to 3.0 times, the
+position most. None traced yet.
 
 B-2026-12-10: `function_bench.cr` on 1,000 items, before and after One container
 for a list: a node's list of values is `Items` now, as a mixed union's is. Every
@@ -240,6 +331,16 @@ B-2026-12-04: three runs of the first `function_bench.cr`. Every function grew
 with the list, none faster: twice the items took about twice the time, the
 sorts too. Nodes cost more than values, `distinct()`, `without()` and
 `to-sorted()` most.
+
+### Writing
+
+`make bench-write` runs `write_bench.cr`, apart from `make bench`, only to have
+a figure to compare to: the target of `target_bench.cr`, its values given,
+exported as one file, each write building the tree's JSON and printing it.
+
+B-2026-12-14: two runs. 250 pages, 11,000 nodes and 671 KB, took 6 ms a write;
+2,500 pages, 110,000 nodes and 6.7 MB, took 79 to 82, 0.03 ms a page, a third
+of what building them takes.
 
 ### Utilities
 
@@ -558,23 +659,49 @@ rules, 15 pages): measure it with `--timings` on a full dump.
 
 ## Still to come
 
+By expected gain, largest first, each a guess, none measured: on
+B-2026-12-14-2's 2,500 pages, where the build alone, the Target row, takes 160
+to 348 ms, writing 80, and compiling 10,000 rules 140. A whole run of them,
+timed once from the sheet to the written file, three shapes three times each,
+took 360 to 860 ms: prepare 130 to 210, the run 210 to 630, writing 30 to 220,
+no garbage collected between the stages as the benches do.
+
+| Idea                                                     | Expected gain |
+| -------------------------------------------------------- | ------------: |
+| [Incremental evaluation](#incremental-evaluation)        |    360–860 ms |
+| [Memoized subtrees](#memoized-subtrees)                  |     80–170 ms |
+| [Parallel subtrees](#parallel-subtrees)                  |     80–170 ms |
+| Compiled sheets                                          |        110 ms |
+| [Content-addressed exports](#content-addressed-exports)  |         80 ms |
+| Compact output                                           |         20 ms |
+| The lazy DFA of [top-down matching](#top-down-matching)  |         10 ms |
+| Wording's caches                                         |   memory only |
+
+Incremental evaluation gains the whole run when no input changed, else all but
+the changed files' share. Memoized subtrees gain up to half the build, by how
+often a subtree repeats, and parallel ones build 1.5 to 2 times as fast on 4
+cores, the collector unsplit, on a large target only. Compiled sheets gain 110
+of compiling's 140 ms on 10,000 rules, less with fewer. Content-addressed
+exports gain up to all of writing, less the hashing, and compact output a
+quarter of it. Entering a node is about 4% of the build, the lazy DFA's share.
+
 In [ROADMAP.md](../ROADMAP.md):
 
 - **Writing:** compact output.
-- **`:has()`**, which the domain sheets lean on: evaluate its argument once,
-  bottom-up, through the index, and mark the ancestors its combinator allows
-  (the parent for `>`, every ancestor up to the subject for a space): about
-  matches times depth, not candidates times subtree.
-
-  `:not(:has())` is that set's complement. Cache the set per argument, invalid
-  once an attribute it reads changes, as rules already know what they read for
-  the order warnings.
+- **Compiled sheets:** compiling reads the schema, never the data, and leaves
+  a list of declaration records in memory, so each sheet's can be kept on disk
+  between runs, as binary, keyed by a hash of its text, the schema, the layers
+  and the version, and only a changed sheet compiled again. Each record writes
+  itself field by field, names into one string table, node types looked up in
+  the schema on load. The format is the easy part; what a sheet's compiling
+  reads from other sheets is the work. On B-2026-12-14-2 the 10,000 rules
+  compile in 140 ms past their 27 of parsing: sharing a rule's selector types
+  and checkers among its declarations is guessed to bring that to 110, a cache
+  to 20 or 30, and a parser slicing its input, as native CSS ones do, the 27
+  to 5 or 10.
 - **Wording's caches:** `Ctt::Wording`'s memo caches live as long as the
   process. A process that stays up (watch, guest mode) clears them per run, and
   parallel subtrees keep them per thread.
-- **`:is()`:** each alternative in its own index bucket, a rule's candidates
-  their union; a path inside it matches right to left against the ancestors.
-  Bloom filters, as browsers use for both, don't pay on a tree this shallow.
 
 ## Target build
 

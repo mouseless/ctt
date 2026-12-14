@@ -1,11 +1,21 @@
 module Ctt::CrossLinks
   class Roles
+    @related = {} of String => Bool
+
     def initialize(@node : Trees::Node, @declaration : Declarations::Declaration, @state : Transforming::RunState)
     end
 
     def release(nodes : Array(Trees::Node), &) : Nil
-      gone = nodes.flat_map(&.self_and_descendants).to_set
-      left = gone.flat_map { |node| far_ends(node, gone) + owners(node, gone) }
+      below = nodes.flat_map(&.self_and_descendants)
+      bound = below.select { |node| bound?(node) }
+      if bound.empty?
+        yield
+
+        return
+      end
+
+      gone = below.to_set
+      left = bound.flat_map { |node| far_ends(node, gone) + owners(node, gone) }
       yield
 
       left.each { |(node, role)| take(node, role) }
@@ -50,6 +60,16 @@ module Ctt::CrossLinks
       @state.history.record_far(node, @declaration, @node, name, action, value, built)
     end
 
+    private def bound?(node : Trees::Node) : Bool
+      related?(node.node_type) || node.links?.try { |links| !links.referrers.empty? } || false
+    end
+
+    private def related?(node_type : Schemas::NodeType) : Bool
+      @related.fetch(node_type.name) do
+        @related[node_type.name] = node_type.attributes.each_value.any? { |held| !held.relation.try(&.role).nil? }
+      end
+    end
+
     private def far_ends(node : Trees::Node, gone : Set(Trees::Node)) : Array({Trees::Node, String})
       node.node_type.attributes.each_value.flat_map do |held|
         role = held.relation.try(&.role) || next [] of {Trees::Node, String}
@@ -79,8 +99,9 @@ module Ctt::CrossLinks
     end
 
     private def reached_as?(node : Trees::Node, role : String) : Bool
-      node.links.referrers.any? do |id, referrers|
-        referrers.any? { |referrer| !referrer.removed? && relation(referrer, id).try(&.role) == role }
+      referrers = node.links.referrers
+      @state.tree.schema.role_ids(role).any? do |id|
+        referrers[id]?.try(&.any? { |referrer| !referrer.removed? && relation(referrer, id).try(&.role) == role })
       end
     end
 

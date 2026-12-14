@@ -78,6 +78,10 @@ module Ctt::Attributes
       value_types.any?(&.numeric?)
     end
 
+    def takes_json? : Bool
+      value_types.any?(&.takes_json?)
+    end
+
     def text? : Bool
       value_types.any?(&.text?)
     end

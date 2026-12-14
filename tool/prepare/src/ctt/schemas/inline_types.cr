@@ -4,7 +4,10 @@ module Ctt::Schemas
       block.copy_with(node_types: block.node_types.flat_map { |node_type| hoisted(node_type, nil) })
     end
 
+    getter? any : Bool
+
     def initialize(@keywords : Set(String))
+      @any = @keywords.any?(&.includes?(Schema::NAME_NESTED))
     end
 
     def resolved(attribute : Syntax::SchemaAttribute, keyword : String?) : Syntax::SchemaAttribute

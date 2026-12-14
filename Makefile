@@ -1,4 +1,4 @@
-.PHONY: format build test coverage bench bench-utils run init fix-owners
+.PHONY: format build test coverage bench bench-write bench-utils run init fix-owners
 SHELL := /bin/bash
 FILE ?= file_name
 OWNER ?= $(shell whoami)
@@ -67,7 +67,12 @@ bench:
 		crystal run --release bench/function_bench.cr && \
 		crystal run --release bench/change_bench.cr && \
 		crystal run --release bench/target_bench.cr && \
-		crystal run --release bench/tree_bench.cr)
+		crystal run --release bench/tree_bench.cr && \
+		crystal run --release bench/union_bench.cr && \
+		crystal run --release bench/relation_bench.cr)
+# Not part of bench: writing the target's pages, a figure to compare to.
+bench-write:
+	@(cd $(IMPL)/cli && (shards check -q || shards install -q) && crystal run --release bench/write_bench.cr)
 # Not part of bench: each utility's bench, run when one of its functions is
 # added or changed.
 bench-utils:

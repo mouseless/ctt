@@ -8,15 +8,22 @@ module Ctt::CrossLinks
   class BindRelations
     @relations = {} of String => Array(Attributes::Attribute)
 
+    getter? built = false
+
     def initialize(@nodes : Array(Trees::Node), &@build : Trees::Node, String -> Trees::Node)
     end
 
     def execute : Array(RelationConflict)
-      @nodes.flat_map do |node|
-        relations(node.node_type).flat_map do |attribute|
-          node.refs(attribute.key).compact_map { |target| bind(node, attribute, target) }
+      conflicts = [] of RelationConflict
+      @nodes.each do |node|
+        relations(node.node_type).each do |attribute|
+          node.refs(attribute.key).each do |target|
+            bind(node, attribute, target).try { |conflict| conflicts << conflict }
+          end
         end
       end
+
+      conflicts
     end
 
     private def relations(node_type : Schemas::NodeType) : Array(Attributes::Attribute)
@@ -44,6 +51,7 @@ module Ctt::CrossLinks
       return node[attribute_key] = true if node.node_type.attribute(attribute_key).try(&.attribute_type.mark?)
       return if node.held_child(attribute_key)
 
+      @built = true
       node.add_child(@build.call(node, attribute_key))
     end
 

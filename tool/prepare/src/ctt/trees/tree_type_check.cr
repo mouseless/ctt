@@ -51,6 +51,7 @@ module Ctt::Trees
 
         return check_held(attribute, value)
       end
+      return if attribute && attribute.collection.single? && attribute.data_type.try(&.takes_written?(value))
 
       types = attribute.try(&.types) || [] of String
       found << mismatch(attribute_key.naming.kebab, types, value, @at.dup) unless takes?(types, value)

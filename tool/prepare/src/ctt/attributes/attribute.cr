@@ -89,7 +89,7 @@ module Ctt::Attributes
     end
 
     def takes_json? : Bool
-      DataType.flat(data_types).any?(JsonType)
+      data_type.try(&.takes_json?) || false
     end
 
     def takes_null? : Bool
@@ -166,6 +166,7 @@ module Ctt::Attributes
     end
 
     def held_value(value : Trees::Value) : Trees::Value
+      return value unless takes_json?
       return held_item(value) if collection.single?
 
       if entries = value.as_h?

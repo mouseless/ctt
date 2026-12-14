@@ -17,6 +17,9 @@ module Ctt::Schemas
       )
     end
 
+    @role_ids = {} of String => Array(Int32)
+    @names = {} of String => String
+
     getter root : NodeType
     getter node_types : Hash(String, NodeType)
     getter families = {} of String => Array(String)
@@ -25,6 +28,7 @@ module Ctt::Schemas
     getter id : String
 
     def initialize(@root : NodeType, @node_types : Hash(String, NodeType), @id : String)
+      @node_types.each_value { |node_type| @names[node_type.keyword] ||= node_type.name }
     end
 
     def define(
@@ -35,6 +39,7 @@ module Ctt::Schemas
       name = key || (exact ? keyword : keyword.naming.pascal)
       node_type(keyword) || NodeType.new(name, id, exact: exact).tap do |node_type|
         @node_types[node_type.name] = node_type
+        @names[node_type.keyword] ||= node_type.name
       end
     end
 
@@ -85,11 +90,18 @@ module Ctt::Schemas
     def declare(keyword : String?, attribute : Attributes::Attribute) : Nil
       node_type = keyword ? define(keyword) : root
       updated = node_type.copy_with(attributes: node_type.attributes.merge({attribute.key => attribute}))
+      @role_ids.clear
       keyword ? (@node_types[updated.name] = updated) : (@root = updated)
     end
 
+    def role_ids(role : String) : Array(Int32)
+      @role_ids[role] ||= node_types_and_root.flat_map do |node_type|
+        node_type.attributes.each_value.select { |held| held.relation.try(&.role) == role }.map(&.key.naming.id).to_a
+      end.uniq!
+    end
+
     def node_type(keyword : String) : NodeType?
-      node_types.each_value.find { |node_type| node_type.keyword == keyword }
+      @names[keyword]?.try { |name| node_types[name]? }
     end
 
     def node_type_or_value(
@@ -128,7 +140,7 @@ module Ctt::Schemas
     end
 
     def held?(attribute : Attributes::Attribute) : Bool
-      !node_types(attribute).empty?
+      attribute.holds_nodes? && attribute.node_types.any? { |name| node_types.has_key?(name) }
     end
 
     def keyless?(attribute : Attributes::Attribute) : Bool
@@ -136,24 +148,30 @@ module Ctt::Schemas
     end
 
     def held_items(attribute : Attributes::Attribute, value : Trees::Value) : Array(HeldItem)
-      return [HeldItem.new(value, held_type(attribute, value), nil, nil)] if attribute.collection.single?
+      children = node_types(attribute)
+      return [HeldItem.new(value, held_type(attribute, value, children), nil, nil)] if attribute.collection.single?
 
       if attribute.collection.hash?
         entries = value.as_h? || return [] of HeldItem
 
         return entries.each_with_index.map do |(key, entry), index|
-          HeldItem.new(entry, held_type(attribute, entry), key, index)
+          HeldItem.new(entry, held_type(attribute, entry, children), key, index)
         end.to_a
       end
 
       (value.as_a? || [] of Trees::Value).map_with_index do |item, index|
-        HeldItem.new(item, held_type(attribute, item), nil, index)
+        HeldItem.new(item, held_type(attribute, item, children), nil, index)
       end
     end
 
     def held_type(attribute : Attributes::Attribute, value : Trees::Value) : NodeType?
+      held_type(attribute, value, node_types(attribute))
+    end
+
+    private def held_type(
+      attribute : Attributes::Attribute, value : Trees::Value, children : Array(NodeType),
+    ) : NodeType?
       value.as_h? || return nil
-      children = node_types(attribute)
       return children.first? unless attribute.union
 
       type = written_type(value) || return nil

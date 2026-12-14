@@ -2,7 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Bench rows.
+**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Components.
 
 ## ctt: Rules Go Live - I
 
@@ -15,24 +15,6 @@ the coverage check's waits and the probes' pages. Freeing in a copy every rule
 waiting for ctt: Schema Blocks or the pages alone, the twelve members load
 clean, and the check fails twelve times, each a sheet's own error or question.
 The first bench runs before any fix, so a later speed-up can't hide a drift.
-
-### Bench
-
-- [ ] **Bench rows:** a row for each shape no bench has: a map rule attaching
-  thousands of values to a `string | child*` list, call-given keys by the
-  thousand, as `split(...) label`, a position selector over a long item list,
-  a `mark | string` call on many nodes, single and listed, `inspect` on a long
-  split list, a `select` of a long mixed list of deep nodes, and a relation's
-  role taken back from a node thousands of refs reach.
-- [ ] **First bench:** `make bench`, two runs, before any fix; its row and a
-  note in [speed.md](docs/speed.md), the machine named.
-  - `inspect source 'method'`: B's 9 ms against 3, and A's 4 or 10 to 12 at any
-    commit since A-2026-11-30-2, traced
-  - the rows above read against what ctt: Node Unions and ctt: Any Child Nodes
-    made linear without timing; a fix only where one shows, each its own task
-  - Compile against B-2026-12-05's: `ShortNames` now rewrites every rule once,
-    splitting and joining names per type selector and value, even in a schema
-    with no inline type
 
 ### Coverage
 
@@ -87,6 +69,19 @@ The first bench runs before any fix, so a later speed-up can't hide a drift.
 
 - [ ] **Final bench:** `make bench`, two runs, against the first: no fix above
   slower; its row and note in [speed.md](docs/speed.md).
+  - its figures into the [README](README.md)'s Benchmarks: on the user's word
+    of 2026-12-14 the last run overrides them, wherever it ran; B-2026-12-14-2
+    is there now
+  - [speed.md](docs/speed.md)'s Functions legend still counts `with()` on
+    nodes, gone since A-2026-12-06-3, and misses `insert()`
+  - Keyed, noted on the user's word of 2026-12-14 for an improvement: a keyed
+    child built on each of 20,000 items reads 24 ms on B, twice the commit of
+    2026-12-06, spread over each node's build. A lead: the attribute, a
+    288-byte record copied on every lookup by key, which loading a tree, at
+    1.5 times B-2026-12-05's, pays too.
+  - the indices of `lang/specs/83-data/indices.ctts`, five nodes built on
+    every source node, cost 133 ms per 10,000 nodes on B; improving them waits
+    for the user's word.
 
 ### Notes
 

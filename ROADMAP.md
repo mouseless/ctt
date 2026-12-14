@@ -27,6 +27,9 @@ subtrees and content-addressed exports first.
 - compact output: an export written without indentation, how a sheet asks for it
   to settle; writing took 130 ms of a 40 MB pretty-printed export's run
   ([docs/speed.md](docs/speed.md#still-to-come))
+- compiled sheets kept between runs, as binary, a changed sheet alone compiled
+  again; compiling's smaller leads and parsing with it
+  ([docs/speed.md](docs/speed.md#still-to-come))
 - additional: Incremental Evaluation
   - Between runs, coarse to fine: per file, per page, per node
     ([docs/speed.md](docs/speed.md#incremental-evaluation)).

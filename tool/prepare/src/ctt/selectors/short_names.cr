@@ -12,6 +12,8 @@ module Ctt::Selectors
     end
 
     def resolve(blocks : Array(Syntax::Rules)) : Array(Syntax::Rules)
+      return blocks unless @types.any? || @sources.try(&.any?)
+
       blocks.map do |block|
         block.copy_with(rules: block.rules.map { |rule| resolve(rule) })
       end

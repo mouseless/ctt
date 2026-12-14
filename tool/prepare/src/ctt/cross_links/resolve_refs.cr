@@ -11,7 +11,7 @@ module Ctt::CrossLinks
     end
 
     def execute : {Array(WrongReference), Array(DanglingReference)}
-      return {@wrong, @dangling} if @nodes.none?(&.node_type.attributes.each_value.any?(&.attribute_type.ref?))
+      return {@wrong, @dangling} unless refs?
 
       @by_id = @nodes.index_by(&.ref_id)
       @nodes.each do |node|
@@ -21,6 +21,16 @@ module Ctt::CrossLinks
       end
 
       {@wrong, @dangling}
+    end
+
+    private def refs? : Bool
+      by_type = {} of String => Bool
+      @nodes.any? do |node|
+        node_type = node.node_type
+        by_type.fetch(node_type.name) do
+          by_type[node_type.name] = node_type.attributes.each_value.any?(&.attribute_type.ref?)
+        end
+      end
     end
 
     private def resolve(node : Trees::Node, attribute : Attributes::Attribute) : Nil
