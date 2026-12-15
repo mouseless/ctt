@@ -28,7 +28,7 @@ module Ctt::Rules
 
         return record_mapped(state, node, Transforming::Action::Edit)
       end
-      return drop_picked(node, attribute, syntax.place.not_nil!, state) if syntax.drops_picked?
+      return drop_picked(node, attribute, place_at(node, state).not_nil!, state) if syntax.drops_picked?
 
       if value.kind.none?
         state.requests.withdraw_mapped(node, attribute.key)

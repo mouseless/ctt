@@ -14,19 +14,19 @@
 }
 
 @source {
-  /* an index per number, keyed part1, part2 and on, built once, on the root */
+  /* an index per number, keyed item1, item2 and on, built once, on the root */
   :root {
     indices:
-      split(                                                // 4. cut: "part1", "part2", "part3"
-        concat(                                             // 3. prefix the first: "part1,part2,part3"
-          "part",
-          join(string(range(1, var(--max-indices))), ",part")   // 1-2. "1", "2", "3" glued: "1,part2,part3"
+      split(                                                   // 4. cut: "item1", "item2", "item3"
+        concat(                                                // 3. prefix the first: "item1,item2,item3"
+          "item",
+          join(string(range(1, var(--max-indices))), ",item")  // 1-2. "1", "2", "3" glued: "1,item2,item3"
         ),
         ","
       ) index
     ;
   }
 
-  /* set n of each index, its key less "part" */
-  index { n: number(replace(attr(id), "part", "")); }
+  /* set n of each index, its key less "item" */
+  index { n: number(replace(attr(id), "item", "")); }
 }

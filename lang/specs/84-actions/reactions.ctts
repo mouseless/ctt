@@ -1,0 +1,29 @@
+/* A component's reactions: lists of triggers, so a later rule adds one;
+   baked writes two or more as a Composite. */
+
+@require "./indices";
+
+@target schema {
+  reactions {
+    reload: trigger*;
+    show: trigger*;
+  }
+
+  trigger family {
+    on {
+      event: string;
+    }
+
+    when {
+      prop: string;
+    }
+  }
+}
+
+@map {
+  /* as many of the root's indices as an override asks for, after its own */
+  reactions !max {
+    reload: select(:root::indices > index[n<=var(--reload-items)]);
+    show: select(:root::indices > index[n<=var(--show-items)]);
+  }
+}

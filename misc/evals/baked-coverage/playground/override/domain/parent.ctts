@@ -14,9 +14,8 @@
   }
 }
 
-// waits for: API values that aren't members (the API target): a Locate action,
-// and the
-// entity's remote data through it
+// waits for: ctt: More Targets
+// a Locate action, and the entity's remote data through it
 
 @map !theme {
   page-title:type#parent !override {
@@ -36,18 +35,20 @@
   /* the fieldset reloads on update, GetChildren's table on add-child */
   fieldset:type#parent {
     reactions: {
-      // waits for: Constant items on indices (PLAN)
-      // reload: on {
-      //   event: "update";
-      // }
+      --reload-items: 1;
+
+      &::reload(#item1) {
+        content: on { event: "update"; }
+      }
     }
   }
   data-table:method#get-children[type#parent] {
     reactions: {
-      // waits for: Constant items on indices (PLAN)
-      // reload: on {
-      //   event: "add-child";
-      // }
+      --reload-items: 1;
+
+      &::reload(#item1) {
+        content: on { event: "add-child"; }
+      }
     }
   }
 }

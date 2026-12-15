@@ -27,16 +27,25 @@ module Ctt::Selectors
     end
 
     @context : Box(Functions::Context)? = nil
+    @settled : Box(AttributeSelector)? = nil
 
     protected setter context : Box(Functions::Context)?
+    protected setter settled : Box(AttributeSelector)?
 
     def bound(context : Functions::Context) : SimpleSelector
       return self unless computed?
 
       copy = dup
       copy.context = Box.new(context)
+      copy.settled = settled(context)
 
       copy
+    end
+
+    def at(node : Trees::Node) : SimpleSelector
+      return self unless computed? && name.naming.same?(ID)
+
+      judged(node) || self
     end
 
     def matches?(node : Trees::Node) : Bool
@@ -172,7 +181,19 @@ module Ctt::Selectors
       held.size == 1 && targets.size == 1 && held.first.same?(targets.first)
     end
 
+    private def settled(context : Functions::Context) : Box(AttributeSelector)?
+      return nil unless context.holder
+
+      operand = expected || return nil
+      return nil unless operand.kind.call? && operand.text == Functions::Var::NAME
+
+      given = Declarations::Value.of(operand).evaluate(context).value
+      Box.new(AttributeSelector.new(name, position, matcher, literal(given, operand.position)))
+    end
+
     private def judged(node : Trees::Node) : AttributeSelector?
+      @settled.try { |settled| return settled.object }
+
       context = @context.try(&.object) || return nil
       operand = expected || return nil
       listing = node.node_type.attribute_named(name).try(&.enum_type)

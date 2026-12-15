@@ -31,8 +31,8 @@ module Ctt::Syntax
       held && Compound.new(part.simple_selectors, part.position).matches?(node)
     end
 
-    def key?(key : String) : Bool
-      simple_selectors.all?(&.key?(key))
+    def key?(key : String, node : Trees::Node? = nil) : Bool
+      simple_selectors.all?(&.key_at?(key, node))
     end
 
     def failure(node : Trees::Node) : Selectors::Miss?
@@ -51,7 +51,7 @@ module Ctt::Syntax
       match_node = simple_selector.match_node(node)
       return simple_selector.matches?(match_node) if match_node
 
-      attached_key(node).try { |key| simple_selector.key?(key) } || false
+      attached_key(node).try { |key| simple_selector.key_at?(key, node) } || false
     end
 
     private def attached_key(node : Trees::Node) : String?

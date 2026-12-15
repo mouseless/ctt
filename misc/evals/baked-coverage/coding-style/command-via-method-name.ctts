@@ -74,8 +74,7 @@
     group-name: pascal(first(attr(route-parts of first(select(::type -> type > method > api-action)))));
   }
 
-  // waits for: API parameter facts (the invoked parameters are the REST
-  // layer's)
+  // waits for: ctt: More Targets
   // /* NoRequestBodyForSingleEnumerableParametersConvention: Sync is PUT,
   //    Create is PATCH, with a single enumerable parameter as the body */
 }

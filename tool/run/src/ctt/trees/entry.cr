@@ -18,8 +18,8 @@ module Ctt::Trees
       position.at?(at, size)
     end
 
-    def picked_by?(compound : Syntax::Compound) : Bool
-      compound.key?(held_key)
+    def picked_by?(compound : Syntax::Compound, holder : Node? = nil) : Bool
+      compound.key?(held_key, holder)
     end
 
     def attached_as(owner : Node, attribute_key : String, at : Int32) : Attachment

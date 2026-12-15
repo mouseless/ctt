@@ -28,8 +28,7 @@
   fieldset--field:property.ui-data {
     --field-prop: attr(prop of attr(ui-data));
   }
-  // waits for: a sheet question: `attr(... of attr(label))`, where `label` is a
-  // mark, not a node
+  // waits for: A label's attributes (PLAN)
   // fieldset--field:property.ui-data[property-type.locatable]::content > * {
   //   value: context {
   //     key: "parent";

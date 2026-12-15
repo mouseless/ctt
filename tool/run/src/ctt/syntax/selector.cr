@@ -23,6 +23,13 @@ module Ctt::Syntax
       compounds.any?(&.combinator.is_a?(Cross))
     end
 
+    def key?(key : String, node : Trees::Node? = nil) : Bool
+      return false unless compounds.size == 1
+
+      compound = compounds.first
+      compound.pseudo_node.nil? && compound.key?(key, node)
+    end
+
     def failure(node : Trees::Node) : Selectors::Miss?
       compounds.last.failure(node).try { |miss| return miss }
 

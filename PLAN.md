@@ -2,8 +2,8 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Constant
-items on indices.
+**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: A label's
+attributes.
 
 ## ctt: Rules Go Live - I
 
@@ -17,50 +17,11 @@ waiting for ctt: Schema Blocks or the pages alone, the twelve members load
 clean, and the check fails twelve times, each a sheet's own error or question.
 The first bench runs before any fix, so a later speed-up can't hide a drift.
 
-### Sheet questions (20)
+### Sheet questions (13)
 
 Each reported first, with its sample, then fixed as the user decides; its
 rules stay commented until then.
 
-- [ ] **Constant items on indices:** the eight rules waiting for a list's
-  constant items, the reloads, a paginator's triggers, a validation, a menu
-  page's lone section and its filter, take `lang/specs/83-data`'s root
-  indices, a count per list, as a merged query's parts do since 2026-12-14.
-- [ ] **Waits name their task:** every `// waits for:` in the coverage sheets
-  names the PLAN task or ROADMAP item it waits on, as it did before
-  2026-12-14, not a free-text reason.
-- [ ] **`tree.yml` catches up:** it checks what went live on 2026-12-14: a
-  merged query's parts, a nav link's params, ObjectWithListSample's table and
-  footer.
-- [ ] **A prop by `join()`:** on the user's word of 2026-12-14, a context's
-  prop, as `concat("row.", content())`, reads as a `join()`; `join()` takes
-  the list first and its separator second, `join("row" content(), ".")`.
-- [ ] **`data.ctts` requires its layers:** it uses `!theme` without requiring
-  `layers.ctts`, where each sheet requires what it uses.
-- [ ] **Baked's records:** settled by baked's own records on 2026-12-14, for
-  the user's eye: a page's `Title` is a component, so `title: component`;
-  `ErrorPage` is a component, so `error-page` moved to that family; a data
-  table's `Actions` is one column, so the button rule names its two holders,
-  `page-title` and `data-container`.
-- [ ] **A source rule for one component:** two source rules give what baked
-  gives only with a component, each for the user's word:
-  `ux/data-table-defaults.ctts` renames an action's event, where baked does it
-  only in a table's actions; `ux/actions-as-buttons.ctts` gives a `back` alias,
-  for a form page's title only.
-- [ ] **Keys on nodes with no ID:** a key on a node type that declares no ID
-  is `generated-id`: `"login" login-page` and the `routed-page`s in
-  `playground/theme/custom.ctts`; `"default" default-layout` and
-  `"modal" modal-layout`, `"back"` on `alias`, enum data's `label` and
-  `remote`, and `error-infos: "403"` in `theme/default.ctts`, `"503"` in
-  `playground/theme/custom.ctts`. `*layout#default` gives `side-menu` and
-  `header`, which `modal-layout` lacks: it takes `!allow-unknown-attribute`,
-  or names `default-layout`.
-- [ ] **An enum's data in `inline`:** `inline`'s `value` is `any`, which never
-  holds a node, so the map rule giving it the enum's values in
-  `theme/default.ctts` can't.
-- [ ] **An input's default:** `default` takes a string, and the dump's
-  `defaultValue` is any JSON, so `theme/default.ctts`'s two `default` rules
-  wait.
 - [ ] **A label's attributes:** `attr(... of attr(label))`, four times:
   `label` is a mark, not a node.
 - [ ] **A data panel's remote data:** the schema gives `data` only to
@@ -92,6 +53,16 @@ rules stay commented until then.
   in a property component; the sheet filters by the column's `[type.ui-route]`
   and reads the params from the nav link's source, the property's type, and
   which of the two baked's `c.Type` is wasn't read.
+- [ ] **The index's header:** `menu-page:menu-route { header: page-title; }`
+  in `theme/default.ctts` gives the index a header too, where baked's `Menu()`
+  builds the index's page with its section alone.
+- [ ] **A menu page's lone section:** baked builds one section when the whole
+  sitemap, every route grouped by its section, holds one or none, where the
+  sheet reads the menu route's own section groups,
+  `:not(:has(> group[key="section"]))`, its filter and `filter-event` too.
+- [ ] **A link's title:** `menu-page--section > filterable.ui-route` titles
+  every link, where baked titles a `Filterable` only on a page with sections;
+  the index's links, and a lone section's, have an empty title.
 
 ### Gaps
 
@@ -123,8 +94,17 @@ Each met above, reported first, a line each by harm; fixes as specs, then code.
   column'` matches nothing, where a rule reads that `column` as
   `data-table--column`.
 
-### Selectors
+### Improvements
 
+- [ ] **A typed `auto { ... }`:** to discuss, on the user's word of 2026-12-15:
+  on a union or a family, `auto { ... }` is a type mismatch and `request { ... }`
+  builds without its defaults, so 84's request writes `method: auto;` inside;
+  `request auto { ... }` would build the named type with its defaults.
+- [ ] **A filtered declaration:** settled on the user's word of 2026-12-15:
+  `reload(#item2): when { ... }` for `&::reload(#item2) { content: when { ... } }`,
+  any selector in the parens, as `::x(...)` takes; a keyed entry,
+  `reload: "item2" when`, was set aside, as a key adds on the source where
+  here it'd only fill.
 - [ ] **Target `:is()` and `:not()`:** on the user's word of 2026-12-14, a
   target selector's `:is()` and `:not()` read as the compound around them
   does, the type the target's and the rest the source's:
@@ -155,6 +135,12 @@ Each met above, reported first, a line each by harm; fixes as specs, then code.
   meant, as the task count, a task's bullets and parking were on 2026-12-14.
 - [ ] **Functions legend:** [speed.md](docs/speed.md)'s Functions legend drops
   `with()` on nodes, gone since A-2026-12-06-3, and gains `insert()`.
+- [ ] **Coverage at scale:** on the user's word of 2026-12-15, once the sheet
+  questions above are fixed, the coverage sheets run on `model.json`'s types
+  copied up to a large app's size, on a release build, against a 200 ms budget
+  for the run; baked's .NET takes 2 to 3 s on one that size. A sample of
+  1,000 types read every list's indices map rule at about 3.7 µs, paid by
+  lists with no count too.
 - [ ] **Final bench:** `make bench`, two runs, against the first: no fix above
   slower; its row and note in [speed.md](docs/speed.md), and its figures in
   the [README](README.md)'s Benchmarks, which on the user's word of
@@ -175,6 +161,10 @@ Each met above, reported first, a line each by harm; fixes as specs, then code.
     twice the commit of 2026-12-06, spread over each node's build. A lead: the
     attribute, a 288-byte record copied on every lookup by key, which loading a
     tree, at 1.5 times B-2026-12-05's, pays too.
+  - [ ] **A rule's types, once:** on the user's word of 2026-12-15, measured
+    first: the checks work out the node types a rule naming none may hit
+    several times per declaration, a descendant's walking the schema each time;
+    kept per selector after the first, if the load gains.
 
 ## ctt: Declared Errors
 

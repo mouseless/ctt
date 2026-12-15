@@ -14,12 +14,11 @@
 @map !theme {
   /* by the type with the nullable skipped, as each of baked's property and
      parameter component conventions skips it */
-  data-table--column:property::content,
-  fieldset--field:property::content,
-  dialog:property::content {
-    content: first(select(::property-type -> type::underlying-type -> *), first(select(::property-type -> *)));
+  *display-holder:property {
+    content: select(::property-type -> ::skip-nullable -> *);
   }
-  input:parameter::content {
-    content: first(select(::parameter-type -> type::underlying-type -> *), first(select(::parameter-type -> *)));
+
+  input:parameter {
+    content: select(::parameter-type -> ::skip-nullable -> *);
   }
 }

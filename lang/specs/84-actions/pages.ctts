@@ -1,0 +1,36 @@
+/* The generic rules: a page per type; a button per command, which sends the
+   command and then publishes its event; a table that reloads on each
+   command's event. */
+
+@source schema {
+  method { command: mark?; }   // a method that changes data
+}
+
+@source {
+  /* a method is a command, unless its name starts with Get */
+  method:not([id^="Get"]) { command: auto; }
+}
+
+@map {
+  :root { pages: select(type); }
+
+  page-title { actions: select(> method.command); }
+  reactions { reload: select(> method.command); }
+}
+
+@target {
+  page-title { actions: button; }
+
+  button:method {
+    label: attr(id);
+    action: request {
+      path: attr(id);
+      method: auto;
+      post-action: publish {
+        event: kebab(attr(id));
+      }
+    }
+  }
+
+  on:method { event: kebab(attr(id)); }
+}

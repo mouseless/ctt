@@ -1,0 +1,53 @@
+match: exact
+expected:
+  target:
+    pages:
+    - title:
+        actions:
+        - $type: Filter
+          placeholder: Filter
+          action:
+            $type: Publish
+            event: filter-changed
+        - $type: Button
+          label: Update
+          action:
+            $type: Request
+            path: Update
+            method: POST
+            postAction:
+              $type: Publish
+              event: update
+        - $type: Button
+          label: Delete
+          action:
+            $type: Request
+            path: Delete
+            method: POST
+            postAction:
+              $type: Actions
+              items:
+              - $type: Publish
+                event: delete
+              - $type: UseRedirect
+                route: /orders
+      table:
+        reactions:
+          reload:
+          - $type: "On"
+            event: update
+          - $type: "On"
+            event: delete
+          - $type: "On"
+            event: filter-changed
+          - $type: When
+            prop: "Order:take"
+          show: []
+    - title:
+        actions: []
+      table:
+        reactions:
+          reload: []
+          show:
+          - $type: When
+            prop: "Customer:count"

@@ -1,0 +1,14 @@
+/* CASE: baked's actions and reactions, constant items on indices. */
+
+@layer {
+  level {
+    override { index: last; }
+  }
+}
+
+@require "./source";
+@require "./components";
+@require "./actions";
+@require "./reactions";
+@require "./pages";
+@require "./overrides";

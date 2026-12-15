@@ -22,6 +22,7 @@
     self-mated: mark?;
     self-in-mates: mark?;
     mate-is-other: mark?;
+    tags: string*;
   }
 
   child {
@@ -45,6 +46,8 @@
     kids-by: hit*;
     self-mated: boolean?;
     self-in-mates: boolean?;
+    tags: string*;
+    tag-nots: string*;
   }
 
   inner {
@@ -80,7 +83,8 @@
       "children": [{ "id": "Kid" }, { "id": "Other" }],
       "pointer": "Same",
       "mate": "Same",
-      "other": "Same"
+      "other": "Same",
+      "tags": ["Kid", "Other"]
     },
     { "id": "Deep", "label": "Inner", "children": [{ "id": "Outer", "nested": { "id": "Inner" } }] },
     { "id": "Bare" }
@@ -119,6 +123,10 @@
   outer[label=attr(id)] > inner { under-self-labelled-by: select(:root > parent); }
   outer[label=current(attr(id))] > inner { named-by: select(:root > parent); }
   outer { kids-by: select(& > child[id=scope(attr(label))]); }   /* Kept's Kid: in select(), after & */
+  outer {   /* a value per tag */
+    tags: select(::tags);
+    tag-nots: select(::tags);
+  }
 }
 
 @target {
@@ -129,6 +137,8 @@
   inner.parent([label=current(attr(id))][rank<attr(floor)]) { tested-twice: true; }   /* Kept/Kid: two in one extension */
   outer { --label: attr(label); }
   outer > inner[id=current(var(--label))] { labelled-by-outer: true; }   /* Kept/Kid's: passed down the target */
+  outer::tags([id=var(--label)]) { content: "picked"; }                  /* Kept's Kid: a value by its key */
+  outer::tag-nots(:not([id=var(--label)])) { content: "picked"; }        /* Kept's Other: inside :not() */
   outer[mate=current()] { self-mated: true; }                  /* Same's: on the source's relation */
   outer[mates~=current()] { self-in-mates: true; }
 }

@@ -1,48 +1,12 @@
-/* baked's components, and the data a prop's `| data` takes. */
+/* baked's components, whose props a data takes. */
 
 @target schema {
   tables: data-table*;
 
   data-table {
     data-key: string?;
-    paginator: boolean | data?;
-    rows-per-page: number | data?;
-    data: json | data?;
-  }
-
-  data family {
-    remote {
-      path: string;
-      headers: json | data?;
-      query: json | data?;
-      params: json | data?;
-      attributes: string#;
-      target-prop: string?;
-    }
-
-    use-nuxt-route {                                /* a composable, `use-` first */
-      property: string?;
-      target-prop: string?;
-    }
-
-    use-localization {
-      key: string;
-      target-prop: string?;
-    }
-
-    use-nuxt-error {
-      target-prop: string?;
-    }
-
-    context {                                       /* the component's own attributes */
-      key: string;
-      prop: string?;
-      target-prop: string?;
-    }
-
-    merged {
-      parts: any | data*;
-      target-prop: string?;
-    }
+    paginator: boolean | data | datas?;
+    rows-per-page: number | data | datas?;
+    data: json | data | datas?;
   }
 }

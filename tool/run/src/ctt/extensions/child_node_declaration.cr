@@ -402,7 +402,7 @@ module Ctt::Extensions
       at = syntax.value.position
       default = attribute.default.try(&.clone)
       placed = !built_from.empty?
-      each_kept(attachments) do |attachment, index|
+      each_kept(attachments, place_at(node, state)) do |attachment, index|
         next if node.tried?(attribute_key, attachment)
         if built = built_from[attachment]?
           next built.as?(Trees::Node).try { |child| fill_built(node, child, state) }

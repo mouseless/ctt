@@ -20,6 +20,7 @@
     text: string?;
     plural-named: mark?;
     names: string#;
+    tags: string*;
   }
 
   child {
@@ -39,6 +40,8 @@
     self-named-by: hit*;
     twin-by: hit*;
     found: string#;
+    tags: string*;
+    tag-ises: string*;
   }
 
   inner {
@@ -63,6 +66,7 @@
     {
       "id": "Item", "label": "Kid",
       "names": { "one": "Order", "two": "order", "three": "none" },
+      "tags": ["Kid", "Item"],
       "children": [{ "id": "Kid" }]
     },
     { "id": "Deep", "label": "Inner", "children": [{ "id": "Outer", "nested": { "id": "Inner" } }] }
@@ -93,6 +97,10 @@
   outer#(attr(label)) { self-named-by: select(:root > parent); }
   outer { twin-by: select(:root > parent#(scope(attr(plural)))); }   /* Order's: Orders */
   outer { found: select(::names); }    /* an attachment per name */
+  outer {   /* a value per tag */
+    tags: select(::tags);
+    tag-ises: select(::tags);
+  }
 }
 
 @target {
@@ -100,6 +108,8 @@
   outer#(var(--wanted)) { wanted: true; }
   outer { --label: attr(label); }
   outer > inner#(current(var(--label))) { labelled-by-outer: true; }   /* Item's Kid: passed down the target */
+  outer::tags(#(var(--wanted))) { content: "picked"; }                 /* Item's Item: a value by its key */
+  outer::tag-ises(:is(#(var(--wanted)))) { content: "picked"; }        /* Item's Item: inside :is() */
 
   /* content() is the rule's entry inside #(...) too: its text in Order's texts, exactly, else itself */
   outer::found {

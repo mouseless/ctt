@@ -3,14 +3,15 @@
    data after what it holds: `value`, `options`, `title`, `routes`, ... */
 
 @require "./indices";
+@require "./layers";
 
 @target schema {
   data family {
     remote {
       path: string;
-      headers: json | data?;
-      query: json | data?;
-      params: json | data?;
+      headers: json | data | datas?;
+      query: json | data | datas?;
+      params: json | data | datas?;
       attributes: string#;
       target-prop: string?;
     }
@@ -39,30 +40,31 @@
       target-prop: string?;
     }
 
-    merged {
-      parts: data*;
-      target-prop: string?;
-    }
-
     inline {
       value: any;
       target-prop: string?;
     }
   }
+
+  /* a list of data, so a later rule adds one: baked writes two or more as a
+     Composite */
+  datas {
+    items: any | data*;
+  }
 }
 
-/* a merge's constant parts stand on as many of the root's indices as its
+/* a list's constant items stand on as many of the root's indices as its
    count asks, as lang/specs/83-data shows; after the theme's rules give the
    count */
 @map !theme {
-  merged !max {
-    parts: select(:root::indices > index[n<=var(--extra-parts)]);
+  datas !max {
+    items: select(:root::indices > index[n<=var(--items)]);
   }
 }
 
 @target {
-  /* a merge's count, cleared under it, so no merge below inherits it */
-  merged > * !min {
-    --extra-parts: none;
+  /* a list's count, cleared under it, so no list below inherits it */
+  datas > * !min {
+    --items: none;
   }
 }

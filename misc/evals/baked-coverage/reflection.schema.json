@@ -442,7 +442,8 @@
           "default": false
         },
         "defaultValue": {
-          "$comment": "any JSON value"
+          "$comment": "a C# default is a constant: a number, a text, a boolean or null; an enum's is its value",
+          "type": ["number", "string", "boolean", "null"]
         },
         "documentation": {
           "type": "string"

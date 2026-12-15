@@ -13,6 +13,7 @@
     mate-reached: mark?;
     pointer-reached: mark?;
     has-mate: mark?;
+    tags: string*;
   }
 
   child {
@@ -37,6 +38,10 @@
     has-mate: boolean?;
     reached-by: hit*;
     mated-by: hit*;
+    tags: string*;
+    tag-tests: string*;
+    tag-types: string*;
+    tag-nots: string*;
   }
 
   inner {
@@ -49,7 +54,7 @@
 
 @source tree {
   "parents": [
-    { "id": "Flagged", "flag": true, "children": [{ "id": "Listed" }, { "id": "Other" }], "pointer": "Plain" },
+    { "id": "Flagged", "flag": true, "children": [{ "id": "Listed" }, { "id": "Other" }], "pointer": "Plain", "tags": ["Red", "Green", "Blue"] },
     { "id": "Plain", "children": [{ "id": "Listed" }, { "id": "Other" }], "mate": "Flagged" }
   ]
 }
@@ -78,6 +83,12 @@
   outer { inners: select(> child); }   /* an inner per child */
   inner:is(parent child#other) { walked-by: select(:root > parent); }   /* both Others: a space walks down */
   outer { names: select(> child); }   /* a name per child */
+  outer {   /* a value per tag */
+    tags: select(::tags);
+    tag-tests: select(::tags);
+    tag-types: select(::tags);
+    tag-nots: select(::tags);
+  }
   outer#flagged { reached-by: select(:root parent:is(parent#plain::mate -> *)); }   /* Flagged: in select() */
   outer#plain { mated-by: select(:root parent:is(..mate)); }                        /* Plain */
 }
@@ -86,6 +97,10 @@
   inner:is(parent[flag] > *) { flagged-path: true; }   /* Flagged's two: the path walks the source */
   outer:is(:root parent[flag])::names { content: "flagged"; }   /* Flagged's two: a path, before a pseudo-node */
   outer::names(:is(parent#plain > *)) { content: "plain"; }     /* Plain's two: in the pseudo-node's parentheses */
+  outer::tags(:is(#red, #blue)) { content: "picked"; }                       /* Flagged's Red and Blue: a value by its ID */
+  outer::tag-tests(:is([id="Red"], [id^="Bl"])) { content: "picked"; }      /* Red and Blue: by tests of its ID */
+  outer::tag-types(:is(#green, child)) { content: "picked"; }               /* Green: a type never matches a value */
+  outer::tag-nots(:is(:not(#green))) { content: "picked"; }                 /* Red and Blue: a :not() inside */
   outer:is(parent#plain::mate -> *) { mate-reached: true; }           /* Flagged's: the path walks the source */
   outer:is(parent#flagged::pointer -> *) { pointer-reached: true; }   /* Plain's */
   outer:is(..mate) { has-mate: true; }                                /* Plain's */

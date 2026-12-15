@@ -3,21 +3,18 @@ expected:
   target:
     tables:
     - data:
-        $type: Merged
-        parts:
+        $type: Datas
+        items:
         - $type: Remote
           path: GetPending
         - $type: Remote
           path: GetSummary
     - data:
-        $type: Merged
-        parts:
+        $type: Datas
+        items:
         - [{ name: Walk-in, email: null }]
         - $type: Remote
           path: GetActive
-          headers:
-            $type: Merged
-            parts:
-            - Bearer
+          headers: { Authorization: Bearer }
         - $type: Remote
           path: Customer

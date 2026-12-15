@@ -84,28 +84,19 @@
   }
 }
 
-// waits for: an ID on `alias`, for its key; the back alias is what a form
-// page's title drills under
-// /* a form page's title gets a back button for its own method, labeled Back,
-//    redirecting back; the method's alias named back stands in for it, as
-//    baked drills back under the method */
-// @source !theme {
-//   method.ui-action {
-//     aliases: "back";
-//   }
-// }
+/* a form page's title gets a back button, labeled Back, redirecting back; it
+   stands on the page's own method, as baked drills back under the method */
 @map !theme {
-  form-page page-title {
-    actions: select(> alias#back);
+  form-page:method page-title {
+    actions: select(:scope);
   }
 }
 @target !theme {
-  // waits for: the back alias, which waits for an ID on `alias` (above)
-  // form-page page-title::actions(#back) {
-  //   content: button {
-  //     label: lstring { key: "Back"; }
-  //     variant: "text";
-  //     action: use-redirect-back;
-  //   }
-  // }
+  form-page:method page-title::actions(:method) !+10 {
+    content: button {
+      label: lstring { key: "Back"; }
+      variant: "text";
+      action: use-redirect-back;
+    }
+  }
 }

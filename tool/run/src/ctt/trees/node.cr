@@ -85,7 +85,7 @@ module Ctt::Trees
       position.at?(at, size)
     end
 
-    def picked_by?(compound : Syntax::Compound) : Bool
+    def picked_by?(compound : Syntax::Compound, holder : Node? = nil) : Bool
       compound.matches?(self)
     end
 

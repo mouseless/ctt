@@ -164,16 +164,6 @@
   property { list-of: mark?; }
 }
 
-/* an alias is a member under another name, for a target to place it by, as
-   baked drills a name under a member; the alias's parent is the member */
-@source schema {
-  type { aliases: alias*; }
-  property { aliases: alias*; }
-  method { aliases: alias*; }
-  parameter { aliases: alias*; }
-  alias { id: string; }
-}
-
 /* Baked.Orm's IEntityContext<>, as a mark so rules needn't repeat it */
 @source schema {
   type { entity-context: mark?; }

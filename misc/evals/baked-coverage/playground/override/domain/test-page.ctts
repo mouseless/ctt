@@ -5,8 +5,7 @@
 @require "../../../layers";
 @require "../../../components";
 
-// waits for: a page for TestPage: baked gives it no route, so only its own
-// specs build one, and TestPage is not in model.json
+// waits for: TestPage (PLAN)
 // @target !theme {
 //   :root::pages(:type#test-page) !override {
 //     content: tabbed-page {

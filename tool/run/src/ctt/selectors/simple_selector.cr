@@ -19,6 +19,10 @@ module Ctt::Selectors
       false
     end
 
+    def key_at?(key : String, node : Trees::Node?) : Bool
+      (node ? at(node) : self).key?(key)
+    end
+
     def key_failure(key : String) : Miss
       sourceless
     end

@@ -23,13 +23,17 @@
     held: node?;
     anything: any?;
     value: any | node?;
+    box: wrap?;
   }
 
   child {
     note: number?;
     data: string?;
     kind: string?;
+    box: number | wrap?;
   }
+
+  wrap { note: string?; }
 
   piece family { parent; child; }
 }
@@ -78,6 +82,7 @@
   parent { levels: low, hihg; }   /* an item outside the list */
   *piece { declard: "x"; }        /* no member has it: an error */
   *piece { kind: high; }          /* parent's kind takes the name, child's text doesn't */
+  * { box: { note: "x"; } }        /* parent's box takes the block, child's union doesn't */
 }
 
 @map {

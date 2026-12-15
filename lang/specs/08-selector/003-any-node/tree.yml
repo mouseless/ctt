@@ -42,4 +42,6 @@ expected:
     - note: []
       held:
         size: 1
+        badge:
+          open: true
       level: 2

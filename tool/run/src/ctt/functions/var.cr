@@ -2,11 +2,17 @@ module Ctt::Functions
   struct Var
     def evaluate(call : Declarations::Value, context : Context) : Result
       name = call.args.first.text
-      found(Var.read(name, context), Var.text?(name, context))
+      held, text = Var.lookup(name, context)
+
+      found(held, text)
     end
 
-    def self.text?(name : String, context : Context) : Bool
-      found_on(name, context).try { |node, _| node.custom_text?(name) } || false
+    def self.lookup(name : String, context : Context) : {Trees::Value?, Bool}
+      on = found_on(name, context)
+      return {context.config[name]?, false} unless on
+
+      node, held = on
+      {held, node.custom_text?(name)}
     end
 
     def self.read(name : String, context : Context) : Trees::Value?

@@ -70,92 +70,73 @@
 }
 
 @target !theme {
-  // waits for: theme/default.ctts's enum data
-  // /* two enums keep their names unlocalized */
-  // *:type:is(#cache-key, #row-count) > inline::value > *:enum-value {
-  //   label: attr(name);
-  //   value: camel(attr(name));
-  // }
+  /* two enums keep their names unlocalized */
+  *picker:type:is(#cache-key, #row-count) > options > item {
+    label: attr(name);
+  }
 }
 
+/* the error page's 503, with a custom message */
+@source !theme {
+  :root {
+    status-codes: append("503");
+  }
+}
 @target !theme {
-  // waits for: a sheet question: `error-info` declares no ID, for its key
-  // /* the error page's 503, with a custom message */
-  // app error-page {
-  //   error-infos: "503" {
-  //     title: lstring { key: "Service Unavailable"; }
-  //     message: lstring { key: "The service is currently unavailable. Please try again later."; }
-  //     custom-message: true;
-  //   };
-  // }
+  error-page::error-infos(#`503`) > error-info {
+    title: lstring { key: "Service Unavailable"; }
+    message: lstring { key: "The service is currently unavailable. Please try again later."; }
+    custom-message: true;
+  }
 }
 
+/* the pages with no member, each standing on its name; the side menu's
+   footer, and the plugins' options and languages Program.cs configures */
+@source schema {
+  page-names: string*;
+}
+@source !theme {
+  :root {
+    page-names: "login", "page-with-route", "first", "second";
+    language-codes: "en", "tr";
+  }
+}
+@map !theme {
+  :root {
+    pages: select(:root::page-names);
+  }
+}
 @target !theme {
-  // waits for: an ID on `login-page` and `routed-page`, for their keys
-  // /* the pages with no member, the side menu's footer, and the plugins and
-  //    languages Program.cs configures; the auth plugin's anonymousApiRoutes, one
-  //    per anonymous action, wait for plugins typed as nodes */
-  // :root {
-  //   pages:
-  //     "login" login-page {
-  //       path: "login";
-  //       layout: "modal";
-  //     },
-  //     "page-with-route" routed-page {
-  //       path: "page/with/route/pageWithRoute";
-  //       layout: "default";
-  //     },
-  //     "first" routed-page {
-  //       path: "first/[id]";
-  //       layout: "default";
-  //     },
-  //     "second" routed-page {
-  //       path: "first/[firstId]/second/[secondId]";
-  //       layout: "default";
-  //     };
-  // }
-  // side-menu {
-  //   footer: language-switcher;
-  // }
-  // app {
-  //   plugins:
-  //     json({
-  //       "name": "auth",
-  //       "anonymousPageRoutes": ["^(?!.*auth).*$", "login"],
-  //       "loginPageRoute": "login",
-  //       "refreshApiRoute": "authentication-samples/refresh",
-  //       "basePath": "./runtime/plugins/",
-  //       "resolver": "MetaUrl"
-  //     }),
-  //     json({ "name": "cacheApplication", "basePath": "./runtime/plugins/", "resolver": "MetaUrl" }),
-  //     json({ "name": "cacheUser", "basePath": "./runtime/plugins/", "resolver": "MetaUrl" }),
-  //     json({
-  //       "name": "errorHandling",
-  //       "handlers": [
-  //         {
-  //           "statusCode": 401,
-  //           "behavior": "Redirect",
-  //           "behaviorArgument": { "type": "Computed", "composable": "useLoginRedirect" },
-  //           "order": 0
-  //         },
-  //         { "statusCode": 400, "behavior": "Alert", "order": 0 },
-  //         { "behavior": "Page", "order": 0 }
-  //       ],
-  //       "defaultAlertTitle": "Unexpected Error",
-  //       "defaultAlertMessage": "Please contact system administrator",
-  //       "basePath": "./runtime/plugins/",
-  //       "resolver": "MetaUrl"
-  //     }),
-  //     json({
-  //       "name": "localization",
-  //       "supportedLanguages": [{ "code": "en", "name": "English" }, { "code": "tr", "name": "Turkish" }],
-  //       "basePath": "./runtime/plugins/",
-  //       "resolver": "MetaUrl"
-  //     }),
-  //     json({ "name": "sample", "basePath": "./app/plugins/", "resolver": "RootDir" });
-  //   i18n: json({
-  //     "defaultLanguage": { "code": "en", "name": "English" },
-  //     "supportedLanguages": [{ "code": "en", "name": "English" }, { "code": "tr", "name": "Turkish" }]
-  //   });
-  // }
+  :root::pages(#login) {
+    content: login-page {
+      path: "login";
+      layout: "modal";
+    }
+  }
+  :root::pages(:is(#page-with-route, #first, #second)) {
+    content: routed-page;
+  }
+  routed-page {
+    layout: "default";
+
+    &#page-with-route { path: "page/with/route/pageWithRoute"; }
+    &#first { path: "first/[id]"; }
+    &#second { path: "first/[firstId]/second/[secondId]"; }
+  }
+  side-menu {
+    footer: language-switcher;
+  }
+  auth {
+    --login-page-route: "login";
+    anonymous-page-routes: "^(?!.*auth).*$";
+    refresh-api-route: "authentication-samples/refresh";
+  }
+  localization > language#en { name: "English"; }
+  localization > language#tr { name: "Turkish"; }
+  app {
+    i18n: json({
+      "defaultLanguage": { "code": "en", "name": "English" },
+      "supportedLanguages": [{ "code": "en", "name": "English" }, { "code": "tr", "name": "Turkish" }]
+    });
+  }
 }

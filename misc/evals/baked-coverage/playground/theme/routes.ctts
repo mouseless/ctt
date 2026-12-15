@@ -3,6 +3,7 @@
    specs menu and the pages the app's Vue implements, as menu routes. */
 @require "../../model";
 @require "../../abstractions";
+@require "../../layers";
 @require "../../theme/routes";
 
 @source tree {

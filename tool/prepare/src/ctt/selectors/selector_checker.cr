@@ -90,7 +90,47 @@ module Ctt::Selectors
     def node_types_of(selector : Syntax::Selector) : Array(Schemas::NodeType)
       named_type_of(selector).try { |named| return [named] }
 
-      members_of(families(selector.compounds.last)) || @schema.node_types_and_root
+      found = members_of(families(selector.compounds.last)) || @schema.node_types_and_root
+      held = held_keywords(selector) || return found
+
+      found.select { |node_type| held.includes?(node_type.keyword) }
+    end
+
+    private def held_keywords(selector : Syntax::Selector) : Set(String)?
+      at = selector.compounds.size - 1
+      return nil if at == 0
+
+      part = selector.compounds[at - 1].pseudo_node
+      owners = node_type_of(selector, at - 1).try { |owner| [owner] }
+      owners ||= @schema.node_types_and_root.select(&.attribute_named(part.name)) if part
+      owners || return nil
+      attributes = owners.flat_map do |owner|
+        part ? [owner.attribute_named(part.name)].compact : owner.attributes.values
+      end
+      held = attributes.flat_map { |attribute| @schema.node_types(attribute) }
+      return nil if held.empty?
+
+      held_below(held, selector.compounds[at].combinator)
+    end
+
+    private def held_below(held : Array(Schemas::NodeType), combinator : Syntax::Child) : Set(String)?
+      held.map(&.keyword).to_set
+    end
+
+    private def held_below(held : Array(Schemas::NodeType), combinator : Syntax::Descendant) : Set(String)?
+      reached = held.map(&.keyword).to_set
+      pending = held.dup
+      while node_type = pending.pop?
+        node_type.attributes.each_value do |attribute|
+          @schema.node_types(attribute).each { |child| pending << child if reached.add?(child.keyword) }
+        end
+      end
+
+      reached
+    end
+
+    private def held_below(held : Array(Schemas::NodeType), combinator : Syntax::Cross | Syntax::Sibling) : Set(String)?
+      nil
     end
 
     def families(

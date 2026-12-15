@@ -23,7 +23,8 @@
     transient: auto;
   }
 
-  // waits for: the API target; AddInitializerParametersToQueryConvention
+  // waits for: ctt: More Targets
+  // AddInitializerParametersToQueryConvention
   // moves the initializer's parameters to the query string of every action
   // of a transient, non-locatable type
 

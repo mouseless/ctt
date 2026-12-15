@@ -1,4 +1,4 @@
-/* The data family's generic rules: a table's data, a merge of parts. */
+/* The data family, a list of data, and their generic rules. */
 
 @require "./indices";
 
@@ -13,29 +13,67 @@
   type:not([data-source]) !max { data-source: custom; }
 }
 
+@target schema {
+  data family {
+    remote {
+      path: string;
+      headers: json | data | datas?;
+      query: json | data | datas?;
+      params: json | data | datas?;
+      attributes: string#;
+      target-prop: string?;
+    }
+
+    use-nuxt-route {                                /* a composable, `use-` first */
+      property: string?;
+      target-prop: string?;
+    }
+
+    use-localization {
+      key: string;
+      target-prop: string?;
+    }
+
+    use-nuxt-error {
+      target-prop: string?;
+    }
+
+    context {                                       /* the component's own attributes */
+      key: string;
+      prop: string?;
+      target-prop: string?;
+    }
+  }
+
+  /* a list of data, so a later rule adds one: baked writes two or more as a Composite */
+  datas {
+    items: any | data*;
+  }
+}
+
 @map {
   :root { tables: select(type); }
 
   /* its type's methods, where the type's data comes from them */
-  merged:is(type[data-source=methods]) {
-    parts: select(& > method);
+  datas:is(type[data-source=methods]) {
+    items: select(& > method);
   }
 
   /* as many of the root's indices as asked, where its data is custom or not on a type */
-  merged:is(:not(type), type[data-source=custom]) !max {
-    parts: select(:root::indices > index[n<=var(--extra-parts)]);
+  datas:is(:not(type), type[data-source=custom]) !max {
+    items: select(:root::indices > index[n<=var(--items)]);
   }
 }
 
 @target {
   /* a type whose data comes from its methods: a remote each */
   :is(type[data-source=methods]) {
-    data-table& { data: merged; }
-    merged& !optional !max { parts: remote; }
+    data-table& { data: datas; }
+    datas& !optional !max { items: remote; }
   }
 
-  /* a merge's count, cleared under it, so no merge below inherits it */
-  merged > * !min { --extra-parts: none; }
+  /* a list's count, cleared under it, so no list below inherits it */
+  datas > * !min { --items: none; }
 
   remote { path: attr(id); }
 }

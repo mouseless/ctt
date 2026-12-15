@@ -18,27 +18,27 @@
     data-table {
       columns: column*;
       data-key: string?;
-      paginator: boolean | data?;
-      rows-per-page: number | data?;
-      rows-when-loading: number | data?;
-      scroll-height: string | data?;
+      paginator: boolean | data | datas?;
+      rows-per-page: number | data | datas?;
+      rows-when-loading: number | data | datas?;
+      scroll-height: string | data | datas?;
       data-length-context-key: string?;
-      virtual-scroller-options: json | data?;
+      virtual-scroller-options: json | data | datas?;
       export-options: export-options?;
       footer-template: footer?;
       actions: column?;
-      data: json | data?;
-      rows: json | data?;
+      data: json | data | datas?;
+      rows: json | data | datas?;
       reactions: reactions?;
 
       column {
         key: string;
-        title: lstring | data?;
-        align-right: boolean | data?;
-        min-width: boolean | data?;
-        exportable: boolean | data?;
-        frozen: boolean | data?;
-        hidden: boolean | data?;
+        title: lstring | data | datas?;
+        align-right: boolean | data | datas?;
+        min-width: boolean | data | datas?;
+        exportable: boolean | data | datas?;
+        frozen: boolean | data | datas?;
+        hidden: boolean | data | datas?;
         content: component?;
       }
 
@@ -48,26 +48,26 @@
       }
 
       export-options {
-        csv-separator: string | data?;
-        file-name: lstring | data?;
-        button-label: lstring | data?;
-        formatter: string | data?;
-        append-parameters: boolean | data?;
-        parameter-separator: string | data?;
-        parameter-formatter: string | data?;
+        csv-separator: string | data | datas?;
+        file-name: lstring | data | datas?;
+        button-label: lstring | data | datas?;
+        formatter: string | data | datas?;
+        append-parameters: boolean | data | datas?;
+        parameter-separator: string | data | datas?;
+        parameter-formatter: string | data | datas?;
       }
     }
 
     panel;
 
     simple-form {
-      title: lstring | data?;
-      message: string | data?;
+      title: lstring | data | datas?;
+      message: string | data | datas?;
       inputs: input*;
       submit: button;
-      horizontal: boolean | data?;
-      show-validation-summary: boolean | data?;
-      action: action?;
+      horizontal: boolean | data | datas?;
+      show-validation-summary: boolean | data | datas?;
+      action: action | actions?;
       reactions: reactions?;
     }
 
@@ -77,102 +77,102 @@
     }
 
     select {
-      auto-select-first: boolean | data?;
-      filter: boolean | data?;
+      auto-select-first: boolean | data | datas?;
+      filter: boolean | data | datas?;
       label: label?;
-      localize-option-labels: boolean | data?;
-      option-label: string | data?;
-      option-value: string | data?;
-      show-clear: boolean | data?;
-      stateful: boolean | data?;
-      options: json | data?;
-      action: action?;
+      localize-option-labels: boolean | data | datas?;
+      option-label: string | data | datas?;
+      option-value: string | data | datas?;
+      show-clear: boolean | data | datas?;
+      stateful: boolean | data | datas?;
+      options: json | data | datas?;
+      action: action | actions?;
       model-prop: string?;
       reactions: reactions?;
     }
 
     select-button {
-      allow-empty: boolean | data?;
-      auto-select-first: boolean | data?;
+      allow-empty: boolean | data | datas?;
+      auto-select-first: boolean | data | datas?;
       label: label?;
-      localize-option-labels: boolean | data?;
-      option-label: string | data?;
-      option-value: string | data?;
-      stateful: boolean | data?;
-      options: json | data?;
-      action: action?;
+      localize-option-labels: boolean | data | datas?;
+      option-label: string | data | datas?;
+      option-value: string | data | datas?;
+      stateful: boolean | data | datas?;
+      options: json | data | datas?;
+      action: action | actions?;
       model-prop: string?;
       reactions: reactions?;
     }
 
     nav-link {
       path: string | data;
-      icon: string | data?;
-      query: json | data?;
-      params: json | data?;
-      max-length: number | data?;
-      summary: string | data?;
-      value: string | data?;
+      icon: string | data | datas?;
+      query: json | data | datas?;
+      params: json | data | datas?;
+      max-length: number | data | datas?;
+      summary: string | data | datas?;
+      value: string | data | datas?;
       reactions: reactions?;
     }
 
     fieldset {
       fields: field*;
-      value: json | data?;
-      title: string | data?;
+      value: json | data | datas?;
+      title: string | data | datas?;
       reactions: reactions?;
 
       field {
         key: string;
         label: lstring | data;
-        wide: boolean | data?;
+        wide: boolean | data | datas?;
         content: component?;
       }
     }
 
     multi-select {
       label: label?;
-      localize-option-labels: boolean | data?;
-      max-selected-labels: number | data?;
-      option-label: string | data?;
-      option-value: string | data?;
-      show-clear: boolean | data?;
-      show-toggle-all: boolean | data?;
-      stateful: boolean | data?;
-      options: json | data?;
-      action: action?;
+      localize-option-labels: boolean | data | datas?;
+      max-selected-labels: number | data | datas?;
+      option-label: string | data | datas?;
+      option-value: string | data | datas?;
+      show-clear: boolean | data | datas?;
+      show-toggle-all: boolean | data | datas?;
+      stateful: boolean | data | datas?;
+      options: json | data | datas?;
+      action: action | actions?;
       model-prop: string?;
       reactions: reactions?;
     }
 
     multi-select-button {
-      allow-empty: boolean | data?;
+      allow-empty: boolean | data | datas?;
       label: label?;
-      localize-option-labels: boolean | data?;
-      option-label: string | data?;
-      option-value: string | data?;
-      stateful: boolean | data?;
-      options: json | data?;
-      action: action?;
+      localize-option-labels: boolean | data | datas?;
+      option-label: string | data | datas?;
+      option-value: string | data | datas?;
+      stateful: boolean | data | datas?;
+      options: json | data | datas?;
+      action: action | actions?;
       model-prop: string?;
       reactions: reactions?;
     }
 
     button {
-      icon: string | data?;
-      label: lstring | data?;
-      variant: string | data?;
-      severity: string | data?;
-      rounded: boolean | data?;
-      size: string | data?;
-      action: action?;
+      icon: string | data | datas?;
+      label: lstring | data | datas?;
+      variant: string | data | datas?;
+      severity: string | data | datas?;
+      rounded: boolean | data | datas?;
+      size: string | data | datas?;
+      action: action | actions?;
       dialog-options: dialog?;
       reactions: reactions?;
 
       dialog {
-        mode: string | data?;
+        mode: string | data | datas?;
         header: lstring | data;
-        dismissable-mask: boolean | data?;
+        dismissable-mask: boolean | data | datas?;
         content: component?;
         form: component?;
         submit: button?;
@@ -181,58 +181,58 @@
     }
 
     text {
-      max-length: number | data?;
-      value: string | data?;
+      max-length: number | data | datas?;
+      value: string | data | datas?;
       reactions: reactions?;
     }
 
     textarea {
       label: label?;
-      action: action?;
+      action: action | actions?;
       reactions: reactions?;
     }
 
     paginator {
-      length: number | data?;
-      take: number | data?;
-      action: action?;
+      length: number | data | datas?;
+      take: number | data | datas?;
+      action: action | actions?;
       reactions: reactions?;
     }
 
     page-title {
-      localize-title: boolean | data?;
+      localize-title: boolean | data | datas?;
       icon: component?;
       info-fields: fieldset--field*;
-      description: lstring | data?;
+      description: lstring | data | datas?;
       actions: component*;
-      early-wrap-actions-at: number | data?;
-      title: lstring | data?;
+      early-wrap-actions-at: number | data | datas?;
+      title: lstring | data | datas?;
       reactions: reactions?;
     }
 
     tag {
-      icon: string | data?;
-      localization-prefix: string | data?;
-      localize-text: boolean | data?;
-      value: json | data?;
+      icon: string | data | datas?;
+      localization-prefix: string | data | datas?;
+      localize-text: boolean | data | datas?;
+      value: json | data | datas?;
       reactions: reactions?;
     }
 
     text-link {
-      icon: string | data?;
-      max-length: number | data?;
-      value: string | data?;
+      icon: string | data | datas?;
+      max-length: number | data | datas?;
+      value: string | data | datas?;
       reactions: reactions?;
     }
 
     check {
-      value: boolean | data?;
+      value: boolean | data | datas?;
       reactions: reactions?;
     }
 
     date {
-      format: string | data?;
-      value: string | data?;
+      format: string | data | datas?;
+      value: string | data | datas?;
       reactions: reactions?;
     }
 
@@ -240,101 +240,101 @@
       header: lstring | data;
       open: button;
       content: component?;
-      action: action?;
+      action: action | actions?;
       reactions: reactions?;
     }
 
     input-text {
       label: label?;
-      action: action?;
+      action: action | actions?;
       model-prop: string?;
       reactions: reactions?;
     }
 
     input-number {
       label: label?;
-      no-grouping: boolean | data?;
-      action: action?;
+      no-grouping: boolean | data | datas?;
+      action: action | actions?;
       reactions: reactions?;
     }
 
     input-money {
       label: label?;
-      icon: string | data?;
-      action: action?;
+      icon: string | data | datas?;
+      action: action | actions?;
       reactions: reactions?;
     }
 
     input-rate {
       label: label?;
-      disabled: boolean | data?;
-      max: number | data?;
-      action: action?;
+      disabled: boolean | data | datas?;
+      max: number | data | datas?;
+      action: action | actions?;
       reactions: reactions?;
     }
 
     input-checkbox {
       label: label?;
-      indeterminate: boolean | data?;
-      action: action?;
+      indeterminate: boolean | data | datas?;
+      action: action | actions?;
       reactions: reactions?;
     }
 
     input-url {
       label: label?;
-      action: action?;
+      action: action | actions?;
       reactions: reactions?;
     }
 
     input-mail-address {
       label: label?;
-      action: action?;
+      action: action | actions?;
       reactions: reactions?;
     }
 
     input-date {
       label: label?;
-      format: string | data?;
-      use-picker: boolean | data?;
-      action: action?;
+      format: string | data | datas?;
+      use-picker: boolean | data | datas?;
+      action: action | actions?;
       reactions: reactions?;
     }
 
     message {
-      severity: string | data?;
-      icon: string | data?;
-      localize-message: boolean | data?;
+      severity: string | data | datas?;
+      icon: string | data | datas?;
+      localize-message: boolean | data | datas?;
       button: button?;
-      value: string | data?;
+      value: string | data | datas?;
       reactions: reactions?;
     }
 
     side-menu {
-      logo: string | data?;
-      large-logo: string | data?;
+      logo: string | data | datas?;
+      large-logo: string | data | datas?;
       menu: item*;
       footer: component?;
-      routes: json | data?;
+      routes: json | data | datas?;
       reactions: reactions?;
 
       item {
         route: string | data;
         icon: string | data;
-        title: lstring | data?;
-        disabled: boolean | data?;
+        title: lstring | data | datas?;
+        disabled: boolean | data | datas?;
       }
     }
 
     header {
       sitemap: item*;
-      routes: json | data?;
+      routes: json | data | datas?;
       reactions: reactions?;
 
       item {
         route: string | data;
-        icon: string | data?;
-        title: lstring | data?;
-        parent-route: string | data?;
+        icon: string | data | datas?;
+        title: lstring | data | datas?;
+        parent-route: string | data | datas?;
       }
     }
 
@@ -346,18 +346,18 @@
 
     card-link {
       route: string | data;
-      icon: string | data?;
+      icon: string | data | datas?;
       title: lstring | data;
-      description: lstring | data?;
-      disabled: boolean | data?;
-      disabled-reason: lstring | data?;
+      description: lstring | data | datas?;
+      disabled: boolean | data | datas?;
+      disabled-reason: lstring | data | datas?;
       reactions: reactions?;
     }
 
     filter {
-      placeholder: lstring | data?;
-      white-space-sensitive: boolean | data?;
-      action: action?;
+      placeholder: lstring | data | datas?;
+      white-space-sensitive: boolean | data | datas?;
+      action: action | actions?;
       reactions: reactions?;
     }
 
@@ -371,32 +371,74 @@
     }
 
     avatar {
-      icon: string | data?;
-      size: string | data?;
-      value: string | data?;
+      icon: string | data | datas?;
+      size: string | data | datas?;
+      value: string | data | datas?;
       reactions: reactions?;
     }
 
     number {
-      value: number | data?;
+      value: number | data | datas?;
       reactions: reactions?;
     }
     money {
-      value: number | data?;
+      value: number | data | datas?;
       reactions: reactions?;
     }
     rate {
-      value: number | data?;
+      value: number | data | datas?;
       reactions: reactions?;
+    }
+  }
+
+  /* the components an input shows, each taking a label block */
+  control family {
+    paginator;
+    picker;
+    textarea;
+    input-text;
+    input-number;
+    input-money;
+    input-rate;
+    input-checkbox;
+    input-url;
+    input-mail-address;
+    input-date;
+  }
+
+  /* the components a property's value shows in */
+  display-holder family {
+    data-table--column;
+    fieldset--field;
+    dialog;
+  }
+
+  /* the components picking from options */
+  picker family {
+    select;
+    select-button;
+    multi-select;
+    multi-select-button;
+  }
+
+  /* a select's options, built as nodes: baked writes them as Inline data */
+  data family {
+    options {
+      value: item*;
+
+      item {
+        label: lstring | string;
+        value: string;
+      }
     }
   }
 
   panel family {
     data-panel {
       title: lstring | data;
-      collapsed: boolean | data?;
-      localize-title: boolean | data?;
-      toggleable: boolean | data?;
+      collapsed: boolean | data | datas?;
+      localize-title: boolean | data | datas?;
+      toggleable: boolean | data | datas?;
       inputs: input*;
       content: component?;
       reactions: reactions?;
@@ -412,17 +454,18 @@
     /* baked's ErrorPage, a component: the app's error shows it */
     error-page {
       error-infos: error-info#;   /* keyed by status code, e.g. `403` */
-      footer-info: string | data?;
+      footer-info: string | data | datas?;
       safe-links: component*;
-      safe-links-message: string | data?;
-      error: json | data?;
+      safe-links-message: string | data | datas?;
+      error: json | data | datas?;
       reactions: reactions?;
 
       error-info {
+        id: string;                 /* its status code, the hash's key */
         title: lstring | data;
         message: lstring | data;
-        show-safe-links: boolean | data?;
-        custom-message: boolean | data?;
+        show-safe-links: boolean | data | datas?;
+        custom-message: boolean | data | datas?;
       }
     }
   }
@@ -430,11 +473,11 @@
   page family {
     form-page {
       path: string | data;
-      layout: string | data?;
+      layout: string | data | datas?;
       title: component;           /* baked's Title, a component */
       submit: button;
       sections: section*;
-      show-validation-summary: boolean | data?;
+      show-validation-summary: boolean | data | datas?;
       validations: validation*;
       action: action;
       reactions: reactions?;
@@ -447,7 +490,7 @@
 
       input-group {
         key: string;
-        wide: boolean | data?;
+        wide: boolean | data | datas?;
         inputs: input*;
       }
 
@@ -458,7 +501,7 @@
 
     simple-page {
       path: string | data;
-      layout: string | data?;
+      layout: string | data | datas?;
       title: component;           /* baked's Title, a component */
       contents: content*;
       reactions: reactions?;
@@ -466,7 +509,7 @@
 
     tabbed-page {
       path: string | data;
-      layout: string | data?;
+      layout: string | data | datas?;
       title: component;           /* baked's Title, a component */
       inputs: input*;
       tabs: tab*;
@@ -475,14 +518,14 @@
 
     menu-page {
       path: string | data;
-      layout: string | data?;
-      filter-event: string | data?;
+      layout: string | data | datas?;
+      filter-event: string | data | datas?;
       header: component?;
       sections: section*;
       reactions: reactions?;
 
       section {
-        title: lstring | data?;
+        title: lstring | data | datas?;
         links: filterable*;
       }
     }
@@ -490,13 +533,13 @@
     /* the playground's pages with no member */
     login-page {
       path: string | data;
-      layout: string | data?;
+      layout: string | data | datas?;
       reactions: reactions?;
     }
 
     routed-page {
       path: string | data;
-      layout: string | data?;
+      layout: string | data | datas?;
       reactions: reactions?;
     }
   }
@@ -506,7 +549,7 @@
       path: string | data;
       side-menu: component?;
       header: component?;
-      scroll-top-options: json | data?;
+      scroll-top-options: json | data | datas?;
       reactions: reactions?;
     }
 
@@ -518,35 +561,35 @@
 
   /* an input's label, set in place by the form and panel features */
   label {
-    text: lstring | data?;
-    mode: string | data?;
-    variant: string | data?;
-    show-optionality: boolean | data?;
+    text: lstring | data | datas?;
+    mode: string | data | datas?;
+    variant: string | data | datas?;
+    show-optionality: boolean | data | datas?;
   }
 
   input {
     name: string | data;
-    required: boolean | data?;
-    default-self-managed: boolean | data?;
-    default: string | data?;
-    numeric: boolean | data?;
-    query-bound: boolean | data?;
-    content: component?;
-    action: action?;
+    required: boolean | data | datas?;
+    default-self-managed: boolean | data | datas?;
+    default: any | data | datas?;
+    numeric: boolean | data | datas?;
+    query-bound: boolean | data | datas?;
+    content: control?;
+    action: action | actions?;
   }
 
   tab {
     id: string;
-    title: string | data?;
-    full-screen: boolean | data?;
+    title: string | data | datas?;
+    full-screen: boolean | data | datas?;
     icon: component?;
     contents: content*;
   }
 
   content {
     key: string;
-    narrow: boolean | data?;
-    side: boolean | data?;
+    narrow: boolean | data | datas?;
+    side: boolean | data | datas?;
     content: component?;
   }
 }

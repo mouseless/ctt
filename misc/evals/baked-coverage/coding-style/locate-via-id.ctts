@@ -12,7 +12,7 @@
     route-parts: plural(attr(name of attr(type of attr(method)))), attr(action-name);
   }
 
-  // waits for: API parameters that aren't members (the API target)
+  // waits for: ctt: More Targets
   // ReplaceTargetWithIdParameterConvention: a transient locatable's actions
   // take its id from the route, at position 1, instead of a target;
   // TargetFromLocatorConvention adds a hard-coded throwNotFound;

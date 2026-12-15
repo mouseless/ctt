@@ -12,8 +12,7 @@
 }
 
 @target !theme {
-  // waits for: writing from the members, as a component's values are never
-  // read: data-key reads the first frozen column
+  // waits for: Writing from the members (PLAN)
   // data-table--column:property.label {
   //   frozen: true;
   //   min-width: true;

@@ -66,7 +66,7 @@ module Ctt::Declarations
       state : Transforming::RunState,
       & : Trees::Attachment, Int32 ->
     ) : Nil
-      each_kept(attachments) do |attachment, index|
+      each_kept(attachments, place_at(node, state)) do |attachment, index|
         state.requests.filled(node, attribute_key, index + 1)
         yield attachment, index
       end
@@ -132,8 +132,12 @@ module Ctt::Declarations
       nil
     end
 
-    private def each_kept(attachments : Array(Trees::Attachment), & : Trees::Attachment, Int32 ->) : Nil
-      picked = syntax.place.try(&.picked(attachments))
+    private def each_kept(
+      attachments : Array(Trees::Attachment),
+      place : Syntax::ContentPlace?,
+      & : Trees::Attachment, Int32 ->
+    ) : Nil
+      picked = place.try(&.picked(attachments))
       attachments.each_with_index do |attachment, index|
         yield attachment, index if picked.nil? || picked.includes?(index)
       end

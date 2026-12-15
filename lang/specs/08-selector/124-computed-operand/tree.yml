@@ -30,6 +30,7 @@ expected:
       pointer: Same
       mate: Same
       other: Same
+      tags: [Kid, Other]
       listed: true
       mateIsOther: true
       children:
@@ -60,6 +61,8 @@ expected:
       kidsBy: []
       selfMated: true
       selfInMates: true
+      tags: []
+      tagNots: []
     - inners:
       - namedByParent: true
         namedBy: [{}, {}, {}, {}]
@@ -67,8 +70,14 @@ expected:
         labelledByOuter: true
       - {}
       kidsBy: [{}]
+      tags: [picked, Other]
+      tagNots: [Kid, picked]
     - inners:
       - {}
       kidsBy: []
+      tags: []
+      tagNots: []
     - inners: []
       kidsBy: []
+      tags: []
+      tagNots: []

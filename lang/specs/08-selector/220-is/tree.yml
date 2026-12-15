@@ -4,6 +4,7 @@ expected:
     parents:
     - id: Flagged
       flag: true
+      tags: [Red, Green, Blue]
       flagged: true
       pointer: Plain
       mated: true
@@ -40,12 +41,20 @@ expected:
       - flaggedPath: true
         walkedBy: [{}, {}]
       names: [flagged, flagged]
+      tags: [picked, Green, picked]
+      tagTests: [picked, Green, picked]
+      tagTypes: [Red, picked, Blue]
+      tagNots: [picked, Green, picked]
       mateReached: true
       reachedBy: [{}]
     - inners:
       - {}
       - walkedBy: [{}, {}]
       names: [plain, plain]
+      tags: []
+      tagTests: []
+      tagTypes: []
+      tagNots: []
       pointerReached: true
       hasMate: true
       matedBy: [{}]

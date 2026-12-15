@@ -1,0 +1,30 @@
+/* baked's components, the actions they run and the reactions they hold. */
+
+@target schema {
+  pages: page*;
+
+  page {
+    title: page-title;
+    table: data-table;
+  }
+
+  component family {
+    page-title {
+      actions: component*;
+    }
+
+    data-table {
+      reactions: reactions?;
+    }
+
+    button {
+      label: string?;
+      action: action | actions?;
+    }
+
+    filter {
+      placeholder: string?;
+      action: action | actions?;
+    }
+  }
+}

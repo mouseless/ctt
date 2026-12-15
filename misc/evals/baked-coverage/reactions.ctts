@@ -2,6 +2,9 @@
    write them; read from baked's triggers and constraints (Baked/Ui) and its
    reaction handler (useReactionHandler.js). */
 
+@require "./indices";
+@require "./layers";
+
 @target schema {
   reactions {
     reload: trigger*;
@@ -36,5 +39,22 @@
     use-matches {
       pattern: string;
     }
+  }
+}
+
+/* a list's constant triggers stand on as many of the root's indices as its
+   own count asks, as lang/specs/84-actions shows */
+@map !theme {
+  reactions !max {
+    reload: select(:root::indices > index[n<=var(--reload-items)]);
+    show: select(:root::indices > index[n<=var(--show-items)]);
+  }
+}
+
+@target {
+  /* a list's count, cleared under it, so no list below inherits it */
+  reactions > * !min {
+    --reload-items: none;
+    --show-items: none;
   }
 }

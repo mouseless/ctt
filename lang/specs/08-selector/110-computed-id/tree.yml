@@ -28,6 +28,7 @@ expected:
         one: Order
         two: order
         three: none
+      tags: [Kid, Item]
       children:
       - id: Kid
       wanted: true
@@ -43,11 +44,15 @@ expected:
     - inners: [{}]
       twinBy: [{}]
       found: {}
+      tags: []
+      tagIses: []
     - inners: [{}]
       selfNamed: true
       selfNamedBy: [{}, {}, {}, {}]
       twinBy: []
       found: {}
+      tags: []
+      tagIses: []
     - inners:
       - labelledByOuter: true
       wanted: true
@@ -56,6 +61,10 @@ expected:
         one: upper
         two: lower
         three: none
+      tags: [Kid, picked]
+      tagIses: [Kid, picked]
     - inners: [{}]
       twinBy: []
       found: {}
+      tags: []
+      tagIses: []

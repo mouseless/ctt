@@ -22,17 +22,24 @@
 }
 
 @target !theme {
+  /* two events, a sample of our own: baked's playground publishes only the
+     first, and no baked feature adds a second action */
   request:method#clear-parents[type#form-sample] !override {
-    post-action: publish {
-      event: "parent:update";
+    post-action: actions {
+      --items: 2;
+
+      &::items(#item1) {
+        content: publish { event: "parent:update"; }
+      }
+
+      &::items(#item2) {
+        content: publish { event: "form-sample:cleared"; }
+      }
     }
   }
-  // waits for: Constant items on indices (PLAN)
-  // form-page:method#new-parent[type#form-sample] !override {
-  //   validations: {
-  //     name: "useFormSampleValidation";
-  //   }
-  // }
+  form-page:method#new-parent[type#form-sample] validation !override {
+    name: "useFormSampleValidation";
+  }
   form-page:method#new-parent[type#form-sample] input-group !override {
     wide: true;
   }
@@ -43,16 +50,22 @@
   form-page:method#new-parent[type#form-sample]::sections(:first-child) > section !override {
     input-groups: move(#name, first);
   }
+
+  /* NewParent's form validates once, on the method itself */
+  form-page:method#new-parent[type#form-sample] !override {
+    validations: select(:scope);
+  }
 }
 
 @target !override {
   /* GetParentsRole's table reloads on parent:update */
   data-table:method#get-parents-role[type#form-sample] {
     reactions: {
-      // waits for: Constant items on indices (PLAN)
-      // reload: on {
-      //   event: "parent:update";
-      // }
+      --reload-items: 1;
+
+      &::reload(#item1) {
+        content: on { event: "parent:update"; }
+      }
     }
   }
 }

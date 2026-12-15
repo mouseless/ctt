@@ -1,6 +1,7 @@
 /* baked's features, as MonolithRecipe registers them */
 
-// Authentications: runtime
+// Authentications: the tokens runtime, the UI's plugin a sheet
+@require "./authentications/jwt";
 
 @require "./authorization/claim-based";
 
@@ -27,8 +28,11 @@
 
 // Database and its providers: a transaction filter attribute on actions, C#
 
-// ExceptionHandling, Greeting, Lifetimes (service registration),
-// Localization, Logging: runtime
+// ExceptionHandling and Localization: runtime, the UI's plugins sheets
+@require "./exception-handling/problem-details";
+@require "./localization/dotnet";
+
+// Greeting, Lifetimes (service registration), Logging: runtime
 
 @require "./orm/auto-map";
 
@@ -69,4 +73,5 @@
 @require "./playground/override/domain/test-page";
 
 // Override.RestApi: Swagger documents and security; Override.Runtime:
-// services; Override.Ui: a plugin in app.json
+// services
+@require "./playground/override/ui";

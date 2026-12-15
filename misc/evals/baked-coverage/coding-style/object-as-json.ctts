@@ -9,7 +9,7 @@
     bindable: auto;
   }
 
-  // waits for: API parameter facts (the API target)
+  // waits for: ctt: More Targets
   // /* SingleObjectParametersDontUseRequestClassConvention: a single object
   //    body parameter is the body itself */
 }

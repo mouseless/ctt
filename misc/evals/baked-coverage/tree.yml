@@ -843,6 +843,34 @@ expected:
     pages:
     - "$type": SimplePage
       path: "parents/[id]"
+      title:
+        actions:
+          - action:
+              data:
+                query:
+                  "$type": Datas
+                  items:
+                    - "$type": UseNuxtRoute
+                      property: query
+                    - "$type": Context
+                      key: parent
+                      prop: parameters
+      contents:
+        - key: fields
+          content:
+            "$type": Fieldset
+            reactions:
+              reload:
+                - "$type": "On"
+                  event: update
+        - key: get-children
+          content:
+            content:
+              "$type": DataTable
+              reactions:
+                reload:
+                  - "$type": "On"
+                    event: add-child
     - "$type": SimplePage
       path: "entities/[id]"
       contents:
@@ -940,6 +968,17 @@ expected:
             "$type": DataPanel
             content:
               "$type": DataContainer
+              inputs:
+                - name: skip
+                  default: 0
+                  content:
+                    "$type": Paginator
+                    reactions:
+                      reload:
+                        - "$type": When
+                          prop: "FormSample:GetParents:length"
+                        - "$type": When
+                          prop: "FormSample:GetParents:take"
               content:
                 "$type": DataTable
                 columns:
@@ -947,6 +986,13 @@ expected:
                     content:
                       "$type": NavLink
                       path: "/parents/[id]"
+                      params:
+                        "$type": Datas
+                        items:
+                          - "$type": Context
+                            key: parent
+                            prop: row.id
+                            targetProp: id
                   - key: surname
                     content:
                       "$type": NavLink
@@ -957,8 +1003,30 @@ expected:
                   - key: description
                     content:
                       "$type": Dialog
+        - key: get-parents-role
+          content:
+            content:
+              content:
+                "$type": DataTable
+                reactions:
+                  reload:
+                    - "$type": "On"
+                      event: "parent:update"
+      title:
+        actions:
+          - "$type": Button
+          - action:
+              postAction:
+                "$type": Actions
+                items:
+                  - "$type": Publish
+                    event: "parent:update"
+                  - "$type": Publish
+                    event: "form-sample:cleared"
     - "$type": FormPage
       path: form-sample/parents/new
+      validations:
+        - name: useFormSampleValidation
     - "$type": TabbedPage
       path: report-page-sample
       inputs:
@@ -971,14 +1039,177 @@ expected:
         - name: optional
           content:
             "$type": SelectButton
+      tabs:
+        - title: Data Table
+          contents:
+            - key: get-first
+              content:
+                "$type": DataPanel
+                inputs:
+                  - name: count
+                    default: default
+        - title: Default
+          contents:
+            - key: get-object-with-list
+              content:
+                "$type": DataPanel
+                content:
+                  "$type": DataTable
+                  columns:
+                    - key: label
+                    - key: column1
+                    - key: column2
+                    - key: column3
+                  rows:
+                    "$type": Context
+                    key: self
+                    prop: data.rows
+                  footerTemplate:
+                    label:
+                      "$type": Lstring
+                      key: GetObjectWithList.FooterLabel
+                    columns:
+                      - key: title
+                        content:
+                          "$type": Text
+                      - key: total
+                        content:
+                          "$type": Number
     - "$type": SimplePage
       path: "route-parameters-sample/[id]"
     - "$type": TabbedPage
       path: cache-samples
+      inputs:
+        - name: parameter
+          content:
+            "$type": SelectButton
+            options:
+              "$type": Options
+              value:
+                - label: ValueA
+                  value: valueA
+                - label: ValueB
+                  value: valueB
     - "$type": MenuPage
       path: index
+      sections:
+        - links:
+            - content:
+                route: "/form-sample"
+            - content:
+                route: "/report-page-sample"
+            - content:
+                route: "/cache-samples"
+            - content:
+                route: "/specs"
     - "$type": MenuPage
       path: specs
+      header:
+        actions:
+          - "$type": Filter
+            placeholder:
+              key: Filter
+            action:
+              "$type": Publish
+              event: filter-changed
+    - "$type": LoginPage
+      path: login
+      layout: modal
+    - "$type": RoutedPage
+      path: page/with/route/pageWithRoute
+      layout: default
+    - "$type": RoutedPage
+      path: "first/[id]"
+      layout: default
+    - "$type": RoutedPage
+      path: "first/[firstId]/second/[secondId]"
+      layout: default
+    app:
+      plugins:
+        - "$type": Auth
+          anonymousApiRoutes:
+            - method: POST
+              path: form-sample/parents
+            - method: POST
+              path: authentication-samples/login
+            - method: GET
+              path: cache-samples/application
+          name: auth
+          basePath: "./runtime/plugins/"
+          resolver: MetaUrl
+          anonymousPageRoutes: ["^(?!.*auth).*$", login]
+          refreshApiRoute: authentication-samples/refresh
+          loginPageRoute: login
+        - "$type": CacheApplication
+          name: cacheApplication
+        - "$type": CacheUser
+          name: cacheUser
+        - "$type": ErrorHandling
+          handlers:
+            - behaviorArgument:
+                "$type": UseLoginRedirect
+              order: 0
+              statusCode: 401
+              behavior: Redirect
+            - statusCode: 400
+              behavior: Alert
+            - behavior: Page
+          name: errorHandling
+          defaultAlertTitle: Unexpected Error
+          defaultAlertMessage: Please contact system administrator
+        - "$type": Localization
+          supportedLanguages:
+            - code: en
+              name: English
+            - code: tr
+              name: Turkish
+          name: localization
+        - "$type": Sample
+          name: sample
+          basePath: "./app/plugins/"
+          resolver: RootDir
+      error:
+        "$type": ErrorPage
+        error:
+          "$type": UseNuxtError
+        safeLinks:
+          - route: "/form-sample"
+          - route: "/"
+        errorInfos:
+          "403":
+            title:
+              key: Access Denied
+            showSafeLinks: true
+          "404":
+            title:
+              key: Page Not Found
+          "500":
+            title:
+              key: Unexpected Error
+          "999":
+            title:
+              key: Application Error
+          "503":
+            title:
+              key: Service Unavailable
+            customMessage: true
+      inlineError:
+        "$type": Message
+        severity: error
+    layouts:
+      - "$type": DefaultLayout
+        path: default
+        sideMenu:
+          footer:
+            "$type": LanguageSwitcher
+          menu:
+            - route: "/form-sample"
+        header:
+          sitemap:
+            - route: "/parents/[id]"
+              parentRoute: "/form-sample"
+      - "$type": ModalLayout
+        path: modal
     routes:
     - path: "/form-sample"
       title:

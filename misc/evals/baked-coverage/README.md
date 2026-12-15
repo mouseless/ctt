@@ -33,7 +33,7 @@ saying what it waits for.
 - [abstractions.ctts](abstractions.ctts) declares Baked.Abstractions' attributes
   in the source schema: one with no properties is a mark, one whose single
   property is a text it always holds a string mark, the rest a child node; and
-  the groups and aliases a target drills under.
+  the groups a target drills under.
 - [reflection.ctts](reflection.ctts) gives what baked reads by reflection and
   the dump lacks, as marks and values (`task`, `enumerable`, a namespace's full
   name), in a `reflection` tier before every feature's.
@@ -78,12 +78,12 @@ saying what it waits for.
 ## The dump
 
 The input is the .NET dump, assumed to exist: baked's domain model as
-[model.schema.json](model.schema.json) describes it, each deviation in a
-`$comment`. [model.json](model.json) is a slice of the playground (`Parent`,
-`Parents`, `ScopedContext` and the types they reference), plus the members live
-rules name from other types, and a sample modelled on a baked feature where the
-playground has none (`ObjectWithListSample`), shown by a method the playground
-lacks, `ReportPageSample.GetObjectWithList`.
+[reflection.schema.json](reflection.schema.json) describes it, each deviation
+in a `$comment`. [model.json](model.json) is a slice of the playground
+(`Parent`, `Parents`, `ScopedContext` and the types they reference), plus the
+members live rules name from other types, and a sample modelled on a baked
+feature where the playground has none (`ObjectWithListSample`), shown by a
+method the playground lacks, `ReportPageSample.GetObjectWithList`.
 
 - A member's ID is its `name` (`source-id: "name"`), and a type's ref ID is
   baked's `CSharpFriendlyFullName`: `Baked.Playground.Orm.Parent`, `List<T>`,
@@ -119,7 +119,12 @@ lacks, `ReportPageSample.GetObjectWithList`.
   later rule, removing what the package's added.
 - **Nullables.** The dump writes `underlyingType` on a nullable, a reference to
   the type it wraps. `SkipNullable()` is `:is([x], [underlying-type[x]])` in a
-  selector and `attr(x of attr(underlying-type), attr(x))` in a value.
+  selector and `attr(x of attr(underlying-type), attr(x))` in a value; a
+  reflection rule gives a value type, `string` and `uri` a `skip-nullable` to
+  walk through.
+- **Defaults.** A parameter's `defaultValue` is a constant, so the schema types
+  it a number, a text, a boolean or null; an enum's is its underlying number,
+  as reflection gives it.
 - **Attributes.** Attribute classes are attributes the source schema declares, a
   mark or a child node, and a pair pointing at each other
   (`Locatable.QueryType`, `Query.LocatableType`) is one relation: a `locatable`

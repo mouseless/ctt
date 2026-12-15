@@ -1,14 +1,39 @@
 /* Caching.ScopedMemory: a method the source caches per user has its remote
-   data cached in the browser too. The cache itself is runtime. */
+   data cached in the browser too, by the cacheUser plugin. The cache itself
+   is runtime. */
 @require "../model";
 @require "../abstractions";
 @require "../layers";
 @require "../components";
 @require "../data";
+@require "../theme/routes";
+
+@target schema {
+  plugin family {
+    cache-user {
+      name: string;
+      base-path: string;
+      resolver: string;
+    }
+  }
+}
+
+@source !theme {
+  :root {
+    plugin-names: append("cache-user");
+  }
+}
 
 @target !theme {
-  // waits for: a data panel's remote data: the schema gives `data` only to
-  // publish and data-table, so a panel's text has none
+  app::plugins(#cache-user) {
+    content: cache-user {
+      name: "cacheUser";
+      base-path: "./runtime/plugins/";
+      resolver: "MetaUrl";
+    }
+  }
+
+  // waits for: A data panel's remote data (PLAN)
   // remote:method[client-cache="user"] {
   //   attributes: "client-cache" "user";
   // }

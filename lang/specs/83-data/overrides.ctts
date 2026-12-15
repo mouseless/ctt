@@ -5,43 +5,37 @@
 }
 
 @map !override {
-  /* Customer's active method, as a part of its own */
-  data-table#customer > merged {
-    parts: select(#get-active);
-    parts: move(#get-active, after(#part1));   // between part1 and part2
+  /* Customer's active method, as an item of its own */
+  data-table#customer > datas {
+    items: select(#get-active);
+    items: move(#get-active, after(#item1));   // between item1 and item2
   }
 }
 
 @target !override {
   data-table#customer {
-    data: merged {
-      --extra-parts: 2;
-      --id: attr(id);   // Customer, for a part off the root to find it again
+    data: datas {
+      --items: 2;
+      --id: attr(id);   // Customer, for an item off the root to find it again
 
       /* data inlined: a row ahead of the fetched ones */
-      &::parts(#part1) {
+      &::items(#item1) {
         content: json([
           { "name": "Walk-in", "email": null }
         ]);
       }
 
       /* its source an index on the root: its member found again, by the name passed down */
-      &::parts(#part2) {
+      &::items(#item2) {
         content: remote {
           path: select(:root > #(var(--id))::id);
         }
       }
 
-      &::parts(#get-active) {
+      &::items(#get-active) {
         content: remote {
-          /* the count's headers, merged from an index of their own */
-          headers: merged {
-            --extra-parts: 1;
-
-            &::parts(#part1) {
-              content: "Bearer";
-            }
-          }
+          /* the count's headers, given as JSON */
+          headers: json({ "Authorization": "Bearer" });
         }
       }
     }

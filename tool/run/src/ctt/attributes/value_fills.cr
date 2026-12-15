@@ -54,7 +54,7 @@ module Ctt::Attributes
     ) : Nil
       fills = node.fills(attribute.key)
       default = attribute.default.try(&.clone)
-      each_kept(attachments) do |attachment, index|
+      each_kept(attachments, place_at(node, state)) do |attachment, index|
         next if fills.has_key?(attachment)
 
         asked = asked_value(attribute, attachment, default)

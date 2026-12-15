@@ -49,7 +49,10 @@ module Ctt::Attributes
           end
         end
 
-        return (node_types || selectors.schema.node_types.values).compact_map do |any|
+        reached = selectors.node_types_of(selector).map(&.keyword).to_set
+        node_types ||= selectors.schema.node_types.values.select { |any| reached.includes?(any.keyword) }
+
+        return node_types.compact_map do |any|
           any.attribute_named(syntax.property).try { |attribute| {any, attribute} }
         end
       end

@@ -15,6 +15,7 @@
     task: mark?;
     enumerable: mark?;
     system: mark?;
+    skip-nullable: ref(type)?;
   }
   method {
     async: mark?;
@@ -22,6 +23,16 @@
 }
 
 @source !reflection {
+  /* a value type: the type a nullable wraps, or the type itself */
+  type[is-value-type] {
+    skip-nullable: first(select(::underlying-type -> *), select(:scope));
+  }
+
+  /* string and uri, though references, show as values too */
+  type#string, type#uri {
+    skip-nullable: select(:scope);
+  }
+
   /* a type IsAssignableTo<Task>(), and a method returning one */
   type#task, type[base-types#task] {
     task: auto;
@@ -51,9 +62,10 @@
   }
 
   /* an attribute the source declares is the dump's customAttributes, and a
-     rule marks it, as [AllowAnonymous] on Child; a convention reading only
-     declared ones reads the list */
-  type[custom-attributes#allow-anonymous] {
+     rule marks it, as [AllowAnonymous] on Child and on Login; a convention
+     reading only declared ones reads the list */
+  type[custom-attributes#allow-anonymous],
+  method[custom-attributes#allow-anonymous] {
     allow-anonymous: auto;
   }
   type[custom-attributes#flags-attribute] {

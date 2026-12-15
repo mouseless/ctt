@@ -22,6 +22,13 @@ module Ctt::Declarations
       !read_root.nil? && node.attachment.nil?
     end
 
+    def place_at(node : Trees::Node, state : Transforming::RunState, rank : Int32? = nil) : Syntax::ContentPlace?
+      place = syntax.place || return nil
+      context = state.context(self, node)
+
+      place.at(node, rank ? context.copy_with(rank: rank) : context)
+    end
+
     def default? : Bool
       !(syntax.default || syntax.value.default).nil?
     end

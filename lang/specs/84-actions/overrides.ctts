@@ -1,0 +1,61 @@
+/* The app's overrides. A list takes its own items with a count of the root's
+   indices, --items for actions, --reload-items and --show-items for
+   reactions, filled by #item1, #item2 and on. */
+
+@map !override {
+  /* Order's title takes Order itself for its filter, before its buttons */
+  page#order page-title {
+    actions: select(:scope);
+    actions: move(#order, first);
+  }
+}
+
+@target !override {
+  /* Order's title: a filter that publishes filter-changed */
+  page#order page-title::actions(:type) { content: filter; }
+
+  filter {
+    placeholder: "Filter";
+    action: publish { event: "filter-changed"; };
+  }
+
+  /* Order's table also reloads on the filter and on its take prop */
+  page#order data-table {
+    reactions: {
+      --reload-items: 2;
+      reload: on;
+
+      on#item1 { event: "filter-changed"; }
+
+      &::reload(#item2) {
+        content: when { prop: "Order:take"; }
+      }
+    }
+  }
+
+  /* Customer's table shows when its count prop is set */
+  page#customer data-table {
+    reactions: {
+      --show-items: 1;
+
+      &::show(#item1) {
+        content: when { prop: "Customer:count"; }
+      }
+    }
+  }
+
+  /* Delete's request publishes, then redirects to the list */
+  page-title::actions(#delete) request {
+    post-action: actions {
+      --items: 2;
+
+      &::items(#item1) {
+        content: publish { event: "delete"; }
+      }
+
+      &::items(#item2) {
+        content: use-redirect { route: "/orders"; }
+      }
+    }
+  }
+}

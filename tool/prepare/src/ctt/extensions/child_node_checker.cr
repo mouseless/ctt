@@ -4,6 +4,10 @@ module Ctt::Extensions
   struct ChildNodeChecker < Declarations::Checker
     BLOCK = "a block"
 
+    @attribute : Attributes::Attribute? = nil
+
+    protected setter attribute : Attributes::Attribute?
+
     def held : {Array(Schemas::NodeType), Bool}?
       held_attribute.try do |attribute|
         children = selectors.schema.node_types(attribute)
@@ -14,15 +18,34 @@ module Ctt::Extensions
     end
 
     private def held_attribute : Attributes::Attribute?
-      schema = selectors.schema
-      selectors.given_on(rule) do |node_type|
-        attribute = node_type.attribute_named(syntax.property) || next
+      @attribute || held_attributes.first?
+    end
 
-        attribute unless schema.node_types(attribute).empty?
+    private def held_attributes : Array(Attributes::Attribute)
+      schema = selectors.schema
+      found = [] of Attributes::Attribute
+      selectors.given_on(rule) do |node_type|
+        attribute = node_type.attribute_named(syntax.property)
+        found << attribute if attribute && !schema.node_types(attribute).empty? && !found.includes?(attribute)
+
+        nil
       end
+
+      found
     end
 
     def check(children : Array(Schemas::NodeType)) : Nil
+      attributes = held_attributes
+      return check_on(children) if attributes.size < 2
+
+      attributes.each do |attribute|
+        checker = self
+        checker.attribute = attribute
+        checker.check_on(selectors.schema.node_types(attribute))
+      end
+    end
+
+    protected def check_on(children : Array(Schemas::NodeType)) : Nil
       check_value(children)
       check_keys
     end

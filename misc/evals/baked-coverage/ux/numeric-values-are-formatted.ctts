@@ -5,17 +5,17 @@
 @require "../components";
 
 @target !theme {
-  // waits for: a node to hit: no table in the slice lists a numeric property
+  // waits for: The slice's missing cases (PLAN)
   // data-table--column:property:is([property-type#int], [property-type#`int?`], [property-type#long], [property-type#`long?`], [property-type#double], [property-type#`double?`], [property-type#decimal], [property-type#`decimal?`]) {
   //   align-right: true;
   // }
-  :property::content(:is(#int, #`int?`, #long, #`long?`)) {
+  *display-holder:property::content(:is(#int, #`int?`, #long, #`long?`)) {
     content: number;
   }
-  :property::content(:is(#decimal, #`decimal?`)) {
+  *display-holder:property::content(:is(#decimal, #`decimal?`)) {
     content: money;
   }
-  :property::content(:is(#double, #`double?`)) {
+  *display-holder:property::content(:is(#double, #`double?`)) {
     content: rate;
   }
 }

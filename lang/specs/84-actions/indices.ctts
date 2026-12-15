@@ -1,0 +1,32 @@
+/* Indices: numbered nodes on the root, for a rule to take a count of. */
+
+@config {
+  --max-indices: 5 !default;
+}
+
+@source schema {
+  indices: index*;   // nodes an override can attach
+
+  index {
+    id: string;
+    n: number?;
+  }
+}
+
+@source {
+  /* an index per number, keyed item1, item2 and on, built once, on the root */
+  :root {
+    indices:
+      split(                                                   // 4. cut: "item1", "item2", "item3"
+        concat(                                                // 3. prefix the first: "item1,item2,item3"
+          "item",
+          join(string(range(1, var(--max-indices))), ",item")  // 1-2. "1", "2", "3" glued: "1,item2,item3"
+        ),
+        ","
+      ) index
+    ;
+  }
+
+  /* set n of each index, its key less "item" */
+  index { n: number(replace(attr(id), "item", "")); }
+}

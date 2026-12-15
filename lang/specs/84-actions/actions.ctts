@@ -1,0 +1,38 @@
+/* The action family. A prop's actions are a list, so a later rule adds one:
+   baked writes two or more as a Composite. */
+
+@require "./indices";
+
+@target schema {
+  actions {
+    items: action*;
+  }
+
+  action family {
+    request {
+      path: string;
+      method: "POST";
+      post-action: action | actions?;
+    }
+
+    publish {
+      event: string?;
+    }
+
+    use-redirect {
+      route: string;
+    }
+  }
+}
+
+@map {
+  /* as many of the root's indices as an override asks for, after its own */
+  actions !max {
+    items: select(:root::indices > index[n<=var(--items)]);
+  }
+}
+
+@target {
+  /* the count is cleared below, so no list inside inherits it */
+  actions > * !min { --items: none; }
+}

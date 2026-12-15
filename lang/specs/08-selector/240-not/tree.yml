@@ -4,6 +4,7 @@ expected:
     parents:
     - id: Flagged
       flag: true
+      tags: [Red, Green, Blue]
       pointer: Plain
       mated: true
       notPointerReached: true
@@ -56,6 +57,10 @@ expected:
       othersBy: [{}]
       plainBy: [{}, {}]
       names: [flagged, flagged]
+      tags: [Red, picked, picked]
+      tagTests: [picked, Green, picked]
+      tagTypes: [picked, picked, picked]
+      tagIses: [Red, picked, Blue]
       notPointerReached: true
       noMate: true
       unmatedBy: [{}]
@@ -68,5 +73,9 @@ expected:
       othersBy: [{}]
       plainBy: [{}, {}]
       names: [plain, plain]
+      tags: []
+      tagTests: []
+      tagTypes: []
+      tagIses: []
       notMateReached: true
       unreachedBy: [{}]

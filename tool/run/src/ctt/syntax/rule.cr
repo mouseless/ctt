@@ -31,7 +31,7 @@ module Ctt::Syntax
       if judged.any?(&.matches?(node))
         place = declarations.first?.try(&.place)
         key = place.try(&.key) if place.try(&.entries)
-        return [] of {Int32, Selectors::Miss} if key.nil? || place.nil? || place.reaches?(node)
+        return [] of {Int32, Selectors::Miss} if key.nil? || place.nil? || place.at(node, context).reaches?(node)
 
         miss = Selectors::Miss.new.text("expected an entry attached to ").value(key.to_s).text(" but it has none")
         return [{0, miss}]

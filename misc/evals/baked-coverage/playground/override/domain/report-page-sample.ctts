@@ -19,8 +19,7 @@
 }
 
 @target !theme {
-  // waits for: a Task's list as a table: ux/list-is-data-table.ctts reads the
-  // return type as is, where baked skips the Task
+  // waits for: A `Task`'s list (PLAN)
   // remote:method[type#report-page-sample] !override {
   //   headers: json({ "Authorization": "token-admin-ui" });
   // }

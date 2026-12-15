@@ -1,0 +1,33 @@
+/* A plain reflection: types and their methods. */
+
+@source schema {
+  types: type*;
+
+  type {
+    id: string;
+    methods: method*;
+  }
+
+  method {
+    id: string;
+  }
+}
+
+@source tree {
+  "types": [
+    {
+      "id": "Order",
+      "methods": [
+        { "id": "GetPending" },
+        { "id": "Update" },
+        { "id": "Delete" }
+      ]
+    },
+    {
+      "id": "Customer",
+      "methods": [
+        { "id": "GetActive" }
+      ]
+    }
+  ]
+}

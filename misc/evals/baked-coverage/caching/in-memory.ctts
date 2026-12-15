@@ -1,14 +1,39 @@
 /* Caching.InMemory: a method the source caches for the application has its
-   remote data cached in the browser too. The cache itself is runtime. */
+   remote data cached in the browser too, by the cacheApplication plugin. The
+   cache itself is runtime. */
 @require "../model";
 @require "../abstractions";
 @require "../layers";
 @require "../components";
 @require "../data";
+@require "../theme/routes";
+
+@target schema {
+  plugin family {
+    cache-application {
+      name: string;
+      base-path: string;
+      resolver: string;
+    }
+  }
+}
+
+@source !theme {
+  :root {
+    plugin-names: append("cache-application");
+  }
+}
 
 @target !theme {
-  // waits for: a data panel's remote data: the schema gives `data` only to
-  // publish and data-table, so a panel's text has none
+  app::plugins(#cache-application) {
+    content: cache-application {
+      name: "cacheApplication";
+      base-path: "./runtime/plugins/";
+      resolver: "MetaUrl";
+    }
+  }
+
+  // waits for: A data panel's remote data (PLAN)
   // remote:method[client-cache="application"] {
   //   attributes: "client-cache" "application";
   // }

@@ -21,7 +21,7 @@ module Ctt::Selectors
         root = @root || Functions::Context.top(node)
         return [] of Trees::Node unless compounds.first.matches?(root)
         return [root] if compounds.size == 1
-        return walk(selector, root) if compounds.first.pseudo_node
+        return held(selector, root) if compounds.first.pseudo_node
 
         index = @index
         return crossed(index, selector, root) if index && selector.crosses? && narrow?(compounds.last)
@@ -149,6 +149,19 @@ module Ctt::Selectors
       return node.children if id.nil? || id.exact? || id.prefix?
 
       node.children_keyed(id.id)
+    end
+
+    private def held(selector : Syntax::Selector, from : Trees::Node) : Array(Trees::Node)
+      compounds = selector.compounds
+      holder = compounds.first
+      step = compounds[1]?
+      return walk(selector, from) unless step && step.combinator.is_a?(Syntax::Child) && stepped_all?(compounds[1..])
+
+      part = holder.pseudo_node || return walk(selector, from)
+      held = from.children_of(from.node_type.value_key(part.name))
+      frontier = held.select { |child| !child.removed? && holder.holds?(child) && step.matches?(child) }
+
+      follow(frontier, compounds, 2, selector)
     end
 
     private def walk(selector : Syntax::Selector, from : Trees::Node) : Array(Trees::Node)

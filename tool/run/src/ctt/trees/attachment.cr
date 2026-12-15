@@ -40,8 +40,8 @@ module Ctt::Trees
       ranked.includes?(anchor.object_id)
     end
 
-    def picked_by?(compound : Syntax::Compound) : Bool
-      held_key.try { |found| return compound.key?(found) }
+    def picked_by?(compound : Syntax::Compound, holder : Node? = nil) : Bool
+      held_key.try { |found| return compound.key?(found, holder || anchor) }
 
       compound.matches?(anchor)
     end

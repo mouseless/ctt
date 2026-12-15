@@ -65,7 +65,7 @@
   layouts: layout*;           /* *.layout.json */
 
   app {
-    plugins: json*;
+    plugins: plugin*;         /* a member per feature that adds one */
     error: component?;
     inline-error: component?;
     i18n: json?;
@@ -83,12 +83,23 @@
     disabled: boolean?;
     disabled-reason: lstring?;
   }
+
+  /* app.json's plugins: a feature's sheet adds its member, and its name to
+     the root's plugin names, in require order */
+  plugin family;
+}
+
+@source schema {
+  plugin-names: string*;
 }
 
 @map !theme {
   :root {
     routes: select(*.ui-route);
     pages: select(type.ui-route, method.ui-route, menu-route[menu]);   /* the app's Vue implements the rest */
+  }
+  app {
+    plugins: select(:root::plugin-names);   /* a plugin per name, its member by the name */
   }
 }
 

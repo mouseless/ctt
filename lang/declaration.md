@@ -251,9 +251,12 @@ class#order { color: "red"; }   /* an error: class has no color */
 #order { abstrct: true; }       /* an error: no node #order hits has abstrct */
 ```
 
-When a rule names no type, its value must suit every node type that has the
-attribute. Otherwise it's a [type mismatch](errors.md#type-mismatch). `empty`
-gives each node its own type's empty value.
+When a rule names no type, its value must suit every node type it may hit that
+has the attribute. Otherwise it's a [type mismatch](errors.md#type-mismatch).
+`empty` gives each node its own type's empty value.
+
+The schema tells which types a rule may hit: `class > *` hits only the types
+`class` holds, and `*` alone hits any.
 
 `cttt check` judges that against the schema's node types, without the tree. A
 hash's entry is only in the tree. So a rule that reaches one judges its value as

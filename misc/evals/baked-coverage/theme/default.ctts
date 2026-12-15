@@ -64,27 +64,31 @@
   }
 }
 
-/* an enum's data is its values, each labeled Type.Value, localized */
+/* an enum's data is its values, each an option labeled Type.Value, localized */
 @target !theme {
-  // waits for: an ID on `label` and `remote`, for their keys
-  //  *:type[is-enum] !min {
-  //   options: inline;
-  // }
-  // *:type[is-enum] > inline::value > *:enum-value !min {
-  //   label: lstring { key: concat(attr(name of attr(type)), ".", attr(name)); }
-  //   value: camel(attr(name));
-  // }
+  *picker:type[is-enum] !min {
+    --enum-name: attr(name);
+    options: options;
+  }
+
+  options::value(:enum-value) !min {
+    content: item;
+  }
+
+  options > item !min {
+    label: lstring { key: concat(var(--enum-name), ".", attr(name)); }
+    value: camel(attr(name));
+  }
 }
+
 @map !theme {
-  // waits for: a map rule filling `inline`'s `value`, an `any`
-  //  *:type[is-enum] > inline !min {
-  //   value: select(> enum-value);
-  // }
+  *picker:type[is-enum] > options !min {
+    value: select(> enum-value);
+  }
 }
 
 @target !theme {
-  // waits for: a sheet question: `attr(... of attr(label))`, where `label` is a
-  // mark, not a node
+  // waits for: A label's attributes (PLAN)
   // /* a fieldset of a type shows the type's own data, as any component's on a
   //    type gets; its title reads its label's prop out of that value, through
   //    self, so nothing fetches twice */
@@ -96,8 +100,8 @@
   // }
 }
 
-// waits for: writing from the members, as a component's values are never
-// read: a page title localizes its title when its data needs it
+// waits for: Writing from the members (PLAN)
+// a page title localizes its title when its data needs it
 
 /* Theme.Default, properties. A property's component goes by its type: the
    drill (theme/theme.ctts, U5) puts the type at the content, so these filter
@@ -119,24 +123,24 @@
 }
 
 @target !theme {
-  :property::content(:is(#string, #guid, #`Guid?`, #mail-address, .locatable, .primitive)) !min {
+  *display-holder:property::content(:is(#string, #guid, #`Guid?`, #mail-address, .locatable, .primitive)) !min {
     content: text;
   }
-  :property::content(:type[is-enum]) !min {
+  *display-holder:property::content(:type[is-enum]) !min {
     content: tag;
   }
-  :property::content(:is(#uri)) !min {
+  *display-holder:property::content(:is(#uri)) !min {
     content: text-link;
   }
-  :property::content(:is(#bool, #`bool?`)) !min {
+  *display-holder:property::content(:is(#bool, #`bool?`)) !min {
     content: check;
   }
-  :property::content(:is(#date-only, #`DateOnly?`)) !min {
+  *display-holder:property::content(:is(#date-only, #`DateOnly?`)) !min {
     content: date {
       format: "dd-MM-yyyy";
     }
   }
-  :property::content(:is(#date-time, #`DateTime?`)) !min {
+  *display-holder:property::content(:is(#date-time, #`DateTime?`)) !min {
     content: date {
       format: "dd-MM-yyyy HH:mm:ss";
     }
@@ -172,8 +176,8 @@
   }
 }
 
-// waits for: `@error`: a GET, DELETE or TRACE remote action with a body fails
-// the build
+// waits for: ctt: Declared Errors
+// a GET, DELETE or TRACE remote action with a body fails the build
 
 /* a UI action publishes an event named after its method; the target copies
    it, so a source rule may rename it */
@@ -186,23 +190,23 @@
    *:method !min {
     data: remote;
   }
-  /* the query is always merged, so later rules add parts to it */
+  /* the query is always a list, so later rules add items to it */
   remote:method !min {
     path: attr(route of attr(api-action));
-    query: merged {
-      --extra-parts: 1;
+    query: datas {
+      --items: 1;
 
-      &::parts(#part1) {
+      &::items(#item1) {
         content: use-nuxt-route {
           property: "query";
         }
       }
     }
   }
-  remote:method:has(> parameter)::query > merged !min {
-    --extra-parts: 2;
+  remote:method:has(> parameter)::query > datas !min {
+    --items: 2;
 
-    &::parts(#part2) {
+    &::items(#item2) {
       content: context {
         key: "parent";
         prop: "parameters";
@@ -272,8 +276,7 @@
     title: lstring { key: attr(name); }
     localize-title: true;
   }
-  // waits for: a rule filling a data container's actions: none is written yet,
-  // where baked's DefaultThemeFeature.cs:530 edits them
+  // waits for: A data container's actions (PLAN)
   // data-container::actions > button !min {
   //   size: "small";
   // }
@@ -396,14 +399,17 @@
   input:parameter.api-parameter:not([is-nullable]) {
     required: true;
   }
-  // waits for: an input's `default` from a JSON `default-value`, which takes a
-  // string
-  // input:parameter.api-parameter {
-  //   default: attr(default-value);
-  // }
-  // input:parameter.api-parameter[parameter-type[is-enum]] {
-  //   default: camel(attr(default-value));
-  // }
+
+  input:parameter.api-parameter {
+    default: attr(default-value);
+  }
+
+  /* an enum's default is its member's name, found by the member's value */
+  input:parameter.api-parameter[parameter-type[is-enum]] {
+    --default: attr(default-value);
+    default: camel(attr(name of first(select(::parameter-type -> * > enum-value[value=var(--default)]))));
+  }
+
   input:parameter:is([parameter-type#int], [parameter-type#`int?`], [parameter-type#long], [parameter-type#`long?`], [parameter-type#short], [parameter-type#`short?`], [parameter-type#decimal], [parameter-type#`decimal?`], [parameter-type#double], [parameter-type#`double?`], [parameter-type#float], [parameter-type#`float?`]) {
     numeric: true;
   }
@@ -464,8 +470,7 @@
 @target !theme {
   /* a required select in a data panel, with no default, selects its first
      option itself */
-  // waits for: a node to hit: the playground has no required select without a
-  // default in a data panel
+  // waits for: The slice's missing cases (PLAN)
   // data-panel::inputs > input:parameter:not([is-nullable], [default-value]) !global max {
   //   default-self-managed: true;
   //   > :target-is(select, select-button) {
@@ -474,104 +479,123 @@
   // }
 }
 
-// waits for: writing from the members, as a component's values are never
-// read: a label without text goes; a
-// select button's label goes unless in place (ifta); a select localizes its
-// options when its data needs it; a select with no data fails the build
+// waits for: Writing from the members (PLAN)
+// a label without text goes; a select button's label goes unless in place
+// (ifta); a select localizes its options when its data needs it; a select
+// with no data fails the build
 
 /* Theme.Default, the app, layouts and pages: all built from the routes
    (theme/routes.ctts). severities.json is the UI's to gather from the model's
    severity attributes; the component exports are runtime. */
 
-@target !theme {
-  // waits for: a sheet question: `error-info` declares no ID, for its keys
-  // app {
-  //   error: error-page {
-  //     error-infos:
-  //       "403" {
-  //         title: lstring { key: "Access Denied"; }
-  //         message: lstring {
-  //           key: "You do not have the permission to view the address or data specified.";
-  //         }
-  //         show-safe-links: true;
-  //       },
-  //       "404" {
-  //         title: lstring { key: "Page Not Found"; }
-  //         message: lstring { key: "The page you want to view is either deleted or outdated."; }
-  //         show-safe-links: true;
-  //       },
-  //       "500" {
-  //         title: lstring { key: "Unexpected Error"; }
-  //         message: lstring { key: "Please contact system administrator."; }
-  //       },
-  //       "999" {
-  //         title: lstring { key: "Application Error"; }
-  //         message: lstring { key: "Please contact system administrator."; }
-  //       };
-  //     error: use-nuxt-error;
-  //   }
-  // }
-  // waits for: the app, which only the error page's rule builds (above)
-  // app {
-  //   inline-error: message {
-  //     icon: "pi pi-exclamation-circle";
-  //     severity: "error";
-  //   }
-  // }
-  // waits for: the app, which only the error page's rule builds (above)
-  // error-page::safe-links > * {
-  //   content: card-link;
-  // }
+/* the status codes the error page explains, the keys of its hash of infos */
+@source schema {
+  status-codes: string*;
 }
-@map !theme {
-  // waits for: the app, which only the error page's rule builds (above)
-  // error-page {
-  //   safe-links: select(:root *.ui-route([error-safe-link]));
-  // }
+@source !theme {
+  :root {
+    status-codes: "403", "404", "500", "999";
+  }
 }
 
 @target !theme {
-  // waits for: an ID on `default-layout` and `modal-layout`, for their keys
-  // /* the default layout: a side menu of the routes marked for it, and a
-  //    header with every enabled route; and a modal layout */
-  // :root {
-  //   layouts:
-  //     "default" default-layout {
-  //       path: "default";
-  //     },
-  //     "modal" modal-layout {
-  //       path: "modal";
-  //     };
-  // }
-  // *layout#default !allow-unknown-attribute {
-  //   side-menu: side-menu {
-  //     routes: use-nuxt-route;
-  //   }
-  //   header: header {
-  //     routes: use-nuxt-route;
-  //   }
-  // }
-  // side-menu::menu > item {
-  //   route: attr(path of attr(ui-route));
-  //   icon: attr(icon of attr(ui-route));
-  //   title: lstring { key: var(--route-title); }
-  // }
-  // header::sitemap > item {
-  //   route: attr(path of attr(ui-route));
-  //   title: lstring { key: var(--route-title); }
-  //   icon: attr(icon of attr(ui-route));
-  //   parent-route: attr(parent-path of attr(ui-route));
-  // }
+  :root {
+    app: app {
+      error: error-page {
+        error: use-nuxt-error;
+      }
+      inline-error: message {
+        icon: "pi pi-exclamation-circle";
+        severity: "error";
+      }
+    }
+  }
+  error-page {
+    safe-links: card-link;
+  }
+  /* each info keyed by its status code */
+  error-page::error-infos {
+    content: content() error-info;
+  }
+  error-page::error-infos(#`403`) > error-info {
+    title: lstring { key: "Access Denied"; }
+    message: lstring {
+      key: "You do not have the permission to view the address or data specified.";
+    }
+    show-safe-links: true;
+  }
+  error-page::error-infos(#`404`) > error-info {
+    title: lstring { key: "Page Not Found"; }
+    message: lstring { key: "The page you want to view is either deleted or outdated."; }
+    show-safe-links: true;
+  }
+  error-page::error-infos(#`500`) > error-info {
+    title: lstring { key: "Unexpected Error"; }
+    message: lstring { key: "Please contact system administrator."; }
+  }
+  error-page::error-infos(#`999`) > error-info {
+    title: lstring { key: "Application Error"; }
+    message: lstring { key: "Please contact system administrator."; }
+  }
 }
 @map !theme {
-  // waits for: the layouts, which hold the side menu and header (above)
-  // side-menu {
-  //   menu: select(:root *.ui-route([side-menu]));
-  // }
-  // waits for: the layouts, which hold the side menu and header (above)
-  // header {
-  //   sitemap: select(:root *.ui-route:not(.ui-route([disabled])));
-  // }
+  error-page {
+    error-infos: select(:root::status-codes);
+    safe-links: select(:root *.ui-route([error-safe-link]));
+  }
+}
+
+/* the default layout: a side menu of the routes marked for it, and a header
+   with every enabled route; and a modal layout; each stands on its name */
+@source schema {
+  layout-names: string*;
+}
+@source !theme {
+  :root {
+    layout-names: "default", "modal";
+  }
+}
+@map !theme {
+  :root {
+    layouts: select(:root::layout-names);
+  }
+}
+@target !theme {
+  :root::layouts(#default) {
+    content: default-layout {
+      path: "default";
+      side-menu: side-menu {
+        routes: use-nuxt-route;
+      }
+      header: header {
+        routes: use-nuxt-route;
+      }
+    }
+  }
+  :root::layouts(#modal) {
+    content: modal-layout {
+      path: "modal";
+    }
+  }
+  side-menu::menu > item {
+    route: attr(path of attr(ui-route));
+    icon: attr(icon of attr(ui-route));
+    title: lstring { key: var(--route-title); }
+  }
+  header::sitemap > item {
+    route: attr(path of attr(ui-route));
+    title: lstring { key: var(--route-title); }
+    icon: attr(icon of attr(ui-route));
+    parent-route: attr(parent-path of attr(ui-route));
+  }
+}
+@map !theme {
+  side-menu {
+    menu: select(:root *.ui-route([side-menu]));
+  }
+  header {
+    sitemap: select(:root *.ui-route:not(.ui-route([disabled])));
+  }
 }
 
 /* a menu page links its child routes as cards; the index links every
@@ -587,24 +611,22 @@
   menu-page:menu-route::sections > section:group {
     links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route of attr(menu-route))))][section=scope(attr(name))]));
   }
-  // waits for: the one section a menu page without section groups holds
-  // (below)
-  // menu-page:menu-route:not(:has(> group[key="section"]))::sections > section {
-  //   links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route)))]));
-  // }
-  // menu-page:menu-route#index::sections > section {
-  //   links: select(:root *.ui-route([side-menu]):not(menu-route#index));
-  // }
+  /* a menu page without section groups holds one section, on the menu route
+     itself */
+  menu-page:menu-route:not(:has(> group[key="section"])) {
+    sections: select(:scope);
+  }
+  menu-page:menu-route:not(:has(> group[key="section"]))::sections > section {
+    links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route)))]));
+  }
+  menu-page:menu-route#index::sections > section {
+    links: select(:root *.ui-route([side-menu]):not(menu-route#index));
+  }
 }
 @target !theme {
   :root::pages(:menu-route) {
     content: menu-page;
   }
-  // waits for: Constant items on indices (PLAN)
-  // menu-page:menu-route:not(:has(> group[key="section"])) {
-  //   sections: {
-  //   };
-  // }
   menu-page--section:group {
     title: lstring { key: attr(name); }
   }
@@ -618,9 +640,12 @@
     route: attr(path of attr(ui-route));
     title: lstring { key: var(--route-title); }
     icon: attr(icon of attr(ui-route));
+  }
+  /* the index has no description (theme/routes.ctts) */
+  card-link.ui-route:not(menu-route#index) {
     description: lstring { key: var(--route-description); }
   }
-  // waits for: a node to hit: no route in the playground has a disabled reason
+  // waits for: The slice's missing cases (PLAN)
   // card-link.ui-route([disabled-reason]) {
   //   disabled-reason: lstring { key: attr(disabled-reason of attr(ui-route)); }
   // }
@@ -647,16 +672,23 @@
   menu-page:menu-route:has(> group[key="section"]) {
     filter-event: "filter-changed";
   }
-  // waits for: Constant items on indices (PLAN)
-  // menu-page:menu-route:has(> group[key="section"])::header > page-title {
-  //   actions: filter {
-  //     placeholder: lstring { key: "Filter"; }
-  //     action: publish {
-  //       event: "filter-changed";
-  //       data: context {
-  //         key: "model";
-  //       }
-  //     }
-  //   }
-  // }
+  menu-page:menu-route:has(> group[key="section"])::header > page-title::actions(:menu-route) {
+    content: filter;
+  }
+  menu-page filter {
+    placeholder: lstring { key: "Filter"; }
+    action: publish {
+      event: "filter-changed";
+      data: context {
+        key: "model";
+      }
+    }
+  }
+}
+
+@map !theme {
+  /* its filter stands on the menu route itself */
+  menu-page:menu-route:has(> group[key="section"])::header > page-title {
+    actions: select(:scope);
+  }
 }

@@ -1,5 +1,17 @@
 module Ctt::Syntax
   struct ContentPlace
+    @holder : Trees::Node? = nil
+
+    protected setter holder : Trees::Node?
+
+    def at(holder : Trees::Node, context : Functions::Context) : ContentPlace
+      part = kept
+      copy = part ? copy_with(kept: part.copy_with(simple_selectors: part.simple_selectors.map(&.bound(context)))) : dup
+      copy.holder = holder
+
+      copy
+    end
+
     def picked(list : Array(T)) : Set(Int32) forall T
       indices = (0...list.size)
       id = key
@@ -12,7 +24,8 @@ module Ctt::Syntax
 
       indices.select do |at|
         item = list[at]
-        ranks.all? { |position, ranked| item.placed_by?(position, ranked, at, list.size) } && item.picked_by?(compound)
+        placed = ranks.all? { |position, ranked| item.placed_by?(position, ranked, at, list.size) }
+        placed && item.picked_by?(compound, @holder)
       end.to_set
     end
 

@@ -1,17 +1,19 @@
 /* The action types a component's `action` takes, as the Vue dump would write
    them; read from baked's action executer (useActionExecuter.js). */
 @require "./data";
+@require "./indices";
+@require "./layers";
 
 @target schema {
   action family {
     request {
       path: string;
       method: "POST";
-      headers: json | data?;
-      query: json | data?;
-      params: json | data?;
-      body: json | data?;
-      post-action: action?;
+      headers: json | data | datas?;
+      query: json | data | datas?;
+      params: json | data | datas?;
+      body: json | data | datas?;
+      post-action: action | actions?;
     }
 
     use-redirect {
@@ -23,11 +25,28 @@
     publish {
       event: string?;
       page-context-key: string?;
-      data: json | data?;
+      data: json | data | datas?;
     }
+  }
 
-    chained {
-      steps: action*;
-    }
+  /* a list of actions, so a later rule adds one: baked writes two or more as
+     a Composite */
+  actions {
+    items: action*;
+  }
+}
+
+/* a list's constant items stand on as many of the root's indices as its
+   count asks, as lang/specs/84-actions shows */
+@map !theme {
+  actions !max {
+    items: select(:root::indices > index[n<=var(--items)]);
+  }
+}
+
+@target {
+  /* a list's count, cleared under it, so no list below inherits it */
+  actions > * !min {
+    --items: none;
   }
 }
