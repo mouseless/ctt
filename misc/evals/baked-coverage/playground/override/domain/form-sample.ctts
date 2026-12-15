@@ -15,8 +15,10 @@
     hide-in-lists: true;
   }
 
+  /* get-parents-page is ours, a query with a skip and no take */
   type#form-sample method#get-parents,
-  type#form-sample method#get-parents-role !infra {
+  type#form-sample method#get-parents-role,
+  type#form-sample method#get-parents-page !infra {
     query-method: auto;
   }
 }
@@ -54,6 +56,12 @@
   /* NewParent's form validates once, on the method itself */
   form-page:method#new-parent[type#form-sample] !override {
     validations: select(:scope);
+  }
+
+  /* GetParents' container has NewParent as its action, a sample of our own:
+     no baked rule fills a data container's actions */
+  data-container:method#get-parents[type#form-sample] !override {
+    actions: select(::type -> * > method#new-parent);
   }
 }
 

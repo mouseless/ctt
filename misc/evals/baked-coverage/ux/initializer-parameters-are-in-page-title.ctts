@@ -11,10 +11,10 @@
   }
 }
 @target !theme {
-  tabbed-page::inputs > input {
+  tabbed-page > input {
     query-bound: true;
   }
-  tabbed-page::inputs > input:parameter {
+  tabbed-page > input:parameter {
     /* its component's source is the parameter's type (theme/theme.ctts),
        so the parameter's name comes from the input */
     --parameter-name: attr(name);

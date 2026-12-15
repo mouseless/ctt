@@ -5,17 +5,16 @@
 @require "../components";
 
 @target !theme {
-  // waits for: The slice's missing cases (PLAN)
-  // data-table--column:property:is([property-type#int], [property-type#`int?`], [property-type#long], [property-type#`long?`], [property-type#double], [property-type#`double?`], [property-type#decimal], [property-type#`decimal?`]) {
-  //   align-right: true;
-  // }
-  *display-holder:property::content(:is(#int, #`int?`, #long, #`long?`)) {
+  data-table column:property[property-type.numeric] {
+    align-right: true;
+  }
+  *display-holder:property::content(:is(#int, #long)) {
     content: number;
   }
-  *display-holder:property::content(:is(#decimal, #`decimal?`)) {
+  *display-holder:property::content(#decimal) {
     content: money;
   }
-  *display-holder:property::content(:is(#double, #`double?`)) {
+  *display-holder:property::content(#double) {
     content: rate;
   }
 }

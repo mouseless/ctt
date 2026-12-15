@@ -60,6 +60,11 @@
   data-panel:method[return-type#string]::content {
     content: text;
   }
+
+  text:method[return-type#string] !min {
+    data: remote;
+  }
+
   text:method {
     max-length: 100;
   }

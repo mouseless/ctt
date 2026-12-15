@@ -19,13 +19,13 @@
   /* a description column's content is its property, not the property's
      type: baked's dialog is a property component, its content the
      property's own (theme/theme.ctts) */
-  data-table::columns > column:property.ui-description::content !+10 {
+  data-table > column.ui-description::content !+10 {
     content: first(select(:scope));
   }
 }
 
 @target !theme {
-  fieldset::fields > field:property.ui-description {
+  fieldset > field.ui-description {
     wide: true;
   }
   form-page input-group:parameter.ui-description {
@@ -34,7 +34,7 @@
   input:parameter.ui-description::content !+10 {
     content: textarea;
   }
-  data-table::columns > column:property.ui-description::content !+10 {
+  data-table > column.ui-description::content !+10 {
     content: dialog;
   }
   dialog:property.ui-description::open > button {

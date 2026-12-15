@@ -10,11 +10,17 @@
 @require "../actions";
 
 @target !theme {
-  /* not a data table's, one column holding them all (ux/list-is-data-table.ctts) */
-  page-title::actions(.ui-action), data-container::actions(.ui-action) {
-    content: button;
+  page-title, data-container {
+    actions: button;
   }
-  *::actions > button:method {
+
+  /* a data table's row actions are its actions column's composite items
+     (ux/list-is-data-table.ctts) */
+  composite {
+    items: button;
+  }
+
+  button:method:target-is(::actions > *, composite > *) {
     &.ui-route {
       action: use-redirect {
         route: attr(path of attr(ui-route));
@@ -62,7 +68,7 @@
   }
 
   /* a dialog closes once its form's request is done */
-  button--dialog::form > simple-form::action > request {
+  button--dialog > simple-form > request {
     post-action: publish {
       event: "close-dialog";
     }

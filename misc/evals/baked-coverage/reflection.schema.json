@@ -185,13 +185,56 @@
           }
         },
         "customAttributes": {
-          "$comment": "the attribute classes the source declares on a type (CustomAttributes), never those conventions add",
+          "$comment": "the attributes the source declares on a type (CustomAttributes), never those conventions add",
           "type": "array",
           "items": {
-            "$ref": "#/$defs/$Ref",
-            "$type": "Type"
+            "$ref": "#/$defs/CustomAttribute"
           },
           "default": []
+        }
+      }
+    },
+    "CustomAttribute": {
+      "$comment": "Not a class in baked: an attribute the source declares (CustomAttributeData), its class, its constructor's arguments by parameter name and its named ones by property name",
+      "type": "object",
+      "required": [
+        "name",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "arguments": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CustomAttribute/$defs/Argument" },
+          "default": []
+        }
+      },
+      "$defs": {
+        "Argument": {
+          "$comment": "an argument's values, one or a one-dimensional array's items: a primitive, a string, an enum's number or null in values, a Type in types",
+          "type": "object",
+          "required": ["name"],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "values": {
+              "type": "array",
+              "items": { "type": ["number", "string", "boolean", "null"] },
+              "default": []
+            },
+            "types": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/$Ref", "$type": "Type" },
+              "default": []
+            }
+          }
         }
       }
     },
@@ -272,11 +315,10 @@
           "type": "string"
         },
         "customAttributes": {
-          "$comment": "the attribute classes the source declares on a property (CustomAttributes), never those conventions add",
+          "$comment": "the attributes the source declares on a property (CustomAttributes), never those conventions add",
           "type": "array",
           "items": {
-            "$ref": "#/$defs/$Ref",
-            "$type": "Type"
+            "$ref": "#/$defs/CustomAttribute"
           },
           "default": []
         }
@@ -342,11 +384,10 @@
           "default": []
         },
         "customAttributes": {
-          "$comment": "the attribute classes the source declares on a method (CustomAttributes), never those conventions add",
+          "$comment": "the attributes the source declares on a method (CustomAttributes), never those conventions add",
           "type": "array",
           "items": {
-            "$ref": "#/$defs/$Ref",
-            "$type": "Type"
+            "$ref": "#/$defs/CustomAttribute"
           },
           "default": []
         }

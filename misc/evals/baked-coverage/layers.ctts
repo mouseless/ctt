@@ -7,7 +7,8 @@
 
 @layer {
   tier {
-    api-route { index: after(main); }   /* Binding.Rest */
+    api-parameter { index: after(main); } /* parameters no method backs */
+    api-route { index: after(api-parameter); } /* Binding.Rest */
     theme { index: after(main); }       /* Theme.Default */
     navigation { index: after(theme); } /* reads routes' final paths */
   }

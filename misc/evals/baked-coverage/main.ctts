@@ -70,7 +70,6 @@
 @require "./playground/override/domain/parent";
 @require "./playground/override/domain/report-page-sample";
 @require "./playground/override/domain/route-sample";
-@require "./playground/override/domain/test-page";
 
 // Override.RestApi: Swagger documents and security; Override.Runtime:
 // services

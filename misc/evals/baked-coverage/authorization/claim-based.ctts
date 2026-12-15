@@ -7,16 +7,15 @@
 @require "../layers";
 
 @source {
-  type.allow-anonymous method:not(.require-user) !infra {
+  type.allow-anonymous method:not([custom-attributes#require-user]) !infra {
     allow-anonymous: auto;
   }
 
-  // waits for: The slice's missing cases (PLAN)
-  // /* the method gets a copy of its type's */
-  // type.require-user method:not(.require-user) !infra {
-  //   require-user: auto {
-  //     claims: attr(claims of attr(require-user of attr(type of attr(method))));
-  //     override: attr(override of attr(require-user of attr(type of attr(method))));
-  //   }
-  // }
+  /* the method gets a copy of its type's */
+  type.require-user method:not([custom-attributes#require-user]) !infra {
+    require-user: auto {
+      claims: attr(claims of attr(require-user of attr(type of attr(method))));
+      override: attr(override of attr(require-user of attr(type of attr(method))));
+    }
+  }
 }

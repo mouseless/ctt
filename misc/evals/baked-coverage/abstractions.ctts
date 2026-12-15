@@ -95,7 +95,11 @@
     identifier-generator: string?;
   }
 
-  api-controller { group-name: string?; }
+  /* ApiController.Action["Locate"], the one action no method holds */
+  api-controller {
+    group-name: string?;
+    locate: api-action?;
+  }
 
   /* ApiAction's and ApiParameter's Name and Method, named apart: name is the
      ID (source-id), and method the parent's shadow attribute; the route,
@@ -108,6 +112,7 @@
     route: string?;
     use-form: boolean?;
     use-request-class-for-body: boolean?;
+    parameters: api-parameter*;   /* the ones no method parameter backs */
   }
 
   api-parameter {
@@ -115,6 +120,7 @@
     parameter-name: string?;
     route-position: number?;
     required: boolean?;
+    hard-coded: boolean?;
   }
 
   /* Theme.Default's attributes */

@@ -388,7 +388,7 @@ attribute gives JSON or a node.
 A `type` list is a union, as in `["string", "number"]`. `anyOf` is a union of
 these shapes:
 
-- `{ "type": ... }`, a primitive
+- `{ "type": ... }`, a primitive, or a list's primitives, as each were a shape
 - `{ "enum": [...] }`, an enum
 - a [`json`](json.md#in-a-schema-file) shape
 - `{ "$ref": "#/$defs/Label" }`, a node type

@@ -16,10 +16,9 @@
   input::content(:type[is-enum].flags:not(:has(::enum-values(:nth-child(4))))) !+1 {
     content: multi-select-button;
   }
-  // waits for: The slice's missing cases (PLAN)
-  // input::content(:type[is-enum].flags:has(::enum-values(:nth-child(4)))) !+1 {
-  //   content: multi-select;
-  // }
+  input::content(:type[is-enum].flags:has(::enum-values(:nth-child(4)))) !+1 {
+    content: multi-select;
+  }
 
   input > *picker:type[is-enum] {
     option-label: "label";
@@ -33,8 +32,7 @@
 
 @target !theme {
   /* a required enum in the query or route defaults to its first value */
-  // waits for: ctt: More Targets
-  // input:parameter.required[parameter-type[is-enum]]:is(.api-parameter([from="query"]), .api-parameter([from="route"])) !+20 {
-  //   default: camel(attr(name of first(select(::parameter-type -> * > enum-value))));
-  // }
+  input:parameter.required[parameter-type[is-enum]]:is(.api-parameter([from="query"]), .api-parameter([from="route"])) !+20 {
+    default: camel(attr(name of first(select(::parameter-type -> * > enum-value))));
+  }
 }

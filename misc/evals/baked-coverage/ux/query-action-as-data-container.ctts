@@ -78,14 +78,13 @@
       prop: var(--take-key);
     }
   }
-  // waits for: The slice's missing cases (PLAN)
-  // data-container:method:not(:has(> parameter[paging="take"])) paginator {
-  //   length: context {
-  //     key: "page";
-  //     prop: var(--length-key);
-  //   }
-  //   take: 10;
-  // }
+  data-container:method:not(:has(> parameter[paging="take"])) paginator {
+    length: context {
+      key: "page";
+      prop: var(--length-key);
+    }
+    take: 10;
+  }
 }
 
 @target !theme {

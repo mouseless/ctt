@@ -13,7 +13,7 @@
   data-panel:method {
     title: lstring { key: attr(name); }
   }
-  data-panel::inputs > input:parameter {
+  data-panel > input:parameter {
     /* its component's source is the parameter's type (theme/theme.ctts),
        so the parameter's name comes from the input */
     --parameter-name: attr(name);

@@ -11,6 +11,12 @@ expected:
 - code: invalid-type
   file: source.schema.json
   message: "'nested' holds anyOf inside anyOf; list its types in the first"
+- code: unknown-name
+  file: source.schema.json
+  message: unknown type 'strin'; did you mean 'string'?
+- code: unknown-name
+  file: source.schema.json
+  message: unknown type 'strin'; did you mean 'string'?
 - code: invalid-type
   file: source.schema.json
   message: "'grade' lists 1; an enum holds names"

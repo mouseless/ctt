@@ -23,7 +23,7 @@
 @map !theme {
   tabbed-page:type {
     tabs: select(> group[key="tab"]);
-    &::tabs > tab {
+    & > tab {
       contents: select(& > method.api-action([http-method="GET"]):not(.initializer)[tab-name=scope(attr(name))]);
     }
   }

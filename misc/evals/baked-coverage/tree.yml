@@ -116,6 +116,28 @@ expected:
               - name: value
                 apiParameter:
                   parameterName: value
+            - name: GetEntityParameters
+              apiAction:
+                route: method-samples/entity-parameters
+              parameters:
+              - name: single
+                apiParameter:
+                  parameterName: singleId
+              - name: enumerable
+                apiParameter:
+                  parameterName: enumerableIds
+              - name: array
+                apiParameter:
+                  parameterName: arrayIds
+            - name: EntityParameters
+              parameters:
+              - name: single
+                apiParameter:
+                  parameterName: single
+            - name: Object
+              apiAction:
+                route: method-samples/object
+                useRequestClassForBody: false
           - name: Abstract
             service: true
           - name: DocumentationSamples
@@ -164,6 +186,10 @@ expected:
               methods:
               - name: With
                 initializer: true
+                parameters:
+                - name: initParam
+                  apiParameter:
+                    from: query
               - name: Execute
                 commandMethod: true
                 apiAction:
@@ -248,6 +274,20 @@ expected:
                 commandMethod: true
               - name: InternalMethod
                 commandMethod: null
+            - name: CreateBulkCommanded
+              methods:
+              - name: Execute
+                apiAction:
+                  httpMethod: PATCH
+                  route: bulk-commanded
+                  useRequestClassForBody: false
+            - name: SyncBulkCommanded
+              methods:
+              - name: Execute
+                apiAction:
+                  httpMethod: PUT
+                  route: bulk-commanded
+                  useRequestClassForBody: false
           - name: LocateViaId
             types:
             - name: ILocatable
@@ -262,7 +302,7 @@ expected:
               - name: Method
                 apiAction:
                   baseRoute: [CodingStyle, NamespaceAsRoute]
-                  route: coding-style/namespace-as-route/route-samples/method
+                  route: "coding-style/namespace-as-route/route-samples/{id}/method"
           - name: UriReturnIsRedirect
             types:
             - name: RedirectSamples
@@ -340,11 +380,11 @@ expected:
               - name: IncrementInt32
                 apiAction:
                   httpMethod: POST
-                  route: entities/increment-int32
+                  route: "entities/{id}/increment-int32"
               - name: IncrementBy
                 apiAction:
                   httpMethod: POST
-                  route: entities/increment-by
+                  route: "entities/{id}/increment-by"
           - name: ResourceViaIdInitializer
             types:
             - name: ResourceAsync
@@ -454,7 +494,7 @@ expected:
               allowAnonymous: null
               apiAction:
                 httpMethod: PUT
-                route: parents/
+                route: "parents/{id}/"
               parameters:
               - name: name
                 notNull: null
@@ -471,7 +511,7 @@ expected:
               apiAction:
                 actionName: Children
                 httpMethod: GET
-                route: parents/children
+                route: "parents/{id}/children"
             - name: AddChild
               uiAction:
                 event: add-child
@@ -479,7 +519,7 @@ expected:
               apiAction:
                 actionName: Children
                 httpMethod: POST
-                route: parents/children
+                route: "parents/{id}/children"
               parameters:
               - name: name
                 inputGroupName: name
@@ -487,7 +527,7 @@ expected:
               apiAction:
                 actionName: Children
                 httpMethod: DELETE
-                route: "parents/children/{child}"
+                route: "parents/{id}/children/{childId}"
               parameters:
               - name: child
                 inputGroupName: child
@@ -552,6 +592,7 @@ expected:
             bindable: true
           - name: Entity
             service: true
+            transient: true
             entity: true
             bindable: true
             locatable:
@@ -569,6 +610,10 @@ expected:
               status: true
               column: true
             methods:
+            - name: With
+              apiAction:
+                httpMethod: POST
+                route: entities
             - name: UpdateString
               parameters:
               - name: string
@@ -717,7 +762,7 @@ expected:
             - name: GetItems
               apiAction:
                 httpMethod: GET
-                route: route-parameters-samples/items
+                route: "route-parameters-samples/{id}/items"
         - name: Authentication
           types:
           - name: AuthenticationSamples
@@ -846,19 +891,34 @@ expected:
       title:
         actions:
           - action:
-              data:
-                query:
-                  "$type": Datas
-                  items:
-                    - "$type": UseNuxtRoute
-                      property: query
-                    - "$type": Context
-                      key: parent
-                      prop: parameters
+              "$type": Publish
+              event: update
+          - action:
+              "$type": Request
+              method: DELETE
+              params:
+                "$type": UseNuxtRoute
+                property: params
+              postAction:
+                "$type": Publish
+                event: delete
       contents:
         - key: fields
           content:
             "$type": Fieldset
+            data:
+              "$type": Remote
+              path: "parents/{id}"
+              params:
+                "$type": UseNuxtRoute
+                property: params
+            fields:
+              - key: surname
+                content:
+                  value:
+                    "$type": Context
+                    key: parent
+                    prop: data.surname.label
             reactions:
               reload:
                 - "$type": "On"
@@ -979,6 +1039,12 @@ expected:
                           prop: "FormSample:GetParents:length"
                         - "$type": When
                           prop: "FormSample:GetParents:take"
+              actions:
+                - "$type": Button
+                  icon: pi pi-plus
+                  size: small
+                  action:
+                    "$type": UseRedirect
               content:
                 "$type": DataTable
                 columns:
@@ -1003,6 +1069,35 @@ expected:
                   - key: description
                     content:
                       "$type": Dialog
+                actions:
+                  key: actions
+                  content:
+                    "$type": Composite
+                    items:
+                      - "$type": Button
+                        icon: pi pi-pencil
+                        variant: text
+                        rounded: true
+                        dialogOptions:
+                          mode: Confirm
+                        action:
+                          "$type": Publish
+                          event: parent:update
+                      - "$type": Button
+                        icon: pi pi-trash
+                        variant: text
+                        rounded: true
+                        dialogOptions:
+                          mode: Confirm
+                        action:
+                          "$type": Request
+                          params:
+                            "$type": Context
+                            key: parent
+                            prop: row
+                          postAction:
+                            "$type": Publish
+                            event: parent:delete
         - key: get-parents-role
           content:
             content:
@@ -1012,6 +1107,16 @@ expected:
                   reload:
                     - "$type": "On"
                       event: "parent:update"
+        - key: get-parents-page
+          content:
+            "$type": DataPanel
+            content:
+              "$type": DataContainer
+              inputs:
+                - name: skip
+                  content:
+                    "$type": Paginator
+                    take: 10
       title:
         actions:
           - "$type": Button
@@ -1040,7 +1145,39 @@ expected:
           content:
             "$type": SelectButton
       tabs:
+        - title: Single Value
+          icon:
+            "$type": Icon
+            iconClass: pi-box
+          contents:
+            - key: get-wide
+            - key: get-left
+              narrow: true
+              content:
+                "$type": DataPanel
+                collapsed: true
+            - key: get-right
+              narrow: true
+              content:
+                "$type": DataPanel
+                collapsed: true
+            - key: get-chosen
+              content:
+                "$type": DataPanel
+                inputs:
+                  - name: choice
+                    required: true
+                    defaultSelfManaged: true
+                    content:
+                      "$type": SelectButton
+                      autoSelectFirst: true
+                  - name: flags
+                    content:
+                      "$type": MultiSelect
         - title: Data Table
+          icon:
+            "$type": Icon
+            iconClass: pi-table
           contents:
             - key: get-first
               content:
@@ -1048,6 +1185,22 @@ expected:
                 inputs:
                   - name: count
                     default: default
+                content:
+                  "$type": DataTable
+                  data:
+                    "$type": Remote
+                    path: report-page-sample/first
+                    headers:
+                      authorization: token-admin-ui
+            - key: get-second
+              content:
+                "$type": DataPanel
+                collapsed: true
+                content:
+                  "$type": DataTable
+                  data:
+                    "$type": Remote
+                    path: report-page-sample/second
         - title: Default
           contents:
             - key: get-object-with-list
@@ -1073,6 +1226,7 @@ expected:
                         content:
                           "$type": Text
                       - key: total
+                        alignRight: true
                         content:
                           "$type": Number
     - "$type": SimplePage
@@ -1081,6 +1235,7 @@ expected:
       path: cache-samples
       inputs:
         - name: parameter
+          default: valueA
           content:
             "$type": SelectButton
             options:
@@ -1090,6 +1245,24 @@ expected:
                   value: valueA
                 - label: ValueB
                   value: valueB
+      tabs:
+        - contents:
+            - content:
+                "$type": DataPanel
+                content:
+                  data:
+                    "$type": Remote
+                    path: cache-samples/scoped
+                    attributes:
+                      client-cache: user
+            - content:
+                "$type": DataPanel
+                content:
+                  data:
+                    "$type": Remote
+                    path: cache-samples/application
+                    attributes:
+                      client-cache: application
     - "$type": MenuPage
       path: index
       sections:
@@ -1112,6 +1285,14 @@ expected:
             action:
               "$type": Publish
               event: filter-changed
+      sections:
+        - links:
+            - content:
+                "$type": CardLink
+                route: "/specs/disabled"
+                disabled: true
+                disabledReason:
+                  key: Coming soon
     - "$type": LoginPage
       path: login
       layout: modal

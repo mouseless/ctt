@@ -3,6 +3,7 @@
 @require "../../../model";
 @require "../../../abstractions";
 @require "../../../layers";
+@require "../../../coding-style/locate-via-id";
 @require "../../../components";
 
 @source {
@@ -14,8 +15,24 @@
   }
 }
 
-// waits for: ctt: More Targets
-// a Locate action, and the entity's remote data through it
+/* AddLocateAction<Parent>(); AddEntityRemoteData<Parent>(): the type's remote
+   data is the Locate action's route */
+@source {
+  type#parent > api-controller !infra max-20 {
+    locate: auto;
+  }
+}
+
+@target !theme {
+  fieldset:type#parent !override {
+    data: remote {
+      path: attr(route of attr(locate of attr(api-controller)));
+      params: use-nuxt-route {
+        property: "params";
+      }
+    }
+  }
+}
 
 @map !theme {
   page-title:type#parent !override {

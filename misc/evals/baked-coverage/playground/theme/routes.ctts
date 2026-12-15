@@ -72,7 +72,8 @@
     { "name": "specs/auth" },
     { "name": "specs/cache" },
     { "name": "specs/locale" },
-    { "name": "specs/error-handling" }
+    { "name": "specs/error-handling" },
+    { "name": "specs/disabled", "uiRoute": { "disabled": true, "disabledReason": "Coming soon" } }
   ]
 }
 

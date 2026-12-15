@@ -59,7 +59,7 @@
 
 @target !theme {
   /* with more than one tab, a tab is titled by its group's ID, the tab name */
-  tabbed-page::tabs > tab !global max {
+  tabbed-page > tab !global max {
     title: title(replace(attr(name), "-", "_")) !default;
   }
 }
@@ -88,16 +88,15 @@
 }
 
 @target !theme {
-  // waits for: A label's attributes (PLAN)
-  // /* a fieldset of a type shows the type's own data, as any component's on a
-  //    type gets; its title reads its label's prop out of that value, through
-  //    self, so nothing fetches twice */
-  // fieldset:type !min {
-  //   title: context {
-  //     key: "self";
-  //     prop: concat("value.", attr(prop of attr(ui-data of attr(label))));
-  //   }
-  // }
+  /* a fieldset of a type shows the type's own data, as any component's on a
+     type gets; its title reads its label's prop out of that value, through
+     self, so nothing fetches twice */
+  fieldset:type !min {
+    title: context {
+      key: "self";
+      prop: concat("value.", attr(prop of attr(ui-data of first(attr(labels)))));
+    }
+  }
 }
 
 // waits for: Writing from the members (PLAN)
@@ -155,10 +154,10 @@
 }
 
 @target !theme {
-  data-table--column:property.ui-data !min {
+  data-table column:property.ui-data !min {
     key: attr(prop of attr(ui-data));
   }
-  fieldset--field:property !min {
+  fieldset field:property !min {
     key: camel(attr(name));
     label: lstring { key: title(attr(name)); }
   }
@@ -187,9 +186,6 @@
   }
 }
 @target !theme {
-   *:method !min {
-    data: remote;
-  }
   /* the query is always a list, so later rules add items to it */
   remote:method !min {
     path: attr(route of attr(api-action));
@@ -276,10 +272,9 @@
     title: lstring { key: attr(name); }
     localize-title: true;
   }
-  // waits for: A data container's actions (PLAN)
-  // data-container::actions > button !min {
-  //   size: "small";
-  // }
+  data-container::actions > button !min {
+    size: "small";
+  }
 }
 
 /* a data table's data is its method's; inline or computed data, where a
@@ -300,7 +295,7 @@
       file-name: lstring { key: concat(attr(name), ".ExportFileName"); }
     }
   }
-  data-table:method::footer-template > footer !min {
+  data-table:method > footer !min {
     label: lstring { key: concat(attr(name), ".FooterLabel"); }
   }
 }
@@ -357,13 +352,13 @@
 @map !theme {
   form-page:method !min {
     sections: select(> group[key="section"]);
-    &::sections > section {
+    & > section {
       input-groups: select(& > parameter[section-name=scope(attr(name))]);
     }
   }
 }
 @target !theme {
-  form-page::sections > section !min {
+  form-page > section !min {
     key: attr(name);
     label: title(attr(name));
   }
@@ -382,12 +377,12 @@
 
 @map !theme {
   /* a form page's input group holds its parameter's input */
-  form-page::sections > section::input-groups > input-group:parameter.api-parameter !min {
+  form-page > section > input-group.api-parameter !min {
     inputs: select(:scope);
   }
 }
 @target !theme {
-  form-page--input-group:parameter.api-parameter !min {
+  form-page input-group:parameter.api-parameter !min {
     key: attr(input-group-name);
   }
 }
@@ -416,7 +411,7 @@
 }
 
 @target !theme {
-  simple-form::inputs > input > *,
+  simple-form > input > *,
   form-page input > * {
     label: {
       show-optionality: true;
@@ -470,13 +465,12 @@
 @target !theme {
   /* a required select in a data panel, with no default, selects its first
      option itself */
-  // waits for: The slice's missing cases (PLAN)
-  // data-panel::inputs > input:parameter:not([is-nullable], [default-value]) !global max {
-  //   default-self-managed: true;
-  //   > :target-is(select, select-button) {
-  //     auto-select-first: true;
-  //   }
-  // }
+  data-panel::inputs > input:parameter:not([is-nullable], [default-value]) !global max {
+    default-self-managed: true;
+    > :target-is(select, select-button) {
+      auto-select-first: true;
+    }
+  }
 }
 
 // waits for: Writing from the members (PLAN)
@@ -577,12 +571,12 @@
       path: "modal";
     }
   }
-  side-menu::menu > item {
+  side-menu > item {
     route: attr(path of attr(ui-route));
     icon: attr(icon of attr(ui-route));
     title: lstring { key: var(--route-title); }
   }
-  header::sitemap > item {
+  header > item {
     route: attr(path of attr(ui-route));
     title: lstring { key: var(--route-title); }
     icon: attr(icon of attr(ui-route));
@@ -608,7 +602,7 @@
   menu-page:menu-route {
     sections: select(> group[key="section"]);
   }
-  menu-page:menu-route::sections > section:group {
+  menu-page:menu-route > section:group {
     links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route of attr(menu-route))))][section=scope(attr(name))]));
   }
   /* a menu page without section groups holds one section, on the menu route
@@ -616,10 +610,10 @@
   menu-page:menu-route:not(:has(> group[key="section"])) {
     sections: select(:scope);
   }
-  menu-page:menu-route:not(:has(> group[key="section"]))::sections > section {
+  menu-page:menu-route:not(:has(> group[key="section"])) > section {
     links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route)))]));
   }
-  menu-page:menu-route#index::sections > section {
+  menu-page:menu-route#index > section {
     links: select(:root *.ui-route([side-menu]):not(menu-route#index));
   }
 }
@@ -627,10 +621,10 @@
   :root::pages(:menu-route) {
     content: menu-page;
   }
-  menu-page--section:group {
+  menu-page section:group {
     title: lstring { key: attr(name); }
   }
-  menu-page--section > filterable.ui-route {
+  menu-page section > filterable.ui-route {
     title: lstring { key: var(--route-title); }
   }
   menu-page::sections > section > filterable::content {
@@ -645,25 +639,29 @@
   card-link.ui-route:not(menu-route#index) {
     description: lstring { key: var(--route-description); }
   }
-  // waits for: The slice's missing cases (PLAN)
-  // card-link.ui-route([disabled-reason]) {
-  //   disabled-reason: lstring { key: attr(disabled-reason of attr(ui-route)); }
-  // }
+
+  card-link.ui-route([disabled]) {
+    disabled: true;
+  }
+
+  card-link.ui-route([disabled-reason]) {
+    disabled-reason: lstring { key: attr(disabled-reason of attr(ui-route)); }
+  }
   /* its header shows the route's title, description and icon; with
      sections, a filter publishes filter-changed, which the page listens
      to */
   menu-page:menu-route {
     header: page-title;
   }
-  menu-page:menu-route::header > page-title {
+  menu-page:menu-route > page-title {
     localize-title: true;
     title: lstring { key: var(--route-title); }
   }
   /* the index has no description */
-  menu-page:menu-route:not(#index)::header > page-title {
+  menu-page:menu-route:not(#index) > page-title {
     description: lstring { key: var(--route-description); }
   }
-  menu-page:menu-route.ui-route([icon])::header > page-title {
+  menu-page:menu-route.ui-route([icon]) > page-title {
     icon: avatar {
       icon: attr(icon of attr(ui-route));
       size: "large";
@@ -672,7 +670,7 @@
   menu-page:menu-route:has(> group[key="section"]) {
     filter-event: "filter-changed";
   }
-  menu-page:menu-route:has(> group[key="section"])::header > page-title::actions(:menu-route) {
+  menu-page:menu-route:has(> group[key="section"]) > page-title::actions(:menu-route) {
     content: filter;
   }
   menu-page filter {
@@ -688,7 +686,7 @@
 
 @map !theme {
   /* its filter stands on the menu route itself */
-  menu-page:menu-route:has(> group[key="section"])::header > page-title {
+  menu-page:menu-route:has(> group[key="section"]) > page-title {
     actions: select(:scope);
   }
 }

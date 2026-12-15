@@ -4,8 +4,8 @@
 @require "../components";
 
 @target !theme {
-  data-panel::inputs > input > select,
-  data-panel::inputs > input > select-button {
+  data-panel > input > select,
+  data-panel > input > select-button {
     stateful: true;
   }
 }

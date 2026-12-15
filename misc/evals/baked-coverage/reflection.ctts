@@ -16,6 +16,8 @@
     enumerable: mark?;
     system: mark?;
     skip-nullable: ref(type)?;
+    skip-task: ref(type)?;
+    numeric: mark?;
   }
   method {
     async: mark?;
@@ -23,14 +25,18 @@
 }
 
 @source !reflection {
-  /* a value type: the type a nullable wraps, or the type itself */
-  type[is-value-type] {
-    skip-nullable: first(select(::underlying-type -> *), select(:scope));
+  /* SkipNullable(): a type is itself, a nullable the type it wraps */
+  type {
+    skip-nullable: select(:scope);
   }
 
-  /* string and uri, though references, show as values too */
-  type#string, type#uri {
-    skip-nullable: select(:scope);
+  type[underlying-type] {
+    skip-nullable: select(::underlying-type -> *);
+  }
+
+  /* SkipNullable() Is<int>(), <long>(), <double>() or <decimal>() */
+  type[skip-nullable:is(#int, #long, #double, #decimal)] {
+    numeric: auto;
   }
 
   /* a type IsAssignableTo<Task>(), and a method returning one */
@@ -39,6 +45,15 @@
   }
   method[return-type.task] {
     async: auto;
+  }
+
+  /* SkipTask(): a type is itself, a Task<T> its T */
+  type {
+    skip-task: select(:scope);
+  }
+
+  type.task[generic-type-definition] {
+    skip-task: select(::generic-type-arguments(:first-child) -> *);
   }
 
   /* a type IsAssignableTo<IEnumerable>() */
@@ -70,5 +85,21 @@
   }
   type[custom-attributes#flags-attribute] {
     flags: auto;
+  }
+
+  /* [RequireUser(["GivenA"], Override = true)] gives its claims and override */
+  type[custom-attributes#require-user],
+  method[custom-attributes#require-user] {
+    --claims: attr(values of first(select(::custom-attributes > #require-user > #claims)));
+    --override: first(attr(values of first(select(::custom-attributes > #require-user > #override))));
+    require-user: auto {
+      claims: var(--claims);
+      override: var(--override);
+    }
+  }
+
+  /* [ClientCache("user")] gives its type argument */
+  method[custom-attributes#client-cache] {
+    client-cache: string(first(attr(values of first(select(::custom-attributes > #client-cache > #type)))));
   }
 }

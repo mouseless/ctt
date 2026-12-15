@@ -2,8 +2,8 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: A label's
-attributes.
+**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Writing from
+the members.
 
 ## ctt: Rules Go Live - I
 
@@ -17,30 +17,18 @@ waiting for ctt: Schema Blocks or the pages alone, the twelve members load
 clean, and the check fails twelve times, each a sheet's own error or question.
 The first bench runs before any fix, so a later speed-up can't hide a drift.
 
-### Sheet questions (13)
+### Sheet questions (6)
 
 Each reported first, with its sample, then fixed as the user decides; its
-rules stay commented until then.
+rules stay commented until then. "Show it" means do it: the user reads the
+diff. Baked's source and generated output are in `tool/.tmp/baked`: read them,
+never guess. `model.json` grows from baked's playground unasked; a case baked
+lacks is invented, named in the README's dump section. The rules read short:
+flat selectors over `::x` steps, `-> ::x` past a ref, `attr()` inline over a
+var, no filter the result doesn't need. A new `tree.yml` expectation is broken
+once to see it fail, then restored; `cttt inspect` shows a rule's hits, and a
+run's no-hit shows timing the check can't.
 
-- [ ] **A label's attributes:** `attr(... of attr(label))`, four times:
-  `label` is a mark, not a node.
-- [ ] **A data panel's remote data:** the schema gives `data` only to
-  `publish` and `data-table`, so a data panel's text has no remote data, and
-  both caching sheets wait on it.
-- [ ] **A `Task`'s list:** `ux/list-is-data-table.ctts` reads a return type as
-  is, where baked skips a `Task`, so ReportPageSample's tables don't build.
-- [ ] **A row action's button:** no rule makes a table's row action, a
-  composite's part, a button, and baked's own conventions fill no composite's
-  parts.
-- [ ] **TestPage:** `playground/override/domain/test-page.ctts` gave TestPage a
-  route baked doesn't give it, so it waits whole: baked builds its page only in
-  its own specs.
-- [ ] **The slice's missing cases:** `model.json` has no case for 6 rules:
-  RequireUser for `authorization/claim-based.ctts`, a required select without
-  a default in a data panel, a disabled route, a numeric column, a flags enum
-  of four or more, and a query action without a take.
-- [ ] **A data container's actions:** no rule fills them, where baked's
-  `DefaultThemeFeature.cs:530` edits them.
 - [ ] **Writing from the members:** baked edits a component after reading its
   values, which a ctt rule never reads, so four waits are to be rewritten from
   the members: a page title's `localize-title`, a label without text, a
@@ -307,8 +295,9 @@ The iteration's close, on what ctt: Rules Go Live - I left:
   export. So this item is mostly its probes and its bench.
 - the coverage folder has no `@export` yet: whether its sheets write the
   playground's files here or in ctt: UI Sheet Runs is open.
-- the rules waiting for the API target (a Locate action, API parameters that
-  aren't members) wait past this item too, for ctt: More Targets.
+- the coverage sheets' API rules (a Locate action, API parameters that aren't
+  members) run in the source tree; ctt: More Targets moves them to an API
+  target.
 
 ---
 

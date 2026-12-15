@@ -1,5 +1,10 @@
 /* Override.Domain.RouteSample */
 @require "../../../model";
+@require "../../../coding-style/locate-via-id";
 
-// waits for: ctt: More Targets
-// a Locate action
+/* AddLocateAction<RouteSample>() */
+@source {
+  type#route-sample > api-controller !infra max-20 {
+    locate: auto;
+  }
+}

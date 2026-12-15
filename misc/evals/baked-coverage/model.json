@@ -253,6 +253,20 @@
           "genericTypeArguments": [
             "Baked/Core/MailAddress"
           ]
+        },
+        {
+          "name": "Func<System.Security.Claims.ClaimsPrincipal>",
+          "isPublic": true,
+          "isClass": true,
+          "isSealed": true,
+          "isGenericType": true,
+          "genericTypeArguments": [
+            "System/Security/Claims/ClaimsPrincipal"
+          ],
+          "baseType": "object",
+          "baseTypes": [
+            "object"
+          ]
         }
       ],
       "namespaces": [
@@ -528,6 +542,38 @@
                   "interfaces": [
                     "System/Collections/IEnumerable"
                   ]
+                },
+                {
+                  "name": "IEnumerable<Baked.Playground.Orm.Entity>",
+                  "isPublic": true,
+                  "isInterface": true,
+                  "isAbstract": true,
+                  "isGenericType": true,
+                  "genericTypeDefinition": "System/Collections/Generic/IEnumerable<T>",
+                  "genericTypeArguments": [
+                    "Baked/Playground/Orm/Entity"
+                  ],
+                  "interfaces": [
+                    "System/Collections/IEnumerable"
+                  ]
+                },
+                {
+                  "name": "List<Baked.Playground.CodingStyle.CommandViaMethodName.BulkCommandedDescriptor>",
+                  "isPublic": true,
+                  "isClass": true,
+                  "isGenericType": true,
+                  "genericTypeDefinition": "System/Collections/Generic/List<T>",
+                  "genericTypeArguments": [
+                    "Baked/Playground/CodingStyle/CommandViaMethodName/BulkCommandedDescriptor"
+                  ],
+                  "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
+                  "interfaces": [
+                    "System/Collections/Generic/IEnumerable<T>",
+                    "System/Collections/IEnumerable"
+                  ]
                 }
               ]
             }
@@ -614,6 +660,25 @@
                   "baseType": "System/Threading/Tasks/Task",
                   "baseTypes": [
                     "System/Threading/Tasks/Task",
+                    "object"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Security",
+          "namespaces": [
+            {
+              "name": "Claims",
+              "types": [
+                {
+                  "name": "ClaimsPrincipal",
+                  "isPublic": true,
+                  "isClass": true,
+                  "baseType": "object",
+                  "baseTypes": [
                     "object"
                   ]
                 }
@@ -866,6 +931,58 @@
                         {
                           "name": "value",
                           "parameterType": "string"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "GetEntityParameters",
+                      "isPublic": true,
+                      "returnType": "System/Collections/Generic/IEnumerable<Baked.Playground.Orm.Entity>",
+                      "declaringType": "Baked/Playground/Business/MethodSamples",
+                      "parameters": [
+                        {
+                          "name": "single",
+                          "parameterType": "Baked/Playground/Orm/Entity"
+                        },
+                        {
+                          "name": "enumerable",
+                          "parameterType": "System/Collections/Generic/IEnumerable<Baked.Playground.Orm.Entity>"
+                        },
+                        {
+                          "name": "array",
+                          "parameterType": "Baked/Playground/Orm/Entity[]"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "EntityParameters",
+                      "isPublic": true,
+                      "returnType": "System/Collections/Generic/IEnumerable<Baked.Playground.Orm.Entity>",
+                      "declaringType": "Baked/Playground/Business/MethodSamples",
+                      "parameters": [
+                        {
+                          "name": "single",
+                          "parameterType": "Baked/Playground/Orm/Entity"
+                        },
+                        {
+                          "name": "enumerable",
+                          "parameterType": "System/Collections/Generic/IEnumerable<Baked.Playground.Orm.Entity>"
+                        },
+                        {
+                          "name": "array",
+                          "parameterType": "Baked/Playground/Orm/Entity[]"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "Object",
+                      "isPublic": true,
+                      "returnType": "object",
+                      "declaringType": "Baked/Playground/Business/MethodSamples",
+                      "parameters": [
+                        {
+                          "name": "object",
+                          "parameterType": "object"
                         }
                       ]
                     }
@@ -1275,6 +1392,78 @@
                           "name": "InternalMethod",
                           "returnType": "void",
                           "declaringType": "Baked/Playground/CodingStyle/CommandViaMethodName/UpdateCommanded"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "BulkCommandedDescriptor",
+                      "isPublic": true,
+                      "isClass": true,
+                      "baseType": "object",
+                      "baseTypes": [
+                        "object"
+                      ],
+                      "properties": [
+                        {
+                          "name": "Name",
+                          "propertyType": "string",
+                          "isPublic": true,
+                          "isAutoProperty": true
+                        }
+                      ],
+                      "methods": [
+                        {
+                          "name": "<Clone>$",
+                          "isPublic": true,
+                          "isVirtual": true,
+                          "returnType": "Baked/Playground/CodingStyle/CommandViaMethodName/BulkCommandedDescriptor",
+                          "declaringType": "Baked/Playground/CodingStyle/CommandViaMethodName/BulkCommandedDescriptor"
+                        }
+                      ]
+                    },
+                    {
+                      "name": "CreateBulkCommanded",
+                      "isPublic": true,
+                      "isClass": true,
+                      "baseType": "object",
+                      "baseTypes": [
+                        "object"
+                      ],
+                      "methods": [
+                        {
+                          "name": "Execute",
+                          "isPublic": true,
+                          "returnType": "string",
+                          "declaringType": "Baked/Playground/CodingStyle/CommandViaMethodName/CreateBulkCommanded",
+                          "parameters": [
+                            {
+                              "name": "descriptors",
+                              "parameterType": "System/Collections/Generic/List<Baked.Playground.CodingStyle.CommandViaMethodName.BulkCommandedDescriptor>"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "SyncBulkCommanded",
+                      "isPublic": true,
+                      "isClass": true,
+                      "baseType": "object",
+                      "baseTypes": [
+                        "object"
+                      ],
+                      "methods": [
+                        {
+                          "name": "Execute",
+                          "isPublic": true,
+                          "returnType": "string",
+                          "declaringType": "Baked/Playground/CodingStyle/CommandViaMethodName/SyncBulkCommanded",
+                          "parameters": [
+                            {
+                              "name": "descriptors",
+                              "parameterType": "System/Collections/Generic/List<Baked.Playground.CodingStyle.CommandViaMethodName.BulkCommandedDescriptor>"
+                            }
+                          ]
                         }
                       ]
                     }
@@ -2158,6 +2347,125 @@
                   ],
                   "methods": [
                     {
+                      "name": "With",
+                      "isPublic": true,
+                      "returnType": "Baked/Playground/Orm/Entity",
+                      "declaringType": "Baked/Playground/Orm/Entity",
+                      "parameters": [
+                        {
+                          "name": "guid",
+                          "parameterType": "System/Guid?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "string",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "stringData",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "int32",
+                          "parameterType": "int?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "decimal",
+                          "parameterType": "decimal?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "double",
+                          "parameterType": "double?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "boolean",
+                          "parameterType": "bool?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "unique",
+                          "parameterType": "string",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "uri",
+                          "parameterType": "System/Uri",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "mailAddress",
+                          "parameterType": "Baked/Core/MailAddress?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "dynamic",
+                          "parameterType": "object",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "enum",
+                          "parameterType": "Baked/Playground/Orm/Enumeration?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "flagsEnum",
+                          "parameterType": "Baked/Playground/Orm/FlagsEnumeration?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "status",
+                          "parameterType": "Baked/Playground/Orm/EntityStatus",
+                          "isOptional": true,
+                          "defaultValue": 0
+                        },
+                        {
+                          "name": "dateTime",
+                          "parameterType": "System/DateTime?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        },
+                        {
+                          "name": "dateOnly",
+                          "parameterType": "System/DateOnly?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": null
+                        }
+                      ]
+                    },
+                    {
                       "name": "Update",
                       "isPublic": true,
                       "returnType": "System/Threading/Tasks/Task",
@@ -2370,7 +2678,10 @@
                     }
                   ],
                   "customAttributes": [
-                    "Baked/Authorization/AllowAnonymous"
+                    {
+                      "name": "AllowAnonymous",
+                      "type": "Baked/Authorization/AllowAnonymous"
+                    }
                   ],
                   "properties": [
                     {
@@ -2496,7 +2807,44 @@
                 {
                   "name": "LocatableLabel",
                   "isPublic": true,
-                  "isClass": true
+                  "isClass": true,
+                  "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
+                  "constructors": [
+                    {
+                      "name": ".ctor",
+                      "isPublic": true
+                    }
+                  ],
+                  "properties": [
+                    {
+                      "name": "Id",
+                      "propertyType": "Baked/Business/Id",
+                      "isPublic": true,
+                      "isAutoProperty": true
+                    },
+                    {
+                      "name": "Label",
+                      "propertyType": "string",
+                      "isPublic": true
+                    }
+                  ],
+                  "methods": [
+                    {
+                      "name": "With",
+                      "isPublic": true,
+                      "returnType": "Baked/Playground/Orm/LocatableLabel",
+                      "declaringType": "Baked/Playground/Orm/LocatableLabel",
+                      "parameters": [
+                        {
+                          "name": "id",
+                          "parameterType": "Baked/Business/Id"
+                        }
+                      ]
+                    }
+                  ]
                 },
                 {
                   "name": "ParentWrapper",
@@ -2672,7 +3020,10 @@
                   "isEnum": true,
                   "isSealed": true,
                   "customAttributes": [
-                    "System/FlagsAttribute"
+                    {
+                      "name": "FlagsAttribute",
+                      "type": "System/FlagsAttribute"
+                    }
                   ],
                   "enumValues": [
                     {
@@ -2688,6 +3039,13 @@
                       "value": 4
                     }
                   ]
+                },
+                {
+                  "name": "Entity[]",
+                  "isPublic": true,
+                  "isClass": true,
+                  "isArray": true,
+                  "elementType": "Baked/Playground/Orm/Entity"
                 }
               ]
             },
@@ -2703,7 +3061,10 @@
                     "object"
                   ],
                   "customAttributes": [
-                    "Baked/Authorization/AllowAnonymous"
+                    {
+                      "name": "AllowAnonymous",
+                      "type": "Baked/Authorization/AllowAnonymous"
+                    }
                   ],
                   "methods": [
                     {
@@ -2830,6 +3191,21 @@
                       "isPublic": true,
                       "returnType": "void",
                       "declaringType": "Baked/Playground/Theme/FormSample"
+                    },
+                    {
+                      "name": "GetParentsPage",
+                      "isPublic": true,
+                      "returnType": "System/Collections/Generic/List<Baked.Playground.Orm.Parent>",
+                      "declaringType": "Baked/Playground/Theme/FormSample",
+                      "parameters": [
+                        {
+                          "name": "skip",
+                          "parameterType": "int?",
+                          "isOptional": true,
+                          "isNullable": true,
+                          "defaultValue": 0
+                        }
+                      ]
                     }
                   ]
                 },
@@ -3131,6 +3507,22 @@
                       "isPublic": true,
                       "returnType": "Baked/Playground/Ux/ObjectWithListIsDataTable/ObjectWithListSample",
                       "declaringType": "Baked/Playground/Theme/ReportPageSample"
+                    },
+                    {
+                      "name": "GetChosen",
+                      "isPublic": true,
+                      "returnType": "string",
+                      "declaringType": "Baked/Playground/Theme/ReportPageSample",
+                      "parameters": [
+                        {
+                          "name": "choice",
+                          "parameterType": "Baked/Playground/Theme/RequiredOptions"
+                        },
+                        {
+                          "name": "flags",
+                          "parameterType": "Baked/Playground/Theme/ManyFlags"
+                        }
+                      ]
                     }
                   ]
                 },
@@ -3149,7 +3541,10 @@
                     }
                   ],
                   "customAttributes": [
-                    "Baked/Authorization/AllowAnonymous"
+                    {
+                      "name": "AllowAnonymous",
+                      "type": "Baked/Authorization/AllowAnonymous"
+                    }
                   ],
                   "properties": [
                     {
@@ -3177,6 +3572,37 @@
                       "isPublic": true,
                       "returnType": "System/Collections/Generic/List<Baked.Playground.Theme.Item>",
                       "declaringType": "Baked/Playground/Theme/RouteParametersSample"
+                    }
+                  ]
+                },
+                {
+                  "name": "ManyFlags",
+                  "isPublic": true,
+                  "isValueType": true,
+                  "isEnum": true,
+                  "isSealed": true,
+                  "customAttributes": [
+                    {
+                      "name": "FlagsAttribute",
+                      "type": "System/FlagsAttribute"
+                    }
+                  ],
+                  "enumValues": [
+                    {
+                      "name": "Flag1",
+                      "value": 1
+                    },
+                    {
+                      "name": "Flag2",
+                      "value": 2
+                    },
+                    {
+                      "name": "Flag3",
+                      "value": 4
+                    },
+                    {
+                      "name": "Flag4",
+                      "value": 8
                     }
                   ]
                 }
@@ -3268,7 +3694,10 @@
                         }
                       ],
                       "customAttributes": [
-                        "Baked/Authorization/AllowAnonymous"
+                        {
+                          "name": "AllowAnonymous",
+                          "type": "Baked/Authorization/AllowAnonymous"
+                        }
                       ]
                     },
                     {
@@ -3299,7 +3728,10 @@
                     }
                   ],
                   "customAttributes": [
-                    "Baked/Authorization/AllowAnonymous"
+                    {
+                      "name": "AllowAnonymous",
+                      "type": "Baked/Authorization/AllowAnonymous"
+                    }
                   ],
                   "methods": [
                     {
@@ -3372,7 +3804,10 @@
                     }
                   ],
                   "customAttributes": [
-                    "Baked/Authorization/AllowAnonymous"
+                    {
+                      "name": "AllowAnonymous",
+                      "type": "Baked/Authorization/AllowAnonymous"
+                    }
                   ],
                   "methods": [
                     {
@@ -3393,7 +3828,18 @@
                       "returnType": "string",
                       "declaringType": "Baked/Playground/Caching/CacheSamples",
                       "customAttributes": [
-                        "Baked/Caching/ClientCache"
+                        {
+                          "name": "ClientCache",
+                          "type": "Baked/Caching/ClientCache",
+                          "arguments": [
+                            {
+                              "name": "type",
+                              "values": [
+                                "user"
+                              ]
+                            }
+                          ]
+                        }
                       ]
                     },
                     {
@@ -3402,7 +3848,18 @@
                       "returnType": "string",
                       "declaringType": "Baked/Playground/Caching/CacheSamples",
                       "customAttributes": [
-                        "Baked/Caching/ClientCache"
+                        {
+                          "name": "ClientCache",
+                          "type": "Baked/Caching/ClientCache",
+                          "arguments": [
+                            {
+                              "name": "type",
+                              "values": [
+                                "application"
+                              ]
+                            }
+                          ]
+                        }
                       ]
                     }
                   ]
@@ -3453,6 +3910,103 @@
                   ]
                 }
               ]
+            },
+            {
+              "name": "Authorization",
+              "types": [
+                {
+                  "name": "AuthorizationSamplesBase",
+                  "isPublic": true,
+                  "isClass": true,
+                  "isAbstract": true,
+                  "baseType": "object",
+                  "baseTypes": [
+                    "object"
+                  ],
+                  "constructors": [
+                    {
+                      "name": ".ctor",
+                      "parameters": [
+                        {
+                          "name": "_getClaims",
+                          "parameterType": "System/Func<System.Security.Claims.ClaimsPrincipal>"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "name": "AuthorizationClassSamples",
+                  "isPublic": true,
+                  "isClass": true,
+                  "baseType": "Baked/Playground/Authorization/AuthorizationSamplesBase",
+                  "baseTypes": [
+                    "Baked/Playground/Authorization/AuthorizationSamplesBase",
+                    "object"
+                  ],
+                  "customAttributes": [
+                    {
+                      "name": "RequireUser",
+                      "type": "Baked/Authorization/RequireUser",
+                      "arguments": [
+                        {
+                          "name": "claims",
+                          "values": [
+                            "GivenA",
+                            "GivenB"
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "constructors": [
+                    {
+                      "name": ".ctor",
+                      "isPublic": true,
+                      "parameters": [
+                        {
+                          "name": "_getClaims",
+                          "parameterType": "System/Func<System.Security.Claims.ClaimsPrincipal>"
+                        }
+                      ]
+                    }
+                  ],
+                  "methods": [
+                    {
+                      "name": "ClassClaims",
+                      "isPublic": true,
+                      "returnType": "string",
+                      "declaringType": "Baked/Playground/Authorization/AuthorizationClassSamples"
+                    },
+                    {
+                      "name": "MethodOverClassClaims",
+                      "isPublic": true,
+                      "returnType": "string",
+                      "declaringType": "Baked/Playground/Authorization/AuthorizationClassSamples",
+                      "customAttributes": [
+                        {
+                          "name": "RequireUser",
+                          "type": "Baked/Authorization/RequireUser",
+                          "arguments": [
+                            {
+                              "name": "claims",
+                              "values": [
+                                "GivenC"
+                              ]
+                            },
+                            {
+                              "name": "Override",
+                              "values": [
+                                true
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -3477,6 +4031,16 @@
           "types": [
             {
               "name": "AllowAnonymous",
+              "isPublic": true,
+              "isClass": true,
+              "baseType": "System/Attribute",
+              "baseTypes": [
+                "System/Attribute",
+                "object"
+              ]
+            },
+            {
+              "name": "RequireUser",
               "isPublic": true,
               "isClass": true,
               "baseType": "System/Attribute",

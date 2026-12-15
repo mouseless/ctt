@@ -3,6 +3,7 @@
 @require "../../../model";
 @require "../../../abstractions";
 @require "../../../layers";
+@require "../../../coding-style/locate-via-id";
 
 @source {
   type#child property[property-type#parent-wrapper] > ui-data,
@@ -15,5 +16,9 @@
   }
 }
 
-// waits for: ctt: More Targets
-// a Locate action
+/* AddLocateAction<Child>() */
+@source {
+  type#child > api-controller !infra max-20 {
+    locate: auto;
+  }
+}

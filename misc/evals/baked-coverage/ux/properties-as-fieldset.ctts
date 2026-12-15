@@ -14,10 +14,10 @@
   }
 }
 @target !theme {
-  simple-page::contents > content:type {
+  simple-page > content:type {
     key: "fields";
   }
-  simple-page::contents > content:type::content {
+  simple-page > content:type::content {
     content: fieldset;
   }
 }
@@ -25,17 +25,17 @@
 @target !theme {
   /* a field's content shows its property's type (theme/theme.ctts), so the
      field passes its property's prop down */
-  fieldset--field:property.ui-data {
+  fieldset field.ui-data {
     --field-prop: attr(prop of attr(ui-data));
   }
-  // waits for: A label's attributes (PLAN)
-  // fieldset--field:property.ui-data[property-type.locatable]::content > * {
-  //   value: context {
-  //     key: "parent";
-  //     prop: concat("data.", var(--field-prop), ".", attr(prop of attr(ui-data of attr(label, attr(id-property)))));
-  //   } !default
-  // }
-  fieldset--field:property.ui-data::content > * !theme max {
+  fieldset field.ui-data[property-type.locatable]::content > * {
+    value: context {
+      key: "parent";
+      prop: concat("data.", var(--field-prop), ".", attr(prop of attr(ui-data of first(attr(labels), attr(id-property)))));
+    } !default
+  }
+
+  fieldset field.ui-data::content > * !theme max {
     value: context {
       key: "parent";
       prop: concat("data.", var(--field-prop));

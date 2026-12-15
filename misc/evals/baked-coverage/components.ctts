@@ -69,11 +69,13 @@
       show-validation-summary: boolean | data | datas?;
       action: action | actions?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     composite {
-      parts: component*;
+      items: component*;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     select {
@@ -89,6 +91,7 @@
       action: action | actions?;
       model-prop: string?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     select-button {
@@ -103,6 +106,7 @@
       action: action | actions?;
       model-prop: string?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     nav-link {
@@ -114,6 +118,7 @@
       summary: string | data | datas?;
       value: string | data | datas?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     fieldset {
@@ -128,6 +133,7 @@
         wide: boolean | data | datas?;
         content: component?;
       }
+      data: data | datas?;
     }
 
     multi-select {
@@ -143,6 +149,7 @@
       action: action | actions?;
       model-prop: string?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     multi-select-button {
@@ -156,6 +163,7 @@
       action: action | actions?;
       model-prop: string?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     button {
@@ -178,18 +186,21 @@
         submit: button?;
         cancel: button?;
       }
+      data: data | datas?;
     }
 
     text {
       max-length: number | data | datas?;
       value: string | data | datas?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     textarea {
       label: label?;
       action: action | actions?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     paginator {
@@ -197,6 +208,7 @@
       take: number | data | datas?;
       action: action | actions?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     page-title {
@@ -208,6 +220,7 @@
       early-wrap-actions-at: number | data | datas?;
       title: lstring | data | datas?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     tag {
@@ -216,6 +229,7 @@
       localize-text: boolean | data | datas?;
       value: json | data | datas?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     text-link {
@@ -223,17 +237,20 @@
       max-length: number | data | datas?;
       value: string | data | datas?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     check {
       value: boolean | data | datas?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     date {
       format: string | data | datas?;
       value: string | data | datas?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     dialog {
@@ -242,6 +259,7 @@
       content: component?;
       action: action | actions?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     input-text {
@@ -249,6 +267,7 @@
       action: action | actions?;
       model-prop: string?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     input-number {
@@ -256,6 +275,7 @@
       no-grouping: boolean | data | datas?;
       action: action | actions?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     input-money {
@@ -263,6 +283,7 @@
       icon: string | data | datas?;
       action: action | actions?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     input-rate {
@@ -271,6 +292,7 @@
       max: number | data | datas?;
       action: action | actions?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     input-checkbox {
@@ -278,18 +300,21 @@
       indeterminate: boolean | data | datas?;
       action: action | actions?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     input-url {
       label: label?;
       action: action | actions?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     input-mail-address {
       label: label?;
       action: action | actions?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     input-date {
@@ -298,6 +323,7 @@
       use-picker: boolean | data | datas?;
       action: action | actions?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     message {
@@ -307,6 +333,7 @@
       button: button?;
       value: string | data | datas?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     side-menu {
@@ -323,6 +350,7 @@
         title: lstring | data | datas?;
         disabled: boolean | data | datas?;
       }
+      data: data | datas?;
     }
 
     header {
@@ -336,12 +364,14 @@
         title: lstring | data | datas?;
         parent-route: string | data | datas?;
       }
+      data: data | datas?;
     }
 
     filterable {
       title: lstring | data;
       content: component?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     card-link {
@@ -352,6 +382,7 @@
       disabled: boolean | data | datas?;
       disabled-reason: lstring | data | datas?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     filter {
@@ -359,15 +390,18 @@
       white-space-sensitive: boolean | data | datas?;
       action: action | actions?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     icon {
       icon-class: string | data;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     language-switcher {
       reactions: reactions?;
+      data: data | datas?;
     }
 
     avatar {
@@ -375,19 +409,23 @@
       size: string | data | datas?;
       value: string | data | datas?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     number {
       value: number | data | datas?;
       reactions: reactions?;
+      data: data | datas?;
     }
     money {
       value: number | data | datas?;
       reactions: reactions?;
+      data: data | datas?;
     }
     rate {
       value: number | data | datas?;
       reactions: reactions?;
+      data: data | datas?;
     }
   }
 
@@ -442,6 +480,7 @@
       inputs: input*;
       content: component?;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     data-container {
@@ -449,6 +488,7 @@
       content: component?;
       actions: component*;
       reactions: reactions?;
+      data: data | datas?;
     }
 
     /* baked's ErrorPage, a component: the app's error shows it */
@@ -467,6 +507,7 @@
         show-safe-links: boolean | data | datas?;
         custom-message: boolean | data | datas?;
       }
+      data: data | datas?;
     }
   }
 

@@ -12,7 +12,7 @@
     rows-per-page: 5;
     paginator: true;
   }
-  data-table::columns > column:property.ui-data {
+  data-table > column.ui-data {
     title: lstring { key: attr(label of attr(ui-data)); }
     exportable: true;
   }
@@ -25,73 +25,74 @@
   }
   /* a column's content shows its property's type (theme/theme.ctts), so
      the column passes its property's prop down */
-  data-table--column:property.ui-data {
+  data-table column.ui-data {
     --column-prop: attr(prop of attr(ui-data));
   }
-  data-table::columns > column:property.ui-data::content > * !theme max {
+  data-table > column.ui-data::content > * !theme max {
     value: context {
       key: "parent";
       prop: concat("row.", var(--column-prop));
     } !default
   }
-  data-table::footer-template column:property.ui-data::content > * !theme max {
+  data-table footer column.ui-data::content > * !theme max {
     value: context {
       key: "parent";
       prop: concat("data.", var(--column-prop));
     } !default
   }
-  // waits for: A row action's button (PLAN)
-  // data-table::actions request:method.ui-action !+10 {
-  //   params: context {
-  //     key: "parent";
-  //     prop: "row";
-  //   }
-  // }
+  composite request:method.ui-action !+10 {
+    params: context {
+      key: "parent";
+      prop: "row";
+    }
+  }
+
   data-table::actions > column {
     frozen: true;
     align-right: true;
     exportable: false;
   }
-  // waits for: A row action's button (PLAN)
-  // data-table::actions button,
-  // data-table::columns ::open > button !+10 {
-  //   variant: "text";
-  //   rounded: true;
-  // }
+
+  composite button,
+  data-table column dialog > button !+10 {
+    variant: "text";
+    rounded: true;
+  }
 }
 
 @target !theme {
-  // waits for: A label's attributes (PLAN)
-  // /* the content's source is the property's type, so its label is the type's,
-  //    else its id property */
-  // data-table::columns > column:property[property-type.locatable]::content > * {
-  //   value: context {
-  //     key: "parent";
-  //     prop: concat("row.", var(--column-prop), ".", attr(prop of attr(ui-data of attr(label, attr(id-property)))));
-  //   } !default
-  // }
-  // data-table::footer-template column:property[property-type.locatable]::content > * {
-  //   value: context {
-  //     key: "parent";
-  //     prop: concat("data.", var(--column-prop), ".", attr(prop of attr(ui-data of attr(label, attr(id-property)))));
-  //   } !default
-  // }
+  /* the content's source is the property's type, so its label is the type's,
+     else its id property */
+  data-table > column:property[property-type.locatable]::content > * {
+    value: context {
+      key: "parent";
+      prop: concat("row.", var(--column-prop), ".", attr(prop of attr(ui-data of first(attr(labels), attr(id-property)))));
+    } !default
+  }
+
+  /* no footer in the playground shows a locatable column */
+  data-table footer column:property[property-type.locatable]::content > * !allow-no-hit {
+    value: context {
+      key: "parent";
+      prop: concat("data.", var(--column-prop), ".", attr(prop of attr(ui-data of first(attr(labels), attr(id-property)))));
+    } !default
+  }
 }
 
 @target !theme {
   /* an action a data table shows in its rows publishes under its type's name,
      so two tables' actions don't collide */
-  // waits for: A row action's button (PLAN)
-  // data-table::actions request:method.ui-action::post-action > publish {
-  //   event: concat(kebab(attr(name of attr(type))), ":", attr(event of attr(ui-action)));
-  // }
+  composite button:method.ui-action > publish,
+  composite request:method.ui-action > publish {
+    event: concat(kebab(attr(name of attr(type))), ":", attr(event of attr(ui-action)));
+  }
 }
 
 @map !theme {
   /* a data table reloads on its action column's events, one per UI action of
      the item type, under its type's name as the column publishes it */
-  data-table:method::reactions > reactions {
-    reload: select(::return-type -> type::generic-type-arguments(:first-child) -> type > method.ui-action);
+  data-table:method > reactions {
+    reload: select(::return-type -> ::generic-type-arguments(:first-child) -> type > method.ui-action);
   }
 }
 @target !theme {

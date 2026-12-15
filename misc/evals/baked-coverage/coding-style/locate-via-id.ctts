@@ -4,19 +4,65 @@
    domain index is a speed-up. What shapes the API is below. */
 @require "../model";
 @require "../abstractions";
+@require "../layers";
 
 @source {
   /* TargetFromLocatorConvention: a locatable's actions route below it; an
      empty name stays a part, so the route ends with a slash, as in baked */
   type.locatable method:not(.initializer) > api-action !max-10 {
     route-parts: plural(attr(name of attr(type of attr(method)))), attr(action-name);
+    parameters: api-parameter {
+      parameter-name: "throwNotFound";
+      from: "query";
+      hard-coded: true;
+    }
   }
 
-  // waits for: ctt: More Targets
-  // ReplaceTargetWithIdParameterConvention: a transient locatable's actions
-  // take its id from the route, at position 1, instead of a target;
-  // TargetFromLocatorConvention adds a hard-coded throwNotFound;
-  // LookupLocatableParameter(s)Convention turn locatable parameters into ids
-  // (child becomes childId, in the route or query); AddLocateActionConvention
-  // adds a Locate action, the KDL's locate-route, for the types an app names
+  /* ReplaceTargetWithIdParameterConvention: a transient locatable's actions
+     take its id from the route, at position 1, instead of a target */
+  type.transient.locatable[id-property] method:not(.initializer) > api-action !api-parameter {
+    --id-name: camel(attr(name of attr(id-property of attr(type of attr(method)))));
+    parameters: api-parameter {
+      parameter-name: var(--id-name);
+      from: "route";
+      route-position: 1;
+    }
+  }
+
+  /* LookupLocatableParameterConvention: a locatable parameter out of the
+     body takes its id: child becomes childId; what it reads is set at infra,
+     before this order, though its api-parameter is built earlier. One in a
+     form does too, but the playground's forms have none */
+  method > parameter[parameter-type.locatable[id-property]] > api-parameter:is([from="query"], [from="route"]) !allow-reads-later !max-20 {
+    parameter-name: concat(attr(parameter-name), attr(name of attr(id-property of attr(parameter-type of attr(parameter)))));
+  }
+
+  /* LookupLocatableParametersConvention: so does a list of transient
+     locatables, with its ids: enumerable becomes enumerableIds */
+  method > parameter[parameter-type[generic-type-arguments.transient.locatable[id-property]].enumerable] > api-parameter:is([from="query"], [from="route"]) !allow-reads-later !max-20 {
+    parameter-name: concat(singular(attr(parameter-name)), plural(attr(name of attr(id-property of first(attr(generic-type-arguments of attr(parameter-type of attr(parameter))))))));
+  }
+
+  method > parameter[parameter-type[element-type.transient.locatable[id-property]]] > api-parameter:is([from="query"], [from="route"]) !allow-reads-later !max-20 {
+    parameter-name: concat(singular(attr(parameter-name)), plural(attr(name of attr(id-property of attr(element-type of attr(parameter-type of attr(parameter)))))));
+  }
+
+  /* AddLocateActionConvention: the Locate action an app adds, by
+     AddLocateAction<T>(), is a GET routed by the plural name; one after the
+     app adds it, so it finds it */
+  api-controller::locate > * !infra max-19 {
+    action-name: "Locate";
+    http-method: "GET";
+    route-parts: plural(attr(name of attr(type of attr(api-controller))));
+  }
+
+  /* and the id, a route parameter at position 1 */
+  api-controller::locate > * !api-parameter {
+    --id-name: attr(route-name of attr(id-info of attr(id-property of attr(type of attr(api-controller)))));
+    parameters: api-parameter {
+      parameter-name: var(--id-name);
+      from: "route";
+      route-position: 1;
+    }
+  }
 }

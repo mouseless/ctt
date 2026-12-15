@@ -13,7 +13,7 @@
 
 @target !theme {
   // waits for: Writing from the members (PLAN)
-  // data-table--column:property.label {
+  // data-table column:property.label {
   //   frozen: true;
   //   min-width: true;
   // }

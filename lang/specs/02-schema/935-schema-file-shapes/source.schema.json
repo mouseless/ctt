@@ -10,6 +10,8 @@
         "rank": 5,
         "mixed": { "type": ["array", "string"] },
         "nested": { "anyOf": [{ "anyOf": [{ "type": "string" }] }, { "type": "number" }] },
+        "misspelled": { "type": "strin" },
+        "misspelledAny": { "anyOf": [{ "type": "strin" }, { "type": "number" }] },
         "grade": { "enum": [1, "low"] },
         "size": { "const": "unset" },
         "kind": { "type": ["string", "string"] },

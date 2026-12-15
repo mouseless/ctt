@@ -10,6 +10,7 @@ expected:
       mode: unset
       sized: 3
       label: a
+      mixedLabel: a
       setting:
         rows: 10
       maybe: unset
@@ -42,6 +43,7 @@ expected:
       severity: low
       sized: unset
       label: 2
+      mixedLabel: 2
       setting: compact
       defaultLevel: high
       defaultSize: unset

@@ -119,7 +119,9 @@ module Ctt::Imports::JsonSchema
     private def named?(at : Position, property : JSON::Any) : Bool
       found = @errors.size
       entry = property[KEY_ITEMS]? || hash_entry(property)
-      [property, entry].compact.each do |shape|
+      shapes = [property, entry].compact
+      shapes.concat(shapes.flat_map { |shape| shape[KEY_ANY_OF]?.try(&.as_a?) || [] of JSON::Any })
+      shapes.each do |shape|
         (JsonSchema.types(shape[KEY_TYPE]?) || [] of String).each do |type|
           next if KNOWN_TYPES.includes?(type)
 

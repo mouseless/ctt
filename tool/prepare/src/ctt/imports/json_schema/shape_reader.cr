@@ -36,6 +36,8 @@ module Ctt::Imports::JsonSchema
     private def any_of(members : Array(JSON::Any)) : Syntax::AttributeType?
       return refuse_ref(members) if members.any? { |member| unbuilt?(member) }
 
+      members = spread(members)
+
       written = [] of Syntax::UnionMember
       members.each do |member|
         next @optional = true if null?(member)
@@ -46,6 +48,15 @@ module Ctt::Imports::JsonSchema
       return written.first if written.size == 1
 
       union(written, members.compact_map { |member| shown(member) }.join(" | "))
+    end
+
+    private def spread(members : Array(JSON::Any)) : Array(JSON::Any)
+      members.flat_map do |member|
+        listed = member[KEY_TYPE]?.try(&.as_a?)
+        next [member] if listed.nil? || JsonSchema.json?(member)
+
+        listed.map { |type| JSON::Any.new({KEY_TYPE => type}) }
+      end
     end
 
     private def union(written : Array(Syntax::UnionMember), text : String) : Syntax::UnionType

@@ -9,6 +9,13 @@
   --initializer-names: "With" !default;
 }
 
+/* ApiAction.Parameter, for the initializer's, which every action takes */
+@source schema {
+  api-action {
+    initializer-parameters: ref(api-parameter)*;
+  }
+}
+
 @source {
   method:some(var(--initializer-names), #(item())) !infra {
     initializer: auto;
@@ -23,10 +30,18 @@
     transient: auto;
   }
 
-  // waits for: ctt: More Targets
-  // AddInitializerParametersToQueryConvention
-  // moves the initializer's parameters to the query string of every action
-  // of a transient, non-locatable type
+  /* AddInitializerParametersToQueryConvention: a transient, non-locatable
+     type's initializer parameters are in the query string of every action;
+     one after the entities' locatable mark, which baked sets before any
+     convention; each action lists them a tier later, once the actions are
+     built */
+  type.transient:not(.locatable)::initializer -> * > parameter > api-parameter !infra +1 {
+    from: "query";
+  }
+
+  type.transient:not(.locatable)[initializer] method > api-action !api-parameter {
+    initializer-parameters: select(::method -> ::type -> type::initializer -> * api-parameter);
+  }
 
   /* RemoveInitializerNameFromRouteConvention */
   type.transient::initializer -> * > api-action !absolutemax {

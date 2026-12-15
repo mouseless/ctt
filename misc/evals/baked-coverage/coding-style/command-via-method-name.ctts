@@ -74,7 +74,16 @@
     group-name: pascal(first(attr(route-parts of first(select(::type -> type > method > api-action)))));
   }
 
-  // waits for: ctt: More Targets
-  // /* NoRequestBodyForSingleEnumerableParametersConvention: Sync is PUT,
-  //    Create is PATCH, with a single enumerable parameter as the body */
+  /* NoRequestBodyForSingleEnumerableParametersConvention, baked's Infra -
+     10, after the class names the action: Sync is PUT, Create is PATCH,
+     with a single enumerable parameter as the body itself */
+  method.command-method:has(> parameter:only-child[parameter-type.enumerable]) > api-action[action-name^="Sync"] !infra -10 {
+    http-method: "PUT";
+    use-request-class-for-body: false;
+  }
+
+  method.command-method:has(> parameter:only-child[parameter-type.enumerable]) > api-action[action-name^="Create"] !infra -10 {
+    http-method: "PATCH";
+    use-request-class-for-body: false;
+  }
 }

@@ -85,6 +85,12 @@ members live rules name from other types, and a sample modelled on a baked
 feature where the playground has none (`ObjectWithListSample`), shown by a
 method the playground lacks, `ReportPageSample.GetObjectWithList`.
 
+Other cases the playground lacks are ours too: `ReportPageSample.GetChosen`, a
+required select with no default and a flags enum of four, `ManyFlags`;
+`FormSample.GetParentsPage`, a query with a skip and no take; the
+`specs/disabled` route; and `GetParents`' data container's action,
+`NewParent`.
+
 - A member's ID is its `name` (`source-id: "name"`), and a type's ref ID is
   baked's `CSharpFriendlyFullName`: `Baked.Playground.Orm.Parent`, `List<T>`,
   `int?`. A reference escapes a dot in a type's own name:
@@ -132,7 +138,8 @@ method the playground lacks, `ReportPageSample.GetObjectWithList`.
   name would be the ID or a parent's attribute: `ApiAction`'s Name and Method
   are `action-name` and `http-method`, `ApiParameter`'s Name `parameter-name`,
   and `NamespaceAttribute` is `module`. Rules turn the dump's
-  `customAttributes`, what the source declares, into marks.
+  `customAttributes`, what the source declares, into marks. Each argument is a
+  list, its `values` or its `types`, as an attribute's may be an array.
 - **Assignability.** `IsAssignableTo` is a mark a rule gives from the dump's
   lists, `.task` from `[base-types#task]` and `.enumerable` from
   `[interfaces#i-enumerable]`, and an attribute's arguments are its child

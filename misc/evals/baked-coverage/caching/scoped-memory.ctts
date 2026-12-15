@@ -33,8 +33,7 @@
     }
   }
 
-  // waits for: A data panel's remote data (PLAN)
-  // remote:method[client-cache="user"] {
-  //   attributes: "client-cache" "user";
-  // }
+  remote:method[client-cache="user"] {
+    attributes: "client-cache" "user";
+  }
 }

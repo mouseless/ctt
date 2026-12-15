@@ -24,6 +24,7 @@
         "setting": { "anyOf": [{}, { "type": "string" }] },
         "maybe": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }, { "type": "null" }] },
         "maybeLabel": { "type": ["string", "number", "null"] },
+        "mixedLabel": { "anyOf": [{ "type": ["string", "null"] }, { "type": "number" }] },
         "sizes": {
           "type": "array",
           "items": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] }

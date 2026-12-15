@@ -35,7 +35,7 @@
   data-table:method[return-type..list-property] {
     footer-template: auto;
   }
-  data-table::footer-template column !+10 {
+  data-table footer column !+10 {
     title: none;
     exportable: none;
   }
@@ -43,11 +43,11 @@
 @map !theme {
   data-table:method[return-type..list-property] !-10 {
     columns: to-sorted(
-      select(::return-type -> type::list-property -> property::property-type -> type::generic-type-arguments(:first-child) -> type > property.ui-data([visible])),
+      select(::return-type -> ::list-property -> ::property-type -> ::generic-type-arguments(:first-child) -> type > property.ui-data([visible])),
       attr(order of attr(ui-data of item()))
     );
   }
-  data-table:method::footer-template > footer {
+  data-table:method > footer {
     columns: to-sorted(
       select(::return-type -> type > property.ui-data([visible]):not(.list-of)),
       attr(order of attr(ui-data of item()))

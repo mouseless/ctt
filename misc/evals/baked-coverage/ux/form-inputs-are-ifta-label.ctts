@@ -6,7 +6,7 @@
 @require "../components";
 
 @target !theme {
-  simple-form::inputs > input:parameter,
+  simple-form > input:parameter,
   form-page input:parameter {
     /* its component's source is the parameter's type (theme/theme.ctts),
        so the parameter's name comes from the input */
