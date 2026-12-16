@@ -28,6 +28,11 @@
     spare: spare?;
     rows: row*;
     spots: spot*;
+    pinned: spot+;
+    pins: spot+;
+    pins-waiting: spot+;
+    pins-emptied: spot+;
+    pins-dropped: spot+;
     texts-emptied: string*;
     texts-dropped: string*;
     sizes: 1, 2*;
@@ -57,6 +62,14 @@
   outer {
     rows: select(:root parent::texts);        /* a node from an entry */
     spots: select(:root parent::text);        /* and from a value */
+    pinned: auto;                             /* asks, as on a single attribute */
+    pinned: select(:root > parent#given);     /* one attachment, so written as itself */
+    pins: select(:root > parent, :root parent::text);   /* two attachments */
+    pins-waiting: select(:root > parent);     /* no target rule: a plus list waits, so none built */
+    pins-emptied: select(:root > parent);
+    pins-emptied: empty;                      /* drops every attachment */
+    pins-dropped: select(:root > parent);
+    pins-dropped: none;                       /* removes it */
     asked: auto;                              /* asks for an attachment, so one must come */
     asked: select(:root > parent#given);      /* given later; no target rule builds it, so it's skipped */
     emptied: select(:root > parent);
@@ -86,6 +99,8 @@
     spare: auto;     /* no attachment: built with its defaults */
     rows: auto;      /* a row keyed by its entry's key */
     spots: auto;     /* a spot on Given's text, its value unplaced */
+    pinned: auto;    /* a spot on Given */
+    pins: auto;      /* a spot on each, written as an array */
   }
 
   outer !optional {

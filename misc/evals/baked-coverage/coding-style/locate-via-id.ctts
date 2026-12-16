@@ -39,10 +39,6 @@
 
   /* LookupLocatableParametersConvention: so does a list of transient
      locatables, with its ids: enumerable becomes enumerableIds */
-  method > parameter[parameter-type[generic-type-arguments.transient.locatable[id-property]].enumerable] > api-parameter:is([from="query"], [from="route"]) !allow-reads-later !max-20 {
-    parameter-name: concat(singular(attr(parameter-name)), plural(attr(name of attr(id-property of first(attr(generic-type-arguments of attr(parameter-type of attr(parameter))))))));
-  }
-
   method > parameter[parameter-type[element-type.transient.locatable[id-property]]] > api-parameter:is([from="query"], [from="route"]) !allow-reads-later !max-20 {
     parameter-name: concat(singular(attr(parameter-name)), plural(attr(name of attr(id-property of attr(element-type of attr(parameter-type of attr(parameter)))))));
   }

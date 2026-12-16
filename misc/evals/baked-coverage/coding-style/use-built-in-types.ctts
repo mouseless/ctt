@@ -7,6 +7,12 @@
 @require "../layers";
 
 @source {
+  /* TryGetElementType(): an IEnumerable<>'s first generic argument, as an
+     array's element type the dump gives */
+  type[is-generic-type].enumerable !infra min {
+    element-type: first(attr(generic-type-arguments));
+  }
+
   /* enums, Uri, string and IParsable<> types bind from a route or a query */
   type:is([is-enum], #uri, #string, [interfaces#`IParsable<TSelf>`]) !infra min {
     bindable: auto;

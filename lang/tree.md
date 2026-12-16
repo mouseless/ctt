@@ -72,8 +72,10 @@ gives.
 
 So `json?` makes the key optional and `json` requires it, its value any JSON,
 `null` included. A `null` item in a `json` list or entry in a `json` hash is
-held too. A held `null` is a value, so [`!default`](declaration.md#default)
-skips it:
+held too. On a `json` or `any` [plus list](collection.md#plus-list), a tree's
+`null` is its one item, `json(null)`, as the export writes it.
+
+A held `null` is a value, so [`!default`](declaration.md#default) skips it:
 
 ```css
 @source tree { "badges": [{ "id": "a", "settings": null }] }   /* settings: json(null) */
@@ -355,6 +357,9 @@ List items merge by ID, and the later one wins per attribute. A node item with
 no ID given is added as new. A single child node merges key by key. So does a
 [hash](collection.md#hash), where the later wins per key. A hash of child nodes
 merges each node as a list item.
+
+A [plus list](collection.md#plus-list) given a single item, not an array, loads
+it as a single-element list, so it merges as that list does.
 
 A node of another type, an item of one ID or a single child, takes the earlier
 one's place whole. A list of values, refs or relations is replaced whole, as a

@@ -25,6 +25,7 @@ module Ctt::Rules
       if value.kind.empty?
         node.attach(attribute.key, [] of Trees::Attachment, replace: true)
         fill(node, attribute, state) if attribute.attaches_values?
+        hold_waiting(node, attribute)
 
         return record_mapped(state, node, Transforming::Action::Edit)
       end
@@ -34,13 +35,15 @@ module Ctt::Rules
         state.requests.withdraw_mapped(node, attribute.key)
         node.detach(attribute.key)
         clear_values(node, attribute, state) if attribute.attaches_values?
+        drop_waiting(node, attribute)
 
         return record_mapped(state, node, Transforming::Action::Remove)
       end
 
       if value.auto?
         record_mapped(state, node, Transforming::Action::Add)
-        return state.requests.ask_mapped(node, attribute.key, syntax.position) if attribute.collection.single?
+        shape = attribute.shape || return ask_mapped(node, attribute, state)
+        shape.map_auto { return ask_mapped(node, attribute, state) }
         auto_values(node, attribute) if attribute.attaches_values?
 
         return
@@ -74,6 +77,7 @@ module Ctt::Rules
         record_mapped(state, node, Transforming::Action::Add, attached: attachment)
       end
       fill(node, attribute, state) if attribute.attaches_values?
+      hold_waiting(node, attribute)
     end
 
     private def drop_picked(
@@ -210,6 +214,10 @@ module Ctt::Rules
       node.write_attribute(attribute.key, nil)
     end
 
+    private def ask_mapped(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
+      state.requests.ask_mapped(node, attribute.key, syntax.position)
+    end
+
     private def auto_values(node : Trees::Node, attribute : Attributes::Attribute) : Nil
       return if node.attachments(attribute.key).try(&.any?) || node.values.has_key?(attribute.key)
 
@@ -229,12 +237,31 @@ module Ctt::Rules
       fills = node.fills(attribute.key)
       fills.clear
       state.requests.fill_again(node, attribute.key)
+      shape = attribute.shape
+      shape ? shape.implies_auto { implied_fills(node, attribute, fills) } : implied_fills(node, attribute, fills)
+
+      node.write_attribute(attribute.key, attribute.packed(node.loaded_entries(attribute.key) + fills.values))
+    end
+
+    private def implied_fills(
+      node : Trees::Node, attribute : Attributes::Attribute, fills : Hash(Trees::Attachment, {String, Trees::Value}),
+    ) : Nil
       attached(node, attribute).each do |attachment|
         value = attachment.value_for(attribute) || next
         fills[attachment] = {attachment.entry_key, value}
       end
+    end
 
-      node.write_attribute(attribute.key, attribute.packed(node.loaded_entries(attribute.key) + fills.values))
+    private def drop_waiting(node : Trees::Node, attribute : Attributes::Attribute) : Nil
+      return if attribute.attaches_values?
+
+      attribute.shape.try(&.waits_for_target { node.delete(attribute.key) })
+    end
+
+    private def hold_waiting(node : Trees::Node, attribute : Attributes::Attribute) : Nil
+      return if attribute.attaches_values?
+
+      attribute.shape.try(&.waits_for_target { node.hold_items(attribute.key) })
     end
   end
 end

@@ -134,7 +134,8 @@ A map rule also takes `auto`, `empty` and `none`, as a source rule does
 
 On a single attribute, `auto` asks for one. So an optional one waits for a map
 rule to fill it, unless a later `none` cancels it. On a list or a hash, `auto`
-gives its default, else empty, and asks nothing, as on the source.
+gives its default, else empty, and asks nothing, as on the source. On a
+[plus list](collection.md#plus-list), it does as on its single item.
 
 `empty` drops every attachment, so a single attribute is left with none. `none`
 removes the attribute. Any other literal [fails](errors.md#value-in-map).
@@ -245,8 +246,8 @@ finds none to fill and leaves it so.
 ### `auto`
 
 A target rule's [`auto`](declaration.md#auto-none-and-empty) on attachments
-builds what each holds from its source. It's implied on a list's or a hash's
-attachments where no target rule gives one
+builds what each holds from its source. Where no target rule gives one, it's
+implied on a list's or a hash's, not a [plus list](collection.md#plus-list)'s
 ([Transformation](transformation.md#child-nodes)):
 
 | Attachment    | From       | `auto`                                       |

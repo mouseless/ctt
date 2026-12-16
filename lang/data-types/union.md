@@ -94,8 +94,8 @@ union holds one node type, and gives no `true` to a mark. `auto { ... }` is a
 [type mismatch](../errors.md#type-mismatch) on a union holding a node type.
 Write the type, as in `label { ... }`.
 
-`?`, `*` and `#` follow the whole union. So `number | enum(unset)?` is optional,
-and `number | enum(unset)*` is a list whose items are either. A list or a hash
+`?`, `*`, `+` and `#` follow the whole union. So `number | enum(unset)?` is
+optional, and `number | enum(unset)*` is a list whose items are either. A list or a hash
 of a union holding a node type holds values and nodes side by side
 ([Collection](../collection.md#a-union)).
 
@@ -397,7 +397,12 @@ these shapes:
 
 A `null` in a `type` list makes the union optional, and so does
 `{ "type": "null" }` in `anyOf`. In `items` and `additionalProperties`, the
-same shapes make a list and a hash. A `default` is read and checked as any:
+same shapes make a list and a hash.
+
+As `anyOf`'s last member, an array of the members before it makes a
+[plus list](../collection.md#plus-list) of them. Any other array in `anyOf` is
+an [invalid type](../errors.md#invalid-type). A `default` is read and checked as
+any:
 
 ```json
 "size": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] },
@@ -412,6 +417,16 @@ same shapes make a list and a hash. A `default` is read and checked as any:
     { "$ref": "#/$defs/$Mark", "type": "string" },
     { "$ref": "#/$defs/Label" }
   ]
+},
+"titles": {
+  "anyOf": [
+    { "type": "string" },
+    { "$ref": "#/$defs/Label" },
+    {
+      "type": "array",
+      "items": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Label" }] }
+    }
+  ]
 }
 ```
 
@@ -420,8 +435,12 @@ A `$ref` to `$Ref` or `$Rel` among them is an
 but a node type's `$ref`, a family's or `$Node`'s. One to `$Node` holds `node`.
 One to a family holds the family, and beside its member's it's a type twice.
 
-A `default` on a union is a value's. An object there is a
-[type mismatch](../errors.md#type-mismatch), unless the union holds `json`.
+A plus list's array is no `anyOf` inside `anyOf`, and its one `$ref` to `$Ref`
+or `$Rel`, as in `ref(class)+`, is no union: neither is an error.
+
+A `default` on a union is a value's, or on a plus list an array of them too. An
+object there is a [type mismatch](../errors.md#type-mismatch), unless the union
+holds `json`.
 
 A family among a union's types is a `$ref` to it:
 

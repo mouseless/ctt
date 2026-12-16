@@ -82,19 +82,32 @@ module Ctt::Imports::JsonSchema
 
       items = property[KEY_ITEMS]?
       hash = hash_entry(property)
-      entry = items || hash
-      shape = ShapeReader.new(at, name, @errors, @names)
-      type = shape.read(entry || property, !entry.nil?) || return nil
+      reader = ShapeReader.new(at, name, @errors, @names)
+      plus = (reader.plus_items(property) || return nil) if ShapeReader.arrayed?(property)
+      entry = items || hash || plus
+      shape = collection_shape(items, hash, plus)
+      type = reader.read(entry || property, !entry.nil?) || return nil
+      asked = shape ? shape.required?(required) : required
+      default = property[KEY_DEFAULT]?.try(&.to_value).try { |given| shape ? shape.read(given) : given }
 
       Syntax::SchemaAttribute.new(
         name, at, type,
-        optional: shape.optional? || (!required && !entry),
-        list: !items.nil?,
-        hash: hash ? at : nil,
+        optional: reader.optional? || (!asked && !entry),
+        shape: shape,
+        marker: (at if shape),
         key: key,
-        default: property[KEY_DEFAULT]?.try(&.to_value),
-        required: required && !shape.optional?,
+        default: default,
+        required: asked && !reader.optional?,
       )
+    end
+
+    private def collection_shape(
+      items : JSON::Any?, hash : JSON::Any?, plus : JSON::Any?,
+    ) : Attributes::CollectionShape?
+      return Attributes::ArrayShape.new if items
+      return Attributes::HashShape.new if hash
+
+      Attributes::PlusShape.new if plus
     end
 
     private def place : Position

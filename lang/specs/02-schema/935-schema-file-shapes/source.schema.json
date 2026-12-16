@@ -10,6 +10,8 @@
         "rank": 5,
         "mixed": { "type": ["array", "string"] },
         "nested": { "anyOf": [{ "anyOf": [{ "type": "string" }] }, { "type": "number" }] },
+        "flipped": { "anyOf": [{ "type": "array", "items": { "type": "string" } }, { "type": "string" }] },
+        "unmatched": { "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "number" } }] },
         "misspelled": { "type": "strin" },
         "misspelledAny": { "anyOf": [{ "type": "strin" }, { "type": "number" }] },
         "grade": { "enum": [1, "low"] },
@@ -19,6 +21,12 @@
         "tier": { "anyOf": [{ "enum": ["low"] }, { "enum": ["high"] }] },
         "severity": { "enum": ["low", "high", "low"] },
         "linked": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Ref", "$type": "Class" }] },
+        "bases": {
+          "anyOf": [
+            { "$ref": "#/$defs/$Ref", "$type": "Class" },
+            { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$type": "Class" } }
+          ]
+        },
         "related": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Rel", "$type": "Class", "$role": "relating" }] },
         "anything": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/$Any" }] },
         "kindred": { "anyOf": [{ "$ref": "#/$defs/Class" }, { "enum": ["low", "class"] }] },

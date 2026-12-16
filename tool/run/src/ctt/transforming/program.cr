@@ -185,6 +185,7 @@ module Ctt::Transforming
       run_on(node, entered, walk, walk.building, floor)
       run_on(node, entered, walk, walk.implied, floor)
       build_required(node, walk.state)
+      node.in_attachment_order
       below = node.custom.empty? ? inherited : inherited.merge(node.custom)
       children = node.children
       unless children.empty?

@@ -2,11 +2,15 @@
 
 A collection holds several items in one [attribute](attribute.md). They may be
 values, marks, child nodes or references. Its kind is written after the
-attribute's type. A list keeps the items in order, and a hash keys each:
+attribute's type.
+
+A list keeps the items in order. A plus list is a list the export writes as its
+item itself when it holds exactly one. A hash keys each item:
 
 ```text
 <collection> =
 ──┬─ * ─┬──▶
+  ├─ + ─┤
   ╰─ # ─╯
 ```
 
@@ -14,16 +18,21 @@ attribute's type. A list keeps the items in order, and a hash keys each:
 @source schema {
   locale {
     aliases: string*;           /* a list of values */
+    codes: string+;             /* a plus list of values */
     texts: string#;             /* a hash of values */
   }
 
   class {
     keywords: mark(string)*;    /* a list of marks */
+    flags: mark+;               /* a plus list of marks */
     labels: mark(string)#;      /* a hash of marks */
     tags: tag*;                 /* a list of child nodes */
+    notes: tag+;                /* a plus list of child nodes */
     badges: tag#;               /* a hash of child nodes */
     interfaces: ref(class)*;    /* a list of references */
+    bases: ref(class)+;         /* a plus list of references */
     parts: rel(class, part)*;   /* a list of relations */
+    pieces: rel(class, piece)+; /* a plus list of relations */
   }
 
   tag {
@@ -42,22 +51,52 @@ attribute's type. A list keeps the items in order, and a hash keys each:
     "Locale": {
       "properties": {
         "aliases": { "type": "array", "items": { "type": "string" } },
+        "codes": {
+          "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }]
+        },
         "texts": { "type": "object", "additionalProperties": { "type": "string" } }
       }
     },
     "Class": {
       "properties": {
         "keywords": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "string" } },
+        "flags": {
+          "anyOf": [
+            { "$ref": "#/$defs/$Mark", "type": "boolean" },
+            { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "boolean" } }
+          ]
+        },
         "labels": {
           "type": "object",
           "additionalProperties": { "$ref": "#/$defs/$Mark", "type": "string" }
         },
         "tags": { "type": "array", "items": { "$ref": "#/$defs/Tag" } },
+        "notes": {
+          "anyOf": [
+            { "$ref": "#/$defs/Tag" },
+            { "type": "array", "items": { "$ref": "#/$defs/Tag" } }
+          ]
+        },
         "badges": { "type": "object", "additionalProperties": { "$ref": "#/$defs/Tag" } },
         "interfaces": { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$type": "Class" } },
+        "bases": {
+          "anyOf": [
+            { "$ref": "#/$defs/$Ref", "$type": "Class" },
+            { "type": "array", "items": { "$ref": "#/$defs/$Ref", "$type": "Class" } }
+          ]
+        },
         "parts": {
           "type": "array",
           "items": { "$ref": "#/$defs/$Rel", "$type": "Class", "$role": "part" }
+        },
+        "pieces": {
+          "anyOf": [
+            { "$ref": "#/$defs/$Rel", "$type": "Class", "$role": "piece" },
+            {
+              "type": "array",
+              "items": { "$ref": "#/$defs/$Rel", "$type": "Class", "$role": "piece" }
+            }
+          ]
         }
       }
     },
@@ -111,6 +150,42 @@ A schema file's `default` inside `items` fills nothing, as a list holds no empty
 item. An entry's `default` inside `additionalProperties` fills nothing either. A
 `$Mark` item takes only its type from it, as a single
 [`$Mark`](extension.md#marks) does.
+
+### Plus list
+
+`+` makes a plus list of none or more. Rules write, select and read it as a
+[list](#list). Only the export, the import and the target's build differ. With
+exactly one value, the export writes the value itself instead of a
+single-element array:
+
+```css
+@source schema {
+  locale {
+    codes: string+;
+  }
+}
+
+@source {
+  locale { codes: "en"; }              /* "codes": "en" */
+  locale { codes: append("en-GB"); }   /* "codes": ["en", "en-GB"] */
+}
+```
+
+A tree loads a single value as a single-element list. `auto` gives its default,
+else does as on an optional single attribute (`x?`), not giving the empty list.
+`empty` after it satisfies what it asked for, as any value does.
+
+On the target, it's built as an optional single attribute is: it waits for a
+target rule, which gives its one item where none is attached
+([Transformation](transformation.md#child-nodes)).
+
+A schema file's `required` on it is ignored, so it stays optional. Its `default`
+is read as a tree gives it, a single value or an array.
+
+A single item that is an array, as a `json` or `any` item may be, stays in its
+array, `[[1, 2]]`. Written alone it would load as two items.
+
+A schema file declares it as `anyOf`, the value's type, then an array of it.
 
 ### Hash
 
@@ -274,6 +349,13 @@ A list of [marks](extension.md#marks) takes a default as a list of values does:
 }
 ```
 
+### Plus list
+
+A plus list of marks (`mark+`) differs from a list of them as a
+[plus list of values](#plus-list) does. It takes a default as a list of marks
+does, so `flags: mark+;` defaults to `[true]`, which the export writes as
+`true`. A schema file declares it as `anyOf`, the mark, then an array of it.
+
 ### Hash
 
 A hash of marks takes entries as its default, as in `mark("menu" "sale")`. So
@@ -340,6 +422,20 @@ source nodes as `select()` gives them. A target rule never removes one, though
 class#order tag#new { text: "Newer"; }             /* edits one */
 class#order { tags: remove(select(> tag#new)); }   /* takes it out */
 ```
+
+### Plus list
+
+A plus list of child nodes (`tag+`) differs from a list of them as a
+[plus list of values](#plus-list) does. With exactly one node, the export
+writes the node itself, an object, and a tree loads an object as a
+single-element list:
+
+```css
+class#order { notes: "new" { text: "New"; }; }   /* "notes": { "id": "new", "text": "New" } */
+class#order { notes: "sale"; }                    /* "notes": [{ "id": "new", ... }, { "id": "sale" }] */
+```
+
+A schema file declares it as `anyOf`, the node type, then an array of it.
 
 ### Hash
 
@@ -452,8 +548,11 @@ So the target's list or hash holds only what map rules attach, beside what the
 target tree loads. With no map rule, it stays as loaded, or missing.
 
 A target rule writing items there, with nothing attached, is
-[`nothing-built`](errors.md#nothing-built), as on a list of nodes. Nor does a
-target rule add, take out or reorder its items ([Target](target.md#auto)).
+[`nothing-built`](errors.md#nothing-built), as on a list of nodes. A
+[plus list](#plus-list) takes its one item, as a single attribute does.
+
+Nor does a target rule add, take out or reorder its items
+([Target](target.md#auto)).
 
 A written `auto`, on the attribute or as `page::titles { content: auto; }`,
 asks for each attachment it names. So an item is required there, in a list and
@@ -462,6 +561,9 @@ in a hash. It fills a value its type fits.
 On a node's attachment it only asks, and a rule names the type. One still
 unfilled is the error at the end, as on a single union
 ([Transformation](transformation.md#a-union)).
+
+A schema file declares a plus list of a union by the union's members, then an
+array of the union ([Union](data-types/union.md#in-a-schema-file)).
 
 ## References
 
@@ -486,6 +588,13 @@ the list, as `Base` joins above. `empty` clears it.
 The run drops a ref naming no node, as if it were `none`. A list drops only the
 item. It stays, and is empty if that was its last.
 
+### Plus list
+
+A plus list of references (`ref(class)+`) differs from a list of them as a
+[plus list of values](#plus-list) does. With exactly one ref, the
+export writes the ref ID itself. A schema file declares it as `anyOf`, the ref,
+then an array of it.
+
 ### Hash
 
 There's no hash of references. `ref(class)#` is an
@@ -503,6 +612,13 @@ it reaches.
 It holds each node once, and keeps a node given twice only once. A rule's write
 adds to it, and `empty` clears it, as on a list of references. A list whose
 last node moves to another stays, empty.
+
+### Plus list
+
+A plus list relation (`rel(class, part)+`) is a to-many one, as `rel(...)*` is,
+and differs from it as a [plus list of values](#plus-list) does. With exactly
+one node, the export writes its ref ID itself. A schema file declares it as
+`anyOf`, the relation, then an array of it.
 
 ### Hash
 

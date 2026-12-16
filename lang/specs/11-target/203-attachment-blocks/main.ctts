@@ -29,6 +29,7 @@
     unmapped-list: spot*;
     unmapped-hash: spot#;
     valued: spot*;
+    picked: spot+;
   }
 
   spot {
@@ -67,6 +68,7 @@
     one-emptied: first(select(> child#a));
     unfound: select(> child#none);   /* finds nothing */
     valued: select(> child::name);   /* a's and b's values */
+    picked: select(> child);
   }
 }
 
@@ -100,6 +102,8 @@
   outer::valued(:child) !optional { content: { note: "child"; }; }   /* a value has no type */
   outer::valued([id^="b"]) { content: { note: "b"; }; }              /* "b", by a prefix */
   outer::valued([id^="z"]) !optional { content: { note: "z"; }; }    /* no value starts so */
+  outer::picked(#b) { content: { note: "b"; }; }   /* a plus list waits: B's built first, */
+  outer::picked(#a) { content: { note: "a"; }; }   /* A's still before it, in the map's order */
 }
 
 @target !derived {

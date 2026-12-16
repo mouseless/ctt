@@ -18,12 +18,10 @@
        source: its prop "row." and the param's prop, its target prop the
        param; a hash given to a node list makes a node per entry */
     &[type.ui-route] nav-link {
-      params: datas {
-        items: context {
-          key: "parent";
-          prop: concat("row.", content());
-          target-prop: key(content());
-        }
+      params: context {
+        key: "parent";
+        prop: concat("row.", content());
+        target-prop: key(content());
       }
     }
   }
@@ -37,8 +35,8 @@
       content: first(select(::type -> *));
     }
 
-    nav-link > datas {
-      items: select(> ui-route::params);
+    nav-link {
+      params: select(> ui-route::params);
     }
   }
 }

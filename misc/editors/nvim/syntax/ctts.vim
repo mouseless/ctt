@@ -42,9 +42,11 @@ syn match cttsIdSelector /#`[^`]*`/
 syn match cttsIdSelector /#(/me=e-1
 syn match cttsExactName /`[^`]*`/
 exe 'syn match cttsAttribute /\[\zs' . s:name . '/'
-" Combinators (`->`, `>`, `~`) and the rest, `,`, `&`, `*`, `|`, `?`, before
-" the matchers, so `*=` and `<=` stay one matcher.
+" Combinators (`->`, `>`, `~`) and the rest, `,`, `&`, `*`, `+`, `|`, `?`,
+" before the matchers, so `*=` and `<=` stay one matcher. A `+` before a digit
+" is a shift's sign, not a plus list's.
 syn match cttsDelimiter /[,&*|?]/
+syn match cttsDelimiter /+\d\@!/
 syn match cttsCombinator /->\|[<>~]/
 syn match cttsMatcher /[\^$*~<>]\?=/
 exe 'syn match cttsAttrValue /\%([\^$*~]\?=\)\@<=' . s:name . '/'

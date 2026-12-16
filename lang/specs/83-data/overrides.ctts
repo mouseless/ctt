@@ -6,37 +6,35 @@
 
 @map !override {
   /* Customer's active method, as an item of its own */
-  data-table#customer > datas {
-    items: select(#get-active);
-    items: move(#get-active, after(#item1));   // between item1 and item2
+  data-table#customer {
+    data: select(#get-active);
+    data: move(#get-active, after(#item1));   // between item1 and item2
   }
 }
 
 @target !override {
   data-table#customer {
-    data: datas {
-      --items: 2;
-      --id: attr(id);   // Customer, for an item off the root to find it again
+    --data-items: 2;
+    --id: attr(id);   // Customer, for an item off the root to find it again
 
-      /* data inlined: a row ahead of the fetched ones */
-      &::items(#item1) {
-        content: json([
-          { "name": "Walk-in", "email": null }
-        ]);
+    /* data inlined: a row ahead of the fetched ones */
+    &::data(#item1) {
+      content: json([
+        { "name": "Walk-in", "email": null }
+      ]);
+    }
+
+    /* its source an index on the root: its member found again, by the name passed down */
+    &::data(#item2) {
+      content: remote {
+        path: select(:root > #(var(--id))::id);
       }
+    }
 
-      /* its source an index on the root: its member found again, by the name passed down */
-      &::items(#item2) {
-        content: remote {
-          path: select(:root > #(var(--id))::id);
-        }
-      }
-
-      &::items(#get-active) {
-        content: remote {
-          /* the count's headers, given as JSON */
-          headers: json({ "Authorization": "Bearer" });
-        }
+    &::data(#get-active) {
+      content: remote {
+        /* the count's headers, given as JSON */
+        headers: json({ "Authorization": "Bearer" });
       }
     }
   }

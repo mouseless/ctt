@@ -15,6 +15,11 @@ expected:
         theme: dark
         extra: true
       children: []
+      wrapped: [[1, 2]]
+      nulled: null
+      anys: null
+      split: 2
+      pieces: [[1, 2]]
       firstPlugin: null
       secondPlugin:
         name: auth
@@ -33,3 +38,6 @@ expected:
           rows: 20
         theme: dark
         extra: true
+      pieces: [[1, 2]]
+      waiting: []
+      given: one

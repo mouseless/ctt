@@ -66,7 +66,8 @@ the rest.
 - A value: a literal, `auto`, `none`, `empty`. `mark`: `auto`, `true`,
   `false`. A node type: `{ ... }`, `auto { ... }`, `empty`, `none`. `node`:
   any type, `holder: child { ... }`. `ref(type)`: `first(select(...))`,
-  `none`. `rel(type, role)`: schema only. `x*` a list; `x#` a hash,
+  `none`. `rel(type, role)`: schema only. `x*` a list; `x+` a list the
+  export writes as its item itself when it holds exactly one; `x#` a hash,
   `"key" "value"`.
 - `panel family { data-panel; text { value: string?; } }`: a family, its
   members node types named or defined in place, a member family's counting

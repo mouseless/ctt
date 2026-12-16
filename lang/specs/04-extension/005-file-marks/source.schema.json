@@ -18,7 +18,13 @@
         "defaulted": { "type": "array", "items": { "$ref": "#/$defs/$Mark", "default": "x" } },
         "marked": { "type": "object", "additionalProperties": { "$ref": "#/$defs/$Mark" } },
         "flag": { "type": "boolean" },
-        "note": { "$ref": "#/$defs/$Mark", "$type": "$Any" }
+        "note": { "$ref": "#/$defs/$Mark", "$type": "$Any" },
+        "stamps": {
+          "anyOf": [
+            { "$ref": "#/$defs/$Mark", "type": "string" },
+            { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "string" } }
+          ]
+        }
       }
     },
     "$Mark": { "description": "the language's mark, defined for other tools" }

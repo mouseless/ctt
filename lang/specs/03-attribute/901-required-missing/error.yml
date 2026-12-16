@@ -53,45 +53,49 @@ expected:
   message: "parent 'Empty' is missing 'anything', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 34
+  line: 35
   message: "needy 'Empty/Needy' is missing 'need', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 44
+  line: 45
   message: "outer 'xe0f669' is missing 'missing', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 45
+  line: 46
   message: "outer 'xe0f669' is missing 'auto-on-required', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 47
+  line: 48
   message: "outer 'xe0f669' is missing 'head', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 48
+  line: 49
   message: "outer 'xe0f669' is missing 'either', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 49
+  line: 50
   message: "outer 'xe0f669' is missing 'anything', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 53
+  line: 54
   message: "built 'x317264/x2332a7' is missing 'size', but the schema requires it"
 - code: required-missing
   file: main.ctts
-  line: 74
+  line: 75
   message: "parent 'Empty' is missing 'asked', but this rule requires it"
 - code: required-missing
   file: main.ctts
-  line: 75
+  line: 76
   message: "parent 'Empty' is missing 'asked-member', but this rule requires it"
 - code: required-missing
   file: main.ctts
-  line: 78
+  line: 77
+  message: "parent 'Empty' is missing 'asked-plus', but this rule requires it"
+- code: required-missing
+  file: main.ctts
+  line: 80
   message: "cttl is missing 'root-asked', but this rule requires it"
 - code: required-missing
   file: main.ctts
-  line: 88
+  line: 90
   message: "outer 'xe0f669' is missing 'auto-on-optional', but this rule requires it"

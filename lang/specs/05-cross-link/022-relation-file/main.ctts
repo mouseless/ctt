@@ -39,7 +39,8 @@
       "mating": true,
       "parts": ["P/B", "P/C"],
       "whole": true,
-      "held": "P/C"
+      "held": "P/C",
+      "kept": "P/A"
     },
     {
       "id": "Related",

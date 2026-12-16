@@ -9,10 +9,10 @@
     request {
       path: string;
       method: "POST";
-      headers: json | data | datas?;
-      query: json | data | datas?;
-      params: json | data | datas?;
-      body: json | data | datas?;
+      headers: data+;
+      query: data+;
+      params: data+;
+      body: data+;
       post-action: action | actions?;
     }
 
@@ -25,7 +25,7 @@
     publish {
       event: string?;
       page-context-key: string?;
-      data: json | data | datas?;
+      data: data+;
     }
   }
 

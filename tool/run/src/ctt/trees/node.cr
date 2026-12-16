@@ -163,6 +163,12 @@ module Ctt::Trees
       @detached.try(&.includes?(attribute)) || false
     end
 
+    def holds_one?(attribute : String) : Bool
+      return false unless tree_name.is_a?(TreeName::Target) && attachments(attribute).nil? && !detached?(attribute)
+
+      node_type.attribute(attribute).try(&.shape).try(&.holds_one?) || false
+    end
+
     def child(name : String) : Node?
       held_child(node_type.value_key(name))
     end
@@ -328,6 +334,22 @@ module Ctt::Trees
       return unless held.nodes.size == ordered.size
 
       reindexed(held) { held.order(ordered) }
+    end
+
+    def in_attachment_order : Nil
+      @attachments.try &.each { |attribute_key, attachments| in_attachment_order(attribute_key, attachments) }
+    end
+
+    private def in_attachment_order(attribute_key : String, attachments : Array(Attachment)) : Nil
+      held = values[attribute_key]?.as?(Items).try(&.all) || return
+      rank = attachments.each_with_index.to_h { |attachment, index| {attachment, index} }
+      slots = held.each_index.select { |index| held[index].attachment.try { |on| rank.has_key?(on) } }.to_a
+      return if slots.size < 2
+
+      sorted = slots.map { |index| held[index] }.sort_by! { |item| rank[item.attachment.not_nil!] }
+      ordered = held.dup
+      slots.each_with_index { |slot, at| ordered[slot] = sorted[at] }
+      order_all_items(attribute_key, ordered)
     end
 
     def order_all_items(attribute_key : String, ordered : Array(Item)) : Nil

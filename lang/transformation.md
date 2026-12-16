@@ -146,12 +146,14 @@ main.ctts:2:9: error: the build goes deeper than 2 levels [max-depth-reached]
 ## Child nodes
 
 The target never builds a node without a source. A list's item stands on a map
-rule's attachment, and a single child node on its own or its parent's. Only a
-loaded node has no source.
+rule's attachment, and a single child node on its own or its parent's. A
+[plus list](collection.md#plus-list)'s item with none attached stands on its
+parent's, as a single child node does. Only a loaded node has no source.
 
 A declaration that builds on none of the nodes it hits is
 [`nothing-built`](errors.md#nothing-built). A target rule never adds, takes out
-or reorders a list's child nodes ([Target](target.md#auto)).
+or reorders a list's child nodes ([Target](target.md#auto)). On a plus list
+with none attached, it gives the one item, as on a single attribute.
 
 A node's attributes are built as its [schema](schema.md) says:
 
@@ -181,7 +183,8 @@ does. A target rule gives one of its members.
 
 Where no target rule gives one, [`auto`](target.md#auto) is implied on a list's
 or a hash's attachments. It's also implied on a required, concrete node type. An
-optional node type, a `node` and a family wait for a target rule.
+optional node type, a [plus list](collection.md#plus-list), a `node` and a
+family wait for a target rule.
 
 ### A primitive
 

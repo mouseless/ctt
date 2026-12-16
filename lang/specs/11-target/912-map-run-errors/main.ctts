@@ -17,6 +17,7 @@
   outer {
     held: hit?;
     asked: hit?;
+    pinned: hit+;
     rows: row*;
     others: row*;
     tags: tag*;
@@ -46,6 +47,7 @@
 
   outer { held: select(:root > parent); }   /* one node, given two */
   outer { asked: auto; }                     /* asks for an attachment no rule gives */
+  outer { pinned: auto; }                    /* a plus list asks, as a single one does */
   outer { rows: select(::texts); }
   outer { others: select(::texts); }         /* rows holds k already */
   outer { tags: select(::texts); }           /* a key for a type declaring no ID */

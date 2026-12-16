@@ -11,6 +11,12 @@ expected:
 - code: invalid-type
   file: source.schema.json
   message: "'nested' holds anyOf inside anyOf; list its types in the first"
+- code: invalid-type
+  file: source.schema.json
+  message: "'flipped' holds an array in anyOf that isn't a plus list's; put it last, its items the types before it"
+- code: invalid-type
+  file: source.schema.json
+  message: "'unmatched' holds an array in anyOf that isn't a plus list's; put it last, its items the types before it"
 - code: unknown-name
   file: source.schema.json
   message: unknown type 'strin'; did you mean 'string'?

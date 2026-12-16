@@ -76,6 +76,9 @@
 
 @target !theme {
   /* two enums keep their names unlocalized */
+  *picker:type:is(#cache-key, #row-count) {
+    localize-option-labels: none;
+  }
   *picker:type:is(#cache-key, #row-count) > options > item {
     label: attr(name);
   }

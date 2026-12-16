@@ -18,6 +18,23 @@
           "type": "array",
           "items": { "anyOf": [{}, { "$ref": "#/$defs/Child" }] }
         },
+        "remarks": {
+          "anyOf": [
+            { "type": "string" },
+            { "$ref": "#/$defs/Child" },
+            {
+              "type": "array",
+              "items": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Child" }] }
+            }
+          ]
+        },
+        "queries": {
+          "anyOf": [
+            {},
+            { "$ref": "#/$defs/Child" },
+            { "type": "array", "items": { "anyOf": [{}, { "$ref": "#/$defs/Child" }] } }
+          ]
+        },
         "sizes": {
           "type": "array",
           "items": { "anyOf": [{ "type": "number" }, { "enum": ["unset"] }] }
@@ -37,6 +54,20 @@
         "rolledCopied": {
           "type": "array",
           "items": { "anyOf": [{ "$ref": "#/$defs/Child" }, { "type": "string" }] }
+        },
+        "notes": {
+          "anyOf": [{ "$ref": "#/$defs/Child" }, { "type": "array", "items": { "$ref": "#/$defs/Child" } }]
+        },
+        "titles": {
+          "anyOf": [
+            { "type": "string" },
+            { "$ref": "#/$defs/Child" },
+            {
+              "type": "array",
+              "items": { "anyOf": [{ "type": "string" }, { "$ref": "#/$defs/Child" }] }
+            }
+          ],
+          "default": ["a", "b"]
         }
       }
     },

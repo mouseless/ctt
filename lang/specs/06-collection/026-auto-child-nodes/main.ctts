@@ -7,6 +7,7 @@
     id: string;
     box: box?;
     tags: tag*;
+    notes: tag+;
   }
 
   box {
@@ -25,7 +26,11 @@
 @target schema {
   built: outer*;
 
-  outer { box: inner?; }
+  outer {
+    box: inner?;
+    notes: inner+;
+    pins: inner+;
+  }
 
   inner {
     prop: string?;
@@ -47,6 +52,8 @@
 @source {
   parent { box: auto { prop: "rule"; } }          /* Kept keeps its box, edited */
   parent { tags: "new" auto { text: "New"; } }    /* and its tag new */
+  parent#built { notes: auto { text: "Auto"; } }   /* a plus list's one node, as box's */
+  parent#kept { notes: empty; }                     /* none, written as [] */
 }
 
 @map {
@@ -55,4 +62,6 @@
 
 @target {
   outer { box: auto { prop: "rule"; } }
+  outer { notes: auto { prop: "note"; } }
+  outer { pins: inner { prop: "pin"; visible: true; } }   /* no map rule: its one node, on the outer's source */
 }

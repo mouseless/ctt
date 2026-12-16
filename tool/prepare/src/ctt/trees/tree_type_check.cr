@@ -37,9 +37,19 @@ module Ctt::Trees
     private def check(object : Hash(String, Value), node_type : Schemas::NodeType) : Nil
       object.each_with_index do |(attribute_key, value), index|
         @at.push(index)
-        check(attribute_key, value, node_type)
+        check(attribute_key, shaped(object, attribute_key, value, node_type), node_type)
         @at.pop
       end
+    end
+
+    private def shaped(
+      object : Hash(String, Value), attribute_key : String, value : Value, node_type : Schemas::NodeType,
+    ) : Value
+      attribute = node_type.attribute(attribute_key) || return value
+      shape = attribute.shape || return value
+      return value if value.none? && !attribute.takes_null?
+
+      object[attribute_key] = shape.read(value)
     end
 
     private def check(attribute_key : String, value : Value, node_type : Schemas::NodeType) : Nil

@@ -1,8 +1,6 @@
 module Ctt::Schemas
   class DeclareAttribute
-    EMPTY_LIST = Trees::Value.new([] of Trees::Value)
-    EMPTY_HASH = Trees::Value.new({} of String => Trees::Value)
-    ENTRY      = "a hash entry"
+    ENTRY = "a hash entry"
 
     def initialize(
       @schema : Schemas::Schema,
@@ -27,8 +25,7 @@ module Ctt::Schemas
 
       refuse_id(type.position)
 
-      list = @attribute.list || hash?
-      declare_attribute([] of String, list ? EMPTY_LIST : nil, nodes: [node_type.name], list: list)
+      declare_attribute([] of String, empty_items, nodes: [node_type.name])
     end
 
     private def declare(type : Syntax::LiteralType) : Nil
@@ -63,10 +60,9 @@ module Ctt::Schemas
         return declare_value(Schemas::Schema::TYPE_UNION, nil, type.position, mark: marked, data_type: union)
       end
 
-      list = @attribute.list || hash?
       declare_attribute(
-        [] of String, list ? empty_collection : nil,
-        nodes: union.node_types, kind: union.kind.attribute_type, list: list, data_type: union,
+        [] of String, empty_collection,
+        nodes: union.node_types, kind: union.kind.attribute_type, data_type: union,
       )
     end
 
@@ -80,13 +76,12 @@ module Ctt::Schemas
 
     private def declare(type : Syntax::RefType) : Nil
       refuse_source_only(type.position, Attributes::AttributeType::Ref, type.relation)
-      @attribute.hash.try { |position| raise Schemas::RefHashError.new(position, @attribute.name, type.relation) }
+      @attribute.marker.try { |at| raise Schemas::RefHashError.new(at, @attribute.name, type.relation) } if hash?
       refuse_id(type.offset)
 
-      items = [Schemas::Schema::REF_TYPE] if @attribute.list
+      items = [Schemas::Schema::REF_TYPE] if @attribute.shape
       types = [items ? Schemas::Schema::TYPE_LIST : Schemas::Schema::REF_TYPE]
-      default = EMPTY_LIST if @attribute.list
-      declare_attribute(types, default, items: items, pointing: pointing(type), relation: relation(type))
+      declare_attribute(types, empty_collection, items: items, pointing: pointing(type), relation: relation(type))
     end
 
     private def pointing(type : Syntax::RefType) : Attributes::NodesMember
@@ -124,7 +119,7 @@ module Ctt::Schemas
       mark : Bool = false,
       data_type : Attributes::DataType? = nil,
     ) : Nil
-      collection = @attribute.list || hash?
+      collection = !@attribute.shape.nil?
       refuse_id(at) if primitive != Schemas::Schema::TYPE_ID || collection || mark
 
       items = [primitive] if collection
@@ -133,7 +128,7 @@ module Ctt::Schemas
     end
 
     private def given(literal : Syntax::LiteralType) : Trees::Value?
-      return literal.default unless @attribute.list || hash?
+      return literal.default unless @attribute.shape
 
       collected(Syntax::DefaultsType.new([Syntax::DefaultEntry.new(nil, literal)], literal.position))
     end
@@ -178,7 +173,6 @@ module Ctt::Schemas
       mark : Bool = false,
       nodes : Array(String) = [] of String,
       kind : Attributes::AttributeType? = nil,
-      list : Bool = false,
       items : Array(String)? = nil,
       pointing : Attributes::NodesMember? = nil,
       relation : Attributes::Relation? = nil,
@@ -187,7 +181,7 @@ module Ctt::Schemas
       attribute = Attributes::Attribute.new(
         @attribute.key || @schema.attribute_key(@keyword, @attribute.name, @attribute.exact),
         attribute_type: kind || attribute_type(mark, !nodes.empty?, pointing),
-        collection: collection(items, list),
+        shape: @attribute.shape,
         node_types: pointing.try(&.node_types) || nodes,
         data_type: data_type || Attributes::DataType.first(items || types),
         optional: @attribute.optional,
@@ -220,13 +214,6 @@ module Ctt::Schemas
       Attributes::AttributeType::DataType
     end
 
-    private def collection(items : Array(String)?, list : Bool) : Attributes::Collection
-      return Attributes::Collection::Hash if hash?
-      return Attributes::Collection::List if items || list
-
-      Attributes::Collection::Single
-    end
-
     private def refuse_source_only(
       at : Position, kind : Attributes::AttributeType,
       relation : Bool = false,
@@ -241,7 +228,7 @@ module Ctt::Schemas
     end
 
     private def hash? : Bool
-      !@attribute.hash.nil?
+      !!@attribute.shape.try(&.collection.hash?)
     end
 
     private def collection_type : String
@@ -249,15 +236,17 @@ module Ctt::Schemas
     end
 
     private def empty_collection : Trees::Value?
-      return EMPTY_HASH if hash?
+      @attribute.shape.try(&.empty)
+    end
 
-      EMPTY_LIST if @attribute.list
+    private def empty_items : Trees::Value?
+      Attributes::EMPTY_LIST if @attribute.shape
     end
 
     private def required_at : Position?
       return @attribute.position if @attribute.required
 
-      @attribute.optional || @attribute.list || hash? ? nil : @attribute.position
+      @attribute.optional || @attribute.shape ? nil : @attribute.position
     end
   end
 end

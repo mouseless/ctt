@@ -60,6 +60,9 @@ module Ctt::Schemas
   located_error OppositeFarError < InvalidTypeError, attribute : String, far : String,
     message: "'#{attribute}' holds opposite() on a relation to #{far}; " \
              "opposite() takes a relation to a node type only"
+  located_error PlusShapeError < InvalidTypeError, attribute : String,
+    message: "'#{attribute}' holds an array in anyOf that isn't a plus list's; " \
+             "put it last, its items the types before it"
   located_error PropertyOneOfError < InvalidTypeError, attribute : String,
     message: "'#{attribute}' holds oneOf; a property's union writes anyOf"
   located_error PropertyShapeError < InvalidTypeError, node_type : String, attribute : String,

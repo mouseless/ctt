@@ -29,6 +29,7 @@ expected:
     - id: Defaulted
       flags: [true]
       unset: [false]
+      flagPlus: true
       keywords: [a, b]
       keywordsStar: [a, b]
       marked:

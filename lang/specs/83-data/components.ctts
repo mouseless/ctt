@@ -3,10 +3,12 @@
 @target schema {
   tables: data-table*;
 
-  data-table {
-    data-key: string?;
-    paginator: boolean | data | datas?;
-    rows-per-page: number | data | datas?;
-    data: json | data | datas?;
+  component family {
+    data-table {
+      data-key: string?;
+      paginator: boolean | data+;
+      rows-per-page: number | data+;
+      data: json | data+;
+    }
   }
 }

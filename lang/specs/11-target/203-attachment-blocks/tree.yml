@@ -23,6 +23,9 @@ expected:
       filtered:
       - {}
       - note: picked
+      picked:
+      - note: a
+      - note: b
       dropped:
       - {}
       emptied:

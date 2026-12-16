@@ -7,17 +7,25 @@ expected:
     - id: Plain
     - id: ToBoth
       pointers: [Plain, Marked]
+      bases: [Plain, Marked]
       toMarked: true
       toNamed: true
     - id: ToPlain
       pointers: [Plain]
+      bases: Plain
       toNamed: true
   target:
     built:
     - linked: []
+      based: []
     - linked: []
+      based: []
     - linked:
       - {}
       - {}
+      based:
+      - {}
+      - {}
     - linked:
       - {}
+      based: {}

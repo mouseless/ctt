@@ -52,6 +52,11 @@ expected:
       - c
       links:
       - Merged/Shared
+      pluses:
+      - id: PlusOne
+        label: first
+        kind: inline
+      - id: PlusTwo
     - id: InlineOnly
     - id: Swapped
       holder:

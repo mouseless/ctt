@@ -23,6 +23,13 @@
     block-hash: "hi" "Hello", "bye" "Bye";   /* string# */
     block-hash-sharp: "hi" "Hello"#;         /* the # may follow */
     block-unasked: "a", "b";                 /* missing: only auto gives it */
+    one-plus: string+;
+    two-plus: string+;
+    loaded-plus: string+;
+    asked-plus: string+;
+    emptied-plus: string+;
+    block-plus: "a"+;                        /* string+, its default ["a"] */
+    block-plus-two: "a", "b"+;               /* the + must be written */
   }
 }
 
@@ -44,6 +51,13 @@
     block-hash: "hi" "Hello", "bye" "Bye";   /* string# */
     block-hash-sharp: "hi" "Hello"#;         /* the # may follow */
     block-unasked: "a", "b";                 /* missing: only auto gives it */
+    one-plus: string+;
+    two-plus: string+;
+    loaded-plus: string+;
+    asked-plus: string+;
+    emptied-plus: string+;
+    block-plus: "a"+;                        /* string+, its default ["a"] */
+    block-plus-two: "a", "b"+;               /* the + must be written */
   }
 }
 
@@ -55,7 +69,8 @@
       "written": { "Spaced Key": "a", "with/slash": "b" },
       "dropped": { "k": "v", "j": "w" },
       "emptied": { "key": "value" },
-      "removed": { "key": "value" }
+      "removed": { "key": "value" },
+      "loadedPlus": "x"
     }
   ]
 }
@@ -77,6 +92,8 @@
     block-booleans: auto;
     block-hash: auto;
     block-hash-sharp: auto;
+    block-plus: auto;
+    block-plus-two: auto;
   }
 
   parent {   /* replaces the lists above; commas give several, in order */
@@ -91,6 +108,22 @@
   parent { written: "Spaced Key" "renewed", "two" "d"; }   /* renews one, adds another */
   parent { switches: "on" true; }   /* true is a value, never a node type */
   parent { dropped: "k" first(attr(unlisted)); }   /* a call giving none drops the key: j stays */
+
+  parent {   /* a plus list exports one value as itself, more as an array */
+    one-plus: "a";
+    two-plus: "a", "b";
+    loaded-plus: append("y");   /* the tree's single "x" loaded as a list */
+  }
+
+  parent { asked-plus: auto; }   /* asks for one, as on x? */
+  parent { asked-plus: "x"; }
+  parent { emptied-plus: auto; }
+  parent { emptied-plus: empty; }   /* satisfies what auto asked for */
+
+  parent {   /* the file's defaults; its required filed-unasked stays missing */
+    filed: auto;
+    filed-pair: auto;
+  }
 }
 
 @map {
@@ -104,6 +137,7 @@
     dropped: "k" "v", "j" "w";
     emptied: "key" "value";
     removed: "key" "value";
+    loaded-plus: "x";
   }
 
   outer {
@@ -122,6 +156,8 @@
     block-booleans: auto;
     block-hash: auto;
     block-hash-sharp: auto;
+    block-plus: auto;
+    block-plus-two: auto;
   }
 
   outer {   /* replaces the lists above; commas give several, in order */
@@ -136,4 +172,20 @@
   outer { written: "Spaced Key" "renewed", "two" "d"; }   /* renews one, adds another */
   outer { switches: "on" true; }   /* true is a value, never a node type */
   outer { dropped: "k" first(attr(unlisted)); }    /* a call giving none drops the key: j stays */
+
+  outer {   /* a plus list exports one value as itself, more as an array */
+    one-plus: "a";
+    two-plus: "a", "b";
+    loaded-plus: append("y");   /* added to the "x" given above */
+  }
+
+  outer { asked-plus: auto; }   /* asks for one, as on x? */
+  outer { asked-plus: "x"; }
+  outer { emptied-plus: auto; }
+  outer { emptied-plus: empty; }   /* satisfies what auto asked for */
+
+  outer {   /* the file's defaults; its required filed-unasked stays missing */
+    filed: auto;
+    filed-pair: auto;
+  }
 }

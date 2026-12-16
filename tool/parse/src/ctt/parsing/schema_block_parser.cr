@@ -13,6 +13,12 @@ module Ctt::Parsing
 
     TYPE_CALLS = {WORD_MARK, WORD_REF, WORD_REL, WORD_OPPOSITE}
 
+    SHAPES = {
+      TokenKind::Star => Attributes::ArrayShape.new,
+      TokenKind::Plus => Attributes::PlusShape.new,
+      TokenKind::Hash => Attributes::HashShape.new,
+    }
+
     MARK_DEFAULT = Trees::Value.new(true)
     EMPTY_BLOCK  = Syntax::SchemaBlock.new([] of Syntax::SchemaAttribute, [] of Syntax::SchemaNodeType)
 
@@ -89,14 +95,16 @@ module Ctt::Parsing
       type = parse_attribute_type
       defaults = defaults(type)
       optional = !defaults && cursor.accept?(TokenKind::Question)
-      list = !optional && cursor.accept?(TokenKind::Star)
-      hash = cursor.advance.position if !optional && !list && cursor.current.kind.hash?
+      marker = cursor.advance if !optional && SHAPES.has_key?(cursor.current.kind)
+      shape = marker.try { |token| SHAPES[token.kind] } || defaults.try { |given| implied_shape(given) }
       cursor.end_statement
-      if defaults && !list && !hash
-        defaults.keyed? ? (hash = defaults.position) : (list = true)
-      end
+      at = marker.try(&.position) || defaults.try(&.position)
 
-      Syntax::SchemaAttribute.new(name.text, name.position, type, optional, list, hash, name.exact)
+      Syntax::SchemaAttribute.new(name.text, name.position, type, optional, shape, at, name.exact)
+    end
+
+    private def implied_shape(defaults : Syntax::DefaultsType) : Attributes::CollectionShape
+      defaults.keyed? ? Attributes::HashShape.new : Attributes::ArrayShape.new
     end
 
     private def parse_attribute_type : Syntax::AttributeType

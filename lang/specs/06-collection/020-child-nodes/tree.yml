@@ -6,6 +6,9 @@ expected:
       children:
       - first: block
       - second: block
+      noted:
+        id: one
+        first: block
     - id: Mixed
       children:
       - first: block
@@ -49,6 +52,11 @@ expected:
           first: block
         x5f85cdd66764b7ab:
           second: block
+      noted:
+      - id: noted
+        first: tree
+      - id: added
+        first: block
     - id: KeyedEdited
       keyed:
         tree:
@@ -70,12 +78,15 @@ expected:
   target:
     outers:
     - keyed: {}
+      noted:
+        first: block
       inners:
       - id: x3d018a227cd669a9
         first: block
       - id: x64931a470607a3c3
         second: block
     - keyed: {}
+      noted: []
       inners:
       - id: xa6d184ecdc5ec3b4
         first: block
@@ -85,6 +96,7 @@ expected:
       - id: xc49f5819c4ebe052
         second: block
     - keyed: {}
+      noted: []
       inners:
       - id: x01bf166496c055cd
         first: tree
@@ -94,11 +106,13 @@ expected:
         second: block
       - id: xdd71f9ca29128077
     - keyed: {}
+      noted: []
       inners:
       - id: new
         first: edited
       - id: other
     - keyed: {}
+      noted: []
       inners:
       - id: kept
         second: block
@@ -106,10 +120,12 @@ expected:
         first: a
         second: b
     - keyed: {}
+      noted: []
       inners:
       - id: x3f4a6128b9d0734c
         second: block
     - keyed: {}
+      noted: []
       inners:
       - id: xdfc69e2ae692900b
         first: typed
@@ -117,6 +133,9 @@ expected:
         second: named
       - id: bare
     - inners: []
+      noted:
+      - first: tree
+      - first: block
       keyed:
         tree:
           first: tree
@@ -125,11 +144,13 @@ expected:
         x5f85cdd66764b7ab:
           second: block
     - inners: []
+      noted: []
       keyed:
         tree:
           first: edited
           second: block
-    - inners:
+    - noted: []
+      inners:
       - id: listed
       - id: Called
         first: block

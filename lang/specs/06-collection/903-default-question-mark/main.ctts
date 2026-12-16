@@ -9,5 +9,6 @@
     names: "a", "b"?;
     texts: "hi" "Hello"?;
     tags: mark("a", "b")?;
+    codes: "a"+?;
   }
 }

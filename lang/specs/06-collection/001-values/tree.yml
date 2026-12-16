@@ -32,6 +32,15 @@ expected:
         bye: Bye
       blockHashSharp:
         hi: Hello
+      onePlus: a
+      twoPlus: [a, b]
+      loadedPlus: [x, y]
+      askedPlus: x
+      emptiedPlus: []
+      blockPlus: a
+      blockPlusTwo: [a, b]
+      filed: f
+      filedPair: [f, g]
   target:
     built:
     - aliases: [Second, First, Tree, First]
@@ -63,3 +72,12 @@ expected:
         bye: Bye
       blockHashSharp:
         hi: Hello
+      onePlus: a
+      twoPlus: [a, b]
+      loadedPlus: [x, y]
+      askedPlus: x
+      emptiedPlus: []
+      blockPlus: a
+      blockPlusTwo: [a, b]
+      filed: f
+      filedPair: [f, g]

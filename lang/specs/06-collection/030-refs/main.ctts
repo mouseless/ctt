@@ -6,6 +6,7 @@
   parent {
     id: string;
     pointers: ref(parent)*;
+    bases: ref(parent)+;
     marked: mark?;
     to-marked: mark?;
     to-named: mark?;
@@ -14,7 +15,12 @@
 
 @target schema {
   built: outer*;
-  outer { linked: link*; }
+
+  outer {
+    linked: link*;
+    based: link+;
+  }
+
   link;
 }
 
@@ -22,8 +28,8 @@
   "parents": [
     { "id": "Marked", "marked": true },
     { "id": "Plain" },
-    { "id": "ToBoth", "pointers": ["Plain", "Marked", "Plain"] },
-    { "id": "ToPlain", "pointers": ["Plain", "Missing"] }
+    { "id": "ToBoth", "pointers": ["Plain", "Marked", "Plain"], "bases": ["Plain", "Marked"] },
+    { "id": "ToPlain", "pointers": ["Plain", "Missing"], "bases": "Plain" }
   ]
 }
 
@@ -38,4 +44,9 @@
   }
 
   outer { linked: select(::pointers); }   /* the ref list's nodes, each once */
+  outer { based: select(::bases); }       /* the ref plus list's: one is written as itself */
+}
+
+@target {
+  outer { based: link; }   /* a plus list waits for a target rule */
 }

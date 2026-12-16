@@ -10,6 +10,8 @@
     eithers: string | inner*;
     named: string | inner#;
     datas: json | inner*;
+    remarks: string | inner+;
+    headers: json | inner+;
   }
 
   inner {
@@ -25,9 +27,12 @@
       "eithers": ["a", { "$type": "Child", "name": "x" }, "b"],
       "named": { "k": "v", "m": { "$type": "Child", "name": "m" } },
       "datas": [{ "rows": 10 }, { "$type": "Child", "name": "d" }],
+      "remarks": "a",
+      "queries": { "$type": "Child", "name": "q" },
       "sizes": [1, "unset", 2],
       "texts": ["a", "b"],
-      "rolled": [1, "unset", 2]
+      "rolled": [1, "unset", 2],
+      "notes": { "name": "n" }
     }
   ]
 }
@@ -38,7 +43,8 @@
       "id": "Mixed",
       "eithers": ["a", { "$type": "Inner", "name": "x" }, "b"],
       "named": { "k": "v", "m": { "$type": "Inner", "name": "m" } },
-      "datas": [{ "rows": 10 }, { "$type": "Inner", "name": "d" }]
+      "datas": [{ "rows": 10 }, { "$type": "Inner", "name": "d" }],
+      "remarks": { "$type": "Inner", "name": "r" }
     }
   ]
 }
@@ -48,5 +54,13 @@
   parent::named > #k { content: none; }              /* k's entry dropped, m kept */
   parent { sizes: remove(unset); }                   /* an enum's name among numbers: 1, 2 */
   parent { rolled: remove(unset); }                  /* rolled: 1, 2 */
+  parent { queries: append(json({ "rows": 5 })); }   /* the tree's single node loaded as a list */
+  parent { titles: auto; }                           /* a union plus list's file default, an array */
   parent !allow-mixed-type { copied: attr(texts); rolled-copied: attr(texts); }   /* a union's list into another, texts alone: each goes in */
+}
+
+@target {
+  outer { headers: json({ "rows": 1 }); }   /* no map rule: its one item, as on a single union */
+  outer { headers: json({ "rows": 2 }); }   /* a later one takes its place, as there too */
+  outer { remarks: inner { name: "s"; } }    /* a node takes the loaded one's place, as on a single union */
 }

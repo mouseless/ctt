@@ -10,6 +10,7 @@
     slot: piece?;
     names: string*;
     links: ref(field)*;
+    pluses: field+;   /* a single item merges as its one-item list */
   }
 
   unnamed { note: string?; }
@@ -47,7 +48,8 @@
       "cell": { "text": "first" },
       "slot": { "$type": "Field", "label": "first" },
       "names": ["a", "b"],
-      "links": ["Merged/FromFirst"]
+      "links": ["Merged/FromFirst"],
+      "pluses": { "id": "PlusOne", "label": "first" }
     }
   ]
 }
@@ -77,7 +79,8 @@
       "cell": { "note": "inline" },
       "slot": { "$type": "Tag", "label": "inline" },
       "names": ["b", "c"],
-      "links": ["Merged/Shared"]
+      "links": ["Merged/Shared"],
+      "pluses": [{ "id": "PlusOne", "kind": "inline" }, { "id": "PlusTwo" }]
     },
     { "id": "InlineOnly" }
   ]

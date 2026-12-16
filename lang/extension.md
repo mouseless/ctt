@@ -140,9 +140,9 @@ Each mark member is typed, `mark` alone being the boolean one:
 A value goes to the member whose type takes it. So two members taking one type
 are an [invalid type](errors.md#invalid-type), as in `mark(string) | string`.
 
-A union of marks alone takes `*` and `#` as a mark does. On a target, a union
-holding a mark is a [source-only attribute](errors.md#source-only-attribute), as
-a mark is.
+A union of marks alone takes `*`, `+` and `#` as a mark does. On a target, a
+union holding a mark is a
+[source-only attribute](errors.md#source-only-attribute), as a mark is.
 
 Only `true` marks a boolean mark, so `auto` keeps `mark(false)` unmarked. A mark
 selects while it's [truthy](selectors/attr.md#truthiness). So `0`, `""` and an

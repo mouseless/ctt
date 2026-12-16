@@ -282,6 +282,8 @@ Each stands for a value that its attribute's type works out:
 | `node`, family     | asks for a type        | removes it | an error         |
 | ref, relation      | asks for a node        | unsets it  | an error         |
 | list, `*`          | its default, else `[]` | removes it | `[]`             |
+| plus list, `+`     | its default, else as   | removes it | `[]`             |
+|                    | its single item        |            |                  |
 | hash, `#`          | its default, else `{}` | removes it | `{}`             |
 
 `auto` gives a value only to a node that lacks one. A `none` after an `auto`

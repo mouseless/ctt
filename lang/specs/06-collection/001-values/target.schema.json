@@ -11,6 +11,18 @@
         "listed": { "type": "array", "items": { "type": "string" }, "default": ["x"] },
         "unlisted": { "type": "array", "items": { "type": "string" } },
         "bare": { "type": "array", "items": { "type": "string" } },
+        "filed": {
+          "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }],
+          "default": "f"
+        },
+        "filedPair": {
+          "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }],
+          "default": ["f", "g"]
+        },
+        "filedUnasked": {
+          "anyOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }],
+          "default": "f"
+        },
         "itemDefaulted": { "type": "array", "items": { "type": "string", "default": "item" } },
         "requiredHash": {
           "type": "object",
@@ -22,7 +34,7 @@
           "additionalProperties": { "type": "string" }
         }
       },
-      "required": ["listed", "unlisted", "bare", "requiredHash", "requiredTexts"]
+      "required": ["listed", "unlisted", "bare", "requiredHash", "requiredTexts", "filedUnasked"]
     }
   }
 }

@@ -3,18 +3,14 @@ expected:
   target:
     tables:
     - data:
-        $type: Datas
-        items:
-        - $type: Remote
-          path: GetPending
-        - $type: Remote
-          path: GetSummary
+      - $type: Remote
+        path: GetPending
+      - $type: Remote
+        path: GetSummary
     - data:
-        $type: Datas
-        items:
-        - [{ name: Walk-in, email: null }]
-        - $type: Remote
-          path: GetActive
-          headers: { Authorization: Bearer }
-        - $type: Remote
-          path: Customer
+      - [{ name: Walk-in, email: null }]
+      - $type: Remote
+        path: GetActive
+        headers: { Authorization: Bearer }
+      - $type: Remote
+        path: Customer

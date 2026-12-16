@@ -9,6 +9,11 @@
     options: json#;
     first-plugin: json?;
     second-plugin: json?;
+    wrapped: json+;
+    nulled: json+;
+    pieces: json+;
+    anys: any+;
+    split: json+;
   }
 }
 
@@ -18,6 +23,9 @@
   outer {
     plugins: json*;
     options: json#;
+    pieces: json+;
+    waiting: json+;
+    given: json+;
   }
 }
 
@@ -26,7 +34,11 @@
     {
       "id": "Given",
       "plugins": [{ "name": "tree" }],
-      "options": { "page": { "rows": 10 }, "theme": "dark" }
+      "options": { "page": { "rows": 10 }, "theme": "dark" },
+      "wrapped": [[1, 2]],
+      "nulled": null,
+      "anys": null,
+      "split": [1, 2]
     }
   ]
 }
@@ -40,6 +52,8 @@
   parent { plugins: remove(json([1, 2])); }              /* found by its whole value */
   parent { plugins: insert(first, json(null)); }         /* JSON's null is an item */
   parent { options: "page" json({ "rows": 20 }), "extra" json(true); }   /* page renewed whole by its key */
+  parent { pieces: json([1, 2]); }   /* a plus list's one item, an array: exported in its array */
+  parent { split: remove(json(1)); }   /* the tree's bare array is two items */
 
   parent {
     first-plugin: first(attr(plugins));
@@ -53,9 +67,13 @@
   outer {
     plugins: select(::plugins);    /* an attachment per item */
     options: select(::options > *);   /* and per entry, by its key */
+    pieces: select(::pieces);
+    waiting: select(::wrapped);   /* a plus list waits for a target rule: no item */
   }
 }
 
 @target {
   outer::plugins(:first-child) { content: json("first"); }   /* one item replaced */
+  outer { pieces: auto; }                                     /* each attachment its item */
+  outer { given: json("one"); }                               /* no map rule: its one item, as on json? */
 }

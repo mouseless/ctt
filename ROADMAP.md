@@ -33,6 +33,8 @@ subtrees and content-addressed exports first.
 - additional: Incremental Evaluation
   - Between runs, coarse to fine: per file, per page, per node
     ([docs/speed.md](docs/speed.md#incremental-evaluation)).
+- additional: [Computed Attributes](#ctt-computed-attributes), if an attribute
+  every node stores costs a run more than reading it on demand would.
 
 ## ctt: First Release
 
@@ -514,6 +516,35 @@ error.
 milestone: later
 
 ---
+
+## ctt: Computed Attributes
+
+An attribute computed on every read and never stored, as a C# computed property:
+baked reads most of its model through methods and computed properties, while a
+rule stores each value up front, as `element-type` in the coverage sheets'
+`coding-style/use-built-in-types.ctts`. A value computed on each read never goes
+stale when a later rule changes what it reads.
+
+The schema says it: `computed` goes before the attribute's name, where
+[Local Schema](#ctt-local-schema)'s `local` goes, and JSON Schema still sees a
+plain attribute. A rule sets it with no flag, its value becoming the
+computation; the rule's selector is a node type alone, so it works as a method
+on a class, not on each node, and no selector runs per node.
+
+```css
+@source schema {
+  type { computed element-type: ref(type)?; }
+}
+
+@source {
+  type {
+    element-type: first(attr(generic-type-arguments));
+  }
+}
+```
+
+A condition goes in the value, as `first()` of nothing gives none; a full
+selector would bring back matching per node.
 
 ## config-files: Group-Writable Files
 

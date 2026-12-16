@@ -13,8 +13,8 @@ Data types in brief; more in `cttt help language`.
   type, `copy: json("x");` on a `string`, is `type-mismatch`; `json(attr(x))`
   converts. Bare `{ ... }` is a `syntax-error`. A tree's `null` is
   `json(null)`; `none` removes.
-- `json*`, `json#`, `mark(json)`: one `json()` per item. JSON has no order:
-  `sort()` or `to-sorted()` on it is `call-failed`.
+- `json*`, `json+`, `json#`, `mark(json)`: one `json()` per item. JSON has no
+  order: `sort()` or `to-sorted()` on it is `call-failed`.
 
 ## `any`
 
@@ -36,7 +36,8 @@ Data types in brief; more in `cttt help language`.
 
 ## `union`
 
-- `number | enum(unset)`: any member's value; `?`, `*`, `#` apply to the whole.
+- `number | enum(unset)`: any member's value; `?`, `*`, `+`, `#` apply to the
+  whole.
   `invalid-type`: a literal member, `mark("a")`, `mark(string) | string`.
   A text is no name: on `number | enum(unset)`, `size: "unset";` is
   `type-mismatch`. Beside `string`, as in `string | enum(low, high)`, `low` and
@@ -57,7 +58,7 @@ Data types in brief; more in `cttt help language`.
 
 ## `node`
 
-- `node`, `node?`, `node*`, `node#`: a child of any type, given
+- `node`, `node?`, `node*`, `node+`, `node#`: a child of any type, given
   `holder: child { ... }` or `holder: child;`. A text is `type-mismatch`; a
   bare word no node type has, `unknown-name`.
 - `holder: auto;` leaves the type to a later rule or tier; never typed,

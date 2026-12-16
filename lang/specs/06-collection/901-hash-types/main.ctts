@@ -18,6 +18,7 @@
     related: rel(parent)#;         /* a hash of relations, as of refs */
     owners: ref(node)#;            /* to any type too */
     relatives: rel(node, relative)#;
+    welcomes: "hi" "Hello"+;       /* an entry where a plus list's values go */
   }
 }
 
@@ -29,5 +30,6 @@
     texts: "hi" "Hello", "bye" 2;  /* the first entry's value too */
     names: "a", "b"#;              /* values where entries go */
     pairs: "hi" "Hello"*;          /* an entry where values go */
+    welcomes: "hi" "Hello"+;       /* an entry where a plus list's values go */
   }
 }

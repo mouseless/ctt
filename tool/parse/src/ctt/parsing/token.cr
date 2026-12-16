@@ -24,6 +24,7 @@ module Ctt::Parsing
     Less
     LessEqual
     Star
+    Plus
     Ampersand
     Question
     Pipe

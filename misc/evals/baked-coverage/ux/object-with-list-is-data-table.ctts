@@ -24,13 +24,10 @@
   data-panel:method[return-type..list-property]::content {
     content: data-table;
   }
-  /* its rows are the list inside its data, read through self, while its
-     footer reads the whole data */
+  /* its rows are the list inside its data, while its footer reads the
+     whole data */
   data-table:method[return-type..list-property] {
-    rows: context {
-      key: "self";
-      prop: concat("data.", camel(attr(name of attr(list-property of attr(return-type)))));
-    }
+    items-prop: camel(attr(name of attr(list-property of attr(return-type))));
   }
   data-table:method[return-type..list-property] {
     footer-template: auto;
@@ -43,7 +40,7 @@
 @map !theme {
   data-table:method[return-type..list-property] !-10 {
     columns: to-sorted(
-      select(::return-type -> ::list-property -> ::property-type -> ::generic-type-arguments(:first-child) -> type > property.ui-data([visible])),
+      select(::return-type -> ::list-property -> ::property-type -> ::element-type -> type > property.ui-data([visible])),
       attr(order of attr(ui-data of item()))
     );
   }

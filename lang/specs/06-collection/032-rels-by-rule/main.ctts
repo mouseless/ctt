@@ -9,6 +9,7 @@
     id: string;
     children: child*;
     picks: rel(child, picked)*;
+    pieces: rel(child, piece)+;
     parts: rel(child, part) opposite(part-of, whole)*;   /* one-to-many: each write's way backs follow */
   }
 
@@ -22,7 +23,7 @@
 @source tree {
   "parents": [
     { "id": "Added", "children": [{ "id": "A" }, { "id": "B", "marked": true }, { "id": "C", "marked": true }] },
-    { "id": "Emptied", "children": [{ "id": "A" }], "picks": ["Emptied/A"] },
+    { "id": "Emptied", "children": [{ "id": "A" }], "picks": ["Emptied/A"], "pieces": "Emptied/A" },
     { "id": "Removed", "children": [{ "id": "A" }, { "id": "B" }], "picks": ["Removed/A", "Removed/B"] },
     { "id": "Moved", "children": [{ "id": "A" }, { "id": "B" }], "picks": ["Moved/A", "Moved/B"] },
     {
@@ -43,6 +44,7 @@
 @source {
   parent#added { picks: select(child.marked); }   /* B, C */
   parent#added { picks: select(child); }   /* A joins; B and C kept once, each .picked */
+  parent#added { pieces: select(child#a); }   /* a plus list's one relation, exported as its ref ID */
   parent#emptied { picks: empty; }   /* A loses .picked */
   parent#removed { picks: remove(select(child#a)); }   /* A out, its role with it; B stays */
   parent#moved { picks: move(#b, first); }   /* B, A, both keeping their role */

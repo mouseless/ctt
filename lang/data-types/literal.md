@@ -79,10 +79,10 @@ A number works as a string does, and its literal declares a `number`, never an
 
 Literals are a collection's default, written as a rule writes them:
 
-- values are a list's default
+- values are a list's or a plus list's default
 - entries are a hash's default
 
-`*` or `#` may follow, and a lone literal needs it. A block's collection is
+`*`, `+` or `#` may follow, and a lone literal needs it. A block's collection is
 optional, so only `auto` gives the default:
 
 ```css
@@ -90,10 +90,12 @@ optional, so only `auto` gives the default:
   locale {
     aliases: "en", "en-GB";             /* string*, its default ["en", "en-GB"] */
     codes: "en"*;                       /* string*, its default ["en"] */
+    locales: "en"+;                     /* string+, its default ["en"] */
     texts: "hi" "Hello", "bye" "Bye";   /* string#, its default { "hi": "Hello", "bye": "Bye" } */
     greets: "hi" "Hello";               /* string#, one entry */
     ranks: 1, "a";                      /* type-mismatch: a number, then a string */
     sizes: 3#;                          /* type-mismatch: hash entries, not a number */
+    welcomes: "hi" "Hello"+;            /* type-mismatch: values, not entries */
     names: "a", "b"?;                   /* syntax-error: a collection takes no ? */
     tags: mark("a", "b")?;              /* syntax-error: nor a mark's */
   }

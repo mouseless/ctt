@@ -31,6 +31,7 @@
     title: page-title;
   }
   page-title:type !min {
+    localize-title: true;
     title: lstring { key: var(--route-title); }
     description: lstring { key: var(--route-description); }
   }
@@ -69,6 +70,7 @@
   *picker:type[is-enum] !min {
     --enum-name: attr(name);
     options: options;
+    localize-option-labels: true;
   }
 
   options::value(:enum-value) !min {
@@ -98,9 +100,6 @@
     }
   }
 }
-
-// waits for: Writing from the members (PLAN)
-// a page title localizes its title when its data needs it
 
 /* Theme.Default, properties. A property's component goes by its type: the
    drill (theme/theme.ctts, U5) puts the type at the content, so these filter
@@ -186,23 +185,21 @@
   }
 }
 @target !theme {
-  /* the query is always a list, so later rules add items to it */
+  /* the route's query first, so later rules add items after it */
   remote:method !min {
     path: attr(route of attr(api-action));
-    query: datas {
-      --items: 1;
+    --query-items: 1;
 
-      &::items(#item1) {
-        content: use-nuxt-route {
-          property: "query";
-        }
+    &::query(#item1) {
+      content: use-nuxt-route {
+        property: "query";
       }
     }
   }
-  remote:method:has(> parameter)::query > datas !min {
-    --items: 2;
+  remote:method:has(> parameter) !min {
+    --query-items: 2;
 
-    &::items(#item2) {
+    &::query(#item2) {
       content: context {
         key: "parent";
         prop: "parameters";
@@ -262,6 +259,7 @@
     action: request;
   }
   page-title:method {
+    localize-title: true;
     title: lstring { key: var(--route-title); }
     description: lstring { key: var(--route-description); }
   }
@@ -473,10 +471,14 @@
   }
 }
 
-// waits for: Writing from the members (PLAN)
-// a label without text goes; a select button's label goes unless in place
-// (ifta); a select localizes its options when its data needs it; a select
-// with no data fails the build
+/* a select button's label goes, but in place (ifta), as in a form: so in a
+   data panel or a page title's inputs */
+@target !theme {
+  data-panel input > select-button,
+  tabbed-page > input > select-button !global max {
+    label: none;
+  }
+}
 
 /* Theme.Default, the app, layouts and pages: all built from the routes
    (theme/routes.ctts). severities.json is the UI's to gather from the model's

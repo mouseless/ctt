@@ -8,12 +8,12 @@ module Ctt::Extensions
 
     protected setter attribute : Attributes::Attribute?
 
-    def held : {Array(Schemas::NodeType), Bool}?
+    def held : {Array(Schemas::NodeType), Attributes::CollectionShape?}?
       held_attribute.try do |attribute|
         children = selectors.schema.node_types(attribute)
         return nil if children.empty?
 
-        {children, !attribute.collection.single?}
+        {children, attribute.shape}
       end
     end
 

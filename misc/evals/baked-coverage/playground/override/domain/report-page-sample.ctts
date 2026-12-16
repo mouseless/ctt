@@ -20,7 +20,7 @@
 
 @target !theme {
   remote:method[type#report-page-sample] !override {
-    headers: json({ "authorization": "token-admin-ui" });
+    headers: inline { value: json({ "authorization": "token-admin-ui" }); }
   }
 
   input:is(type#report-page-sample method#with parameter):not([is-nullable])::content !override {

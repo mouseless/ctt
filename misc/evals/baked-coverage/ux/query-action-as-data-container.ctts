@@ -38,7 +38,8 @@
     --take-key: concat(attr(name of attr(type of attr(method))), ":", attr(name of attr(method)), ":take");
   }
   input:parameter[paging="take"] > select !+10 {
-    options: json([10, 20, 50, 100]);
+    options: inline { value: json([10, 20, 50, 100]); }
+    localize-option-labels: false;
     show-clear: none;
     stateful: true;
     action: publish {
@@ -111,10 +112,10 @@
 @target !theme {
   /* the container's remote data adds the container parameters to its query */
   // waits for: A child node given again (PLAN)
-  // data-container::content > * > remote:method.query-method::query > datas !+20 {
-  //   --items: 3;
+  // data-container::content > * > remote:method.query-method !+20 {
+  //   --query-items: 3;
   //
-  //   &::items(#item3) {
+  //   &::query(#item3) {
   //     content: context {
   //       key: "parent";
   //       prop: "container-parameters";

@@ -1,6 +1,9 @@
-/* The data types a prop's `| data` takes, as the Vue dump would write them;
+/* The data types a prop's `data` takes, as the Vue dump would write them;
    read from baked's data fetcher (useDataFetcher.js). A component names its
-   data after what it holds: `value`, `options`, `title`, `routes`, ... */
+   data after what it holds: `value`, `options`, `title`, `routes`, ... A
+   prop baked adds to with `+=` is a plus list, so a later rule adds one:
+   baked writes two or more as a Composite, and one alone. One baked sets
+   with `=` or `??=` is a single data. */
 
 @require "./indices";
 @require "./layers";
@@ -9,9 +12,9 @@
   data family {
     remote {
       path: string;
-      headers: json | data | datas?;
-      query: json | data | datas?;
-      params: json | data | datas?;
+      headers: data+;
+      query: data+;
+      params: data+;
       attributes: string#;
       target-prop: string?;
     }
@@ -45,26 +48,20 @@
       target-prop: string?;
     }
   }
-
-  /* a list of data, so a later rule adds one: baked writes two or more as a
-     Composite */
-  datas {
-    items: any | data*;
-  }
 }
 
-/* a list's constant items stand on as many of the root's indices as its
-   count asks, as lang/specs/83-data shows; after the theme's rules give the
-   count */
+/* a method remote's query: its constant items stand on as many of the
+   root's indices as its count asks, as lang/specs/83-data shows; after the
+   theme's rules give the count */
 @map !theme {
-  datas !max {
-    items: select(:root::indices > index[n<=var(--items)]);
+  remote:method !max {
+    query: select(:root::indices > index[n<=var(--query-items)]);
   }
 }
 
 @target {
-  /* a list's count, cleared under it, so no list below inherits it */
-  datas > * !min {
-    --items: none;
+  /* a query's count, cleared on its children, so no query below inherits it */
+  remote > * !min {
+    --query-items: none;
   }
 }

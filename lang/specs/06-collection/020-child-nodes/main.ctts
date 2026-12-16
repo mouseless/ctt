@@ -11,6 +11,7 @@
     id: string;
     children: child*;
     keyed: child#;
+    noted: child+;
     label: string?;
     note: string?;
     unset: string?;
@@ -31,6 +32,7 @@
     id: string;
     inners: inner*;
     keyed: inner#;
+    noted: inner+;
     label: string?;
     note: string?;
     unset: string?;
@@ -57,7 +59,8 @@
       "id": "Keyed",
       "keyed": {
         "tree": { "first": "tree" }
-      }
+      },
+      "noted": { "id": "noted", "first": "tree" }
     },
     {
       "id": "KeyedEdited",
@@ -86,6 +89,8 @@
   parent#typed { children: "bare" child; }                                                  /* or after a key */
   parent#keyed { keyed: "new" { first: "block"; } }   /* a hash adds by key, as a list does */
   parent#keyed { keyed: { second: "block"; } }        /* no key: a generated one keys it */
+  parent#built { noted: "one" { first: "block"; } }   /* a plus list's one node, exported as itself */
+  parent#keyed { noted: "added" { first: "block"; } }   /* added to the tree's single node */
   parent#keyed-edited { keyed: "tree" { second: "block"; } }       /* renews by key, as a list does */
   parent#keyed-edited::keyed > #tree { first: "edited"; }          /* a rule edits one through the hash */
   parent#keyed-edited { keyed: remove(select(> child#gone)); }      /* remove() takes one out */
@@ -104,10 +109,12 @@
   outer {
     inners: select(::children);   /* each child the source rules left */
     keyed: select(::keyed);
+    noted: select(::noted);
   }
 }
 
 @target {
   outer { inners: key(content()) inner; keyed: key(content()) inner; }   /* each keyed by its child's ID */
-  inner { first: attr(first); second: attr(second); }                    /* and reading its own child */
+  outer { noted: inner; }                                                 /* a plus list waits for it, as a single one does */
+  inner { first: attr(first); second: attr(second); }                 /* and reading its own child */
 }

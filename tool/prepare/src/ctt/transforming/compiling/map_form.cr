@@ -10,9 +10,9 @@ module Ctt::Transforming::Compiling
       Rules::MapChecker.new(declared.rule, declared.syntax, declared.selectors, declared.reads).check
       node_type = Attributes::AttributeType::NodeType
       emitter << Rules::MapDeclaration.new(**emitter.fields(declared, node_type, nil, false))
-      return unless declared.held.try(&.[1])
+      shape = declared.held.try(&.[1]) || return
 
-      implied(declared, emitter)
+      shape.implies_auto { implied(declared, emitter) }
     end
 
     private def implied(declared : Declared, emitter : Emitter) : Nil

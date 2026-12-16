@@ -711,7 +711,10 @@ A type the language refuses, in a schema block or file:
   `mark | boolean`, since a value goes to the member whose type takes it
 - a schema file's union of `array` or `object` in a `type` list that isn't all
   six, or of `anyOf` inside `anyOf`, or an `anyOf` holding a `$ref` to `$Ref`
-  or `$Rel`, or to `$Any` beside anything but node types and families
+  or `$Rel`, or to `$Any` beside anything but node types and families, but a
+  [plus list](collection.md#plus-list)'s array or its one `$Ref` or `$Rel`
+- a schema file's array in `anyOf` that isn't a plus list's: the last member,
+  its `items` the members before it
 - a schema file's `enum` holding anything but strings, or a `const`, which
   `enum` says
 - a schema file's `oneOf` anywhere but a top-level `$def` holding it alone,

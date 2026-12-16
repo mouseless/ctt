@@ -7,6 +7,22 @@ module Ctt::Imports::JsonSchema
     def initialize(@at : Position, @attribute : String, @errors : Array(Error), @names : Set(String))
     end
 
+    def self.arrayed?(property : JSON::Any) : Bool
+      members = property[KEY_ANY_OF]?.try(&.as_a?) || return false
+
+      members.any? { |member| member[KEY_TYPE]?.try(&.as_s?) == Schemas::Schema::TYPE_LIST }
+    end
+
+    def plus_items(property : JSON::Any) : JSON::Any?
+      members = property[KEY_ANY_OF].as_a
+      before = members[0...-1]
+      wanted = before.size == 1 ? before.first : JSON::Any.new({KEY_ANY_OF => JSON::Any.new(before)})
+      items = members.last[KEY_ITEMS]?
+      return items if items == wanted && !before.empty?
+
+      refuse(Schemas::PlusShapeError.new(@at, @attribute))
+    end
+
     def read(shape : JSON::Any, collected : Bool) : Syntax::AttributeType?
       if value = shape[KEY_CONST]?
         return refuse(Schemas::ConstError.new(@at, @attribute, value.to_json))

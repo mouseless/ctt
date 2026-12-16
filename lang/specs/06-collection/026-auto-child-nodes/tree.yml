@@ -11,6 +11,9 @@ expected:
       - id: new
         text: New
         shown: true
+      notes:
+        text: Auto
+        shown: true
     - id: Kept
       box:
         prop: rule
@@ -20,11 +23,24 @@ expected:
       - id: new
         text: New
         shown: false
+      notes: []
   target:
     built:
     - box:
         prop: rule
         visible: true
+      notes:
+        prop: note
+        visible: true
+      pins:
+        prop: pin
+        visible: true
     - box:
         prop: rule
+        visible: true
+      notes:
+        prop: note
+        visible: true
+      pins:
+        prop: pin
         visible: true

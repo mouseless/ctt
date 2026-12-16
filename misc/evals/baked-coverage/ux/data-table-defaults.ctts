@@ -9,7 +9,7 @@
 
 @target !theme {
   data-table:method {
-    rows-per-page: 5;
+    rows: 5;
     paginator: true;
   }
   data-table > column.ui-data {
@@ -58,6 +58,14 @@
     variant: "text";
     rounded: true;
   }
+
+  /* a button with an icon has no label: a row action that
+     ux/actions-as-buttons.ctts gives one, and a description's open button
+     (ux/description-property.ctts); an Add row action has no case */
+  composite button:method.api-action(:is([http-method="DELETE"], [http-method="PATCH"], [http-method="PUT"])),
+  data-table column dialog > button !+10 {
+    label: none;
+  }
 }
 
 @target !theme {
@@ -92,7 +100,7 @@
   /* a data table reloads on its action column's events, one per UI action of
      the item type, under its type's name as the column publishes it */
   data-table:method > reactions {
-    reload: select(::return-type -> ::generic-type-arguments(:first-child) -> type > method.ui-action);
+    reload: select(::return-type -> ::element-type -> type > method.ui-action);
   }
 }
 @target !theme {
@@ -105,6 +113,3 @@
     }
   }
 }
-
-// waits for: Writing from the members (PLAN)
-// a button with an icon has no label

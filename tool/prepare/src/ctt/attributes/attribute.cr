@@ -15,7 +15,7 @@ module Ctt::Attributes
   record Attribute,
     key : String,
     attribute_type : AttributeType = AttributeType::DataType,
-    collection : Collection = Collection::Single,
+    shape : CollectionShape? = nil,
     node_types : Array(String) = [] of String,
     data_type : DataType? = nil,
     optional : Bool = false,
@@ -24,6 +24,10 @@ module Ctt::Attributes
     relation : Relation? = nil,
     declared : Position | String | Nil = nil,
     pointing : NodesMember? = nil do
+    def collection : Collection
+      shape.try(&.collection) || Collection::Single
+    end
+
     def data_types : Array(DataType)
       data_type.try { |type| [type] } || [] of DataType
     end
@@ -93,7 +97,7 @@ module Ctt::Attributes
     end
 
     def takes_null? : Bool
-      takes_json? && collection.single?
+      takes_json? && shape.try(&.takes_null?) != false
     end
 
     def holds_names? : Bool

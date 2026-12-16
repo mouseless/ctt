@@ -25,6 +25,18 @@ module Ctt::Exports
       attribute : Attributes::Attribute?,
       held : Trees::NodeValue,
     ) : JSON::Any?
+      exported = held_json(node, attribute_key, attribute, held) || return nil
+      return exported if held.is_a?(Trees::Refs)
+
+      attribute.try(&.shape).try(&.written(exported)) || exported
+    end
+
+    private def held_json(
+      node : Trees::Node,
+      attribute_key : String,
+      attribute : Attributes::Attribute?,
+      held : Trees::NodeValue,
+    ) : JSON::Any?
       case held
       in Trees::Refs
         exported_value(node, attribute_key, attribute, node[attribute_key]? || return nil)

@@ -7,6 +7,7 @@ expected:
       - id: A
         pointed: true
         listed: true
+        kept: true
       - id: B
         listed: true
         mated: true
@@ -24,6 +25,7 @@ expected:
       parts: [P/B, P/C]
       whole: true
       held: P/C
+      kept: P/A
     - id: Related
       children:
       - id: R

@@ -30,6 +30,10 @@ expected:
 - code: type-mismatch
   file: source.schema.json
   line: null
+  message: "'eithers' takes a string or a child, not a hash"
+- code: type-mismatch
+  file: source.schema.json
+  line: null
   message: "'holder' takes a node, not a hash"
 - code: type-mismatch
   file: source.schema.json

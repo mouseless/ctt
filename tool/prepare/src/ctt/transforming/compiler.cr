@@ -170,7 +170,7 @@ module Ctt::Transforming
       rule : Syntax::Rule,
       syntax : Syntax::Declaration,
       types : Set(Attributes::AttributeType),
-      held : {Array(Schemas::NodeType), Bool}?,
+      held : {Array(Schemas::NodeType), Attributes::CollectionShape?}?,
       union : Attributes::UnionChecker,
     ) : Compiling::Form
       return Compiling::CustomForm.new(@kind.map?) if syntax.property.naming.custom?

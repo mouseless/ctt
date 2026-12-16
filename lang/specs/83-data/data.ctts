@@ -1,4 +1,4 @@
-/* The data family, a list of data, and their generic rules. */
+/* The data family, a prop's plus list of data, and their generic rules. */
 
 @require "./indices";
 
@@ -14,12 +14,14 @@
 }
 
 @target schema {
+  /* a prop's data is a plus list, so a later rule adds one: baked writes two or
+     more as a Composite, and one alone */
   data family {
     remote {
       path: string;
-      headers: json | data | datas?;
-      query: json | data | datas?;
-      params: json | data | datas?;
+      headers: json | data+;
+      query: json | data+;
+      params: json | data+;
       attributes: string#;
       target-prop: string?;
     }
@@ -44,36 +46,28 @@
       target-prop: string?;
     }
   }
-
-  /* a list of data, so a later rule adds one: baked writes two or more as a Composite */
-  datas {
-    items: any | data*;
-  }
 }
 
 @map {
   :root { tables: select(type); }
 
   /* its type's methods, where the type's data comes from them */
-  datas:is(type[data-source=methods]) {
-    items: select(& > method);
+  *component:is(type[data-source=methods]) {
+    data: select(& > method);
   }
 
   /* as many of the root's indices as asked, where its data is custom or not on a type */
-  datas:is(:not(type), type[data-source=custom]) !max {
-    items: select(:root::indices > index[n<=var(--items)]);
+  *component:is(:not(type), type[data-source=custom]) !max {
+    data: select(:root::indices > index[n<=var(--data-items)]);
   }
 }
 
 @target {
   /* a type whose data comes from its methods: a remote each */
-  :is(type[data-source=methods]) {
-    data-table& { data: datas; }
-    datas& !optional !max { items: remote; }
-  }
+  *component:is(type[data-source=methods]) !max { data: remote; }
 
-  /* a list's count, cleared under it, so no list below inherits it */
-  datas > * !min { --items: none; }
+  /* a list's count, cleared on its children, so no list below inherits it */
+  *component > * !min { --data-items: none; }
 
   remote { path: attr(id); }
 }

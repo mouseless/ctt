@@ -6,6 +6,7 @@ expected:
       children:
       - id: A
         picked: true
+        piece: true
       - id: B
         marked: true
         picked: true
@@ -13,10 +14,13 @@ expected:
         marked: true
         picked: true
       picks: [Added/B, Added/C, Added/A]
+      pieces: Added/A
     - id: Emptied
       children:
       - id: A
+        piece: true
       picks: []
+      pieces: Emptied/A
     - id: Removed
       children:
       - id: A

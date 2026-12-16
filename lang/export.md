@@ -179,6 +179,8 @@ A node writes its attributes. An attribute (`::x`) writes what it holds,
 without its key:
 
 - a list as an array
+- a [plus list](collection.md#plus-list) as an array, or its item itself when it
+  has exactly one that isn't an array
 - a [hash](collection.md#hash) as an object
 - a value as itself
 

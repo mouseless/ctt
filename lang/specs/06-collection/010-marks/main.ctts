@@ -8,6 +8,7 @@
     labels: mark(string)#;
     flags: mark*;                         /* mark(boolean)*, its default [true] */
     unset: mark(false)*;                  /* its default [false] */
+    flag-plus: mark+;                     /* its default [true], exported as true */
     keywords: mark("a", "b");             /* mark(string)*, its default ["a", "b"] */
     keywords-star: mark("a", "b")*;
     marked: mark("menu" "sale");          /* mark(string)#, its default { "menu": "sale" } */
@@ -56,6 +57,7 @@
   parent#defaulted {   /* each default, which only auto gives */
     flags: auto;
     unset: auto;
+    flag-plus: auto;
     keywords: auto;
     keywords-star: auto;
     marked: auto;

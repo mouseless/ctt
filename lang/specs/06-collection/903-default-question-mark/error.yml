@@ -8,3 +8,6 @@ expected:
 - code: syntax-error
   line: 11
   message: "expected ';', found '?'"
+- code: syntax-error
+  line: 12
+  message: "expected ';', found '?'"

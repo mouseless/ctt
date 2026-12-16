@@ -2,8 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Writing from
-the members.
+**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: A nav link's route.
 
 ## ctt: Rules Go Live - I
 
@@ -17,7 +16,7 @@ waiting for ctt: Schema Blocks or the pages alone, the twelve members load
 clean, and the check fails twelve times, each a sheet's own error or question.
 The first bench runs before any fix, so a later speed-up can't hide a drift.
 
-### Sheet questions (6)
+### Sheet questions (4)
 
 Each reported first, with its sample, then fixed as the user decides; its
 rules stay commented until then. "Show it" means do it: the user reads the
@@ -29,14 +28,6 @@ var, no filter the result doesn't need. A new `tree.yml` expectation is broken
 once to see it fail, then restored; `cttt inspect` shows a rule's hits, and a
 run's no-hit shows timing the check can't.
 
-- [ ] **Writing from the members:** baked edits a component after reading its
-  values, which a ctt rule never reads, so four waits are to be rewritten from
-  the members: a page title's `localize-title`, a label without text, a
-  select's option localization, a button with an icon, and
-  `ux/labels-are-frozen.ctts`'s `data-key`.
-- [ ] **A lone part:** baked's `+=` on an `IData` merges only from the second
-  part, so a remote's query, or a nav link's params, with one part is that
-  part alone; the sheets always give a `merged`.
 - [ ] **A nav link's route:** baked's nav link reads `c.Type`'s route params
   in a property component; the sheet filters by the column's `[type.ui-route]`
   and reads the params from the nav link's source, the property's type, and

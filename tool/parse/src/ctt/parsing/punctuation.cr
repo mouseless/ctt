@@ -20,6 +20,7 @@ module Ctt::Parsing
       "<"  => TokenKind::Less,
       "<=" => TokenKind::LessEqual,
       "*"  => TokenKind::Star,
+      "+"  => TokenKind::Plus,
       "&"  => TokenKind::Ampersand,
       "?"  => TokenKind::Question,
       "|"  => TokenKind::Pipe,

@@ -33,7 +33,13 @@
         "linked": { "type": "array", "items": { "$ref": "#/$defs/$Rel" } },
         "allied": { "type": "array", "items": { "$ref": "#/$defs/$Rel", "$type": "Piece", "$role": "ally" } },
         "allyPartner": { "$ref": "#/$defs/$Rel", "$type": "Piece", "$role": "ally" },
-        "bound": { "type": "array", "items": { "$ref": "#/$defs/$Rel", "$type": "Piece" } }
+        "bound": { "type": "array", "items": { "$ref": "#/$defs/$Rel", "$type": "Piece" } },
+        "kept": {
+          "anyOf": [
+            { "$ref": "#/$defs/$Rel", "$type": "Child", "$role": "kept" },
+            { "type": "array", "items": { "$ref": "#/$defs/$Rel", "$type": "Child", "$role": "kept" } }
+          ]
+        }
       }
     },
     "Child": {

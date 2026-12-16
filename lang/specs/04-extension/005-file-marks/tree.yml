@@ -19,6 +19,7 @@ expected:
         menu: true
       note:
         rows: 1
+      stamps: a
   target:
     outers: []
     built:

@@ -4,7 +4,7 @@ module Ctt::Transforming::Compiling
     syntax : Syntax::Declaration,
     outer : Layers::ResolvedOrder,
     types : Set(Attributes::AttributeType),
-    held : {Array(Schemas::NodeType), Bool}?,
+    held : {Array(Schemas::NodeType), Attributes::CollectionShape?}?,
     tree_rules : TreeRules,
     union : Attributes::UnionChecker,
     form : Form do

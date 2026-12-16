@@ -136,8 +136,9 @@ family          ::= NAME "family" ( "{" node-type* "}" | ";" ) ;
    nested node type's name. */
 attribute       ::= NAME ":" WS ( attribute-type [ "?" | collection ]
                     | defaults [ collection ] ) ";" ;
-/* `*` makes a list, `#` a hash. */
-collection      ::= "*" | "#" ;
+/* `*` makes a list, `+` a list the export writes as its item itself when it
+   holds exactly one, `#` a hash. */
+collection      ::= "*" | "+" | "#" ;
 /* `a | b` is a union. A literal is a default, and it types the attribute.
    So it stands alone, never in a union, which takes no default. A fixed
    value in a union is an enum's name: `number | enum(unset)`. A ref and a

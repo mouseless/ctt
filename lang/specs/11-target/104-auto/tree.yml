@@ -12,6 +12,13 @@ expected:
       - id: k
       spots:
       - {}
+      pinned:
+        at: given
+      pins:
+      - at: given
+      - {}
+      pinsWaiting: []
+      pinsEmptied: []
       textsEmptied: []
       sizes: [1, 2]
       labels: {}

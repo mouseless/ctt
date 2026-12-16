@@ -33,6 +33,7 @@
     defaulted: auto;          /* an item's default types it, filling nothing */
     marked: "menu" true;      /* a hash of boolean marks */
     note: json({ "rows": 1 });   /* a mark(any), from $Any: JSON too */
+    stamps: "a";                 /* a plus list of marks: one, written as itself */
   }
 
   parent.entity[tags~="sale"] { flag: true; }   /* built, so a configure reads them */
