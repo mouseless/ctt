@@ -28,15 +28,16 @@ format:
 	done
 	@long=$$(find $(IMPL) \( -name lib -o -name .tmp \) -prune -o -name '*.cr' -type f -print | xargs awk 'length > 120 {print FILENAME":"FNR}'); \
 		[[ -z "$$long" ]] || { echo "lines past 120 columns:"; echo "$$long"; exit 1; }
-# make build: the one binary. make build EACH=1 first builds each shard alone
-# and runs its own specs, where a lower shard naming an upper one fails. A
-# utility, utils/<name>, is a shard as a stage is, built and checked first.
+# make build: the one binary. make build EACH=1 first compiles each shard alone,
+# its specs included, where a lower shard naming an upper one fails. A utility,
+# utils/<name>, is a shard as a stage is, compiled first.
 build:
 	@if [[ -n '$(EACH)' ]]; then \
 		for shard in $(SHARDS); do \
 			echo "== $$shard"; \
 			(cd $(IMPL)/$$shard && (shards check -q || shards install -q) && \
-				crystal build --no-codegen src/ctt_$${shard##*/}.cr && crystal spec) || exit 1; \
+				crystal build --no-codegen src/ctt_$${shard##*/}.cr && \
+				crystal build --no-codegen $$(find spec -name '*_spec.cr' | sort)) || exit 1; \
 		done; \
 	fi
 	@(cd $(IMPL) && shards build)
@@ -44,18 +45,19 @@ test:
 	@for shard in $(SHARDS); do \
 		(cd $(IMPL)/$$shard && (shards check -q || shards install -q) && crystal spec) || exit 1; \
 	done
-# make coverage: the suite under kcov, on Linux. The specs of write and cli are
-# each built into one binary that kcov runs, its exit code the specs' own; find
-# reaches the specs in subfolders, as crystal spec does. The shards' sources sit
-# beside each other, so the whole folder is included, its specs and benches left
-# out. kcov names a report folder after each binary and merges them, and the
-# merged report is copied to a fixed path, $(IMPL)/.coverage/cobertura.xml.
+# make coverage: the suite under kcov, on Linux. Each shard's specs are built
+# into one binary that kcov runs, its exit code the specs' own; find reaches the
+# specs in subfolders, as crystal spec does. The shards' sources sit beside each
+# other, so the whole folder is included, its specs and benches left out. kcov
+# names a report folder after each binary and merges them, and the merged
+# report is copied to a fixed path, $(IMPL)/.coverage/cobertura.xml.
 coverage:
 	@command -v kcov > /dev/null || { echo 'kcov is not installed'; exit 1; }
-	@cd $(IMPL) && mkdir -p bin && for shard in write cli; do \
+	@cd $(IMPL) && mkdir -p bin && for shard in $(SHARDS); do \
+		binary="$$PWD/bin/specs-$${shard##*/}"; \
 		(cd $$shard && (shards check -q || shards install -q) && \
-			crystal build $$(find spec -name '*_spec.cr' | sort) -o ../bin/specs-$$shard) && \
-		kcov --include-path="$$PWD" --exclude-pattern=/spec/,/bench/ .coverage bin/specs-$$shard || exit 1; \
+			crystal build $$(find spec -name '*_spec.cr' | sort) -o "$$binary") && \
+		kcov --include-path="$$PWD" --exclude-pattern=/spec/,/bench/ .coverage "$$binary" || exit 1; \
 	done
 	@cd $(IMPL)/.coverage && grep -q '<class ' kcov-merged/cobertura.xml || \
 		{ echo 'kcov recorded no source file under $(IMPL)'; exit 1; }

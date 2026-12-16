@@ -73,7 +73,7 @@ jobs:
         run: shards build --release
       - name: Each Shard Alone
         # A lower shard naming an upper one compiles in the binary; it fails
-        # only when the shard is built and its own specs run without the rest.
+        # only when the shard and its own specs compile without the rest.
         if: matrix.platform == 'linux-x86_64'
         working-directory: .
         run: make build EACH=1
