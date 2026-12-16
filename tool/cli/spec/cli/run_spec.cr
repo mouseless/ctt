@@ -291,6 +291,15 @@ describe "cttt run" do
     actual.errors.should contain("  hint: cttt ./theme.ctts --max-depth 4\n")
   end
 
+  it "takes a number of levels above 0 for --max-depth" do
+    cwd = export_project
+
+    actual = cli(["--dry", "--max-depth", "0"], cwd)
+
+    actual.code.should eq(2)
+    actual.errors.should start_with("--max-depth takes a number of levels above 0, not '0'\n")
+  end
+
   it "names a given --lib in its hints" do
     cwd = scratch_dir
     File.write(cwd / "theme.ctts", <<-SHEET)

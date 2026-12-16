@@ -11,7 +11,10 @@
     ints: integer#;
     aliases: string*;
     level: enum(low, high)?;
+    either: tag | string?;
   }
+
+  tag;
 }
 
 @target schema {
@@ -29,7 +32,7 @@
 
 @source tree {
   "parents": [
-    { "id": "P", "children": [{ "id": "A" }] }
+    { "id": "P", "children": [{ "id": "A", "either": { "$type": "Tag" } }] }
   ]
 }
 
@@ -48,6 +51,7 @@
   child { label: kebab(var(--n)); }        /* a number into a text function, as it runs */
   parent { --tone: "high"; }
   child { level: var(--tone); }   /* a rule's text, where a name goes, as it runs */
+  child !allow-mixed-type { --held: attr(either); }   /* allowed, but A's either is a node */
 }
 
 @map {

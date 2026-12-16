@@ -40,6 +40,7 @@
       }
     },
     "Part": { "oneOf": [{ "$ref": "#/$defs/Class" }] },
+    "Lost": { "oneOf": [{ "$ref": "#/$defs/Class" }, { "$ref": "#/$defs/Gone" }] },
     "Blended": { "oneOf": [{ "$ref": "#/$defs/Class" }], "properties": {} },
     "Loose": { "oneOf": [{ "type": "string" }] },
     "Outer": {

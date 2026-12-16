@@ -19,6 +19,7 @@
   }
 
   menu-routes: menu-route*;
+  groups: group*;              /* the sitemap's: every route by its section */
 
   menu-route {
     name: string;
@@ -55,6 +56,13 @@
         key: "section";
       }
     ;
+  }
+
+  /* the sitemap's section groups, one per section the routes carry */
+  :root !navigation {
+    groups: distinct(select(*.ui-route > ui-route::section)) {
+      key: "section";
+    }
   }
 }
 

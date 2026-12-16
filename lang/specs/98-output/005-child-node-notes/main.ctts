@@ -77,6 +77,7 @@
 
 @map {
   :root { built: select(parent); }   /* an outer per parent */
+  outer#built { held: select(> held); }   /* a held from one with a generated ID: headed by it */
 }
 
 @target {
@@ -88,4 +89,6 @@
       hidden: false;
     }
   }
+
+  outer#built { held: auto; }   /* asks for the held the map names */
 }

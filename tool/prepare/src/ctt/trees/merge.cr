@@ -59,9 +59,6 @@ module Ctt::Trees
     end
 
     private def merge_hashes(attribute : Attributes::Attribute, base : Value?, patch : Value) : Value
-      held = @schema.held?(attribute)
-      return Value.new(hash_items(base) + hash_items(patch)) if held && @schema.keyless?(attribute)
-
       merged = base.try(&.as_h?).try(&.dup) || {} of String => Value
       @schema.held_items(attribute, patch).each do |item|
         key = item.key || next
@@ -78,10 +75,6 @@ module Ctt::Trees
 
       merge_into(existing.as_h, item.value.as_h, node_type)
       existing
-    end
-
-    private def hash_items(value : Value?) : Array(Value)
-      value.try { |held| held.as_a? || held.as_h?.try(&.values) } || [] of Value
     end
 
     private def list_items(value : Value?) : Array(Value)

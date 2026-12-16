@@ -38,6 +38,9 @@ expected:
 - code: invalid-type
   file: source.schema.json
   message: "'chosen' holds oneOf; a property's union writes anyOf"
+- code: unknown-name
+  file: source.schema.json
+  message: "unknown node type 'gone'; closest of 7 node types: lost, loose and part"
 - code: invalid-type
   file: source.schema.json
   message: "'blended' holds oneOf beside other keys; a family's $def holds oneOf alone"

@@ -1,4 +1,4 @@
-/* CASE: A text a conversion can't read fails as the rule runs. */
+/* CASE: A text or a value a conversion can't read fails as the rule runs. */
 
 /* NOTE: no twin on purpose; a conversion runs the same code in a source rule and a target rule. */
 
@@ -25,6 +25,8 @@
   parent { rank: number("007"); }      /* a leading zero */
   parent { rank: number(" 3"); }       /* a space */
   parent { whole: number("2.5"); }     /* a fraction where an integer goes */
+  parent { --flag: true; }
+  parent { rank: number(var(--flag)); } /* no text at all */
   parent { flag: boolean("True"); }    /* the case counts */
   parent { flag: boolean("yes"); }
   parent { flag: boolean("1"); }

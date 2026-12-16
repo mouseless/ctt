@@ -368,7 +368,7 @@
     }
 
     filterable {
-      title: lstring;
+      title: lstring | string;
       content: component?;
       reactions: reactions?;
       data: data+;

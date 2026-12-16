@@ -7,12 +7,14 @@ expected:
       texts:
         k: x
         m: y
+      eithers: [a, {$type: Tag, id: T}]
       children:
       - id: A
       - id: B
       lastAlias: b
       lastChild: Full/B
       lastText: y
+      lastEither: Full/T
       fallback: b
     - id: Empty
       children: []

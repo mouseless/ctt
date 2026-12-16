@@ -23,9 +23,5 @@ module Ctt::Selectors
     def matches?(node : Trees::Node) : Bool
       @node.try(&.same?(node)) || false
     end
-
-    def failure(node : Trees::Node) : Miss
-      Miss.new.text("expected ").value(to_s).text(" but it is another node")
-    end
   end
 end

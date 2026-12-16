@@ -28,6 +28,7 @@ expected:
       memberNamed: true
       copied: First
       ownedId: Kid
+      landed: [Third]
     - id: Many
       pointers: [Second, Third]
       owners: [Second, First/Kid]

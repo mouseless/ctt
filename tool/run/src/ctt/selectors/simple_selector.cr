@@ -1,7 +1,6 @@
 module Ctt::Selectors
   abstract struct SimpleSelector
     abstract def matches?(node : Trees::Node) : Bool
-    abstract def failure(node : Trees::Node) : Miss
 
     def bound(context : Functions::Context) : SimpleSelector
       self
@@ -21,6 +20,10 @@ module Ctt::Selectors
 
     def key_at?(key : String, node : Trees::Node?) : Bool
       (node ? at(node) : self).key?(key)
+    end
+
+    def failure(node : Trees::Node) : Miss
+      sourceless
     end
 
     def key_failure(key : String) : Miss

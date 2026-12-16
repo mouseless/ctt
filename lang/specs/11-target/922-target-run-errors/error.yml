@@ -1,38 +1,48 @@
 expected:
 - code: type-mismatch
   file: main.ctts
-  line: 80
+  line: 81
   message: "'title' takes a string, not a child"
 - code: call-failed
   file: main.ctts
-  line: 81
+  line: 82
   column: 19
   message: "'attr(flag)' gives a key, which takes text, not the boolean true"
 - code: fill-outside-map
   file: main.ctts
-  line: 82
+  line: 83
   message: "'names' holds what map rules attached; a target rule fills each, not the list"
 - code: fill-outside-map
   file: main.ctts
-  line: 83
+  line: 84
   message: "'names' holds what map rules attached; a target rule fills each, not the list"
 - code: call-failed
   file: main.ctts
-  line: 84
+  line: 85
   message: "'select()' can't start on holder 'Loaded', a loaded node with no source; start it at :root"
 - code: type-mismatch
   file: main.ctts
-  line: 85
+  line: 86
   message: "'kind' takes an enum, not a string (tip: enum(attr(kind)) tries it as the rule runs)"
 - code: type-mismatch
   file: main.ctts
-  line: 86
+  line: 87
   message: "'note' takes a string, not a child"
 - code: fill-outside-map
   file: main.ctts
-  line: 87
+  line: 88
   message: "'either-copy' builds its either-copy; attr() gives existing ones"
 - code: call-failed
   file: main.ctts
-  line: 88
+  line: 89
   message: "'attr()' takes a node after 'of', not a string"
+- code: call-failed
+  file: main.ctts
+  line: 90
+  column: 37
+  message: "'attr(either)' gives a key, which takes text, not child 'Parent/E'"
+- code: call-failed
+  file: main.ctts
+  line: 91
+  column: 35
+  message: "'attr(either)' gives a key, which takes text, not child 'Parent/E'"

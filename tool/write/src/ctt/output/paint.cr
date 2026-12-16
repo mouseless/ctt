@@ -85,10 +85,12 @@ module Ctt::Output
     end
 
     private def url_path(file : String) : String
-      path = (@base / file).expand
-      return URI.encode_path(path.to_s) unless drive = path.drive
+      path = (@base / file).expand.to_posix.to_s.lchop('/')
 
-      "/#{drive}#{URI.encode_path(path.to_posix.to_s.lchop(drive.to_s))}"
+      String.build do |io|
+        io << '/'
+        URI.encode(path, io) { |byte| URI.unreserved?(byte) || byte.unsafe_chr.in?('/', ':') }
+      end
     end
 
     def struck(indent : String, segments : Array({String, Position?})) : String

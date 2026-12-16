@@ -88,8 +88,8 @@ method the playground lacks, `ReportPageSample.GetObjectWithList`.
 Other cases the playground lacks are ours too: `ReportPageSample.GetChosen`, a
 required select with no default and a flags enum of four, `ManyFlags`;
 `FormSample.GetParentsPage`, a query with a skip and no take; the
-`specs/disabled` route; and `GetParents`' data container's action,
-`NewParent`.
+`specs/disabled` route; the `more` menu, its child `more/about` in no section;
+and `GetParents`' data container's action, `NewParent`.
 
 - A member's ID is its `name` (`source-id: "name"`), and a type's ref ID is
   baked's `CSharpFriendlyFullName`: `Baked.Playground.Orm.Parent`, `List<T>`,

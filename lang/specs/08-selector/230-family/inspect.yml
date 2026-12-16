@@ -31,3 +31,13 @@
           action: init
           result: applied
           value: o
+- command: cttt inspect source 'child::hits' --misses
+  expected:
+  - nodes:
+    - node: A/C
+      names:
+      - name: hits
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected :family(mixed) but child is no member of mixed'

@@ -626,8 +626,9 @@
   menu-page section:group {
     title: lstring { key: attr(name); }
   }
+  /* baked's Filterable.Title, empty unless given */
   menu-page section > filterable.ui-route {
-    title: lstring { key: var(--route-title); }
+    title: "";
   }
   menu-page::sections > section > filterable::content {
     content: card-link;
@@ -669,11 +670,20 @@
       size: "large";
     }
   }
-  menu-page:menu-route:has(> group[key="section"]) {
-    filter-event: "filter-changed";
-  }
-  menu-page:menu-route:has(> group[key="section"]) > page-title::actions(:menu-route) {
-    content: filter;
+  /* once the sitemap's routes fall in more than one section group
+     (theme/routes.ctts), those with no section being one too, a menu page
+     but the index has a filter and titles its links, as baked's */
+  :root:has(::groups(:nth-child(2))),
+  :root:has(::groups):has(*.ui-route:not(.ui-route([section]))) {
+    & menu-page:menu-route:not(#index) {
+      filter-event: "filter-changed";
+    }
+    & menu-page:menu-route:not(#index) > page-title::actions(:menu-route) {
+      content: filter;
+    }
+    & menu-page:menu-route:not(#index) > section > filterable.ui-route {
+      title: lstring { key: var(--route-title); }
+    }
   }
   menu-page filter {
     placeholder: lstring { key: "Filter"; }
@@ -688,7 +698,10 @@
 
 @map !theme {
   /* its filter stands on the menu route itself */
-  menu-page:menu-route:has(> group[key="section"]) > page-title {
-    actions: select(:scope);
+  :root:has(::groups(:nth-child(2))),
+  :root:has(::groups):has(*.ui-route:not(.ui-route([section]))) {
+    & menu-page:menu-route:not(#index) > page-title {
+      actions: select(:scope);
+    }
   }
 }

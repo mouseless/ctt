@@ -22,7 +22,10 @@ expected:
   message: "unknown source family 'widget'; 'widget' is a target family: write '*widget'"
 - code: unknown-name
   line: 39
-  message: "unknown node type 'piece'; 'piece' is a family: write ':*piece'"
+  message: "unknown family 'child'; 'child' is a node type: write ':child'"
 - code: unknown-name
   line: 40
+  message: "unknown node type 'piece'; 'piece' is a family: write ':*piece'"
+- code: unknown-name
+  line: 41
   message: "unknown node type 'family'; ':family()' takes a family's name, as ':family(widget)'"

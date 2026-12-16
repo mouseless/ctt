@@ -26,6 +26,7 @@
   parent { pointers: select(> child::id); }                          /* values where a ref goes */
   parent#other { children: select(:root parent#parent > child); }    /* another node's children */
   parent { note: select(::children); }                               /* ::x holding nodes gives them */
+  parent { note: select(> child::parent -> *); }                     /* the parent crossed to */
   parent { notes: select(> child, > child::id); }                    /* nodes beside values */
   parent { texts: select(> child::id); }                             /* a list where entries go */
   parent { pointers: select(> child, > child::id); }                 /* values beside nodes in a ref */

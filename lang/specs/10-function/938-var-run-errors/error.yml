@@ -1,41 +1,44 @@
 expected:
 - code: type-mismatch
-  line: 38
+  line: 41
   message: "'label' takes a string, not a number (tip: string(var(--n)) gives it as text)"
 - code: type-mismatch
-  line: 39
+  line: 42
   message: "'texts' takes hash entries, not a number"
 - code: type-mismatch
-  line: 41
+  line: 44
   message: "'ints' takes an integer, not 2.5"
 - code: type-mismatch
-  line: 43
+  line: 46
   message: "'label' takes a string, not a hash"
 - code: type-mismatch
-  line: 44
+  line: 47
   column: 25
   message: "'aliases' takes a string, not a number (tip: string(var(--n)) gives it as text)"
 - code: type-mismatch
-  line: 46
+  line: 49
   message: "'label' takes a string, not JSON"
 - code: type-mismatch
-  line: 47
+  line: 50
   message: "'children' takes a child, not JSON"
 - code: type-mismatch
-  line: 48
+  line: 51
   message: "'kebab()' takes a string, not a number (tip: string(var(--n)) gives it as text)"
 - code: type-mismatch
-  line: 50
+  line: 53
   message: "'level' takes an enum, not a string (tip: enum(var(--tone)) tries it as the rule runs)"
 - code: type-mismatch
-  line: 60
+  line: 54
+  message: "'--held' takes values, not a tag"
+- code: type-mismatch
+  line: 64
   message: "'whole' takes an integer, not 2.5"
 - code: type-mismatch
-  line: 61
+  line: 65
   message: "'ints' takes an integer, not 2.5"
 - code: type-mismatch
-  line: 63
+  line: 67
   message: "'label' takes a string, not a number (tip: string(var(--pair)) gives it as text)"
 - code: type-mismatch
-  line: 65
+  line: 69
   message: "'size' takes a number or an enum, not a string"

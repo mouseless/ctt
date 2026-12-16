@@ -73,7 +73,9 @@
     { "name": "specs/cache" },
     { "name": "specs/locale" },
     { "name": "specs/error-handling" },
-    { "name": "specs/disabled", "uiRoute": { "disabled": true, "disabledReason": "Coming soon" } }
+    { "name": "specs/disabled", "uiRoute": { "disabled": true, "disabledReason": "Coming soon" } },
+    { "name": "more", "menu": true, "uiRoute": { "icon": "pi pi-ellipsis-h" } },
+    { "name": "more/about", "uiRoute": { "parentPath": "/more" } }
   ]
 }
 

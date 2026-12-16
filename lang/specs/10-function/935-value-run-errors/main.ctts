@@ -1,4 +1,4 @@
-/* CASE: `value()` of more than one entry fails as it runs. */
+/* CASE: `value()` of more than one entry, or of a text, fails as it runs. */
 
 /* NOTE: no twin on purpose; a target rule's reads fail in 11-target's 921 and 922, a map rule's in 911 and 912. */
 
@@ -12,6 +12,7 @@
     width: number?;
     level: enum(low, mid, high)?;
     severity: enum(low, high)?;
+    either: child | string?;
   }
 }
 
@@ -19,7 +20,7 @@
   "parents": [
     {
       "id": "Two",
-      "texts": { "a": "x", "b": "y" },
+      "texts": { "a": "x", "b": "y" }, "either": "z",
       "children": [{ "id": "A" }, { "id": "B" }]
     }
   ]
@@ -27,6 +28,7 @@
 
 @source {
   parent { note: value(select(::texts > *)); }   /* two entries */
+  parent { note: value(attr(either)); }          /* a text, where a node or an entry goes */
   parent { size: unset; level: mid; }
   parent !allow-mixed-type !+10 { width: attr(size); }       /* allowed, but Two's size is unset */
   parent !allow-mixed-type !+10 { severity: attr(level); }   /* and its level mid, which severity lacks */

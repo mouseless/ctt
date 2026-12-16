@@ -36,6 +36,7 @@
   child { copy: attr(parnt); }
   child { copy: attr(parent, "fb"); }   /* its parent is there, so no fallback */
   parent { rank: attr(name); }
+  parent { flag: attr(name); }   /* a text, where a boolean goes */
   parent { copy: attr(texts); }
   parent { codes: keys(attr(texts)); }      /* keys are strings */
   parent { codes: keys(attr(children)); }   /* IDs too */

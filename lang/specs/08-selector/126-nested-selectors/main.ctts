@@ -14,6 +14,8 @@
     holder: node?;
     nested: mark?;
     deep: mark?;
+    child-not: mark?;
+    child-peer: mark?;
     listed: mark?;
     dotted: mark?;
     either-id: mark?;
@@ -34,6 +36,7 @@
     id: string?;
     path: string?;
     leaf: leaf?;
+    peer: rel(child)?;
   }
 
   leaf {
@@ -47,7 +50,7 @@
   "parents": [
     {
       "id": "Hit",
-      "child": { "path": "hit", "leaf": { "path": "hit" } },
+      "child": { "path": "hit", "leaf": { "path": "hit" }, "peer": "Hit/x" },
       "children": [
         { "path": "hit" }
       ],
@@ -78,6 +81,8 @@
 @source {
   parent.child([path="hit"]) { nested: auto; }        /* Hit only */
   parent.child(.leaf([path="hit"])) { deep: auto; }   /* Hit only, two deep */
+  parent.child(:not([path="hit"])) { child-not: auto; } /* a test other than a read: Other and Pathless */
+  parent.child(..peer) { child-peer: auto; }          /* a relation: Hit only */
   parent.children([path="hit"]) { listed: auto; }     /* Hit only, by one item */
   parent[child.leaf] { dotted: auto; }                /* as [child[leaf]]: Hit and Other */
   parent[either[id]] { either-id: auto; }             /* a union's node: Hit, not Other's text */

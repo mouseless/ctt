@@ -21,13 +21,19 @@ module Ctt::Schemas
     end
 
     private def read(member : Syntax::UnionMember, index : Int32) : Attributes::UnionMember
-      refuse_alone(member, index)
       case member
-      when Syntax::EnumType
+      in Syntax::LiteralType, Syntax::DefaultsType
+        literal = literal(member).default
+        raise UnionLiteralError.new(member.position, @attribute, literal.to_json, beside(index), literal.as_s?)
+      in Syntax::RefType
+        raise UnionAloneError.new(member.position, @attribute, shown(member), beside(index))
+      in Syntax::EnumType
         Attributes::ValueMember.new(@enums.read(member))
-      when Syntax::MarkType
+      in Syntax::MarkType
+        refuse_mark_literal(member, index)
+
         Attributes::MarkMember.new(member.names.try { |names| @enums.read(names) } || named(member.held))
-      when Syntax::NamedType
+      in Syntax::NamedType
         return @schema.every_node_member if node?(member)
         return Attributes::AnyMember.new if any?(member)
         return @schema.family_member(member.name) if @schema.family?(member.name)
@@ -36,8 +42,6 @@ module Ctt::Schemas
         return @schema.node_member(node_type) if node_type
 
         Attributes::ValueMember.new(named(member.name))
-      else
-        refuse_unbuilt
       end
     end
 
@@ -78,18 +82,6 @@ module Ctt::Schemas
       end
     end
 
-    private def refuse_alone(member : Syntax::UnionMember, index : Int32) : Nil
-      case member
-      when Syntax::LiteralType, Syntax::DefaultsType
-        literal = literal(member).default
-        raise UnionLiteralError.new(member.position, @attribute, literal.to_json, beside(index), literal.as_s?)
-      when Syntax::RefType
-        raise UnionAloneError.new(member.position, @attribute, shown(member), beside(index))
-      when Syntax::MarkType
-        refuse_mark_literal(member, index)
-      end
-    end
-
     private def refuse_mark_literal(member : Syntax::MarkType, index : Int32) : Nil
       return unless member.defaults || member.default && member.offset != member.position
 
@@ -100,10 +92,6 @@ module Ctt::Schemas
       literals = member.defaults.try(&.entries.map(&.value.default)) || [member.default]
 
       "mark(#{literals.map(&.to_json).join(", ")})"
-    end
-
-    private def refuse_unbuilt : NoReturn
-      raise Diagnostics::NotSupportedError.new(@union.position, @union.text)
     end
 
     private def beside(index : Int32) : String

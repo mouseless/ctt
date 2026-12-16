@@ -1,24 +1,30 @@
-/* CASE: `key()` of several nodes or entries fails as it runs. */
+/* CASE: `key()` of several nodes or entries, and `key()` or `keys()` of a text, fail as they run. */
 
 /* NOTE: no twin on purpose; this function runs the same code in a source rule and a target rule. */
 
 @import source schema "../../source.schema.json";
 
 @source schema {
-  parent { texts: string#; }
+  parent {
+    texts: string#;
+    either: child | string?;
+  }
 }
 
 @target schema {
   built: outer*;
 
-  outer { note: string?; }
+  outer {
+    note: string?;
+    notes: string*;
+  }
 }
 
 @source tree {
   "parents": [
     {
       "id": "Two",
-      "texts": { "a": "x", "b": "y" },
+      "texts": { "a": "x", "b": "y" }, "either": "z",
       "children": [{ "id": "A" }, { "id": "B" }]
     }
   ]
@@ -31,4 +37,6 @@
 @target {
   outer { note: key(attr(children)); }        /* two nodes */
   outer { note: key(select(::texts > *)); }   /* two entries */
+  outer { note: key(attr(either)); }          /* a text, where a node or an entry goes */
+  outer { notes: keys(attr(either)); }        /* and where a hash or nodes go */
 }

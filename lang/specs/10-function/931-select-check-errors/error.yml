@@ -13,16 +13,19 @@ expected:
   message: "'note' takes a string, not a child"
 - code: type-mismatch
   line: 29
-  message: "'notes' takes a string, not a child"
+  message: "'note' takes a string, not a parent"
 - code: type-mismatch
   line: 30
-  message: "'texts' takes hash entries, not a list"
+  message: "'notes' takes a string, not a child"
 - code: type-mismatch
   line: 31
-  message: "'pointers' takes a child, not a string"
+  message: "'texts' takes hash entries, not a list"
 - code: type-mismatch
   line: 32
   message: "'pointers' takes a child, not a string"
-- code: fill-outside-map
+- code: type-mismatch
   line: 33
+  message: "'pointers' takes a child, not a string"
+- code: fill-outside-map
+  line: 34
   message: "'picked' builds its picked; first() gives existing ones"

@@ -35,12 +35,7 @@ module Ctt::Extensions
     end
 
     def holder(key : String) : Trees::Node?
-      others = self.others
-      found = others[key]? || return nil
-      return found if found.id.text == key && found.attribute != @attribute_key && !found.removed?
-
-      others.delete(key)
-      @node.children.find { |child| child.attribute != @attribute_key && child.id.text == key }
+      others[key]?
     end
 
     def placed(key : String?, at : Int32) : Nil

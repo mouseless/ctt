@@ -28,6 +28,7 @@ expected:
       entries: [Key]
       allTexts: [Key, Mid]
       rootedTexts: [Key, Mid]
+      mixed: [Key, a, c]
       entryKey: k
       copied:
         k: Key

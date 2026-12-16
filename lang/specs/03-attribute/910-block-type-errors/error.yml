@@ -61,37 +61,40 @@ expected:
   message: "'marked' holds mark(\"a\") beside a child; a union's mark is typed, never a literal; write mark(string)"
 - code: invalid-type
   line: 26
-  message: "'named' already covers 'string'; simplify the union"
+  message: "'pointed' holds mark(\"b\") beside a ref; a union's mark is typed, never a literal; write mark(string)"
 - code: invalid-type
   line: 27
-  message: "'doubled' already covers 'child'; simplify the union"
+  message: "'named' already covers 'string'; simplify the union"
 - code: invalid-type
   line: 28
-  message: "'rolled' already covers 'child'; simplify the union"
+  message: "'doubled' already covers 'child'; simplify the union"
 - code: invalid-type
   line: 29
-  message: "'repeated' already covers 'node'; simplify the union"
+  message: "'rolled' already covers 'child'; simplify the union"
 - code: invalid-type
   line: 30
-  message: "'graded' lists 'gadget', also a node type it holds"
+  message: "'repeated' already covers 'node'; simplify the union"
 - code: invalid-type
   line: 31
-  message: "'tripled' already covers 'child'; simplify the union"
+  message: "'graded' lists 'gadget', also a node type it holds"
 - code: invalid-type
   line: 32
-  message: "'held' already covers 'child', a member of 'piece'; simplify the union"
+  message: "'tripled' already covers 'child'; simplify the union"
 - code: invalid-type
   line: 33
-  message: "'spread' already covers 'piece'; simplify the union"
+  message: "'held' already covers 'child', a member of 'piece'; simplify the union"
 - code: invalid-type
   line: 34
-  message: "'shared' already covers 'child', a member of 'piece'; simplify the union"
+  message: "'spread' already covers 'piece'; simplify the union"
 - code: invalid-type
   line: 35
-  message: "'picked' lists 'gizmo', also a node type it holds"
+  message: "'shared' already covers 'child', a member of 'piece'; simplify the union"
 - code: invalid-type
   line: 36
-  message: "'paired' holds opposite() on a relation to node; opposite() takes a relation to a node type only"
+  message: "'picked' lists 'gizmo', also a node type it holds"
 - code: invalid-type
   line: 37
+  message: "'paired' holds opposite() on a relation to node; opposite() takes a relation to a node type only"
+- code: invalid-type
+  line: 38
   message: "'partnered' holds opposite() on a relation to piece; opposite() takes a relation to a node type only"

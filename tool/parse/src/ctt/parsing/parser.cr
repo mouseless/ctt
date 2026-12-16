@@ -20,10 +20,6 @@ module Ctt::Parsing
       before = found.reject { |error| error.is_a?(UnclosedError) || !before?(error, ended.position) }
 
       {sheet, in_order(before) + [ended.as(Error)]}
-    rescue error : Diagnostics::SheetError
-      empty = Syntax::Sheet.new([] of Syntax::Item)
-
-      {empty, [error.as(Error)]}
     end
 
     private def in_order(errors : Array(Error)) : Array(Error)

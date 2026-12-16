@@ -17,7 +17,8 @@
     {
       "id": "Customer",
       "children": [
-        { "id": "Name" }
+        { "id": "Name" },
+        { "id": "1st" }
       ],
       "held": {}
     },

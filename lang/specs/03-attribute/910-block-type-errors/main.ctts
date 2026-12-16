@@ -23,6 +23,7 @@
     twice: child | child;             /* a node type twice */
     tone: enum(child) | child;        /* an enum name also a node type */
     marked: mark("a") | child;        /* a literal inside a union's mark */
+    pointed: mark("b") | ref(parent); /* and beside a ref */
     named: mark(string) | string;     /* two members taking one type */
     doubled: child | node;            /* node, which holds child already */
     rolled: node | child;

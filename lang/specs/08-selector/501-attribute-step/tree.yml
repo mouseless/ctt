@@ -8,9 +8,11 @@ expected:
       second:
         id: x752b712ddc8e8f7f
         walked: true
+        deep: true
         ampersand: true
         inner:
           walked: true
+          deep: true
           nested: true
           spaced: true
       picked: Parent/x752b712ddc8e8f7f

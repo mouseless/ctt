@@ -1,290 +1,293 @@
 expected:
 - code: extension-selector
-  line: 48
+  line: 49
   message: "'text' is a string; '[text]' tests its value"
 - code: extension-selector
-  line: 49
+  line: 50
   message: "'number' is a number; '[number]' tests its value"
 - code: extension-selector
-  line: 50
+  line: 51
   message: "'integer' is an integer; '[integer]' tests its value"
 - code: extension-selector
-  line: 51
+  line: 52
   message: "'boolean' is a boolean; '[boolean]' tests its value"
 - code: extension-selector
-  line: 52
+  line: 53
   message: "'texts' is a list of strings; '[texts]' tests its value"
 - code: extension-selector
-  line: 53
-  message: "'id' is a string; '[id]' tests its value"
-- code: extension-selector
   line: 54
-  message: "'rank' is a number; '[rank]' tests its value"
+  message: "'id' is a string; '[id]' tests its value"
 - code: extension-selector
   line: 55
   message: "'rank' is a number; '[rank]' tests its value"
 - code: extension-selector
   line: 56
+  message: "'rank' is a number; '[rank]' tests its value"
+- code: extension-selector
+  line: 57
   message: "'text' is a string; '[text]' tests its value"
 - code: selector-on-value
-  line: 57
+  line: 58
   message: "'marked' is a mark, not a node; selectors after it test nothing"
 - code: selector-on-value
-  line: 58
-  message: "'marks' is a list of marks, not nodes; selectors after it test nothing"
-- code: selector-on-value
   line: 59
-  message: "'number' is a number, not a node; selectors after it test nothing"
+  message: "'marks' is a list of marks, not nodes; selectors after it test nothing"
 - code: selector-on-value
   line: 60
   message: "'number' is a number, not a node; selectors after it test nothing"
 - code: selector-on-value
   line: 61
-  message: "'texts' is a list of strings, not nodes; selectors after it test nothing"
+  message: "'number' is a number, not a node; selectors after it test nothing"
 - code: selector-on-value
   line: 62
-  message: "'rank' is a number, not a node; selectors after it test nothing"
+  message: "'texts' is a list of strings, not nodes; selectors after it test nothing"
 - code: selector-on-value
   line: 63
+  message: "'rank' is a number, not a node; selectors after it test nothing"
+- code: selector-on-value
+  line: 64
   message: "'number' is a number, not a node; selectors after it test nothing"
 - code: extension-selector
-  line: 64
+  line: 65
   message: "'keyed' is a hash of strings; '[keyed]' tests its value"
 - code: selector-on-value
-  line: 65
+  line: 66
   message: "'labels' is a hash of marks, not nodes; selectors after it test nothing"
 - code: type-mismatch
-  line: 66
+  line: 67
   message: "'number' is a number, so '=' never matches a string"
 - code: type-mismatch
-  line: 67
+  line: 68
   message: "'text' is a string, so '=' never matches a number"
 - code: type-mismatch
-  line: 68
+  line: 69
   message: "'boolean' is a boolean, so '=' never matches a string"
 - code: type-mismatch
-  line: 69
+  line: 70
   message: "'integer' is an integer, so '=' never matches 2.5"
 - code: type-mismatch
-  line: 70
+  line: 71
   message: "'number' is a number, so '^=' never matches it"
 - code: type-mismatch
-  line: 71
+  line: 72
   message: "'text' is a string, so '~=' never matches it"
 - code: type-mismatch
-  line: 72
+  line: 73
   message: "'texts' is a list of strings, so '~=' never matches a number"
 - code: type-mismatch
-  line: 73
+  line: 74
   message: "'texts' is a list of strings, so '^=' never matches it"
 - code: type-mismatch
-  line: 74
+  line: 75
   message: "'marked' is a boolean mark, so '=' never matches a string"
 - code: type-mismatch
-  line: 75
+  line: 76
   message: "'marks' is a list of string marks, so '~=' never matches a number"
 - code: type-mismatch
-  line: 76
+  line: 77
   message: "'rank' is a number, so '=' never matches a string"
 - code: type-mismatch
-  line: 77
+  line: 78
   severity: warning
   message: "'rank' is a number on child, so '=' never matches a string"
 - code: type-mismatch
-  line: 78
-  message: "'number' is a number, so '=' never matches a string"
-- code: type-mismatch
   line: 79
-  message: "'text' is a string, so '<' never matches it"
+  message: "'number' is a number, so '=' never matches a string"
 - code: type-mismatch
   line: 80
-  message: "'number' is a number, so '>=' never matches a string"
+  message: "'text' is a string, so '<' never matches it"
 - code: type-mismatch
   line: 81
-  message: "'text' is a string, so '=' never matches a list"
+  message: "'number' is a number, so '>=' never matches a string"
 - code: type-mismatch
   line: 82
-  message: "'number' is a number, so '=' never matches a string"
+  message: "'text' is a string, so '=' never matches a list"
 - code: type-mismatch
   line: 83
-  message: "'text' is a string, so '^=' always matches empty"
+  message: "'number' is a number, so '=' never matches a string"
 - code: type-mismatch
   line: 84
-  message: "'number' is a number, so '<' never matches none"
+  message: "'text' is a string, so '^=' always matches empty"
 - code: type-mismatch
   line: 85
-  message: "'boolean' is a boolean, so '=' never matches empty"
+  message: "'number' is a number, so '<' never matches none"
 - code: type-mismatch
   line: 86
+  message: "'boolean' is a boolean, so '=' never matches empty"
+- code: type-mismatch
+  line: 87
   message: "'#(...)' takes a string, not a list"
 - code: selector-on-value
-  line: 87
+  line: 88
   message: "'texts' is a list of strings, not nodes; selectors after it test nothing"
 - code: extension-selector
-  line: 88
+  line: 89
   message: "'mate' is a relation; '..mate' selects a parent that has one"
 - code: extension-selector
-  line: 89
+  line: 90
   message: "'text' is a string; '[text]' tests its value"
 - code: extension-selector
-  line: 90
+  line: 91
   message: "'pointer' is a ref; '[pointer]' selects a parent that has one"
 - code: extension-selector
-  line: 91
+  line: 92
   message: "'number' is a number; '[number]' tests its value"
 - code: type-mismatch
-  line: 92
+  line: 93
   message: "'mate' is a relation, so '=' never matches a string"
 - code: type-mismatch
-  line: 93
+  line: 94
   message: "'text' is a string, so '=' never matches a parent"
 - code: type-mismatch
-  line: 94
+  line: 95
   message: "'kid' is a ref, so '=' never matches a parent"
 - code: type-mismatch
-  line: 95
+  line: 96
   message: "'pointers' is a list of refs, so '=' never matches a parent"
 - code: type-mismatch
-  line: 96
+  line: 97
   message: "'pointer' is a ref, so '~=' never matches it"
 - code: type-mismatch
-  line: 97
+  line: 98
   message: "'kin' is a relation, so '=' never matches a parent"
 - code: type-mismatch
-  line: 98
+  line: 99
   message: "'mates' is a list of relations, so '=' never matches a parent"
 - code: type-mismatch
-  line: 99
+  line: 100
   message: "'mate' is a relation, so '~=' never matches it"
 - code: type-mismatch
-  line: 100
+  line: 101
   message: "'data' is JSON, so '=' never matches a string"
 - code: type-mismatch
-  line: 101
+  line: 102
   message: "'data' is JSON, so '^=' never matches it"
 - code: type-mismatch
-  line: 102
+  line: 103
   message: "'data' is JSON, so '<' never matches it"
 - code: extension-selector
-  line: 103
+  line: 104
   message: "'data' is JSON; '[data]' tests its value"
 - code: selector-on-value
-  line: 104
+  line: 105
   message: "'data' is JSON, not a node; selectors after it test nothing"
 - code: extension-selector
-  line: 105
+  line: 106
   message: "'plugins' is a list of JSON values; '[plugins]' tests its value"
 - code: extension-selector
-  line: 106
+  line: 107
   message: "'anything' is any value; '[anything]' tests its value"
 - code: selector-on-value
-  line: 107
+  line: 108
   message: "'anything' is any value, not a node; selectors after it test nothing"
 - code: type-mismatch
-  line: 108
+  line: 109
   message: "'anything' is any value, so '=' never matches a parent"
 - code: unquoted-text
-  line: 109
+  line: 110
   message: "expected a value, found 'high'; quote text, as in \"high\""
 - code: type-mismatch
-  line: 110
-  message: "'severity' is low or high, so '=' never matches hihg; did you mean 'high'?"
-- code: type-mismatch
   line: 111
-  message: "'severity' is an enum, so '=' never matches a string; write high"
+  message: "'anys' is a list of any values, so '=' never matches it"
 - code: type-mismatch
   line: 112
-  message: "'severity' is an enum, so '^=' never matches it"
+  message: "'severity' is low or high, so '=' never matches hihg; did you mean 'high'?"
 - code: type-mismatch
   line: 113
-  message: "'severity' is an enum, so '<' never matches it"
+  message: "'severity' is an enum, so '=' never matches a string; write high"
 - code: type-mismatch
   line: 114
-  message: "'severity' is an enum, so '=' never matches empty"
+  message: "'severity' is an enum, so '^=' never matches it"
 - code: type-mismatch
   line: 115
-  message: "'size' is a number or an enum, so '^=' never matches it"
+  message: "'severity' is an enum, so '<' never matches it"
 - code: type-mismatch
   line: 116
-  message: "'size' is a number or an enum, so '$=' never matches it"
+  message: "'severity' is an enum, so '=' never matches empty"
 - code: type-mismatch
   line: 117
-  message: "'size' is a number or an enum, so '*=' never matches it"
+  message: "'size' is a number or an enum, so '^=' never matches it"
 - code: type-mismatch
   line: 118
+  message: "'size' is a number or an enum, so '$=' never matches it"
+- code: type-mismatch
+  line: 119
+  message: "'size' is a number or an enum, so '*=' never matches it"
+- code: type-mismatch
+  line: 120
   message: "'size' is a number or an enum, so '=' never matches empty"
 - code: extension-selector
-  line: 119
+  line: 121
   message: "'severity' is an enum; '[severity]' tests its value"
 - code: extension-selector
-  line: 120
+  line: 122
   message: "'size' is a number or an enum; '[size]' tests its value"
 - code: selector-on-value
-  line: 121
+  line: 123
   message: "'severity' is an enum, not a node; selectors after it test nothing"
 - code: extension-selector
-  line: 122
+  line: 124
   severity: warning
   message: "'kind' is an enum on parent; '[kind]' tests its value"
 - code: extension-selector
-  line: 122
+  line: 124
   severity: warning
   message: "'kind' is a string on child; '[kind]' tests its value"
 - code: type-mismatch
-  line: 123
+  line: 125
   severity: warning
   message: "'tier' is bronze on child, so '=' never matches gold"
 - code: unquoted-text
-  line: 124
+  line: 126
   severity: warning
   message: "expected a value on child, found 'gold'; quote text, as in \"gold\""
 - code: extension-selector
-  line: 132
+  line: 134
   severity: warning
   message: "'text' is a string on parent; '[text]' tests its value"
 - code: selector-on-value
-  line: 133
+  line: 135
   severity: warning
   message: "'marked' is a mark on parent, not a node; selectors after it test nothing"
-- code: type-mismatch
-  line: 134
-  severity: warning
-  message: "'number' is a number on parent, so '=' never matches a string"
-- code: type-mismatch
-  line: 135
-  message: "'number' is a number, so '=' never matches a string"
 - code: type-mismatch
   line: 136
   severity: warning
   message: "'number' is a number on parent, so '=' never matches a string"
 - code: type-mismatch
   line: 137
-  message: "'rank' is a number, so '=' never matches a string"
+  message: "'number' is a number, so '=' never matches a string"
 - code: type-mismatch
   line: 138
   severity: warning
-  message: "'text' is a string on parent, so '<' never matches it"
+  message: "'number' is a number on parent, so '=' never matches a string"
 - code: type-mismatch
   line: 139
-  severity: warning
-  message: "'text' is a string on parent, so '=' never matches a list"
+  message: "'rank' is a number, so '=' never matches a string"
 - code: type-mismatch
   line: 140
   severity: warning
+  message: "'text' is a string on parent, so '<' never matches it"
+- code: type-mismatch
+  line: 141
+  severity: warning
+  message: "'text' is a string on parent, so '=' never matches a list"
+- code: type-mismatch
+  line: 142
+  severity: warning
   message: "'text' is a string on parent, so '$=' always matches empty"
 - code: selector-on-value
-  line: 141
+  line: 143
   severity: warning
   message: "'texts' is a list of strings on parent, not nodes; selectors after it test nothing"
 - code: extension-selector
-  line: 142
+  line: 144
   severity: warning
   message: "'mate' is a relation on parent; '..mate' selects a parent that has one"
 - code: extension-selector
-  line: 143
+  line: 145
   severity: warning
   message: "'text' is a string on parent; '[text]' tests its value"
 - code: unquoted-text
-  line: 144
+  line: 146
   severity: warning
   message: "expected a value on child, found 'gold'; quote text, as in \"gold\""

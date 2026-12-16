@@ -7,6 +7,7 @@
     id: string;
     texts: string#;
     aliases: string*;
+    valued: string | parent?;
   }
 }
 
@@ -34,7 +35,7 @@
 
 @source tree {
   "parents": [
-    { "id": "First", "texts": { "k": "v" }, "aliases": ["a", "b"] },
+    { "id": "First", "texts": { "k": "v" }, "aliases": ["a", "b"], "valued": "text" },
     { "id": "Second" }
   ]
 }
@@ -46,6 +47,7 @@
   }
 
   outer { held: select(:root > parent); }   /* one node, given two */
+  outer !allow-mixed-type { held: attr(valued of attr(valued)); }   /* a text where of takes a node */
   outer { asked: auto; }                     /* asks for an attachment no rule gives */
   outer { pinned: auto; }                    /* a plus list asks, as a single one does */
   outer { rows: select(::texts); }

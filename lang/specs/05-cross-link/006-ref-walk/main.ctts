@@ -20,6 +20,7 @@
     listed-any: mark?;
     owned-id: string?;
     listed-kids: ref(child)*;
+    landed: ref(parent)*;
     member: ref(piece)?;
     member-named: mark?;
   }
@@ -81,6 +82,7 @@
   parent#single { copied: attr(id of first(select(::pointer -> parent))); }   /* select() crosses from its node */
   parent#single { owned-id: attr(id of first(select(::owner -> *))); }        /* a ref to any type: Kid */
   parent#many { listed-kids: select(::owners -> child); }                     /* a list of two types: Kid alone */
+  parent#single { landed: select(:root parent#many::pointers -> parent#third); }   /* from the root, onto an ID */
   parent::member -> child { member-owned: auto; }   /* a ref to a family, landing on a member */
   parent::member -> * { member-owned-any: auto; }
   parent[member[name]] { member-named: auto; }      /* the member it reaches has a name: Single */

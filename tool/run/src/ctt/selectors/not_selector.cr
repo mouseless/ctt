@@ -4,10 +4,6 @@ module Ctt::Selectors
       selectors.none?(&.matches?(node))
     end
 
-    def key?(key : String) : Bool
-      key_at?(key, nil)
-    end
-
     def key_at?(key : String, node : Trees::Node?) : Bool
       !target? && selectors.none?(&.key?(key, node))
     end

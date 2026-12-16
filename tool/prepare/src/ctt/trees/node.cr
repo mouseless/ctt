@@ -5,10 +5,6 @@ module Ctt::Trees
     def ids : Array(Trees::Value)
       nodes.map { |node| Trees::Value.new(node.ref_id) }
     end
-
-    def as_items : Array(Item)
-      ids.map { |id| Entry.new(id).as(Item) }
-    end
   end
 
   class Node
@@ -156,11 +152,7 @@ module Ctt::Trees
     end
 
     def held(attribute_key : String) : Array(Item)
-      values[attribute_key]?.try(&.as_items) || [] of Item
-    end
-
-    def as_items : Array(Item)
-      [self.as(Item)]
+      values[attribute_key]?.as?(Items | Trees::Value).try(&.as_items) || [] of Item
     end
 
     def held_child(attribute_key : String) : Node?

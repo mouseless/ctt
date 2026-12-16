@@ -136,9 +136,6 @@ module Ctt::Parsing
         alone = list ? StandAloneError::LIST : StandAloneError::CALL
         raise StandAloneError.new(token.position, "#{token.text}()", alone)
       end
-      if list && call_ahead? && !list.calls.includes?(token.text) && Functions::DESIGNED.includes?(token.text)
-        raise StandAloneError.new(token.position, "#{token.text}()")
-      end
 
       value = parse
       if list

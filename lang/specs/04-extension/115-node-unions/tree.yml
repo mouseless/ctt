@@ -9,7 +9,6 @@ expected:
         name: other
       data:
         rows: 10
-      level: low
     - id: Node
       either:
         $type: Child

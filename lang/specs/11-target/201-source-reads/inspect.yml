@@ -1,0 +1,20 @@
+- command: cttt inspect target 'outer::sourced' --misses
+  expected:
+  - nodes:
+    - node: Loaded
+      names:
+      - name: sourced
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected :* but it has no source'
+- command: cttt inspect target 'outer::sourced-long' --misses
+  expected:
+  - nodes:
+    - node: Loaded
+      names:
+      - name: sourced-long
+        history:
+        - action: edit
+          result: missed
+          expected: 'expected :source-type(*) but it has no source'

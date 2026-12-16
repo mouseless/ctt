@@ -1,29 +1,33 @@
 expected:
 - code: required-missing
   file: main.ctts
-  line: 24
+  line: 25
   message: "outer 'First' is missing 'kept', but the schema requires it"
 - code: too-many-nodes
   file: main.ctts
-  line: 48
+  line: 49
   message: "'held' takes one parent, not 2: 'First', 'Second'"
+- code: call-failed
+  file: main.ctts
+  line: 50
+  message: "'attr()' takes a node after 'of', not a string"
 - code: required-missing
   file: main.ctts
-  line: 49
+  line: 51
   message: "outer 'First' is missing 'asked', but this map rule requires it"
 - code: required-missing
   file: main.ctts
-  line: 50
+  line: 52
   message: "outer 'First' is missing 'pinned', but this map rule requires it"
 - code: duplicate-id
   file: main.ctts
-  line: 52
+  line: 54
   message: "'others' can't hold 'k', which 'rows' holds"
 - code: generated-id
   file: main.ctts
-  line: 53
+  line: 55
   message: "tag declares no ID, so it can't take the key 'k'"
 - code: too-many-values
   file: main.ctts
-  line: 55
+  line: 57
   message: "'spot' takes one value, not 2, on outer 'First'"

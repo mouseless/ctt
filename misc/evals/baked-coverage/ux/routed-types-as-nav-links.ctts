@@ -8,9 +8,10 @@
 
 @target !theme {
   data-table column:property {
-    /* a property column's, as baked's path ends in columns, not the actions
-       column */
-    &::content(:type.ui-route) {
+    /* a label column's, as baked's path ends in columns, not the actions
+       column; baked's column takes its property's component, so a property
+       of a routed type that isn't a label keeps its own */
+    &.label::content(:type.ui-route) {
       content: nav-link;
     }
 

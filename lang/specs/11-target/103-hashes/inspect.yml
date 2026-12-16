@@ -13,3 +13,30 @@
               node: Hashed
               attribute: texts
               key: greeting
+- command: cttt inspect target 'row::found' --misses
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407/Order Line
+      names:
+      - name: found
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #greeting but its entry is #Order Line"
+- command: cttt inspect target 'row::picked' --misses
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407/greeting
+      names:
+      - name: picked
+        history:
+        - action: edit
+          result: missed
+          expected: "expected :not(#greeting) but #greeting matches the entry greeting"
+    - node: x6fd9ad7b9c4f1407/Order Line
+      names:
+      - name: picked
+        history:
+        - action: edit
+          result: missed
+          expected: "expected :is(#greeting, #salut) but none of its selectors matches the entry Order Line"

@@ -15,20 +15,23 @@ expected:
   line: 27
   message: "'whole' takes an integer, not 2.5"
 - code: type-mismatch
-  line: 28
-  message: "'boolean()' takes \"true\" or \"false\", not \"True\""
-- code: type-mismatch
   line: 29
-  message: "'boolean()' takes \"true\" or \"false\", not \"yes\""
+  message: "'number()' takes a string or a number, not a boolean"
 - code: type-mismatch
   line: 30
-  message: "'boolean()' takes \"true\" or \"false\", not \"1\""
+  message: "'boolean()' takes \"true\" or \"false\", not \"True\""
 - code: type-mismatch
   line: 31
-  message: "'boolean()' takes \"true\" or \"false\", not \" true\""
+  message: "'boolean()' takes \"true\" or \"false\", not \"yes\""
 - code: type-mismatch
   line: 32
+  message: "'boolean()' takes \"true\" or \"false\", not \"1\""
+- code: type-mismatch
+  line: 33
+  message: "'boolean()' takes \"true\" or \"false\", not \" true\""
+- code: type-mismatch
+  line: 34
   message: "'enum()' takes a text naming low or high, not \"hihg\"; did you mean 'high'?"
 - code: ambiguous-name
-  line: 33
+  line: 35
   message: "\"get\" names two names 'verb' lists, Get and GET; spell one exactly"

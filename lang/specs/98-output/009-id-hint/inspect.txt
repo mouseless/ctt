@@ -10,3 +10,8 @@ $ cttt inspect source 'Customer/Name > child' --id
 Customer/Name > child
   (nothing matches)
   hint: cttt inspect source 'parent#customer > child#name > child'
+
+$ cttt inspect source 'Customer/1st > child' --id
+Customer/1st > child
+  (nothing matches)
+  hint: cttt inspect source 'parent#customer > child#`1st` > child'

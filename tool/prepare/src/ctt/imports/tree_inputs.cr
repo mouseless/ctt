@@ -71,11 +71,7 @@ module Ctt::Imports
 
       by_object = {} of UInt64 => Trees::Node if frames.any?(&.refs?)
       reader = TreeReader.new(schema, @name, by_object)
-      tree = begin
-        reader.tree(merged).tap(&.source=(first.to_s))
-      rescue error : ArgumentError
-        raise Diagnostics::TreeError.new(first.to_s, error.message.to_s)
-      end
+      tree = reader.tree(merged).tap(&.source=(first.to_s))
       by_object.try { |objects| relink(tree, frames, objects) }
       @warnings.concat(dangling_references(tree, read.first[0]))
       Errors.fail(wrong_references(tree, read.first[0]))

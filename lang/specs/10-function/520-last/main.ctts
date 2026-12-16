@@ -12,7 +12,11 @@
     texts: string#;
     last-text: string?;
     fallback: string?;
+    eithers: string | tag*;
+    last-either: ref(tag)?;
   }
+
+  tag { id: string; }
 }
 
 @source tree {
@@ -21,6 +25,7 @@
       "id": "Full",
       "aliases": ["a", "b"],
       "texts": { "k": "x", "m": "y" },
+      "eithers": ["a", { "$type": "Tag", "id": "T" }],
       "children": [{ "id": "A" }, { "id": "B" }]
     },
     { "id": "Empty" }
@@ -31,5 +36,6 @@
   parent { last-alias: last(attr(aliases)); }     /* b; none on Empty */
   parent { last-child: last(select(> child)); }   /* a node, into a ref */
   parent { last-text: last(attr(texts)); }        /* a hash's values, as a list */
+  parent !allow-mixed-type { last-either: last(attr(eithers)); }   /* a node from texts and nodes in one list */
   parent { fallback: last(attr(aliases), "none"); }   /* b; the default on Empty */
 }

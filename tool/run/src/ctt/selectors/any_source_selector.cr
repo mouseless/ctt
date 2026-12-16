@@ -3,9 +3,5 @@ module Ctt::Selectors
     def matches?(node : Trees::Node) : Bool
       true
     end
-
-    def failure(node : Trees::Node) : Miss
-      sourceless
-    end
   end
 end

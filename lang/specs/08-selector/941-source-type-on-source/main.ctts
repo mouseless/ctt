@@ -16,6 +16,7 @@
   parent { picked: select(> :child); }    /* in select() */
   parent:source-type(parent) { flag: true; }   /* the long form */
   :*piece { flag: true; }                 /* a source family */
+  :source-family(piece) { flag: true; }   /* its long form */
   parent:* { flag: true; }                /* any source type */
 }
 

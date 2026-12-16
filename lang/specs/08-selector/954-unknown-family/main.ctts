@@ -36,6 +36,7 @@
 @target {
   *piece { flag: true; }          /* a source family's name, on a target */
   :*widget { flag: true; }        /* a target family's, after ':' */
+  :*child { flag: true; }         /* a source node type's, after ':' */
   label:piece { flag: true; }     /* the short :source-type() with a family's name */
   outer:family { flag: true; }    /* :family with no name */
 }

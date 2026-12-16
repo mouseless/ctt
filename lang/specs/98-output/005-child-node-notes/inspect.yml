@@ -110,7 +110,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 84
+            line: 85
             column: 3
             order: M±B+0000
             selectors: ["outer#order"]
@@ -140,7 +140,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 85
+            line: 86
             column: 11
             order: M~B+0000
             selectors: ["outer#order::held > *"]
@@ -156,7 +156,7 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 85
+            line: 86
             column: 11
             order: M~B+0000
             selectors: ["outer#order::held > *"]
@@ -172,9 +172,14 @@
           paths: [0]
           rule:
             file: main.ctts
-            line: 85
+            line: 86
             column: 11
             order: M~B+0000
             selectors: ["outer#order::held > *"]
             reason: null
+    - node: xa8689f7dd6600483/xd42867ae59d6d7ec
+      type: held
+      attachment:
+        node: Built/x706cefd91454c670
+      names: []
     hint: null

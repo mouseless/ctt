@@ -202,6 +202,7 @@
   parent#replaced { swapped: tag { name: "tag"; } }   /* another type: its nested gone, its ID kept, the ref unset */
   parent#generated { swapped: bare { name: "bare"; } }   /* a type declaring no ID: a generated one */
   parent#cleared { swapped: none; }
+  parent#parent { level: none; }       /* a value, beside a node */
 
   parent#defaulted {
     swapped: tag { name: "default"; } !default     /* skipped: a node held */

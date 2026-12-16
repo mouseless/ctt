@@ -1,7 +1,13 @@
 expected:
 - code: too-many-nodes
-  line: 32
+  line: 38
   message: "'key()' takes one child, not 2: 'Two/A', 'Two/B'"
 - code: too-many-values
-  line: 33
+  line: 39
   message: "'key()' takes one value, not 2, on parent 'Two'"
+- code: call-failed
+  line: 40
+  message: "'key()' takes a hash entry or a node, not a string"
+- code: call-failed
+  line: 41
+  message: "'keys()' takes a hash or nodes, not a string"

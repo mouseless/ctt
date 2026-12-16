@@ -54,6 +54,26 @@
         - action: add
           result: missed
           expected: expected .child(.leaf([path="hit"])) but it has no child
+- command: cttt inspect source 'parent::child-not' --misses
+  expected:
+  - nodes:
+    - node: Hit
+      names:
+      - name: child-not
+        history:
+        - action: add
+          result: missed
+          expected: expected .child(:not([path="hit"])) but its child is child Hit/xcd1dd3
+- command: cttt inspect source 'parent::child-peer' --misses
+  expected:
+  - nodes:
+    - node: Other
+      names:
+      - name: child-peer
+        history:
+        - action: add
+          result: missed
+          expected: expected .child(..peer) but its child has no peer
 - command: cttt inspect source 'parent::listed' --misses
   expected:
   - nodes:

@@ -7,6 +7,7 @@ expected:
         path: hit
         leaf:
           path: hit
+        peer: Hit/x
       children:
       - path: hit
       either:
@@ -21,6 +22,7 @@ expected:
         path: hit
       nested: true
       deep: true
+      childPeer: true
       listed: true
       dotted: true
       eitherId: true
@@ -53,6 +55,7 @@ expected:
       holder:
         $type: Other
         name: other
+      childNot: true
       dotted: true
       value:
         path: other
@@ -61,4 +64,5 @@ expected:
         name: other
     - id: Pathless
       child: {}
+      childNot: true
     - id: Childless

@@ -29,6 +29,7 @@
     kind: enum(gold, silver)?;
     tier: enum(gold, silver)?;
     anything: any?;
+    anys: any*;
   }
 
   child {
@@ -107,6 +108,7 @@
   parent[anything[id="x"]] { flag: true; }      /* selectors after it */
   parent[anything=current()] { flag: true; }    /* a node, which it never holds */
   parent[anything=high] { flag: true; }         /* a bare name: no enum goes there */
+  parent[anys="x"] { flag: true; }             /* = on a list of them */
   parent[severity=hihg] { flag: true; }        /* a name outside the list */
   parent[severity="high"] { flag: true; }      /* a quoted name */
   parent[severity^="h"] { flag: true; }        /* ^= compares text */

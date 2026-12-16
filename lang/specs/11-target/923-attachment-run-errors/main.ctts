@@ -89,6 +89,8 @@
   outer { --two: "a", "b"; }
   outer { nested: var(--two); }                      /* a list into one value */
   outer { tags: "a" "x", "b" "y"; }                  /* entries to a hash its map rule attached */
+  outer { --word: "w"; }
+  outer::tags { content: var(--word); }              /* a text, where a hash's attachment takes an entry */
   outer { spots: { note: "1"; }, { note: "2"; }; }   /* several nodes to a list its map rule attached */
   outer { keyed: "twin" {}; }                        /* one key on two attachments */
   outer { split-keys: split("x.y", ".") {}; }        /* two keys for one attachment */

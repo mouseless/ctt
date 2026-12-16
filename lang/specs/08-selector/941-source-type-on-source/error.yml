@@ -16,16 +16,19 @@ expected:
   message: "write the family as '*piece', not ':*piece'"
 - code: source-type-on-source
   line: 19
+  message: "write the family as '*piece', not ':source-family(piece)'"
+- code: source-type-on-source
+  line: 20
   message: "a source node's own type is read by its type selector; leave out ':*'"
 - code: source-only-selector
-  line: 23
+  line: 24
   message: "'->' reads the source only; it can't select a target node"
 - code: source-only-selector
-  line: 24
+  line: 25
   message: "'~' reads the source only; it can't select a target node"
 - code: source-only-selector
-  line: 28
+  line: 29
   message: "'->' reads the source only; it can't select a target node"
 - code: source-only-selector
-  line: 29
+  line: 30
   message: "'~' reads the source only; it can't select a target node"

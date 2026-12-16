@@ -2,7 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: A nav link's route.
+**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Several selectors' short names.
 
 ## ctt: Rules Go Live - I
 
@@ -15,33 +15,6 @@ the coverage check's waits and the probes' pages. Freeing in a copy every rule
 waiting for ctt: Schema Blocks or the pages alone, the twelve members load
 clean, and the check fails twelve times, each a sheet's own error or question.
 The first bench runs before any fix, so a later speed-up can't hide a drift.
-
-### Sheet questions (4)
-
-Each reported first, with its sample, then fixed as the user decides; its
-rules stay commented until then. "Show it" means do it: the user reads the
-diff. Baked's source and generated output are in `tool/.tmp/baked`: read them,
-never guess. `model.json` grows from baked's playground unasked; a case baked
-lacks is invented, named in the README's dump section. The rules read short:
-flat selectors over `::x` steps, `-> ::x` past a ref, `attr()` inline over a
-var, no filter the result doesn't need. A new `tree.yml` expectation is broken
-once to see it fail, then restored; `cttt inspect` shows a rule's hits, and a
-run's no-hit shows timing the check can't.
-
-- [ ] **A nav link's route:** baked's nav link reads `c.Type`'s route params
-  in a property component; the sheet filters by the column's `[type.ui-route]`
-  and reads the params from the nav link's source, the property's type, and
-  which of the two baked's `c.Type` is wasn't read.
-- [ ] **The index's header:** `menu-page:menu-route { header: page-title; }`
-  in `theme/default.ctts` gives the index a header too, where baked's `Menu()`
-  builds the index's page with its section alone.
-- [ ] **A menu page's lone section:** baked builds one section when the whole
-  sitemap, every route grouped by its section, holds one or none, where the
-  sheet reads the menu route's own section groups,
-  `:not(:has(> group[key="section"]))`, its filter and `filter-event` too.
-- [ ] **A link's title:** `menu-page--section > filterable.ui-route` titles
-  every link, where baked titles a `Filterable` only on a page with sections;
-  the index's links, and a lone section's, have an empty title.
 
 ### Gaps
 

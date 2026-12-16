@@ -10,25 +10,20 @@ module Ctt::Schemas
     REF_TYPE    = "string"
 
     def self.empty(id : String) : Schema
-      new(
-        NodeType.new(ROOT_NAME, id),
-        {} of String => NodeType,
-        id,
-      )
+      new(NodeType.new(ROOT_NAME, id), id)
     end
 
     @role_ids = {} of String => Array(Int32)
     @names = {} of String => String
 
     getter root : NodeType
-    getter node_types : Hash(String, NodeType)
+    getter node_types = {} of String => NodeType
     getter families = {} of String => Array(String)
     getter errors = [] of Error
 
     getter id : String
 
-    def initialize(@root : NodeType, @node_types : Hash(String, NodeType), @id : String)
-      @node_types.each_value { |node_type| @names[node_type.keyword] ||= node_type.name }
+    def initialize(@root : NodeType, @id : String)
     end
 
     def define(
@@ -141,10 +136,6 @@ module Ctt::Schemas
 
     def held?(attribute : Attributes::Attribute) : Bool
       attribute.holds_nodes? && attribute.node_types.any? { |name| node_types.has_key?(name) }
-    end
-
-    def keyless?(attribute : Attributes::Attribute) : Bool
-      node_types(attribute).none?(&.id_attribute_key)
     end
 
     def held_items(attribute : Attributes::Attribute, value : Trees::Value) : Array(HeldItem)

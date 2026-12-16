@@ -9,12 +9,14 @@ expected:
         keyText: greeting
         long: Hello
         found: by key
+        picked: is
         owner: Hashed
         peers: []
       - id: Order Line
         text: Line
         keyText: Order Line
         long: Line
+        picked: not
         owner: Hashed
         peers: []
       labels:

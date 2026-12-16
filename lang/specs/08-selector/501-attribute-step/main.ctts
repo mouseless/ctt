@@ -28,6 +28,7 @@
     kept: boolean?;
     stepped: boolean?;
     walked: boolean?;
+    deep: boolean?;
     nested: boolean?;
     ampersand: boolean?;
     spaced: boolean?;
@@ -54,6 +55,7 @@
   parent::holder > * { stepped: true; }       /* a node of any type */
   parent::member > * { stepped: true; }       /* a family's member */
   parent::second child { walked: true; }   /* second's and its inner one */
+  parent::second * { deep: true; }         /* of any type: the same two */
 
   parent {
     ::inner > * {   /* a node's under it: parent ::inner > *, second's inner */

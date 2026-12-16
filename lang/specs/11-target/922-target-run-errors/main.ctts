@@ -32,6 +32,7 @@
     keys: string*;
     note: string?;
     either-copy: inner | string?;
+    held: inner?;
   }
 
   inner { id: string; }
@@ -86,4 +87,6 @@
   outer !allow-mixed-type { note: attr(either); }                /* the source's node, where a text goes */
   outer !allow-mixed-type { either-copy: attr(either); }         /* the source's node, into its own kind */
   outer !allow-mixed-type { note: attr(id of attr(valued)); }    /* the source's value, where of takes a node */
+  outer !allow-mixed-type { inners: attr(either) inner; }        /* a key the source's node gives */
+  outer !allow-mixed-type { held: attr(either) inner; }          /* and to one node */
 }

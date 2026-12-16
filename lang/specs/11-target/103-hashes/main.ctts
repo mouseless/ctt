@@ -45,6 +45,7 @@
     key-text: string?;
     long: string?;
     found: string?;
+    picked: string?;
     owner: string?;
     peers: string*;
   }
@@ -96,6 +97,8 @@
   row { key-text: key(content()); }    /* and its key */
   row { long: value(content()); }      /* the long form */
   row#greeting { found: "by key"; }    /* #x tests its source, the entry */
+  row:is(#greeting, #salut) { picked: "is"; }   /* :is() too */
+  row:not(#greeting) { picked: "not"; }         /* and :not() */
   row { owner: attr(id); }             /* the entry's holder, Hashed */
   row { peers: select(> parent::id); } /* an entry holds no nodes: [] */
   stamp { owner: attr(id); }           /* a value's holder too */

@@ -101,22 +101,6 @@ module Ctt::Trees
       in Bool, Int64, Float64, String, Array(Value), Hash(String, Value) then held.to_json(json)
       end
     end
-
-    def to_s(io : IO) : Nil
-      case held = raw
-      in None                                                            then nil
-      in Json                                                            then held.value.to_s(io)
-      in Bool, Int64, Float64, String, Array(Value), Hash(String, Value) then held.to_s(io)
-      end
-    end
-
-    def inspect(io : IO) : Nil
-      case held = raw
-      in None                                                            then io << "none"
-      in Json                                                            then held.value.inspect(io)
-      in Bool, Int64, Float64, String, Array(Value), Hash(String, Value) then held.inspect(io)
-      end
-    end
   end
 
   NONE = Value.new(None.new)

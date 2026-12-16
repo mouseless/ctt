@@ -1,10 +1,13 @@
 expected:
 - code: too-many-values
-  line: 29
+  line: 30
   message: "'value()' takes one value, not 2, on parent 'Two'"
-- code: type-mismatch
+- code: call-failed
   line: 31
+  message: "'value()' takes a hash entry or a node, not a string"
+- code: type-mismatch
+  line: 33
   message: "'width' takes a number, not unset"
 - code: type-mismatch
-  line: 32
+  line: 34
   message: "'severity' takes low or high, not mid"

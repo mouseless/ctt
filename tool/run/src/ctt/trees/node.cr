@@ -4,7 +4,6 @@ module Ctt::Trees
     NO_CUSTOM = {} of String => Trees::Value
 
     @numbers : Hash(String, Int32)? = nil
-    @counts : Hash(String, {Array(Trees::Value), Hash(Trees::Value, Int32)})? = nil
     @blocks : Array(Position)? = nil
     @custom : Hash(String, Trees::Value)? = nil
     @attachments : Hash(String, Array(Attachment))? = nil
@@ -234,23 +233,10 @@ module Ctt::Trees
     end
 
     def holds?(name : String, value : Trees::Value) : Bool
-      attribute = node_type.attribute_named(name)
-      if attribute && (items = values[attribute.key]?.as?(Items))
-        return !attribute.collection.hash? && items.holds?(value)
-      end
-      list = value_named(name).try(&.as_a?) || return false
-      counts = @counts ||= {} of String => {Array(Trees::Value), Hash(Trees::Value, Int32)}
-      counted = counts[name]?
-      unless counted && counted[0].same?(list)
-        counted = {list, list.tally}
-        counts[name] = counted
-      end
+      attribute = node_type.attribute_named(name) || return false
+      items = values[attribute.key]?.as?(Items) || return false
 
-      counted[1].has_key?(value)
-    end
-
-    def edit_attribute(name : String, raw : Trees::Value::Type) : Nil
-      edit_attribute(name, Trees::Value.new(raw))
+      !attribute.collection.hash? && items.holds?(value)
     end
 
     def edit_attribute(name : String, value : Trees::Value) : Nil
@@ -261,12 +247,6 @@ module Ctt::Trees
       else
         self[key] = value
       end
-
-      return unless key == node_type.id_attribute_key
-
-      @given_id_key = given_id.naming.id
-      forget_ref_ids
-      (owner || @top).try(&.children_changed)
     end
 
     def write_attribute(attribute_key : String, raw : Trees::Value::Type) : Nil

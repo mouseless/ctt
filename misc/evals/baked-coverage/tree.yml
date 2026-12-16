@@ -928,6 +928,10 @@ expected:
           content:
             content:
               "$type": DataTable
+              columns:
+                - key: parent
+                  content:
+                    "$type": Text
               data:
                 query:
                   "$type": UseNuxtRoute
@@ -1284,7 +1288,8 @@ expected:
       path: index
       sections:
         - links:
-            - content:
+            - title: ""
+              content:
                 route: "/form-sample"
             - content:
                 route: "/report-page-sample"
@@ -1304,12 +1309,25 @@ expected:
               event: filter-changed
       sections:
         - links:
-            - content:
+            - title:
+                key: "/specs/disabled:Title"
+              content:
                 "$type": CardLink
                 route: "/specs/disabled"
                 disabled: true
                 disabledReason:
                   key: Coming soon
+    - "$type": MenuPage
+      path: more
+      filterEvent: filter-changed
+      header:
+        actions:
+          - "$type": Filter
+      sections:
+        - title: null
+          links:
+            - content:
+                route: "/more/about"
     - "$type": LoginPage
       path: login
       layout: modal

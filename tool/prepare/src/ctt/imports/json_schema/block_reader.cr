@@ -14,12 +14,6 @@ module Ctt::Imports::JsonSchema
     end
 
     def read : Syntax::SchemaBlock
-      read_block
-    rescue error : ArgumentError
-      raise Diagnostics::TreeError.new(@file, error.message.to_s)
-    end
-
-    private def read_block : Syntax::SchemaBlock
       attributes = attributes(Schemas::Schema::ROOT_NAME, @json)
       node_types = @names.compact_map { |name| node_type(name) }
 
