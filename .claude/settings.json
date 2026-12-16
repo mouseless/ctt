@@ -60,6 +60,16 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "You check one reply of a coding agent. Input: $ARGUMENTS. Read last_assistant_message. Claims of fact count: what the project's code, pages, cases, commits or runs do or hold, and what the agent did, checked or found. Each must rest on a tool output in this turn: a file read, a search or a command run. A claim made from memory, inference, timestamps or a name is a guess, however it's worded, hedged or labelled. Only a recommendation or a question is no claim; a claim inside one still counts. Return {\"ok\": true} if the reply makes no guess. Else return {\"ok\": false, \"reason\": \"Guess: <the claim>. Check it with a tool first, or leave it out.\"}."
+          }
+        ]
+      }
     ]
   }
 }

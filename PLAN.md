@@ -75,7 +75,9 @@ Each met above, reported first, a line each by harm; fixes as specs, then code.
 
 - [ ] **Gate and bug probes:** on what ctt: Build Relations through ctt: Schema
   Blocks built ([specific.md](.agents/specific.md#parking)); findings reported
-  first, fixes as specs, then code, each a task on the user's yes.
+  first, fixes as specs, then code, each a task on the user's yes. Only in the
+  code coverage commits (`2ace0228..bb5b87e2`): any case they added
+  contradicting its page removed, and the code with it.
 - [ ] **Grammar probe:** a run on Opus, Sonnet and Haiku, the first since
   2026-12-12-7, its rows in the
   [grammar probe](misc/evals/grammar-probe/README.md).
@@ -246,6 +248,20 @@ The iteration's close, on what ctt: Rules Go Live - I left:
   - an option for a shorter YAML answer from `inspect`, for later: text output
     is smaller but costs more to parse, so it stays YAML
 - a bench run, `make bench`, its row and a note in [speed.md](docs/speed.md)
+- the code coverage check's lines left uncovered, each covered or removed:
+  - `run/src/ctt/functions/as_enum.cr:3-4`: reached only by `enum()` in a
+    custom attribute, as `--x: enum("low")`, which
+    [enum.md](lang/functions/enum.md) fails as the rules are checked; that
+    check is missing
+  - `run/src/ctt/selectors/simple_selector.cr:29-30`: a selector other than
+    `#x`, `:is()` or `:not()` failing on a node built from a hash entry; in
+    `103-hashes`, a `row[id="greeting"]` rule took `row#greeting`'s miss away
+  - `run/src/ctt/extensions/keyed_children.cr:17-21`: the re-scan when a list's
+    items shift within one declaration; no mutation found shifts them
+  - not yet traced: run's `child_node_declaration.cr:510`, a
+    `fill-outside-map` as the rules run, and `543-544`, an `auto` block on a
+    node already built; parse's `reordering.cr:5-6`, an editing call inside
+    `sort()`'s or `move()`'s arguments
 - "not supported" gone for good, the first release's end: no `not-supported`
   code, no `NotSupportedError` or unbuilt list in the code, no
   `cttt help unbuilt`, no "waits for" or "not supported yet" in the docs, agent
