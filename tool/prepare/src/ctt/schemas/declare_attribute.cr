@@ -8,6 +8,7 @@ module Ctt::Schemas
       @keyword : String?,
       @attribute : Syntax::SchemaAttribute,
       @errors : Array(Error) = [] of Error,
+      @inline : InlineTypes = InlineTypes.new(Set(String).new),
     )
     end
 
@@ -53,7 +54,7 @@ module Ctt::Schemas
 
     private def declare(type : Syntax::UnionType) : Nil
       refuse_id(type.position)
-      union = UnionMembers.new(@schema, type, @attribute.name, enum_names).read
+      union = UnionMembers.new(@schema, type, @attribute.name, enum_names, @inline, @keyword).read
       marked = !union.marks.empty?
       refuse_source_only(type.position, Attributes::AttributeType::Mark) if marked
       if union.node_types.empty?

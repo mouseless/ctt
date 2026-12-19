@@ -98,3 +98,6 @@ expected:
 - code: invalid-type
   line: 38
   message: "'partnered' holds opposite() on a relation to piece; opposite() takes a relation to a node type only"
+- code: invalid-type
+  line: 39
+  message: "'shaped' lists 'part', also a node type it holds"

@@ -4,6 +4,7 @@ expected:
     parents:
     - id: P
       children: []
+      shape: part
       severity: high
       level: high
       method: GET
@@ -15,11 +16,14 @@ expected:
       moved: [GET, POST]
     - id: Q
       children: []
+      shape: part
       severity: low
       method: POST
       size: auto
       levels: [low, high]
       methods: [POST, GET]
+    holders:
+    - shape: {}
   target:
     outers:
     - id: O
@@ -29,6 +33,7 @@ expected:
       size: fill
     built:
     - inners: []
+      shape: part
       severity: low
       level: high
       levels: [high]

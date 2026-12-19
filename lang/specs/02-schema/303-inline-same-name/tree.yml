@@ -4,8 +4,15 @@ expected:
     as:
     - columns:
       - title: a's
+      first:
+        title: a's
     bs:
     - columns:
       - title: b's
+      first:
+        title: b's
+    cs:
+    - first:
+        title: top
     columns:
     - title: top

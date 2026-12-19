@@ -8,6 +8,8 @@ module Ctt::Output
 
     REF_ID_THEN_SELECTOR = /\A([^\s>]+)(\s*>.*|\s.*)\z/m
 
+    @short_names : Selectors::ShortNames?
+
     def initialize(
       @result : Transforming::Result, @question : Diagnostics::Question,
       @limit : Int32 = Explainer::LIMIT,
@@ -251,7 +253,17 @@ module Ctt::Output
       parsers = Parsing::ParserRegistry.new(tokenizer.tokens)
       tokenizer.ended.try { |error| raise error }
 
-      parsers.selector_list.parse_alone
+      short_names.resolve(parsers.selector_list.parse_alone)
+    end
+
+    private def short_names : Selectors::ShortNames
+      @short_names ||= short_names(Schemas::InlineTypes.new(@result.source.schema.keywords.to_set))
+    end
+
+    private def short_names(source : Schemas::InlineTypes) : Selectors::ShortNames
+      return Selectors::ShortNames.new(source, nil) if @question.rule_kind == Transforming::Result::RULE_KIND_SOURCE
+
+      Selectors::ShortNames.new(Schemas::InlineTypes.new(@result.target.schema.keywords.to_set), source)
     end
   end
 end

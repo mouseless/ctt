@@ -9,7 +9,8 @@ module Ctt::Transforming
       reads : Selectors::SelectorChecker? = nil,
     )
       sources = reads.try { |source| Schemas::InlineTypes.new(source.schema.keywords.to_set) }
-      @blocks = Selectors::ShortNames.new(Schemas::InlineTypes.new(schema.keywords.to_set), sources).resolve(@blocks)
+      inline = Schemas::InlineTypes.new(schema.keywords.to_set)
+      @blocks = Selectors::ShortNames.new(inline, sources, schema).resolve(@blocks)
       @selectors = Selectors::SelectorChecker.new(schema)
       @selectors.custom_attributes = custom_attributes
       @reads = reads || @selectors

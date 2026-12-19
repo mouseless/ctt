@@ -23,12 +23,15 @@
 }
 
 @target !theme {
+  *page !min {
+    title: page-title;
+  }
+}
+
+@target !theme {
   /* or tabbed-page, as its route says */
   :root::pages(:type) {
     content: simple-page;
-  }
-  simple-page:type, tabbed-page:type !min {
-    title: page-title;
   }
   page-title:type !min {
     localize-title: true;
@@ -255,7 +258,6 @@
     content: form-page;
   }
   form-page:method !min {
-    title: page-title;
     action: request;
   }
   page-title:method {

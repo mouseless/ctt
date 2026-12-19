@@ -2,7 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Several selectors' short names.
+**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: A typed `auto { ... }`, to discuss.
 
 ## ctt: Rules Go Live - I
 
@@ -16,47 +16,12 @@ waiting for ctt: Schema Blocks or the pages alone, the twelve members load
 clean, and the check fails twelve times, each a sheet's own error or question.
 The first bench runs before any fix, so a later speed-up can't hide a drift.
 
-### Gaps
-
-Each met above, reported first, a line each by harm; fixes as specs, then code.
-
-- [ ] **Several selectors' short names:** in a rule of several selectors,
-  `a, b { first: column; }`, a value's or a `select()`'s short name reads
-  after every selector's types together; the pages don't say which wins.
-- [ ] **An enum's and an inline type's short name:** a value whose name is
-  both, as `enum(column)` beside `data-table--column`, reads as the node type.
-- [ ] **A narrowed declaration:** the check judges a declaration against every
-  type that has the attribute, whatever `:target-is()` or `:target-not()`
-  narrows, so `:target-is(simple-page, tabbed-page) { title: page-title; }`
-  and `*:target-not(data-table)::actions(...)` fail as a `type-mismatch`.
-- [ ] **An empty list exported first:** the tree export writes a node's empty
-  list before its other attributes, `{ "inputs": [], "label": ... }`.
-
-### Bugs
-
-- [ ] **A child node given again:** a node an earlier rule gives and a later
-  one gives again keeps its primitives but loses the child nodes its own rules
-  build. With `*:method !min { data: remote; }` before
-  `table:method !min { data: remote; }`, `remote:method !min { path: "p";
-  query: merged; }` gives the remote its `path` and no `query`. The coverage
-  check's data tables lose their merged query to it, as a nav link's path did.
-- [ ] **A `$ref` to a whole file:** `"common.json"` says "define common.json in
-  this file".
-- [ ] **A short name in `inspect`:** `inspect target 'data-table::columns >
-  column'` matches nothing, where a rule reads that `column` as
-  `data-table--column`.
-
 ### Improvements
 
 - [ ] **A typed `auto { ... }`:** to discuss, on the user's word of 2026-12-15:
   on a union or a family, `auto { ... }` is a type mismatch and `request { ... }`
   builds without its defaults, so 84's request writes `method: auto;` inside;
   `request auto { ... }` would build the named type with its defaults.
-- [ ] **A filtered declaration:** settled on the user's word of 2026-12-15:
-  `reload(#item2): when { ... }` for `&::reload(#item2) { content: when { ... } }`,
-  any selector in the parens, as `::x(...)` takes; a keyed entry,
-  `reload: "item2" when`, was set aside, as a key adds on the source where
-  here it'd only fill.
 - [ ] **Target `:is()` and `:not()`:** on the user's word of 2026-12-14, a
   target selector's `:is()` and `:not()` read as the compound around them
   does, the type the target's and the rest the source's:

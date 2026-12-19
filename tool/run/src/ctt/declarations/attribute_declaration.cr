@@ -5,6 +5,7 @@ module Ctt::Declarations
     def run(node : Trees::Node, state : Transforming::RunState) : Nil
       attribute = node.node_type.attribute_named(name) || return
       return unless own_slot?(node, attribute)
+      return if attribute_type.try(&.data_type?) && attribute.attribute_type.node_type?
       return keep(node, state) if default? && given?(node, attribute)
 
       run(node, attribute, state)

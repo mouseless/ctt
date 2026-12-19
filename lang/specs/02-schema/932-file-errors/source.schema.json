@@ -4,6 +4,7 @@
       "properties": {
         "id": { "type": "string" },
         "external": { "$ref": "common.json#/$defs/Base" },
+        "whole": { "$ref": "common.json" },
         "typo": { "type": "strng" },
         "lost": { "$ref": "#/$defs/Missing" }
       }

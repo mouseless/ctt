@@ -79,8 +79,8 @@ the rest.
   rule's selector or a value names it short after a type holding it,
   `data-table > column`, `data-table { column { } }`, `data-table:has(column)`,
   `data-table { first: column; }`, `:class-type > :member`; else in full,
-  nearest holder first. Alone, `column` is the top-level one, else
-  `unknown-name`.
+  nearest holder first, each selector of a list after its own. Alone,
+  `column` is the top-level one, else `unknown-name`.
 - A type is open: each block naming it, in any sheet, adds attributes; one
   declared again takes the latest whole.
 - Schema files and blocks merge by key in require order, the later winning; a

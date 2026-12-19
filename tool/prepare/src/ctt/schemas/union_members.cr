@@ -4,7 +4,14 @@ module Ctt::Schemas
     NODE = "node"
     MARK = "mark"
 
-    def initialize(@schema : Schema, @union : Syntax::UnionType, @attribute : String, @enums : EnumNames)
+    def initialize(
+      @schema : Schema,
+      @union : Syntax::UnionType,
+      @attribute : String,
+      @enums : EnumNames,
+      @inline : InlineTypes,
+      @owner : String?,
+    )
     end
 
     def read : Attributes::UnionType
@@ -75,7 +82,8 @@ module Ctt::Schemas
         next unless member.is_a?(Syntax::EnumType)
 
         member.names.each do |name|
-          next unless node_types.any? { |node_type| node_type.naming.kebab == name.name }
+          read = @inline.named(name.name, [@owner].compact)
+          next unless node_types.any? { |node_type| node_type.naming.kebab.in?(name.name, read) }
 
           raise UnionEnumNodeError.new(name.position, @attribute, name.name)
         end

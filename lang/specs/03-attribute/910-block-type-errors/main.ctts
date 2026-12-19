@@ -36,6 +36,9 @@
     picked: enum(gizmo) | piece;      /* an enum name a member has, a later block's */
     paired: rel(node) opposite(pair-of)?;   /* a way back from any node type */
     partnered: rel(piece) opposite(partner-of)?;   /* and from a family's members */
+    shaped: enum(part) | part;        /* an enum name also an inline type's short name */
+
+    part {}
   }
 
   child {}

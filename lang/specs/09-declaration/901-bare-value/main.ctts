@@ -10,7 +10,10 @@
     aliases: string*;
     data: json?;
     either: string | number?;
+    first: string?;
   }
+
+  inner { first: column?; column; }
 }
 
 @target {
@@ -19,4 +22,5 @@
   outer { --page: orders; }   /* a custom attribute too */
   outer { data: null; }       /* JSON's null goes in json() */
   outer { either: orders; }   /* a union holding no enum takes no name */
+  inner, outer { first: column; }   /* outer's after its own type alone */
 }

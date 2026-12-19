@@ -4,13 +4,23 @@
 
 @import source schema "./source.schema.json";
 
+@source schema {
+  cs: c*;
+
+  a { first: column?; }   /* a--column, a block's short name */
+  b { first: column?; }
+  c { first: column?; }   /* the top-level Column: c has no inline one */
+}
+
 @source tree {
   "as": [{ "columns": [{}] }],
   "bs": [{ "columns": [{}] }],
+  "cs": [{}],
   "columns": [{}]
 }
 
 @source {
+  a, b, c { first: column; }    /* each selector after its own type */
   a--column { title: "a's"; }   /* A's Column alone */
   b--column { title: "b's"; }
   column { title: "top"; }      /* the top-level Column, neither inline one */

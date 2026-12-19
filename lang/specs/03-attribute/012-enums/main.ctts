@@ -4,6 +4,8 @@
 @import target schema "../../target.schema.json";
 
 @source schema {
+  holders: holder*;
+
   parent {
     severity: enum(low, high);
     level: enum(low, high)?;
@@ -14,7 +16,12 @@
     methods: enum(`GET`, `POST`)*;
     verbs: enum(`GET`, `POST`)*;
     moved: enum(`GET`, `POST`)*;
+    shape: enum(part, whole)?;
+    part { flag: boolean?; }   /* parent--part, named as the enum's part is */
   }
+
+  holder { shape: part?; }   /* the top-level part */
+  part { flag: boolean?; }
 }
 
 @target schema {
@@ -27,6 +34,8 @@
     size: enum(`auto`, fill)?;
     levels: enum(low, high)*;
     ranks: enum(low, high)#;
+    shape: enum(part, whole)?;
+    part { flag: boolean?; }
   }
 }
 
@@ -34,7 +43,8 @@
   "parents": [
     { "id": "P", "severity": "high", "level": "low", "method": "GET", "size": "auto" },
     { "id": "Q", "severity": "low" }
-  ]
+  ],
+  "holders": [{}]
 }
 
 @target tree {
@@ -62,6 +72,8 @@
   parent#p { verbs: without(attr(verbs), get); }              /* GET taken out: POST */
   parent#p { moved: `POST`, `GET`; }
   parent#p { moved: move(get, first); }                       /* GET moved first */
+  parent#p { shape: part; }   /* the enum's name, not parent--part */
+  * { shape: part; }          /* each hit its own: a parent's name, a holder's part */
 }
 
 @map {
@@ -82,4 +94,5 @@
   outer#q { levels: with(attr(levels), first, high); }     /* the source's low, high read */
   outer#p { ranks: "a" low, "b" high; }
   outer#p { ranks: "a" high; }
+  outer#p { shape: part; }    /* the enum's name, not outer--part */
 }

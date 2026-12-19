@@ -123,8 +123,19 @@ module Ctt::Transforming
         checking do
           declared = at.zero? && opening ? opening : declared(rule, syntax, order)
           declared.form.compile(declared, @emitter)
+          valued(declared).try { |values| values.form.compile(values, @emitter) }
         end
       end
+    end
+
+    private def valued(declared : Compiling::Declared) : Compiling::Declared?
+      return unless declared.form.is_a?(Compiling::ChildForm)
+      return unless declared.types.includes?(Attributes::AttributeType::DataType)
+      return unless declared.types.includes?(Attributes::AttributeType::NodeType)
+      return unless declared.syntax.values.all?(&.kind.name?)
+
+      types = Set{Attributes::AttributeType::DataType}
+      declared.copy_with(types: types, held: nil, form: Compiling::ValueForm.new)
     end
 
     private def selectors_fit?(rule : Syntax::Rule) : Bool

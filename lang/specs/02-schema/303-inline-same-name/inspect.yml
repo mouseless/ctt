@@ -1,0 +1,11 @@
+- command: cttt inspect source 'a::columns > column'
+  expected:
+  - nodes:
+    - type: a--column
+      names:
+      - name: title
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: a's

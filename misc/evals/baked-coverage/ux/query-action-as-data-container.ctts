@@ -111,17 +111,16 @@
 
 @target !theme {
   /* the container's remote data adds the container parameters to its query */
-  // waits for: A child node given again (PLAN)
-  // data-container::content > * > remote:method.query-method !+20 {
-  //   --query-items: 3;
-  //
-  //   &::query(#item3) {
-  //     content: context {
-  //       key: "parent";
-  //       prop: "container-parameters";
-  //     }
-  //   }
-  // }
+  data-container::content > * > remote:method.query-method !+20 {
+    --query-items: 3;
+
+    &::query(#item3) {
+      content: context {
+        key: "parent";
+        prop: "container-parameters";
+      }
+    }
+  }
 }
 
 // not covered, baked's call: the take select shows as baked's PageSize, another

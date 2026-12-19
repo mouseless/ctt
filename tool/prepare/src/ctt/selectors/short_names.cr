@@ -8,28 +8,53 @@ module Ctt::Selectors
 
     @reading_source : ShortNames?
 
-    def initialize(@types : Schemas::InlineTypes, @sources : Schemas::InlineTypes?)
+    def initialize(@types : Schemas::InlineTypes, @sources : Schemas::InlineTypes?, @schema : Schemas::Schema? = nil)
     end
 
     def resolve(blocks : Array(Syntax::Rules)) : Array(Syntax::Rules)
       return blocks unless @types.any? || @sources.try(&.any?)
 
       blocks.map do |block|
-        block.copy_with(rules: block.rules.map { |rule| resolve(rule) })
+        block.copy_with(rules: block.rules.flat_map { |rule| resolve(rule) })
       end
     end
 
-    private def resolve(rule : Syntax::Rule) : Syntax::Rule
+    def resolve(selector : Syntax::Selector) : Syntax::Selector
+      return selector unless @types.any? || @sources.try(&.any?)
+
+      resolved(selector)[0]
+    end
+
+    private def resolve(rule : Syntax::Rule) : Array(Syntax::Rule)
       resolved = rule.selectors.map { |selector| resolved(selector) }
-      node = resolved.sum(Around.new, &.[1])
-      declarations = rule.declarations.map do |declaration|
-        declaration.copy_with(values: declaration.values.map { |value| typed(resolve(value, node), node) })
-      end
+      apart = resolved.map { |(selector, node)| declarations(rule, node, owner(selector)) }
+      return [rule.copy_with(selectors: resolved.map(&.[0]), declarations: apart.first)] if apart.uniq.size == 1
 
-      rule.copy_with(selectors: resolved.map(&.[0]), declarations: declarations)
+      resolved.zip(apart).map do |(selector, _), declarations|
+        rule.copy_with(selectors: [selector], declarations: declarations)
+      end
     end
 
-    private def typed(value : Syntax::Value, node : Around) : Syntax::Value
+    private def declarations(rule : Syntax::Rule, node : Around, owner : String?) : Array(Syntax::Declaration)
+      rule.declarations.map do |declaration|
+        names = names_only?(owner, declaration.property)
+        declaration.copy_with(values: declaration.values.map { |value| typed(resolve(value, node), node, names) })
+      end
+    end
+
+    private def owner(selector : Syntax::Selector) : String?
+      selector.compounds.last?.try { |compound| own(compound).types.last? }
+    end
+
+    private def names_only?(owner : String?, property : String) : Bool
+      attribute = owner.try { |keyword| @schema.try(&.node_type(keyword)) }.try(&.attribute_named(property))
+      return false unless attribute
+
+      attribute.node_types.empty? && attribute.union.try(&.node_types.empty?) != false
+    end
+
+    private def typed(value : Syntax::Value, node : Around, names : Bool) : Syntax::Value
+      return value if names && value.kind.name?
       return named(value, node) if value.kind.name? && !value.auto? && !value.exact
 
       type = value.type_name || return value

@@ -21,7 +21,11 @@ module Ctt::Schemas
   located_error EnumNotNameError < InvalidTypeError, attribute : String, value : String,
     message: "'#{attribute}' lists #{value}; an enum holds names"
   located_error ExternalRefError < InvalidTypeError, attribute : String, ref : String,
-    message: "'#{attribute}' points into another file, '#{ref}'; define #{ref.split('/').last} in this file"
+    message: "'#{attribute}' points into another file, '#{ref}'; define #{ExternalRefError.named(ref)} in this file" do
+    def self.named(ref : String) : String
+      ref.includes?('#') ? ref.split('/').last : "its type"
+    end
+  end
   located_error FamilyBelowTopError < InvalidTypeError, name : String,
     message: "'#{name}' holds oneOf below the top level; a family is a top-level $def"
   located_error FamilyBesideKeysError < InvalidTypeError, name : String,

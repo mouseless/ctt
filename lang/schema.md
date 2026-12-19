@@ -205,6 +205,7 @@ and the types of the values holding it:
 ```css
 data-table { first: column; }                     /* data-table--column */
 :root { tables: data-table { first: column; } }   /* data-table--column, after the value's type */
+data-table, data-list { first: column; }          /* each its own: data-table--column, data-list--column */
 :method { first: column; }                        /* the top-level column */
 ```
 

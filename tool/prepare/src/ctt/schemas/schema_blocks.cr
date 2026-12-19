@@ -61,7 +61,14 @@ module Ctt::Schemas
     end
 
     private def declare(keyword : String?, attribute : Syntax::SchemaAttribute) : Nil
-      declaration = DeclareAttribute.new(@schema, @tree, keyword, @inline.resolved(attribute, keyword), @errors)
+      declaration = DeclareAttribute.new(
+        @schema,
+        @tree,
+        keyword,
+        @inline.resolved(attribute, keyword),
+        @errors,
+        @inline,
+      )
       Diagnostics::Collecting.collect(@errors) { declaration.execute }
     end
 

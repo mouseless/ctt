@@ -4,6 +4,11 @@ expected:
   line: null
   severity: error
   message: "'external' points into another file, 'common.json#/$defs/Base'; define Base in this file"
+- code: invalid-type
+  file: source.schema.json
+  line: null
+  severity: error
+  message: "'whole' points into another file, 'common.json'; define its type in this file"
 - code: unknown-name
   file: source.schema.json
   line: null
@@ -19,6 +24,11 @@ expected:
   line: null
   severity: error
   message: "'external' points into another file, 'common.json#/$defs/Base'; define Base in this file"
+- code: invalid-type
+  file: target.schema.json
+  line: null
+  severity: error
+  message: "'whole' points into another file, 'common.json'; define its type in this file"
 - code: unknown-name
   file: target.schema.json
   line: null
