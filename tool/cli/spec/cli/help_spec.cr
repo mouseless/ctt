@@ -62,6 +62,30 @@ describe "cttt help" do
     actual.output.should start_with("# Rule\n")
   end
 
+  it "lists a topic read by section, never printing it whole, under an agent" do
+    actual = cli(["--agent", "help", "attribute"], scratch_dir)
+
+    actual.code.should eq(0)
+    actual.output.should eq(
+      "attribute <name>  string, number, boolean, literal, json, any, enum, union,\n" \
+      "                  node, family, rel\n\n" \
+      "Print one section: cttt help attribute string\n"
+    )
+  end
+
+  it "keeps a section past a comment line inside its code, under an agent" do
+    actual = cli(["--agent", "help", "inspect", "answer"], scratch_dir)
+
+    actual.code.should eq(0)
+    actual.output.should start_with("## Answer\n")
+  end
+
+  it "prints a topic read by section whole with --human under an agent" do
+    actual = cli(["--agent", "--human", "help", "attribute"], scratch_dir)
+
+    actual.output.should start_with("# Attribute\n")
+  end
+
   it "prints what isn't built yet to an agent" do
     actual = cli(["--agent", "help", "unbuilt"], scratch_dir)
 

@@ -65,6 +65,17 @@ $ cttt help selector
 help topic 'selector' is for people; agents read 'cttt help language', and 'cttt help unbuilt' for what isn't built yet
 ```
 
+A topic the agents' index reads by section prints only its section names:
+
+```text
+$ cttt help attribute
+
+attribute <name>  string, number, boolean, literal, json, any, enum, union,
+                  node, family, rel
+
+Print one section: cttt help attribute string
+```
+
 `--search` prints only the sections, heading to heading, that hold every word,
 case aside. It searches the topics the reader can open, or the topic given. Each
 section comes under its topic and heading, with the command that prints the
@@ -204,4 +215,5 @@ On a terminal, output is coloured and every location is a link. That's off when
 
 `CTT_HYPERLINK` sets the link, `file://{host}{path}` by default.
 `vscode://file{path}:{line}:{column}` opens the exact spot. Without colour, `->`
-stands for `→`, and `X ... X` marks struck lines.
+stands for `→`, and `X ... X` marks struck lines. An inspect line shows its
+rule's place, and links to the declaration that gave the name.

@@ -7,6 +7,7 @@ module Ctt::Output
     ENTRY  = '>'
 
     REF_ID_THEN_SELECTOR = /\A([^\s>]+)(\s*>.*|\s.*)\z/m
+    CASED_ID             = /#([\w-]*[A-Z][\w-]*)/
 
     @short_names : Selectors::ShortNames?
 
@@ -243,9 +244,19 @@ module Ctt::Output
     private def asked_selector : Syntax::Selector
       parse_selector(@question.selector, PLACE_SELECTOR)
     rescue error : Diagnostics::SheetError
-      hint = ref_id_hint(@question) || raise error
+      hint = ref_id_hint(@question) || kebab_hint(@question) || raise error
 
       raise error.with_hint(hint)
+    end
+
+    private def kebab_hint(question : Diagnostics::Question) : Diagnostics::Question?
+      selector = question.selector.gsub(CASED_ID) { "##{$1.naming.kebab}" }
+      return nil if selector == question.selector
+
+      parse_selector(selector, PLACE_SELECTOR)
+      question.copy_with(selector: selector)
+    rescue Diagnostics::SheetError
+      nil
     end
 
     private def parse_selector(source : String, file : String) : Syntax::Selector

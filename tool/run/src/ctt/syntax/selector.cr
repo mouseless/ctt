@@ -33,12 +33,27 @@ module Ctt::Syntax
     def failure(node : Trees::Node) : Selectors::Miss?
       compounds.last.failure(node).try { |miss| return miss }
 
-      at = unmatched(compounds.size - 1, node) || return nil
+      tried = [] of {Int32, Trees::Node}
+      at = unmatched(compounds.size - 1, node, tried: tried) || return nil
       target = at == 0 ? ROOT : compounds[at - 1].to_s
       unplaced(at, node, target).try { |miss| return miss }
       uncrossed(at, node, target).try { |miss| return miss }
 
-      miss(target, compounds[at].combinator)
+      explained(miss(target, compounds[at].combinator), at, tried)
+    end
+
+    private def explained(miss : Selectors::Miss, at : Int32, tried : Array({Int32, Trees::Node})) : Selectors::Miss
+      return miss if at == 0
+
+      compound = compounds[at - 1]
+      nodes = tried.compact_map { |index, node| node if index == at && !node.root? }
+      nodes.uniq(&.object_id).each do |node|
+        failure = compound.failure(node) || next
+        miss.text("; ").value(node.label).text(": ")
+        miss.segments.concat(failure.segments)
+      end
+
+      miss
     end
 
     private def unplaced(at : Int32, node : Trees::Node, target : String) : Selectors::Miss?
@@ -85,11 +100,12 @@ module Ctt::Syntax
     private def unmatched(
       index : Int32, node : Trees::Node,
       from : Trees::Node? = nil,
+      tried : Array({Int32, Trees::Node})? = nil,
     ) : Int32?
       combinator = compounds[index].combinator
       return unmatched_root(node, combinator, from) if index == 0
 
-      unmatched_before(index, node, combinator, from)
+      unmatched_before(index, node, combinator, from, tried)
     end
 
     private def unmatched_root(node : Trees::Node, combinator : Child, from : Trees::Node?) : Int32?
@@ -113,14 +129,17 @@ module Ctt::Syntax
       node : Trees::Node,
       combinator : Descendant,
       from : Trees::Node?,
+      tried : Array({Int32, Trees::Node})?,
     ) : Int32?
       compound = compounds[index - 1]
       unmatched = index
       below = node
       while owner = below.owner
         if compound.matches?(owner) && compound.holds?(below)
-          unmatched = unmatched(index - 1, owner, from)
+          unmatched = unmatched(index - 1, owner, from, tried)
           return nil unless unmatched
+        else
+          tried.try(&.<<({index, owner}))
         end
 
         below = owner
@@ -134,12 +153,16 @@ module Ctt::Syntax
       node : Trees::Node,
       combinator : Child,
       from : Trees::Node?,
+      tried : Array({Int32, Trees::Node})?,
     ) : Int32?
       compound = compounds[index - 1]
       owner = node.owner
-      return index unless owner && compound.matches?(owner) && compound.holds?(node)
+      unless owner && compound.matches?(owner) && compound.holds?(node)
+        owner.try { |found| tried.try(&.<<({index, found})) }
+        return index
+      end
 
-      unmatched(index - 1, owner, from)
+      unmatched(index - 1, owner, from, tried)
     end
 
     private def unmatched_before(
@@ -147,14 +170,18 @@ module Ctt::Syntax
       node : Trees::Node,
       combinator : Cross,
       from : Trees::Node?,
+      tried : Array({Int32, Trees::Node})?,
     ) : Int32?
       compound = compounds[index - 1]
       unmatched = index
       part = compound.pseudo_node || return unmatched
       node.crossed_from(part.name).each do |referrer|
-        next unless compound.matches?(referrer) && placed?(part, referrer, node)
+        unless compound.matches?(referrer) && placed?(part, referrer, node)
+          tried.try(&.<<({index, referrer}))
+          next
+        end
 
-        unmatched = unmatched(index - 1, referrer, from)
+        unmatched = unmatched(index - 1, referrer, from, tried)
         return nil unless unmatched
       end
 
@@ -166,14 +193,18 @@ module Ctt::Syntax
       node : Trees::Node,
       combinator : Sibling,
       from : Trees::Node?,
+      tried : Array({Int32, Trees::Node})?,
     ) : Int32?
       compound = compounds[index - 1]
       unmatched = index
       node.siblings.each do |sibling|
         break if sibling.same?(node)
-        next unless compound.matches?(sibling)
+        unless compound.matches?(sibling)
+          tried.try(&.<<({index, sibling}))
+          next
+        end
 
-        unmatched = unmatched(index - 1, sibling, from)
+        unmatched = unmatched(index - 1, sibling, from, tried)
         return nil unless unmatched
       end
 

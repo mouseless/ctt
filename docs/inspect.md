@@ -402,6 +402,10 @@ matcher shows both values as a sheet writes them:
 `expected [data=json(null)] but data is json({})`. One on an enum shows its
 names bare: `expected [severity=high] but severity is low`.
 
+A miss on an earlier step names the step, then each node it tried there with
+that node's own miss: `expected its parent to match type.entity but it
+doesn't; type Customer: expected .entity but it has no marks`.
+
 A rule that names no type skips a node whose type lacks the attribute. The miss
 says which types have it:
 
@@ -453,6 +457,9 @@ Customer > child
   (nothing matches)
   hint: cttt inspect source 'parent#customer > child'
 ```
+
+An ID written with capitals, `parent#Customer`, is an error hinting at its
+kebab form, `parent#customer`.
 
 A location where no rule starts is an error: `no rule starts here`. So is a rule
 whose block holds only nested rules, which aren't a rule of their own:

@@ -237,14 +237,14 @@ module Ctt::Output
         return [line, warning(expectation(miss.miss))].join('\n')
       end
 
-      parts = [order(miss.order), @paint.gray(MARK_MISSED), paths(rule, miss.paths), @paint.arrow, location(rule)]
-      line = parts.join(LAYOUT_GAP)
+      parts = [order(miss.order), @paint.gray(MARK_MISSED), paths(rule, miss.paths)]
+      line = (parts << @paint.arrow << location(rule, miss.declared)).join(LAYOUT_GAP)
 
       [line, reason(rule), warning(expectation(miss.miss))].compact.join('\n')
     end
 
-    private def location(rule : Syntax::Rule) : String
-      @paint.link(@paint.gray(rule.position.to_s), rule.position)
+    private def location(rule : Syntax::Rule, declared : Position?) : String
+      @paint.link(@paint.gray(rule.position.to_s), declared || rule.position)
     end
 
     private def reason(rule : Syntax::Rule) : String?
@@ -354,7 +354,7 @@ module Ctt::Output
       end
       rule = entry.rule || return parts.join(LAYOUT_GAP)
 
-      parts << paths(rule, entry.paths) << @paint.arrow << location(rule)
+      parts << paths(rule, entry.paths) << @paint.arrow << location(rule, entry.declared)
 
       [parts.join(LAYOUT_GAP), reason(rule), unchanged(entry)].compact.join('\n')
     end
@@ -373,7 +373,7 @@ module Ctt::Output
 
       segments = [
         {"#{entry.order}#{LAYOUT_GAP}#{symbol}#{LAYOUT_GAP}#{selectors}#{arrow}", nil},
-        {rule.position.to_s, rule.position},
+        {rule.position.to_s, entry.declared || rule.position},
       ] of {String, Position?}
 
       [@paint.struck(LAYOUT_INDENT * 2, segments), reason(rule), unchanged(entry)].compact.join('\n')

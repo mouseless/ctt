@@ -1,5 +1,11 @@
 module Ctt::Output
-  record MissLine, rule : Syntax::Rule, order : String, paths : Array(Int32), miss : Selectors::Miss, rank : Int32
+  record MissLine,
+    rule : Syntax::Rule,
+    order : String,
+    paths : Array(Int32),
+    miss : Selectors::Miss,
+    rank : Int32,
+    declared : Position? = nil
 
   alias Line = Transforming::HistoryLine | MissLine
 

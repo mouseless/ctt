@@ -35,6 +35,9 @@
             file: main.ctts
             line: 36
             column: 3
+            declaration:
+              line: 36
+              column: 19
             order: M±B+0000
             selectors: ["section#audit"]
             reason: null

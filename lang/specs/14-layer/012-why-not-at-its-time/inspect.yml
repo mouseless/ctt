@@ -7,7 +7,7 @@
         history:
         - action: add
           result: missed
-          expected: expected its parent to match parent[flag] but it doesn't
+          expected: 'expected its parent to match parent[flag] but it doesn''t; parent Parent: expected [flag] but flag is missing'
 - command: cttt inspect source 'parent::marked' --misses
   expected:
   - nodes:

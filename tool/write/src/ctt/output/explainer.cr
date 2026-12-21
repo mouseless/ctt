@@ -415,7 +415,8 @@ module Ctt::Output
         next unless rule.tries_node_type?(node) && rule.matches?(node)
 
         index = rule.selectors.index!(&.matches?(node))
-        MissLine.new(rule, traced.order, [index], elsewhere(name, holders, node), @history.rank(rule, name)).as(Line)
+        miss = elsewhere(name, holders, node)
+        MissLine.new(rule, traced.order, [index], miss, @history.rank(rule, name), declared(rule, name)).as(Line)
       end
     end
 
@@ -440,7 +441,13 @@ module Ctt::Output
       found = @judged.misses(traced.rule, node) ||
               traced.rule.misses(node, Functions::Context.judging(node, config, (rank if rank >= 0)))
 
-      found.map { |index, failure| MissLine.new(traced.rule, traced.order, [index], failure, rank).as(Line) }
+      declared = declared(traced.rule, name)
+
+      found.map { |index, failure| MissLine.new(traced.rule, traced.order, [index], failure, rank, declared).as(Line) }
+    end
+
+    private def declared(rule : Syntax::Rule, name : String) : Position?
+      rule.declarations.find(&.property.naming.same?(name)).try(&.position)
     end
 
     private def has?(node : Trees::Node, name : String) : Bool

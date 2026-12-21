@@ -22,6 +22,9 @@
             file: main.ctts
             line: 42
             column: 3
+            declaration:
+              line: 42
+              column: 21
             order: M~B+0000
             selectors: ["parent#customer"]
             reason: a customer's route is its ID
@@ -44,6 +47,9 @@
             file: main.ctts
             line: 54
             column: 3
+            declaration:
+              line: 54
+              column: 21
             order: M~B+0000
             selectors: ["parent#customer"]
             reason: a customer's settings run long
@@ -63,6 +69,9 @@
             file: main.ctts
             line: 39
             column: 3
+            declaration:
+              line: 39
+              column: 18
             order: M~B+0000
             selectors: ["parent#order"]
             reason: routes are plural
@@ -85,6 +94,9 @@
             file: main.ctts
             line: 48
             column: 3
+            declaration:
+              line: 48
+              column: 18
             order: M~B+0000
             selectors: ["parent#order"]
             reason: an order pages by ten
@@ -101,6 +113,9 @@
             file: main.ctts
             line: 60
             column: 3
+            declaration:
+              line: 60
+              column: 18
             order: M~B+0000
             selectors: ["parent#order"]
             reason: an order ranks high
@@ -139,6 +154,9 @@
             file: main.ctts
             line: 45
             column: 3
+            declaration:
+              line: 45
+              column: 36
             order: M~B+0000
             selectors: ["parent#product[path]"]
             reason: only a node with a path gets a plural one
@@ -151,6 +169,9 @@
             file: main.ctts
             line: 42
             column: 3
+            declaration:
+              line: 42
+              column: 21
             order: M~B+0000
             selectors: ["parent#customer"]
             reason: a customer's route is its ID
@@ -163,6 +184,9 @@
             file: main.ctts
             line: 39
             column: 3
+            declaration:
+              line: 39
+              column: 18
             order: M~B+0000
             selectors: ["parent#order"]
             reason: routes are plural
@@ -189,6 +213,9 @@
             file: main.ctts
             line: 45
             column: 3
+            declaration:
+              line: 45
+              column: 36
             order: M~B+0000
             selectors: ["parent#product[path]"]
             reason: only a node with a path gets a plural one
@@ -201,6 +228,9 @@
             file: main.ctts
             line: 42
             column: 3
+            declaration:
+              line: 42
+              column: 21
             order: M~B+0000
             selectors: ["parent#customer"]
             reason: a customer's route is its ID
@@ -213,6 +243,9 @@
             file: main.ctts
             line: 39
             column: 3
+            declaration:
+              line: 39
+              column: 18
             order: M~B+0000
             selectors: ["parent#order"]
             reason: routes are plural
@@ -239,6 +272,9 @@
             file: main.ctts
             line: 45
             column: 3
+            declaration:
+              line: 45
+              column: 36
             order: M~B+0000
             selectors: ["parent#product[path]"]
             reason: only a node with a path gets a plural one
@@ -251,6 +287,9 @@
             file: main.ctts
             line: 42
             column: 3
+            declaration:
+              line: 42
+              column: 21
             order: M~B+0000
             selectors: ["parent#customer"]
             reason: a customer's route is its ID
@@ -263,6 +302,9 @@
             file: main.ctts
             line: 39
             column: 3
+            declaration:
+              line: 39
+              column: 18
             order: M~B+0000
             selectors: ["parent#order"]
             reason: routes are plural
@@ -292,6 +334,9 @@
             file: main.ctts
             line: 68
             column: 3
+            declaration:
+              line: 68
+              column: 10
             order: M±B+0000
             selectors: [page]
             reason: null
@@ -314,6 +359,9 @@
             file: main.ctts
             line: 68
             column: 3
+            declaration:
+              line: 68
+              column: 10
             order: M±B+0000
             selectors: [page]
             reason: null
@@ -346,6 +394,9 @@
             file: main.ctts
             line: 69
             column: 3
+            declaration:
+              line: 69
+              column: 10
             order: M±B+0000
             selectors: [page]
             reason: null
@@ -362,6 +413,9 @@
             file: main.ctts
             line: 69
             column: 3
+            declaration:
+              line: 69
+              column: 10
             order: M±B+0000
             selectors: [page]
             reason: null
@@ -387,6 +441,9 @@
             file: main.ctts
             line: 69
             column: 3
+            declaration:
+              line: 69
+              column: 10
             order: M±B+0000
             selectors: [page]
             reason: null
@@ -403,6 +460,9 @@
             file: main.ctts
             line: 69
             column: 3
+            declaration:
+              line: 69
+              column: 10
             order: M±B+0000
             selectors: [page]
             reason: null
@@ -435,6 +495,9 @@
             file: main.ctts
             line: 70
             column: 3
+            declaration:
+              line: 70
+              column: 10
             order: M±B+0000
             selectors: [page]
             reason: null
@@ -460,6 +523,9 @@
             file: main.ctts
             line: 70
             column: 3
+            declaration:
+              line: 70
+              column: 10
             order: M±B+0000
             selectors: [page]
             reason: null
@@ -488,6 +554,9 @@
             file: main.ctts
             line: 75
             column: 3
+            declaration:
+              line: 75
+              column: 18
             order: M~B+0000
             selectors: ["page::labels"]
             reason: the menu's label is fixed
@@ -509,6 +578,9 @@
             file: main.ctts
             line: 75
             column: 3
+            declaration:
+              line: 75
+              column: 18
             order: M~B+0000
             selectors: ["page::labels"]
             reason: the menu's label is fixed
@@ -538,6 +610,9 @@
             file: main.ctts
             line: 51
             column: 3
+            declaration:
+              line: 51
+              column: 39
             order: M~B+0000
             selectors: ["parent[data=json(null)]"]
             reason: a held null is reset
@@ -550,6 +625,9 @@
             file: main.ctts
             line: 48
             column: 3
+            declaration:
+              line: 48
+              column: 18
             order: M~B+0000
             selectors: ["parent#order"]
             reason: an order pages by ten
@@ -579,6 +657,9 @@
             file: main.ctts
             line: 57
             column: 3
+            declaration:
+              line: 57
+              column: 43
             order: M~B+0000
             selectors: ["parent[settings=json(null)]"]
             reason: settings given are kept
@@ -591,6 +672,9 @@
             file: main.ctts
             line: 54
             column: 3
+            declaration:
+              line: 54
+              column: 21
             order: M~B+0000
             selectors: ["parent#customer"]
             reason: a customer's settings run long
@@ -620,6 +704,9 @@
             file: main.ctts
             line: 63
             column: 3
+            declaration:
+              line: 63
+              column: 48
             order: M~B+0000
             selectors: ["parent#customer[enumerated=high]"]
             reason: only a high customer is lowered
@@ -632,6 +719,9 @@
             file: main.ctts
             line: 60
             column: 3
+            declaration:
+              line: 60
+              column: 18
             order: M~B+0000
             selectors: ["parent#order"]
             reason: an order ranks high

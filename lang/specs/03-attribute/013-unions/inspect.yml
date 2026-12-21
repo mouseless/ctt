@@ -22,6 +22,9 @@
             file: main.ctts
             line: 105
             column: 3
+            declaration:
+              line: 105
+              column: 14
             order: M~B+0000
             selectors: ["parent#q"]
             reason: null
@@ -34,6 +37,9 @@
             file: main.ctts
             line: 104
             column: 3
+            declaration:
+              line: 104
+              column: 14
             order: M~B+0000
             selectors: ["parent#q"]
             reason: null
@@ -70,6 +76,9 @@
             file: main.ctts
             line: 143
             column: 3
+            declaration:
+              line: 143
+              column: 13
             order: M~B+0000
             selectors: ["outer#q"]
             reason: null
@@ -82,6 +91,9 @@
             file: main.ctts
             line: 142
             column: 3
+            declaration:
+              line: 142
+              column: 34
             order: M~B+0000
             selectors: ["outer#q"]
             reason: null

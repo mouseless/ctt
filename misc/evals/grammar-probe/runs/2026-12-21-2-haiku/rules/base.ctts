@@ -1,0 +1,66 @@
+@config {
+  source-id: "name";
+  --entity-names: "Customer", "Order", "OrderLine";
+  --reviewed-methods: "Approve", "Cancel";
+}
+
+@source schema {
+  type {
+    entity: entity?;
+    wide: mark?;
+  }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  property {
+    key: mark?;
+    secondary: mark?;
+    ui-description: mark?;
+  }
+  method { dangerous: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@source !derived {
+  type:has(> entity[rank]) > method[name="Delete"] {
+    dangerous: true;
+  }
+}
+
+@source {
+  type:some(var(--entity-names), #(item())) {
+    entity: auto {
+      route: plural(kebab(attr(name of attr(type))));
+    }
+  }
+
+  type[name^="Order"].entity > entity {
+    rank: 1;
+  }
+
+
+  property[name$="Description"] {
+    ui-description: true;
+  }
+
+  method:some(var(--reviewed-methods), #(item())) > parameter {
+    ui-description: true;
+  }
+
+  type.entity > property:first-child {
+    key: true;
+  }
+
+  type.entity > property:first-child ~ property {
+    secondary: true;
+  }
+
+  type:has(> property:nth-child(3)) {
+    wide: true;
+  }
+}

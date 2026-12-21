@@ -1,0 +1,170 @@
+@config {
+  source-id: "name";
+  --title: "Baked";
+  --default-kind: "entity";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@export source tree "model.baked.json";
+
+@layer {
+  tier {
+    derived { index: after(main); }
+    final { index: after(derived); }
+    last { index: after(final); }
+  }
+}
+
+@source schema {
+  locales: locale#;
+  verbs: string*;
+  locale {
+    name: string;
+    texts: string#;
+    codes: string*;
+    title: string?;
+    data: json?;
+  }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+    api-path: string?;
+    second-property: ref(property)?;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    named: mark?;
+    settings: json?;
+    paged: boolean?;
+    kind: enum(entity, report)?;
+    reporting: boolean?;
+    page-size: number | enum(unset)?;
+    large: boolean?;
+    size-text: string?;
+    heading: string | heading?;
+    badges: string | badge*;
+    sample: any?;
+    sampled: boolean?;
+    widget: node?;
+  }
+  heading {
+    text: string?;
+    level: number?;
+  }
+  badge { name: string; }
+  method { anchor: rel(node, anchored)?; }
+}
+
+@source {
+  /* the Turkish file lacks Order */
+  locale#tr { texts: "Order" "Sipariş" !default; }
+
+  /* a locale's title names its language */
+  locale { title: concat(var(--title), " (", attr(name), ")"); }
+
+  /* OrderLine reads as two words */
+  type#order-line { display-name: "Order Line"; }
+
+  /* sort by Name, else the first property */
+  type { default-sort: first(select(> property#name), first(select(> property), none)); }
+
+  /* every type is in the domain */
+  type { tags: "domain"; }
+  /* orders are sales too */
+  type#order { tags: append("sales"); }
+  /* reports aren't domain */
+  type#reports { tags: remove("domain"); }
+
+  /* api, then the name's words */
+  type { api-path: join(with(lower(words(attr(name))), first, "api"), "/"); }
+
+  /* the second property, if any */
+  type { second-property: nth(select(> property), 2); }
+
+  /* the verbs of every method's name */
+  :root { verbs: distinct(without(words(select(type > method::name)), "Quantity", "Monthly", "Sales")); }
+
+  /* a type displays by Name, else its first property */
+  type { display: first(select(> property#name), first(select(> property), none)); }
+
+  /* methods taking parameters edit their type */
+  type { editors: select(> method:has(> parameter)); }
+
+  /* settings */
+  type { settings: json({ "pageSize": 20 }); }
+  type#order { settings: json({ "pageSize": 50, "sort": "Number" }); }
+  type#reports { settings: json(null); }
+
+  /* kind from config, report without properties */
+  type { kind: enum(var(--default-kind)); }
+  type:not(:has(> property)) { kind: report; }
+
+  /* a page size */
+  type { page-size: 20; }
+  type#order { page-size: 50; }
+
+  /* a method anchors on its first parameter, else its type */
+  method { anchor: first(select(> parameter), attr(type)); }
+}
+
+@source !derived {
+  /* codes are the texts' keys */
+  locale { codes: to-sorted(keys(attr(texts)), item()); }
+
+  /* data is the texts as JSON */
+  locale { data: json(attr(texts)); }
+
+  /* a label is the display name, else the name */
+  type { label: attr(display-name, attr(name)); }
+
+  /* displayed by a property named Name */
+  type[display#name] { named: auto; }
+
+  /* settings holding something page */
+  type[settings] { paged: true; }
+
+  /* reports report */
+  type[kind=report] { reporting: true; }
+
+  /* reports have no page size */
+  type[kind=report] { page-size: unset; }
+
+  /* each kind's name, then a badge per tag */
+  type { badges: attr(kind), attr(tags) badge; }
+
+  /* a report's widget is a heading, an entity's a badge */
+  type[kind=report] { widget: heading { level: 3; } }
+  type[kind=entity] { widget: attr(kind) badge; }
+}
+
+@source !final {
+  /* large pages */
+  type[page-size>20] { large: true; }
+
+  /* the page size as text */
+  type { size-text: string(attr(page-size)); }
+
+  /* an entity's heading is a node */
+  type[kind=entity] { heading: heading { text: attr(label of attr(type)); level: 1; } }
+  type#order > heading { level: 2; }
+  /* a report's heading is its label */
+  type[kind=report] { heading: attr(label); }
+
+  /* a sample from the page size */
+  type { sample: attr(page-size); }
+  type#order { sample: json({ "rows": 2 }); }
+}
+
+@source !last {
+  /* numbers over 10 sampled */
+  type[sample>10] { sampled: true; }
+}

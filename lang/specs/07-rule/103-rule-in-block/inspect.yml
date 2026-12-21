@@ -12,6 +12,9 @@
           rule:
             line: 40
             column: 9
+            declaration:
+              line: 41
+              column: 11
             selectors: ["parent::child > *::leaf > * > tip"]
 - command: cttt inspect source 'leaf::path'
   expected:
@@ -56,6 +59,9 @@
           rule:
             line: 49
             column: 7
+            declaration:
+              line: 50
+              column: 9
             selectors: ["parent::child > * tip"]
 - command: cttt inspect source 'main.ctts:37:13'
   expected:

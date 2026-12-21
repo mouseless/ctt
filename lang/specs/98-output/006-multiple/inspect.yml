@@ -22,6 +22,9 @@
             file: main.ctts
             line: 34
             column: 3
+            declaration:
+              line: 34
+              column: 18
             order: M±B+0000
             selectors: ["parent#order"]
             reason: null
@@ -34,6 +37,9 @@
             file: main.ctts
             line: 34
             column: 3
+            declaration:
+              line: 34
+              column: 18
             order: M±B+0000
             selectors: ["parent#order"]
             reason: null
@@ -46,6 +52,9 @@
             file: main.ctts
             line: 33
             column: 3
+            declaration:
+              line: 33
+              column: 18
             order: M±B+0000
             selectors: ["parent#order"]
             reason: a list adds
@@ -62,6 +71,9 @@
             file: main.ctts
             line: 38
             column: 3
+            declaration:
+              line: 38
+              column: 18
             order: M±B+0000
             selectors: ["parent#order"]
             reason: null
@@ -74,6 +86,9 @@
             file: main.ctts
             line: 37
             column: 3
+            declaration:
+              line: 37
+              column: 18
             order: M±B+0000
             selectors: ["parent#order"]
             reason: a single child node renews
@@ -90,6 +105,9 @@
             file: main.ctts
             line: 42
             column: 3
+            declaration:
+              line: 42
+              column: 18
             order: M~B+0000
             selectors: ["parent#order"]
             reason: null
@@ -102,6 +120,9 @@
             file: main.ctts
             line: 41
             column: 3
+            declaration:
+              line: 41
+              column: 18
             order: M~B+0000
             selectors: ["parent#order"]
             reason: null
@@ -114,6 +135,9 @@
             file: main.ctts
             line: 40
             column: 3
+            declaration:
+              line: 40
+              column: 18
             order: M~B+0000
             selectors: ["parent#order"]
             reason: null
@@ -126,6 +150,9 @@
             file: main.ctts
             line: 39
             column: 3
+            declaration:
+              line: 39
+              column: 12
             order: M~B+0000
             selectors: ["parent"]
             reason: null
@@ -151,6 +178,9 @@
             file: main.ctts
             line: 43
             column: 3
+            declaration:
+              line: 43
+              column: 18
             order: M~B+0000
             selectors: ["parent#other"]
             reason: null
@@ -163,6 +193,9 @@
             file: main.ctts
             line: 39
             column: 3
+            declaration:
+              line: 39
+              column: 12
             order: M~B+0000
             selectors: ["parent"]
             reason: null
@@ -197,6 +230,9 @@
             file: main.ctts
             line: 33
             column: 24
+            declaration:
+              line: 33
+              column: 26
             order: M~B+0000
             selectors: ["parent#order::tags > *"]
             reason: a list adds
@@ -216,6 +252,9 @@
             file: main.ctts
             line: 34
             column: 24
+            declaration:
+              line: 34
+              column: 26
             order: M~B+0000
             selectors: ["parent#order::tags > *"]
             reason: null
@@ -235,6 +274,9 @@
             file: main.ctts
             line: 34
             column: 47
+            declaration:
+              line: 34
+              column: 49
             order: M~B+0000
             selectors: ["parent#order::tags > *"]
             reason: null
@@ -266,6 +308,9 @@
             file: main.ctts
             line: 48
             column: 3
+            declaration:
+              line: 48
+              column: 11
             order: M±B+0000
             selectors: [":root"]
             reason: null
@@ -279,6 +324,9 @@
             file: main.ctts
             line: 47
             column: 3
+            declaration:
+              line: 47
+              column: 11
             order: M±B+0000
             selectors: [":root"]
             reason: null
@@ -292,6 +340,9 @@
             file: main.ctts
             line: 47
             column: 3
+            declaration:
+              line: 47
+              column: 11
             order: M±B+0000
             selectors: [":root"]
             reason: null

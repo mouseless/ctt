@@ -23,6 +23,9 @@
             file: main.ctts
             line: 33
             column: 3
+            declaration:
+              line: 33
+              column: 23
             order: M±B+0000
             selectors: ["#cancel"]
             reason: null
@@ -54,6 +57,9 @@
             file: main.ctts
             line: 42
             column: 3
+            declaration:
+              line: 42
+              column: 23
             order: M~B+0000
             selectors: ["#cancel"]
             reason: null

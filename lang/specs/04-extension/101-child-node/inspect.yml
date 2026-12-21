@@ -52,15 +52,15 @@
         history:
         - action: edit
           result: missed
-          expected: "expected its parent to match parent#renewed::child but it doesn't"
+          expected: "expected its parent to match parent#renewed::child but it doesn't; parent Auto: expected ID to be #renewed but it is #auto"
         - action: edit
           result: missed
-          expected: "expected its parent to match parent#built::child but it doesn't"
+          expected: "expected its parent to match parent#built::child but it doesn't; parent Auto: expected ID to be #built but it is #auto"
       - name: second
         history:
         - action: edit
           result: missed
-          expected: "expected its parent to match parent#renewed::child but it doesn't"
+          expected: "expected its parent to match parent#renewed::child but it doesn't; parent Auto: expected ID to be #renewed but it is #auto"
 - command: cttt inspect target 'outer#renewed'
   expected:
   - nodes:
@@ -115,12 +115,12 @@
         history:
         - action: edit
           result: missed
-          expected: "expected its parent to match outer#renewed::inner but it doesn't"
+          expected: "expected its parent to match outer#renewed::inner but it doesn't; outer xe0f669: expected ID to be #renewed but it is #auto"
         - action: edit
           result: missed
-          expected: "expected its parent to match outer#built::inner but it doesn't"
+          expected: "expected its parent to match outer#built::inner but it doesn't; outer xe0f669: expected ID to be #built but it is #auto"
       - name: second
         history:
         - action: edit
           result: missed
-          expected: "expected its parent to match outer#renewed::inner but it doesn't"
+          expected: "expected its parent to match outer#renewed::inner but it doesn't; outer xe0f669: expected ID to be #renewed but it is #auto"

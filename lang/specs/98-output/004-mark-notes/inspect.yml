@@ -23,6 +23,9 @@
             file: main.ctts
             line: 39
             column: 3
+            declaration:
+              line: 39
+              column: 32
             order: M±B+0000
             selectors: ["parent.entity child#delete"]
             reason: deleting an entity's child can't be undone
@@ -43,6 +46,9 @@
             file: main.ctts
             line: 39
             column: 3
+            declaration:
+              line: 39
+              column: 32
             order: M±B+0000
             selectors: ["parent.entity child#delete"]
             reason: deleting an entity's child can't be undone
@@ -57,12 +63,15 @@
         - standing: false
           action: add
           result: missed
-          expected: expected an ancestor to match parent.entity but none does
+          expected: 'expected an ancestor to match parent.entity but none does; parent Draft: expected .entity but it has no marks'
           paths: [0]
           rule:
             file: main.ctts
             line: 39
             column: 3
+            declaration:
+              line: 39
+              column: 32
             order: M±B+0000
             selectors: ["parent.entity child#delete"]
             reason: deleting an entity's child can't be undone

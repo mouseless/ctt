@@ -22,6 +22,9 @@
             file: main.ctts
             line: 29
             column: 3
+            declaration:
+              line: 29
+              column: 29
             order: D±B+0000
             selectors: ["parent#derived"]
             reason: derived keeps nodes plain
@@ -34,6 +37,9 @@
             file: main.ctts
             line: 30
             column: 3
+            declaration:
+              line: 30
+              column: 12
             order: M±B+0000
             selectors: ["parent"]
             reason: null
@@ -64,6 +70,9 @@
             file: main.ctts
             line: 42
             column: 3
+            declaration:
+              line: 42
+              column: 27
             order: D~B+0000
             selectors: ["page#derived"]
             reason: derived pages rank second
@@ -76,6 +85,9 @@
             file: main.ctts
             line: 43
             column: 3
+            declaration:
+              line: 43
+              column: 10
             order: M~B+0000
             selectors: ["page"]
             reason: null

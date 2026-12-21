@@ -116,7 +116,7 @@ module Ctt::Output
         @json.field "paths", entry.paths
         @json.field("rule") do
           if rule = entry.rule
-            rule_json(rule, entry.order.to_s)
+            rule_json(rule, entry.order.to_s, entry.declared)
           elsif at = entry.config
             setting_json(at)
           else
@@ -133,18 +133,28 @@ module Ctt::Output
         @json.field "result", RESULT_MISSED
         @json.field "expected", line.miss.segments.join(&.[0])
         @json.field "paths", line.paths
-        @json.field("rule") { rule_json(line.rule, line.order) }
+        @json.field("rule") { rule_json(line.rule, line.order, line.declared) }
       end
     end
 
-    private def rule_json(rule : Syntax::Rule, order : String) : Nil
+    private def rule_json(rule : Syntax::Rule, order : String, declared : Position?) : Nil
       @json.object do
         @json.field "file", rule.position.file
         @json.field "line", rule.position.line
         @json.field "column", rule.position.column
+        @json.field("declaration") { declared_json(declared) }
         @json.field "order", order
         @json.field "selectors", rule.selectors.map(&.text)
         @json.field "reason", rule.reason
+      end
+    end
+
+    private def declared_json(at : Position?) : Nil
+      return @json.null unless at
+
+      @json.object do
+        @json.field "line", at.line
+        @json.field "column", at.column
       end
     end
 
@@ -153,6 +163,7 @@ module Ctt::Output
         @json.field "file", at.file
         @json.field "line", at.line
         @json.field "column", at.column
+        @json.field "declaration", nil
         @json.field "order", AnswerText::MARK_INIT
         @json.field "selectors", [AnswerText::CONFIG]
         @json.field "setting", true

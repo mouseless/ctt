@@ -1,0 +1,60 @@
+@layer {
+  tier { derived { index: after(main); } }
+}
+
+@config {
+  --entity-names: "Customer", "Order", "OrderLine";
+  --reviewed-methods: "Approve", "Cancel";
+}
+
+@source schema {
+  type {
+    entity: entity?;
+    wide: mark?;
+  }
+  entity {
+    route: string;
+    rank: number?;
+  }
+  property {
+    key: mark?;
+    secondary: mark?;
+    ui-description: mark?;
+  }
+  method { dangerous: mark?; }
+  parameter { ui-description: mark?; }
+}
+
+@source {
+  type:some(var(--entity-names), [name=item()]) {
+    entity: auto { route: kebab(plural(attr(name of attr(type)))); }
+  }
+
+  type:some(var(--entity-names), [name=item()])[name^="Order"] {
+    entity: auto { rank: 1; }
+  }
+
+  type:has(> entity[rank]) > method#delete !derived {
+    dangerous: true;
+  }
+
+  property[name$="Description"] {
+    ui-description: true;
+  }
+
+  method:some(var(--reviewed-methods), [name=item()]) > parameter {
+    ui-description: true;
+  }
+
+  type:some(var(--entity-names), [name=item()]) > property:first-child {
+    key: true;
+  }
+
+  type:some(var(--entity-names), [name=item()]) > property:not(:first-child) {
+    secondary: true;
+  }
+
+  type:has(> property:nth-child(3)) {
+    wide: true;
+  }
+}

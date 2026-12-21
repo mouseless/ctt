@@ -25,6 +25,9 @@
             file: main.ctts
             line: 32
             column: 3
+            declaration:
+              line: 32
+              column: 12
             order: M·B+0000
             selectors: ["parent"]
             reason: null
@@ -54,6 +57,7 @@
             file: main.ctts
             line: 4
             column: 3
+            declaration: null
             order: "··INIT··"
             selectors: ["@config"]
             setting: true
@@ -86,6 +90,9 @@
             file: main.ctts
             line: 33
             column: 3
+            declaration:
+              line: 33
+              column: 11
             order: M·B+0000
             selectors: [":root"]
             reason: null
@@ -119,6 +126,9 @@
             file: main.ctts
             line: 42
             column: 3
+            declaration:
+              line: 42
+              column: 10
             order: M·B+0000
             selectors: ["page"]
             reason: null

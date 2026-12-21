@@ -18,7 +18,7 @@
         history:
         - action: add
           result: missed
-          expected: expected an ancestor to match parent.marked but none does
+          expected: 'expected an ancestor to match parent.marked but none does; parent Unmarked: expected .marked but it has no marks'
 - command: cttt inspect map 'inner::two-compounds-by' --misses
   expected:
   - nodes:
@@ -39,7 +39,7 @@
         history:
         - action: add
           result: missed
-          expected: expected an ancestor to match outer.marked but none does
+          expected: 'expected an ancestor to match outer.marked but none does; outer x78bf79: expected .marked but it has no marks'
 - command: cttt inspect target 'inner::two-compounds' --misses
   expected:
   - nodes:
@@ -60,4 +60,4 @@
         history:
         - action: edit
           result: missed
-          expected: expected an ancestor to match outer.marked but none does
+          expected: 'expected an ancestor to match outer.marked but none does; outer x78bf79: expected .marked but it has no marks'

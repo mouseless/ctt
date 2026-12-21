@@ -12,4 +12,4 @@ $ cttt inspect source 'child::dangerous' --misses
 [red]-[/] [magenta]dangerous[/]
     [gray bold]M±B+0000[/] [gray]...[/] parent.entity child#delete → [gray link]main.ctts:39:3[/]
                  [cyan bold]i[/] [gray italic]deleting an entity's child can't be undone[/]
-                 [yellow bold]![/] [gray italic]expected an ancestor to match [/][gray bold italic]parent.entity[/][gray italic] but none does[/]
+                 [yellow bold]![/] [gray italic]expected an ancestor to match [/][gray bold italic]parent.entity[/][gray italic] but none does; [/][gray bold italic]parent Draft[/][gray italic]: expected [/][gray bold italic].entity[/][gray italic] but it has no marks[/]

@@ -13,8 +13,9 @@ Data types in brief; more in `cttt help language`.
   type, `copy: json("x");` on a `string`, is `type-mismatch`; `json(attr(x))`
   converts. Bare `{ ... }` is a `syntax-error`. A tree's `null` is
   `json(null)`; `none` removes.
-- `json*`, `json+`, `json#`, `mark(json)`: one `json()` per item. JSON has no
-  order: `sort()` or `to-sorted()` on it is `call-failed`.
+- `json*`, `json+`, `json#`, `mark(json)`: one `json()` per item,
+  `json([1, 2])` one, two `json(1), json(2)`. JSON has no order: `sort()` or
+  `to-sorted()` on it is `call-failed`.
 
 ## `any`
 
@@ -86,8 +87,9 @@ Data types in brief; more in `cttt help language`.
 - `rel(type, role)`: a ref whose far end gets `role` (a mark, or a child node
   if a node type is so named); `opposite(back, role)` adds a to-one way back:
   `parts: rel(class, part) opposite(part-of, whole)*;`, the class getting
-  `part-of`. Writing either end binds both: `class { part-of: first(...); }`
-  adds the class to that node's `parts`. A
+  `part-of`. Writing either end binds both and unbinds the old far end:
+  `class { part-of: first(...); }` adds the class to that node's `parts`; a
+  role a rule gave stays when the relation goes. A
   to-one given several nodes, `select()` unwrapped, is `too-many-nodes`. The
   relation is its holder's: `property:rel(display)` is `unknown-attribute`.
 - A rule gives a ref, `display: first(select(> property));`; `rel()`,

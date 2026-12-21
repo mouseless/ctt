@@ -11,7 +11,7 @@
         history:
         - action: edit
           result: missed
-          expected: 'expected its parent to match :scope but it doesn''t'
+          expected: 'expected its parent to match :scope but it doesn''t; parent A: expected :scope but it is parent'
 - command: cttt inspect source ':scope > parent::top-level'
   expected:
   - nodes:

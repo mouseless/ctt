@@ -46,3 +46,10 @@
     misses: false
     nodes: []
     hint: cttt inspect source 'lower' --id
+- command: cttt inspect source 'parent#Customer > child'
+  error:
+    file: selector
+    line: 1
+    column: 8
+    message: unexpected character 'C'
+    hint: cttt inspect source 'parent#customer > child'

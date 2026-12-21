@@ -47,7 +47,8 @@ the rest.
 - A tree import's block places each file: `@import source tree "./l.*.json"
   { locales: match(1) { texts: content(); } }` keys a hash of nodes by the
   first wildcard, their type declaring the ID, `locale { id: string; texts:
-  string#; }`, or `name: string;` under `source-id: "name"`.
+  string#; }`, or `name: string;` under `source-id: "name"`; a glob matching
+  nothing takes nothing.
 - A space follows a declaration's `:`; a call's `(` follows its name.
 - Every declaration ends with `;`, the last too, `{ path: "o"; }`, else
   `syntax-error`; a block value may drop it after its `}`.
@@ -87,15 +88,21 @@ the rest.
   `$ref` into another file or `items` as a list: `invalid-type`.
 - Trees merge: a list's item by type and ID, a single child node key by key,
   another type replacing it; a list of values replaced whole.
-- A required attribute unset at the run's end: `required-missing`.
+- A required attribute unset at the run's end: `required-missing`; `auto`
+  gives its default, and one with none stays unset for a later rule.
 - A schema's top level is the root's attributes; a tree with no schema,
   `@target tree` too: `missing-schema`.
 - The ID is `id`, or `@config { source-id: "x"; }`, `target-id` on the
-  target; a hash entry whose ID
-  isn't its key: `id-mismatch`. A ref ID joins ancestors', `Order/Cancel`; the
-  root has none.
-- The parent is a shadow attribute named after its type; only `->` walks it,
-  `parameter::method -> method`; `>` never does.
+  target, `id` then a plain attribute; one no type of the tree declares:
+  `unknown-attribute`. A hash entry whose ID isn't its key: `id-mismatch`. A
+  ref ID joins ancestors', `Order/Cancel`; a node with no ID gets a generated
+  one, shown by its first 6 hex digits, `Customer/x284f2c`; the root has
+  none, `attr(id)` on it none.
+- The parent is a shadow attribute named after its type,
+  `parameter[method#approve]`; only `->` walks it, `parameter::method ->
+  method`; a space or `>` never does, so `parameter::method > parameter`
+  matches nothing. A type declaring an attribute under its parent's name
+  holds that one instead.
 - A mark, ref or relation in a target schema: `source-only-attribute`.
 
 ## Declarations
@@ -110,19 +117,25 @@ the rest.
 - `aliases: "a", "b";` replaces a value list; on a node list it adds.
   `append("a")`, `insert(first, "a")`, `remove("a")`; `insert()` takes its
   position first, else `syntax-error`.
-- `texts: "a" "A", "b" "B";`: hash entries; a list there: `type-mismatch`.
+- `texts: "a" "A", "b" "B";`: hash entries, added to the hash, a key held
+  renewed; a list there: `type-mismatch`.
 - `label: attr(title, attr(name));`: the attribute, or the fallback.
 - `title: "x" !default;`: only where unset.
 - `json({ "rows": 10 })`: strict JSON, else `invalid-json`.
-- An attribute no hit type has: `unknown-attribute`. A wrong type:
+- A rule naming no type gives only to types having the attribute; one no hit
+  type has: `unknown-attribute`. A wrong type:
   `type-mismatch`; several values on a single attribute: `too-many-values`,
   several nodes: `too-many-nodes`.
 - In a child's block, `attr()` reads the child; `attr(x of attr(type))` its
   parent.
-- Commas make a list, no brackets. `auto`, `none`, `empty`, `append()`,
-  `insert()`, `move()`, `remove()`, `sort()` stand alone.
+- Commas make a list, no brackets; a call among the items gives its value, a
+  list spreading, `aliases: "a", upper(attr(name));`; two texts side by side
+  are a hash entry. `auto`, `none`, `empty`, `append()`, `insert()`, `move()`,
+  `remove()`, `sort()` stand alone; `remove()` takes out every match.
 - `content` is the item a block's on: `type::note { content: "n"; }` is
   `type { note: "n"; }`; `none` drops it, `empty` empties it, `auto` keeps it.
+  On an entry, a new key replaces it where it stands; `content()` reads it as
+  earlier rules left it.
 
 ## Export
 
@@ -131,9 +144,12 @@ the rest.
 
 ## Order
 
-The later declaration wins. `!derived`, `!+10` go before `{` or `;`. Reading a
-configured value needs a later tier, else `reads-later`. `!optional` lets a
-rule hit no node.
+The later declaration wins. `!derived`, `!+10` go before `{` or `;`, one after
+a selector list covering each selector, `type#a, type#b !+10 { ... }`. A build
+reading a value its tier configures needs a later tier, other reads of a rule's
+write a later order, else `reads-later`; the tree's own values need neither. A
+rule reading first on purpose takes `!allow-reads-later`, not an offset.
+`!optional` lets a rule hit no node.
 
 ## Config and errors
 

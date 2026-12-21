@@ -22,6 +22,9 @@
             file: main.ctts
             line: 49
             column: 3
+            declaration:
+              line: 50
+              column: 5
             order: M±B+0000
             selectors: ["parent#order"]
             reason: orders get a route
@@ -50,6 +53,9 @@
             file: main.ctts
             line: 50
             column: 11
+            declaration:
+              line: 51
+              column: 7
             order: M~B+0000
             selectors: ["parent#order::held > *"]
             reason: null
@@ -66,6 +72,9 @@
             file: main.ctts
             line: 50
             column: 11
+            declaration:
+              line: 52
+              column: 7
             order: M~B+0000
             selectors: ["parent#order::held > *"]
             reason: null
@@ -82,6 +91,9 @@
             file: main.ctts
             line: 50
             column: 11
+            declaration:
+              line: 53
+              column: 7
             order: M~B+0000
             selectors: ["parent#order::held > *"]
             reason: null
@@ -112,6 +124,9 @@
             file: main.ctts
             line: 85
             column: 3
+            declaration:
+              line: 86
+              column: 5
             order: M±B+0000
             selectors: ["outer#order"]
             reason: orders get a route
@@ -142,6 +157,9 @@
             file: main.ctts
             line: 86
             column: 11
+            declaration:
+              line: 87
+              column: 7
             order: M~B+0000
             selectors: ["outer#order::held > *"]
             reason: null
@@ -158,6 +176,9 @@
             file: main.ctts
             line: 86
             column: 11
+            declaration:
+              line: 88
+              column: 7
             order: M~B+0000
             selectors: ["outer#order::held > *"]
             reason: null
@@ -174,6 +195,9 @@
             file: main.ctts
             line: 86
             column: 11
+            declaration:
+              line: 89
+              column: 7
             order: M~B+0000
             selectors: ["outer#order::held > *"]
             reason: null

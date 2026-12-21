@@ -14,9 +14,12 @@
 
 - Fills a list, hash or child node, an attachment per `select()` find; on a
   child's type, `:scope` is the parent's source.
-- Rules add up, a source attached once; a single attribute keeps the last.
-- Takes `auto`, `empty`, `none`, `remove()`, `sort()`, `move()`, and
-  `to-sorted()`, `nth()`, `distinct()`, `without()` around `select()`.
+- Rules add up, a source attached once; a single attribute keeps the last. A
+  later rule's `sort()`, `move()` order every attachment, earlier rules' too.
+- Takes `auto` (on a single attribute, asks for an attachment), `empty` (drops
+  every attachment), `none` (removes the attribute), `remove(select(...))` (a
+  value by its value), `sort()`, `move()`, and `to-sorted()`, `nth()`,
+  `distinct()`, `without()` around `select()`.
   Conversions: `conversion-in-map`; other literals, custom attributes, single
   values: `value-in-map`.
 - `!default`: only where none is attached.
@@ -25,14 +28,15 @@
 
 - Implied on lists and hashes; builds a node per node, entry (keyed; no ID
   declared: `generated-id`) or value.
-- A value of the attribute's type: as is (a hash keys it by itself); else empty,
-  `required-missing` unless a target rule fills it.
+- A value of the attribute's type: as is (a hash keys it by itself, an entry by
+  its key, attachments of one key merging); else empty, `required-missing`
+  unless a target rule fills it.
 - Nothing found: `[]`/`{}`; no map rule: a target rule's items.
 
 ## `build`
 
-- Required child: on the parent's source; optional: only by a target rule's
-  `auto`.
+- Required child: on the parent's source, which its `attr()` and selectors
+  read; optional: only by a target rule's `auto`.
 - No source, no node: `nothing-built`.
 - A union with a node type builds only when typed, `title: label { ... }` (tree:
   `"$type"`); `auto` builds nothing.
@@ -46,7 +50,8 @@
 ## `selector`
 
 - Target selectors, `select()`, `attr()`, `scope()` read the source; call types
-  are source types.
+  are source types. `:scope` and `scope()` in `select()` read the node's
+  source.
 - `attr(x)` is typed if all source types declaring `x` agree, else at run;
   partly fitting warns `mixed-type`. Bare-name matchers warn on non-enums,
   missing names.
@@ -64,9 +69,11 @@
 
 ## `content`
 
-- `content()`: the attachment's source value or node.
+- `content()`: the attachment's source value or node; on an entry, the
+  source's value, never the entry as an earlier target rule left it.
 - A block or type builds a node on each attachment, `attr()` reading it:
-  `button { label: attr(name); }`.
+  `page::actions(:method.dangerous) { content: button { label: attr(name); };
+  }`.
 - Several values, found nodes, `remove()`, `insert()`, `sort()`, `move()` on map
   attachments, `names: "a", "b";`: `fill-outside-map`.
 - A `json` list attaches per value, a hash per key; `json()` replaces one.
@@ -82,8 +89,9 @@
 ## `inspect`
 
 `inspect map`: target nodes as target rules name them, `::x` map-filled;
-`inspect target`: what target rules gave; `--id`: a source ref ID. As
-`cttt help inspect`, plus:
+`inspect target`: what target rules gave; `--id`: a source ref ID,
+`'Order/Cancel' --id`, finding the target nodes on it. As
+`cttt help inspect answer`, plus:
 
 - `attachment`: `node` (ref ID), `entry` or `value` (`node`, `attribute`,
   `key`/`value`); none on a loaded node.

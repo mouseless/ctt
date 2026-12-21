@@ -32,8 +32,10 @@ built at main max. After a value item, `"a" !+5, "b"`: `syntax-error`.
 ## Phase
 
 - Marks, child nodes, refs build; values configure after; custom attributes
-  first. Reading a configured value, `[rank]`, `attr(rank)`, needs a later
-  tier, else `reads-later`.
+  are set first, seeing no build or configure of their tier. A build reading a
+  value its tier configures, `[rank]`, `attr(rank)`, needs a later tier; any
+  other read of a rule's write needs a later order, `!+10`, or the same one
+  written after it; else `reads-later`. The tree's own values need neither.
 
 ## Syntax
 
@@ -59,3 +61,5 @@ built at main max. After a value item, `"a" !+5, "b"`: `syntax-error`.
   warnings (`empty-block`, `missing-item`, `mixed-type`, `no-hit`,
   `reads-later`, `self-comparing-operand`, a typeless `type-mismatch`, ...);
   errors `no-hit`, `unknown-attribute`, `nothing-built`, as `!optional` does.
+  On an at-rule, `@source !allow-no-hit { ... }`, it covers its rules; on a
+  rule, its nested ones.

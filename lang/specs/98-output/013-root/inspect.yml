@@ -22,6 +22,9 @@
             file: main.ctts
             line: 24
             column: 3
+            declaration:
+              line: 24
+              column: 11
             order: M~B+0000
             selectors: [":root"]
             reason: null
@@ -52,6 +55,9 @@
             file: main.ctts
             line: 32
             column: 3
+            declaration:
+              line: 32
+              column: 11
             order: M~B+0000
             selectors: [":root"]
             reason: null

@@ -23,7 +23,7 @@
         history:
         - action: edit
           result: missed
-          expected: 'expected an ancestor to match parent#childless but none does'
+          expected: 'expected an ancestor to match parent#childless but none does; parent Edited: expected ID to be #childless but it is #edited'
         - standing: true
           action: edit
           result: applied
@@ -38,10 +38,10 @@
         history:
         - action: edit
           result: missed
-          expected: 'expected an ancestor to match parent#childless but none does'
+          expected: 'expected an ancestor to match parent#childless but none does; parent Other: expected ID to be #childless but it is #other'
         - action: edit
           result: missed
-          expected: 'expected an ancestor to match parent#edited but none does'
+          expected: 'expected an ancestor to match parent#edited but none does; parent Other: expected ID to be #edited but it is #other'
 - command: cttt inspect target 'outer#edited inner'
   expected:
   - nodes:
@@ -63,7 +63,7 @@
         history:
         - action: edit
           result: missed
-          expected: 'expected its parent to match outer#childless::spare but it doesn''t'
+          expected: 'expected its parent to match outer#childless::spare but it doesn''t; outer x6fd9ad: expected ID to be #childless but it is #edited'
         - standing: true
           action: edit
           result: applied
@@ -74,10 +74,10 @@
         history:
         - action: edit
           result: missed
-          expected: 'expected its parent to match outer#childless::spare but it doesn''t'
+          expected: 'expected its parent to match outer#childless::spare but it doesn''t; outer x78bf79: expected ID to be #childless but it is #other'
         - action: edit
           result: missed
-          expected: 'expected an ancestor to match outer#edited but none does'
+          expected: 'expected an ancestor to match outer#edited but none does; outer x78bf79: expected ID to be #edited but it is #other'
     - node: x802aeaf3db4b091e/x463b870995bb6216
       names:
       - name: path
@@ -87,4 +87,4 @@
           expected: 'expected its parent to match outer#childless::spare but it doesn''t'
         - action: edit
           result: missed
-          expected: 'expected an ancestor to match outer#edited but none does'
+          expected: 'expected an ancestor to match outer#edited but none does; outer x802aea: expected ID to be #edited but it is #childless'

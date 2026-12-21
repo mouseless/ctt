@@ -175,6 +175,9 @@
             file: main.ctts
             line: 52
             column: 3
+            declaration:
+              line: 53
+              column: 5
             order: M~B+0000
             selectors: [parent#missing]
             reason: null
@@ -206,6 +209,9 @@
             file: main.ctts
             line: 84
             column: 3
+            declaration:
+              line: 84
+              column: 19
             order: M±B+0000
             selectors: [outer#missing]
             reason: null
@@ -237,6 +243,9 @@
             file: main.ctts
             line: 98
             column: 3
+            declaration:
+              line: 99
+              column: 5
             order: M~B+0000
             selectors: [outer#missing]
             reason: null
@@ -267,6 +276,9 @@
             file: main.ctts
             line: 52
             column: 3
+            declaration:
+              line: 53
+              column: 5
             order: M~B+0000
             selectors: ["parent#missing"]
             reason: null
@@ -283,6 +295,9 @@
             file: main.ctts
             line: 52
             column: 3
+            declaration:
+              line: 54
+              column: 5
             order: M~B+0000
             selectors: ["parent#missing"]
             reason: null
@@ -299,6 +314,9 @@
             file: main.ctts
             line: 52
             column: 3
+            declaration:
+              line: 55
+              column: 5
             order: M~B+0000
             selectors: ["parent#missing"]
             reason: null
@@ -330,6 +348,9 @@
             file: main.ctts
             line: 84
             column: 3
+            declaration:
+              line: 84
+              column: 19
             order: M±B+0000
             selectors: [outer#missing]
             reason: null
@@ -361,6 +382,9 @@
             file: main.ctts
             line: 98
             column: 3
+            declaration:
+              line: 99
+              column: 5
             order: M~B+0000
             selectors: [outer#missing]
             reason: null
@@ -377,6 +401,9 @@
             file: main.ctts
             line: 98
             column: 3
+            declaration:
+              line: 100
+              column: 5
             order: M~B+0000
             selectors: [outer#missing]
             reason: null
@@ -393,6 +420,9 @@
             file: main.ctts
             line: 98
             column: 3
+            declaration:
+              line: 101
+              column: 5
             order: M~B+0000
             selectors: [outer#missing]
             reason: null

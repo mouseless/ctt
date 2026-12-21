@@ -9,6 +9,12 @@ rules lose before pages matter.
 
 |      Run |    Net |  Cost | Tools | Time |  A/E |    B | C | F | D |
 | -------: | -----: | ----: | ----: | ---: | ---: | ---: | - | - | - |
+|   Hai #2 | 148.7K |  3.7K |    70 | 515s | 100% |  96% |   |   |   |
+|   Son #2 |  74.1K | 37.1K |    64 | 319s | 100% |  99% |   |   |   |
+|       #2 |  69.1K | 69.1K |    35 | 314s | 100% | 100% |   |   |   |
+|      Hai | 135.4K |  3.4K |    56 | 426s | 100% |  91% |   |   |   |
+|      Son |  69.1K | 34.5K |    35 | 225s | 100% | 100% |   |   |   |
+| 26-12-21 |  72.1K | 72.1K |    33 | 279s | 100% |  99% |   |   |   |
 |   Hai #7 | 122.9K |  3.1K |    70 | 425s | 100% |  92% |   | ✗ |   |
 |   Son #7 |  58.2K | 29.1K |    36 | 175s | 100% |  98% |   |   |   |
 |       #7 |  65.3K | 65.3K |    38 | 260s | 100% |  99% |   |   |   |
@@ -513,8 +519,8 @@ dangerous: Customer has no rank and OrderLine no Delete. Key: Name, Number and
 Product; secondary: the rest of their entities' properties; wide: Customer and
 Order. The question:
 `cttt inspect source 'type#customer > entity::rank' --misses` prints
-`expected its parent to match type[name^="Order"] but it doesn't` at the rank
-rule.
+`expected its parent to match type[name^="Order"] but it doesn't; type
+Customer: expected [name^="Order"] but name is "Customer"` at the rank rule.
 
 ## Answer key for B3
 

@@ -22,6 +22,9 @@
             file: main.ctts
             line: 30
             column: 3
+            declaration:
+              line: 30
+              column: 29
             order: M±O+0000
             selectors: ["parent#cancel"]
             reason: "the mark is an override, so it runs after the removal"
@@ -34,6 +37,9 @@
             file: main.ctts
             line: 33
             column: 3
+            declaration:
+              line: 33
+              column: 19
             order: M±B+0000
             selectors: ["parent#cancel"]
             reason: a cancelled node can be reopened
@@ -64,6 +70,9 @@
             file: main.ctts
             line: 42
             column: 3
+            declaration:
+              line: 42
+              column: 28
             order: M~O+0000
             selectors: ["outer#cancel"]
             reason: "the flag is an override, so it runs after the removal"
@@ -76,6 +85,9 @@
             file: main.ctts
             line: 45
             column: 3
+            declaration:
+              line: 45
+              column: 18
             order: M~B+0000
             selectors: ["outer#cancel"]
             reason: a cancelled node can be reopened

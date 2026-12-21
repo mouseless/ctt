@@ -1366,3 +1366,59 @@ Haiku's E matched its reference; F missed it by the verbs' case alone,
 kebab-cased. B3 scored 118 of 128: 22, 40, 52 and 58 read the other way, 12
 valid, and 3, 11, 79, 95 and 124 answered `valid` where a choice or value was
 asked. C passed. D found both causes and dropped the base rule's `!override`.
+
+2026-12-21, on all three models: the first run since 2026-12-12-7, after the
+bug probes' fixes to `tool/`; the agent pages unchanged. Bases 29,666, 29,679
+and 29,704 tokens, off each first request; tokens, tools and time per turn read
+from the transcripts. No transcript read a file outside its run folder.
+
+- Opus: E 19,930 net tokens; B3 24,567; C 8,343; F 13,646; D 5,571. 33 tools,
+  279 s.
+- Sonnet: E 19,363 net tokens; B3 18,039; C 10,917; F 16,849; D 3,904. 35
+  tools, 225 s.
+- Haiku: E 45,984 net tokens; B3 28,986; C 22,012; F 32,555; D 5,826. 56
+  tools, 426 s.
+
+Every E, F and C matched its reference or key, Haiku's F for the first time.
+Every D found both causes: Opus gave the team's removal `!override` too, Sonnet
+dropped it from the base rule, Haiku split the base rule, Delete keeping it.
+
+B3 scored 127, 128 and 116 of 128. Opus read 102 as the label, not the later
+`"y"`. Haiku read 6, 7, 25, 40, 58, 61 and 95 the other way, 41 invalid, and
+left 22, 60, 63 and 72 unsure or wrong. Sonnet and Haiku printed whole
+section-read topics for B3, `function` and `selector`, `attribute`, `layer` and
+`target`, against the index's "never the whole topic". Help printed: 51.0K,
+44.2K and 47.7K chars.
+
+Opus answered E's question by `'type#customer > entity::rank' --misses` and F's
+by the entry, `'locale#tr::texts > #order'`. Sonnet answered E's the same way,
+F's by `'locale#tr::texts'`, not the entry. Haiku answered E's by a source
+position, `rules/base.ctts:29:3 --misses`, not the selector, and F's by
+`'locale#tr::texts'`.
+
+2026-12-21-2, on all three models: a rerun after the agent pages' fixes and
+section-read topics listing their sections under an agent, never printing
+whole. Bases 29,148, 29,163 and 29,186 tokens, off each first request; tokens,
+tools and time per turn read from the transcripts. No transcript read a file
+outside its run folder; Sonnet listed the probe's folder once, `ls ../..`.
+
+- Opus: E 21,197 net tokens; B3 20,324; C 10,407; F 12,420; D 4,748. 35 tools,
+  314 s.
+- Sonnet: E 33,867 net tokens; B3 15,212; C 8,350; F 12,880; D 3,829. 64
+  tools, 319 s.
+- Haiku: E 48,927 net tokens; B3 33,905; C 22,716; F 37,165; D 5,970. 70
+  tools, 515 s.
+
+Every E, F and C matched its reference or key. Every D found both causes: Opus
+moved `!override` to the team's removal, Sonnet dropped it from the base rule,
+Haiku gave the team's removal `!override` too.
+
+B3 scored 128, 127 and 123 of 128. Sonnet read 88 valid. Haiku read 18, 22 and
+40 the other way, 35 valid, and left 37 unsure. No agent printed a section-read
+topic whole: `cttt help function` and the like listed their sections. Help
+printed: about 53.9K, 42.7K and 47.2K chars, some calls' other output counted.
+
+Every agent answered E's question by the selector, Opus and Haiku by
+`'type#customer > entity::rank' --misses`, Sonnet by
+`'type#customer::entity > *::rank' --misses`, and F's first by the entry,
+`'locale#tr::texts > #order'` or `'tr::texts > #order' --id`.

@@ -2,7 +2,8 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Grammar probe.
+**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Functions
+legend.
 
 ## ctt: Rules Go Live - I
 
@@ -15,16 +16,6 @@ the coverage check's waits and the probes' pages. Freeing in a copy every rule
 waiting for ctt: Schema Blocks or the pages alone, the twelve members load
 clean, and the check fails twelve times, each a sheet's own error or question.
 The first bench runs before any fix, so a later speed-up can't hide a drift.
-
-### Probes
-
-- [ ] **Grammar probe:** a run on Opus, Sonnet and Haiku, the first since
-  2026-12-12-7, its rows in the
-  [grammar probe](misc/evals/grammar-probe/README.md).
-  - [ ] **Agent docs:** what `.agents/` lost when the commit of 2026-12-06,
-    "park", shortened it, read against its history and restored where it's
-    still meant, as the task count, a task's bullets and parking were on
-    2026-12-14; done before the next grammar probe run.
 
 ### Closing
 

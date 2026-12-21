@@ -30,11 +30,13 @@ module Ctt
     TOPICS_INDEX = "lang/README.md"
 
     SUBTOPIC_SEPARATOR = ' '
+    SUBTOPIC_INDENT    = "    "
 
     SECTION_HEADING = "## "
     SECTION_NAME    = /`([^`]+)`/
 
-    INDEX = doc("docs/README.md")
+    INDEX                 = doc("docs/README.md")
+    INDEX_READ_BY_SECTION = "a section"
 
     PATTERN_LINK         = /(\()?\[([^\]\n]+)\]\(([^)\s]+)\)(\))?/
     PATTERN_DEFINITION   = /^\[([^\]\n]+)\]: (\S+)\n(?:\n(?!\[[^\]\n]+\]: ))?/m
@@ -139,7 +141,7 @@ module Ctt
         fenced = !fenced if line.lstrip.starts_with?("```")
         if !fenced && line.starts_with?(SECTION_HEADING)
           sections << {heading_names(line.lchop(SECTION_HEADING).chomp), line}
-        elsif line.starts_with?("# ")
+        elsif !fenced && line.starts_with?("# ")
           sections.clear
         elsif last = sections.last?
           sections[-1] = {last[0], last[1] + line}
@@ -172,8 +174,28 @@ module Ctt
       end
 
       topic = Help.find(name).not_nil!
+      return section_list(topic) if @agent && read_by_section?(topic)
 
       convert(topic.doc(@agent).not_nil!)
+    end
+
+    private def read_by_section?(topic : Topic) : Bool
+      path = topic.agent.try(&.path) || return false
+      table = inlined(INDEX.text).match(PATTERN_AGENTS_TABLE).not_nil!
+
+      table[1].lines.any? do |row|
+        read, file = row.split('|')[1, 2].map(&.strip)
+        read == INDEX_READ_BY_SECTION && file.scan(PATTERN_LINK).any? do |link|
+          Path[INDEX.path].parent.join(link[3]).normalize.to_posix.to_s == path
+        end
+      end
+    end
+
+    private def section_list(topic : Topic) : String
+      sections = Help.section_names(topic)
+      list = subtopic_list(topic.name, sections).lines.join('\n', &.lchop(SUBTOPIC_INDENT))
+
+      "#{list}\n\nPrint one section: #{COMMAND_NAME} #{topic.name} #{sections.first}\n"
     end
 
     def search(words : String, name : String?) : String?
@@ -356,7 +378,7 @@ module Ctt
     end
 
     private def subtopic_list(name : String, subtopics : Array(String)) : String
-      label = "    #{name} <name>  "
+      label = "#{SUBTOPIC_INDENT}#{name} <name>  "
       lines = [label]
       subtopics.each_with_index do |subtopic, at|
         word = at < subtopics.size - 1 ? "#{subtopic}," : subtopic

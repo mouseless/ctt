@@ -22,6 +22,9 @@
             file: main.ctts
             line: 33
             column: 3
+            declaration:
+              line: 33
+              column: 24
             order: M±B+0010
             selectors: ["parent#second"]
             reason: null
@@ -34,6 +37,9 @@
             file: main.ctts
             line: 32
             column: 3
+            declaration:
+              line: 32
+              column: 33
             order: M±B+0000
             selectors: ["parent#first", "parent#second"]
             reason: first and second are marked
@@ -63,6 +69,9 @@
             file: main.ctts
             line: 33
             column: 3
+            declaration:
+              line: 33
+              column: 24
             order: M±B+0010
             selectors: ["parent#second"]
             reason: null
@@ -75,6 +84,9 @@
             file: main.ctts
             line: 34
             column: 3
+            declaration:
+              line: 34
+              column: 18
             order: M±B+0000
             selectors: ["parent#third"]
             reason: null
@@ -87,6 +99,9 @@
             file: main.ctts
             line: 32
             column: 3
+            declaration:
+              line: 32
+              column: 33
             order: M±B+0000
             selectors: ["parent#first", "parent#second"]
             reason: first and second are marked
@@ -99,6 +114,9 @@
             file: main.ctts
             line: 32
             column: 3
+            declaration:
+              line: 32
+              column: 33
             order: M±B+0000
             selectors: ["parent#first", "parent#second"]
             reason: first and second are marked
@@ -135,6 +153,9 @@
             file: main.ctts
             line: 41
             column: 3
+            declaration:
+              line: 41
+              column: 29
             order: M±B+0000
             selectors: ["page#first", "page#second"]
             reason: both pages show the first parent
@@ -166,6 +187,9 @@
             file: main.ctts
             line: 41
             column: 3
+            declaration:
+              line: 41
+              column: 29
             order: M±B+0000
             selectors: ["page#first", "page#second"]
             reason: both pages show the first parent
@@ -178,6 +202,9 @@
             file: main.ctts
             line: 41
             column: 3
+            declaration:
+              line: 41
+              column: 29
             order: M±B+0000
             selectors: ["page#first", "page#second"]
             reason: both pages show the first parent
@@ -209,6 +236,9 @@
             file: main.ctts
             line: 47
             column: 3
+            declaration:
+              line: 47
+              column: 16
             order: M~B+0000
             selectors: ["page#third"]
             reason: null
@@ -221,6 +251,9 @@
             file: main.ctts
             line: 46
             column: 3
+            declaration:
+              line: 46
+              column: 29
             order: M~B+0000
             selectors: ["page#first", "page#second"]
             reason: first and second are titled
@@ -233,6 +266,9 @@
             file: main.ctts
             line: 46
             column: 3
+            declaration:
+              line: 46
+              column: 29
             order: M~B+0000
             selectors: ["page#first", "page#second"]
             reason: first and second are titled

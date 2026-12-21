@@ -33,7 +33,7 @@
         history:
         - action: edit
           result: missed
-          expected: "expected its parent to match parent but it doesn't"
+          expected: "expected its parent to match parent but it doesn't; box Boxed/x6ac293: expected type to be parent but it is box"
 - command: cttt inspect target 'outer#boxed inner::stepped' --misses
   expected:
   - nodes:
@@ -43,7 +43,7 @@
         history:
         - action: edit
           result: missed
-          expected: "expected its parent to match outer but it doesn't"
+          expected: "expected its parent to match outer but it doesn't; box xc60598/xfba3c8: expected type to be outer but it is box"
 - command: cttt inspect source 'parent#boxed box::topmost' --misses
   expected:
   - nodes:

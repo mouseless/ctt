@@ -24,7 +24,8 @@ module Ctt::Transforming
     kept : Bool = false,
     json : Bool = false,
     named : Bool = false,
-    slot : Bool = false do
+    slot : Bool = false,
+    declared : Position? = nil do
     REORDERING_CALLS = {Functions::Move::NAME, Functions::Sort::NAME}
 
     def reorders? : Bool
@@ -141,6 +142,7 @@ module Ctt::Transforming
         written: (written(declaration.syntax.value) unless attached), attached: attached, built: built, mapped: mapped,
         kept: kept, json: value.is_a?(Trees::Value) && History.json?(value),
         named: value.is_a?(Trees::Value) && !History.named(node, declaration.name, value).nil?, slot: slot,
+        declared: declaration.syntax.position,
       )
       log(node, entry)
     end
@@ -154,8 +156,13 @@ module Ctt::Transforming
       return unless recording?
 
       paths = declaration.paths(near)
+      declared = declaration.syntax.position
+      entry = HistoryLine.new(
+        action, subject, declaration.rule, declaration.order, paths, value,
+        built: built, declared: declared,
+      )
 
-      log(node, HistoryLine.new(action, subject, declaration.rule, declaration.order, paths, value, built: built))
+      log(node, entry)
     end
 
     private def written(value : Syntax::Value) : String?
