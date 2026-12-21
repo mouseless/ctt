@@ -1,6 +1,6 @@
 module Ctt::Functions
   struct Ending
-    alias Place = {Int32, Int32, Int32, Int32}
+    alias Place = {Trees::Node, Int32, Int32, Int32}
 
     def reach(context : Context, values : Array(Trees::Value), nodes : Array(Trees::Node)) : Nil
       if key || every?
@@ -105,13 +105,13 @@ module Ctt::Functions
             before = last
           end
         else
-          yield item, at, {before.index, 1, slot, at}
+          yield item, at, {before, 1, slot, at}
         end
       end
     end
 
     private def place(node : Trees::Node) : Place
-      {node.index, 0, 0, 0}
+      {node, 0, 0, 0}
     end
 
     private def id_at(node : Trees::Node) : Selectors::IdSelector?
@@ -140,8 +140,9 @@ module Ctt::Functions
     end
 
     private def owners(context : Context) : Array(Trees::Node)
-      first = owner.compounds.first?
-      return [context.node] unless first && (owner.compounds.size > 1 || !first.simple_selectors.empty?)
+      first = owner.compounds.first? || return [context.node]
+      stepped = owner.compounds.size > 1 || first.combinator.is_a?(Syntax::Child)
+      return [context.node] unless stepped || !first.simple_selectors.empty?
 
       search(owner, context)
     end

@@ -1,0 +1,137 @@
+/* CASE: bugs the bug probes of 2026-12-21 found. */
+
+@import source schema "../../source.schema.json";
+
+@config {
+  --no-names: empty;
+  --no-name: none;
+}
+
+@source schema {
+  groups: group*;
+  folders: folder*;
+  keyed: folder#;
+
+  parent {
+    picked: mark(true);
+    unnamed: mark?;
+    all-named: mark?;
+    seen: mark?;
+    also: mark?;
+    ids: string*;
+  }
+
+  child {
+    note: string?;
+    step: string?;
+    label: string?;
+    tags: string*;
+    codes: string*;
+    rate: number?;
+    rate-text: string?;
+  }
+
+  group {
+    id: string;
+    children: child*;
+    others: other*;
+    picks: ref(node)*;
+    pieces: piece*;
+  }
+
+  folder {
+    id: string;
+    picked: ref(child)?;
+    children: child*;
+  }
+
+  other { id: string; }
+  piece family { first; second; }
+  first { id: string; note: string?; }
+  second { id: string; label: string?; }
+}
+
+@target schema {
+  pages: page*;
+  rows: row*;
+  page { rows: row*; names: string*; }
+  row { name: string?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "P",
+      "children": [
+        { "id": "a", "step": "new", "tags": ["core", "beta"], "codes": ["x", "y"], "rate": 0.00001 },
+        { "id": "b", "tags": ["other"], "codes": ["w"], "rate": -0.000000123 },
+        { "id": "c" }
+      ]
+    }
+  ],
+  "groups": [
+    { "id": "G", "children": [{ "id": "a" }], "others": [{ "id": "o" }] },
+    {
+      "id": "H",
+      "children": [{ "id": "c" }],
+      "pieces": [
+        { "$type": "First", "id": "d", "note": "x" },
+        { "$type": "First", "id": "e", "note": "y" }
+      ]
+    }
+  ]
+}
+
+/* an item of one ID and another type was a duplicate-id */
+@source tree {
+  "groups": [
+    {
+      "id": "H",
+      "pieces": [
+        { "$type": "Second", "id": "d", "label": "z" },
+        { "$type": "First", "id": "e", "note": "w" }
+      ]
+    }
+  ]
+}
+
+@import source tree "./folders/*.json" {   /* a ref in a file keyed by match(n) was dropped as dangling */
+  folders: match(1) content();
+}
+
+@import source tree "./keyed/*.json" {   /* same bug, keyed into a hash */
+  keyed: match(1) content();
+}
+
+@source {
+  :root {
+    parent :first-child { note: "first"; }      /* a nested name, then a spaced pseudo-extension, was read as a declaration */
+    parent.picked :is(#b) { note: "picked"; }   /* same bug, after a mark */
+    parent :not(#a, #b) { note: "rest"; }       /* same bug, with :not() */
+  }
+
+  parent:not(:some(var(--no-names), [id=item()])) { unnamed: auto; }   /* an empty list's item() was refused as a value */
+  parent:every(var(--no-name), [id=item()]) { all-named: auto; }       /* same bug, with none */
+  child[step="new"] { step: "seen"; label: "kept"; }                   /* a rule saw its own write, losing its later declarations */
+  parent:not(.seen) { seen: auto; also: auto; }                        /* same bug, when building */
+  child::tags(#beta) { content: none; }                                /* a ::x(#id) on a value list edited every item */
+  child::codes(#y) { content: "z"; }                                   /* same bug, replacing */
+  child[rate] { rate-text: string(attr(rate)); }                       /* a small fraction was written with an exponent */
+  parent { ids: select(> *::id); }                                     /* > *::x read the scope's own x, not its children's */
+  group { children: "b"; }
+  group { picks: select(> child, > other); }                           /* a built node came after every loaded node */
+  group { --group-name: attr(id); }                                    /* a rule setting only a custom attribute reached no node */
+}
+
+@map {
+  :root { pages: select(> parent); }
+  :root { rows: select(group > child); }              /* same bug, across groups */
+  page { rows: select(> child); }
+  page::rows(#b) { content: none; }                   /* a filtered none was reported as hitting no node */
+  page::rows(:not(:first-child)) { content: none; }   /* same bug, with :not() */
+  page { names: select(> *::id); }                    /* > *::x read the scope's own x, not its children's */
+}
+
+@target {
+  row { name: attr(id); }
+}

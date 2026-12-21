@@ -56,6 +56,7 @@ describe "Ctt::Wording#sentence" do
       "OrderV2"         => "Order v2",
       "Sale Order"      => "Sale order",
       "getHTTPResponse" => "Get HTTP response",
+      "UserIDs"         => "User IDs",
     }.each { |text, expected| text.wording.sentence.should eq expected }
   end
 

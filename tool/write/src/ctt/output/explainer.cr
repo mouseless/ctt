@@ -172,7 +172,7 @@ module Ctt::Output
     ) : Answer
       answers, stopped = limited(nodes, limit) do |node|
         explained = misses_on.nil? || misses_on.includes?(node)
-        names = given(traced.rule).uniq.select { |name| node.node_type.attribute_key(name) }
+        names = given(traced.rule).uniq.select { |name| Syntax::Rule.names?(node, name) }
         found = names.map { |name| rule_name(node, name, traced, explained) }.reject(&.lines.empty?)
 
         {found, explained} unless found.empty?

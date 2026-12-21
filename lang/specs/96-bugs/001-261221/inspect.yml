@@ -1,0 +1,17 @@
+- command: cttt inspect source 'main.ctts:123:3'
+  expected:
+  - nodes:
+    - node: G
+      names:
+      - name: "--group-name"
+        history:
+        - standing: true
+          action: edit
+          value: G
+    - node: H
+      names:
+      - name: "--group-name"
+        history:
+        - standing: true
+          action: edit
+          value: H

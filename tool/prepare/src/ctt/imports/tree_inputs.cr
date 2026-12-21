@@ -151,8 +151,6 @@ module Ctt::Imports
       content : Trees::Value,
     ) : Schemas::NodeType?
       placement.places.each do |place|
-        next if place.match
-
         attribute = node_type.attribute_named(place.name) || next
         inner = place.placement
         held = schema.held_type(attribute, inner ? PLACED : content)
@@ -211,7 +209,9 @@ module Ctt::Imports
         keyless << Trees::TreeIdCheck::Keyless.new(child.name.naming.kebab, key)
       end
 
-      Trees::Value.new([Trees::Value.new(object.merge({child.id_key => Trees::Value.new(key)}))])
+      object[child.id_key] = Trees::Value.new(key)
+
+      Trees::Value.new([value])
     end
 
     private def checked(text : TreeText, value : Trees::Value, schema : Schemas::Schema) : Array(Error)

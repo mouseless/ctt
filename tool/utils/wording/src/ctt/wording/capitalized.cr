@@ -4,7 +4,9 @@ struct Ctt::Wording
   end
 
   private def run?(word : String, mixed : Bool) : Bool
-    mixed && word.count(&.letter?) > 1 && word == word.upcase
+    stem = word.ends_with?('s') ? word.rchop : word
+
+    mixed && stem.count(&.letter?) > 1 && stem == stem.upcase
   end
 
   private def mixed? : Bool

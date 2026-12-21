@@ -312,7 +312,7 @@ module Ctt::Parsing
     end
 
     private def pseudo_extension_ahead?(offset : Int32) : Bool
-      !cursor.peek(offset).spaced && cursor.attached?(TokenKind::Name, offset + 1)
+      cursor.attached?(TokenKind::Name, offset + 1)
     end
 
     def declaration_ahead? : Bool

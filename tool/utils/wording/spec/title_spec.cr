@@ -78,6 +78,7 @@ describe "Ctt::Wording#title" do
       "OrderV2"    => "Order V2",
       "Sale Order" => "Sale Order",
       "MyAPI"      => "My API",
+      "UserIDs"    => "User IDs",
       "API"        => "Api",
     }.each { |text, expected| text.wording.title.should eq expected }
   end

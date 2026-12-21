@@ -1,0 +1,18 @@
+/* CASE: bugs the bug probes of 2026-12-21 found, as errors. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    shown: ref(piece)?;
+    title: string?;
+  }
+
+  child { note: string?; }
+  piece family { child; }
+}
+
+@source {
+  parent { title: attr(note of attr(shown)); }
+  parent { title: attr(title of attr(shown)); }   /* of a ref to a family, read as of any node type */
+}

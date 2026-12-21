@@ -91,7 +91,7 @@ module Ctt::Selectors
       return given.shown_values unless given.shape.value?
 
       types = given.values || return nil
-      return nil if types.any? { |type| Functions::Given.takes?([@data_type], type) }
+      return nil if types.empty? || types.any? { |type| Functions::Given.takes?([@data_type], type) }
 
       given.shown_item
     end

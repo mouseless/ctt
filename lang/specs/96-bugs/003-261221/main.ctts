@@ -1,0 +1,20 @@
+/* CASE: bugs the bug probes of 2026-12-21 found, as run errors. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    title: string?;
+    tags: string*;
+  }
+}
+
+@source tree {
+  "parents": [{ "id": "A" }, { "id": "B" }, { "id": "C" }]
+}
+
+@source {
+  parent { --size: 3; }
+  parent { title: var(--size); }            /* one error on several nodes, not led by the node, was not grouped */
+  parent { tags: move("absent", first); }   /* same bug, with the node mid-message */
+}

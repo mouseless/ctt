@@ -1,0 +1,86 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: P
+      children:
+      - id: a
+        step: seen
+        note: first
+        label: kept
+        tags:
+        - core
+        codes:
+        - x
+        - z
+        rate: 0.00001
+        rateText: "0.00001"
+      - id: b
+        tags:
+        - other
+        codes:
+        - w
+        rate: -0.000000123
+        rateText: "-0.000000123"
+        note: picked
+      - id: c
+        note: rest
+      picked: true
+      unnamed: true
+      allNamed: true
+      seen: true
+      also: true
+      ids:
+      - a
+      - b
+      - c
+    groups:
+    - id: G
+      children:
+      - id: a
+      - id: b
+      others:
+      - id: o
+      picks:
+      - G/a
+      - G/b
+      - G/o
+    - id: H
+      children:
+      - id: c
+      - id: b
+      pieces:
+      - $type: Second
+        id: d
+        label: z
+      - $type: First
+        id: e
+        note: w
+      picks:
+      - H/c
+      - H/b
+    folders:
+    - id: F
+      picked: F/b
+      children:
+      - id: a
+      - id: b
+    keyed:
+      K:
+        picked: K/a
+        children:
+        - id: a
+        - id: b
+  target:
+    pages:
+    - rows:
+      - name: a
+      names:
+      - a
+      - b
+      - c
+    rows:
+    - name: a
+    - name: b
+    - name: c
+    - name: b

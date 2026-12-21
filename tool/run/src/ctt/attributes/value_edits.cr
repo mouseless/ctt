@@ -28,12 +28,12 @@ module Ctt::Attributes
     private def positioned(
       node : Trees::Node,
       attribute : Attribute,
-      part : Syntax::PseudoNode,
       state : Transforming::RunState,
     ) : Nil
       held = node[attribute.key]?
       items = held.try(&.as_a?) || return unchanged(node, state.history)
-      kept = Selectors::PositionSelector.kept(part.simple_selectors, items.size)
+      attached = node.held(attribute.key).map_with_index { |item, at| item.attached_as(node, attribute.key, at) }
+      kept = (place_at(node, state) || return unchanged(node, state.history)).picked(attached)
       return unchanged(node, state.history) if kept.empty? || compiled.auto?
 
       value = compiled.kind.none? ? Trees::NONE : compiled.given_by(self, node, attribute, state) || return

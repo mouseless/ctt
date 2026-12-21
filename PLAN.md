@@ -2,7 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Bug probes.
+**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Grammar probe.
 
 ## ctt: Rules Go Live - I
 
@@ -18,18 +18,16 @@ The first bench runs before any fix, so a later speed-up can't hide a drift.
 
 ### Probes
 
-- [ ] **Bug probes:** on what ctt: Build Relations through ctt: Schema Blocks
-  built ([specific.md](.agents/specific.md#parking)); findings reported first,
-  fixes as specs, then code, each a task on the user's yes.
 - [ ] **Grammar probe:** a run on Opus, Sonnet and Haiku, the first since
   2026-12-12-7, its rows in the
   [grammar probe](misc/evals/grammar-probe/README.md).
+  - [ ] **Agent docs:** what `.agents/` lost when the commit of 2026-12-06,
+    "park", shortened it, read against its history and restored where it's
+    still meant, as the task count, a task's bullets and parking were on
+    2026-12-14; done before the next grammar probe run.
 
 ### Closing
 
-- [ ] **Agent docs:** what `.agents/` lost when the commit of 2026-12-06,
-  "park", shortened it, read against its history and restored where it's still
-  meant, as the task count, a task's bullets and parking were on 2026-12-14.
 - [ ] **Functions legend:** [speed.md](docs/speed.md)'s Functions legend drops
   `with()` on nodes, gone since A-2026-12-06-3, and gains `insert()`.
 - [ ] **Coverage at scale:** on the user's word of 2026-12-15, once the sheet

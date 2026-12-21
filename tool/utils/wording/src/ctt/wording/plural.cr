@@ -6,6 +6,7 @@ struct Ctt::Wording
 
   memoized def plural : String
     return "#{@text}s" if mixed_case? && @text.matches?(ACRONYM_ENDING)
+    return @text if mixed_case? && @text.matches?(ACRONYM_ENDING_PLURAL)
 
     last_word_changed(&.wording.pluralized)
   end

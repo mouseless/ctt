@@ -58,9 +58,15 @@ module Ctt::Functions
       attribute.union.try { |union| union.kind.read(union, attribute, schema).try { |given| return given } }
       return values(attribute.data_types, SHAPES[attribute.collection]) if attribute.holds_values?
 
-      return nodes(attribute.pointing.not_nil!.keyword) if attribute.attribute_type.ref?
+      return pointed(attribute.pointing.not_nil!) if attribute.attribute_type.ref?
 
       nodes(keyword(attribute, schema) || attribute.held_keywords.first)
+    end
+
+    private def self.pointed(pointing : Attributes::NodesMember) : Given
+      family = pointing.as?(Attributes::FamilyMember) || return nodes(pointing.keyword)
+
+      Given.new(node: family.keyword, members: [family] of Attributes::NodesMember)
     end
 
     def self.keyword(attribute : Attributes::Attribute, schema : Schemas::Schema) : String?

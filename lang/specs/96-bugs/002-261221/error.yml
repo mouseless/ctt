@@ -1,0 +1,4 @@
+expected:
+- code: unknown-attribute
+  line: 17
+  message: "no member of piece has an attribute 'title'"

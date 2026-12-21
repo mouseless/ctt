@@ -14,8 +14,7 @@ module Ctt::Attributes
       end
       return unchanged(node, state.history) if mapped_empty?(node, attribute, state)
 
-      part = syntax.place.try(&.kept)
-      return positioned(node, attribute, part, state) if part && attribute.holds_value_list?
+      return positioned(node, attribute, state) if syntax.place.try(&.kept) && attribute.holds_value_list?
 
       reordering = function.as?(Functions::ReorderingFunction)
       return reorder(node, attribute, reordering, state) if reordering

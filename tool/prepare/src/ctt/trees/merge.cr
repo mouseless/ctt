@@ -33,29 +33,28 @@ module Ctt::Trees
       index = indexed(attribute, base)
       @schema.held_items(attribute, patch).each do |item|
         key = identity(item)
-        same = key.try { |identity| index[identity]? }
-        if same
-          merge_into(same.as_h, item.value.as_h, item.node_type.not_nil!)
+        place = key.try { |identity| index[identity]? }
+        if place
+          base[place] = merged_node(attribute, base[place], item)
         else
+          key.try { |identity| index[identity] = base.size }
           base << item.value
-          key.try { |identity| index[identity] = item.value }
         end
       end
 
       base
     end
 
-    private def indexed(attribute : Attributes::Attribute, base : Array(Value)) : Hash({String, String}, Value)
-      @schema.held_items(attribute, Value.new(base)).each_with_object({} of {String, String} => Value) do |item, index|
-        identity(item).try { |key| index[key] ||= item.value }
+    private def indexed(attribute : Attributes::Attribute, base : Array(Value)) : Hash(String, Int32)
+      @schema.held_items(attribute, Value.new(base)).each_with_object({} of String => Int32) do |item, index|
+        identity(item).try { |key| index[key] ||= item.place }
       end
     end
 
-    private def identity(item : Schemas::HeldItem) : {String, String}?
+    private def identity(item : Schemas::HeldItem) : String?
       node_type = item.node_type || return nil
-      own = node_type.given_id(item.value.as_h) || return nil
 
-      {node_type.name, own}
+      node_type.given_id(item.value.as_h)
     end
 
     private def merge_hashes(attribute : Attributes::Attribute, base : Value?, patch : Value) : Value

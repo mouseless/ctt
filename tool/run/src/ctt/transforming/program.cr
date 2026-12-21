@@ -8,6 +8,7 @@ module Ctt::Transforming
       getter path = Set(Situation).new
       getter reported = Set(Position | String).new
       property? stopped = false
+      getter reached : Array(Set(Trees::Node)) { Array.new(declarations.size) { Set(Trees::Node).new } }
 
       getter automaton : Automaton
       getter declarations : Array(Declarations::Declaration)
@@ -155,7 +156,7 @@ module Ctt::Transforming
       )
       tree.root_node.try { |root| visit(root, nil, walk, -1, 0, {} of String => Trees::Value) }
       declarations.each_with_index do |declaration, rank|
-        reached = entries_reached(declaration, hits[rank], state, rank)
+        reached = entries_reached(declaration, hits[rank], state, rank, walk.reached[rank])
         rules_hit.record(declaration, reached, tree.name)
         rules_hit.fit(declaration, reached)
       end
@@ -266,6 +267,7 @@ module Ctt::Transforming
         state.earlier.clear
         state.history.reach(declaration, rank)
         state.tree.building_rank = rank
+        walk.reached[rank] << node if filters?(declaration) && reaches?(declaration, node, state, rank)
         declaration.run(node, state)
         state.missing.settle(declaration, node)
         state.tree.building_rank = -1
@@ -309,13 +311,17 @@ module Ctt::Transforming
         missing,
       )
       running = nil
+      tested = [] of Array(Trees::Node)
       declarations.each_with_index do |declaration, rank|
-        rule = {declaration.rule.position, declaration.key}
-        state.earlier.clear unless rule == running
+        rule = rule_of(declaration)
+        unless rule == running
+          state.earlier.clear
+          tested = running_hits(declarations, rank, index, state)
+        end
         running = rule
         history.reach(declaration, rank)
         history.snapshot(declaration, state)
-        hits = rule_hits(declaration, index, state)
+        hits = tested.shift.reject(&.removed?)
         if rules_hit
           reached = entries_reached(declaration, hits, state, rank)
           rules_hit.record(declaration, reached, tree.name)
@@ -331,6 +337,22 @@ module Ctt::Transforming
       tree.nodes.each(&.write_referenced_ids)
 
       state.errors
+    end
+
+    private def running_hits(
+      declarations : Array(Declarations::Declaration),
+      first : Int32,
+      index : NodeIndex,
+      state : RunState,
+    ) : Array(Array(Trees::Node))
+      rule = rule_of(declarations[first])
+      running = declarations.each.skip(first).take_while { |declaration| rule_of(declaration) == rule }
+
+      running.map { |declaration| rule_hits(declaration, index, state) }.to_a
+    end
+
+    private def rule_of(declaration : Declarations::Declaration) : {Position, Int64}
+      {declaration.rule.position, declaration.key}
     end
 
     private def rule_hits(
@@ -349,11 +371,26 @@ module Ctt::Transforming
       hits : Array(Trees::Node),
       state : RunState,
       rank : Int32,
+      before : Set(Trees::Node) = Set(Trees::Node).new,
     ) : Array(Trees::Node)
-      place = declaration.syntax.place || return hits
-      return hits unless place.kept || place.entries && place.key
+      return hits unless filters?(declaration)
 
-      hits.select { |node| declaration.place_at(node, state, rank).try(&.reaches?(node)) }
+      hits.select { |node| before.includes?(node) || reaches?(declaration, node, state, rank) }
+    end
+
+    private def filters?(declaration : Declarations::Declaration) : Bool
+      place = declaration.syntax.place || return false
+
+      !!(place.kept || place.entries && place.key)
+    end
+
+    private def reaches?(
+      declaration : Declarations::Declaration,
+      node : Trees::Node,
+      state : RunState,
+      rank : Int32,
+    ) : Bool
+      !!declaration.place_at(node, state, rank).try(&.reaches?(node))
     end
   end
 end

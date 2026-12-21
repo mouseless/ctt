@@ -51,6 +51,7 @@ module Ctt
     end
 
     NODE_LEAD = /\A[a-z][a-z0-9-]* '[^']*'/
+    NODE_ON   = / on [a-z][a-z0-9-]* '[^']*'/
 
     def self.grouped(diagnostics : Array(Diagnostics::Diagnostic)) : Array(Diagnostics::Diagnostic)
       diagnostics.each_with_index.group_by { |diagnostic, index| same(diagnostic, index) }.values.map do |alike|
@@ -59,11 +60,10 @@ module Ctt
     end
 
     private def self.same(diagnostic : Diagnostics::Diagnostic, index : Int32) : Tuple
-      problem = diagnostic.problem
-      return {index} unless diagnostic.line && problem.matches?(NODE_LEAD)
+      return {index} unless diagnostic.line
 
       place = {diagnostic.file, diagnostic.line, diagnostic.column}
-      {diagnostic.code, place, diagnostic.severity, problem.sub(NODE_LEAD, "")}
+      {diagnostic.code, place, diagnostic.severity, diagnostic.problem.sub(NODE_LEAD, "").gsub(NODE_ON, "")}
     end
 
     private def self.place(diagnostic : Diagnostics::Diagnostic) : {Int32, Int32}

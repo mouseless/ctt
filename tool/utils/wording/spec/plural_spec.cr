@@ -108,6 +108,7 @@ describe "Ctt::Wording#plural" do
       "UserID"   => "UserIDs",
       "OrderSKU" => "OrderSKUs",
       "MyAPI"    => "MyAPIs",
+      "UserIDs"  => "UserIDs",
       "USER_API" => "USER_APIS",
       "API"      => "APIS",
     }.each { |text, expected| text.wording.plural.should eq expected }

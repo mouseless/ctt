@@ -12,7 +12,7 @@ module Ctt::Functions
       nodes = [] of Trees::Node
       endings.each(&.reach(context, values, nodes))
 
-      Result.new(values, nodes.uniq.sort_by!(&.index))
+      Result.new(values, Trees::TreeOrder.new.sort(nodes.uniq))
     end
 
     def attachments(call : Declarations::Value, context : Context) : Array(Trees::Attachment)
@@ -21,7 +21,15 @@ module Ctt::Functions
         Ending.new(selector).each_attachment(context) { |found, place| placed << {found, place} }
       end
 
-      placed.uniq(&.[0]).sort_by!(&.[1]).map(&.[0])
+      order = Trees::TreeOrder.new
+      placed.uniq(&.[0]).sort! { |left, right| compare(order, left[1], right[1]) }.map(&.[0])
+    end
+
+    private def compare(order : Trees::TreeOrder, left : Ending::Place, right : Ending::Place) : Int32
+      by_node = order.compare(left[0], right[0])
+      return by_node unless by_node == 0
+
+      {left[1], left[2], left[3]} <=> {right[1], right[2], right[3]}
     end
 
     private def started(call : Declarations::Value, context : Context) : Array(Syntax::Selector)
@@ -35,7 +43,7 @@ module Ctt::Functions
       pairs = [] of Entry
       nodes = [] of Trees::Node
       endings.each(&.reach_entries(context, pairs, nodes))
-      nodes = nodes.uniq.sort_by!(&.index)
+      nodes = Trees::TreeOrder.new.sort(nodes.uniq)
       keyed = pairs.to_h
       return Result.new(pairs.map(&.[1]), nodes) if keyed.size < pairs.size
 

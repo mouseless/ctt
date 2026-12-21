@@ -1,0 +1,11 @@
+group-diagnostics: true
+expected:
+- code: type-mismatch
+  line: 18
+  message: "'title' takes a string, not a number (tip: string(var(--size)) gives it as text)"
+  more: 2
+- code: missing-item
+  line: 19
+  severity: warning
+  message: "no item 'absent' in 'tags' on parent 'A', so nothing moves"
+  more: 2
