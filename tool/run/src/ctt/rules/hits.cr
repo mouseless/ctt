@@ -33,7 +33,14 @@ module Ctt::Rules
       if rule.selectors.size == 1
         rule_hits.hit << rule.selectors.first.text
       else
-        hits.each { |node| declaration.paths(node).each { |path| rule_hits.hit << rule.selectors[path].text } }
+        missed = rule.selectors.reject { |selector| rule_hits.hit.includes?(selector.text) }
+        hits.each do |node|
+          break if missed.empty?
+
+          missed.reject! do |selector|
+            selector.structural.matches?(node).tap { |hit| rule_hits.hit << selector.text if hit }
+          end
+        end
       end
     end
 

@@ -38,6 +38,10 @@ module Ctt::Functions
           next related(owner, name).each { |node| yield Trees::Attachment.new(node), place(node) }
         end
 
+        if held.holds_value_hash? && (id = kept_key)
+          next if each_indexed(owner, held.key, id) { |attachment, place| yield attachment, place }
+        end
+
         picked = picked(owner, held.key)
         each_placed(owner, held.key) do |item, at, place|
           yield item.attached_as(owner, held.key, at), place if picked.includes?(at)
@@ -81,11 +85,39 @@ module Ctt::Functions
     private def each_scanned(
       owner : Trees::Node, attribute_key : String, id : Selectors::IdSelector?, & : Trees::Attachment, Place ->
     ) : Nil
+      return if id && !every? && each_indexed(owner, attribute_key, id) { |attachment, place| yield attachment, place }
+
       each_placed(owner, attribute_key) do |item, at, place|
         attachment = item.attached_as(owner, attribute_key, at)
         found = attachment.entry.try(&.first) || next
         yield attachment, place if every? || id.try(&.key?(found))
       end
+    end
+
+    private def each_indexed(
+      owner : Trees::Node, attribute_key : String, id : Selectors::IdSelector, & : Trees::Attachment, Place ->
+    ) : Bool
+      items, found = indexed(owner, attribute_key, id) || return false
+      slot = slot(owner, attribute_key)
+      found.each { |at| yield items.all[at].attached_as(owner, attribute_key, at), {owner, 1, slot, at} }
+
+      true
+    end
+
+    private def indexed(
+      owner : Trees::Node, attribute_key : String, id : Selectors::IdSelector,
+    ) : {Trees::Items, Array(Int32)}?
+      items = owner.values[attribute_key]?.as?(Trees::Items) || return nil
+      return nil unless items.nodes.empty?
+
+      {items, id.exact? ? items.keyed_at(id.name) : items.keyed_at(id.id)}
+    end
+
+    private def kept_key : Selectors::IdSelector?
+      part = @selector.compounds.last.pseudo_node || return nil
+      return nil unless part.simple_selectors.size == 1
+
+      part.simple_selectors.first.as?(Selectors::IdSelector)
     end
 
     private def slot(owner : Trees::Node, attribute_key : String) : Int32
@@ -152,6 +184,12 @@ module Ctt::Functions
       return nodes.concat(related(owner, name)) unless attribute && attribute.holds_values?
 
       given = owner.attribute_value(name) || return
+      if attribute.holds_value_hash? && (id = kept_key)
+        indexed(owner, attribute.key, id).try do |items, found|
+          return found.each { |at| items.all[at].as?(Trees::Entry).try { |entry| values << entry.value } }
+        end
+      end
+
       held = given.items || [given]
       picked = picked(owner, attribute.key)
 

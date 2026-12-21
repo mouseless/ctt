@@ -6,31 +6,49 @@ module Ctt::Selectors
 
     alias Tested = {Functions::Listed, Bool}
 
-    @context : Box(Functions::Context)? = nil
+    @context : Functions::Applying? = nil
 
-    protected setter context : Box(Functions::Context)?
+    @itemized = {} of String => Array(SimpleSelector)?
+
+    protected setter context : Functions::Applying?
+
+    protected def simple_selectors=(@simple_selectors : Array(SimpleSelector))
+      @itemized = {} of String => Array(SimpleSelector)?
+    end
 
     def bound(context : Functions::Context) : SimpleSelector
       copy = dup
-      copy.context = Box.new(context)
+      copy.context = Functions::Applying.new(context)
 
       copy
     end
 
     private def tested(node : Trees::Node) : Iterator(Tested)
-      context = @context.try(&.object) || return ([] of Tested).each
+      applying = @context || return ([] of Tested).each
+      context = applying.context
 
-      items(node, context).each.map { |item| {item, holds?(item, node, context)}.as(Tested) }
+      items(node, applying).each.map { |item| {item, holds?(item, node, context)}.as(Tested) }
     end
 
     private def holds?(item : Functions::Listed, node : Trees::Node, context : Functions::Context) : Bool
+      settled(item).try { |settled| return Syntax::Compound.new(settled, position).matches?(node) }
       held = context.copy_with(item: item)
 
-      Syntax::Compound.new(simple_selectors.map(&.bound(held)), position).matches?(node)
+      Syntax::Compound.new(simple_selectors, position).matches?(node, held)
     end
 
-    private def items(node : Trees::Node, context : Functions::Context) : Array(Functions::Listed)
-      result = Declarations::Value.of(list).evaluate(context.testing(node.match_node || node))
+    private def settled(item : Functions::Listed) : Array(SimpleSelector)?
+      value = item.as?(Trees::Value) || return nil
+      text = value.raw.as?(String) || return nil
+
+      @itemized.fetch(text) do
+        settled = simple_selectors.map(&.settled_on(value))
+        @itemized[text] = (settled.compact if settled.all?)
+      end
+    end
+
+    private def items(node : Trees::Node, applying : Functions::Applying) : Array(Functions::Listed)
+      result = Declarations::Value.of(list).evaluate(applying.testing(node.match_node || node))
       return result.nodes.map(&.as(Functions::Listed)) unless result.nodes.empty?
 
       value = result.value || return [] of Functions::Listed

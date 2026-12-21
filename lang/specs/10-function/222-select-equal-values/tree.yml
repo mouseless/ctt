@@ -1,0 +1,38 @@
+expected:
+  source:
+    pages:
+    - id: Home
+      below: [/orders, /report]
+      sameCode: [/]
+      sameKind: [/]
+      owned: []
+      sameId: [Home]
+      belowLater: [/orders]
+    - id: Orders
+      below: [/orders/x]
+      sameCode: [/orders, /orders/x]
+      sameKind: [/orders, /report]
+      owned: [/orders/x]
+      sameId: [Orders]
+      belowLater: [/orders/x, /report]
+    - id: Order
+      below: []
+      sameCode: [/orders, /orders/x]
+      sameKind: [/orders/x]
+      owned: []
+      sameId: [Order]
+      belowLater: []
+    - id: Report
+      below: []
+      sameCode: [/report]
+      sameKind: [/orders, /report]
+      owned: []
+      sameId: [Report]
+      belowLater: []
+    - id: Lone
+      below: [/]
+      sameCode: []
+      sameKind: [/orders/x]
+      owned: []
+      sameId: [Lone]
+      belowLater: [/]

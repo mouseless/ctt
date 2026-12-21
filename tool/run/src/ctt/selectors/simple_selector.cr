@@ -10,6 +10,16 @@ module Ctt::Selectors
       self
     end
 
+    def settled_on(item : Trees::Value) : SimpleSelector?
+      self unless computed?
+    end
+
+    private def item?(value : Syntax::Value?) : Bool
+      return false unless value
+
+      value.kind.call? && value.text == Functions::Item::NAME && value.args.empty? && value.from.empty?
+    end
+
     def match_node(node : Trees::Node) : Trees::Node?
       node.match_node
     end

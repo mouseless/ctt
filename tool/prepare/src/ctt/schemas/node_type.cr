@@ -1,13 +1,17 @@
 module Ctt::Schemas
-  record NodeType,
-    name : String,
-    id_name : String,
-    attributes : Hash(String, Attributes::Attribute) = {} of String => Attributes::Attribute,
-    exact : Bool = false,
-    family_ids : Set(Int32) = Set(Int32).new do
+  class NodeType
+    getter name : String
+    getter id_name : String
+    getter attributes : Hash(String, Attributes::Attribute)
+    getter exact : Bool
+    getter family_ids : Set(Int32)
+
     def_equals_and_hash @name, @id_name, @attributes, @exact
 
+    getter keyword : String = ""
     getter keyword_id : Int32 = 0
+    getter child_keys : Array(String) = [] of String
+    @inline_id : Int32? = nil
 
     def initialize(
       @name : String, @id_name : String,
@@ -15,7 +19,20 @@ module Ctt::Schemas
       @exact : Bool = false,
       @family_ids : Set(Int32) = Set(Int32).new,
     )
+      @keyword = @exact ? @name : @name.naming.kebab
       @keyword_id = keyword.naming.id
+      words = keyword.split(Schema::NAME_NESTED)
+      @inline_id = words.last.naming.id if words.size > 1
+      @child_keys = @attributes.compact_map { |attribute_key, attribute| attribute_key if attribute.holds_children? }
+    end
+
+    def copy_with(
+      name : String = @name, id_name : String = @id_name,
+      attributes : Hash(String, Attributes::Attribute) = @attributes,
+      exact : Bool = @exact,
+      family_ids : Set(Int32) = @family_ids,
+    ) : NodeType
+      NodeType.new(name, id_name, attributes, exact, family_ids)
     end
 
     def member_of?(family_id : Int32) : Bool
@@ -45,10 +62,15 @@ module Ctt::Schemas
     end
 
     @keys_by_name = {} of String => String?
+    @keys = Sheets::NameMemo(String?, 64).new
+    @named = Sheets::NameMemo(Attributes::Attribute?, 64).new
+    @held = Sheets::NameMemo(Attributes::Attribute?, 64).new
 
     def attribute_key(name : String) : String?
-      @keys_by_name.fetch(name) do
-        @keys_by_name[name] = attributes.has_key?(name) ? name : attributes.each_key.find(&.naming.same?(name))
+      @keys.fetch(name) do
+        @keys_by_name.fetch(name) do
+          @keys_by_name[name] = attributes.has_key?(name) ? name : attributes.each_key.find(&.naming.same?(name))
+        end
       end
     end
 
@@ -60,7 +82,7 @@ module Ctt::Schemas
     end
 
     def attribute(attribute_key : String) : Attributes::Attribute?
-      attributes[attribute_key]?
+      @held.fetch(attribute_key) { attributes[attribute_key]? }
     end
 
     def single?(attribute_key : String) : Bool
@@ -68,7 +90,7 @@ module Ctt::Schemas
     end
 
     def attribute_named(name : String) : Attributes::Attribute?
-      attribute_key(name).try { |found| attributes[found] }
+      @named.fetch(name) { attribute_key(name).try { |found| attributes[found] } }
     end
 
     def attribute_named(name : String, exact : Bool) : Attributes::Attribute?
@@ -79,13 +101,10 @@ module Ctt::Schemas
       attributes.keys.map { |attribute_key| attribute_key.naming.kebab }
     end
 
-    def keyword : String
-      exact ? name : name.naming.kebab
-    end
-
     def named_inline?(name : String) : Bool
-      words = keyword.split(Schema::NAME_NESTED)
-      words.size > 1 && words.last.naming.same?(name)
+      inline_id = @inline_id || return false
+
+      inline_id == name.naming.id
     end
   end
 end

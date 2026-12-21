@@ -52,7 +52,7 @@ module Ctt::Trees
 
     def value_for(taking : Attributes::Attribute) : Trees::Value?
       held = value || return nil
-      types = Attributes::DataType.flat(taking.data_types)
+      types = taking.flat_types
       types = types.reject(Attributes::EnumType) if text?
 
       held if Attributes::DataType.takes?(types, held)

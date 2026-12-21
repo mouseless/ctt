@@ -76,7 +76,8 @@ one line and wait for the go.
   labels, nested bullets or headings unless asked, never phrases chained between
   commas, nor chopped into stubs; in pages and plans too.
 - Explain before naming: what it stands for, with a repo sample. No word with
-  two meanings.
+  two meanings. Code takes its words from the project's own vocabulary; a word
+  it lacks waits for the user's yes, never invented on the way.
 - Before proposing, search the docs and ROADMAP for an earlier decision and
   build on it.
 - A fix goes to the root cause and covers every case of its kind, the same way;

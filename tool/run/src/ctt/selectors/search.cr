@@ -1,5 +1,7 @@
 module Ctt::Selectors
   struct Search
+    KEYED = 16
+
     def initialize(@index : Transforming::NodeIndex? = nil, @root : Trees::Node? = nil)
     end
 
@@ -26,15 +28,11 @@ module Ctt::Selectors
         index = @index
         return crossed(index, selector, root) if index && selector.crosses? && narrow?(compounds.last)
 
-        first = compounds[1]
-        reached = @index.try(&.reaching(first)) if first.combinator.is_a?(Syntax::Descendant)
-        return steps(compounds[1..], root, selector) unless reached
+        if index && !selector.crosses? && index.rooted?(root)
+          anchored(index, selector, root).try { |found| return found }
+        end
 
-        return walk(selector, root) unless stepped_all?(compounds[1..])
-
-        frontier = reached.select { |found| !found.removed? && first.matches?(found) }
-
-        return follow(frontier, compounds, 2, selector)
+        return steps(compounds[1..], root, selector)
       end
 
       if compounds.first.scope?
@@ -47,6 +45,7 @@ module Ctt::Selectors
       end
 
       start = compounds.any?(&.ampersand) ? ampersand : node
+      return held(selector, start) if own_part?(selector)
       return walk(pinned(selector, start), start.owner || start) if compounds.first.ampersand && sibling?(compounds[1]?)
 
       steps = compounds.first.ampersand && bare?(compounds.first) ? compounds[1..] : compounds
@@ -60,7 +59,20 @@ module Ctt::Selectors
     ) : Array(Trees::Node)
       return walk(selector, from) unless stepped_all?(steps)
 
+      first = steps.first?
+      reached = first.try { |compound| reaching(compound, from) }
+      if first && reached
+        return follow(reached.select { |found| !found.removed? && first.matches?(found) }, steps, 1, selector)
+      end
+
       follow([from], steps, crossed_from_start?(steps) ? 1 : 0, selector)
+    end
+
+    private def reaching(first : Syntax::Compound, from : Trees::Node) : Enumerable(Trees::Node)?
+      index = @index || return nil
+      return nil unless first.combinator.is_a?(Syntax::Descendant) && index.rooted?(from)
+
+      index.reaching(first)
     end
 
     private def follow(
@@ -93,6 +105,13 @@ module Ctt::Selectors
       placed = first.copy_with(simple_selectors: [scope.as(SimpleSelector)] + first.simple_selectors, ampersand: nil)
 
       Syntax::Selector.new([placed] + selector.compounds[1..], selector.text)
+    end
+
+    private def own_part?(selector : Syntax::Selector) : Bool
+      first = selector.compounds.first
+      return false if first.ampersand || selector.crosses? || !first.combinator.is_a?(Syntax::Descendant)
+
+      first.simple_selectors.empty? && !first.pseudo_node.nil?
     end
 
     private def sibling?(compound : Syntax::Compound?) : Bool
@@ -145,10 +164,19 @@ module Ctt::Selectors
     end
 
     private def candidates(node : Trees::Node, step : Syntax::Compound) : Array(Trees::Node)
-      id = step.find(IdSelector)
-      return node.children if id.nil? || id.exact? || id.prefix?
+      id = step.find(IdSelector) || fixed_id(step, node)
+      return node.children if id.nil? || id.prefix?
+      return node.children_keyed(id.id) unless id.exact?
+      return node.children if node.children.size <= KEYED || Trees::Id.generated?(id.name)
 
-      node.children_keyed(id.id)
+      node.children_keyed(id.name.naming.id)
+    end
+
+    private def fixed_id(step : Syntax::Compound, node : Trees::Node) : IdSelector?
+      computed = step.find(ComputedIdSelector) || return nil
+      return nil unless computed.fixed?
+
+      computed.at(node).as?(IdSelector)
     end
 
     private def held(selector : Syntax::Selector, from : Trees::Node) : Array(Trees::Node)
@@ -162,6 +190,58 @@ module Ctt::Selectors
       frontier = held.select { |child| !child.removed? && holder.holds?(child) && step.matches?(child) }
 
       follow(frontier, compounds, 2, selector)
+    end
+
+    private def anchored(
+      index : Transforming::NodeIndex,
+      selector : Syntax::Selector,
+      root : Trees::Node,
+    ) : Array(Trees::Node)?
+      compounds = selector.compounds
+      last = compounds.size - 1
+      (1..last).each do |at|
+        next unless compounds[(at + 1)..].all?(&.combinator.is_a?(Syntax::Descendant | Syntax::Child))
+
+        anchors = holding(index, compounds[at].simple_selectors) || next
+
+        return matched(selector, root, at == last ? anchors : anchors.flat_map(&.descendants))
+      end
+
+      nil
+    end
+
+    private def holding(index : Transforming::NodeIndex, simple_selectors : Array(SimpleSelector)) : Array(Trees::Node)?
+      simple_selectors.each do |simple_selector|
+        held = case simple_selector
+               when AttributeSelector     then pinned(index, simple_selector)
+               when AttributeNodeSelector then relating(index, simple_selector)
+               end
+        return held if held
+      end
+
+      nil
+    end
+
+    private def pinned(index : Transforming::NodeIndex, attribute : AttributeSelector) : Array(Trees::Node)?
+      text = attribute.pinned || return nil
+
+      index.holding(attribute.name, text)
+    end
+
+    private def relating(index : Transforming::NodeIndex, selector : AttributeNodeSelector) : Array(Trees::Node)?
+      targets = holding(index, selector.simple_selectors) || return nil
+
+      targets.flat_map { |target| [target.owner].compact + target.crossed_from(selector.name) }.uniq!
+    end
+
+    private def matched(
+      selector : Syntax::Selector,
+      root : Trees::Node,
+      candidates : Array(Trees::Node),
+    ) : Array(Trees::Node)
+      found = candidates.select { |node| !node.removed? && !node.same?(root) && selector.matches?(node, root) }
+
+      Trees::TreeOrder.new.sort(found.uniq!)
     end
 
     private def walk(selector : Syntax::Selector, from : Trees::Node) : Array(Trees::Node)

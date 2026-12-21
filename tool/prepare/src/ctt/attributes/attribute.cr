@@ -12,24 +12,105 @@ module Ctt::Attributes
     Hash
   end
 
-  record Attribute,
-    key : String,
-    attribute_type : AttributeType = AttributeType::DataType,
-    shape : CollectionShape? = nil,
-    node_types : Array(String) = [] of String,
-    data_type : DataType? = nil,
-    optional : Bool = false,
-    default : Trees::Value? = nil,
-    required : Position | String | Nil = nil,
-    relation : Relation? = nil,
-    declared : Position | String | Nil = nil,
-    pointing : NodesMember? = nil do
+  class Attribute
+    getter key : String
+    getter attribute_type : AttributeType
+    getter shape : CollectionShape?
+    getter node_types : Array(String)
+    getter data_type : DataType?
+    getter optional : Bool
+    getter default : Trees::Value?
+    getter required : Position | String | Nil
+    getter relation : Relation?
+    getter declared : Position | String | Nil
+    getter pointing : NodesMember?
+
+    @flat : Array(DataType)?
+    @enum_type : {EnumType?}?
+
+    def initialize(
+      @key : String,
+      @attribute_type : AttributeType = AttributeType::DataType,
+      @shape : CollectionShape? = nil,
+      @node_types : Array(String) = [] of String,
+      @data_type : DataType? = nil,
+      @optional : Bool = false,
+      @default : Trees::Value? = nil,
+      @required : Position | String | Nil = nil,
+      @relation : Relation? = nil,
+      @declared : Position | String | Nil = nil,
+      @pointing : NodesMember? = nil,
+    )
+    end
+
+    def_equals_and_hash(
+      @key,
+      @attribute_type,
+      @shape,
+      @node_types,
+      @data_type,
+      @optional,
+      @default,
+      @required,
+      @relation,
+      @declared,
+      @pointing,
+    )
+
+    def copy_with(
+      key _key = @key,
+      attribute_type _attribute_type = @attribute_type,
+      shape _shape = @shape,
+      node_types _node_types = @node_types,
+      data_type _data_type = @data_type,
+      optional _optional = @optional,
+      default _default = @default,
+      required _required = @required,
+      relation _relation = @relation,
+      declared _declared = @declared,
+      pointing _pointing = @pointing,
+    ) : Attribute
+      Attribute.new(
+        _key,
+        _attribute_type,
+        _shape,
+        _node_types,
+        _data_type,
+        _optional,
+        _default,
+        _required,
+        _relation,
+        _declared,
+        _pointing,
+      )
+    end
+
+    def clone : Attribute
+      Attribute.new(
+        @key.clone,
+        @attribute_type.clone,
+        @shape.clone,
+        @node_types.clone,
+        @data_type.clone,
+        @optional.clone,
+        @default.clone,
+        @required.clone,
+        @relation.clone,
+        @declared.clone,
+        @pointing.clone,
+      )
+    end
+
     def collection : Collection
       shape.try(&.collection) || Collection::Single
     end
 
     def data_types : Array(DataType)
       data_type.try { |type| [type] } || [] of DataType
+    end
+
+    def flat_types : Array(DataType)
+      @flat ||= DataType.flat(data_types)
     end
 
     def held_keywords : Array(String)
@@ -105,11 +186,12 @@ module Ctt::Attributes
     end
 
     def enum_type : EnumType?
-      DataType.enum_of(data_types) if holds_values?
+      found = @enum_type ||= {holds_values? ? DataType.enum_of(flat_types) : nil}
+      found[0]
     end
 
     def texts_only? : Bool
-      types = DataType.flat(data_types)
+      types = flat_types
 
       holds_values? && !types.empty? && types.all?(StringType)
     end
@@ -124,6 +206,12 @@ module Ctt::Attributes
 
     def holds_nodes? : Bool
       !attribute_type.ref? && !node_types.empty?
+    end
+
+    def holds_children? : Bool
+      return false if attribute_type.ref? || attribute_type.mark?
+
+      attribute_type.node_type? || !node_types.empty? || union.try { |held| !held.node_types.empty? } || false
     end
 
     def holds_value_collection? : Bool
@@ -183,7 +271,7 @@ module Ctt::Attributes
 
     def held_item(value : Trees::Value) : Trees::Value
       return value unless takes_json?
-      return value if DataType.flat(data_types).any? { |type| !type.json? && type.takes?(value) }
+      return value if flat_types.any? { |type| !type.json? && type.takes?(value) }
 
       Trees::Value.json(value)
     end

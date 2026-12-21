@@ -15,6 +15,7 @@ module Ctt::Schemas
 
     @role_ids = {} of String => Array(Int32)
     @names = {} of String => String
+    @held = ({} of Attributes::Attribute => Array(NodeType)).compare_by_identity
 
     getter root : NodeType
     getter node_types = {} of String => NodeType
@@ -33,6 +34,7 @@ module Ctt::Schemas
     ) : NodeType
       name = key || (exact ? keyword : keyword.naming.pascal)
       node_type(keyword) || NodeType.new(name, id, exact: exact).tap do |node_type|
+        @held.clear
         @node_types[node_type.name] = node_type
         @names[node_type.keyword] ||= node_type.name
       end
@@ -86,6 +88,7 @@ module Ctt::Schemas
       node_type = keyword ? define(keyword) : root
       updated = node_type.copy_with(attributes: node_type.attributes.merge({attribute.key => attribute}))
       @role_ids.clear
+      @held.clear
       keyword ? (@node_types[updated.name] = updated) : (@root = updated)
     end
 
@@ -132,6 +135,10 @@ module Ctt::Schemas
       return [] of NodeType unless attribute.holds_nodes?
 
       attribute.node_types.compact_map { |name| node_types[name]? }
+    end
+
+    def held_types(attribute : Attributes::Attribute) : Array(NodeType)
+      @held[attribute] ||= node_types(attribute)
     end
 
     def held?(attribute : Attributes::Attribute) : Bool

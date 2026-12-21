@@ -19,7 +19,7 @@ module Ctt::Extensions
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       tree, index, history, errors = state.tree, state.index, state.history, state.errors
       attribute_key = attribute.key
-      node_type = named_type(tree.schema.node_types(attribute)) || return
+      node_type = named_type(tree.schema.held_types(attribute)) || return
       history.start_attribute(node, name) if attribute.collection.single?
       node.forget_role(attribute_key)
       state.requests.building(syntax.position, node) if state.read_root && !rule.allows?(NothingBuiltError::CODE)
@@ -168,7 +168,7 @@ module Ctt::Extensions
         CrossLinks::RelationWrite.new(child, attribute, self, state)
       end.to_a
       child.unlink_all
-      child.values.select! { |key, _| key == id }
+      child.keep_values(id)
       child.children_changed
       writes.each(&.execute)
       drop(node, held, state)
@@ -230,7 +230,7 @@ module Ctt::Extensions
         return build_on_attachments(node, attribute_key, node_type, attachments, values.first, state)
       end
 
-      children = state.tree.schema.node_types(attribute)
+      children = state.tree.schema.held_types(attribute)
       part = -1
       lookup = KeyedChildren.new(node, attribute_key)
       values.each_with_index do |entry, at|

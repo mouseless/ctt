@@ -2,55 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Functions
-legend.
-
-## ctt: Rules Go Live - I
-
-The coverage check's rules that ctt: Node Unions through ctt: Schema Blocks
-freed run, tested with real runs. The sheets catch up here, before the next
-items build on.
-
-Read on 2026-12-13: the item's notes, [speed.md](docs/speed.md), the benches,
-the coverage check's waits and the probes' pages. Freeing in a copy every rule
-waiting for ctt: Schema Blocks or the pages alone, the twelve members load
-clean, and the check fails twelve times, each a sheet's own error or question.
-The first bench runs before any fix, so a later speed-up can't hide a drift.
-
-### Closing
-
-- [ ] **Functions legend:** [speed.md](docs/speed.md)'s Functions legend drops
-  `with()` on nodes, gone since A-2026-12-06-3, and gains `insert()`.
-- [ ] **Coverage at scale:** on the user's word of 2026-12-15, once the sheet
-  questions above are fixed, the coverage sheets run on `model.json`'s types
-  copied up to a large app's size, on a release build, against a 200 ms budget
-  for the run; baked's .NET takes 2 to 3 s on one that size. A sample of
-  1,000 types read every list's indices map rule at about 3.7 µs, paid by
-  lists with no count too.
-- [ ] **Final bench:** `make bench`, two runs, against the first: no fix above
-  slower; its row and note in [speed.md](docs/speed.md), and its figures in
-  the [README](README.md)'s Benchmarks, which on the user's word of
-  2026-12-14 the last run overrides, wherever it ran; B-2026-12-14-2 is there
-  now. The indices of `lang/specs/83-data/indices.ctts`, five nodes built on
-  every source node, cost 133 ms per 10,000 nodes on B; built once on the root
-  since 2026-12-14, on the user's word, a part reading them from there.
-  - [ ] **Lookups by key:** fixed on 2026-12-14 for a locale's text by an exact
-    key; these still scan, each for the user's word: a map rule's or a
-    `:has()`'s entry by key, which needs its place in the list; `#x` not exact
-    on a hash, each key named again; a child node by `> #x` in a `select()`,
-    though the node keeps its children by key; `::x(#key)` on either tree; and a
-    list rebuilt or filtered by its attachments, each found by a walk. Finding
-    the locale still binds the computed ID on each one tested, 10% of the
-    samples at three locales.
-  - [ ] **A keyed child's cost:** on the user's word of 2026-12-14, for an
-    improvement: a keyed child built on each of 20,000 items reads 24 ms on B,
-    twice the commit of 2026-12-06, spread over each node's build. A lead: the
-    attribute, a 288-byte record copied on every lookup by key, which loading a
-    tree, at 1.5 times B-2026-12-05's, pays too.
-  - [ ] **A rule's types, once:** on the user's word of 2026-12-15, measured
-    first: the checks work out the node types a rule naming none may hit
-    several times per declaration, a descendant's walking the schema each time;
-    kept per selector after the first, if the load gains.
+**Pick up here:** ctt: Declared Errors, to plan with Fable.
 
 ## ctt: Declared Errors
 
@@ -179,7 +131,7 @@ The iteration's close, on what ctt: Rules Go Live - I left:
     reasoning that drives price and time
   - an option for a shorter YAML answer from `inspect`, for later: text output
     is smaller but costs more to parse, so it stays YAML
-- a bench run, `make bench`, its row and a note in [speed.md](docs/speed.md)
+- a bench run, `make bench`, its rows in [speed.md](docs/speed.md)
 - the code coverage check's lines left uncovered, each covered or removed:
   - `run/src/ctt/functions/as_enum.cr:3-4`: reached only by `enum()` in a
     custom attribute, as `--x: enum("low")`, which

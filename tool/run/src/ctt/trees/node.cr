@@ -19,10 +19,20 @@ module Ctt::Trees
     property? removed = false
     property? built = false
     property? halted = false
-    property attachment : Attachment? = nil
+    @attachment : Box(Attachment)? = nil
     property built_rank = -1
     property built_by = -1
     delegate keyword_id, to: node_type
+
+    def attachment : Attachment?
+      @attachment.try(&.object)
+    end
+
+    def attachment=(attachment : Attachment?) : Attachment?
+      @attachment = attachment.try { |held| Box.new(held) }
+
+      attachment
+    end
 
     def slot(attribute_key : String) : Int32?
       @slots.try(&.[attribute_key]?)
@@ -297,11 +307,11 @@ module Ctt::Trees
     end
 
     def related(attribute_key : String) : Array(Node)
-      id = attribute_key.naming.id
-      values[node_type.value_key(attribute_key)]?.as?(Refs).try { |held| return held.nodes }
-
-      held = children_of(node_type.value_key(attribute_key))
-      return held unless held.empty?
+      case held = values[node_type.value_key(attribute_key)]?
+      when Refs  then return held.nodes
+      when Items then return held.nodes unless held.nodes.empty?
+      when Node  then return [held]
+      end
 
       owner = self.owner
       return [owner] if owner && parent?(attribute_key)
@@ -387,7 +397,7 @@ module Ctt::Trees
     end
 
     def value_named(name : String) : Trees::Value?
-      return self[name]? if values.has_key?(name)
+      values[name]?.try { |held| return shown(name, held) }
 
       id = name.naming.id
       found = values.each_key.find { |attribute_key| attribute_key.naming.id == id }

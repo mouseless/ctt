@@ -1,7 +1,30 @@
 module Ctt::Selectors
   struct HasSelector
+    @@frozen : Hash({Position, UInt64}, Bool)?
+    @@index : Transforming::NodeIndex?
+
+    def self.frozen(index : Transforming::NodeIndex, & : -> T) : T forall T
+      @@frozen = {} of {Position, UInt64} => Bool
+      @@index = index
+      yield
+    ensure
+      @@frozen = nil
+      @@index = nil
+    end
+
     def matches?(node : Trees::Node) : Bool
+      frozen = @@frozen
+      return reaches?(node) unless frozen && stable?
+
+      frozen.put_if_absent({position, node.object_id}) { reaches?(node) }
+    end
+
+    private def reaches?(node : Trees::Node) : Bool
       selectors.any? { |selector| reached?(selector, node) }
+    end
+
+    private def stable? : Bool
+      sourced? && !computed? && selectors.none?(&.compounds.any?(&.scope?))
     end
 
     def failure(node : Trees::Node) : Miss
@@ -18,7 +41,7 @@ module Ctt::Selectors
     end
 
     private def reached(selector : Syntax::Selector, node : Trees::Node) : Array(Trees::Node)
-      found = Search.new.from(selector, node)
+      found = Search.new(sourced? ? @@index : nil).from(selector, node)
       first = selector.compounds.first
       return found unless first.root? || first.scope?
 

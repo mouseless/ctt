@@ -26,17 +26,17 @@ module Ctt::Selectors
       end
     end
 
-    @context : Box(Functions::Context)? = nil
+    @context : Functions::Applying? = nil
     @settled : Box(AttributeSelector)? = nil
 
-    protected setter context : Box(Functions::Context)?
+    protected setter context : Functions::Applying?
     protected setter settled : Box(AttributeSelector)?
 
     def bound(context : Functions::Context) : SimpleSelector
       return self unless computed?
 
       copy = dup
-      copy.context = Box.new(context)
+      copy.context = Functions::Applying.new(context)
       copy.settled = settled(context)
 
       copy
@@ -71,6 +71,19 @@ module Ctt::Selectors
       in .greater?                       then compared(actual, expected_value) { |given, wanted| given > wanted }
       in .greater_or_equal?              then compared(actual, expected_value) { |given, wanted| given >= wanted }
       end
+    end
+
+    def pinned : String?
+      return nil unless matcher.equal?
+
+      operand = expected || return nil
+      return operand.kind.text? ? operand.text : nil unless computed?
+
+      @settled.try { |settled| return settled.object.pinned }
+      return nil unless operand.kind.call? && operand.text == Functions::Scope::NAME
+
+      applying = @context || return nil
+      Declarations::Value.of(operand).evaluate(applying.testing(applying.context.node)).value.try(&.raw.as?(String))
     end
 
     def key?(key : String) : Bool
@@ -152,11 +165,12 @@ module Ctt::Selectors
     private def reaching(node : Trees::Node) : Array(Trees::Node)?
       attribute = node.node_type.attribute_named(name) || return nil
       return nil unless attribute.attribute_type.ref?
+      return [] of Trees::Node if @settled
 
-      context = @context.try(&.object) || return nil
+      applying = @context || return nil
       operand = expected || return nil
 
-      Declarations::Value.of(operand).evaluate(context.testing(node)).nodes
+      Declarations::Value.of(operand).evaluate(applying.testing(node)).nodes
     end
 
     private def unreached(node : Trees::Node, targets : Array(Trees::Node)) : Miss
@@ -187,20 +201,31 @@ module Ctt::Selectors
       operand = expected || return nil
       return nil unless operand.kind.call? && operand.text == Functions::Var::NAME
 
-      given = Declarations::Value.of(operand).evaluate(context).value
-      Box.new(AttributeSelector.new(name, position, matcher, literal(given, operand.position)))
+      Box.new(literal_of(Declarations::Value.of(operand).evaluate(context).value))
     end
 
     private def judged(node : Trees::Node) : AttributeSelector?
       @settled.try { |settled| return settled.object }
 
-      context = @context.try(&.object) || return nil
+      applying = @context || return nil
       operand = expected || return nil
       listing = node.node_type.attribute_named(name).try(&.enum_type)
-      testing = context.testing(node).copy_with(listing: listing, listed: name)
-      given = Declarations::Value.of(operand).evaluate(testing).value
+      testing = applying.testing(node).copy_with(listing: listing, listed: name)
+      literal_of(Declarations::Value.of(operand).evaluate(testing).value)
+    end
 
-      AttributeSelector.new(name, position, matcher, literal(given, operand.position))
+    def settled_on(item : Trees::Value) : SimpleSelector?
+      return self unless computed?
+      return nil unless item?(expected)
+
+      copy = dup
+      copy.settled = Box.new(literal_of(item))
+
+      copy
+    end
+
+    private def literal_of(value : Trees::Value?) : AttributeSelector
+      AttributeSelector.new(name, position, matcher, literal(value, expected.try(&.position) || position))
     end
 
     private def literal(given : Trees::Value?, at : Position) : Syntax::Value

@@ -124,7 +124,8 @@ porting `Pluralize`, `Singularize` and `ApplyRules`, diffing both over
 bumping the version in `NOTICE` and [utils.md](../docs/utils.md).
 
 Each bench times one shape; a performance fix adds the shape it fixed
-(`change_bench.cr`). Specs and benches remove every temporary folder they make.
+(`change_bench.cr`). A bench is a module of its own with a `run`, listed in
+`bench/benches.cr`. Specs and benches remove every temporary folder they make.
 Run tables, the grammar probe's and speed.md's, read newest first.
 
 A member lives in the lowest stage using it; later stages reopen the type.
@@ -244,6 +245,9 @@ The language's acceptance contract. Never edit a fixture to pass.
   `release/*` pull request labelled `publish`; the version lives in
   `tool/shard.yml` alone.
 - [misc/evals/](../misc/evals/README.md) runs propose their spec gaps for PLAN.
+- A proposed rule rewrite uses only what CTT can express today, checked
+  against the spec and `tool/run/src/ctt/functions/`; never one that waits on
+  a feature.
 - `misc/evals/baked-coverage/` runs as a case; a live rule hits a node of its
   `model.json`; the rest is commented with what it waits for, `(U12)` naming a
   UI question, the README counting them. A name the model lacks becomes a

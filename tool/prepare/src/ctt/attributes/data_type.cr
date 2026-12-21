@@ -52,6 +52,10 @@ module Ctt::Attributes
       types.flat_map { |type| type.as?(UnionType).try { |union| flat(union.value_types) } || [type] }
     end
 
+    def self.names_only?(flat : Array(DataType)) : Bool
+      flat.any?(EnumType) && flat.none?(StringType)
+    end
+
     def self.enum_of(types : Array(DataType)) : EnumType?
       flat(types).each { |type| return type if type.is_a?(EnumType) }
     end
@@ -101,9 +105,7 @@ module Ctt::Attributes
     end
 
     def names_only? : Bool
-      types = DataType.flat([self])
-
-      types.any?(EnumType) && types.none?(StringType)
+      DataType.names_only?(DataType.flat([self]))
     end
 
     def numeric? : Bool

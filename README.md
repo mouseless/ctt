@@ -251,20 +251,23 @@ expected results for both.
 
 ## Benchmarks
 
-`make bench` times each stage on generated projects, with a release build.
-The latest run, on 2026-12-14, used Linux on Apple silicon with 4 cores and 15
-GB:
+`make bench` times each stage on generated projects and on a coverage case,
+with a release build. The latest run, on 2026-12-22, used Linux on Apple silicon
+with 4 cores and 15 GB:
 
 | Bench                                         | Time (avg.) |
 | --------------------------------------------- | ----------: |
-| Parsing, per rule                             |      3.0 µs |
+| Coverage case of 4,994 types: parsing         |      5.5 ms |
+| Its prepare                                   |      249 ms |
+| Its run                                       |      1.29 s |
+| Parsing, per rule                             |      3.1 µs |
 | 10,000 rules on 11,000 nodes                  |       13 ms |
-| `inspect source 'method'` there               |        4 ms |
-| Its three `--misses` questions                |       38 ms |
-| Loading 20,000 items                          |       17 ms |
-| Compiling 10,000 rules                        |      168 ms |
-| A target of 2,500 pages, 43 components each   |      237 ms |
-| List functions on 20,000 items                |      4.5 ms |
+| `inspect source 'method'` there               |        3 ms |
+| Its three `--misses` questions                |       37 ms |
+| Loading 20,000 items                          |       14 ms |
+| Compiling 10,000 rules                        |      140 ms |
+| A target of 2,500 pages, 43 components each   |      269 ms |
+| List functions on 20,000 items                |      5.1 ms |
 
 [speed.md](docs/speed.md) keeps every run and says what each bench does.
 
@@ -275,11 +278,11 @@ block in a sheet:
 
 |   Nodes |   Size | JSON file | Sheet block |
 | ------: | -----: | --------: | ----------: |
-|  10,000 | 488 KB |     10 ms |       13 ms |
+|  10,000 | 488 KB |      6 ms |       11 ms |
 
 The language optimizes runs, not JSON parsing, which a JSON import already does
 well. Your sheets may still hold trees of up to 10,000 nodes in place, at a
-cost of only 3 ms. Import a large or steady tree from JSON.
+cost of only 5 ms. Import a large or steady tree from JSON.
 
 ## License
 

@@ -12,6 +12,11 @@
   --delete-verbs: "Delete", "Remove", "Clear" !default;
 }
 
+/* an action's route parameters, its method's and its own, gathered once */
+@source schema {
+  api-action { route-parameters: ref(api-parameter)*; }
+}
+
 @source {
   /* a service class with a public instance method is a controller, in a
      group of its own name (the KDL's file) */
@@ -77,36 +82,30 @@
      order, and the base route before them, joined; positions 1 to 5, two
      levels of sub-resources, and an app needing more adds its own. A route
      parameter is a method parameter's or the action's own, as Locate's id */
-  api-action !api-route max-6 {
-    route-parts: kebab(attr(route-parts));
-  }
+  api-action !optional !api-route {
+    route-parameters: select(::method -> * > parameter > api-parameter[from="route"], > api-parameter[from="route"]) !max-6;
+    route-parts: kebab(attr(route-parts)) !max-6;
 
-  api-action:has(::method -> * > parameter > api-parameter[from="route"][route-position=1], > api-parameter[from="route"][route-position=1]) !optional !api-route max-5 {
-    --rp1: first(select(::method -> * > parameter > api-parameter[from="route"][route-position=1]::parameter-name, > api-parameter[from="route"][route-position=1]::parameter-name));
-    route-parts: insert(2, concat("{", var(--rp1), "}"));
-  }
+    &:has(::route-parameters -> *[route-position=1]) !max-5 {
+      route-parts: insert(2, concat("{", first(select(::route-parameters -> *[route-position=1]::parameter-name)), "}"));
+    }
 
-  api-action:has(::method -> * > parameter > api-parameter[from="route"][route-position=2], > api-parameter[from="route"][route-position=2]) !optional !api-route max-4 {
-    --rp2: first(select(::method -> * > parameter > api-parameter[from="route"][route-position=2]::parameter-name, > api-parameter[from="route"][route-position=2]::parameter-name));
-    route-parts: insert(3, concat("{", var(--rp2), "}"));
-  }
+    &:has(::route-parameters -> *[route-position=2]) !max-4 {
+      route-parts: insert(3, concat("{", first(select(::route-parameters -> *[route-position=2]::parameter-name)), "}"));
+    }
 
-  api-action:has(::method -> * > parameter > api-parameter[from="route"][route-position=3], > api-parameter[from="route"][route-position=3]) !optional !api-route max-3 {
-    --rp3: first(select(::method -> * > parameter > api-parameter[from="route"][route-position=3]::parameter-name, > api-parameter[from="route"][route-position=3]::parameter-name));
-    route-parts: insert(4, concat("{", var(--rp3), "}"));
-  }
+    &:has(::route-parameters -> *[route-position=3]) !max-3 {
+      route-parts: insert(4, concat("{", first(select(::route-parameters -> *[route-position=3]::parameter-name)), "}"));
+    }
 
-  api-action:has(::method -> * > parameter > api-parameter[from="route"][route-position=4], > api-parameter[from="route"][route-position=4]) !optional !api-route max-2 {
-    --rp4: first(select(::method -> * > parameter > api-parameter[from="route"][route-position=4]::parameter-name, > api-parameter[from="route"][route-position=4]::parameter-name));
-    route-parts: insert(5, concat("{", var(--rp4), "}"));
-  }
+    &:has(::route-parameters -> *[route-position=4]) !max-2 {
+      route-parts: insert(5, concat("{", first(select(::route-parameters -> *[route-position=4]::parameter-name)), "}"));
+    }
 
-  api-action:has(::method -> * > parameter > api-parameter[from="route"][route-position=5], > api-parameter[from="route"][route-position=5]) !optional !api-route max-1 {
-    --rp5: first(select(::method -> * > parameter > api-parameter[from="route"][route-position=5]::parameter-name, > api-parameter[from="route"][route-position=5]::parameter-name));
-    route-parts: insert(6, concat("{", var(--rp5), "}"));
-  }
+    &:has(::route-parameters -> *[route-position=5]) !max-1 {
+      route-parts: insert(6, concat("{", first(select(::route-parameters -> *[route-position=5]::parameter-name)), "}"));
+    }
 
-  api-action !api-route max {
-    route: join(concat(kebab(attr(base-route)), attr(route-parts)), "/");
+    route: join(concat(kebab(attr(base-route)), attr(route-parts)), "/") !max;
   }
 }

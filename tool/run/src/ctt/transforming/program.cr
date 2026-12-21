@@ -3,6 +3,7 @@ module Ctt::Transforming
     DEFAULT_MAX_DEPTH = 1000
 
     alias Situation = {Int32, Trees::Attachment?, Int32, Int32, Hash(String, Trees::Value)}
+    alias Ranked = Array({Declarations::Declaration, Int32})
 
     private class Walk
       getter path = Set(Situation).new
@@ -21,6 +22,7 @@ module Ctt::Transforming
       getter hits : Array(Array(Trees::Node))
       getter renewable : Set(Position)
       getter max_depth : Int32
+      @matching = Hash(Ranked, Hash(Int32, Ranked)).new.compare_by_identity
 
       def initialize(
         @automaton : Automaton,
@@ -35,6 +37,12 @@ module Ctt::Transforming
         @renewable : Set(Position),
         @max_depth : Int32,
       )
+      end
+
+      def matching(entered : Automaton::State, declarations : Ranked) : Ranked
+        by_state = @matching[declarations] ||= {} of Int32 => Ranked
+
+        by_state[entered.id] ||= declarations.select { |_, rank| automaton.matches?(entered, rank) }
       end
     end
 
@@ -91,18 +99,20 @@ module Ctt::Transforming
       target.root_node.try(&.attachment = source_root.try { |root| Trees::Attachment.new(root) })
       target_index = target.index
 
-      execute_by_node(
-        target_declarations,
-        target,
-        target_index,
-        history,
-        requests,
-        rules_hit,
-        source_root,
-        source_index,
-        max_depth,
-        missing,
-      )
+      Selectors::HasSelector.frozen(source_index) do
+        execute_by_node(
+          target_declarations,
+          target,
+          target_index,
+          history,
+          requests,
+          rules_hit,
+          source_root,
+          source_index,
+          max_depth,
+          missing,
+        )
+      end
     end
 
     private def execute_by_node(
@@ -239,7 +249,7 @@ module Ctt::Transforming
         next unless attribute.required? && attribute.collection.single? && attribute.union.nil?
         next if node.child(attribute.key) || node.detached?(attribute.key)
 
-        children = state.tree.schema.node_types(attribute)
+        children = state.tree.schema.held_types(attribute)
         next unless children.size == 1
 
         child_type = children.first
@@ -257,9 +267,9 @@ module Ctt::Transforming
       floor : Int32,
     ) : Nil
       state = walk.state
-      declarations.each do |declaration, rank|
+      walk.matching(entered, declarations).each do |declaration, rank|
         break if node.removed?
-        next unless walk.automaton.matches?(entered, rank) && operands_hold?(declaration, node, state, rank)
+        next unless operands_hold?(declaration, node, state, rank)
 
         walk.hits[rank] << node
         next if rank < floor && walk.renewable.includes?(declaration.rule.position)
@@ -346,9 +356,15 @@ module Ctt::Transforming
       state : RunState,
     ) : Array(Array(Trees::Node))
       rule = rule_of(declarations[first])
-      running = declarations.each.skip(first).take_while { |declaration| rule_of(declaration) == rule }
+      hits = [] of Array(Trees::Node)
+      (first...declarations.size).each do |at|
+        declaration = declarations[at]
+        break unless rule_of(declaration) == rule
 
-      running.map { |declaration| rule_hits(declaration, index, state) }.to_a
+        hits << rule_hits(declaration, index, state)
+      end
+
+      hits
     end
 
     private def rule_of(declaration : Declarations::Declaration) : {Position, Int64}

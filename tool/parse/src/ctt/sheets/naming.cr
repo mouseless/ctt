@@ -27,7 +27,13 @@ module Ctt::Sheets
       kebab
     end
 
+    @@recent = NameMemo(Int32, 1024).new
+
     def id : Int32
+      @@recent.fetch(@name) { written_id }
+    end
+
+    private def written_id : Int32
       @@written[@name] ||= begin
         key = self.key
         @@ids[key] ||= @@ids.size

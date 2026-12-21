@@ -1,5 +1,5 @@
 module Ctt::Attributes
-  struct Attribute
+  class Attribute
     def mismatch(
       value : Trees::Value,
       position : Position,
@@ -10,7 +10,8 @@ module Ctt::Attributes
     ) : Error?
       type = data_type || return nil
       items = value.as_a? || [value]
-      return text_mismatch(type, position, syntax, read) if text && type.names_only? && items.any?(&.as_s?)
+      names = text && DataType.names_only?(flat_types)
+      return text_mismatch(type, position, syntax, read) if names && items.any?(&.as_s?)
 
       foreign = items.find { |item| !type.takes?(item) }
       return nil if foreign.nil? || foreign.as_h?

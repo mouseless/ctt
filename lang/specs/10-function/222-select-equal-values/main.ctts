@@ -1,0 +1,47 @@
+/* CASE: `select()` finds the nodes whose value equals one the rule reads,
+   on a node or on a child node it holds, also after a rule changes it. */
+
+@source schema {
+  pages: page*;
+
+  page {
+    id: string;
+    route: route?;
+    below: string*;
+    same-code: string*;
+    same-kind: string*;
+    owned: string*;
+    same-id: string*;
+    below-later: string*;
+  }
+
+  route {
+    path: string?;
+    parent-path: string?;
+    code: number?;
+    kind: enum(home, list)?;
+    owner: ref(page)?;
+  }
+}
+
+@source tree {
+  "pages": [
+    { "id": "Home", "route": { "path": "/", "code": 1, "kind": "home" } },
+    { "id": "Orders", "route": { "path": "/orders", "parentPath": "/", "code": 2, "kind": "list" } },
+    { "id": "Order", "route": { "path": "/orders/x", "parentPath": "/orders", "code": 2, "owner": "Orders" } },
+    { "id": "Report", "route": { "path": "/report", "parentPath": "/", "code": 3, "kind": "list" } },
+    { "id": "Lone" }
+  ]
+}
+
+@source {
+  /* Home's: /orders, /report; Lone's, with no path to equal: those lacking one, / */
+  page { below: select(:root *.route([parent-path=scope(attr(path of attr(route)))]) > route::path); }
+  page { same-code: select(:root *.route([code=scope(attr(code of attr(route)))]) > route::path); }   /* a number */
+  page { same-kind: select(:root *.route([kind=scope(attr(kind of attr(route)))]) > route::path); }   /* an enum */
+  page { owned: select(:root *.route([owner=scope()]) > route::path); }                              /* a ref */
+  page { same-id: select(:root page[id=scope(attr(id))]::id); }                                      /* an ID */
+
+  page#report > route { parent-path: "/orders"; }   /* a change the next rule sees */
+  page { below-later: select(:root *.route([parent-path=scope(attr(path of attr(route)))]) > route::path); }
+}

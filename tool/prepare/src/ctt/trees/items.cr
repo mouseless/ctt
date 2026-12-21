@@ -12,6 +12,8 @@ module Ctt::Trees
     @nodes : Array(Node)? = nil
     @places : Hash(UInt64, Int32)? = nil
     @tally : Set(Value)? = nil
+    @named : Hash(Int32, Array(Int32))? = nil
+    @written : Hash(String, Array(Int32))? = nil
     @kept = 0
 
     def self.of(nodes : Array(Node)) : Items
@@ -53,6 +55,14 @@ module Ctt::Trees
     def <<(item : Item) : self
       @all << item
       changed
+    end
+
+    def keyed_at(key : String) : Array(Int32)
+      (@written ||= keys_at { |text| text })[key]? || [] of Int32
+    end
+
+    def keyed_at(id : Int32) : Array(Int32)
+      (@named ||= keys_at(&.naming.id))[id]? || [] of Int32
     end
 
     def keyed(key : String) : Item?
@@ -141,7 +151,19 @@ module Ctt::Trees
       @places = nil
       @value = nil
       @tally = nil
+      @named = nil
+      @written = nil
       self
+    end
+
+    private def keys_at(& : String -> K) : Hash(K, Array(Int32)) forall K
+      found = {} of K => Array(Int32)
+      @all.each_with_index do |item, at|
+        key = item.as?(Entry).try(&.key) || next
+        (found[yield key] ||= [] of Int32) << at
+      end
+
+      found
     end
   end
 end

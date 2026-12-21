@@ -1,6 +1,8 @@
 module Ctt::Syntax
   struct Compound
     def bound(context : Functions::Context) : Compound
+      return self unless computed?
+
       copy_with(
         simple_selectors: simple_selectors.map(&.bound(context)),
         pseudo_node: pseudo_node.try do |part|
@@ -20,6 +22,10 @@ module Ctt::Syntax
 
     def matches?(node : Trees::Node) : Bool
       simple_selectors.all? { |simple_selector| matched?(simple_selector, node) }
+    end
+
+    def matches?(node : Trees::Node, context : Functions::Context) : Bool
+      simple_selectors.all? { |simple_selector| matched?(simple_selector.bound(context), node) }
     end
 
     def holds?(node : Trees::Node) : Bool

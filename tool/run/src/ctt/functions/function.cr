@@ -2,6 +2,8 @@ module Ctt::Functions
   alias Entry = {String, Trees::Value}
   alias Listed = Trees::Value | Trees::Node | Entry
 
+  NO_CONFIG = {} of String => Trees::Value
+
   record Context,
     node : Trees::Node,
     ampersand : Trees::Node,
@@ -10,7 +12,7 @@ module Ctt::Functions
     index : Transforming::NodeIndex? = nil,
     place : String? = nil,
     entry : Entry? = nil,
-    config : Hash(String, Trees::Value) = {} of String => Trees::Value,
+    config : Hash(String, Trees::Value) = NO_CONFIG,
     sourceless : Bool = false,
     holder : Trees::Node? = nil,
     held : Trees::Value? = nil,
@@ -27,7 +29,7 @@ module Ctt::Functions
       listing.try(&.spelled(value).text) || value.text
     end
 
-    def testing(node : Trees::Node) : Context
+    def testing(node : Trees::Node, held : Applying? = nil) : Context
       Context.new(
         node,
         ampersand,
@@ -38,13 +40,13 @@ module Ctt::Functions
         holder: holder,
         rank: rank,
         item: item,
-        applying: applying || Applying.new(self),
+        applying: applying || held || Applying.new(self),
       )
     end
 
     def self.judging(
       node : Trees::Node,
-      config : Hash(String, Trees::Value) = {} of String => Trees::Value,
+      config : Hash(String, Trees::Value) = NO_CONFIG,
       rank : Int32? = nil,
     ) : Context
       read = node.attachment.try(&.anchor) || node
@@ -72,6 +74,10 @@ module Ctt::Functions
     getter context : Context
 
     def initialize(@context : Context)
+    end
+
+    def testing(node : Trees::Node) : Context
+      context.testing(node, self)
     end
   end
 

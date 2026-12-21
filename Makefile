@@ -64,16 +64,7 @@ coverage:
 	@cp $(IMPL)/.coverage/kcov-merged/cobertura.xml $(IMPL)/.coverage/cobertura.xml
 bench:
 	@(cd $(IMPL)/cli && (shards check -q || shards install -q) && \
-		crystal run --release bench/parse_bench.cr && \
-		crystal run --release bench/run_bench.cr && \
-		crystal run --release bench/inspect_bench.cr && \
-		crystal run --release bench/list_bench.cr && \
-		crystal run --release bench/function_bench.cr && \
-		crystal run --release bench/change_bench.cr && \
-		crystal run --release bench/target_bench.cr && \
-		crystal run --release bench/tree_bench.cr && \
-		crystal run --release bench/union_bench.cr && \
-		crystal run --release bench/relation_bench.cr)
+		mkdir -p bin && crystal build --release bench/benches.cr -o bin/benches && bin/benches $(ARGS))
 # Not part of bench: writing the target's pages, a figure to compare to.
 bench-write:
 	@(cd $(IMPL)/cli && (shards check -q || shards install -q) && crystal run --release bench/write_bench.cr)

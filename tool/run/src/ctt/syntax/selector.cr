@@ -13,6 +13,21 @@ module Ctt::Syntax
       copy_with(compounds: compounds.map(&.bound(context)))
     end
 
+    def matches?(node : Trees::Node, context : Functions::Context) : Bool
+      return matches?(node) unless computed?
+
+      last = compounds.last.bound(context)
+      return false unless last.matches?(node)
+      return unmatched(0, node).nil? if compounds.size == 1
+
+      bound = compounds.map_with_index { |compound, at| at == compounds.size - 1 ? last : compound.bound(context) }
+      copy_with(compounds: bound).placed?(node)
+    end
+
+    protected def placed?(node : Trees::Node) : Bool
+      unmatched(compounds.size - 1, node).nil?
+    end
+
     def structural : Selector
       return self unless computed?
 

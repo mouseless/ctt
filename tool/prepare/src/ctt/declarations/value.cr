@@ -6,6 +6,8 @@ module Ctt::Declarations
 
     delegate kind, text, position, selectors, auto?, auto_built?, type_name, named_type, to: @syntax
 
+    NONE = [] of Value
+
     def self.of(syntax : Syntax::Value) : Value
       case syntax.kind
       in .call?  then Values::Call.new(syntax)
@@ -21,8 +23,14 @@ module Ctt::Declarations
     end
 
     def initialize(@syntax : Syntax::Value)
-      @args = @syntax.args.map { |arg| Value.of(arg) }
-      @from = @syntax.from.map { |arg| Value.of(arg) }
+      @args = Value.all(@syntax.args)
+      @from = Value.all(@syntax.from)
+    end
+
+    def self.all(syntaxes : Array(Syntax::Value)) : Array(Value)
+      return NONE if syntaxes.empty?
+
+      syntaxes.map { |arg| Value.of(arg) }
     end
 
     def check(checking : Functions::Checking) : Nil

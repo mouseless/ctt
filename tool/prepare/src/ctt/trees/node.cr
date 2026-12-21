@@ -24,6 +24,17 @@ module Ctt::Trees
     @children : Array(Node)? = nil
     @top : Node? = nil
 
+    @@written = Hash(Int32, Int32).new(0)
+    @@watched = {} of Int32 => Array(Node)
+
+    def self.written(name_id : Int32) : Int32
+      @@written[name_id]
+    end
+
+    def self.watch(name_id : Int32) : Array(Node)
+      @@watched[name_id] ||= [] of Node
+    end
+
     getter node_type : Schemas::NodeType
     getter tree_name : TreeName
     getter values : Hash(String, NodeValue)
@@ -48,7 +59,7 @@ module Ctt::Trees
     def children : Array(Node)
       @children ||= begin
         held = [] of Node
-        node_type.attributes.each_key { |attribute_key| held.concat(children_of(attribute_key)) }
+        node_type.child_keys.each { |attribute_key| held.concat(children_of(attribute_key)) }
 
         held
       end
@@ -59,7 +70,11 @@ module Ctt::Trees
     end
 
     def []?(attribute_key : String) : Trees::Value?
-      case held = values[attribute_key]?
+      shown(attribute_key, values[attribute_key]?)
+    end
+
+    private def shown(attribute_key : String, held : NodeValue?) : Trees::Value?
+      case held
       when Trees::Value then held
       when Refs         then ref_ids(attribute_key, held)
       when Items        then listed(attribute_key, held)
@@ -82,6 +97,7 @@ module Ctt::Trees
 
     def []=(attribute_key : String, value : Trees::Value) : Trees::Value
       unlink(attribute_key)
+      written(attribute_key)
       values[attribute_key] = held_form(attribute_key, value)
 
       value
@@ -97,8 +113,20 @@ module Ctt::Trees
 
     def delete(attribute_key : String) : Nil
       unlink(attribute_key)
+      written(attribute_key)
       held = values.delete(attribute_key)
       children_changed if held.is_a?(Node | Items)
+    end
+
+    def keep_values(kept : String?) : Nil
+      values.each_key { |attribute_key| written(attribute_key) unless attribute_key == kept }
+      values.select! { |attribute_key, _| attribute_key == kept }
+    end
+
+    private def written(attribute_key : String) : Nil
+      id = attribute_key.naming.id
+      @@written[id] += 1
+      @@watched[id]?.try(&.<< self)
     end
 
     def refs(attribute_key : String) : Array(Node)
@@ -177,6 +205,7 @@ module Ctt::Trees
     def add_child(child : Node) : Nil
       attribute_key = child.attribute.not_nil!
       unless child.item
+        written(attribute_key)
         values[attribute_key] = child
 
         return children_changed

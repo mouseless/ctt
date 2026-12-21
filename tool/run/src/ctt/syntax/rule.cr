@@ -9,7 +9,7 @@ module Ctt::Syntax
     end
 
     def matches?(node : Trees::Node, context : Functions::Context) : Bool
-      selectors.any?(&.bound(context).matches?(node))
+      selectors.any?(&.matches?(node, context))
     end
 
     def ampersand(node : Trees::Node, context : Functions::Context) : Trees::Node
