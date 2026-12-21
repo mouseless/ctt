@@ -174,6 +174,7 @@ module Ctt::Imports::JsonSchema
     end
 
     private def enumerated(shape : JSON::Any) : Syntax::EnumType?
+      @optional = true if JsonSchema.types(shape[KEY_TYPE]?).try(&.includes?(Schemas::Schema::TYPE_NULL))
       names = (shape[ENUM].as_a? || [] of JSON::Any).map do |name|
         text = name.as_s? || return refuse(Schemas::EnumNotNameError.new(@at, @attribute, name.to_json))
 

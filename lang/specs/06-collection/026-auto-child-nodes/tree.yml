@@ -57,6 +57,11 @@ expected:
         id: f
         path: p
         method: POST
+      steps:
+      - $type: Request
+        method: POST
+      - $type: Publish
+        channel: main
     - id: Kept
       box:
         prop: rule

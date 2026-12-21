@@ -35,3 +35,9 @@ expected:
 - code: unknown-name
   line: 35
   message: "unknown node type 'dialog'; node types: outer and inner"
+- code: source-only-selector
+  line: 36
+  message: "':has()' reads the source only; write ':source-has()'"
+- code: unknown-name
+  line: 37
+  message: "unknown node type 'dialog'; node types: outer and inner"

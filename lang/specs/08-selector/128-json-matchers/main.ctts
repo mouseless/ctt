@@ -9,12 +9,15 @@
     other: json?;
     plugins: json*;
     setting: json | string?;
+    counted: json | number?;
     held-null: mark?;
     reordered-keys: mark?;
     reordered-items: mark?;
     holds: mark?;
     same-as-other: mark?;
     set-object: mark?;
+    set-text: mark?;
+    counted-json: mark?;
     anything: any?;
     any-object: mark?;
   }
@@ -44,7 +47,14 @@
       "setting": { "a": 1 },
       "anything": { "b": 2, "a": 1 }
     },
-    { "id": "Array", "data": [2, 1], "other": [1, 2], "anything": "x" }
+    {
+      "id": "Array",
+      "data": [2, 1],
+      "other": [1, 2],
+      "anything": "x",
+      "setting": "x",
+      "counted": "x"
+    }
   ]
 }
 
@@ -55,6 +65,8 @@
   parent[plugins~=json([1, 2])] { holds: auto; }                  /* a whole item */
   parent[data=attr(other)] { same-as-other: auto; }               /* read from another json; both missing match too */
   parent[setting=json({ "a": 1 })] { set-object: auto; }          /* on a union holding json, as on json */
+  parent[setting="x"] { set-text: auto; }                          /* a tree's text on it: the string it fits */
+  parent[counted=json("x")] { counted-json: auto; }                /* on json | number, it fits no number: JSON */
   parent[anything=json({ "a": 1, "b": 2 })] { any-object: auto; }  /* on an any, as on json: Object, not Array's text */
 }
 

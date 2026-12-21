@@ -41,6 +41,7 @@ expected:
           id: C
     - id: Q
       severity: low
+      rank: low
       sized: unset
       label: 2
       mixedLabel: 2

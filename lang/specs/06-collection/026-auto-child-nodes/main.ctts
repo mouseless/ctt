@@ -17,6 +17,7 @@
     action: action?;
     call: action?;
     actions: action*;
+    steps: action*;
   }
 
   box {
@@ -44,7 +45,10 @@
       method: "POST";
     }
 
-    publish { event: string?; }
+    publish {
+      event: string?;
+      channel: "main";
+    }
   }
 }
 
@@ -130,6 +134,7 @@
   parent { call: auto request { path: "p"; } }      /* Kept keeps its request, edited */
   parent { actions: "e" auto request; }
   parent { actions: "f" auto request { path: "p"; } }
+  parent#built { steps: auto request, auto publish; }   /* several, in a list */
 }
 
 @map {

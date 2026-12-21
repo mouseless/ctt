@@ -245,7 +245,7 @@ module Ctt::Parsing
       offset = key_size
       keyed = offset > 0
       if auto_type_at?(offset)
-        return true if cursor.peek(offset + 2).kind.in?(NODE_ENDS)
+        return true if cursor.peek(offset + 2).kind.in?(NODE_ENDS) || cursor.peek(offset + 2).kind.comma?
 
         offset += 1
       end

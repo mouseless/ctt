@@ -34,7 +34,11 @@ expected:
       data: [2, 1]
       other: [1, 2]
       anything: x
+      setting: x
+      counted: x
       children: []
+      setText: true
+      countedJson: true
   target:
     outers: []
     built:

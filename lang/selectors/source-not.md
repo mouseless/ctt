@@ -33,6 +33,13 @@ paths.
 `:source-not()` is [`:source-is()`](source-is.md) matching none, as
 [`:not()`](not.md) is to `:is()`. It goes where `:source-is()` goes.
 
+A target node written in place or imported has no source, so `:source-is()`
+never matches it and `:source-not()` always does, as `:not(.x)` does:
+
+```css
+page:source-not(*)   /* a page written in place or imported */
+```
+
 ## Examples
 
 ```css

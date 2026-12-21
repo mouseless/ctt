@@ -389,7 +389,10 @@ module Ctt::Selectors
     end
 
     private def check_paths(selector : Syntax::Selector, at : Int32) : Nil
-      compound = selector.compounds[at]
+      check_paths(selector.compounds[at]) { node_type_of(selector, at) }
+    end
+
+    private def check_paths(compound : Syntax::Compound, & : -> Schemas::NodeType?) : Nil
       compound.simple_selectors.each do |simple_selector|
         if simple_selector.is_a?(Selectors::LogicalSelector)
           refuse_misread(simple_selector)
@@ -403,7 +406,7 @@ module Ctt::Selectors
 
         checker = read_source.try { |source| source_checker(source) } || self
         checker.allowed = allowed
-        start = node_type_of(selector, at) if simple_selector.is_a?(Selectors::HasSelector) && !read_source
+        start = yield if simple_selector.is_a?(Selectors::HasSelector) && !read_source
         paths.each do |path|
           checker.check_selector(
             ending ? ending_on(path, compound) : path,
@@ -509,6 +512,11 @@ module Ctt::Selectors
       return if kept.empty?
       if read_source
         check_node_types(kept)
+        targeted = kept.map do |simple_selector|
+          logical = simple_selector.as?(Selectors::LogicalSelector)
+          logical && !logical.sourced? ? logical.targeted : simple_selector
+        end
+        check_paths(Syntax::Compound.new(targeted, part.position)) { nil }
 
         return check_attributes(Syntax::Compound.new(kept, part.position))
       end

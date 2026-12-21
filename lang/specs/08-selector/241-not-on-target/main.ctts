@@ -73,6 +73,7 @@
   button:not(section:is(page:parent.flagged *) *) { hits: append("outside"); }   /* is in a path */
   button:child:some(attr(owners), :not(page#(item()) *)) { hits: append("some"); }   /* a source's list */
   button:child:every(attr(owners), :not(page#(item()) *)) { hits: append("every"); }
+  button:source-not(parent.flagged > *) { hits: append("source-not"); }   /* the loaded one too: no source */
   button {
     &:parent.flagged:not(page > *) { hits: append("nested"); }          /* under &, after the source */
   }

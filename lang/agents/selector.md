@@ -53,7 +53,8 @@ Selectors in brief; more in `cttt help language`.
   `:has(::tags(:nth-child(3)))` three items or more.
 - On a target, `:is(page *)`, `:not(form-page *)`: its own built ancestors and
   type; `:source-is()`, `:source-not()`, `:source-has()` read its source whole;
-  more in the target page's `selector`.
+  on a node with no source, `:source-not()` holds; more in the target page's
+  `selector`.
 - `:scope`, top-level `&`: the top node; in `select()`, the rule's, which
   `select()` searches below.
 

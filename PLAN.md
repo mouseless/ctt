@@ -2,7 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Gate and bug probes.
+**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Bug probes.
 
 ## ctt: Rules Go Live - I
 
@@ -18,11 +18,9 @@ The first bench runs before any fix, so a later speed-up can't hide a drift.
 
 ### Probes
 
-- [ ] **Gate and bug probes:** on what ctt: Build Relations through ctt: Schema
-  Blocks built ([specific.md](.agents/specific.md#parking)); findings reported
-  first, fixes as specs, then code, each a task on the user's yes. Only in the
-  code coverage commits (`2ace0228..bb5b87e2`): any case they added
-  contradicting its page removed, and the code with it.
+- [ ] **Bug probes:** on what ctt: Build Relations through ctt: Schema Blocks
+  built ([specific.md](.agents/specific.md#parking)); findings reported first,
+  fixes as specs, then code, each a task on the user's yes.
 - [ ] **Grammar probe:** a run on Opus, Sonnet and Haiku, the first since
   2026-12-12-7, its rows in the
   [grammar probe](misc/evals/grammar-probe/README.md).

@@ -159,8 +159,9 @@ a union takes none. A fixed value is an enum's name instead:
 > [!NOTE]
 >
 > [`json`](json.md) takes `json()` alone. So on `settings: json | string;`,
-> `json("compact")` is JSON and `"compact"` a string. A tree's `null` there is
-> `json(null)`, as on `json` ([Tree](../tree.md)).
+> `json("compact")` is JSON and `"compact"` a string. A tree's literal there,
+> `null` included, takes the type it fits beside `json`, else it's JSON
+> ([Tree](../tree.md)): `null` fits none, so it's `json(null)`.
 
 ### Extension union
 

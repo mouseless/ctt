@@ -18,16 +18,16 @@ expected:
   target:
     pages:
     - buttons:
-      - hits: [not-flagged, not-label, not-first-section, neither, outside]
+      - hits: [not-flagged, not-label, not-first-section, neither, outside, source-not]
       sections: []
       labels: []
     - sections:
       - buttons:
-        - hits: [not-page-child, not-label, nested]
-        - hits: [not-page-child, not-label]
+        - hits: [not-page-child, not-label, source-not, nested]
+        - hits: [not-page-child, not-label, source-not]
       - buttons:
-        - hits: [not-page-child, not-label, not-first-section, nested]
-        - hits: [not-page-child, not-label, not-first-section]
+        - hits: [not-page-child, not-label, not-first-section, source-not, nested]
+        - hits: [not-page-child, not-label, not-first-section, source-not]
       buttons:
       - hits: [not-label, not-first-section, outside, some]
       - hits: [not-label, not-first-section, outside, some, every]
@@ -36,9 +36,9 @@ expected:
     - labels: []
       sections:
       - buttons:
-        - hits: [not-flagged, not-page-child, not-label, outside, nested]
-        - hits: [not-flagged, not-page-child, not-label, outside]
+        - hits: [not-flagged, not-page-child, not-label, outside, source-not, nested]
+        - hits: [not-flagged, not-page-child, not-label, outside, source-not]
         labels:
         - hits: [value]
       buttons:
-      - hits: [not-flagged, not-label, not-first-section, neither, outside]
+      - hits: [not-flagged, not-label, not-first-section, neither, outside, source-not]

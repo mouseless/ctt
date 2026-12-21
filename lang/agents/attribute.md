@@ -48,7 +48,8 @@ Data types in brief; more in `cttt help language`.
   a tree's object needs `"$type"`. An unheld type, `{ ... }`,
   `auto { ... }`: `type-mismatch`. `auto label { ... }` builds a label with
   its defaults. `caption: auto;` alone is `required-missing` even if optional,
-  `missing-node-type` on the target.
+  on the target too, as a value fills it; `missing-node-type` on a target
+  union of node types alone.
 - A node of another type replaces the held one. Existing nodes (from
   `select()`) are `fill-outside-map`.
 - Mixed: the later declaration wins, a node dropping a value and vice versa,

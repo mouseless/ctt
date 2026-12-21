@@ -8,6 +8,10 @@ module Ctt::Selectors
       !target? && selectors.none?(&.key?(key, node))
     end
 
+    def sourceless_match? : Bool
+      true
+    end
+
     def failure(node : Trees::Node) : Miss
       matched = selectors.find!(&.matches?(node))
 

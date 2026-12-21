@@ -10,11 +10,12 @@
       "type": "object",
       "required": [
         "id", "severity", "sized", "label", "setting", "maybe", "maybeLabel",
-        "defaultLevel", "defaultSize"
+        "defaultLevel", "defaultSize", "rank"
       ],
       "properties": {
         "id": { "type": "string" },
         "severity": { "type": "string", "enum": ["low", "high"] },
+        "rank": { "type": ["string", "null"], "enum": ["low", "high"] },
         "level": { "enum": ["low", "high"] },
         "method": { "enum": ["GET", "POST"] },
         "size": { "enum": ["auto", "fill"] },

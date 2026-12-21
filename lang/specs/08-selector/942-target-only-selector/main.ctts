@@ -33,4 +33,6 @@
   inner:not(outer ~ outer *) { flag: true; }          /* ~ too */
   outer:has(> inner) { flag: true; }                  /* :has() on a target node */
   inner:is(dialog *) { flag: true; }                  /* no such target node type */
+  outer::inners(:has(> inner)) > * { flag: true; }    /* in a filter too */
+  outer::inners(:is(dialog)) > * { flag: true; }
 }

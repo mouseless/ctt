@@ -22,6 +22,10 @@ module Ctt::Selectors
       (node ? at(node) : self).key?(key)
     end
 
+    def sourceless_match? : Bool
+      false
+    end
+
     def failure(node : Trees::Node) : Miss
       sourceless
     end
