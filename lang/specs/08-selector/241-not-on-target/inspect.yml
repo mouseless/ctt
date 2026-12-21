@@ -7,4 +7,4 @@
         history:
         - action: edit
           result: missed
-          expected: 'expected :target-not(page:parent.flagged *) but page:parent.flagged * matches'
+          expected: 'expected :not(page:parent.flagged *) but page:parent.flagged * matches'

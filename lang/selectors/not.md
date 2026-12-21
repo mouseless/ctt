@@ -24,11 +24,17 @@
 ## Errors
 
 - [syntax-error](../errors.md#syntax-error): a path that ends at a pseudo-node.
+- [source-only-selector](../errors.md#source-only-selector): `~` or `->` in a
+  target node's path, which steps through target nodes.
 
 ## Description
 
-`:not()` reads its paths as [`:is()`](is.md) does, and holds where `:is()`
-wouldn't.
+`:not()` reads its paths as [`:is()`](is.md) does, on a target too, and holds
+where `:is()` wouldn't.
+
+```css
+button:not(form-page *)   /* a button outside a form page */
+```
 
 ## Examples
 
@@ -43,4 +49,4 @@ method:not(.initializer, [is-static])   /* neither an initializer nor static */
 
 - [Selector](../selector.md)
 - [`:is()`](is.md)
-- [`:target-not()`](target-not.md)
+- [`:source-not()`](source-not.md)

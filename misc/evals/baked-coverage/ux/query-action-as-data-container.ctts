@@ -23,7 +23,7 @@
   data-container data-table {
     virtual-scroller-options: none;
   }
-  data-container data-table:method:has(> parameter[paging="skip"]) !+10 {
+  data-container data-table:method:source-has(> parameter[paging="skip"]) !+10 {
     paginator: none;
     data-length-context-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
   }
@@ -69,7 +69,7 @@
     --length-key: concat(attr(name of attr(type)), ":", attr(name), ":length");
     --take-key: concat(attr(name of attr(type)), ":", attr(name), ":take");
   }
-  data-container:method:has(> parameter[paging="take"]) paginator {
+  data-container:method:source-has(> parameter[paging="take"]) paginator {
     length: context {
       key: "page";
       prop: var(--length-key);
@@ -79,7 +79,7 @@
       prop: var(--take-key);
     }
   }
-  data-container:method:not(:has(> parameter[paging="take"])) paginator {
+  data-container:method:not(:source-has(> parameter[paging="take"])) paginator {
     length: context {
       key: "page";
       prop: var(--length-key);
@@ -100,7 +100,7 @@
       }
     }
   }
-  data-container:method:has(> parameter[paging="take"]) paginator > reactions {
+  data-container:method:source-has(> parameter[paging="take"]) paginator > reactions {
     --reload-items: 2;
 
     &::reload(#item2) {

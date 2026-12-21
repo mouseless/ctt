@@ -102,7 +102,8 @@ the rest.
 
 - `entity: auto;`: a mark, or the default.
 - `ui-route: { ... };` builds the child empty, or renews it keeping only its
-  ID; `auto { ... }` builds it with defaults, or edits it.
+  ID; `auto { ... }` builds it with defaults, or edits it. On a union or a
+  family, `auto request { ... }` does so for the type it names.
 - `tags: "new" { ... };` adds or renews the item keyed `new`; its type
   declares an ID, else `generated-id`. `tags: attr(names) tag;` builds a node
   per text the call gives, keyed by it.

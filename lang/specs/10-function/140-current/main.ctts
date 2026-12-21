@@ -44,5 +44,5 @@
 
 @target {
   outer { from: attr(id of current()); }                                /* its source: Order, Invoice */
-  outer:has(> child#(current(attr(name)))) { named: true; }             /* its source's name, tested on its source's children: Order's */
+  outer:source-has(> child#(current(attr(name)))) { named: true; }             /* its source's name, tested on its source's children: Order's */
 }

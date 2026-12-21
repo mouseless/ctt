@@ -1523,28 +1523,33 @@ Leave the reference out of the target. Give a mark's value as a primitive:
 
 ## `source-only-selector`
 
-`~` or `->` in a map or target rule's own selector, a
-[`:target-is()`](selectors/target-is.md) path included, as each reads the source
-only. Inside its `select()`, `->` crosses the source and passes.
+`~`, `->` or [`:has()`](selectors/has.md) in a map or target rule's own
+selector, an [`:is()`](selectors/is.md) or `:not()` path included, as each reads
+the source only.
+
+Inside its `select()`, or inside [`:source-is()`](selectors/source-is.md),
+`:source-not()` or `:source-has()`, each reads the source and passes.
 
 ```css
 @target { button ~ button { variant: "x"; } }
 @map { cell::row -> row { items: select(> property); } }
-@target { button:target-is(page::owner -> *) { variant: "x"; } }
+@target { button:is(page::owner -> *) { variant: "x"; } }
+@map { row:has(property) { items: select(> property); } }
 ```
 
 ```text
 main.ctts:1:18: error: '~' reads the source only; it can't select a target node [source-only-selector]
 main.ctts:2:18: error: '->' reads the source only; it can't select a target node [source-only-selector]
-main.ctts:3:40: error: '->' reads the source only; it can't select a target node [source-only-selector]
+main.ctts:3:33: error: '->' reads the source only; it can't select a target node [source-only-selector]
+main.ctts:4:10: error: ':has()' reads the source only; write ':source-has()' [source-only-selector]
 ```
 
 Select on the source instead, such as by a mark a source rule gives. Or use
-`:has()`, which reads the source:
+`:source-has()`, which reads the source:
 
 ```css
 @target { button.updater { variant: "x"; } }
-@map { row:has(property) { items: select(> property); } }
+@map { row:source-has(property) { items: select(> property); } }
 ```
 
 ## `source-type-on-source`
@@ -1691,27 +1696,26 @@ Write what the message expects where it points:
 
 ## `target-only-selector`
 
-A `:target-is()` or `:target-not()` pseudo-extension on a source node: a source
-rule's, inside `select()`, or inside `:is()`, `:not()` or `:has()`, which test a
-target node's source. It matches a target node's ancestors, and a source node
-has no target.
+A `:source-is()`, `:source-not()` or `:source-has()` pseudo-extension on a
+source node: a source rule's, inside `select()`, or inside another of the three,
+which test a target node's source already. Each reads a target node's source,
+and a source node is its own.
 
 ```css
-@source { method:target-is(class.entity *) { dangerous: auto; } }
-@target { button:not(:target-is(page *)) { variant: "x"; } }
+@source { method:source-is(class.entity *) { dangerous: auto; } }
+@target { button:source-not(:source-is(page *)) { variant: "x"; } }
 ```
 
 ```text
-main.ctts:1:17: error: ':target-is()' reads a target's ancestors; a source node has none [target-only-selector]
-main.ctts:2:22: error: ':target-is()' reads a target's ancestors; a source node has none [target-only-selector]
+main.ctts:1:17: error: ':source-is()' reads a target's source; a source node is its own: write ':is()' [target-only-selector]
+main.ctts:2:29: error: ':source-is()' reads a target's source; a source node is its own: write ':is()' [target-only-selector]
 ```
 
-Use `:is()`, which matches the source's ancestors, or on a target write it
-outside, `:target-not()` for a `:not()`:
+Write `:is()`, `:not()` or `:has()` there, which read the source node itself:
 
 ```css
 @source { method:is(class.entity *) { dangerous: auto; } }
-@target { button:target-not(page *) { variant: "x"; } }
+@target { button:source-not(:is(page *)) { variant: "x"; } }
 ```
 
 ## `too-many-nodes`

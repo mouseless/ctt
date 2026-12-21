@@ -235,7 +235,9 @@ nodes           ::= node ( "," node )* ;
 /* A node is built, then configured by its block. `{ ... }` goes in an
    attribute that names its type, and `data-table { ... }` in one that allows
    any. `{ ... }` builds it empty, and `auto { ... }` with its defaults, as
-   `auto` does. A key goes first and gives the node its ID, as a `Map` entry's key
+   `auto` does. `auto` before a type builds that type with its defaults, in an
+   attribute that allows several: `auto request { ... }`, `auto request;`. A key
+   goes first and gives the node its ID, as a `Map` entry's key
    does: `"new" { ... }`, `"main" badge;`. The key is text or a call that gives
    text. A call that gives several texts makes an entry for each. A key alone
    (`"new"`) or a type alone (`tag`) parses as a value. A child node's
@@ -243,9 +245,9 @@ nodes           ::= node ( "," node )* ;
    before ',' or ';'. `!default` builds the node only where the
    list lacks its key. A node with no key is built only where the attribute
    has none. An order before '{' covers only the block. */
-node            ::= [ key ] [ NAME | "auto" ] [ order ] block [ DEFAULT ]
-                  | key [ NAME ] [ DEFAULT ]
-                  | NAME [ DEFAULT ] ;
+node            ::= [ key ] [ "auto" ] [ NAME ] [ order ] block [ DEFAULT ]
+                  | key [ [ "auto" ] NAME ] [ DEFAULT ]
+                  | [ "auto" ] NAME [ DEFAULT ] ;
 key             ::= STRING | call ;
 
 /* Selectors */
@@ -254,9 +256,10 @@ key             ::= STRING | call ;
    compound selectors joined by combinators. A compound selector is a type
    selector and its subtype selectors. */
 selector-list   ::= complex-selector ( "," complex-selector )* ;
-/* A selector inside `select()`, `:has()` or a nested rule is relative. No
-   combinator or a space walks descendants, and `>` steps to a child. A first
-   compound selector of only `::x` is the starting node's own attribute. */
+/* A selector inside `select()`, `:has()`, `:source-has()` or a nested rule is
+   relative. No combinator or a space walks descendants, and `>` steps to a
+   child. A first compound selector of only `::x` is the starting node's own
+   attribute. */
 complex-selector ::= [ ">" ] compound-selector ( combinator compound-selector )* ;
 /* `>` steps into a child, and a space walks descendants. `~` reaches later
    siblings. `->` crosses a ref, a relation or the parent. It follows a
@@ -300,8 +303,8 @@ attr-matcher    ::= "=" | "^=" | "$=" | "*=" | "~=" | "<" | "<=" | ">" | ">=" ;
 operand         ::= STRING | NUMBER | NAME | "true" | "false" | "none" | "empty" | call ;
 
 /* Which argument a pseudo-extension takes depends on its name:
-     :has, :is, :not, :target-is,
-     :target-not                        selector-list
+     :has, :is, :not, :source-is,
+     :source-not, :source-has           selector-list
      :some, :every                      a value, the list, then `,` and
                                         subtype-selectors, tested on the
                                         node per item
@@ -318,9 +321,10 @@ operand         ::= STRING | NUMBER | NAME | "true" | "false" | "none" | "empty"
    only. A family's name there is an error, as `:*NAME` names it. A
    pseudo-extension of the language's own wins over it, so
    `:source-type(root)` reaches a node type named `root`. A complex selector
-   inside `:is()`, `:not()`, `:target-is()` or `:target-not()` ends at the
+   inside `:is()`, `:not()`, `:source-is()` or `:source-not()` ends at the
    node, as in CSS. Its ancestors lead down to it, and it never ends at a
-   pseudo-node. The last two match the target's own ancestors. */
+   pseudo-node. On a target, the first two match the target's own ancestors,
+   and the last two its source's. */
 pseudo-extension ::= ":" NAME [ "(" pseudo-argument ")" ] ;
 pseudo-argument ::= selector-list | attribute-selector | value "," subtype-selectors
                     | NUMBER [ "of" selector-list ] ;

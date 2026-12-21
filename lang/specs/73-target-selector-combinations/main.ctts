@@ -1,4 +1,4 @@
-/* CASE: `:target-is()` and `:target-not()` in real combinations, as baked's sheets use them. */
+/* CASE: `:is()` and `:not()` in real combinations, as baked's sheets use them. */
 
 @require "../layers";
 
@@ -153,7 +153,7 @@
   :root::pages(#customer) { content: tabbed-page; }
   :root::pages(:method) { content: form-page; }
 
-  :target-is(simple-page, tabbed-page):type !min {   /* a page's own types, its source a type: the form page's not */
+  :is(simple-page, tabbed-page):type !min {   /* a page's own types, its source a type: the form page's not */
     title: page-title;
   }
 
@@ -166,7 +166,7 @@
     --page-type: attr(name);
   }
 
-  :target-is(simple-page, tabbed-page, form-page):type request:method[type#(current(var(--page-type)))][type.locatable] {
+  :is(simple-page, tabbed-page, form-page):type request:method[type#(current(var(--page-type)))][type.locatable] {
     params: "route";
   }
 }
@@ -176,12 +176,12 @@
   input::content(:type.flags) { content: select-button; }
   input::content(:type:not([is-enum])) { content: text-box; }
 
-  input > :target-is(select, select-button):type[is-enum] {   /* after >, its own types, then its source */
+  input > :is(select, select-button):type[is-enum] {   /* after >, its own types, then its source */
     option-label: "label";
     option-value: "value";
   }
 
-  input > :target-is(select, select-button):type[is-enum].flags {
+  input > :is(select, select-button):type[is-enum].flags {
     localize-option-labels: true;
   }
 }
@@ -191,7 +191,7 @@
   data-panel::inputs > input:parameter:not([is-nullable], [default-value]) !global max {
     default-self-managed: true;
 
-    > :target-is(select, select-button) {   /* nested, under an order */
+    > :is(select, select-button) {   /* nested, under an order */
       auto-select-first: true;
     }
   }
@@ -200,7 +200,7 @@
 @target {
   /* icons, but not on a form page's buttons */
   *::actions > button:method {
-    &.ui-action:target-not(form-page *) {
+    &.ui-action:not(form-page *) {
       &[http-method="DELETE"] {
         icon: "pi pi-trash";
       }

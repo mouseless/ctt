@@ -404,7 +404,8 @@ holder's inline type first, by a set lookup, else the name as written.
 
 `ShortNames` rewrites the rules once, before `SelectorChecker`: each type
 selector, item and value type, after the types named before it. So the checks
-and the run see full names only.
+and the run see full names only. An inspection's selector goes through it too,
+so `inspect` reads a short name as a rule does.
 
 A tree text is read into one `Value`. The checks, the placing and the merge work
 on values, so none knows the format. Each text is checked against the schema
@@ -495,9 +496,14 @@ state holds the selector prefixes that match at it, and those open below it.
 It's built from its parent's by testing only the compound each prefix waits for.
 So no selector reads back up the tree, but for one test.
 
-That test is `:target-is()` or `:target-not()`, an `:is()` or `:not()` marked
-as the target's. Its `match_node` is the target node itself, not its source. So
-its paths walk the node's built owners, as a source `:is()` walks the source's.
+That test is an `:is()` or `:not()` on a target. `TargetReads` marks each one in
+a target or map rule's selector as the target's; `:source-is()` and its kin stay
+unmarked and read the source.
+
+A marked one's `match_node` is the target node itself. So its paths walk the
+node's built owners, as a source `:is()` walks the source's.
+
+Item tests in a pseudo-node's parentheses read values, so they stay unmarked.
 
 Each compound on that path still reads its own way: a type the target node's,
 the rest its source.

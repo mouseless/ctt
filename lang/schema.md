@@ -210,14 +210,14 @@ data-table, data-list { first: column; }          /* each its own: data-table--c
 ```
 
 A selector inside `:is()`, `:not()`, `:has()` or `select()` reads it the same
-way, after the type of the node it starts from. A path in `:target-is()` or
-`:target-not()` does, after the types before it in that path. So does a source
-type, after the source types before it:
+way, after the type of the node it starts from. A path in a target's `:is()` or
+`:not()` does, after the types before it in that path. So does a source type,
+after the source types before it:
 
 ```css
 data-table:has(> column) { }             /* data-table--column */
 data-table > :is(column) { }             /* data-table--column */
-:target-is(data-table column) { }        /* data-table--column */
+:is(data-table column) { }               /* on a target, data-table--column */
 :class-type > :member { }                /* the source's class-type--member */
 ```
 

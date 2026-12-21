@@ -5,16 +5,28 @@ module Ctt::Selectors
     getter selectors : Array(Syntax::Selector)
     protected setter selectors : Array(Syntax::Selector)
 
-    getter? target : Bool
+    SOURCE_PREFIX = "source-"
 
-    def initialize(
-      name : String, position : Position, @selectors : Array(Syntax::Selector),
-      @target : Bool = false,
-    )
+    getter? target : Bool = false
+    protected setter target : Bool
+    getter? sourced : Bool
+
+    def initialize(name : String, position : Position, @selectors : Array(Syntax::Selector), @sourced : Bool = false)
       super(name, position)
     end
 
     abstract def paths? : Bool
+
+    def plain_name : String
+      name.lchop(SOURCE_PREFIX)
+    end
+
+    def targeted : LogicalSelector
+      copy = dup
+      copy.target = true
+
+      copy
+    end
 
     def computed? : Bool
       selectors.any?(&.computed?)

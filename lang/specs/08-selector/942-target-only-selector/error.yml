@@ -1,34 +1,37 @@
 expected:
 - code: target-only-selector
   line: 18
-  message: "':target-is()' reads a target's ancestors; a source node has none"
+  message: "':source-is()' reads a target's source; a source node is its own: write ':is()'"
 - code: target-only-selector
   line: 19
-  message: "':target-not()' reads a target's ancestors; a source node has none"
+  message: "':source-not()' reads a target's source; a source node is its own: write ':not()'"
 - code: target-only-selector
   line: 20
-  message: "':target-is()' reads a target's ancestors; a source node has none"
+  message: "':source-has()' reads a target's source; a source node is its own: write ':has()'"
 - code: target-only-selector
   line: 24
-  message: "':target-not()' reads a target's ancestors; a source node has none"
+  message: "':source-not()' reads a target's source; a source node is its own: write ':not()'"
 - code: target-only-selector
   line: 28
-  message: "':target-is()' reads a target's ancestors; a source node has none"
+  message: "':source-is()' reads a target's source; a source node is its own: write ':is()'"
 - code: target-only-selector
   line: 29
-  message: "':target-is()' reads a target's ancestors; a source node has none"
+  message: "':source-is()' reads a target's source; a source node is its own: write ':is()'"
 - code: target-only-selector
   line: 30
-  message: "':target-is()' reads a target's ancestors; a source node has none"
+  message: "':source-has()' reads a target's source; a source node is its own: write ':has()'"
 - code: target-only-selector
   line: 31
-  message: "':target-not()' reads a target's ancestors; a source node has none"
+  message: "':source-not()' reads a target's source; a source node is its own: write ':not()'"
 - code: source-only-selector
   line: 32
   message: "'->' reads the source only; it can't select a target node"
 - code: source-only-selector
   line: 33
   message: "'~' reads the source only; it can't select a target node"
-- code: unknown-name
+- code: source-only-selector
   line: 34
+  message: "':has()' reads the source only; write ':source-has()'"
+- code: unknown-name
+  line: 35
   message: "unknown node type 'dialog'; node types: outer and inner"

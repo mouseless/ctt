@@ -124,5 +124,5 @@
   label:*piece[name] { hits: append("source-named"); }   /* its source a member of piece, named */
   *widget*panel { hits: append("both"); }                /* two chained: label */
   :source-family(group) { hits: append("long"); }        /* the long form: its source a sub */
-  *widget:is(*piece) { hits: append("is"); }             /* :is() reads the source */
+  *widget:source-is(*piece) { hits: append("is"); }             /* :source-is() reads the source */
 }

@@ -112,7 +112,8 @@ module Ctt::Extensions
       union = held_attribute.try(&.union) || return
       return unless value.kind.block? && value.type_name.nil?
 
-      written = union.block_written(children.first.keyword)
+      keyword = children.first.keyword
+      written = union.block_written(value.auto_built? ? "#{Syntax::Value::WORD_AUTO} #{keyword}" : keyword)
       raise Attributes::TypeMismatchError.new(value.position, syntax.property, taken(children), BLOCK, written: written)
     end
 

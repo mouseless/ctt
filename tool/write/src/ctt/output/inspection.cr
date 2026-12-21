@@ -253,7 +253,14 @@ module Ctt::Output
       parsers = Parsing::ParserRegistry.new(tokenizer.tokens)
       tokenizer.ended.try { |error| raise error }
 
-      short_names.resolve(parsers.selector_list.parse_alone)
+      selector = parsers.selector_list.parse_alone
+      selector = Selectors::TargetReads.new.resolve(selector) unless source_asked?
+
+      short_names.resolve(selector)
+    end
+
+    private def source_asked? : Bool
+      @question.rule_kind == Transforming::Result::RULE_KIND_SOURCE
     end
 
     private def short_names : Selectors::ShortNames
@@ -261,7 +268,7 @@ module Ctt::Output
     end
 
     private def short_names(source : Schemas::InlineTypes) : Selectors::ShortNames
-      return Selectors::ShortNames.new(source, nil) if @question.rule_kind == Transforming::Result::RULE_KIND_SOURCE
+      return Selectors::ShortNames.new(source, nil) if source_asked?
 
       Selectors::ShortNames.new(Schemas::InlineTypes.new(@result.target.schema.keywords.to_set), source)
     end

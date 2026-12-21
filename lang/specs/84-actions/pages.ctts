@@ -23,9 +23,8 @@
 
   button:method {
     label: attr(id);
-    action: request {
+    action: auto request {
       path: attr(id);
-      method: auto;
       post-action: publish {
         event: kebab(attr(id));
       }

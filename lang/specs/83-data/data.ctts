@@ -52,19 +52,19 @@
   :root { tables: select(type); }
 
   /* its type's methods, where the type's data comes from them */
-  *component:is(type[data-source=methods]) {
+  *component:source-is(type[data-source=methods]) {
     data: select(& > method);
   }
 
   /* as many of the root's indices as asked, where its data is custom or not on a type */
-  *component:is(:not(type), type[data-source=custom]) !max {
+  *component:source-is(:not(type), type[data-source=custom]) !max {
     data: select(:root::indices > index[n<=var(--data-items)]);
   }
 }
 
 @target {
   /* a type whose data comes from its methods: a remote each */
-  *component:is(type[data-source=methods]) !max { data: remote; }
+  *component:source-is(type[data-source=methods]) !max { data: remote; }
 
   /* a list's count, cleared on its children, so no list below inherits it */
   *component > * !min { --data-items: none; }

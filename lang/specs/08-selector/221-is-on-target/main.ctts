@@ -1,0 +1,83 @@
+/* CASE: `:is()` matches a target node by its own ancestors. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    flagged: mark?;
+    children: child*;
+    names: string*;
+  }
+
+  child {
+    id: string;
+    main: mark?;
+    owners: string*;
+  }
+}
+
+@target schema {
+  pages: page*;
+
+  page {
+    sections: section*;
+    buttons: button*;
+    labels: label*;
+  }
+
+  section {
+    buttons: button*;
+    labels: label*;
+  }
+
+  widget family { button; label; }
+
+  button { hits: string*; }
+  label { hits: string*; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "flagged": true,
+      "children": [{ "id": "C1", "main": true, "owners": ["A", "B"] }, { "id": "C2", "owners": ["B"] }],
+      "names": ["n1"]
+    },
+    { "id": "B", "children": [{ "id": "C3", "owners": ["B"] }] }
+  ]
+}
+
+@target tree {
+  "pages": [
+    { "buttons": [{}] }
+  ]
+}
+
+@map {
+  :root { pages: select(parent); }   /* a page per parent, beside the loaded one */
+  page { sections: select(> child); buttons: select(> child); labels: select(::names); }
+  section { buttons: select(:root > parent#b); }
+  section:is(page:parent.flagged > *) { labels: select(::id); }   /* in a map rule: A's sections */
+}
+
+@target {
+  button:is(page *) { hits: append("under-page"); }                /* every button, the loaded one too */
+  button:is(page > *) { hits: append("page-child"); }              /* a page's own */
+  :is(button, label) { hits: append("own-type"); }                 /* the node itself */
+  :is(*widget) { hits: append("family"); }                         /* its family */
+  button:is(page:parent.flagged *) { hits: append("flagged"); }    /* the page's source tested */
+  button:is(page::sections(:first-child) *) { hits: append("first-section"); }   /* a position */
+  label:is(section *) { hits: append("value-under-section"); }    /* built on a value */
+  label:is(page > label:child) !optional { hits: append("never"); }   /* a value has no type */
+  button { &:is(section *) { hits: append("nested"); } }          /* under & */
+  :is(page, section):parent button { hits: append("opened"); }    /* opening a descendant selector */
+  page > :is(button, label):child[id].main { hits: append("shaped"); }   /* after >, then the source */
+  button:is(section:is(page:parent.flagged *) *) { hits: append("in-path"); }   /* in a path */
+  button:child:some(attr(owners), :is(page#(item()) *)) { hits: append("some"); }   /* a source's list */
+  button:child:every(attr(owners), :is(page#(item()) *)) { hits: append("every"); }
+  page !global max {
+    > :is(label) { hits: append("global"); }                       /* nested, under an order */
+  }
+}

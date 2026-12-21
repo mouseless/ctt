@@ -120,8 +120,8 @@
 @target {
   outer::inners(:last-child) > inner { last: true; }                 /* Three's: last as attached, not in the source */
   outer::inners(:nth-child(2)) > inner { second: true; }             /* Three's */
-  outer:has(::tags(:nth-child(3))) { many-tags: true; }              /* A's: :has() reads the source */
-  outer:has(::children(:nth-child(4))) { many-children: true; }      /* A's: on a list of nodes */
+  outer:source-has(::tags(:nth-child(3))) { many-tags: true; }              /* A's: :source-has() reads the source */
+  outer:source-has(::children(:nth-child(4))) { many-children: true; }      /* A's: on a list of nodes */
   outer::inners(:first-child) > inner::parts(:nth-child(2)) > part { second: true; }   /* Q's: two positions down one path */
   outer { last-id: attr(id of first(select(::children(:last-child) > child))); }   /* Four and Solo: inside select() */
   outer { first-tags: select(::tags(:first-child)); }                                /* a, x: from its source */

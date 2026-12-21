@@ -25,8 +25,8 @@ module Ctt::Syntax
       type_name || (self if kind.name? && !auto?)
     end
 
-    def auto_block? : Bool
-      kind.block? && args.any?(&.auto?)
+    def auto_built? : Bool
+      (kind.block? || kind.entry? || kind.name?) && args.any?(&.auto?)
     end
   end
 end

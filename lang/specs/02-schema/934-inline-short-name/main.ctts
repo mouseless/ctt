@@ -26,8 +26,8 @@
   data-table > column { title: "x"; }              /* data-table--column */
   data-table data-table--column { title: "x"; }    /* the full name still */
   :class-type > :member !allow-empty-block { }     /* the source's class-type--member */
-  :class-type > :member:target-is(data-table column) !allow-empty-block { }   /* data-table--column */
-  data-table > :target-is(data-table column) { title: "x"; }                    /* data-table--column */
+  :class-type > :member:is(data-table column) !allow-empty-block { }   /* data-table--column */
+  data-table > :is(data-table column) { title: "x"; }                    /* data-table--column */
   [id] { column { title: "x"; } }                  /* [id] names no type */
   data-table { footer: footer { note: "x"; } }     /* a value: data-table--footer */
   :root { tables: data-table { footer: footer { columns: column { width: 1; } } } }   /* after the values' types: data-table--footer--column */

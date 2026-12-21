@@ -1,6 +1,6 @@
-/* CASE: A path of the target's own read on the source fails, and so do a path's wrong steps. */
+/* CASE: A source test on a source node fails, and wrong steps. */
 
-/* NOTE: no twin on purpose; :target-is() and :target-not() are a target's alone. */
+/* NOTE: no twin on purpose; :source-is() and its kin are a target's alone. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
@@ -15,21 +15,22 @@
 }
 
 @source {
-  parent:target-is(outer *) { flag: true; }                  /* a source rule */
-  parent:target-not(outer *) { flag: true; }
-  parent { picked: select(> child:target-is(outer *)); }     /* in select() */
+  parent:source-is(cttl *) { flag: true; }             /* a source rule */
+  parent:source-not(cttl *) { flag: true; }
+  parent { picked: select(> child:source-has(> child)); }   /* in select() */
 }
 
 @map {
-  outer { inners: select(> child:target-not(outer *)); }    /* in a map rule's select() */
+  outer { inners: select(> child:source-not(parent *)); }   /* in a map rule's select() */
 }
 
 @target {
-  outer { label: attr(id of first(select(:root > parent:target-is(outer *)))); }   /* in a target rule's */
-  inner:is(:target-is(outer *)) { flag: true; }              /* :is() tests the source */
-  inner:not(:target-is(outer *)) { flag: true; }             /* write :target-not(outer *) */
-  outer:has(> child:target-not(outer *)) { flag: true; }
-  inner:target-is(inner::outer -> outer) { flag: true; }     /* -> reads the source only */
-  inner:target-not(outer ~ outer *) { flag: true; }          /* ~ too */
-  inner:target-is(dialog *) { flag: true; }                  /* no such target node type */
+  outer { label: attr(id of first(select(:root > parent:source-is(cttl *)))); }   /* in a target rule's */
+  inner:source-is(:source-is(parent *)) { flag: true; }    /* inside one, the source is read already */
+  inner:source-not(:source-has(> child)) { flag: true; }   /* write :has() */
+  outer:source-has(> child:source-not(parent *)) { flag: true; }
+  inner:is(inner::outer -> outer) { flag: true; }     /* -> reads the source only */
+  inner:not(outer ~ outer *) { flag: true; }          /* ~ too */
+  outer:has(> inner) { flag: true; }                  /* :has() on a target node */
+  inner:is(dialog *) { flag: true; }                  /* no such target node type */
 }

@@ -6,7 +6,7 @@
 @require "../components";
 
 @map !theme {
-  simple-page:type:has(> property.ui-data) !-10 {
+  simple-page:type:source-has(> property.ui-data) !-10 {
     contents: select(:scope);
   }
   fieldset:type {

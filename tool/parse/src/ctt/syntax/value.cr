@@ -67,6 +67,7 @@ module Ctt::Syntax
       return io << text << '(' << args.join(", ") << ')' if kind.call?
       return io << WORD_JSON << '(' << (args.first? || text) << ')' if kind.json?
       return io << args.join(' ') if kind.entry?
+      return io << args.join(' ') << ' ' << text if kind.name? && !args.empty?
 
       kind.text? ? text.inspect(io) : io << text
     end

@@ -17,11 +17,14 @@ module Ctt::Parsing
       Selectors::HasSelector::NAME => ->(position : Position, selectors : Array(Syntax::Selector)) do
         Selectors::HasSelector.new(position, selectors).as(Selectors::LogicalSelector)
       end,
-      Selectors::IsSelector::NAME_TARGET => ->(position : Position, selectors : Array(Syntax::Selector)) do
-        Selectors::IsSelector.new(position, selectors, target: true).as(Selectors::LogicalSelector)
+      Selectors::IsSelector::NAME_SOURCE => ->(position : Position, selectors : Array(Syntax::Selector)) do
+        Selectors::IsSelector.new(position, selectors, sourced: true).as(Selectors::LogicalSelector)
       end,
-      Selectors::NotSelector::NAME_TARGET => ->(position : Position, selectors : Array(Syntax::Selector)) do
-        Selectors::NotSelector.new(position, selectors, target: true).as(Selectors::LogicalSelector)
+      Selectors::NotSelector::NAME_SOURCE => ->(position : Position, selectors : Array(Syntax::Selector)) do
+        Selectors::NotSelector.new(position, selectors, sourced: true).as(Selectors::LogicalSelector)
+      end,
+      Selectors::HasSelector::NAME_SOURCE => ->(position : Position, selectors : Array(Syntax::Selector)) do
+        Selectors::HasSelector.new(position, selectors, sourced: true).as(Selectors::LogicalSelector)
       end,
     }
 

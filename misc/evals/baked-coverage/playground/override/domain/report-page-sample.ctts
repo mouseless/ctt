@@ -23,10 +23,10 @@
     headers: inline { value: json({ "authorization": "token-admin-ui" }); }
   }
 
-  input:is(type#report-page-sample method#with parameter):not([is-nullable])::content !override {
+  input:source-is(type#report-page-sample method#with parameter):not([is-nullable])::content !override {
     content: select;
   }
-  input:is(type#report-page-sample method#get-first parameter#count)::content !override {
+  input:source-is(type#report-page-sample method#get-first parameter#count)::content !override {
     content: select;
   }
   tabbed-page:type#report-page-sample !override {

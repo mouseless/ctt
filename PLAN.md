@@ -2,7 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: A typed `auto { ... }`, to discuss.
+**Pick up here:** ctt: Rules Go Live - I, planned on 2026-12-13: Gate and bug probes.
 
 ## ctt: Rules Go Live - I
 
@@ -15,26 +15,6 @@ the coverage check's waits and the probes' pages. Freeing in a copy every rule
 waiting for ctt: Schema Blocks or the pages alone, the twelve members load
 clean, and the check fails twelve times, each a sheet's own error or question.
 The first bench runs before any fix, so a later speed-up can't hide a drift.
-
-### Improvements
-
-- [ ] **A typed `auto { ... }`:** to discuss, on the user's word of 2026-12-15:
-  on a union or a family, `auto { ... }` is a type mismatch and `request { ... }`
-  builds without its defaults, so 84's request writes `method: auto;` inside;
-  `request auto { ... }` would build the named type with its defaults.
-- [ ] **Target `:is()` and `:not()`:** on the user's word of 2026-12-14, a
-  target selector's `:is()` and `:not()` read as the compound around them
-  does, the type the target's and the rest the source's:
-  `:target-is()` becomes `:is()` and `:target-not()` becomes `:not()`. What
-  they are today, their whole argument read on the source, becomes
-  `:source-is()` and `:source-not()`, and `:has()` becomes `:source-has()`.
-  A target `:has()` isn't supported, as a target rule never reads the
-  target. Pages, then cases, then code. Only these two carry `target-` today;
-  `:source-type()`, `:source-family()` and `source-var()` carry `source-`
-  already. `:target-is()` stands 40 times in the cases and `:target-not()` 22,
-  the coverage sheets included; the target `:is()`, `:not()` and `:has()` to
-  rename aren't counted yet. `source-type-on-source` says today to write a
-  source type plainly inside a target's `:not()`; its words follow the rename.
 
 ### Probes
 

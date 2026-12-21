@@ -1,0 +1,79 @@
+/* CASE: `:not()` matches a target node whose ancestors match none of its paths. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    flagged: mark?;
+    children: child*;
+    names: string*;
+  }
+
+  child {
+    id: string;
+    main: mark?;
+    owners: string*;
+  }
+}
+
+@target schema {
+  pages: page*;
+
+  page {
+    sections: section*;
+    buttons: button*;
+    labels: label*;
+  }
+
+  section {
+    buttons: button*;
+    labels: label*;
+  }
+
+  widget family { button; label; }
+
+  button { hits: string*; }
+  label { hits: string*; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "flagged": true,
+      "children": [{ "id": "C1", "main": true, "owners": ["A", "B"] }, { "id": "C2", "owners": ["B"] }],
+      "names": ["n1"]
+    },
+    { "id": "B", "children": [{ "id": "C3", "owners": ["B"] }] }
+  ]
+}
+
+@target tree {
+  "pages": [
+    { "buttons": [{}] }
+  ]
+}
+
+@map {
+  :root { pages: select(parent); }   /* a page per parent, beside the loaded one */
+  page { sections: select(> child); buttons: select(> child); labels: select(::names); }
+  section { buttons: select(:root > parent); }
+  section:not(page:parent.flagged > *) { labels: select(::id); }   /* in a map rule: B's section */
+}
+
+@target {
+  button:not(page:parent.flagged *) { hits: append("not-flagged"); }    /* the loaded one too */
+  button:not(page > *) { hits: append("not-page-child"); }
+  *widget:not(label) { hits: append("not-label"); }                     /* the node itself */
+  button:not(*widget) !optional { hits: append("never"); }               /* its family */
+  button:not(page::sections(:first-child) *) { hits: append("not-first-section"); }   /* a position */
+  label:not(page > label:child) { hits: append("value"); }              /* a value has no type */
+  button:not(page:parent.flagged *, section *) { hits: append("neither"); }   /* two paths */
+  button:not(section:is(page:parent.flagged *) *) { hits: append("outside"); }   /* is in a path */
+  button:child:some(attr(owners), :not(page#(item()) *)) { hits: append("some"); }   /* a source's list */
+  button:child:every(attr(owners), :not(page#(item()) *)) { hits: append("every"); }
+  button {
+    &:parent.flagged:not(page > *) { hits: append("nested"); }          /* under &, after the source */
+  }
+}

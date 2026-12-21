@@ -186,11 +186,17 @@ module Ctt::Parsing
     private def bare_node(parts : Array(Syntax::Value), default : Position?) : Syntax::Value
       raise ExpectedError.new(cursor.current.position, "a node", cursor.describe(cursor.current)) if parts.empty?
 
-      key = parts.find { |part| part.kind.text? || part.kind.call? } || return parts.first.copy_with(default: default)
+      key = parts.find { |part| part.kind.text? || part.kind.call? } || return unkeyed(parts, default)
       others = parts - [key]
       return key.copy_with(default: default) if others.empty?
 
       Syntax::Value.new(Syntax::ValueKind::Entry, key.text, key.position, [key] + others, default: default)
+    end
+
+    private def unkeyed(parts : Array(Syntax::Value), default : Position?) : Syntax::Value
+      return parts.first.copy_with(default: default) if parts.size == 1
+
+      parts.last.copy_with(args: parts[0...-1], default: default)
     end
 
     private def block_in_list? : Bool
@@ -214,6 +220,7 @@ module Ctt::Parsing
 
       parts = [] of Syntax::Value
       parts << @parsers.value.parse if cursor.current.kind.text? || call_at?(0) || literal_at?(0)
+      parts << read_item if auto_type_at?(0)
       parts << read_item if type_ahead?(0)
 
       parts
@@ -237,6 +244,11 @@ module Ctt::Parsing
     private def node_ahead? : Bool
       offset = key_size
       keyed = offset > 0
+      if auto_type_at?(offset)
+        return true if cursor.peek(offset + 2).kind.in?(NODE_ENDS)
+
+        offset += 1
+      end
       if type_ahead?(offset)
         return true if keyed && cursor.peek(offset + 1).kind.in?(NODE_ENDS)
 
@@ -269,6 +281,12 @@ module Ctt::Parsing
 
     private def call_at?(offset : Int32) : Bool
       cursor.peek(offset).kind.name? && cursor.attached?(TokenKind::LeftParen, offset + 1)
+    end
+
+    private def auto_type_at?(offset : Int32) : Bool
+      token = cursor.peek(offset)
+
+      token.kind.name? && !token.exact && token.text == Syntax::Value::WORD_AUTO && type_ahead?(offset + 1)
     end
 
     private def type_ahead?(offset : Int32) : Bool

@@ -391,8 +391,9 @@ module Ctt::Selectors
     private def check_paths(selector : Syntax::Selector, at : Int32) : Nil
       compound = selector.compounds[at]
       compound.simple_selectors.each do |simple_selector|
-        if simple_selector.is_a?(Selectors::LogicalSelector) && simple_selector.target?
-          next check_target_paths(simple_selector, compound)
+        if simple_selector.is_a?(Selectors::LogicalSelector)
+          refuse_misread(simple_selector)
+          next check_target_paths(simple_selector, compound) if simple_selector.target?
         end
         paths, ending = case simple_selector
                         when Selectors::LogicalSelector  then {simple_selector.selectors, simple_selector.paths?}
@@ -415,9 +416,18 @@ module Ctt::Selectors
       end
     end
 
-    private def check_target_paths(target : Selectors::LogicalSelector, compound : Syntax::Compound) : Nil
-      raise TargetOnlySelectorError.new(target.position, ":#{target.name}()") unless read_source
+    private def refuse_misread(logical : Selectors::LogicalSelector) : Nil
+      written = ":#{logical.plain_name}()"
+      if logical.sourced? && !read_source
+        raise TargetOnlySelectorError.new(logical.position, ":#{logical.name}()", written)
+      end
+      return unless logical.target? && logical.is_a?(Selectors::HasSelector)
 
+      sourced = ":#{Selectors::LogicalSelector::SOURCE_PREFIX}#{logical.name}()"
+      raise SourceOnlyHasError.new(logical.position, written, sourced)
+    end
+
+    private def check_target_paths(target : Selectors::LogicalSelector, compound : Syntax::Compound) : Nil
       target.selectors.each do |path|
         check_target_reads(path)
         check_selector(ending_on(path, compound, own: true), current: @current, selecting: @selecting)

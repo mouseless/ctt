@@ -504,7 +504,19 @@ So the block edits it and never renews it, unlike `{ ... }`.
 
 A `node`, a family or a union has no type for `auto` to build. There `auto`
 asks for one, so `auto { ... }` is a [type mismatch](errors.md#type-mismatch).
-Write the type, as in `data-table { ... }`.
+Write the type, as in `data-table { ... }`, or `auto` before it to build it with
+its defaults:
+
+```css
+button {
+  action: auto request { path: attr(id); }   /* a request, its method "POST" */
+}
+```
+
+A node of that type is kept and edited, as `auto` gives only what's missing. A
+node of another type is replaced, as a type written alone replaces it. On an
+attribute of one node type, `auto request { ... }` says what `auto { ... }`
+says.
 
 Rules build child nodes and never take existing ones. On the source they enrich
 the tree: they build, renew or empty a node, but never move one. Only a

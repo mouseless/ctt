@@ -114,14 +114,14 @@
 }
 
 @target {
-  inner:not(parent[flag] > *) { unflagged-path: true; }   /* Plain's two: the path walks the source */
+  inner:source-not(parent[flag] > *) { unflagged-path: true; }   /* Plain's two: the path walks the source */
   outer[flag]::names { content: "flagged"; }
   outer:not([flag])::names { content: "plain"; }   /* Plain's two: before a pseudo-node */
   outer::tags(:not(#red)) { content: "picked"; }                     /* Flagged's Green and Blue: a value by its ID */
   outer::tag-tests(:not([id^="Gr"])) { content: "picked"; }         /* Red and Blue: by a test of its ID */
-  outer::tag-types(:not(child)) { content: "picked"; }              /* all three: a type never matches a value */
+  outer::tag-types(:source-not(child)) { content: "picked"; }              /* all three: a type never matches a value */
   outer::tag-ises(:not(:is(#red, #blue))) { content: "picked"; }    /* Green: an :is() inside */
-  outer:not(parent#plain::mate -> *) { not-mate-reached: true; }           /* Plain's: the path walks the source */
-  outer:not(parent#flagged::pointer -> *) { not-pointer-reached: true; }   /* Flagged's */
+  outer:source-not(parent#plain::mate -> *) { not-mate-reached: true; }           /* Plain's: the path walks the source */
+  outer:source-not(parent#flagged::pointer -> *) { not-pointer-reached: true; }   /* Flagged's */
   outer:not(..mate) { no-mate: true; }                                     /* Flagged's */
 }

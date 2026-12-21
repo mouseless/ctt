@@ -20,21 +20,21 @@
     items: button;
   }
 
-  button:method:target-is(::actions > *, composite > *) {
+  button:method:is(::actions > *, composite > *) {
     &.ui-route {
       action: use-redirect {
         route: attr(path of attr(ui-route));
       }
     }
-    &:not(.ui-route):is(:has(> parameter), .api-action([http-method="DELETE"])) {
+    &:not(.ui-route):is(:source-has(> parameter), .api-action([http-method="DELETE"])) {
       dialog-options: auto;
     }
-    &:is(:not(:has(::parameters(:nth-child(4)))), .api-action([http-method="DELETE"])) > button--dialog {
+    &:is(:not(:source-has(::parameters(:nth-child(4)))), .api-action([http-method="DELETE"])) > button--dialog {
       mode: "Confirm";
     }
 
     /* icons, but not on a form page's buttons */
-    &.ui-action:target-not(form-page *) {
+    &.ui-action:not(form-page *) {
       &.api-action([http-method="DELETE"]) {
         icon: "pi pi-trash";
       }
@@ -63,7 +63,7 @@
       }
     }
   }
-  button:method:has(> parameter) > dialog {
+  button:method:source-has(> parameter) > dialog {
     form: simple-form;
   }
 

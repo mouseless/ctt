@@ -117,7 +117,7 @@
   *.ui-route {
     --route-title: concat(attr(path of attr(ui-route)), ":Title");
   }
-  *.ui-route:not(menu-route#index) {
+  *.ui-route:source-not(menu-route#index) {
     --route-description: concat(attr(path of attr(ui-route)), ":Description");
   }
 
@@ -141,7 +141,7 @@
     disabled: attr(disabled of attr(ui-route));
   }
 
-  route:not(menu-route#index) {
+  route:source-not(menu-route#index) {
     description: { key: var(--route-description); }
   }
   route.ui-route([disabled-reason]) !optional {

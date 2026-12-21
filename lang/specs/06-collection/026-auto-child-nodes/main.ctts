@@ -1,4 +1,4 @@
-/* CASE: `auto { ... }` builds a child node with its defaults, then configures it. */
+/* CASE: `auto` and `auto x` build child nodes with their defaults. */
 
 @source schema {
   parents: parent*;
@@ -8,6 +8,15 @@
     box: box?;
     tags: tag*;
     notes: tag+;
+    framed: box?;
+    boxed: box?;
+    pinned: tag*;
+    title: string | label?;
+    caption: string | label?;
+    labels: string | label*;
+    action: action?;
+    call: action?;
+    actions: action*;
   }
 
   box {
@@ -21,6 +30,22 @@
     text: string?;
     shown: true;
   }
+
+  label {
+    id: string?;
+    text: "Untitled";
+    size: string?;
+  }
+
+  action family {
+    request {
+      id: string?;
+      path: string?;
+      method: "POST";
+    }
+
+    publish { event: string?; }
+  }
 }
 
 @target schema {
@@ -30,11 +55,40 @@
     box: inner?;
     notes: inner+;
     pins: inner+;
+    framed: inner?;
+    boxed: inner?;
+    pinned: inner*;
+    stuck: inner*;
+    title: string | label?;
+    caption: string | label?;
+    labels: string | label*;
+    badges: string | label*;
+    action: act?;
+    call: act?;
+    actions: act*;
+    steps: act*;
   }
 
   inner {
+    id: string?;
     prop: string?;
     visible: true;
+  }
+
+  label {
+    id: string?;
+    text: "Untitled";
+    size: string?;
+  }
+
+  act family {
+    request {
+      id: string?;
+      path: string?;
+      method: "POST";
+    }
+
+    publish { event: string?; }
   }
 }
 
@@ -44,7 +98,11 @@
     {
       "id": "Kept",
       "box": { "prop": "tree", "visible": false },
-      "tags": [{ "id": "new", "text": "tree", "shown": false }]
+      "tags": [{ "id": "new", "text": "tree", "shown": false }],
+      "boxed": { "prop": "tree", "visible": false },
+      "caption": { "$type": "Label", "text": "tree" },
+      "action": { "$type": "Publish", "event": "tree" },
+      "call": { "$type": "Request", "method": "GET" }
     }
   ]
 }
@@ -54,14 +112,63 @@
   parent { tags: "new" auto { text: "New"; } }    /* and its tag new */
   parent#built { notes: auto { text: "Auto"; } }   /* a plus list's one node, as box's */
   parent#kept { notes: empty; }                     /* none, written as [] */
+
+  /* the type named: on one node type, as auto alone */
+  parent { framed: auto box; }
+  parent { boxed: auto box { prop: "rule"; } }      /* Kept keeps its box, edited */
+  parent { pinned: "a" auto tag; }
+  parent { pinned: "b" auto tag { text: "B"; } }
+
+  /* on a union */
+  parent { title: auto label; }
+  parent { caption: auto label { size: "s"; } }     /* Kept keeps its label, edited */
+  parent { labels: "c" auto label; }
+  parent { labels: "d" auto label { size: "s"; } }
+
+  /* on a family */
+  parent { action: auto request; }                   /* Kept's publish replaced */
+  parent { call: auto request { path: "p"; } }      /* Kept keeps its request, edited */
+  parent { actions: "e" auto request; }
+  parent { actions: "f" auto request { path: "p"; } }
 }
 
 @map {
   :root { built: select(parent); }
+
+  /* a key per attachment: one list a keyed rule */
+  outer {
+    pinned: select(> #a);
+    stuck: select(> #b);
+  }
+
+  outer {
+    labels: select(> #c);
+    badges: select(> #d);
+  }
+
+  outer {
+    actions: select(> #e);
+    steps: select(> #f);
+  }
 }
 
 @target {
   outer { box: auto { prop: "rule"; } }
   outer { notes: auto { prop: "note"; } }
   outer { pins: inner { prop: "pin"; visible: true; } }   /* no map rule: its one node, on the outer's source */
+
+  outer { framed: auto inner; }
+  outer { boxed: auto inner { prop: "rule"; } }
+  outer { pinned: "a" auto inner; }
+  outer { stuck: "b" auto inner { prop: "b"; } }
+
+  outer { title: auto label; }
+  outer { caption: auto label { size: "s"; } }
+  outer { labels: "c" auto label; }
+  outer { badges: "d" auto label { size: "s"; } }
+
+  outer { action: auto request; }
+  outer { call: auto request { path: "p"; } }
+  outer { actions: "e" auto request; }
+  outer { steps: "f" auto request { path: "p"; } }
 }

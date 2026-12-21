@@ -7,16 +7,16 @@
 @require "../components";
 
 @target !theme {
-  input::content(:type[is-enum]:not(:has(::enum-values(:nth-child(4))))) {
+  input::content(:type[is-enum]:not(:source-has(::enum-values(:nth-child(4))))) {
     content: select-button;
   }
-  input::content(:type[is-enum]:has(::enum-values(:nth-child(4)))) {
+  input::content(:type[is-enum]:source-has(::enum-values(:nth-child(4)))) {
     content: select;
   }
-  input::content(:type[is-enum].flags:not(:has(::enum-values(:nth-child(4))))) !+1 {
+  input::content(:type[is-enum].flags:not(:source-has(::enum-values(:nth-child(4))))) !+1 {
     content: multi-select-button;
   }
-  input::content(:type[is-enum].flags:has(::enum-values(:nth-child(4)))) !+1 {
+  input::content(:type[is-enum].flags:source-has(::enum-values(:nth-child(4)))) !+1 {
     content: multi-select;
   }
 

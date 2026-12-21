@@ -88,38 +88,38 @@
   outer[either="x"] { either-text-by: select(:root > parent); }           /* B's text */
   outer[either[id]] { either-node-by: select(:root > parent); }           /* A's node, not B's text */
   outer.either(#x) { either-x-by: select(:root > parent); }               /* A's node */
-  outer:has(::either > child) { either-stepped-by: select(:root > parent); }   /* A's node */
+  outer:source-has(::either > child) { either-stepped-by: select(:root > parent); }   /* A's node */
   outer[holder] { holder-truthy-by: select(:root > parent); }             /* A's child and B's other */
   outer[holder[name]] { holder-node-by: select(:root > parent); }         /* A's child, not B's other */
   outer.holder(#y) { holder-y-by: select(:root > parent); }               /* A's child */
-  outer:has(::holder > other) { holder-other-by: select(:root > parent); }   /* B's other */
+  outer:source-has(::holder > other) { holder-other-by: select(:root > parent); }   /* B's other */
   outer[member] { member-truthy-by: select(:root > parent); }             /* a family's: A's child and B's other */
   outer[member[name]] { member-node-by: select(:root > parent); }         /* A's child, not B's other */
   outer.member(#z) { member-z-by: select(:root > parent); }               /* A's child */
-  outer:has(::member > other) { member-other-by: select(:root > parent); }   /* B's other */
+  outer:source-has(::member > other) { member-other-by: select(:root > parent); }   /* B's other */
 }
 
 @target {
-  inner:is(child#one ~ *) { after-one: true; }                     /* Two's */
-  outer:has(> child ~ child) { holds-later: true; }                /* A's */
-  outer:has(::link -> #a) { linked: true; }                        /* B's */
-  outer:has(::mate -> #a) { mated-to-a: true; }                    /* B's: across a relation */
+  inner:source-is(child#one ~ *) { after-one: true; }                     /* Two's */
+  outer:source-has(> child ~ child) { holds-later: true; }                /* A's */
+  outer:source-has(::link -> #a) { linked: true; }                        /* B's */
+  outer:source-has(::mate -> #a) { mated-to-a: true; }                    /* B's: across a relation */
   outer:is(..mate) { has-mate: true; }                             /* B's */
   outer:is(.mated) { is-mated: true; }                             /* A's: the role on the far end */
-  outer:has(::mate -> [mate-of=current()]) { bound-back: true; }   /* B's: A's way back names it */
+  outer:source-has(::mate -> [mate-of=current()]) { bound-back: true; }   /* B's: A's way back names it */
   outer[data=json({ "rows": 10 })] { paged: true; }                /* A's */
   outer[enumerated=low] { low: true; }                             /* A's */
   outer[either] { either-truthy: true; }                           /* A's node and B's text */
   outer[either="x"] { either-text: true; }                         /* B's text */
   outer[either[id]] { either-node: true; }                         /* A's node, not B's text */
   outer.either(#x) { either-x: true; }                             /* A's node */
-  outer:has(::either > child) { either-stepped: true; }            /* A's node */
+  outer:source-has(::either > child) { either-stepped: true; }            /* A's node */
   outer[holder] { holder-truthy: true; }                           /* A's child and B's other */
   outer[holder[name]] { holder-node: true; }                       /* A's child, not B's other */
   outer.holder(#y) { holder-y: true; }                             /* A's child */
-  outer:has(::holder > other) { holder-other: true; }              /* B's other */
+  outer:source-has(::holder > other) { holder-other: true; }              /* B's other */
   outer[member] { member-truthy: true; }                           /* a family's: A's child and B's other */
   outer[member[name]] { member-node: true; }                       /* A's child, not B's other */
   outer.member(#z) { member-z: true; }                             /* A's child */
-  outer:has(::member > other) { member-other: true; }              /* B's other */
+  outer:source-has(::member > other) { member-other: true; }              /* B's other */
 }

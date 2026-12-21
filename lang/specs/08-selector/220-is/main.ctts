@@ -81,7 +81,7 @@
 @map {
   :root { built: select(parent); }     /* an outer per parent */
   outer { inners: select(> child); }   /* an inner per child */
-  inner:is(parent child#other) { walked-by: select(:root > parent); }   /* both Others: a space walks down */
+  inner:source-is(parent child#other) { walked-by: select(:root > parent); }   /* both Others: a space walks down */
   outer { names: select(> child); }   /* a name per child */
   outer {   /* a value per tag */
     tags: select(::tags);
@@ -94,14 +94,14 @@
 }
 
 @target {
-  inner:is(parent[flag] > *) { flagged-path: true; }   /* Flagged's two: the path walks the source */
-  outer:is(:root parent[flag])::names { content: "flagged"; }   /* Flagged's two: a path, before a pseudo-node */
-  outer::names(:is(parent#plain > *)) { content: "plain"; }     /* Plain's two: in the pseudo-node's parentheses */
+  inner:source-is(parent[flag] > *) { flagged-path: true; }   /* Flagged's two: the path walks the source */
+  outer:source-is(:root parent[flag])::names { content: "flagged"; }   /* Flagged's two: a path, before a pseudo-node */
+  outer::names(:source-is(parent#plain > *)) { content: "plain"; }     /* Plain's two: in the pseudo-node's parentheses */
   outer::tags(:is(#red, #blue)) { content: "picked"; }                       /* Flagged's Red and Blue: a value by its ID */
   outer::tag-tests(:is([id="Red"], [id^="Bl"])) { content: "picked"; }      /* Red and Blue: by tests of its ID */
-  outer::tag-types(:is(#green, child)) { content: "picked"; }               /* Green: a type never matches a value */
+  outer::tag-types(:source-is(#green, child)) { content: "picked"; }               /* Green: a type never matches a value */
   outer::tag-nots(:is(:not(#green))) { content: "picked"; }                 /* Red and Blue: a :not() inside */
-  outer:is(parent#plain::mate -> *) { mate-reached: true; }           /* Flagged's: the path walks the source */
-  outer:is(parent#flagged::pointer -> *) { pointer-reached: true; }   /* Plain's */
+  outer:source-is(parent#plain::mate -> *) { mate-reached: true; }           /* Flagged's: the path walks the source */
+  outer:source-is(parent#flagged::pointer -> *) { pointer-reached: true; }   /* Plain's */
   outer:is(..mate) { has-mate: true; }                                /* Plain's */
 }

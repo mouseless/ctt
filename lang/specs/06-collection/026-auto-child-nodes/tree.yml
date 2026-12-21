@@ -14,6 +14,49 @@ expected:
       notes:
         text: Auto
         shown: true
+      framed:
+        visible: true
+        order: 0
+      boxed:
+        prop: rule
+        visible: true
+        order: 0
+      pinned:
+      - id: a
+        shown: true
+      - id: b
+        text: B
+        shown: true
+      title:
+        $type: Label
+        text: Untitled
+      caption:
+        $type: Label
+        text: Untitled
+        size: s
+      labels:
+      - $type: Label
+        id: c
+        text: Untitled
+      - $type: Label
+        id: d
+        text: Untitled
+        size: s
+      action:
+        $type: Request
+        method: POST
+      call:
+        $type: Request
+        path: p
+        method: POST
+      actions:
+      - $type: Request
+        id: e
+        method: POST
+      - $type: Request
+        id: f
+        path: p
+        method: POST
     - id: Kept
       box:
         prop: rule
@@ -24,6 +67,49 @@ expected:
         text: New
         shown: false
       notes: []
+      framed:
+        visible: true
+        order: 0
+      boxed:
+        prop: rule
+        visible: false
+        order: 0
+      pinned:
+      - id: a
+        shown: true
+      - id: b
+        text: B
+        shown: true
+      title:
+        $type: Label
+        text: Untitled
+      caption:
+        $type: Label
+        text: tree
+        size: s
+      labels:
+      - $type: Label
+        id: c
+        text: Untitled
+      - $type: Label
+        id: d
+        text: Untitled
+        size: s
+      action:
+        $type: Request
+        method: POST
+      call:
+        $type: Request
+        method: GET
+        path: p
+      actions:
+      - $type: Request
+        id: e
+        method: POST
+      - $type: Request
+        id: f
+        path: p
+        method: POST
   target:
     built:
     - box:
@@ -35,6 +121,50 @@ expected:
       pins:
         prop: pin
         visible: true
+      framed:
+        visible: true
+      boxed:
+        prop: rule
+        visible: true
+      pinned:
+      - id: a
+        visible: true
+      stuck:
+      - id: b
+        prop: b
+        visible: true
+      title:
+        $type: Label
+        text: Untitled
+      caption:
+        $type: Label
+        text: Untitled
+        size: s
+      labels:
+      - $type: Label
+        id: c
+        text: Untitled
+      badges:
+      - $type: Label
+        id: d
+        text: Untitled
+        size: s
+      action:
+        $type: Request
+        method: POST
+      call:
+        $type: Request
+        path: p
+        method: POST
+      actions:
+      - $type: Request
+        id: e
+        method: POST
+      steps:
+      - $type: Request
+        id: f
+        path: p
+        method: POST
     - box:
         prop: rule
         visible: true
@@ -44,3 +174,47 @@ expected:
       pins:
         prop: pin
         visible: true
+      framed:
+        visible: true
+      boxed:
+        prop: rule
+        visible: true
+      pinned:
+      - id: a
+        visible: true
+      stuck:
+      - id: b
+        prop: b
+        visible: true
+      title:
+        $type: Label
+        text: Untitled
+      caption:
+        $type: Label
+        text: Untitled
+        size: s
+      labels:
+      - $type: Label
+        id: c
+        text: Untitled
+      badges:
+      - $type: Label
+        id: d
+        text: Untitled
+        size: s
+      action:
+        $type: Request
+        method: POST
+      call:
+        $type: Request
+        path: p
+        method: POST
+      actions:
+      - $type: Request
+        id: e
+        method: POST
+      steps:
+      - $type: Request
+        id: f
+        path: p
+        method: POST

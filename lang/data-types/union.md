@@ -90,9 +90,11 @@ A union starts missing, as a block declares no default for it. A schema file's
 ([Declaration](../declaration.md#auto-none-and-empty)).
 
 `auto` never picks one of a union's types. So it builds no node, even where the
-union holds one node type, and gives no `true` to a mark. `auto { ... }` is a
-[type mismatch](../errors.md#type-mismatch) on a union holding a node type.
-Write the type, as in `label { ... }`.
+union holds one node type, and gives no `true` to a mark.
+
+`auto { ... }` is a [type mismatch](../errors.md#type-mismatch) on a union
+holding a node type. Write the type, as in `label { ... }`, or
+`auto label { ... }` to build it with its defaults.
 
 `?`, `*`, `+` and `#` follow the whole union. So `number | enum(unset)?` is
 optional, and `number | enum(unset)*` is a list whose items are either. A list or a hash
@@ -208,6 +210,7 @@ declaring no ID, a key is a [`generated-id`](../errors.md#generated-id):
   page { title: label; }                        /* an empty label */
   page { title: label { text: "x"; } }          /* a label, given its text */
   page { title: "main" label { text: "x"; } }   /* the same, its ID main */
+  page { title: auto label; }                   /* a label, with its defaults */
 }
 ```
 

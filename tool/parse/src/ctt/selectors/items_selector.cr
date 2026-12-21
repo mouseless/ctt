@@ -28,6 +28,13 @@ module Ctt::Selectors
       true
     end
 
+    def mapped(& : SimpleSelector -> SimpleSelector) : ItemsSelector
+      copy = dup
+      copy.simple_selectors = simple_selectors.map { |simple_selector| yield(simple_selector).as(SimpleSelector) }
+
+      copy
+    end
+
     def scoped : ItemsSelector
       copy = dup
       copy.simple_selectors = Syntax::Compound.new(simple_selectors, position).at_top.simple_selectors

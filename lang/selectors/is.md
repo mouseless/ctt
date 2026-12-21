@@ -24,6 +24,8 @@
 ## Errors
 
 - [syntax-error](../errors.md#syntax-error): a path that ends at a pseudo-node.
+- [source-only-selector](../errors.md#source-only-selector): `~` or `->` in a
+  target node's path, which steps through target nodes.
 
 ## Description
 
@@ -31,9 +33,17 @@
 node, and its ancestors lead down to it. As in CSS, a path never ends at a
 pseudo-node.
 
-On a target, it reads the source, as every
-[target selector](../selector.md#target-selectors) does.
-[`:target-is()`](target-is.md) matches the target node's own ancestors instead.
+On a target, it reads as the compound around it does: a type selector and
+[`*x`](family.md) read the target node's own type, and its subtype selectors
+read its source, as [target selectors](../selector.md#target-selectors) do. Its
+ancestors are the target node's own, built before it:
+
+```css
+button:is(page:parent.flagged *)   /* under a page on a flagged parent */
+input > :is(select, select-button) /* a select or select-button under an input */
+```
+
+[`:source-is()`](source-is.md) reads a target's source instead, whole.
 
 ## Examples
 
@@ -50,4 +60,4 @@ method:is(class::methods)              /* error: ends at a pseudo-node */
 - [Selector](../selector.md)
 - [`:not()`](not.md)
 - [`:has()`](has.md)
-- [`:target-is()`](target-is.md)
+- [`:source-is()`](source-is.md)

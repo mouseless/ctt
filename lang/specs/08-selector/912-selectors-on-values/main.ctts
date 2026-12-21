@@ -136,11 +136,11 @@
   outer[number="3"] { flag: true; }                  /* a number, never a string: warns too */
   outer:source-type(parent)[number="3"] { flag: true; }   /* naming the source type: an error */
   outer:is([number="3"]) { flag: true; }             /* inside :is(): warns per source type */
-  outer:has(> child[rank="1"]) { flag: true; }       /* :has() names its type: an error */
+  outer:source-has(> child[rank="1"]) { flag: true; }       /* :source-has() names its type: an error */
   outer[text<3] { flag: true; }                      /* < on a string: warns per source type */
   outer[text=attr(texts)] { flag: true; }            /* a computed list: warns too */
   outer[text$=empty] { flag: true; }                 /* empty ends every text: warns too */
-  outer:has(::texts(:nth-child(1 of [flag]))) { flag: true; }   /* of S on strings: warns per source type */
+  outer:source-has(::texts(:nth-child(1 of [flag]))) { flag: true; }   /* of S on strings: warns per source type */
   outer.mate { flag: true; }                   /* a relation's side: warns per source type */
   outer..text { flag: true; }                  /* a value: warns too */
   outer[kind=gold] { flag: true; }   /* its source types: child's kind is no enum, so it warns */

@@ -45,7 +45,8 @@ module Ctt::Extensions
 
         return history.record(node, self, Transforming::Action::Add, built: (existing if filled), unchanged: !filled)
       end
-      if existing && compiled.auto_block?
+
+      if existing && compiled.auto_built? && existing.node_type == node_type
         existing.add_block(syntax.value.position)
 
         return history.record(node, self, Transforming::Action::Add, unchanged: true)
@@ -82,7 +83,7 @@ module Ctt::Extensions
       source = node.attachment if unmapped
       return sourceless(node, state) if state.read_root && !cleared && source.nil?
 
-      filled = auto || compiled.auto_block?
+      filled = auto || compiled.auto_built?
       if existing && !cleared
         return replace(
           node, attribute_key, node_type, existing, state,
@@ -350,19 +351,19 @@ module Ctt::Extensions
       refused(node, attribute_key, node_type, key, at, lookup).try { |error| return state.errors << error }
 
       existing = lookup.keyed_node(key)
-      if existing && entry.auto_block?
+      if existing && entry.auto_built? && existing.node_type == node_type
         existing.add_block(entry.position)
 
         return keep(node, state)
       end
       if existing.nil? && key.nil? && node.holds_one?(attribute_key)
-        return build_one(node, attribute_key, node_type, state, entry.position, entry.auto_block?)
+        return build_one(node, attribute_key, node_type, state, entry.position, entry.auto_built?)
       end
       return sourceless(node, state) if existing.nil? && state.read_root
 
       built = build_child(
         node, attribute_key, node_type, existing, state,
-        key: key, block: entry.position, filled: entry.auto_block?, lookup: lookup,
+        key: key, block: entry.position, filled: entry.auto_built?, lookup: lookup,
       )
       key.try { |text| take_place(node.hold_items(attribute_key), built, text, lookup) } unless existing
     end
@@ -539,14 +540,14 @@ module Ctt::Extensions
         existing = built_from[attachment]? || lookup.keyed_node(key)
         if existing
           next keep(node, state) if entry.syntax.default || syntax.default
-          if entry.auto_block?
+          if entry.auto_built? && existing.node_type == node_type
             existing.add_block(entry.position)
             next keep(node, state)
           end
           unless existing.node_type == node_type
             next replace(
               node, attribute_key, node_type, existing, state,
-              key: key, block: entry.position, attachment: attachment, filled: entry.auto_block?,
+              key: key, block: entry.position, attachment: attachment, filled: entry.auto_built?,
             )
           end
         else
@@ -555,7 +556,7 @@ module Ctt::Extensions
 
         build_child(
           node, attribute_key, node_type, existing, state,
-          key: key, block: entry.position, attachment: attachment, filled: entry.auto_block?, lookup: lookup,
+          key: key, block: entry.position, attachment: attachment, filled: entry.auto_built?, lookup: lookup,
         )
       end
     end

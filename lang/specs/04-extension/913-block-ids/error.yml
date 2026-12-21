@@ -28,7 +28,7 @@ expected:
   file: main.ctts
   line: 60
   severity: error
-  message: "'either' takes a string or a tag, not a block; write tag { ... }"
+  message: "'either' takes a string or a tag, not a block; write auto tag { ... }"
 - code: type-mismatch
   file: main.ctts
   line: 61
@@ -93,7 +93,7 @@ expected:
   file: main.ctts
   line: 73
   severity: error
-  message: "'holder' takes a node, not a block; write its type, as parent { ... }"
+  message: "'holder' takes a node, not a block; write its type, as auto parent { ... }"
 - code: type-mismatch
   file: main.ctts
   line: 74
@@ -133,7 +133,7 @@ expected:
   file: main.ctts
   line: 81
   severity: error
-  message: "'member' takes a piece, not a block; write a member, as child { ... }"
+  message: "'member' takes a piece, not a block; write a member, as auto child { ... }"
 - code: type-mismatch
   file: main.ctts
   line: 82
@@ -154,33 +154,43 @@ expected:
   line: 85
   severity: error
   message: "tag declares no ID, so it can't take the key 'new'"
+- code: type-mismatch
+  file: main.ctts
+  line: 86
+  severity: error
+  message: "'either' takes a string or a tag, not a child"
+- code: type-mismatch
+  file: main.ctts
+  line: 87
+  severity: error
+  message: "'member' takes a piece, not a parent"
 - code: generated-id
   file: main.ctts
-  line: 89
+  line: 91
   severity: error
   message: "tag declares no ID, so it can't take the key 'new'"
 - code: type-mismatch
   file: main.ctts
-  line: 90
+  line: 92
   severity: error
   message: "'inners' takes an inner, not a tag"
 - code: type-mismatch
   file: main.ctts
-  line: 91
+  line: 93
   severity: error
   message: "'exts' takes an inner or a tag, not a string (tip: '\"text\" inner' gives it as an inner's key)"
 - code: type-mismatch
   file: main.ctts
-  line: 92
+  line: 94
   severity: error
   message: "'rolled' takes a tag or an inner, not a string (tip: '\"text\" inner' gives it as an inner's key)"
 - code: type-mismatch
   file: main.ctts
-  line: 93
+  line: 95
   severity: error
   message: "'ext' takes an inner or a tag, not a string (tip: '\"text\" inner' gives it as an inner's key)"
 - code: type-mismatch
   file: main.ctts
-  line: 94
+  line: 96
   severity: error
   message: "'exts' takes an inner or a tag, not a string (tip: '\"text\" inner' gives it as an inner's key)"

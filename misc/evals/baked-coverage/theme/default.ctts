@@ -199,7 +199,7 @@
       }
     }
   }
-  remote:method:has(> parameter) !min {
+  remote:method:source-has(> parameter) !min {
     --query-items: 2;
 
     &::query(#item2) {
@@ -233,7 +233,7 @@
       event: attr(event of attr(ui-action));
     }
   }
-  request:method:has(> parameter) {
+  request:method:source-has(> parameter) {
     body: context {
       key: "model";
     }
@@ -245,7 +245,7 @@
   *page:type {
     --page-type: attr(name);
   }
-  :target-is(simple-page, tabbed-page, form-page):type request:method[type#(current(var(--page-type)))][type.locatable] {
+  :is(simple-page, tabbed-page, form-page):type request:method[type#(current(var(--page-type)))][type.locatable] {
     params: use-nuxt-route {
       property: "params";
     }
@@ -308,7 +308,7 @@
   button:method !min {
     label: lstring { key: title(attr(name)); }
   }
-  button:method:not(.ui-route):has(> parameter) !min {
+  button:method:not(.ui-route):source-has(> parameter) !min {
     action: publish {
       event: attr(event of attr(ui-action));
     }
@@ -316,7 +316,7 @@
   button:method > dialog !min {
     header: lstring { key: title(attr(name)); }
   }
-  button:method:not(:has(> parameter)) > dialog !min {
+  button:method:not(:source-has(> parameter)) > dialog !min {
     submit: auto;
   }
 }
@@ -467,7 +467,7 @@
      option itself */
   data-panel::inputs > input:parameter:not([is-nullable], [default-value]) !global max {
     default-self-managed: true;
-    > :target-is(select, select-button) {
+    > :is(select, select-button) {
       auto-select-first: true;
     }
   }
@@ -611,10 +611,10 @@
   }
   /* a menu page without section groups holds one section, on the menu route
      itself */
-  menu-page:menu-route:not(:has(> group[key="section"])) {
+  menu-page:menu-route:not(:source-has(> group[key="section"])) {
     sections: select(:scope);
   }
-  menu-page:menu-route:not(:has(> group[key="section"])) > section {
+  menu-page:menu-route:not(:source-has(> group[key="section"])) > section {
     links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route)))]));
   }
   menu-page:menu-route#index > section {
@@ -641,7 +641,7 @@
     icon: attr(icon of attr(ui-route));
   }
   /* the index has no description (theme/routes.ctts) */
-  card-link.ui-route:not(menu-route#index) {
+  card-link.ui-route:source-not(menu-route#index) {
     description: lstring { key: var(--route-description); }
   }
 
@@ -675,8 +675,8 @@
   /* once the sitemap's routes fall in more than one section group
      (theme/routes.ctts), those with no section being one too, a menu page
      but the index has a filter and titles its links, as baked's */
-  :root:has(::groups(:nth-child(2))),
-  :root:has(::groups):has(*.ui-route:not(.ui-route([section]))) {
+  :root:source-has(::groups(:nth-child(2))),
+  :root:source-has(::groups):source-has(*.ui-route:not(.ui-route([section]))) {
     & menu-page:menu-route:not(#index) {
       filter-event: "filter-changed";
     }
@@ -700,8 +700,8 @@
 
 @map !theme {
   /* its filter stands on the menu route itself */
-  :root:has(::groups(:nth-child(2))),
-  :root:has(::groups):has(*.ui-route:not(.ui-route([section]))) {
+  :root:source-has(::groups(:nth-child(2))),
+  :root:source-has(::groups):source-has(*.ui-route:not(.ui-route([section]))) {
     & menu-page:menu-route:not(#index) > page-title {
       actions: select(:scope);
     }

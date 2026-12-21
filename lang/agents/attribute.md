@@ -46,8 +46,9 @@ Data types in brief; more in `cttt help language`.
   A key before it, `"main" label`, is its ID: where `label` declares none, as
   `label { text: string?; }`, an error, `generated-id`. Text alone is a value;
   a tree's object needs `"$type"`. An unheld type, `{ ... }`,
-  `auto { ... }`: `type-mismatch`. `caption: auto;` alone is
-  `required-missing` even if optional, `missing-node-type` on the target.
+  `auto { ... }`: `type-mismatch`. `auto label { ... }` builds a label with
+  its defaults. `caption: auto;` alone is `required-missing` even if optional,
+  `missing-node-type` on the target.
 - A node of another type replaces the held one. Existing nodes (from
   `select()`) are `fill-outside-map`.
 - Mixed: the later declaration wins, a node dropping a value and vice versa,
@@ -73,8 +74,9 @@ Data types in brief; more in `cttt help language`.
   with its type, `content: data-panel { ... };`, a tree with `"$type"`; a type
   outside the family is `type-mismatch`.
 - `content: auto;` asks a later rule or tier for a member and builds none;
-  `auto { ... }` is `type-mismatch`. Never given, `required-missing`
-  (`missing-node-type` on the target).
+  `auto { ... }` is `type-mismatch`; `auto data-panel { ... }` builds a member
+  with its defaults. Never given, `required-missing` (`missing-node-type` on the
+  target).
 - `rel(panel, role)` declares the role on every member; `opposite()` on it is
   `invalid-type`.
 

@@ -83,6 +83,8 @@
   parent { member: parent; }      /* a node type outside the family */
   parent { member: piece; }       /* the family's own name, no node type's */
   parent { member: "new" tag; }   /* a key on a member declaring no ID */
+  parent { either: auto child {} }   /* auto before a type outside the union */
+  parent { member: auto parent; }    /* or the family */
 }
 
 @target {

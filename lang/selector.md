@@ -48,9 +48,8 @@ class.entity method#delete[id^="Del"]
 > | `:x`, a pseudo-class  | `:x`, a node type too  | short for                |
 > |                       |                        | `:source-type(x)`, on a  |
 > |                       |                        | target                   |
-> | a test on the element | on a target, on its    | `.x`, `#x`, `[x]`,       |
-> |                       | source                 | `:is()`, `:not()` and    |
-> |                       |                        | `:has()` read it         |
+> | a test on the element | on a target, on its    | `.x`, `#x`, `[x]` and    |
+> |                       | source                 | `:source-is()` read it   |
 > | `content`, generated  | `content`, the         | it gives what a          |
 > |                       | pseudo-node            | pseudo-node holds, a     |
 > |                       |                        | node too                 |
@@ -250,15 +249,15 @@ mean "and", and `:is(.a, .b)` means "or".
 ## Pseudo-extensions
 
 Each pseudo-extension has a page, which shows the argument it takes. A few take
-only a target node, as their pages say too:
+only a target node, and one only a source node, as their pages say too:
 
-| Pseudo-extension                                   | What it matches                              | Target only |
+| Pseudo-extension                                   | What it matches                              | Only on     |
 | -------------------------------------------------- | -------------------------------------------- | ----------- |
 | [`:attr()`](selectors/attr.md)                     | a node by an attribute, as `[...]` or `.x`   |             |
 | [`:every()`](selectors/every.md)                   | selectors that hold for every item of a list |             |
 | [`:family()`](selectors/family.md)                 | a node whose type is a family's member       |             |
 | [`:first-child`](selectors/first-child.md)         | the first position                           |             |
-| [`:has()`](selectors/has.md)                       | a node with a match under it                 |             |
+| [`:has()`](selectors/has.md)                       | a source node with a match under it          | source only |
 | [`:is()`](selectors/is.md)                         | a node that any of its selectors matches     |             |
 | [`:last-child`](selectors/last-child.md)           | the last position                            |             |
 | [`:not()`](selectors/not.md)                       | a node that none of its selectors matches    |             |
@@ -269,10 +268,11 @@ only a target node, as their pages say too:
 | [`:root`](selectors/root.md)                       | the tree's top node                          |             |
 | [`:scope`](selectors/scope.md)                     | the node a selector starts from              |             |
 | [`:some()`](selectors/some.md)                     | selectors that hold for some item of a list  |             |
-| [`:source-family()`](selectors/source-family.md)   | a target node by its source's family         | yes         |
-| [`:source-type()`](selectors/source-type.md)       | a target node by its source's type           | yes         |
-| [`:target-is()`](selectors/target-is.md)           | a target node by its own ancestors           | yes         |
-| [`:target-not()`](selectors/target-not.md)         | a target node whose ancestors match none     | yes         |
+| [`:source-family()`](selectors/source-family.md)   | a target node by its source's family         | target only |
+| [`:source-has()`](selectors/source-has.md)         | a target node whose source has a match       | target only |
+| [`:source-is()`](selectors/source-is.md)           | a target node by its source's ancestors      | target only |
+| [`:source-not()`](selectors/source-not.md)         | a target node whose source's match none      | target only |
+| [`:source-type()`](selectors/source-type.md)       | a target node by its source's type           | target only |
 
 ```text
 <pseudo-extension> =
@@ -378,13 +378,13 @@ Every subtype selector of a target rule reads the node's
 
 ```css
 button:method.initializer          /* its source is an initializer method */
-page:has(property#id)              /* its source has an Id property */
+page:source-has(property#id)       /* its source has an Id property */
 page-title::actions(:only-child)   /* the only attachment */
 ```
 
-[`*x`](selectors/family.md) is the one that doesn't. It reads the target node's
-own type, as a type selector does, and
-[`:*x`](selectors/source-family.md) reads its source's:
+[`*x`](selectors/family.md) is one that doesn't. It reads the target node's own
+type, as a type selector does, and [`:*x`](selectors/source-family.md) reads its
+source's. `:is()` and `:not()` are the others, as below:
 
 ```css
 *widget { }          /* a member of the target's widget family */
@@ -423,22 +423,23 @@ warn per source type, as in a compound that names no type:
 Naming the source type makes each an error, as on the source:
 `:source-type(parent)[number="3"]`.
 
-[`:is()`](selectors/is.md), [`:not()`](selectors/not.md) and
-[`:has()`](selectors/has.md) read the source too. So `button:is(class.entity *)`
-holds when the button's source sits under an entity class.
-
-[`:target-is()`](selectors/target-is.md) and
-[`:target-not()`](selectors/target-not.md) match the target node's own ancestors
-instead. A type there reads the target node's own type, the node's included:
+[`:is()`](selectors/is.md) and [`:not()`](selectors/not.md) read as the compound
+around them does. A type there reads the target node's own type, and its
+ancestors are the target node's own. The rest reads their source:
 
 ```css
-input > :target-is(select, select-button)   /* a select or select-button under an input */
-button:target-not(form-page *)              /* a button outside a form page */
+input > :is(select, select-button)   /* a select or select-button under an input */
+button:not(form-page *)              /* a button outside a form page */
 ```
 
+[`:source-is()`](selectors/source-is.md), `:source-not()` and
+[`:source-has()`](selectors/source-has.md) read the source whole. So
+`button:source-is(class.entity *)` holds when the button's source sits under an
+entity class.
+
 No selector tests a target node's descendants or siblings, as they may come
-later in the build. There's no `:target-has()`, and `~` and `->` read the
-source.
+later in the build. So a target node takes no [`:has()`](selectors/has.md), and
+`~` and `->` read the source.
 
 A target holds no ref. And `->` to the parent, as in `inner::outer -> outer`,
 would hit an outer for an inner below it. Inside `select()`, `~` and `->` read

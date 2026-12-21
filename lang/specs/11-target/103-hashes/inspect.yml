@@ -32,11 +32,11 @@
         history:
         - action: edit
           result: missed
-          expected: "expected :not(#greeting) but #greeting matches the entry greeting"
+          expected: "expected :not(#greeting) but #greeting matches"
     - node: x6fd9ad7b9c4f1407/Order Line
       names:
       - name: picked
         history:
         - action: edit
           result: missed
-          expected: "expected :is(#greeting, #salut) but none of its selectors matches the entry Order Line"
+          expected: "expected :is(#greeting, #salut) but none of its paths matches"

@@ -107,6 +107,6 @@
   inner:nth-child(2) { second: true; }                        /* Three's, Seven's and Ten's */
   inner:nth-child(1 of [kept]) { first-kept: true; }          /* Two's: [kept] reads the source */
   inner:nth-last-child(1 of [kept]) { last-kept: true; }      /* Three's */
-  outer:has(> box) { lone: auto; }                           /* built on A's, D's and E's box, its attachment */
+  outer:source-has(> box) { lone: auto; }                           /* built on A's, D's and E's box, its attachment */
   outer > lone:only-child { only: true; }                     /* not a list: a list of one */
 }
