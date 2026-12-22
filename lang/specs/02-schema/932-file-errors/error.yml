@@ -23,6 +23,18 @@ expected:
   column: 9
   severity: error
   message: "unknown node type 'missing'; only node type: parent"
+- code: unknown-name
+  file: source.schema.json
+  line: 10
+  column: 9
+  severity: error
+  message: unknown type '$Nod'; did you mean '$Node'?
+- code: unknown-name
+  file: source.schema.json
+  line: 11
+  column: 9
+  severity: error
+  message: unknown type '$Foo'
 - code: invalid-type
   file: target.schema.json
   line: 6
@@ -47,6 +59,18 @@ expected:
   column: 9
   severity: error
   message: "unknown node type 'missing'; only node type: outer"
+- code: unknown-name
+  file: target.schema.json
+  line: 10
+  column: 9
+  severity: error
+  message: unknown type '$Nod'; did you mean '$Node'?
+- code: unknown-name
+  file: target.schema.json
+  line: 11
+  column: 9
+  severity: error
+  message: unknown type '$Foo'
 - code: unknown-name
   file: main.ctts
   line: 7

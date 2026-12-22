@@ -733,6 +733,8 @@ A type the language refuses, in a schema block or file:
 - a schema file's `$ref` into another file, as in `common.json#/$defs/Base`,
   since a file's `$ref` points into the file itself
 - a schema file's `items` as a list of schemas, a tuple no list holds
+- a schema file's `additionalProperties` on a property whose `type` isn't
+  `object`
 - a [literal](data-types/literal.md) in a union, as a literal is a default and
   a union takes none
 - a type twice in a [union](data-types/union.md), a node type as any other,
@@ -1117,17 +1119,6 @@ of its own:
   page#order { columns: select(> property); }
 }
 ```
-
-## `not-supported`
-
-A part of the language not built yet, as each page's warning lists. It points
-at the start of that part. It's reported where it's read:
-
-- a sheet's while [reading](#errors) (stage 1)
-- a schema file's while loading it (stage 2)
-- one only the schema tells apart, when compiling the rules (stage 4)
-
-Leave the part out until it's built.
 
 ## `nothing-built`
 
@@ -2164,6 +2155,9 @@ A name that nothing defines, in a sheet or a schema file. It's an at-rule, a
 node type, a family, a data type, a tier, a level, a function, a
 pseudo-extension, a setting or an export's option. A custom attribute that no
 sheet sets fails too.
+
+So does a schema file's `$` type other than `$Mark`, `$Ref`, `$Rel`, `$Node` and
+`$Any`.
 
 A [family](schema.md#family)'s name goes in a selector only after `*` or `:*`.
 Where a node type's goes, as a type selector or after `:`, its message names

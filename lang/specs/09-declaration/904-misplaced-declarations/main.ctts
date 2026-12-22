@@ -48,4 +48,5 @@
 @target {
   outer { flag: { path: "x"; } }                /* a node's block on a boolean */
   outer::flag, outer::note { content: true; }   /* each place checked: note takes text */
+  :root { flag: { path: "x"; } }                /* a block where flag isn't declared */
 }

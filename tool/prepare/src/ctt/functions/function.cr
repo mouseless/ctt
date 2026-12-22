@@ -75,10 +75,6 @@ module Ctt::Functions
     raise UnorderedSortKeysError.new(call.position, call.to_s, "an enum's names") if keys.any?(Attributes::EnumType)
   end
 
-  def self.unbuilt(call : Syntax::Value | Declarations::Value) : NoReturn
-    raise Diagnostics::NotSupportedError.new(call.position, "#{call.text}()")
-  end
-
   def self.check_count(call : Syntax::Value, function : Function) : Nil
     arguments = function.arguments
     return if arguments.includes?(call.args.size)

@@ -85,7 +85,8 @@ the rest.
 - A type is open: each block naming it, in any sheet, adds attributes; one
   declared again takes the latest whole.
 - Schema files and blocks merge by key in require order, the later winning; a
-  `$ref` into another file or `items` as a list: `invalid-type`.
+  `$ref` into another file, `items` as a list or `additionalProperties` off an
+  object: `invalid-type`. A `$` type but the five: `unknown-name`.
 - Trees merge: a list's item by type and ID, a single child node key by key,
   another type replacing it; a list of values replaced whole.
 - A required attribute unset at the run's end: `required-missing`; `auto`

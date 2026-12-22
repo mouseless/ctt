@@ -1,10 +1,5 @@
 # Selector
 
-> [!WARNING]
->
-> Not built yet: `::x` other than as a step to a child node, a ref, the parent
-> or a hash's entries, or ending a rule that gives `content`.
-
 A selector picks the nodes a [rule](rule.md) applies to, as CSS picks elements:
 
 ```text

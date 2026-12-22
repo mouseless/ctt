@@ -64,14 +64,13 @@ module Ctt::Extensions
         return check_key(value, children)
       end
 
-      if value.kind.call?
-        function = value.checked_list || Functions.unbuilt(value)
+      if function = value.checked_list
         if function.is_a?(Functions::Remove) && checking.read_tree && Functions::Remove.finds?(value)
           raise FillOutsideMapError.new(value.position, syntax.property, value.text, removes: true)
         end
 
         function.check(syntax, value, held_attribute.not_nil!, checking)
-        return unless checking.read_tree && function.is_a?(Functions::ListFunction)
+        return unless checking.read_tree
 
         raise FillOutsideMapError.new(value.position, syntax.property, "#{value.text}()", changes: true)
       end

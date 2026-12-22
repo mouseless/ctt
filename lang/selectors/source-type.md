@@ -1,9 +1,5 @@
 # `:source-type()`
 
-> [!WARNING]
->
-> Not built yet: `:source-type(*)` and its short form, `:*`.
-
 `:source-type()` matches a target node by its source's type.
 
 ## Syntax

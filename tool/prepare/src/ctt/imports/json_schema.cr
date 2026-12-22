@@ -27,10 +27,20 @@ module Ctt::Imports
       Schemas::Schema::TYPE_HASH, Schemas::Schema::TYPE_LIST, Schemas::Schema::TYPE_STRING,
       Schemas::Schema::TYPE_NUMBER, Schemas::Schema::TYPE_BOOLEAN, Schemas::Schema::TYPE_NULL,
     ]
-    SHAPING_KEYS = [
+    BUILT_IN_DEFS  = [MARK_DEF, REF_DEF, REL_DEF, NODE_DEF, ANY_DEF]
+    BUILT_IN_TYPES = BUILT_IN_DEFS.map(&.lchop(REF_LOCAL))
+    SHAPING_KEYS   = [
       KEY_REF, KEY_PROPERTIES, KEY_ITEMS, KEY_ENUM,
       KEY_ANY_OF, KEY_ONE_OF, KEY_ANY_KEY, KEY_CONST,
     ]
+
+    def self.unknown_def(shape : JSON::Any) : String?
+      ref = shape[KEY_REF]?.try(&.as_s?) || return nil
+      return nil if ref.in?(BUILT_IN_DEFS)
+
+      name = ref.lchop(REF_LOCAL)
+      name if ref.starts_with?(REF_LOCAL) && name.starts_with?('$')
+    end
 
     def self.json?(shape : JSON::Any) : Bool
       type = shape[KEY_TYPE]? || return untyped?(shape)

@@ -3,7 +3,7 @@ require "../declarations/checker"
 module Ctt::Attributes
   struct ValueChecker < Declarations::Checker
     def check : Nil
-      block_on_data if syntax.value.kind.block? && declared_anywhere?
+      block_on_data if syntax.value.kind.block?
       edited = selectors.schema.id?(syntax.property)
       rule.selectors.each do |selector|
         node_type = selectors.named_type_of(selector)
@@ -18,14 +18,9 @@ module Ctt::Attributes
       end
     end
 
-    private def declared_anywhere? : Bool
-      selectors.schema.node_types_and_root.any?(&.attribute_named(syntax.property))
-    end
-
-    private def block_on_data : NoReturn
+    private def block_on_data : Nil
       value = syntax.value
-      types = selectors.given_on(rule) { |given| data_types(given, syntax.property) }
-      raise Diagnostics::NotSupportedError.new(value.position, value.text) unless types
+      types = selectors.given_on(rule) { |given| data_types(given, syntax.property) } || return
 
       raise TypeMismatchError.new(value.position, syntax.property, types, "a node")
     end
@@ -92,8 +87,7 @@ module Ctt::Attributes
       if value.reading
         Functions.check(value, checking)
         check_call(value, node_type, attribute)
-      elsif value.kind.call?
-        function = value.checked_list || Functions.unbuilt(value)
+      elsif function = value.checked_list
         if function.is_a?(Functions::Remove) && checking.read_tree && Functions::Remove.finds?(value)
           raise Extensions::FillOutsideMapError.new(value.position, syntax.property, value.text, values: true)
         end

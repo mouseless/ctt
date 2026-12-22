@@ -124,24 +124,29 @@ expected:
   line: 39
   column: 9
   message: "'partnered' holds opposite() on a relation to part; opposite() takes a relation to a node type only"
+- code: invalid-type
+  file: source.schema.json
+  line: 40
+  column: 9
+  message: "'spread' holds additionalProperties, which only an object takes"
 - code: unknown-name
   file: source.schema.json
-  line: 43
+  line: 44
   column: 5
   message: "unknown node type 'gone'; closest of 7 node types: lost, loose and part"
 - code: invalid-type
   file: source.schema.json
-  line: 44
+  line: 45
   column: 5
   message: "'blended' holds oneOf beside other keys; a family's $def holds oneOf alone"
 - code: invalid-type
   file: source.schema.json
-  line: 45
+  line: 46
   column: 5
   message: "'loose' holds oneOf of more than $refs; a family's oneOf holds $refs alone"
 - code: invalid-type
   file: source.schema.json
-  line: 48
+  line: 49
   column: 18
   message: "'deep' holds oneOf below the top level; a family is a top-level $def"
 - code: invalid-type

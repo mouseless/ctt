@@ -75,8 +75,9 @@ milestone: product maturization
 
 A parent process, such as baked's dotnet and npm tools, starts cttt with
 `--guest` (or `CTT_GUEST=1`) and talks to it over a JSON protocol instead of
-files and stdout. No functions cross it: the language's functions are all its
-own, with no plugins to extend them (decided 2026-11-15).
+files and stdout. Both come back here, as ctt: Rules Go Live - II takes them out
+until then. No functions cross it: the language's functions are all its own,
+with no plugins to extend them (decided 2026-11-15).
 
 What carries over from the dropped plugin design:
 

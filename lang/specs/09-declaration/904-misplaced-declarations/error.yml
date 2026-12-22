@@ -29,3 +29,6 @@ expected:
 - code: type-mismatch
   line: 50
   message: "'note' takes a string, not a boolean"
+- code: unknown-attribute
+  line: 51
+  message: cttl has no attribute 'flag'

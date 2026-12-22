@@ -26,14 +26,12 @@ module Ctt
     plain_error NoSectionError, Exception, words : String, message: "no help section holds '#{words}'"
     plain_error NoSheetError, UsageError, given : String, message: "No sheet '#{given}'"
     plain_error PeopleTopicError, UsageError, topic : String,
-      message: "help topic '#{topic}' is for people; agents read 'cttt help language', " \
-               "and 'cttt help unbuilt' for what isn't built yet"
+      message: "help topic '#{topic}' is for people; agents read 'cttt help language'"
     plain_error UnknownChoiceError, UsageError, option : String, noun : String, value : String, choices : Array(String),
       message: "#{option}: unknown #{noun} '#{value}'; use #{Ctt::Wording.listed(choices, "or")}"
     plain_error UnknownOptionError, UsageError, option : String, message: "Unknown option: #{option}"
     plain_error UnknownTopicError, UsageError, topic : String, names : Array(String),
       message: "unknown help topic '#{topic}'#{topic.naming.hint(names)}"
-    plain_error UnsupportedError, Exception, name : String, message: "error: '#{name}' is not supported yet"
     located_error WriteFailedError, path : String, reason : String, message: "can't write '#{path}': #{reason}"
   end
 end

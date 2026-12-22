@@ -1,11 +1,5 @@
 # Declaration
 
-> [!WARNING]
->
-> Not built yet: every other value. Built are literals, `auto`, `none`, `empty`,
-> commas, a hash's entries, a child node's `{ ... }` or `auto { ... }`, key or
-> type name, and calls.
-
 A declaration in a [rule](rule.md) gives an attribute a value. The attribute's
 type decides what the value can be ([Attribute](attribute.md)).
 

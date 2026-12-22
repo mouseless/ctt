@@ -1,4 +1,4 @@
-/* CASE: An entry sheet takes every at-rule, skipping unbuilt ones, warned. */
+/* CASE: An entry sheet takes every at-rule. */
 
 @require "./base";   /* other sheets: shared rules, a theme */
 

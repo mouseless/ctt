@@ -5,10 +5,6 @@ target tree. It turns what an application has into what a generator needs.
 Rules pick nodes as CSS picks elements, and a later rule overrides an earlier
 one.
 
-> [!WARNING]
->
-> Not everything here is built yet. Each doc starts by naming what isn't.
-
 How a run gets from a source tree to a target tree:
 
 ```text

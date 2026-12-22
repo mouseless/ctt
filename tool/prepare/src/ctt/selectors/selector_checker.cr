@@ -60,15 +60,11 @@ module Ctt::Selectors
       end
 
       selector.compounds.last.pseudo_node.try do |part|
-        next if rule.declarations.empty?
-
         rule.declarations
           .find { |syntax| syntax.property != Syntax::Declaration::CONTENT }
           .try do |syntax|
             raise PlaceAttributeError.new(syntax.position, part.name, syntax.property)
           end
-
-        raise Diagnostics::NotSupportedError.new(part.position, "::#{part.name}")
       end
     end
 

@@ -36,7 +36,8 @@
         "held": { "$ref": "#/$defs/$Mark", "$type": "$Any", "type": "string" },
         "chosen": { "oneOf": [{ "type": "string" }, { "$ref": "#/$defs/Class" }] },
         "picked": { "anyOf": [{ "$ref": "#/$defs/Part" }, { "$ref": "#/$defs/Class" }] },
-        "partnered": { "$ref": "#/$defs/$Rel", "$type": "Part", "$opposite": ["partOf"] }
+        "partnered": { "$ref": "#/$defs/$Rel", "$type": "Part", "$opposite": ["partOf"] },
+        "spread": { "type": "array", "additionalProperties": { "type": "string" } }
       }
     },
     "Part": { "oneOf": [{ "$ref": "#/$defs/Class" }] },

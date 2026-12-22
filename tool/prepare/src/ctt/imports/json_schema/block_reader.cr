@@ -76,7 +76,8 @@ module Ctt::Imports::JsonSchema
       if property[KEY_ITEMS]?.try(&.as_a?)
         return refuse(Schemas::ItemsTupleError.new(at, name))
       end
-      unbuilt(name, property).try { |type| return refuse(Schemas::UnbuiltTypeError.new(at, type)) }
+      unknown_def(property).try { |type| return refuse(Schemas::UnknownFileTypeError.new(at, type, BUILT_IN_TYPES)) }
+      return refuse(Schemas::AnyKeyShapeError.new(at, name)) if property[KEY_ANY_KEY]? && !hash_entry(property)
       return nil unless named?(at, property)
 
       items = property[KEY_ITEMS]?
@@ -120,13 +121,10 @@ module Ctt::Imports::JsonSchema
       property[KEY_ANY_KEY]?.try { |entry| entry if entry.as_h? }
     end
 
-    private def unbuilt(name : String, property : JSON::Any) : String?
+    private def unknown_def(property : JSON::Any) : String?
       entry = property[KEY_ITEMS]? || hash_entry(property)
-      own = local_name(property) || entry.try { |item| local_name(item) }
-      built_in = [MARK_DEF, REF_DEF, REL_DEF, NODE_DEF, ANY_DEF]
-      return own if own && own.starts_with?('$') && !built_in.includes?("#{REF_LOCAL}#{own}")
 
-      "#{name}: #{KEY_ANY_KEY}" if property[KEY_ANY_KEY]? && !hash_entry(property)
+      JsonSchema.unknown_def(property) || entry.try { |item| JsonSchema.unknown_def(item) }
     end
 
     private def named?(at : Position, property : JSON::Any) : Bool

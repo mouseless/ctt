@@ -1,4 +1,4 @@
-require "../diagnostics/errors"
+require "../error"
 
 module Ctt::Selectors
   include ErrorMacros

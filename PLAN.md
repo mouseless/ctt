@@ -2,58 +2,63 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - II, the iteration's gate probes.
+**Pick up here:** ctt: Rules Go Live - II, planned on 2026-12-22: from File per
+locale.
 
 ## ctt: Rules Go Live - II
 
-The iteration's close, on what ctt: Rules Go Live - I left:
+The iteration's close, on what ctt: Rules Go Live - I left.
 
-- the iteration's gate probes ([specific.md](.agents/specific.md#parking)), with
-  bug probes beside them, on what ctt: Declared Errors through ctt: Schema
-  Exports built, ctt: Rules Go Live - I having taken the items before;
-  findings reported first, fixes as specs, then code
-- the coverage check's rules that ctt: Declared Errors through ctt: Schema
-  Exports freed, run uncommented as in ctt: Rules Go Live - I
-- the grammar probe's cost, from 2026-12-07-4, where Haiku took 70 requests and
-  94K output tokens against Opus's 25 and 22K, mostly in retries:
-  - the selector page gains a far-end test,
-    `type:has(::display -> [name="Name"])`, which Haiku reached after five
-    tries
-  - Run stats gain requests and output tokens per run, as Net misses the
-    reasoning that drives price and time
-  - an option for a shorter YAML answer from `inspect`, for later: text output
-    is smaller but costs more to parse, so it stays YAML
-- the code coverage check's lines left uncovered, each covered or removed:
-  - `run/src/ctt/functions/as_enum.cr:3-4`: reached only by `enum()` in a
-    custom attribute, as `--x: enum("low")`, which
-    [enum.md](lang/functions/enum.md) fails as the rules are checked; that
-    check is missing
-  - `run/src/ctt/selectors/simple_selector.cr:29-30`: a selector other than
-    `#x`, `:is()` or `:not()` failing on a node built from a hash entry; in
-    `103-hashes`, a `row[id="greeting"]` rule took `row#greeting`'s miss away
-  - `run/src/ctt/extensions/keyed_children.cr:17-21`: the re-scan when a list's
-    items shift within one declaration; no mutation found shifts them
-  - not yet traced: run's `child_node_declaration.cr:510`, a
-    `fill-outside-map` as the rules run, and `543-544`, an `auto` block on a
-    node already built; parse's `reordering.cr:5-6`, an editing call inside
-    `sort()`'s or `move()`'s arguments
-- "not supported" gone for good, the first release's end: no `not-supported`
-  code, no `NotSupportedError` or unbuilt list in the code, no
-  `cttt help unbuilt`, no "waits for" or "not supported yet" in the docs, agent
-  pages, examples or probes; what's designed and still unbuilt either built or
-  taken out of the spec. Later items are fixes and improvements only.
-- a bench run, `make bench`, its rows in [speed.md](docs/speed.md)
+Read on 2026-12-22: the item's notes, the coverage check's waits, the pages'
+warnings, the code's `not-supported` paths and the probes' pages. No coverage
+rule waits for ctt: Declared Errors through ctt: Schema Exports. The one wait
+left names the API target, ctt: More Targets'. The file per locale, noted as
+waiting for ctt: Export Rules, runs in a copy of `80-locale`.
 
-### To plan w/ Fable
+### Coverage
 
-- few rules wait for these four items: none waits for an export, and the
-  one for an error, a GET action with a body in `theme/default.ctts`, is
-  written. So this item is mostly its probes and its bench.
-- the coverage folder has no `@export` yet: whether its sheets write the
-  playground's files here or in ctt: UI Sheet Runs is open.
-- the coverage sheets' API rules (a Locate action, API parameters that aren't
-  members) run in the source tree; ctt: More Targets moves them to an API
-  target.
+- [ ] **File per locale:** the export rule writing `locale.*.json`, live in
+  `80-locale`'s locale run and the coverage check's, their notes on ctt: Export
+  Rules gone, and [examples/README.md](lang/examples/README.md)'s line on
+  Locale's export with them, on the user's word of 2026-12-22.
+
+### Code Coverage
+
+- [ ] **Enum in a custom attribute:** `--x: enum("low")` fails as the rules are
+  checked, as [enum.md](lang/functions/enum.md) says. That check is missing,
+  and `AsEnum#converted` is reached only through it.
+- [ ] **Hash entry miss:** a selector other than `#x`, `:is()` or `:not()`
+  failing on a node built from a hash entry. In `103-hashes`, a
+  `row[id="greeting"]` rule took `row#greeting`'s miss away. Covered again or
+  removed.
+- [ ] **Shifted keyed items:** `KeyedChildren`'s re-scan when a list's items
+  shift within one declaration. No mutation found shifts them, so covered by
+  one that does or removed.
+- [ ] **Untraced lines:** each traced, then covered or removed: run's
+  `fill-outside-map` as the rules run, run's `auto` block on a node already
+  built, and parse's editing call inside `sort()`'s or `move()`'s arguments
+  (`functions/reordering.cr`).
+
+### Probes
+
+- [ ] **Gate and bug probes:** on what ctt: Declared Errors through ctt: Schema
+  Exports built ([specific.md](.agents/specific.md#parking)): the groups
+  `01-tree`, `02-schema`, `06-collection`, `07-rule`, `13-export`, `14-layer`,
+  `75-export-import-combinations`, `80-locale` and `98-output`, and the pages
+  they touched. Findings reported first, fixes as specs, then code, each a task
+  on the user's yes.
+
+### Probe Cost
+
+- [ ] **Far-end test:** the selector page gains
+  `type:has(::display -> [name="Name"])`, which Haiku reached after five tries
+  on 2026-12-07-4.
+- [ ] **Cost columns:** Run stats gain requests and output tokens per run, as
+  Net misses the reasoning that drives price and time.
+
+### Bench
+
+- [ ] **Bench:** `make bench`, its rows in [speed.md](docs/speed.md).
 
 ---
 
@@ -113,8 +118,7 @@ playground's `*.page.json` and `locale.*.json` (baked's
 tree`.
 
 - `lang/specs/80-locale` runs since 2026-12-14, out of `IGNORED_FIXTURES`; its
-  locale run exports the whole tree, the file per locale commented out; here
-  that goes live, the locale as baked writes it
+  file per locale goes live in ctt: Rules Go Live - II
 
 ### To plan w/ Fable
 

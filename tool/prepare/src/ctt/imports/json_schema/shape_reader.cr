@@ -50,7 +50,11 @@ module Ctt::Imports::JsonSchema
     end
 
     private def any_of(members : Array(JSON::Any)) : Syntax::AttributeType?
-      return refuse_ref(members) if members.any? { |member| unbuilt?(member) }
+      members.each do |member|
+        JsonSchema.unknown_def(member).try do |type|
+          return refuse(Schemas::UnknownFileTypeError.new(@at, type, BUILT_IN_TYPES))
+        end
+      end
 
       members = spread(members)
 
@@ -192,21 +196,8 @@ module Ctt::Imports::JsonSchema
       Syntax::NamedType.new(type, @at)
     end
 
-    private def unbuilt?(member : JSON::Any) : Bool
-      ref = member[KEY_REF]?.try(&.as_s?) || return false
-      return false if ref.in?(REF_DEF, REL_DEF, ANY_DEF, MARK_DEF, NODE_DEF)
-
-      ref.lchop(REF_LOCAL).starts_with?('$')
-    end
-
     private def null?(member : JSON::Any) : Bool
       member[KEY_TYPE]?.try(&.as_s?) == Schemas::Schema::TYPE_NULL
-    end
-
-    private def refuse_ref(members : Array(JSON::Any)) : Nil
-      shown = members.compact_map { |member| shown(member) }
-
-      refuse(Schemas::UnbuiltTypeError.new(@at, "#{@attribute}: #{shown.join(" | ")}"))
     end
 
     private def shown(member : JSON::Any) : String?

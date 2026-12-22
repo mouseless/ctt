@@ -1,5 +1,5 @@
 require "../attributes/errors"
-require "../diagnostics/errors"
+require "../error"
 
 module Ctt::Collections
   include ErrorMacros

@@ -40,7 +40,7 @@ module Ctt
       commands(arguments)[arguments.command].call(@workspace.project(arguments.entry, @options.libs))
     rescue error : UsageError
       @reporter.usage(error.message)
-    rescue error : UnsupportedError | NoSectionError
+    rescue error : NoSectionError
       @reporter.fail(error.message)
     rescue error : Error
       @reporter.failed([error])

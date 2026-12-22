@@ -161,7 +161,7 @@ describe "cttt arguments" do
     actual = cli(["--help"], cwd)
 
     environment = actual.output.split("\nEnvironment:\n").last
-    {"CTT_LIB", "CTT_HYPERLINK", "CTT_AGENT", "AGENT", "CLAUDECODE", "CTT_GUEST", "NO_COLOR"}.each do |name|
+    {"CTT_LIB", "CTT_HYPERLINK", "CTT_AGENT", "AGENT", "CLAUDECODE", "NO_COLOR"}.each do |name|
       environment.should contain(name)
     end
   end

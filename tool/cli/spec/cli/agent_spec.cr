@@ -41,8 +41,7 @@ describe "cttt --agent" do
 
     actual.code.should eq(2)
     actual.errors.should eq(
-      "help topic 'rule' is for people; agents read 'cttt help language', " \
-      "and 'cttt help unbuilt' for what isn't built yet\n"
+      "help topic 'rule' is for people; agents read 'cttt help language'\n"
     )
   end
 

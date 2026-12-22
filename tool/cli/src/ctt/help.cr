@@ -23,7 +23,6 @@ module Ctt
       Topic.new("tool", doc("docs/tool.md"), doc("docs/agents/tool.md")),
       Topic.new("inspect", doc("docs/inspect.md"), doc("docs/agents/inspect.md")),
       Topic.new("examples", doc("lang/examples/README.md"), doc("lang/agents/examples.md")),
-      Topic.new("unbuilt", nil, doc("lang/agents/unbuilt.md")),
     ] + subtopics("attribute", "lang/attribute.md", "data-types") +
              subtopics("function", "lang/function.md", "functions") +
              subtopics("selector", "lang/selector.md", "selectors")
@@ -69,7 +68,7 @@ module Ctt
 
     record Doc, path : String, text : String
 
-    record Topic, name : String, human : Doc?, agent : Doc? do
+    record Topic, name : String, human : Doc, agent : Doc? do
       def doc(agent : Bool) : Doc?
         agent ? @agent : @human
       end
@@ -460,7 +459,7 @@ module Ctt
       path = (folder / target.split('#').first).normalize.to_posix.to_s
       topic = topic_at(path) || return
       name = topic.name
-      if @agent && topic.agent && topic.human.try(&.path) == path
+      if @agent && topic.agent && topic.human.path == path
         anchor = target.partition('#')[2]
         if Help.agent_section(name, anchor)
           return "'#{COMMAND_NAME} #{name}#{SUBTOPIC_SEPARATOR}#{Help.section_key(anchor)}'"
@@ -474,7 +473,7 @@ module Ctt
     end
 
     private def topic_at(path : String) : Topic?
-      TOPICS.find { |topic| topic.human.try(&.path) == path || topic.agent.try(&.path) == path }
+      TOPICS.find { |topic| topic.human.path == path || topic.agent.try(&.path) == path }
     end
   end
 end

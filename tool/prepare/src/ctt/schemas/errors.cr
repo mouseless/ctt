@@ -1,4 +1,4 @@
-require "../diagnostics/errors"
+require "../error"
 
 module Ctt::Schemas
   include ErrorMacros
@@ -11,6 +11,8 @@ module Ctt::Schemas
     CODE = "role-conflict"
   end
 
+  located_error AnyKeyShapeError < InvalidTypeError, attribute : String,
+    message: "'#{attribute}' holds additionalProperties, which only an object takes"
   located_error ConstError < InvalidTypeError, attribute : String, value : String,
     message: "'#{attribute}' holds a const; write \"enum\": [#{value}]"
   located_error EmptyFamilyError, family : String, message: "family '#{family}' has no members"
@@ -92,7 +94,6 @@ module Ctt::Schemas
   end
   located_error TypeListShapeError < InvalidTypeError, attribute : String, type : String,
     message: "'#{attribute}' lists #{type} without all six types; only all six make JSON"
-  located_error UnbuiltTypeError < Diagnostics::UnbuiltError, type : String, message: "'#{type}' is not supported yet"
   located_error UnionAloneError < InvalidTypeError, attribute : String, type : String, beside : String,
     message: "'#{attribute}' holds #{type} beside #{beside}; #{type} stands alone, never in a union"
   located_error UnionCoveredError < InvalidTypeError, attribute : String, type : String, beside : String,

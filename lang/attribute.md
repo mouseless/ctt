@@ -1,9 +1,5 @@
 # Attribute
 
-> [!WARNING]
->
-> Not built yet: for unions, see [Union](data-types/union.md).
-
 An attribute is a node's named value. It's declared with its attribute type in
 its [node type](schema.md#node-type)'s block. Below, `NAME` is a
 [name](sheet.md#names):

@@ -49,19 +49,18 @@ departures. Where a word alone is ambiguous, say "node type" or "data type".
 reading order, and `cttt help`'s topics (`tool/cli/src/ctt/help.cr`) keep it: a
 new concept gets its page, its bullet and its topic.
 
-Pages: each stands alone, opens with what isn't built yet, ends with
-`**Related:**`. Paragraphs under 5 lines, a sample for every rule, ASCII
-diagrams, alerts for what must not be missed, sheets fenced ```` ```css ````,
-tables fit 80 columns, no bold lead-in on a paragraph or a bullet: a heading, a
-table or a sample instead. A function's page reads as MDN's: Syntax, Parameters,
-Return value, Errors, Description, Examples. [errors.md](../lang/errors.md) has
-a section per code, sorted, one sample each: faulty code, messages, fix.
+Pages: each stands alone, ends with `**Related:**`. Paragraphs under 5 lines, a
+sample for every rule, ASCII diagrams, alerts for what must not be missed,
+sheets fenced ```` ```css ````, tables fit 80 columns, no bold lead-in on a
+paragraph or a bullet: a heading, a table or a sample instead. A function's page
+reads as MDN's: Syntax, Parameters, Return value, Errors, Description, Examples.
+[errors.md](../lang/errors.md) has a section per code, sorted, one sample each:
+faulty code, messages, fix.
 
-Anything unbuilt says "not supported yet". A link sits on the word it explains,
-never after it. In a transcript, each `$` line is followed by an empty line,
-then its output. A table fits 80 columns as `cttt help` prints it; a row too
-wide continues on the rows below, its other cells empty, never breaking a code
-span or a link.
+A link sits on the word it explains, never after it. In a transcript, each `$`
+line is followed by an empty line, then its output. A table fits 80 columns as
+`cttt help` prints it; a row too wide continues on the rows below, its other
+cells empty, never breaking a code span or a link.
 
 [schema.md](../lang/schema.md), [attribute.md](../lang/attribute.md),
 [extension.md](../lang/extension.md) and
@@ -92,12 +91,9 @@ A doc gets an agent version, in an `agents/` folder beside it, where agents need
 other content: YAML instead of text, essentials, no visuals, sheets fenced
 ```` ```cttl ````. The human doc carries nothing only agents use.
 [lang/agents/language.md](../lang/agents/language.md) is the spec's short form,
-built constructs only, its own syntax summary in place of the EBNF;
-[unbuilt.md](../lang/agents/unbuilt.md) holds the rest, fenced
-```` ```cttl unbuilt ````, and building a construct moves it to language.md.
-`tool/cli/spec/agent_docs_spec.cr` runs each agent doc's
-```` ```cttl ```` blocks as one sheet, failing on any diagnostic. Under an agent, `cttt help` refuses a
-topic with no agent version.
+its own syntax summary in place of the EBNF. `tool/cli/spec/agent_docs_spec.cr`
+runs each agent doc's ```` ```cttl ```` blocks as one sheet, failing on any
+diagnostic. Under an agent, `cttt help` refuses a topic with no agent version.
 
 Words, in docs, output and code: a rule gives an attribute a value; a map rule
 fills a target attribute with source nodes; "set" is only for a setting, a
@@ -177,16 +173,12 @@ The language's acceptance contract. Never edit a fixture to pass.
   `@target` (`12-import/908-import-errors`), checked in the code first.
 - Groups follow [lang/README.md](../lang/README.md)'s Key Concepts. Errors are
   `9xx`; a stage with errors hides the later ones, so each stage gets its case.
-  Combination and use-case groups come next, real names kept; `97-regression`,
-  `98-output` (layout), `99-not-supported` come last.
+  Combination and use-case groups come next, real names kept; `97-regression`
+  and `98-output` (layout) come last.
 - A fixture uses no syntax a later group introduces; before `04-extension`, no
   mark. A group of several parts numbers each by hundreds, in its page's section
   order, its errors by tens of `9xx`. Errors one run reports together share a
   case.
-- `99-not-supported` mirrors the pages' warnings, a run of ten per concept,
-  named after the stage reporting them (`080-selector-read`,
-  `081-selector-check`), a construct's line only; building it moves the line to
-  its concept's group.
 - `98-output` holds `inspect.txt`, `warnings.txt` and `error.txt` transcripts,
   plain, each with a `.styled.txt` markup twin (`[red bold]error:[/]`), and an
   `inspect.yml` with every answer field, `exact`. A map or target transcript
@@ -238,8 +230,7 @@ The language's acceptance contract. Never edit a fixture to pass.
   `require "ctt_write"`, run with `crystal run` from `tool/`.
 - `make run` runs `tool/bin/cttt` in `lang/examples/`, a menu on a terminal,
   `make run SHOW=map COLOR=never` otherwise; each menu keeps seven shows at
-  most. `lang/examples/` grows with every feature, what isn't built commented
-  out with `//` and what it waits for.
+  most. `lang/examples/` grows with every feature.
 - [README.md](../README.md)'s sample is small and generic, as if all were built;
   an answer that runs today is its real output.
 - CI (`regular-checks.yml`): format check, release build, each shard alone,

@@ -6,7 +6,9 @@
         "external": { "$ref": "common.json#/$defs/Base" },
         "whole": { "$ref": "common.json" },
         "typo": { "type": "strng" },
-        "lost": { "$ref": "#/$defs/Missing" }
+        "lost": { "$ref": "#/$defs/Missing" },
+        "made": { "$ref": "#/$defs/$Nod" },
+        "either": { "anyOf": [{ "$ref": "#/$defs/$Foo" }, { "type": "string" }] }
       }
     }
   }

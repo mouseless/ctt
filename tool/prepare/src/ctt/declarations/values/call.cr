@@ -16,10 +16,10 @@ module Ctt::Declarations::Values
     end
 
     def check(checking : Functions::Checking) : Nil
-      found = reading || Functions.unbuilt(syntax)
-      Functions.check_count(syntax, found)
-
-      found.check(self, checking)
+      reading.try do |found|
+        Functions.check_count(syntax, found)
+        found.check(self, checking)
+      end
     end
 
     def given(checking : Functions::Checking) : Functions::Given?

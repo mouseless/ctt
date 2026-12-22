@@ -56,13 +56,13 @@ colour as `inspect` does:
 | warning   | `!`  | yellow                 |
 | caution   | `x`  | red                    |
 
-Under an agent, `help` prints only the agents' docs, as plain markdown.
-`unbuilt` is among them. It refuses a person's topic, which `--human` prints:
+Under an agent, `help` prints only the agents' docs, as plain markdown. It
+refuses a person's topic, which `--human` prints:
 
 ```text
 $ cttt help selector
 
-help topic 'selector' is for people; agents read 'cttt help language', and 'cttt help unbuilt' for what isn't built yet
+help topic 'selector' is for people; agents read 'cttt help language'
 ```
 
 A topic the agents' index reads by section prints only its section names:
@@ -161,8 +161,6 @@ through it, as a private repository needs.
 |                                  |           | place on every node, not once      |
 | `--limit <n>`                    | `inspect` | stops the answer at `n`            |
 |                                  |           | lines, 20 by default, an agent's 5 |
-| `--guest`, `CTT_GUEST=1`         | all       | talks to a parent process          |
-|                                  |           | over JSON; not built               |
 
 ## Output
 

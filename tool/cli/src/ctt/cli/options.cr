@@ -33,8 +33,6 @@ module Ctt
         OPTION_SEARCH    => [COMMAND_HELP],
       }
 
-      ENV_GUEST = "CTT_GUEST"
-
       HELP_WIDTH  = 80
       HELP_COLUMN = 37
       HELP_BANNER = "Usage: cttt [<entry>] [run] [options]\n" +
@@ -50,7 +48,6 @@ module Ctt
       @format : String?
       @agent = false
       @human = false
-      @unsupported = [] of String
 
       getter parser : OptionParser
       getter positionals = [] of String
@@ -89,8 +86,6 @@ module Ctt
         check_choice("--color", "setting", color, [COLOR_AUTO, COLOR_ALWAYS, COLOR_NEVER])
         @format = FORMAT_YAML if @format == FORMAT_YML
         check_choice("--format", "format", format, [FORMAT_TEXT, FORMAT_JSON, FORMAT_YAML])
-        @unsupported << ENV_GUEST if ENV[ENV_GUEST]?.presence
-        raise UnsupportedError.new(@unsupported.first) unless @unsupported.empty?
       end
 
       def format : String
@@ -180,10 +175,6 @@ module Ctt
           "--no-group-diagnostics",
           described("Print an error repeated at one place on every node, not once with a count"),
         ) { @group_diagnostics = false }
-        options.on(
-          "--guest",
-          described("Talk to the parent process over JSON, as #{ENV_GUEST}=1 does (not supported yet)"),
-        ) { @unsupported << "--guest" }
         options.on("-h", "--help", described("Show this help")) { @help = true }
         options.on("--version", described("Print cttt's version")) { @version = true }
       end
@@ -250,7 +241,6 @@ module Ctt
           Agent::ENV_AGENT             => "1 turns --agent on, 0 keeps it off, as --human does",
           Agent::ENV_ANY_AGENT         => "Set by an agent, with its name: turns --agent on",
           Agent::ENV_AGENTS.join(", ") => "Set by those agents: turn --agent on",
-          ENV_GUEST                    => "1 is --guest (not supported yet)",
           Reporter::ENV_NO_COLOR       => "Any value: no colours, as --color never",
         }
 

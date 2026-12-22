@@ -46,14 +46,11 @@ describe "cttt help" do
     actual.output.should_not contain("\e[")
   end
 
-  it "refuses a person's topic under an agent, pointing at language and unbuilt" do
+  it "refuses a person's topic under an agent, pointing at language" do
     actual = cli(["--agent", "help", "rule"], scratch_dir)
 
     actual.code.should eq(2)
-    actual.errors.should start_with(
-      "help topic 'rule' is for people; agents read 'cttt help language', " \
-      "and 'cttt help unbuilt' for what isn't built yet\n"
-    )
+    actual.errors.should start_with("help topic 'rule' is for people; agents read 'cttt help language'\n")
   end
 
   it "prints a person's topic under an agent with --human" do
@@ -86,24 +83,11 @@ describe "cttt help" do
     actual.output.should start_with("# Attribute\n")
   end
 
-  it "prints what isn't built yet to an agent" do
-    actual = cli(["--agent", "help", "unbuilt"], scratch_dir)
-
-    actual.output.should start_with("# Unbuilt\n")
-  end
-
   it "suggests only a topic the reader can open" do
-    actual = cli(["help", "unbuil"], scratch_dir)
+    actual = cli(["--agent", "help", "rul"], scratch_dir)
 
     actual.code.should eq(2)
-    actual.errors.should_not contain("unbuilt")
-  end
-
-  it "knows no unbuilt topic for a person" do
-    actual = cli(["help", "unbuilt"], scratch_dir)
-
-    actual.code.should eq(2)
-    actual.errors.should start_with("unknown help topic 'unbuilt'")
+    actual.errors.should_not contain("'rule'")
   end
 
   it "lists the topics without one" do
@@ -118,7 +102,6 @@ describe "cttt help" do
     actual = cli(["--agent", "help"], scratch_dir)
 
     actual.output.should match(/^\| first +\| 'cttt help language' +\|/m)
-    actual.output.should match(/^\| when stuck +\| 'cttt help unbuilt' +\|/m)
     actual.output.should match(/^\| when stuck +\| 'cttt help examples' +\|/m)
     actual.output.should_not contain("people: the same, as text")
     actual.output.should_not contain("cttl.ebnf.md")
@@ -209,7 +192,6 @@ describe "cttt help" do
     actual.output.should contain("\n  language   Language\n")
     actual.output.should contain("\n  attribute  Attribute\n")
     actual.output.should contain("\n  layer      Layer\n")
-    actual.output.should contain("\n  unbuilt    Unbuilt\n")
     actual.output.should_not contain("\n  sheet ")
   end
 
