@@ -9,6 +9,7 @@ module Ctt::Transforming
       @misses : Array(Error),
       @warnings : Array(Diagnostics::Diagnostic),
       @stopped : Bool = false,
+      @sheets = [] of String,
     )
     end
 
@@ -74,11 +75,7 @@ module Ctt::Transforming
     end
 
     private def in_order(errors : Array(Error)) : Array(Error)
-      files = {} of String => Int32
-      errors.each_with_index.to_a.sort_by! do |error, index|
-        at = error.diagnostic
-        {at.line ? 1 : 0, files[at.file] ||= files.size, at.line || 0, at.column || 0, index}
-      end.map(&.[0])
+      Errors.in_order(errors, @sheets)
     end
 
     private def missing(

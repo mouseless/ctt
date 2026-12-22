@@ -59,7 +59,8 @@ module Ctt::Syntax
     exact : Bool = false,
     key : String? = nil,
     default : Trees::Value? = nil,
-    required : Bool = false
+    required : Bool = false,
+    default_at : Position? = nil
 
   alias AttributeType = NamedType | LiteralType | DefaultsType | MarkType | RefType | EnumType | UnionType
   alias UnionMember = NamedType | LiteralType | DefaultsType | MarkType | RefType | EnumType

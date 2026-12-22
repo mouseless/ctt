@@ -1,41 +1,51 @@
 expected:
 - code: type-mismatch
   file: source.schema.json
-  line: null
+  line: 9
+  column: 48
   message: "'text' takes a string, not a number"
 - code: type-mismatch
   file: source.schema.json
-  line: null
+  line: 10
+  column: 50
   message: "'whole' takes an integer, not 2.5"
 - code: type-mismatch
   file: source.schema.json
-  line: null
+  line: 11
+  column: 80
   message: "'names' takes a string, not a number"
 - code: type-mismatch
   file: source.schema.json
-  line: null
+  line: 12
+  column: 74
   message: "'label' takes a string, not a boolean"
 - code: type-mismatch
   file: source.schema.json
-  line: null
+  line: 13
+  column: 59
   message: "'severity' takes low or high, not medium"
 - code: type-mismatch
   file: source.schema.json
-  line: null
+  line: 14
+  column: 86
   message: "'size' takes a number or an enum, not a boolean"
 - code: type-mismatch
   file: source.schema.json
-  line: null
-  message: "'either' takes a string or a child, not a hash"
+  line: 15
+  column: 94
+  message: "'either' takes a string or a child, not an object"
 - code: type-mismatch
   file: source.schema.json
-  line: null
-  message: "'eithers' takes a string or a child, not a hash"
+  line: 23
+  column: 28
+  message: "'eithers' takes a string or a child, not an object"
 - code: type-mismatch
   file: source.schema.json
-  line: null
-  message: "'holder' takes a node, not a hash"
+  line: 25
+  column: 57
+  message: "'holder' takes a node, not an object"
 - code: type-mismatch
   file: source.schema.json
-  line: null
-  message: "'member' takes a piece, not a hash"
+  line: 26
+  column: 57
+  message: "'member' takes a piece, not an object"

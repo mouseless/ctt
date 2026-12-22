@@ -2,54 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Declared Errors, built, for the user's review.
-
-## ctt: Declared Errors
-
-`error "message"` alone in a rule's block
-([rule.md](lang/rule.md#declared-error)): every node the rule matches fails the
-build with the message, code `declared-error`, once every rule of its pass has
-run; for baked's build-time checks, such as a GET action with a body. Settled
-with the user on 2026-12-22: `error` and a string, no `;`, so `error` stays free
-as an attribute's or a type's name; nothing else in its block; in `@source` and
-`@target`, never in `@map`; no `no-hit` when it hits nothing, the case it
-passes; `inspect` shows nothing of it.
-
-- [ ] the bug probe of 2026-12-22, on what this item and the speed rewrite
-  changed since 672cdfa3 ([bug-probe](misc/evals/bug-probe/README.md)): its
-  findings reported first, its row and entry recorded
-
-## ctt: Locations in JSON
-
-A value's error inside a schema or tree file points at its line and column, and
-one inside a tree written in place at its `{` ([errors.md](lang/errors.md));
-invalid JSON points at where it breaks, in a file or in place.
-
-- a tree written in place points its errors at the first such tree's `{`, not
-  its own: `05-cross-link/906-tree-ref-type`'s `related` is at line 27 and
-  expects 16 until this item.
-- a JSON object in a file or a tree is "a hash" in a `type-mismatch`, as in
-  `'name' takes a string, not a hash`. The user finds it odd (2026-12-09):
-  "an object" there is a gap for the user.
-
-### To plan w/ Fable
-
-- today a schema file's error carries its file alone, as `DefReader`'s
-  `UnbuiltTypeError` does, and 12 expectation files hold `line: null`. A
-  tree's dangling ref has a place already (`DanglingRefWarning.at` in
-  `TreeInputs`): find what gives it before building another way.
-- `TreeReader` reads the JSON into nodes once and keeps nothing, so a place
-  per value costs load time and memory: the Trees row of
-  [speed.md](docs/speed.md) before and after, in the plan.
-- every tree error gains its place, ctt: Build Relations' `relation-conflict`
-  and a tree's `wrong-node-type` among them. Those files' `line: null`
-  change, each needing the user's go.
-- an error inside `json()` points at its call, as a tree written in place points
-  at its `{`: it gains its own place here.
-- a schema file's errors, placeless, come in as raised: those read with the
-  file first, then those of the declaring. `02-schema/935-schema-file-shapes`'
-  `error.yml` lists `chosen`, `blended`, `loose` and `deep` after `held` for
-  that; with places they sort by line, and go back to the file's order.
+**Pick up here:** ctt: Export Rules, to plan with Fable.
 
 ## ctt: Export Rules
 

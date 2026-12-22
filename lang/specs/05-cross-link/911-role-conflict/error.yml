@@ -1,7 +1,8 @@
 expected:
 - code: role-conflict
   file: linked.schema.json
-  line: null
+  line: 5
+  column: 9
   message: "'linked' is a string on child, and the role 'linked' of parent gives it"
 - code: role-conflict
   file: main.ctts

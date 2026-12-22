@@ -6,7 +6,6 @@ under `// waits for: ...`.
 ## Names and schema
 
 - Schema file `$` types but `$Mark`, `$Ref`, `$Rel`, `$Node`, `$Any`.
-- An error's line and column inside a schema or tree file.
 
 ## Exports
 

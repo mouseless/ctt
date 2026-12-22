@@ -411,6 +411,11 @@ A tree text is read into one `Value`. The checks, the placing and the merge work
 on values, so none knows the format. Each text is checked against the schema
 before the merge, so an error points at its own file or block.
 
+A check gives an error a `Place`: the object holding it and the keys after. The
+text finds its line and column only then. `JsonPlaces` reads the text again
+with a pull parser, so a load with no error never pays for it. The merged value
+is checked again for duplicate IDs, each placed in the last text holding it.
+
 The merge matches list items by type and ID through an index, and a hash's
 entries and a single child node by type; another type takes the place whole.
 The target loads the same way as the source.

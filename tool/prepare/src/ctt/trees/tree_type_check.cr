@@ -3,7 +3,7 @@ module Ctt::Trees
     ROOT_TYPE = "node"
 
     record Mismatch, attribute : String?, types : Attributes::Taken, given : String, at : Array(Int32) = [] of Int32,
-      listed : Bool = false, tip : String? = nil do
+      listed : Bool = false, tip : String? = nil, place : Place = Place.new do
       def error(at : Position | String) : Attributes::TypeMismatchError
         Attributes::TypeMismatchError.new(at, attribute, types, given, tip, listed: listed)
       end
@@ -37,7 +37,8 @@ module Ctt::Trees
     private def check(object : Hash(String, Value), node_type : Schemas::NodeType) : Nil
       object.each_with_index do |(attribute_key, value), index|
         @at.push(index)
-        check(attribute_key, shaped(object, attribute_key, value, node_type), node_type)
+        shaped = shaped(object, attribute_key, value, node_type)
+        check(attribute_key, shaped, node_type, Place.at(object, attribute_key))
         @at.pop
       end
     end
@@ -52,19 +53,19 @@ module Ctt::Trees
       object[attribute_key] = shape.read(value)
     end
 
-    private def check(attribute_key : String, value : Value, node_type : Schemas::NodeType) : Nil
+    private def check(attribute_key : String, value : Value, node_type : Schemas::NodeType, place : Place) : Nil
       return if value.none?
 
       attribute = node_type.attribute(attribute_key)
       if attribute && @schema.held?(attribute)
-        return check_union(attribute, value) if attribute.union && attribute.collection.single?
+        return check_union(attribute, value, place) if attribute.union && attribute.collection.single?
 
-        return check_held(attribute, value)
+        return check_held(attribute, value, place)
       end
       return if attribute && attribute.collection.single? && attribute.data_type.try(&.takes_written?(value))
 
       types = attribute.try(&.types) || [] of String
-      found << mismatch(attribute_key.naming.kebab, types, value, @at.dup) unless takes?(types, value)
+      found << mismatch(attribute_key.naming.kebab, types, value, @at.dup, place) unless takes?(types, value)
       return if attribute.nil? || attribute.collection.single?
 
       item_types = attribute.data_types
@@ -73,56 +74,58 @@ module Ctt::Trees
       (value.as_a? || value.as_h?.try(&.values)).try &.each_with_index do |item, index|
         next if item_taken?(item_types, item)
 
-        found << mismatch(attribute_key.naming.kebab, item_types, item, @at + [index])
+        found << mismatch(attribute_key.naming.kebab, item_types, item, @at + [index], place.within(index))
       end
     end
 
-    private def mismatch(name : String, types : Attributes::Taken, value : Value, at : Array(Int32)) : Mismatch
+    private def mismatch(
+      name : String, types : Attributes::Taken, value : Value, at : Array(Int32), place : Place,
+    ) : Mismatch
       refused = Attributes::DataType.shown_refused(Attributes::DataType.data(types), value)
 
-      Mismatch.new(name, types, shown(value, types), at, !refused.nil?)
+      Mismatch.new(name, types, shown(value, types), at, !refused.nil?, place: place)
     end
 
-    private def check_held(attribute : Attributes::Attribute, value : Value) : Nil
+    private def check_held(attribute : Attributes::Attribute, value : Value, place : Place) : Nil
       name = attribute.key.naming.kebab
       unless attribute.collection.single? || attribute.values_in(value)
-        return found << Mismatch.new(name, attribute.types, shown(value, attribute.types), @at.dup)
+        return found << Mismatch.new(name, attribute.types, shown(value, attribute.types), @at.dup, place: place)
       end
 
       @schema.held_items(attribute, value).each do |item|
         @at.push(item.place)
-        held(attribute, item, name)
+        held(attribute, item, name, place.within(item.index))
         @at.pop
       end
     end
 
-    private def held(attribute : Attributes::Attribute, item : Schemas::HeldItem, name : String) : Nil
-      return check_union(attribute, item.value) if attribute.union
+    private def held(attribute : Attributes::Attribute, item : Schemas::HeldItem, name : String, place : Place) : Nil
+      return check_union(attribute, item.value, place) if attribute.union
 
       child = item.node_type
       return check(item.value.as_h, child) if child
 
       keywords = attribute.held_keywords
-      found << Mismatch.new(name, keywords, shown(item.value, keywords), @at.dup)
+      found << Mismatch.new(name, keywords, shown(item.value, keywords), @at.dup, place: place)
     end
 
-    private def check_union(attribute : Attributes::Attribute, value : Value) : Nil
+    private def check_union(attribute : Attributes::Attribute, value : Value, place : Place) : Nil
       @schema.held_type(attribute, value).try { |child| return check(value.as_h, child) }
       return if takes?(attribute.data_types, value)
 
       name = attribute.key.naming.kebab
       typed = @schema.written_type(value)
-      return found << mismatch(name, attribute.data_types, value, @at.dup) unless typed
+      return found << mismatch(name, attribute.data_types, value, @at.dup, place) unless typed
 
       keyword = typed.naming.kebab
       if @schema.family?(keyword)
-        return found << Mismatch.new(name, ["#{keyword}'s member"], "the family #{keyword}", @at.dup)
+        return found << Mismatch.new(name, ["#{keyword}'s member"], "the family #{keyword}", @at.dup, place: place)
       end
 
       shown = keyword.naming.article
       tip = spelled(attribute, typed, shown)
       refused = tip ? %("#{Schemas::Schema::TREE_TYPE}": "#{typed}") : shown
-      found << Mismatch.new(name, attribute.data_types, refused, @at.dup, tip: tip)
+      found << Mismatch.new(name, attribute.data_types, refused, @at.dup, tip: tip, place: place)
     end
 
     private def spelled(attribute : Attributes::Attribute, typed : String, shown : String) : String?
@@ -149,6 +152,8 @@ module Ctt::Trees
     private def shown(value : Value, types : Attributes::Taken) : String
       given = json_type(value) || return Schemas::Schema::TYPE_NULL
       Attributes::DataType.shown_refused(Attributes::DataType.data(types), value).try { |shown| return shown }
+
+      return given.wording.article if given == Schemas::Schema::TYPE_HASH
 
       (given == Schemas::Schema::TYPE_INTEGER ? Schemas::Schema::TYPE_NUMBER : given).naming.article
     end

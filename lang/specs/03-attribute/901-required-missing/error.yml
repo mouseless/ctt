@@ -1,11 +1,13 @@
 expected:
 - code: required-missing
   file: source.schema.json
-  line: null
+  line: 11
+  column: 9
   message: "parent 'Empty' is missing 'missing-in-file', but the schema requires it"
 - code: required-missing
   file: source.schema.json
-  line: null
+  line: 12
+  column: 9
   message: "parent 'Empty' is missing 'listed', but the schema requires it"
 - code: required-missing
   file: main.ctts

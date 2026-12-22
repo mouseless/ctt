@@ -1,12 +1,5 @@
 # Errors
 
-> [!WARNING]
->
-> Not built yet: a line and column for an error inside a schema or tree file,
-> pointing at the file. Inside a tree written in place, the error doesn't point
-> at its `{` yet either. Invalid JSON points at where it breaks, in a file or in
-> place.
-
 Every error below fails the build and points at the rule. A warning uses the
 same format. A development build (`--mode development`, the default) reports it
 and goes on. A production build (`--mode production`) fails on it. A run that
@@ -55,6 +48,11 @@ main.ctts:5:17: error: method has no attribute 'dangeros'; did you mean 'dangero
 5 |   method#list { dangeros: auto; }
   |                 ^
 ```
+
+In a schema or tree file, an error points at what it's about. A property's or a
+def's points at its key, as a sheet's points at a declaration's name. A value's
+points at the value, a tree's or a default's. In a tree written in place, it
+points at the tree's `{`.
 
 A node missing a [required](#required-missing) attribute is followed by a hint.
 The hint is the [`cttt inspect`](../docs/inspect.md) command that shows the node
@@ -271,7 +269,7 @@ It's checked as the tree loads, before any rule runs.
 ```
 
 ```text
-source.json: warning: 'label' names no node, 'Order/nmae', so it's dropped [dangling-ref]
+source.json:1:41: warning: 'label' names no node, 'Order/nmae', so it's dropped [dangling-ref]
 ```
 
 Name a node the tree holds, or leave the ref out.
@@ -336,8 +334,8 @@ might be. Or a rule gives a key that another attribute's child node holds.
 ```
 
 ```text
-source.json: error: 'tags' can't hold 'main', which 'ui-data' holds [duplicate-id]
-source.json: error: 'methods' already has an item 'Cancel' [duplicate-id]
+source.json:6:24: error: 'tags' can't hold 'main', which 'ui-data' holds [duplicate-id]
+source.json:7:47: error: 'methods' already has an item 'Cancel' [duplicate-id]
 ```
 
 Give each child node its own ID, such as an overload its index:
@@ -1303,7 +1301,7 @@ holds `locates: rel(class, locatable) opposite(queried-by, query)?`:
 ```
 
 ```text
-source.json: error: 'locates' of 'Order' reaches 'Orders', whose 'queried-by' names 'Invoice' [relation-conflict]
+source.json:3:33: error: 'locates' of 'Order' reaches 'Orders', whose 'queried-by' names 'Invoice' [relation-conflict]
 ```
 
 Write one end, and loading binds the other:
@@ -1871,7 +1869,9 @@ A value of a type its attribute doesn't take:
   [`:some()`](selectors/some.md) tests a list's items instead
 
 The message names a value by its type, and any number as a number, whether a
-sheet or a tree gives it. An integer given a fraction names the fraction.
+sheet or a tree gives it. An integer given a fraction names the fraction. A
+tree's or a schema file's JSON object is named an object, as in `'name' takes a
+string, not an object`.
 
 ```css
 column { width: "wide"; }

@@ -1,11 +1,13 @@
 expected:
 - code: type-mismatch
   file: source.json
-  line: null
+  line: 1
+  column: 1
   severity: error
   message: "cttl takes a node, not a list"
 - code: type-mismatch
   file: target.json
-  line: null
+  line: 1
+  column: 1
   severity: error
   message: "cttl takes a node, not a list"

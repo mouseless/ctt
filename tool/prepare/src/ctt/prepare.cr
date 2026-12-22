@@ -25,7 +25,7 @@ module Ctt
     def execute : Prepared
       source = load_tree(Trees::TreeName::Source.new, @settings.source_id)
       target = load_tree(Trees::TreeName::Target.new, @settings.target_id)
-      Errors.fail(files_first(@errors), @load_warnings)
+      Errors.fail(Errors.in_order(@errors, @bundle.sheets_read), @load_warnings)
       source_schema, source_tree = source.not_nil!
       target_schema, target_tree = target.not_nil!
       exports = Exports::ExportEntry.all(@bundle.exports, @settings.out_dir)
@@ -41,7 +41,7 @@ module Ctt
       @settings.check_ids(source_schema, target_schema)
       @project.timings[Project::STAGE_PARSE] = @bundle.parse_time
       @project.timings[Project::STAGE_PREPARE] = Time.instant - @started - @bundle.parse_time
-      Errors.fail(files_first(@errors + @settings.errors + compiler.errors), program.warnings)
+      Errors.fail(Errors.in_order(@errors + @settings.errors + compiler.errors, @bundle.sheets_read), program.warnings)
 
       Prepared.new(program, source_tree, target_tree, exports, @bundle.sheet_count)
     end
@@ -61,18 +61,6 @@ module Ctt
       ensure
         @load_warnings.concat(inputs.warnings)
       end
-    end
-
-    private def files_first(errors : Array(Error)) : Array(Error)
-      sheets = @bundle.sheets_read
-      ranked = errors.each_with_index.to_a.sort_by! do |error, index|
-        diagnostic = error.diagnostic
-        sheet = sheets.index(diagnostic.file) || next({0, 0, 0, 0, index})
-
-        {1, sheet, diagnostic.line || 0, diagnostic.column || 0, index}
-      end
-
-      ranked.map(&.[0])
     end
 
     private def configured : Hash(String, Syntax::CustomAttribute)

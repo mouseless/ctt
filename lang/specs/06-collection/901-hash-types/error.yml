@@ -1,11 +1,13 @@
 expected:
 - code: invalid-type
   file: source.schema.json
-  line: null
+  line: 10
+  column: 9
   message: "'linked' is a hash of refs, which only a list holds"
 - code: invalid-type
   file: source.schema.json
-  line: null
+  line: 14
+  column: 9
   message: "'owned-by' is a hash of refs, which only a list holds"
 - code: type-mismatch
   file: main.ctts

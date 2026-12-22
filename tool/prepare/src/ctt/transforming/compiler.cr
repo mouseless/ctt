@@ -41,6 +41,7 @@ module Ctt::Transforming
 
       Transforming::Program.new(
         source_declarations, @rules, warnings, @config, target_declarations, @source.error_rules, @target.error_rules,
+        @bundle.sheets_read,
       )
     end
 

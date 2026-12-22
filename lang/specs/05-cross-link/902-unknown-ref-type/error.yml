@@ -1,9 +1,13 @@
 expected:
 - code: unknown-name
   file: source.schema.json
+  line: 9
+  column: 9
   message: "unknown node type 'parnt'; did you mean 'parent'? Only node type: parent"
 - code: unknown-name
   file: source.schema.json
+  line: 10
+  column: 9
   message: "unknown node type 'parnt'; did you mean 'parent'? Only node type: parent"
 - code: unknown-name
   file: main.ctts

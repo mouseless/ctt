@@ -1,11 +1,13 @@
 expected:
 - code: type-mismatch
   file: source.json
-  line: null
+  line: 3
+  column: 31
   message: "'flag' takes a boolean, not a number"
 - code: type-mismatch
   file: target.json
-  line: null
+  line: 3
+  column: 31
   message: "'flag' takes a boolean, not a number"
 - code: type-mismatch
   file: main.ctts
@@ -22,7 +24,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 18
-  message: "'name' takes a string, not a hash"
+  message: "'name' takes a string, not an object"
 - code: type-mismatch
   file: main.ctts
   line: 18
@@ -50,7 +52,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 18
-  message: "'children' takes a list, not a hash"
+  message: "'children' takes a list, not an object"
 - code: type-mismatch
   file: main.ctts
   line: 18
@@ -94,7 +96,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 18
-  message: "'either' takes a string or a child, not a hash"
+  message: "'either' takes a string or a child, not an object"
 - code: type-mismatch
   file: main.ctts
   line: 18
@@ -118,7 +120,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 18
-  message: "'eithers' takes a string or a child, not a hash"
+  message: "'eithers' takes a string or a child, not an object"
 - code: type-mismatch
   file: main.ctts
   line: 18
@@ -126,7 +128,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 18
-  message: "'holder' takes a node, not a hash"
+  message: "'holder' takes a node, not an object"
 - code: type-mismatch
   file: main.ctts
   line: 18
@@ -150,7 +152,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 18
-  message: "'member' takes a piece, not a hash"
+  message: "'member' takes a piece, not an object"
 - code: type-mismatch
   file: main.ctts
   line: 51
@@ -166,7 +168,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 51
-  message: "'name' takes a string, not a hash"
+  message: "'name' takes a string, not an object"
 - code: type-mismatch
   file: main.ctts
   line: 51
@@ -194,7 +196,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 51
-  message: "'inners' takes a list, not a hash"
+  message: "'inners' takes a list, not an object"
 - code: type-mismatch
   file: main.ctts
   line: 51
@@ -238,7 +240,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 51
-  message: "'either' takes a string or an inner, not a hash"
+  message: "'either' takes a string or an inner, not an object"
 - code: type-mismatch
   file: main.ctts
   line: 51
@@ -262,7 +264,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 51
-  message: "'eithers' takes a string or an inner, not a hash"
+  message: "'eithers' takes a string or an inner, not an object"
 - code: type-mismatch
   file: main.ctts
   line: 51
@@ -270,7 +272,7 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 51
-  message: "'holder' takes a node, not a hash"
+  message: "'holder' takes a node, not an object"
 - code: type-mismatch
   file: main.ctts
   line: 51
@@ -294,4 +296,4 @@ expected:
 - code: type-mismatch
   file: main.ctts
   line: 51
-  message: "'member' takes a widget, not a hash"
+  message: "'member' takes a widget, not an object"

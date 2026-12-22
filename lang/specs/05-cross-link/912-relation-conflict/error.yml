@@ -1,5 +1,10 @@
 expected:
 - code: relation-conflict
+  file: source.json
+  line: 4
+  column: 70
+  message: "'mate' of 'S' reaches 'S/D', whose 'mate-of' names 'T'"
+- code: relation-conflict
   file: main.ctts
   line: 16
   message: "'mate' of 'P' reaches 'P/A', whose 'mate-of' names 'Q'"

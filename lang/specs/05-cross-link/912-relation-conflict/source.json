@@ -1,0 +1,6 @@
+{
+  "parents": [
+    { "id": "T" },
+    { "id": "S", "children": [{ "id": "D", "mateOf": "T" }], "mate": "S/D" }
+  ]
+}

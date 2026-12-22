@@ -1,0 +1,12 @@
+/* CASE: A tree file's error prints its line, a ^ under the value. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    flag: boolean?;
+  }
+}
+
+@import source tree "./source.json";

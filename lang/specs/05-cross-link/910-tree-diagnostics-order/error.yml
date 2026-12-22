@@ -1,9 +1,33 @@
 expected:
 - code: dangling-ref
+  file: source.json
+  line: 3
+  column: 55
+  severity: warning
+  message: "'base' names no node, 'Lost', so it's dropped"
+- code: wrong-node-type
+  file: source.json
+  line: 3
+  column: 74
+  severity: error
+  message: "'pointer' takes a child, not parent 'Q'"
+- code: dangling-ref
+  file: main.ctts
   line: 16
   severity: warning
   message: "'base' names no node, 'Nope', so it's dropped"
 - code: wrong-node-type
+  file: main.ctts
   line: 16
+  severity: error
+  message: "'pointer' takes a child, not parent 'Q'"
+- code: dangling-ref
+  file: main.ctts
+  line: 24
+  severity: warning
+  message: "'base' names no node, 'Gone', so it's dropped"
+- code: wrong-node-type
+  file: main.ctts
+  line: 24
   severity: error
   message: "'pointer' takes a child, not parent 'Q'"

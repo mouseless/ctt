@@ -8,24 +8,25 @@ module Ctt::Imports::JsonSchema
     @names : Set(String)
     @defs : Hash(String, JSON::Any)
 
-    def initialize(@json : JSON::Any, @file : String)
+    def initialize(@json : JSON::Any, @text : JsonText)
       @defs = JsonSchema.defs(json)
       @names = @defs.keys.reject(&.starts_with?('$')).to_set
     end
 
     def read : Syntax::SchemaBlock
-      attributes = attributes(Schemas::Schema::ROOT_NAME, @json)
+      attributes = attributes(Schemas::Schema::ROOT_NAME, @json, [] of JsonPlaces::Step)
       node_types = @names.compact_map { |name| node_type(name) }
 
       Syntax::SchemaBlock.new(attributes, node_types)
     end
 
     private def node_type(name : String) : Syntax::SchemaNodeType?
-      at = place
+      path = name.split(Schemas::Schema::NAME_NESTED).flat_map { |part| [KEY_DEFS, part] of JsonPlaces::Step }
+      at = place(path)
       json = @defs[name]
       return family(name, at, json[KEY_ONE_OF], json.as_h.size) if json[KEY_ONE_OF]?
 
-      block = Syntax::SchemaBlock.new(attributes(name, json), [] of Syntax::SchemaNodeType)
+      block = Syntax::SchemaBlock.new(attributes(name, json, path), [] of Syntax::SchemaNodeType)
       Syntax::SchemaNodeType.new(name.naming.kebab, at, block, key: name)
     end
 
@@ -55,17 +56,21 @@ module Ctt::Imports::JsonSchema
       Syntax::SchemaNodeType.new(name.naming.kebab, at, empty, bare: true, key: name)
     end
 
-    private def attributes(owner : String, json : JSON::Any) : Array(Syntax::SchemaAttribute)
+    private def attributes(
+      owner : String, json : JSON::Any, path : Array(JsonPlaces::Step),
+    ) : Array(Syntax::SchemaAttribute)
       required = (json[KEY_REQUIRED]?.try(&.as_a?) || [] of JSON::Any).compact_map(&.as_s?)
       properties = json[KEY_PROPERTIES]?.try(&.as_h?) || {} of String => JSON::Any
 
-      properties.compact_map { |key, property| attribute(owner, key, property, required.includes?(key)) }
+      properties.compact_map do |key, property|
+        attribute(owner, key, property, required.includes?(key), path + [KEY_PROPERTIES, key])
+      end
     end
 
     private def attribute(
-      owner : String, key : String, property : JSON::Any, required : Bool,
+      owner : String, key : String, property : JSON::Any, required : Bool, path : Array(JsonPlaces::Step),
     ) : Syntax::SchemaAttribute?
-      at = place
+      at = place(path)
       name = key.naming.kebab
       return refuse(Schemas::PropertyShapeError.new(at, owner.naming.kebab, name)) unless property.as_h?
       if property[KEY_ITEMS]?.try(&.as_a?)
@@ -91,6 +96,7 @@ module Ctt::Imports::JsonSchema
         marker: (at if shape),
         key: key,
         default: default,
+        default_at: (place(path + [KEY_DEFAULT], on_key: false) if default),
         required: asked && !reader.optional?,
       )
     end
@@ -104,8 +110,8 @@ module Ctt::Imports::JsonSchema
       Attributes::PlusShape.new if plus
     end
 
-    private def place : Position
-      Position.new(@file, 0, @column += 1)
+    private def place(path : Array(JsonPlaces::Step), on_key : Bool = true) : Position
+      Position.new(@text.shown, 0, @column += 1, @text.locator(path, on_key))
     end
 
     private def hash_entry(property : JSON::Any) : JSON::Any?

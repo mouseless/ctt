@@ -1,7 +1,8 @@
 expected:
 - code: empty-family
   file: schema.json
-  line: null
+  line: 3
+  column: 5
   message: "family 'empty' has no members"
 - code: empty-family
   file: main.ctts

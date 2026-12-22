@@ -1,6 +1,12 @@
 expected:
 - code: duplicate-id
+  file: source.json
+  line: 3
+  column: 39
+  severity: error
+  message: "'kept' can't hold 'twin', which 'children' holds"
+- code: duplicate-id
   file: main.ctts
-  line: 22
+  line: 23
   severity: error
   message: "'held' can't hold 'twin', which 'children' holds"

@@ -26,3 +26,5 @@
     { "id": "Y", "mate": "X/C" }
   ]
 }
+
+@import source tree "./source.json";   /* a file's, at its value */

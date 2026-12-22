@@ -199,7 +199,7 @@ module Ctt::Schemas
       @schema.declare(@keyword, attribute)
       node_type = @keyword.try { |keyword| @schema.node_type(keyword) } || @schema.root
       Trees::TreeTypeCheck.new(@schema).check_default(node_type, attribute).each do |mismatch|
-        @errors << mismatch.error(@attribute.position)
+        @errors << mismatch.error((@attribute.default_at || @attribute.position).within(mismatch.place.indices))
       end
     end
 

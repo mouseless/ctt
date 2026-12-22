@@ -1,91 +1,151 @@
 expected:
 - code: invalid-type
   file: source.schema.json
+  line: 3
+  column: 5
   message: "'tags' holds items as a list, a tuple no list holds; give items one schema"
 - code: invalid-type
   file: source.schema.json
+  line: 10
+  column: 9
   message: "class's property 'rank' must be an object"
 - code: invalid-type
   file: source.schema.json
+  line: 11
+  column: 9
   message: "'mixed' lists array without all six types; only all six make JSON"
 - code: invalid-type
   file: source.schema.json
+  line: 12
+  column: 9
   message: "'nested' holds anyOf inside anyOf; list its types in the first"
 - code: invalid-type
   file: source.schema.json
+  line: 13
+  column: 9
   message: "'flipped' holds an array in anyOf that isn't a plus list's; put it last, its items the types before it"
 - code: invalid-type
   file: source.schema.json
+  line: 14
+  column: 9
   message: "'unmatched' holds an array in anyOf that isn't a plus list's; put it last, its items the types before it"
 - code: unknown-name
   file: source.schema.json
+  line: 15
+  column: 9
   message: unknown type 'strin'; did you mean 'string'?
 - code: unknown-name
   file: source.schema.json
+  line: 16
+  column: 9
   message: unknown type 'strin'; did you mean 'string'?
 - code: invalid-type
   file: source.schema.json
+  line: 17
+  column: 9
   message: "'grade' lists 1; an enum holds names"
 - code: invalid-type
   file: source.schema.json
+  line: 18
+  column: 9
   message: "'size' holds a const; write \"enum\": [\"unset\"]"
 - code: invalid-type
   file: source.schema.json
-  message: "'noted' holds \"$type\": \"Class\" beside a mark; only \"$Any\" goes there"
-- code: invalid-type
-  file: source.schema.json
-  message: "'held' is a mark with \"type\" or \"$type\": \"$Any\", not both"
-- code: invalid-type
-  file: source.schema.json
-  message: "'chosen' holds oneOf; a property's union writes anyOf"
-- code: unknown-name
-  file: source.schema.json
-  message: "unknown node type 'gone'; closest of 7 node types: lost, loose and part"
-- code: invalid-type
-  file: source.schema.json
-  message: "'blended' holds oneOf beside other keys; a family's $def holds oneOf alone"
-- code: invalid-type
-  file: source.schema.json
-  message: "'loose' holds oneOf of more than $refs; a family's oneOf holds $refs alone"
-- code: invalid-type
-  file: source.schema.json
-  message: "'deep' holds oneOf below the top level; a family is a top-level $def"
-- code: invalid-type
-  file: source.schema.json
+  line: 19
+  column: 9
   message: "'kind' already covers 'string'; simplify the union"
 - code: invalid-type
   file: source.schema.json
+  line: 20
+  column: 9
   message: "'kinds' already covers 'string'; simplify the union"
 - code: invalid-type
   file: source.schema.json
+  line: 21
+  column: 9
   message: "'tier' holds a second enum; its names go in the first"
 - code: invalid-type
   file: source.schema.json
+  line: 22
+  column: 9
   message: "'severity' lists 'low' twice"
 - code: invalid-type
   file: source.schema.json
+  line: 23
+  column: 9
   message: "'linked' holds a ref beside a string; a ref stands alone, never in a union"
 - code: invalid-type
   file: source.schema.json
+  line: 30
+  column: 9
   message: "'related' holds a relation beside a string; a relation stands alone, never in a union"
 - code: invalid-type
   file: source.schema.json
+  line: 31
+  column: 9
   message: "'anything' holds any beside a string, which any takes already"
 - code: invalid-type
   file: source.schema.json
+  line: 32
+  column: 9
   message: "'kindred' lists 'class', also a node type it holds"
 - code: invalid-type
   file: source.schema.json
+  line: 33
+  column: 9
   message: "'doubled' already covers 'class'; simplify the union"
 - code: invalid-type
   file: source.schema.json
+  line: 34
+  column: 9
   message: "'paired' holds opposite() on a relation to node; opposite() takes a relation to a node type only"
 - code: invalid-type
   file: source.schema.json
+  line: 35
+  column: 9
+  message: "'noted' holds \"$type\": \"Class\" beside a mark; only \"$Any\" goes there"
+- code: invalid-type
+  file: source.schema.json
+  line: 36
+  column: 9
+  message: "'held' is a mark with \"type\" or \"$type\": \"$Any\", not both"
+- code: invalid-type
+  file: source.schema.json
+  line: 37
+  column: 9
+  message: "'chosen' holds oneOf; a property's union writes anyOf"
+- code: invalid-type
+  file: source.schema.json
+  line: 38
+  column: 9
   message: "'picked' already covers 'class', a member of 'part'; simplify the union"
 - code: invalid-type
   file: source.schema.json
+  line: 39
+  column: 9
   message: "'partnered' holds opposite() on a relation to part; opposite() takes a relation to a node type only"
+- code: unknown-name
+  file: source.schema.json
+  line: 43
+  column: 5
+  message: "unknown node type 'gone'; closest of 7 node types: lost, loose and part"
+- code: invalid-type
+  file: source.schema.json
+  line: 44
+  column: 5
+  message: "'blended' holds oneOf beside other keys; a family's $def holds oneOf alone"
+- code: invalid-type
+  file: source.schema.json
+  line: 45
+  column: 5
+  message: "'loose' holds oneOf of more than $refs; a family's oneOf holds $refs alone"
+- code: invalid-type
+  file: source.schema.json
+  line: 48
+  column: 18
+  message: "'deep' holds oneOf below the top level; a family is a top-level $def"
 - code: invalid-type
   file: target.schema.json
+  line: 1
+  column: 1
   message: "a schema file's root must be an object"

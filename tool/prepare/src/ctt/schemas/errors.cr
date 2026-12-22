@@ -38,7 +38,8 @@ module Ctt::Schemas
     end
 
     def self.place(declared : Position) : String
-      declared.line.zero? ? "in #{declared.file}" : "at #{declared}"
+      found = declared.located
+      found.line.zero? ? "in #{found.file}" : "at #{found}"
     end
   end
   sheet_error FamilyNamedError < Diagnostics::UnknownNameError, family : String,

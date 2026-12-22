@@ -81,6 +81,7 @@ module Ctt::Transforming
         rules_hit.misses,
         rules_hit.warnings + missing.warnings,
         stopped,
+        sheets,
       )
 
       Result.new(trees, history, checks, before.try { |copy| Replay.new(self, copy) }, custom_attributes)

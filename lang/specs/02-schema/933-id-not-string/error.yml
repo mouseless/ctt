@@ -1,23 +1,28 @@
 expected:
 - code: invalid-type
   file: source.schema.json
-  line: null
+  line: 3
+  column: 5
   message: "cttl's ID 'id' must be a string"
 - code: invalid-type
   file: source.schema.json
-  line: null
+  line: 9
+  column: 9
   message: "parent's ID 'id' must be a string"
 - code: invalid-type
   file: source.schema.json
-  line: null
+  line: 12
+  column: 32
   message: "level's ID 'id' must be a string"
 - code: invalid-type
   file: source.schema.json
-  line: null
+  line: 13
+  column: 32
   message: "mixed's ID 'id' must be a string"
 - code: invalid-type
   file: target.schema.json
-  line: null
+  line: 8
+  column: 9
   message: "outer's ID 'id' must be a string"
 - code: invalid-type
   file: main.ctts

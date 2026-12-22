@@ -6,6 +6,7 @@ module Ctt::Transforming
     getter warnings : Array(Diagnostics::Diagnostic)
     getter source_error_rules : Array(Syntax::Rule)
     getter target_error_rules : Array(Syntax::Rule)
+    getter sheets : Array(String)
 
     def initialize(
       @source_declarations : Array(Declarations::Declaration),
@@ -15,6 +16,7 @@ module Ctt::Transforming
       @target_declarations = [] of Declarations::Declaration,
       @source_error_rules = [] of Syntax::Rule,
       @target_error_rules = [] of Syntax::Rule,
+      @sheets = [] of String,
     )
     end
   end

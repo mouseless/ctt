@@ -8,6 +8,7 @@
   parent {
     id: string;
     held: child?;
+    kept: child?;
     children: child*;
   }
 
@@ -22,3 +23,5 @@
 @source tree {
   "parents": [{ "id": "Parent", "held": { "id": "twin" } }]
 }
+
+@import source tree "./source.json";   /* a file's, at its value */

@@ -70,6 +70,18 @@ module Ctt
       {diagnostic.line || 0, diagnostic.column || 0}
     end
 
+    def self.in_order(errors : Array(Error), sheets : Array(String)) : Array(Error)
+      files = errors.map(&.diagnostic.file).uniq
+      errors.each_with_index.to_a.sort_by! do |error, index|
+        diagnostic = error.diagnostic
+        sheet = sheets.index(diagnostic.file)
+
+        line, column = place(diagnostic)
+
+        {sheet ? 1 : 0, sheet || files.index(diagnostic.file) || 0, line, column, index}
+      end.map(&.[0])
+    end
+
     def self.fail(
       errors : Array(Error),
       warnings = [] of Diagnostics::Diagnostic,

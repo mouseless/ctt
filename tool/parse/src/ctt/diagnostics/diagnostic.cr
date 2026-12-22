@@ -17,7 +17,8 @@ module Ctt::Diagnostics
       hint : NextStep? = nil,
       code : String? = nil,
     ) : Diagnostic
-      new(code, position.file, position.line, position.column, severity, problem, hint)
+      found = position.located
+      new(code, found.file, found.line, found.column, severity, problem, hint)
     end
 
     def message : String

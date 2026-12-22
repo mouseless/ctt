@@ -1,9 +1,13 @@
 expected:
 - code: dangling-ref
   file: archived.json
+  line: 14
+  column: 15
   severity: warning
   message: "'pick' names no node, 'Order/x013e01218075ad61', so it's dropped"
 - code: dangling-ref
   file: shelved.json
+  line: 15
+  column: 15
   severity: warning
   message: "'pick' names no node, 'Order/x013e01218075ad61', so it's dropped"

@@ -4,6 +4,10 @@ module Ctt::Imports
     alias Rewrite = {node: Trees::Node, ref: Ref, kept: Array(String)}
     alias Framing = {JsonText, Hash(String, Trees::Value), Schemas::NodeType, Bool}
 
+    def self.all(framings : Array(Framing), schema : Schemas::Schema) : Array(RefFrame)
+      framings.map { |text, content, node_type, placed| new(text, content, node_type, schema, placed) }
+    end
+
     def self.write(rewrite : Rewrite) : Nil
       node, ref, kept = rewrite[:node], rewrite[:ref], rewrite[:kept]
       key = ref[:key]
@@ -36,18 +40,47 @@ module Ctt::Imports
       by_ref_id : Hash(String, Trees::Node),
       warnings : Array(Diagnostics::Diagnostic),
     ) : Array(Rewrite)
-      frame = @placed ? by_object[@content.object_id]?.try(&.ref_id) || return [] of Rewrite : ""
+      frame = frame(by_object) || return [] of Rewrite
       @refs.compact_map do |ref|
-        node = by_object[ref[:holder].object_id]? || by_ref_id[Trees::Id.joined(frame, ref[:owner])]? || next
-        kept = ref[:values].compact_map { |value| target(value, ref[:key], frame, by_object, warnings) }
+        node = node(ref, frame, by_object, by_ref_id) || next
+        kept = ref[:values].compact_map { |value| target(value, ref, frame, by_object, warnings) }
 
         {node: node, ref: ref, kept: kept}
       end
     end
 
+    def place(
+      node : Trees::Node,
+      key : String,
+      value : String?,
+      by_object : Hash(UInt64, Trees::Node),
+      by_ref_id : Hash(String, Trees::Node),
+    ) : Position | String | Nil
+      frame = frame(by_object) || return nil
+      ref = @refs.find { |ref| ref[:key] == key && node(ref, frame, by_object, by_ref_id).same?(node) } || return nil
+
+      place(ref, value)
+    end
+
+    private def place(ref : Ref, value : String?) : Position | String
+      index = ref[:values].index(value) unless ref[:single]
+
+      @text.place(Trees::Value.new(@content), Trees::Place.at(ref[:holder], ref[:key]).within(index))
+    end
+
+    private def frame(by_object : Hash(UInt64, Trees::Node)) : String?
+      @placed ? by_object[@content.object_id]?.try(&.ref_id) : ""
+    end
+
+    private def node(
+      ref : Ref, frame : String, by_object : Hash(UInt64, Trees::Node), by_ref_id : Hash(String, Trees::Node),
+    ) : Trees::Node?
+      by_object[ref[:holder].object_id]? || by_ref_id[Trees::Id.joined(frame, ref[:owner])]?
+    end
+
     private def target(
       value : String,
-      key : String,
+      ref : Ref,
       frame : String,
       by_object : Hash(UInt64, Trees::Node),
       warnings : Array(Diagnostics::Diagnostic),
@@ -58,7 +91,7 @@ module Ctt::Imports
       end
       return value unless Trees::Id.parts(canonical).any? { |part| Trees::Id.generated?(part) }
 
-      warnings << CrossLinks::DanglingRefWarning.at(@text.origin || @text.shown, key.naming.kebab, value)
+      warnings << CrossLinks::DanglingRefWarning.at(place(ref, value), ref[:key].naming.kebab, value)
       nil
     end
 

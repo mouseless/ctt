@@ -1,4 +1,4 @@
-/* CASE: A tree's errors and warnings come in the order the file lists what they're about. */
+/* CASE: A tree's errors and warnings come in the order the file lists what they're about, each at its place. */
 
 @source schema {
   parents: parent*;
@@ -19,3 +19,10 @@
     { "id": "Q" }
   ]
 }
+
+/* a second tree's, at its own { */
+@source tree {
+  "parents": [{ "id": "R", "base": "Gone", "pointer": "Q" }]
+}
+
+@import source tree "./source.json";   /* a file's, at its value */

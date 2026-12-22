@@ -2,6 +2,8 @@ module Ctt::Imports
   class TreeInputs
     PLACED = Trees::Value.new({} of String => Trees::Value)
 
+    alias Loaded = {text: TreeText, content: Trees::Value, value: Trees::Value}
+
     getter warnings = [] of Diagnostics::Diagnostic
 
     def initialize(
@@ -34,54 +36,52 @@ module Ctt::Imports
       return treeless(schema) if trees.empty?
 
       errors = [] of Error
-      read = [] of {TreeText, Trees::Value}
+      read = [] of Loaded
       framings = [] of RefFrame::Framing
       trees.each do |input, folder|
         placement = input.placement
         next if placement && Diagnostics::Collecting.collect(errors) { check_wildcards(input, placement) }.nil?
 
         (Diagnostics::Collecting.collect(errors) { texts(input, folder) } || [] of JsonText).each do |text|
-          value = Diagnostics::Collecting.collect(errors) { text.read } || next
-          content = value.as_h?
-          framed = placement ? content_type(placement, schema.root, schema, value) : schema.root
-          framings << {text, content, framed, !placement.nil?} if content && framed
+          content = Diagnostics::Collecting.collect(errors) { text.read } || next
+          value = content
+          object = content.as_h?
+          framed = placement ? content_type(placement, schema.root, schema, content) : schema.root
+          framings << {text, object, framed, !placement.nil?} if object && framed
 
           if placement
             keyless = [] of Trees::TreeIdCheck::Keyless
-            value = Trees::Value.new(placed(placement, value, text.captures, schema.root, schema, keyless))
+            value = Trees::Value.new(placed(placement, content, text.captures, schema.root, schema, keyless))
             at = text.origin || text.shown
             errors.concat(keyless.map { |key| Trees::GeneratedIdError.new(at, key.node_type, key.key).as(Error) })
           end
-          errors.concat(checked(text, value, schema))
-          read << {text, value}
+          errors.concat(checked(text, content, value, schema))
+          read << {text: text, content: content, value: value}
         end
       end
 
-      Errors.fail(files_first(errors))
+      Errors.fail(errors)
       return treeless(schema) if read.empty?
 
       frames = ref_frames(framings, read.size, schema)
-      first = read.first[0].shown
-      merged = read.first[1]
-      read[1..].each do |text, value|
-        Trees::Merge.new(schema).merge(merged, value)
-        errors.concat(duplicates(text, merged, schema))
-      end
-      Errors.fail(errors)
+      first = read.first[:text]
+      merged = read.first[:value]
+      read[1..].each { |loaded| Trees::Merge.new(schema).merge(merged, loaded[:value]) }
+      Errors.fail(duplicates(read, merged, schema)) if read.size > 1
 
       by_object = {} of UInt64 => Trees::Node if frames.any?(&.refs?)
       reader = TreeReader.new(schema, @name, by_object)
-      tree = reader.tree(merged).tap(&.source=(first.to_s))
+      tree = reader.tree(merged).tap(&.source=(first.shown))
       by_object.try { |objects| relink(tree, frames, objects) }
-      @warnings.concat(dangling_references(tree, read.first[0]))
-      Errors.fail(wrong_references(tree, read.first[0]))
-      Errors.fail(relation_conflicts(tree, reader, read.first[0]))
+      places = RefPlaces.new(frames, framings, schema, by_object, tree, first.origin || first.shown)
+      @warnings.concat(dangling_references(tree, places))
+      Errors.fail(wrong_references(tree, places))
+      Errors.fail(relation_conflicts(tree, reader, places))
 
       tree
     end
 
-    private def relation_conflicts(tree : Trees::Tree, reader : TreeReader, text : TreeText) : Array(Error)
-      at = text.origin || text.shown
+    private def relation_conflicts(tree : Trees::Tree, reader : TreeReader, places : RefPlaces) : Array(Error)
       binding = CrossLinks::BindRelations.new(tree.nodes) { |owner, attribute_key| reader.child(owner, attribute_key) }
       conflicts = binding.execute
       tree.reindex if binding.built?
@@ -89,6 +89,7 @@ module Ctt::Imports
       conflicts.map do |conflict|
         name = conflict.attribute.key.naming.kebab
         opposite = conflict.attribute.relation.not_nil!.opposite.not_nil!
+        at = places.at(conflict.node, conflict.attribute, conflict.target.ref_id)
         error = CrossLinks::RelationConflictError.new(
           at, name, conflict.node, conflict.target, opposite, conflict.named,
         )
@@ -104,7 +105,7 @@ module Ctt::Imports
     ) : Array(RefFrame)
       return [] of RefFrame if texts == 1 && framings.none? { |_, _, _, placed| placed }
 
-      framings.map { |text, content, node_type, placed| RefFrame.new(text, content, node_type, schema, placed) }
+      RefFrame.all(framings, schema)
     end
 
     private def relink(tree : Trees::Tree, frames : Array(RefFrame), by_object : Hash(UInt64, Trees::Node)) : Nil
@@ -116,9 +117,9 @@ module Ctt::Imports
       tree.relink
     end
 
-    private def dangling_references(tree : Trees::Tree, text : TreeText) : Array(Diagnostics::Diagnostic)
-      at = text.origin || text.shown
+    private def dangling_references(tree : Trees::Tree, places : RefPlaces) : Array(Diagnostics::Diagnostic)
       tree.dangling_references.map do |dangling|
+        at = places.at(dangling.node, dangling.attribute, dangling.ref_id)
         warning = CrossLinks::DanglingRefWarning.at(at, dangling.attribute.key.naming.kebab, dangling.ref_id)
         warning.copy_with(rank: listed_rank(tree, dangling.node, dangling.attribute))
       end
@@ -128,15 +129,9 @@ module Ctt::Imports
       (tree.nodes.index(node) || 0) * 1000 + (node.node_type.attributes.keys.index(attribute.key) || 0) + 1
     end
 
-    private def files_first(errors : Array(Error)) : Array(Error)
-      in_files, in_sheets = errors.partition { |error| error.diagnostic.line.nil? }
-
-      in_files + in_sheets
-    end
-
-    private def wrong_references(tree : Trees::Tree, text : TreeText) : Array(Error)
-      at = text.origin || text.shown
+    private def wrong_references(tree : Trees::Tree, places : RefPlaces) : Array(Error)
       tree.wrong_references.map do |wrong|
+        at = places.at(wrong.node, wrong.attribute, wrong.target.ref_id)
         name = wrong.attribute.key.naming.kebab
         pointed = wrong.attribute.pointing.not_nil!.keyword
         rank = listed_rank(tree, wrong.node, wrong.attribute)
@@ -214,33 +209,30 @@ module Ctt::Imports
       Trees::Value.new([value])
     end
 
-    private def checked(text : TreeText, value : Trees::Value, schema : Schemas::Schema) : Array(Error)
-      at = text.origin || text.shown
-      mismatched = Trees::TreeTypeCheck.new(schema).check(value).map do |mismatch|
-        {mismatch.at, mismatch.error(at).as(Error)}
+    private def checked(
+      text : TreeText, content : Trees::Value, value : Trees::Value, schema : Schemas::Schema,
+    ) : Array(Error)
+      found = Trees::TreeTypeCheck.new(schema).check(value) + identified(value, schema)
+
+      in_file_order(found.map { |finding| {finding.at, finding.error(text.place(content, finding.place)).as(Error)} })
+    end
+
+    private def duplicates(read : Array(Loaded), merged : Trees::Value, schema : Schemas::Schema) : Array(Error)
+      found = identified(merged, schema).map do |finding|
+        index = read.rindex { |loaded| loaded[:text].holds?(loaded[:content], finding.place) }
+        text, content = read[index || 0][:text], read[index || 0][:content]
+        at = index ? text.place(content, finding.place) : text.origin || text.shown
+
+        {[index || 0] + finding.at, finding.error(at).as(Error)}
       end
 
-      in_file_order(mismatched + identified(text, value, schema))
+      in_file_order(found)
     end
 
-    private def duplicates(text : TreeText, value : Trees::Value, schema : Schemas::Schema) : Array(Error)
-      in_file_order(identified(text, value, schema))
-    end
-
-    private def identified(
-      text : TreeText, value : Trees::Value, schema : Schemas::Schema,
-    ) : Array({Array(Int32), Error})
+    private def identified(value : Trees::Value, schema : Schemas::Schema) : Array(Trees::TreeIdCheck::Finding)
       check = Trees::TreeIdCheck.new(schema)
-      at = text.origin || text.shown
-      duplicated = check.check(value).map do |duplicate|
-        {duplicate.at, Trees::DuplicateIdError.new(at, duplicate.attribute, duplicate.id, duplicate.holder).as(Error)}
-      end
-      keyless = check.keyless.map { |key| {key.at, Trees::GeneratedIdError.new(at, key.node_type, key.key).as(Error)} }
-      mismatched = check.mismatches.map do |entry|
-        {entry.at, Trees::IdMismatchError.new(at, entry.attribute, entry.key, entry.id).as(Error)}
-      end
 
-      duplicated + keyless + mismatched
+      check.check(value).map(&.as(Trees::TreeIdCheck::Finding)) + check.keyless + check.mismatches
     end
 
     private def in_file_order(found : Array({Array(Int32), Error})) : Array(Error)
@@ -274,9 +266,9 @@ module Ctt::Imports
 
     private def file_schema(text : JsonText) : SchemaReader
       json = text.parse
-      raise Schemas::SchemaRootError.new(text.shown) unless json.as_h?
+      raise Schemas::SchemaRootError.new(text.locator([] of JsonPlaces::Step).position) unless json.as_h?
 
-      JsonSchema::BlockReader.new(json, text.shown)
+      JsonSchema::BlockReader.new(json, text)
     end
 
     private def texts(input : Syntax::TreeInput, folder : Path) : Array(JsonText)

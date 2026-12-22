@@ -8,5 +8,7 @@ module Ctt::Imports
     end
 
     abstract def read : Trees::Value
+    abstract def holds?(content : Trees::Value, place : Trees::Place) : Bool
+    abstract def place(content : Trees::Value, place : Trees::Place) : Position | String
   end
 end
