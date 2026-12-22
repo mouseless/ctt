@@ -191,17 +191,18 @@ role            ::= [ "," NAME ] ;
    no-hit, unknown-attribute or nothing-built. Both cover rules as an order
    does. */
 rules           ::= ( "@source" | "@map" | "@target" ) allow* [ order ] "{" rule* "}" ;
-rule            ::= selector-list allow* [ order ] block ;
+rule            ::= selector-list allow* [ order ] ( block | error ) ;
 allow           ::= OPTIONAL | ALLOW ;
 /* A declaration ends with ';', the last one in a block too:
    `{ entity: auto; }`. Only a node needs none, as it ends with '}':
    `ui-data: { ... }`. A ';' after a '}' or another ';' is an empty
    declaration, and it's skipped. */
-block           ::= "{" ( declaration | rule | error | ";" )* "}" ;
+block           ::= "{" ( declaration | rule | ";" )* "}" ;
 
 /* Fails the build on every node the rule matches, with its text as the
-   message. It fails once every rule of its pass has run. */
-error           ::= "@error" STRING ";" ;
+   message. It fails once every rule of its pass has run. It stands alone in
+   its block, with no ';', in a rule of @source or @target. */
+error           ::= "{" "error" STRING "}" ;
 
 /* An order's parts are a tier, a level and an offset, in that order. Each is
    optional, but one is needed: `!derived override max-5`, `!+10`. A global

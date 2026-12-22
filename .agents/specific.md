@@ -269,3 +269,5 @@ read-only agent probes, each on a few groups, reading only the pages and the
 cases, reporting only what a user would hit, a case contradicting the spec or a
 decision the spec doesn't state; no count asked. Findings are discussed first;
 fixes follow as specs, then code.
+
+A bug probe runs as [bug-probe](../misc/evals/bug-probe/README.md)'s workflow.

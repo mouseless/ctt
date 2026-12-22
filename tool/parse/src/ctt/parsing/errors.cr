@@ -30,6 +30,12 @@ module Ctt::Parsing
     message: "'!default' goes on declarations, nodes, settings and custom attributes"
   sheet_error DefaultTwiceError < Diagnostics::SyntaxError, message: "one '!default' is enough; this is the second"
   sheet_error DoubleAmpersandError, message: "'&' stands once in a selector"
+  sheet_error ErrorAloneError < Diagnostics::SyntaxError, message: "'#{BlockParser::ERROR}' stands alone in its block"
+  sheet_error ErrorInMapError < Diagnostics::SyntaxError,
+    message: "'#{BlockParser::ERROR}' goes in a rule of #{SheetParser::AT_RULE_SOURCE} or " \
+             "#{SheetParser::AT_RULE_TARGET}, not #{SheetParser::AT_RULE_MAP}"
+  sheet_error ErrorInNodeError < Diagnostics::SyntaxError,
+    message: "'#{BlockParser::ERROR}' goes in a rule's block, not a node's"
   sheet_error EscapeError < Diagnostics::SyntaxError, escape : String,
     message: "'\\#{escape}' is not an escape JSON has"
   sheet_error ExpectedError < Diagnostics::SyntaxError, expected : String, found : String,

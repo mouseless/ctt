@@ -8,10 +8,6 @@ under `// waits for: ...`.
 - Schema file `$` types but `$Mark`, `$Ref`, `$Rel`, `$Node`, `$Any`.
 - An error's line and column inside a schema or tree file.
 
-## Declarations and functions
-
-`@error "text";`.
-
 ## Exports
 
 `@export source schema "x.json";`; `@export target tree { ... }`.

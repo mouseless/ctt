@@ -1,0 +1,20 @@
+{
+  "base": "672cdfa3",
+  "date": "2026-12-22",
+  "first": "004",
+  "item": "ctt: Declared Errors",
+  "lenses": [
+    {
+      "key": "matching",
+      "code": "tool/run/src/ctt/selectors tool/run/src/ctt/syntax tool/run/src/ctt/rules tool/run/src/ctt/transforming/node_index.cr tool/run/src/ctt/trees tool/prepare/src/ctt/trees tool/run/src/ctt/cross_links tool/run/src/ctt/extensions",
+      "pages": "lang/selector.md, lang/selectors/, lang/rule.md, lang/tree.md, lang/collection.md, lang/cross-link.md, lang/extension.md",
+      "focus": "These changes are a speed rewrite, compiled selector matchers, keyed lookups and a node index, meant to keep behaviour exactly as it was."
+    },
+    {
+      "key": "values-and-run",
+      "code": "tool/parse/src tool/prepare/src/ctt/attributes tool/prepare/src/ctt/declarations tool/prepare/src/ctt/schemas tool/prepare/src/ctt/transforming tool/run/src/ctt/attributes tool/run/src/ctt/functions tool/run/src/ctt/transforming tool/write/src tool/cli/src",
+      "pages": "lang/rule.md (Declared error), lang/errors.md, lang/attribute.md, lang/declaration.md, lang/function.md, lang/functions/, lang/data-types/, lang/schema.md, lang/transformation.md, lang/layer.md, lang/target.md, docs/ (the check, run, inspect and explain pages)",
+      "focus": "These changes are a speed rewrite, compiled values, memoized names and the run and its output, meant to keep behaviour exactly as it was, and the new error \"message\" declared errors."
+    }
+  ]
+}

@@ -11,19 +11,23 @@ expected:
   file: main.ctts
   line: 13
   message: "unknown tier or level 'derive'; did you mean 'derived'?"
-- code: invalid-order
+- code: unknown-name
   file: main.ctts
-  line: 17
-  message: "one tier is enough; 'derived' is the second"
+  line: 14
+  message: "unknown tier or level 'derive'; did you mean 'derived'?"
 - code: invalid-order
   file: main.ctts
   line: 18
+  message: "one tier is enough; 'derived' is the second"
+- code: invalid-order
+  file: main.ctts
+  line: 19
   message: an order inside a global one is global too
 - code: invalid-order
   file: main.ctts
-  line: 22
+  line: 23
   message: "one level is enough; 'infra' is the second"
 - code: invalid-order
   file: main.ctts
-  line: 23
+  line: 24
   message: an order inside a global one is global too

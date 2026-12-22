@@ -38,7 +38,7 @@ module Ctt::Parsing
       )
       errors = recovery.errors.size
       @parsers.block.parse(rule, rules)
-      lone = rules.size == 1 && rule.declarations.empty? && recovery.errors.size == errors
+      lone = rules.size == 1 && rules[0].error.nil? && rule.declarations.empty? && recovery.errors.size == errors
       warn_empty(rule) if lone && !rule.allows?(EMPTY_BLOCK)
       rules[0] = rule.copy_with(only_nested: true) if rules.size > 1 && rule.declarations.empty?
 

@@ -2,28 +2,22 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Declared Errors, to plan with Fable.
+**Pick up here:** ctt: Declared Errors, built, for the user's review.
 
 ## ctt: Declared Errors
 
-`@error "message";` in a rule's block ([rule.md](lang/rule.md#error)): every
-node the rule matches fails the build with the message, code `declared-error`,
-once every rule of its pass has run; for baked's build-time checks, such as a
-GET action with a body.
+`error "message"` alone in a rule's block
+([rule.md](lang/rule.md#declared-error)): every node the rule matches fails the
+build with the message, code `declared-error`, once every rule of its pass has
+run; for baked's build-time checks, such as a GET action with a body. Settled
+with the user on 2026-12-22: `error` and a string, no `;`, so `error` stays free
+as an attribute's or a type's name; nothing else in its block; in `@source` and
+`@target`, never in `@map`; no `no-hit` when it hits nothing, the case it
+passes; `inspect` shows nothing of it.
 
-### To plan w/ Fable
-
-- refused today by `BlockParser` (`error_ahead?`); it frees
-  `090-declaration-read`'s second line, the case going whole with ctt: JSON
-  Values' line.
-- "as its pass leaves it" ([rule.md](lang/rule.md#error)): the source pass is
-  `Program#execute`, run by declaration; the target pass walks by node
-  (`execute_by_node`), so its check runs after the whole walk. A map rule's
-  `@error` isn't on the page.
-- the rule matches as any does, so its misses, `no-hit` and `!allow` apply.
-  How `inspect` shows it on the node it failed isn't in
-  [inspect.md](docs/inspect.md).
-- twinned on `@source` and `@target`, and in a node's `{ ... }` block.
+- [ ] the bug probe of 2026-12-22, on what this item and the speed rewrite
+  changed since 672cdfa3 ([bug-probe](misc/evals/bug-probe/README.md)): its
+  findings reported first, its row and entry recorded
 
 ## ctt: Locations in JSON
 
@@ -154,9 +148,9 @@ The iteration's close, on what ctt: Rules Go Live - I left:
 
 ### To plan w/ Fable
 
-- few rules wait for these four items: one `// waits for:` line names an
-  `@error`, a GET action with a body in `theme/default.ctts`, and none an
-  export. So this item is mostly its probes and its bench.
+- few rules wait for these four items: none waits for an export, and the
+  one for an error, a GET action with a body in `theme/default.ctts`, is
+  written. So this item is mostly its probes and its bench.
 - the coverage folder has no `@export` yet: whether its sheets write the
   playground's files here or in ctt: UI Sheet Runs is open.
 - the coverage sheets' API rules (a Locate action, API parameters that aren't

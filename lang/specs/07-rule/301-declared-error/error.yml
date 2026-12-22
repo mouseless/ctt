@@ -1,0 +1,31 @@
+expected:
+- code: declared-error
+  file: main.ctts
+  line: 19
+  column: 18
+  message: "parent 'Draft': a flagged parent can't ship"
+- code: declared-error
+  file: main.ctts
+  line: 19
+  column: 18
+  message: "parent 'Review': a flagged parent can't ship"
+- code: declared-error
+  file: main.ctts
+  line: 23
+  column: 15
+  message: "child 'Order/Line': an order's child can't ship"
+- code: declared-error
+  file: main.ctts
+  line: 26
+  column: 28
+  message: "parent 'Review': a parent can't be labelled its own ID"
+- code: declared-error
+  file: main.ctts
+  line: 34
+  column: 30
+  message: "outer 'Order': an outer can't ship"
+- code: declared-error
+  file: main.ctts
+  line: 34
+  column: 30
+  message: "outer 'Draft': an outer can't ship"

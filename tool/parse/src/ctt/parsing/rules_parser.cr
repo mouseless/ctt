@@ -19,7 +19,19 @@ module Ctt::Parsing
 
       open = cursor.expect(TokenKind::LeftBrace)
       allowed = allowances.flat_map(&.codes).to_set
-      Syntax::Rules.new(KINDS[at_rule.text], at_rule.position, order, rules_in(open, allowed))
+      kind = KINDS[at_rule.text]
+      rules = rules_in(open, allowed)
+      refuse_errors(rules) if kind.map?
+
+      Syntax::Rules.new(kind, at_rule.position, order, rules)
+    end
+
+    private def refuse_errors(rules : Array(Syntax::Rule)) : Nil
+      rules.each do |rule|
+        error = rule.error || next
+
+        recovery.keeping { raise ErrorInMapError.new(error.position) }
+      end
     end
 
     private def rules_in(open : Token, allowed : Set(String)) : Array(Syntax::Rule)

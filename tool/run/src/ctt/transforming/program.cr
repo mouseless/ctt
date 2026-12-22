@@ -71,6 +71,7 @@ module Ctt::Transforming
         requests,
         rules_hit,
         missing: missing,
+        error_rules: source_error_rules,
       )
       target_errors, stopped = build_target(trees, source_index, history, requests, rules_hit, max_depth, missing)
       checks = RunChecks.new(
@@ -172,6 +173,7 @@ module Ctt::Transforming
       end
 
       tree.nodes.each(&.write_referenced_ids)
+      declared_errors(target_error_rules, state)
 
       {state.errors, walk.stopped?}
     end
@@ -306,6 +308,7 @@ module Ctt::Transforming
       read_root : Trees::Node? = nil,
       read_index : NodeIndex? = nil,
       missing : Functions::MissingItems = Functions::MissingItems.new,
+      error_rules : Array(Syntax::Rule) = [] of Syntax::Rule,
     ) : Array(Error)
       errors = [] of Error
       state = RunState.new(
@@ -345,8 +348,18 @@ module Ctt::Transforming
       end
 
       tree.nodes.each(&.write_referenced_ids)
+      declared_errors(error_rules, state)
 
       state.errors
+    end
+
+    private def declared_errors(rules : Array(Syntax::Rule), state : RunState) : Nil
+      rules.each do |rule|
+        error = rule.error.not_nil!
+        hits(rule, state.index) { |node| rule.matches?(node, state.context(rule, node)) }.each do |node|
+          state.errors << DeclaredError.new(error.position, node, error.message) unless node.removed?
+        end
+      end
     end
 
     private def running_hits(
@@ -376,10 +389,13 @@ module Ctt::Transforming
       index : NodeIndex,
       state : RunState,
     ) : Array(Trees::Node)
-      rule = declaration.rule
+      hits(declaration.rule, index) { |node| operands_hold?(declaration, node, state) }
+    end
+
+    private def hits(rule : Syntax::Rule, index : NodeIndex, & : Trees::Node -> Bool) : Array(Trees::Node)
       return Selectors::Search.new(index).hits(rule) unless rule.computed?
 
-      index.candidates(rule.selectors).select { |node| operands_hold?(declaration, node, state) }
+      index.candidates(rule.selectors).select { |node| yield node }
     end
 
     private def entries_reached(

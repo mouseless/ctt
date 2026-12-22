@@ -1,9 +1,5 @@
 # Rule
 
-> [!WARNING]
->
-> Not built yet: `@error`.
-
 A rule transforms a tree, or maps the source into the target. Its
 [selectors](selector.md) pick nodes as CSS picks elements, and its
 [declarations](declaration.md) give their attributes values. There are no `if`s:
@@ -14,7 +10,7 @@ have a page of their own, [Target](target.md).
 
 `@source`, `@map` and `@target` hold the rules. An [order](layer.md#orders)
 after the at-rule covers every rule inside. A block holds declarations and
-nested rules:
+nested rules, or an [error](#declared-error) alone:
 
 ```text
 <rules> =
@@ -24,8 +20,8 @@ nested rules:
                    ╰───────────╯                          ╰────────────╯
 
 <rule> =
-<selector-list> ──┬───────────────┬──┬───────────┬── <block> ──▶
-                  ╰─┬─ <allow> ─┬─╯  ╰─ <order> ─╯
+<selector-list> ──┬───────────────┬──┬───────────┬──┬── <block> ──┬──▶
+                  ╰─┬─ <allow> ─┬─╯  ╰─ <order> ─╯  ╰── <error> ──╯
                     ▲           ▼
                     ╰───────────╯
 
@@ -37,18 +33,17 @@ nested rules:
 { ──┬───────────────────────┬── } ──▶
     ╰─┬─┬─ <declaration> ─┬─┤
       ▲ ├─ <rule> ────────┤ ▼
-      │ ├─ <error> ───────┤ │
       │ ╰─ ; ─────────────╯ │
       ╰─────────────────────╯
 ```
 
-| Nonterminal       | Defined in                      |
-| ----------------- | ------------------------------- |
-| `<allow>`         | [Allowed codes](#allowed-codes) |
-| `<order>`         | [Layer](layer.md#orders)        |
-| `<selector-list>` | [Selector](selector.md)         |
-| `<declaration>`   | [Declaration](declaration.md)   |
-| `<error>`         | [Error](#error)                 |
+| Nonterminal       | Defined in                        |
+| ----------------- | --------------------------------- |
+| `<allow>`         | [Allowed codes](#allowed-codes)   |
+| `<order>`         | [Layer](layer.md#orders)          |
+| `<selector-list>` | [Selector](selector.md)           |
+| `<declaration>`   | [Declaration](declaration.md)     |
+| `<error>`         | [Declared error](#declared-error) |
 
 ```css
 @source {
@@ -165,7 +160,8 @@ class#draft !optional { visible: true; }  /* may miss, class#order not */
 ```
 
 A rule with an empty block runs nothing, so it never fails for hitting no node.
-It [warns](errors.md#empty-block) instead.
+It [warns](errors.md#empty-block) instead. Nor does an [error](#declared-error),
+whose check passes when it hits no node.
 
 ### Allowed codes
 
@@ -233,26 +229,31 @@ api-action !allow-reads-later { route-parts: kebab(attr(route-parts)); }
 Any other code after `!allow-` is a [syntax error](errors.md#syntax-error). Its
 hint, `cttt help --search 'codes a rule allows'`, finds this list.
 
-## Error
+## Declared error
 
-`@error` fails the build on every node its rule matches, as Sass's `@error`
-does. In a node's `{ ... }`, that's the node the block builds. Its text is the
-[message](errors.md#declared-error):
+`error` and a string fail the build on every node the rule matches, with the
+string as the [message](errors.md#declared-error). It stands alone in its
+block, with no `;`:
 
 ```text
 <error> =
-@error ── STRING ── ; ──▶
+{ ── error ── STRING ── } ──▶
 ```
 
 ```css
-method.api-action([http-method="GET"]):has(> parameter.from-body) {
-  @error "a GET action can't take a body";
+@source {
+  method.api-action([http-method="GET"]):has(> parameter.from-body) {
+    error "a GET action can't take a body"
+  }
 }
 ```
 
 It checks the tree as its pass leaves it, once every rule of the pass has run.
-So it takes no [order](layer.md#orders), and an order around it doesn't move it.
-It gives no attribute, so `error` stays an attribute's name like any other.
+So an [order](layer.md#orders) doesn't move it. It gives no attribute, so
+`error` stays an attribute's name like any other.
+
+A rule of `@source` or `@target` holds it, never one of `@map`. Nor does a
+node's `{ ... }`, which builds the node.
 
 ---
 

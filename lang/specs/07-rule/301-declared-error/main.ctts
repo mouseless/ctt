@@ -1,0 +1,35 @@
+/* CASE: An error fails the build on each node its rule matches, once its pass has run. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent { label: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Order", "children": [{ "id": "Line" }] },
+    { "id": "Draft" },
+    { "id": "Review", "label": "Review" }
+  ]
+}
+
+@source {
+  parent[flag] { error "a flagged parent can't ship" }   /* Draft and Review, flagged below */
+  parent#draft, parent#review { flag: true; }
+
+  parent#order {
+    > child { error "an order's child can't ship" }      /* a nested rule */
+  }
+
+  parent[label=attr(id)] { error "a parent can't be labelled its own ID" }
+}
+
+@map {
+  :root { outers: select(parent); }
+}
+
+@target {
+  outer#draft, outer#order { error "an outer can't ship" }   /* named by its parent */
+}

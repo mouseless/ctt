@@ -1,0 +1,18 @@
+/* CASE: An error stands alone in a rule's block, of @source or @target. */
+
+/* NOTE: no twin on purpose; one parser reads this syntax for every tree and kind. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source {
+  parent { error "x"; }                 /* no ';' after it */
+  parent { error "x" flag: true; }      /* nothing after it */
+  parent { flag: true; error "x" }      /* nor before it */
+  parent { error "x" error "y" }        /* nor another */
+  parent { children: { error "x" } }    /* a node's block builds the node */
+}
+
+@map {
+  outer { error "x" }
+}

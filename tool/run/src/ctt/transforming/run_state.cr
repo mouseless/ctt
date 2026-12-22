@@ -42,9 +42,11 @@ module Ctt::Transforming
       property = declaration.syntax.property
       listing = node.node_type.attribute_named(property).try(&.enum_type)
 
-      ampersand = declaration.rule.ampersand(node, context(node))
+      context(declaration.rule, node).copy_with(loaded: loaded, rank: rank, listing: listing, listed: property)
+    end
 
-      context(node, ampersand).copy_with(loaded: loaded, rank: rank, listing: listing, listed: property)
+    def context(rule : Syntax::Rule, node : Trees::Node) : Functions::Context
+      context(node, rule.ampersand(node, context(node)))
     end
 
     def placed_context(declaration : Declarations::Declaration, node : Trees::Node) : Functions::Context

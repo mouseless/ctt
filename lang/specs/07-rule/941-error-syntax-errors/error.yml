@@ -1,0 +1,29 @@
+expected:
+- code: syntax-error
+  line: 9
+  column: 21
+  message: "expected '}', found ';'"
+- code: syntax-error
+  line: 10
+  column: 12
+  message: "'error' stands alone in its block"
+- code: syntax-error
+  line: 11
+  column: 24
+  message: "'error' stands alone in its block"
+- code: syntax-error
+  line: 12
+  column: 12
+  message: "'error' stands alone in its block"
+- code: syntax-error
+  line: 12
+  column: 22
+  message: "'error' stands alone in its block"
+- code: syntax-error
+  line: 13
+  column: 24
+  message: "'error' goes in a rule's block, not a node's"
+- code: syntax-error
+  line: 17
+  column: 11
+  message: "'error' goes in a rule of @source or @target, not @map"

@@ -278,17 +278,19 @@ Name a node the tree holds, or leave the ref out.
 
 ## `declared-error`
 
-A rule's [`@error`](rule.md#error) matched a node. The message is the rule's
-own, after the node it matched.
+A rule's [`error`](rule.md#declared-error) matched a node. The message is the
+rule's own, after the node it matched.
 
 ```css
-method.api-action([http-method="GET"]):has(> parameter.from-body) {
-  @error "a GET action can't take a body";
+@source {
+  method.api-action([http-method="GET"]):has(> parameter.from-body) {
+    error "a GET action can't take a body"
+  }
 }
 ```
 
 ```text
-main.ctts:2:3: error: method 'Orders/Get': a GET action can't take a body [declared-error]
+main.ctts:3:5: error: method 'Orders/Get': a GET action can't take a body [declared-error]
 ```
 
 Change the tree or the rules so that no node matches, here by dropping the GET
@@ -1597,6 +1599,7 @@ stand, and nothing it leaves open is one.
 
 ```css
 @import source tree "./source.json" { flag: "fixed"; }
+@map { class { error "x" } }
 @source {
   class { entity: auto }
   class { title: "order".title(); }
@@ -1624,45 +1627,53 @@ stand, and nothing it leaves open is one.
   class { title: "Order" !allow-no-hit; }
   class !allow-entity { entity: auto; }
   class { settings: { "rows": 10 }; }
+  class { error "x"; }
+  class { error "x" entity: auto; }
+  class { ui-data: { error "x" } }
   class {
 }
 ```
 
 ```text
 main.ctts:1:45: error: expected 'content()' or 'match()', found '"fixed"' [syntax-error]
-main.ctts:2:9: error: unclosed '{' [syntax-error]
-main.ctts:3:24: error: expected ';' before '}' [syntax-error]
-main.ctts:4:25: error: calls are prefix: write 'title(…)' [syntax-error]
-main.ctts:5:23: error: expected '(' right after 'attr', found a space [syntax-error]
-main.ctts:6:28: error: 'auto' stands alone, not in a list [syntax-error]
-main.ctts:7:28: error: 'remove()' stands alone, not in a list [syntax-error]
-main.ctts:8:24: error: 'auto' stands alone, not in a call [syntax-error]
-main.ctts:9:15: error: expected whitespace after ':' [syntax-error]
-main.ctts:10:35: error: '!default' goes before the order [syntax-error]
-main.ctts:11:18: error: '!optional' goes before the order [syntax-error]
-main.ctts:12:26: error: '!optional' goes on at-rules and rules [syntax-error]
-main.ctts:13:21: error: expected ']', found '=' [syntax-error]
-main.ctts:14:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
-main.ctts:15:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
-main.ctts:16:3: error: a declaration goes in a rule's block [syntax-error]
-main.ctts:17:10: error: expected a name right after '.' [syntax-error]
-main.ctts:18:19: error: expected ':', found '.' [syntax-error]
-main.ctts:19:17: error: expected '{', found '.' [syntax-error]
-main.ctts:20:11: error: an attribute name joins its words with one '-', not '--' [syntax-error]
-main.ctts:21:10: error: expected an attribute's name after '::', found '--page' [syntax-error]
-main.ctts:22:17: error: number '99999999999999999999' is out of range [syntax-error]
-main.ctts:23:15: error: expected '::x' before '->', the attribute it crosses [syntax-error]
-main.ctts:24:18: error: ':is()' takes paths ending at the node [syntax-error]
-main.ctts:25:18: error: '!allow-no-hit' goes before the order [syntax-error]
-main.ctts:26:26: error: '!allow-no-hit' goes on at-rules and rules [syntax-error]
-main.ctts:27:9: error: a rule can't allow 'entity' [syntax-error]
-main.ctts:28:21: error: expected a value, found '{'; JSON goes in json() [syntax-error]
+main.ctts:2:16: error: 'error' goes in a rule of @source or @target, not @map [syntax-error]
+main.ctts:3:9: error: unclosed '{' [syntax-error]
+main.ctts:4:24: error: expected ';' before '}' [syntax-error]
+main.ctts:5:25: error: calls are prefix: write 'title(…)' [syntax-error]
+main.ctts:6:23: error: expected '(' right after 'attr', found a space [syntax-error]
+main.ctts:7:28: error: 'auto' stands alone, not in a list [syntax-error]
+main.ctts:8:28: error: 'remove()' stands alone, not in a list [syntax-error]
+main.ctts:9:24: error: 'auto' stands alone, not in a call [syntax-error]
+main.ctts:10:15: error: expected whitespace after ':' [syntax-error]
+main.ctts:11:35: error: '!default' goes before the order [syntax-error]
+main.ctts:12:18: error: '!optional' goes before the order [syntax-error]
+main.ctts:13:26: error: '!optional' goes on at-rules and rules [syntax-error]
+main.ctts:14:21: error: expected ']', found '=' [syntax-error]
+main.ctts:15:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
+main.ctts:16:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
+main.ctts:17:3: error: a declaration goes in a rule's block [syntax-error]
+main.ctts:18:10: error: expected a name right after '.' [syntax-error]
+main.ctts:19:19: error: expected ':', found '.' [syntax-error]
+main.ctts:20:17: error: expected '{', found '.' [syntax-error]
+main.ctts:21:11: error: an attribute name joins its words with one '-', not '--' [syntax-error]
+main.ctts:22:10: error: expected an attribute's name after '::', found '--page' [syntax-error]
+main.ctts:23:17: error: number '99999999999999999999' is out of range [syntax-error]
+main.ctts:24:15: error: expected '::x' before '->', the attribute it crosses [syntax-error]
+main.ctts:25:18: error: ':is()' takes paths ending at the node [syntax-error]
+main.ctts:26:18: error: '!allow-no-hit' goes before the order [syntax-error]
+main.ctts:27:26: error: '!allow-no-hit' goes on at-rules and rules [syntax-error]
+main.ctts:28:9: error: a rule can't allow 'entity' [syntax-error]
+main.ctts:29:21: error: expected a value, found '{'; JSON goes in json() [syntax-error]
+main.ctts:30:20: error: expected '}', found ';' [syntax-error]
+main.ctts:31:11: error: 'error' stands alone in its block [syntax-error]
+main.ctts:32:22: error: 'error' goes in a rule's block, not a node's [syntax-error]
 ```
 
 Write what the message expects where it points:
 
 ```css
 @import source tree "./source.json" { flag: content(); }
+@source { class { error "x" } }
 @source {
   class { entity: auto; }
   class { title: title("order"); }
@@ -1690,6 +1701,9 @@ Write what the message expects where it points:
   class !allow-no-hit { title: "Order"; }
   class !allow-no-hit { entity: auto; }
   class { settings: json({ "rows": 10 }); }
+  class { error "x" }
+  class { error "x" }
+  class { error "x" }
   class {}
 }
 ```

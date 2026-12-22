@@ -29,10 +29,10 @@ node is built in the [phases](declaration.md#phases) its attributes take:
    value's attachment holds no node, so the build stops there.
 5. Its target rules configure its primitives, once its children are done.
 
-Orders work as on the source. Each tier builds, then configures, and
-`!global max` runs after everything ([Layer](layer.md#run-flow)). A custom
-attribute is set before its tier's builds. An `@error` checks the whole target
-tree once it's built.
+Orders work as on the source. Each tier builds, then configures, and `!global
+max` runs after everything ([Layer](layer.md#run-flow)). A custom attribute is
+set before its tier's builds. An [`error`](rule.md#declared-error) checks the
+whole target tree once it's built.
 
 A block that builds or renews a child node counts as the child's own rule. It
 runs with the child's other rules, tier by tier. So a later tier's block drops

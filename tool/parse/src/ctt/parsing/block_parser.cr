@@ -4,17 +4,26 @@ module Ctt::Parsing
   class BlockParser
     include RegisteredParser
 
-    ERROR = "@error"
+    ERROR = "error"
 
     def parse(rule : Syntax::Rule, rules : Array(Syntax::Rule)) : Nil
       open = cursor.expect(TokenKind::LeftBrace)
+      if !rule.block && error_ahead?
+        error = declared_error
+        if cursor.accept?(TokenKind::RightBrace)
+          rules << rule.copy_with(error: error)
+
+          return
+        end
+
+        recovery.keeping { refuse_beside(error) }
+      end
+
       rules << rule
       recovery.statements(open) do
         next if cursor.accept?(TokenKind::Semicolon)
 
-        if error_ahead?
-          raise Diagnostics::NotSupportedError.new(cursor.current.position, cursor.current.text)
-        end
+        refuse_error(rule) if error_ahead?
 
         custom = cursor.current.kind.custom_attribute?
         next rules.concat(@parsers.rule.parse(rule)) if !custom && @parsers.declaration.rule_ahead?
@@ -70,8 +79,26 @@ module Ctt::Parsing
       )
     end
 
+    private def declared_error : Syntax::DeclaredError
+      at = cursor.advance.position
+
+      Syntax::DeclaredError.new(cursor.advance.text, at)
+    end
+
+    private def refuse_beside(error : Syntax::DeclaredError) : NoReturn
+      raise ErrorAloneError.new(error.position) unless cursor.current.kind.semicolon?
+
+      raise ExpectedError.new(cursor.current.position, "'}'", cursor.describe(cursor.current))
+    end
+
+    private def refuse_error(rule : Syntax::Rule) : NoReturn
+      raise ErrorInNodeError.new(cursor.current.position) if rule.block
+
+      raise ErrorAloneError.new(cursor.current.position)
+    end
+
     private def error_ahead? : Bool
-      cursor.current.kind.at_keyword? && cursor.current.text == ERROR
+      cursor.current.kind.name? && cursor.current.text == ERROR && cursor.peek.kind.text?
     end
   end
 end

@@ -177,8 +177,14 @@
   }
 }
 
-// waits for: ctt: Declared Errors
-// a GET, DELETE or TRACE remote action with a body fails the build
+@source {
+  /* a GET, DELETE or TRACE remote action with a body fails the build; a body
+     parameter is one from the body, or with no from, baked's default */
+  method:is(.api-action([http-method="GET"]), .api-action([http-method="DELETE"]), .api-action([http-method="TRACE"]))
+    :has(> parameter:is(.api-parameter(:not([from])), .api-parameter([from="body"]))) {
+    error "a GET, DELETE or TRACE remote action can't take a body"
+  }
+}
 
 /* a UI action publishes an event named after its method; the target copies
    it, so a source rule may rename it */

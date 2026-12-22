@@ -156,3 +156,7 @@ rule reading first on purpose takes `!allow-reads-later`, not an offset.
 `@config { source-id: "x"; out-dir: "out"; }`; a `--x: ...;` there is a custom
 attribute read by `var()`. A run stops after the first stage with an error;
 `cttt check` runs no rules. A rule hitting no node: `no-hit`.
+`type { error "x" }`, alone in its block and with no `;`, fails the build on
+each node it hits once its pass has run: `declared-error`; hitting none
+passes. Only `@source` and `@target` rules hold it, never a node's `{ ... }`,
+else `syntax-error`.

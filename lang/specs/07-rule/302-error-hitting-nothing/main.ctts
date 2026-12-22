@@ -1,0 +1,32 @@
+/* CASE: An error hitting no node passes quietly; 'error' stays an attribute. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent { error: string?; }
+}
+
+@target schema {
+  outer { error: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Order" }
+  ]
+}
+
+@source {
+  parent { error: "none"; }                     /* an attribute named error */
+  parent#draft { error "a draft can't ship" }   /* no draft: no no-hit, no empty-block */
+}
+
+@map {
+  :root { outers: select(parent); }
+}
+
+@target {
+  outer { error: "none"; }
+  outer#draft { error "a draft can't ship" }
+}

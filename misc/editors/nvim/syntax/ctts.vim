@@ -84,8 +84,8 @@ exe 'syn region cttsValue start=/}\@<=\s*,/ end=/\ze[;{}]/ contains=' . s:value
 " `@source schema`, `@export source tree`, and `source`, `target` as inner
 " blocks.
 syn match cttsStatement /^\s*\zs@\%(require\|config\|layer\|import\|source\|map\|target\|export\)\>/
-" `@error`, in a rule's block.
-syn match cttsStatement /@error\>/
+" `error "message"`, alone in a rule's block, in the error colour.
+syn match cttsDeclaredError /\<error\s\+"\%([^"\\]\|\\.\)*"/
 syn match cttsTreePart /\%(@\%(import\|export\)\s\+\)\@<=\%(source\|target\)\>/
 syn match cttsTreePart /\%(@\%(source\|target\)\s\+\)\@<=\%(schema\|tree\)\>/
 syn match cttsTreePart /^\s*\zs\%(source\|target\)\ze\%(\s*[{"]\|\s\+\%(schema\|tree\)\>\)/
@@ -137,5 +137,6 @@ hi def link cttsFunction          Function
 hi def link cttsJsonLiteral       Boolean
 hi def link cttsJsonDelimiter     Delimiter
 hi def link cttsVariable          Special
+hi def link cttsDeclaredError     DiagnosticError
 
 let b:current_syntax = "ctts"

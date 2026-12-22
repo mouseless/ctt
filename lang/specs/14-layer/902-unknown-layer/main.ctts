@@ -11,6 +11,7 @@
   parent !derive { flag: true; }
   parent !override derived { flag: true; }
   parent { children: "c" !derive {}; }   /* reported once, as the block's own */
+  parent !derive { error "x" }           /* an error's too */
 }
 
 @map {

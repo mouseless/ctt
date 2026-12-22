@@ -39,7 +39,9 @@ module Ctt::Transforming
       warnings = @bundle.warnings + @layers.warnings + @source.selectors.warnings + order_warnings +
                  @target.selectors.warnings
 
-      Transforming::Program.new(source_declarations, @rules, warnings, @config, target_declarations)
+      Transforming::Program.new(
+        source_declarations, @rules, warnings, @config, target_declarations, @source.error_rules, @target.error_rules,
+      )
     end
 
     private def attach_sources : Nil
@@ -114,8 +116,14 @@ module Ctt::Transforming
       @compiling.reads.allowed = rule.allowed
       return unless selectors_fit?(rule)
 
-      rule.declarations.first?.try(&.place).try { |place| @compiling.selectors.check_kept(rule, place) }
       order = rule.orders.reduce(base) { |outer, spec| @layers.resolve(outer, spec) }
+      if rule.error
+        @compiling.error_rules << rule
+
+        return
+      end
+
+      rule.declarations.first?.try(&.place).try { |place| @compiling.selectors.check_kept(rule, place) }
       opening = rule.declarations.first?.try { |syntax| declared(rule, syntax, order) }
       first = @layers.name(order, opening ? opening.phase : Layers::Phase::Build)
       @rules << Transforming::HistoryRule.new(rule, first, changing?(rule), @kind)

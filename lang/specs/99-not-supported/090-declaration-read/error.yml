@@ -1,4 +1,0 @@
-expected:
-- code: not-supported
-  line: 12
-  message: "'@error' is not supported yet"

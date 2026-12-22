@@ -7,6 +7,8 @@ to run and score it and keeps a table of runs:
   agent learns `cttl` and uses `cttt` to check and debug its work.
 - [baked-coverage/](baked-coverage/README.md): baked's conventions as sheets,
   run as one more case of the suite.
+- [bug-probe/](bug-probe/README.md): agents hunting everyday bugs in the code
+  changed since a commit, each fixed as a case.
 
 ## The AI benchmark (draft)
 

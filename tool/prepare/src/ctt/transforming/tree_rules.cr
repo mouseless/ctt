@@ -3,6 +3,7 @@ module Ctt::Transforming
     getter blocks : Array(Syntax::Rules)
     getter selectors : Selectors::SelectorChecker
     getter reads : Selectors::SelectorChecker
+    getter error_rules = [] of Syntax::Rule
 
     def initialize(
       @blocks : Array(Syntax::Rules), schema : Schemas::Schema, custom_attributes : Attributes::CustomAttributes,
