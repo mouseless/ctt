@@ -10,6 +10,7 @@
     filled: enum(empty, full);
     answer: enum(true, false);
     size: number | "unset";           /* a literal in a union */
+    sized: number | "a", "b";         /* a list of defaults too */
     kind: string | string;            /* a type twice */
     tier: enum(low) | enum(high);     /* a second enum() */
     linked: string | ref(parent);     /* a ref in a union */

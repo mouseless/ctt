@@ -25,6 +25,7 @@
     names: string*;
     inners: inner*;
     ordered: inner*;
+    letters: string*;
   }
 
   inner { from: string?; }
@@ -77,5 +78,8 @@
 @target {
   outer { names: "c", "a"; }
   outer { names: sort(item()); }   /* values it gave: a, c */
+  outer { --letters: "c", "a", "b"; }
+  outer { --letters: sort(item()); }   /* a custom attribute's list: a, b, c */
+  outer { letters: var(--letters); }
   inner { from: attr(id); }        /* its source's ID */
 }

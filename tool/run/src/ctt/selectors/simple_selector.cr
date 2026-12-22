@@ -37,11 +37,15 @@ module Ctt::Selectors
     end
 
     def failure(node : Trees::Node) : Miss
-      sourceless
+      raise "BUG: #{self} never misses a source node"
     end
 
     def key_failure(key : String) : Miss
-      sourceless
+      Miss.new.text(expected_opening).value(to_s).text(" but its entry is ").value(entry(key))
+    end
+
+    private def entry(key : String) : String
+      IdSelector.text(key, false)
     end
 
     def sourceless : Miss

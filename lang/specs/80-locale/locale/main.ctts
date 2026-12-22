@@ -64,9 +64,6 @@
 
 @export target tree "locales.json";
 
-/* NOTE: a file per locale waits for ctt: Export Rules. */
-// @export target tree {
-//   locale::texts {
-//     file: concat("locale.", var(--locale), ".json");
-//   }
-// }
+@export target tree {
+  locale::texts { file: concat("locale.", var(--locale), ".json"); }   /* a file per locale */
+}

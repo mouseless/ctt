@@ -36,7 +36,7 @@ module Ctt::Attributes
       kept = (place_at(node, state) || return unchanged(node, state.history)).picked(attached)
       return unchanged(node, state.history) if kept.empty? || compiled.auto?
 
-      value = compiled.kind.none? ? Trees::NONE : compiled.given_by(self, node, attribute, state) || return
+      value = placed_value(node, attribute, state) || return
       values = value.as_a? || [value]
       return state.errors << TooManyValuesError.new(syntax.value.position, name, values.size, node) if values.size > 1
 
@@ -49,6 +49,17 @@ module Ctt::Attributes
       return unchanged(node, state.history, value) if given == items
 
       edit(node, attribute.key, Trees::Value.new(given), Transforming::Action::Edit, value, state, held)
+    end
+
+    private def placed_value(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Trees::Value?
+      return Trees::NONE if compiled.kind.none?
+      return compiled.given_by(self, node, attribute, state) unless compiled.kind.empty?
+
+      empty = empty_item(attribute)
+      return empty unless empty.is_a?(Error)
+
+      state.errors << empty
+      nil
     end
   end
 end

@@ -8,4 +8,5 @@ expected:
       otherReader: true
       first: true
       third: true
+      laterPointer: Plain
       children: []

@@ -3,6 +3,7 @@
 @export source schema {
   fiel: "source.schema.json";   /* a misspelling */
   --name: "source";             /* a custom attribute */
+  file: "a.json", "b.json";     /* two paths */
 }
 
 @export target schema {

@@ -9,6 +9,7 @@ expected:
       right: both
       cleared: ""
       aliases: []
+      firsts: ["", b]
       texts:
         given: new
         renamed-new: value

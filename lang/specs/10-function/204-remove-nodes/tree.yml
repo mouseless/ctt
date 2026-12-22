@@ -13,6 +13,7 @@ expected:
       notes:
       - id: n2
       labels: {b: B}
+      picks: {b: B}
       eithers: [a, b]
       named: {a: A}
       names:

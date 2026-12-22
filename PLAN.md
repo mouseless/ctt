@@ -2,8 +2,8 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - II, planned on 2026-12-22: from File per
-locale.
+**Pick up here:** ctt: Rules Go Live - II, planned on 2026-12-22: from Hash entry
+miss.
 
 ## ctt: Rules Go Live - II
 
@@ -12,32 +12,7 @@ The iteration's close, on what ctt: Rules Go Live - I left.
 Read on 2026-12-22: the item's notes, the coverage check's waits, the pages'
 warnings, the code's `not-supported` paths and the probes' pages. No coverage
 rule waits for ctt: Declared Errors through ctt: Schema Exports. The one wait
-left names the API target, ctt: More Targets'. The file per locale, noted as
-waiting for ctt: Export Rules, runs in a copy of `80-locale`.
-
-### Coverage
-
-- [ ] **File per locale:** the export rule writing `locale.*.json`, live in
-  `80-locale`'s locale run and the coverage check's, their notes on ctt: Export
-  Rules gone, and [examples/README.md](lang/examples/README.md)'s line on
-  Locale's export with them, on the user's word of 2026-12-22.
-
-### Code Coverage
-
-- [ ] **Enum in a custom attribute:** `--x: enum("low")` fails as the rules are
-  checked, as [enum.md](lang/functions/enum.md) says. That check is missing,
-  and `AsEnum#converted` is reached only through it.
-- [ ] **Hash entry miss:** a selector other than `#x`, `:is()` or `:not()`
-  failing on a node built from a hash entry. In `103-hashes`, a
-  `row[id="greeting"]` rule took `row#greeting`'s miss away. Covered again or
-  removed.
-- [ ] **Shifted keyed items:** `KeyedChildren`'s re-scan when a list's items
-  shift within one declaration. No mutation found shifts them, so covered by
-  one that does or removed.
-- [ ] **Untraced lines:** each traced, then covered or removed: run's
-  `fill-outside-map` as the rules run, run's `auto` block on a node already
-  built, and parse's editing call inside `sort()`'s or `move()`'s arguments
-  (`functions/reordering.cr`).
+left names the API target, ctt: More Targets'.
 
 ### Probes
 
@@ -47,14 +22,10 @@ waiting for ctt: Export Rules, runs in a copy of `80-locale`.
   `75-export-import-combinations`, `80-locale` and `98-output`, and the pages
   they touched. Findings reported first, fixes as specs, then code, each a task
   on the user's yes.
-
-### Probe Cost
-
-- [ ] **Far-end test:** the selector page gains
-  `type:has(::display -> [name="Name"])`, which Haiku reached after five tries
-  on 2026-12-07-4.
-- [ ] **Cost columns:** Run stats gain requests and output tokens per run, as
-  Net misses the reasoning that drives price and time.
+- [ ] **Grammar probe:** its tasks gain what was built since its last run, on
+  2026-12-21, and a run follows
+  ([README.md](misc/evals/grammar-probe/README.md)). The agent doc gaps it finds
+  are fixed, each on the user's yes.
 
 ### Bench
 

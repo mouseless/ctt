@@ -1,4 +1,4 @@
-/* CASE: `remove()`, `append()` and `insert()` take what a list takes, nothing else. */
+/* CASE: `remove()`, `append()`, `insert()`, `sort()` and `move()` take what a list takes, nothing else. */
 
 @import source schema "../../source.schema.json";
 @import target schema "../../target.schema.json";
@@ -20,6 +20,8 @@
   parent { aliases: append(sort(item())); }
   parent { aliases: insert(first, auto); }
   parent { aliases: insert(first, sort(item())); }
+  parent { aliases: sort(remove("X")); }
+  parent { aliases: move(append("X"), first); }
 }
 
 @target {
@@ -31,4 +33,6 @@
   outer { aliases: append(sort(item())); }
   outer { aliases: insert(first, auto); }
   outer { aliases: insert(first, sort(item())); }
+  outer { aliases: sort(remove("X")); }
+  outer { aliases: move(append("X"), first); }
 }

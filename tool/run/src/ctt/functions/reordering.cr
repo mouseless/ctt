@@ -49,7 +49,11 @@ module Ctt::Functions
       call : Declarations::Value,
       context : Context,
     ) : Trees::Items? | Error
-      items
+      held = items || return nil
+      reordered = reordered(held.all, call, context) { |item| Functions.listed(item) }
+      return reordered if reordered.is_a?(Error)
+
+      Trees::Items.new(reordered)
     end
 
     def action : Transforming::Action

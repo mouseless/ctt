@@ -10,6 +10,7 @@
     right: string?;
     cleared: string?;
     aliases: string*;
+    firsts: string*;
     texts: string#;
     tags: tag*;
     single: tag?;
@@ -49,6 +50,7 @@
       "id": "Parent",
       "cleared": "old",
       "aliases": ["old"],
+      "firsts": ["a", "b"],
       "texts": {
         "given": "old",
         "renamed": "value",
@@ -82,6 +84,7 @@
   parent::texts > #kept { content: auto; }                         /* auto keeps the entry */
   parent::left, parent::right { content: "both"; }                 /* a list of places gives each */
   parent::cleared, parent::aliases { content: empty; }             /* empty clears a value and a list */
+  parent::firsts(:first-child) { content: empty; }                 /* and empties the item it picks */
   parent > #reached { content: "reached" "new"; }                  /* an entry is reached from its node */
   parent { --entry: "custom" "from-var"; }
   parent::texts > #custom { content: var(--entry); }               /* a custom attribute gives an entry */

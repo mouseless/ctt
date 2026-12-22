@@ -18,21 +18,25 @@ expected:
   message: "'member' is both the relation and its role on parent"
 - code: role-conflict
   file: main.ctts
-  line: 21
-  message: "'pointed' is a string on child, and the role 'pointed' of parent gives it"
-- code: role-conflict
-  file: main.ctts
-  line: 22
-  message: "'mate-of' is a string on child, and the way back 'mate-of' of parent gives it"
+  line: 17
+  message: "'mentee' is a relation on child, and the way back 'mentee' of parent gives it"
 - code: role-conflict
   file: main.ctts
   line: 23
-  message: "'graded' is an enum on child, and the role 'graded' of parent gives it"
+  message: "'pointed' is a string on child, and the role 'pointed' of parent gives it"
 - code: role-conflict
   file: main.ctts
   line: 24
-  message: "'relative' is a string on child, and the role 'relative' of parent gives it"
+  message: "'mate-of' is a string on child, and the way back 'mate-of' of parent gives it"
 - code: role-conflict
   file: main.ctts
   line: 25
+  message: "'graded' is an enum on child, and the role 'graded' of parent gives it"
+- code: role-conflict
+  file: main.ctts
+  line: 26
+  message: "'relative' is a string on child, and the role 'relative' of parent gives it"
+- code: role-conflict
+  file: main.ctts
+  line: 27
   message: "'fellow' is a string on child, and the role 'fellow' of parent gives it"

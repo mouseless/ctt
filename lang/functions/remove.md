@@ -39,9 +39,10 @@ remove(upper(attr(name)))
 short for `tags: remove(select(::tags > #new));`. On a list of nodes or a hash,
 a string is a type mismatch.
 
-A [`select()`](select.md) takes out nodes too. One that names a type gives the list's nodes. One
-that names no type takes out only the list's items among its nodes. One that
-ends on `::x` or an entry takes out its values.
+A [`select()`](select.md) takes out nodes too. One that names a type gives the
+list's nodes. One that names no type takes out only the list's items among its
+nodes. One that ends on `::x` or an entry takes out its values, and on a hash
+the entries it gives.
 
 `auto`, `none` and `empty` stand alone, and so do `append()`, `insert()`,
 `move()`, `remove()` and `sort()`.

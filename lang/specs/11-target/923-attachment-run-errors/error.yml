@@ -1,93 +1,101 @@
 expected:
 - code: required-missing
   file: main.ctts
-  line: 29
+  line: 30
   message: "outer 'Parent' is missing 'need', but the schema requires it"
 - code: duplicate-id
   file: main.ctts
-  line: 70
+  line: 72
   message: "'rows' can't hold 'k', which 'one' holds"
 - code: fill-outside-map
   file: main.ctts
-  line: 90
+  line: 93
   message: "'nested' holds what map rules attached; a target rule fills each, not the list"
 - code: fill-outside-map
   file: main.ctts
-  line: 91
+  line: 94
   message: "'tags' holds what map rules attached; a target rule fills each, not the hash"
 - code: type-mismatch
   file: main.ctts
-  line: 93
+  line: 96
   message: "'tags' takes hash entries, not a string"
 - code: fill-outside-map
   file: main.ctts
-  line: 94
+  line: 97
   message: "'spots' holds what map rules attached; a target rule fills each, not the list"
 - code: duplicate-id
   file: main.ctts
-  line: 95
+  line: 98
   message: "'keyed' already has an item 'twin'"
 - code: call-failed
   file: main.ctts
-  line: 96
+  line: 99
   message: "'split(\"x.y\", \".\")' gives a key, which takes text, not a list"
 - code: call-failed
   file: main.ctts
-  line: 97
+  line: 100
   message: "'first(select(> child))' gives a key, which takes text, not child 'Parent/Child'"
 - code: generated-id
   file: main.ctts
-  line: 99
+  line: 102
   message: "tag declares no ID, so it can't take the key 'k'"
 - code: generated-id
   file: main.ctts
-  line: 100
+  line: 103
   message: "tag declares no ID, so it can't take the key 'k'"
 - code: no-hit
   file: main.ctts
-  line: 101
+  line: 104
   message: "'outer::filtered(#zz)' hits no node"
 - code: nothing-built
   file: main.ctts
-  line: 102
+  line: 105
   message: "'need' builds nothing, as none of the nodes 'outer' hits has a source for it"
 - code: required-missing
   file: main.ctts
-  line: 104
+  line: 107
   message: "outer 'Parent' is missing a value at 'asked' 1, but this rule requires it"
 - code: fill-outside-map
   file: main.ctts
-  line: 105
+  line: 108
   message: "'inserted' holds what map rules attached; a target rule fills each, not the list"
 - code: fill-outside-map
   file: main.ctts
-  line: 106
+  line: 109
   message: "'appended' holds what map rules attached; a target rule fills each, not the list"
 - code: no-hit
   file: main.ctts
-  line: 107
+  line: 110
   message: "'outer::mixes(#zz)' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 108
+  line: 111
   message: "'outer::mixed-hash(#zz)' hits no node"
 - code: no-hit
   file: main.ctts
-  line: 109
+  line: 112
   message: "'outer::mixed-one(#zz)' hits no node"
 - code: fill-outside-map
   file: main.ctts
-  line: 110
+  line: 113
   message: "'spread' holds what map rules attached; a target rule fills each, not the list"
 - code: required-missing
   file: main.ctts
-  line: 111
+  line: 114
   message: "outer 'Parent' is missing a value at 'levels' 1, but this rule requires it"
 - code: required-missing
   file: main.ctts
-  line: 111
+  line: 114
   message: "outer 'Parent' is missing a value at 'levels' 2, but this rule requires it"
 - code: fill-outside-map
   file: main.ctts
-  line: 112
+  line: 115
   message: "'twice' holds what map rules attached; a target rule fills each, not the list"
+- code: type-mismatch
+  file: main.ctts
+  line: 116
+  message: "'flags' is a boolean and has no empty value"
+- code: type-mismatch
+  file: main.ctts
+  line: 120
+  message: "'flags' is a boolean and has no empty value"

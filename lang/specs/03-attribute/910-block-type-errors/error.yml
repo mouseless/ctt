@@ -22,82 +22,85 @@ expected:
   message: "'size' holds \"unset\" beside a number; a literal is a default, and a union takes none; write enum(unset)"
 - code: invalid-type
   line: 13
-  message: "'kind' already covers 'string'; simplify the union"
+  message: "'sized' holds \"a\" beside a number; a literal is a default, and a union takes none; write enum(a)"
 - code: invalid-type
   line: 14
-  message: "'tier' holds a second enum(); its names go in the first"
+  message: "'kind' already covers 'string'; simplify the union"
 - code: invalid-type
   line: 15
-  message: "'linked' holds a ref beside a string; a ref stands alone, never in a union"
+  message: "'tier' holds a second enum(); its names go in the first"
 - code: invalid-type
   line: 16
-  message: "'related' holds a relation beside a string; a relation stands alone, never in a union"
+  message: "'linked' holds a ref beside a string; a ref stands alone, never in a union"
 - code: invalid-type
   line: 17
-  message: "'anything' holds any beside a string, which any takes already"
+  message: "'related' holds a relation beside a string; a relation stands alone, never in a union"
 - code: invalid-type
   line: 18
-  message: "'texted' holds any beside a string, which any takes already"
+  message: "'anything' holds any beside a string, which any takes already"
 - code: invalid-type
   line: 19
-  message: "'data' holds any beside JSON, which any takes already"
+  message: "'texted' holds any beside a string, which any takes already"
 - code: invalid-type
   line: 20
-  message: "'leveled' holds any beside an enum, which any takes already"
+  message: "'data' holds any beside JSON, which any takes already"
 - code: invalid-type
   line: 21
-  message: "'flagged' holds any beside a mark, which any takes already"
+  message: "'leveled' holds any beside an enum, which any takes already"
 - code: invalid-type
   line: 22
-  message: "'again' already covers 'any'; simplify the union"
+  message: "'flagged' holds any beside a mark, which any takes already"
 - code: invalid-type
   line: 23
-  message: "'twice' already covers 'child'; simplify the union"
+  message: "'again' already covers 'any'; simplify the union"
 - code: invalid-type
   line: 24
-  message: "'tone' lists 'child', also a node type it holds"
+  message: "'twice' already covers 'child'; simplify the union"
 - code: invalid-type
   line: 25
-  message: "'marked' holds mark(\"a\") beside a child; a union's mark is typed, never a literal; write mark(string)"
+  message: "'tone' lists 'child', also a node type it holds"
 - code: invalid-type
   line: 26
-  message: "'pointed' holds mark(\"b\") beside a ref; a union's mark is typed, never a literal; write mark(string)"
+  message: "'marked' holds mark(\"a\") beside a child; a union's mark is typed, never a literal; write mark(string)"
 - code: invalid-type
   line: 27
-  message: "'named' already covers 'string'; simplify the union"
+  message: "'pointed' holds mark(\"b\") beside a ref; a union's mark is typed, never a literal; write mark(string)"
 - code: invalid-type
   line: 28
-  message: "'doubled' already covers 'child'; simplify the union"
+  message: "'named' already covers 'string'; simplify the union"
 - code: invalid-type
   line: 29
-  message: "'rolled' already covers 'child'; simplify the union"
+  message: "'doubled' already covers 'child'; simplify the union"
 - code: invalid-type
   line: 30
-  message: "'repeated' already covers 'node'; simplify the union"
+  message: "'rolled' already covers 'child'; simplify the union"
 - code: invalid-type
   line: 31
-  message: "'graded' lists 'gadget', also a node type it holds"
+  message: "'repeated' already covers 'node'; simplify the union"
 - code: invalid-type
   line: 32
-  message: "'tripled' already covers 'child'; simplify the union"
+  message: "'graded' lists 'gadget', also a node type it holds"
 - code: invalid-type
   line: 33
-  message: "'held' already covers 'child', a member of 'piece'; simplify the union"
+  message: "'tripled' already covers 'child'; simplify the union"
 - code: invalid-type
   line: 34
-  message: "'spread' already covers 'piece'; simplify the union"
+  message: "'held' already covers 'child', a member of 'piece'; simplify the union"
 - code: invalid-type
   line: 35
-  message: "'shared' already covers 'child', a member of 'piece'; simplify the union"
+  message: "'spread' already covers 'piece'; simplify the union"
 - code: invalid-type
   line: 36
-  message: "'picked' lists 'gizmo', also a node type it holds"
+  message: "'shared' already covers 'child', a member of 'piece'; simplify the union"
 - code: invalid-type
   line: 37
-  message: "'paired' holds opposite() on a relation to node; opposite() takes a relation to a node type only"
+  message: "'picked' lists 'gizmo', also a node type it holds"
 - code: invalid-type
   line: 38
-  message: "'partnered' holds opposite() on a relation to piece; opposite() takes a relation to a node type only"
+  message: "'paired' holds opposite() on a relation to node; opposite() takes a relation to a node type only"
 - code: invalid-type
   line: 39
+  message: "'partnered' holds opposite() on a relation to piece; opposite() takes a relation to a node type only"
+- code: invalid-type
+  line: 40
   message: "'shaped' lists 'part', also a node type it holds"

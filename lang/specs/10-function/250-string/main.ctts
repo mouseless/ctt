@@ -40,7 +40,7 @@
 @source tree {
   "parents": [
     { "id": "3", "rank": 3, "ranks": [1, 2.5] },
-    { "id": "Other", "rank": -1.5, "ranks": [10] }
+    { "id": "Other", "rank": -1.5, "ranks": [10, 0.000015, 1.5e20] }
   ]
 }
 
@@ -48,7 +48,7 @@
   parent { name: string(attr(rank)); }                  /* "3", and "-1.5" on Other */
   parent { whole: string(2.0); }                        /* "2": at its shortest */
   parent { kept: string("text"); }                      /* a text is itself */
-  parent { names: string(attr(ranks)); }                /* a list gives a list */
+  parent { names: string(attr(ranks)); }                /* a list gives a list; no exponent */
   parent { none: string(attr(missing)); }               /* none gives none */
   parent { row: concat("row-", string(attr(rank))); }   /* in concat() */
   parent { texts: string(attr(rank)) "x"; }             /* a hash entry's key */

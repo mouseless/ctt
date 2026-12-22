@@ -9,21 +9,11 @@ module Ctt::Extensions
     def keyed(key : String?) : Trees::Item?
       key = key || return nil
       held = items || return nil
-      places = self.places
       at = places[key]? || return nil
       found = held.all[at]?
       return found if found && current?(found, key)
 
-      places.delete(key)
-      held.all.each_with_index do |item, place|
-        next unless current?(item, key)
-
-        places[key] = place
-
-        return item
-      end
-
-      nil
+      raise "BUG: #{key}'s item shifted within one declaration"
     end
 
     def keyed_node(key : String?) : Trees::Node?

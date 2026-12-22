@@ -23,6 +23,7 @@
     holder: node;             /* required: no rule gives it */
     asking: node?;            /* auto asks, no rule names one */
     cancelled: node?;         /* auto asks, none cancels it */
+    cancelleds: node*;
     holders: node*;
     others: node*;
     member: widget;           /* required: no rule gives it */
@@ -50,6 +51,7 @@
     droppeds: select(:root parent);
     holders: select(:root parent);
     others: select(:root parent);
+    cancelleds: select(:root parent);
   }
 
   :root { tops: select(parent); }
@@ -59,6 +61,7 @@
   outer { asked: auto; }
   outer { asking: auto; }
   outer { cancelled: auto; cancelled: none; }   /* none after it: nothing fails */
+  outer { cancelleds: auto; cancelleds: none; }   /* on a list too */
   outer::helds { content: auto; }     /* asks on each, and no rule names its type */
   outer::holders { content: auto; }   /* a node of any type's too */
   outer { others: auto; }             /* the list's own auto, on each attachment */

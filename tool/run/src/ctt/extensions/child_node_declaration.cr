@@ -67,7 +67,7 @@ module Ctt::Extensions
         return build_on_attachments(node, attribute_key, node_type, [attachment], compiled, state)
       end
 
-      found_nodes(compiled, node, state).try { |error| return errors << error }
+      found_nodes(compiled, node, state)
       key = key_text(compiled, node, state)
       return errors << key if key.is_a?(Error)
 
@@ -237,9 +237,7 @@ module Ctt::Extensions
         if given_items.includes?(at)
           next place_value(node, attribute_key, entry, part += 1, lookup, state)
         end
-        if found = found_nodes(entry, node, state)
-          next state.errors << found
-        end
+        found_nodes(entry, node, state)
 
         written = ChildNodeDeclaration.key_of(entry)
         keys = written.try { |call| keys(call, node, node_type, state) if call.kind.call? }
@@ -502,13 +500,13 @@ module Ctt::Extensions
       attachment.entry_key if attribute.collection.hash?
     end
 
-    private def found_nodes(entry : Declarations::Value, node : Trees::Node, state : Transforming::RunState) : Error?
-      return nil unless entry.reading
+    private def found_nodes(entry : Declarations::Value, node : Trees::Node, state : Transforming::RunState) : Nil
+      return unless entry.reading
 
       result = entry.evaluate(state.context(self, node))
-      return nil if result.error || result.nodes.empty?
+      return if result.error || result.nodes.empty?
 
-      Extensions::FillOutsideMapError.new(entry.position, name, entry.text)
+      raise "BUG: #{entry.text} gives #{name} nodes outside a map rule"
     end
 
     private def build_on_attachments(

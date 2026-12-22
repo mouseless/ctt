@@ -24,26 +24,38 @@ expected:
   line: 22
   message: "'sort()' stands alone, not in a list"
 - code: syntax-error
-  line: 26
-  message: "'auto' stands alone, not in a list"
-- code: syntax-error
-  line: 27
-  message: "'none' stands alone, not in a list"
-- code: syntax-error
-  line: 28
-  message: "'empty' stands alone, not in a list"
-- code: syntax-error
-  line: 29
+  line: 23
   message: "'remove()' stands alone, not in a list"
 - code: syntax-error
-  line: 30
+  line: 24
+  message: "'append()' stands alone, not in a list"
+- code: syntax-error
+  line: 28
   message: "'auto' stands alone, not in a list"
 - code: syntax-error
+  line: 29
+  message: "'none' stands alone, not in a list"
+- code: syntax-error
+  line: 30
+  message: "'empty' stands alone, not in a list"
+- code: syntax-error
   line: 31
-  message: "'sort()' stands alone, not in a list"
+  message: "'remove()' stands alone, not in a list"
 - code: syntax-error
   line: 32
   message: "'auto' stands alone, not in a list"
 - code: syntax-error
   line: 33
   message: "'sort()' stands alone, not in a list"
+- code: syntax-error
+  line: 34
+  message: "'auto' stands alone, not in a list"
+- code: syntax-error
+  line: 35
+  message: "'sort()' stands alone, not in a list"
+- code: syntax-error
+  line: 36
+  message: "'remove()' stands alone, not in a list"
+- code: syntax-error
+  line: 37
+  message: "'append()' stands alone, not in a list"

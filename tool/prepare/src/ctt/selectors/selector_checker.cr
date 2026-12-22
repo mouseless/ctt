@@ -234,17 +234,6 @@ module Ctt::Selectors
       nil
     end
 
-    def ends_on_item_of_values?(selector : Syntax::Selector) : Bool
-      at = selector.compounds.size - 2
-      return false if at < 0 || SelectorChecker.node_type_of(selector.compounds.last) != ANY_NODE_TYPE
-
-      part = selector.compounds[at].pseudo_node || return false
-
-      @schema.node_types_for(node_type_of(selector, at)).any? do |owner|
-        owner.attribute_named(part.name).try(&.holds_values?) || false
-      end
-    end
-
     def check_selector(
       selector : Syntax::Selector,
       scope : Schemas::NodeType? = nil,

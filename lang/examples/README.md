@@ -2,8 +2,7 @@
 
 Sheets in the language of the pages in [lang/](../README.md). The first two run
 today, on one source tree: a short one, then the full sheet. The rest assume
-trees and sheets of their own, and Locale's export waits for `@export target
-tree { ... }`.
+trees and sheets of their own.
 
 The sheets and trees below are this page's own. The project in this folder is a
 separate one, with its own `main.ctts` and `source.json`.
@@ -375,133 +374,178 @@ runtime, so a key with no translation shows as written.
 
 ## Real app features
 
-Two features of an existing app, rewritten as sheets. Both assume a base sheet.
-It gives every node its default component. It also fills the optional actions
-column where a table has actions:
+Two features of baked, an existing app, as its coverage check runs them, in
+[ux/](../../misc/evals/baked-coverage/ux/). Both require that check's sheets
+for the model, layers, components, data and actions.
 
-```css
-column:property { component: text; }
-data-table:method { actions: action-column; }
-```
-
-Without it, the column and dialog content they edit would render
-missing-component placeholders. The actions column rules would match nothing.
-
-Both also use a `theme` tier and an `infra` level, defined as in
-[Layer](../layer.md). They name nodes by `name`, with
-`@config { source-id: "name"; }`. The component dump names a table's column
-`column`, a node type of its own, not an inline one.
+The layers sheet defines a `theme` tier and an `infra` level, as in
+[Layer](../layer.md). The check's default theme gives every node its default
+component.
 
 ### DescriptionProperty
 
-```css
-@source schema {
-  property { ui-description: mark?; }
-  parameter { ui-description: mark?; }
-}
+Description properties and parameters are wide, and a description column opens
+its text in a dialog:
 
-@source !infra {
+```css
+@source {
+  /* a parameter's name is camelCase: baked pascalizes it first; no
+     parameter in the playground ends with Description */
   property[name$="Description"],
-  parameter[name$="Description"] {
+  method > parameter[name$="Description"],
+  method > parameter[name="description"] !allow-no-hit !infra {
     ui-description: auto;
   }
 }
 
-@source {
-  property.ui-description { l: "dialog-button" title(attr(name)); }
+@map !theme {
+  /* a description column's content is its property, not the property's
+     type: baked's dialog is a property component, its content the
+     property's own (theme/theme.ctts) */
+  data-table > column.ui-description::content !+10 {
+    content: first(select(:scope));
+  }
 }
 
-@target {
-  field.ui-description { wide: true; }
-
-  data-table::columns(.ui-description) column !theme { component: dialog; }
-
-  dialog.ui-description::open > button {
-    icon: "pi pi-eye";
-    label: select(> #dialog-button);
+@target !theme {
+  fieldset > field.ui-description {
+    wide: true;
   }
-
-  input:parameter.ui-description::content { content: textarea; }
-  input-group:parameter.ui-description { wide: true; }
-
-  dialog:property::content > * { value: context { key: "parent"; } !default }
+  form-page input-group:parameter.ui-description {
+    wide: true;
+  }
+  input:parameter.ui-description::content !+10 {
+    content: textarea;
+  }
+  data-table > column.ui-description::content !+10 {
+    content: dialog;
+  }
+  dialog:property.ui-description::open > button {
+    icon: "pi pi-eye";
+    label: lstring { key: title(attr(name)); }
+  }
+  dialog:property::content > * {
+    value: context {
+      key: "parent";
+    } !default
+  }
 }
 ```
 
 ### DataTableDefaults
 
+A data table pages its rows, titles its columns, and fills its action column. A
+row action publishes under its type's name, and the table reloads on it:
+
 ```css
-@source {
-  property.ui-data { l: "column-title" attr(label of attr(ui-data)); }
-}
-
-@map {
-  /* return-type is a ref to the listed item class */
-  data-table:method::columns {
-    content: select(::return-type -> * property.ui-data);
-  }
-}
-
-@target {
+@target !theme {
   data-table:method {
     rows: 5;
     paginator: true;
   }
-
-  data-table:method action-column {
-    frozen: true;
-    align-right: true;
-    exportable: false;
+  data-table > column.ui-data {
+    title: lstring { key: attr(label of attr(ui-data)); }
+    exportable: true;
   }
-
-  data-table::actions request:method.ui-action {
-    params: context !+10 {
+  /* on a locatable's own page, a column pointing back to it hides */
+  *page:type {
+    --page-type: attr(name);
+  }
+  *page:type data-table column:property[property-type#(current(var(--page-type)))][property-type.locatable] {
+    hidden: true;
+  }
+  /* a column's content shows its property's type (theme/theme.ctts), so
+     the column passes its property's prop down */
+  data-table column.ui-data {
+    --column-prop: attr(prop of attr(ui-data));
+  }
+  data-table > column.ui-data::content > * !theme max {
+    value: context {
+      key: "parent";
+      prop: concat("row.", var(--column-prop));
+    } !default
+  }
+  data-table footer column.ui-data::content > * !theme max {
+    value: context {
+      key: "parent";
+      prop: concat("data.", var(--column-prop));
+    } !default
+  }
+  composite request:method.ui-action !+10 {
+    params: context {
       key: "parent";
       prop: "row";
     }
   }
 
-  data-table::columns(.ui-data) column {
-    title: select(> #column-title);
-    exportable: true;
+  data-table::actions > column {
+    frozen: true;
+    align-right: true;
+    exportable: false;
   }
 
-  /* on a type's page, its source that type, a column pointing back to it is hidden */
-  page { --page-type: attr(name); }
-  data-table::columns column[property-type#(var(--page-type))] { hidden: true; }
+  composite button,
+  data-table column dialog > button !+10 {
+    variant: "text";
+    rounded: true;
+  }
 
-  data-table::columns(.ui-data) data-table--column::content > * {
+  /* a button with an icon has no label: a row action that
+     ux/actions-as-buttons.ctts gives one, and a description's open button
+     (ux/description-property.ctts); an Add row action has no case */
+  composite button:method.api-action(:is([http-method="DELETE"], [http-method="PATCH"], [http-method="PUT"])),
+  data-table column dialog > button !+10 {
+    label: none;
+  }
+}
+
+@target !theme {
+  /* the content's source is the property's type, so its label is the type's,
+     else its id property */
+  data-table > column:property[property-type.locatable]::content > * {
     value: context {
       key: "parent";
-      prop: concat("row.", attr(prop of attr(ui-data)));
-    } !default !theme max
+      prop: concat("row.", var(--column-prop), ".", attr(prop of attr(ui-data of first(attr(labels), attr(id-property)))));
+    } !default
   }
 
-  data-table::footer-template data-table--column.ui-data::content > * {
+  /* no footer in the playground shows a locatable column */
+  data-table footer column:property[property-type.locatable]::content > * !allow-no-hit {
     value: context {
       key: "parent";
-      prop: concat("data.", attr(prop of attr(ui-data)));
-    } !default !theme max
+      prop: concat("data.", var(--column-prop), ".", attr(prop of attr(ui-data of first(attr(labels), attr(id-property)))));
+    } !default
   }
+}
 
-  /* button defaults inside data tables */
-  data-table action-column > button,
-  data-table::columns dialog::open > button {
-    variant: "text" !+10;
-    rounded: true !+10;
-    &:method[ui-action[icon]] { label: "" !+10; }   /* the source's icon */
+@target !theme {
+  /* an action a data table shows in its rows publishes under its type's name,
+     so two tables' actions don't collide */
+  composite button:method.ui-action > publish,
+  composite request:method.ui-action > publish {
+    event: concat(kebab(attr(name of attr(type))), ":", attr(event of attr(ui-action)));
+  }
+}
+
+@map !theme {
+  /* a data table reloads on its action column's events, one per UI action of
+     the item type, under its type's name as the column publishes it */
+  data-table:method > reactions {
+    reload: select(::return-type -> ::element-type -> type > method.ui-action);
+  }
+}
+@target !theme {
+  data-table:method {
+    reactions: auto;
+  }
+  data-table reactions::reload(:method) {
+    content: on {
+      event: concat(kebab(attr(name of attr(type))), ":", attr(event of attr(ui-action)));
+    }
   }
 }
 ```
 
-DataTableDefaults now covers everything except the export schema and three
-imperative parts with no sheet form yet:
-
-- reloading on action events
-- event scoping
-- the locatable label lookup
-
-They wait for rules and functions that can express them.
-
-`ui-data`, `ui-action` and `label` come from a domain sheet. An action's `icon`
-is among `ui-action`'s attributes. `return-type` and `property-type` are refs.
+`ui-data`, `ui-action`, `ui-description`, `labels` and `id-property` come from
+the domain sheets. `type`, `return-type`, `element-type` and `property-type` are
+refs.

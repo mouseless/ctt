@@ -15,6 +15,7 @@
   parent { name: concat("a", attr(rank)); }         /* a number */
   parent { names: concat(select(> child), "x"); }   /* nodes */
   parent { name: join(select(> child), ", "); }     /* nodes */
+  parent { name: join(select(::names > *), ", "); }   /* past a list of values: nodes too */
   parent { name: join(attr(names), attr(rank)); }   /* a number as the separator */
   parent { name: concat("a", json("b")); }      /* JSON, a JSON string too, is no text */
   parent { name: join(attr(plugins), ", "); }   /* a list of JSON */

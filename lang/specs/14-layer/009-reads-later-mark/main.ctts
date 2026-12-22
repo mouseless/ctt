@@ -16,6 +16,7 @@
     not-reader: mark?;
     other-reader: mark?;
     pointer: ref(parent)?;
+    later-pointer: ref(parent)?;
     first: mark?;
     second: mark?;
     third: mark?;
@@ -33,7 +34,7 @@
   parent.marked !optional { reader: auto; }           /* never sees the mark below */
   parent:is(.marked) !optional { is-reader: auto; }   /* as parent.marked */
   parent:not(.marked) { not-reader: auto; }           /* as parent.marked too */
-  parent { pointer: first(select(parent.marked)); }   /* a select() never warns */
+  parent { pointer: first(select(:root parent.marked)); }   /* a select() never warns */
   :root:has(> parent.marked) !optional { has-reader: auto; }   /* nor does :has() */
   parent { marked: auto; }
   parent.unmarked { other-reader: auto; }   /* sees the mark the rule below takes */
@@ -42,4 +43,5 @@
   parent { first: auto !+10; }
   parent.third !optional { fourth: auto; }
   parent { third: auto; }
+  parent !+20 { later-pointer: first(select(:root parent.marked)); }   /* a later order sees it */
 }

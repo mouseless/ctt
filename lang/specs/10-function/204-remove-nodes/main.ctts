@@ -11,6 +11,7 @@
     pointers: ref(child)*;
     notes: note*;
     labels: string#;
+    picks: string#;
     eithers: string | child*;
     named: string | child#;
     names: string | note#;
@@ -95,6 +96,8 @@
   parent#bare !+10 { notes: remove(#n1); }                   /* by #, the list's own item: n2 stays */
   parent#bare { labels: "a" "A", "b" "B"; }
   parent#bare !+10 { labels: remove(#a); }                   /* a hash's entry by its key: b stays */
+  parent#bare { picks: "a" "A", "b" "B"; }
+  parent#bare !+10 { picks: remove(select(::picks > #a)); }  /* and by select(): b stays */
   parent#kept { pointers: select(> child); }
   parent#kept !+10 { pointers: remove(#k); }                 /* by #, the ref to K out; K stays a child */
   parent#bare { eithers: "a", "main" child, "b"; }

@@ -7,7 +7,7 @@ module Ctt::Functions
       READ_AS
     end
 
-    def converted(item : Trees::Value) : Trees::Value?
+    def converted(item : Trees::Value, context : Context) : Trees::Value?
       case raw = item.raw
       when Int64, Float64 then item
       when String         then Syntax::Value.number(raw) if raw.matches?(WRITTEN)

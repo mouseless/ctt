@@ -50,3 +50,4 @@ expected:
       - from: Z
       - from: "Y"
       - from: X
+      letters: [a, b, c]

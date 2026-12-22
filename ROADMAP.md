@@ -450,10 +450,9 @@ output's ([tool.md](docs/tool.md#options))
 Two agent skills, each thin over `cttt help` so no rule has a second owner:
 - **Writing sheets.** When it applies: a `.ctts` file, or rules asked for a
   tree. It reads `cttt help` first, then only the topics the task needs. It
-  loops write, `cttt check`, `cttt run`, then `inspect --misses` when a value
-  is wrong, never guessing. It names the traps the grammar probe keeps finding,
-  each pointing at its topic, and comments out the unbuilt under
-  `// waits for:`.
+  loops write, `cttt check`, `cttt run`, then `inspect --misses` when a value is
+  wrong, never guessing. It names the traps the grammar probe keeps finding,
+  each pointing at its topic.
 - **Metaprogramming with `cttt`.** When it applies: the same shape three times
   or more, driven by a model. It dumps the model to JSON, writes the
   convention as sheets through the skill above, renders the target tree to

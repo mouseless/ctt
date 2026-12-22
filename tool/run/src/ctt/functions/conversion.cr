@@ -1,10 +1,6 @@
 module Ctt::Functions
   abstract struct Conversion
-    abstract def converted(item : Trees::Value) : Trees::Value?
-
-    def converted(item : Trees::Value, context : Context) : Trees::Value?
-      converted(item)
-    end
+    abstract def converted(item : Trees::Value, context : Context) : Trees::Value?
 
     def read_as : String?
     end

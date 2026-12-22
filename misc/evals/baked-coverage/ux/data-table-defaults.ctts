@@ -1,5 +1,5 @@
-/* Ux.DataTableDefaults. The export options go once cttt ships (they read
-   ComponentGenerator<DataTable>, see PLAN.md). */
+/* Ux.DataTableDefaults. Its export options are theme/default.ctts': baked
+   adds them where a method generates a data table, every data-table:method. */
 @require "../model";
 @require "../abstractions";
 @require "../layers";

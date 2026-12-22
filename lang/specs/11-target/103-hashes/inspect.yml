@@ -40,3 +40,30 @@
         - action: edit
           result: missed
           expected: "expected :is(#greeting, #salut) but none of its paths matches"
+- command: cttt inspect target 'row::sourced' --misses
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407/greeting
+      names:
+      - name: sourced
+        history:
+        - action: edit
+          result: missed
+          expected: "expected :source-not(#greeting) but #greeting matches the entry greeting"
+    - node: x6fd9ad7b9c4f1407/Order Line
+      names:
+      - name: sourced
+        history:
+        - action: edit
+          result: missed
+          expected: "expected :source-is(#greeting) but none of its selectors matches the entry Order Line"
+- command: cttt inspect target 'row::tested' --misses
+  expected:
+  - nodes:
+    - node: x6fd9ad7b9c4f1407/Order Line
+      names:
+      - name: tested
+        history:
+        - action: edit
+          result: missed
+          expected: "expected [id=\"greeting\"] but its entry is #Order Line"

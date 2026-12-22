@@ -1,31 +1,31 @@
 expected:
 - code: reads-later
   file: main.ctts
-  line: 33
-  severity: warning
-  message: "reads '.marked', which main.ctts:38:3 marks later at the same order; give one of them an order to say which runs first"
-- code: reads-later
-  file: main.ctts
   line: 34
   severity: warning
-  message: "reads '.marked', which main.ctts:38:3 marks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.marked', which main.ctts:39:3 marks later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
   line: 35
   severity: warning
-  message: "reads '.marked', which main.ctts:38:3 marks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.marked', which main.ctts:39:3 marks later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 39
+  line: 36
   severity: warning
-  message: "reads '.unmarked', which main.ctts:40:3 unmarks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.marked', which main.ctts:39:3 marks later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 41
+  line: 40
   severity: warning
-  message: "reads '.first', which main.ctts:42:3 marks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.unmarked', which main.ctts:41:3 unmarks later at the same order; give one of them an order to say which runs first"
 - code: reads-later
   file: main.ctts
-  line: 43
+  line: 42
   severity: warning
-  message: "reads '.third', which main.ctts:44:3 marks later at the same order; give one of them an order to say which runs first"
+  message: "reads '.first', which main.ctts:43:3 marks later at the same order; give one of them an order to say which runs first"
+- code: reads-later
+  file: main.ctts
+  line: 44
+  severity: warning
+  message: "reads '.third', which main.ctts:45:3 marks later at the same order; give one of them an order to say which runs first"

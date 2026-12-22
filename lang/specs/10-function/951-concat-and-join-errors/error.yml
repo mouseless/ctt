@@ -10,16 +10,19 @@ expected:
   message: "'join()' takes a string, not a child"
 - code: type-mismatch
   line: 18
-  message: "'join()' takes a string, not a number (tip: string(attr(rank)) gives it as text)"
+  message: "'join()' takes a string, not a node"
 - code: type-mismatch
   line: 19
-  message: "'concat()' takes a string, not JSON"
+  message: "'join()' takes a string, not a number (tip: string(attr(rank)) gives it as text)"
 - code: type-mismatch
   line: 20
-  message: "'join()' takes a string, not JSON"
+  message: "'concat()' takes a string, not JSON"
 - code: type-mismatch
   line: 21
-  message: "'concat()' takes a string, not a number"
+  message: "'join()' takes a string, not JSON"
 - code: type-mismatch
   line: 22
+  message: "'concat()' takes a string, not a number"
+- code: type-mismatch
+  line: 23
   message: "'concat()' takes a string, not a boolean (tip: string(attr(flag)) gives it as text)"

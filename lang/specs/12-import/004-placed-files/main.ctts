@@ -68,6 +68,10 @@
   notes: match(1) content();
 }
 
+@import source tree "./marked/[c]-*.json" {   /* [ and ] stay as they are */
+  notes: match(1) content();
+}
+
 @import source tree "./theme.json" {   /* no match: single child nodes, any depth */
   settings: {
     theme: {
@@ -101,6 +105,10 @@
 }
 
 @import target tree "./targets/notes/*.json" {
+  notes: match(1) content();
+}
+
+@import target tree "./targets/marked/[c]-*.json" {
   notes: match(1) content();
 }
 

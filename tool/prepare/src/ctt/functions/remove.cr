@@ -12,6 +12,10 @@ module Ctt::Functions
       given : Functions::Given,
       attribute : Attributes::Attribute,
     ) : Nil
+      if attribute.holds_value_hash? && attribute.node_types.empty?
+        shown = given.shown_misfit(attribute.collection, attribute.data_types) || return
+        raise Attributes::TypeMismatchError.new(call.position, syntax.property, [Schemas::Schema::TYPE_HASH], shown)
+      end
       shown = given.shown_misfit_item(attribute.held_keywords, attribute.data_types) || return
 
       raise Attributes::TypeMismatchError.new(call.position, syntax.property, attribute.item_types, shown)
@@ -29,9 +33,6 @@ module Ctt::Functions
       call.args.each do |argument|
         named = Move.id_name(argument.syntax) || attribute.collection.hash? && !argument.kind.call?
         next Move.check_named(syntax, argument, attribute) if named
-        if attribute.holds_value_hash? && attribute.node_types.empty?
-          raise RemoveOnSingleError.new(call.position, syntax.property)
-        end
 
         next argument.check_literal(syntax, names) unless argument.kind.call?
 

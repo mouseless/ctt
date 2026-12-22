@@ -57,7 +57,10 @@ module Ctt::Syntax
       match_node = simple_selector.match_node(node)
       return simple_selector.matches?(match_node) if match_node
 
-      attached_key(node).try { |key| simple_selector.key_at?(key, node) } || simple_selector.sourceless_match?
+      key = attached_key(node)
+      return simple_selector.key_at?(key, node) if key
+
+      simple_selector.sourceless_match?
     end
 
     private def attached_key(node : Trees::Node) : String?

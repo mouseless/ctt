@@ -35,6 +35,7 @@
   parent { level: enum(attr(rank)); }    /* a number */
   parent { name: enum(attr(level)); }    /* no enum goes in a text */
   parent { anything: enum("HIGH"); }     /* nor in an any */
+  parent { --level: enum("HIGH"); }      /* nor in a custom attribute */
 }
 
 @map {

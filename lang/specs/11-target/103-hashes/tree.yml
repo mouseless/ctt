@@ -10,6 +10,8 @@ expected:
         long: Hello
         found: by key
         picked: is
+        sourced: is
+        tested: id
         owner: Hashed
         peers: []
       - id: Order Line
@@ -17,6 +19,8 @@ expected:
         keyText: Order Line
         long: Line
         picked: not
+        sourced: not
+        tested: none
         owner: Hashed
         peers: []
       labels:

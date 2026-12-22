@@ -75,9 +75,7 @@ module Ctt::Functions
     end
   end
 
-  abstract struct ListFunction < Function
-    abstract def calls : Enumerable(String)
-  end
+  abstract struct ListFunction < Function; end
 
   abstract struct ReadingFunction < Function; end
 

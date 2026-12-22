@@ -7,11 +7,15 @@ expected:
   file: main.ctts
   line: 5
   message: "unknown option '--name'"
+- code: syntax-error
+  file: main.ctts
+  line: 6
+  message: "expected a path in quotes, found '\"a.json\", \"b.json\"'"
 - code: invalid-export-path
   file: main.ctts
-  line: 9
+  line: 10
   message: "'out/' names no file"
 - code: invalid-export-path
   file: main.ctts
-  line: 12
+  line: 13
   message: "'' names no file"

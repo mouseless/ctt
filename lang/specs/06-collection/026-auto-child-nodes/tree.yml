@@ -136,7 +136,7 @@ expected:
         visible: true
       stuck:
       - id: b
-        prop: b
+        prop: c
         visible: true
       title:
         $type: Label
@@ -189,7 +189,7 @@ expected:
         visible: true
       stuck:
       - id: b
-        prop: b
+        prop: c
         visible: true
       title:
         $type: Label

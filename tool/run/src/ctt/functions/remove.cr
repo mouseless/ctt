@@ -20,13 +20,37 @@ module Ctt::Functions
     ) : Trees::Items? | Error
       held = items || return nil
       taken = values.to_set
+      entries = entries(held, call, context)
+      return entries if entries.is_a?(Error)
+
       held.substitute do |item|
         next nil unless item.is_a?(Trees::Entry)
-        next nil unless taken.includes?(item.value) || item.key.try { |key| Remove.keys?(call, key) }
+        next nil unless taken.includes?(item.value) || item.key.try { |key| entries[key]? == item.value }
 
         [] of Trees::Item
       end
       held
+    end
+
+    private def entries(
+      held : Trees::Items,
+      call : Declarations::Value,
+      context : Context,
+    ) : Hash(String, Trees::Value) | Error
+      entries = {} of String => Trees::Value
+      held.all.each do |item|
+        entry = item.as?(Trees::Entry) || next
+        key = entry.key || next
+        entries[key] = entry.value if Remove.keys?(call, key)
+      end
+      call.args.each do |argument|
+        next unless argument.kind.call?
+
+        result = argument.evaluate(context)
+        result.error.try { |error| return error }
+        result.value.try(&.as_h?).try { |selected| entries.merge!(selected) }
+      end
+      entries
     end
 
     def action : Transforming::Action

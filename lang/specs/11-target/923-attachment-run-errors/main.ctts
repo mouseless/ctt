@@ -8,6 +8,7 @@
     text: string?;
     texts: string#;
     names: string*;
+    flags: boolean*;
   }
 }
 
@@ -39,6 +40,7 @@
     mixed-one: string | spot?;
     levels: enum(low, high)*;
     twice: string*;
+    flags: boolean*;
   }
 
   spot {
@@ -53,7 +55,7 @@
 
 @source tree {
   "parents": [
-    { "id": "Parent", "text": "value", "texts": { "k": "v" }, "names": ["low", "x"], "children": [{ "id": "Child" }] }
+    { "id": "Parent", "text": "value", "texts": { "k": "v" }, "names": ["low", "x"], "flags": [true], "children": [{ "id": "Child" }] }
   ]
 }
 
@@ -83,6 +85,7 @@
   outer { spread: select(::text); }
   outer { levels: select(::names); }
   outer { twice: select(::names); }
+  outer { flags: select(::names); }
 }
 
 @target {
@@ -110,4 +113,9 @@
   outer::spread { content: split("p.q", "."); }   /* two values for one attachment of a union's list */
   outer { levels: auto; }   /* texts, where a text never passes for a name: each asked */
   outer { twice: append("z"); }   /* on two attachments: one error */
+  outer::flags(:first-child) { content: empty; }   /* a boolean has no empty value */
+}
+
+@source {
+  parent::flags(:first-child) { content: empty; }   /* on a source list too */
 }

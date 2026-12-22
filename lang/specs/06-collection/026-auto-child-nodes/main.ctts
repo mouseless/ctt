@@ -166,6 +166,7 @@
   outer { boxed: auto inner { prop: "rule"; } }
   outer { pinned: "a" auto inner; }
   outer { stuck: "b" auto inner { prop: "b"; } }
+  outer { stuck: "b" auto inner { prop: "c"; } }   /* built already: kept, the block run on it */
 
   outer { title: auto label; }
   outer { caption: auto label { size: "s"; } }

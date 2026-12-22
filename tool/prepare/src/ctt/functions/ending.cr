@@ -42,9 +42,6 @@ module Ctt::Functions
     def given(selectors : Selectors::SelectorChecker) : Given
       attribute.try { |name| return held(name, selectors) }
       return entry(selectors) if key || values_hash?(selectors)
-      if selectors.ends_on_item_of_values?(@selector)
-        return Given.values(Array(Attributes::DataType).new, GivenShape::List)
-      end
 
       Given.nodes(selectors.node_type_of(@selector).try(&.keyword) || Given::NODE)
     end

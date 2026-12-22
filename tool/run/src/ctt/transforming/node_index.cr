@@ -9,7 +9,6 @@ module Ctt::Transforming
 
     @valued = {} of Int32 => Valued
     @marked = {} of Int32 => Marked
-    @anchored = {} of UInt64 => Array(Trees::Node)
     @added = [] of Trees::Node
     @removed = Set(UInt64).new
     @stale_names = Set(Int32).new
@@ -33,19 +32,12 @@ module Ctt::Transforming
       @by_name.delete(UNNAMED)
       @by_node_type = nodes.group_by(&.keyword_id)
       @by_attribute = nodes.group_by { |node| NodeIndex.attribute_key(node) }
-      nodes.each { |node| anchor(node) }
-    end
-
-    private def anchor(node : Trees::Node) : Nil
-      held = node.match_node || return
-      (@anchored[held.object_id] ||= [] of Trees::Node) << node unless held.same?(node)
     end
 
     def add(node : Trees::Node) : Nil
       @nodes << node
       @valued.each_value(&.file(node))
       @added << node
-      anchor(node)
       file_name(NodeIndex.name_key(node), node)
       file(@by_node_type, node.keyword_id, node)
       file(@by_attribute, NodeIndex.attribute_key(node), node)
@@ -165,7 +157,7 @@ module Ctt::Transforming
     private def marked(compound : Syntax::Compound, type_id : Int32?) : Array(Trees::Node)?
       mark = compound.find(Selectors::ExtensionSelector) || return nil
 
-      (@marked[mark.name.naming.id] ||= Marked.new(mark.name, @nodes, @added, @anchored)).nodes(type_id)
+      (@marked[mark.name.naming.id] ||= Marked.new(mark.name, @nodes, @added)).nodes(type_id)
     end
 
     class Marked
@@ -180,7 +172,6 @@ module Ctt::Transforming
         @name : String,
         nodes : Array(Trees::Node),
         @added : Array(Trees::Node),
-        @anchored : Hash(UInt64, Array(Trees::Node)),
       )
         @log = Trees::Node.watch(@name.naming.id)
         @seen = @log.size
@@ -216,7 +207,6 @@ module Ctt::Transforming
           written = @log[@seen]
           @seen += 1
           file(written) if written.match_node.nil? || written.match_node.same?(written)
-          @anchored[written.object_id]?.try &.each { |node| file(node) }
         end
       end
 

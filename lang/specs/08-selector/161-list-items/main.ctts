@@ -26,6 +26,7 @@
   loaded: outer*;   /* a union's list, loaded: a target rule never writes one */
   outer {
     inners: inner*;
+    spaced: inner*;
     eithers: string | inner*;
     holders: node*;
     widgets: widget*;
@@ -74,6 +75,7 @@
 @map {
   :root { built: select(parent); }                          /* an outer per parent */
   *::built > outer { inners: select(::children > child); }   /* an inner per child, in a list */
+  *::built > outer { spaced: select(::children child); }     /* a space after the step too */
 }
 
 @target {

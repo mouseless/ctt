@@ -29,9 +29,12 @@ expected:
 - code: call-failed
   line: 37
   message: "'enum()' gives an enum's name, and 'anything' holds no enum"
-- code: type-mismatch
-  line: 45
-  message: "'boolean()' takes a string or a boolean, not an enum"
+- code: call-failed
+  line: 38
+  message: "'enum()' gives an enum's name, and '--level' holds no enum"
 - code: type-mismatch
   line: 46
+  message: "'boolean()' takes a string or a boolean, not an enum"
+- code: type-mismatch
+  line: 47
   message: "'enum()' takes a string or an enum, not a boolean"

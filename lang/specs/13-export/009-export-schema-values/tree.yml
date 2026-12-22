@@ -61,6 +61,10 @@ expected:
                 - {$ref: "#/$defs/Label"}
               - type: array
                 items: *id001
+            held:
+              anyOf:
+              - {$ref: "#/$defs/$Any"}
+              - {$ref: "#/$defs/Label"}
         Label: {}
         Inline:
           required: [value, data]

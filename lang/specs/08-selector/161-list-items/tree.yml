@@ -36,6 +36,11 @@ expected:
       - stepped: true
         walked: true
         held: true
+      spaced:
+      - stepped: true
+        walked: true
+      - stepped: true
+        walked: true
     loaded:
     - eithers:
       - a

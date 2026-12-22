@@ -13,41 +13,41 @@ expected:
   message: "'holder' of outer 'Order' has no node type"
 - code: missing-node-type
   file: main.ctts
-  line: 28
+  line: 29
   message: "'member' of outer 'Order' has no node type"
 - code: missing-node-type
   file: main.ctts
-  line: 59
+  line: 61
   message: "'asked' of outer 'Order' has no node type"
 - code: missing-node-type
   file: main.ctts
-  line: 60
+  line: 62
   message: "'asking' of outer 'Order' has no node type"
 - code: missing-node-type
   file: main.ctts
-  line: 62
+  line: 65
   message: "'helds' 1 of outer 'Order' has no node type"
 - code: missing-node-type
   file: main.ctts
-  line: 63
+  line: 66
   message: "'holders' 1 of outer 'Order' has no node type"
 - code: missing-node-type
   file: main.ctts
-  line: 64
+  line: 67
   message: "'others' 1 of outer 'Order' has no node type"
 - code: required-missing
   file: main.ctts
-  line: 65
+  line: 68
   message: "outer 'Order' is missing a value at 'eithers' 1, but this rule requires it"
 - code: required-missing
   file: main.ctts
-  line: 65
+  line: 68
   message: "outer 'Order' is missing a value at 'eithers' 2, but this rule requires it"
 - code: missing-node-type
   file: main.ctts
-  line: 70
+  line: 73
   message: "'tops' 1 of cttl has no node type"
 - code: missing-node-type
   file: main.ctts
-  line: 71
+  line: 74
   message: "'wanted' of outer 'Order' has no node type"

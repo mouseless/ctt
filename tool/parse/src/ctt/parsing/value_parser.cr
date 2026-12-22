@@ -132,7 +132,7 @@ module Ctt::Parsing
     def parse_argument(function : Functions::Function) : Syntax::Value
       token = cursor.current
       list = function.as?(Functions::ListFunction)
-      if call_ahead? && Functions::EDITING.includes?(token.text) && !(list && list.calls.includes?(token.text))
+      if call_ahead? && Functions::EDITING.includes?(token.text)
         alone = list ? StandAloneError::LIST : StandAloneError::CALL
         raise StandAloneError.new(token.position, "#{token.text}()", alone)
       end

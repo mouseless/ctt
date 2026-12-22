@@ -132,7 +132,8 @@ the rest.
 - Commas make a list, no brackets; a call among the items gives its value, a
   list spreading, `aliases: "a", upper(attr(name));`; two texts side by side
   are a hash entry. `auto`, `none`, `empty`, `append()`, `insert()`, `move()`,
-  `remove()`, `sort()` stand alone; `remove()` takes out every match.
+  `remove()`, `sort()` stand alone; `remove()` takes out every match, on a hash
+  by `#k` or `select(::texts > #k)`.
 - `content` is the item a block's on: `type::note { content: "n"; }` is
   `type { note: "n"; }`; `none` drops it, `empty` empties it, `auto` keeps it.
   On an entry, a new key replaces it where it stands; `content()` reads it as

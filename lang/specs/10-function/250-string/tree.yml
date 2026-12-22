@@ -20,11 +20,11 @@ expected:
       levelText: high
       children: []
       rank: -1.5
-      ranks: [10]
+      ranks: [10, 0.000015, 1.5e20]
       name: "-1.5"
       whole: "2"
       kept: text
-      names: ["10"]
+      names: ["10", "0.000015", "150000000000000000000"]
       row: row--1.5
       texts: {"-1.5": x}
       paired: "2.5"

@@ -22,6 +22,7 @@ expected:
     notes:
       a: first
       b: second
+      d: third
     settings:
       theme:
         colors:
@@ -48,6 +49,7 @@ expected:
     notes:
       a: first
       b: second
+      d: third
     settings:
       theme:
         colors:

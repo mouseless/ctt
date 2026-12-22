@@ -26,6 +26,7 @@
     plugins: json*;
     severity: enum(low, high)?;
     size: number | enum(unset)?;
+    pick: enum(off) | child?;
     kind: enum(gold, silver)?;
     tier: enum(gold, silver)?;
     anything: any?;
@@ -118,6 +119,7 @@
   parent[size$="t"] { flag: true; }
   parent[size*="n"] { flag: true; }
   parent[size=empty] { flag: true; }           /* nor has an empty value */
+  parent[pick=on] { flag: true; }             /* a name outside a union's list */
   parent.severity { flag: true; }              /* an enum is a value */
   parent.size { flag: true; }                  /* a union too, named by its types */
   parent[severity[id="x"]] { flag: true; }     /* selectors after an enum */

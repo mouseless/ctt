@@ -14,6 +14,8 @@
     owner: rel(node, owner)?;                            /* named as its role, which lands on parent too */
     fellows: rel(piece, fellow)*;
     member: rel(piece, member)?;                         /* named as its role, which lands on parent, a member */
+    mentor: rel(child) opposite(mentee)?;
+    tutor: rel(child) opposite(mentee)?;                 /* a way back another relation gives too */
   }
 
   child {

@@ -20,7 +20,9 @@ module Ctt::Attributes
         key = attachment.entry_key
         next fills.delete(attachment) if compiled.kind.none?
         if compiled.kind.empty?
-          empty = attribute.data_type.try(&.empty) || return state.errors << no_empty(attribute)
+          empty = empty_item(attribute)
+          return state.errors << empty if empty.is_a?(Error)
+
           node.rule_filled(attribute.key, attachment)
           next fills[attachment] = {key, empty}
         end
@@ -79,8 +81,9 @@ module Ctt::Attributes
       state.history.record(node, self, Transforming::Action::Edit, given)
     end
 
-    private def no_empty(attribute : Attribute) : NoEmptyValueError
-      NoEmptyValueError.new(syntax.value.position, syntax.property, attribute.data_type.try(&.shown) || "")
+    private def empty_item(attribute : Attribute) : Trees::Value | NoEmptyValueError
+      attribute.data_type.try(&.empty) ||
+        NoEmptyValueError.new(syntax.value.position, syntax.property, attribute.data_type.try(&.shown) || "")
     end
   end
 end

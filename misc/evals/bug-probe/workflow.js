@@ -116,7 +116,7 @@ const EVERYDAY = `Aim at everyday use: the sheets a mid-scale business applicati
 misc/evals/baked-coverage/ shows; skip contrived corners no such team would reach.`
 
 const NOT = `A bug is a crash, wrong output, a valid sheet refused, an invalid sheet accepted, or a wrong error code. Not:
-error wording, speed, style, refactors, anything lang/specs/99-not-supported or ROADMAP.md lists as not yet built, or
+error wording, speed, style, refactors, anything ROADMAP.md lists as not yet built, or
 anything the pages leave open.`
 
 const probe = (round, l, known) => `${HOUSE}

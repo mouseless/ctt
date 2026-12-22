@@ -210,6 +210,8 @@ The language's acceptance contract. Never edit a fixture to pass.
   (`sheet_error ExpectedError < SyntaxError, ...`); a stage reporting several
   raises them with `Errors.fail`.
 - The library never names a command; a hint is `Diagnostics::NextStep` data.
+- Code no case can reach raises `raise "BUG: ..."`, no new error class. A BUG
+  raised means a way to reach it exists: it gets a case, or its cause is fixed.
 - Unit specs cover only what the corpus can't see; utilities are unit-specced,
   every edge of a conversion.
 - `tool/cli/spec/cli/` covers the command line only, a file per command and per

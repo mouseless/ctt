@@ -1,11 +1,7 @@
 module Ctt::Functions
   struct AsEnum
-    def converted(item : Trees::Value) : Trees::Value?
-      item if item.as_s?
-    end
-
     def converted(item : Trees::Value, context : Context) : Trees::Value?
-      listing = context.listing || return converted(item)
+      listing = context.listing || return nil
 
       AsEnum.named(item, listing).try { |names| Trees::Value.new(names.first) if names.size == 1 }
     end

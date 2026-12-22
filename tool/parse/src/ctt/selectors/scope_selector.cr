@@ -13,7 +13,7 @@ module Ctt::Selectors
     end
 
     def to_s(io : IO) : Nil
-      io << ':' << NAME
+      raise "BUG: :scope turns into a root before it's written"
     end
   end
 end
