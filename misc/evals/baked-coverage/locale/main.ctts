@@ -1,0 +1,75 @@
+/* The locale run: every text the UI shows, in each of the playground's locales,
+   as baked's DotnetLocalizationFeature writes `locale.*.json`. */
+
+/* NOTE: sources/ui.schema.json and sources/ui.json are the UI's exports, kept:
+   ../main.ctts writes them there. sources/locale.*.json are the playground's
+   `Locales/locale.*.restext` as JSON. Run after the app: cttt ./locale */
+
+@import source schema "./sources/ui.schema.json";
+@import source tree "./sources/ui.json";
+
+@source schema {
+  locales: locale#;
+
+  locale {
+    id: string;
+    texts: string#;
+  }
+}
+
+@import source tree "./sources/locale.*.json" {
+  locales: match(1) {
+    texts: content();
+  }
+}
+
+@target schema {
+  locales: locale#;
+
+  locale {
+    id: string;
+    texts: string#;
+  }
+}
+
+@map {
+  :root {
+    locales: select(locale);
+  }
+
+  /* every text, an `lstring` or a `use-localization` the UI holds */
+  locale {
+    texts: select(:root lstring::key, :root use-localization::key);
+  }
+}
+
+@target {
+  /* each locale keyed by its source's ID, en, tr */
+  :root::locales(:locale) {
+    content: attr(id) locale;
+  }
+
+  /* en, tr: for its texts to find it again */
+  locale {
+    --locale: attr(id);
+  }
+
+  /* a text, then the locale's own for it, else the text itself */
+  locale::texts {
+    content:
+      content()
+      first(
+        select(:root locale#(var(--locale))::texts > #(content())),
+        content()
+      );
+  }
+}
+
+@export target tree "locales.json";
+
+/* NOTE: a file per locale waits for ctt: Export Rules. */
+// @export target tree {
+//   locale::texts {
+//     file: concat("locale.", var(--locale), ".json");
+//   }
+// }

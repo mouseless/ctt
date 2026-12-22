@@ -1,0 +1,8 @@
+/* CASE: Two exports writing one file: the one read last overrides the earlier. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@export target tree "out.json";
+@export target schema "out.json";
+@export source schema "out.json";   /* read last: the source's schema */

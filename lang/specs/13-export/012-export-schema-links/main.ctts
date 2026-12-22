@@ -1,0 +1,21 @@
+/* CASE: A schema export writes references and relations, a relation's far end left out. */
+
+@source schema {
+  class {
+    sort-by: ref(property)?;
+    shown-as: ref(component)?;                                     /* a family's member */
+    owner: ref(node)?;                                             /* no $type */
+    label: rel(property, label)?;
+    keys: rel(property, key)*;
+    locates: rel(class, locatable) opposite(queried-by, query)?;   /* no queried-by on Class */
+    parts: rel(class, part) opposite(part-of, whole)*;             /* no part-of on Class */
+    shows: rel(node, shown)?;                                      /* no $type */
+  }
+
+  parameter { property: rel(property) opposite(parameter)?; }   /* no parameter on Property */
+  property;
+  component family { text; }
+  text;
+}
+
+@export source schema "source.schema.json";

@@ -50,7 +50,9 @@ module Ctt::Transforming
     end
 
     private def exported(export : Syntax::Export) : Exports::Export?
-      Exports::PathExport.new(Trees::TreeName.of(export.tree), export.path)
+      path = out_path(export.path) || return nil
+
+      Exports::PathExport.new(Trees::TreeName.of(export.tree), path)
     end
 
     private def exported(export : Syntax::ExportRules) : Exports::Export?
@@ -60,6 +62,33 @@ module Ctt::Transforming
       rules = block.rules.compact_map { |rule| Diagnostics::Collecting.collect(@errors) { export_rule(rule) } }
 
       Exports::RulesExport.new(Trees::TreeName.of(export.tree), rules)
+    end
+
+    private def exported(export : Syntax::ExportSchema) : Exports::Export?
+      given = export.path.try { |path| [path] }
+      given ||= export.options.compact_map { |option| Diagnostics::Collecting.collect(@errors) { schema_path(option) } }
+      path = given.compact_map { |held| out_path(held) }.last? || return nil
+
+      Exports::SchemaExport.new(Trees::TreeName.of(export.tree), path)
+    end
+
+    private def schema_path(option : Syntax::Declaration) : Syntax::SettingValue
+      raise Exports::UnknownOptionError.new(option.position, option.property) unless option.property == Exports::FILE
+
+      value = option.value
+      unless option.values.size == 1 && value.kind.text?
+        found = "'#{option.values.join(", ")}'"
+        raise Parsing::ExpectedError.new(value.position, Parsing::TokenNonterminals::PATH, found)
+      end
+
+      Syntax::SettingValue.new(value.text, value.position, literal: true)
+    end
+
+    private def out_path(path : Syntax::SettingValue) : Syntax::SettingValue?
+      problem = Parsing::OutPath.problem(path.text, path.position) || return path
+      @errors << problem
+
+      nil
     end
 
     private def export_rule(rule : Syntax::Rule) : Exports::ExportRule?

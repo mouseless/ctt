@@ -1,0 +1,29 @@
+/* CASE: A schema export writes lists, plus lists and hashes of each item. */
+
+@source schema {
+  locale {
+    aliases: string*;
+    codes: string+;
+    texts: string#;
+  }
+
+  class {
+    keywords: mark(string)*;
+    flags: mark+;
+    labels: mark(string)#;
+    tags: tag*;
+    notes: tag+;
+    badges: tag#;
+    interfaces: ref(class)*;
+    bases: ref(class)+;
+    parts: rel(class, part)*;
+    pieces: rel(class, piece)+;
+  }
+
+  tag {
+    id: string?;
+    text: string?;
+  }
+}
+
+@export source schema "source.schema.json";

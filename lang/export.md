@@ -1,9 +1,5 @@
 # Export
 
-> [!WARNING]
->
-> Not built yet, on either tree: a schema's export.
-
 `@export` writes a tree's schema and data, mirroring [`@import`](import.md). It
 writes a schema to a path or with options. It writes a tree to a path, or by
 rules that give its nodes a `file`:
@@ -109,33 +105,18 @@ what the tree imports and writes in place with what the sheets add. It's written
 as a [schema file](schema.md#json-schema) is, so importing it back gives the
 same schema. A path alone writes it all, and a block takes options:
 
-| Attribute | Value             | Unless set  |
-| --------- | ----------------- | ----------- |
-| `file`    | a path            | not written |
-| `dialect` | `native`, `plain` | `native`    |
+| Attribute | Value  | Unless set  |
+| --------- | ------ | ----------- |
+| `file`    | a path | not written |
 
 ```css
 @export target schema {
   file: "target.schema.json";
-  dialect: plain;
 }
 ```
 
-`dialect: plain` writes the `$` types as plain JSON Schema, for tools that don't
-know them:
-
-- a mark as its value's type
-- a ref or relation as a string: its far end's ref ID
-- a node of any type as an object
-- any value as `{}`
-
-```json
-"entity": { "type": "boolean" },
-"sortBy": { "type": "string" },
-"locates": { "type": "string" },
-"extras": { "type": "array", "items": { "type": "object" } },
-"value": {}
-```
+Another declaration is [`unknown-name`](errors.md#unknown-name), as in an
+export rule.
 
 ## Tree
 
@@ -233,16 +214,6 @@ type carries none:
 
 ```json
 { "component": { "$type": "DataTable", "rows": 10 } }
-```
-
-A schema export makes each family member require its type key, so a family's
-`oneOf` never matches two members:
-
-```json
-"Text": {
-  "properties": { "$type": { "const": "Text" }, "value": { "type": "string" } },
-  "required": ["$type", "value"]
-}
 ```
 
 ---

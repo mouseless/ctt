@@ -1,0 +1,21 @@
+{
+  "classes": [
+    {
+      "id": "Order",
+      "tags": [
+        {
+          "id": "A",
+          "text": "a"
+        },
+        {
+          "id": "B",
+          "text": "b"
+        }
+      ],
+      "shownAs": {
+        "$type": "DataTable",
+        "title": "Orders"
+      }
+    }
+  ]
+}

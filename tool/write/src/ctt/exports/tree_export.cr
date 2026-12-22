@@ -41,7 +41,7 @@ module Ctt::Exports
       in Trees::Refs
         exported_value(node, attribute_key, attribute, node[attribute_key]? || return nil)
       in Trees::Value
-        return json(held) unless attribute && !node.root? && attribute.attribute_type.ref?
+        return held.json_any unless attribute && !node.root? && attribute.attribute_type.ref?
 
         refs(node, attribute, held)
       in Trees::Node
@@ -60,16 +60,6 @@ module Ctt::Exports
       {Schemas::Schema::TREE_TYPE => JSON::Any.new(node.node_type.name.naming.pascal)}.merge(exported)
     end
 
-    private def json(value : Trees::Value) : JSON::Any
-      case raw = value.raw
-      in Trees::None                  then JSON::Any.new(nil)
-      in Trees::Json                  then raw.value
-      in Bool, Int64, Float64, String then JSON::Any.new(raw)
-      in Array(Trees::Value)          then JSON::Any.new(raw.map { |item| json(item) })
-      in Hash(String, Trees::Value)   then JSON::Any.new(raw.transform_values { |item| json(item) })
-      end
-    end
-
     private def referred?(node : Trees::Node) : Bool
       node.links.referrers.each_value.any?(&.any? { |referrer| !referrer.removed? })
     end
@@ -77,7 +67,7 @@ module Ctt::Exports
     private def exported_item(item : Trees::Item, attribute : Attributes::Attribute?) : JSON::Any
       case item
       in Trees::Node  then JSON::Any.new(typed(item, attribute))
-      in Trees::Entry then json(item.value)
+      in Trees::Entry then item.value.json_any
       end
     end
 
@@ -89,14 +79,14 @@ module Ctt::Exports
           item.node_type.id_attribute_key.try { |id| exported.delete(id) }
           entries[id_of(item).text] = JSON::Any.new(exported)
         in Trees::Entry
-          entries[item.key.to_s] = json(item.value)
+          entries[item.key.to_s] = item.value.json_any
         end
       end
     end
 
     private def refs(node : Trees::Node, attribute : Attributes::Attribute, value : Trees::Value) : JSON::Any
       ids = node.referenced(attribute.key).reject(&.removed?).map { |target| JSON::Any.new(ref_id_of(target)) }
-      return ids.first? || json(value) if attribute.collection.single?
+      return ids.first? || value.json_any if attribute.collection.single?
 
       JSON::Any.new(ids)
     end

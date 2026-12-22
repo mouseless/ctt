@@ -1,0 +1,32 @@
+/* CASE: A schema export writes node types, inline types and families. */
+
+@source schema {
+  data-table {
+    columns: column*;
+    footer { columns: column*; }   /* the enclosing type's column */
+    check;
+    column { title: string; }
+  }
+
+  panel family {
+    data-panel { content: component; }
+    data-container;
+  }
+
+  component family {
+    panel;   /* a family as a member */
+    text { value: string; }
+  }
+
+  data-container;
+
+  class {
+    ui-data: ui-data?;
+    extras: node*;
+  }
+
+  ui-data { visible: true; }
+  badge { text: string; }
+}
+
+@export source schema "source.schema.json";

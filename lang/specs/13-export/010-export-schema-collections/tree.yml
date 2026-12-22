@@ -1,0 +1,63 @@
+match: exact
+expected:
+  files:
+    source.schema.json:
+      $defs:
+        Locale:
+          properties:
+            aliases:
+              type: array
+              items: {type: string}
+            codes:
+              anyOf:
+              - &id001 {type: string}
+              - type: array
+                items: *id001
+            texts:
+              type: object
+              additionalProperties: {type: string}
+        Class:
+          properties:
+            keywords:
+              type: array
+              items: {$ref: "#/$defs/$Mark", type: string}
+            flags:
+              anyOf:
+              - &id002 {$ref: "#/$defs/$Mark", type: boolean}
+              - type: array
+                items: *id002
+              default: [true]
+            labels:
+              type: object
+              additionalProperties: {$ref: "#/$defs/$Mark", type: string}
+            tags:
+              type: array
+              items: {$ref: "#/$defs/Tag"}
+            notes:
+              anyOf:
+              - &id003 {$ref: "#/$defs/Tag"}
+              - type: array
+                items: *id003
+            badges:
+              type: object
+              additionalProperties: {$ref: "#/$defs/Tag"}
+            interfaces:
+              type: array
+              items: {$ref: "#/$defs/$Ref", $type: Class}
+            bases:
+              anyOf:
+              - &id004 {$ref: "#/$defs/$Ref", $type: Class}
+              - type: array
+                items: *id004
+            parts:
+              type: array
+              items: {$ref: "#/$defs/$Rel", $type: Class, $role: part}
+            pieces:
+              anyOf:
+              - &id005 {$ref: "#/$defs/$Rel", $type: Class, $role: piece}
+              - type: array
+                items: *id005
+        Tag:
+          properties:
+            id: {type: string}
+            text: {type: string}

@@ -1,0 +1,78 @@
+match: exact
+expected:
+  files:
+    source.schema.json:
+      $defs:
+        Locale:
+          required: [id]
+          properties:
+            id: {type: string}
+            dir: {type: string}
+        Badge:
+          required: [visible, size, severity]
+          properties:
+            visible: {type: boolean, default: true}
+            size:
+              anyOf:
+              - {type: number}
+              - enum: [unset]
+            severity:
+              enum: [low, high]
+            settings:
+              type: [object, array, string, number, boolean, 'null']
+        Class:
+          required: [hidden]
+          properties:
+            entity: {$ref: "#/$defs/$Mark"}
+            route: {$ref: "#/$defs/$Mark", type: string}
+            keywords:
+              type: array
+              items: {$ref: "#/$defs/$Mark", type: string}
+            hidden: {$ref: "#/$defs/$Mark", default: false}
+            note: {$ref: "#/$defs/$Mark", $type: $Any}
+        Page:
+          required: [size, title, tag]
+          properties:
+            size:
+              anyOf:
+              - {type: number}
+              - enum: [unset]
+            label:
+              type: [string, number]
+            sizes:
+              type: array
+              items:
+                anyOf:
+                - {type: number}
+                - enum: [unset]
+            title:
+              anyOf:
+              - {type: string}
+              - {$ref: "#/$defs/Label"}
+            tag:
+              anyOf:
+              - {$ref: "#/$defs/$Mark", type: string}
+              - {$ref: "#/$defs/Label"}
+            titles:
+              anyOf:
+              - &id001
+                anyOf:
+                - {type: string}
+                - {$ref: "#/$defs/Label"}
+              - type: array
+                items: *id001
+        Label: {}
+        Inline:
+          required: [value, data]
+          properties:
+            value: {$ref: "#/$defs/$Any"}
+            data:
+              type: &id002 [object, array, string, number, boolean, 'null']
+            listed:
+              type: array
+              items:
+                type: *id002
+            hashed:
+              type: object
+              additionalProperties:
+                type: *id002

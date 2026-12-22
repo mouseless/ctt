@@ -18,7 +18,7 @@ module Ctt::Schemas
       @schema.join_families
       @inline = InlineTypes.new(@schema.keywords.to_set)
       blocks.each { |block| declare(nil, block) }
-
+      @schema.hold_declared
       DeclareRelations.new(@schema, @errors).execute
     end
 

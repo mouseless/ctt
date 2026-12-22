@@ -25,5 +25,13 @@ module Ctt::Exports
     end
   end
 
+  struct SchemaExport < Export
+    getter path : Syntax::SettingValue
+
+    def initialize(tree : Trees::TreeName, @path : Syntax::SettingValue)
+      super(tree)
+    end
+  end
+
   record ExportRule, rule : Syntax::Rule, file : Declarations::Value
 end

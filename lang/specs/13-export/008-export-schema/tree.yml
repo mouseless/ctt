@@ -1,0 +1,67 @@
+match: exact
+expected:
+  files:
+    source.schema.json:
+      required: [parents]
+      properties:
+        parents: { type: array, items: { $ref: "#/$defs/Parent" }, default: [] }
+      $defs:
+        Parent:
+          required: [id, children]
+          properties:
+            id: { type: string }
+            flag: { type: boolean }
+            children: { type: array, items: { $ref: "#/$defs/Child" }, default: [] }
+            title: { type: string }
+        Child:
+          required: [id]
+          properties:
+            id: { type: string }
+    block/source.schema.json:
+      required: [parents]
+      properties:
+        parents: { type: array, items: { $ref: "#/$defs/Parent" }, default: [] }
+      $defs:
+        Parent:
+          required: [id, children]
+          properties:
+            id: { type: string }
+            flag: { type: boolean }
+            children: { type: array, items: { $ref: "#/$defs/Child" }, default: [] }
+            title: { type: string }
+        Child:
+          required: [id]
+          properties:
+            id: { type: string }
+    target.schema.json:
+      required: [outers]
+      properties:
+        outers: { type: array, items: { $ref: "#/$defs/Outer" }, default: [] }
+      $defs:
+        Outer:
+          required: [id, inners]
+          properties:
+            id: { type: string }
+            flag: { type: boolean }
+            inners: { type: array, items: { $ref: "#/$defs/Inner" }, default: [] }
+            title: { type: string }
+        Inner:
+          required: [id]
+          properties:
+            id: { type: string }
+    block/target.schema.json:
+      required: [outers]
+      properties:
+        outers: { type: array, items: { $ref: "#/$defs/Outer" }, default: [] }
+      $defs:
+        Outer:
+          required: [id, inners]
+          properties:
+            id: { type: string }
+            flag: { type: boolean }
+            inners: { type: array, items: { $ref: "#/$defs/Inner" }, default: [] }
+            title: { type: string }
+        Inner:
+          required: [id]
+          properties:
+            id: { type: string }

@@ -1,5 +1,6 @@
 module Ctt::Syntax
-  alias Item = Rules | Require | ConfigBlock | Export | ExportRules | LayerEntry | TreeInput
+  alias Item = Rules | Require | ConfigBlock | ExportItem | LayerEntry | TreeInput
+  alias ExportItem = Export | ExportRules | ExportSchema
 
   enum TreeName
     Source
@@ -29,6 +30,11 @@ module Ctt::Syntax
 
   record Export, tree : TreeName, path : SettingValue
   record ExportRules, tree : TreeName, position : Position, rules : Array(Rule)
+  record ExportSchema,
+    tree : TreeName,
+    position : Position,
+    path : SettingValue?,
+    options : Array(Declaration) = [] of Declaration
 
   record TreeInput,
     tree : TreeName,

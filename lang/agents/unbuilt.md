@@ -6,7 +6,3 @@ under `// waits for: ...`.
 ## Names and schema
 
 - Schema file `$` types but `$Mark`, `$Ref`, `$Rel`, `$Node`, `$Any`.
-
-## Exports
-
-`@export source schema "x.json";`.

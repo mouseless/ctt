@@ -1,0 +1,100 @@
+match: exact
+expected:
+  files:
+    source.schema.json:
+      properties:
+        classes:
+          type: array
+          items: {$ref: "#/$defs/Class"}
+      $defs:
+        Class:
+          required: [id]
+          properties:
+            id: {type: string}
+            tags:
+              type: array
+              items: {$ref: "#/$defs/Tag"}
+            top: {$ref: "#/$defs/$Rel", $type: Tag, $role: topped}
+            pick:
+              $ref: "#/$defs/$Rel"
+              $type: Tag
+              $role: badge
+              $opposite: [pickedBy, chooser]
+            groups:
+              type: array
+              items:
+                $ref: "#/$defs/$Rel"
+                $type: Tag
+                $role: grouped
+                $opposite: [groupOf, grouper]
+            shownAs: {$ref: "#/$defs/Widget"}
+        Tag:
+          required: [id]
+          properties:
+            id: {type: string}
+            text: {type: string}
+        Badge:
+          required: [shown]
+          properties:
+            shown: {type: boolean, default: true}
+        Widget:
+          oneOf:
+          - {$ref: "#/$defs/DataTable"}
+          - {$ref: "#/$defs/Text"}
+        DataTable:
+          properties:
+            title: {type: string}
+        Text:
+          properties:
+            value: {type: string}
+    source.json:
+      classes:
+      - id: Order
+        tags:
+        - {id: A, text: a, topped: true, grouped: true, groupOf: Order}
+        - id: B
+          text: b
+          badge: {shown: true}
+          pickedBy: Order
+        top: Order/A
+        pick: Order/B
+        groups: [Order/A]
+        shownAs: {$type: DataTable, title: Orders}
+        chooser: true
+        grouper: true
+    target.schema.json:
+      properties:
+        classes:
+          type: array
+          items: {$ref: "#/$defs/Class"}
+      $defs:
+        Class:
+          required: [id]
+          properties:
+            id: {type: string}
+            tags:
+              type: array
+              items: {$ref: "#/$defs/Tag"}
+            shownAs: {$ref: "#/$defs/Widget"}
+        Tag:
+          required: [id]
+          properties:
+            id: {type: string}
+            text: {type: string}
+        Widget:
+          oneOf:
+          - {$ref: "#/$defs/DataTable"}
+          - {$ref: "#/$defs/Text"}
+        DataTable:
+          properties:
+            title: {type: string}
+        Text:
+          properties:
+            value: {type: string}
+    target.json:
+      classes:
+      - id: Order
+        tags:
+        - {id: A, text: a}
+        - {id: B, text: b}
+        shownAs: {$type: DataTable, title: Orders}

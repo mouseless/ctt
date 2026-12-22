@@ -1,40 +1,8 @@
 /* CASE: Every text the built UI shows is a key in each locale. */
 
-/* NOTE: sources/ui.json is the app's export, kept: ../main.ctts writes it there. Run after the app: cttt ./locale */
+/* NOTE: sources/ui.schema.json and sources/ui.json are the app's exports, kept: ../main.ctts writes them there. Run after the app: cttt ./locale */
 
-/* NOTE: the UI's schema, the app's target schema written again, until ctt: Schema Exports. */
-@source schema {
-  pages: page*;
-  menu: menu-item*;
-
-  page {
-    title: lstring;
-    columns: column*;
-    buttons: button*;
-  }
-
-  column {
-    title: lstring;
-  }
-
-  button {
-    label: lstring;
-    inputs: input*;
-  }
-
-  input {
-    label: lstring;
-  }
-
-  menu-item {
-    label: lstring;
-  }
-
-  lstring {
-    key: string;
-  }
-}
-
+@import source schema "./sources/ui.schema.json";
 @import source tree "./sources/ui.json";
 
 @source schema {

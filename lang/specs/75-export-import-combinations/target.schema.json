@@ -1,0 +1,35 @@
+{
+  "properties": {
+    "classes": { "type": "array", "items": { "$ref": "#/$defs/Class" } }
+  },
+  "$defs": {
+    "Class": {
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string" },
+        "tags": { "type": "array", "items": { "$ref": "#/$defs/Tag" } },
+        "shownAs": { "$ref": "#/$defs/Widget" }
+      }
+    },
+    "Tag": {
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" }
+      }
+    },
+    "Widget": {
+      "oneOf": [{ "$ref": "#/$defs/DataTable" }, { "$ref": "#/$defs/Text" }]
+    },
+    "DataTable": {
+      "properties": {
+        "title": { "type": "string" }
+      }
+    },
+    "Text": {
+      "properties": {
+        "value": { "type": "string" }
+      }
+    }
+  }
+}

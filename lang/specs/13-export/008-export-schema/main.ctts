@@ -1,0 +1,24 @@
+/* CASE: A schema export writes the schema the files and sheets merge, as a schema file. */
+
+/* NOTE: the files' "$schema" and "type": "object" are read past and not written. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent { title: string?; }   /* merged into the file's Parent */
+}
+
+@target schema {
+  outer { title: string?; }
+}
+
+@export source schema "source.schema.json";
+@export source schema { file: "block/source.schema.json"; }
+
+@export target {
+  schema: "target.schema.json";
+  schema { file: "block/target.schema.json"; }
+}
+
+@export target schema { }   /* no file: nothing written */

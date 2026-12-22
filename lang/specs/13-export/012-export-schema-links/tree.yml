@@ -1,0 +1,38 @@
+match: exact
+expected:
+  files:
+    source.schema.json:
+      $defs:
+        Class:
+          properties:
+            sortBy: {$ref: "#/$defs/$Ref", $type: Property}
+            shownAs: {$ref: "#/$defs/$Ref", $type: Component}
+            owner: {$ref: "#/$defs/$Ref"}
+            label: {$ref: "#/$defs/$Rel", $type: Property, $role: label}
+            keys:
+              type: array
+              items: {$ref: "#/$defs/$Rel", $type: Property, $role: key}
+            locates:
+              $ref: "#/$defs/$Rel"
+              $type: Class
+              $role: locatable
+              $opposite: [queriedBy, query]
+            parts:
+              type: array
+              items:
+                $ref: "#/$defs/$Rel"
+                $type: Class
+                $role: part
+                $opposite: [partOf, whole]
+            shows: {$ref: "#/$defs/$Rel", $role: shown}
+        Property: {}
+        Component:
+          oneOf:
+          - {$ref: "#/$defs/Text"}
+        Text: {}
+        Parameter:
+          properties:
+            property:
+              $ref: "#/$defs/$Rel"
+              $type: Property
+              $opposite: [parameter]

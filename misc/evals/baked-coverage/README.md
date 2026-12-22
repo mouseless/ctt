@@ -43,6 +43,11 @@ saying what it waits for.
   [reactions.ctts](reactions.ctts), the triggers their reactions hold.
 - [tree.yml](tree.yml) is what the live rules give, a subset match, so an extra
   attribute goes unnoticed.
+- [locale/main.ctts](locale/main.ctts) is the locale run, as
+  `lang/specs/80-locale` has it. It reads the UI the app exports to
+  `locale/sources/`, beside the playground's `Locales/locale.*.restext` as JSON.
+  [locale/tree.yml](locale/tree.yml) holds the texts of baked's `locale.*.json`
+  whose keys the UI shows.
 
 ## Scope
 

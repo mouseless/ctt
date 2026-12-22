@@ -195,7 +195,6 @@ A name is one of these:
 - a node type
 - a reserved word: `true`, `false`, `auto`, `none` to remove an attribute, or
   `empty` to give its type's empty value ([below](#auto-none-and-empty))
-- a built-in option's keyword, such as [export](export.md)'s `dialect: plain`
 - an [enum](data-types/enum.md)'s value, as in `severity: high;`
 
 Commas make a list with [no brackets](errors.md#bracket-list), as CSS writes

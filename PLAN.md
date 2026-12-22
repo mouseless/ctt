@@ -2,39 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Schema Exports, its planning.
-
-## ctt: Schema Exports
-
-Schema exports, as [export.md](lang/export.md#schema) has them, families
-included ([export.md](lang/export.md#type-key)).
-
-- a case for two exports writing one file, the one read last winning
-  ([export.md](lang/export.md)), as only these can write it differently
-- a locale run reads the UI's schema as the app exports it: `80-locale`'s
-  `locale/main.ctts` writes it again until then, and the coverage check gets
-  its locale run here, on the user's word of 2026-12-14
-
-### To plan w/ Fable
-
-- refused today by `ExportParser`; it frees `130-export-read`'s four schema
-  lines, the case going whole.
-- it writes what `DefReader` reads, so the round trip is its check: `$Mark`,
-  `$Ref` and `$Rel` with `$type`, `$role` and `$opposite`, nested names and
-  defaults.
-- a relation's far end: [export.md](lang/export.md) doesn't say whether the
-  role and the way back are written as the far type's properties. Reading the
-  file back must give one attribute, never a `role-conflict`. A gap for the
-  user.
-- families are included, ctt: Families being built before this one. A member
-  requires its type key ([export.md](lang/export.md#type-key)). A gap for the
-  user, found planning ctt: Families: the tree export gives a node no `"$type"`
-  where its attribute names its type, as baked's `submit: button` does, and
-  `button` is a member of `component`, so the tree fails the schema written
-  beside it. The `"$type": { "const": "Text" }` the page writes is refused by
-  the schema's own reader today, an `invalid-type` saying to write `enum`.
-- a `json` attribute writes one of the three shapes `DefReader` reads: which,
-  per dialect, isn't on [export.md](lang/export.md).
+**Pick up here:** ctt: Rules Go Live - II, the iteration's gate probes.
 
 ## ctt: Rules Go Live - II
 
@@ -55,7 +23,6 @@ The iteration's close, on what ctt: Rules Go Live - I left:
     reasoning that drives price and time
   - an option for a shorter YAML answer from `inspect`, for later: text output
     is smaller but costs more to parse, so it stays YAML
-- a bench run, `make bench`, its rows in [speed.md](docs/speed.md)
 - the code coverage check's lines left uncovered, each covered or removed:
   - `run/src/ctt/functions/as_enum.cr:3-4`: reached only by `enum()` in a
     custom attribute, as `--x: enum("low")`, which
@@ -75,6 +42,7 @@ The iteration's close, on what ctt: Rules Go Live - I left:
   `cttt help unbuilt`, no "waits for" or "not supported yet" in the docs, agent
   pages, examples or probes; what's designed and still unbuilt either built or
   taken out of the spec. Later items are fixes and improvements only.
+- a bench run, `make bench`, its rows in [speed.md](docs/speed.md)
 
 ### To plan w/ Fable
 

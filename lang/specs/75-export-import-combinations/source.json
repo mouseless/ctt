@@ -1,0 +1,35 @@
+{
+  "classes": [
+    {
+      "id": "Order",
+      "tags": [
+        {
+          "id": "A",
+          "text": "a",
+          "topped": true,
+          "grouped": true,
+          "groupOf": "Order"
+        },
+        {
+          "id": "B",
+          "text": "b",
+          "badge": {
+            "shown": true
+          },
+          "pickedBy": "Order"
+        }
+      ],
+      "top": "Order/A",
+      "pick": "Order/B",
+      "groups": [
+        "Order/A"
+      ],
+      "shownAs": {
+        "$type": "DataTable",
+        "title": "Orders"
+      },
+      "chooser": true,
+      "grouper": true
+    }
+  ]
+}

@@ -1,0 +1,467 @@
+expected:
+  target:
+    locales:
+      en:
+        texts:
+          /cache-samples:Description: Showcases the cache behavior
+          /cache-samples:Title: Cache
+          /entities/[id]:Description: Showcases the value type operations
+          /entities/[id]:Title: Entities
+          /form-sample:Description: Showcases action, form components and events
+          /form-sample:Title: Form
+          /form-sample/parents/new:Description: Fill out the form and hit save to create new parent
+          /form-sample/parents/new:Title: New Parent
+          /parents/[id]:Description: Showcase a locatable entity page
+          /parents/[id]:Title: Parent
+          /report-page-sample:Description: Showcases a report layout with tabs and data panels
+          /report-page-sample:Title: Report
+          /route-parameters-sample/[id]:Description: Showcases the route parameter support
+          /route-parameters-sample/[id]:Title: Route Parameters
+          /specs:Description: All UI Specs are listed here
+          /specs:Title: Specs
+          /specs/auth:Description: Authorized routing and client
+          /specs/auth:Title: Auth
+          /specs/avatar:Description: Displays icon or initials in a box
+          /specs/avatar:Title: Avatar
+          /specs/await-loading:Description: A helper component that manages loading state for a child component
+          /specs/await-loading:Title: Await Loading
+          /specs/bake:Description: The core component that renders a dynamic component using given descriptor
+          /specs/bake:Title: Bake
+          /specs/button:Description: Showcases interactions using button component
+          /specs/button:Title: Button
+          /specs/cache:Description: Caches api responses in local storage
+          /specs/cache:Title: Cache
+          /specs/card-link:Description: Renders a link as a big card-like button
+          /specs/card-link:Title: Card Link
+          /specs/check:Description: Shows logical data True/False as a icon
+          /specs/check:Title: Check
+          /specs/composite:Description: A renderless component that renders multiple components
+          /specs/composite:Title: Composite
+          /specs/contents:Description: Allows multiple components to be rendered in a simple grid
+          /specs/contents:Title: Contents
+          /specs/custom-css:Description: Allows custom configuration to define custom css and more
+          /specs/custom-css:Title: Custom CSS
+          /specs/data-container:Description: Loads and views a data within a simple container
+          /specs/data-container:Title: Data Container
+          /specs/data-panel:Description: Lazy loads and views a data within a panel
+          /specs/data-panel:Title: Data Panel
+          /specs/data-table:Description: Shows list data as a table
+          /specs/data-table:Title: Data Table
+          /specs/date:Description: Shows a formatted date
+          /specs/date:Title: Date
+          /specs/dialog:Description: Renders a dialog with given contents and a button if given an action
+          /specs/dialog:Title: Dialog
+          /specs/error-handling:Description: Handling errors
+          /specs/error-handling:Title: Error Handling
+          /specs/error-page:Description: Displays errors in full page
+          /specs/error-page:Title: Error Page
+          /specs/fieldset:Description: Shows object data in a fieldset
+          /specs/fieldset:Title: Fieldset
+          /specs/form-page:Description: Renders a form as a page
+          /specs/form-page:Title: Form Page
+          /specs/form-validation:Description: Showcases form validation variants
+          /specs/form-validation:Title: Form Validation
+          /specs/header:Description: Renders a breadcrumb
+          /specs/header:Title: Header
+          /specs/icon:Description: Displays built-in icons
+          /specs/icon:Title: Icon
+          /specs/input-checkbox:Description: Allows checkbox input
+          /specs/input-checkbox:Title: Input Checkbox
+          /specs/input-date:Description: Allows date input
+          /specs/input-date:Title: Input Date
+          /specs/input-mail-address:Description: Allows input mail address
+          /specs/input-mail-address:Title: Input Mail Address
+          /specs/input-money:Description: Allows money input
+          /specs/input-money:Title: Input Money
+          /specs/input-number:Description: Allows number input
+          /specs/input-number:Title: Input Number
+          /specs/input-rate:Description: Allows decimal rate input
+          /specs/input-rate:Title: Input Rate
+          /specs/input-text:Description: Allows regular text input
+          /specs/input-text:Title: Input Text
+          /specs/input-url:Description: Allows url inputs
+          /specs/input-url:Title: Url
+          /specs/inputs--form-mode:Description: Manages inputs in form mode
+          /specs/inputs--form-mode:Title: Inputs - Form Mode
+          /specs/inputs--optional:Description: Manages optional inputs
+          /specs/inputs--optional:Title: Inputs - Optional
+          /specs/inputs--query-bound:Description: Manages inputs in sync with query string
+          /specs/inputs--query-bound:Title: Inputs - Query Bound
+          /specs/inputs:Description: Manages inputs through emits
+          /specs/inputs:Title: Inputs
+          /specs/labeler:Description: Showing multiple variant Inputs
+          /specs/labeler:Title: Labeler
+          /specs/language-switcher:Description: Allows change site language
+          /specs/language-switcher:Title: Language Switcher
+          /specs/layout:Description: Selects specified layout for pages
+          /specs/layout:Title: Layout
+          /specs/locale:Description: Allows locale customization and language support
+          /specs/locale:Title: Locale
+          /specs/menu-page:Description: Renders navigation pages
+          /specs/menu-page:Title: Menu Page
+          /specs/message:Description: A component to display message
+          /specs/message:Title: Message
+          /specs/missing-component:Description: Renders a helper in a place where a component was expected
+          /specs/missing-component:Title: Missing Component
+          /specs/money:Description: Shortens and renders money values with the full value shown as tooltip
+          /specs/money:Title: Money
+          /specs/multi-select-button:Description: Allows select multiple options from given options using buttons
+          /specs/multi-select-button:Title: Multi Select Button
+          /specs/multi-select:Description: Allows select multiple options from given options using a drop down
+          /specs/multi-select:Title: Multi Select
+          /specs/nav-link:Description: A component to give a link to a domain object
+          /specs/nav-link:Title: Nav Link
+          /specs/number:Description: Shortens and renders numbers with the full value shown as tooltip
+          /specs/number:Title: Number
+          /specs/page-title:Description: Renders page title, desc and actions
+          /specs/page-title:Title: Page Title
+          /specs/paginator:Description: Renders component for pagination
+          /specs/paginator:Title: Paginator
+          /specs/rate:Description: Renders rate values as percentage
+          /specs/rate:Title: Rate
+          /specs/redirect:Description: Provides route redirect capability to be used in a component action
+          /specs/redirect:Title: Redirect
+          /specs/routing:Description: Uses page descriptors as route template and extract parameters
+          /specs/routing:Title: Routing
+          /specs/select-button:Description: Allows select from given options using buttons
+          /specs/select-button:Title: Select Button
+          /specs/select:Description: Allows select from given options using drow down
+          /specs/select:Title: Select
+          /specs/side-menu:Description: Renders application menu
+          /specs/side-menu:Title: Side Menu
+          /specs/simple-form:Description: Showcases simple form component with inputs
+          /specs/simple-form:Title: Simple Form
+          /specs/simple-page:Description: Renders a basic page with a title and contents
+          /specs/simple-page:Title: Simple Page
+          /specs/tabbed-page:Description: Renders more complicated pages with input in title and tab panel support
+          /specs/tabbed-page:Title: Tabbed Page
+          /specs/tag:Description: Renders string values as a tag
+          /specs/tag:Title: Tag
+          /specs/text-link:Description: Shows url value as a link
+          /specs/text-link:Title: Text Link
+          /specs/text:Description: Renders string values
+          /specs/text:Title: Text
+          /specs/textarea:Description: Allows multi-line text input
+          /specs/textarea:Title: Textarea
+          /specs/toast:Description: Renders alert messages
+          /specs/toast:Title: Toast
+          Access Denied: Access Denied
+          ActiveStatus.Active: Active
+          ActiveStatus.Passive: Passive
+          Add Child: Add Child
+          Application Error: Application Error
+          Are you sure?: Are you sure?
+          Back: Back
+          Behavior: Behavior
+          Boolean: Boolean
+          Cancel: Cancel
+          Clear Parents: Clear Parents
+          Count: Count
+          CountOptions.Default: Default
+          CountOptions.Less: Less
+          CountOptions.More: More
+          Date Only: Date Only
+          Date Time: Date Time
+          Decimal: Decimal
+          Delete: Delete
+          Description: Description
+          Display: Display
+          Double: Double
+          EntityStatus.Default: Default
+          EntityStatus.Error: Error
+          EntityStatus.Info: Info
+          EntityStatus.Success: Success
+          EntityStatus.Warning: Warning
+          Enumeration.Member1: Member 1
+          Enumeration.Member2: Member 2
+          Enumeration.Member3: Member 3
+          Enumeration.Member4: Member 4
+          Enumeration.Member5: Member 5
+          Export as CSV: Export as CSV
+          Filter: Filter
+          FlagsEnumeration.Flag1: Flag 1
+          FlagsEnumeration.Flag2: Flag 2
+          FlagsEnumeration.Flag3: Flag 3
+          Form: Form
+          GetApplication: Application
+          GetChildren: Children
+          GetFirst: First
+          GetItems: Items
+          GetLeft: Left
+          GetParents: Parents
+          GetParentsRole: Parents Role
+          GetRight: Right
+          GetScoped: Scoped
+          GetSecond: Second
+          GetWide: Wide
+          Home: Home
+          Input: Input
+          Label: Label
+          Layout: Layout
+          Mail Address: Mail Address
+          Name: Name
+          New Parent: New Parent
+          OptionalOptions.Optional1: Optional 1
+          OptionalOptions.Optional2: Optional 2
+          Page: Page
+          Page Not Found: Page Not Found
+          Parent: Parent
+          Please contact system administrator.: Please contact system administrator.
+          Plugins: Plugins
+          Required: Required
+          Required With Default: Required w/ Default
+          RequiredOptions.Required1: Required 1
+          RequiredOptions.Required2: Required 2
+          RequiredWithDefaultOptions.RequiredWithDefault1: Required w/ Default 1
+          RequiredWithDefaultOptions.RequiredWithDefault2: Required w/ Default 2
+          Role: Role
+          Role.Admin: Admin
+          Role.Maintainer: Maintainer
+          Role.Moderator: Moderator
+          Role.Writer: Writer
+          Save: Save
+          Sort.Asc: Ascending
+          Sort.Desc: Descending
+          Status: Status
+          String: String
+          String Data: String Data
+          Surname: Surname
+          The page you want to view is either deleted or outdated.: The page you want to view is either deleted or outdated.
+          Unexpected Error: Unexpected Error
+          Unique: Unique
+          Update: Update
+          Uri: Uri
+          Value: Value
+          You do not have the permission to view the address or data specified.: You do not have the permission to view the address or data specified.
+      tr:
+        texts:
+          /cache-samples:Description: Önbellek davranışını örneklendirir
+          /cache-samples:Title: Önbellek
+          /entities/[id]:Description: Entite sınıfının değer tiplerini örneklendirir
+          /entities/[id]:Title: Entite
+          /form-sample:Description: Aksiyon, form ve olayları gösterir
+          /form-sample:Title: Form
+          /form-sample/parents/new:Description: Yeni kayıt oluşturmak için formu doldurup kaydet butonuna basın
+          /form-sample/parents/new:Title: Yeni Kayıt
+          /parents/[id]:Description: Bulanabilen bir kayıt sayfası gösterir
+          /parents/[id]:Title: Kayıt
+          /report-page-sample:Description: Sekmeler ve veri panelleriyle bir rapor düzeni sunar
+          /report-page-sample:Title: Rapor
+          /route-parameters-sample/[id]:Description: Yol parametresini örneklendirir
+          /route-parameters-sample/[id]:Title: Yol Parametreleri
+          /specs:Description: Tüm arayüz spesifikasyonları burada listelenir
+          /specs:Title: Spesifikasyonlar
+          /specs/auth:Description: Yetkilendirilmiş yönlendirme ve istemci
+          /specs/auth:Title: Kimlik Doğrulama
+          /specs/avatar:Description: Kutu içinde ikon ya da başharf gösterir
+          /specs/avatar:Title: Avatar
+          /specs/await-loading:Description: Veri yükleme durumuna göre alt bileşeni yöneten yardımcı bileşen
+          /specs/await-loading:Title: Yüklerken Bekleme
+          /specs/bake:Description: Verilen tanımlayıcıyı kullanarak dinamik bir bileşen oluşturan ana bileşen
+          /specs/bake:Title: Bake
+          /specs/button:Description: Buton ile yapılabilecek eylemleri gösterir
+          /specs/button:Title: Buton
+          /specs/cache:Description: Api çağrılarını yerel depo üzerinden önbelleklileştirir
+          /specs/cache:Title: Önbellek
+          /specs/card-link:Description: Bir bağlantıyı büyük kart şeklinde bir buton olarak gösterir
+          /specs/card-link:Title: Kart Bağlantısı
+          /specs/check:Description: Mantıksal verileri Doğru/Yanlış ikonu ile gösterir
+          /specs/check:Title: Kontrol
+          /specs/composite:Description: Birden fazla bileşenin bir yere çizilmesini sağlayan yardımcı bir bileşen
+          /specs/composite:Title: Bileşik
+          /specs/contents:Description: Birden fazla bileşeni bir grid içerisinde gösterir
+          /specs/contents:Title: İçerikler
+          /specs/custom-css:Description: Özel CSS ve daha fazlasını tanımlamak için özelleştirmeye izin verir
+          /specs/custom-css:Title: Özel CSS
+          /specs/data-container:Description: Bir veri alanında veriyi yükler ve gösterir
+          /specs/data-container:Title: Veri Alanı
+          /specs/data-panel:Description: Bir panelde veriyi geç yükleyerek görüntüler
+          /specs/data-panel:Title: Veri Paneli
+          /specs/data-table:Description: Liste verilerini tablo olarak görüntüler
+          /specs/data-table:Title: Veri Tablosu
+          /specs/date:Description: Tarih değerini formatlayarak gösterir
+          /specs/date:Title: Tarih
+          /specs/dialog:Description: Dialog içinde verilen bileşenleri ve varsa aksiyon buton'u gösterir
+          /specs/dialog:Title: Dialog
+          /specs/error-handling:Description: Hataları yönetir
+          /specs/error-handling:Title: Hata Yönetimi
+          /specs/error-page:Description: Hataları tam sayfa olarak gösterir
+          /specs/error-page:Title: Hata Sayfası
+          /specs/fieldset:Description: Nesne verisini alan alan detaylandırır
+          /specs/fieldset:Title: Alanlar
+          /specs/form-page:Description: Bir formu sayfa halinde görselleştirir
+          /specs/form-page:Title: Form Sayfası
+          /specs/form-validation:Description: Form kontrollerini görselleştirir
+          /specs/form-validation:Title: Form Kontrol
+          /specs/header:Description: Gezinti yolu (breadcrumb) gösterir
+          /specs/header:Title: Başlık
+          /specs/icon:Description: Yerleşik simgeleri gösterir
+          /specs/icon:Title: Simge
+          /specs/input-checkbox:Description: Onay kutusu girişine izin verir
+          /specs/input-checkbox:Title: Onay Kutusu Girişi
+          /specs/input-date:Description: Tarih girişine izin verir
+          /specs/input-date:Title: Tarih girişi
+          /specs/input-mail-address:Description: Mail Adres girişine izin verir
+          /specs/input-mail-address:Title: Mail Adresi Girişi
+          /specs/input-money:Description: Para girişine izin verir
+          /specs/input-money:Title: Para Girişi
+          /specs/input-number:Description: Sayı girişine izin verir
+          /specs/input-number:Title: Sayı Girişi
+          /specs/input-rate:Description: Yüzdelik girişine izin verir
+          /specs/input-rate:Title: Yüzdelik girişi
+          /specs/input-text:Description: Düz metin girişine izin verir
+          /specs/input-text:Title: Metin Girişi
+          /specs/input-url:Description: Url girişine izin verir
+          /specs/input-url:Title: Url Girişi
+          /specs/inputs--form-mode:Description: Kullanıcı girdilerini form modunda yönetir
+          /specs/inputs--form-mode:Title: Girdiler - Form Modu
+          /specs/inputs--optional:Description: İsteğe bağlı girdileri yönetir
+          /specs/inputs--optional:Title: Girdiler - İsteğe bağlı
+          /specs/inputs--query-bound:Description: Kullanıcı girdilerini sorgu dizisi ile senkronize yönetir
+          /specs/inputs--query-bound:Title: Girdiler - Sorguya Bağlı
+          /specs/inputs:Description: Kullanıcı girdilerini sayfa çaplı yayınlarla yönetir
+          /specs/inputs:Title: Girdiler
+          /specs/labeler:Description: Girdi parametrelerini çeşitli şekilde etiketler
+          /specs/labeler:Title: Etiketleyici
+          /specs/language-switcher:Description: Site dilini değiştirmeye izin verir
+          /specs/language-switcher:Title: Dil Değiştirici
+          /specs/layout:Description: Sayfalar için belirlenen yerleşimi seçer
+          /specs/layout:Title: Yerleşim
+          /specs/locale:Description: Dil özelleştirmesi ve çoklu dil desteğine izin verir
+          /specs/locale:Title: Dil
+          /specs/menu-page:Description: Navigasyon sayfalarını gösterir
+          /specs/menu-page:Title: Menü Sayfası
+          /specs/message:Description: Mesaj göstermek için bir bileşen
+          /specs/message:Title: Mesaj
+          /specs/missing-component:Description: Bileşen olması gereken yerde eksik bileşeni eklemeye yardımcı olur
+          /specs/missing-component:Title: Eksik Bileşen
+          /specs/money:Description: Para değerlerini kısaltır ve tam değeri ipucu olarak gösterir
+          /specs/money:Title: Para
+          /specs/multi-select-button:Description: Butonlar ile verilen seçeneklerden çoklu seçmeye izin verir
+          /specs/multi-select-button:Title: Çoklu Seçim Butonu
+          /specs/multi-select:Description: Açılır menüden verilen seçeneklerden birden fazlasını seçmeye izin verir
+          /specs/multi-select:Title: Çoklu Seçim
+          /specs/nav-link:Description: Bir alan nesnesine bağlantı vermek için bir bileşen
+          /specs/nav-link:Title: Navigasyon Bağlantısı
+          /specs/number:Description: Sayıları kısaltır ve tam değeri ipucu olarak gösterir
+          /specs/number:Title: Sayı
+          /specs/page-title:Description: Sayfa başlığını, açıklamasını ve işlemleri gösterir
+          /specs/page-title:Title: Sayfa Başlığı
+          /specs/paginator:Description: Sayfa değiştirme için bileşen gösterir
+          /specs/paginator:Title: Sayfa
+          /specs/rate:Description: Oran değerlerini yüzde olarak gösterir
+          /specs/rate:Title: Oran
+          /specs/redirect:Description: Bir bileşen aksiyonunda yeniden yönlendirmeye yapar
+          /specs/redirect:Title: Yeniden Yönlendirme
+          /specs/routing:Description: Sayfa tanımlayıcılarını yol şablonu olarak kullanır ve yol parametrelerini çıkartır
+          /specs/routing:Title: Yönlendirme
+          /specs/select-button:Description: Butonlar ile verilen seçenekleri seçmeye izin verir
+          /specs/select-button:Title: Seçim Butonu
+          /specs/select:Description: Açılır menüden verilen seçenekleri seçmeye izin verir
+          /specs/select:Title: Seç
+          /specs/side-menu:Description: Uygulama menüsünü gösterir
+          /specs/side-menu:Title: Yan Menü
+          /specs/simple-form:Description: Girdiler ile birlikte basit form bileşeni gösterir
+          /specs/simple-form:Title: Sade Form
+          /specs/simple-page:Description: Sade sayfaları başlık ve içerikler olarak görselleştirir
+          /specs/simple-page:Title: Sade Sayfa
+          /specs/tabbed-page:Description: Daha karmaşık sayfaları başlık kısmında kullanıcı girdileri ve sekmeli panel ile görselleştirir
+          /specs/tabbed-page:Title: Sekmeli Sayfa
+          /specs/tag:Description: Metin değerlerini etiket olarak gösterir
+          /specs/tag:Title: Etiket
+          /specs/text-link:Description: Url değerlerini bağlantı olarak gösterir
+          /specs/text-link:Title: Bağlantı Metni
+          /specs/text:Description: Metin değerlerini gösterir
+          /specs/text:Title: Metin
+          /specs/textarea:Description: Çok satırlı metin girişine izin verir
+          /specs/textarea:Title: Metin Alanı
+          /specs/toast:Description: Uyarı mesajlarını gösterir
+          /specs/toast:Title: Uyarı
+          Access Denied: Erişim Reddedildi
+          ActiveStatus.Active: Aktif
+          ActiveStatus.Passive: Pasif
+          Add Child: Alt Kayıt Ekle
+          Application Error: Uygulama Hatası
+          Are you sure?: Emin misiniz?
+          Back: Geri
+          Behavior: Davranış
+          Boolean: Doğru/Yanlış
+          Cancel: Vazgeç
+          Clear Parents: Hepsini Sil
+          Count: Adet
+          CountOptions.Default: Varsayılan
+          CountOptions.Less: Az
+          CountOptions.More: Çok
+          Date Only: Tarih
+          Date Time: Tarih Saat
+          Decimal: Ondalık
+          Delete: Sil
+          Description: Açıklama
+          Display: Görünüm
+          Double: Yüzdelik
+          EntityStatus.Default: Varsayılan
+          EntityStatus.Error: Hata
+          EntityStatus.Info: Bilgi
+          EntityStatus.Success: Başarı
+          EntityStatus.Warning: Uyarı
+          Enumeration.Member1: Üye 1
+          Enumeration.Member2: Üye 2
+          Enumeration.Member3: Üye 3
+          Enumeration.Member4: Üye 4
+          Enumeration.Member5: Üye 5
+          Export as CSV: CSV olarak kaydet
+          Filter: Filtre
+          FlagsEnumeration.Flag1: Bayrak 1
+          FlagsEnumeration.Flag2: Bayrak 2
+          FlagsEnumeration.Flag3: Bayrak 3
+          Form: Form
+          GetApplication: Uygulama Kapsamı
+          GetChildren: Alt Kayıtlar
+          GetFirst: Birinci
+          GetItems: Parçalar
+          GetLeft: Sol
+          GetParents: Kayıtlar
+          GetParentsRole: Role Kayıtları
+          GetRight: Sağ
+          GetScoped: Kullanıcı Kapsamı
+          GetSecond: İkinci
+          GetWide: Geniş
+          Home: Ana Sayfa
+          Input: Girdi
+          Label: Etiket
+          Layout: Yerleşim
+          Mail Address: E-posta Adresi
+          Name: İsim
+          New Parent: Yeni Kayıt
+          OptionalOptions.Optional1: İsteğe Bağlı 1
+          OptionalOptions.Optional2: İsteğe Bağlı 2
+          Page: Sayfa
+          Page Not Found: Sayfa Bulunamadı
+          Parent: Kayıt
+          Please contact system administrator.: Lütfen sistem yöneticinizle iletişime geçin.
+          Plugins: Eklentiler
+          Required: Zorunlu
+          Required With Default: Varsayılanlı Zorunlu
+          RequiredOptions.Required1: Zorunlu 1
+          RequiredOptions.Required2: Zorunlu 2
+          RequiredWithDefaultOptions.RequiredWithDefault1: Varsayılanlı Zorunlu 1
+          RequiredWithDefaultOptions.RequiredWithDefault2: Varsayılanlı Zorunlu 2
+          Role: Rol
+          Role.Admin: Yönetici
+          Role.Maintainer: Bakımcı
+          Role.Moderator: Moderatör
+          Role.Writer: Yazar
+          Save: Kaydet
+          Sort.Asc: Artan
+          Sort.Desc: Azalan
+          Status: Durum
+          String: Metin
+          String Data: Metin Verisi
+          Surname: Soyisim
+          The page you want to view is either deleted or outdated.: Görüntülemek istediğiniz sayfa silinmiş veya güncel değil.
+          Unexpected Error: Beklenmeyen Hata
+          Unique: Benzersiz
+          Update: Güncelle
+          Uri: Uri
+          Value: Değer
+          You do not have the permission to view the address or data specified.: Belirtilen adresi veya veriyi görüntüleme izniniz yok.

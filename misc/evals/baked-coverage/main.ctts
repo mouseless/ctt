@@ -74,3 +74,11 @@
 // Override.RestApi: Swagger documents and security; Override.Runtime:
 // services
 @require "./playground/override/ui";
+
+/* NOTE: its exports are the locale run's sources, so they're written there. */
+@config {
+  out-dir: "./locale/sources";
+}
+
+@export target schema "ui.schema.json";
+@export target tree "ui.json";

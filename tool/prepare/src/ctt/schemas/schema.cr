@@ -23,8 +23,15 @@ module Ctt::Schemas
     getter errors = [] of Error
 
     getter id : String
+    getter declared_root : NodeType { root }
+    getter declared_types : Array(NodeType) { node_types.values }
 
     def initialize(@root : NodeType, @id : String)
+    end
+
+    def hold_declared : Nil
+      @declared_root = root
+      @declared_types = node_types.values
     end
 
     def define(

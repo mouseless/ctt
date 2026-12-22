@@ -23,8 +23,6 @@ any
 { "$defs": { "Inline": { "properties": { "value": { "$ref": "#/$defs/$Any" } } } } }
 ```
 
-`dialect: plain` writes it as `{}`, any JSON.
-
 </details>
 
 ## Errors

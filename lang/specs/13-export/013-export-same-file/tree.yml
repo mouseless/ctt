@@ -1,0 +1,18 @@
+match: exact
+expected:
+  files:
+    out.json:
+      required: [parents]
+      properties:
+        parents: { type: array, items: { $ref: "#/$defs/Parent" }, default: [] }
+      $defs:
+        Parent:
+          required: [id, children]
+          properties:
+            id: { type: string }
+            flag: { type: boolean }
+            children: { type: array, items: { $ref: "#/$defs/Child" }, default: [] }
+        Child:
+          required: [id]
+          properties:
+            id: { type: string }

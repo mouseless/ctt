@@ -1,0 +1,47 @@
+{
+  "properties": {
+    "classes": { "type": "array", "items": { "$ref": "#/$defs/Class" } }
+  },
+  "$defs": {
+    "Class": {
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string" },
+        "tags": { "type": "array", "items": { "$ref": "#/$defs/Tag" } },
+        "top": { "$ref": "#/$defs/$Rel", "$type": "Tag", "$role": "topped" },
+        "pick": { "$ref": "#/$defs/$Rel", "$type": "Tag", "$role": "badge", "$opposite": ["pickedBy", "chooser"] },
+        "groups": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/$Rel", "$type": "Tag", "$role": "grouped", "$opposite": ["groupOf", "grouper"] }
+        },
+        "shownAs": { "$ref": "#/$defs/Widget" }
+      }
+    },
+    "Tag": {
+      "required": ["id"],
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" }
+      }
+    },
+    "Badge": {
+      "required": ["shown"],
+      "properties": {
+        "shown": { "type": "boolean", "default": true }
+      }
+    },
+    "Widget": {
+      "oneOf": [{ "$ref": "#/$defs/DataTable" }, { "$ref": "#/$defs/Text" }]
+    },
+    "DataTable": {
+      "properties": {
+        "title": { "type": "string" }
+      }
+    },
+    "Text": {
+      "properties": {
+        "value": { "type": "string" }
+      }
+    }
+  }
+}

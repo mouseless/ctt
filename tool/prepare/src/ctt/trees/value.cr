@@ -9,5 +9,15 @@ module Ctt::Trees
 
       [Entry.new(self).as(Item)]
     end
+
+    def json_any : JSON::Any
+      case held = raw
+      in None                         then JSON::Any.new(nil)
+      in Json                         then held.value
+      in Bool, Int64, Float64, String then JSON::Any.new(held)
+      in Array(Value)                 then JSON::Any.new(held.map(&.json_any))
+      in Hash(String, Value)          then JSON::Any.new(held.transform_values(&.json_any))
+      end
+    end
   end
 end

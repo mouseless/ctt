@@ -10,8 +10,10 @@ module Ctt::Parsing
     FILE_TREE   = "tree"
     FILE_KINDS  = [FILE_SCHEMA, FILE_TREE]
 
+    PATH = "a path in quotes"
+
     private def read_path : Token
-      @parsers.token.string("a path in quotes")
+      @parsers.token.string(PATH)
     end
 
     private def read_item : Syntax::Value

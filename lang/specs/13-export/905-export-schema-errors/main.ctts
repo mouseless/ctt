@@ -1,0 +1,12 @@
+/* CASE: A schema export gives `file` alone, a path naming a file. */
+
+@export source schema {
+  fiel: "source.schema.json";   /* a misspelling */
+  --name: "source";             /* a custom attribute */
+}
+
+@export target schema {
+  file: "out/";                 /* a folder, no file */
+}
+
+@export target schema "";

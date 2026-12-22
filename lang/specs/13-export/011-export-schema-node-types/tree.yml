@@ -1,0 +1,52 @@
+match: exact
+expected:
+  files:
+    source.schema.json:
+      $defs:
+        DataTable:
+          properties:
+            columns:
+              type: array
+              items: {$ref: "#/$defs/DataTable/$defs/Column"}
+          $defs:
+            Footer:
+              properties:
+                columns:
+                  type: array
+                  items: {$ref: "#/$defs/DataTable/$defs/Column"}
+            Check: {}
+            Column:
+              required: [title]
+              properties:
+                title: {type: string}
+        Panel:
+          oneOf:
+          - {$ref: "#/$defs/DataPanel"}
+          - {$ref: "#/$defs/DataContainer"}
+        Component:
+          oneOf:
+          - {$ref: "#/$defs/Panel"}
+          - {$ref: "#/$defs/Text"}
+        DataPanel:
+          required: [content]
+          properties:
+            content: {$ref: "#/$defs/Component"}
+        DataContainer: {}
+        Text:
+          required: [value]
+          properties:
+            value: {type: string}
+        Class:
+          properties:
+            uiData: {$ref: "#/$defs/UiData"}
+            extras:
+              type: array
+              items: {$ref: "#/$defs/$Node"}
+        UiData:
+          required: [visible]
+          properties:
+            visible: {type: boolean, default: true}
+        Badge:
+          required: [text]
+          properties:
+            text: {type: string}

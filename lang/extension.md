@@ -214,7 +214,7 @@ names which:
 ```
 
 `$Node` is another of the language's own `$` types, as `$Mark` is
-([Marks](#marks)). `dialect: plain` writes it as `{ "type": "object" }`.
+([Marks](#marks)).
 
 </details>
 

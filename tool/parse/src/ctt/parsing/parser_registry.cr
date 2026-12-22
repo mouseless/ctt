@@ -6,6 +6,7 @@ module Ctt::Parsing
     getter config : ConfigParser { ConfigParser.new(self) }
     getter import : ImportParser { ImportParser.new(self) }
     getter export : ExportParser { ExportParser.new(self) }
+    getter options : OptionsParser { OptionsParser.new(self) }
     getter layer : LayerParser { LayerParser.new(self) }
     getter schema : SchemaParser { SchemaParser.new(self) }
     getter schema_block : SchemaBlockParser { SchemaBlockParser.new(self) }

@@ -1,0 +1,43 @@
+/* CASE: A schema export writes each value's type, required unless optional, with its default. */
+
+@source schema {
+  locale {
+    id: string;
+    dir: string?;
+  }
+
+  badge {
+    visible: true;
+    size: number | enum(unset);
+    severity: enum(low, high);
+    settings: json?;
+  }
+
+  class {
+    entity: mark?;
+    route: mark(string)?;
+    keywords: mark(string)*;
+    hidden: mark(false);
+    note: mark(any)?;
+  }
+
+  page {
+    size: number | enum(unset);
+    label: string | number?;
+    sizes: number | enum(unset)*;
+    title: string | label;
+    tag: mark(string) | label;
+    titles: string | label+;
+  }
+
+  label;
+
+  inline {
+    value: any;
+    data: json;
+    listed: json*;
+    hashed: json#;
+  }
+}
+
+@export source schema "source.schema.json";

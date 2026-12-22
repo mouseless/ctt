@@ -144,10 +144,9 @@ module Ctt::Imports::JsonSchema
     end
 
     private def mark_any(shape : JSON::Any, type : JSON::Any) : Syntax::MarkType?
-      any = ANY_DEF.lchop(REF_LOCAL)
       written = type.as_s? || type.to_json
-      return refuse(Schemas::MarkNodeTypeError.new(@at, @attribute, written, any)) unless written == any
-      return refuse(Schemas::MarkTypedBothError.new(@at, @attribute, any)) if shape[KEY_TYPE]?
+      return refuse(Schemas::MarkNodeTypeError.new(@at, @attribute, written, ANY_TYPE)) unless written == ANY_TYPE
+      return refuse(Schemas::MarkTypedBothError.new(@at, @attribute, ANY_TYPE)) if shape[KEY_TYPE]?
 
       Syntax::MarkType.new(Schemas::Schema::TYPE_ANY, nil, @at, @at)
     end

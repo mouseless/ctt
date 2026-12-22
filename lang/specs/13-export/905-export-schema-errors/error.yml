@@ -1,0 +1,17 @@
+expected:
+- code: unknown-name
+  file: main.ctts
+  line: 4
+  message: "unknown option 'fiel'; did you mean 'file'?"
+- code: unknown-name
+  file: main.ctts
+  line: 5
+  message: "unknown option '--name'"
+- code: invalid-export-path
+  file: main.ctts
+  line: 9
+  message: "'out/' names no file"
+- code: invalid-export-path
+  file: main.ctts
+  line: 12
+  message: "'' names no file"

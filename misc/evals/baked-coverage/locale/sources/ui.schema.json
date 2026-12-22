@@ -1,0 +1,3625 @@
+{
+  "properties": {
+    "app": {
+      "$ref": "#/$defs/App"
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Route"
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Page"
+      }
+    },
+    "layouts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Layout"
+      }
+    }
+  },
+  "$defs": {
+    "Remote": {
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "headers": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "query": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "params": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "targetProp": {
+          "type": "string"
+        }
+      }
+    },
+    "UseNuxtRoute": {
+      "properties": {
+        "property": {
+          "type": "string"
+        },
+        "targetProp": {
+          "type": "string"
+        }
+      }
+    },
+    "UseLocalization": {
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "targetProp": {
+          "type": "string"
+        }
+      }
+    },
+    "UseNuxtError": {
+      "properties": {
+        "targetProp": {
+          "type": "string"
+        }
+      }
+    },
+    "Context": {
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "prop": {
+          "type": "string"
+        },
+        "targetProp": {
+          "type": "string"
+        }
+      }
+    },
+    "Inline": {
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/$Any"
+        },
+        "targetProp": {
+          "type": "string"
+        }
+      }
+    },
+    "Request": {
+      "required": [
+        "path",
+        "method"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string",
+          "default": "POST"
+        },
+        "headers": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "query": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "params": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "body": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "postAction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        }
+      }
+    },
+    "UseRedirect": {
+      "required": [
+        "route"
+      ],
+      "properties": {
+        "route": {
+          "type": "string"
+        }
+      }
+    },
+    "UseRedirectBack": {},
+    "Publish": {
+      "properties": {
+        "event": {
+          "type": "string"
+        },
+        "pageContextKey": {
+          "type": "string"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Actions": {
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Action"
+          }
+        }
+      }
+    },
+    "Reactions": {
+      "properties": {
+        "reload": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Trigger"
+          }
+        },
+        "show": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Trigger"
+          }
+        }
+      }
+    },
+    "On": {
+      "required": [
+        "event"
+      ],
+      "properties": {
+        "event": {
+          "type": "string"
+        },
+        "constraint": {
+          "$ref": "#/$defs/Constraint"
+        }
+      }
+    },
+    "When": {
+      "required": [
+        "prop"
+      ],
+      "properties": {
+        "prop": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "constraint": {
+          "$ref": "#/$defs/Constraint"
+        }
+      }
+    },
+    "Is": {
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "IsNot": {
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "UseMatches": {
+      "required": [
+        "pattern"
+      ],
+      "properties": {
+        "pattern": {
+          "type": "string"
+        }
+      }
+    },
+    "Lstring": {
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        }
+      }
+    },
+    "DataTable": {
+      "properties": {
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DataTable/$defs/Column"
+          }
+        },
+        "dataKey": {
+          "type": "string"
+        },
+        "itemsProp": {
+          "type": "string"
+        },
+        "paginator": {
+          "type": "boolean"
+        },
+        "rows": {
+          "type": "number"
+        },
+        "rowsWhenLoading": {
+          "type": "number"
+        },
+        "scrollHeight": {
+          "type": "string"
+        },
+        "dataLengthContextKey": {
+          "type": "string"
+        },
+        "virtualScrollerOptions": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "exportOptions": {
+          "$ref": "#/$defs/DataTable/$defs/ExportOptions"
+        },
+        "footerTemplate": {
+          "$ref": "#/$defs/DataTable/$defs/Footer"
+        },
+        "actions": {
+          "$ref": "#/$defs/DataTable/$defs/Column"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        }
+      },
+      "$defs": {
+        "Column": {
+          "required": [
+            "key"
+          ],
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "title": {
+              "$ref": "#/$defs/Lstring"
+            },
+            "alignRight": {
+              "type": "boolean"
+            },
+            "minWidth": {
+              "type": "boolean"
+            },
+            "exportable": {
+              "type": "boolean"
+            },
+            "frozen": {
+              "type": "boolean"
+            },
+            "hidden": {
+              "type": "boolean"
+            },
+            "content": {
+              "$ref": "#/$defs/Component"
+            }
+          }
+        },
+        "Footer": {
+          "required": [
+            "label"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/Lstring"
+            },
+            "columns": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/DataTable/$defs/Column"
+              }
+            }
+          }
+        },
+        "ExportOptions": {
+          "properties": {
+            "csvSeparator": {
+              "type": "string"
+            },
+            "fileName": {
+              "$ref": "#/$defs/Lstring"
+            },
+            "buttonLabel": {
+              "$ref": "#/$defs/Lstring"
+            },
+            "formatter": {
+              "type": "string"
+            },
+            "appendParameters": {
+              "type": "boolean"
+            },
+            "parameterSeparator": {
+              "type": "string"
+            },
+            "parameterFormatter": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "SimpleForm": {
+      "required": [
+        "submit"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/Lstring"
+        },
+        "message": {
+          "$ref": "#/$defs/Component"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Input"
+          }
+        },
+        "submit": {
+          "$ref": "#/$defs/Button"
+        },
+        "horizontal": {
+          "type": "boolean"
+        },
+        "showValidationSummary": {
+          "type": "boolean"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Composite": {
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Component"
+          }
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Select": {
+      "properties": {
+        "autoSelectFirst": {
+          "type": "boolean"
+        },
+        "filter": {
+          "type": "boolean"
+        },
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "localizeOptionLabels": {
+          "type": "boolean"
+        },
+        "optionLabel": {
+          "type": "string"
+        },
+        "optionValue": {
+          "type": "string"
+        },
+        "showClear": {
+          "type": "boolean"
+        },
+        "stateful": {
+          "type": "boolean"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "modelProp": {
+          "type": "string"
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "SelectButton": {
+      "properties": {
+        "allowEmpty": {
+          "type": "boolean"
+        },
+        "autoSelectFirst": {
+          "type": "boolean"
+        },
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "localizeOptionLabels": {
+          "type": "boolean"
+        },
+        "optionLabel": {
+          "type": "string"
+        },
+        "optionValue": {
+          "type": "string"
+        },
+        "stateful": {
+          "type": "boolean"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "modelProp": {
+          "type": "string"
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "NavLink": {
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "query": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "params": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "maxLength": {
+          "type": "number"
+        },
+        "summary": {
+          "$ref": "#/$defs/Component"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Fieldset": {
+      "properties": {
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Fieldset/$defs/Field"
+          }
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "title": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      },
+      "$defs": {
+        "Field": {
+          "required": [
+            "key",
+            "label"
+          ],
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "label": {
+              "$ref": "#/$defs/Lstring"
+            },
+            "wide": {
+              "type": "boolean"
+            },
+            "content": {
+              "$ref": "#/$defs/Component"
+            }
+          }
+        }
+      }
+    },
+    "MultiSelect": {
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "localizeOptionLabels": {
+          "type": "boolean"
+        },
+        "maxSelectedLabels": {
+          "type": "number"
+        },
+        "optionLabel": {
+          "type": "string"
+        },
+        "optionValue": {
+          "type": "string"
+        },
+        "showClear": {
+          "type": "boolean"
+        },
+        "showToggleAll": {
+          "type": "boolean"
+        },
+        "stateful": {
+          "type": "boolean"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "modelProp": {
+          "type": "string"
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "MultiSelectButton": {
+      "properties": {
+        "allowEmpty": {
+          "type": "boolean"
+        },
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "localizeOptionLabels": {
+          "type": "boolean"
+        },
+        "optionLabel": {
+          "type": "string"
+        },
+        "optionValue": {
+          "type": "string"
+        },
+        "stateful": {
+          "type": "boolean"
+        },
+        "options": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "modelProp": {
+          "type": "string"
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Button": {
+      "properties": {
+        "icon": {
+          "type": "string"
+        },
+        "label": {
+          "$ref": "#/$defs/Lstring"
+        },
+        "variant": {
+          "type": "string"
+        },
+        "severity": {
+          "type": "string"
+        },
+        "rounded": {
+          "type": "boolean"
+        },
+        "size": {
+          "type": "string"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "dialogOptions": {
+          "$ref": "#/$defs/Button/$defs/Dialog"
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      },
+      "$defs": {
+        "Dialog": {
+          "required": [
+            "header"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string"
+            },
+            "header": {
+              "$ref": "#/$defs/Lstring"
+            },
+            "dismissableMask": {
+              "type": "boolean"
+            },
+            "content": {
+              "$ref": "#/$defs/Component"
+            },
+            "form": {
+              "$ref": "#/$defs/Component"
+            },
+            "submit": {
+              "$ref": "#/$defs/Button"
+            },
+            "cancel": {
+              "$ref": "#/$defs/Button"
+            }
+          }
+        }
+      }
+    },
+    "Text": {
+      "properties": {
+        "maxLength": {
+          "type": "number"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "typeOverride": {
+          "type": "string"
+        },
+        "somethingExtra": {
+          "type": "string"
+        }
+      }
+    },
+    "Textarea": {
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Paginator": {
+      "properties": {
+        "length": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "take": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "PageTitle": {
+      "properties": {
+        "localizeTitle": {
+          "type": "boolean"
+        },
+        "icon": {
+          "$ref": "#/$defs/Component"
+        },
+        "infoFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Fieldset/$defs/Field"
+          }
+        },
+        "description": {
+          "$ref": "#/$defs/Lstring"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Component"
+          }
+        },
+        "earlyWrapActionsAt": {
+          "type": "number"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Lstring"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Lstring"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Tag": {
+      "properties": {
+        "icon": {
+          "type": "string"
+        },
+        "localizationPrefix": {
+          "type": "string"
+        },
+        "localizeText": {
+          "type": "boolean"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "TextLink": {
+      "properties": {
+        "icon": {
+          "type": "string"
+        },
+        "maxLength": {
+          "type": "number"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Check": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Date": {
+      "properties": {
+        "format": {
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Dialog": {
+      "required": [
+        "header",
+        "open"
+      ],
+      "properties": {
+        "header": {
+          "$ref": "#/$defs/Lstring"
+        },
+        "open": {
+          "$ref": "#/$defs/Button"
+        },
+        "content": {
+          "$ref": "#/$defs/Component"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "InputText": {
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "modelProp": {
+          "type": "string"
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "InputNumber": {
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "noGrouping": {
+          "type": "boolean"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "InputMoney": {
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "InputRate": {
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "max": {
+          "type": "number"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "InputCheckbox": {
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "indeterminate": {
+          "type": "boolean"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "InputUrl": {
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "InputMailAddress": {
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "InputDate": {
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/Label"
+        },
+        "format": {
+          "type": "string"
+        },
+        "usePicker": {
+          "type": "boolean"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Message": {
+      "properties": {
+        "severity": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "localizeMessage": {
+          "type": "boolean"
+        },
+        "button": {
+          "$ref": "#/$defs/Button"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "SideMenu": {
+      "properties": {
+        "logo": {
+          "type": "string"
+        },
+        "largeLogo": {
+          "type": "string"
+        },
+        "menu": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SideMenu/$defs/Item"
+          }
+        },
+        "footer": {
+          "$ref": "#/$defs/Component"
+        },
+        "routes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      },
+      "$defs": {
+        "Item": {
+          "required": [
+            "route",
+            "icon"
+          ],
+          "properties": {
+            "route": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "string"
+            },
+            "title": {
+              "$ref": "#/$defs/Lstring"
+            },
+            "disabled": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "Header": {
+      "properties": {
+        "sitemap": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Header/$defs/Item"
+          }
+        },
+        "routes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      },
+      "$defs": {
+        "Item": {
+          "required": [
+            "route"
+          ],
+          "properties": {
+            "route": {
+              "type": "string"
+            },
+            "icon": {
+              "type": "string"
+            },
+            "title": {
+              "$ref": "#/$defs/Lstring"
+            },
+            "parentRoute": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "Filterable": {
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Lstring"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "content": {
+          "$ref": "#/$defs/Component"
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "CardLink": {
+      "required": [
+        "route",
+        "title"
+      ],
+      "properties": {
+        "route": {
+          "type": "string"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/Lstring"
+        },
+        "description": {
+          "$ref": "#/$defs/Lstring"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "disabledReason": {
+          "$ref": "#/$defs/Lstring"
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Filter": {
+      "properties": {
+        "placeholder": {
+          "$ref": "#/$defs/Lstring"
+        },
+        "whiteSpaceSensitive": {
+          "type": "boolean"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Icon": {
+      "required": [
+        "iconClass"
+      ],
+      "properties": {
+        "iconClass": {
+          "type": "string"
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "LanguageSwitcher": {
+      "properties": {
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Avatar": {
+      "properties": {
+        "icon": {
+          "type": "string"
+        },
+        "size": {
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Number": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Money": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Rate": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "Options": {
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Options/$defs/Item"
+          }
+        }
+      },
+      "$defs": {
+        "Item": {
+          "required": [
+            "label",
+            "value"
+          ],
+          "properties": {
+            "label": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Lstring"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "DataPanel": {
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Lstring"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Lstring"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "collapsed": {
+          "type": "boolean"
+        },
+        "localizeTitle": {
+          "type": "boolean"
+        },
+        "toggleable": {
+          "type": "boolean"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Input"
+          }
+        },
+        "content": {
+          "$ref": "#/$defs/Component"
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "DataContainer": {
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Input"
+          }
+        },
+        "content": {
+          "$ref": "#/$defs/Component"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Component"
+          }
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "ErrorPage": {
+      "properties": {
+        "errorInfos": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ErrorPage/$defs/ErrorInfo"
+          }
+        },
+        "footerInfo": {
+          "type": "string"
+        },
+        "safeLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Component"
+          }
+        },
+        "safeLinksMessage": {
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Data"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Data"
+              }
+            }
+          ]
+        }
+      },
+      "$defs": {
+        "ErrorInfo": {
+          "required": [
+            "id",
+            "title",
+            "message"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "title": {
+              "$ref": "#/$defs/Lstring"
+            },
+            "message": {
+              "$ref": "#/$defs/Lstring"
+            },
+            "showSafeLinks": {
+              "type": "boolean"
+            },
+            "customMessage": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "FormPage": {
+      "required": [
+        "path",
+        "title",
+        "submit",
+        "action"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "layout": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/Component"
+        },
+        "submit": {
+          "$ref": "#/$defs/Button"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FormPage/$defs/Section"
+          }
+        },
+        "showValidationSummary": {
+          "type": "boolean"
+        },
+        "validations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FormPage/$defs/Validation"
+          }
+        },
+        "action": {
+          "$ref": "#/$defs/Action"
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        }
+      },
+      "$defs": {
+        "Section": {
+          "required": [
+            "key",
+            "label"
+          ],
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "inputGroups": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/FormPage/$defs/InputGroup"
+              }
+            }
+          }
+        },
+        "InputGroup": {
+          "required": [
+            "key"
+          ],
+          "properties": {
+            "key": {
+              "type": "string"
+            },
+            "wide": {
+              "type": "boolean"
+            },
+            "inputs": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Input"
+              }
+            }
+          }
+        },
+        "Validation": {
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "SimplePage": {
+      "required": [
+        "path",
+        "title"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "layout": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/Component"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Content"
+          }
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        }
+      }
+    },
+    "TabbedPage": {
+      "required": [
+        "path",
+        "title"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "layout": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/Component"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Input"
+          }
+        },
+        "tabs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Tab"
+          }
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        }
+      }
+    },
+    "MenuPage": {
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "layout": {
+          "type": "string"
+        },
+        "filterEvent": {
+          "type": "string"
+        },
+        "header": {
+          "$ref": "#/$defs/Component"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/MenuPage/$defs/Section"
+          }
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        }
+      },
+      "$defs": {
+        "Section": {
+          "properties": {
+            "title": {
+              "$ref": "#/$defs/Lstring"
+            },
+            "links": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Filterable"
+              }
+            }
+          }
+        }
+      }
+    },
+    "LoginPage": {
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "layout": {
+          "type": "string"
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        }
+      }
+    },
+    "RoutedPage": {
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "layout": {
+          "type": "string"
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        }
+      }
+    },
+    "DefaultLayout": {
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sideMenu": {
+          "$ref": "#/$defs/Component"
+        },
+        "header": {
+          "$ref": "#/$defs/Component"
+        },
+        "scrollTopOptions": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        }
+      }
+    },
+    "ModalLayout": {
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "reactions": {
+          "$ref": "#/$defs/Reactions"
+        }
+      }
+    },
+    "Label": {
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/Lstring"
+        },
+        "mode": {
+          "type": "string"
+        },
+        "variant": {
+          "type": "string"
+        },
+        "showOptionality": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Input": {
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "defaultSelfManaged": {
+          "type": "boolean"
+        },
+        "default": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/$Any"
+                },
+                {
+                  "$ref": "#/$defs/Data"
+                }
+              ]
+            },
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/$Any"
+                  },
+                  {
+                    "$ref": "#/$defs/Data"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "numeric": {
+          "type": "boolean"
+        },
+        "queryBound": {
+          "type": "boolean"
+        },
+        "content": {
+          "$ref": "#/$defs/Control"
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "$ref": "#/$defs/Actions"
+            }
+          ]
+        }
+      }
+    },
+    "Tab": {
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "fullScreen": {
+          "type": "boolean"
+        },
+        "icon": {
+          "$ref": "#/$defs/Component"
+        },
+        "contents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Content"
+          }
+        }
+      }
+    },
+    "Content": {
+      "required": [
+        "key"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "narrow": {
+          "type": "boolean"
+        },
+        "side": {
+          "type": "boolean"
+        },
+        "content": {
+          "$ref": "#/$defs/Component"
+        }
+      }
+    },
+    "App": {
+      "properties": {
+        "plugins": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Plugin"
+          }
+        },
+        "error": {
+          "$ref": "#/$defs/Component"
+        },
+        "inlineError": {
+          "$ref": "#/$defs/Component"
+        },
+        "i18n": {
+          "type": [
+            "object",
+            "array",
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "Route": {
+      "required": [
+        "path",
+        "title"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "title": {
+          "$ref": "#/$defs/Lstring"
+        },
+        "description": {
+          "$ref": "#/$defs/Lstring"
+        },
+        "icon": {
+          "type": "string"
+        },
+        "section": {
+          "type": "string"
+        },
+        "parentPath": {
+          "type": "string"
+        },
+        "sideMenu": {
+          "type": "boolean"
+        },
+        "errorSafeLink": {
+          "type": "boolean"
+        },
+        "disabled": {
+          "type": "boolean"
+        },
+        "disabledReason": {
+          "$ref": "#/$defs/Lstring"
+        }
+      }
+    },
+    "Auth": {
+      "required": [
+        "name",
+        "basePath",
+        "resolver"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "anonymousApiRoutes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Auth/$defs/AnonymousApiRoute"
+          }
+        },
+        "anonymousPageRoutes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "loginPageRoute": {
+          "type": "string"
+        },
+        "refreshApiRoute": {
+          "type": "string"
+        },
+        "basePath": {
+          "type": "string"
+        },
+        "resolver": {
+          "type": "string"
+        }
+      },
+      "$defs": {
+        "AnonymousApiRoute": {
+          "required": [
+            "method",
+            "path"
+          ],
+          "properties": {
+            "method": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "CacheApplication": {
+      "required": [
+        "name",
+        "basePath",
+        "resolver"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "basePath": {
+          "type": "string"
+        },
+        "resolver": {
+          "type": "string"
+        }
+      }
+    },
+    "CacheUser": {
+      "required": [
+        "name",
+        "basePath",
+        "resolver"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "basePath": {
+          "type": "string"
+        },
+        "resolver": {
+          "type": "string"
+        }
+      }
+    },
+    "ErrorHandling": {
+      "required": [
+        "name",
+        "defaultAlertTitle",
+        "defaultAlertMessage",
+        "basePath",
+        "resolver"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "handlers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ErrorHandling/$defs/Handler"
+          }
+        },
+        "defaultAlertTitle": {
+          "type": "string"
+        },
+        "defaultAlertMessage": {
+          "type": "string"
+        },
+        "basePath": {
+          "type": "string"
+        },
+        "resolver": {
+          "type": "string"
+        }
+      },
+      "$defs": {
+        "Handler": {
+          "required": [
+            "behavior",
+            "order"
+          ],
+          "properties": {
+            "routePattern": {
+              "type": "string"
+            },
+            "statusCode": {
+              "type": "number"
+            },
+            "behavior": {
+              "enum": [
+                "None",
+                "Alert",
+                "Page",
+                "Redirect"
+              ]
+            },
+            "behaviorArgument": {
+              "$ref": "#/$defs/Data"
+            },
+            "order": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
+    "UseLoginRedirect": {
+      "properties": {
+        "targetProp": {
+          "type": "string"
+        }
+      }
+    },
+    "Localization": {
+      "required": [
+        "name",
+        "basePath",
+        "resolver"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "supportedLanguages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Localization/$defs/Language"
+          }
+        },
+        "basePath": {
+          "type": "string"
+        },
+        "resolver": {
+          "type": "string"
+        }
+      },
+      "$defs": {
+        "Language": {
+          "required": [
+            "code"
+          ],
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "Sample": {
+      "required": [
+        "name",
+        "basePath",
+        "resolver"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "basePath": {
+          "type": "string"
+        },
+        "resolver": {
+          "type": "string"
+        }
+      }
+    },
+    "Data": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Remote"
+        },
+        {
+          "$ref": "#/$defs/UseNuxtRoute"
+        },
+        {
+          "$ref": "#/$defs/UseLocalization"
+        },
+        {
+          "$ref": "#/$defs/UseNuxtError"
+        },
+        {
+          "$ref": "#/$defs/Context"
+        },
+        {
+          "$ref": "#/$defs/Inline"
+        },
+        {
+          "$ref": "#/$defs/Options"
+        },
+        {
+          "$ref": "#/$defs/UseLoginRedirect"
+        }
+      ]
+    },
+    "Action": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Request"
+        },
+        {
+          "$ref": "#/$defs/UseRedirect"
+        },
+        {
+          "$ref": "#/$defs/UseRedirectBack"
+        },
+        {
+          "$ref": "#/$defs/Publish"
+        }
+      ]
+    },
+    "Trigger": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/On"
+        },
+        {
+          "$ref": "#/$defs/When"
+        }
+      ]
+    },
+    "Constraint": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Is"
+        },
+        {
+          "$ref": "#/$defs/IsNot"
+        },
+        {
+          "$ref": "#/$defs/UseMatches"
+        }
+      ]
+    },
+    "Component": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/DataTable"
+        },
+        {
+          "$ref": "#/$defs/Panel"
+        },
+        {
+          "$ref": "#/$defs/SimpleForm"
+        },
+        {
+          "$ref": "#/$defs/Composite"
+        },
+        {
+          "$ref": "#/$defs/Select"
+        },
+        {
+          "$ref": "#/$defs/SelectButton"
+        },
+        {
+          "$ref": "#/$defs/NavLink"
+        },
+        {
+          "$ref": "#/$defs/Fieldset"
+        },
+        {
+          "$ref": "#/$defs/MultiSelect"
+        },
+        {
+          "$ref": "#/$defs/MultiSelectButton"
+        },
+        {
+          "$ref": "#/$defs/Button"
+        },
+        {
+          "$ref": "#/$defs/Text"
+        },
+        {
+          "$ref": "#/$defs/Textarea"
+        },
+        {
+          "$ref": "#/$defs/Paginator"
+        },
+        {
+          "$ref": "#/$defs/PageTitle"
+        },
+        {
+          "$ref": "#/$defs/Tag"
+        },
+        {
+          "$ref": "#/$defs/TextLink"
+        },
+        {
+          "$ref": "#/$defs/Check"
+        },
+        {
+          "$ref": "#/$defs/Date"
+        },
+        {
+          "$ref": "#/$defs/Dialog"
+        },
+        {
+          "$ref": "#/$defs/InputText"
+        },
+        {
+          "$ref": "#/$defs/InputNumber"
+        },
+        {
+          "$ref": "#/$defs/InputMoney"
+        },
+        {
+          "$ref": "#/$defs/InputRate"
+        },
+        {
+          "$ref": "#/$defs/InputCheckbox"
+        },
+        {
+          "$ref": "#/$defs/InputUrl"
+        },
+        {
+          "$ref": "#/$defs/InputMailAddress"
+        },
+        {
+          "$ref": "#/$defs/InputDate"
+        },
+        {
+          "$ref": "#/$defs/Message"
+        },
+        {
+          "$ref": "#/$defs/SideMenu"
+        },
+        {
+          "$ref": "#/$defs/Header"
+        },
+        {
+          "$ref": "#/$defs/Filterable"
+        },
+        {
+          "$ref": "#/$defs/CardLink"
+        },
+        {
+          "$ref": "#/$defs/Filter"
+        },
+        {
+          "$ref": "#/$defs/Icon"
+        },
+        {
+          "$ref": "#/$defs/LanguageSwitcher"
+        },
+        {
+          "$ref": "#/$defs/Avatar"
+        },
+        {
+          "$ref": "#/$defs/Number"
+        },
+        {
+          "$ref": "#/$defs/Money"
+        },
+        {
+          "$ref": "#/$defs/Rate"
+        }
+      ]
+    },
+    "Control": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Paginator"
+        },
+        {
+          "$ref": "#/$defs/Picker"
+        },
+        {
+          "$ref": "#/$defs/Textarea"
+        },
+        {
+          "$ref": "#/$defs/InputText"
+        },
+        {
+          "$ref": "#/$defs/InputNumber"
+        },
+        {
+          "$ref": "#/$defs/InputMoney"
+        },
+        {
+          "$ref": "#/$defs/InputRate"
+        },
+        {
+          "$ref": "#/$defs/InputCheckbox"
+        },
+        {
+          "$ref": "#/$defs/InputUrl"
+        },
+        {
+          "$ref": "#/$defs/InputMailAddress"
+        },
+        {
+          "$ref": "#/$defs/InputDate"
+        }
+      ]
+    },
+    "DisplayHolder": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/DataTable/$defs/Column"
+        },
+        {
+          "$ref": "#/$defs/Fieldset/$defs/Field"
+        },
+        {
+          "$ref": "#/$defs/Dialog"
+        }
+      ]
+    },
+    "Picker": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Select"
+        },
+        {
+          "$ref": "#/$defs/SelectButton"
+        },
+        {
+          "$ref": "#/$defs/MultiSelect"
+        },
+        {
+          "$ref": "#/$defs/MultiSelectButton"
+        }
+      ]
+    },
+    "Panel": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/DataPanel"
+        },
+        {
+          "$ref": "#/$defs/DataContainer"
+        },
+        {
+          "$ref": "#/$defs/ErrorPage"
+        }
+      ]
+    },
+    "Page": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/FormPage"
+        },
+        {
+          "$ref": "#/$defs/SimplePage"
+        },
+        {
+          "$ref": "#/$defs/TabbedPage"
+        },
+        {
+          "$ref": "#/$defs/MenuPage"
+        },
+        {
+          "$ref": "#/$defs/LoginPage"
+        },
+        {
+          "$ref": "#/$defs/RoutedPage"
+        }
+      ]
+    },
+    "Layout": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/DefaultLayout"
+        },
+        {
+          "$ref": "#/$defs/ModalLayout"
+        }
+      ]
+    },
+    "Plugin": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Auth"
+        },
+        {
+          "$ref": "#/$defs/CacheApplication"
+        },
+        {
+          "$ref": "#/$defs/CacheUser"
+        },
+        {
+          "$ref": "#/$defs/ErrorHandling"
+        },
+        {
+          "$ref": "#/$defs/Localization"
+        },
+        {
+          "$ref": "#/$defs/Sample"
+        }
+      ]
+    }
+  }
+}

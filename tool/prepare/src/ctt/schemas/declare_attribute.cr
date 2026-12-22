@@ -241,7 +241,7 @@ module Ctt::Schemas
     end
 
     private def empty_items : Trees::Value?
-      Attributes::EMPTY_LIST if @attribute.shape
+      @attribute.shape.try { |shape| shape.empty || Attributes::EMPTY_LIST }
     end
 
     private def required_at : Position?

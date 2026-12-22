@@ -21,6 +21,7 @@ module Ctt::Imports
     REL_DEF        = "#/$defs/$Rel"
     REL_ROLE       = "$role"
     REL_OPPOSITE   = "$opposite"
+    ANY_TYPE       = ANY_DEF.lchop(REF_LOCAL)
 
     TYPES = [
       Schemas::Schema::TYPE_HASH, Schemas::Schema::TYPE_LIST, Schemas::Schema::TYPE_STRING,

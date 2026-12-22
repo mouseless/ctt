@@ -51,4 +51,5 @@
   }
 }
 
+@export target schema "ui.schema.json";
 @export target tree "ui.json";

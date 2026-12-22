@@ -1,0 +1,15 @@
+/* CASE: A schema and a tree as an export writes them read back, and export again unchanged. */
+
+/* NOTE: the target twin holds no ref or relation, which only the source holds. */
+
+@import source schema "./source.schema.json";
+@import source tree "./source.json";
+
+@import target schema "./target.schema.json";
+@import target tree "./target.json";
+
+@export source schema "source.schema.json";
+@export source tree "source.json";
+
+@export target schema "target.schema.json";
+@export target tree "target.json";

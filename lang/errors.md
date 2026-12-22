@@ -2162,8 +2162,8 @@ Correct the spelling, or declare the attribute in the node type's
 
 A name that nothing defines, in a sheet or a schema file. It's an at-rule, a
 node type, a family, a data type, a tier, a level, a function, a
-pseudo-extension, a setting or an export rule's option. A custom attribute that
-no sheet sets fails too.
+pseudo-extension, a setting or an export's option. A custom attribute that no
+sheet sets fails too.
 
 A [family](schema.md#family)'s name goes in a selector only after `*` or `:*`.
 Where a node type's goes, as a type selector or after `:`, its message names
