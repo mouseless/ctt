@@ -2,30 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Export Rules, to plan with Fable.
-
-## ctt: Export Rules
-
-A tree's export by rules ([export.md](lang/export.md#tree)): `file` per node,
-its path made with `concat()` and `attr()`. `<options>` and `<tree-rules>` each
-get a parser of their own, as two rules of [cttl.ebnf.md](lang/cttl.ebnf.md)
-read each; `ExportParser` skips their blocks until then. Specced, built here:
-`::x` writes what it holds, its key left out, a list as an array, a hash as an
-object (export.md's File), `locale::texts` a locale's file.
-
-### To plan w/ Fable
-
-- refused today by `ExportParser`; it frees `130-export-read`'s three `tree {
-  ... }` lines.
-- a rule's `file:` path is a call on a node (`concat()`, `attr()`), so it
-  takes the functions' `evaluate` and its checks as a declaration's value
-  does.
-- a ref or a relation to a node that lands in another file still writes its
-  ref ID ([export.md](lang/export.md)); `TreeExport` caches a node's ref ID,
-  which per-node files share.
-- two exports naming one file: the tree read last wins today
-  (`tool/cli/spec/cli/run_spec.cr`); with a file per node the same holds per
-  path.
+**Pick up here:** ctt: Schema Exports, its planning.
 
 ## ctt: Schema Exports
 

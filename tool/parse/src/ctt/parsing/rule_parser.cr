@@ -21,7 +21,9 @@ module Ctt::Parsing
         selectors = selectors.map(&.at_top)
       end
 
+      suffix = cursor.index
       order, default, allowances = read_suffix
+      markers = cursor.tokens_since(suffix).map { |token| Syntax::Marker.new(token.text.strip, token.position) }
       default.try { |at| recovery.keeping { raise DefaultPlacementError.new(at) } }
 
       rules = [] of Syntax::Rule
@@ -35,6 +37,7 @@ module Ctt::Parsing
         orders,
         parents: parents,
         allowed: allowed + allowances.flat_map(&.codes).to_set + (parent.try(&.allowed) || Set(String).new),
+        markers: markers,
       )
       errors = recovery.errors.size
       @parsers.block.parse(rule, rules)

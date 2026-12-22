@@ -12,11 +12,15 @@ module Ctt::Transforming
     getter history : History
     getter checks : RunChecks
     getter custom_attributes : Hash(String, Syntax::CustomAttribute)
+    getter config : Hash(String, Trees::Value)
+    getter exports : Array(Exports::Export)
 
     def initialize(
       trees : Trees::TreeContainer, @history : History, @checks : RunChecks,
       @replay : Replay? = nil,
       @custom_attributes = {} of String => Syntax::CustomAttribute,
+      @config = {} of String => Trees::Value,
+      @exports = [] of Exports::Export,
     )
       @source = trees.source
       @target = trees.target

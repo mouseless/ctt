@@ -1,0 +1,48 @@
+/* CASE: Export rules write each node they match to a file. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source tree {
+  "parents": [
+    { "id": "A", "flag": true, "children": [{ "id": "A1" }] },
+    { "id": "B" }
+  ]
+}
+
+@map {
+  :root { outers: select(parent); }   /* an outer per parent */
+  outer { inners: select(> child); }  /* an inner per child */
+}
+
+@target {
+  outer { --name: concat("outer-", attr(id)); }   /* its source's id */
+}
+
+@export source tree {
+  :root { file: "source.json"; }                                /* as a path does */
+
+  parent {
+    file: concat("parents/", attr(id), ".json");                /* with its children */
+    &[flag] { file: concat("flagged/", attr(id), ".json"); }    /* A goes to both */
+    > child { file: concat("children/", attr(id), ".json"); }   /* nested */
+  }
+}
+
+@export target tree {
+  :root { file: "target.json"; }
+
+  outer {
+    file: concat("outers/", var(--name), ".json");                       /* as the build set it */
+    &[flag] { file: concat("flagged-outers/", var(--name), ".json"); }   /* its source's flag: A's */
+    > inner { file: concat("inners/", attr(id), ".json"); }              /* A1's */
+  }
+}
+
+@export source {
+  tree { child { file: concat("block/", attr(id), ".json"); } }   /* in a block */
+}
+
+@export target {
+  tree { inner { file: concat("block-inners/", attr(id), ".json"); } }
+}

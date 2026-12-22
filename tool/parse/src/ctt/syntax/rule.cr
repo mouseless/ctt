@@ -9,7 +9,8 @@ module Ctt::Syntax
     parents : Array(Selector) = [] of Selector,
     allowed : Set(String) = Set(String).new,
     only_nested : Bool = false,
-    error : DeclaredError? = nil do
+    error : DeclaredError? = nil,
+    markers : Array(Marker) = [] of Marker do
     OPTIONAL_CODES = ["no-hit", "nothing-built", "unknown-attribute"]
     ALLOWED_CODES  = [
       "empty-block", "extension-selector", "missing-item", "mixed-type", "no-hit", "nothing-built",

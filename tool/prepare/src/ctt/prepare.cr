@@ -3,7 +3,8 @@ module Ctt
     program : Transforming::Program,
     source : Trees::Tree,
     target : Trees::Tree,
-    exports : Array(Exports::ExportEntry),
+    exports : Array(Exports::Export),
+    out_dir : Path,
     sheet_count : Int32
 
   class Prepare
@@ -28,7 +29,6 @@ module Ctt
       Errors.fail(Errors.in_order(@errors, @bundle.sheets_read), @load_warnings)
       source_schema, source_tree = source.not_nil!
       target_schema, target_tree = target.not_nil!
-      exports = Exports::ExportEntry.all(@bundle.exports, @settings.out_dir)
       compiler = Transforming::Compiler.new(
         @bundle,
         source_schema,
@@ -37,13 +37,14 @@ module Ctt
         configured,
       )
       program = compiler.compile
+      exports = compiler.exports
       program.warnings[0, 0] = @load_warnings
       @settings.check_ids(source_schema, target_schema)
       @project.timings[Project::STAGE_PARSE] = @bundle.parse_time
       @project.timings[Project::STAGE_PREPARE] = Time.instant - @started - @bundle.parse_time
       Errors.fail(Errors.in_order(@errors + @settings.errors + compiler.errors, @bundle.sheets_read), program.warnings)
 
-      Prepared.new(program, source_tree, target_tree, exports, @bundle.sheet_count)
+      Prepared.new(program, source_tree, target_tree, exports, @settings.out_dir, @bundle.sheet_count)
     end
 
     private def load_tree(name : Trees::TreeName, id : String) : {Schemas::Schema, Trees::Tree}?

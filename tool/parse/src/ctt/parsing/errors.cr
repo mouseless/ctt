@@ -34,6 +34,9 @@ module Ctt::Parsing
   sheet_error ErrorInMapError < Diagnostics::SyntaxError,
     message: "'#{BlockParser::ERROR}' goes in a rule of #{SheetParser::AT_RULE_SOURCE} or " \
              "#{SheetParser::AT_RULE_TARGET}, not #{SheetParser::AT_RULE_MAP}"
+  sheet_error ErrorInExportError < Diagnostics::SyntaxError,
+    message: "'#{BlockParser::ERROR}' goes in a rule of #{SheetParser::AT_RULE_SOURCE} or " \
+             "#{SheetParser::AT_RULE_TARGET}, not #{SheetParser::AT_RULE_EXPORT}"
   sheet_error ErrorInNodeError < Diagnostics::SyntaxError,
     message: "'#{BlockParser::ERROR}' goes in a rule's block, not a node's"
   sheet_error EscapeError < Diagnostics::SyntaxError, escape : String,
@@ -65,6 +68,9 @@ module Ctt::Parsing
     message: "number '#{number}' has a leading zero"
   sheet_error MarkerAfterOrderError < Diagnostics::SyntaxError, marker : String,
     message: "'!#{marker}' goes before the order"
+  sheet_error MarkerInExportError < Diagnostics::SyntaxError, marker : String,
+    message: "'!#{marker}' goes in a rule of #{SheetParser::AT_RULE_SOURCE}, #{SheetParser::AT_RULE_MAP} or " \
+             "#{SheetParser::AT_RULE_TARGET}, not #{SheetParser::AT_RULE_EXPORT}"
   sheet_error MarkerPlacementError < Diagnostics::SyntaxError, marker : String,
     message: "'!#{marker}' goes on at-rules and rules"
   sheet_error MissingOrderError < Diagnostics::SyntaxError, message: "expected an order after '!'"

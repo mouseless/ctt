@@ -6,17 +6,8 @@ expected:
   line: 7
   message: "'@export source schema' is not supported yet"
 - code: not-supported
-  line: 11
-  message: "'@export source tree { ... }' is not supported yet"
-- code: not-supported
-  line: 16
+  line: 12
   message: "'@export source schema' is not supported yet"
 - code: not-supported
-  line: 19
-  message: "'@export source tree { ... }' is not supported yet"
-- code: not-supported
-  line: 24
+  line: 17
   message: "'@export target schema' is not supported yet"
-- code: not-supported
-  line: 26
-  message: "'@export target tree { ... }' is not supported yet"

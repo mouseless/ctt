@@ -125,6 +125,45 @@ describe "cttt run" do
     JSON.parse(File.read(cwd / ".ctt" / "source.json")).should eq(JSON.parse(%({"outers": [{"flag": true}]})))
   end
 
+  it "writes each node an export rule matches to its own file, making its folders" do
+    cwd = project_with(<<-SHEET)
+      @source schema {
+        parents: parent*;
+        parent { id: string; }
+      }
+
+      @source tree { "parents": [{ "id": "A" }, { "id": "B" }] }
+
+      @export source tree { parent { file: concat("parents/", attr(id), ".json"); } }
+      SHEET
+
+    actual = cli([] of String, cwd)
+
+    actual.output.should eq("wrote .ctt/parents/A.json\nwrote .ctt/parents/B.json\n")
+    JSON.parse(File.read(cwd / ".ctt" / "parents" / "A.json")).should eq(JSON.parse(%({"id": "A"})))
+    JSON.parse(File.read(cwd / ".ctt" / "parents" / "B.json")).should eq(JSON.parse(%({"id": "B"})))
+  end
+
+  it "writes no file when a path an export rule builds fails" do
+    cwd = project_with(<<-SHEET)
+      @source schema {
+        parents: parent*;
+        parent { id: string; }
+      }
+
+      @source tree { "parents": [{ "id": "A" }, { "id": "B" }] }
+
+      @export source tree "source.json";
+      @export source tree { parent { file: "parent.json"; } }
+      SHEET
+
+    actual = cli([] of String, cwd)
+
+    actual.code.should eq(1)
+    actual.errors.lines.first.should end_with(" [export-file-clash]")
+    File.exists?(cwd / ".ctt").should be_false
+  end
+
   {% unless flag?(:win32) %}
     it "creates files the group can write, so people sharing a project can rerun it" do
       cwd = export_project

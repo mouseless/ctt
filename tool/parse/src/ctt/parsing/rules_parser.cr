@@ -34,7 +34,7 @@ module Ctt::Parsing
       end
     end
 
-    private def rules_in(open : Token, allowed : Set(String)) : Array(Syntax::Rule)
+    def rules_in(open : Token, allowed : Set(String) = Set(String).new) : Array(Syntax::Rule)
       recovery.collected(open) do
         raise DeclarationOutsideRuleError.new(cursor.current.position) if @parsers.declaration.declaration_ahead?
 

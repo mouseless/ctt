@@ -1,0 +1,33 @@
+/* CASE: A rule's built paths are checked before writing any file. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent { dir: string?; }
+  child { path: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "A", "dir": "a", "flag": true, "children": [{ "id": "A1" }] },
+    { "id": "B", "flag": true }
+  ]
+}
+
+@map {
+  :root { outers: select(parent); }
+  outer { inners: select(> child); }
+}
+
+@export source tree {
+  parent { file: concat("parents/", attr(dir), "/", attr(id), ".json"); }   /* B has no dir */
+  child { file: attr(path); }                                               /* A1 has no path */
+  parent[flag] { file: "flagged.json"; }                                    /* A and B both */
+}
+
+@export target tree {
+  outer { file: concat("outers/", attr(dir), "/", attr(id), ".json"); }
+  inner { file: attr(path); }
+  outer[flag] { file: "flagged.json"; }
+}

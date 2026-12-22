@@ -1,0 +1,60 @@
+/* CASE: An attribute's export writes what it holds, without its key. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    tags: string*;
+    one: string+;
+    many: string+;
+    names: string#;
+    title: string?;
+  }
+}
+
+@target schema {
+  outer {
+    tags: string*;
+    one: string+;
+    many: string+;
+    names: string#;
+    title: string?;
+  }
+}
+
+@source tree {
+  "parents": [
+    { "id": "A", "tags": ["x", "y"], "one": "solo", "many": ["p", "q"], "names": { "k": "v" }, "title": "T" }
+  ]
+}
+
+@map {
+  :root { outers: select(parent); }
+}
+
+@target {
+  outer {
+    tags: attr(tags);
+    one: attr(one);
+    many: attr(many);
+    names: attr(names);
+    title: attr(title);
+  }
+}
+
+@export source tree {
+  parent::tags { file: concat("source/", attr(id), ".tags.json"); }     /* a list, an array */
+  parent::one { file: concat("source/", attr(id), ".one.json"); }       /* a plus list of one, its item */
+  parent::many { file: concat("source/", attr(id), ".many.json"); }     /* a plus list of two, an array */
+  parent::names { file: concat("source/", attr(id), ".names.json"); }   /* a hash, an object */
+  parent::title { file: concat("source/", attr(id), ".title.json"); }   /* a value, itself */
+}
+
+@export target tree {
+  outer::tags { file: concat("target/", attr(id), ".tags.json"); }
+  outer::one { file: concat("target/", attr(id), ".one.json"); }
+  outer::many { file: concat("target/", attr(id), ".many.json"); }
+  outer::names { file: concat("target/", attr(id), ".names.json"); }
+  outer::title { file: concat("target/", attr(id), ".title.json"); }
+}

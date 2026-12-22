@@ -1,0 +1,18 @@
+/* CASE: An export rule gives `file` alone. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@export source tree {
+  parent {
+    fiel: "parent.json";   /* a misspelling */
+    flag: true;            /* an attribute */
+  }
+}
+
+@export target tree {
+  outer {
+    --name: "outer";       /* a custom attribute */
+    file: "outer.json";
+  }
+}

@@ -149,7 +149,9 @@ The language's acceptance contract. Never edit a fixture to pass.
   target's `outers: outer*` with `flag` and `inners: inner*`. No node type is
   named `node`.
 - Cases hold data, never layout; layout is `98-output`'s alone. `tree.yml` is
-  the in-memory result, so a case needs no `@export`.
+  the in-memory result, so a case needs no `@export`. Its `files:` is what the
+  case's `@export`s write, made in memory: each file's JSON keyed by its path in
+  out-dir.
 - A case writes what it can in place: `@source tree { ... }`, and from
   `02-schema/001-schema-block` on, its schema as a `@source schema` block; a
   file stays where it's what the case checks, named for what it holds

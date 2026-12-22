@@ -7,3 +7,18 @@ expected:
   file: main.ctts
   line: 5
   message: "expected 'schema' or 'tree', found 'tre'"
+- code: syntax-error
+  file: main.ctts
+  line: 7
+  column: 32
+  message: "'error' goes in a rule of @source or @target, not @export"
+- code: syntax-error
+  file: main.ctts
+  line: 9
+  column: 29
+  message: "'!allow-no-hit' goes in a rule of @source, @map or @target, not @export"
+- code: syntax-error
+  file: main.ctts
+  line: 11
+  column: 30
+  message: "'!+10' goes in a rule of @source, @map or @target, not @export"

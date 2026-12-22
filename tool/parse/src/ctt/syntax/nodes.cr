@@ -1,5 +1,5 @@
 module Ctt::Syntax
-  alias Item = Rules | Require | ConfigBlock | Export | LayerEntry | TreeInput
+  alias Item = Rules | Require | ConfigBlock | Export | ExportRules | LayerEntry | TreeInput
 
   enum TreeName
     Source
@@ -28,6 +28,7 @@ module Ctt::Syntax
   record SettingValue, text : String, position : Position, literal : Bool = false, given : String? = nil
 
   record Export, tree : TreeName, path : SettingValue
+  record ExportRules, tree : TreeName, position : Position, rules : Array(Rule)
 
   record TreeInput,
     tree : TreeName,
@@ -101,6 +102,7 @@ module Ctt::Syntax
   record BeforeIndex, target : String, position : Position
 
   record OrderWord, text : String, position : Position
+  record Marker, text : String, position : Position
   record OrderSpec,
     global : Bool,
     words : Array(OrderWord),

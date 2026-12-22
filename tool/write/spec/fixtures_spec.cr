@@ -40,11 +40,16 @@ def run_case(dir : Path) : Ctt::Transforming::Result
   project_in(dir).run(relative_to: dir.to_s)
 end
 
+FILES = "files"
+
 def trees(run : Ctt::Transforming::Result, expected : JSON::Any) : JSON::Any
-  JSON::Any.new(expected.as_h.keys.to_h do |name|
-    exported = Ctt::Trees::TreeName.parse?(name).try { |tree| run.export(tree) }
-    {name, exported || JSON::Any.new(nil)}
-  end)
+  JSON::Any.new(expected.as_h.keys.to_h { |name| {name, exported(run, name) || JSON::Any.new(nil)} })
+end
+
+def exported(run : Ctt::Transforming::Result, name : String) : JSON::Any?
+  return JSON::Any.new(run.files.to_h { |file| {file.path, file.json} }) if name == FILES
+
+  Ctt::Trees::TreeName.parse?(name).try { |tree| run.export(tree) }
 end
 
 record Inquiry,
@@ -190,7 +195,7 @@ def failure(dir : Path) : Array(Ctt::Diagnostics::Diagnostic)
 end
 
 def failed(dir : Path) : Array(Ctt::Diagnostics::Diagnostic)
-  run_case(dir)
+  run_case(dir).files
 
   raise "expected the run to fail"
 rescue error : Ctt::Error

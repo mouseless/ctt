@@ -1,0 +1,43 @@
+match: exact
+expected:
+  files:
+    source.json:
+      parents:
+      - id: A
+        flag: true
+        children:
+        - id: A1
+      - id: B
+        children: []
+    parents/A.json:
+      id: A
+      flag: true
+      children:
+      - id: A1
+    parents/B.json:
+      id: B
+      children: []
+    flagged/A.json:
+      id: A
+      flag: true
+      children:
+      - id: A1
+    children/A1.json:
+      id: A1
+    target.json:
+      outers:
+      - inners:
+        - {}
+      - inners: []
+    outers/outer-A.json:
+      inners:
+      - {}
+    outers/outer-B.json:
+      inners: []
+    flagged-outers/outer-A.json:
+      inners:
+      - {}
+    inners/A1.json: {}
+    block/A1.json:
+      id: A1
+    block-inners/A1.json: {}

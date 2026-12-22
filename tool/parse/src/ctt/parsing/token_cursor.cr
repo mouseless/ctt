@@ -131,6 +131,10 @@ module Ctt::Parsing
       end
     end
 
+    def tokens_since(start : Int32) : Array(Token)
+      @tokens[start...@index]
+    end
+
     def text_since(start : Int32) : String
       String.build do |io|
         @tokens[start...@index].each_with_index do |token, offset|

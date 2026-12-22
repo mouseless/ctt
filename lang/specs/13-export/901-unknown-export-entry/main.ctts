@@ -1,5 +1,11 @@
-/* CASE: An export names a known tree and file kind. */
+/* CASE: Exports name known trees, file kinds, and plain rules. */
 
 @export sorce tree "source.json";
 
 @export source { tre: "source.json"; }
+
+@export source tree { parent { error "x" } }
+
+@export target tree { outer !allow-no-hit { file: "outer.json"; } }
+
+@export source tree { parent !+10 { file: "parent.json"; } }

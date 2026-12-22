@@ -25,7 +25,7 @@ module Ctt::Sheets
     getter rules = [] of Syntax::Rules
     getter settings = [] of {Syntax::Setting, Path}
     getter custom_attributes = [] of Syntax::CustomAttribute
-    getter exports = [] of Syntax::Export
+    getter exports = [] of Syntax::Export | Syntax::ExportRules
     getter warnings = [] of Diagnostics::Diagnostic
     getter sheet_count = 0
     getter sheets_read = [] of String
@@ -57,9 +57,9 @@ module Ctt::Sheets
         in Syntax::ConfigBlock
           item.settings.each { |setting| @settings << {setting, path.parent} }
           @custom_attributes.concat(item.custom_attributes)
-        in Syntax::Require   then checking { require_sheets(item, path.parent) }
-        in Syntax::TreeInput then @inputs[Trees::TreeName.of(item.tree)] << {item, path.parent}
-        in Syntax::Export    then @exports << item
+        in Syntax::Require                     then checking { require_sheets(item, path.parent) }
+        in Syntax::TreeInput                   then @inputs[Trees::TreeName.of(item.tree)] << {item, path.parent}
+        in Syntax::Export, Syntax::ExportRules then @exports << item
         end
       end
     end

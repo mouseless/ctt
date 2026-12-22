@@ -1,0 +1,33 @@
+/* CASE: Export rules read the custom attributes the build set. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@config { --kind: "all"; }   /* on every node */
+
+@source tree {
+  "parents": [{ "id": "A", "children": [{ "id": "A1" }] }]
+}
+
+@source {
+  parent { --name: concat("parent-", attr(id)); }
+}
+
+@map {
+  :root { outers: select(parent); }
+  outer { inners: select(> child); }
+}
+
+@target {
+  outer { --name: concat("outer-", attr(id)); }
+}
+
+@export source tree {
+  parent { file: concat(var(--kind), "/", var(--name), ".json"); }   /* its own and @config's, not written */
+  child { file: concat(var(--name), "/", attr(id), ".json"); }       /* its parent's */
+}
+
+@export target tree {
+  outer { file: concat(var(--kind), "/", var(--name), ".json"); }
+  inner { file: concat(var(--name), "/", attr(id), ".json"); }
+}

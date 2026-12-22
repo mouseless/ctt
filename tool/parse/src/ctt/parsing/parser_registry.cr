@@ -11,6 +11,7 @@ module Ctt::Parsing
     getter schema_block : SchemaBlockParser { SchemaBlockParser.new(self) }
     getter tree : TreeParser { TreeParser.new(self) }
     getter rules : RulesParser { RulesParser.new(self) }
+    getter tree_rules : TreeRulesParser { TreeRulesParser.new(self) }
     getter rule : RuleParser { RuleParser.new(self) }
     getter block : BlockParser { BlockParser.new(self) }
     getter selector_list : SelectorListParser { SelectorListParser.new(self) }

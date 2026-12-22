@@ -1,0 +1,13 @@
+match: exact
+expected:
+  files:
+    all/parent-A.json:
+      id: A
+      children:
+      - id: A1
+    parent-A/A1.json:
+      id: A1
+    all/outer-A.json:
+      inners:
+      - {}
+    outer-A/A1.json: {}

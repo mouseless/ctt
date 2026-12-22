@@ -2,10 +2,7 @@
 
 > [!WARNING]
 >
-> Not built yet, on either tree:
->
-> - a schema's export
-> - a tree's export rules (`file`)
+> Not built yet, on either tree: a schema's export.
 
 `@export` writes a tree's schema and data, mirroring [`@import`](import.md). It
 writes a schema to a path or with options. It writes a tree to a path, or by
@@ -172,6 +169,38 @@ A rule's options:
 | Attribute | Value  | Unless set  |
 | --------- | ------ | ----------- |
 | `file`    | a path | not written |
+
+An export rule picks what to write and builds nothing. It nests and takes `&`
+as any [rule](rule.md) does, but it gives `file` alone. Another declaration is
+[`unknown-name`](errors.md#unknown-name). An error rule, `!allow-` or an order
+is a [syntax error](errors.md#syntax-error).
+
+Nothing cascades here: each rule writes its own files. A node two rules match
+goes to both:
+
+```css
+@export target tree {
+  page {
+    file: concat("pages/", attr(id), ".json");
+    &.draft { file: concat("drafts/", attr(id), ".json"); }   /* a draft goes to both */
+    title: "Orders";                                          /* unknown-name */
+  }
+}
+```
+
+The paths a rule builds are checked as the run ends, before any file is
+written. A matched node whose `file` gives none fails the run, as does a path
+that [names no file inside `out-dir`](errors.md#invalid-export-path).
+
+So do two nodes of one export on one path
+([`export-file-clash`](errors.md#export-file-clash)):
+
+```css
+@export target tree {
+  page { file: concat("pages/", attr(dir), "/", attr(id), ".json"); }   /* 'pages//Orders.json' with no dir */
+  component { file: "components.json"; }                               /* export-file-clash */
+}
+```
 
 ### File
 

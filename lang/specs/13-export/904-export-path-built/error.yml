@@ -1,0 +1,44 @@
+match: exact
+expected:
+- code: invalid-export-path
+  file: main.ctts
+  line: 24
+  column: 18
+  severity: error
+  message: "'parents//B.json' has an empty part, on parent 'B'"
+  hint: null
+- code: invalid-export-path
+  file: main.ctts
+  line: 25
+  column: 17
+  severity: error
+  message: "'file' gives no path on child 'A/A1'"
+  hint: null
+- code: export-file-clash
+  file: main.ctts
+  line: 26
+  column: 24
+  severity: error
+  message: "'flagged.json' is written by parent 'A' and parent 'B'"
+  hint: null
+- code: invalid-export-path
+  file: main.ctts
+  line: 30
+  column: 17
+  severity: error
+  message: "'outers//B.json' has an empty part, on outer 'B'"
+  hint: null
+- code: invalid-export-path
+  file: main.ctts
+  line: 31
+  column: 17
+  severity: error
+  message: "'file' gives no path on inner 'A/A1'"
+  hint: null
+- code: export-file-clash
+  file: main.ctts
+  line: 32
+  column: 23
+  severity: error
+  message: "'flagged.json' is written by outer 'A' and outer 'B'"
+  hint: null

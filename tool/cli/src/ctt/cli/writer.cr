@@ -9,10 +9,10 @@ module Ctt
       def initialize(@reporter : Reporter, @workspace : Workspace, @dry : Bool)
       end
 
-      def write(result : Transforming::Result, entries : Array(Exports::ExportEntry)) : Nil
-        entries.each_with_index do |entry, at|
-          path = entry.path.to_s
-          write_file(path, result.export(entry.tree), entry.position) unless @dry
+      def write(files : Array(Exports::ExportFile), out_dir : Path) : Nil
+        files.each_with_index do |file, at|
+          path = (out_dir / file.path).to_s
+          write_file(path, file.json, file.position) unless @dry
           shown = @workspace.shown(path)
           next @reporter.document.try(&.file(shown)) if @reporter.document
           next if at >= SHOWN_FILES
@@ -22,7 +22,7 @@ module Ctt
           @reporter.output.puts "#{written} #{paint.link(shown, shown, nil, nil)}"
         end
 
-        more = entries.size - SHOWN_FILES
+        more = files.size - SHOWN_FILES
         @reporter.output.puts "(... #{more} more)" if more > 0 && @reporter.document.nil?
       end
 

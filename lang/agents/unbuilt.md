@@ -9,4 +9,4 @@ under `// waits for: ...`.
 
 ## Exports
 
-`@export source schema "x.json";`; `@export target tree { ... }`.
+`@export source schema "x.json";`.

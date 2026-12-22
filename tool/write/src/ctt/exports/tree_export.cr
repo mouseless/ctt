@@ -4,7 +4,7 @@ module Ctt::Exports
     @ref_ids = {} of UInt64 => String
     @places = {} of UInt64 => Int32
 
-    def initialize(@schema : Schemas::Schema)
+    def initialize(@schema : Schemas::Schema, @root : Trees::Node? = nil)
     end
 
     def exported(node : Trees::Node) : Hash(String, JSON::Any)
@@ -102,7 +102,7 @@ module Ctt::Exports
     end
 
     private def ref_id_of(node : Trees::Node) : String
-      return "" if node.root?
+      return "" if node.root? || node.same?(@root)
 
       @ref_ids[node.object_id] ||= begin
         Trees::Id.joined(node.owner.try { |held| ref_id_of(held) }, id_of(node).quoted)

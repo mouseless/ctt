@@ -45,6 +45,42 @@ module Ctt::Transforming
       )
     end
 
+    def exports : Array(Exports::Export)
+      @bundle.exports.compact_map { |export| exported(export) }
+    end
+
+    private def exported(export : Syntax::Export) : Exports::Export?
+      Exports::PathExport.new(Trees::TreeName.of(export.tree), export.path)
+    end
+
+    private def exported(export : Syntax::ExportRules) : Exports::Export?
+      target = export.tree.target?
+      @compiling, @kind = target ? {@target, Syntax::RulesKind::Target} : {@source, Syntax::RulesKind::Source}
+      block = @compiling.resolved([Syntax::Rules.new(@kind, export.position, nil, export.rules)]).first
+      rules = block.rules.compact_map { |rule| Diagnostics::Collecting.collect(@errors) { export_rule(rule) } }
+
+      Exports::RulesExport.new(Trees::TreeName.of(export.tree), rules)
+    end
+
+    private def export_rule(rule : Syntax::Rule) : Exports::ExportRule?
+      @compiling.selectors.allowed = rule.allowed
+      @compiling.reads.allowed = rule.allowed
+      @compiling.selectors.check_selectors(rule)
+      files = rule.declarations.select do |syntax|
+        Diagnostics::Collecting.collect(@errors) { export_option(rule, syntax) }
+      end
+
+      files.last?.try { |file| Exports::ExportRule.new(rule, Declarations::Value.of(file.value)) }
+    end
+
+    private def export_option(rule : Syntax::Rule, syntax : Syntax::Declaration) : Bool
+      raise Exports::UnknownOptionError.new(syntax.position, syntax.property) unless syntax.property == Exports::FILE
+
+      Attributes::CustomAttributeChecker.new(rule, syntax, @compiling.selectors, @compiling.reads).check
+
+      true
+    end
+
     private def attach_sources : Nil
       read = Functions::Checking.new(nil, @source.selectors)
       @target.blocks.select(&.kind.map?).flat_map(&.rules).each do |rule|

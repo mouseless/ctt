@@ -34,30 +34,41 @@ module Ctt::Selectors
 
     def check(rule : Syntax::Rule) : Nil
       rule.selectors.each do |selector|
-        hash = selector.compounds[-2]?.try(&.pseudo_node)
-        if hash && Functions::Ending.new(selector).entries_only?(self)
-          rule.declarations
-            .find { |syntax| syntax.property != Syntax::Declaration::CONTENT }
-            .try do |syntax|
-              place = "#{hash.name} > #{selector.compounds.last}"
-              raise PlaceAttributeError.new(syntax.position, place, syntax.property)
-            end
-        end
+        check_places(rule, selector)
+        check_rule_selector(selector)
+      end
+    end
 
-        selector.compounds.last.pseudo_node.try do |part|
-          next if rule.declarations.empty?
+    def check_selectors(rule : Syntax::Rule) : Nil
+      rule.selectors.each { |selector| check_rule_selector(selector) }
+    end
 
-          rule.declarations
-            .find { |syntax| syntax.property != Syntax::Declaration::CONTENT }
-            .try do |syntax|
-              raise PlaceAttributeError.new(syntax.position, part.name, syntax.property)
-            end
+    private def check_rule_selector(selector : Syntax::Selector) : Nil
+      check_target_reads(selector) if read_source
+      check_selector(selector, current: current_of(selector))
+    end
 
-          raise Diagnostics::NotSupportedError.new(part.position, "::#{part.name}")
-        end
+    private def check_places(rule : Syntax::Rule, selector : Syntax::Selector) : Nil
+      hash = selector.compounds[-2]?.try(&.pseudo_node)
+      if hash && Functions::Ending.new(selector).entries_only?(self)
+        rule.declarations
+          .find { |syntax| syntax.property != Syntax::Declaration::CONTENT }
+          .try do |syntax|
+            place = "#{hash.name} > #{selector.compounds.last}"
+            raise PlaceAttributeError.new(syntax.position, place, syntax.property)
+          end
+      end
 
-        check_target_reads(selector) if read_source
-        check_selector(selector, current: current_of(selector))
+      selector.compounds.last.pseudo_node.try do |part|
+        next if rule.declarations.empty?
+
+        rule.declarations
+          .find { |syntax| syntax.property != Syntax::Declaration::CONTENT }
+          .try do |syntax|
+            raise PlaceAttributeError.new(syntax.position, part.name, syntax.property)
+          end
+
+        raise Diagnostics::NotSupportedError.new(part.position, "::#{part.name}")
       end
     end
 

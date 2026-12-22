@@ -55,6 +55,7 @@ module Ctt::Transforming
       trees : Trees::TreeContainer,
       traced : Bool = false,
       max_depth : Int32 = DEFAULT_MAX_DEPTH,
+      exports : Array(Exports::Export) = [] of Exports::Export,
     ) : Result
       source = trees.source
       before = source.copy if traced
@@ -84,7 +85,9 @@ module Ctt::Transforming
         sheets,
       )
 
-      Result.new(trees, history, checks, before.try { |copy| Replay.new(self, copy) }, custom_attributes)
+      replay = before.try { |copy| Replay.new(self, copy) }
+
+      Result.new(trees, history, checks, replay, custom_attributes, config, exports)
     end
 
     private def build_target(

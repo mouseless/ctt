@@ -6,18 +6,30 @@ module Ctt::Parsing
     include RegisteredParser
     include TokenNonterminals
 
-    def parse : Array(Syntax::Export)
+    def parse : Array(Syntax::Export | Syntax::ExportRules)
       @parsers.trees.parse { |at_rule, at, tree| parse_tree(at_rule, at, tree) }
     end
 
-    private def parse_tree(at_rule : Token, at : Position, tree : Syntax::TreeName) : Array(Syntax::Export)
-      parse_exports(at, tree).compact_map do |kind, path|
-        next Syntax::Export.new(tree, path) if kind.tree?
+    private def parse_tree(
+      at_rule : Token,
+      at : Position,
+      tree : Syntax::TreeName,
+    ) : Array(Syntax::Export | Syntax::ExportRules)
+      parse_exports(at, tree).compact_map do |kind, start, given|
+        next exported(tree, start, given) if kind.tree?
 
         recovery.keeping do
           raise Diagnostics::NotSupportedError.new(at, "#{at_rule.text} #{tree_text(tree)} #{FILE_SCHEMA}")
         end
       end
+    end
+
+    private def exported(tree : Syntax::TreeName, start : Position, path : Syntax::SettingValue) : Syntax::Export
+      Syntax::Export.new(tree, path)
+    end
+
+    private def exported(tree : Syntax::TreeName, start : Position, rules : Array(Syntax::Rule)) : Syntax::ExportRules
+      Syntax::ExportRules.new(tree, start, rules)
     end
 
     private def tree_text(tree : Syntax::TreeName) : String
@@ -27,7 +39,7 @@ module Ctt::Parsing
     private def parse_exports(
       start : Position,
       tree : Syntax::TreeName,
-    ) : Array({Syntax::FileKind, Syntax::SettingValue})
+    ) : Array({Syntax::FileKind, Position, Syntax::SettingValue | Array(Syntax::Rule)})
       unless cursor.current.kind.left_brace?
         return [parse_entry(start, tree) { recovery.keeping { cursor.expect(TokenKind::Semicolon) } }].compact
       end
@@ -42,12 +54,14 @@ module Ctt::Parsing
       tree : Syntax::TreeName,
       assigned : Bool = false,
       & : -> _
-    ) : {Syntax::FileKind, Syntax::SettingValue}?
-      kind = read_file_kind
+    ) : {Syntax::FileKind, Position, Syntax::SettingValue | Array(Syntax::Rule)}?
+      kind = Syntax::FileKind.parse(read_file_kind.text)
       if cursor.current.kind.left_brace?
+        return {kind, start, @parsers.tree_rules.parse} if kind.tree?
+
         cursor.skip_block(cursor.advance)
-        unbuilt = kind.text == FILE_SCHEMA ? FILE_SCHEMA : "#{FILE_TREE} { ... }"
-        recovery.keeping { raise Diagnostics::NotSupportedError.new(start, "@export #{tree_text(tree)} #{unbuilt}") }
+        unbuilt = "#{SheetParser::AT_RULE_EXPORT} #{tree_text(tree)} #{FILE_SCHEMA}"
+        recovery.keeping { raise Diagnostics::NotSupportedError.new(start, unbuilt) }
 
         return nil
       end
@@ -56,22 +70,14 @@ module Ctt::Parsing
       path = read_out_path
       yield
 
-      {Syntax::FileKind.parse(kind.text), path}
+      {kind, start, path}
     end
 
     private def read_out_path : Syntax::SettingValue
       path = read_path
-      text = path.text
-      parts = text.split('/')
-      recovery.keeping do
-        raise ExportPathOutsideError.new(path.position, text) if text.starts_with?('/') || parts.includes?("..")
-        raise ExportPathDotError.new(path.position, text, parts.first == ".") if parts.includes?(".")
-        raise ExportPathGlobError.new(path.position, text) if Sheets::SheetPath.glob?(text)
-        raise ExportPathFileError.new(path.position, text) if parts.last.empty?
-        raise ExportPathEmptyPartError.new(path.position, text) if parts.includes?("")
-      end
+      OutPath.problem(path.text, path.position).try { |problem| recovery.keeping { raise problem } }
 
-      Syntax::SettingValue.new(text, path.position, literal: true)
+      Syntax::SettingValue.new(path.text, path.position, literal: true)
     end
   end
 end

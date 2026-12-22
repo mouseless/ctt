@@ -141,6 +141,11 @@ the rest.
 
 `@export source tree "x.json";` or `target tree` writes into `out-dir`,
 `./.ctt` by default; a path naming no file: `invalid-export-path`.
+`@export source tree { class { file: concat(attr(id), ".json"); } }`, or
+`target tree`, writes each node a rule matches, with all below it, to its
+own file; rules nest and take `&`, give `file` alone, and don't cascade: a node
+two rules match goes to both. A built path is checked as the run ends: none or
+invalid is `invalid-export-path`, two nodes on one path `export-file-clash`.
 
 ## Order
 

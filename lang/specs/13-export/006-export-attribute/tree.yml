@@ -1,0 +1,15 @@
+match: exact
+expected:
+  files:
+    source/A.tags.json: [x, y]
+    source/A.one.json: solo
+    source/A.many.json: [p, q]
+    source/A.names.json:
+      k: v
+    source/A.title.json: T
+    target/A.tags.json: [x, y]
+    target/A.one.json: solo
+    target/A.many.json: [p, q]
+    target/A.names.json:
+      k: v
+    target/A.title.json: T

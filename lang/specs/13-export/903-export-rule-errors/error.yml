@@ -1,0 +1,23 @@
+match: exact
+expected:
+- code: unknown-name
+  file: main.ctts
+  line: 8
+  column: 5
+  severity: error
+  message: "unknown option 'fiel'; did you mean 'file'?"
+  hint: null
+- code: unknown-name
+  file: main.ctts
+  line: 9
+  column: 5
+  severity: error
+  message: "unknown option 'flag'"
+  hint: null
+- code: unknown-name
+  file: main.ctts
+  line: 15
+  column: 5
+  severity: error
+  message: "unknown option '--name'"
+  hint: null

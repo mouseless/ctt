@@ -395,6 +395,31 @@ Give it a member, in this sheet or a later one:
 @target schema { component family { text; } }
 ```
 
+## `export-file-clash`
+
+Two nodes that one export writes to the same path, as its rules build it. Each
+is a file of its own, so one would lose the other. The run fails before any
+file is written ([Export](export.md#tree)). Two exports that write one file
+aren't this: the one read last wins.
+
+```css
+@export target tree {
+  page { file: concat(attr(dir), ".json"); }
+}
+```
+
+```text
+main.ctts:2:16: error: 'shop.json' is written by page 'Orders' and page 'Lines' [export-file-clash]
+```
+
+Give each node a path of its own:
+
+```css
+@export target tree {
+  page { file: concat(attr(dir), "/", attr(id), ".json"); }
+}
+```
+
 ## `extension-selector`
 
 An extension selector (`.x`) on primitive data, which `[x]` tests. Primitive
@@ -627,7 +652,8 @@ global one: `!global max+5`.
 
 An export path that names no file, or holds `.`, `..`, an empty part, a leading
 `/` or a glob. Export paths name a file inside `@config`'s `out-dir`
-([Export](export.md#paths)).
+([Export](export.md#paths)). A path a rule builds is checked on each node it
+matches, as the run ends, and a `file` that gives none fails too.
 
 ```css
 @export source tree "../pages.json";
@@ -636,7 +662,14 @@ An export path that names no file, or holds `.`, `..`, an empty part, a leading
 @export source tree "*.json";
 @export source tree "pages/";
 @export source tree "pages//a.json";
+@export source tree {
+  class { file: concat("classes/", attr(module), "/", attr(id), ".json"); }
+  method { file: attr(path); }
+}
 ```
+
+Each [stage](#errors) stops the run. So the rules' come in a later run than the
+rest:
 
 ```text
 main.ctts:1:21: error: '../pages.json' leaves out-dir [invalid-export-path]
@@ -645,13 +678,19 @@ main.ctts:3:21: error: './pages.json' starts with './'; out-dir is where every p
 main.ctts:4:21: error: '*.json' is a glob; an export writes one file [invalid-export-path]
 main.ctts:5:21: error: 'pages/' names no file [invalid-export-path]
 main.ctts:6:21: error: 'pages//a.json' has an empty part [invalid-export-path]
+main.ctts:8:17: error: 'classes//Order.json' has an empty part, on class 'Order' [invalid-export-path]
+main.ctts:9:18: error: 'file' gives no path on method 'List' [invalid-export-path]
 ```
 
-Name the file inside `out-dir`. To move every export, set `out-dir`
-([Config](config.md)):
+Name the file inside `out-dir`, and build one on each node a rule matches. To
+move every export, set `out-dir` ([Config](config.md)):
 
 ```css
 @export source tree "pages.json";
+@export source tree {
+  class { file: concat("classes/", attr(id), ".json"); }
+  method { file: concat("methods/", attr(id), ".json"); }
+}
 ```
 
 ## `invalid-json`
@@ -1598,6 +1637,9 @@ stand, and nothing it leaves open is one.
 ```css
 @import source tree "./source.json" { flag: "fixed"; }
 @map { class { error "x" } }
+@export source tree { class { error "x" } }
+@export target tree { page !allow-no-hit { file: "p.json"; } }
+@export source tree { class !+10 { file: "c.json"; } }
 @source {
   class { entity: auto }
   class { title: "order".title(); }
@@ -1635,36 +1677,39 @@ stand, and nothing it leaves open is one.
 ```text
 main.ctts:1:45: error: expected 'content()' or 'match()', found '"fixed"' [syntax-error]
 main.ctts:2:16: error: 'error' goes in a rule of @source or @target, not @map [syntax-error]
-main.ctts:3:9: error: unclosed '{' [syntax-error]
-main.ctts:4:24: error: expected ';' before '}' [syntax-error]
-main.ctts:5:25: error: calls are prefix: write 'title(…)' [syntax-error]
-main.ctts:6:23: error: expected '(' right after 'attr', found a space [syntax-error]
-main.ctts:7:28: error: 'auto' stands alone, not in a list [syntax-error]
-main.ctts:8:28: error: 'remove()' stands alone, not in a list [syntax-error]
-main.ctts:9:24: error: 'auto' stands alone, not in a call [syntax-error]
-main.ctts:10:15: error: expected whitespace after ':' [syntax-error]
-main.ctts:11:35: error: '!default' goes before the order [syntax-error]
-main.ctts:12:18: error: '!optional' goes before the order [syntax-error]
-main.ctts:13:26: error: '!optional' goes on at-rules and rules [syntax-error]
-main.ctts:14:21: error: expected ']', found '=' [syntax-error]
-main.ctts:15:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
-main.ctts:16:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
-main.ctts:17:3: error: a declaration goes in a rule's block [syntax-error]
-main.ctts:18:10: error: expected a name right after '.' [syntax-error]
-main.ctts:19:19: error: expected ':', found '.' [syntax-error]
-main.ctts:20:17: error: expected '{', found '.' [syntax-error]
-main.ctts:21:11: error: an attribute name joins its words with one '-', not '--' [syntax-error]
-main.ctts:22:10: error: expected an attribute's name after '::', found '--page' [syntax-error]
-main.ctts:23:17: error: number '99999999999999999999' is out of range [syntax-error]
-main.ctts:24:15: error: expected '::x' before '->', the attribute it crosses [syntax-error]
-main.ctts:25:18: error: ':is()' takes paths ending at the node [syntax-error]
-main.ctts:26:18: error: '!allow-no-hit' goes before the order [syntax-error]
-main.ctts:27:26: error: '!allow-no-hit' goes on at-rules and rules [syntax-error]
-main.ctts:28:9: error: a rule can't allow 'entity' [syntax-error]
-main.ctts:29:21: error: expected a value, found '{'; JSON goes in json() [syntax-error]
-main.ctts:30:20: error: expected '}', found ';' [syntax-error]
-main.ctts:31:11: error: 'error' stands alone in its block [syntax-error]
-main.ctts:32:22: error: 'error' goes in a rule's block, not a node's [syntax-error]
+main.ctts:3:31: error: 'error' goes in a rule of @source or @target, not @export [syntax-error]
+main.ctts:4:28: error: '!allow-no-hit' goes in a rule of @source, @map or @target, not @export [syntax-error]
+main.ctts:5:29: error: '!+10' goes in a rule of @source, @map or @target, not @export [syntax-error]
+main.ctts:6:9: error: unclosed '{' [syntax-error]
+main.ctts:7:24: error: expected ';' before '}' [syntax-error]
+main.ctts:8:25: error: calls are prefix: write 'title(…)' [syntax-error]
+main.ctts:9:23: error: expected '(' right after 'attr', found a space [syntax-error]
+main.ctts:10:28: error: 'auto' stands alone, not in a list [syntax-error]
+main.ctts:11:28: error: 'remove()' stands alone, not in a list [syntax-error]
+main.ctts:12:24: error: 'auto' stands alone, not in a call [syntax-error]
+main.ctts:13:15: error: expected whitespace after ':' [syntax-error]
+main.ctts:14:35: error: '!default' goes before the order [syntax-error]
+main.ctts:15:18: error: '!optional' goes before the order [syntax-error]
+main.ctts:16:26: error: '!optional' goes on at-rules and rules [syntax-error]
+main.ctts:17:21: error: expected ']', found '=' [syntax-error]
+main.ctts:18:14: error: write the type before '&', 'method&', not '&method' [syntax-error]
+main.ctts:19:11: error: 'class' names a node type already; 'method&' can't add one [syntax-error]
+main.ctts:20:3: error: a declaration goes in a rule's block [syntax-error]
+main.ctts:21:10: error: expected a name right after '.' [syntax-error]
+main.ctts:22:19: error: expected ':', found '.' [syntax-error]
+main.ctts:23:17: error: expected '{', found '.' [syntax-error]
+main.ctts:24:11: error: an attribute name joins its words with one '-', not '--' [syntax-error]
+main.ctts:25:10: error: expected an attribute's name after '::', found '--page' [syntax-error]
+main.ctts:26:17: error: number '99999999999999999999' is out of range [syntax-error]
+main.ctts:27:15: error: expected '::x' before '->', the attribute it crosses [syntax-error]
+main.ctts:28:18: error: ':is()' takes paths ending at the node [syntax-error]
+main.ctts:29:18: error: '!allow-no-hit' goes before the order [syntax-error]
+main.ctts:30:26: error: '!allow-no-hit' goes on at-rules and rules [syntax-error]
+main.ctts:31:9: error: a rule can't allow 'entity' [syntax-error]
+main.ctts:32:21: error: expected a value, found '{'; JSON goes in json() [syntax-error]
+main.ctts:33:20: error: expected '}', found ';' [syntax-error]
+main.ctts:34:11: error: 'error' stands alone in its block [syntax-error]
+main.ctts:35:22: error: 'error' goes in a rule's block, not a node's [syntax-error]
 ```
 
 Write what the message expects where it points:
@@ -1672,6 +1717,9 @@ Write what the message expects where it points:
 ```css
 @import source tree "./source.json" { flag: content(); }
 @source { class { error "x" } }
+@export source tree { class { file: "c.json"; } }
+@export target tree { page { file: "p.json"; } }
+@export source tree { class { file: "c.json"; } }
 @source {
   class { entity: auto; }
   class { title: title("order"); }
@@ -2114,7 +2162,8 @@ Correct the spelling, or declare the attribute in the node type's
 
 A name that nothing defines, in a sheet or a schema file. It's an at-rule, a
 node type, a family, a data type, a tier, a level, a function, a
-pseudo-extension or a setting. A custom attribute that no sheet sets fails too.
+pseudo-extension, a setting or an export rule's option. A custom attribute that
+no sheet sets fails too.
 
 A [family](schema.md#family)'s name goes in a selector only after `*` or `:*`.
 Where a node type's goes, as a type selector or after `:`, its message names
@@ -2158,6 +2207,7 @@ schema of nine node types, two of them inline:
 @source { *prat { title: "x"; } }
 @source { *class { title: "x"; } }
 @source { row { } }
+@export source tree { class { fiel: "c.json"; } }
 ```
 
 Each [stage](#errors) stops the run. So these come over several runs, a stage
@@ -2174,6 +2224,7 @@ main.ctts:18:11: error: unknown node type 'part'; 'part' is a family: write '*pa
 main.ctts:19:11: error: unknown family 'prat'; did you mean 'part'? [unknown-name]
 main.ctts:20:11: error: unknown family 'class'; 'class' is a node type: write 'class' [unknown-name]
 main.ctts:21:11: error: unknown node type 'row'; closest of 9 node types: grid, card and list (tip: 'row' is an inline type; write 'list row' or 'table row') [unknown-name]
+main.ctts:22:31: error: unknown option 'fiel'; did you mean 'file'? [unknown-name]
 ```
 
 Correct the spelling, or define the name. A node type or a family goes in a
@@ -2200,6 +2251,7 @@ takes `*` before its name, and a node type none:
 @source { *part { title: "x"; } }
 @source { class { title: "x"; } }
 @source { table row { } }
+@export source tree { class { file: "c.json"; } }
 ```
 
 ## `unquoted-text`

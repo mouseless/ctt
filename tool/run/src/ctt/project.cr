@@ -18,7 +18,7 @@ module Ctt
       max_depth : Int32 = Transforming::Program::DEFAULT_MAX_DEPTH,
     ) : Transforming::Result
       started = Time.instant
-      result = prepared.program.run(prepared, traced, max_depth)
+      result = prepared.program.run(prepared, traced, max_depth, prepared.exports)
       @timings[STAGE_RUN] = Time.instant - started
       traced ? result.checks.check_rules : result.checks.check
 
