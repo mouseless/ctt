@@ -2,8 +2,8 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - II, planned on 2026-12-22: from Hash entry
-miss.
+**Pick up here:** ctt: Rules Go Live - II, planned on 2026-12-22: from Gate and
+bug probes.
 
 ## ctt: Rules Go Live - II
 
