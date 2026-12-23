@@ -1,0 +1,32 @@
+match: exact
+expected:
+  files:
+    A/one.json:
+    - id: A2
+      beside: A/A1
+    rest.json:
+    - id: A2
+      beside: A/A1
+    - id: A3
+      beside: A2
+    first.json:
+    - id: A1
+      beside: A/A2
+    first-of.json:
+    - id: A2
+      beside: A/A1
+    either.json:
+    - id: A3
+      beside: A/A2
+    keyed.json:
+      K2: {}
+    item.json:
+      id: O2
+    labels.json: [y]
+    names.json:
+      l: w
+    all.json: [A/A2]
+    target/A.json:
+    - name: A2
+    target/last.json:
+    - name: A3

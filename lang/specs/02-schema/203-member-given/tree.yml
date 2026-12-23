@@ -103,7 +103,8 @@ expected:
         name: data
   target:
     outers:
-    - {}
+    - holders: []
+      keyed: {}
     - holders: []
       keyed: {}
     - holder:

@@ -1,0 +1,78 @@
+- command: cttt inspect source 'parent#a' --limit 60
+  expected:
+  - nodes:
+    - names:
+      - {name: marked, history: [{action: add, result: applied}]}
+      - {name: unmarked, history: [{action: remove, result: applied}]}
+      - {name: falsy, history: [{action: remove, result: applied}]}
+      - {name: noted, history: [{action: edit, result: applied}]}
+      - {name: keys, history: [{action: edit, result: applied}]}
+      - {name: keyless, history: [{action: remove, result: applied}]}
+      - {name: built, history: [{action: add, result: applied}]}
+      - {name: gone, history: [{action: remove, result: applied}]}
+      - {name: childless, history: [{action: edit, result: applied}]}
+      - {name: sorted, history: [{action: edit, result: applied}]}
+      - {name: either, history: [{action: add, result: applied}]}
+      - {name: texted, history: [{action: edit, result: applied}]}
+      - {name: tag, history: [{action: add, result: applied}]}
+      - {name: text, history: [{action: edit, result: applied}]}
+      - {name: untexted, history: [{action: remove, result: applied}]}
+      - {name: added, history: [{action: add, result: applied}]}
+      - {name: emptied, history: [{action: edit, result: applied}]}
+      - {name: removed, history: [{action: remove, result: applied}]}
+      - {name: moved, history: [{action: edit, result: applied}]}
+- command: cttt inspect source 'parent#b' --misses --limit 60
+  expected:
+  - nodes:
+    - names:
+      - {name: text, history: [{action: edit, result: missed}]}
+      - {name: untexted, history: [{action: remove, result: missed}]}
+      - {name: marked, history: [{action: add, result: missed}]}
+      - {name: unmarked, history: [{action: remove, result: missed}]}
+      - {name: falsy, history: [{action: remove, result: missed}]}
+      - {name: noted, history: [{action: edit, result: missed}]}
+      - {name: keys, history: [{action: edit, result: missed}]}
+      - {name: keyless, history: [{action: remove, result: missed}]}
+      - {name: added, history: [{action: add, result: missed}]}
+      - {name: emptied, history: [{action: edit, result: missed}]}
+      - {name: removed, history: [{action: remove, result: missed}]}
+      - {name: moved, history: [{action: edit, result: missed}]}
+      - {name: built, history: [{action: add, result: missed}]}
+      - {name: gone, history: [{action: remove, result: missed}]}
+      - {name: childless, history: [{action: edit, result: missed}]}
+      - {name: sorted, history: [{action: edit, result: missed}]}
+      - {name: either, history: [{action: add, result: missed}]}
+      - {name: texted, history: [{action: edit, result: missed}]}
+      - {name: tag, history: [{action: add, result: missed}]}
+- command: cttt inspect map 'page#a' --limit 60
+  expected:
+  - nodes:
+    - names:
+      - {name: emptied, history: [{action: edit, result: applied}]}
+      - {name: removed, history: [{action: remove, result: applied}]}
+      - {name: sorted, history: [{action: edit, result: applied}]}
+      - {name: gone, history: [{action: remove, result: applied}]}
+      - {name: columns, history: [{action: add, result: applied}]}
+- command: cttt inspect map 'page#b' --misses --limit 60
+  expected:
+  - nodes:
+    - names:
+      - {name: emptied, history: [{action: edit, result: missed}]}
+      - {name: removed, history: [{action: remove, result: missed}]}
+      - {name: sorted, history: [{action: edit, result: missed}]}
+      - {name: gone, history: [{action: remove, result: missed}]}
+      - {name: columns, history: [{action: add, result: missed}]}
+- command: cttt inspect target 'page#a' --limit 60
+  expected:
+  - nodes:
+    - names:
+      - {name: button, history: [{action: add, result: applied}]}
+      - {name: title, history: [{action: edit, result: applied}]}
+      - {name: untitled, history: [{action: remove, result: unchanged}]}
+- command: cttt inspect target 'page#b' --misses --limit 60
+  expected:
+  - nodes:
+    - names:
+      - {name: title, history: [{action: edit, result: missed}]}
+      - {name: untitled, history: [{action: remove, result: missed}]}
+      - {name: button, history: [{action: add, result: missed}]}

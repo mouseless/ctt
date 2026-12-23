@@ -106,6 +106,15 @@ Sandbox: scratch only under tool/.tmp/; a hook rejects commands it reads as leav
 so edit files with the Edit/Write tools. Never run git writes or make init; git reads only, as \`git -c safe.directory='*'\`.
 The built binary is tool/bin/cttt; run sheets as
 \`CTT_AGENT=0 tool/bin/cttt <dir> check|--dry|inspect source '<sel>' --color never\` on a dir holding main.ctts.
+
+Know the whole project before your own part, as a local reading makes local mistakes:
+1. The language, every page whole: \`find lang docs -name '*.md' -not -path '*/agents/*' -not -path 'lang/specs/*'\`,
+   but for docs/speed.md, with ROADMAP.md. A page over a read's limit is read in parts, to its end.
+2. The code: docs/architecture.md is its map. List tool/*/src, then read what your part goes through, stage by stage,
+   parse to cli.
+3. The corpus: \`grep -r -m1 'CASE:' lang/specs --include=main.ctts\` lists every case and what it's about. Read
+   whole each one your part touches, in any group.
+Skip none of it for being outside your part, and check what you conclude against the whole.
 `
 
 const scope = (l) => `Your scope is the code changed since commit ${BASE}, in your area: read
@@ -120,8 +129,7 @@ error wording, speed, style, refactors, anything ROADMAP.md lists as not yet bui
 anything the pages leave open.`
 
 const probe = (round, l, known) => `${HOUSE}
-You are a bug probe, round ${round}${round > 1 ? '; earlier rounds\' fixes are built into the binary' : ''}. Know the whole
-language first: lang/README.md, lang/cttl.ebnf.md, and every lang/ page the code you read touches.
+You are a bug probe, round ${round}${round > 1 ? '; earlier rounds\' fixes are built into the binary' : ''}.
 ${scope(l)}
 ${EVERYDAY}
 Write realistic sheets in that spirit that go through the changed code, run them, and find bugs: behaviour that

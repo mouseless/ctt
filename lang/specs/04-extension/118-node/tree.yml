@@ -78,7 +78,8 @@ expected:
         $type: Child
   target:
     outers:
-    - {}
+    - holders: []
+      keyed: {}
     - holders: []
       keyed: {}
     - holder:

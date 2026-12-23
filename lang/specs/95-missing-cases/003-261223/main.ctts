@@ -1,0 +1,51 @@
+/* CASE: An attribute's file writes a ref to a node it lacks by its whole ref ID. */
+
+/* NOTE: no twin on purpose; a target holds no ref. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    first: ref(child)?;
+    all: ref(child)*;
+    keyed: child#;
+  }
+
+  child {
+    up: ref(parent)?;
+    beside: ref(child)?;
+    across: ref(child)?;
+    outside: ref(child)?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "first": "A/A1",
+      "all": ["A/A1", "B/B1"],
+      "children": [
+        { "id": "A1", "up": "A", "beside": "A/A2", "across": "A/K1", "outside": "B/B1" },
+        { "id": "A2" }
+      ],
+      "keyed": {
+        "K1": { "beside": "A/K2", "across": "A/A1" },
+        "K2": {}
+      }
+    },
+    {
+      "id": "B",
+      "children": [
+        { "id": "B1" }
+      ]
+    }
+  ]
+}
+
+@export source tree {
+  parent#a::children { file: "children.json"; }   /* it holds beside's node, no other */
+  parent#a::keyed { file: "keyed.json"; }
+  parent#a::first { file: "first.json"; }         /* a ref's own file holds no node */
+  parent#a::all { file: "all.json"; }
+}

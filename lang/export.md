@@ -206,6 +206,15 @@ without its key:
 }
 ```
 
+With a [filter](selector.md#pseudo-nodes), an attribute writes only what the
+filter keeps. Where it keeps nothing, no file is written:
+
+```css
+@export target tree {
+  page::actions(:first-child) { file: concat("first/", attr(id), ".json"); }   /* no file for a page with no action */
+}
+```
+
 ### Type key
 
 A node in a `node`, family or union attribute carries its type, PascalCased.

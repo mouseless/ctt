@@ -64,7 +64,8 @@ item itself when it holds exactly one. A hash keys each item:
           "anyOf": [
             { "$ref": "#/$defs/$Mark", "type": "boolean" },
             { "type": "array", "items": { "$ref": "#/$defs/$Mark", "type": "boolean" } }
-          ]
+          ],
+          "default": [true]
         },
         "labels": {
           "type": "object",
@@ -177,7 +178,8 @@ else does as on an optional single attribute (`x?`), not giving the empty list.
 
 On the target, it's built as an optional single attribute is: it waits for a
 target rule, which gives its one item where none is attached
-([Transformation](transformation.md#child-nodes)).
+([Transformation](transformation.md#child-nodes)). A mapped one left with no
+item is missing, where a list is `[]` ([Target](target.md#values)).
 
 A schema file's `required` on it is ignored, so it stays optional. Its `default`
 is read as a tree gives it, a single value or an array.

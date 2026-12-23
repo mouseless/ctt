@@ -49,7 +49,7 @@
         rules: 1
         history:
         - standing: false
-          action: add
+          action: edit
           result: missed
           expected: "flag is on outer, not inner"
           paths: [0]

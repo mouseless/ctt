@@ -31,7 +31,8 @@
 - A value of the attribute's type: as is (a hash keys it by itself, an entry by
   its key, attachments of one key merging); else empty, `required-missing`
   unless a target rule fills it.
-- Nothing found: `[]`/`{}`; no map rule: a target rule's items.
+- Nothing found or filled: `[]`/`{}`, `x+` missing; no map rule: a target rule's
+  items.
 
 ## `build`
 

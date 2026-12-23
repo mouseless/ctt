@@ -1,0 +1,100 @@
+/* CASE: cases the gate probe of 2026-12-23 found missing. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  pieces: piece*;
+
+  parent {
+    anything: node?;
+    either: string | label?;
+    listed: node*;
+    keyed: piece#;
+    named: label?;
+  }
+
+  piece family {
+    first { id: string; }
+    second { id: string; }
+  }
+
+  label { text: string; }
+}
+
+@target schema {
+  widgets: widget*;
+
+  outer {
+    anything: node?;
+    either: string | note?;
+    listed: node*;
+    keyed: widget#;
+    named: note?;
+  }
+
+  widget family {
+    third { id: string; }
+    fourth { id: string; }
+  }
+
+  note { text: string; }
+}
+
+@source tree {
+  "pieces": [
+    { "$type": "First", "id": "P1" },
+    { "$type": "Second", "id": "P2" }
+  ],
+  "parents": [
+    {
+      "id": "A",
+      "anything": { "$type": "Label", "text": "anything" },
+      "either": { "$type": "Label", "text": "either" },
+      "listed": [
+        { "$type": "Label", "text": "listed" }
+      ],
+      "keyed": {
+        "K1": { "$type": "Second" }
+      },
+      "named": { "text": "named" }
+    }
+  ]
+}
+
+@map {
+  :root {
+    outers: select(parent);
+    widgets: select(:root::pieces > *);
+  }
+
+  outer {
+    listed: select(::listed > *);
+    keyed: select(::keyed > *);
+  }
+}
+
+@target {
+  :root::widgets { content: third; }
+
+  outer {
+    anything: note { --name: "anything"; };
+    either: note { --name: "either"; };
+    named: note { --name: "named"; };
+  }
+
+  outer::listed { content: note { --name: "listed"; } }
+  outer::keyed { content: fourth; }
+  note { text: var(--name); }
+}
+
+/* a node a rule writes carries its type where its attribute doesn't name it */
+@export source tree {
+  *piece { file: concat("pieces/", attr(id), ".json"); }    /* a family's, in the root's list and in a hash */
+  label { file: concat("labels/", attr(text), ".json"); }   /* a node's, a union's, and named's: none */
+}
+
+@export target tree {
+  *widget { file: concat("widgets/", attr(id), ".json"); }
+  note { file: concat("notes/", var(--name), ".json"); }
+}

@@ -1,0 +1,115 @@
+/* CASE: A missed rule's action is what the rule does where it hits. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    text: string?;
+    untexted: string?;
+    marked: mark?;
+    unmarked: mark?;
+    falsy: mark?;
+    noted: mark(string)?;
+    keys: mark(string)*;
+    keyless: mark(string)*;
+    added: string*;
+    emptied: string*;
+    removed: string*;
+    moved: string*;
+    built: child?;
+    gone: child?;
+    childless: child*;
+    sorted: child*;
+    either: string | child?;
+    texted: string | child?;
+    tag: mark(string) | child?;
+  }
+
+  child { id: string; }
+}
+
+@target schema {
+  pages: page*;
+
+  page {
+    title: string?;
+    untitled: string?;
+    columns: column*;
+    emptied: column*;
+    removed: column*;
+    sorted: column*;
+    gone: column?;
+    button: button?;
+  }
+
+  column;
+  button;
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "untexted": "x",
+      "unmarked": true,
+      "falsy": true,
+      "keyless": ["k"],
+      "emptied": ["a"],
+      "removed": ["a", "b"],
+      "moved": ["a", "b"],
+      "gone": { "id": "G" },
+      "childless": [{ "id": "D" }],
+      "sorted": [{ "id": "S2" }, { "id": "S1" }],
+      "children": [{ "id": "C1" }]
+    },
+    { "id": "B" }
+  ]
+}
+
+@source {
+  parent#a {   /* hits A, misses B */
+    text: "t";
+    untexted: none;
+    marked: auto;
+    unmarked: none;
+    falsy: false;
+    noted: "n";
+    keys: "k";
+    keyless: empty;
+    added: append("c");
+    emptied: empty;
+    removed: remove("a");
+    moved: move("b", first);
+    built: child;
+    gone: none;
+    childless: empty;
+    sorted: sort(attr(id of item()));
+    either: child;
+    texted: "t";
+    tag: child;
+  }
+}
+
+@map {
+  :root { pages: select(parent); }
+  page { emptied: select(> child); removed: select(> child); sorted: select(> child); gone: select(> child#c1); }
+}
+
+@map {
+  page#a {
+    columns: select(> child);
+    emptied: empty;
+    removed: remove(select(> child));
+    sorted: sort(attr(id of item()));
+    gone: none;
+  }
+}
+
+@target {
+  page#a {
+    title: "T";
+    untitled: none;
+    button: auto;
+  }
+}

@@ -5,6 +5,6 @@
       names:
       - name: hits
         history:
-        - action: edit
+        - action: add
           result: missed
           expected: 'expected :is(page:parent.flagged *) but none of its paths matches'

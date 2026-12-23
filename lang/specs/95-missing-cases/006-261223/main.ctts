@@ -1,0 +1,78 @@
+/* CASE: A filtered attribute's file holds only what the filter keeps; keeping none, it isn't written. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    keyed: child#;
+    one: child+;
+    labels: string*;
+    names: string#;
+    all: ref(child)*;
+  }
+
+  child {
+    id: string?;
+    beside: ref(child)?;
+  }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    name: string;
+    inners: inner*;
+  }
+
+  inner { name: string?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "children": [
+        { "id": "A1", "beside": "A/A2" },
+        { "id": "A2", "beside": "A/A1" },
+        { "id": "A3", "beside": "A/A2" }
+      ],
+      "keyed": { "K1": {}, "K2": {} },
+      "one": [{ "id": "O1" }, { "id": "O2" }],
+      "labels": ["x", "y"],
+      "names": { "k": "v", "l": "w" },
+      "all": ["A/A1", "A/A2"]
+    },
+    { "id": "B", "children": [{ "id": "B1" }] }
+  ]
+}
+
+@map {
+  :root { outers: select(parent); }
+  outer { inners: select(::children); }
+}
+
+@target {
+  outer { name: attr(id); }
+  inner { name: attr(id); }
+}
+
+@export source tree {
+  parent::children(#a2) { file: concat(attr(id), "/one.json"); }                /* B has no A2: no file */
+  parent#a::children(:not(#a1)) { file: "rest.json"; }                          /* a ref to A1, left out, is whole */
+  parent#a::children(:first-child) { file: "first.json"; }
+  parent#a::children(:nth-child(1 of :not(#a1))) { file: "first-of.json"; }
+  parent#a::children(#gone), parent#a::children(#a3) { file: "either.json"; }   /* the first keeps none */
+  parent#a::keyed(#k2) { file: "keyed.json"; }
+  parent#a::one(#o2) { file: "item.json"; }                                     /* a plus list's one, itself */
+  parent#a::labels(#y) { file: "labels.json"; }
+  parent#a::names(#l) { file: "names.json"; }
+  parent#a::all(#a2) { file: "all.json"; }
+}
+
+@export target tree {
+  outer::inners(#a2) { file: concat("target/", attr(id), ".json"); }   /* its source's ID */
+  outer#a::inners(:last-child) { file: "target/last.json"; }
+}

@@ -17,7 +17,6 @@ expected:
       pins:
       - at: given
       - {}
-      pinsWaiting: []
       pinsEmptied: []
       textsEmptied: []
       sizes: [1, 2]

@@ -55,12 +55,13 @@ expected:
               - {$ref: "#/$defs/Label"}
             titles:
               anyOf:
-              - &id001
-                anyOf:
-                - {type: string}
-                - {$ref: "#/$defs/Label"}
+              - {type: string}
+              - {$ref: "#/$defs/Label"}
               - type: array
-                items: *id001
+                items:
+                  anyOf:
+                  - {type: string}
+                  - {$ref: "#/$defs/Label"}
             held:
               anyOf:
               - {$ref: "#/$defs/$Any"}

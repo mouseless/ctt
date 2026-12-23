@@ -2,10 +2,15 @@ module Ctt::Imports
   class RefFrame
     alias Ref = {holder: Hash(String, Trees::Value), owner: String, key: String, values: Array(String), single: Bool}
     alias Rewrite = {node: Trees::Node, ref: Ref, kept: Array(String)}
-    alias Framing = {JsonText, Hash(String, Trees::Value), Schemas::NodeType, Bool}
+    record Framing,
+      text : JsonText,
+      content : Trees::Value,
+      top : Hash(String, Trees::Value),
+      node_type : Schemas::NodeType,
+      holder : Hash(String, Trees::Value)? = nil
 
     def self.all(framings : Array(Framing), schema : Schemas::Schema) : Array(RefFrame)
-      framings.map { |text, content, node_type, placed| new(text, content, node_type, schema, placed) }
+      framings.map { |framing| new(framing, schema) }
     end
 
     def self.write(rewrite : Rewrite) : Nil
@@ -21,14 +26,8 @@ module Ctt::Imports
     @objects = {} of String => Hash(String, Trees::Value)
     @refs = [] of Ref
 
-    def initialize(
-      @text : JsonText,
-      @content : Hash(String, Trees::Value),
-      node_type : Schemas::NodeType,
-      @schema : Schemas::Schema,
-      @placed : Bool,
-    )
-      walk(@content, node_type, "")
+    def initialize(@framing : Framing, @schema : Schemas::Schema)
+      walk(@framing.top, @framing.node_type, "")
     end
 
     def refs? : Bool
@@ -65,17 +64,27 @@ module Ctt::Imports
     private def place(ref : Ref, value : String?) : Position | String
       index = ref[:values].index(value) unless ref[:single]
 
-      @text.place(Trees::Value.new(@content), Trees::Place.at(ref[:holder], ref[:key]).within(index))
+      @framing.text.place(@framing.content, held_place(ref).within(index))
+    end
+
+    private def held_place(ref : Ref) : Trees::Place
+      in_file = !ref[:holder].same?(@framing.top) || @framing.content.as_h?.same?(@framing.top)
+
+      in_file ? Trees::Place.at(ref[:holder], ref[:key]) : Trees::Place.new
     end
 
     private def frame(by_object : Hash(UInt64, Trees::Node)) : String?
-      @placed ? by_object[@content.object_id]?.try(&.ref_id) : ""
+      holder = @framing.holder || return ""
+
+      by_object[holder.object_id]?.try(&.ref_id)
     end
 
     private def node(
       ref : Ref, frame : String, by_object : Hash(UInt64, Trees::Node), by_ref_id : Hash(String, Trees::Node),
     ) : Trees::Node?
-      by_object[ref[:holder].object_id]? || by_ref_id[Trees::Id.joined(frame, ref[:owner])]?
+      owner = ref[:owner].empty? ? frame : Trees::Id.joined(frame, ref[:owner])
+
+      by_object[ref[:holder].object_id]? || by_ref_id[owner]?
     end
 
     private def target(

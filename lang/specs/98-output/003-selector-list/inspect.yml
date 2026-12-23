@@ -61,7 +61,7 @@
         rules: 3
         history:
         - standing: false
-          action: add
+          action: remove
           result: missed
           expected: "expected ID to be #second but it is #third"
           paths: [0]

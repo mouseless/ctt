@@ -38,6 +38,6 @@
       names:
       - name: hits
         history:
-        - action: edit
+        - action: add
           result: missed
           expected: 'expected :family(mixed) but child is no member of mixed'

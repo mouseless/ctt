@@ -129,7 +129,7 @@ module Ctt::Output
     private def line_json(line : MissLine, name : NameAnswer) : Nil
       @json.object do
         @json.field "standing", false
-        @json.field "action", ACTIONS[name.edited ? Transforming::Action::Edit : Transforming::Action::Add]
+        @json.field "action", ACTIONS[line.action]
         @json.field "result", RESULT_MISSED
         @json.field "expected", line.miss.segments.join(&.[0])
         @json.field "paths", line.paths

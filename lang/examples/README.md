@@ -366,8 +366,8 @@ The run writes `locale.fr.json`:
 ```
 
 Every `l` is a key in each language's file. It holds its translation there,
-else itself. `Customer`, which no `l` gives, drops out. With no locale file, no
-locale is built, so nothing is written.
+else itself. `Customer`, which no `l` gives, drops out. With no locale file, the
+rules on `locale` hit no node, so the run [fails](../errors.md#no-hit).
 
 A page holds the key, `Order`. The UI looks it up in its language's file at
 runtime, so a key with no translation shows as written.

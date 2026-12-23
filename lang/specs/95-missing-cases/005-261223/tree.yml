@@ -1,0 +1,21 @@
+match: exact
+expected:
+  target:
+    outers:
+    - name: Full
+      list: []
+      hash: {}
+      either: []
+      any: []
+      plusEmptied: []
+      plusTextsEmptied: []
+    - name: Bare
+      list: []
+      hash: {}
+      either: []
+      any: []
+      plusEmptied: []
+      plusTextsEmptied: []
+    loaded:
+    - $type: Inner
+      id: L

@@ -9,6 +9,8 @@ to run and score it and keeps a table of runs:
   run as one more case of the suite.
 - [bug-probe/](bug-probe/README.md): agents hunting everyday bugs in the code
   changed since a commit, each fixed as a case.
+- [gate-probe/](gate-probe/README.md): agents comparing the language's pages
+  with its corpus, each finding refuted before it's kept.
 
 ## The AI benchmark (draft)
 

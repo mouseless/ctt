@@ -2,8 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Rules Go Live - II, planned on 2026-12-22: from Gate and
-bug probes.
+**Pick up here:** ctt: Rules Go Live - II, Bug probe, on the user's go.
 
 ## ctt: Rules Go Live - II
 
@@ -16,16 +15,10 @@ left names the API target, ctt: More Targets'.
 
 ### Probes
 
-- [ ] **Gate and bug probes:** on what ctt: Declared Errors through ctt: Schema
-  Exports built ([specific.md](.agents/specific.md#parking)): the groups
-  `01-tree`, `02-schema`, `06-collection`, `07-rule`, `13-export`, `14-layer`,
-  `75-export-import-combinations`, `80-locale` and `98-output`, and the pages
-  they touched. Findings reported first, fixes as specs, then code, each a task
-  on the user's yes.
-- [ ] **Grammar probe:** its tasks gain what was built since its last run, on
-  2026-12-21, and a run follows
-  ([README.md](misc/evals/grammar-probe/README.md)). The agent doc gaps it finds
-  are fixed, each on the user's yes.
+- [ ] **Bug probe:** not run yet. It covers what was built from Declared Errors
+  through Schema Exports.
+- [ ] **Grammar probe:** add tasks for what was built since its last run, then
+  run it. Fix the gaps it finds in the agent docs, each on the user's yes.
 
 ### Bench
 

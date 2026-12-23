@@ -32,8 +32,8 @@ module Ctt::Exports
       state : Transforming::RunState,
       written : Hash(String, Trees::Node),
     ) : ExportFile?
+      json = exported(node, state) || return nil
       path = path(node, state)
-      json = exported(node, state.tree.schema) || return nil
       written[path]?.try { |first| raise ExportFileClashError.new(at, path, named(first), named(node)) }
       written[path] = node
 
@@ -49,11 +49,30 @@ module Ctt::Exports
       path
     end
 
-    private def exported(node : Trees::Node, schema : Schemas::Schema) : JSON::Any?
-      held = TreeExport.new(schema, node).exported(node)
-      part = rule.selectors.find(&.matches?(node)).try(&.compounds.last.pseudo_node) || return JSON::Any.new(held)
+    private def exported(node : Trees::Node, state : Transforming::RunState) : JSON::Any?
+      rule.selectors.each do |selector|
+        next unless selector.matches?(node)
 
-      node.node_type.attribute_named(part.name).try { |attribute| held[attribute.key]? }
+        part = selector.compounds.last.pseudo_node || return whole(node, state.tree.schema)
+        held(node, part, state).try { |json| return json }
+      end
+    end
+
+    private def held(node : Trees::Node, part : Syntax::PseudoNode, state : Transforming::RunState) : JSON::Any?
+      attribute = node.node_type.attribute_named(part.name) || return nil
+      unless part.simple_selectors.empty?
+        filter = Syntax::ContentPlace.new(part.name, kept: part).at(node, state.context(rule, node))
+      end
+      export = TreeExport.new(state.tree.schema, node, attribute.key, filter)
+      held = export.exported(node)[attribute.key]? || return nil
+      return held if attribute.collection.hash? || !held.as_h?
+
+      top = export.first_node
+      top ? whole(top, state.tree.schema) : held
+    end
+
+    private def whole(node : Trees::Node, schema : Schemas::Schema) : JSON::Any
+      JSON::Any.new(TreeExport.new(schema, node).written(node))
     end
 
     private def at : Position

@@ -22,7 +22,8 @@ module Ctt::Attributes
       yield
     end
 
-    def waits_for_target(& : -> Nil) : Nil
+    def missing_empty? : Bool
+      false
     end
   end
 
@@ -62,8 +63,8 @@ module Ctt::Attributes
     def implies_auto(& : -> Nil) : Nil
     end
 
-    def waits_for_target(& : -> Nil) : Nil
-      yield
+    def missing_empty? : Bool
+      true
     end
   end
 

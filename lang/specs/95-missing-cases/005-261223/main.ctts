@@ -1,0 +1,74 @@
+/* CASE: A mapped list or hash no rule fills is empty; a plus list, or one not mapped, is missing. */
+
+/* NOTE: no twin on purpose; only a target is mapped. */
+
+@import source schema "../../source.schema.json";
+
+@target schema {
+  outers: outer*;
+  loaded: widget*;
+
+  outer {
+    name: string;
+    list: widget*;
+    hash: widget#;
+    plus: widget+;
+    plus-inners: inner+;
+    plus-texts: string+;
+    plus-none: string+;
+    plus-emptied: widget+;
+    plus-texts-emptied: string+;
+    either: string | inner*;
+    any: node*;
+    unmapped: widget*;
+    unmapped-plus: widget+;
+    dropped: widget*;
+    dropped-hash: widget#;
+    dropped-inners: inner*;
+  }
+
+  widget family { inner; label; }
+
+  inner { id: string?; }
+  label { id: string?; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "Full", "children": [{ "id": "C" }] },
+    { "id": "Bare" }
+  ]
+}
+
+@target tree {
+  "loaded": [{ "$type": "Inner", "id": "L" }]
+}
+
+@map {
+  :root { outers: select(parent); loaded: select(parent); }
+
+  outer {
+    list: select(> child);   /* no rule says inner or label: nothing is built */
+    hash: select(> child);
+    plus: select(> child);
+    plus-inners: select(> child);
+    plus-texts: select(> child);   /* a text can't come from a node */
+    plus-none: select(> child);
+    either: select(> child);
+    any: select(> child);
+    dropped: select(> child);
+    dropped-hash: select(> child);
+    dropped-inners: select(> child);
+  }
+}
+
+@map {
+  :root { loaded: none; }   /* the target tree's item stays */
+  outer { dropped: none; dropped-hash: none; dropped-inners: none; }
+  outer { plus-emptied: empty; plus-texts-emptied: empty; }   /* given as empty: [] */
+}
+
+@target {
+  outer { name: attr(id); }
+  outer::plus-none { content: none; }
+}

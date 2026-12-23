@@ -243,6 +243,10 @@ language with no text. In the same way, a list a map rule finds nothing for is
 `[]`. A rule filling its attachments, as `locale::texts { content: ...; }`,
 finds none to fill and leaves it so.
 
+A list or a hash whose attachments all stay empty is written the same. A
+[plus list](collection.md#plus-list) left with no item is missing instead, as a
+single attribute is.
+
 ### `auto`
 
 A target rule's [`auto`](declaration.md#auto-none-and-empty) on attachments

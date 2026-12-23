@@ -1,0 +1,32 @@
+{
+  "base": "e5d401e1",
+  "date": "2026-12-23",
+  "first": "001",
+  "item": "ctt: Rules Go Live - II",
+  "lenses": [
+    {
+      "key": "tree-and-schema",
+      "groups": "01-tree, 02-schema",
+      "pages": "lang/tree.md, lang/schema.md, lang/attribute.md, lang/data-types/, lang/import.md",
+      "focus": "Built since the last gate: an error inside a schema or tree, in a file or in place, points at its own line and column."
+    },
+    {
+      "key": "collection-rule-layer",
+      "groups": "06-collection, 07-rule, 14-layer",
+      "pages": "lang/collection.md, lang/rule.md, lang/layer.md, lang/declaration.md, lang/transformation.md",
+      "focus": "Built since the last gate: declared errors, a rule's error \"message\"."
+    },
+    {
+      "key": "export",
+      "groups": "13-export, 75-export-import-combinations, 80-locale",
+      "pages": "lang/export.md, lang/import.md, lang/schema.md, lang/extension.md, lang/cross-link.md",
+      "focus": "Built since the last gate: a tree's export by rules, a file per node, and schema exports."
+    },
+    {
+      "key": "output",
+      "groups": "98-output",
+      "pages": "docs/tool.md, docs/inspect.md, lang/errors.md",
+      "focus": "The group holds layout, so docs/tool.md and docs/inspect.md are its pages. Built since the last gate: a tree file's error shown at its line."
+    }
+  ]
+}

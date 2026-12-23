@@ -1,0 +1,51 @@
+/* CASE: A file's top node is its root, which no ref takes. */
+
+/* NOTE: no twin on purpose; a target holds no ref. */
+
+@import source schema "../../source.schema.json";
+
+@source schema {
+  parent {
+    self: ref(parent)?;
+    all: ref(parent)*;
+    some: ref(parent)+;
+    one: child?;
+    more: child+;
+  }
+
+  child {
+    up: ref(parent)?;
+    beside: ref(child)?;
+    outside: ref(child)?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "self": "A",
+      "all": ["A", "B"],
+      "some": ["A", "B"],
+      "children": [
+        { "id": "A1", "up": "A", "beside": "A/A2", "outside": "B/B1" },
+        { "id": "A2" }
+      ]
+    },
+    {
+      "id": "B",
+      "one": { "id": "C", "up": "B", "beside": "B/C" },
+      "more": { "id": "D", "up": "B", "beside": "B/D" },
+      "children": [
+        { "id": "B1" }
+      ]
+    }
+  ]
+}
+
+@export source tree {
+  parent#a { file: "parent.json"; }   /* self and up are left out, all and some keep B */
+  child#a1 { file: "child.json"; }    /* A isn't its top: every ref stays */
+  parent#b::one { file: "one.json"; }     /* C is its top, not B: beside is left out */
+  parent#b::more { file: "more.json"; }   /* a plus list of one: its item D is */
+}

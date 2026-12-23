@@ -13,7 +13,24 @@ describe "cttt search paths" do
     actual.code.should eq(0)
   end
 
-  it "searches CTT_LIB after --lib" do
+  it "searches --lib before CTT_LIB" do
+    cwd = project_with(%(@require "acme/theme";\n))
+    lib_folder, env_folder = scratch_dir, scratch_dir
+    [lib_folder, env_folder].each do |folder|
+      Dir.mkdir_p(folder / "acme")
+      File.write(folder / "acme" / "theme.ctts", "unknown-block\n")
+    end
+    ENV["CTT_LIB"] = env_folder.to_s
+
+    actual = cli(["--lib", lib_folder.to_s], cwd)
+
+    shown = Path[lib_folder / "acme" / "theme.ctts"].relative_to(cwd).to_posix
+    actual.errors.should start_with("#{shown}:1:1: error:")
+  ensure
+    ENV.delete("CTT_LIB")
+  end
+
+  it "searches each folder of CTT_LIB" do
     cwd = project_with(%(@require "acme/theme";\n))
     first, second = scratch_dir, scratch_dir
     Dir.mkdir_p(second / "acme")

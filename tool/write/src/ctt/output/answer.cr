@@ -5,6 +5,7 @@ module Ctt::Output
     paths : Array(Int32),
     miss : Selectors::Miss,
     rank : Int32,
+    action : Transforming::Action,
     declared : Position? = nil
 
   alias Line = Transforming::HistoryLine | MissLine
@@ -14,7 +15,6 @@ module Ctt::Output
     has : Bool,
     rules : Int32?,
     lines : Array(Line),
-    edited : Bool = false,
     declared : Bool = true,
     inherited_from : Trees::Node? = nil,
     from_config : Bool = false,

@@ -39,5 +39,4 @@ expected:
         theme: dark
         extra: true
       pieces: [[1, 2]]
-      waiting: []
       given: one

@@ -763,14 +763,10 @@
         "value": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -829,14 +825,10 @@
         "title": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -1116,14 +1108,10 @@
         "value": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -1202,14 +1190,10 @@
         "length": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -1229,14 +1213,10 @@
         "take": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -1310,14 +1290,10 @@
         "title": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/Lstring"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "$ref": "#/$defs/Lstring"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -1405,14 +1381,10 @@
         "value": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -1452,14 +1424,10 @@
         "value": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "boolean"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -1502,14 +1470,10 @@
         "value": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -1892,14 +1856,10 @@
         "value": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -2235,14 +2195,10 @@
         "value": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -2282,14 +2238,10 @@
         "value": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -2329,14 +2281,10 @@
         "value": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -2376,14 +2324,10 @@
         "value": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "number"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -2456,14 +2400,10 @@
         "title": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/Lstring"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "$ref": "#/$defs/Lstring"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",
@@ -2930,14 +2870,10 @@
         "default": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/$Any"
-                },
-                {
-                  "$ref": "#/$defs/Data"
-                }
-              ]
+              "$ref": "#/$defs/$Any"
+            },
+            {
+              "$ref": "#/$defs/Data"
             },
             {
               "type": "array",

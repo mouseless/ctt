@@ -259,10 +259,12 @@ The language's acceptance contract. Never edit a fixture to pass.
 Per [generic.md](generic.md), with `make test` and `make format`. When built
 behaviour changed, run a [grammar probe](../misc/evals/grammar-probe/README.md),
 or say in PLAN why not, its gaps proposed for PLAN. When cttt builds something
-no probe task reaches, extend or rotate a task. An iteration closes with a gate:
-read-only agent probes, each on a few groups, reading only the pages and the
-cases, reporting only what a user would hit, a case contradicting the spec or a
-decision the spec doesn't state; no count asked. Findings are discussed first;
-fixes follow as specs, then code.
+no probe task reaches, extend or rotate a task.
 
-A bug probe runs as [bug-probe](../misc/evals/bug-probe/README.md)'s workflow.
+An iteration closes with a gate, run in a new session by
+[gate-probe](../misc/evals/gate-probe/README.md)'s steps: the pages against the
+corpus, the pages the source of truth, only what a user would hit. It writes the
+missing cases under `95-missing-cases` and changes no page or existing case:
+what would is discussed first, its fix following as specs, then code. A bug
+probe runs as [bug-probe](../misc/evals/bug-probe/README.md)'s workflow. In
+both, every agent knows the whole project, its lens only where it works.

@@ -57,7 +57,9 @@ module Ctt::Imports::JsonSchema
     end
 
     def self.plus(item : Shape) : Shape
-      {KEY_ANY_OF => JSON::Any.new([JSON::Any.new(item), JSON::Any.new(list(item))])}
+      members = item[KEY_ANY_OF]?.try(&.as_a) || [JSON::Any.new(item)]
+
+      {KEY_ANY_OF => JSON::Any.new(members + [JSON::Any.new(list(item))])}
     end
 
     def self.pointed(type_name : String?, relation : Attributes::Relation?) : Shape

@@ -17,9 +17,7 @@ expected:
   target:
     built:
     - linked: []
-      based: []
     - linked: []
-      based: []
     - linked:
       - {}
       - {}

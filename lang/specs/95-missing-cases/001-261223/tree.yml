@@ -1,0 +1,40 @@
+match: exact
+expected:
+  files:
+    pieces/P1.json:
+      $type: First
+      id: P1
+    pieces/P2.json:
+      $type: Second
+      id: P2
+    pieces/K1.json:
+      $type: Second
+      id: K1
+    labels/anything.json:
+      $type: Label
+      text: anything
+    labels/either.json:
+      $type: Label
+      text: either
+    labels/listed.json:
+      $type: Label
+      text: listed
+    labels/named.json:
+      text: named
+    widgets/P1.json:
+      $type: Third
+    widgets/P2.json:
+      $type: Third
+    widgets/K1.json:
+      $type: Fourth
+    notes/anything.json:
+      $type: Note
+      text: anything
+    notes/either.json:
+      $type: Note
+      text: either
+    notes/listed.json:
+      $type: Note
+      text: listed
+    notes/named.json:
+      text: named

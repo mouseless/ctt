@@ -11,3 +11,15 @@ expected:
   column: 15
   severity: warning
   message: "'pick' names no node, 'Order/x013e01218075ad61', so it's dropped"
+- code: dangling-ref
+  file: archived.json
+  line: 14
+  column: 15
+  severity: warning
+  message: "'pick' names no node, 'Order/x013e01218075ad61', so it's dropped"
+- code: dangling-ref
+  file: missing.json
+  line: 2
+  column: 3
+  severity: warning
+  message: "'first' names no node, 'Gone', so it's dropped"

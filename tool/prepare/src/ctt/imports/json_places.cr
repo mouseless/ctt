@@ -64,7 +64,17 @@ module Ctt::Imports
     end
 
     private def root : Entry
-      @root ||= read(JSON::PullParser.new(@text))
+      @root ||= begin
+        entry = read(JSON::PullParser.new(@text))
+
+        entry.entries || entry.items ? entry : Entry.new(start)
+      end
+    end
+
+    private def start : At
+      before = @text.chomp(@text.lstrip)
+
+      {before.count('\n') + 1, before.size - (before.rindex('\n') || -1)}
     end
 
     private def holders(content : Trees::Value) : Hash(UInt64, Entry)

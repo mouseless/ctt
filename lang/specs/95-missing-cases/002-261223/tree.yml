@@ -1,0 +1,23 @@
+match: exact
+expected:
+  files:
+    parent.json:
+      id: A
+      all: [B]
+      some: B
+      children:
+      - id: A1
+        beside: A2
+        outside: B/B1
+      - id: A2
+    child.json:
+      id: A1
+      up: A
+      beside: A/A2
+      outside: B/B1
+    one.json:
+      id: C
+      up: B
+    more.json:
+      id: D
+      up: B

@@ -28,3 +28,37 @@ expected:
       - id: Refund
         tags: []
         link: xc284d1dd3863d3a5/Invoice
+    listed:
+      classes:
+      - id: Invoice
+        tags:
+        - text: c
+          id: x5ffcbcfd4d027fc1
+        pick: x372fdfd908403b23/Invoice/x5ffcbcfd4d027fc1
+        link: Order
+      - id: Refund
+        tags: []
+        link: x372fdfd908403b23/Invoice
+    keyed:
+      held:
+        Invoice:
+          tags:
+          - text: c
+            id: xa13ab0bae59f4dd1
+          pick: x3f03ddf7150beb6b/Invoice/xa13ab0bae59f4dd1
+          link: Order
+        Refund:
+          tags: []
+          link: x3f03ddf7150beb6b/Invoice
+    filled:
+      classes:
+      - id: Kept
+      - id: Invoice
+        tags:
+        - text: c
+          id: xa6534a7525b6536e
+        pick: xb2ec1acbf693a68e/Invoice/xa6534a7525b6536e
+        link: Order
+      - id: Refund
+        tags: []
+        link: xb2ec1acbf693a68e/Invoice

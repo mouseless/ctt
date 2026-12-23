@@ -25,7 +25,7 @@ module Ctt::Rules
       if value.kind.empty?
         node.attach(attribute.key, [] of Trees::Attachment, replace: true)
         fill(node, attribute, state) if attribute.attaches_values?
-        hold_waiting(node, attribute)
+        hold_empty(node, attribute)
 
         return record_mapped(state, node, Transforming::Action::Edit)
       end
@@ -226,6 +226,10 @@ module Ctt::Rules
     end
 
     private def found_none(node : Trees::Node, attribute : Attributes::Attribute) : Nil
+      hold_empty(node, attribute) unless attribute.missing_empty?
+    end
+
+    private def hold_empty(node : Trees::Node, attribute : Attributes::Attribute) : Nil
       empty = attribute.empty_collection
       return if empty.nil? || node.values.has_key?(attribute.key)
       return node.hold_items(attribute.key) unless attribute.attaches_values?
@@ -240,7 +244,7 @@ module Ctt::Rules
       shape = attribute.shape
       shape ? shape.implies_auto { implied_fills(node, attribute, fills) } : implied_fills(node, attribute, fills)
 
-      node.write_attribute(attribute.key, attribute.packed(node.loaded_entries(attribute.key) + fills.values))
+      node.edit_attribute(attribute.key, attribute.packed(node.loaded_entries(attribute.key) + fills.values))
     end
 
     private def implied_fills(
@@ -255,13 +259,15 @@ module Ctt::Rules
     private def drop_waiting(node : Trees::Node, attribute : Attributes::Attribute) : Nil
       return if attribute.attaches_values?
 
-      attribute.shape.try(&.waits_for_target { node.delete(attribute.key) })
+      return unless attribute.shape
+
+      node.delete(attribute.key) if attribute.missing_empty? || node.items(attribute.key).empty?
     end
 
     private def hold_waiting(node : Trees::Node, attribute : Attributes::Attribute) : Nil
-      return if attribute.attaches_values?
+      return if attribute.attaches_values? || attribute.missing_empty?
 
-      attribute.shape.try(&.waits_for_target { node.hold_items(attribute.key) })
+      node.hold_items(attribute.key) if attribute.shape
     end
   end
 end

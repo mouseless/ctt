@@ -45,15 +45,14 @@ module Ctt::Imports
         (Diagnostics::Collecting.collect(errors) { texts(input, folder) } || [] of JsonText).each do |text|
           content = Diagnostics::Collecting.collect(errors) { text.read } || next
           value = content
-          object = content.as_h?
-          framed = placement ? content_type(placement, schema.root, schema, content) : schema.root
-          framings << {text, object, framed, !placement.nil?} if object && framed
-
           if placement
             keyless = [] of Trees::TreeIdCheck::Keyless
             value = Trees::Value.new(placed(placement, content, text.captures, schema.root, schema, keyless))
             at = text.origin || text.shown
             errors.concat(keyless.map { |key| Trees::GeneratedIdError.new(at, key.node_type, key.key).as(Error) })
+            framing(placement, schema.root, value, schema, text, content).try { |framing| framings << framing }
+          elsif object = content.as_h?
+            framings << RefFrame::Framing.new(text, content, object, schema.root)
           end
           errors.concat(checked(text, content, value, schema))
           read << {text: text, content: content, value: value}
@@ -66,13 +65,17 @@ module Ctt::Imports
       frames = ref_frames(framings, read.size, schema)
       first = read.first[:text]
       merged = read.first[:value]
-      read[1..].each { |loaded| Trees::Merge.new(schema).merge(merged, loaded[:value]) }
+      merge = Trees::Merge.new(schema)
+      read[1..].each { |loaded| merge.merge(merged, loaded[:value]) }
       Errors.fail(duplicates(read, merged, schema)) if read.size > 1
 
       by_object = {} of UInt64 => Trees::Node if frames.any?(&.refs?)
       reader = TreeReader.new(schema, @name, by_object)
       tree = reader.tree(merged).tap(&.source=(first.shown))
-      by_object.try { |objects| relink(tree, frames, objects) }
+      by_object.try do |objects|
+        merge.each_merged { |object, into| objects[into]?.try { |node| objects[object] = node } }
+        relink(tree, frames, objects)
+      end
       places = RefPlaces.new(frames, framings, schema, by_object, tree, first.origin || first.shown)
       @warnings.concat(dangling_references(tree, places))
       Errors.fail(wrong_references(tree, places))
@@ -103,7 +106,7 @@ module Ctt::Imports
       texts : Int32,
       schema : Schemas::Schema,
     ) : Array(RefFrame)
-      return [] of RefFrame if texts == 1 && framings.none? { |_, _, _, placed| placed }
+      return [] of RefFrame if texts == 1 && framings.none?(&.holder)
 
       RefFrame.all(framings, schema)
     end
@@ -139,20 +142,40 @@ module Ctt::Imports
       end
     end
 
-    private def content_type(
+    private def framing(
       placement : Syntax::Placement,
       node_type : Schemas::NodeType,
+      holder : Trees::Value,
       schema : Schemas::Schema,
+      text : JsonText,
       content : Trees::Value,
-    ) : Schemas::NodeType?
+    ) : RefFrame::Framing?
       placement.places.each do |place|
         attribute = node_type.attribute_named(place.name) || next
         inner = place.placement
         held = schema.held_type(attribute, inner ? PLACED : content)
-        next unless held
+        if inner
+          next unless held
 
-        return inner ? content_type(inner, held, schema, content) : held
+          return framing(inner, held, landed(place, attribute, holder), schema, text, content)
+        end
+
+        if held && (place.match || !attribute.collection.hash?)
+          object = content.as_h
+          return RefFrame::Framing.new(text, content, object, held, object)
+        end
+        next if place.match || !(schema.held?(attribute) || attribute.attribute_type.ref?)
+
+        landed_in = holder.as_h unless node_type.same?(schema.root)
+        return RefFrame::Framing.new(text, content, {attribute.key => content}, node_type, landed_in)
       end
+    end
+
+    private def landed(place : Syntax::Place, attribute : Attributes::Attribute, holder : Trees::Value) : Trees::Value
+      value = holder.as_h[attribute.key]
+      return value unless place.match
+
+      value.as_a?.try(&.first) || value.as_h.first_value
     end
 
     private def check_wildcards(input : Syntax::TreeInput, placement : Syntax::Placement) : Bool

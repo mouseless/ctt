@@ -1,0 +1,15 @@
+[
+  {
+    "id": "Invoice",
+    "tags": [
+      { "text": "c", "id": "xad4f7809f2ba0f89" }
+    ],
+    "pick": "Invoice/xad4f7809f2ba0f89",
+    "link": "Order"
+  },
+  {
+    "id": "Refund",
+    "tags": [],
+    "link": "Invoice"
+  }
+]

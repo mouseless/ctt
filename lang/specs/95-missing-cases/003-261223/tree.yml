@@ -1,0 +1,17 @@
+match: exact
+expected:
+  files:
+    children.json:
+    - id: A1
+      up: A
+      beside: A2
+      across: A/K1
+      outside: B/B1
+    - id: A2
+    keyed.json:
+      K1:
+        beside: K2
+        across: A/A1
+      K2: {}
+    first.json: A/A1
+    all.json: [A/A1, B/B1]

@@ -32,6 +32,9 @@ the rounds, 6 by default.
 
 ## Rounds
 
+Every agent first learns the whole project: every page, the code by its map, and
+what each case is about. A lens is only where it works.
+
 Every round, each lens probes and reports only the bugs it reproduced. One
 judge drops what isn't everyday use, what the pages allow, and what an earlier
 round reported. In rounds 1 and 2, one fixer takes each kept bug. From round 3,

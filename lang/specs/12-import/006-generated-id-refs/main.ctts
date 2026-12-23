@@ -6,8 +6,16 @@
   classes: class*;
   archive: archive?;
   shelf: spare | archive?;
+  listed: archive?;
+  keyed: archive?;
+  filled: archive?;
 
-  archive { classes: class*; }
+  archive {
+    classes: class*;
+    held: class#;
+    first: ref(class)?;
+  }
+
   spare { note: string?; }
 
   class {
@@ -28,7 +36,12 @@
         { "text": "a" }
       ]
     }
-  ]
+  ],
+  "filled": {
+    "classes": [
+      { "id": "Kept" }
+    ]
+  }
 }
 
 @import source tree "./archived.json" {   /* written by an export of its own */
@@ -37,4 +50,26 @@
 
 @import source tree "./shelved.json" {   /* on a union, its "$type" naming which */
   shelf: content();
+}
+
+@import source tree "./listed.json" {   /* a list, as an export of its attribute writes it */
+  listed: {
+    classes: content();
+  }
+}
+
+@import source tree "./keyed.json" {   /* a hash, the same */
+  keyed: {
+    held: content();
+  }
+}
+
+@import source tree "./missing.json" {   /* a ref alone, naming no node */
+  keyed: {
+    first: content();
+  }
+}
+
+@import source tree "./archived.json" {   /* into a node another tree gives */
+  filled: content();
 }

@@ -1,6 +1,12 @@
 module Ctt::Trees
   struct Merge
+    @merged = [] of {UInt64, UInt64}
+
     def initialize(@schema : Schemas::Schema)
+    end
+
+    def each_merged(& : UInt64, UInt64 ->) : Nil
+      @merged.each { |object, into| yield object, into }
     end
 
     def merge(base : Value, patch : Value) : Nil
@@ -12,6 +18,7 @@ module Ctt::Trees
       patch : Hash(String, Value),
       node_type : Schemas::NodeType,
     ) : Nil
+      @merged << {patch.object_id, base.object_id}
       patch.each do |attribute_key, value|
         attribute = node_type.attribute(attribute_key)
         next if value.none? && !attribute.try(&.takes_null?)
