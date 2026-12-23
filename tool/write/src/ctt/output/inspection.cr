@@ -128,7 +128,10 @@ module Ctt::Output
     private def traced_at(at : Position, kind : Syntax::RulesKind) : Transforming::HistoryRule
       traced = @result.history.rules.find { |rule| rule.kind == kind && rule.rule.position == at }
       raise Transforming::NoRuleError.new(at) unless traced
-      raise Transforming::NoRuleError.new(at, only_nested: true) if traced.rule.only_nested
+      if traced.rule.only_nested
+        raise Transforming::NoRuleError.new(at, "no rule starts here; its block holds only nested rules")
+      end
+      raise Transforming::NoRuleError.new(at, "an error rule starts here; it gives no attribute") if traced.rule.error
 
       traced
     end

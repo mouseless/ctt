@@ -12,6 +12,13 @@ module Ctt::Syntax
       selectors.any?(&.matches?(node, context))
     end
 
+    def keeps?(node : Trees::Node, context : Functions::Context) : Bool
+      kept = place || return true
+      return true unless kept.entries || kept.kept
+
+      kept.at(node, context).picks_any?(node.positions(kept.attribute))
+    end
+
     def ampersand(node : Trees::Node, context : Functions::Context) : Trees::Node
       return node if parents.empty?
 
@@ -29,7 +36,7 @@ module Ctt::Syntax
     def misses(node : Trees::Node, context : Functions::Context) : Array({Int32, Selectors::Miss})
       judged = selectors.map(&.bound(context))
       if judged.any?(&.matches?(node))
-        place = declarations.first?.try(&.place)
+        place = self.place
         key = place.try(&.key) if place.try(&.entries)
         return [] of {Int32, Selectors::Miss} if key.nil? || place.nil? || place.at(node, context).reaches?(node)
 

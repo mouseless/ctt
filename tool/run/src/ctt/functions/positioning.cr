@@ -42,34 +42,32 @@ module Ctt::Functions
       size
     end
 
-    private def named(items : Array(Listed), item : Declarations::Value, context : Context) : Array(Int32) | Error
+    private def named(items : Array(Trees::Item), item : Declarations::Value, context : Context) : Array(Int32) | Error
       unless item.kind.call?
-        return items.index { |listed| names?(listed, item, context) }.try { |index| [index] } || [] of Int32
+        return items.each_index.select { |index| names?(items[index], item, context) }.to_a
       end
 
       result = item.evaluate(context)
       result.error.try { |error| return error }
 
-      nodes = result.nodes.to_set
-      values = result.value.try { |given| Functions.items(given).to_set } || Set(Trees::Value).new
-      items.each_index.select { |index| gives?(result, nodes, values, items[index]) }.to_a
+      listed = result.listed
+      keys = listed.compact_map { |given| given.as?(Trees::Entry).try(&.key) }.to_set
+      held = listed.map(&.given).to_set
+      items.each_index.select { |index| gives?(keys, held, items[index]) }.to_a
     end
 
-    private def gives?(result : Result, nodes : Set(Trees::Node), values : Set(Trees::Value), listed : Listed) : Bool
-      case listed
-      in Trees::Node  then nodes.includes?(listed)
-      in Entry        then result.value.try(&.as_h?).try(&.has_key?(listed[0])) || result.entry.try(&.[0]) == listed[0]
-      in Trees::Value then values.includes?(listed)
-      end
+    private def gives?(keys : Set(String), held : Set(Trees::Value | Trees::Node), item : Trees::Item) : Bool
+      item.as?(Trees::Entry).try(&.key).try { |key| return keys.includes?(key) }
+
+      held.includes?(item.given)
     end
 
-    private def names?(listed : Listed, item : Declarations::Value, context : Context) : Bool
-      id = Move.id_selector(item)
-      case listed
-      in Trees::Node  then id ? id.matches?(listed) : listed.id.text == item.text
-      in Entry        then id ? id.key?(listed[0]) : listed[0] == item.text
-      in Trees::Value then id.nil? && value_named?(listed, item, context)
-      end
+    private def names?(listed : Trees::Item, item : Declarations::Value, context : Context) : Bool
+      id = Move.id_selector(item.syntax)
+      return id ? id.matches?(listed) : listed.id.text == item.text if listed.is_a?(Trees::Node)
+
+      listed.key.try { |key| return id ? id.key?(key) : key == item.text }
+      id.nil? && value_named?(listed.value, item, context)
     end
 
     private def value_named?(listed : Trees::Value, item : Declarations::Value, context : Context) : Bool

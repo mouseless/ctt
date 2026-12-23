@@ -103,6 +103,10 @@ module Ctt::Functions
       node || or_node
     end
 
+    def json? : Bool
+      shape.value? && only_values? && values.try(&.all?(&.json?)) || false
+    end
+
     def item : Given
       copy_with(shape: GivenShape::Value, several: false)
     end

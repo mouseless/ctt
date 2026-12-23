@@ -69,10 +69,12 @@ module Ctt::Functions
 
   def self.check_sort_key(call : Declarations::Value, key : Declarations::Value, checking : Checking) : Nil
     given = key.given(checking) || return
-    keys = Attributes::DataType.flat(given.values || return)
-    raise UnorderedSortKeysError.new(call.position, call.to_s, "JSON keys") if keys.any?(&.json?)
+    keys = Attributes::DataType.flat(given.values || [] of Attributes::DataType)
+    shown = "JSON keys" if keys.any?(&.json?)
+    shown ||= "an enum's names" if keys.any?(Attributes::EnumType)
+    shown ||= "booleans" if !keys.empty? && keys.all?(Attributes::BooleanType)
 
-    raise UnorderedSortKeysError.new(call.position, call.to_s, "an enum's names") if keys.any?(Attributes::EnumType)
+    raise UnorderedSortKeysError.new(call.position, call.to_s, shown) if shown
   end
 
   def self.check_count(call : Syntax::Value, function : Function) : Nil
@@ -92,8 +94,11 @@ module Ctt::Functions
   end
 
   abstract struct ReadingFunction
-    abstract def check(call : Declarations::Value, checking : Checking) : Nil
     abstract def given(call : Declarations::Value, checking : Checking) : Given?
+
+    def check(call : Declarations::Value, checking : Checking) : Nil
+      call.args.each { |argument| Functions.check(argument, checking) }
+    end
 
     def fallbacks(call : Declarations::Value) : Array(Declarations::Value)
       [] of Declarations::Value

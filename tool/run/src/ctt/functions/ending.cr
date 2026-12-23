@@ -2,21 +2,6 @@ module Ctt::Functions
   struct Ending
     alias Place = {Trees::Node, Int32, Int32, Int32}
 
-    def reach(context : Context, values : Array(Trees::Value), nodes : Array(Trees::Node)) : Nil
-      if key || every?
-        owners(context).each do |node|
-          id = id_at(node)
-          each_pair(node, id) { |_, value| values << value }
-          each_keyed_node(node, id) { |found| nodes << found }
-        end
-        nodes.concat(search(@selector, context)) if loose? || every?
-      elsif name = attribute
-        owners(context).each { |node| read(node, name, values, nodes) }
-      else
-        nodes.concat(search(@selector, context))
-      end
-    end
-
     def each_attachment(context : Context, & : Trees::Attachment, Place ->) : Nil
       if key || every?
         owners(context).each do |owner|
@@ -34,7 +19,7 @@ module Ctt::Functions
 
       owners(context).each do |owner|
         held = owner.node_type.attribute_named(name)
-        unless held && held.holds_values?
+        unless held && held.holds_values? && !owner.held_child(held.key)
           next related(owner, name).each { |node| yield Trees::Attachment.new(node), place(node) }
         end
 
@@ -42,21 +27,11 @@ module Ctt::Functions
           next if each_indexed(owner, held.key, id) { |attachment, place| yield attachment, place }
         end
 
-        picked = picked(owner, held.key)
+        picked = picked(owner, held.key) if kept
         each_placed(owner, held.key) do |item, at, place|
-          yield item.attached_as(owner, held.key, at), place if picked.includes?(at)
+          yield item.attached_as(owner, held.key, at), place if picked.nil? || picked.includes?(at)
         end
       end
-    end
-
-    def reach_entries(context : Context, pairs : Array(Entry), nodes : Array(Trees::Node)) : Nil
-      owners(context).each do |node|
-        id = id_at(node)
-        each_pair(node, id) { |key, value| pairs << {key, value} }
-        each_keyed_node(node, id) { |found| nodes << found }
-      end
-
-      nodes.concat(search(@selector, context)) if loose? || every?
     end
 
     def each_entry(
@@ -65,21 +40,6 @@ module Ctt::Functions
       each_hash(node) do |attribute|
         each_scanned(node, attribute.key, id) { |attachment, place| yield attachment, place }
       end
-    end
-
-    private def each_pair(node : Trees::Node, id : Selectors::IdSelector?, & : String, Trees::Value ->) : Nil
-      each_hash(node) do |attribute|
-        held = keyed(node, attribute.key) if id && id.exact?
-        next held[id.name]?.try { |value| yield id.name, value } if held && id
-
-        each_scanned(node, attribute.key, id) do |attachment|
-          attachment.entry.try { |key, value| yield key, value }
-        end
-      end
-    end
-
-    private def keyed(owner : Trees::Node, attribute_key : String) : Hash(String, Trees::Value)?
-      owner.values[attribute_key]?.as?(Trees::Items).try(&.value(true).as_h?)
     end
 
     private def each_scanned(
@@ -179,27 +139,8 @@ module Ctt::Functions
       search(owner, context)
     end
 
-    private def read(owner : Trees::Node, name : String, values : Array(Trees::Value), nodes : Array(Trees::Node)) : Nil
-      attribute = owner.node_type.attribute_named(name)
-      return nodes.concat(related(owner, name)) unless attribute && attribute.holds_values?
-
-      given = owner.attribute_value(name) || return
-      if attribute.holds_value_hash? && (id = kept_key)
-        indexed(owner, attribute.key, id).try do |items, found|
-          return found.each { |at| items.all[at].as?(Trees::Entry).try { |entry| values << entry.value } }
-        end
-      end
-
-      held = given.items || [given]
-      picked = picked(owner, attribute.key)
-
-      values.concat((0...held.size).select { |at| picked.includes?(at) }.map { |at| held[at] })
-    end
-
     private def picked(owner : Trees::Node, attribute_key : String) : Set(Int32)
-      items = owner.held(attribute_key).map_with_index { |item, at| item.attached_as(owner, attribute_key, at) }
-
-      Syntax::ContentPlace.new(attribute.not_nil!, kept: kept).picked(items)
+      Syntax::ContentPlace.new(attribute.not_nil!, kept: kept).picked(owner.held_attachments(attribute_key))
     end
 
     private def related(owner : Trees::Node, name : String) : Array(Trees::Node)

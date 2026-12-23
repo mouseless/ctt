@@ -1,0 +1,28 @@
+expected:
+- code: call-failed
+  line: 22
+  message: "'first()' takes a list, not JSON"
+- code: call-failed
+  line: 23
+  message: "'last()' takes a list, not JSON"
+- code: call-failed
+  line: 24
+  message: "'nth()' takes a list, not JSON"
+- code: call-failed
+  line: 25
+  message: "'distinct()' takes a list, not JSON"
+- code: call-failed
+  line: 26
+  message: "'without()' takes a list, not JSON"
+- code: call-failed
+  line: 27
+  message: "'with()' takes a list, not JSON"
+- code: call-failed
+  line: 28
+  message: "'to-sorted()' takes a list, not JSON"
+- code: call-failed
+  line: 29
+  message: "'to-sorted(select(> child), attr(flag of item()))' sorts by booleans, which have no order"
+- code: call-failed
+  line: 30
+  message: "'sort(attr(flag of item()))' sorts by booleans, which have no order"

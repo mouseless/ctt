@@ -15,6 +15,11 @@ module Ctt::Selectors
     end
 
     @node_types : Set(String)
+    @current : Schemas::NodeType? = nil
+    @selecting = false
+    @item : Functions::Given? = nil
+    @content : Functions::Given? = nil
+    @target_side = false
 
     getter schema : Schemas::Schema
     property custom_attributes = Attributes::CustomAttributes.new
@@ -22,11 +27,6 @@ module Ctt::Selectors
     getter warnings = [] of Diagnostics::Diagnostic
     property allowed = Set(String).new
     getter attached_sources = Functions::AttachedSources.new
-    @current : Schemas::NodeType? = nil
-    @selecting = false
-    @item : Functions::Given? = nil
-    @content : Functions::Given? = nil
-    @target_side = false
 
     def initialize(@schema : Schemas::Schema)
       @node_types = @schema.keywords.to_set
@@ -390,22 +390,17 @@ module Ctt::Selectors
 
     private def check_paths(compound : Syntax::Compound, & : -> Schemas::NodeType?) : Nil
       compound.simple_selectors.each do |simple_selector|
-        if simple_selector.is_a?(Selectors::LogicalSelector)
-          refuse_misread(simple_selector)
-          next check_target_paths(simple_selector, compound) if simple_selector.target?
-        end
-        paths, ending = case simple_selector
-                        when Selectors::LogicalSelector  then {simple_selector.selectors, simple_selector.paths?}
-                        when Selectors::PositionSelector then {simple_selector.of || next, true}
-                        else                                  next
-                        end
+        counting = simple_selector.as?(Selectors::PositionSelector)
+        logical = counting.try(&.of) || simple_selector.as?(Selectors::LogicalSelector) || next
+        refuse_misread(logical, counting)
+        next check_target_paths(logical, compound) if logical.target?
 
         checker = read_source.try { |source| source_checker(source) } || self
         checker.allowed = allowed
-        start = yield if simple_selector.is_a?(Selectors::HasSelector) && !read_source
-        paths.each do |path|
+        start = yield if logical.is_a?(Selectors::HasSelector) && !read_source
+        logical.selectors.each do |path|
           checker.check_selector(
-            ending ? ending_on(path, compound) : path,
+            logical.paths? ? ending_on(path, compound) : path,
             start,
             current: @current,
             selecting: @selecting,
@@ -415,12 +410,15 @@ module Ctt::Selectors
       end
     end
 
-    private def refuse_misread(logical : Selectors::LogicalSelector) : Nil
+    private def refuse_misread(logical : Selectors::LogicalSelector, counting : Selectors::PositionSelector?) : Nil
       written = ":#{logical.plain_name}()"
       if logical.sourced? && !read_source
         raise TargetOnlySelectorError.new(logical.position, ":#{logical.name}()", written)
       end
-      return unless logical.target? && logical.is_a?(Selectors::HasSelector)
+      return unless logical.target?
+
+      counting.try(&.bare_type).try { |bare| raise BareSourceTypeError.new(bare.position, bare.name) }
+      return unless logical.is_a?(Selectors::HasSelector)
 
       sourced = ":#{Selectors::LogicalSelector::SOURCE_PREFIX}#{logical.name}()"
       raise SourceOnlyHasError.new(logical.position, written, sourced)
@@ -508,13 +506,10 @@ module Ctt::Selectors
       return if kept.empty?
       if read_source
         check_node_types(kept)
-        targeted = kept.map do |simple_selector|
-          logical = simple_selector.as?(Selectors::LogicalSelector)
-          logical && !logical.sourced? ? logical.targeted : simple_selector
-        end
-        check_paths(Syntax::Compound.new(targeted, part.position)) { nil }
+        compound = Syntax::Compound.new(kept, part.position)
+        check_paths(TargetReads.new.resolve(compound)) { nil }
 
-        return check_attributes(Syntax::Compound.new(kept, part.position))
+        return check_attributes(compound)
       end
 
       held = node_type.try { |owner| related(owner, part.name) } || return
@@ -698,8 +693,8 @@ module Ctt::Selectors
     ) : Ctt::Error?
       expected = simple_selector.expected || return nil
       attribute = node_type.attribute_named(simple_selector.name) || return nil
-      if expected.kind.name? && !attribute.holds_names?
-        return Declarations::UnquotedTextError.new(expected.position, expected.text, on)
+      if on.empty? && expected.kind.name? && !attribute.holds_names?
+        return Declarations::UnquotedTextError.new(expected.position, expected.text)
       end
       if simple_selector.computed?
         listing = Functions::Listing.new(attribute.item_types, simple_selector.name)

@@ -4,7 +4,7 @@ module Ctt::Selectors
       node
     end
 
-    alias Tested = {Functions::Listed, Bool}
+    alias Tested = {Trees::Item, Bool}
 
     @context : Functions::Applying? = nil
 
@@ -30,31 +30,25 @@ module Ctt::Selectors
       items(node, applying).each.map { |item| {item, holds?(item, node, context)}.as(Tested) }
     end
 
-    private def holds?(item : Functions::Listed, node : Trees::Node, context : Functions::Context) : Bool
+    private def holds?(item : Trees::Item, node : Trees::Node, context : Functions::Context) : Bool
       settled(item).try { |settled| return Syntax::Compound.new(settled, position).matches?(node) }
       held = context.copy_with(item: item)
 
       Syntax::Compound.new(simple_selectors, position).matches?(node, held)
     end
 
-    private def settled(item : Functions::Listed) : Array(SimpleSelector)?
-      value = item.as?(Trees::Value) || return nil
-      text = value.raw.as?(String) || return nil
+    private def settled(item : Trees::Item) : Array(SimpleSelector)?
+      text = item.text
+      return nil unless text && item.is_a?(Trees::Entry) && item.key.nil?
 
       @itemized.fetch(text) do
-        settled = simple_selectors.map(&.settled_on(value))
+        settled = simple_selectors.map(&.settled_on(item.value))
         @itemized[text] = (settled.compact if settled.all?)
       end
     end
 
-    private def items(node : Trees::Node, applying : Functions::Applying) : Array(Functions::Listed)
-      result = Declarations::Value.of(list).evaluate(applying.testing(node.match_node || node))
-      return result.nodes.map(&.as(Functions::Listed)) unless result.nodes.empty?
-
-      value = result.value || return [] of Functions::Listed
-      return [] of Functions::Listed if value.none?
-
-      (value.as_a? || [value]).map(&.as(Functions::Listed))
+    private def items(node : Trees::Node, applying : Functions::Applying) : Array(Trees::Item)
+      Declarations::Value.of(list).evaluate(applying.testing(node.match_node || node)).listed
     end
   end
 
@@ -75,7 +69,8 @@ module Ctt::Selectors
 
     def failure(node : Trees::Node) : Miss
       failed = tested(node).find { |_, held| !held }.try(&.[0])
-      shown = failed.is_a?(Trees::Node) ? IdSelector.shown(failed) : failed.to_json
+      entry = failed.as?(Trees::Entry)
+      shown = entry ? (entry.pair || entry.value).to_json : IdSelector.shown(failed.as(Trees::Node))
 
       Miss.new.text("expected ").value(to_s).text(" but ").value(shown).text(" doesn't match")
     end

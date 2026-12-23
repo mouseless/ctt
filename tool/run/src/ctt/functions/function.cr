@@ -1,7 +1,5 @@
 module Ctt::Functions
   alias Entry = {String, Trees::Value}
-  alias Listed = Trees::Value | Trees::Node | Entry
-
   NO_CONFIG = {} of String => Trees::Value
 
   record Context,
@@ -20,7 +18,7 @@ module Ctt::Functions
     rank : Int32? = nil,
     on_value : Bool = false,
     selecting : Bool = false,
-    item : Listed? = nil,
+    item : Trees::Item? = nil,
     applying : Applying? = nil,
     missing : MissingItems? = nil,
     listing : Attributes::EnumType? = nil,
@@ -88,24 +86,57 @@ module Ctt::Functions
     entry : Entry? = nil,
     text : Bool = false,
     named : Bool = false,
-    items : Array(Listed)? = nil do
-    def self.new(raw : Trees::Value::Type, nodes : Array(Trees::Node) = [] of Trees::Node, entry : Entry? = nil)
+    items : Array(Trees::Item)? = nil do
+    def self.new(
+      raw : Trees::Value::Type,
+      nodes : Array(Trees::Node) = [] of Trees::Node,
+      entry : Entry? = nil,
+    )
       new(Trees::Value.new(raw), nodes, entry: entry)
     end
 
-    def self.of(item : Listed) : Result
-      case item
-      in Trees::Node  then new(nodes: [item])
-      in Entry        then new(item[1], entry: item)
-      in Trees::Value then new(item)
-      end
-    end
-  end
+    def self.list(items : Array(Trees::Item), hash : Bool = false) : Result
+      held = Trees::Items.new(items)
+      values = items.count(&.is_a?(Trees::Entry))
+      pairs = items.compact_map(&.as?(Trees::Entry).try(&.pair))
+      keyed = (hash || !pairs.empty?) && pairs.uniq(&.[0]).size == values
 
-  def self.listed(item : Trees::Item) : Listed
-    case item
-    in Trees::Node  then item
-    in Trees::Entry then item.key.try { |key| {key, item.value} } || item.value
+      new(held.value(keyed), held.nodes, entry: (pairs.first if pairs.size == 1), items: items)
+    end
+
+    def self.of(item : Trees::Item) : Result
+      item.is_a?(Trees::Node) ? new(nodes: [item]) : new(item.value, entry: item.pair)
+    end
+
+    def listed : Array(Trees::Item)
+      items || (nodes.empty? ? value.try(&.as_items) : nodes.map(&.as(Trees::Item))) || [] of Trees::Item
+    end
+
+    def present : Array(Trees::Item)
+      listed.reject { |item| item.as?(Trees::Entry).try(&.value.none?) }
+    end
+
+    def with_items(items : Array(Trees::Item)) : Result
+      none? ? self : Result.list(items, hash: !value.try(&.as_h?).nil?)
+    end
+
+    def bare_value : Trees::Value?
+      given = value
+      given unless given.nil? || given.none? || !nodes.empty? || given.as_a?.try(&.empty?)
+    end
+
+    def node_error(position : Position, call : Declarations::Value) : Error?
+      node = nodes.first? || return nil
+
+      Attributes::CustomNodeError.new(position, "#{call.text}()", node.shown_type)
+    end
+
+    def none? : Bool
+      nodes.empty? && (value.nil? || value.try(&.none?) || false)
+    end
+
+    def list? : Bool
+      !value.try(&.items).nil?
     end
   end
 
@@ -138,86 +169,8 @@ module Ctt::Functions
     Result.new(values, nodes)
   end
 
-  def self.mismatch(call : Declarations::Value, argument : Declarations::Value, item : Trees::Value) : Result
-    shown = Attributes::DataType.shown(item)
-    tip = Attributes::DataType.of(item).try { |misfit| tip(argument, misfit, TextFunction::TEXT) }
-    taken = [Schemas::Schema::TYPE_STRING]
-    error = Attributes::TypeMismatchError.new(argument.position, "#{call.text}()", taken, shown, tip)
-
-    Result.new(error: error)
-  end
-
   def self.items(given : Trees::Value) : Array(Trees::Value)
     given.items || [given]
-  end
-
-  def self.whole(given : Trees::Value) : Int64?
-    given.as_i? || given.as_f?.try { |number| number.to_i64 if number == number.to_i64 }
-  end
-
-  def self.bare_value(result : Result) : Trees::Value?
-    given = result.value
-    given if result.nodes.empty? && !blank?(given)
-  end
-
-  def self.listed_value(result : Result) : Trees::Value?
-    given = result.value
-    given if result.nodes.empty? && given && !given.none?
-  end
-
-  def self.key(written : Declarations::Value, context : Context) : String | Error
-    key?(written, context) ||
-      NoKeyError.new(written.position, written.to_s, context.node, written.args.first?.try(&.text))
-  end
-
-  def self.key?(written : Declarations::Value, context : Context) : String | Error | Nil
-    result = written.evaluate(context)
-    result.error.try { |error| return error }
-
-    given = result.value
-    if blank?(given) && (found = result.nodes.first?)
-      return KeyTypeError.new(written.position, written.to_s, "#{found.node_type.keyword} '#{found.shown_ref_id}'")
-    end
-    given = given || return nil
-
-    given.as_s? || key_error(written, context.node, given)
-  end
-
-  def self.keys(written : Declarations::Value, context : Context) : Array(String) | Error
-    keys(written, context) { nil }
-  end
-
-  def self.keys(written : Declarations::Value, context : Context, & : -> Error?) : Array(String) | Error
-    result = written.evaluate(context)
-    result.error.try { |error| return error }
-    yield.try { |error| return error } if result.value.try(&.json?)
-
-    given = result.value
-    if blank?(given) && (found = result.nodes.first?)
-      return KeyTypeError.new(written.position, written.to_s, "#{found.node_type.keyword} '#{found.shown_ref_id}'")
-    end
-    given = given || return [] of String
-
-    (given.as_a? || [given]).compact_map do |item|
-      next if item.none?
-
-      item.as_s? || return key_error(written, context.node, item)
-    end
-  end
-
-  private def self.key_error(call : Declarations::Value, node : Trees::Node, given : Trees::Value) : Error
-    shown = case raw = given.raw
-            when Int64, Float64 then "the number #{raw}"
-            when Bool           then "the boolean #{raw}"
-            when Array          then "a list"
-            else                     "a hash"
-            end
-
-    KeyTypeError.new(call.position, call.to_s, shown)
-  end
-
-  private def self.blank?(given : Trees::Value?) : Bool
-    given.nil? || given.none? || given.as_a?.try(&.empty?) || false
   end
 
   abstract struct Function

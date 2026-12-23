@@ -1,0 +1,140 @@
+/* CASE: bugs the bug probes of 2026-12-23 found. */
+
+/* NOTE: no twin; a target holds no ref, and one history records both trees. */
+
+@import source schema "../../source.schema.json";
+@import source schema "./marked.schema.json";
+
+@source schema {
+  inners: inner*;
+
+  parent {
+    mixed: string | leaf*;
+    picked: ref(leaf)?;
+    listed: child | inner*;
+    keyed: child | inner#;
+    any-listed: node*;
+    texts: string#;
+    titles: string#;
+    labels: string#;
+    names: string#;
+    words: string#;
+    marks: string#;
+    level: enum(low, high)?;
+    levels: enum(low, high)*;
+    ranks: enum(low, high)#;
+    either: string | enum(low, high)*;
+  }
+
+  leaf {
+    text: string?;
+    beside: ref(leaf)?;
+  }
+
+  inner {
+    id: string;
+    pointer: ref(leaf)?;
+    inners: inner*;
+    related: ref(leaf)?;
+    one: leaf+;
+  }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    name: string;
+    inners: inner+;
+    one: inner+;
+    listed: row*;
+    keyed: row#;
+    mixed: string | row*;
+    both: string | row#;
+  }
+
+  inner { name: string; }
+  row { id: string?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "mixed": [
+        "a",
+        { "$type": "Leaf", "text": "b" },
+        "c",
+        { "$type": "Leaf", "text": "d" }
+      ],
+      "texts": { "k": "K", "l": "L", "m": "M", "n": "N" },
+      "titles": { "k": "K", "m": "N" },
+      "labels": { "r": "R", "s": "S" },
+      "names": { "t": "T", "u": "U" },
+      "words": { "a": "A", "b": "B" },
+      "marks": { "a": "A" },
+      "levels": ["high"],
+      "ranks": { "low": "low" }
+    }
+  ]
+}
+
+@import source tree "./inners.json";   /* its dangling refs came in schema order, or with no line in a plus list */
+
+@source {
+  parent { picked: first(select(> leaf[text="b"])); }   /* a mixed list's generated ID was numbered by its nodes alone */
+  leaf[text="b"] { beside: first(select(:root > parent > leaf[text="d"])); }
+  parent::mixed(:nth-child(5)) { error "a fifth item" }   /* an error on ::x(...) failed every node of the type */
+  parent { listed: "b" child, "c" child; keyed: "d" child, "e" child; any-listed: "f" child, "g" child; }
+  parent { listed: "b" inner; }              /* a key given again with another type kept the old type */
+  parent { listed: "h" child, "h" inner; }   /* same bug, twice in one declaration */
+  parent { keyed: "d" inner; }               /* same bug, in a hash */
+  parent { any-listed: "f" inner; }          /* same bug, in a list of nodes of any type */
+  parent { texts: remove(select(> #k, > #m)); }   /* an entry whose key another hash holds too was kept */
+  parent { texts: move(#n, first); }   /* a rule naming only other keys showed on an entry */
+  parent { texts: remove(#n); }        /* same bug, taking the other entry out */
+  parent#other::texts > #n !optional { content: none; }   /* same bug, as a miss */
+  parent#other::texts > #l !optional { content: none; }   /* names its key: a miss */
+  parent::labels > #r { content: "r" "T"; }  /* an entry's rule hid what the tree had from the history */
+  parent::labels > #s { content: none; }
+  parent::names > #t { content: none; }      /* a rule that took its entry out was a miss too */
+  parent::names > #u { content: "v" "V"; }   /* same bug, giving the entry a new key */
+  parent { words: remove(#a); }   /* inspect struck the entries a hash's remove() left */
+  parent { marks: remove(#z); }   /* same bug, on a removal that changed nothing */
+  parent::names > #v, parent#other::titles > #k !optional { content: "v" "W"; }   /* hits one hash, misses the other */
+  :root > inner { one: auto; }   /* auto on a plus list of child nodes gave [], not its one node */
+  #other !optional { --label: "x"; }   /* --misses hid a custom attribute's misses */
+  inner#i { --label: "z"; }            /* same bug, on a node inheriting it */
+  inner { --name: "z"; }
+  inner#j { --name: "w"; }             /* same bug, on a node another rule sets it on */
+  parent { level: high; }
+  parent { levels: low, high; }               /* an enum list's names showed quoted, as texts */
+  parent { ranks: "a" low, "b" high; }        /* same bug, on a hash's values; its keys are texts */
+  parent::ranks > #a { content: "a" high; }   /* same bug, on an entry's rule */
+  parent { either: low, "other"; }            /* same bug, in a union; a text stays quoted */
+  parent#other !optional { picked: none; level: low !+5; }   /* a miss showed the order of its rule's first declaration */
+}
+
+@map {
+  :root { outers: select(:root > inner, :root > inner > inner); }
+  outer { inners: select(> inner); }
+  outer { listed: select(> inner); keyed: select(> inner); mixed: select(> inner); both: select(> inner); }
+}
+
+@target {
+  outer { name: attr(id); }
+  outer { inners: auto; }   /* a mapped plus list left with no item was written [] */
+  outer { one: auto; }      /* auto on a plus list no map rule fills gave [] too */
+  inner { name: attr(id); }
+  outer { listed: none; keyed: none; mixed: none; both: none; }   /* a mapped list with nothing attached was written [] after its none */
+}
+
+@export source schema "source.schema.json";   /* a mark with a default lost its enum or type */
+
+@export source tree {
+  parent::mixed(:not(leaf[text="b"])) { file: "kept.json"; }   /* same bug, on the items a filter keeps */
+}
+
+@export target tree {
+  outer::inners { file: concat(attr(id), ".json"); }   /* a mapped plus list left with no item wrote a file of [] */
+}

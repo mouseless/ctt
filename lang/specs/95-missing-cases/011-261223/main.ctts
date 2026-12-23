@@ -1,0 +1,31 @@
+/* CASE: A single JSON value is no list, and a boolean is no sort key. */
+
+/* NOTE: no twin; one check serves every kind. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    data: json?;
+    list: json*;
+    one: json?;
+    flag: boolean?;
+    children: child*;
+    sorted: ref(child)*;
+  }
+
+  child { id: string; flag: boolean?; }
+}
+
+@source {
+  parent { one: first(attr(data)); }
+  parent { one: last(attr(data)); }
+  parent { one: nth(attr(data), 1); }
+  parent { list: distinct(attr(data)); }
+  parent { list: without(attr(data), json(1)); }
+  parent { list: with(attr(data), last, json(1)); }
+  parent { list: to-sorted(attr(data), 1); }
+  parent { sorted: to-sorted(select(> child), attr(flag of item())); }
+  parent { children: sort(attr(flag of item())); }
+}

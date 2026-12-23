@@ -37,8 +37,8 @@ In a selector, a bare `attr()` or `var()` reads the node being
 to. Any other node is reached from either, as its [parent](../tree.md#parent)
 is.
 
-In a target rule, `var()` reads the target node's custom attribute wherever it
-stands, and [`source-var()`](source-var.md) reads a source's.
+In a target or a map rule, `var()` reads the target node's custom attribute
+wherever it stands, and [`source-var()`](source-var.md) reads a source's.
 
 ## Examples
 

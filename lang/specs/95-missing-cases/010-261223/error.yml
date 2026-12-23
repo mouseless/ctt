@@ -1,0 +1,40 @@
+expected:
+- code: type-mismatch
+  line: 37
+  message: "'upper()' takes a string, not a child"
+- code: type-mismatch
+  line: 38
+  message: "'concat()' takes a string, not a child"
+- code: type-mismatch
+  line: 39
+  message: "'join()' takes a string, not a child"
+- code: type-mismatch
+  line: 40
+  message: "'string()' takes a number, a boolean or a string, not a child"
+- code: type-mismatch
+  line: 41
+  message: "'with()' takes values, not a child"
+- code: too-many-values
+  line: 42
+  message: "'replace()' takes one value, not 2, on parent 'A'"
+- code: too-many-values
+  line: 43
+  message: "'join()' takes one value, not 2, on parent 'A'"
+- code: too-many-values
+  line: 44
+  message: "'split()' takes one value, not 2, on parent 'A'"
+- code: too-many-values
+  line: 45
+  message: "'nth()' takes one value, not 2, on parent 'A'"
+- code: too-many-values
+  line: 46
+  message: "'range()' takes one value, not 2, on parent 'A'"
+- code: call-failed
+  line: 47
+  message: "'to-sorted(select(> child#d), attr(either of item()))' sorts by booleans, which have no order"
+- code: call-failed
+  line: 48
+  message: "'to-sorted(select(> child#d), item())' sorts by nodes, which have no order"
+- code: call-failed
+  line: 49
+  message: "'sort(item())' sorts by nodes, which have no order"

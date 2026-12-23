@@ -12,7 +12,7 @@ module Ctt::Selectors
       selector.copy_with(compounds: selector.compounds.map { |compound| resolve(compound) })
     end
 
-    private def resolve(compound : Syntax::Compound) : Syntax::Compound
+    def resolve(compound : Syntax::Compound) : Syntax::Compound
       compound.copy_with(simple_selectors: compound.simple_selectors.map { |simple_selector| resolve(simple_selector) })
     end
 
@@ -24,6 +24,10 @@ module Ctt::Selectors
       return logical if logical.sourced?
 
       logical.targeted.mapped { |path| resolve(path) }
+    end
+
+    private def resolve(position : PositionSelector) : SimpleSelector
+      position.targeted
     end
 
     private def resolve(items : ItemsSelector) : SimpleSelector

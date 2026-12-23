@@ -1,0 +1,45 @@
+$ cttt inspect source 'parent::level'
+parent A
++ level
+    M~B+0000 ~~~ high - parent -> main.ctts:110:3
+
+$ cttt inspect source 'parent::levels'
+parent A
++ levels
+    M~B+0000 ~~~ low - parent -> main.ctts:111:3
+             ~~~ high
+  X ··INIT·· ~~~ high X
+
+$ cttt inspect source 'parent::ranks'
+parent A
++ ranks
+    M~B+0000 ~~~ "a" high - parent::ranks > #a -> main.ctts:113:3
+    M~B+0000 ~~~ "a" low - parent -> main.ctts:112:3
+             ~~~ "b" high
+    ··INIT·· ~~~ "low" low
+
+$ cttt inspect source 'parent::either'
+parent A
++ either
+    M~B+0000 ~~~ low - parent -> main.ctts:114:3
+             ~~~ "other"
+
+$ cttt inspect source 'parent::ranks > #a'
+parent A
++ ranks > #a
+    M~B+0000 ~~~ high - parent::ranks > #a -> main.ctts:113:3
+  X M~B+0000 ~~~ low - parent -> main.ctts:112:3 X
+
+$ cttt inspect source 'parent::words'
+parent A
++ words
+    M~B+0000 --- remove(#a) - parent -> main.ctts:102:3
+    ··INIT·· ~~~ "a" "A"
+             ~~~ "b" "B"
+
+$ cttt inspect source 'parent::marks'
+parent A
++ marks
+    M~B+0000 --- remove(#z) - parent -> main.ctts:103:3
+                 ! nothing changed
+    ··INIT·· ~~~ "a" "A"

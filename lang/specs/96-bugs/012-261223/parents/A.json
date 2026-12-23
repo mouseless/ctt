@@ -1,0 +1,6 @@
+{
+  "toys": [{ "id": "T" }],
+  "children": [{ "id": "X" }, { "id": "Y" }],
+  "picked": "X",
+  "near": "X"
+}

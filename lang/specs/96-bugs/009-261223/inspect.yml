@@ -1,0 +1,6 @@
+- command: cttt inspect source 'parent#a'
+  expected:
+  - nodes:
+    - names:
+      - {name: texts, history: [{action: remove, result: applied}]}
+      - {name: tags, history: [{action: remove, result: applied}]}

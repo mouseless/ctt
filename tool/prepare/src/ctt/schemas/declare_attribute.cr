@@ -26,7 +26,7 @@ module Ctt::Schemas
 
       refuse_id(type.position)
 
-      declare_attribute([] of String, empty_items, nodes: [node_type.name])
+      declare_attribute([] of String, empty_collection, nodes: [node_type.name])
     end
 
     private def declare(type : Syntax::LiteralType) : Nil
@@ -238,10 +238,6 @@ module Ctt::Schemas
 
     private def empty_collection : Trees::Value?
       @attribute.shape.try(&.empty)
-    end
-
-    private def empty_items : Trees::Value?
-      @attribute.shape.try { |shape| shape.empty || Attributes::EMPTY_LIST }
     end
 
     private def required_at : Position?

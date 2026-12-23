@@ -1,29 +1,19 @@
 module Ctt::Functions
   struct Concat
     def evaluate(call : Declarations::Value, context : Context) : Result
-      parts = [] of Trees::Value
       list = false
-      found = false
-      call.args.each do |argument|
+      parts = call.args.flat_map do |argument|
         result = argument.evaluate(context)
         return result if result.error
 
-        list ||= result.nodes.empty? && result.value.try(&.as_a?).try(&.empty?) || false
-        given = Functions.bare_value(result) || next
-        found = true
-        items = given.items
-        list ||= !items.nil?
-        (items || [given]).each do |item|
-          next if item.none?
-
-          parts << (item.as_s? ? item : return Functions.mismatch(call, argument, item))
-        end
+        list ||= result.list?
+        texts = argument.texts(call, result.present)
+        texts.is_a?(Error) ? return Result.new(error: texts) : texts
       end
 
-      return Result.new(parts) if list
-      return Result.new unless found
+      return Result.new(parts.map { |part| Trees::Value.new(part) }) if list
 
-      Result.new(parts.join(&.as_s))
+      parts.empty? ? Result.new : Result.new(parts.join)
     end
   end
 end

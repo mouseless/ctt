@@ -1,0 +1,77 @@
+/* CASE: bugs the bug probes of 2026-12-23 found, as run errors. */
+
+@import source schema "../../source.schema.json";
+@import target schema "../../target.schema.json";
+
+@source schema {
+  parent {
+    tags: string*;
+    texts: string#;
+    note: string?;
+    first: child?;
+    picked: ref(child)*;
+    either: string | child+;
+  }
+
+  child {
+    kept: mark?;
+    first: string?;
+  }
+}
+
+@target schema {
+  outer {
+    names: string*;
+    one: inner?;
+    listed: inner*;
+    keyed: inner#;
+    any: node?;
+    any-listed: node*;
+    read: inner?;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "tags": ["x", "y"],
+      "texts": { "k": "v" },
+      "note": "n",
+      "first": { "id": "F" },
+      "picked": ["A/D", "A/C"],
+      "children": [{ "id": "C" }, { "id": "D", "kept": true }]
+    },
+    { "id": "B", "tags": ["B"], "children": [{ "id": "C" }] }
+  ]
+}
+
+@source {
+  parent::tags(:nth-child(2)) { error "a second tag" }               /* an error on ::x(...) failed every node */
+  parent::tags(#(attr(id))) { error "its own ID" }                   /* same bug, on a computed filter */
+  parent::tags(#z), parent::note(:only-child) { error "a note" }     /* same bug, on a list's selectors */
+  parent::texts(#k) { error "an entry k" }                           /* same bug, on a hash */
+  parent::first(#f) { error "a first f" }                            /* same bug, on a single child node */
+  parent::picked(:first-child.kept) { error "a kept one picked" }    /* same bug, on refs */
+  parent::children(:nth-child(1 of .kept)) { error "a kept child" }  /* same bug, on child nodes */
+  parent::tags { error "tags" }                                      /* no filter: every parent */
+  parent#b { either: auto; }                                         /* auto on a plus list of a union gave [], not asking */
+}
+
+@map {
+  :root { outers: select(parent); }
+  outer { inners: select(> child); }
+}
+
+@target {
+  outer { names: "x", "y"; }
+  outer::inners(:nth-child(2)) { error "a second inner" }   /* same bug, on attachments */
+  outer::names(:nth-child(3)) { error "a third name" }      /* same bug, on values no map rule attached */
+  outer#a::names(#y) { error "a name y" }
+  outer#a { one: attr(first); }          /* a child node read from a name child holds as text crashed the run */
+  outer#a { listed: attr(first); }       /* same bug, into a list */
+  outer#a { keyed: attr(first); }        /* same bug, into a hash */
+  outer#a { any: attr(first); }          /* same bug, into a node of any type */
+  outer#a { any-listed: attr(first); }   /* same bug, into a list of them */
+  outer#a { read: first(attr(first)); }  /* same bug, inside another call */
+}

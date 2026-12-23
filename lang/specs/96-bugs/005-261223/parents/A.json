@@ -1,0 +1,8 @@
+{
+  "children": [{ "id": "C" }],
+  "others": [{ "id": "X" }],
+  "pointers": [
+    "C",
+    "X"
+  ]
+}

@@ -22,9 +22,10 @@ than they do.
 
 ## Run stats
 
-|        Run |     Base | Rounds | Found | Kept | Contradiction | Unstated | Missing |
-| ---------: | -------: | -----: | ----: | ---: | ------------: | -------: | ------: |
-| 2026-12-23 | e5d401e1 |      2 |    13 |    7 |             4 |        1 |       2 |
+|          Run |     Base | Rounds | Found | Kept | Contradiction | Unstated | Missing |
+| -----------: | -------: | -----: | ----: | ---: | ------------: | -------: | ------: |
+| 2026-12-23-2 | e5d401e1 |      3 |    20 |   16 |             5 |        0 |      11 |
+|   2026-12-23 | e5d401e1 |      2 |    13 |    7 |             4 |        1 |       2 |
 
 ## Running it
 

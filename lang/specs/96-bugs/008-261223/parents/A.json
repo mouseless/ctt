@@ -1,0 +1,7 @@
+{
+  "children": [{ "id": "C" }, { "id": "D", "partOf": "B" }],
+  "parts": [
+    "C",
+    "D"
+  ]
+}

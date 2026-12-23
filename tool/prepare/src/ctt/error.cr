@@ -50,6 +50,14 @@ module Ctt
       merged + pending
     end
 
+    def self.by_place(warnings : Array(Diagnostics::Diagnostic)) : Array(Diagnostics::Diagnostic)
+      by_file = warnings.group_by(&.file).transform_values do |held|
+        held.each_with_index.to_a.sort_by { |warning, index| {place(warning), index} }.map(&.[0])
+      end
+
+      warnings.map { |warning| by_file[warning.file].shift }
+    end
+
     NODE_LEAD = /\A[a-z][a-z0-9-]* '[^']*'/
     NODE_ON   = / on [a-z][a-z0-9-]* '[^']*'/
 

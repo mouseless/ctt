@@ -5,9 +5,10 @@
       - {name: marked, history: [{action: add, result: applied}]}
       - {name: unmarked, history: [{action: remove, result: applied}]}
       - {name: falsy, history: [{action: remove, result: applied}]}
+      - {name: cleared, history: [{action: edit, result: applied}]}
       - {name: noted, history: [{action: edit, result: applied}]}
       - {name: keys, history: [{action: edit, result: applied}]}
-      - {name: keyless, history: [{action: remove, result: applied}]}
+      - {name: keyless, history: [{action: edit, result: applied}]}
       - {name: built, history: [{action: add, result: applied}]}
       - {name: gone, history: [{action: remove, result: applied}]}
       - {name: childless, history: [{action: edit, result: applied}]}
@@ -30,9 +31,10 @@
       - {name: marked, history: [{action: add, result: missed}]}
       - {name: unmarked, history: [{action: remove, result: missed}]}
       - {name: falsy, history: [{action: remove, result: missed}]}
+      - {name: cleared, history: [{action: edit, result: missed}]}
       - {name: noted, history: [{action: edit, result: missed}]}
       - {name: keys, history: [{action: edit, result: missed}]}
-      - {name: keyless, history: [{action: remove, result: missed}]}
+      - {name: keyless, history: [{action: edit, result: missed}]}
       - {name: added, history: [{action: add, result: missed}]}
       - {name: emptied, history: [{action: edit, result: missed}]}
       - {name: removed, history: [{action: remove, result: missed}]}

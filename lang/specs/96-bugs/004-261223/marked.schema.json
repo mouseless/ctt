@@ -1,0 +1,14 @@
+{
+  "$defs": {
+    "Marked": {
+      "type": "object",
+      "properties": {
+        "listed": { "$ref": "#/$defs/$Mark", "enum": ["low", "high"], "default": "low" },
+        "whole": { "$ref": "#/$defs/$Mark", "type": "integer", "default": 3 },
+        "loose": { "$ref": "#/$defs/$Mark", "$type": "$Any", "default": true },
+        "plain": { "$ref": "#/$defs/$Mark", "default": 3 }
+      }
+    },
+    "$Mark": {}
+  }
+}

@@ -194,9 +194,12 @@ module Ctt::Exports
 
       @places.fetch(node.object_id) do
         owner = node.owner || return nil
-        items = owner.items(node.attribute.not_nil!)
-        items = kept.compact_map(&.as?(Trees::Node)) if part?(owner, node.attribute)
-        items.each_with_index { |item, at| @places[item.object_id] = at + Trees::Id::FIRST_NUMBER }
+        attribute_key = node.attribute.not_nil!
+        items = part?(owner, attribute_key) ? kept : owner.held(attribute_key)
+        items = items.select(Trees::Node) if attribute_holding(node).try(&.collection.hash?)
+        items.each_with_index do |item, at|
+          @places[item.object_id] = at + Trees::Id::FIRST_NUMBER if item.is_a?(Trees::Node)
+        end
 
         @places[node.object_id]?
       end

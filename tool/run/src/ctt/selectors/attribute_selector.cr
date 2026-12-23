@@ -165,12 +165,13 @@ module Ctt::Selectors
     private def reaching(node : Trees::Node) : Array(Trees::Node)?
       attribute = node.node_type.attribute_named(name) || return nil
       return nil unless attribute.attribute_type.ref?
-      return [] of Trees::Node if @settled
+      @settled.try { |settled| return settled.object.expected.try(&.kind.none?) ? nil : [] of Trees::Node }
 
       applying = @context || return nil
       operand = expected || return nil
 
-      Declarations::Value.of(operand).evaluate(applying.testing(node)).nodes
+      result = Declarations::Value.of(operand).evaluate(applying.testing(node))
+      result.nodes unless result.none?
     end
 
     private def unreached(node : Trees::Node, targets : Array(Trees::Node)) : Miss
@@ -187,8 +188,6 @@ module Ctt::Selectors
     end
 
     private def reached?(node : Trees::Node, targets : Array(Trees::Node)) : Bool
-      return false if targets.empty?
-
       held = node.referenced(name)
       return targets.any? { |target| held.includes?(target) } if matcher.includes?
 

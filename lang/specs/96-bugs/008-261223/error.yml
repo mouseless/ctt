@@ -1,0 +1,6 @@
+expected:
+- code: relation-conflict
+  file: parents/A.json
+  line: 5
+  column: 5
+  message: "'parts' of 'A' reaches 'A/D', whose 'part-of' names 'B'"

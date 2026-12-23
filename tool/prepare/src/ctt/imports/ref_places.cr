@@ -1,7 +1,6 @@
 module Ctt::Imports
   class RefPlaces
     @frames : Array(RefFrame)?
-    @by_ref_id : Hash(String, Trees::Node)?
 
     def initialize(
       @built : Array(RefFrame),
@@ -15,16 +14,18 @@ module Ctt::Imports
     end
 
     def at(node : Trees::Node, attribute : Attributes::Attribute, value : String? = nil) : Position | String
-      by_ref_id = @by_ref_id ||= @tree.nodes.index_by(&.ref_id)
-      frames.reverse_each do |frame|
-        frame.place(node, attribute.key, value, @by_object, by_ref_id).try { |found| return found }
-      end
+      frames.reverse_each { |frame| frame.place(node, attribute.key, value).try { |found| return found } }
 
       @fallback
     end
 
     private def frames : Array(RefFrame)
-      @frames ||= @built.empty? ? RefFrame.all(@framings, @schema) : @built
+      @frames ||= begin
+        by_ref_id = @tree.nodes.index_by(&.ref_id)
+        frames = @built.empty? ? RefFrame.all(@framings, @schema) : @built
+
+        frames.map(&.reading(@by_object, by_ref_id))
+      end
     end
   end
 end

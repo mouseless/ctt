@@ -15,7 +15,8 @@ module Ctt::Parsing
 
     private def refuse(rule : Syntax::Rule) : Nil
       rule.error.try { |error| recovery.keeping { raise ErrorInExportError.new(error.position) } }
-      rule.markers.each { |marker| recovery.keeping { raise MarkerInExportError.new(marker.position, marker.text) } }
+      markers = rule.markers + rule.declarations.compact_map(&.order).map(&.marker)
+      markers.each { |marker| recovery.keeping { raise MarkerInExportError.new(marker.position, marker.text) } }
     end
   end
 end

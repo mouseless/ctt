@@ -1,0 +1,11 @@
+expected:
+  source:
+    parents:
+    - id: A
+      texts: {l: w}
+      tags: [b]
+      twins: {a: same, b: same}
+  target:
+    outers:
+    - twins: {b: same}
+      listed: [same, same]

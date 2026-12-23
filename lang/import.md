@@ -63,6 +63,9 @@ since only that file's places give the ID. It's
 A ref to a [given ID](tree.md#given-id) may name a node of any file. It's
 checked once every file has merged, and dropped only if no file holds its node.
 
+When a placed file holds that ID too, its own node is taken if the ref can hold
+its type. Otherwise the ref names the node outside.
+
 A single file list can stand alone without its braces and colon. The first two
 lines do that, and [`@export`](export.md) has the same form.
 

@@ -9,7 +9,7 @@ module Ctt::Attributes
       held = node[attribute.key]?
       context = state.context(self, node)
       if held.nil? || held.none?
-        reordering.reordered([] of Functions::Listed, compiled, context) if reordering.is_a?(Functions::Move)
+        reordering.reordered([] of Trees::Item, compiled, context) if reordering.is_a?(Functions::Move)
 
         return unchanged(node, state.history)
       end
@@ -30,25 +30,26 @@ module Ctt::Attributes
       attribute : Attribute,
       state : Transforming::RunState,
     ) : Nil
-      held = node[attribute.key]?
-      items = held.try(&.as_a?) || return unchanged(node, state.history)
-      attached = node.held(attribute.key).map_with_index { |item, at| item.attached_as(node, attribute.key, at) }
-      kept = (place_at(node, state) || return unchanged(node, state.history)).picked(attached)
+      items = node.values[attribute.key]?.as?(Trees::Items).try(&.all) || return unchanged(node, state.history)
+      place = place_at(node, state) || return unchanged(node, state.history)
+      kept = place.picked(node.held_attachments(attribute.key))
       return unchanged(node, state.history) if kept.empty? || compiled.auto?
 
       value = placed_value(node, attribute, state) || return
       values = value.as_a? || [value]
       return state.errors << TooManyValuesError.new(syntax.value.position, name, values.size, node) if values.size > 1
 
-      given = items.dup
-      if (first = values.first?) && !first.none?
-        kept.each { |at| given[at] = first }
-      else
-        given = items.each_with_index.reject { |_, at| kept.includes?(at) }.map(&.[0]).to_a
-      end
-      return unchanged(node, state.history, value) if given == items
+      first = values.first? || Trees::NONE
+      kept_items = items.map_with_index do |item, at|
+        next item unless kept.includes?(at)
 
-      edit(node, attribute.key, Trees::Value.new(given), Transforming::Action::Edit, value, state, held)
+        Trees::Entry.new(first).as(Trees::Item) unless first.none?
+      end
+      given = Trees::Items.new(kept_items.compact).value(attribute.collection.hash?)
+      return unchanged(node, state.history, value) if given == node[attribute.key]?
+
+      action = first.none? ? Transforming::Action::Remove : Transforming::Action::Edit
+      edit(node, attribute.key, given, action, value, state)
     end
 
     private def placed_value(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Trees::Value?

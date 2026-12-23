@@ -177,7 +177,7 @@ module Ctt::Parsing
       return nil if word == OrderSyntax::KEYWORD_DEFAULT || word == OrderSyntax::KEYWORD_OPTIONAL
       return nil if word.starts_with?(OrderSyntax::PREFIX_ALLOW)
 
-      parse_order(token.text, token.position.copy_with(column: token.position.column + 1))
+      parse_order(token)
     rescue Diagnostics::SheetError
       nil
     end

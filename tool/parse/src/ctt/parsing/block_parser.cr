@@ -76,6 +76,7 @@ module Ctt::Parsing
         orders,
         true,
         allowed: rule.allowed,
+        markers: [order].compact.map(&.marker),
       )
     end
 

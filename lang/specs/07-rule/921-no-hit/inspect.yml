@@ -317,7 +317,7 @@
             declaration:
               line: 55
               column: 5
-            order: M~B+0000
+            order: M±B+0000
             selectors: ["parent#missing"]
             reason: null
     hint: null
@@ -423,7 +423,7 @@
             declaration:
               line: 101
               column: 5
-            order: M~B+0000
+            order: M±B+0000
             selectors: [outer#missing]
             reason: null
     hint: null

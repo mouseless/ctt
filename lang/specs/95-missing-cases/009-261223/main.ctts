@@ -1,0 +1,36 @@
+/* CASE: `move()` and `insert()` name every copy of a written value, as `remove()` does. */
+
+/* NOTE: no twin; one evaluation serves every kind. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    moved: string*;
+    before: string*;
+    after: string*;
+    inserted: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "moved": ["b", "a", "b"],
+      "before": ["b", "a", "b", "c"],
+      "after": ["b", "a", "b", "c"],
+      "inserted": ["b", "a", "b", "c"]
+    }
+  ]
+}
+
+@source {
+  parent {
+    moved: move("b", last);
+    before: move("c", before("b"));      /* before the first */
+    after: move("a", after("b"));        /* after the last */
+    inserted: insert(after("b"), "x");
+  }
+}

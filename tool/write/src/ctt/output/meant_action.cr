@@ -6,9 +6,7 @@ module Ctt::Output
     def action : Transforming::Action
       return Transforming::Action::Remove if @value.kind.none?
       Functions.list(@value).try { |function| return function.action }
-
-      mark = !@maps && @attribute.attribute_type.mark?
-      return mark ? Transforming::Action::Remove : Transforming::Action::Edit if @value.kind.empty?
+      return Transforming::Action::Edit if @value.kind.empty?
       return Transforming::Action::Add if @maps || builds?
 
       @attribute.marks? ? marking : Transforming::Action::Edit

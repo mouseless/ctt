@@ -62,8 +62,8 @@ method#(var(--initializer-names))         /* With, from a custom attribute */
 > being tested. On a target `attr()` reads its source, as it always does. So a
 > selector means the same nested or flat, in `:has()` and `select()` too.
 >
-> In a target rule, `var()` reads the target node's custom attribute instead,
-> wherever it stands. [`source-var()`](../functions/source-var.md) reads the
+> In a target or a map rule, `var()` reads the target node's custom attribute
+> instead, wherever it stands. [`source-var()`](../functions/source-var.md) reads the
 > tested node's, in a target or a map rule.
 >
 > [`current()`](../functions/current.md) reads the rule's node instead: the last

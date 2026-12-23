@@ -4,14 +4,8 @@ module Ctt::Functions
       result = call.args.first.evaluate(context)
       return result if result.error
 
-      unless result.nodes.empty?
-        nodes = Sort.new.reordered(result.nodes, call, context)
-        return nodes.is_a?(Error) ? Result.new(error: nodes) : Result.new(nodes: nodes)
-      end
-
-      given = Functions.listed_value(result) || return Result.new
-      values = Sort.new.reordered(Functions.items(given), call, context)
-      values.is_a?(Error) ? Result.new(error: values) : Result.new(values)
+      items = Sort.new.reordered(result.listed, call, context)
+      items.is_a?(Error) ? Result.new(error: items) : result.with_items(items)
     end
   end
 end

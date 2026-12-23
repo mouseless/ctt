@@ -151,7 +151,7 @@ module Ctt::Attributes
       pointing.try { |member| return Imports::JsonSchema::ShapeWriter.pointed(member.def_name, relation) }
       type = data_type || return Imports::JsonSchema::ShapeWriter.node(node_types.first?)
       return type.schema_json unless attribute_type.mark?
-      return Imports::JsonSchema::ShapeWriter.marked if shape.nil? && default
+      return Imports::JsonSchema::ShapeWriter.marked if literal_mark?
 
       type.mark_json
     end
@@ -159,9 +159,16 @@ module Ctt::Attributes
     private def written_default : Trees::Value?
       held = default || return nil
       return nil if held == empty_collection && !required?
-      return nil if attribute_type.mark? && shape.nil? && held == Parsing::SchemaBlockParser::MARK_DEFAULT
+      return nil if literal_mark? && held == Parsing::SchemaBlockParser::MARK_DEFAULT
 
       held
+    end
+
+    private def literal_mark? : Bool
+      held = default || return false
+      return false unless attribute_type.mark? && shape.nil?
+
+      data_type.try(&.name) == Imports::JsonSchema.literal_type(held.json_any)
     end
   end
 end

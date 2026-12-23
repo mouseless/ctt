@@ -1,0 +1,55 @@
+expected:
+- code: declared-error
+  line: 50
+  message: "parent 'A': a second tag"
+- code: declared-error
+  line: 51
+  message: "parent 'B': its own ID"
+- code: declared-error
+  line: 52
+  message: "parent 'A': a note"
+- code: declared-error
+  line: 53
+  message: "parent 'A': an entry k"
+- code: declared-error
+  line: 54
+  message: "parent 'A': a first f"
+- code: declared-error
+  line: 55
+  message: "parent 'A': a kept one picked"
+- code: declared-error
+  line: 56
+  message: "parent 'A': a kept child"
+- code: declared-error
+  line: 57
+  message: "parent 'A': tags"
+- code: declared-error
+  line: 57
+  message: "parent 'B': tags"
+- code: required-missing
+  line: 58
+  message: "parent 'B' is missing 'either', but this rule requires it"
+- code: declared-error
+  line: 68
+  message: "outer 'A': a second inner"
+- code: declared-error
+  line: 70
+  message: "outer 'A': a name y"
+- code: fill-outside-map
+  line: 71
+  message: "'one' builds its one; attr() gives existing ones"
+- code: fill-outside-map
+  line: 72
+  message: "'listed' builds its listed; attr() gives existing ones"
+- code: fill-outside-map
+  line: 73
+  message: "'keyed' builds its keyed; attr() gives existing ones"
+- code: fill-outside-map
+  line: 74
+  message: "'any' builds its any; attr() gives existing ones"
+- code: fill-outside-map
+  line: 75
+  message: "'any-listed' builds its any-listed; attr() gives existing ones"
+- code: fill-outside-map
+  line: 76
+  message: "'read' builds its read; first() gives existing ones"

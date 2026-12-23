@@ -86,13 +86,18 @@ module Ctt::Imports
       end
     end
 
-    private def walk(value : Trees::Value, entry : Entry, found : Hash(UInt64, Entry)) : Nil
+    private def walk(value : Trees::Value, entry : Entry, found : Hash(UInt64, Entry)) : Entry
       if (object = value.as_h?) && (entries = entry.entries)
         found[object.object_id] = entry
-        entries.each { |key, _, child| object[key]?.try { |held| walk(held, child, found) } }
-      elsif (list = value.as_a?) && (items = entry.items)
-        list.each_with_index { |held, index| items[index]?.try { |child| walk(held, child, found) } }
+        entries.map! { |key, at, child| {key, at, object[key]?.try { |held| walk(held, child, found) } || child} }
+      elsif list = value.as_a?
+        entry = Entry.new(entry.at, items: [entry]) unless entry.items
+        entry.items.try &.each_with_index do |child, index|
+          list[index]?.try { |held| walk(held, child, found) }
+        end
       end
+
+      entry
     end
 
     private def read(pull : JSON::PullParser) : Entry

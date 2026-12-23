@@ -1,10 +1,10 @@
 module Ctt::Functions
   struct Move
-    def self.id_selector(item : Declarations::Value) : Selectors::IdSelector?
-      Move.id_name(item.syntax).try { |id| Selectors::IdSelector.new(id, item.position, item.syntax.exact) }
+    def self.id_selector(item : Syntax::Value) : Selectors::IdSelector?
+      Move.id_name(item).try { |id| Selectors::IdSelector.new(id, item.position, item.exact) }
     end
 
-    def order(items : Array(Listed), call : Declarations::Value, context : Context) : Array(Int32) | Error
+    def order(items : Array(Trees::Item), call : Declarations::Value, context : Context) : Array(Int32) | Error
       item, position = call.args
       found = named(items, item, context)
       return found if found.is_a?(Error)

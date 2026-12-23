@@ -1,4 +1,4 @@
-require "./simple_selector"
+require "./is_selector"
 
 module Ctt::Selectors
   struct PositionSelector < SimpleSelector
@@ -14,7 +14,7 @@ module Ctt::Selectors
 
     getter nth : Int32?
     getter nth_last : Int32?
-    getter of : Array(Syntax::Selector)?
+    getter of : IsSelector?
 
     def self.named(name : String, position : Position) : PositionSelector
       case name
@@ -28,8 +28,10 @@ module Ctt::Selectors
       name : String,
       position : Position,
       count : Int32,
-      of : Array(Syntax::Selector)?,
+      selectors : Array(Syntax::Selector)?,
     ) : PositionSelector
+      of = selectors.try { |listed| IsSelector.new(position, listed) }
+
       name == NTH ? new(name, position, nth: count, of: of) : new(name, position, nth_last: count, of: of)
     end
 
@@ -38,9 +40,17 @@ module Ctt::Selectors
       position : Position,
       @nth : Int32? = nil,
       @nth_last : Int32? = nil,
-      @of : Array(Syntax::Selector)? = nil,
+      @of : IsSelector? = nil,
     )
       super(name, position)
+    end
+
+    def targeted : PositionSelector
+      PositionSelector.new(name, position, nth, nth_last, of.try(&.targeted.as(IsSelector)))
+    end
+
+    def bare_type : TypeSelector?
+      of.try(&.selectors.compact_map(&.compounds.last.find(TypeSelector)).find { |type| !type.pseudo? })
     end
 
     def at?(at : Int32, size : Int32) : Bool
@@ -55,7 +65,7 @@ module Ctt::Selectors
       return unless name.in?(COUNTED)
 
       io << '(' << (nth || nth_last)
-      of.try { |selectors| io << ' ' << OF << ' ' << selectors.join(", ", &.text) }
+      of.try { |counted| io << ' ' << OF << ' ' << counted.selectors.join(", ", &.text) }
       io << ')'
     end
   end

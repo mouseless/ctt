@@ -3,19 +3,16 @@ module Ctt::Functions
     include ListItems
 
     def check(call : Declarations::Value, checking : Checking) : Nil
+      check_list(call, checking)
       checking = item_checking(call, checking)
       call.args.each_with_index do |argument, at|
-        next check_values(call, argument, checking) unless at == POSITION
+        if at == POSITION
+          next check_position(argument, checking) { |neighbour| Functions.check_item(neighbour, checking) }
+        end
 
-        check_position(argument, checking) { |neighbour| Functions.check_item(neighbour, checking) }
+        Functions.check_item(argument, checking)
+        argument.refuse_node(call, checking)
       end
-    end
-
-    private def check_values(call : Declarations::Value, argument : Declarations::Value, checking : Checking) : Nil
-      Functions.check_item(argument, checking)
-      node = argument.given(checking).try(&.node_or_warn(argument, "#{call.text}()", checking.selectors)) || return
-
-      raise Attributes::CustomNodeError.new(argument.position, "#{call.text}()", node.naming.article)
     end
 
     def given(call : Declarations::Value, checking : Checking) : Given?

@@ -63,7 +63,7 @@ module Ctt::Parsing
         else
           raise SecondOrderError.new(token.position) if order
 
-          order = parse_order(token.text, token.position.copy_with(column: token.position.column + 1))
+          order = parse_order(token)
           raise MissingOrderError.new(token.position) unless order
         end
       end
@@ -97,12 +97,17 @@ module Ctt::Parsing
       word
     end
 
-    private def parse_order(text : String, start : Position) : Syntax::OrderSpec?
+    private def marker(token : Token) : Syntax::Marker
+      Syntax::Marker.new(token.text.strip, token.position)
+    end
+
+    private def parse_order(token : Token) : Syntax::OrderSpec?
+      start = token.position.copy_with(column: token.position.column + 1)
       words = [] of Syntax::OrderWord
       order_offset = nil.as(Int32?)
       anchor = nil.as(String?)
       global = false
-      text.scan(OrderSyntax::PATTERN_WORD) do |match|
+      token.text.scan(OrderSyntax::PATTERN_WORD) do |match|
         word = match[0]
         position = start.copy_with(column: start.column + match.begin)
         raise OffsetLastError.new(position) if order_offset
@@ -125,7 +130,7 @@ module Ctt::Parsing
       return nil if words.empty? && !global && order_offset.nil?
       raise GlobalAnchorError.new(start) if global && order_offset.nil?
 
-      Syntax::OrderSpec.new(global, words, order_offset, start, global ? anchor : nil)
+      Syntax::OrderSpec.new(global, words, order_offset, start, marker(token), global ? anchor : nil)
     end
 
     private def order_offset(word : String, found : Regex::MatchData, global : Bool, position : Position) : Int32

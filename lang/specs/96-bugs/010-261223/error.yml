@@ -1,0 +1,17 @@
+expected:
+- code: value-in-map
+  file: main.ctts
+  line: 19
+  message: "a map rule gives only what select() finds, auto, empty or none, not attr(titles); give it in a target rule"
+- code: value-in-map
+  file: main.ctts
+  line: 20
+  message: "a map rule gives only what select() finds, auto, empty or none, not content(); give it in a target rule"
+- code: value-in-map
+  file: main.ctts
+  line: 21
+  message: "a map rule gives only what select() finds, auto, empty or none, not current(); give it in a target rule"
+- code: source-only-selector
+  file: main.ctts
+  line: 27
+  message: "a target's positions count its sources' types; write ':parent', not 'parent'"

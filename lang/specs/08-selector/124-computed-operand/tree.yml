@@ -42,12 +42,14 @@ expected:
       label: Inner
       deepLabelled: true
       bothUnset: true
+      mateIsOther: true
       children:
       - id: Outer
         nested:
           id: Inner
     - id: Bare
       bothUnset: true
+      mateIsOther: true
       children: []
   target:
     built:

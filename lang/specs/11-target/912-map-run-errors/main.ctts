@@ -47,7 +47,7 @@
   }
 
   outer { held: select(:root > parent); }   /* one node, given two */
-  outer !allow-mixed-type { held: attr(valued of attr(valued)); }   /* a text where of takes a node */
+  outer !allow-mixed-type { held: first(to-sorted(select(:root > parent), attr(valued of attr(valued)))); }   /* text */
   outer { asked: auto; }                     /* asks for an attachment no rule gives */
   outer { pinned: auto; }                    /* a plus list asks, as a single one does */
   outer { rows: select(::texts); }

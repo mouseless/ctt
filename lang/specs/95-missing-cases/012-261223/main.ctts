@@ -1,0 +1,21 @@
+/* CASE: `attr()` reads what its own rule wrote earlier, across an order or a nested rule. */
+
+/* NOTE: no twin; one evaluation serves every kind. */
+
+@source schema {
+  parents: parent*;
+
+  parent { id: string; code: string?; same: string?; ordered: string?; nested: string?; after: string?; }
+}
+
+@source tree { "parents": [{ "id": "A" }] }
+
+@source {
+  parent {
+    code: "en";
+    same: attr(code);              /* none: its own rule's write */
+    ordered: attr(code) !+10;      /* its own order runs it apart */
+    & { nested: attr(code); }      /* a nested rule is its own */
+    after: attr(code);             /* so is what follows one */
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "base": "98d4b5d9",
+  "date": "2026-12-23",
+  "first": "004",
+  "item": "ctt: Rules Go Live - II",
+  "lenses": [
+    {
+      "key": "export-and-import",
+      "code": "tool/parse/src tool/prepare/src/ctt/exports tool/prepare/src/ctt/imports tool/prepare/src/ctt/schemas tool/prepare/src/ctt/sheets tool/prepare/src/ctt/trees tool/write/src/ctt/exports tool/write/src/ctt/transforming",
+      "pages": "lang/export.md, lang/import.md, lang/schema.md, lang/tree.md, lang/collection.md, lang/cross-link.md, lang/extension.md, lang/data-types/, lang/selector.md (Pseudo-nodes)",
+      "focus": "Built here: a tree's export by rules, a file per node or per attribute, filtered attributes included; schema exports, read back by an import; and an error in a schema or tree file shown at its own line and column. What an export writes, an import must read back the same."
+    },
+    {
+      "key": "run-and-output",
+      "code": "tool/prepare/src/ctt/attributes tool/prepare/src/ctt/functions tool/prepare/src/ctt/transforming tool/run/src tool/write/src/ctt/output tool/cli/src",
+      "pages": "lang/rule.md (Declared error), lang/errors.md, lang/collection.md, lang/target.md, lang/declaration.md, lang/transformation.md, lang/function.md, lang/functions/, docs/ (the check, run, inspect and explain pages)",
+      "focus": "Built here: the error \"message\" declared errors; a mapped list or hash that ends empty written as [] or {}, a plus list left out; and a miss in inspect saying what its rule does on a hit."
+    }
+  ]
+}

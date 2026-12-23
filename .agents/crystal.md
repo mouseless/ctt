@@ -24,9 +24,10 @@ not another language's conventions.
   `raise`; a folder's errors share its `errors.cr`, alphabetical, a base class
   first.
 - Members: `include`, constants (grouped by prefix), nested types, class
-  members, then fields, properties, constructor, methods. A `self.` method goes
-  above every instance member, its getters too. Constants of a group share a
-  prefix (`MODE_DEV`), a blank line between groups.
+  members, then fields, properties, constructor, methods, a blank line between
+  fields and properties. A `self.` method goes above every instance member, its
+  getters too. Constants of a group share a prefix (`MODE_DEV`), a blank line
+  between groups.
 - A closed set the code branches on is an enum matched with `case ... in`, its
   text at the edges; a set read once through a table stays string constants.
 - Blank line before a method's last expression after several statements, and

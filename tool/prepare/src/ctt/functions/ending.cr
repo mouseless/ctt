@@ -47,15 +47,21 @@ module Ctt::Functions
     end
 
     private def held(name : String, selectors : Selectors::SelectorChecker) : Given
-      schema = selectors.schema
-      owners = schema.node_types_for(selectors.named_type_of(@selector))
-      owners.each do |owner|
-        linked = linked(schema, owner, name) || next
+      reached(name, selectors.schema.node_types_for(selectors.named_type_of(@selector)), selectors.schema)
+    end
 
-        return Given.nodes(linked)
-      end
+    private def reached(name : String, owners : Array(Schemas::NodeType), schema : Schemas::Schema) : Given
+      reads = owners.compact_map { |owner| read(name, owner, schema) }
+      reads.find(&.node).try { |given| return given.copy_with(shape: GivenShape::List) }
 
-      Given.values(types(owners, name), GivenShape::List)
+      values = reads.flat_map { |given| given.values || [] of Attributes::DataType }.uniq
+      Given.values(values, GivenShape::List).copy_with(or_node: reads.compact_map(&.or_node).first?)
+    end
+
+    private def read(name : String, owner : Schemas::NodeType, schema : Schemas::Schema) : Given?
+      attribute = owner.attribute_named(name) || return schema.parent(owner, name).try { |up| Given.nodes(up.keyword) }
+
+      Given.read(attribute, schema)
     end
 
     def values_hash_ending?(selectors : Selectors::SelectorChecker) : Bool
@@ -66,22 +72,10 @@ module Ctt::Functions
       owners.all? { |owner| owner.attribute_named(name).try { |held| held.holds_value_hash? } }
     end
 
-    private def linked(schema : Schemas::Schema, owner : Schemas::NodeType, name : String) : String?
-      attribute = owner.attribute_named(name) || return schema.parent(owner, name).try(&.keyword)
-
-      Given.read(attribute, schema).node
-    end
-
     private def entry(selectors : Selectors::SelectorChecker) : Given
       name = hash_name || return Given.either
-      schema = selectors.schema
-      owners = hash_owners(schema, selectors)
-      owners.each do |owner|
-        held = owner.attribute_named(name) || next
-        return Given.read(held, schema).copy_with(shape: GivenShape::List) if held.holds_nodes?
-      end
 
-      Given.values(types(owners, name), GivenShape::List)
+      reached(name, hash_owners(selectors.schema, selectors), selectors.schema)
     end
 
     private def values_hash?(selectors : Selectors::SelectorChecker) : Bool
@@ -91,10 +85,6 @@ module Ctt::Functions
       schema = selectors.schema
       owners = hash_owners(schema, selectors)
       owners.any? { |owner| owner.attribute_named(name).try { |held| held.holds_value_hash? } }
-    end
-
-    private def types(owners : Array(Schemas::NodeType), name : String) : Array(Attributes::DataType)
-      owners.flat_map { |owner| owner.attribute_named(name).try(&.data_types) || [] of Attributes::DataType }.uniq
     end
 
     def value_entries?(selectors : Selectors::SelectorChecker) : Bool

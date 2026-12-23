@@ -386,7 +386,14 @@ source's. `:is()` and `:not()` are the others, as below:
 label:*piece { }     /* a label built on a member of the source's piece */
 ```
 
-A list's positions are the one part of the target a selector counts.
+A list's positions are the one part of the target a selector counts. After `of`,
+the source's type is written `:x`, as in `:is()`. A bare type there is a
+[source-only-selector](errors.md#source-only-selector):
+
+```css
+button:nth-child(1 of :method)   /* the first button whose source is a method */
+button:nth-child(1 of method)    /* source-only-selector: write :method */
+```
 
 A hash's entry holds no node. So `> #key` after a target hash finds an entry by
 its attachment's source, never by the entry's own key. An entry that a target

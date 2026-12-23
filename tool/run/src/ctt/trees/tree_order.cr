@@ -10,6 +10,9 @@ module Ctt::Trees
     def compare(left : Node, right : Node) : Int32
       return 0 if left.same?(right)
 
+      shared = left.owner
+      return place(shared, left) <=> place(shared, right) if shared && shared.same?(right.owner)
+
       lefts, rights = chain(left), chain(right)
       depth = Math.min(lefts.size, rights.size)
       split = (0...depth).find { |at| !lefts[at].same?(rights[at]) } || return lefts.size <=> rights.size

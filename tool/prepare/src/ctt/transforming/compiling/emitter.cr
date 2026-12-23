@@ -25,6 +25,10 @@ module Ctt::Transforming::Compiling
       @compiled << declaration
     end
 
+    def order(declared : Declared) : String
+      @layers.name(resolved(declared), declared.phase)
+    end
+
     def fields(
       declared : Declared,
       attribute_type : Attributes::AttributeType?,
@@ -34,7 +38,7 @@ module Ctt::Transforming::Compiling
       slot : Int32? = nil,
     )
       syntax = declared.syntax
-      order = @layers.resolve(declared.outer, syntax.order)
+      order = resolved(declared)
       name = syntax.property
 
       {
@@ -52,6 +56,10 @@ module Ctt::Transforming::Compiling
         auto:           auto,
         slot:           slot,
       }
+    end
+
+    private def resolved(declared : Declared) : Layers::ResolvedOrder
+      @layers.resolve(declared.outer, declared.syntax.order)
     end
   end
 end

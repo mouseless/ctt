@@ -23,7 +23,7 @@ module Ctt::Parsing
 
       suffix = cursor.index
       order, default, allowances = read_suffix
-      markers = cursor.tokens_since(suffix).map { |token| Syntax::Marker.new(token.text.strip, token.position) }
+      markers = cursor.tokens_since(suffix).map { |token| marker(token) }
       default.try { |at| recovery.keeping { raise DefaultPlacementError.new(at) } }
 
       rules = [] of Syntax::Rule

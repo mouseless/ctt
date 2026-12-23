@@ -1,16 +1,13 @@
 module Ctt::Functions
   abstract struct ReorderingFunction
-    abstract def order(items : Array(Listed), call : Declarations::Value, context : Context) : Array(Int32) | Error
+    abstract def order(items : Array(Trees::Item), call : Declarations::Value, context : Context) : Array(Int32) | Error
 
     def reordered(items : Array(T), call : Declarations::Value, context : Context) : Array(T) | Error forall T
-      reordered(items, call, context, &.as(Listed))
+      reordered(items, call, context, &.as(Trees::Item))
     end
 
     def reordered(
-      items : Array(T),
-      call : Declarations::Value,
-      context : Context,
-      & : T -> Listed
+      items : Array(T), call : Declarations::Value, context : Context, & : T -> Trees::Item
     ) : Array(T) | Error forall T
       order = order(items.map { |item| yield item }, call, context)
       order.is_a?(Error) ? order : order.map { |index| items[index] }
@@ -23,7 +20,7 @@ module Ctt::Functions
       context : Context,
     ) : Bool | Error
       listed = node.values[attribute_key]?.as?(Trees::Items).try(&.all) || return false
-      reordered = reordered(listed, call, context) { |item| Functions.listed(item) }
+      reordered = reordered(listed, call, context)
       return reordered if reordered.is_a?(Error)
       return false if reordered == listed
 
@@ -36,11 +33,7 @@ module Ctt::Functions
       call : Declarations::Value,
       context : Context,
     ) : Array(Trees::Attachment) | Error
-      reordered(held, call, context) { |attachment| attached_item(attachment) }
-    end
-
-    private def attached_item(attachment : Trees::Attachment) : Listed
-      attachment.entry || attachment.value || attachment.anchor
+      reordered(held, call, context, &.item)
     end
 
     def edit(
@@ -50,7 +43,7 @@ module Ctt::Functions
       context : Context,
     ) : Trees::Items? | Error
       held = items || return nil
-      reordered = reordered(held.all, call, context) { |item| Functions.listed(item) }
+      reordered = reordered(held.all, call, context)
       return reordered if reordered.is_a?(Error)
 
       Trees::Items.new(reordered)

@@ -61,6 +61,14 @@ module Ctt::Imports
       json[KEY_REF]?.try(&.as_s?) == MARK_DEF
     end
 
+    def self.literal_type(literal : JSON::Any) : String
+      case literal.raw
+      when Bool       then Schemas::Schema::TYPE_BOOLEAN
+      when Int, Float then Schemas::Schema::TYPE_NUMBER
+      else                 Schemas::Schema::TYPE_STRING
+      end
+    end
+
     def self.defs(
       json : JSON::Any,
       outer : String? = nil,

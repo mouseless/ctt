@@ -22,6 +22,14 @@ module Ctt::Trees
       {named, held}
     end
 
+    def item(keyed : Bool = true) : Item
+      value.try { |held| Entry.new(held, (key if keyed)) } || anchor
+    end
+
+    def identity(keyed : Bool) : String | Trees::Value | Node
+      (key if keyed) || value || anchor
+    end
+
     def held_key : String?
       key || value.try { |held| held.as_s? || held.to_json }
     end

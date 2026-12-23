@@ -1,0 +1,11 @@
+/* CASE: bugs the bug probes of 2026-12-23 found, as syntax errors. */
+
+@export source tree {
+  parent { file: "parent.json" !min; }               /* an order on an export rule's declaration was accepted */
+  parent { > child { file: attr(id) !main +10; } }   /* same bug, nested */
+  parent { file: child !min { note: "x"; } }         /* same bug, on a node's block */
+}
+
+@export target tree {
+  outer { file: "outer.json" !global max; }   /* same bug, on a target */
+}

@@ -67,7 +67,7 @@ module Ctt::Extensions
         return build_on_attachments(node, attribute_key, node_type, [attachment], compiled, state)
       end
 
-      found_nodes(compiled, node, state)
+      found_nodes(compiled, node, state).try { |error| return errors << error }
       key = key_text(compiled, node, state)
       return errors << key if key.is_a?(Error)
 
@@ -190,12 +190,14 @@ module Ctt::Extensions
           return history.record(node, self, Transforming::Action::Add, unchanged: true)
         end
         return give_default(node, attribute, state) if attribute.default && attribute.shape.try(&.holds_one?)
-        return ask(node, attribute, state) if attribute.union && node.holds_one?(attribute_key)
-        return build_one(node, attribute_key, node_type, state, nil, true) if node.holds_one?(attribute_key)
+        unless node.auto_gives_one?(attribute_key)
+          node.hold_items(attribute_key)
 
-        node.hold_items(attribute_key)
+          return history.record(node, self, Transforming::Action::Add, EMPTIED)
+        end
+        return ask(node, attribute, state) if attribute.union
 
-        return history.record(node, self, Transforming::Action::Add, EMPTIED)
+        return build_one(node, attribute_key, node_type, state, nil, true)
       end
 
       value = compiled
@@ -237,7 +239,8 @@ module Ctt::Extensions
         if given_items.includes?(at)
           next place_value(node, attribute_key, entry, part += 1, lookup, state)
         end
-        found_nodes(entry, node, state)
+        found = found_nodes(entry, node, state)
+        next state.errors << found if found
 
         written = ChildNodeDeclaration.key_of(entry)
         keys = written.try { |call| keys(call, node, node_type, state) if call.kind.call? }
@@ -322,7 +325,7 @@ module Ctt::Extensions
       node_type : Schemas::NodeType,
       state : Transforming::RunState,
     ) : Array(String) | Error
-      Functions.keys(call, state.context(node)) do
+      call.keys_in(state.context(node)) do
         Attributes::TypeMismatchError.new(call.position, name, [node_type.keyword], Attributes::JsonType::SHOWN)
       end
     end
@@ -349,7 +352,8 @@ module Ctt::Extensions
       refused(node, attribute_key, node_type, key, at, lookup).try { |error| return state.errors << error }
 
       existing = lookup.keyed_node(key)
-      if existing && entry.auto_built? && existing.node_type == node_type
+      renewed = existing && existing.node_type == node_type
+      if existing && renewed && entry.auto_built?
         existing.add_block(entry.position)
 
         return keep(node, state)
@@ -357,7 +361,16 @@ module Ctt::Extensions
       if existing.nil? && key.nil? && node.holds_one?(attribute_key)
         return build_one(node, attribute_key, node_type, state, entry.position, entry.auto_built?)
       end
-      return sourceless(node, state) if existing.nil? && state.read_root
+
+      source = existing.try(&.attachment)
+      return sourceless(node, state) if state.read_root && !renewed && source.nil?
+
+      if existing && !renewed
+        return replace(
+          node, attribute_key, node_type, existing, state,
+          key: key, block: entry.position, attachment: source, filled: entry.auto_built?,
+        )
+      end
 
       built = build_child(
         node, attribute_key, node_type, existing, state,
@@ -432,7 +445,7 @@ module Ctt::Extensions
     ) : Nil
       attribute_key = attribute.key
       if attachments.empty?
-        node.hold_items(attribute_key)
+        node.hold_items(attribute_key) if syntax.value.auto? && !attribute.missing_empty?
 
         return
       end
@@ -500,13 +513,13 @@ module Ctt::Extensions
       attachment.entry_key if attribute.collection.hash?
     end
 
-    private def found_nodes(entry : Declarations::Value, node : Trees::Node, state : Transforming::RunState) : Nil
-      return unless entry.reading
+    private def found_nodes(entry : Declarations::Value, node : Trees::Node, state : Transforming::RunState) : Error?
+      return nil unless entry.reading
 
       result = entry.evaluate(state.context(self, node))
-      return if result.error || result.nodes.empty?
+      return nil if result.error || result.nodes.empty?
 
-      raise "BUG: #{entry.text} gives #{name} nodes outside a map rule"
+      FillOutsideMapError.new(entry.position, syntax.property, entry.text)
     end
 
     private def build_on_attachments(
@@ -584,7 +597,7 @@ module Ctt::Extensions
       return key.text unless key.kind.call?
 
       reading = state.context(node).copy_with(node: attachment.anchor, entry: attachment.entry, held: attachment.value)
-      Functions.key(key, reading)
+      key.key_in(reading)
     end
 
     private def taken(
@@ -615,7 +628,7 @@ module Ctt::Extensions
       key = ChildNodeDeclaration.key_of(entry) || return nil
       return key.text unless key.kind.call?
 
-      Functions.key(key, state.context(node))
+      key.key_in(state.context(node))
     end
 
     private def reorder(

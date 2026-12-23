@@ -1,8 +1,7 @@
 module Ctt::Functions
   def self.check_texts(call : Declarations::Value, arguments : Array(Declarations::Value), checking : Checking) : Nil
     arguments.each do |argument|
-      check(argument, checking)
-      given = argument.given(checking) || next
+      given = argument.taken(call, checking) || next
       shown = given.shown_misfit_values(TextFunction::TEXT) || next
       tip = tip(argument, given, TextFunction::TEXT, shown)
 

@@ -21,7 +21,7 @@
       - name: tags
         history:
         - standing: true
-          action: remove
+          action: edit
           result: applied
           value: []
         - standing: false

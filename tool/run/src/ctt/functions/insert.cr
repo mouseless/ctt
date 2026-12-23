@@ -6,9 +6,8 @@ module Ctt::Functions
       call : Declarations::Value,
       context : Context,
     ) : Int32 | Error
-      items = held.all.map { |item| Functions.listed(item) }
-      place(call.args[POSITION], items.size, context, shown(values), listed: false) do |neighbour|
-        named(items, neighbour, context)
+      place(call.args[POSITION], held.all.size, context, shown(values), listed: false) do |neighbour|
+        named(held.all, neighbour, context)
       end
     end
 

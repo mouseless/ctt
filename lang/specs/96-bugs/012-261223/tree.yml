@@ -1,0 +1,13 @@
+expected:
+  source:
+    parents:
+    - id: A
+      children: [{id: X}, {id: Y}]
+      toys: [{id: T}]
+      picked: X
+      near: A/X
+    others: [{id: X}]
+  target:
+    pages:
+    - rows: [{first: child}, {}, {}]
+      cut: [{first: child}, {}]

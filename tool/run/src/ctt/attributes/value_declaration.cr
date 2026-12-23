@@ -14,7 +14,8 @@ module Ctt::Attributes
       end
       return unchanged(node, state.history) if mapped_empty?(node, attribute, state)
 
-      return positioned(node, attribute, state) if syntax.place.try(&.kept) && attribute.holds_value_list?
+      kept = syntax.place.try(&.kept) && attribute.holds_value_list?
+      return positioned(node, attribute, state) if kept || syntax.drops_picked?
 
       reordering = function.as?(Functions::ReorderingFunction)
       return reorder(node, attribute, reordering, state) if reordering
@@ -45,7 +46,7 @@ module Ctt::Attributes
 
       value = configured(built, given) if slot && !single
       same = !single && !value.none? && !value.as_a?.try(&.empty?)
-      return unchanged(node, history, value) if same && node[attribute_key]? == given
+      return unchanged(node, history, value, kept: default?) if same && node[attribute_key]? == given
 
       state.requests.withdraw(node, attribute_key) if value.none?
       return unchanged(node, history, value) if value.none? && !node.values.has_key?(attribute_key)
@@ -164,10 +165,11 @@ module Ctt::Attributes
     private def unchanged(
       node : Trees::Node, history : Transforming::History,
       value : Trees::Value? = nil,
+      kept : Bool = false,
     ) : Nil
       history.start_attribute(node, name)
       action = value.try(&.none?) ? Transforming::Action::Remove : action(nil)
-      history.record(node, self, action, value, unchanged: true)
+      history.record(node, self, action, value, unchanged: true, kept: kept)
     end
 
     def auto_value(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Trees::Value?
@@ -218,12 +220,7 @@ module Ctt::Attributes
       return Transforming::Action::Remove if value.try(&.none?)
       return Transforming::Action::Edit unless attribute_type.try(&.mark?)
       return Transforming::Action::Add unless value
-
-      if list
-        emptied = value.none? || value.as_a?.try(&.empty?) || value.as_h?.try(&.empty?)
-
-        return emptied ? Transforming::Action::Remove : Transforming::Action::Edit
-      end
+      return Transforming::Action::Edit if list
 
       case value.raw
       when true               then Transforming::Action::Add

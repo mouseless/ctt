@@ -1,0 +1,38 @@
+{
+  "base": "e5d401e1",
+  "date": "2026-12-23",
+  "first": "007",
+  "item": "ctt: Rules Go Live - II",
+  "lenses": [
+    {
+      "key": "sheet-tree-schema",
+      "groups": "00-sheet, 01-tree, 02-schema, 03-attribute, 16-config, 83-data",
+      "pages": "lang/sheet.md, lang/tree.md, lang/schema.md, lang/attribute.md, lang/data-types/, lang/config.md",
+      "focus": "The first gate of the day read 01 and 02; 00, 03, 16 and 83 weren't read since earlier gates."
+    },
+    {
+      "key": "extension-link-collection",
+      "groups": "04-extension, 05-cross-link, 06-collection, 70-union-combinations, 71-node-combinations, 72-family-combinations, 74-schema-block-combinations, 82-families",
+      "pages": "lang/extension.md, lang/cross-link.md, lang/collection.md, lang/schema.md, lang/target.md",
+      "focus": "Changed today: a mapped list or hash that ends empty is [] or {}, and a mapped plus list that ends empty is missing."
+    },
+    {
+      "key": "rule-selector-layer",
+      "groups": "07-rule, 08-selector, 14-layer, 15-transformation, 73-target-selector-combinations, 81-tabs",
+      "pages": "lang/rule.md, lang/selector.md, lang/selectors/, lang/layer.md, lang/transformation.md",
+      "focus": "The first gate of the day read 07 and 14; 08, 15, 73 and 81 weren't read since earlier gates."
+    },
+    {
+      "key": "function",
+      "groups": "10-function",
+      "pages": "lang/function.md, lang/functions/, lang/data-types/",
+      "focus": "Not read since earlier gates. The largest group: a page per function, its shared rules in function.md."
+    },
+    {
+      "key": "declaration-target-export",
+      "groups": "09-declaration, 11-target, 12-import, 13-export, 75-export-import-combinations, 80-locale, 84-actions, 95-missing-cases, 98-output",
+      "pages": "lang/declaration.md, lang/target.md, lang/import.md, lang/export.md, lang/examples/, lang/errors.md, docs/tool.md, docs/inspect.md",
+      "focus": "Changed today: a file's refs, an import placed on an existing node, a filtered attribute's export, a miss's action in inspect, and 95-missing-cases, all new."
+    }
+  ]
+}

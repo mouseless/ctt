@@ -32,9 +32,8 @@ tested's; in [`scope()`](scope.md) or [`current()`](current.md), their node's.
 
 ## Description
 
-In a target rule, `var()` reads the target node's custom attribute wherever it
-stands, `select()` included, as CSS reads the styled element's. A map rule reads
-none.
+In a target or a map rule, `var()` reads the target node's custom attribute
+wherever it stands, `select()` included, as CSS reads the styled element's.
 
 So a source's custom attribute, which a source rule sets, goes into a target or
 a map rule by `source-var()`. A map rule takes it, as a target rule does. A

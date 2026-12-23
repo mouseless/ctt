@@ -47,8 +47,7 @@ module Ctt::Functions
 
     def check(call : Declarations::Value, checking : Checking) : Nil
       argument = call.args.first
-      Functions.check(argument, checking)
-      given = argument.given(checking) || return
+      given = argument.taken(call, checking) || return
       shown = given.shape.hash? ? given.shown_values : given.shown_misfit_values(taken, names?)
       return unless shown
 

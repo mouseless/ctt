@@ -1,0 +1,8 @@
+{
+  "one": { "note": 5 },
+  "either": {
+    "note": "x"
+  },
+  "first": { "id": "X" },
+  "second": { "id": "X" }
+}

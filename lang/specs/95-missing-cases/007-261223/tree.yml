@@ -1,0 +1,49 @@
+expected:
+  source:
+    parents:
+    - id: A
+      nodes: [A/C]
+      secondNode: A/C
+      nthNode: A/C
+      sortedNodes: [A/C]
+      first: one
+      firstRead: one
+      kept: [one, two]
+      joined: "one+two"
+      second: []
+      alone: alone
+      last: two
+      lastRead: two
+      entry: v
+      nth: two
+      rest: [one]
+      once: [one, two]
+      sorted: [two]
+      keys: [k, n]
+    - id: B
+      nodes: [B/D]
+      first: three
+      firstRead: three
+      kept: [three, four]
+      joined: "three+four"
+      second: [four]
+      alone: "none"
+    - id: C
+      nodes: []
+      first: "none"
+      firstRead: "none"
+      kept: []
+      joined: ""
+      second: []
+      alone: "none"
+      last: "none"
+      lastRead: "none"
+      every: [one, two, three, four]
+  target:
+    outers:
+    - first: one
+      kept: [one, two]
+    - first: three
+      kept: [three, four]
+    - first: "none"
+      kept: []

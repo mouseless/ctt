@@ -86,10 +86,9 @@ module Ctt::CrossLinks
     end
 
     private def ref(result : Functions::Result, call : Declarations::Value, pointed : String) : Error?
-      given = result.value || return nil
-      found = given.as_a?.try(&.first?) || (given if Attributes::DataType.of(given)) || return nil
+      found = result.listed.find(&.is_a?(Trees::Entry)) || return nil
 
-      Attributes::TypeMismatchError.new(call.position, name, [pointed], Attributes::DataType.shown(found))
+      Attributes::TypeMismatchError.new(call.position, name, [pointed], found.shown_type)
     end
   end
 end

@@ -1,23 +1,13 @@
 module Ctt::Functions
   struct Without
     def evaluate(call : Declarations::Value, context : Context) : Result
-      given, *rest = call.args
-      result = given.evaluate(context)
-      return result if result.error
-
-      nodes = [] of Trees::Node
-      values = [] of Trees::Value
-      rest.each do |argument|
-        left = argument.evaluate(context)
-        return left if left.error
-
-        nodes.concat(left.nodes)
-        left.value.try { |value| values.concat(Functions.items(value)) }
+      result, *left = call.args.map do |argument|
+        given = argument.evaluate(context)
+        given.error ? return given : given
       end
-      return Result.new(nodes: result.nodes - nodes) unless result.nodes.empty?
+      taken = left.flat_map(&.listed.map(&.given)).to_set
 
-      list = Functions.listed_value(result) || return Result.new
-      Result.new(Functions.items(list) - values)
+      result.with_items(result.listed.reject { |item| taken.includes?(item.given) })
     end
   end
 end

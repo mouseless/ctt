@@ -122,14 +122,14 @@ module Ctt::Output
         traced.subject.naming.same?(attribute_key)
       end
 
-      lines = history_lines(touched.compact_map { |traced| keyed(traced, key) }, false, false)
+      lines = history_lines(touched.compact_map { |traced| keyed(traced, key, node) }, false, false)
       name = "#{attribute_key.naming.kebab} > ##{key.naming.selector_name}"
       has = node[attribute_key]?.try(&.as_h?).try(&.has_key?(key)) || false
       return NameAnswer.new(name, has, nil, lines) unless misses
 
       rules = traced_rules.select do |traced|
         traced.rule.tries_node_type?(node) && traced.rule.declarations.any? do |syntax|
-          syntax.property.naming.same?(attribute_key) && touches?(syntax, key)
+          syntax.property.naming.same?(attribute_key) && syntax.names_key?(key, node)
         end
       end
 
@@ -138,25 +138,21 @@ module Ctt::Output
       NameAnswer.new(name, has, rules.size, merged(lines, missed))
     end
 
-    private def names_key?(rule : Syntax::Rule?, key : String) : Bool
-      places = rule.try(&.declarations.compact_map(&.place).select(&.entries)) || return true
-      return true if places.empty?
+    private def names_key?(traced : Transforming::HistoryLine, key : String, node : Trees::Node) : Bool
+      rule = traced.rule || return true
 
-      rule.not_nil!.declarations.any? do |syntax|
-        place = syntax.place || next false
-        written = syntax.value.key
-        place.key.nil? || place.key.try(&.key?(key)) || written.try { |named| named.kind.call? || named.text == key }
+      rule.declarations.any? do |syntax|
+        syntax.position == traced.declared && syntax.property.naming.same?(traced.subject) &&
+          syntax.names_key?(key, node)
       end
     end
 
-    private def touches?(syntax : Syntax::Declaration, key : String) : Bool
-      return true unless syntax.value.kind.entry?
-
-      syntax.values.any? { |value| value.args.first.kind.call? || value.args.first.text == key }
-    end
-
-    private def keyed(traced : Transforming::HistoryLine, key : String) : Transforming::HistoryLine?
-      return nil unless names_key?(traced.rule, key)
+    private def keyed(
+      traced : Transforming::HistoryLine,
+      key : String,
+      node : Trees::Node,
+    ) : Transforming::HistoryLine?
+      return nil unless names_key?(traced, key, node)
 
       value = traced.value.try { |text| JSON.parse(text) } || return traced
       hash = value.as_h? || return traced
@@ -267,13 +263,24 @@ module Ctt::Output
       NameAnswer.new(name, true, nil, [entry.copy_with(standing: true).as(Line)], from_config: true)
     end
 
+    private def custom_with_misses(node : Trees::Node, found : NameAnswer) : NameAnswer
+      rules, missed = misses_of(node, found.name)
+      lines = merged(found.lines, missed)
+
+      found.copy_with(rules: (rules if rules > 0 || lines.empty?), lines: lines)
+    end
+
     private def answer(
       node : Trees::Node,
       name : String,
       entries : Array(Transforming::HistoryLine),
       misses : Bool,
     ) : NameAnswer
-      return custom(node, name, entries) if name.naming.custom?
+      if name.naming.custom?
+        found = custom(node, name, entries)
+
+        return misses ? custom_with_misses(node, found) : found
+      end
 
       attribute = node.node_type.attribute_named(name)
       unless attribute
@@ -282,15 +289,11 @@ module Ctt::Output
         return NameAnswer.new(name, false, misses ? lines.size : nil, lines, declared: false)
       end
 
-      values = !attribute.collection.single? && !attribute.holds_nodes?
+      values = attribute.collection.list? && !attribute.holds_nodes?
       if entries.empty? && loaded?(node) && untouched?(node, name)
         entries = [Transforming::History.init(node, name, node.attribute_value(name))].compact
       end
-      lines = if attribute.collection.hash?
-                hash_lines(entries)
-              else
-                history_lines(entries, !attribute.collection.single?, values)
-              end
+      lines = history_lines(entries, !attribute.collection.single?, values)
       union_kind = attribute.union.try(&.kind)
       unless misses
         rules = 0 if lines.empty? && (!untouched?(node, name) || unattached?(node, attribute))
@@ -339,22 +342,6 @@ module Ctt::Output
       end
 
       at
-    end
-
-    private def hash_lines(entries : Array(Transforming::HistoryLine)) : Array(Line)
-      newest = entries.reverse
-      cleared = newest.index { |entry| written?(entry) && (entry.action.remove? || EMPTIED.includes?(entry.value)) }
-      last = cleared || newest.size - 1
-
-      lines = newest.map_with_index do |entry, index|
-        entry.copy_with(standing: index <= last && written?(entry)).as(Line)
-      end
-
-      lines.chunk_while { |later, earlier| same_rule?(later, earlier) }.flat_map(&.reverse).to_a
-    end
-
-    private def written?(entry : Transforming::HistoryLine) : Bool
-      !entry.kept && !entry.unchanged
     end
 
     private def same_rule?(later : Line, earlier : Line) : Bool
@@ -456,11 +443,12 @@ module Ctt::Output
       miss : Selectors::Miss,
     ) : MissLine
       rule = traced.rule
-      declaration = rule.declarations.find(&.property.naming.same?(name)).not_nil!
+      at = rule.declarations.index!(&.property.naming.same?(name))
+      declaration = rule.declarations[at]
       action = attribute.try { |on| MeantAction.new(@tree.schema, on, declaration.value, @kind.map?).action }
       action ||= Transforming::Action::Edit
 
-      MissLine.new(rule, traced.order, [index], miss, @history.rank(rule, name), action, declaration.position)
+      MissLine.new(rule, traced.orders[at], [index], miss, @history.rank(rule, name), action, declaration.position)
     end
 
     private def has?(node : Trees::Node, name : String) : Bool

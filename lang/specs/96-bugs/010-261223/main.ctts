@@ -1,0 +1,28 @@
+/* CASE: bugs the probes of 2026-12-23 found, as errors of the check. */
+
+@source schema {
+  parents: parent*;
+
+  parent { id: string; titles: string*; }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer { id: string?; titles: string*; }
+}
+
+@source tree { "parents": [{ "id": "A", "titles": ["b", "a"] }] }
+
+@map {
+  :root { outers: select(parent); }
+  outer { titles: attr(titles); }                /* it and the next two silently attached nothing */
+  outer { titles: content(); }
+  outer { titles: current(); }
+  outer { titles: select(::titles); }            /* select() finds what a map rule attaches */
+  outer { titles: sort(current(attr(id))); }     /* a sort key reads as it did */
+}
+
+@target {
+  outer:nth-child(1 of parent) { titles: "x"; }    /* a bare type never matched */
+}

@@ -1,0 +1,56 @@
+expected:
+- code: wrong-node-type
+  file: parents/A.json
+  line: 6
+  column: 5
+  message: "'pointers' takes a child, not other 'A/X'"
+- code: wrong-node-type
+  file: parents/B.json
+  line: 5
+  column: 5
+  message: "'pointers' takes a child, not other 'A/X'"
+- code: type-mismatch
+  file: texts/a.json
+  line: 3
+  column: 13
+  message: "'texts' takes a string, not a number"
+- code: type-mismatch
+  file: notes/b.json
+  line: 2
+  column: 3
+  message: "'notes' takes a string, not a number"
+- code: type-mismatch
+  file: notes/b.json
+  line: 2
+  column: 3
+  message: "'children' takes a list, not an object"
+- code: type-mismatch
+  file: numbers.json
+  line: 3
+  column: 3
+  message: "'numbers' takes a number, not a string"
+- code: type-mismatch
+  file: mixed.json
+  line: 2
+  column: 1
+  message: "'mixed' takes a string or a child, not an object"
+- code: generated-id
+  file: tags.json
+  line: 2
+  column: 3
+  message: "tag declares no ID, so it can't take the key 'c'"
+- code: type-mismatch
+  file: ones.json
+  line: 2
+  column: 20
+  message: "'note' takes a string, not a number"
+- code: type-mismatch
+  file: ones.json
+  line: 3
+  column: 13
+  message: "'either' takes a string or a child, not an object"
+- code: duplicate-id
+  file: ones.json
+  line: 7
+  column: 21
+  message: "'second' can't hold 'X', which 'first' holds"

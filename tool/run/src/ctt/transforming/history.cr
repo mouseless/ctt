@@ -23,7 +23,7 @@ module Ctt::Transforming
     mapped : Bool = false,
     kept : Bool = false,
     json : Bool = false,
-    named : Bool = false,
+    listing : Attributes::EnumType? = nil,
     slot : Bool = false,
     declared : Position? = nil do
     REORDERING_CALLS = {Functions::Move::NAME, Functions::Sort::NAME}
@@ -46,8 +46,8 @@ module Ctt::Transforming
       return held_init(node, name) unless value
 
       HistoryLine.new(
-        Action::Init, name, nil, nil, [] of Int32, shown(node, name, value),
-        json: json?(value), named: !named(node, name, value).nil?,
+        Action::Init, name, nil, nil, [] of Int32, shown(value),
+        json: json?(value), listing: listing(node, name),
       )
     end
 
@@ -62,11 +62,14 @@ module Ctt::Transforming
     def self.named(node : Trees::Node, name : String, value : Trees::Value) : String?
       text = value.as_s? || return nil
 
-      text if node.node_type.attribute_named(name).try(&.enum_type).try(&.lists?(text))
+      text if listing(node, name).try(&.lists?(text))
     end
 
-    def self.shown(node : Trees::Node, name : String, value : Trees::Value, items : Bool = false) : String
-      named(node, name, value).try { |listed| return listed }
+    def self.listing(node : Trees::Node, name : String) : Attributes::EnumType?
+      node.node_type.attribute_named(name).try(&.enum_type)
+    end
+
+    def self.shown(value : Trees::Value, items : Bool = false) : String
       return json_written(value).to_json if value.json?
 
       if list = value.as_a?
@@ -135,13 +138,13 @@ module Ctt::Transforming
       return unless recording?
 
       items = action.add? || action.remove?
-      shown = value.is_a?(Trees::Value) ? History.shown(node, declaration.name, value, items) : value
+      shown = value.is_a?(Trees::Value) ? History.shown(value, items) : value
       entry = HistoryLine.new(
         action, declaration.name, declaration.rule, declaration.order, declaration.paths(node), shown,
         unchanged: unchanged,
         written: (written(declaration.syntax.value) unless attached), attached: attached, built: built, mapped: mapped,
         kept: kept, json: value.is_a?(Trees::Value) && History.json?(value),
-        named: value.is_a?(Trees::Value) && !History.named(node, declaration.name, value).nil?, slot: slot,
+        listing: History.listing(node, declaration.name), slot: slot,
         declared: declaration.syntax.position,
       )
       log(node, entry)

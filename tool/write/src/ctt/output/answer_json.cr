@@ -173,7 +173,6 @@ module Ctt::Output
 
     private def value_json(entry : Transforming::HistoryLine) : Nil
       return @json.string(Transforming::HistoryLine::VALUE_SLOT) if entry.slot
-      return @json.string(entry.value) if entry.named
 
       json_value(entry.value)
     end

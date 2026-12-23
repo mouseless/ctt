@@ -48,6 +48,20 @@ module Ctt::Declarations
       literal_type.try { |type| Functions::Given.values([type]) }
     end
 
+    def taken(call : Value, checking : Functions::Checking) : Functions::Given?
+      check(checking)
+      found = given(checking) || return nil
+      found.node_or_warn(self, "#{call.text}()", checking.selectors)
+
+      found
+    end
+
+    def refuse_node(call : Value, checking : Functions::Checking) : Nil
+      node = given(checking).try(&.node_or_warn(self, "#{call.text}()", checking.selectors)) || return
+
+      raise Attributes::CustomNodeError.new(position, "#{call.text}()", node.naming.article)
+    end
+
     def list : Functions::ListFunction?
     end
 

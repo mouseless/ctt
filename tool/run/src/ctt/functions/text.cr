@@ -6,32 +6,21 @@ module Ctt::Functions
       given, *rest = call.args
       result = given.evaluate(context)
       return result if result.error
+      return Result.new if result.none?
 
-      first = Functions.listed_value(result) || return Result.new
-      arguments = [] of String
-      rest.each do |argument|
-        other = argument.evaluate(context)
-        return other if other.error
+      arguments = rest.flat_map do |argument|
+        texts = argument.texts(call, context, several: self.arguments.end == MANY)
+        return Result.new(error: texts) if texts.is_a?(Error)
 
-        value = Functions.bare_value(other) || return Result.new
-        Functions.items(value).each do |item|
-          arguments << (item.as_s? || return Functions.mismatch(call, argument, item))
-        end
+        texts.empty? ? return Result.new : texts
       end
 
-      list = first.items
-      texts = [] of Trees::Value
-      (list || [first]).each do |item|
-        next if item.none?
+      texts = given.texts(call, result.present)
+      return Result.new(error: texts) if texts.is_a?(Error)
 
-        text = item.as_s? || return Functions.mismatch(call, given, item)
-        found = converted(text.wording, arguments)
-        found.is_a?(Array) ? found.each { |part| texts << Trees::Value.new(part) } : texts << Trees::Value.new(found)
-      end
+      found = texts.flat_map { |text| converted(text.wording, arguments) }.map { |text| Trees::Value.new(text) }
 
-      given = list || splitting? ? Trees::Value.new(texts) : texts.first?
-
-      Result.new(given, text: true)
+      Result.new(result.list? || splitting? ? Trees::Value.new(found) : found.first?, text: true)
     end
   end
 end

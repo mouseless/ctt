@@ -55,7 +55,7 @@ module Ctt::Selectors
     end
 
     private def named_mismatch : String?
-      names = listing.try(&.names) || return nil
+      names = listing.try(&.names) || return @expected.text
 
       "#{@expected.text}#{@expected.text.naming.hint(names)}" if listed?
     end

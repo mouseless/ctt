@@ -1,6 +1,30 @@
 module Ctt::Trees
   struct Entry
-    property attachment : Attachment? = nil
+    include Attached
+
+    def pair : {String, Value}?
+      key.try { |named| {named, value} }
+    end
+
+    def given : Value | Node
+      value
+    end
+
+    def text : String?
+      value.as_s?
+    end
+
+    def whole : Int64?
+      value.as_i? || value.as_f?.try { |number| number.to_i64 if number == number.to_i64 }
+    end
+
+    def shown_type : String
+      Attributes::DataType.shown(value)
+    end
+
+    def written : String
+      value.to_json
+    end
 
     def held_key : String
       key || value.as_s? || value.to_json

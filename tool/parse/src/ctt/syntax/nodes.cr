@@ -114,5 +114,6 @@ module Ctt::Syntax
     words : Array(OrderWord),
     offset : Int32?,
     position : Position,
+    marker : Marker,
     anchor : String? = nil
 end

@@ -1,0 +1,8 @@
+expected:
+  source:
+    parents:
+    - id: A
+      moved: [a, b, b]
+      before: [c, b, a, b]
+      after: [b, b, a, c]
+      inserted: [b, a, b, x, c]

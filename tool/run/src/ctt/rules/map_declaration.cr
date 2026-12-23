@@ -104,10 +104,11 @@ module Ctt::Rules
     ) : Nil
       return unless node.attachments(attribute.key)
 
-      gone = value.args.flat_map { |argument| attachments(argument, context, state) || [] of Trees::Attachment }.to_set
-      gone_values = gone.compact_map(&.value).to_set
+      gone = value.args.flat_map { |argument| attachments(argument, context, state) || [] of Trees::Attachment }
+      hash = attribute.collection.hash?
+      gone = gone.to_set(&.identity(keyed: hash))
       held = attached(node, attribute)
-      taken = held.select { |attachment| gone?(attachment, gone, gone_values) || named?(value, attachment) }
+      taken = held.select { |attachment| gone.includes?(attachment.identity(keyed: hash)) || named?(value, attachment) }
       kept = held - taken
       node.attach(attribute.key, kept, replace: true)
       dropped = node.items(attribute.key).select { |item| item.attachment.try { |on| taken.includes?(on) } }
@@ -138,16 +139,7 @@ module Ctt::Rules
       node.attach(attribute.key, sorted, replace: true)
       record_mapped(state, node, Transforming::Action::Edit, unchanged: sorted == held)
       fill(node, attribute, state) if attribute.attaches_values?
-    end
-
-    private def gone?(
-      attachment : Trees::Attachment,
-      gone : Set(Trees::Attachment),
-      gone_values : Set(Trees::Value),
-    ) : Bool
-      return true if gone.includes?(attachment)
-
-      attachment.value.try { |held| gone_values.includes?(held) } || false
+      hold_waiting(node, attribute)
     end
 
     private def attachments(
@@ -167,7 +159,7 @@ module Ctt::Rules
 
       return found.nodes.map { |source| Trees::Attachment.new(source) } unless found.nodes.empty?
 
-      given = Functions.bare_value(found) || return [] of Trees::Attachment
+      given = found.bare_value || return [] of Trees::Attachment
       kept_values(given.as_a? || [given], selected(value, context))
     end
 

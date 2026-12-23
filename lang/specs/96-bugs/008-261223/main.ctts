@@ -1,0 +1,19 @@
+/* CASE: bugs the bug probes of 2026-12-23 found, as relation errors. */
+
+/* NOTE: no twin; a target holds no relation. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    parts: rel(child) opposite(part-of)*;
+  }
+
+  child { id: string; }
+}
+
+@import source tree "./parents/*.json" {   /* a conflict relative to its file pointed at its list, not the item */
+  parents: match(1) content();
+}

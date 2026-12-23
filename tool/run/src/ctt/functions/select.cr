@@ -5,24 +5,30 @@ module Ctt::Functions
         return Result.new(error: UnrootedSelectError.new(call.position, context.holder || context.node))
       end
 
-      endings = started(call, context).map { |selector| Ending.new(selector) }
-      return entries(endings, context) if endings.all?(&.entries?)
+      selectors = started(call, context)
+      entries = selectors.all? { |selector| Ending.new(selector).entries? }
+      items = found(selectors, context) { |given| given.item(keyed: entries) }
 
-      values = [] of Trees::Value
-      nodes = [] of Trees::Node
-      endings.each(&.reach(context, values, nodes))
-
-      Result.new(values, Trees::TreeOrder.new.sort(nodes.uniq))
+      Result.list(items, hash: entries)
     end
 
     def attachments(call : Declarations::Value, context : Context) : Array(Trees::Attachment)
-      placed = [] of {Trees::Attachment, Ending::Place}
-      started(call, context).each do |selector|
-        Ending.new(selector).each_attachment(context) { |found, place| placed << {found, place} }
+      found(started(call, context), context, &.itself)
+    end
+
+    private def found(
+      selectors : Array(Syntax::Selector), context : Context, & : Trees::Attachment -> T
+    ) : Array(T) forall T
+      placed = [] of {T, Ending::Place}
+      selectors.each do |selector|
+        Ending.new(selector).each_attachment(context) { |found, place| placed << {yield(found), place} }
       end
 
       order = Trees::TreeOrder.new
-      placed.uniq(&.[0]).sort! { |left, right| compare(order, left[1], right[1]) }.map(&.[0])
+      placed.sort! { |left, right| compare(order, left[1], right[1]) } if placed.size > 1
+      firsts = placed.each_index.reject { |at| at > 0 && placed[at][1] == placed[at - 1][1] }
+
+      firsts.map { |at| placed[at][0] }.to_a
     end
 
     private def compare(order : Trees::TreeOrder, left : Ending::Place, right : Ending::Place) : Int32
@@ -37,17 +43,6 @@ module Ctt::Functions
       return selectors unless context.on_value
 
       selectors.select(&.compounds.first.root?)
-    end
-
-    private def entries(endings : Array(Ending), context : Context) : Result
-      pairs = [] of Entry
-      nodes = [] of Trees::Node
-      endings.each(&.reach_entries(context, pairs, nodes))
-      nodes = Trees::TreeOrder.new.sort(nodes.uniq)
-      keyed = pairs.to_h
-      return Result.new(pairs.map(&.[1]), nodes) if keyed.size < pairs.size
-
-      Result.new(keyed, nodes, entry: (pairs.first if pairs.size == 1))
     end
   end
 end

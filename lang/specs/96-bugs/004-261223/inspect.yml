@@ -1,0 +1,117 @@
+- command: cttt inspect source 'parent::labels'
+  expected:
+  - nodes:
+    - node: A
+      names:
+      - name: labels
+        history:
+        - action: edit
+        - action: edit
+          value: {r: T}
+        - action: init
+          value: {r: R, s: S}
+- command: cttt inspect source 'parent::names' --misses
+  expected:
+  - nodes:
+    - node: A
+      names:
+      - name: names
+        history:
+        - action: edit
+          result: applied
+          value: {v: W}
+        - action: edit
+          result: applied
+          value: {v: V}
+        - action: edit
+          result: applied
+        - action: init
+          value: {t: T, u: U}
+- command: cttt inspect source 'parent::titles' --misses
+  expected:
+  - nodes:
+    - node: A
+      names:
+      - name: titles
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #other but it is #a"
+        - action: init
+          value: {k: K, m: N}
+- command: "cttt inspect source 'parent::texts > #l' --misses"
+  expected:
+  - nodes:
+    - node: A
+      names:
+      - name: "texts > #l"
+        rules: 1
+        history:
+        - standing: false
+          action: remove
+          result: missed
+          expected: "expected ID to be #other but it is #a"
+        - standing: true
+          action: init
+          result: applied
+          value: L
+- command: cttt inspect source 'parent::--label' --misses
+  expected:
+  - nodes:
+    - node: A
+      names:
+      - name: --label
+        has: false
+        rules: 1
+        history:
+        - action: edit
+          result: missed
+          expected: "expected ID to be #other but it is #a"
+- command: cttt inspect source 'inner#j::--label' --misses
+  expected:
+  - nodes:
+    - node: I/J
+      names:
+      - name: --label
+        has: true
+        inherited-from:
+          node: I
+          type: inner
+        history:
+        - standing: true
+          action: edit
+          result: applied
+          value: z
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected ID to be #other but it is #j"
+- command: cttt inspect source 'inner#i::--name' --misses
+  expected:
+  - nodes:
+    - node: I
+      names:
+      - name: --name
+        history:
+        - standing: false
+          action: edit
+          result: missed
+          expected: "expected ID to be #j but it is #i"
+        - standing: true
+          action: edit
+          result: applied
+          value: z
+- command: cttt inspect source 'parent::level' --misses
+  expected:
+  - nodes:
+    - node: A
+      names:
+      - name: level
+        history:
+        - result: missed
+          expected: "expected ID to be #other but it is #a"
+          rule:
+            order: M~B+0005
+        - result: applied
+          rule:
+            order: M~B+0000

@@ -240,10 +240,10 @@ expected:
   line: 127
   severity: warning
   message: "'tier' is bronze on child, so '=' never matches gold"
-- code: unquoted-text
+- code: type-mismatch
   line: 128
   severity: warning
-  message: "expected a value on child, found 'gold'; quote text, as in \"gold\""
+  message: "'kind' is a string on child, so '=' never matches gold"
 - code: extension-selector
   line: 136
   severity: warning
@@ -290,7 +290,7 @@ expected:
   line: 147
   severity: warning
   message: "'text' is a string on parent; '[text]' tests its value"
-- code: unquoted-text
+- code: type-mismatch
   line: 148
   severity: warning
-  message: "expected a value on child, found 'gold'; quote text, as in \"gold\""
+  message: "'kind' is a string on child, so '=' never matches gold"

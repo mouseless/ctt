@@ -1,5 +1,7 @@
 module Ctt::Trees
   class Node
+    include Attached
+
     NO_BLOCKS = [] of Position
     NO_CUSTOM = {} of String => Trees::Value
 
@@ -19,19 +21,26 @@ module Ctt::Trees
     property? removed = false
     property? built = false
     property? halted = false
-    @attachment : Box(Attachment)? = nil
     property built_rank = -1
     property built_by = -1
     delegate keyword_id, to: node_type
 
-    def attachment : Attachment?
-      @attachment.try(&.object)
+    def given : Value | Node
+      self
     end
 
-    def attachment=(attachment : Attachment?) : Attachment?
-      @attachment = attachment.try { |held| Box.new(held) }
+    def text : String?
+    end
 
-      attachment
+    def whole : Int64?
+    end
+
+    def shown_type : String
+      node_type.keyword.naming.article
+    end
+
+    def written : String
+      shown_type
     end
 
     def slot(attribute_key : String) : Int32?
@@ -118,6 +127,18 @@ module Ctt::Trees
       Attachment.new(self)
     end
 
+    def held_attachments(attribute_key : String) : Array(Attachment)
+      held(attribute_key).map_with_index { |item, at| item.attached_as(self, attribute_key, at) }
+    end
+
+    def positions(name : String) : Array(Attachment)
+      attribute_key = node_type.value_key(name)
+      attachments(attribute_key).try { |attached| return attached }
+      return related(name).map { |node| Attachment.new(node) } if held(attribute_key).empty?
+
+      held_attachments(attribute_key)
+    end
+
     def keys_by_source(attribute : String, & : String -> Bool) : Set(String)
       found = Set(String).new
       attachments = attachments(attribute) || return found
@@ -173,7 +194,11 @@ module Ctt::Trees
     end
 
     def holds_one?(attribute : String) : Bool
-      return false unless tree_name.is_a?(TreeName::Target) && attachments(attribute).nil? && !detached?(attribute)
+      tree_name.is_a?(TreeName::Target) && auto_gives_one?(attribute)
+    end
+
+    def auto_gives_one?(attribute : String) : Bool
+      return false if attachments(attribute) || detached?(attribute)
 
       node_type.attribute(attribute).try(&.shape).try(&.holds_one?) || false
     end

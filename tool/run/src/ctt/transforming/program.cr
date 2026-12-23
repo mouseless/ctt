@@ -6,6 +6,8 @@ module Ctt::Transforming
     alias Ranked = Array({Declarations::Declaration, Int32})
 
     private class Walk
+      @matching = Hash(Ranked, Hash(Int32, Ranked)).new.compare_by_identity
+
       getter path = Set(Situation).new
       getter reported = Set(Position | String).new
       property? stopped = false
@@ -22,7 +24,6 @@ module Ctt::Transforming
       getter hits : Array(Array(Trees::Node))
       getter renewable : Set(Position)
       getter max_depth : Int32
-      @matching = Hash(Ranked, Hash(Int32, Ranked)).new.compare_by_identity
 
       def initialize(
         @automaton : Automaton,
@@ -358,12 +359,13 @@ module Ctt::Transforming
     end
 
     private def declared_errors(rules : Array(Syntax::Rule), state : RunState) : Nil
-      rules.each do |rule|
-        error = rule.error.not_nil!
-        hits(rule, state.index) { |node| rule.matches?(node, state.context(rule, node)) }.each do |node|
-          state.errors << DeclaredError.new(error.position, node, error.message) unless node.removed?
-        end
+      failed = rules.flat_map do |rule|
+        nodes = hits(rule, state.index) { |node| rule.matches?(node, state.context(rule, node)) }
+        nodes = nodes.reject { |node| node.removed? || !rule.keeps?(node, state.context(rule, node)) }
+        nodes.map { |node| {rule.error.not_nil!, node} }
       end
+
+      failed.uniq.each { |error, node| state.errors << DeclaredError.new(error.position, node, error.message) }
     end
 
     private def running_hits(

@@ -1,0 +1,45 @@
+/* CASE: A list of one gives its item where one value goes, and an empty one gives none. */
+
+/* NOTE: no twin; one evaluation serves every kind. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    text: string;
+    texts: string*;
+    one: string*;
+    none: string*;
+    place: number*;
+    replaced: string?;
+    split: string*;
+    joined: string?;
+    nth: string?;
+    range: number*;
+    sorted: ref(child)*;
+    unset: string?;
+    unset-list: string*;
+  }
+
+  child { id: string; tags: string*; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "A", "text": "a-b", "texts": ["x", "y"], "one": ["-"], "place": [2] },
+    { "id": "B", "text": "c-d", "texts": ["z"], "one": ["-"], "place": [1] }
+  ]
+}
+
+@source {
+  parent {
+    replaced: replace(attr(text), attr(one), attr(one));
+    split: split(attr(text), attr(one));
+    joined: join(attr(texts), attr(one));
+    nth: nth(attr(texts), attr(place));
+    range: range(attr(place), 3);
+    unset: replace(attr(text), attr(none), "+");
+    unset-list: nth(attr(texts), attr(none));
+  }
+}

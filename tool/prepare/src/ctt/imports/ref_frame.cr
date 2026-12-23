@@ -1,6 +1,17 @@
 module Ctt::Imports
   class RefFrame
-    alias Ref = {holder: Hash(String, Trees::Value), owner: String, key: String, values: Array(String), single: Bool}
+    record Ref,
+      holder : Hash(String, Trees::Value),
+      owner : String,
+      attribute : Attributes::Attribute,
+      values : Array(String) do
+      delegate key, to: attribute
+
+      def single? : Bool
+        attribute.collection.single?
+      end
+    end
+
     alias Rewrite = {node: Trees::Node, ref: Ref, kept: Array(String)}
     record Framing,
       text : JsonText,
@@ -15,16 +26,19 @@ module Ctt::Imports
 
     def self.write(rewrite : Rewrite) : Nil
       node, ref, kept = rewrite[:node], rewrite[:ref], rewrite[:kept]
-      key = ref[:key]
-      return node[key] = Trees::Value.new(kept.map { |id| Trees::Value.new(id) }) unless ref[:single]
+      key = ref.key
+      return node[key] = Trees::Value.new(kept.map { |id| Trees::Value.new(id) }) unless ref.single?
 
       kept.first?.try { |id| return node[key] = Trees::Value.new(id) }
 
       node.delete(key)
     end
 
-    @objects = {} of String => Hash(String, Trees::Value)
+    @objects = {} of String => {Hash(String, Trees::Value), Schemas::NodeType}
     @refs = [] of Ref
+    @by_object = {} of UInt64 => Trees::Node
+    @by_ref_id = {} of String => Trees::Node
+    @frame : String?
 
     def initialize(@framing : Framing, @schema : Schemas::Schema)
       walk(@framing.top, @framing.node_type, "")
@@ -34,74 +48,62 @@ module Ctt::Imports
       !@refs.empty?
     end
 
-    def rewrites(
-      by_object : Hash(UInt64, Trees::Node),
-      by_ref_id : Hash(String, Trees::Node),
-      warnings : Array(Diagnostics::Diagnostic),
-    ) : Array(Rewrite)
-      frame = frame(by_object) || return [] of Rewrite
-      @refs.compact_map do |ref|
-        node = node(ref, frame, by_object, by_ref_id) || next
-        kept = ref[:values].compact_map { |value| target(value, ref, frame, by_object, warnings) }
+    def reading(@by_object : Hash(UInt64, Trees::Node), @by_ref_id : Hash(String, Trees::Node)) : RefFrame
+      holder = @framing.holder
+      @frame = holder ? by_object[holder.object_id]?.try(&.ref_id) : ""
 
-        {node: node, ref: ref, kept: kept}
+      self
+    end
+
+    def rewrites(warnings : Array(Diagnostics::Diagnostic)) : Array(Rewrite)
+      @refs.compact_map do |ref|
+        node = node(ref) || next
+
+        {node: node, ref: ref, kept: ref.values.compact_map { |value| target(value, ref, warnings) }}
       end
     end
 
-    def place(
-      node : Trees::Node,
-      key : String,
-      value : String?,
-      by_object : Hash(UInt64, Trees::Node),
-      by_ref_id : Hash(String, Trees::Node),
-    ) : Position | String | Nil
-      frame = frame(by_object) || return nil
-      ref = @refs.find { |ref| ref[:key] == key && node(ref, frame, by_object, by_ref_id).same?(node) } || return nil
+    def place(node : Trees::Node, key : String, value : String?) : Position | String | Nil
+      ref = @refs.find { |ref| ref.key == key && node(ref).same?(node) } || return nil
+      ids = ref.values.map do |written|
+        Trees::Id.canonical(written).try { |canonical| held_id(canonical, ref) } || written
+      end
 
-      place(ref, value)
+      place(ref, ids.index(value) || ids.index { |id| Trees::Id.canonical(id) == value })
     end
 
-    private def place(ref : Ref, value : String?) : Position | String
-      index = ref[:values].index(value) unless ref[:single]
-
-      @framing.text.place(@framing.content, held_place(ref).within(index))
+    private def place(ref : Ref, index : Int32?) : Position | String
+      @framing.text.place(@framing.content, held_place(ref).within(ref.single? ? nil : index))
     end
 
     private def held_place(ref : Ref) : Trees::Place
-      in_file = !ref[:holder].same?(@framing.top) || @framing.content.as_h?.same?(@framing.top)
+      in_file = !ref.holder.same?(@framing.top) || @framing.content.as_h?.same?(@framing.top)
 
-      in_file ? Trees::Place.at(ref[:holder], ref[:key]) : Trees::Place.new
+      in_file ? Trees::Place.at(ref.holder, ref.key) : Trees::Place.new
     end
 
-    private def frame(by_object : Hash(UInt64, Trees::Node)) : String?
-      holder = @framing.holder || return ""
+    private def node(ref : Ref) : Trees::Node?
+      frame = @frame || return nil
 
-      by_object[holder.object_id]?.try(&.ref_id)
+      @by_object[ref.holder.object_id]? ||
+        @by_ref_id[ref.owner.empty? ? frame : Trees::Id.joined(frame, ref.owner)]?
     end
 
-    private def node(
-      ref : Ref, frame : String, by_object : Hash(UInt64, Trees::Node), by_ref_id : Hash(String, Trees::Node),
-    ) : Trees::Node?
-      owner = ref[:owner].empty? ? frame : Trees::Id.joined(frame, ref[:owner])
-
-      by_object[ref[:holder].object_id]? || by_ref_id[owner]?
-    end
-
-    private def target(
-      value : String,
-      ref : Ref,
-      frame : String,
-      by_object : Hash(UInt64, Trees::Node),
-      warnings : Array(Diagnostics::Diagnostic),
-    ) : String?
+    private def target(value : String, ref : Ref, warnings : Array(Diagnostics::Diagnostic)) : String?
       canonical = Trees::Id.canonical(value) || return value
-      if object = @objects[canonical]?
-        return by_object[object.object_id]?.try(&.ref_id) || Trees::Id.joined(frame, canonical)
-      end
+      held_id(canonical, ref).try { |id| return id }
       return value unless Trees::Id.parts(canonical).any? { |part| Trees::Id.generated?(part) }
 
-      warnings << CrossLinks::DanglingRefWarning.at(place(ref, value), ref[:key].naming.kebab, value)
+      at = place(ref, ref.values.index(value))
+      warnings << CrossLinks::DanglingRefWarning.at(at, ref.key.naming.kebab, value)
       nil
+    end
+
+    private def held_id(canonical : String, ref : Ref) : String?
+      object, node_type = @objects[canonical]? || return nil
+      return nil if @by_ref_id.has_key?(canonical) && !@schema.pointed(ref.attribute).includes?(node_type)
+
+      @by_object[object.object_id]?.try(&.ref_id) || @frame.try { |frame| Trees::Id.joined(frame, canonical) }
     end
 
     private def walk(object : Hash(String, Trees::Value), node_type : Schemas::NodeType, own : String) : Nil
@@ -115,7 +117,7 @@ module Ctt::Imports
           held = item.value.as_h
           id = item.key || child.given_id(held) || generated(own, attribute.key, item.index, given)
           ref_id = Trees::Id.joined(own, Trees::Id.new(id).quoted)
-          @objects[ref_id] = held
+          @objects[ref_id] = {held, child}
           walk(held, child, ref_id)
         end
       end
@@ -128,7 +130,7 @@ module Ctt::Imports
       value : Trees::Value,
     ) : Nil
       values = value.as_a?.try(&.compact_map(&.as_s?)) || [value.as_s? || return]
-      @refs << {holder: object, owner: own, key: attribute.key, values: values, single: attribute.collection.single?}
+      @refs << Ref.new(object, own, attribute, values)
     end
 
     private def given_ids(object : Hash(String, Trees::Value), node_type : Schemas::NodeType) : Set(Int32)

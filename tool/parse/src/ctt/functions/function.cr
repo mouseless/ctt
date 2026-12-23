@@ -69,10 +69,6 @@ module Ctt::Functions
     def added_from : Int32
       0
     end
-
-    def mappable? : Bool
-      true
-    end
   end
 
   abstract struct ListFunction < Function; end

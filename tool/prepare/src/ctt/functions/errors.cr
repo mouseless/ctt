@@ -30,6 +30,8 @@ module Ctt::Functions
     message: "'key()' takes a hash entry or a node, not #{given}"
   sheet_error KeysOfError < CallFailedError, given : String,
     message: "'keys()' takes a hash or nodes, not #{given}"
+  sheet_error ListExpectedError < CallFailedError, function : String, given : String,
+    message: "'#{function}()' takes a list, not #{given}"
   sheet_error OfValueError < CallFailedError, given : String,
     message: "'attr()' takes a node after 'of', not #{given}"
   sheet_error RemoveOnSingleError < CallFailedError, attribute : String,

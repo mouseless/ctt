@@ -140,7 +140,7 @@ module Ctt::Imports::JsonSchema
       if literal = shape[KEY_DEFAULT]?
         held = collected ? nil : literal.to_value
 
-        return Syntax::MarkType.new(literal_type(literal), held, @at, @at.copy_with(column: 1))
+        return Syntax::MarkType.new(JsonSchema.literal_type(literal), held, @at, @at.copy_with(column: 1))
       end
 
       default = Parsing::SchemaBlockParser::MARK_DEFAULT unless collected
@@ -166,14 +166,6 @@ module Ctt::Imports::JsonSchema
       @optional = types.includes?(Schemas::Schema::TYPE_NULL)
       held = (types - [Schemas::Schema::TYPE_NULL]).first? || Schemas::Schema::MARK_TYPE
       Syntax::MarkType.new(held, nil, @at, @at)
-    end
-
-    private def literal_type(literal : JSON::Any) : String
-      case literal.raw
-      when Bool       then Schemas::Schema::TYPE_BOOLEAN
-      when Int, Float then Schemas::Schema::TYPE_NUMBER
-      else                 Schemas::Schema::TYPE_STRING
-      end
     end
 
     private def enumerated(shape : JSON::Any) : Syntax::EnumType?

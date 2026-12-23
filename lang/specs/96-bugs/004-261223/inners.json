@@ -1,0 +1,12 @@
+{
+  "inners": [
+    {
+      "id": "I",
+      "related": "Gone",
+      "inners": [
+        { "id": "J", "related": "Lost", "pointer": "I/x0000000000000000", "one": { "beside": "None" } }
+      ],
+      "pointer": "Missing"
+    }
+  ]
+}

@@ -15,7 +15,7 @@ module Ctt::Selectors
     end
 
     def ranked(list : Array(Trees::Node)) : Set(UInt64)
-      listed = of.try { |selectors| list.select { |node| selectors.any?(&.matches?(node)) } } || list
+      listed = counted(list)
 
       listed.each_with_index.select { |_, at| at?(at, listed.size) }.map(&.[0].object_id).to_set
     end
@@ -25,7 +25,7 @@ module Ctt::Selectors
     end
 
     def placed(miss : Miss, node : Trees::Node, list : Array(Trees::Node)? = nil) : Miss
-      counted = of.try(&.join(", ", &.text))
+      counted = of.try(&.selectors.join(", ", &.text))
       at, size = place(node, list) || return miss.text(" but it doesn't match ").value(counted || "")
 
       miss.text(" but it is ").value("#{at + 1}").text(" of ").value("#{size}")
@@ -34,16 +34,16 @@ module Ctt::Selectors
       miss
     end
 
+    private def counted(list : Array(Trees::Node)) : Array(Trees::Node)
+      of.try { |selector| list.select { |node| selector.matches?(node) } } || list
+    end
+
     private def place(node : Trees::Node, list : Array(Trees::Node)? = nil) : {Int32, Int32}?
       return node.item_place if list.nil? && of.nil?
 
-      listed = list || node.siblings
-      of.try do |selectors|
-        return nil unless selectors.any?(&.matches?(node))
+      return nil if of.try { |selector| !selector.matches?(node) }
 
-        listed = listed.select { |sibling| selectors.any?(&.matches?(sibling)) }
-      end
-
+      listed = counted(list || node.siblings)
       at = listed.index(&.same?(node)) || return nil
 
       {at, listed.size}

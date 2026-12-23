@@ -2,9 +2,16 @@ module Ctt::Transforming
   struct HistoryLine
     VALUE_SLOT = "<value>"
 
-    def self.items_of(json : String, bare : Bool = false) : Array(String)
+    def self.items_of(
+      json : String, bare : Bool = false,
+      listing : Attributes::EnumType? = nil,
+    ) : Array(String)
       parsed = JSON.parse(json)
-      shown = ->(item : JSON::Any) { bare ? item.as_s? || item.to_json : item.to_json }
+      shown = ->(item : JSON::Any) do
+        word = item.as_s?.try { |text| text if bare || listing.try(&.lists?(text)) }
+
+        word || item.to_json
+      end
       list = parsed.as_a?.try(&.map { |item| shown.call(item) })
       hash = parsed.as_h?.try(&.map { |key, item| "#{key.to_json} #{shown.call(item)}" })
       found = list || hash
@@ -41,7 +48,7 @@ module Ctt::Transforming
 
       held = value || return said
 
-      HistoryLine.items_of(held, json)
+      HistoryLine.items_of(held, json, listing)
     end
   end
 

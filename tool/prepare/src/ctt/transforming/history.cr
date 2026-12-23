@@ -1,7 +1,7 @@
 module Ctt::Transforming
   record HistoryRule,
     rule : Syntax::Rule,
-    order : String,
+    orders : Array(String),
     changing : Bool = false,
     kind : Syntax::RulesKind = Syntax::RulesKind::Source
 end

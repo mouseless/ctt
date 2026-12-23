@@ -56,7 +56,7 @@ module Ctt::Declarations
         node.hold_items(key) if emptied
       end
 
-      action = emptied && !attribute.attribute_type.mark? ? Transforming::Action::Edit : Transforming::Action::Remove
+      action = emptied ? Transforming::Action::Edit : Transforming::Action::Remove
       state.history.record(node, self, action, emptied ? EMPTIED : "null", unchanged: unchanged)
     end
 

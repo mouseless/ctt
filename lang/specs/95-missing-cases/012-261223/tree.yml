@@ -1,0 +1,8 @@
+expected:
+  source:
+    parents:
+    - id: A
+      code: en
+      ordered: en
+      nested: en
+      after: en

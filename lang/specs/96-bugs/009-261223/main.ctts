@@ -1,0 +1,47 @@
+/* CASE: bugs the probes of 2026-12-23 found, on one item of a hash or a list. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    texts: string#;
+    tags: string*;
+    twins: string#;
+  }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    id: string;
+    twins: string#;
+    listed: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "texts": { "k": "v", "l": "w" },
+      "tags": ["a", "b"],
+      "twins": { "a": "same", "b": "same" }
+    }
+  ]
+}
+
+@source {
+  parent::texts(#k) { content: none; }             /* a filter dropped the whole hash */
+  parent::tags(:first-child) { content: none; }    /* one value dropped showed as an edit in inspect */
+}
+
+@map {
+  :root { outers: select(parent); }
+  outer { twins: select(::twins); listed: select(::twins); }
+}
+
+@map {
+  outer { twins: remove(select(::twins > #a)); }   /* took b too, as it holds the same value */
+}

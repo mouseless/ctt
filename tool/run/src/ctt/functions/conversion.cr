@@ -12,29 +12,27 @@ module Ctt::Functions
     def evaluate(call : Declarations::Value, context : Context) : Result
       given = call.args.first
       result = given.evaluate(context)
-      return result if result.error
+      return result if result.error || result.none?
 
-      value = Functions.listed_value(result) || return Result.new
-      list = value.items
-      found = (list || [value]).reject(&.none?).map do |item|
-        converted(item, context) || return failed(call, given, item, context)
+      found = result.present.map do |item|
+        read = item.as?(Trees::Entry).try { |entry| converted(entry.value, context) }
+        read || return failed(call, given, item, context)
       end
 
-      list ? Result.new(found) : Result.new(found.first?)
+      result.list? ? Result.new(found) : Result.new(found.first?)
     end
 
     private def failed(
       call : Declarations::Value,
       given : Declarations::Value,
-      item : Trees::Value,
+      item : Trees::Item,
       context : Context,
     ) : Result
-      text = item.as_s?
+      text = item.text
       wanted = read_as(context)
       unless text && wanted
-        shown = Attributes::DataType.shown(item)
+        error = Attributes::TypeMismatchError.new(given.position, "#{call.text}()", taken.map(&.name), item.shown_type)
 
-        error = Attributes::TypeMismatchError.new(given.position, "#{call.text}()", taken.map(&.name), shown)
         return Result.new(error: error)
       end
 

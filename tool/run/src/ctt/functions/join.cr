@@ -5,23 +5,14 @@ module Ctt::Functions
     def evaluate(call : Declarations::Value, context : Context) : Result
       given, separator = call.args.first, call.args[1]?
       result = given.evaluate(context)
-      return result if result.error
+      return result if result.error || result.none?
 
-      value = Functions.listed_value(result) || return Result.new
-      between = SEPARATOR
-      if separator
-        written = separator.evaluate(context)
-        return written if written.error
+      between = separator ? separator.texts(call, context) : [SEPARATOR]
+      return Result.new(error: between) if between.is_a?(Error)
+      return Result.new if between.empty?
 
-        found = Functions.bare_value(written) || return Result.new
-        between = found.as_s? || return Functions.mismatch(call, separator, found)
-      end
-
-      texts = Functions.items(value).reject(&.none?).map do |item|
-        item.as_s? || return Functions.mismatch(call, given, item)
-      end
-
-      Result.new(texts.join(between))
+      texts = given.texts(call, result.present)
+      texts.is_a?(Error) ? Result.new(error: texts) : Result.new(texts.join(between.first))
     end
   end
 end

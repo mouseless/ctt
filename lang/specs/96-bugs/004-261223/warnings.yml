@@ -1,0 +1,26 @@
+expected:
+- code: dangling-ref
+  file: inners.json
+  line: 5
+  severity: warning
+  message: "'related' names no node, 'Gone', so it's dropped"
+- code: dangling-ref
+  file: inners.json
+  line: 7
+  severity: warning
+  message: "'related' names no node, 'Lost', so it's dropped"
+- code: dangling-ref
+  file: inners.json
+  line: 7
+  severity: warning
+  message: "'pointer' names no node, 'I/x0000000000000000', so it's dropped"
+- code: dangling-ref
+  file: inners.json
+  line: 7
+  severity: warning
+  message: "'beside' names no node, 'None', so it's dropped"
+- code: dangling-ref
+  file: inners.json
+  line: 9
+  severity: warning
+  message: "'pointer' names no node, 'Missing', so it's dropped"

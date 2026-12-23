@@ -82,6 +82,7 @@ module Ctt::Collections
       shown : String,
       history : Transforming::History,
     ) : Nil
+      history.start_attribute(node, name)
       before = items.all.dup
       upcoming = outcomes.each
       items.substitute do |item|
@@ -94,7 +95,6 @@ module Ctt::Collections
         given = outcome.try { |(key, value)| [entry.copy_with(key: key, value: value).as(Trees::Item)] }
         given || [] of Trees::Item
       end
-      history.start_attribute(node, name)
       history.record(node, self, Transforming::Action::Edit, shown, unchanged: items.all == before)
     end
 

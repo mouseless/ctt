@@ -1,39 +1,38 @@
 module Ctt::Functions
   struct Sort
-    KEYED_FIRST = 0
-    NONE_LAST   = 1
+    UNORDERED = {"booleans", "nodes"}
 
-    NODES   = "nodes"
-    NUMBERS = "numbers"
-    TEXTS   = "texts"
+    alias SortKey = {String?, Float64, String}
 
-    alias SortKey = {Int32, Float64, String, Int32}
-
-    def order(items : Array(Listed), call : Declarations::Value, context : Context) : Array(Int32) | Error
+    def order(items : Array(Trees::Item), call : Declarations::Value, context : Context) : Array(Int32) | Error
       key = call.args.last
-      keys = [] of Trees::Value?
-      nodes = false
-      items.each do |item|
-        result = key.evaluate(context.copy_with(item: item))
-        result.error.try { |error| return error }
-
-        nodes ||= !result.nodes.empty?
-        keys << Functions.bare_value(result)
+      keys = items.map do |item|
+        given = key.item(call, context.copy_with(item: item))
+        given.is_a?(Error) ? return given : sort_key(given.try(&.given))
       end
 
-      numbers = keys.any? { |given| given.try(&.raw).is_a?(Int64 | Float64) }
-      texts = keys.any? { |given| given.try(&.raw).is_a?(String) }
-      mixed = {NODES => nodes, NUMBERS => numbers, TEXTS => texts}.select { |_, found| found }.keys
-      return SortKeysError.new(call.position, call.to_s, mixed) if mixed.size > 1
+      kinds = keys.compact_map(&.[0]).uniq.sort
+      return SortKeysError.new(call.position, call.to_s, kinds) if kinds.size > 1
 
-      items.each_index.to_a.sort_by { |index| sort_key(keys[index], index) }
+      kinds.first?.try do |found|
+        return UnorderedSortKeysError.new(call.position, call.to_s, found) if UNORDERED.includes?(found)
+      end
+
+      items.each_index.to_a.sort_by do |index|
+        kind, number, text = keys[index]
+
+        {kind ? 0 : 1, number, text, index}
+      end
     end
 
-    private def sort_key(given : Trees::Value?, index : Int32) : SortKey
+    private def sort_key(given : Trees::Value | Trees::Node | Nil) : SortKey
+      return {"nodes", 0.0, ""} if given.is_a?(Trees::Node)
+
       case raw = given.try(&.raw)
-      when Int64, Float64 then {KEYED_FIRST, raw.to_f, "", index}
-      when String         then {KEYED_FIRST, 0.0, raw, index}
-      else                     {NONE_LAST, 0.0, "", index}
+      when Int64, Float64 then {"numbers", raw.to_f, ""}
+      when String         then {"texts", 0.0, raw}
+      when Bool           then {"booleans", 0.0, ""}
+      else                     {nil, 0.0, ""}
       end
     end
   end

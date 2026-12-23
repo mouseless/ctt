@@ -1,0 +1,15 @@
+expected:
+  source:
+    parents:
+    - id: A
+      replaced: "a-b"
+      split: [a, b]
+      joined: "x-y"
+      nth: y
+      range: [2, 3]
+    - id: B
+      replaced: "c-d"
+      split: [c, d]
+      joined: z
+      nth: z
+      range: [1, 2, 3]

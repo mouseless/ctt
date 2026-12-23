@@ -248,6 +248,9 @@ block, with no `;`:
 }
 ```
 
+On a hash's entry, `::x > #key`, it fails if the entry is there, and names the
+entry's parent, as `::x(#key)` does.
+
 It checks the tree as its pass leaves it, once every rule of the pass has run.
 So an [order](layer.md#orders) doesn't move it. It gives no attribute, so
 `error` stays an attribute's name like any other.

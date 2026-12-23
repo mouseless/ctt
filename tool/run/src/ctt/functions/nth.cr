@@ -4,22 +4,15 @@ module Ctt::Functions
       result = call.args.first.evaluate(context)
       return result if result.error
 
-      at = call.args[1].evaluate(context)
-      return at if at.error
+      at = call.args[1].item(call, context) || return Result.new
+      return Result.new(error: at) if at.is_a?(Error)
 
-      given = at.value || return Result.new
-      return Result.new if given.none?
-
-      whole = Functions.whole(given)
+      whole = at.whole
       unless whole && whole >= 1
-        return Result.new(error: PositionError.new(call.position, call.to_s, given.to_json, context.node))
+        return Result.new(error: PositionError.new(call.position, call.to_s, at.written, context.node))
       end
 
-      index = whole - 1
-      return Result.new(nodes: [result.nodes[index]? || return Result.new]) unless result.nodes.empty?
-
-      given = Functions.bare_value(result) || return Result.new
-      Result.new(Functions.items(given)[index]?)
+      result.listed[whole - 1]?.try { |item| Result.of(item) } || Result.new
     end
   end
 end

@@ -3,10 +3,8 @@ module Ctt::Functions
     def evaluate(call : Declarations::Value, context : Context) : Result
       result = call.args.first.evaluate(context)
       return result if result.error
-      return Result.new(nodes: result.nodes.uniq) unless result.nodes.empty?
 
-      given = Functions.listed_value(result) || return Result.new
-      Result.new(Functions.items(given).uniq)
+      result.with_items(result.listed.uniq(&.given))
     end
   end
 end

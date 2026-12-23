@@ -1,0 +1,9 @@
+expected:
+- code: declared-error
+  file: main.ctts
+  line: 17
+  message: "parent 'A': has k"
+- code: declared-error
+  file: main.ctts
+  line: 19
+  message: "parent 'A': any label"

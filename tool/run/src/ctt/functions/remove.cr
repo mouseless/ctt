@@ -9,7 +9,7 @@ module Ctt::Functions
     end
 
     private def self.ids(call : Declarations::Value) : Array(Selectors::IdSelector)
-      call.args.compact_map { |argument| Move.id_selector(argument) }
+      call.args.compact_map { |argument| Move.id_selector(argument.syntax) }
     end
 
     def edit(
@@ -25,7 +25,7 @@ module Ctt::Functions
 
       held.substitute do |item|
         next nil unless item.is_a?(Trees::Entry)
-        next nil unless taken.includes?(item.value) || item.key.try { |key| entries[key]? == item.value }
+        next nil unless taken.includes?(item.value) || item.key.try { |key| entries.includes?({key, item.value}) }
 
         [] of Trees::Item
       end
@@ -36,19 +36,19 @@ module Ctt::Functions
       held : Trees::Items,
       call : Declarations::Value,
       context : Context,
-    ) : Hash(String, Trees::Value) | Error
-      entries = {} of String => Trees::Value
+    ) : Set(Entry) | Error
+      entries = Set(Entry).new
       held.all.each do |item|
         entry = item.as?(Trees::Entry) || next
         key = entry.key || next
-        entries[key] = entry.value if Remove.keys?(call, key)
+        entries << {key, entry.value} if Remove.keys?(call, key)
       end
       call.args.each do |argument|
         next unless argument.kind.call?
 
         result = argument.evaluate(context)
         result.error.try { |error| return error }
-        result.value.try(&.as_h?).try { |selected| entries.merge!(selected) }
+        result.listed.each { |item| item.as?(Trees::Entry).try(&.pair).try { |pair| entries << pair } }
       end
       entries
     end

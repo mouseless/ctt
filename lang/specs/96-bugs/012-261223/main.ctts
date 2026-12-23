@@ -1,0 +1,38 @@
+/* CASE: bugs the probes of 2026-12-23 found, on what an ID or a type names. */
+
+@source schema {
+  parents: parent*;
+  others: other*;
+
+  parent { id: string; children: child*; toys: toy*; picked: ref(other)?; near: ref(child)?; }
+  child { id: string; }
+  toy { id: string; }
+  other { id: string; }
+}
+
+@target schema {
+  pages: page*;
+
+  page { rows: row*; cut: row*; }
+  row { first: string?; }
+}
+
+@import source tree "./parents/*.json" {   /* a ref took the file's own child X, which it can't hold, and failed */
+  parents: match(1) content();
+}
+
+@source tree { "others": [{ "id": "X" }] }
+
+@source {
+  parent#none { error "never here" }
+}
+
+@map {
+  :root { pages: select(parent); }
+  page { rows: select(> *); cut: select(> *); }
+}
+
+@target {
+  row:nth-child(1 of :child) { first: "child"; }              /* of never matched a type */
+  page::cut(:nth-child(1 of :child)) { content: none; }
+}

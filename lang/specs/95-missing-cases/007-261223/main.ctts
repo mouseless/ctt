@@ -1,0 +1,94 @@
+/* CASE: `select(::x)` gives a union's values and nodes in order, as `attr(x)` does, to every function. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    mixed: string | child*;
+    keyed: string | child#;
+    single: string | child?;
+    first: string?;
+    first-read: string?;
+    last: string?;
+    last-read: string?;
+    kept: string*;
+    joined: string?;
+    second: string*;
+    second-node: ref(child)?;
+    nodes: ref(child)*;
+    entry: string?;
+    alone: string?;
+    every: string*;
+    nth: string?;
+    nth-node: ref(child)?;
+    rest: string*;
+    once: string*;
+    sorted: string*;
+    sorted-nodes: ref(child)*;
+    keys: string*;
+  }
+
+  child { id: string; }
+}
+
+@target schema {
+  outers: outer*;
+
+  outer {
+    first: string?;
+    kept: string*;
+  }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "mixed": ["one", { "$type": "Child", "id": "C" }, "two"],
+      "keyed": { "k": "v", "n": { "$type": "Child" } },
+      "single": "alone"
+    },
+    { "id": "B", "mixed": ["three", "four", { "$type": "Child", "id": "D" }] },
+    { "id": "C" }
+  ]
+}
+
+@source {
+  parent { first: first(select(::mixed), "none"); }   /* a value or a node: it warns */
+  parent !allow-mixed-type {
+    first-read: first(attr(mixed), "none");
+    kept: select(::mixed(:not(child)));                  /* the values alone */
+    joined: join(select(::mixed(:not(child))), "+");
+    second: select(::mixed(:nth-child(2):not(child)));   /* a node counts, so A has none */
+    nodes: select(::mixed > child);
+    alone: first(select(::single), "none");
+  }
+  parent:not(#b) !allow-mixed-type {   /* B's last is a node */
+    last: last(select(::mixed), "none");
+    last-read: last(attr(mixed), "none");
+  }
+  parent#a !allow-mixed-type { second-node: first(select(::mixed(:nth-child(2)))); }
+  parent#a !allow-mixed-type { entry: first(select(::keyed)); }
+  parent#a !allow-mixed-type {
+    nth: nth(attr(mixed), 3);        /* the node counts */
+    nth-node: nth(attr(mixed), 2);
+    rest: without(attr(mixed), select(> child), "two");
+    once: distinct(concat(select(::mixed(:not(child))), "one"));
+    sorted: without(to-sorted(select(::mixed(:not(child))), item()), "one");
+    sorted-nodes: without(to-sorted(select(::mixed), "x"), "one", "two");
+    keys: keys(attr(keyed));
+  }
+  parent#c !allow-mixed-type { every: select(:root > parent::mixed(:not(child))); }   /* node by node */
+}
+
+@map {
+  :root { outers: select(> parent); }
+}
+
+@target {
+  outer !allow-mixed-type {   /* the same on a target */
+    first: first(select(::mixed), "none");
+    kept: select(::mixed(:not(child)));
+  }
+}

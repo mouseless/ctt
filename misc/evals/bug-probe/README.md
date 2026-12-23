@@ -9,6 +9,7 @@ code. What the pages leave open goes to `PLAN.md` as a language question.
 
 |        Run |     Base | Rounds | Found | Kept | Fixed | Lang |
 | ---------: | -------: | -----: | ----: | ---: | ----: | ---: |
+| 2026-12-23 | 98d4b5d9 |      3 |    36 |   21 |    20 |    5 |
 | 2026-12-22 | 672cdfa3 |      2 |     0 |    0 |     0 |    0 |
 
 ## Running it

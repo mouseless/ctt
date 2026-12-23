@@ -1,0 +1,20 @@
+/* CASE: an `error` on a hash's entry never fired. */
+
+@source schema {
+  parents: parent*;
+
+  parent { id: string; texts: string#; labels: string#; }
+}
+
+@source tree {
+  "parents": [
+    { "id": "A", "texts": { "k": "v" }, "labels": { "l": "w" } },
+    { "id": "B", "texts": { "m": "v" }, "labels": {} }
+  ]
+}
+
+@source {
+  parent::texts > #k { error "has k" }          /* A's */
+  parent::texts > #gone { error "has gone" }    /* no entry: nothing fails */
+  parent::labels > * { error "any label" }      /* A's; B's hash is empty */
+}

@@ -1,0 +1,6 @@
+- command: cttt inspect source 'main.ctts:27:3'
+  error:
+    file: main.ctts
+    line: 27
+    column: 3
+    message: an error rule starts here; it gives no attribute

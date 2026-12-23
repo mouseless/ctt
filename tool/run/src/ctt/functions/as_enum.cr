@@ -13,15 +13,15 @@ module Ctt::Functions
     private def failed(
       call : Declarations::Value,
       given : Declarations::Value,
-      item : Trees::Value,
+      item : Trees::Item,
       context : Context,
     ) : Result
       listing = context.listing
-      text = item.as_s?
+      text = item.text
       return super unless listing && text
 
       at = given.position
-      names = AsEnum.named(item, listing) || [] of String
+      names = AsEnum.named(Trees::Value.new(text), listing) || [] of String
       return Result.new(error: AmbiguousTextError.new(at, text, context.listed.not_nil!, names)) if names.size > 1
 
       wanted = read_as(context).not_nil!

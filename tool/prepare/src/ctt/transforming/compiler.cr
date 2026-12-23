@@ -162,7 +162,7 @@ module Ctt::Transforming
     end
 
     private def changing?(rule : Syntax::Rule) : Bool
-      return true if Layers::OrderWarnings.reads?(rule)
+      return true if rule.place.try(&.entries) || Layers::OrderWarnings.reads?(rule)
 
       rule.selectors.any? do |selector|
         selector.compounds.any? { |compound| compound.simple_selectors.any?(&.is_a?(Selectors::AttributeNodeSelector)) }
@@ -183,23 +183,19 @@ module Ctt::Transforming
       return unless selectors_fit?(rule)
 
       order = rule.orders.reduce(base) { |outer, spec| @layers.resolve(outer, spec) }
-      if rule.error
-        @compiling.error_rules << rule
-
-        return
-      end
-
-      rule.declarations.first?.try(&.place).try { |place| @compiling.selectors.check_kept(rule, place) }
+      @compiling.error_rules << rule if rule.error
+      rule.place.try { |place| @compiling.selectors.check_kept(rule, place) }
       opening = rule.declarations.first?.try { |syntax| declared(rule, syntax, order) }
-      first = @layers.name(order, opening ? opening.phase : Layers::Phase::Build)
-      @rules << Transforming::HistoryRule.new(rule, first, changing?(rule), @kind)
+      orders = [] of String
       rule.declarations.each_with_index do |syntax, at|
         checking do
           declared = at.zero? && opening ? opening : declared(rule, syntax, order)
+          orders << @emitter.order(declared)
           declared.form.compile(declared, @emitter)
           valued(declared).try { |values| values.form.compile(values, @emitter) }
         end
       end
+      @rules << Transforming::HistoryRule.new(rule, orders, changing?(rule), @kind)
     end
 
     private def valued(declared : Compiling::Declared) : Compiling::Declared?
@@ -267,7 +263,7 @@ module Ctt::Transforming
     end
 
     private def placed(rule : Syntax::Rule) : Array(Syntax::Rule)
-      return [rule] if rule.declarations.empty?
+      return [rule] if rule.declarations.empty? && !rule.error
       return [rule] unless rule.declarations.all? { |syntax| syntax.property == Syntax::Declaration::CONTENT }
 
       pairs = [] of {Syntax::Selector, Syntax::ContentPlace}
@@ -286,7 +282,7 @@ module Ctt::Transforming
           syntax.copy_with(property: place.attribute, place: place)
         end
 
-        rule.copy_with(selectors: owners, declarations: declarations)
+        rule.copy_with(selectors: owners, declarations: declarations, boxed_place: Box.new(place))
       end
 
       nodes.empty? ? placed : placed + [rule.copy_with(selectors: nodes)]

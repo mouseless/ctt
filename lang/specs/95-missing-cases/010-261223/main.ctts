@@ -1,0 +1,51 @@
+/* CASE: A node, a longer list or a key with no order fails a function as the rule runs. */
+
+/* NOTE: no twin; one evaluation serves every kind. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    mixed: string | child*;
+    texts: string*;
+    places: number*;
+    text: string?;
+    list: string*;
+    numbers: number*;
+    children: child*;
+    sorted: ref(child)*;
+  }
+
+  child { id: string; either: string | boolean?; }
+}
+
+@source tree {
+  "parents": [
+    {
+      "id": "A",
+      "mixed": ["a", { "$type": "Child", "id": "C" }],
+      "texts": ["x", "y"],
+      "places": [1, 2],
+      "children": [{ "id": "D", "either": true }]
+    }
+  ]
+}
+
+@source {
+  parent !allow-mixed-type {
+    list: upper(attr(mixed));
+    list: concat(attr(mixed), "z");
+    text: join(attr(mixed));
+    list: string(attr(mixed));
+    list: with(attr(mixed), last, "z");
+    text: replace("a", attr(texts), "b");
+    text: join(attr(texts), attr(texts));
+    list: split("a", attr(texts));
+    text: nth(attr(texts), attr(places));
+    numbers: range(attr(places), 3);
+    sorted: to-sorted(select(> child#d), attr(either of item()));
+    sorted: to-sorted(select(> child#d), item());
+    children: sort(item());
+  }
+}

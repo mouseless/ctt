@@ -1,0 +1,70 @@
+/* CASE: bugs the bug probes of 2026-12-23 found, as tree errors. */
+
+/* NOTE: no twin; one loader reads both trees, and a target holds no ref. */
+
+@source schema {
+  parents: parent*;
+
+  parent {
+    id: string;
+    children: child*;
+    others: other*;
+    pointers: ref(child)*;
+  }
+
+  child { id: string; }
+  other { id: string; }
+}
+
+@target schema {
+  parents: parent#;
+  notes: string#;
+  numbers: number*;
+  mixed: string | child?;
+  tags: tag#;
+  children: child*;
+  one: child+;
+  either: string | child+;
+  first: parent+;
+  second: parent+;
+
+  parent {
+    id: string;
+    texts: string#;
+  }
+
+  child { note: string?; }
+  tag { note: string?; }
+}
+
+@import source tree "./parents/*.json" {   /* a wrong ref relative to its file, or backticked, pointed at its list */
+  parents: match(1) content();
+}
+
+@import target tree "./texts/*.json" {   /* an error in a placed file's own value had no line or column */
+  parents: match(1) {
+    texts: content();
+  }
+}
+
+@import target tree "./notes/*.json" {   /* same bug, on a value match(n) keys */
+  notes: match(1) content();
+}
+
+@import target tree "./numbers.json" {   /* same bug, on a list's item */
+  numbers: content();
+}
+
+@import target tree "./mixed.json" {   /* same bug, on an object with no "$type" */
+  mixed: content();
+}
+
+@import target tree "./tags.json" {   /* same bug, on a hash's key */
+  tags: content();
+}
+
+@import target tree "./notes/*.json" {   /* same bug, on a number keyed into a list */
+  children: match(1) content();
+}
+
+@import target tree "./ones.json";   /* same bug, in a plus list's one item written without a list */

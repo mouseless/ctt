@@ -32,7 +32,9 @@ None: it changes the list or hash its attribute holds in place, as
   too.
 - [call-failed](../errors.md#call-failed): keys mixing numbers and texts.
 - [call-failed](../errors.md#call-failed), as the rules are checked: keys that
-  are JSON or an enum's names, which have no order.
+  are JSON, booleans or an enum's names, which have no order.
+- [call-failed](../errors.md#call-failed), as the rule runs: a key that is a
+  node, or a boolean its type didn't tell.
 - [call-failed](../errors.md#call-failed), as the rules are checked: an
   attribute holding one value.
 - [call-failed](../errors.md#call-failed), as the rules are checked: a count of

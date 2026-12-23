@@ -1,0 +1,170 @@
+match: exact
+expected:
+  source:
+    parents:
+    - id: A
+      children: []
+      mixed:
+      - a
+      - $type: Leaf
+        text: b
+        id: xbe27c1b11f812b55
+        beside: A/x951b08ddf6010a34
+      - c
+      - $type: Leaf
+        text: d
+        id: x951b08ddf6010a34
+      picked: A/xbe27c1b11f812b55
+      listed:
+      - $type: Inner
+        id: b
+      - $type: Child
+        id: c
+      - $type: Inner
+        id: h
+      keyed:
+        d:
+          $type: Inner
+        e:
+          $type: Child
+      anyListed:
+      - $type: Inner
+        id: f
+      - $type: Child
+        id: g
+      texts: {l: L}
+      titles: {k: K, m: N}
+      labels: {r: T}
+      names: {v: W}
+      words: {b: B}
+      marks: {a: A}
+      level: high
+      levels: [low, high]
+      ranks: {low: low, a: high, b: high}
+      either: [low, other]
+    inners:
+    - id: I
+      inners:
+      - id: J
+        one: {}
+      one: {}
+  target:
+    outers:
+    - name: I
+      inners:
+        name: J
+      one:
+        name: I
+    - name: J
+      one:
+        name: J
+  files:
+    I.json:
+      name: J
+    source.schema.json:
+      required: [parents]
+      properties:
+        parents:
+          type: array
+          items: {$ref: "#/$defs/Parent"}
+          default: []
+        inners:
+          type: array
+          items: {$ref: "#/$defs/Inner"}
+      $defs:
+        Parent:
+          required: [id, children]
+          properties:
+            id: {type: string}
+            flag: {type: boolean}
+            children:
+              type: array
+              items: {$ref: "#/$defs/Child"}
+              default: []
+            mixed:
+              type: array
+              items:
+                anyOf:
+                - {type: string}
+                - {$ref: "#/$defs/Leaf"}
+            picked: {$ref: "#/$defs/$Ref", $type: Leaf}
+            listed:
+              type: array
+              items:
+                anyOf:
+                - {$ref: "#/$defs/Child"}
+                - {$ref: "#/$defs/Inner"}
+            keyed:
+              type: object
+              additionalProperties:
+                anyOf:
+                - {$ref: "#/$defs/Child"}
+                - {$ref: "#/$defs/Inner"}
+            anyListed:
+              type: array
+              items: {$ref: "#/$defs/$Node"}
+            texts:
+              type: object
+              additionalProperties: {type: string}
+            titles:
+              type: object
+              additionalProperties: {type: string}
+            labels:
+              type: object
+              additionalProperties: {type: string}
+            names:
+              type: object
+              additionalProperties: {type: string}
+            words:
+              type: object
+              additionalProperties: {type: string}
+            marks:
+              type: object
+              additionalProperties: {type: string}
+            level: {enum: [low, high]}
+            levels:
+              type: array
+              items: {enum: [low, high]}
+            ranks:
+              type: object
+              additionalProperties: {enum: [low, high]}
+            either:
+              type: array
+              items:
+                anyOf:
+                - {type: string}
+                - {enum: [low, high]}
+        Child:
+          required: [id]
+          properties:
+            id: {type: string}
+        Marked:
+          properties:
+            listed: {$ref: "#/$defs/$Mark", enum: [low, high], default: low}
+            whole: {$ref: "#/$defs/$Mark", type: integer, default: 3}
+            loose: {$ref: "#/$defs/$Mark", $type: $Any, default: true}
+            plain: {$ref: "#/$defs/$Mark", default: 3}
+        Leaf:
+          properties:
+            text: {type: string}
+            beside: {$ref: "#/$defs/$Ref", $type: Leaf}
+        Inner:
+          required: [id]
+          properties:
+            id: {type: string}
+            pointer: {$ref: "#/$defs/$Ref", $type: Leaf}
+            inners:
+              type: array
+              items: {$ref: "#/$defs/Inner"}
+            related: {$ref: "#/$defs/$Ref", $type: Leaf}
+            one:
+              anyOf:
+              - {$ref: "#/$defs/Leaf"}
+              - type: array
+                items: {$ref: "#/$defs/Leaf"}
+    kept.json:
+    - a
+    - c
+    - $type: Leaf
+      text: d
+      id: x51810d9683b4e876

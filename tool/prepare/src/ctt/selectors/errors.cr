@@ -58,6 +58,10 @@ module Ctt::Selectors
     message: "'#{combinator}' reads the source only; it can't select a target node"
   sheet_error SourceTypeOnSourceError, node_type : String, written : String,
     message: "write the type as a type selector, '#{node_type}', not '#{written}'"
+  sheet_error BareSourceTypeError < Diagnostics::SheetError, name : String,
+    message: "a target's positions count its sources' types; write ':#{name}', not '#{name}'" do
+    CODE = SourceOnlySelectorError::CODE
+  end
   sheet_error SourceOnlyHasError < Diagnostics::SheetError, called : String, written : String,
     message: "'#{called}' reads the source only; write '#{written}'" do
     CODE = SourceOnlySelectorError::CODE
