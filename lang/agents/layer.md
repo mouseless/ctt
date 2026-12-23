@@ -31,28 +31,30 @@ built at main max. After a value item, `"a" !+5, "b"`: `syntax-error`.
 
 ## Phase
 
-- Marks, child nodes, refs build; values configure after; custom attributes
-  are set first, seeing no build or configure of their tier. A build reading a
-  value its tier configures, `[rank]`, `attr(rank)`, needs a later tier; any
-  other read of a rule's write needs a later order, `!+10`, or the same one
-  written after it; else `reads-later`. The tree's own values need neither.
+- Marks, child nodes, refs build, as does a union holding a node type, even
+  given a value; values configure after; custom attributes are set first, seeing
+  no build or configure of their tier. A build reading a value its tier
+  configures, `[rank]`, `attr(rank)`, needs a later tier; any other read of a
+  rule's write needs a later order, `!+10`, or the same one written after it;
+  else `reads-later`. The tree's own values need neither.
 
 ## Syntax
 
-- `!tier level offset`, each optional, before `{` or `;`; two tiers:
-  `invalid-order`. Offsets: `+10`, `min`, `max`, `max-5`. `!global max-5`
-  needs the anchor, `!global +5`: `syntax-error`. Inside a `!global` rule an
-  order is global too: a tier, level or offset alone, `copy: "x" !+5;`, is
-  `invalid-order`.
+- `!tier level offset`, each optional, before `{` or the `;` after a value,
+  `rank: 1 !derived min;`; two tiers: `invalid-order`. Offsets: `+10`, `min`,
+  `max`, `max-5`. `!global max-5` needs the anchor, `!global +5`:
+  `syntax-error`. Inside a `!global` rule an order is global too: a tier, level
+  or offset alone, `copy: "x" !+5;`, is `invalid-order`.
 - `index: first | last | after(x) | before(x) | 2;`.
 
 ## Default
 
 - `!default` gives only where unset; a tree's `""`, `0`, `[]`, `false` stays.
   Any declaration takes it: `codes: remove("a") !default;` runs only where
-  `codes` is missing; on a hash, each entry where the hash lacks its key.
-  Goes before the order or after a node's `}`; elsewhere: `syntax-error`. In
-  `@config` a plain value wins; of two defaults, the first.
+  `codes` is missing; on a hash, `texts: "k" "v" !default;`, each entry listed
+  where the hash lacks its key. Goes before the order or after a node's `}`;
+  elsewhere: `syntax-error`. In `@config` a plain value wins; of two defaults,
+  the first.
 
 ## Allow
 

@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  struct PositionSelector
+  class PositionSelector
     def match_node(node : Trees::Node) : Trees::Node?
       node
     end
@@ -8,6 +8,10 @@ module Ctt::Selectors
       positions = simple_selectors.compact_map(&.as?(PositionSelector))
 
       (0...size).select { |at| positions.all?(&.at?(at, size)) }
+    end
+
+    def key_at?(key : String, node : Trees::Node?, place : {Int32, Int32}? = nil) : Bool
+      place ? at?(*place) : false
     end
 
     def matches?(node : Trees::Node, list : Array(Trees::Node)? = nil) : Bool

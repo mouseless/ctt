@@ -1,7 +1,7 @@
 require "./is_selector"
 
 module Ctt::Selectors
-  struct PositionSelector < SimpleSelector
+  class PositionSelector < SimpleSelector
     FIRST    = "first-child"
     LAST     = "last-child"
     ONLY     = "only-child"

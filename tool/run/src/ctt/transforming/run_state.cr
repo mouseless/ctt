@@ -46,7 +46,7 @@ module Ctt::Transforming
     end
 
     def context(rule : Syntax::Rule, node : Trees::Node) : Functions::Context
-      context(node, rule.ampersand(node, context(node)))
+      context(node, rule.ampersand(node) { context(node) })
     end
 
     def placed_context(declaration : Declarations::Declaration, node : Trees::Node) : Functions::Context

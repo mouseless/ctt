@@ -1,7 +1,7 @@
 require "./member_selector"
 
 module Ctt::Selectors
-  struct SourceFamilySelector < MemberSelector
+  class SourceFamilySelector < MemberSelector
     NAME = "source-family"
     TREE = "source"
 

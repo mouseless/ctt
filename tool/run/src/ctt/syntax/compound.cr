@@ -37,8 +37,8 @@ module Ctt::Syntax
       held && Compound.new(part.simple_selectors, part.position).matches?(node)
     end
 
-    def key?(key : String, node : Trees::Node? = nil) : Bool
-      simple_selectors.all?(&.key_at?(key, node))
+    def key?(key : String, node : Trees::Node? = nil, place : {Int32, Int32}? = nil) : Bool
+      simple_selectors.all?(&.key_at?(key, node, place))
     end
 
     def failure(node : Trees::Node) : Selectors::Miss?

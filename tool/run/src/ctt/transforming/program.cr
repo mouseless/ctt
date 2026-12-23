@@ -297,7 +297,7 @@ module Ctt::Transforming
       state : RunState,
       rank : Int32? = nil,
     ) : Bool
-      return true unless declaration.rule.computed?
+      return true unless declaration.computed_rule?
 
       context = state.context(declaration, node)
       declaration.rule.matches?(node, rank ? context.copy_with(rank: rank) : context)
@@ -339,7 +339,7 @@ module Ctt::Transforming
         running = rule
         history.reach(declaration, rank)
         history.snapshot(declaration, state)
-        hits = tested.shift.reject(&.removed?)
+        hits = tested.shift.reject!(&.removed?)
         if rules_hit
           reached = entries_reached(declaration, hits, state, rank)
           rules_hit.record(declaration, reached, tree.name)
@@ -401,7 +401,7 @@ module Ctt::Transforming
     private def hits(rule : Syntax::Rule, index : NodeIndex, & : Trees::Node -> Bool) : Array(Trees::Node)
       return Selectors::Search.new(index).hits(rule) unless rule.computed?
 
-      index.candidates(rule.selectors).select { |node| yield node }
+      index.hits(rule.selectors) { |node| yield node }
     end
 
     private def entries_reached(

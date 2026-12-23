@@ -1,5 +1,5 @@
 require "../declarations/attribute_declaration"
 
 module Ctt::Collections
-  struct EntryDeclaration < Declarations::AttributeDeclaration; end
+  class EntryDeclaration < Declarations::AttributeDeclaration; end
 end

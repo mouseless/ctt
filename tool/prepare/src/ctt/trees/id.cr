@@ -75,6 +75,8 @@ module Ctt::Trees
     end
 
     def self.canonical(ref_id : String) : String?
+      return ref_id unless ref_id.includes?(QUOTE)
+
       parts(ref_id).map { |part| new(unquoted(part) || return).quoted }.join(SEPARATOR)
     end
 

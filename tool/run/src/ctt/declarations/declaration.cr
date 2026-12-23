@@ -1,5 +1,7 @@
 module Ctt::Declarations
-  abstract struct Declaration
+  abstract class Declaration
+    getter? computed_rule : Bool { rule.computed? }
+
     abstract def run(node : Trees::Node, state : Transforming::RunState) : Nil
 
     def rule_kind(tree_name : Trees::TreeName) : String

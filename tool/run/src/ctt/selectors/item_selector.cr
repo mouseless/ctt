@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  struct ItemSelector
+  class ItemSelector
     def match_node(node : Trees::Node) : Trees::Node?
       node
     end

@@ -1,7 +1,7 @@
 require "./member_selector"
 
 module Ctt::Selectors
-  struct FamilySelector < MemberSelector
+  class FamilySelector < MemberSelector
     NAME = "family"
 
     def kind : String

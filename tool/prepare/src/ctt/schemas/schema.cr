@@ -16,6 +16,7 @@ module Ctt::Schemas
     @role_ids = {} of String => Array(Int32)
     @names = {} of String => String
     @held = ({} of Attributes::Attribute => Array(NodeType)).compare_by_identity
+    @parents = {} of String => Array(NodeType)
 
     getter root : NodeType
     getter node_types = {} of String => NodeType
@@ -42,6 +43,7 @@ module Ctt::Schemas
       name = key || (exact ? keyword : keyword.naming.pascal)
       node_type(keyword) || NodeType.new(name, id, exact: exact).tap do |node_type|
         @held.clear
+        @parents.clear
         @node_types[node_type.name] = node_type
         @names[node_type.keyword] ||= node_type.name
       end
@@ -96,6 +98,7 @@ module Ctt::Schemas
       updated = node_type.copy_with(attributes: node_type.attributes.merge({attribute.key => attribute}))
       @role_ids.clear
       @held.clear
+      @parents.clear
       keyword ? (@node_types[updated.name] = updated) : (@root = updated)
     end
 
@@ -149,28 +152,33 @@ module Ctt::Schemas
     end
 
     def held?(attribute : Attributes::Attribute) : Bool
-      attribute.holds_nodes? && attribute.node_types.any? { |name| node_types.has_key?(name) }
+      !held_types(attribute).empty?
     end
 
     def held_items(attribute : Attributes::Attribute, value : Trees::Value) : Array(HeldItem)
-      children = node_types(attribute)
-      return [HeldItem.new(value, held_type(attribute, value, children), nil, nil)] if attribute.collection.single?
+      items = [] of HeldItem
+      each_held(attribute, value) { |item| items << item }
 
-      if attribute.collection.hash?
-        entries = value.as_h? || return [] of HeldItem
+      items
+    end
 
-        return entries.each_with_index.map do |(key, entry), index|
-          HeldItem.new(entry, held_type(attribute, entry, children), key, index)
-        end.to_a
-      end
-
-      (value.as_a? || [] of Trees::Value).map_with_index do |item, index|
-        HeldItem.new(item, held_type(attribute, item, children), nil, index)
+    def each_held(attribute : Attributes::Attribute, value : Trees::Value, & : HeldItem ->) : Nil
+      children = held_types(attribute)
+      if attribute.collection.single?
+        yield HeldItem.new(value, held_type(attribute, value, children), nil, nil)
+      elsif attribute.collection.hash?
+        value.as_h?.try &.each_with_index do |(key, entry), index|
+          yield HeldItem.new(entry, held_type(attribute, entry, children), key, index)
+        end
+      else
+        value.as_a?.try &.each_with_index do |item, index|
+          yield HeldItem.new(item, held_type(attribute, item, children), nil, index)
+        end
       end
     end
 
     def held_type(attribute : Attributes::Attribute, value : Trees::Value) : NodeType?
-      held_type(attribute, value, node_types(attribute))
+      held_type(attribute, value, held_types(attribute))
     end
 
     private def held_type(
@@ -203,7 +211,7 @@ module Ctt::Schemas
     end
 
     def parents(node_type : NodeType) : Array(NodeType)
-      (node_types.values + [root]).select do |owner|
+      @parents[node_type.name] ||= node_types_and_root.select do |owner|
         owner.attributes.each_value.any? do |attribute|
           attribute.holds_nodes? && attribute.node_types.includes?(node_type.name)
         end

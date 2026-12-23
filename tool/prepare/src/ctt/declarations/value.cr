@@ -1,8 +1,9 @@
 module Ctt::Declarations
-  abstract struct Value
+  abstract class Value
     getter syntax : Syntax::Value
     getter args : Array(Value)
     getter from : Array(Value)
+    getter endings : Array(Functions::Ending) { selectors.map { |selector| Functions::Ending.new(selector) } }
 
     delegate kind, text, position, selectors, auto?, auto_built?, type_name, named_type, to: @syntax
 

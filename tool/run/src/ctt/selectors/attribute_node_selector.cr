@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  struct AttributeNodeSelector
+  class AttributeNodeSelector
     def bound(context : Functions::Context) : SimpleSelector
       return self unless computed?
 

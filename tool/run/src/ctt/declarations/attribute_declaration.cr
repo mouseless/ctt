@@ -1,5 +1,5 @@
 module Ctt::Declarations
-  abstract struct AttributeDeclaration
+  abstract class AttributeDeclaration
     EMPTIED = "[]"
 
     def run(node : Trees::Node, state : Transforming::RunState) : Nil

@@ -1,29 +1,39 @@
 module Ctt::Declarations
-  abstract struct Value
+  abstract class Value
     def evaluate(context : Functions::Context) : Functions::Result
       Functions::Result.new(syntax.to_value)
     end
 
     def item(call : Value, context : Functions::Context) : Trees::Item | Error | Nil
-      taken = items(call, context)
+      result = evaluate(context)
+      result.error.try { |error| return error }
+
+      taken = items(call, result, context)
       taken.is_a?(Error) ? taken : taken.first?
     end
 
     def texts(call : Value, context : Functions::Context, several : Bool = false) : Array(String) | Error
-      taken = items(call, context, several)
-      taken.is_a?(Error) ? taken : texts(call, taken)
-    end
-
-    def texts(call : Value, taken : Array(Trees::Item)) : Array(String) | Error
-      taken.map { |item| item.text || return misfit(call, item) }
-    end
-
-    private def items(call : Value, context : Functions::Context, several : Bool = false) : Array(Trees::Item) | Error
       result = evaluate(context)
       result.error.try { |error| return error }
+      unless several || result.lone_text
+        taken = items(call, result, context)
+        return taken if taken.is_a?(Error)
+      end
 
+      texts(call, result)
+    end
+
+    def texts(call : Value, result : Functions::Result) : Array(String) | Error
+      result.lone_text.try { |text| return [text] }
+
+      result.present.map { |item| item.text || return misfit(call, item) }
+    end
+
+    private def items(
+      call : Value, result : Functions::Result, context : Functions::Context,
+    ) : Array(Trees::Item) | Error
       taken = result.present
-      return taken if several || taken.size <= 1
+      return taken if taken.size <= 1
 
       Attributes::TooManyValuesError.new(position, "#{call.text}()", taken.size, context.node)
     end

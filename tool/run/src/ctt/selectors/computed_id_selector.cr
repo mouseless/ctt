@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  struct ComputedIdSelector
+  class ComputedIdSelector
     TEXT_FUNCTIONS = {
       Functions::Kebab::NAME, Functions::Snake::NAME, Functions::Camel::NAME, Functions::Pascal::NAME,
       Functions::Constant::NAME, Functions::Title::NAME, Functions::Sentence::NAME, Functions::Upper::NAME,
@@ -11,11 +11,9 @@ module Ctt::Selectors
     end
 
     @context : Functions::Applying? = nil
-    @evaluated : Box(Declarations::Value)? = nil
     @resolved : Resolved? = nil
 
     protected setter context : Functions::Applying?
-    protected setter evaluated : Box(Declarations::Value)?
     protected setter resolved : Resolved?
 
     def self.fixed?(value : Syntax::Value) : Bool
@@ -34,7 +32,6 @@ module Ctt::Selectors
     def bound(context : Functions::Context) : SimpleSelector
       copy = dup
       copy.context = Functions::Applying.new(context)
-      copy.evaluated = Box.new(Declarations::Value.of(value))
       copy.resolved = Resolved.new if ComputedIdSelector.fixed?(value)
 
       copy
@@ -48,8 +45,7 @@ module Ctt::Selectors
     end
 
     private def resolve(applying : Functions::Applying, node : Trees::Node) : SimpleSelector
-      evaluated = @evaluated.try(&.object) || Declarations::Value.of(value)
-      name = evaluated.evaluate(applying.testing(node)).value.try(&.as_s?) || return self
+      name = operand.declared.evaluate(applying.testing(node)).value.try(&.as_s?) || return self
 
       IdSelector.new(name, position, exact: true)
     end

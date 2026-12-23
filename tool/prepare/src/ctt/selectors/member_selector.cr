@@ -1,15 +1,15 @@
 module Ctt::Selectors
-  abstract struct MemberSelector
+  abstract class MemberSelector
     abstract def schemas(own : Schemas::Schema, source : Schemas::Schema?) : {Schemas::Schema?, Schemas::Schema?}
   end
 
-  struct FamilySelector
+  class FamilySelector
     def schemas(own : Schemas::Schema, source : Schemas::Schema?) : {Schemas::Schema?, Schemas::Schema?}
       {own, source}
     end
   end
 
-  struct SourceFamilySelector
+  class SourceFamilySelector
     def schemas(own : Schemas::Schema, source : Schemas::Schema?) : {Schemas::Schema?, Schemas::Schema?}
       {source, own}
     end

@@ -1,3 +1,3 @@
 module Ctt::Declarations::Values
-  struct None < Value; end
+  class None < Value; end
 end

@@ -8,7 +8,7 @@ module Ctt::Transforming
     @nodes : Array(Trees::Node)
 
     @valued = {} of Int32 => Valued
-    @marked = {} of Int32 => Marked
+    @marked = {} of {Int32, Int32?} => Marked
     @added = [] of Trees::Node
     @removed = Set(UInt64).new
     @stale_names = Set(Int32).new
@@ -84,14 +84,20 @@ module Ctt::Transforming
       (bucket[key] ||= [] of Trees::Node) << node
     end
 
-    def candidates(selectors : Array(Syntax::Selector)) : Array(Trees::Node)
+    def hits(selectors : Array(Syntax::Selector), & : Trees::Node -> Bool) : Array(Trees::Node)
       compact
-      buckets = selectors.map { |selector| bucket(selector) }
-      found = buckets.any?(&.nil?) ? @nodes.dup : buckets.flat_map(&.not_nil!.to_a).uniq.sort_by!(&.index)
+      buckets = selectors.map { |selector| bucket(selector) || @nodes }
+      found = [] of Trees::Node
+      buckets.uniq(&.object_id).each(&.each { |node| found << node if yield node })
+      found = found.uniq.sort_by!(&.index) unless in_order?(found)
       root = @root
-      found.unshift(root) if root && selectors.any?(&.compounds.last.any_type?)
+      found.unshift(root) if root && selectors.any?(&.compounds.last.any_type?) && yield root
 
       found
+    end
+
+    private def in_order?(nodes : Array(Trees::Node)) : Bool
+      (1...nodes.size).all? { |at| nodes[at - 1].index < nodes[at].index }
     end
 
     private def bucket(selector : Syntax::Selector) : Enumerable(Trees::Node)?
@@ -102,7 +108,10 @@ module Ctt::Transforming
         named = compound.find(Selectors::IdSelector) || next
         next if named.prefix?
 
-        below = (@by_name[named.id]? || [] of Trees::Node).flat_map(&.descendants)
+        above = @by_name[named.id]? || [] of Trees::Node
+        next if best && best.size <= above.size
+
+        below = above.flat_map(&.descendants)
         best = below if best.nil? || below.size < best.size
       end
 
@@ -155,14 +164,20 @@ module Ctt::Transforming
     end
 
     private def marked(compound : Syntax::Compound, type_id : Int32?) : Array(Trees::Node)?
-      mark = compound.find(Selectors::ExtensionSelector) || return nil
+      mark = compound.find(Selectors::ExtensionSelector)
+      mark ||= compound.find(Selectors::AttributeNodeSelector) unless type_id
+      return nil unless mark
 
-      (@marked[mark.name.naming.id] ||= Marked.new(mark.name, @nodes, @added)).nodes(type_id)
+      marked = @marked[{mark.name.naming.id, type_id}] ||= begin
+        typed = type_id ? @by_node_type[type_id]? || [] of Trees::Node : @nodes
+        Marked.new(mark.name, type_id, typed, @added)
+      end
+
+      marked.nodes
     end
 
     class Marked
       @nodes = [] of Trees::Node
-      @by_type = {} of Int32 => Array(Trees::Node)
       @held = Set(UInt64).new
       @log : Array(Trees::Node)
       @seen : Int32
@@ -170,6 +185,7 @@ module Ctt::Transforming
 
       def initialize(
         @name : String,
+        @type_id : Int32?,
         nodes : Array(Trees::Node),
         @added : Array(Trees::Node),
       )
@@ -179,22 +195,22 @@ module Ctt::Transforming
         nodes.each { |node| file(node) }
       end
 
-      def nodes(type_id : Int32?) : Array(Trees::Node)
+      def nodes : Array(Trees::Node)
         catch_up
-        type_id ? @by_type[type_id]? || [] of Trees::Node : @nodes
+
+        @nodes
       end
 
       def file(node : Trees::Node) : Nil
+        return if @type_id.try { |id| node.keyword_id != id }
         return if !marks?(node.match_node || node) || @held.includes?(node.object_id)
 
         @held << node.object_id
         @nodes << node
-        (@by_type[node.keyword_id] ||= [] of Trees::Node) << node
       end
 
       def drop(removed : Set(UInt64)) : Nil
         @nodes.reject! { |node| removed.includes?(node.object_id) }
-        @by_type.each_value(&.reject! { |node| removed.includes?(node.object_id) })
       end
 
       private def catch_up : Nil
@@ -219,10 +235,10 @@ module Ctt::Transforming
     end
 
     class Valued
-      getter written : Int32
-
       @by_text = {} of String => Array(Trees::Node)
       @unsure = false
+
+      getter written : Int32
 
       def initialize(@name : String, nodes : Array(Trees::Node))
         @written = Trees::Node.written(@name.naming.id)

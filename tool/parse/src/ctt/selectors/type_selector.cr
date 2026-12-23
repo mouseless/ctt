@@ -1,7 +1,7 @@
 require "./simple_selector"
 
 module Ctt::Selectors
-  struct TypeSelector < SimpleSelector
+  class TypeSelector < SimpleSelector
     getter? pseudo : Bool
     getter? long : Bool
 

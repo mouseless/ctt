@@ -72,7 +72,9 @@ module RunBench
       project = Ctt::Project.new((folder / "main.ctts").to_s)
       program = project.prepare(folder.to_s, with_tree: false).program
       schema = Ctt::Schemas::Schema.empty(Ctt::Config::Settings::DEFAULT_SOURCE_ID)
-      reader = Ctt::Imports::JsonSchema::BlockReader.new(JSON.parse(SCHEMA_JSON), "schema.json")
+      reader = Ctt::Imports::JsonSchema::BlockReader.new(
+        JSON.parse(SCHEMA_JSON), Ctt::Imports::JsonText.new("schema.json", SCHEMA_JSON)
+      )
       errors = [] of Ctt::Error
       declaring = Ctt::Schemas::SchemaBlocks.new(schema, errors, Ctt::Trees::TreeName::Source.new)
       declaring.declare([reader.as(Ctt::Imports::SchemaReader)])

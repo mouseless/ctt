@@ -65,11 +65,11 @@ the rest.
 ## Schema and tree
 
 - A value: a literal, `auto`, `none`, `empty`. `mark`: `auto`, `true`,
-  `false`. A node type: `{ ... }`, `auto { ... }`, `empty`, `none`. `node`:
-  any type, `holder: child { ... }`. `ref(type)`: `first(select(...))`,
-  `none`. `rel(type, role)`: schema only. `x*` a list; `x+` a list the
-  export writes as its item itself when it holds exactly one; `x#` a hash,
-  `"key" "value"`.
+  `false`. A node type: `{ ... }`, `auto`, `auto { ... }`, `empty`, `none`.
+  `node`: any type, `holder: child { ... }`. `ref(type)`:
+  `first(select(...))`, `none`. `rel(type, role)`: schema only.
+  `x*` a list; `x+` a list the export writes as its item itself when it holds
+  exactly one; `x#` a hash, `"key" "value"`.
 - `panel family { data-panel; text { value: string?; } }`: a family, its
   members node types named or defined in place, a member family's counting
   too; it has no attributes. `content: panel?;`, `string | panel`,
@@ -110,11 +110,13 @@ the rest.
 
 - `entity: auto;`: a mark, or the default.
 - `ui-route: { ... };` builds the child empty, or renews it keeping only its
-  ID; `auto { ... }` builds it with defaults, or edits it. On a union or a
-  family, `auto request { ... }` does so for the type it names.
+  ID; `auto` or `auto { ... }` builds it with defaults, or edits it, a required
+  attribute with no default left to a rule, else `required-missing`. On a
+  union or a family, `auto request { ... }` does so for the type it names.
 - `tags: "new" { ... };` adds or renews the item keyed `new`; its type
   declares an ID, else `generated-id`. `tags: attr(names) tag;` builds a node
-  per text the call gives, keyed by it.
+  per text the call gives, keyed by it; on a single child, `tag: attr(name)
+  tag;`, the one.
 - `aliases: "a", "b";` replaces a value list; on a node list it adds.
   `append("a")`, `insert(first, "a")`, `remove("a")`; `insert()` takes its
   position first, else `syntax-error`.
@@ -124,9 +126,9 @@ the rest.
 - `title: "x" !default;`: only where unset.
 - `json({ "rows": 10 })`: strict JSON, else `invalid-json`.
 - A rule naming no type gives only to types having the attribute; one no hit
-  type has: `unknown-attribute`. A wrong type:
-  `type-mismatch`; several values on a single attribute: `too-many-values`,
-  several nodes: `too-many-nodes`.
+  type has, or `attr(x)` where no type has `x`: `unknown-attribute`, an error.
+- A wrong type: `type-mismatch`. A list read into a single attribute gives its
+  one item; several values: `too-many-values`, several nodes: `too-many-nodes`.
 - In a child's block, `attr()` reads the child; `attr(x of attr(type))` its
   parent.
 - Commas make a list, no brackets; a call among the items gives its value, a
@@ -143,6 +145,7 @@ the rest.
 
 `@export source tree "x.json";` or `target tree` writes into `out-dir`,
 `./.ctt` by default; a path naming no file: `invalid-export-path`.
+`@export source schema "x.json";` or `target schema` writes the schema.
 `@export source tree { class { file: concat(attr(id), ".json"); } }`, or
 `target tree`, writes each node a rule matches, with all below it, to its
 own file; rules nest and take `&`, give `file` alone, and don't cascade: a node
@@ -154,9 +157,9 @@ invalid is `invalid-export-path`, two nodes on one path `export-file-clash`.
 The later declaration wins. `!derived`, `!+10` go before `{` or `;`, one after
 a selector list covering each selector, `type#a, type#b !+10 { ... }`. A build
 reading a value its tier configures needs a later tier, other reads of a rule's
-write a later order, else `reads-later`; the tree's own values need neither. A
-rule reading first on purpose takes `!allow-reads-later`, not an offset.
-`!optional` lets a rule hit no node.
+write a later order, else a warning, `reads-later`, never given by `:has()` and
+`select()`; the tree's own values need neither. A rule reading first on purpose
+takes `!allow-reads-later`, not an offset. `!optional` lets a rule hit no node.
 
 ## Config and errors
 

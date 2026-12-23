@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  abstract struct MemberSelector
+  abstract class MemberSelector
     def matches?(node : Trees::Node) : Bool
       node.node_type.member_of?(id)
     end
@@ -10,7 +10,7 @@ module Ctt::Selectors
     end
   end
 
-  struct FamilySelector
+  class FamilySelector
     def match_node(node : Trees::Node) : Trees::Node?
       node
     end

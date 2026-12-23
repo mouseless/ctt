@@ -1,0 +1,9 @@
+match: exact
+expected:
+  source:
+    types:
+    - id: A
+      entity:
+        rank: 1
+      methods:
+      - id: B

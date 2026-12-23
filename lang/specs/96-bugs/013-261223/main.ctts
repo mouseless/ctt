@@ -1,0 +1,14 @@
+/* CASE: bugs seen while fixing others, on positions and a schema file's marks. */
+
+@import source schema "./source.schema.json";
+
+@source tree { "parents": [{ "id": "A", "texts": ["a", "b", "c"] }] }
+
+@source {
+  parent {
+    level: high;                                             /* the enum was lost beside a type, and high refused */
+    rest: select(::texts(:not(:first-child)));               /* :not() kept every value */
+    ends: select(::texts(:not(:nth-child(2))));              /* same bug */
+    pair: select(::texts(:is(:first-child, :last-child)));   /* same bug, :is() kept none */
+  }
+}

@@ -279,7 +279,7 @@ module Ctt::Selectors
           reached = tested.try { |node_type| related(node_type, simple_selector.name) }
           check_operands(simple_selector.simple_selectors, reached)
         elsif simple_selector.is_a?(Selectors::AttributeSelector) && simple_selector.computed?
-          simple_selector.expected.try { |operand| check_operand(simple_selector, operand, tested) }
+          simple_selector.operand.try { |operand| check_operand(simple_selector, operand.declared, tested) }
         elsif simple_selector.is_a?(Selectors::ComputedIdSelector)
           check_name(simple_selector, tested)
         end
@@ -288,17 +288,17 @@ module Ctt::Selectors
 
     private def check_operand(
       simple_selector : Selectors::AttributeSelector,
-      operand : Syntax::Value,
+      operand : Declarations::Value,
       tested : Schemas::NodeType?,
     ) : Nil
-      Functions.check(Declarations::Value.of(operand), operand_checking(tested))
+      Functions.check(operand, operand_checking(tested))
       return unless self_comparing?(simple_selector, operand)
 
       warn(SelfComparingOperandError.new(operand.position, simple_selector.to_s, simple_selector.name))
     end
 
     private def check_name(simple_selector : Selectors::ComputedIdSelector, tested : Schemas::NodeType?) : Nil
-      value = Declarations::Value.of(simple_selector.value)
+      value = simple_selector.operand.declared
       checking = operand_checking(tested)
       Functions.check(value, checking)
       given = value.given(checking) || return
@@ -312,7 +312,7 @@ module Ctt::Selectors
       )
     end
 
-    private def self_comparing?(simple_selector : Selectors::AttributeSelector, operand : Syntax::Value) : Bool
+    private def self_comparing?(simple_selector : Selectors::AttributeSelector, operand : Declarations::Value) : Bool
       return false unless operand.text == Functions::Attr::NAME && operand.from.empty? && operand.args.size == 1
 
       operand.args.first.text.naming.same?(simple_selector.name)
@@ -339,7 +339,7 @@ module Ctt::Selectors
       compound = selector.compounds[at]
       compound.simple_selectors.each do |simple_selector|
         tested = simple_selector.as?(Selectors::ItemsSelector) || next
-        list = Declarations::Value.of(tested.list)
+        list = tested.operand.declared
         checking = operand_checking(node_type_of(selector, at))
         Functions.check(list, checking)
 

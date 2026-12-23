@@ -1,10 +1,12 @@
 module Ctt::Trees
-  struct Attachment
+  class Attachment
     getter anchor : Node
     getter attribute : String?
     getter value : Trees::Value?
     getter key : String?
     getter index : Int32?
+
+    def_equals_and_hash anchor, attribute, value, key, index
 
     def initialize(
       @anchor : Node,
@@ -48,8 +50,8 @@ module Ctt::Trees
       ranked.includes?(anchor.object_id)
     end
 
-    def picked_by?(compound : Syntax::Compound, holder : Node? = nil) : Bool
-      held_key.try { |found| return compound.key?(found, holder || anchor) }
+    def picked_by?(compound : Syntax::Compound, place : {Int32, Int32}, holder : Node? = nil) : Bool
+      held_key.try { |found| return compound.key?(found, holder || anchor, place) }
 
       compound.matches?(anchor)
     end

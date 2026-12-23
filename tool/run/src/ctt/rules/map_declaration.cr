@@ -1,5 +1,5 @@
 module Ctt::Rules
-  struct MapDeclaration
+  class MapDeclaration
     def rule_kind(tree_name : Trees::TreeName) : String
       Transforming::Result::RULE_KIND_MAP
     end

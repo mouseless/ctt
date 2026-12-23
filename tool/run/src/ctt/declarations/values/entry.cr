@@ -1,5 +1,5 @@
 module Ctt::Declarations::Values
-  struct Entry
+  class Entry
     def evaluate(context : Functions::Context) : Functions::Result
       key = args.first.key_in(context)
       return Functions::Result.new(error: key) if key.is_a?(Error)

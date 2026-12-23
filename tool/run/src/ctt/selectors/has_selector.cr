@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  struct HasSelector
+  class HasSelector
     @@frozen : Hash({Position, UInt64}, Bool)?
     @@index : Transforming::NodeIndex?
 
@@ -54,7 +54,7 @@ module Ctt::Selectors
 
       owner = ending.owner
       first = owner.compounds.first?
-      owners = first && (owner.compounds.size > 1 || !first.simple_selectors.empty?) ? reached(owner, node) : [node]
+      owners = first && (owner.compounds.size > 1 || !first.simple_selectors.empty?) ? reached(owner, node) : node.alone
       owners.any? do |found|
         ending.each_entry(found) { return true }
         false

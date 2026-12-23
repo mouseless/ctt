@@ -1,16 +1,17 @@
 module Ctt::Attributes
   abstract struct CollectionShape
-    def written(exported : JSON::Any) : JSON::Any
-      exported
+    def written(held : Exports::Exported::Held) : Exports::Exported::Held
+      held
     end
   end
 
   struct PlusShape
-    def written(exported : JSON::Any) : JSON::Any
-      items = exported.as_a? || return exported
-      return exported unless items.size == 1 && items.first.as_a?.nil?
+    def written(held : Exports::Exported::Held) : Exports::Exported::Held
+      items = held.is_a?(Trees::Value) ? held.plain.as_a? : held.as?(Trees::Items).try(&.all.map(&.given))
+      return held unless items && items.size == 1
 
-      items.first
+      only = items.first
+      only.is_a?(Trees::Value) && only.plain.as_a? ? held : only
     end
   end
 end

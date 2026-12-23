@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  struct IdSelector
+  class IdSelector
     def matches?(node : Trees::Node) : Bool
       own = node.id
       return own.text == name if exact?

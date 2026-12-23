@@ -1,7 +1,7 @@
 require "./logical_selector"
 
 module Ctt::Selectors
-  struct HasSelector < LogicalSelector
+  class HasSelector < LogicalSelector
     NAME        = "has"
     NAME_SOURCE = "source-has"
 

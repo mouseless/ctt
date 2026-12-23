@@ -2,7 +2,7 @@ require "./simple_selector"
 require "./attribute_reader"
 
 module Ctt::Selectors
-  struct RelSelector < SimpleSelector
+  class RelSelector < SimpleSelector
     include AttributeReader
 
     NAME = "rel"

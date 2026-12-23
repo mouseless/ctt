@@ -1,7 +1,7 @@
 require "./simple_selector"
 
 module Ctt::Selectors
-  struct AnySourceSelector < SimpleSelector
+  class AnySourceSelector < SimpleSelector
     NAME = "*"
 
     getter? long : Bool

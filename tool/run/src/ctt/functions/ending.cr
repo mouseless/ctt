@@ -2,6 +2,18 @@ module Ctt::Functions
   struct Ending
     alias Place = {Trees::Node, Int32, Int32, Int32}
 
+    def bound(context : Context) : Ending
+      computed? ? Ending.new(@selector.bound(context)) : self
+    end
+
+    def computed? : Bool
+      @selector.computed?
+    end
+
+    def rooted? : Bool
+      @selector.compounds.first.root?
+    end
+
     def each_attachment(context : Context, & : Trees::Attachment, Place ->) : Nil
       if key || every?
         owners(context).each do |owner|
@@ -132,9 +144,9 @@ module Ctt::Functions
     end
 
     private def owners(context : Context) : Array(Trees::Node)
-      first = owner.compounds.first? || return [context.node]
+      first = owner.compounds.first? || return context.node.alone
       stepped = owner.compounds.size > 1 || first.combinator.is_a?(Syntax::Child)
-      return [context.node] unless stepped || !first.simple_selectors.empty?
+      return context.node.alone unless stepped || !first.simple_selectors.empty?
 
       search(owner, context)
     end

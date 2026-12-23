@@ -7,7 +7,7 @@ module ContentPlaceSamples
   def self.node(type : String) : Ctt::Trees::Node
     node_type = Ctt::Schemas::NodeType.new(type, "id")
 
-    Ctt::Trees::Node.new(node_type, Hash(String, Ctt::Trees::NodeValue).new, Ctt::Trees::TreeName::Source.new)
+    Ctt::Trees::Node.new(node_type, Ctt::Trees::NodeValues.new(node_type), Ctt::Trees::TreeName::Source.new)
   end
 
   def self.place(*simple_selectors : Ctt::Selectors::SimpleSelector) : Ctt::Syntax::ContentPlace

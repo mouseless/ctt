@@ -1,5 +1,5 @@
 module Ctt::Extensions
-  struct ChildNodeDeclaration
+  class ChildNodeDeclaration
     def implied?(target_rules : Set(Position)) : Bool
       !target_rules.includes?(rule.position)
     end
@@ -139,7 +139,7 @@ module Ctt::Extensions
         node_type, node, attribute_key, (block unless single), filled: filled, attachment: attachment)
       block.try { |at| child.add_block(at) } if existing || single
       give_key(child, key, state.tree)
-      lookup.try(&.built(child)) unless existing
+      lookup.try(&.built(child, key)) unless existing
       state.history.record(node, self, Transforming::Action::Add, built: child)
       child
     end
@@ -372,11 +372,10 @@ module Ctt::Extensions
         )
       end
 
-      built = build_child(
+      build_child(
         node, attribute_key, node_type, existing, state,
         key: key, block: entry.position, filled: entry.auto_built?, lookup: lookup,
       )
-      key.try { |text| take_place(node.hold_items(attribute_key), built, text, lookup) } unless existing
     end
 
     private def take_held(node : Trees::Node, attribute_key : String, state : Transforming::RunState) : Nil
@@ -402,14 +401,6 @@ module Ctt::Extensions
       return sourceless(node, state) if state.read_root && source.nil?
 
       build_child(node, attribute_key, node_type, nil, state, block: block, attachment: source, filled: filled)
-    end
-
-    private def take_place(items : Trees::Items, built : Trees::Node, key : String, lookup : KeyedChildren) : Nil
-      return unless lookup.keyed(key).is_a?(Trees::Entry)
-
-      at = lookup.place(key).not_nil!
-      items.move_last(built, at)
-      lookup.placed(key, at)
     end
 
     private def sourceless(node : Trees::Node, state : Transforming::RunState) : Nil

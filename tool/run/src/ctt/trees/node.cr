@@ -1,7 +1,5 @@
 module Ctt::Trees
   class Node
-    include Attached
-
     NO_BLOCKS = [] of Position
     NO_CUSTOM = {} of String => Trees::Value
 
@@ -18,6 +16,7 @@ module Ctt::Trees
     @ruled : Set({String, Attachment})? = nil
     @slots : Hash(String, Int32)? = nil
 
+    property attachment : Attachment? = nil
     property? removed = false
     property? built = false
     property? halted = false
@@ -87,8 +86,12 @@ module Ctt::Trees
     def custom_before(name : String, rank : Int32?) : Trees::Value?
       return custom[name]? unless rank
 
-      written = @custom_ranks.try(&.[name]?) || return nil
-      written.reverse_each.select { |set, _| set < rank }.max_by?(&.[0]).try(&.[1])
+      latest = nil
+      @custom_ranks.try(&.[name]?).try &.each do |given|
+        latest = given if given[0] < rank && (latest.nil? || given[0] >= latest[0])
+      end
+
+      latest.try(&.[1])
     end
 
     def keyed_by?(id : Selectors::IdSelector) : Bool
@@ -103,7 +106,7 @@ module Ctt::Trees
       position.at?(at, size)
     end
 
-    def picked_by?(compound : Syntax::Compound, holder : Node? = nil) : Bool
+    def picked_by?(compound : Syntax::Compound, place : {Int32, Int32}, holder : Node? = nil) : Bool
       compound.matches?(self)
     end
 
@@ -335,11 +338,11 @@ module Ctt::Trees
       case held = values[node_type.value_key(attribute_key)]?
       when Refs  then return held.nodes
       when Items then return held.nodes unless held.nodes.empty?
-      when Node  then return [held]
+      when Node  then return held.alone
       end
 
       owner = self.owner
-      return [owner] if owner && parent?(attribute_key)
+      return owner.alone if owner && parent?(attribute_key)
 
       [] of Node
     end
@@ -393,7 +396,7 @@ module Ctt::Trees
     end
 
     def copy(owner : Node?, copies : Hash(UInt64, Node)) : Node
-      copied = values.each_with_object({} of String => NodeValue) do |(attribute_key, held), kept|
+      copied = values.each_with_object(NodeValues.new(node_type)) do |(attribute_key, held), kept|
         kept[attribute_key] = case held
                               when Trees::Value then held.clone
                               when Refs         then held
@@ -416,18 +419,55 @@ module Ctt::Trees
     end
 
     def copy_refs(copies : Hash(UInt64, Node)) : Nil
-      values.transform_values! do |held|
+      values.map! do |held|
         held.is_a?(Refs) ? Refs.new(held.nodes.compact_map { |target| copies[target.object_id]? }) : held
       end
     end
 
+    def self.in_order(nodes : Array(Node)) : Array(Node)
+      return nodes if (1...nodes.size).all? { |at| nodes[at - 1].order(nodes[at]) < 0 }
+
+      nodes.uniq!.sort! { |left, right| left.order(right) }
+    end
+
+    def order(other : Node) : Int32
+      return 0 if same?(other)
+
+      deeper = depth - other.depth
+      left = above(deeper)
+      right = other.above(-deeper)
+      return deeper.sign if left.same?(right)
+
+      until (owner = left.owner).same?(right.owner)
+        left, right = left.owner.not_nil!, right.owner.not_nil!
+      end
+
+      left.placed(owner) <=> right.placed(owner)
+    end
+
+    protected def depth : Int32
+      depth = 0
+      node = self
+      while node = node.owner
+        depth += 1
+      end
+
+      depth
+    end
+
+    protected def above(levels : Int32) : Node
+      levels.times.reduce(self) { |node, _| node.owner.not_nil! }
+    end
+
+    protected def placed(owner : Node?) : Int32
+      return index if owner.nil? || removed?
+
+      owner.children
+      place
+    end
+
     def value_named(name : String) : Trees::Value?
-      values[name]?.try { |held| return shown(name, held) }
-
-      id = name.naming.id
-      found = values.each_key.find { |attribute_key| attribute_key.naming.id == id }
-
-      found.try { |attribute_key| self[attribute_key]? }
+      self[node_type.value_key(name)]?
     end
 
     def label : String

@@ -1,5 +1,5 @@
 require "./declaration"
 
 module Ctt::Declarations
-  abstract struct AttributeDeclaration < Declaration; end
+  abstract class AttributeDeclaration < Declaration; end
 end

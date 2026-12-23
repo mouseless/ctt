@@ -13,15 +13,17 @@
 ## `map`
 
 - Fills a list, hash or child node, an attachment per `select()` find; on a
-  child's type, `:scope` is the parent's source.
-- Rules add up, a source attached once; a single attribute keeps the last. A
+  child's type, `:scope` is the parent's source. A string, number or other
+  single value, literal or read by `select()`, is a target rule's: here
+  `label: select(::note);` is `value-in-map`.
+- Rules add up, a source attached once; a single child keeps the last. A
   later rule's `sort()`, `move()` order every attachment, earlier rules' too.
-- Takes `auto` (on a single attribute, asks for an attachment), `empty` (drops
-  every attachment), `none` (removes the attribute), `remove(select(...))` (a
-  value by its value), `sort()`, `move()`, and `to-sorted()`, `nth()`,
-  `distinct()`, `without()` around `select()`.
-  Conversions: `conversion-in-map`; other literals, custom attributes, single
-  values: `value-in-map`.
+- Takes `auto` (on a single child, asks for an attachment), `empty` (drops
+  every attachment), `none` (removes the attribute), `remove(select(...))`
+  (takes the found nodes' attachments out, a value by its value), `sort()`,
+  `move()`, and `to-sorted()`, `nth()`, `distinct()`, `without()` around
+  `select()`. Conversions: `conversion-in-map`; other literals, custom
+  attributes: `value-in-map`.
 - `!default`: only where none is attached.
 
 ## `auto`
@@ -65,8 +67,9 @@
   `:source-has()` read the source whole; on a source, in `select()` or inside
   one of them: `target-only-selector`. `:has()` on a target, `->`, `~` in a
   path: `source-only-selector`.
-- Positions: map-rule order. `page::title`: own; `page ::title`: any below; not
-  from `:root`: anywhere.
+- Positions: map-rule order; `button:nth-child(1 of :method)` counts by source
+  type, `1 of method` is `source-only-selector`. `page::title`: own;
+  `page ::title`: any below; not from `:root`: anywhere.
 
 ## `content`
 

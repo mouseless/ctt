@@ -1,11 +1,11 @@
 module Ctt::Selectors
-  struct NotSelector
+  class NotSelector
     def matches?(node : Trees::Node) : Bool
       selectors.none?(&.matches?(node))
     end
 
-    def key_at?(key : String, node : Trees::Node?) : Bool
-      !target? && selectors.none?(&.key?(key, node))
+    def key_at?(key : String, node : Trees::Node?, place : {Int32, Int32}? = nil) : Bool
+      !target? && selectors.none?(&.key?(key, node, place))
     end
 
     def sourceless_match? : Bool

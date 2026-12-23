@@ -1,6 +1,4 @@
 module Ctt::Trees
-  alias NodeValue = Trees::Value | Node | Items | Refs
-
   record Refs, nodes : Array(Node) do
     def ids : Array(Trees::Value)
       nodes.map { |node| Trees::Value.new(node.ref_id) }
@@ -37,18 +35,20 @@ module Ctt::Trees
 
     getter node_type : Schemas::NodeType
     getter tree_name : TreeName
-    getter values : Hash(String, NodeValue)
+    getter values : NodeValues
     property owner : Node?
     getter attribute : String?
     getter item : Int32?
     property? root = false
     getter given_id_key : Int32
     property index = 0
+    property place = 0
     property roles_given : Set(String)? = nil
     setter top : Node?
+    getter alone : Array(Node) { [self] of Node }
 
     def initialize(
-      @node_type : Schemas::NodeType, @values : Hash(String, NodeValue), @tree_name : TreeName,
+      @node_type : Schemas::NodeType, @values : NodeValues, @tree_name : TreeName,
       @owner : Node? = nil,
       @attribute : String? = nil,
       @item : Int32? = nil,
@@ -60,6 +60,7 @@ module Ctt::Trees
       @children ||= begin
         held = [] of Node
         node_type.child_keys.each { |attribute_key| held.concat(children_of(attribute_key)) }
+        held.each_with_index { |child, at| child.place = at }
 
         held
       end
@@ -120,7 +121,7 @@ module Ctt::Trees
 
     def keep_values(kept : String?) : Nil
       values.each_key { |attribute_key| written(attribute_key) unless attribute_key == kept }
-      values.select! { |attribute_key, _| attribute_key == kept }
+      values.keep(kept)
     end
 
     private def written(attribute_key : String) : Nil
@@ -190,7 +191,7 @@ module Ctt::Trees
     def children_of(attribute_key : String) : Array(Node)
       case held = values[attribute_key]?
       when Items then held.nodes
-      when Node  then [held]
+      when Node  then held.alone
       else            NO_NODES
       end
     end

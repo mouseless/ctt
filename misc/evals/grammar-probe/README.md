@@ -5,167 +5,192 @@ through `cttt help`, and uses `cttt` itself to check and debug its work. The
 first half of the AI benchmark: if learning `cttl` is costly or error-prone,
 rules lose before pages matter.
 
+## Last v best
+
+Each model's last run against its own best: the lowest TPT among its runs that
+passed every task, whatever they scored on B.
+
+| Model  | Last        | TPT |    B | Time | Best        | TPT |   B | Time | TPT, last to best |
+| ------ | ----------- | --: | ---: | ---: | ----------- | --: | --: | ---: | ----------------: |
+| Opus   | 26-12-23 #3 | 408 | 100% | 230s | 26-12-12 #7 | 371 | 99% | 260s |              +10% |
+| Sonnet | 26-12-23 #4 | 230 | 100% | 219s | 26-12-12 #4 | 161 | 96% | 184s |              +43% |
+| Haiku  | 26-12-23 #3 |  17 |  96% | 376s | 26-12-23    |  19 | 94% | 422s |              -11% |
+
 ## Run stats
 
-|      Run |    Net |  Cost | Tools | Req | Out | Time |  A/E |    B | C | F | D |
-| -------: | -----: | ----: | ----: | --: | --: | ---: | ---: | ---: | - | - | - |
-|   Hai #2 | 148.7K |  3.7K |    70 |   — |   — | 515s | 100% |  96% |   |   |   |
-|   Son #2 |  74.1K | 37.1K |    64 |   — |   — | 319s | 100% |  99% |   |   |   |
-|       #2 |  69.1K | 69.1K |    35 |   — |   — | 314s | 100% | 100% |   |   |   |
-|      Hai | 135.4K |  3.4K |    56 |   — |   — | 426s | 100% |  91% |   |   |   |
-|      Son |  69.1K | 34.5K |    35 |   — |   — | 225s | 100% | 100% |   |   |   |
-| 26-12-21 |  72.1K | 72.1K |    33 |   — |   — | 279s | 100% |  99% |   |   |   |
-|   Hai #7 | 122.9K |  3.1K |    70 |   — |   — | 425s | 100% |  92% |   | ✗ |   |
-|   Son #7 |  58.2K | 29.1K |    36 |   — |   — | 175s | 100% |  98% |   |   |   |
-|       #7 |  65.3K | 65.3K |    38 |   — |   — | 260s | 100% |  99% |   |   |   |
-|   Son #6 |  61.5K | 30.8K |    43 |   — |   — | 194s | 100% |  98% |   |   |   |
-|   Son #5 |  57.2K | 28.6K |    34 |   — |   — | 196s | 100% |  99% |   |   |   |
-|   Son #4 |  56.6K | 28.3K |    33 |   — |   — | 184s | 100% |  96% |   |   |   |
-|   Hai #3 | 100.7K |  2.5K |    63 |   — |   — | 327s | 100% |  71% |   | ✗ |   |
-|   Son #3 |  75.8K | 37.9K |    63 |   — |   — | 250s | 100% |  91% |   | ✗ |   |
-|       #3 |  72.0K | 72.0K |    41 |   — |   — | 292s | 100% |  95% |   | ✗ |   |
-|   Hai #2 | 133.3K |  3.3K |    38 |   — |   — | 407s | 100% |  98% |   |   |   |
-|   Son #2 |  73.3K | 36.7K |    29 |   — |   — | 262s | 100% | 100% |   | ✗ |   |
-|       #2 |  70.5K | 70.5K |    20 |   — |   — | 251s | 100% | 100% |   |   |   |
-|      Hai | 136.2K |  3.4K |    71 |   — |   — | 488s | 100% |  98% |   |   |   |
-|      Son |  72.0K | 36.0K |    27 |   — |   — | 269s | 100% |  99% |   |   |   |
-| 26-12-12 |  69.2K | 69.2K |    21 |   — |   — | 231s | 100% | 100% |   |   |   |
-|   Hai #3 | 134.3K |  3.4K |    72 |   — |   — | 523s | 100% |  95% |   |   |   |
-|   Son #3 |  63.3K | 31.6K |    39 |   — |   — | 301s | 100% |  99% |   |   |   |
-|       #3 |  61.9K | 61.9K |    52 |   — |   — | 287s | 100% | 100% |   |   |   |
-|   Hai #2 | 114.5K |  2.9K |    46 |   — |   — | 308s | 100% |  96% |   |   |   |
-|   Son #2 |  63.5K | 31.8K |    27 |   — |   — | 211s | 100% |  99% |   |   |   |
-|       #2 |  60.4K | 60.4K |    43 |   — |   — | 218s | 100% |  99% |   |   |   |
-|      Hai | 140.9K |  3.5K |   116 |   — |   — | 530s | 100% |  95% |   |   |   |
-|      Son |  64.4K | 32.2K |    53 |   — |   — | 301s | 100% |  97% |   |   |   |
-| 26-12-09 |  67.3K | 67.3K |    56 |   — |   — | 319s | 100% |  96% |   |   |   |
-|   Hai #3 | 113.5K |  2.8K |    52 |   — |   — | 364s | 100% |  99% |   |   |   |
-|   Son #3 |  47.9K | 24.0K |    17 |   — |   — | 146s | 100% | 100% |   |   |   |
-|       #3 |  57.4K | 57.4K |    24 |   — |   — | 193s | 100% | 100% |   |   |   |
-|   Hai #2 | 108.8K |  2.7K |    40 |   — |   — | 341s | 100% |  98% |   |   |   |
-|   Son #2 |  49.7K | 24.8K |    23 |   — |   — | 171s | 100% |  97% |   |   |   |
-|       #2 |  57.4K | 57.4K |    23 |   — |   — | 205s | 100% | 100% |   |   |   |
-|      Hai | 111.0K |  2.8K |    42 |   — |   — | 355s | 100% |  96% |   |   |   |
-|      Son |  50.9K | 25.5K |    21 |   — |   — | 193s | 100% | 100% |   |   |   |
-| 26-12-08 |  58.4K | 58.4K |    26 |   — |   — | 225s | 100% | 100% |   |   |   |
-|   Hai #5 | 109.8K |  2.7K |    45 |   — |   — | 362s | 100% |  99% |   |   |   |
-|   Son #5 |  47.1K | 23.6K |    21 |   — |   — | 163s | 100% | 100% |   |   |   |
-|       #5 |  59.1K | 59.1K |    21 |   — |   — | 214s | 100% | 100% |   |   |   |
-|   Hai #4 | 140.4K |  3.5K |    75 |   — |   — | 482s | 100% | 100% |   |   |   |
-|   Son #4 |  46.7K | 23.4K |    17 |   — |   — | 159s | 100% | 100% |   |   |   |
-|       #4 |  52.2K | 52.2K |    20 |   — |   — | 195s | 100% | 100% |   |   |   |
-|   Hai #3 | 112.6K |  2.8K |    49 |   — |   — | 357s | 100% |  68% |   |   |   |
-|   Son #3 |  43.7K | 21.9K |    16 |   — |   — | 140s | 100% |  92% |   |   |   |
-|       #3 |  55.1K | 55.1K |    20 |   — |   — | 208s | 100% | 100% |   |   |   |
-|   Hai #2 |  96.1K |  2.4K |    34 |   — |   — | 345s | 100% |  96% |   |   |   |
-|   Son #2 |  47.0K | 23.5K |    21 |   — |   — | 221s | 100% |  97% |   |   |   |
-|       #2 |  48.5K | 48.5K |    20 |   — |   — | 206s | 100% | 100% |   |   |   |
-|      Hai |  83.2K |  2.1K |    28 |   — |   — | 312s |   0% |  90% |   | ✗ |   |
-|      Son |  47.2K | 23.6K |    18 |   — |   — | 214s | 100% |  99% |   |   |   |
-| 26-12-07 |  49.3K | 49.3K |    26 |   — |   — | 284s | 100% |  97% |   |   |   |
-|       #3 |  45.6K | 45.6K |    20 |   — |   — | 254s | 100% | 100% |   |   |   |
-|   Hai #2 |  79.2K |  2.0K |    35 |   — |   — | 306s | 100% |  97% |   |   |   |
-|   Son #2 |  40.0K | 20.0K |    22 |   — |   — | 214s | 100% |  97% |   |   |   |
-|       #2 |  43.8K | 43.8K |    17 |   — |   — | 267s | 100% | 100% |   |   |   |
-|      Hai | 111.4K |  2.8K |    64 |   — |   — | 414s | 100% |  92% | ✗ |   |   |
-|      Son |  40.7K | 20.3K |    17 |   — |   — | 211s | 100% |  98% |   |   |   |
-| 26-12-06 |  44.3K | 44.3K |    18 |   — |   — | 257s | 100% |  97% |   |   |   |
-|   Fab #2 |  42.9K | 85.8K |    12 |   — |   — | 185s | 100% | 100% |   |   |   |
-|   Hai #2 |  96.1K |  2.4K |    52 |   — |   — | 378s | 100% |  94% |   |   |   |
-|   Son #2 |  34.7K | 17.4K |    16 |   — |   — | 201s | 100% | 100% |   |   |   |
-|       #2 |  48.6K | 48.6K |    21 |   — |   — | 247s | 100% | 100% |   |   |   |
-|      Hai |  83.1K |  2.1K |    23 |   — |   — | 350s | 100% | 100% |   | ✗ |   |
-|      Son |  38.7K | 19.4K |    16 |   — |   — | 252s | 100% |  93% |   |   |   |
-| 26-12-04 |  62.7K | 62.7K |    30 |   — |   — | 357s | 100% | 100% |   |   |   |
-|   Hai #3 |  64.3K |  1.6K |    26 |   — |   — | 272s | 100% |  94% |   |   |   |
-|   Son #3 |  25.5K | 12.8K |    15 |   — |   — | 167s | 100% |  98% |   |   |   |
-|       #3 |  37.1K | 37.1K |    21 |   — |   — | 224s | 100% | 100% |   |   |   |
-|   Hai #2 |  72.0K |  1.8K |    35 |   — |   — | 300s | 100% |  94% |   |   |   |
-|   Son #2 |  28.9K | 14.4K |    20 |   — |   — | 177s | 100% |  92% |   |   |   |
-|       #2 |  36.7K | 36.7K |    25 |   — |   — | 220s | 100% | 100% |   |   |   |
-|      Hai |  63.5K |  1.6K |    29 |   — |   — | 252s | 100% |  96% | ✗ |   |   |
-|      Son |  28.0K | 14.0K |    15 |   — |   — | 175s | 100% |  92% |   |   |   |
-| 26-12-03 |  35.9K | 35.9K |    22 |   — |   — | 203s | 100% |  98% |   |   |   |
-|   Hai #2 |  56.8K |  1.4K |    22 |   — |   — | 225s | 100% |  98% | ✗ |   |   |
-|   Son #2 |  30.6K | 15.3K |    17 |   — |   — | 189s | 100% | 100% | ✗ |   |   |
-|       #2 |  36.8K | 36.8K |    17 |   — |   — | 198s | 100% | 100% |   |   |   |
-|      Hai |  61.0K |  1.5K |    30 |   — |   — | 242s | 100% |  95% | ✗ |   |   |
-|      Son |  29.3K | 14.7K |    17 |   — |   — | 183s | 100% |  98% | ✗ |   |   |
-| 26-12-01 |  34.2K | 34.2K |    16 |   — |   — | 202s | 100% | 100% |   |   |   |
-|   Hai #4 |  78.3K |  2.0K |    45 |   — |   — | 272s | 100% |  88% | ✗ |   |   |
-|   Son #4 |  32.0K | 16.0K |    25 |   — |   — | 153s | 100% |  98% |   |   |   |
-|       #4 |  45.4K | 45.4K |    24 |   — |   — | 226s | 100% | 100% |   |   |   |
-|   Hai #3 |  80.1K |  2.0K |    40 |   — |   — | 319s | 100% |  98% | ✗ |   |   |
-|   Son #3 |  37.6K | 18.8K |    25 |   — |   — | 217s | 100% | 100% |   |   |   |
-|       #3 |  44.5K | 44.5K |    27 |   — |   — | 283s | 100% | 100% |   |   |   |
-|   Hai #2 |  63.9K |  1.6K |    38 |   — |   — | 243s | 100% |  98% |   |   |   |
-|   Son #2 |  36.3K | 18.1K |    20 |   — |   — | 204s | 100% |  91% |   |   |   |
-|       #2 |  47.2K | 47.2K |    25 |   — |   — | 337s | 100% |  98% |   |   |   |
-|      Hai |  83.9K |  2.1K |    35 |   — |   — | 328s | 100% |  95% |   |   |   |
-|      Son |  39.9K | 19.9K |    19 |   — |   — | 222s | 100% |  95% |   |   |   |
-| 26-11-30 |  47.5K | 47.5K |    22 |   — |   — | 270s | 100% |  95% |   |   |   |
-|   Son #3 |  40.9K | 20.4K |    26 |   — |   — | 197s | 100% | 100% |   |   |   |
-|   Hai #2 |  72.8K |  1.8K |    54 |   — |   — | 248s | 100% |  97% | ✗ |   |   |
-|   Son #2 |  35.3K | 17.6K |    20 |   — |   — | 169s | 100% | 100% |   |   |   |
-|       #2 |  41.8K | 41.8K |    23 |   — |   — | 230s | 100% | 100% |   |   |   |
-|      Hai |  69.9K |  1.7K |    69 |   — |   — | 219s | 100% |  92% |   |   |   |
-|      Son |  37.6K | 18.8K |    24 |   — |   — | 182s | 100% |  97% |   |   |   |
-| 26-11-28 |  43.9K | 43.9K |    24 |   — |   — | 232s | 100% |  97% |   |   |   |
-|   Hai #2 |  70.1K |  1.8K |    33 |   — |   — | 245s | 100% | 100% | ✗ |   |   |
-|   Son #2 |  32.8K | 16.4K |    19 |   — |   — | 146s | 100% | 100% |   |   |   |
-|       #2 |  39.5K | 39.5K |    22 |   — |   — | 160s | 100% | 100% |   |   |   |
-|      Hai |  61.1K |  1.5K |    33 |   — |   — | 220s | 100% | 100% | ✗ |   |   |
-|      Son |  30.8K | 15.4K |    19 |   — |   — | 127s | 100% | 100% |   |   |   |
-| 26-11-26 |  39.8K | 39.8K |    24 |   — |   — | 182s | 100% | 100% |   |   |   |
-|   Hai #5 |  61.9K |  1.5K |    30 |   — |   — | 233s | 100% |  93% | ✗ |   |   |
-|   Son #5 |  32.9K | 16.4K |    15 |   — |   — | 180s | 100% |  93% |   |   |   |
-|       #5 |  40.5K | 40.5K |    21 |   — |   — | 215s | 100% | 100% |   |   |   |
-|   Hai #4 |  54.2K |  1.4K |    23 |   — |   — | 207s | 100% |  93% | ✗ | ✗ |   |
-|   Son #4 |  31.0K | 15.5K |    16 |   — |   — | 162s | 100% | 100% |   |   |   |
-|       #3 |  37.1K | 37.1K |    14 |   — |   — | 184s | 100% | 100% |   |   |   |
-|       #2 |  40.2K | 40.2K |    19 |   — |   — | 203s | 100% | 100% |   |   |   |
-| 26-11-24 |  41.1K | 41.1K |    21 |   — |   — | 209s | 100% |  86% |   |   |   |
-|       #4 |  35.9K | 35.9K |    15 |   — |   — | 166s | 100% | 100% |   |   |   |
-|       #3 |  40.6K | 40.6K |    17 |   — |   — | 176s | 100% | 100% |   |   |   |
-|       #2 |  41.9K | 41.9K |    20 |   — |   — | 211s | 100% | 100% |   |   |   |
-| 26-11-23 |  43.7K | 43.7K |    17 |   — |   — | 226s | 100% |  91% |   |   |   |
-|       #2 |  40.6K | 40.6K |    19 |   — |   — | 169s | 100% | 100% |   |   |   |
-| 26-11-21 |  43.5K | 43.5K |    19 |   — |   — | 168s | 100% |  94% |   |   |   |
-|       #3 |  47.1K | 47.1K |    21 |   — |   — | 208s | 100% | 100% |   |   |   |
-|       #2 |  36.0K | 36.0K |    19 |   — |   — | 135s | 100% | 100% |   | — |   |
-| 26-11-20 |  37.2K | 37.2K |    14 |   — |   — | 137s | 100% | 100% |   | — |   |
-| 26-11-15 |  32.7K | 32.7K |    17 |   — |   — | 173s | 100% | 100% |   | — |   |
-|       #7 |  32.6K | 32.6K |    15 |   — |   — | 149s | 100% | 100% |   | — |   |
-|       #6 |  29.7K | 29.7K |    13 |   — |   — | 129s | 100% | 100% |   | — |   |
-|       #5 |  32.7K | 32.7K |    15 |   — |   — | 158s | 100% | 100% |   | — |   |
-|       #4 |  31.8K | 31.8K |    16 |   — |   — | 146s | 100% | 100% |   | — |   |
-|       #3 |  29.8K | 29.8K |    11 |   — |   — | 185s | 100% | 100% |   | — |   |
-|       #2 |  48.7K | 48.7K |    21 |   — |   — | 208s | 100% | 100% |   | — |   |
-| 26-11-13 |  48.2K | 48.2K |    30 |   — |   — | 212s | 100% | 100% |   | — |   |
-|       #2 |  42.0K | 42.0K |    21 |   — |   — | 168s | 100% | 100% |   | — |   |
-| 26-11-05 |  34.5K | 34.5K |    26 |   — |   — | 337s | 100% | 100% |   | — |   |
-|       #2 |  50.7K | 50.7K |    22 |   — |   — | 198s | 100% | 100% |   | — |   |
-| 26-11-04 |  53.8K | 53.8K |    22 |   — |   — | 226s | 100% |  90% | ✗ | — |   |
-|       #4 |  41.4K | 41.4K |    44 |   — |   — | 380s | 100% | 100% | ✗ | — |   |
-|       #3 |  40.8K | 40.8K |    47 |   — |   — | 385s | 100% | 100% | ✗ | — |   |
-|       #2 |  49.7K | 49.7K |    35 |   — |   — | 350s | 100% | 100% | ✗ | — |   |
-| 26-11-02 |  50.4K | 50.4K |    21 |   — |   — | 217s | 100% | 100% | ✗ | — |   |
-|       #2 |  47.3K | 47.3K |    19 |   — |   — | 114s | 100% | 100% | ✗ | — |   |
-| 26-10-30 |  55.2K | 55.2K |    19 |   — |   — | 205s | 100% | 100% | ✗ | — |   |
-| 26-10-29 |  64.3K | 64.3K |    21 |   — |   — | 218s | 100% | 100% | ✗ | — |   |
-| 26-10-28 |  32.3K | 32.3K |     3 |   — |   — |  73s | 100% | 100% |   | — | — |
+|      Run |    Net | Out |  Cost |  TPT | Tools | Req | Time |  A/E |    B | C | F | D |
+| -------: | -----: | --: | ----: | ---: | ----: | --: | ---: | ---: | ---: | - | - | - |
+|   Son #4 |  88.9K | 34K | 44.5K |  230 |    33 |  30 | 219s | 100% | 100% |   |   |   |
+|   Hai #3 | 130.8K | 81K |  3.3K |   17 |    67 |  65 | 376s | 100% |  96% |   | ✗ |   |
+|   Son #3 |  87.7K | 38K | 43.8K |  227 |    35 |  33 | 253s | 100% |  99% |   |   |   |
+|       #3 |  78.7K | 26K | 78.7K |  408 |    34 |  28 | 230s | 100% | 100% |   |   |   |
+|   Son #2 |  87.5K | 34K | 43.8K |  227 |    39 |  36 | 249s | 100% |  99% |   |   |   |
+|       #2 |  81.5K | 25K | 81.5K |  423 |    26 |  23 | 217s | 100% | 100% |   |   |   |
+|      Hai | 143.6K | 90K |  3.6K |   19 |    66 |  61 | 422s | 100% |  94% |   |   |   |
+|      Son | 100.1K | 37K | 50.0K |  259 |    43 |  35 | 253s | 100% |  98% |   |   |   |
+| 26-12-23 |  94.4K | 28K | 94.4K |  489 |    40 |  33 | 258s | 100% |  99% |   |   |   |
+|   Hai #2 | 148.7K |   — |  3.7K |   21 |    70 |   — | 515s | 100% |  96% |   |   |   |
+|   Son #2 |  74.1K |   — | 37.1K |  211 |    64 |   — | 319s | 100% |  99% |   |   |   |
+|       #2 |  69.1K |   — | 69.1K |  393 |    35 |   — | 314s | 100% | 100% |   |   |   |
+|      Hai | 135.4K |   — |  3.4K |   19 |    56 |   — | 426s | 100% |  91% |   |   |   |
+|      Son |  69.1K |   — | 34.5K |  196 |    35 |   — | 225s | 100% | 100% |   |   |   |
+| 26-12-21 |  72.1K |   — | 72.1K |  410 |    33 |   — | 279s | 100% |  99% |   |   |   |
+|   Hai #7 | 122.9K |   — |  3.1K |   18 |    70 |   — | 425s | 100% |  92% |   | ✗ |   |
+|   Son #7 |  58.2K |   — | 29.1K |  165 |    36 |   — | 175s | 100% |  98% |   |   |   |
+|       #7 |  65.3K |   — | 65.3K |  371 |    38 |   — | 260s | 100% |  99% |   |   |   |
+|   Son #6 |  61.5K |   — | 30.8K |  175 |    43 |   — | 194s | 100% |  98% |   |   |   |
+|   Son #5 |  57.2K |   — | 28.6K |  162 |    34 |   — | 196s | 100% |  99% |   |   |   |
+|   Son #4 |  56.6K |   — | 28.3K |  161 |    33 |   — | 184s | 100% |  96% |   |   |   |
+|   Hai #3 | 100.7K |   — |  2.5K |   14 |    63 |   — | 327s | 100% |  71% |   | ✗ |   |
+|   Son #3 |  75.8K |   — | 37.9K |  215 |    63 |   — | 250s | 100% |  91% |   | ✗ |   |
+|       #3 |  72.0K |   — | 72.0K |  409 |    41 |   — | 292s | 100% |  95% |   | ✗ |   |
+|   Hai #2 | 133.3K |   — |  3.3K |   19 |    38 |   — | 407s | 100% |  98% |   |   |   |
+|   Son #2 |  73.3K |   — | 36.7K |  209 |    29 |   — | 262s | 100% | 100% |   | ✗ |   |
+|       #2 |  70.5K |   — | 70.5K |  401 |    20 |   — | 251s | 100% | 100% |   |   |   |
+|      Hai | 136.2K |   — |  3.4K |   19 |    71 |   — | 488s | 100% |  98% |   |   |   |
+|      Son |  72.0K |   — | 36.0K |  205 |    27 |   — | 269s | 100% |  99% |   |   |   |
+| 26-12-12 |  69.2K |   — | 69.2K |  393 |    21 |   — | 231s | 100% | 100% |   |   |   |
+|   Hai #3 | 134.3K |   — |  3.4K |   22 |    72 |   — | 523s | 100% |  95% |   |   |   |
+|   Son #3 |  63.3K |   — | 31.6K |  204 |    39 |   — | 301s | 100% |  99% |   |   |   |
+|       #3 |  61.9K |   — | 61.9K |  399 |    52 |   — | 287s | 100% | 100% |   |   |   |
+|   Hai #2 | 114.5K |   — |  2.9K |   19 |    46 |   — | 308s | 100% |  96% |   |   |   |
+|   Son #2 |  63.5K |   — | 31.8K |  205 |    27 |   — | 211s | 100% |  99% |   |   |   |
+|       #2 |  60.4K |   — | 60.4K |  390 |    43 |   — | 218s | 100% |  99% |   |   |   |
+|      Hai | 140.9K |   — |  3.5K |   23 |   116 |   — | 530s | 100% |  95% |   |   |   |
+|      Son |  64.4K |   — | 32.2K |  208 |    53 |   — | 301s | 100% |  97% |   |   |   |
+| 26-12-09 |  67.3K |   — | 67.3K |  434 |    56 |   — | 319s | 100% |  96% |   |   |   |
+|   Hai #3 | 113.5K |   — |  2.8K |   21 |    52 |   — | 364s | 100% |  99% |   |   |   |
+|   Son #3 |  47.9K |   — | 24.0K |  178 |    17 |   — | 146s | 100% | 100% |   |   |   |
+|       #3 |  57.4K |   — | 57.4K |  425 |    24 |   — | 193s | 100% | 100% |   |   |   |
+|   Hai #2 | 108.8K |   — |  2.7K |   20 |    40 |   — | 341s | 100% |  98% |   |   |   |
+|   Son #2 |  49.7K |   — | 24.8K |  184 |    23 |   — | 171s | 100% |  97% |   |   |   |
+|       #2 |  57.4K |   — | 57.4K |  425 |    23 |   — | 205s | 100% | 100% |   |   |   |
+|      Hai | 111.0K |   — |  2.8K |   21 |    42 |   — | 355s | 100% |  96% |   |   |   |
+|      Son |  50.9K |   — | 25.5K |  189 |    21 |   — | 193s | 100% | 100% |   |   |   |
+| 26-12-08 |  58.4K |   — | 58.4K |  433 |    26 |   — | 225s | 100% | 100% |   |   |   |
+|   Hai #5 | 109.8K |   — |  2.7K |   23 |    45 |   — | 362s | 100% |  99% |   |   |   |
+|   Son #5 |  47.1K |   — | 23.6K |  202 |    21 |   — | 163s | 100% | 100% |   |   |   |
+|       #5 |  59.1K |   — | 59.1K |  505 |    21 |   — | 214s | 100% | 100% |   |   |   |
+|   Hai #4 | 140.4K |   — |  3.5K |   30 |    75 |   — | 482s | 100% | 100% |   |   |   |
+|   Son #4 |  46.7K |   — | 23.4K |  200 |    17 |   — | 159s | 100% | 100% |   |   |   |
+|       #4 |  52.2K |   — | 52.2K |  446 |    20 |   — | 195s | 100% | 100% |   |   |   |
+|   Hai #3 | 112.6K |   — |  2.8K |   24 |    49 |   — | 357s | 100% |  68% |   |   |   |
+|   Son #3 |  43.7K |   — | 21.9K |  187 |    16 |   — | 140s | 100% |  92% |   |   |   |
+|       #3 |  55.1K |   — | 55.1K |  471 |    20 |   — | 208s | 100% | 100% |   |   |   |
+|   Hai #2 |  96.1K |   — |  2.4K |   24 |    34 |   — | 345s | 100% |  96% |   |   |   |
+|   Son #2 |  47.0K |   — | 23.5K |  230 |    21 |   — | 221s | 100% |  97% |   |   |   |
+|       #2 |  48.5K |   — | 48.5K |  475 |    20 |   — | 206s | 100% | 100% |   |   |   |
+|      Hai |  83.2K |   — |  2.1K |   21 |    28 |   — | 312s |   0% |  90% |   | ✗ |   |
+|      Son |  47.2K |   — | 23.6K |  231 |    18 |   — | 214s | 100% |  99% |   |   |   |
+| 26-12-07 |  49.3K |   — | 49.3K |  483 |    26 |   — | 284s | 100% |  97% |   |   |   |
+|       #3 |  45.6K |   — | 45.6K |  501 |    20 |   — | 254s | 100% | 100% |   |   |   |
+|   Hai #2 |  79.2K |   — |  2.0K |   22 |    35 |   — | 306s | 100% |  97% |   |   |   |
+|   Son #2 |  40.0K |   — | 20.0K |  220 |    22 |   — | 214s | 100% |  97% |   |   |   |
+|       #2 |  43.8K |   — | 43.8K |  481 |    17 |   — | 267s | 100% | 100% |   |   |   |
+|      Hai | 111.4K |   — |  2.8K |   31 |    64 |   — | 414s | 100% |  92% | ✗ |   |   |
+|      Son |  40.7K |   — | 20.3K |  223 |    17 |   — | 211s | 100% |  98% |   |   |   |
+| 26-12-06 |  44.3K |   — | 44.3K |  487 |    18 |   — | 257s | 100% |  97% |   |   |   |
+|   Fab #2 |  42.9K |   — | 85.8K | 1009 |    12 |   — | 185s | 100% | 100% |   |   |   |
+|   Hai #2 |  96.1K |   — |  2.4K |   28 |    52 |   — | 378s | 100% |  94% |   |   |   |
+|   Son #2 |  34.7K |   — | 17.4K |  205 |    16 |   — | 201s | 100% | 100% |   |   |   |
+|       #2 |  48.6K |   — | 48.6K |  572 |    21 |   — | 247s | 100% | 100% |   |   |   |
+|      Hai |  83.1K |   — |  2.1K |   25 |    23 |   — | 350s | 100% | 100% |   | ✗ |   |
+|      Son |  38.7K |   — | 19.4K |  228 |    16 |   — | 252s | 100% |  93% |   |   |   |
+| 26-12-04 |  62.7K |   — | 62.7K |  738 |    30 |   — | 357s | 100% | 100% |   |   |   |
+|   Hai #3 |  64.3K |   — |  1.6K |   21 |    26 |   — | 272s | 100% |  94% |   |   |   |
+|   Son #3 |  25.5K |   — | 12.8K |  166 |    15 |   — | 167s | 100% |  98% |   |   |   |
+|       #3 |  37.1K |   — | 37.1K |  482 |    21 |   — | 224s | 100% | 100% |   |   |   |
+|   Hai #2 |  72.0K |   — |  1.8K |   23 |    35 |   — | 300s | 100% |  94% |   |   |   |
+|   Son #2 |  28.9K |   — | 14.4K |  187 |    20 |   — | 177s | 100% |  92% |   |   |   |
+|       #2 |  36.7K |   — | 36.7K |  477 |    25 |   — | 220s | 100% | 100% |   |   |   |
+|      Hai |  63.5K |   — |  1.6K |   21 |    29 |   — | 252s | 100% |  96% | ✗ |   |   |
+|      Son |  28.0K |   — | 14.0K |  184 |    15 |   — | 175s | 100% |  92% |   |   |   |
+| 26-12-03 |  35.9K |   — | 35.9K |  472 |    22 |   — | 203s | 100% |  98% |   |   |   |
+|   Hai #2 |  56.8K |   — |  1.4K |   22 |    22 |   — | 225s | 100% |  98% | ✗ |   |   |
+|   Son #2 |  30.6K |   — | 15.3K |  235 |    17 |   — | 189s | 100% | 100% | ✗ |   |   |
+|       #2 |  36.8K |   — | 36.8K |  566 |    17 |   — | 198s | 100% | 100% |   |   |   |
+|      Hai |  61.0K |   — |  1.5K |   23 |    30 |   — | 242s | 100% |  95% | ✗ |   |   |
+|      Son |  29.3K |   — | 14.7K |  226 |    17 |   — | 183s | 100% |  98% | ✗ |   |   |
+| 26-12-01 |  34.2K |   — | 34.2K |  526 |    16 |   — | 202s | 100% | 100% |   |   |   |
+|   Hai #4 |  78.3K |   — |  2.0K |   31 |    45 |   — | 272s | 100% |  88% | ✗ |   |   |
+|   Son #4 |  32.0K |   — | 16.0K |  246 |    25 |   — | 153s | 100% |  98% |   |   |   |
+|       #4 |  45.4K |   — | 45.4K |  698 |    24 |   — | 226s | 100% | 100% |   |   |   |
+|   Hai #3 |  80.1K |   — |  2.0K |   31 |    40 |   — | 319s | 100% |  98% | ✗ |   |   |
+|   Son #3 |  37.6K |   — | 18.8K |  289 |    25 |   — | 217s | 100% | 100% |   |   |   |
+|       #3 |  44.5K |   — | 44.5K |  685 |    27 |   — | 283s | 100% | 100% |   |   |   |
+|   Hai #2 |  63.9K |   — |  1.6K |   25 |    38 |   — | 243s | 100% |  98% |   |   |   |
+|   Son #2 |  36.3K |   — | 18.1K |  278 |    20 |   — | 204s | 100% |  91% |   |   |   |
+|       #2 |  47.2K |   — | 47.2K |  726 |    25 |   — | 337s | 100% |  98% |   |   |   |
+|      Hai |  83.9K |   — |  2.1K |   32 |    35 |   — | 328s | 100% |  95% |   |   |   |
+|      Son |  39.9K |   — | 19.9K |  306 |    19 |   — | 222s | 100% |  95% |   |   |   |
+| 26-11-30 |  47.5K |   — | 47.5K |  731 |    22 |   — | 270s | 100% |  95% |   |   |   |
+|   Son #3 |  40.9K |   — | 20.4K |  352 |    26 |   — | 197s | 100% | 100% |   |   |   |
+|   Hai #2 |  72.8K |   — |  1.8K |   31 |    54 |   — | 248s | 100% |  97% | ✗ |   |   |
+|   Son #2 |  35.3K |   — | 17.6K |  303 |    20 |   — | 169s | 100% | 100% |   |   |   |
+|       #2 |  41.8K |   — | 41.8K |  721 |    23 |   — | 230s | 100% | 100% |   |   |   |
+|      Hai |  69.9K |   — |  1.7K |   29 |    69 |   — | 219s | 100% |  92% |   |   |   |
+|      Son |  37.6K |   — | 18.8K |  324 |    24 |   — | 182s | 100% |  97% |   |   |   |
+| 26-11-28 |  43.9K |   — | 43.9K |  757 |    24 |   — | 232s | 100% |  97% |   |   |   |
+|   Hai #2 |  70.1K |   — |  1.8K |   35 |    33 |   — | 245s | 100% | 100% | ✗ |   |   |
+|   Son #2 |  32.8K |   — | 16.4K |  315 |    19 |   — | 146s | 100% | 100% |   |   |   |
+|       #2 |  39.5K |   — | 39.5K |  760 |    22 |   — | 160s | 100% | 100% |   |   |   |
+|      Hai |  61.1K |   — |  1.5K |   29 |    33 |   — | 220s | 100% | 100% | ✗ |   |   |
+|      Son |  30.8K |   — | 15.4K |  296 |    19 |   — | 127s | 100% | 100% |   |   |   |
+| 26-11-26 |  39.8K |   — | 39.8K |  765 |    24 |   — | 182s | 100% | 100% |   |   |   |
+|   Hai #5 |  61.9K |   — |  1.5K |   32 |    30 |   — | 233s | 100% |  93% | ✗ |   |   |
+|   Son #5 |  32.9K |   — | 16.4K |  349 |    15 |   — | 180s | 100% |  93% |   |   |   |
+|       #5 |  40.5K |   — | 40.5K |  862 |    21 |   — | 215s | 100% | 100% |   |   |   |
+|   Hai #4 |  54.2K |   — |  1.4K |   30 |    23 |   — | 207s | 100% |  93% | ✗ | ✗ |   |
+|   Son #4 |  31.0K |   — | 15.5K |  330 |    16 |   — | 162s | 100% | 100% |   |   |   |
+|       #3 |  37.1K |   — | 37.1K |  789 |    14 |   — | 184s | 100% | 100% |   |   |   |
+|       #2 |  40.2K |   — | 40.2K |  855 |    19 |   — | 203s | 100% | 100% |   |   |   |
+| 26-11-24 |  41.1K |   — | 41.1K |  874 |    21 |   — | 209s | 100% |  86% |   |   |   |
+|       #4 |  35.9K |   — | 35.9K |  921 |    15 |   — | 166s | 100% | 100% |   |   |   |
+|       #3 |  40.6K |   — | 40.6K | 1041 |    17 |   — | 176s | 100% | 100% |   |   |   |
+|       #2 |  41.9K |   — | 41.9K | 1074 |    20 |   — | 211s | 100% | 100% |   |   |   |
+| 26-11-23 |  43.7K |   — | 43.7K | 1121 |    17 |   — | 226s | 100% |  91% |   |   |   |
+|       #2 |  40.6K |   — | 40.6K | 1230 |    19 |   — | 169s | 100% | 100% |   |   |   |
+| 26-11-21 |  43.5K |   — | 43.5K | 1318 |    19 |   — | 168s | 100% |  94% |   |   |   |
+|       #3 |  47.1K |   — | 47.1K | 1427 |    21 |   — | 208s | 100% | 100% |   |   |   |
+|       #2 |  36.0K |   — | 36.0K | 1800 |    19 |   — | 135s | 100% | 100% |   | — |   |
+| 26-11-20 |  37.2K |   — | 37.2K | 1860 |    14 |   — | 137s | 100% | 100% |   | — |   |
+| 26-11-15 |  32.7K |   — | 32.7K | 1635 |    17 |   — | 173s | 100% | 100% |   | — |   |
+|       #7 |  32.6K |   — | 32.6K | 1630 |    15 |   — | 149s | 100% | 100% |   | — |   |
+|       #6 |  29.7K |   — | 29.7K | 1485 |    13 |   — | 129s | 100% | 100% |   | — |   |
+|       #5 |  32.7K |   — | 32.7K | 1635 |    15 |   — | 158s | 100% | 100% |   | — |   |
+|       #4 |  31.8K |   — | 31.8K | 1590 |    16 |   — | 146s | 100% | 100% |   | — |   |
+|       #3 |  29.8K |   — | 29.8K | 1490 |    11 |   — | 185s | 100% | 100% |   | — |   |
+|       #2 |  48.7K |   — | 48.7K | 2435 |    21 |   — | 208s | 100% | 100% |   | — |   |
+| 26-11-13 |  48.2K |   — | 48.2K | 2410 |    30 |   — | 212s | 100% | 100% |   | — |   |
+|       #2 |  42.0K |   — | 42.0K | 2100 |    21 |   — | 168s | 100% | 100% |   | — |   |
+| 26-11-05 |  34.5K |   — | 34.5K | 1725 |    26 |   — | 337s | 100% | 100% |   | — |   |
+|       #2 |  50.7K |   — | 50.7K | 2535 |    22 |   — | 198s | 100% | 100% |   | — |   |
+| 26-11-04 |  53.8K |   — | 53.8K | 2690 |    22 |   — | 226s | 100% |  90% | ✗ | — |   |
+|       #4 |  41.4K |   — | 41.4K | 2070 |    44 |   — | 380s | 100% | 100% | ✗ | — |   |
+|       #3 |  40.8K |   — | 40.8K | 2040 |    47 |   — | 385s | 100% | 100% | ✗ | — |   |
+|       #2 |  49.7K |   — | 49.7K | 2485 |    35 |   — | 350s | 100% | 100% | ✗ | — |   |
+| 26-11-02 |  50.4K |   — | 50.4K | 2520 |    21 |   — | 217s | 100% | 100% | ✗ | — |   |
+|       #2 |  47.3K |   — | 47.3K | 2365 |    19 |   — | 114s | 100% | 100% | ✗ | — |   |
+| 26-10-30 |  55.2K |   — | 55.2K | 2760 |    19 |   — | 205s | 100% | 100% | ✗ | — |   |
+| 26-10-29 |  64.3K |   — | 64.3K | 3215 |    21 |   — | 218s | 100% | 100% | ✗ | — |   |
+| 26-10-28 |  32.3K |   — | 32.3K | 1794 |     3 |   — |  73s | 100% | 100% |   | — | — |
 
 | Mark  | Means                                                         |
 | ----- | ------------------------------------------------------------- |
-| `#2`  | the day's second run, Opus 5.5                                |
-| `Son` | Sonnet 5.5                                                    |
+| `#2`  | the day's second run, Opus 5.5, from 2026-12-23 Opus 5.6      |
+| `Son` | Sonnet 5.5, from 2026-12-23 Sonnet 5.6                        |
 | `Hai` | Haiku 5.5                                                     |
 | `Fab` | Fable 5.2                                                     |
-| `Req` | requests, every turn's                                        |
-| `Out` | output tokens, every turn's, the reasoning's included         |
+| Net   | tokens the run added to its context, its base taken off       |
+| Out   | tokens the model wrote, its thinking included: the priciest,  |
+|       | so it shows thinking and retries                              |
+| Req   | requests sent to the model: the steps it took                 |
 | Cost  | Net at Opus 5.5's price: Sonnet's half, Haiku's 1/40, Fable's |
 |       | twice; each model's input costs a fifth of its output         |
-| `#3`  | 2026-11-28's third, Sonnet 5.5 with `--format text`           |
+|       | (Haiku's 1/8 past 100K tokens a request isn't counted)        |
+| TPT   | tokens per thing asked: Cost by the count of B's questions,   |
+|       | A, E, C and F's rules and questions, and D's bugs             |
+| `#3`  | a day's third; 2026-11-28's, Sonnet 5.5 with `--format text`  |
 | `A/E` | A until 2026-11-02, then E; its items right                   |
 | `B`   | B until 2026-11-02, B2 until 2026-11-20, then B3; items right |
 | blank | passed: C runs what's built, the rest skipped or commented,   |
@@ -224,6 +249,8 @@ folder deeper, and `locales/` to `runs/<date>/locales/`.
   tools and time each turn from the transcript, where each call may show twice.
   The cost is watched, not optimized: no work aims at it alone (decided
   2026-11-20).
+- Count what the prompt asks, 193 things from 2026-12-23: E 6, B3 145, C 13, F
+  27, D 2. The row's TPT is its Cost by that count.
 - Record which `cttt help` topics the agent printed, and their size. Its prompt
   names none: `cttt help` alone says what to read first, when needed and never.
   A "never" topic printed shows the table failed, a gap in the docs, without
@@ -294,7 +321,7 @@ The model is given as plain text (as in `model.json`). The agent writes:
   29. `type > * { content: "a" "b"; }`
   30. `owner: ref(page)?;` in a `@target schema` block
   31. `@target tree { "pages": [] }` with no target schema
-  32. `@config { target-id: "route"; }`
+  32. `@config { target-id: "route"; }`, a target type declaring `route`
   33. `"locales": { "en": { "id": "tr" } }` in a tree, its schema
       `locales: locale#;` and `locale { id: string; }`
   34. `@map { page { actions: "x"; } }`, given for 34 to 37 a target
@@ -417,6 +444,28 @@ The model is given as plain text (as in `model.json`). The agent writes:
   127. `type::methods(:first-child) { content: none; }`
   128. `type[level="low"] { … }`, given `level: string | enum(low, high)?;` and
        Order's `level: low;`: does it match Order?
+  129. `type#order { content: panel; }`, given for 129 to 135 `panel family {
+       data-panel; text-panel { value: string?; } }`, `data-table { columns:
+       column*; column { title: string?; } }` and a type's `content: panel?;`
+       and `table: data-table?;`
+  130. `type#order { content: text-panel { value: "x"; }; }`
+  131. `type#order { content: auto; }` with no other rule on content
+  132. `*panel { value: "x"; }`, Order's content a text-panel
+  133. `panel { value: "x"; }`
+  134. `column { title: "x"; }`
+  135. `data-table > column { title: "x"; }`, Order's table holding a column
+  136. `type#order { error "x" }`: what does the run do?
+  137. `type#order { error "x"; }`
+  138. `@export source tree { type { file: concat(attr(name), ".json"); } }`
+  139. `@export source tree { type { file: "all.json"; } }`
+  140. `@export source schema "schema.json";`
+  141. `@target { button:nth-child(1 of :method) { variant: "x"; } }`, given for
+       141 to 144 the target of 38
+  142. `@target { button:nth-child(1 of method) { variant: "x"; } }`
+  143. `@target { button:is(page *) { variant: "x"; } }`
+  144. `@target { button:has(parameter) { variant: "x"; } }`
+  145. `type { copy: attr(kind); }`, then `type { kind: "x"; }` in a later rule,
+       `kind` a string
 - **C.** A sheet of its own, `c/main.ctts`, outside `rules/` so E's run stays as
   it was. Every type gets a page, whose `component` may hold a node of any
   type; a rule gives it a query page. A query page holds a required `title`
@@ -527,137 +576,154 @@ Customer: expected [name^="Order"] but name is "Customer"` at the rank rule.
 
 ## Answer key for B3
 
-| Snippet                                         | Valid | Why                                                                   |
-| ----------------------------------------------- | ----- | --------------------------------------------------------------------- |
-| `type.entity([rank])`                           | yes   | an extension selector testing its child node's attribute              |
-| `type.entity([rank#order])`                     | no    | `rank` holds a number, not a node, so nothing follows it              |
-| `[name$="Description"]` / `[name$=description]` | first | text in a selector is always quoted                                   |
-| `ui-route: { path: orders; }`                   | no    | text needs quotes                                                     |
-| `ui-route: { path: "orders" }`                  | no    | `;` is required before `}`                                            |
-| `parameter[method#approve]`                     | yes   | its parent, by the shadow attribute named after the parent's type     |
-| `parameter[method[type#order]]`                 | yes   | the method's parent, in nested brackets                               |
-| `type#order { ui-route: auto; }` alone          | no    | it parses, but `path` is required and no rule gives it by the run end |
-| `rank: "1";`                                    | no    | `rank` takes a number                                                 |
-| `rank: 2 !main max;`                            | yes   | a value with an order                                                 |
-| `texts: "a" "b";` / `texts: "a", "b";`          | first | an entry; a list on a hash is `type-mismatch`, hash entries wanted    |
-| `'locale#tr::texts > #Order'`                   | no    | a name is kebab-case, `#order`; `O` is `unexpected-character`         |
-| `attr(name "x")`                                | no    | arguments take commas, a `syntax-error`                               |
-| `keys(attr(name))` on a string                  | no    | `keys()` takes a hash, `call-failed`                                  |
-| `attr (name)`                                   | no    | a call's `(` comes right after its name, a `syntax-error`             |
-| `@export source tree "out/";`                   | no    | it names no file, `invalid-export-path`                               |
-| `type#order !main derived`                      | no    | two tiers, `invalid-order`                                            |
-| `copy: attr(codes);`, one code                  | yes   | a list where one value goes gives its one item                        |
-| `paginator;` in a schema block                  | yes   | a bare name, an empty node type                                       |
-| `parameter::method -> method > parameter`       | yes   | `->` crosses the parent, as a ref                                     |
-| `parameter::method parameter`                   | no    | it parses, but a space never walks the parent: `no-hit`, matching     |
-|                                                 |       | nothing                                                               |
-| `remove(select(> method::name))`                | yes   | `select()` on `::x` gives values, which `remove()` takes out          |
-| `first(attr(codes), none)`                      | yes   | `none` as the default                                                 |
-| `key(first(select(::texts > #a)))`              | yes   | `select()` on an entry gives the entry, its key kept                  |
-| `texts: select(::texts > #a);`                  | yes   | entries where entries go, keys kept                                   |
-| `--page: attr(name);`, then `var(--page)`       | yes   | a custom attribute, read on the node and below                        |
-| `type !global +5`                               | no    | a global order takes an anchor, a `syntax-error`                      |
-| `!global max` holding `copy: "x" !+5;`          | no    | an order inside a global one is global too, `invalid-order`           |
-| `type > * { content: "a" "b"; }`                | yes   | `>` from a node reaches its hashes' entries too                       |
-| `ref(page)?` in a `@target schema`              | no    | a ref is the source's only, `source-only-attribute`                   |
-| `@target tree` with no target schema            | no    | a tree needs its schema, `missing-schema`                             |
-| `@config { target-id: "route"; }`               | yes   | target nodes are found by their `route`                               |
-| `"en": { "id": "tr" }` in `locales: locale#`    | no    | a hash entry's key is its ID, `id-mismatch`                           |
-| `@map { page { actions: "x"; } }`               | no    | a map rule gives only what `select()` finds, `value-in-map`           |
-| `@map { page { title: select(::name); } }`      | no    | a map rule never fills a single value, `value-in-map`                 |
-| `@map { :root { pages: select(type.entity); } }` | yes  | a page per entity, `auto` implied on the list                         |
-| `remove(select(method#delete))` in a map rule   | yes   | a map rule takes attachments out too                                  |
-| `page::actions(:method.dangerous) { ... }`      | yes   | a block on each dangerous method's action, read on its source         |
-| `page { actions: select(> method); }`           | no    | a target rule builds its nodes, `fill-outside-map`                    |
-| `page { names: "a", "b"; }`                     | no    | a target rule fills each attached item, `fill-outside-map`            |
-| `page::names { content: content(); }`           | yes   | each attachment its own name                                          |
-| `page:type { title: attr(nmae); }`              | no    | `:type` reads a type, which lacks it: `unknown-attribute`, checked    |
-| `@export target tree "pages.json";`             | yes   | the target's tree written to `out-dir`                                |
-| `method:some(var(--names), #(item()))`          | yes   | a method named either, one item at a time                             |
-| `method:some(var(--names), method#(item()))`    | no    | a type inside `:some()` is a `syntax-error`; a path goes in `:is()`   |
-| `type > method:nth-child(0)`                    | no    | a position counts from 1, a `syntax-error`                            |
-| `type::methods(:first-child) > method`          | yes   | each type's first method                                              |
-| `type:has(::methods(:nth-child(3)))`            | yes   | a type with three methods or more                                     |
-| `@target { page ~ page { ... } }`               | no    | `~` on a target rule's own selector, `source-only-selector`           |
-| `attr(name of first(select(:scope > method)))`  | yes   | `:scope` in `select()` is the rule's node: its first method's name    |
-| `copy: item();`                                 | no    | `item()` outside `:some()`, `:every()` or a key, `call-failed`        |
-| `@map` holding `plural(select(...))`            | no    | a map rule converts nothing, `conversion-in-map`                      |
-| `@target` holding `actions: sort(...)`          | no    | only a map rule orders attachments, `fill-outside-map`                |
-| `@map` holding `to-sorted(select(> method), …)` | yes   | the found methods attached in their names' order                      |
-| `!default !main` / `!main !default`             | first | `!default` goes before the order, a `syntax-error`                    |
-| `copy: "x" !default;`, the tree's `""`          | yes   | `""` is a value, so it stays: `!default` gives nothing                |
-| `codes: remove("a") !default;`                  | yes   | it runs only where `codes` is missing, so it removes nothing          |
-| `texts: "a" "b", "c" "d" !default;`             | yes   | each entry given where `texts` lacks its key                          |
-| `ui-route: { ... } !default` / `!default;`      | first | built only where none; alone it names no node, a `syntax-error`       |
-| `@map` holding `select(...) !default`           | yes   | attaches only where nothing is attached yet                           |
-| `type..display`                                 | yes   | a type that has the relation                                          |
-| `type.display`                                  | no    | `.x` tests a mark or a child node: `extension-selector`, `..display`  |
-| `type::display -> .displayed`                   | yes   | across the relation; the walk knows the type, so a mark alone follows |
-| `method { edits: first(select(:root type)); }`  | yes   | the way back binds the other end: Customer's `editors` gain them      |
-| `type { display: select(property); }`           | no    | a to-one given several nodes, `too-many-nodes`; `first()` picks one   |
-| `property:rel(display)`                         | no    | the relation is the type's, `unknown-attribute`                       |
-| `rel(page, shown)?` in a `@target schema`       | no    | a relation is the source's only, `source-only-attribute`              |
-| `settings: { "rows": 10 };`                     | no    | JSON goes in `json()`, a `syntax-error`                               |
-| `json({ "rows": 10, })`                         | no    | strict JSON takes no trailing comma, `invalid-json`                   |
-| `settings: "compact";`                          | no    | a bare literal on `json`, `type-mismatch`: `json("compact")`          |
-| `type[settings=none]` on Reports' `json(null)`  | yes   | but not Reports: its null is held; `[settings=json(null)]` matches it |
-| `type[settings^=json("c")]`                     | no    | JSON compares only whole, `type-mismatch`                             |
-| `settings: json(attr(name));`                   | yes   | the name, as a JSON string                                            |
-| `settings: json(select(> method));`             | no    | no node is read as JSON, `type-mismatch`                              |
-| `plugins: to-sorted(attr(plugins), item());`    | no    | JSON has no order, `call-failed`                                      |
-| `--data: json([1, 2]);`, then `var(--data)`     | yes   | a custom attribute holds JSON, which `var()` gives                    |
-| `type.settings`                                 | no    | JSON is a value, not a child node: `extension-selector`, `[settings]` |
-| `copy: json("x");`                              | no    | `copy` takes a string, not JSON: `type-mismatch`                      |
-| `plugins: json([1, 2]);`                        | yes   | one item, an array; two are `json(1), json(2)`                        |
-| `kind: report;`                                 | yes   | an enum's name, bare                                                  |
-| `kind: "report";`                               | no    | a text is no name: `type-mismatch`, `; write report`                  |
-| `kind: Report;`                                 | no    | a bare name is kebab-case, `unexpected-character`                     |
-| `type[kind^="re"]`                              | no    | `^=` compares text, which an enum isn't: `type-mismatch`              |
-| `type[kind=reprot]`                             | no    | a name outside the list, `type-mismatch`: did you mean `report`       |
-| `size: unset;` / `size: 3;`                     | both  | a union takes a value of any of its types                             |
-| `size: "unset";`                                | no    | a text is no type of the union: `type-mismatch`, `; write unset`      |
-| `copy: attr(kind);`                             | yes   | an enum's name goes where a text goes, as text                        |
-| `copy: attr(rank);`                             | no    | a number never converts by itself: `string(attr(rank))`               |
-| `kind: attr(copy);`                             | no    | a text never gives a name: `enum(attr(copy))`                         |
-| `kind: enum(attr(copy));`                       | yes   | the run reads each node's text as a name of the list                  |
-| `rank: attr(size);`                             | yes   | warns `mixed-type`: `size` may hold `unset`; the run judges each      |
-| `number \| "unset"?` in a `@source schema`      | no    | a union takes no literal, `invalid-type`: `enum(unset)`               |
-| `@config { --kind: report; }`                   | no    | a custom attribute has no list to name: `unquoted-text`               |
-| `tags: tag !+10 { ... }, tag;`                  | yes   | both built at the rule's order; the first's block at +10              |
-| `tags: tag !+10 { ... } !main max;`             | yes   | built at main max; its block at main +10                              |
-| `tags: "a" !+5, "b";`                           | no    | an order goes at the declaration's end, a `syntax-error`              |
-| `caption: label { text: "x"; }`                 | yes   | a node given with its type                                            |
-| `caption: { text: "x"; }`                       | no    | a block naming no type, `type-mismatch`: `label { ... }`              |
-| `caption: auto { text: "x"; }`                  | no    | `auto` never picks a union's type, `type-mismatch`                    |
-| `caption: "main" label;`                        | no    | a key is the node's ID, which `label` doesn't declare: `generated-id` |
-| `caption: "main";`                              | yes   | a text; a text alone is never a key                                   |
-| `caption: label; caption: "y";`                 | yes   | `"y"`: the later wins, the label dropped                              |
-| `caption: "y"; caption: label !default;`        | yes   | `"y"`: a value won the build, so `!default` skips                     |
-| `type.caption([text="x"])`                      | yes   | the label's text; a text caption fails it                             |
-| `type[caption="x"]`                             | yes   | a text caption; a label fails the matcher                             |
-| `badges: "a", label { text: "x"; }, label;`     | yes   | values and nodes side by side, in order                               |
-| `type#order > label`, given `badges: label;`    | yes   | `>` reaches a union's nodes, its list's too                           |
-| `copy: attr(caption);`                          | yes   | warns `mixed-type`: a label fails it; the run judges each node        |
-| `"caption": { "text": "x" }` in a tree          | no    | a node carries `"$type": "Label"`, else `type-mismatch`               |
-| `caption: auto;` alone                          | no    | it builds nothing, asking for a type: `required-missing`              |
-| `badges: "a";`, then `badges: "b";`             | yes   | `["a", "b"]`: a write adds, as on a list of child nodes               |
-| `value: high;`                                  | no    | `any` has no names: `unquoted-text`, `"high"`                         |
-| `value: json({ "rows": 1 });`                   | yes   | `any` takes JSON too                                                  |
-| `value: label { text: "x"; }`                   | no    | `any` takes any value, not a node: `type-mismatch`                    |
-| `type[value>3]`, Order's `"9"`                  | yes   | but not Order: `>` compares its numbers, and a text fails it          |
-| `copy: attr(value);`                            | yes   | warns `mixed-type`: it may hold a number; the run judges each node    |
-| `type.value`                                    | no    | `.x` tests a mark or a child node: `extension-selector`, `[value]`    |
-| `holder: label { text: "x"; }`                  | yes   | a `node` given with its type                                          |
-| `holder: "x";`                                  | no    | a text is no node, `type-mismatch`; `"x" label` keys one              |
-| `holder: nope;`                                 | no    | no such node type, `unknown-name`                                     |
-| `extra: 3; extra: label;`                       | yes   | a label: on `any \| node` a later node drops a value                  |
-| `any \| string?` in a `@source schema`          | no    | `any` takes a string already, `invalid-type`                          |
-| `owner: first(select(:root type > method));`    | yes   | `ref(node)` points at a node of any type: Customer's Rename           |
-| `codes: insert(after("a"), "b", "c");`          | yes   | `["a", "b", "c", "d"]`: the values go after `a`, in order             |
-| `codes: insert(attr(codes), 2, "b");`           | no    | the position comes first, a `syntax-error`; `with()` gives a list     |
-| `join(with(attr(codes), first, "x"), "/")`      | yes   | `with()` gives the list with `x` first, joined: `x/a/...`             |
-| `type::methods(:first-child) { content: none; }` | yes  | each type's first method dropped, the rest kept                       |
-| `type[level="low"]`, Order's `level: low;`      | yes   | it matches: beside `string`, a name and its text are one value        |
+| Snippet                                          | Valid | Why                                                                   |
+| ------------------------------------------------ | ----- | --------------------------------------------------------------------- |
+| `type.entity([rank])`                            | yes   | an extension selector testing its child node's attribute              |
+| `type.entity([rank#order])`                      | no    | `rank` holds a number, not a node, so nothing follows it              |
+| `[name$="Description"]` / `[name$=description]`  | first | text in a selector is always quoted                                   |
+| `ui-route: { path: orders; }`                    | no    | text needs quotes                                                     |
+| `ui-route: { path: "orders" }`                   | no    | `;` is required before `}`                                            |
+| `parameter[method#approve]`                      | yes   | its parent, by the shadow attribute named after the parent's type     |
+| `parameter[method[type#order]]`                  | yes   | the method's parent, in nested brackets                               |
+| `type#order { ui-route: auto; }` alone           | no    | it parses, but `path` is required and no rule gives it by the run end |
+| `rank: "1";`                                     | no    | `rank` takes a number                                                 |
+| `rank: 2 !main max;`                             | yes   | a value with an order                                                 |
+| `texts: "a" "b";` / `texts: "a", "b";`           | first | an entry; a list on a hash is `type-mismatch`, hash entries wanted    |
+| `'locale#tr::texts > #Order'`                    | no    | a name is kebab-case, `#order`; `O` is `unexpected-character`         |
+| `attr(name "x")`                                 | no    | arguments take commas, a `syntax-error`                               |
+| `keys(attr(name))` on a string                   | no    | `keys()` takes a hash, `call-failed`                                  |
+| `attr (name)`                                    | no    | a call's `(` comes right after its name, a `syntax-error`             |
+| `@export source tree "out/";`                    | no    | it names no file, `invalid-export-path`                               |
+| `type#order !main derived`                       | no    | two tiers, `invalid-order`                                            |
+| `copy: attr(codes);`, one code                   | yes   | a list where one value goes gives its one item                        |
+| `paginator;` in a schema block                   | yes   | a bare name, an empty node type                                       |
+| `parameter::method -> method > parameter`        | yes   | `->` crosses the parent, as a ref                                     |
+| `parameter::method parameter`                    | no    | it parses, but a space never walks the parent: `no-hit`, matching     |
+|                                                  |       | nothing                                                               |
+| `remove(select(> method::name))`                 | yes   | `select()` on `::x` gives values, which `remove()` takes out          |
+| `first(attr(codes), none)`                       | yes   | `none` as the default                                                 |
+| `key(first(select(::texts > #a)))`               | yes   | `select()` on an entry gives the entry, its key kept                  |
+| `texts: select(::texts > #a);`                   | yes   | entries where entries go, keys kept                                   |
+| `--page: attr(name);`, then `var(--page)`        | yes   | a custom attribute, read on the node and below                        |
+| `type !global +5`                                | no    | a global order takes an anchor, a `syntax-error`                      |
+| `!global max` holding `copy: "x" !+5;`           | no    | an order inside a global one is global too, `invalid-order`           |
+| `type > * { content: "a" "b"; }`                 | yes   | `>` from a node reaches its hashes' entries too                       |
+| `ref(page)?` in a `@target schema`               | no    | a ref is the source's only, `source-only-attribute`                   |
+| `@target tree` with no target schema             | no    | a tree needs its schema, `missing-schema`                             |
+| `@config { target-id: "route"; }`                | yes   | target nodes are found by their `route`                               |
+| `"en": { "id": "tr" }` in `locales: locale#`     | no    | a hash entry's key is its ID, `id-mismatch`                           |
+| `@map { page { actions: "x"; } }`                | no    | a map rule gives only what `select()` finds, `value-in-map`           |
+| `@map { page { title: select(::name); } }`       | no    | a map rule never fills a single value, `value-in-map`                 |
+| `@map { :root { pages: select(type.entity); } }` | yes   | a page per entity, `auto` implied on the list                         |
+| `remove(select(method#delete))` in a map rule    | yes   | a map rule takes attachments out too                                  |
+| `page::actions(:method.dangerous) { ... }`       | yes   | a block on each dangerous method's action, read on its source         |
+| `page { actions: select(> method); }`            | no    | a target rule builds its nodes, `fill-outside-map`                    |
+| `page { names: "a", "b"; }`                      | no    | a target rule fills each attached item, `fill-outside-map`            |
+| `page::names { content: content(); }`            | yes   | each attachment its own name                                          |
+| `page:type { title: attr(nmae); }`               | no    | `:type` reads a type, which lacks it: `unknown-attribute`, checked    |
+| `@export target tree "pages.json";`              | yes   | the target's tree written to `out-dir`                                |
+| `method:some(var(--names), #(item()))`           | yes   | a method named either, one item at a time                             |
+| `method:some(var(--names), method#(item()))`     | no    | a type inside `:some()` is a `syntax-error`; a path goes in `:is()`   |
+| `type > method:nth-child(0)`                     | no    | a position counts from 1, a `syntax-error`                            |
+| `type::methods(:first-child) > method`           | yes   | each type's first method                                              |
+| `type:has(::methods(:nth-child(3)))`             | yes   | a type with three methods or more                                     |
+| `@target { page ~ page { ... } }`                | no    | `~` on a target rule's own selector, `source-only-selector`           |
+| `attr(name of first(select(:scope > method)))`   | yes   | `:scope` in `select()` is the rule's node: its first method's name    |
+| `copy: item();`                                  | no    | `item()` outside `:some()`, `:every()` or a key, `call-failed`        |
+| `@map` holding `plural(select(...))`             | no    | a map rule converts nothing, `conversion-in-map`                      |
+| `@target` holding `actions: sort(...)`           | no    | only a map rule orders attachments, `fill-outside-map`                |
+| `@map` holding `to-sorted(select(> method), …)`  | yes   | the found methods attached in their names' order                      |
+| `!default !main` / `!main !default`              | first | `!default` goes before the order, a `syntax-error`                    |
+| `copy: "x" !default;`, the tree's `""`           | yes   | `""` is a value, so it stays: `!default` gives nothing                |
+| `codes: remove("a") !default;`                   | yes   | it runs only where `codes` is missing, so it removes nothing          |
+| `texts: "a" "b", "c" "d" !default;`              | yes   | each entry given where `texts` lacks its key                          |
+| `ui-route: { ... } !default` / `!default;`       | first | built only where none; alone it names no node, a `syntax-error`       |
+| `@map` holding `select(...) !default`            | yes   | attaches only where nothing is attached yet                           |
+| `type..display`                                  | yes   | a type that has the relation                                          |
+| `type.display`                                   | no    | `.x` tests a mark or a child node: `extension-selector`, `..display`  |
+| `type::display -> .displayed`                    | yes   | across the relation; the walk knows the type, so a mark alone follows |
+| `method { edits: first(select(:root type)); }`   | yes   | the way back binds the other end: Customer's `editors` gain them      |
+| `type { display: select(property); }`            | no    | a to-one given several nodes, `too-many-nodes`; `first()` picks one   |
+| `property:rel(display)`                          | no    | the relation is the type's, `unknown-attribute`                       |
+| `rel(page, shown)?` in a `@target schema`        | no    | a relation is the source's only, `source-only-attribute`              |
+| `settings: { "rows": 10 };`                      | no    | JSON goes in `json()`, a `syntax-error`                               |
+| `json({ "rows": 10, })`                          | no    | strict JSON takes no trailing comma, `invalid-json`                   |
+| `settings: "compact";`                           | no    | a bare literal on `json`, `type-mismatch`: `json("compact")`          |
+| `type[settings=none]` on Reports' `json(null)`   | yes   | but not Reports: its null is held; `[settings=json(null)]` matches it |
+| `type[settings^=json("c")]`                      | no    | JSON compares only whole, `type-mismatch`                             |
+| `settings: json(attr(name));`                    | yes   | the name, as a JSON string                                            |
+| `settings: json(select(> method));`              | no    | no node is read as JSON, `type-mismatch`                              |
+| `plugins: to-sorted(attr(plugins), item());`     | no    | JSON has no order, `call-failed`                                      |
+| `--data: json([1, 2]);`, then `var(--data)`      | yes   | a custom attribute holds JSON, which `var()` gives                    |
+| `type.settings`                                  | no    | JSON is a value, not a child node: `extension-selector`, `[settings]` |
+| `copy: json("x");`                               | no    | `copy` takes a string, not JSON: `type-mismatch`                      |
+| `plugins: json([1, 2]);`                         | yes   | one item, an array; two are `json(1), json(2)`                        |
+| `kind: report;`                                  | yes   | an enum's name, bare                                                  |
+| `kind: "report";`                                | no    | a text is no name: `type-mismatch`, `; write report`                  |
+| `kind: Report;`                                  | no    | a bare name is kebab-case, `unexpected-character`                     |
+| `type[kind^="re"]`                               | no    | `^=` compares text, which an enum isn't: `type-mismatch`              |
+| `type[kind=reprot]`                              | no    | a name outside the list, `type-mismatch`: did you mean `report`       |
+| `size: unset;` / `size: 3;`                      | both  | a union takes a value of any of its types                             |
+| `size: "unset";`                                 | no    | a text is no type of the union: `type-mismatch`, `; write unset`      |
+| `copy: attr(kind);`                              | yes   | an enum's name goes where a text goes, as text                        |
+| `copy: attr(rank);`                              | no    | a number never converts by itself: `string(attr(rank))`               |
+| `kind: attr(copy);`                              | no    | a text never gives a name: `enum(attr(copy))`                         |
+| `kind: enum(attr(copy));`                        | yes   | the run reads each node's text as a name of the list                  |
+| `rank: attr(size);`                              | yes   | warns `mixed-type`: `size` may hold `unset`; the run judges each      |
+| `number \| "unset"?` in a `@source schema`       | no    | a union takes no literal, `invalid-type`: `enum(unset)`               |
+| `@config { --kind: report; }`                    | no    | a custom attribute has no list to name: `unquoted-text`               |
+| `tags: tag !+10 { ... }, tag;`                   | yes   | both built at the rule's order; the first's block at +10              |
+| `tags: tag !+10 { ... } !main max;`              | yes   | built at main max; its block at main +10                              |
+| `tags: "a" !+5, "b";`                            | no    | an order goes at the declaration's end, a `syntax-error`              |
+| `caption: label { text: "x"; }`                  | yes   | a node given with its type                                            |
+| `caption: { text: "x"; }`                        | no    | a block naming no type, `type-mismatch`: `label { ... }`              |
+| `caption: auto { text: "x"; }`                   | no    | `auto` never picks a union's type, `type-mismatch`                    |
+| `caption: "main" label;`                         | no    | a key is the node's ID, which `label` doesn't declare: `generated-id` |
+| `caption: "main";`                               | yes   | a text; a text alone is never a key                                   |
+| `caption: label; caption: "y";`                  | yes   | `"y"`: the later wins, the label dropped                              |
+| `caption: "y"; caption: label !default;`         | yes   | `"y"`: a value won the build, so `!default` skips                     |
+| `type.caption([text="x"])`                       | yes   | the label's text; a text caption fails it                             |
+| `type[caption="x"]`                              | yes   | a text caption; a label fails the matcher                             |
+| `badges: "a", label { text: "x"; }, label;`      | yes   | values and nodes side by side, in order                               |
+| `type#order > label`, given `badges: label;`     | yes   | `>` reaches a union's nodes, its list's too                           |
+| `copy: attr(caption);`                           | yes   | warns `mixed-type`: a label fails it; the run judges each node        |
+| `"caption": { "text": "x" }` in a tree           | no    | a node carries `"$type": "Label"`, else `type-mismatch`               |
+| `caption: auto;` alone                           | no    | it builds nothing, asking for a type: `required-missing`              |
+| `badges: "a";`, then `badges: "b";`              | yes   | `["a", "b"]`: a write adds, as on a list of child nodes               |
+| `value: high;`                                   | no    | `any` has no names: `unquoted-text`, `"high"`                         |
+| `value: json({ "rows": 1 });`                    | yes   | `any` takes JSON too                                                  |
+| `value: label { text: "x"; }`                    | no    | `any` takes any value, not a node: `type-mismatch`                    |
+| `type[value>3]`, Order's `"9"`                   | yes   | but not Order: `>` compares its numbers, and a text fails it          |
+| `copy: attr(value);`                             | yes   | warns `mixed-type`: it may hold a number; the run judges each node    |
+| `type.value`                                     | no    | `.x` tests a mark or a child node: `extension-selector`, `[value]`    |
+| `holder: label { text: "x"; }`                   | yes   | a `node` given with its type                                          |
+| `holder: "x";`                                   | no    | a text is no node, `type-mismatch`; `"x" label` keys one              |
+| `holder: nope;`                                  | no    | no such node type, `unknown-name`                                     |
+| `extra: 3; extra: label;`                        | yes   | a label: on `any \| node` a later node drops a value                  |
+| `any \| string?` in a `@source schema`           | no    | `any` takes a string already, `invalid-type`                          |
+| `owner: first(select(:root type > method));`     | yes   | `ref(node)` points at a node of any type: Customer's Rename           |
+| `codes: insert(after("a"), "b", "c");`           | yes   | `["a", "b", "c", "d"]`: the values go after `a`, in order             |
+| `codes: insert(attr(codes), 2, "b");`            | no    | the position comes first, a `syntax-error`; `with()` gives a list     |
+| `join(with(attr(codes), first, "x"), "/")`       | yes   | `with()` gives the list with `x` first, joined: `x/a/...`             |
+| `type::methods(:first-child) { content: none; }` | yes   | each type's first method dropped, the rest kept                       |
+| `type[level="low"]`, Order's `level: low;`       | yes   | it matches: beside `string`, a name and its text are one value        |
+| `content: panel;`                                | no    | a family isn't a type: name a member, `unknown-name`                  |
+| `content: text-panel { value: "x"; };`           | yes   | a member given with its type                                          |
+| `content: auto;` alone                           | no    | it asks for a member no rule gives: `required-missing`                |
+| `*panel { value: "x"; }`                         | yes   | warns `unknown-attribute`: data-panel lacks `value`, and is skipped   |
+| `panel { value: "x"; }`                          | no    | a family's rule is `*panel`, `unknown-name`                           |
+| `column { title: "x"; }`                         | no    | an inline type needs its holder before it, `unknown-name`             |
+| `data-table > column { title: "x"; }`            | yes   | named short after its holder                                          |
+| `type#order { error "x" }`                       | yes   | it fails the build on Order, `declared-error`                         |
+| `type#order { error "x"; }`                      | no    | it takes no `;`, a `syntax-error`                                     |
+| `file: concat(attr(name), ".json");`             | yes   | a file per type                                                       |
+| `file: "all.json";` on every type                | no    | nodes on one path, `export-file-clash`                                |
+| `@export source schema "schema.json";`           | yes   | the schema, as a schema file                                          |
+| `button:nth-child(1 of :method)`                 | yes   | the first button whose source is a method                             |
+| `button:nth-child(1 of method)`                  | no    | a source's type takes `:`, `source-only-selector`                     |
+| `button:is(page *)`                              | yes   | a button under a page                                                 |
+| `button:has(parameter)`                          | no    | `source-only-selector`, `:source-has()`                               |
+| `copy: attr(kind);`, then `kind: "x";`           | yes   | warns `reads-later`: the later rule writes what it reads              |
 
 ## Answer key for C
 

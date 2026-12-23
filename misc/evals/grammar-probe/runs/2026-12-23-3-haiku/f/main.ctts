@@ -1,0 +1,111 @@
+@config {
+  source-id: "name";
+  --app-title: "Baked";
+  --default-kind: "entity";
+}
+
+@import source {
+  schema: "../../../source.schema.json";
+  tree: "../../../model.json";
+}
+
+@import source tree "../locales/locale.*.json" {
+  locales: match(1) { texts: content(); }
+}
+
+@layer {
+  tier { derived { index: after(main); } }
+  tier { late { index: after(derived); } }
+}
+
+@source schema {
+  locales: locale#;
+  verbs: string*;
+  locale { name: string; title: string?; codes: string*; data: json?; texts: string#; }
+  heading { text: string?; level: number?; }
+  badge { name: string; }
+  type {
+    display-name: string?;
+    label: string?;
+    default-sort: ref(property)?;
+    tags: string*;
+    api-path: string?;
+    second-property: ref(property)?;
+    display: rel(property, displayed)?;
+    editors: rel(method, editor) opposite(edits, editable)*;
+    named: mark?;
+    settings: json?;
+    paged: mark?;
+    kind: enum(entity, report)?;
+    reporting: mark?;
+    page-size: number | enum(unset)?;
+    large: mark?;
+    size-text: string?;
+    heading: string | heading?;
+    badges: string | badge*;
+    sample: any?;
+    sampled: mark?;
+    widget: node?;
+  }
+  property { displayed: mark?; }
+  method { anchor: rel(node, anchored)?; }
+}
+
+@source {
+  locale#tr { texts: "Order" "Sipariş"; }
+  locale { title: concat(var(--app-title), " (", attr(name), ")"); }
+  locale { codes: to-sorted(keys(attr(texts)), item()); }
+  locale { data: json(attr(texts)); }
+
+  type#order-line { display-name: "Order Line"; }
+  type { label: attr(display-name, attr(name)); }
+  type { default-sort: first(select(> property[name="Name"]), first(select(> property), none)); }
+  type { tags: "domain"; }
+  type#order { tags: append("sales"); }
+  type#reports { tags: remove("domain"); }
+  type { api-path: join(concat("api", lower(words(attr(name)))), "/"); }
+  type { second-property: nth(select(> property), 2); }
+  :root { verbs: without(distinct(words(select(method::name))), "Quantity", "Monthly", "Sales"); }
+  type { display: first(select(> property[name="Name"]), first(select(> property), none)); }
+  property { displayed: auto; }
+  type { editors: select(> method:has(> parameter)); }
+
+  type { settings: json({ "pageSize": 20 }); }
+  type#order { settings: json({ "pageSize": 50, "sort": "Number" }); }
+  type#reports { settings: json(null); }
+
+  type { kind: enum(var(--default-kind)); }
+  type:not(:has(> property)) { kind: report; }
+
+  type { page-size: 20; }
+  type#order { page-size: 50; }
+  type:not(:has(> property)) { page-size: unset; }
+}
+
+@source !derived {
+  type[display[name="Name"]] { named: auto; }
+  type[settings] { paged: auto; }
+  type[kind=report] { reporting: auto; }
+  type[page-size>20] { large: auto; }
+  type { size-text: string(attr(page-size)); }
+
+  type[kind=entity] { heading: auto heading { text: attr(label of attr(type)); level: 1; }; }
+  type#order { heading: auto heading { level: 2; }; }
+  type[kind=report] { heading: attr(label); }
+
+  type { badges: string(attr(kind)), attr(tags) badge; }
+
+  type { sample: attr(page-size); }
+  type#order { sample: json({ "rows": 2 }); }
+
+  type[kind=report] { widget: heading { level: 3; }; }
+  type[kind=entity] { widget: badge; }
+}
+
+@source !late {
+  type[sample>10] { sampled: auto; }
+}
+
+@source {
+  method { anchor: first(select(> parameter), attr(type)); }
+}

@@ -1,5 +1,5 @@
 module Ctt::Declarations::Values
-  struct Name < Value
+  class Name < Value
     def check_literal(
       declaration : Syntax::Declaration, types : Attributes::Taken,
       call : Value? = nil,

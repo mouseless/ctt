@@ -5,7 +5,7 @@ module ContextSamples
   def self.node : Ctt::Trees::Node
     node_type = Ctt::Schemas::NodeType.new("Class", "id")
 
-    Ctt::Trees::Node.new(node_type, Hash(String, Ctt::Trees::NodeValue).new, Ctt::Trees::TreeName::Source.new)
+    Ctt::Trees::Node.new(node_type, Ctt::Trees::NodeValues.new(node_type), Ctt::Trees::TreeName::Source.new)
   end
 end
 

@@ -1,6 +1,8 @@
 module Ctt::Trees
-  struct Entry
-    include Attached
+  class Entry
+    property attachment : Attachment? = nil
+
+    def_equals_and_hash value, key, place, part, attachment
 
     def pair : {String, Value}?
       key.try { |named| {named, value} }
@@ -42,8 +44,8 @@ module Ctt::Trees
       position.at?(at, size)
     end
 
-    def picked_by?(compound : Syntax::Compound, holder : Node? = nil) : Bool
-      compound.key?(held_key, holder)
+    def picked_by?(compound : Syntax::Compound, place : {Int32, Int32}, holder : Node? = nil) : Bool
+      compound.key?(held_key, holder, place)
     end
 
     def attached_as(owner : Node, attribute_key : String, at : Int32) : Attachment

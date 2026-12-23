@@ -1,5 +1,5 @@
 module Ctt::Extensions
-  struct ValueSlotDeclaration
+  class ValueSlotDeclaration
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       union = attribute.union || return
       return keep(node, state) if auto && given?(node, attribute)

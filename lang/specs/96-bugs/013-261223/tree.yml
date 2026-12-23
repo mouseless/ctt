@@ -1,0 +1,9 @@
+expected:
+  source:
+    parents:
+    - id: A
+      level: high
+      texts: [a, b, c]
+      rest: [b, c]
+      ends: [a, c]
+      pair: [a, c]

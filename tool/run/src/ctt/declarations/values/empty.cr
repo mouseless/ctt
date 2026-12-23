@@ -1,5 +1,5 @@
 module Ctt::Declarations::Values
-  struct Empty
+  class Empty
     def evaluate(context : Functions::Context) : Functions::Result
       Functions::Result.new(Trees::Value.new([] of Trees::Value))
     end

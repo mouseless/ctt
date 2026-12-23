@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  abstract struct LogicalSelector
+  abstract class LogicalSelector
     def bound(context : Functions::Context) : SimpleSelector
       return self unless computed?
 

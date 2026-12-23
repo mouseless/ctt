@@ -48,9 +48,17 @@ def trees(run : Ctt::Transforming::Result, expected : JSON::Any) : JSON::Any
 end
 
 def exported(run : Ctt::Transforming::Result, name : String) : JSON::Any?
-  return JSON::Any.new(run.files.to_h { |file| {file.path, file.json} }) if name == FILES
+  return JSON::Any.new(run.files.to_h { |file| {file.path, parsed(file.json)} }) if name == FILES
 
-  Ctt::Trees::TreeName.parse?(name).try { |tree| run.export(tree) }
+  Ctt::Trees::TreeName.parse?(name).try { |tree| parsed(run.export(tree)) }
+end
+
+def parsed(json : Ctt::Exports::Exported | JSON::Any) : JSON::Any
+  text = json.to_json
+  parsed = JSON.parse(text)
+  raise "a key written twice: #{text}" unless parsed.to_json == text
+
+  parsed
 end
 
 record Inquiry,

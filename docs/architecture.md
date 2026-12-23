@@ -421,7 +421,8 @@ entries and a single child node by type; another type takes the place whole.
 The target loads the same way as the source.
 
 A `TreeReader` reads the merged value into `Node`s once, and nothing keeps the
-value after. A node holds each attribute once:
+value after. A node holds each attribute once, in `NodeValues`, by its place in
+the node type, so a lookup compares numbers, not names:
 
 ```crystal
 alias NodeValue = Trees::Value | Node | Items | Refs

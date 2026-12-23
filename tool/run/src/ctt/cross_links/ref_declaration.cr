@@ -1,11 +1,11 @@
 module Ctt::CrossLinks
-  struct RefDeclaration
+  class RefDeclaration
     record RefEdit,
       targets : Array(Trees::Node),
       given : Trees::Value,
       action : Transforming::Action,
       unchanged : Bool,
-      shown : String? = nil
+      shown : Trees::Value? = nil
 
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       errors = state.errors
@@ -33,7 +33,7 @@ module Ctt::CrossLinks
       targets = node.referenced(attribute_key) | targets if list
       ids = Trees::Refs.new(targets).ids
       given = list ? Trees::Value.new(ids) : (ids.first? || Trees::NONE)
-      edit = RefEdit.new(targets, given, Transforming::Action::Edit, node[attribute_key]? == given, given.to_json)
+      edit = RefEdit.new(targets, given, Transforming::Action::Edit, node[attribute_key]? == given, given)
 
       write(node, attribute, edit, state)
     end

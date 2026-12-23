@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  abstract struct SimpleSelector
+  abstract class SimpleSelector
     abstract def matches?(node : Trees::Node) : Bool
 
     def bound(context : Functions::Context) : SimpleSelector
@@ -28,7 +28,7 @@ module Ctt::Selectors
       false
     end
 
-    def key_at?(key : String, node : Trees::Node?) : Bool
+    def key_at?(key : String, node : Trees::Node?, place : {Int32, Int32}? = nil) : Bool
       (node ? at(node) : self).key?(key)
     end
 

@@ -107,15 +107,16 @@ module Ctt::Imports
     end
 
     private def walk(object : Hash(String, Trees::Value), node_type : Schemas::NodeType, own : String) : Nil
-      given = given_ids(object, node_type)
+      given = nil
       node_type.attributes.each_value do |attribute|
         value = object[attribute.key]? || next
         next refer(object, own, attribute, value) if attribute.attribute_type.ref?
 
-        @schema.held_items(attribute, value).each do |item|
+        @schema.each_held(attribute, value) do |item|
           child = item.node_type || next
           held = item.value.as_h
-          id = item.key || child.given_id(held) || generated(own, attribute.key, item.index, given)
+          id = item.key || child.given_id(held)
+          id ||= generated(own, attribute.key, item.index, given ||= given_ids(object, node_type))
           ref_id = Trees::Id.joined(own, Trees::Id.new(id).quoted)
           @objects[ref_id] = {held, child}
           walk(held, child, ref_id)
@@ -134,13 +135,16 @@ module Ctt::Imports
     end
 
     private def given_ids(object : Hash(String, Trees::Value), node_type : Schemas::NodeType) : Set(Int32)
-      node_type.attributes.each_value.select { |attribute| @schema.held?(attribute) }.flat_map do |attribute|
-        value = object[attribute.key]? || next [] of Int32
-        @schema.held_items(attribute, value).compact_map do |item|
+      given = Set(Int32).new
+      node_type.attributes.each_value do |attribute|
+        value = object[attribute.key]? || next
+        @schema.each_held(attribute, value) do |item|
           child = item.node_type || next
-          (item.key || child.given_id(item.value.as_h)).try(&.naming.id)
+          (item.key || child.given_id(item.value.as_h)).try { |id| given << id.naming.id }
         end
-      end.to_set
+      end
+
+      given
     end
 
     private def generated(own : String, key : String, index : Int32?, given : Set(Int32)) : String

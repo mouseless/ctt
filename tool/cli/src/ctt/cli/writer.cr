@@ -26,7 +26,7 @@ module Ctt
         @reporter.output.puts "(... #{more} more)" if more > 0 && @reporter.document.nil?
       end
 
-      private def write_file(path : String, json : JSON::Any, at : Position) : Nil
+      private def write_file(path : String, json : Exports::Exported | JSON::Any, at : Position) : Nil
         partial = "#{path}#{PARTIAL}"
         Dir.mkdir_p(File.dirname(path))
         File.open(partial, "w", perm: FILE_MODE) do |file|

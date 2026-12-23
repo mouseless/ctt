@@ -1,5 +1,5 @@
 module Ctt::Extensions
-  struct PlacedValuesDeclaration
+  class PlacedValuesDeclaration
     def given?(node : Trees::Node, attribute : Attributes::Attribute) : Bool
       false
     end

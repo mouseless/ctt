@@ -15,11 +15,17 @@ module Ctt::Imports
     end
 
     def read : Trees::Value
-      parse.to_value
+      Heap.new(text.bytesize).reserve
+
+      parsing { JsonParser.new(text).read }
     end
 
     def parse : JSON::Any
-      JSON.parse(text)
+      parsing { JSON.parse(text) }
+    end
+
+    private def parsing(& : -> T) : T forall T
+      yield
     rescue error : JSON::ParseException
       line, column = error.line_number, error.column_number
       if start = origin

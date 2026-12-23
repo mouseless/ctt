@@ -31,8 +31,9 @@ Selectors in brief; more in `cttt help language`.
 - `[label=attr(id)]` reading the compared attribute warns
   `self-comparing-operand`. `[mate=current()]`: a node against a ref.
 - `[x=none]` missing, `[x=empty]` empty; a held null is `[x=json(null)]`.
-- `json`: operands are `json()`; a bare one, `^=` or `<` is `type-mismatch`,
-  `.settings` `extension-selector`. `json(null)`, `0`, `""`, `[]`, `{}` falsy.
+- `json` compares whole, `[x=json(...)]`; a bare operand, and `^=` or `<` even
+  with `json()`, is `type-mismatch`, `.settings` `extension-selector`.
+  `json(null)`, `0`, `""`, `[]`, `{}` falsy.
 - `.entity`: a truthy mark or present child; on a relation,
   `extension-selector`.
 - `..display`, `:rel(display)`: the relation's holder, a test after it the
@@ -45,8 +46,8 @@ Selectors in brief; more in `cttt help language`.
 
 ## `descendant` `child` `cross` `subsequent-sibling`
 
-- `a b` any depth; `a > b` a child, a hash's entries too,
-  `type > * { content: "k" "v"; }`;
+- `a b` any depth; `a > b` a child, a hash's entries too: `type > * { content:
+  "k" "v"; }` gives the entries, skipping child nodes with no `content`;
   `a::x -> *` across a ref, relation or to the parent, which a space or `>`
   never walks, `*` there knowing the type, `::label -> .key`; `a ~ b` later in
   the same list, `method#create ~ *` the methods after create; `a, b` either;
@@ -77,6 +78,7 @@ Selectors in brief; more in `cttt help language`.
 
 ## `some` `every`
 
-- `:some(var(--a), #(item()))`, `:every(...)`: some, every item passes. A type
-  or path needs `:is()`, else `syntax-error`. `item()` is the innermost item,
-  elsewhere `call-failed`. Empty: `:some()` none, `:every()` all.
+- `type:some(var(--names), #(item())) { ... }`, `:every(...)`: some, every item
+  passes. A type or path needs `:is()`, else `syntax-error`. `item()` is the
+  innermost item, elsewhere `call-failed`. Empty: `:some()` none, `:every()`
+  all.

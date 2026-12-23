@@ -1,5 +1,5 @@
 module Ctt::Declarations::Values
-  struct Json
+  class Json
     def evaluate(context : Functions::Context) : Functions::Result
       call = args.first? || return super
       result = call.evaluate(context)

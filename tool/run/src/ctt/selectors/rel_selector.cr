@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  struct RelSelector
+  class RelSelector
     def matches?(node : Trees::Node) : Bool
       attribute = node.node_type.attribute_named(name) || return false
       return false unless attribute.relation

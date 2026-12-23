@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  struct ExtensionSelector
+  class ExtensionSelector
     def matches?(node : Trees::Node) : Bool
       attribute = node.node_type.attribute_named(name)
       return false if attribute && !attribute.extension? && !attribute.holds_nodes?

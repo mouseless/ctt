@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  struct TypeSelector
+  class TypeSelector
     def match_node(node : Trees::Node) : Trees::Node?
       pseudo? ? node.match_node : node
     end

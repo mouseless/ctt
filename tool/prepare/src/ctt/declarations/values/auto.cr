@@ -1,3 +1,3 @@
 module Ctt::Declarations::Values
-  struct Auto < Value; end
+  class Auto < Value; end
 end

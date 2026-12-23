@@ -100,13 +100,10 @@ module Ctt::Layers
     end
 
     private def self.reads?(
-      simple_selector : Selectors::ExtensionSelector | Selectors::AttributeSelector | Selectors::RelSelector,
+      simple_selector : Selectors::ExtensionSelector | Selectors::AttributeSelector | Selectors::RelSelector |
+                        Selectors::AttributeNodeSelector,
     ) : Bool
       true
-    end
-
-    private def self.reads?(simple_selector : Selectors::AttributeNodeSelector) : Bool
-      simple_selector.simple_selectors.any? { |inner| reads?(inner) }
     end
 
     private def self.reads?(simple_selector : Selectors::LogicalSelector) : Bool
@@ -122,9 +119,7 @@ module Ctt::Layers
       at : Selectors::SimpleSelector,
       path : String,
     ) : Array(Read)
-      text = path.empty? ? ".#{simple_selector.name}" : "#{path}.#{simple_selector.name}"
-
-      [Read.new(at.position, text, simple_selector.id)]
+      [Read.new(at.position, "#{path}.#{simple_selector.name}", simple_selector.id)]
     end
 
     private def self.reads(
@@ -151,6 +146,17 @@ module Ctt::Layers
       own = Read.new(at.position, "#{path}#{simple_selector.name}", simple_selector.id)
 
       [own] + simple_selector.simple_selectors.flat_map { |inner| reads(inner, at, "#{path}#{simple_selector.name}.") }
+    end
+
+    private def self.reads(
+      simple_selector : Selectors::LogicalSelector,
+      at : Selectors::SimpleSelector,
+      path : String,
+    ) : Array(Read)
+      return [] of Read unless simple_selector.paths?
+
+      inner = simple_selector.selectors.flat_map(&.compounds).flat_map(&.simple_selectors)
+      inner.flat_map { |selector| reads(selector, at, path) }
     end
 
     private def self.reads(
@@ -269,7 +275,7 @@ module Ctt::Layers
 
     private def ancestors(schema : Schemas::Schema, node_type : Schemas::NodeType) : Array(Schemas::NodeType)
       found = [] of Schemas::NodeType
-      pending = schema.parents(node_type)
+      pending = schema.parents(node_type).dup
       until pending.empty?
         parent = pending.pop
         next if found.includes?(parent)

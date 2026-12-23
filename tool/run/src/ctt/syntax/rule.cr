@@ -19,9 +19,10 @@ module Ctt::Syntax
       kept.at(node, context).picks_any?(node.positions(kept.attribute))
     end
 
-    def ampersand(node : Trees::Node, context : Functions::Context) : Trees::Node
+    def ampersand(node : Trees::Node, & : -> Functions::Context) : Trees::Node
       return node if parents.empty?
 
+      context = yield
       bound = parents.map(&.bound(context))
       current = node.as(Trees::Node?)
       while current

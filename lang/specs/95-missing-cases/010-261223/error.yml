@@ -1,40 +1,46 @@
 expected:
 - code: type-mismatch
-  line: 37
+  line: 39
   message: "'upper()' takes a string, not a child"
 - code: type-mismatch
-  line: 38
+  line: 40
   message: "'concat()' takes a string, not a child"
 - code: type-mismatch
-  line: 39
+  line: 41
   message: "'join()' takes a string, not a child"
 - code: type-mismatch
-  line: 40
+  line: 42
   message: "'string()' takes a number, a boolean or a string, not a child"
 - code: type-mismatch
-  line: 41
+  line: 43
   message: "'with()' takes values, not a child"
 - code: too-many-values
-  line: 42
+  line: 44
   message: "'replace()' takes one value, not 2, on parent 'A'"
 - code: too-many-values
-  line: 43
+  line: 45
   message: "'join()' takes one value, not 2, on parent 'A'"
 - code: too-many-values
-  line: 44
+  line: 46
   message: "'split()' takes one value, not 2, on parent 'A'"
 - code: too-many-values
-  line: 45
+  line: 47
   message: "'nth()' takes one value, not 2, on parent 'A'"
 - code: too-many-values
-  line: 46
+  line: 48
   message: "'range()' takes one value, not 2, on parent 'A'"
 - code: call-failed
-  line: 47
+  line: 49
   message: "'to-sorted(select(> child#d), attr(either of item()))' sorts by booleans, which have no order"
 - code: call-failed
-  line: 48
+  line: 50
   message: "'to-sorted(select(> child#d), item())' sorts by nodes, which have no order"
 - code: call-failed
-  line: 49
+  line: 51
   message: "'sort(item())' sorts by nodes, which have no order"
+- code: call-failed
+  line: 52
+  message: "'nth(attr(texts), attr(place))' takes a whole number from 1 as its position, not a child, on parent 'A'"
+- code: call-failed
+  line: 53
+  message: "'range(attr(place), 3)' takes whole numbers, not a child, on parent 'A'"

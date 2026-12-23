@@ -1,5 +1,5 @@
 module Ctt::Attributes
-  struct CustomAttributeDeclaration
+  class CustomAttributeDeclaration
     def sets_custom? : Bool
       true
     end

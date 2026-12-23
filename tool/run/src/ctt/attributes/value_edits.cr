@@ -1,5 +1,5 @@
 module Ctt::Attributes
-  struct ValueDeclaration
+  class ValueDeclaration
     private def reorder(
       node : Trees::Node,
       attribute : Attribute,

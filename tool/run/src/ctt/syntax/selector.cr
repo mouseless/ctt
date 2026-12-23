@@ -16,12 +16,9 @@ module Ctt::Syntax
     def matches?(node : Trees::Node, context : Functions::Context) : Bool
       return matches?(node) unless computed?
 
-      last = compounds.last.bound(context)
-      return false unless last.matches?(node)
-      return unmatched(0, node).nil? if compounds.size == 1
+      return false unless compounds.last.matches?(node, context)
 
-      bound = compounds.map_with_index { |compound, at| at == compounds.size - 1 ? last : compound.bound(context) }
-      copy_with(compounds: bound).placed?(node)
+      (compounds.size == 1 ? self : bound(context)).placed?(node)
     end
 
     protected def placed?(node : Trees::Node) : Bool
@@ -38,11 +35,11 @@ module Ctt::Syntax
       compounds.any?(&.combinator.is_a?(Cross))
     end
 
-    def key?(key : String, node : Trees::Node? = nil) : Bool
+    def key?(key : String, node : Trees::Node? = nil, place : {Int32, Int32}? = nil) : Bool
       return false unless compounds.size == 1
 
       compound = compounds.first
-      compound.pseudo_node.nil? && compound.key?(key, node)
+      compound.pseudo_node.nil? && compound.key?(key, node, place)
     end
 
     def failure(node : Trees::Node) : Selectors::Miss?

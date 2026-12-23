@@ -1,11 +1,11 @@
 module Ctt::Selectors
-  struct IsSelector
+  class IsSelector
     def matches?(node : Trees::Node) : Bool
       selectors.any?(&.matches?(node))
     end
 
-    def key_at?(key : String, node : Trees::Node?) : Bool
-      !target? && selectors.any?(&.key?(key, node))
+    def key_at?(key : String, node : Trees::Node?, place : {Int32, Int32}? = nil) : Bool
+      !target? && selectors.any?(&.key?(key, node, place))
     end
 
     def failure(node : Trees::Node) : Miss

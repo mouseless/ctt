@@ -33,11 +33,12 @@ module Ctt::Functions
       Result.new(value, text: attribute.texts_only?, named: attribute.holds_names?)
     end
 
-    private def mixed(node : Trees::Node, attribute : Attributes::Attribute?) : Array(Trees::Item)
-      return [] of Trees::Item unless attribute && attribute.union && attribute.holds_nodes?
-      return [] of Trees::Item if attribute.collection.single?
+    private def mixed(node : Trees::Node, attribute : Attributes::Attribute?) : Array(Trees::Item)?
+      return nil unless attribute && attribute.union && attribute.holds_nodes?
+      return nil if attribute.collection.single?
 
-      node.held(attribute.key)
+      held = node.held(attribute.key)
+      held unless held.empty?
     end
 
     private def read(node : Trees::Node, name : String, earlier : Earlier) : Result?
@@ -45,8 +46,7 @@ module Ctt::Functions
       attribute = node_type.attribute_named(name)
       attribute_key = attribute.try(&.key)
       linked = attribute ? !attribute.holds_values? : !node_type.id?(name)
-      items = mixed(node, attribute)
-      return Result.list(items) unless items.empty?
+      mixed(node, attribute).try { |items| return Result.list(items) }
 
       nodes = node.related(name) if linked || attribute.try(&.holds_nodes?)
       return Result.new(nodes: nodes) if nodes && !nodes.empty?

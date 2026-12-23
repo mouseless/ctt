@@ -1,10 +1,11 @@
 module Ctt::Schemas
   class SchemaBlocks
-    getter schema : Schemas::Schema
-    getter errors : Array(Error)
     @family_names = Set(String).new
     @declared = {} of String => Position
     @inline = InlineTypes.new(Set(String).new)
+
+    getter schema : Schemas::Schema
+    getter errors : Array(Error)
 
     def initialize(@schema : Schemas::Schema, @errors : Array(Error), @tree : Trees::TreeName)
     end

@@ -2,7 +2,7 @@ require "./simple_selector"
 require "./attribute_reader"
 
 module Ctt::Selectors
-  struct AttributeNodeSelector < SimpleSelector
+  class AttributeNodeSelector < SimpleSelector
     include AttributeReader
 
     enum Form

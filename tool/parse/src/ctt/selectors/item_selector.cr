@@ -1,7 +1,7 @@
 require "./simple_selector"
 
 module Ctt::Selectors
-  struct ItemSelector < SimpleSelector
+  class ItemSelector < SimpleSelector
     getter default : Bool
     getter type : String?
 

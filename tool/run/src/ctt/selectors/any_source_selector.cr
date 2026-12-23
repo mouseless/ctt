@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  struct AnySourceSelector
+  class AnySourceSelector
     def matches?(node : Trees::Node) : Bool
       true
     end

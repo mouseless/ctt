@@ -113,7 +113,10 @@ module Ctt::Syntax
     global : Bool,
     words : Array(OrderWord),
     offset : Int32?,
-    position : Position,
     marker : Marker,
-    anchor : String? = nil
+    anchor : String? = nil do
+    def position : Position
+      marker.position.copy_with(column: marker.position.column + 1)
+    end
+  end
 end

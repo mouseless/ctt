@@ -81,15 +81,16 @@ module Ctt::Functions
 
   record Result,
     value : Trees::Value? = nil,
-    nodes : Array(Trees::Node) = [] of Trees::Node,
+    nodes : Array(Trees::Node) = Trees::Node::NO_NODES,
     error : Error? = nil,
     entry : Entry? = nil,
     text : Bool = false,
     named : Bool = false,
-    items : Array(Trees::Item)? = nil do
+    held : Trees::Items? = nil,
+    keyed : Bool = false do
     def self.new(
       raw : Trees::Value::Type,
-      nodes : Array(Trees::Node) = [] of Trees::Node,
+      nodes : Array(Trees::Node) = Trees::Node::NO_NODES,
       entry : Entry? = nil,
     )
       new(Trees::Value.new(raw), nodes, entry: entry)
@@ -101,19 +102,34 @@ module Ctt::Functions
       pairs = items.compact_map(&.as?(Trees::Entry).try(&.pair))
       keyed = (hash || !pairs.empty?) && pairs.uniq(&.[0]).size == values
 
-      new(held.value(keyed), held.nodes, entry: (pairs.first if pairs.size == 1), items: items)
+      new(entry: (pairs.first if pairs.size == 1), held: held, keyed: keyed)
     end
 
     def self.of(item : Trees::Item) : Result
-      item.is_a?(Trees::Node) ? new(nodes: [item]) : new(item.value, entry: item.pair)
+      item.is_a?(Trees::Node) ? new(nodes: item.alone) : new(item.value, entry: item.pair)
+    end
+
+    def value : Trees::Value?
+      held.try(&.value(keyed)) || @value
+    end
+
+    def nodes : Array(Trees::Node)
+      held.try(&.nodes) || @nodes
     end
 
     def listed : Array(Trees::Item)
-      items || (nodes.empty? ? value.try(&.as_items) : nodes.map(&.as(Trees::Item))) || [] of Trees::Item
+      held.try(&.all) || (nodes.empty? ? value.try(&.as_items) : nodes.map(&.as(Trees::Item))) || [] of Trees::Item
+    end
+
+    def lone_text : String?
+      @value.try(&.as_s?) if held.nil? && @nodes.empty?
     end
 
     def present : Array(Trees::Item)
-      listed.reject { |item| item.as?(Trees::Entry).try(&.value.none?) }
+      taken = listed
+      return taken unless taken.any? { |item| item.as?(Trees::Entry).try(&.value.none?) }
+
+      taken.reject { |item| item.as?(Trees::Entry).try(&.value.none?) }
     end
 
     def with_items(items : Array(Trees::Item)) : Result

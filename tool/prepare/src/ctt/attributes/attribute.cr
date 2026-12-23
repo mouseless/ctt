@@ -13,6 +13,9 @@ module Ctt::Attributes
   end
 
   class Attribute
+    @enum_type : {EnumType?}?
+    @flat : Array(DataType)?
+
     getter key : String
     getter attribute_type : AttributeType
     getter shape : CollectionShape?
@@ -24,9 +27,6 @@ module Ctt::Attributes
     getter relation : Relation?
     getter declared : Position | String | Nil
     getter pointing : NodesMember?
-
-    @flat : Array(DataType)?
-    @enum_type : {EnumType?}?
 
     def initialize(
       @key : String,

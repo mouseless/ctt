@@ -130,7 +130,7 @@ module Ctt::Parsing
       return nil if words.empty? && !global && order_offset.nil?
       raise GlobalAnchorError.new(start) if global && order_offset.nil?
 
-      Syntax::OrderSpec.new(global, words, order_offset, start, marker(token), global ? anchor : nil)
+      Syntax::OrderSpec.new(global, words, order_offset, marker(token), global ? anchor : nil)
     end
 
     private def order_offset(word : String, found : Regex::MatchData, global : Bool, position : Position) : Int32

@@ -1,7 +1,7 @@
 require "../declarations/attribute_declaration"
 
 module Ctt::Extensions
-  struct ValueSlotDeclaration < Declarations::AttributeDeclaration
+  class ValueSlotDeclaration < Declarations::AttributeDeclaration
     def read_values : Array(Syntax::Value)
       [] of Syntax::Value
     end

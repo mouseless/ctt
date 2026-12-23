@@ -1,0 +1,11 @@
+expected:
+- code: reads-later
+  file: main.ctts
+  line: 18
+  severity: warning
+  message: "reads 'entity.rank', which main.ctts:17:3 edits after this build, in the configure phase; build it in a later tier"
+- code: reads-later
+  file: main.ctts
+  line: 19
+  severity: warning
+  message: "reads 'entity.rank', which main.ctts:17:3 edits after this build, in the configure phase; build it in a later tier"

@@ -1,3 +1,3 @@
 module Ctt::Declarations::Values
-  struct Empty < Value; end
+  class Empty < Value; end
 end

@@ -32,12 +32,12 @@ module Ctt::Extensions
       key.try { |text| places[text] = at }
     end
 
-    def built(child : Trees::Node) : Nil
-      places = @places || return
+    def built(child : Trees::Node, key : String?) : Nil
       held = items || return
       return unless held.all.last?.as?(Trees::Node).try(&.same?(child))
+      return held.move_last(child, places[key.not_nil!]) if keyed(key).is_a?(Trees::Entry)
 
-      places[child.id.text] ||= held.all.size - 1
+      @places.try { |places| places[child.id.text] ||= held.all.size - 1 }
     end
 
     private def places : Hash(String, Int32)

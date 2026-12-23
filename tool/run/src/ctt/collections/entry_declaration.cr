@@ -1,5 +1,5 @@
 module Ctt::Collections
-  struct EntryDeclaration
+  class EntryDeclaration
     def run(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
       attribute_key = attribute.key
       items = node.values[attribute_key]?.as?(Trees::Items) || return
@@ -92,7 +92,7 @@ module Ctt::Collections
         outcome = upcoming.next
         next nil if outcome.is_a?(Iterator::Stop)
 
-        given = outcome.try { |(key, value)| [entry.copy_with(key: key, value: value).as(Trees::Item)] }
+        given = outcome.try { |(key, value)| [entry.with(value, key).as(Trees::Item)] }
         given || [] of Trees::Item
       end
       history.record(node, self, Transforming::Action::Edit, shown, unchanged: items.all == before)

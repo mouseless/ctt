@@ -40,8 +40,9 @@ module Ctt::CrossLinks
         targets = held.nodes
       when Trees::Value
         ids = held.as_a?.try(&.compact_map(&.as_s?)) || [held.as_s? || return]
-        ids.each { |id| @dangling << DanglingReference.new(node, attribute, id) unless named(id) }
-        targets = ids.compact_map { |id| named(id) }.uniq
+        targets = ids.compact_map do |id|
+          named(id).tap { |found| @dangling << DanglingReference.new(node, attribute, id) unless found }
+        end.uniq!
       else
         return
       end

@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  struct RootSelector
+  class RootSelector
     def match_node(node : Trees::Node) : Trees::Node?
       node
     end

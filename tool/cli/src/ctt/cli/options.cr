@@ -48,13 +48,13 @@ module Ctt
       @format : String?
       @agent = false
       @human = false
+      @limit : Int32?
 
       getter parser : OptionParser
       getter positionals = [] of String
       getter scoped = [] of String
       getter libs = [] of String
       getter search : String?
-      @limit : Int32?
       getter max_depth = Transforming::Program::DEFAULT_MAX_DEPTH
       getter? misses = false
       getter misses_selector : String?

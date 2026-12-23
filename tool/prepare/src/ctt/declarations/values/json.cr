@@ -1,5 +1,5 @@
 module Ctt::Declarations::Values
-  struct Json < Value
+  class Json < Value
     def check_literal(
       declaration : Syntax::Declaration, types : Attributes::Taken,
       call : Value? = nil,

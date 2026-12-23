@@ -1,4 +1,16 @@
 module Ctt::Exports
+  record Exported, export : TreeExport, held : Held, attribute : Attributes::Attribute? do
+    alias Held = Trees::Value | Trees::Node | Trees::Items
+
+    def node? : Bool
+      held.is_a?(Trees::Node)
+    end
+
+    def to_json(json : JSON::Builder) : Nil
+      export.write(held, attribute, json)
+    end
+  end
+
   class TreeExport
     @ids = {} of UInt64 => Trees::Id
     @ref_ids = {} of UInt64 => String
@@ -19,61 +31,72 @@ module Ctt::Exports
       kept.each { |item| return item if item.is_a?(Trees::Node) && !item.removed? }
     end
 
-    def exported(node : Trees::Node) : Hash(String, JSON::Any)
-      node_type = node.node_type
-      node.values.each_with_object({} of String => JSON::Any) do |(attribute_key, held), exported|
-        if !node.root? && node.id.generated? && attribute_key == node_type.id_key
-          exported[attribute_key] = JSON::Any.new(id_of(node).text) if referred?(node)
-          next
-        end
-
-        exported[attribute_key] = exported_value(node, attribute_key, node_type.attribute(attribute_key), held) || next
-      end
+    def written(node : Trees::Node) : Exported
+      Exported.new(self, node, attribute_holding(node))
     end
 
-    def written(node : Trees::Node) : Hash(String, JSON::Any)
-      typed(node, attribute_holding(node))
+    def written(node : Trees::Node, attribute : Attributes::Attribute) : Exported?
+      held = node.values[attribute.key]? || return nil
+
+      value(node, attribute.key, held).try { |found| Exported.new(self, found, attribute) }
     end
 
     private def attribute_holding(node : Trees::Node) : Attributes::Attribute?
-      holder = node.owner.try(&.node_type) || @schema.root
+      return nil if node.root?
 
+      holder = node.owner.try(&.node_type) || @schema.root
       node.attribute.try { |attribute_key| holder.attribute(attribute_key) }
     end
 
-    private def exported_value(
-      node : Trees::Node,
-      attribute_key : String,
-      attribute : Attributes::Attribute?,
-      held : Trees::NodeValue,
-    ) : JSON::Any?
-      exported = held_json(node, attribute_key, attribute, held) || return nil
-      return exported if held.is_a?(Trees::Refs)
+    private def value(node : Trees::Node, attribute_key : String, held : Trees::NodeValue) : Exported::Held?
+      if !node.root? && attribute_key == node.node_type.id_key && node.id.generated?
+        return referred?(node) ? Trees::Value.new(id_of(node).text) : nil
+      end
 
-      attribute.try(&.shape).try(&.written(exported)) || exported
+      attribute = node.node_type.attribute(attribute_key)
+      held = filtered(held, attribute) || return nil if part?(node, attribute_key)
+      held = node[attribute_key]? || return nil if held.is_a?(Trees::Refs)
+      if held.is_a?(Trees::Value) && attribute && !node.root? && attribute.attribute_type.ref?
+        held = refs(node, attribute, held) || return nil
+      end
+
+      attribute.try(&.shape).try(&.written(held)) || held
     end
 
-    private def held_json(
-      node : Trees::Node,
-      attribute_key : String,
-      attribute : Attributes::Attribute?,
-      held : Trees::NodeValue,
-    ) : JSON::Any?
-      held = filtered(held, attribute) || return nil if part?(node, attribute_key)
-
+    def write(held : Exported::Held, attribute : Attributes::Attribute?, json : JSON::Builder) : Nil
       case held
-      in Trees::Refs
-        exported_value(node, attribute_key, attribute, node[attribute_key]? || return nil)
-      in Trees::Value
-        return held.json_any unless attribute && !node.root? && attribute.attribute_type.ref?
-
-        refs(node, attribute, held)
-      in Trees::Node
-        JSON::Any.new(typed(held, attribute))
+      in Trees::Value then held.to_json(json)
+      in Trees::Node  then write(held, attribute, json, nil)
       in Trees::Items
-        return JSON::Any.new(keyed(held, attribute)) if attribute.try(&.collection.hash?)
+        return keyed(held, attribute, json) if attribute.try(&.collection.hash?)
 
-        JSON::Any.new(held.all.map { |item| exported_item(item, attribute) })
+        json.array { held.all.each { |item| write(item.given, attribute, json) } }
+      end
+    end
+
+    private def write(
+      node : Trees::Node, attribute : Attributes::Attribute?, json : JSON::Builder, left_out : String?,
+    ) : Nil
+      json.object do
+        json.field(Schemas::Schema::TREE_TYPE, node.node_type.name.naming.pascal) if attribute.try(&.union)
+        node.values.each do |attribute_key, held|
+          next if attribute_key == left_out
+
+          value = value(node, attribute_key, held) || next
+          json.field(attribute_key) { write(value, node.node_type.attribute(attribute_key), json) }
+        end
+      end
+    end
+
+    private def keyed(items : Trees::Items, attribute : Attributes::Attribute?, json : JSON::Builder) : Nil
+      json.object do
+        items.all.each do |item|
+          case item
+          in Trees::Entry then json.field(item.key.to_s, item.value)
+          in Trees::Node
+            json.field(id_of(item).text) { write(item, attribute, json, item.node_type.id_attribute_key) }
+          end
+        end
       end
     end
 
@@ -104,49 +127,22 @@ module Ctt::Exports
       items.each_with_index.select { |_, at| picked.includes?(at) }.map(&.[0]).to_a
     end
 
-    private def typed(node : Trees::Node, attribute : Attributes::Attribute?) : Hash(String, JSON::Any)
-      exported = exported(node)
-      return exported unless attribute.try(&.union)
-
-      {Schemas::Schema::TREE_TYPE => JSON::Any.new(node.node_type.name.naming.pascal)}.merge(exported)
-    end
-
     private def referred?(node : Trees::Node) : Bool
       node.links.referrers.each_value.any?(&.any? { |referrer| !referrer.removed? })
     end
 
-    private def exported_item(item : Trees::Item, attribute : Attributes::Attribute?) : JSON::Any
-      case item
-      in Trees::Node  then JSON::Any.new(typed(item, attribute))
-      in Trees::Entry then item.value.json_any
-      end
-    end
-
-    private def keyed(items : Trees::Items, attribute : Attributes::Attribute?) : Hash(String, JSON::Any)
-      items.all.each_with_object({} of String => JSON::Any) do |item, entries|
-        case item
-        in Trees::Node
-          exported = typed(item, attribute)
-          item.node_type.id_attribute_key.try { |id| exported.delete(id) }
-          entries[id_of(item).text] = JSON::Any.new(exported)
-        in Trees::Entry
-          entries[item.key.to_s] = item.value.json_any
-        end
-      end
-    end
-
-    private def refs(node : Trees::Node, attribute : Attributes::Attribute, value : Trees::Value) : JSON::Any?
+    private def refs(node : Trees::Node, attribute : Attributes::Attribute, value : Trees::Value) : Trees::Value?
       targets = node.referenced(attribute.key).reject(&.removed?)
       if @filter && part?(node, attribute.key)
         targets = filter(targets, node, attribute.key)
         return nil if targets.empty?
       end
-      return value.json_any if targets.empty? && attribute.collection.single?
+      return value if targets.empty? && attribute.collection.single?
 
-      ids = targets.compact_map { |target| file_ref(target).presence.try { |id| JSON::Any.new(id) } }
+      ids = targets.compact_map { |target| file_ref(target).presence.try { |id| Trees::Value.new(id) } }
       return ids.first? if attribute.collection.single?
 
-      JSON::Any.new(ids)
+      Trees::Value.new(ids)
     end
 
     private def file_ref(target : Trees::Node) : String

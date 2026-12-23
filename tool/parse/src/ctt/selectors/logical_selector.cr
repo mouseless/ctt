@@ -1,7 +1,7 @@
 require "./simple_selector"
 
 module Ctt::Selectors
-  abstract struct LogicalSelector < SimpleSelector
+  abstract class LogicalSelector < SimpleSelector
     getter selectors : Array(Syntax::Selector)
     protected setter selectors : Array(Syntax::Selector)
 

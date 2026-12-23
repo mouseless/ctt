@@ -160,10 +160,10 @@ module Ctt::Attributes
   end
 
   struct FamilyMember < NodesMember
+    @held : Set(String)
+
     getter keyword : String
     getter node_types : Array(String)
-
-    @held : Set(String)
 
     def initialize(@keyword : String, @members : Array(NodeMember))
       @node_types = @members.flat_map(&.node_types)

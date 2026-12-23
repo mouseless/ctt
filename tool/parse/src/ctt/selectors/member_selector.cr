@@ -1,7 +1,7 @@
 require "./simple_selector"
 
 module Ctt::Selectors
-  abstract struct MemberSelector < SimpleSelector
+  abstract class MemberSelector < SimpleSelector
     MARK = "*"
 
     getter? long : Bool

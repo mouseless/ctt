@@ -11,7 +11,7 @@ module AutomatonSamples
 
   def self.node(type : String, owner : Ctt::Trees::Node? = nil) : Ctt::Trees::Node
     node_type = Ctt::Schemas::NodeType.new(type, "id")
-    values = Hash(String, Ctt::Trees::NodeValue).new
+    values = Ctt::Trees::NodeValues.new(node_type)
 
     Ctt::Trees::Node.new(node_type, values, Ctt::Trees::TreeName::Source.new, owner, ("kids" if owner))
   end

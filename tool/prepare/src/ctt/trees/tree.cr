@@ -1,11 +1,11 @@
 module Ctt::Trees
   class Tree
     def self.empty(name : TreeName, schema : Schemas::Schema) : Tree
-      new(Node.new(schema.root, {} of String => NodeValue, name), name, schema, rooted: false)
+      new(Node.new(schema.root, NodeValues.new(schema.root), name), name, schema, rooted: false)
     end
 
-    def self.fill(values : Hash(String, NodeValue), node_type : Schemas::NodeType) : Nil
-      defaults(node_type) { |attribute_key, value| values[attribute_key] ||= value.clone }
+    def self.fill(values : NodeValues) : Nil
+      defaults(values.node_type) { |attribute_key, value| values[attribute_key] ||= value.clone }
     end
 
     def self.defaults(node_type : Schemas::NodeType, & : String, Value ->) : Nil

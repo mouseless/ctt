@@ -10,106 +10,131 @@ start; these choices are about structure, not tuning.
 
 | E | Metric      |  Off | Last        | M | Best on A  | Best on B   |
 | - | ----------- | ---: | ----------- | - | ---------- | ----------- |
-| C | Parse       | 0.06 | 5.5 ms      | B | —          | 5.2 ms      |
-|   | Prepare     | 0.02 | 249 ms      | B | —          | 245 ms      |
-|   | Run         | 0.06 | 1.29 s      | B | —          | 1.22 s      |
+| C | Total       | 0.05 | 0.88 s      | B | —          | 0.84 s      |
 | . | ........... | .... | ........... | . | .......... | ........... |
-| H | Rules       | 0.18 | 13 ms       | B | 18 ms      | 10–11 ms    |
-|   | Target      |    0 | 191–346 ms  | B | —          | 191–346 ms  |
-|   | Compile     | 0.49 | 140 ms      | B | 153–156 ms | 92–94 ms    |
+| H | Rules       |    0 | 10 ms       | B | 18 ms      | 10 ms       |
+|   | Target      | 0.06 | 111–166 ms  | B | —          | 101–157 ms  |
+|   | Compile     | 0.31 | 123 ms      | B | 153–156 ms | 92–94 ms    |
 | . | ........... | .... | ........... | . | .......... | ........... |
-| M | Root        | 0.50 | 6 ms        | B | 6 ms       | 4 ms        |
+| M | Root        | 0.25 | 5 ms        | B | 6 ms       | 4 ms        |
 |   | Sibling     | 0.20 | 6 ms        | B | 6–7 ms     | 5 ms        |
-|   | Keyed       | 0.42 | 17 ms       | B | 18 ms      | 11–12 ms    |
-|   | Built       | 0.03 | 31 ms       | B | —          | 30 ms       |
-|   | Attach      | 0.05 | 20–23 ms    | B | —          | 19–22 ms    |
-|   | Mixed       | 0.08 | 28 ms       | B | —          | 26 ms       |
-|   | Keys        | 0.04 | 25 ms       | B | —          | 24 ms       |
-|   | Position    |    0 | 11 ms       | B | —          | 11 ms       |
-|   | Calls       |    0 | 24–40 ms    | B | —          | 23–40 ms    |
-|   | Role        | 0.17 | 7 ms        | B | —          | 6 ms        |
-|   | Load        | 0.50 | 4–24 ms     | B | 7–25 ms    | 3–16 ms     |
-|   | List        | 0.50 | 13–21 ms    | B | 21–26 ms   | 6–14 ms     |
-|   | Clear       | 0.40 | 7 ms        | B | 6 ms       | 5 ms        |
+|   | Keyed       | 0.33 | 16 ms       | B | 18 ms      | 11–12 ms    |
+|   | Built       | 0.14 | 25 ms       | B | —          | 22 ms       |
+|   | Attach      | 0.12 | 17–18 ms    | B | —          | 13–16 ms    |
+|   | Mixed       | 0.14 | 24 ms       | B | —          | 21 ms       |
+|   | Keys        | 0.12 | 27 ms       | B | —          | 24 ms       |
+|   | Position    | 0.30 | 13 ms       | B | —          | 10 ms       |
+|   | Calls       | 0.17 | 22–34 ms    | B | —          | 18–29 ms    |
+|   | Role        |    0 | 6 ms        | B | —          | 6 ms        |
+|   | Load        | 0.44 | 7–23 ms     | B | 7–25 ms    | 3–16 ms     |
+|   | List        | 0.50 | 10–21 ms    | B | 21–26 ms   | 6–14 ms     |
+|   | Clear       | 0.80 | 9 ms        | B | 6 ms       | 5 ms        |
 | . | ........... | .... | ........... | . | .......... | ........... |
-| L | Values      | 0.12 | 1.7–2.9 ms  | B | 1.9–4.0 ms | 1.5–2.6 ms  |
-|   | Nodes       | 1.04 | 3.4–10 ms   | B | 3.8–7.6 ms | 2.1–4.9 ms  |
-|   | Sorts       | 0.41 | 3.0–9.3 ms  | B | 3.5–14 ms  | 2.1–6.6 ms  |
-|   | Growth      | 0.08 | 1.3–2.7×    | B | 1.4–3.8×   | 1.9–2.5×    |
+| L | Values      | 0.96 | 2.5–5.1 ms  | B | 1.9–4.0 ms | 1.5–2.6 ms  |
+|   | Nodes       | 0.78 | 3.5–8.7 ms  | B | 3.8–7.6 ms | 2.1–4.9 ms  |
+|   | Sorts       | 0.32 | 4.2–8.7 ms  | B | 3.5–14 ms  | 2.1–6.6 ms  |
+|   | Growth      | 0.52 | 1.7–3.2×    | B | 1.4–3.8×   | 1.1–2.1×    |
 |   | Words       |    0 | 6.4–9.9 ms  | B | —          | 6.4–9.9 ms  |
 |   | Cases       | 0.18 | 0.88–8.4 ms | B | —          | 0.90–7.1 ms |
 |   | Plural      |    0 | 0.93–17 ms  | B | —          | 0.93–17 ms  |
 |   | Others      |    0 | 1.2–23 ms   | B | —          | 1.0–23 ms   |
 |   | Long        | 0.10 | 0.13–6.8 ms | B | —          | 0.16–6.2 ms |
-|   | Parse       | 0.68 | 2.5–3.7 µs  | B | 3 µs       | 2.2 µs      |
-|   | File 10k    | 0.13 | 6 ms        | B | 7.5 ms     | 5.3 ms      |
-|   | Block 10k   | 0.18 | 11 ms       | B | 13 ms      | 9.3 ms      |
-|   | File 100k   | 0.34 | 82 ms       | B | 79 ms      | 61 ms       |
-|   | Block 100k  | 0.23 | 121 ms      | B | 127 ms     | 98 ms       |
+|   | Parse       | 0.86 | 3.1–4.1 µs  | B | 3 µs       | 2.2 µs      |
+|   | File 10k    | 0.32 | 7 ms        | B | 7.5 ms     | 5.3 ms      |
+|   | Block 10k   | 0.29 | 12 ms       | B | 13 ms      | 9.3 ms      |
+|   | File 100k   | 0.28 | 78 ms       | B | 79 ms      | 61 ms       |
+|   | Block 100k  | 0.21 | 119 ms      | B | 127 ms     | 98 ms       |
 |   | 250 pages   |    0 | 6 ms        | B | —          | 6 ms        |
 |   | 2,500 pages |    0 | 79–82 ms    | B | —          | 79–82 ms    |
-|   | Misses      | 0.39 | 28–46 ms    | B | 33–53 ms   | 21–33 ms    |
+|   | Misses      | 0.52 | 27–50 ms    | B | 33–53 ms   | 21–33 ms    |
 |   | Inspect     | 0.50 | 3 ms        | B | 3 ms       | 2 ms        |
-|   | Traced      |    0 | 57 ms       | B | —          | 57 ms       |
-|   | Asked       | 0.09 | 12 ms       | B | —          | 11 ms       |
+|   | Traced      | 0.10 | 55 ms       | B | —          | 50 ms       |
+|   | Asked       | 0.45 | 16 ms       | B | —          | 11 ms       |
 
 E: C the coverage case, H high, M mid and L low, how much a bench weighs on the
 coverage case's figures.
 
 ### Coverage
 
-|      Run | M | Parse      | Prepare    | Running     |
-| -------: | - | ---------- | ---------- | ----------- |
-|       #4 | B | 5.3 ms     | 251–265 ms | 1.27–1.30 s |
-|       #3 | B | 5.5 ms     | 249 ms     | 1.29 s      |
-|       #2 | B | 5.2 ms     | 295 ms     | 1.38 s      |
-| 26-12-22 | B | 5.5 ms     | 245 ms     | 1.22 s      |
+|      Run | M | Total       | Parse  | Prepare    | Running     |
+| -------: | - | ----------- | ------ | ---------- | ----------- |
+|       #9 | B | 0.88 s      | 6.0 ms | 153 ms     | 0.72 s      |
+|       #8 | B | 0.88 s      | 5.8 ms | 153 ms     | 0.72 s      |
+|       #7 | B | 0.84 s      | 5.8 ms | 138 ms     | 0.70 s      |
+|       #6 | B | 0.98 s      | 6.8 ms | 149 ms     | 0.82 s      |
+|       #5 | B | 1.02 s      | 6.4 ms | 165 ms     | 0.85 s      |
+|       #4 | B | 0.99 s      | 6.2 ms | 153 ms     | 0.83 s      |
+|       #3 | B | 1.24 s      | 6.5 ms | 241 ms     | 1.00 s      |
+|       #2 | B | 1.76 s      | 7.5 ms | 270 ms     | 1.48 s      |
+| 26-12-23 | B | 1.71 s      | 6.5 ms | 231 ms     | 1.47 s      |
+|       #4 | B | 1.53–1.57 s | 5.3 ms | 251–265 ms | 1.27–1.30 s |
+|       #3 | B | 1.54 s      | 5.5 ms | 249 ms     | 1.29 s      |
+|       #2 | B | 1.68 s      | 5.2 ms | 295 ms     | 1.38 s      |
+| 26-12-22 | B | 1.47 s      | 5.5 ms | 245 ms     | 1.22 s      |
 
 ### Running
 
-|      Run | M | Rules    | Inspect | Misses   | Target     | Compile    |
-| -------: | - | -------- | ------- | -------- | ---------- | ---------- |
-|       #3 | B | 13 ms    | 3 ms    | 28–46 ms | 191–346 ms | 140 ms     |
-|       #2 | B | 59 ms    | 4 ms    | 73–91 ms | 180–374 ms | 142 ms     |
-| 26-12-22 | B | 59 ms    | 3 ms    | 69–88 ms | 164–377 ms | 127 ms     |
-|       #2 | B | 13 ms    | 4 ms    | 28–53 ms | 160–348 ms | 161–174 ms |
-| 26-12-14 | B | 16 ms    | 3–4 ms  | 30–55 ms | 273–539 ms | 216–218 ms |
-|       #3 | A | 20 ms    | 5 ms    | 34–72 ms | 133–325 ms | 213 ms     |
-|       #2 | A | 18 ms    | 10 ms   | 38–67 ms | 151–321 ms | 183 ms     |
-| 26-12-06 | A | 27 ms    | 13 ms   | 47–78 ms | 151–228 ms | 252 ms     |
-| 26-12-05 | B | 19 ms    | 9 ms    | 31–49 ms | 92–157 ms  | 119 ms     |
-|       #2 | B | 12–13 ms | 3 ms    | 27–47 ms | 79–134 ms  | 102–103 ms |
-| 26-12-02 | B | 13–16 ms | 3–4 ms  | 31–54 ms | 88–182 ms  | 104–110 ms |
-|       #2 | A | 18 ms    | 4 ms    | 34–72 ms | 131–276 ms | 173–175 ms |
-| 26-11-30 | A | 16–19 ms | 4 ms    | 34–71 ms | 181–257 ms | 172–176 ms |
-| 26-11-28 | A | 18–22 ms | 3 ms    | 34–70 ms | 132–193 ms | 153–156 ms |
-|       #2 | B | 10–16 ms | 2 ms    | 21–33 ms | —          | 92–94 ms   |
-| 26-11-27 | B | 14 ms    | 2 ms    | 26–37 ms | —          | 94 ms      |
-|       #2 | B | 14–16 ms | 2 ms    | 25–43 ms | —          | 101–103 ms |
-|       #1 | A | 17–19 ms | 3 ms    | 37–56 ms | —          | 156–157 ms |
-| 26-11-26 | B | 13–15 ms | 2–3 ms  | 28–41 ms | —          | 157–167 ms |
-|       #2 | A | 19 ms    | 3 ms    | 33–53 ms | —          | 217 ms     |
-| 26-11-25 | A | 18 ms    | 4 ms    | 45–57 ms | —          | 227 ms     |
-|       #2 | A | —        | —       | —        | —          | 212–216 ms |
-|       #1 | A | —        | —       | —        | —          | 208–218 ms |
-| 26-11-24 | B | 14 ms    | 2 ms    | 27–39 ms | —          | 152 ms     |
-|       #3 | B | 12–13 ms | 6–10 ms | 27–40 ms | —          | 118–122 ms |
-|       #2 | A | 18–19 ms | 3–5 ms  | 36–63 ms | —          | 176–178 ms |
-|       #2 | B | 20–22 ms | 2–3 ms  | 28–43 ms | —          | 113–130 ms |
-|       #1 | A | 19 ms    | 4 ms    | 28–63 ms | —          | 152–176 ms |
-| 26-11-23 | B | 10–11 ms | 2 ms    | 23–39 ms | —          | 103–104 ms |
-|       #3 | A | 18 ms    | 3 ms    | 36–54 ms | —          | 150–163 ms |
-|       #2 | A | 16–24 ms | 4 ms    | 38–66 ms | —          | 4.9 s      |
-| 26-11-21 | A | 25–32 ms | 3 ms    | 45–81 ms | —          | —          |
-| 26-11-15 | A | 24 ms    | 3 ms    | 42–76 ms | —          | —          |
-|       #2 | B | 15–24 ms | 6 ms    | 30–52 ms | —          | —          |
-| 26-11-13 | B | 35 ms    | 244 ms  | 65–90 ms | —          | —          |
-| 26-11-02 | A | 20 ms    | —       | —        | —          | —          |
+|      Run | M | Rules    | Inspect | Misses     | Target     | Compile    |
+| -------: | - | -------- | ------- | ---------- | ---------- | ---------- |
+|       #9 | B | 10 ms    | 3 ms    | 27–50 ms   | 111–166 ms | 123 ms     |
+|       #8 | B | 734 ms   | 4 ms    | 661–786 ms | 118–176 ms | 136 ms     |
+|       #7 | B | 495 ms   | 4 ms    | 515–632 ms | 106–159 ms | 124 ms     |
+|       #6 | B | 10 ms    | 3 ms    | 26–48 ms   | 108–168 ms | 124 ms     |
+|       #5 | B | 10 ms    | 3 ms    | 25–45 ms   | 103–164 ms | 125 ms     |
+|       #4 | B | 10 ms    | 3 ms    | 25–49 ms   | 101–157 ms | 122 ms     |
+|       #3 | B | 12 ms    | 4 ms    | 28–56 ms   | 114–180 ms | 126 ms     |
+|       #2 | B | 16 ms    | 4 ms    | 48–59 ms   | 161–388 ms | 143 ms     |
+| 26-12-23 | B | 17 ms    | 4 ms    | 35–57 ms   | 156–255 ms | 142 ms     |
+|       #3 | B | 13 ms    | 3 ms    | 28–46 ms   | 191–346 ms | 140 ms     |
+|       #2 | B | 59 ms    | 4 ms    | 73–91 ms   | 180–374 ms | 142 ms     |
+| 26-12-22 | B | 59 ms    | 3 ms    | 69–88 ms   | 164–377 ms | 127 ms     |
+|       #2 | B | 13 ms    | 4 ms    | 28–53 ms   | 160–348 ms | 161–174 ms |
+| 26-12-14 | B | 16 ms    | 3–4 ms  | 30–55 ms   | 273–539 ms | 216–218 ms |
+|       #3 | A | 20 ms    | 5 ms    | 34–72 ms   | 133–325 ms | 213 ms     |
+|       #2 | A | 18 ms    | 10 ms   | 38–67 ms   | 151–321 ms | 183 ms     |
+| 26-12-06 | A | 27 ms    | 13 ms   | 47–78 ms   | 151–228 ms | 252 ms     |
+| 26-12-05 | B | 19 ms    | 9 ms    | 31–49 ms   | 92–157 ms  | 119 ms     |
+|       #2 | B | 12–13 ms | 3 ms    | 27–47 ms   | 79–134 ms  | 102–103 ms |
+| 26-12-02 | B | 13–16 ms | 3–4 ms  | 31–54 ms   | 88–182 ms  | 104–110 ms |
+|       #2 | A | 18 ms    | 4 ms    | 34–72 ms   | 131–276 ms | 173–175 ms |
+| 26-11-30 | A | 16–19 ms | 4 ms    | 34–71 ms   | 181–257 ms | 172–176 ms |
+| 26-11-28 | A | 18–22 ms | 3 ms    | 34–70 ms   | 132–193 ms | 153–156 ms |
+|       #2 | B | 10–16 ms | 2 ms    | 21–33 ms   | —          | 92–94 ms   |
+| 26-11-27 | B | 14 ms    | 2 ms    | 26–37 ms   | —          | 94 ms      |
+|       #2 | B | 14–16 ms | 2 ms    | 25–43 ms   | —          | 101–103 ms |
+|       #1 | A | 17–19 ms | 3 ms    | 37–56 ms   | —          | 156–157 ms |
+| 26-11-26 | B | 13–15 ms | 2–3 ms  | 28–41 ms   | —          | 157–167 ms |
+|       #2 | A | 19 ms    | 3 ms    | 33–53 ms   | —          | 217 ms     |
+| 26-11-25 | A | 18 ms    | 4 ms    | 45–57 ms   | —          | 227 ms     |
+|       #2 | A | —        | —       | —          | —          | 212–216 ms |
+|       #1 | A | —        | —       | —          | —          | 208–218 ms |
+| 26-11-24 | B | 14 ms    | 2 ms    | 27–39 ms   | —          | 152 ms     |
+|       #3 | B | 12–13 ms | 6–10 ms | 27–40 ms   | —          | 118–122 ms |
+|       #2 | A | 18–19 ms | 3–5 ms  | 36–63 ms   | —          | 176–178 ms |
+|       #2 | B | 20–22 ms | 2–3 ms  | 28–43 ms   | —          | 113–130 ms |
+|       #1 | A | 19 ms    | 4 ms    | 28–63 ms   | —          | 152–176 ms |
+| 26-11-23 | B | 10–11 ms | 2 ms    | 23–39 ms   | —          | 103–104 ms |
+|       #3 | A | 18 ms    | 3 ms    | 36–54 ms   | —          | 150–163 ms |
+|       #2 | A | 16–24 ms | 4 ms    | 38–66 ms   | —          | 4.9 s      |
+| 26-11-21 | A | 25–32 ms | 3 ms    | 45–81 ms   | —          | —          |
+| 26-11-15 | A | 24 ms    | 3 ms    | 42–76 ms   | —          | —          |
+|       #2 | B | 15–24 ms | 6 ms    | 30–52 ms   | —          | —          |
+| 26-11-13 | B | 35 ms    | 244 ms  | 65–90 ms   | —          | —          |
+| 26-11-02 | A | 20 ms    | —       | —          | —          | —          |
 
 ### Parsing and loading
 
 |      Run | M | Parse      | File 10k | Block 10k | File 100k  | Block 100k |
 | -------: | - | ---------- | -------- | --------- | ---------- | ---------- |
+|       #9 | B | 3.1–4.1 µs | 7 ms     | 12 ms     | 78 ms      | 119 ms     |
+|       #8 | B | 2.7–4.5 µs | 9 ms     | 13 ms     | 85 ms      | 123 ms     |
+|       #7 | B | 2.8–4.4 µs | 7 ms     | 11 ms     | 74 ms      | 117 ms     |
+|       #6 | B | 3.0–4.1 µs | 10 ms    | 13 ms     | 85 ms      | 133 ms     |
+|       #5 | B | 2.7–4.3 µs | 8 ms     | 12 ms     | 83 ms      | 125 ms     |
+|       #4 | B | 2.6–4.6 µs | 8 ms     | 12 ms     | 86 ms      | 127 ms     |
+|       #3 | B | 2.8–4.2 µs | 8 ms     | 13 ms     | 92 ms      | 135 ms     |
+|       #2 | B | 2.9–4.9 µs | 10 ms    | 18 ms     | 105 ms     | 151 ms     |
+| 26-12-23 | B | 3.2–4.5 µs | 8 ms     | 13 ms     | 95 ms      | 136 ms     |
 |       #3 | B | 2.5–3.7 µs | 6 ms     | 11 ms     | 82 ms      | 121 ms     |
 |       #2 | B | 2.3–4.1 µs | 7 ms     | 11 ms     | 78 ms      | 119 ms     |
 | 26-12-22 | B | 2.3–3.6 µs | 9 ms     | 10 ms     | 84 ms      | 126 ms     |
@@ -148,6 +173,15 @@ coverage case's figures.
 
 |      Run | M | Load     | List     | Clear    | Keyed    | Sibling | Root   |
 | -------: | - | -------- | -------- | -------- | -------- | ------- | ------ |
+|       #9 | B | 7–23 ms  | 10–21 ms | 9 ms     | 16 ms    | 6 ms    | 5 ms   |
+|       #8 | B | 7–27 ms  | 14–20 ms | 9 ms     | 19 ms    | 6 ms    | 6 ms   |
+|       #7 | B | 5–22 ms  | 11–18 ms | 7 ms     | 16 ms    | 5 ms    | 5 ms   |
+|       #6 | B | 5–23 ms  | 10–18 ms | 9 ms     | 16 ms    | 6 ms    | 8 ms   |
+|       #5 | B | 5–26 ms  | 10–18 ms | 7 ms     | 17 ms    | 6 ms    | 5 ms   |
+|       #4 | B | 5–24 ms  | 10–18 ms | 7 ms     | 16 ms    | 6 ms    | 6 ms   |
+|       #3 | B | 5–24 ms  | 11–19 ms | 8 ms     | 20 ms    | 7 ms    | 6 ms   |
+|       #2 | B | 4–30 ms  | 11–20 ms | 8 ms     | 20 ms    | 7 ms    | 7 ms   |
+| 26-12-23 | B | 5–26 ms  | 11–17 ms | 8 ms     | 19 ms    | 7 ms    | 7 ms   |
 |       #3 | B | 4–24 ms  | 13–21 ms | 7 ms     | 17 ms    | 6 ms    | 6 ms   |
 |       #2 | B | 4–27 ms  | 13–20 ms | 7 ms     | 18 ms    | 6 ms    | 7 ms   |
 | 26-12-22 | B | 3–22 ms  | 12–18 ms | 7 ms     | 16 ms    | 6 ms    | 5 ms   |
@@ -194,6 +228,15 @@ coverage case's figures.
 
 |      Run | M | Attach   | Built     | Mixed | Keys     | Position |
 | -------: | - | -------- | --------- | ----- | -------- | -------- |
+|       #9 | B | 17–18 ms | 25 ms     | 24 ms | 27 ms    | 13 ms    |
+|       #8 | B | 16–19 ms | 27 ms     | 22 ms | 28 ms    | 13 ms    |
+|       #7 | B | 13–17 ms | 23 ms     | 21 ms | 25 ms    | 10 ms    |
+|       #6 | B | 15–18 ms | 24 ms     | 21 ms | 26 ms    | 11 ms    |
+|       #5 | B | 14–16 ms | 24 ms     | 22 ms | 25 ms    | 11 ms    |
+|       #4 | B | 13–16 ms | 22 ms     | 21 ms | 24 ms    | 10 ms    |
+|       #3 | B | 16–18 ms | 24 ms     | 25 ms | 29 ms    | 12 ms    |
+|       #2 | B | 19–26 ms | 30 ms     | 27 ms | 29 ms    | 12 ms    |
+| 26-12-23 | B | 18–22 ms | 30 ms     | 27 ms | 29 ms    | 13 ms    |
 |       #3 | B | 20–23 ms | 31 ms     | 28 ms | 25 ms    | 11 ms    |
 |       #2 | B | 18–23 ms | 30 ms     | 26 ms | 24 ms    | 11 ms    |
 | 26-12-22 | B | 19–22 ms | 33 ms     | 26 ms | 25 ms    | 11 ms    |
@@ -202,6 +245,15 @@ coverage case's figures.
 
 |      Run | M | Calls     | Traced   | Asked    | Role       |
 | -------: | - | --------- | -------- | -------- | ---------- |
+|       #9 | B | 22–34 ms  | 55 ms    | 16 ms    | 6 ms       |
+|       #8 | B | 24–39 ms  | 54 ms    | 16 ms    | 7 ms       |
+|       #7 | B | 21–32 ms  | 53 ms    | 14 ms    | 6 ms       |
+|       #6 | B | 23–35 ms  | 56 ms    | 15 ms    | 7 ms       |
+|       #5 | B | 22–41 ms  | 53 ms    | 14 ms    | 7 ms       |
+|       #4 | B | 18–29 ms  | 50 ms    | 15 ms    | 6 ms       |
+|       #3 | B | 22–38 ms  | 57 ms    | 15 ms    | 7 ms       |
+|       #2 | B | 26–49 ms  | 67 ms    | 19 ms    | 8 ms       |
+| 26-12-23 | B | 28–45 ms  | 61 ms    | 14 ms    | 8 ms       |
 |       #3 | B | 24–40 ms  | 57 ms    | 12 ms    | 7 ms       |
 |       #2 | B | 30–44 ms  | 59 ms    | 11 ms    | 6 ms       |
 | 26-12-22 | B | 23–40 ms  | 60 ms    | 12 ms    | 6 ms       |
@@ -212,6 +264,15 @@ coverage case's figures.
 
 |      Run | M | Values     | Nodes      | Sorts      | Growth   |
 | -------: | - | ---------- | ---------- | ---------- | -------- |
+|       #9 | B | 2.5–5.1 ms | 3.5–8.7 ms | 4.2–8.7 ms | 1.7–3.2× |
+|       #8 | B | 3.4–4.6 ms | 4.2–11 ms  | 5.8–14 ms  | 1.8–2.5× |
+|       #7 | B | 2.6–3.8 ms | 3.4–9.1 ms | 3.9–8.9 ms | 1.7–2.8× |
+|       #6 | B | 2.8–3.7 ms | 3.8–7.1 ms | 4.2–8.9 ms | 1.8–2.4× |
+|       #5 | B | 2.5–3.5 ms | 3.5–6.7 ms | 4.2–9.4 ms | 1.8–2.2× |
+|       #4 | B | 2.5–3.4 ms | 3.5–6.6 ms | 4.1–8.7 ms | 1.7–2.1× |
+|       #3 | B | 3.0–4.0 ms | 4.5–8.6 ms | 4.4–10 ms  | 1.8–2.7× |
+|       #2 | B | 2.5–3.7 ms | 4.3–9.3 ms | 4.9–11 ms  | 1.1–2.1× |
+| 26-12-23 | B | 2.6–3.5 ms | 4.3–9.5 ms | 5.7–12 ms  | 1.8–2.2× |
 |       #3 | B | 1.7–2.9 ms | 3.4–10 ms  | 3.0–9.3 ms | 1.3–2.7× |
 |       #2 | B | 1.9–3.3 ms | 3.3–9.8 ms | 2.8–9.7 ms | 1.8–2.8× |
 | 26-12-22 | B | 1.5–2.6 ms | 2.9–9.3 ms | 2.8–8.5 ms | 2.1–2.6× |
@@ -250,7 +311,9 @@ GB, and B Linux on Apple silicon, 4 cores and 15 GB. `#2` is the second run, on
 its machine, of the date below it; a dash is a bench not in that run yet. Times
 vary by a third from run to run. The coverage case is the one that matters: the
 others each blow up one feature, so they catch a slowdown, while the gains come
-from profiling the coverage case.
+from profiling the coverage case. Rules, Misses and Compile's run in `#7` and
+`#8` show such a slowdown: the node index stopped narrowing by an ancestor's
+ID; `#9` has it back.
 
 `make bench` builds every bench into one release binary, `bench/benches.cr`, and
 runs them in turn, collecting garbage before each bench and each timed step;
@@ -314,7 +377,8 @@ runs them in turn, collecting garbage before each bench and each timed step;
   copy, and finds its children through the attributes holding them alone.
 - **A node index.** For each rule, `NodeIndex` picks the nodes that could match:
   by the most specific part of the selector's last compound (a given ID, then a
-  node type), or the nodes below an ancestor named by ID, whichever is fewer.
+  mark, then a node type), or the nodes below an ancestor named by ID, whichever
+  is fewer.
   Its buckets follow the child nodes rules build and take out, removals dropped
   all at once when a rule next asks, and nodes without a given ID stay out of
   its names.
@@ -331,6 +395,12 @@ runs them in turn, collecting garbage before each bench and each timed step;
 - **Right-to-left matching.** A selector checks the node itself first, and its
   ancestors only on a hit; matching never builds the explanation a miss gets in
   `inspect --misses`.
+- **Memory by the tree's size.** Reading a tree reserves 64 bytes per byte of
+  its text, so the collector stops less often; a small tree reserves next to
+  nothing, and a run needing more grows as it goes. On Linux it's asked for in
+  2 MB pages, about 80 ms less on the coverage case, not measured elsewhere.
+- **Written as it's read.** An export goes from the nodes straight to its file,
+  no JSON tree built in between.
 - The tree is parsed once and never copied, and its node list is built once.
 - The trace is recorded only when asked for, and misses are judged only for the
   nodes asked about, in a replay.
@@ -385,6 +455,18 @@ In [ROADMAP.md](../ROADMAP.md):
 - **Wording's caches:** `Ctt::Wording`'s memo caches live as long as the
   process. A process that stays up (watch, guest mode) clears them per run, and
   parallel subtrees keep them per thread.
+
+## Tried and dropped
+
+- **Compiled rules** (26-12-23): each selector turned into closures per node
+  type, its names, places and values settled once. On the coverage case's
+  source rules, finding the same nodes took 133 to 144 ms against 149 to 157,
+  and 25 against 33 on the 80 rules compiling whole. Plain value writes take
+  about 20 ms in all, so compiling them gains little either. Building and
+  mapping nodes wasn't tried compiled. Not to be confused with compiled
+  sheets, a cache of what compiling leaves.
+- **A larger starting heap** (26-12-23): 512 MB took about 50 ms off the
+  coverage case, at a peak of 716 MB against 290.
 
 ## Target build
 

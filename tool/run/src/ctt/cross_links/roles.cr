@@ -1,7 +1,5 @@
 module Ctt::CrossLinks
   class Roles
-    @related = {} of String => Bool
-
     def initialize(@node : Trees::Node, @declaration : Declarations::Declaration, @state : Transforming::RunState)
     end
 
@@ -61,13 +59,7 @@ module Ctt::CrossLinks
     end
 
     private def bound?(node : Trees::Node) : Bool
-      related?(node.node_type) || node.links?.try { |links| !links.referrers.empty? } || false
-    end
-
-    private def related?(node_type : Schemas::NodeType) : Bool
-      @related.fetch(node_type.name) do
-        @related[node_type.name] = node_type.attributes.each_value.any? { |held| !held.relation.try(&.role).nil? }
-      end
+      node.node_type.gives_roles? || node.links?.try { |links| !links.referrers.empty? } || false
     end
 
     private def far_ends(node : Trees::Node, gone : Set(Trees::Node)) : Array({Trees::Node, String})

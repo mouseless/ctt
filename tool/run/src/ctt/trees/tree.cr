@@ -12,7 +12,7 @@ module Ctt::Trees
 
     def fill_defaults(node : Node) : Bool
       before = node.values.size
-      Tree.fill(node.values, node.node_type)
+      Tree.fill(node.values)
 
       node.values.size != before
     end
@@ -23,11 +23,11 @@ module Ctt::Trees
       filled : Bool = false,
       attachment : Attachment? = nil,
     ) : Node
-      object = {} of String => NodeValue
-      Tree.fill(object, node_type) if filled
+      values = NodeValues.new(node_type)
+      Tree.fill(values) if filled
       item = owner.next_number(attribute) if block
 
-      node = Node.new(node_type, object, name, owner, attribute, item)
+      node = Node.new(node_type, values, name, owner, attribute, item)
       node.top = owner if owner.root?
       block.try { |position| node.add_block(position) }
       node.built = true

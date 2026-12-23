@@ -29,19 +29,15 @@ module Ctt::Syntax
       id = key
       return list.each_with_index { |item, at| yield at if item.keyed_by?(id) } if entries && id
       part = kept || return list.size.times { |at| yield at }
-      if part.simple_selectors.none?(Selectors::PositionSelector)
-        compound = Compound.new(part.simple_selectors, part.position)
-
-        return list.each_with_index { |item, at| yield at if item.picked_by?(compound, @holder) }
-      end
-      nodes = list.compact_map(&.ranked_among.as(Trees::Node?))
       positions = part.simple_selectors.compact_map(&.as?(Selectors::PositionSelector))
-      ranks = positions.map { |position| {position, position.ranked(nodes)} }
-      compound = Compound.new(part.simple_selectors.reject(Selectors::PositionSelector), part.position)
+      ranks = positions.map { |found| {found, found.ranked(list.compact_map(&.ranked_among.as(Trees::Node?)))} }
+      tests = part.simple_selectors
+      tests = tests.reject(Selectors::PositionSelector) unless positions.empty?
+      compound = Compound.new(tests, part.position)
 
       list.each_with_index do |item, at|
         placed = ranks.all? { |position, ranked| item.placed_by?(position, ranked, at, list.size) }
-        yield at if placed && item.picked_by?(compound, @holder)
+        yield at if placed && item.picked_by?(compound, {at, list.size}, @holder)
       end
     end
 

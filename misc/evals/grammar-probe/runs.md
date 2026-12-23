@@ -78,6 +78,9 @@ end; its row goes on top of the README's [Run stats](README.md#run-stats).
 >   F gives a `sample` of `any`, a `widget` of `node` and an `anchor` relating
 >   to any node, and B3 gains 112 to 128, on `any`, `node`, `ref(node)`,
 >   `insert()`, `with()`, `none` dropping an item and a name beside `string`.
+> - From 2026-12-23, B3 asks 17 more: families, inline types, `error`, export
+>   rules and schemas, a target's `:nth-child()`, `:is()` and `:has()`, and
+>   `reads-later`. Each task is given as a file in the run folder.
 
 The runs before 2026-11-13 used the language's earlier syntax (`define
 annotation`, `add:`, `bake inspect annotations`); the setups, prompt and keys
@@ -1422,3 +1425,97 @@ Every agent answered E's question by the selector, Opus and Haiku by
 `'type#customer > entity::rank' --misses`, Sonnet by
 `'type#customer::entity > *::rank' --misses`, and F's first by the entry,
 `'locale#tr::texts > #order'` or `'tr::texts > #order' --id`.
+
+2026-12-23, Opus 5.6, Sonnet 5.6 and Haiku 5.5: the first run since the language
+was finished, B3 17 items longer, each task a file in the run folder. Bases
+29,514, 29,529 and 29,545 tokens, off each first request; the rest read from the
+transcripts. No transcript read a file outside its run folder.
+
+- Opus: E 26,784 net tokens; B3 39,138; C 7,747; F 13,509; D 7,244. 40 tools,
+  258 s.
+- Sonnet: E 29,658 net tokens; B3 39,159; C 9,215; F 14,271; D 7,767. 43
+  tools, 253 s.
+- Haiku: E 46,783 net tokens; B3 43,625; C 19,876; F 27,608; D 5,700. 66
+  tools, 422 s.
+
+Every E, F and C matched its reference or key. Every D found both causes with
+`inspect --misses`: Opus gave the team's removal `!override`, Sonnet moved it
+there from the base rule, Haiku split the base rule, Cancel without it.
+
+B3 scored 143, 142 and 136 of 145. All three read 35, a map rule on a string,
+valid, as `target` called a single child "a single attribute"; and 140, a schema
+export, invalid, as no agent page named one. Sonnet gave 8 a wrong reason. Haiku
+read 40 and 72 the other way, 145 invalid, and left 8, 37, 141 and 142 unsure.
+
+B3 cost twice what it did on 2026-12-21-2 for Opus and Sonnet, its new items
+sending them through more sections.
+
+Fixed since in the agent pages: 35 and 140's lines, a single node's bare `auto`,
+a target's `:nth-child(1 of :method)` and a whole `:some()` rule. Left as
+reported: `help --search` with several unquoted words answers "unknown help
+topic", and `insert()` is no `function` topic, being under `language`.
+
+2026-12-23-2, Opus 5.6 and Sonnet 5.6: a rerun after the first run's gaps were
+fixed. Bases 29,360 and 29,373 tokens, off each first request. No transcript
+read a file outside its run folder.
+
+- Opus: E 23,319 net tokens; B3 34,317; C 7,477; F 9,787; D 6,646. 26 tools,
+  217 s.
+- Sonnet: E 26,668 net tokens; B3 29,529; C 9,455; F 16,540; D 5,351. 39
+  tools, 249 s.
+
+Every E, F and C matched its reference or key, and every D found both causes
+with `inspect --misses`: Opus gave the team's removal `!override`, Sonnet
+dropped it from the base rule.
+
+B3 scored 145 and 143 of 145. Sonnet read 32 invalid, as the question gave no
+target type declaring `route`, and 145 invalid, as `language` didn't call
+`reads-later` a warning. Both are fixed since, the question naming the type. So
+are three more lines: a union holding a node type builds, `json` compares whole,
+and what `remove(select(...))` takes out of a map.
+
+Sonnet's E got no `reads-later` for `type:has(> entity:not([rank=none]))`:
+`:has()` never warns, now said on the agent pages. Trying its forms found one
+that should: `type.entity(:not([rank=none]))`, fixed as 96-bugs/014-261223.
+
+2026-12-23-3, Opus 5.6, Sonnet 5.6 and Haiku 5.5: a rerun after the second run's
+fixes. Bases 29,378, 29,375 and 29,411 tokens, off each first request. No
+transcript read a file outside its run folder; Haiku copied its own sheet to its
+temporary folder once.
+
+- Opus: E 26,464 net tokens; B3 26,547; C 7,545; F 12,658; D 5,471. 34 tools,
+  230 s.
+- Sonnet: E 28,007 net tokens; B3 26,228; C 11,977; F 16,001; D 5,467. 35
+  tools, 253 s.
+- Haiku: E 45,772 net tokens; B3 37,892; C 15,607; F 25,465; D 6,049. 67 tools,
+  376 s.
+
+Every E and C matched its reference or key, and every D found both causes with
+`inspect --misses`, each giving the team's removal `!override`. Opus's and
+Sonnet's F matched. Haiku's didn't: it left out the export, marked every
+property `displayed` by a rule of its own, and gave `widget` a badge with no
+key.
+
+B3 scored 145, 144 and 139 of 145. Sonnet read 29 invalid, as `type > *` hits
+child nodes with no `content` too. Haiku missed 10, 18, 35, 42, 58 and 95.
+
+Fixed since, on the agent pages: `type > * { content: ... }` skips such nodes;
+an order goes before the `;` after a value; a one-item list read into a single
+attribute gives its item; `attr(x)` where no type has `x` is an error;
+`!default` after listed hash entries covers each; a single text read by
+`select()` in a map is `value-in-map`; a call keys a single child too,
+`tag: attr(name) tag;`; a relation gives its role itself.
+
+2026-12-23-4-sonnet, Sonnet 5.6 alone: a rerun after the third run's fixes, all
+but the relation's role line, with a build of its own at `tool/.tmp/bin4/cttt`,
+as Haiku's third run was still going. Base 28,820 tokens, off its first request.
+Its transcript read no file outside its run folder.
+
+- E 26,873 net tokens; B3 35,386; C 9,254; F 12,464; D 4,925. 33 tools, 219 s.
+
+E, F and C matched their references or key, F clean on its first run, and D
+found both causes with `inspect --misses`, dropping the base rule's `!override`
+and giving it to the team's.
+
+B3 scored 145 of 145, Sonnet's first full score since that day's 17 questions
+joined it.

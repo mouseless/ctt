@@ -9,8 +9,10 @@ module Ctt::Attributes
       named : Bool = false,
     ) : Error?
       type = data_type || return nil
-      items = value.as_a? || [value]
       names = text && DataType.names_only?(flat_types)
+      return nil if !names && type.takes?(value)
+
+      items = value.as_a? || [value]
       return text_mismatch(type, position, syntax, read) if names && items.any?(&.as_s?)
 
       foreign = items.find { |item| !type.takes?(item) }

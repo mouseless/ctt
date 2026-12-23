@@ -1,7 +1,7 @@
 require "./simple_selector"
 
 module Ctt::Selectors
-  struct IdSelector < SimpleSelector
+  class IdSelector < SimpleSelector
     def self.text(name : String, exact : Bool) : String
       exact ? "#`#{name}`" : "##{name}"
     end

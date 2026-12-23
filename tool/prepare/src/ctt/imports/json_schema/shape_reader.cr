@@ -133,10 +133,10 @@ module Ctt::Imports::JsonSchema
 
     private def marked(shape : JSON::Any, collected : Bool) : Syntax::MarkType?
       shape[REF_NODE_TYPE]?.try { |type| return mark_any(shape, type) }
-      return mark_typed(shape) if shape[KEY_TYPE]?
       if names = shape[ENUM]?.try { enumerated(shape) }
         return Syntax::MarkType.new(Schemas::Schema::TYPE_ENUM, nil, @at, @at, names: names)
       end
+      return mark_typed(shape) if shape[KEY_TYPE]?
       if literal = shape[KEY_DEFAULT]?
         held = collected ? nil : literal.to_value
 

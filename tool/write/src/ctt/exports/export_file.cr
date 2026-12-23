@@ -1,5 +1,5 @@
 module Ctt::Exports
-  record ExportFile, path : String, json : JSON::Any, position : Position
+  record ExportFile, path : String, json : Exported | JSON::Any, position : Position
 
   abstract struct Export
     abstract def files(result : Transforming::Result, errors : Array(Error)) : Array(ExportFile)
@@ -49,7 +49,7 @@ module Ctt::Exports
       path
     end
 
-    private def exported(node : Trees::Node, state : Transforming::RunState) : JSON::Any?
+    private def exported(node : Trees::Node, state : Transforming::RunState) : Exported?
       rule.selectors.each do |selector|
         next unless selector.matches?(node)
 
@@ -58,21 +58,20 @@ module Ctt::Exports
       end
     end
 
-    private def held(node : Trees::Node, part : Syntax::PseudoNode, state : Transforming::RunState) : JSON::Any?
+    private def held(node : Trees::Node, part : Syntax::PseudoNode, state : Transforming::RunState) : Exported?
       attribute = node.node_type.attribute_named(part.name) || return nil
       unless part.simple_selectors.empty?
         filter = Syntax::ContentPlace.new(part.name, kept: part).at(node, state.context(rule, node))
       end
       export = TreeExport.new(state.tree.schema, node, attribute.key, filter)
-      held = export.exported(node)[attribute.key]? || return nil
-      return held if attribute.collection.hash? || !held.as_h?
+      held = export.written(node, attribute) || return nil
+      top = export.first_node if held.node?
 
-      top = export.first_node
       top ? whole(top, state.tree.schema) : held
     end
 
-    private def whole(node : Trees::Node, schema : Schemas::Schema) : JSON::Any
-      JSON::Any.new(TreeExport.new(schema, node).written(node))
+    private def whole(node : Trees::Node, schema : Schemas::Schema) : Exported
+      TreeExport.new(schema, node).written(node)
     end
 
     private def at : Position

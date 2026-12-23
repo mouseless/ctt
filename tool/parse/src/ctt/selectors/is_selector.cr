@@ -1,7 +1,7 @@
 require "./logical_selector"
 
 module Ctt::Selectors
-  struct IsSelector < LogicalSelector
+  class IsSelector < LogicalSelector
     NAME        = "is"
     NAME_SOURCE = "source-is"
 

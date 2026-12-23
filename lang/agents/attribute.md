@@ -46,7 +46,7 @@ Data types in brief; more in `cttt help language`.
 - `title: string | label`: give `label { ... }` or `label`, its ID generated.
   A key before it, `"main" label`, is its ID: where `label` declares none, as
   `label { text: string?; }`, an error, `generated-id`. Text alone is a value;
-  a tree's object needs `"$type"`. An unheld type, `{ ... }`,
+  a tree's object without `"$type"`, an unheld type, `{ ... }`,
   `auto { ... }`: `type-mismatch`. `auto label { ... }` builds a label with
   its defaults. `caption: auto;` alone is `required-missing` even if optional,
   on the target too, as a value fills it; `missing-node-type` on a target
@@ -74,7 +74,7 @@ Data types in brief; more in `cttt help language`.
 - `panel family { data-panel; data-container; }`: `content: panel?;`,
   `panel*`, `string | panel`, `ref(panel)` hold any member. A rule gives one
   with its type, `content: data-panel { ... };`, a tree with `"$type"`; a type
-  outside the family is `type-mismatch`.
+  outside the family is `type-mismatch`, the family's own name `unknown-name`.
 - `content: auto;` asks a later rule or tier for a member and builds none;
   `auto { ... }` is `type-mismatch`; `auto data-panel { ... }` builds a member
   with its defaults. Never given, `required-missing` (`missing-node-type` on the
@@ -85,7 +85,8 @@ Data types in brief; more in `cttt help language`.
 ## `rel`
 
 - `rel(type, role)`: a ref whose far end gets `role` (a mark, or a child node
-  if a node type is so named); `opposite(back, role)` adds a to-one way back:
+  if a node type is so named) from the relation, no rule giving it: one that
+  does marks others too. `opposite(back, role)` adds a to-one way back:
   `parts: rel(class, part) opposite(part-of, whole)*;`, the class getting
   `part-of`. Writing either end binds both and unbinds the old far end:
   `class { part-of: first(...); }` adds the class to that node's `parts`; a

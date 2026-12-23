@@ -7,7 +7,7 @@ module Ctt::Functions
         return result if result.error
 
         list ||= result.list?
-        texts = argument.texts(call, result.present)
+        texts = argument.texts(call, result)
         texts.is_a?(Error) ? return Result.new(error: texts) : texts
       end
 

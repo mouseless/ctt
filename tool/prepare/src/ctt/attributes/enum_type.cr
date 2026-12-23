@@ -4,10 +4,11 @@ module Ctt::Attributes
   struct EnumType < DataType
     NAME = Schemas::Schema::TYPE_ENUM
 
-    getter names : Array(String)
+    @key : String
     @taken : Set(String)
     @by_kebab : Hash(String, Array(String))
-    @key : String
+
+    getter names : Array(String)
 
     def initialize(@names : Array(String))
       @taken = @names.to_set

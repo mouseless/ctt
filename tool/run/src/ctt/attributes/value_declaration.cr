@@ -1,5 +1,5 @@
 module Ctt::Attributes
-  struct ValueDeclaration
+  class ValueDeclaration
     def run(node : Trees::Node, attribute : Attribute, state : Transforming::RunState) : Nil
       was = node.given_id_key
       give(node, attribute, state)

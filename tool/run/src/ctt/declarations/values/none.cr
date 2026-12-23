@@ -1,5 +1,5 @@
 module Ctt::Declarations::Values
-  struct None
+  class None
     def evaluate(context : Functions::Context) : Functions::Result
       Functions::Result.new
     end

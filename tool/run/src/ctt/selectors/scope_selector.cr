@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  struct ScopeSelector
+  class ScopeSelector
     getter node : Trees::Node? = nil
 
     protected setter node : Trees::Node?

@@ -10,6 +10,7 @@
     mixed: string | child*;
     texts: string*;
     places: number*;
+    place: number | child?;
     text: string?;
     list: string*;
     numbers: number*;
@@ -27,6 +28,7 @@
       "mixed": ["a", { "$type": "Child", "id": "C" }],
       "texts": ["x", "y"],
       "places": [1, 2],
+      "place": { "$type": "Child", "id": "E" },
       "children": [{ "id": "D", "either": true }]
     }
   ]
@@ -47,5 +49,7 @@
     sorted: to-sorted(select(> child#d), attr(either of item()));
     sorted: to-sorted(select(> child#d), item());
     children: sort(item());
+    text: nth(attr(texts), attr(place));
+    numbers: range(attr(place), 3);
   }
 }

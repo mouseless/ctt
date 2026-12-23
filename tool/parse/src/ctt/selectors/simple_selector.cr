@@ -1,5 +1,5 @@
 module Ctt::Selectors
-  abstract struct SimpleSelector
+  abstract class SimpleSelector
     getter name : String
     getter position : Position
     getter id : Int32
@@ -7,6 +7,8 @@ module Ctt::Selectors
     def initialize(@name : String, @position : Position)
       @id = name.naming.id
     end
+
+    def_equals_and_hash name, position
 
     abstract def to_s(io : IO) : Nil
 

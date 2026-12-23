@@ -49,10 +49,8 @@ module Ctt::Imports
       object
     end
 
-    private def values(
-      object : Hash(String, Trees::Value), node_type : Schemas::NodeType,
-    ) : Hash(String, Trees::NodeValue)
-      object.each_with_object({} of String => Trees::NodeValue) do |(attribute_key, value), values|
+    private def values(object : Hash(String, Trees::Value), node_type : Schemas::NodeType) : Trees::NodeValues
+      object.each_with_object(Trees::NodeValues.new(node_type, object.size)) do |(attribute_key, value), values|
         attribute = node_type.attribute(attribute_key)
         if attribute && attribute.holds_nodes? && (!attribute.collection.single? || held?(attribute, value))
           values[attribute_key] = Trees::Items.new

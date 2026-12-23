@@ -1,5 +1,14 @@
 module Ctt::Schemas
   class NodeType
+    @inline_id : Int32? = nil
+    @keys_by_name = {} of String => String?
+    @keys = Sheets::NameMemo(String?, 64).new
+    @named = Sheets::NameMemo(Attributes::Attribute?, 64).new
+    @held = Sheets::NameMemo(Attributes::Attribute?, 64).new
+    @placed = Sheets::NameMemo(Int32, 64).new
+    @places = {} of String => Int32
+    @keys_placed = [] of String
+
     getter name : String
     getter id_name : String
     getter attributes : Hash(String, Attributes::Attribute)
@@ -11,7 +20,7 @@ module Ctt::Schemas
     getter keyword : String = ""
     getter keyword_id : Int32 = 0
     getter child_keys : Array(String) = [] of String
-    @inline_id : Int32? = nil
+    getter? gives_roles : Bool { attributes.each_value.any? { |held| !held.relation.try(&.role).nil? } }
 
     def initialize(
       @name : String, @id_name : String,
@@ -61,17 +70,26 @@ module Ctt::Schemas
       name.naming.same?(id_name)
     end
 
-    @keys_by_name = {} of String => String?
-    @keys = Sheets::NameMemo(String?, 64).new
-    @named = Sheets::NameMemo(Attributes::Attribute?, 64).new
-    @held = Sheets::NameMemo(Attributes::Attribute?, 64).new
-
     def attribute_key(name : String) : String?
       @keys.fetch(name) do
         @keys_by_name.fetch(name) do
           @keys_by_name[name] = attributes.has_key?(name) ? name : attributes.each_key.find(&.naming.same?(name))
         end
       end
+    end
+
+    def place(attribute_key : String) : Int32
+      @placed.fetch(attribute_key) do
+        @places[attribute_key] ||= begin
+          @keys_placed << attribute_key
+
+          @keys_placed.size - 1
+        end
+      end
+    end
+
+    def key_at(place : Int32) : String
+      @keys_placed[place]
     end
 
     def check_name(name : String, at : Position) : Nil

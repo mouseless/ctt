@@ -1,0 +1,20 @@
+/* A selector inside `:is()` or `:not()` reads as one written outside it, inside
+   `.x()` too. */
+
+@source schema {
+  types: type*;
+  type { id: string; entity: entity?; methods: method*; }
+  entity { rank: number?; }
+  method { id: string; dangerous: mark?; }
+}
+
+@source tree {
+  "types": [{ "id": "A", "methods": [{ "id": "B" }] }]
+}
+
+@source {
+  type { entity: { }; }
+  type > entity { rank: 1; }
+  type.entity(:not([rank=none])) > method#b !optional { dangerous: auto; }
+  type.entity(:is([rank=1])) > method#b !optional { dangerous: auto; }
+}

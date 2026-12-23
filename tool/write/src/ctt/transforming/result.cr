@@ -8,11 +8,10 @@ module Ctt::Transforming
   class Result
     getter replay : Replay?
 
-    def export(name : Trees::TreeName) : JSON::Any
-      exported = name.tree(self)
-      schema = exported.schema
+    def export(name : Trees::TreeName) : Exports::Exported
+      tree = name.tree(self)
 
-      JSON::Any.new(Exports::TreeExport.new(schema).exported(exported.root))
+      Exports::TreeExport.new(tree.schema).written(tree.root)
     end
 
     def files : Array(Exports::ExportFile)

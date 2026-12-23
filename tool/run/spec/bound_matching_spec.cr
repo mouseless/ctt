@@ -10,7 +10,7 @@ module BoundMatching
 
   def self.node(type : String, owner : Ctt::Trees::Node? = nil, label : String? = nil) : Ctt::Trees::Node
     node_type = Ctt::Schemas::NodeType.new(type, "id")
-    values = Hash(String, Ctt::Trees::NodeValue).new
+    values = Ctt::Trees::NodeValues.new(node_type)
     label.try { |text| values["label"] = Ctt::Trees::Value.new(text) }
 
     Ctt::Trees::Node.new(node_type, values, Ctt::Trees::TreeName::Source.new, owner, ("kids" if owner))

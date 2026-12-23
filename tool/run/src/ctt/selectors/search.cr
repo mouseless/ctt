@@ -8,13 +8,13 @@ module Ctt::Selectors
     def hits(rule : Syntax::Rule) : Array(Trees::Node)
       index = @index || return [] of Trees::Node
 
-      index.candidates(rule.selectors).select { |node| rule.matches?(node) }
+      index.hits(rule.selectors) { |node| rule.matches?(node) }
     end
 
     def hits(selector : Syntax::Selector) : Array(Trees::Node)
       index = @index || return [] of Trees::Node
 
-      index.candidates([selector]).select { |node| !node.removed? && selector.matches?(node) }
+      index.hits([selector]) { |node| !node.removed? && selector.matches?(node) }
     end
 
     def from(selector : Syntax::Selector, node : Trees::Node, ampersand : Trees::Node = node) : Array(Trees::Node)
@@ -65,7 +65,7 @@ module Ctt::Selectors
         return follow(reached.select { |found| !found.removed? && first.matches?(found) }, steps, 1, selector)
       end
 
-      follow([from], steps, crossed_from_start?(steps) ? 1 : 0, selector)
+      follow(from.alone, steps, crossed_from_start?(steps) ? 1 : 0, selector)
     end
 
     private def reaching(first : Syntax::Compound, from : Trees::Node) : Enumerable(Trees::Node)?
@@ -96,7 +96,7 @@ module Ctt::Selectors
     end
 
     private def stepped_all?(steps : Array(Syntax::Compound)) : Bool
-      steps.each_with_index.all? { |step, at| stepped?(step, at, steps[at + 1]?) }
+      (0...steps.size).all? { |at| stepped?(steps[at], at, steps[at + 1]?) }
     end
 
     private def pinned(selector : Syntax::Selector, start : Trees::Node) : Syntax::Selector
@@ -204,7 +204,13 @@ module Ctt::Selectors
 
         anchors = holding(index, compounds[at].simple_selectors) || next
 
-        return matched(selector, root, at == last ? anchors : anchors.flat_map(&.descendants))
+        found = [] of Trees::Node
+        take = ->(node : Trees::Node) do
+          found << node if !node.removed? && !node.same?(root) && selector.matches?(node, root)
+        end
+        anchors.each { |anchor| at == last ? take.call(anchor) : anchor.each_descendant(&take) }
+
+        return Trees::Node.in_order(found)
       end
 
       nil
@@ -234,16 +240,6 @@ module Ctt::Selectors
       targets.flat_map { |target| [target.owner].compact + target.crossed_from(selector.name) }.uniq!
     end
 
-    private def matched(
-      selector : Syntax::Selector,
-      root : Trees::Node,
-      candidates : Array(Trees::Node),
-    ) : Array(Trees::Node)
-      found = candidates.select { |node| !node.removed? && !node.same?(root) && selector.matches?(node, root) }
-
-      Trees::TreeOrder.new.sort(found.uniq!)
-    end
-
     private def walk(selector : Syntax::Selector, from : Trees::Node) : Array(Trees::Node)
       index = @index
       return crossed(index, selector, from) if index && selector.crosses?
@@ -260,7 +256,7 @@ module Ctt::Selectors
       selector : Syntax::Selector,
       from : Trees::Node,
     ) : Array(Trees::Node)
-      index.candidates([selector]).select { |node| !node.removed? && selector.matches?(node, from) }
+      index.hits([selector]) { |node| !node.removed? && selector.matches?(node, from) }
     end
   end
 end

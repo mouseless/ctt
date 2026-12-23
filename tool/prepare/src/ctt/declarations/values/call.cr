@@ -1,5 +1,5 @@
 module Ctt::Declarations::Values
-  struct Call < Value
+  class Call < Value
     getter function : Functions::Function?
 
     def initialize(syntax : Syntax::Value)

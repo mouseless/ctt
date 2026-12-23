@@ -1,7 +1,7 @@
 require "../declarations/attribute_declaration"
 
 module Ctt::Extensions
-  struct ChildNodeDeclaration < Declarations::AttributeDeclaration
+  class ChildNodeDeclaration < Declarations::AttributeDeclaration
     getter given_items : Set(Int32)
 
     def self.key_of(entry : Syntax::Value) : Syntax::Value?

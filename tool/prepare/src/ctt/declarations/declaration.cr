@@ -1,5 +1,5 @@
 module Ctt::Declarations
-  abstract struct Declaration
+  abstract class Declaration
     getter rule : Syntax::Rule
     getter syntax : Syntax::Declaration
     getter attribute_type : Attributes::AttributeType?

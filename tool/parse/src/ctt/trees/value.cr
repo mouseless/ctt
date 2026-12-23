@@ -1,7 +1,14 @@
 module Ctt::Trees
   record None
 
-  record Json, value : JSON::Any do
+  class Json
+    getter value : JSON::Any
+
+    def_equals_and_hash value
+
+    def initialize(@value : JSON::Any)
+    end
+
     def clone : Json
       Json.new(value.clone)
     end

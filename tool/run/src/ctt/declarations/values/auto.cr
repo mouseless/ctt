@@ -1,5 +1,5 @@
 module Ctt::Declarations::Values
-  struct Auto
+  class Auto
     def given_by(
       declaration : Attributes::ValueDeclaration,
       node : Trees::Node,

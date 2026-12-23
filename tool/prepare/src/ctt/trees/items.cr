@@ -1,5 +1,19 @@
 module Ctt::Trees
-  record Entry, value : Value, key : String? = nil, place : Int32? = nil, part : Int32 = 0 do
+  class Entry
+    getter value : Value
+    getter key : String?
+    getter place : Int32?
+    getter part : Int32
+
+    def_equals_and_hash value, key, place, part
+
+    def initialize(@value : Value, @key : String? = nil, @place : Int32? = nil, @part : Int32 = 0)
+    end
+
+    def with(value : Value, key : String? = self.key) : Entry
+      Entry.new(value, key, place, part)
+    end
+
     def key_text : String?
       key
     end
@@ -8,13 +22,14 @@ module Ctt::Trees
   alias Item = Node | Entry
 
   class Items
-    getter all : Array(Item)
+    @kept = 0
     @nodes : Array(Node)? = nil
     @places : Hash(UInt64, Int32)? = nil
     @tally : Set(Value)? = nil
     @named : Hash(Int32, Array(Int32))? = nil
     @written : Hash(String, Array(Int32))? = nil
-    @kept = 0
+
+    getter all : Array(Item)
 
     def self.of(nodes : Array(Node)) : Items
       new(nodes.map(&.as(Item)))
@@ -30,10 +45,11 @@ module Ctt::Trees
     end
 
     def value(hash : Bool) : Value
-      @value ||= begin
-        entries = @all.compact_map(&.as?(Entry))
-        hash ? Value.new(entries.to_h { |entry| {entry.key.to_s, entry.value} }) : Value.new(entries.map(&.value))
-      end
+      @value ||= if hash
+                   Value.new(@all.compact_map(&.as?(Entry)).to_h { |entry| {entry.key.to_s, entry.value} })
+                 else
+                   Value.new(@all.compact_map { |item| item.as?(Entry).try(&.value) })
+                 end
     end
 
     def as_items : Array(Item)
@@ -143,7 +159,7 @@ module Ctt::Trees
     end
 
     def copy(& : Node -> Node) : Items
-      Items.new(@all.map { |item| item.is_a?(Node) ? yield(item).as(Item) : item.copy_with(value: item.value.clone) })
+      Items.new(@all.map { |item| item.is_a?(Node) ? yield(item).as(Item) : item.with(item.value.clone) })
     end
 
     private def changed : self

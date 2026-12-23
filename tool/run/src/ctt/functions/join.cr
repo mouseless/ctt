@@ -11,7 +11,7 @@ module Ctt::Functions
       return Result.new(error: between) if between.is_a?(Error)
       return Result.new if between.empty?
 
-      texts = given.texts(call, result.present)
+      texts = given.texts(call, result)
       texts.is_a?(Error) ? Result.new(error: texts) : Result.new(texts.join(between.first))
     end
   end

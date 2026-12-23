@@ -1,7 +1,7 @@
 require "./logical_selector"
 
 module Ctt::Selectors
-  struct NotSelector < LogicalSelector
+  class NotSelector < LogicalSelector
     NAME        = "not"
     NAME_SOURCE = "source-not"
 

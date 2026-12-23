@@ -1,7 +1,7 @@
 require "./simple_selector"
 
 module Ctt::Selectors
-  struct RootSelector < SimpleSelector
+  class RootSelector < SimpleSelector
     NAME = "root"
 
     def pasted_type_name : String?

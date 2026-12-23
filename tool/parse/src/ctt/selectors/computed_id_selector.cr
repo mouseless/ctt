@@ -1,18 +1,18 @@
 require "./simple_selector"
 
 module Ctt::Selectors
-  struct ComputedIdSelector < SimpleSelector
+  class ComputedIdSelector < SimpleSelector
     TEXT = "#(...)"
 
-    @value : Box(Syntax::Value)
+    getter operand : Syntax::Operand
 
     def initialize(position : Position, value : Syntax::Value)
       super(TEXT, position)
-      @value = Box.new(value)
+      @operand = Syntax::Operand.new(value)
     end
 
     def value : Syntax::Value
-      @value.object
+      operand.value
     end
 
     def computed? : Bool

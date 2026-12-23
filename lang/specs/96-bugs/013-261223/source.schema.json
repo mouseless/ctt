@@ -1,0 +1,18 @@
+{
+  "$defs": {
+    "Parent": {
+      "properties": {
+        "id": { "type": "string" },
+        "level": { "$ref": "#/$defs/$Mark", "type": "string", "enum": ["low", "high"] },
+        "texts": { "type": "array", "items": { "type": "string" } },
+        "rest": { "type": "array", "items": { "type": "string" } },
+        "ends": { "type": "array", "items": { "type": "string" } },
+        "pair": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["id"]
+    }
+  },
+  "properties": {
+    "parents": { "type": "array", "items": { "$ref": "#/$defs/Parent" } }
+  }
+}

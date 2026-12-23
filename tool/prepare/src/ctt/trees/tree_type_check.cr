@@ -38,7 +38,7 @@ module Ctt::Trees
       object.each_with_index do |(attribute_key, value), index|
         @at.push(index)
         shaped = shaped(object, attribute_key, value, node_type)
-        check(attribute_key, shaped, node_type, Place.at(object, attribute_key))
+        check(object, attribute_key, shaped, node_type)
         @at.pop
       end
     end
@@ -53,16 +53,21 @@ module Ctt::Trees
       object[attribute_key] = shape.read(value)
     end
 
-    private def check(attribute_key : String, value : Value, node_type : Schemas::NodeType, place : Place) : Nil
+    private def check(
+      object : Hash(String, Value), attribute_key : String, value : Value, node_type : Schemas::NodeType,
+    ) : Nil
       return if value.none?
 
       attribute = node_type.attribute(attribute_key)
-      if attribute && @schema.held?(attribute)
+      held = attribute && @schema.held?(attribute)
+      return if attribute && !held && attribute.collection.single? && attribute.data_type.try(&.takes_written?(value))
+
+      place = Place.at(object, attribute_key)
+      if attribute && held
         return check_union(attribute, value, place) if attribute.union && attribute.collection.single?
 
         return check_held(attribute, value, place)
       end
-      return if attribute && attribute.collection.single? && attribute.data_type.try(&.takes_written?(value))
 
       types = attribute.try(&.types) || [] of String
       found << mismatch(attribute_key.naming.kebab, types, value, @at.dup, place) unless takes?(types, value)
@@ -92,7 +97,7 @@ module Ctt::Trees
         return found << Mismatch.new(name, attribute.types, shown(value, attribute.types), @at.dup, place: place)
       end
 
-      @schema.held_items(attribute, value).each do |item|
+      @schema.each_held(attribute, value) do |item|
         @at.push(item.place)
         held(attribute, item, name, place.within(item.index))
         @at.pop

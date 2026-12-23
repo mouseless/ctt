@@ -4,15 +4,16 @@ module Ctt::Functions
 
     record Missing, position : Position, item : String, moved : String?, listed : Bool
 
-    getter warnings = [] of Diagnostics::Diagnostic
-
     @found = [] of Missing
+
+    getter warnings = [] of Diagnostics::Diagnostic
 
     def report(position : Position, item : String, moved : String?, listed : Bool) : Nil
       @found << Missing.new(position, item, moved, listed)
     end
 
     def settle(declaration : Declarations::Declaration, node : Trees::Node) : Nil
+      return if @found.empty?
       return @found.clear if declaration.rule.allows?(MissingItemError::CODE)
 
       @found.each do |missing|

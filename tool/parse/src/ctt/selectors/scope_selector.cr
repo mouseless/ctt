@@ -1,7 +1,7 @@
 require "./simple_selector"
 
 module Ctt::Selectors
-  struct ScopeSelector < SimpleSelector
+  class ScopeSelector < SimpleSelector
     NAME = "scope"
 
     def initialize(position : Position)

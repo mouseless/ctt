@@ -1,5 +1,5 @@
 module Ctt::Declarations::Values
-  struct Block < Value
+  class Block < Value
     def check(checking : Functions::Checking) : Nil
     end
 
