@@ -10,47 +10,47 @@ start; these choices are about structure, not tuning.
 
 | E | Metric      |  Off | Last        | M | Best on A  | Best on B   |
 | - | ----------- | ---: | ----------- | - | ---------- | ----------- |
-| C | API         | 0.21 | 0.51 s      | B | —          | 0.42 s      |
-|   | UI          |    0 | 0.52 s      | B | —          | 0.52 s      |
+| C | API         | 0.45 | 0.61 s      | B | —          | 0.42 s      |
+|   | UI          | 0.19 | 0.62 s      | B | —          | 0.52 s      |
 | . | ........... | .... | ........... | . | .......... | ........... |
-| H | Rules       |    0 | 10 ms       | B | 18 ms      | 10 ms       |
-|   | Target      | 0.06 | 111–166 ms  | B | —          | 101–157 ms  |
-|   | Compile     | 0.31 | 123 ms      | B | 153–156 ms | 92–94 ms    |
+| H | Rules       | 0.10 | 11 ms       | B | 18 ms      | 10 ms       |
+|   | Target      | 0.10 | 113–172 ms  | B | —          | 101–157 ms  |
+|   | Compile     | 0.34 | 126 ms      | B | 153–156 ms | 92–94 ms    |
 | . | ........... | .... | ........... | . | .......... | ........... |
-| M | Root        | 0.25 | 5 ms        | B | 6 ms       | 4 ms        |
-|   | Sibling     | 0.20 | 6 ms        | B | 6–7 ms     | 5 ms        |
-|   | Keyed       | 0.33 | 16 ms       | B | 18 ms      | 11–12 ms    |
-|   | Built       | 0.14 | 25 ms       | B | —          | 22 ms       |
-|   | Attach      | 0.12 | 17–18 ms    | B | —          | 13–16 ms    |
-|   | Mixed       | 0.14 | 24 ms       | B | —          | 21 ms       |
-|   | Keys        | 0.12 | 27 ms       | B | —          | 24 ms       |
+| M | Root        | 0.50 | 6 ms        | B | 6 ms       | 4 ms        |
+|   | Sibling     | 0.40 | 7 ms        | B | 6–7 ms     | 5 ms        |
+|   | Keyed       | 0.50 | 18 ms       | B | 18 ms      | 11–12 ms    |
+|   | Built       | 0.23 | 27 ms       | B | —          | 22 ms       |
+|   | Attach      | 0.19 | 16–19 ms    | B | —          | 13–16 ms    |
+|   | Mixed       | 0.33 | 28 ms       | B | —          | 21 ms       |
+|   | Keys        | 0.17 | 28 ms       | B | —          | 24 ms       |
 |   | Position    | 0.30 | 13 ms       | B | —          | 10 ms       |
-|   | Calls       | 0.17 | 22–34 ms    | B | —          | 18–29 ms    |
-|   | Role        |    0 | 6 ms        | B | —          | 6 ms        |
-|   | Load        | 0.44 | 7–23 ms     | B | 7–25 ms    | 3–16 ms     |
-|   | List        | 0.50 | 10–21 ms    | B | 21–26 ms   | 6–14 ms     |
-|   | Clear       | 0.80 | 9 ms        | B | 6 ms       | 5 ms        |
+|   | Calls       | 0.34 | 23–39 ms    | B | —          | 18–29 ms    |
+|   | Role        | 0.17 | 7 ms        | B | —          | 6 ms        |
+|   | Load        | 0.50 | 8–24 ms     | B | 7–25 ms    | 3–16 ms     |
+|   | List        | 0.43 | 10–20 ms    | B | 21–26 ms   | 6–14 ms     |
+|   | Clear       | 0.60 | 8 ms        | B | 6 ms       | 5 ms        |
 | . | ........... | .... | ........... | . | .......... | ........... |
-| L | Values      | 0.96 | 2.5–5.1 ms  | B | 1.9–4.0 ms | 1.5–2.6 ms  |
-|   | Nodes       | 0.78 | 3.5–8.7 ms  | B | 3.8–7.6 ms | 2.1–4.9 ms  |
-|   | Sorts       | 0.32 | 4.2–8.7 ms  | B | 3.5–14 ms  | 2.1–6.6 ms  |
-|   | Growth      | 0.52 | 1.7–3.2×    | B | 1.4–3.8×   | 1.1–2.1×    |
+| L | Values      | 0.81 | 3.0–4.7 ms  | B | 1.9–4.0 ms | 1.5–2.6 ms  |
+|   | Nodes       | 0.39 | 3.9–6.8 ms  | B | 3.8–7.6 ms | 2.1–4.9 ms  |
+|   | Sorts       | 0.52 | 4.5–10 ms   | B | 3.5–14 ms  | 2.1–6.6 ms  |
+|   | Growth      | 0.33 | 1.6–2.8×    | B | 1.4–3.8×   | 1.1–2.1×    |
 |   | Words       |    0 | 6.4–9.9 ms  | B | —          | 6.4–9.9 ms  |
 |   | Cases       | 0.18 | 0.88–8.4 ms | B | —          | 0.90–7.1 ms |
 |   | Plural      |    0 | 0.93–17 ms  | B | —          | 0.93–17 ms  |
 |   | Others      |    0 | 1.2–23 ms   | B | —          | 1.0–23 ms   |
 |   | Long        | 0.10 | 0.13–6.8 ms | B | —          | 0.16–6.2 ms |
-|   | Parse       | 0.86 | 3.1–4.1 µs  | B | 3 µs       | 2.2 µs      |
+|   | Parse       | 1.27 | 3.2–5.0 µs  | B | 3 µs       | 2.2 µs      |
 |   | File 10k    | 0.32 | 7 ms        | B | 7.5 ms     | 5.3 ms      |
 |   | Block 10k   | 0.29 | 12 ms       | B | 13 ms      | 9.3 ms      |
-|   | File 100k   | 0.28 | 78 ms       | B | 79 ms      | 61 ms       |
-|   | Block 100k  | 0.21 | 119 ms      | B | 127 ms     | 98 ms       |
+|   | File 100k   | 0.30 | 79 ms       | B | 79 ms      | 61 ms       |
+|   | Block 100k  | 0.29 | 126 ms      | B | 127 ms     | 98 ms       |
 |   | 250 pages   |    0 | 6 ms        | B | —          | 6 ms        |
 |   | 2,500 pages |    0 | 79–82 ms    | B | —          | 79–82 ms    |
-|   | Misses      | 0.52 | 27–50 ms    | B | 33–53 ms   | 21–33 ms    |
-|   | Inspect     | 0.50 | 3 ms        | B | 3 ms       | 2 ms        |
-|   | Traced      | 0.10 | 55 ms       | B | —          | 50 ms       |
-|   | Asked       | 0.45 | 16 ms       | B | —          | 11 ms       |
+|   | Misses      | 0.64 | 28–54 ms    | B | 33–53 ms   | 21–33 ms    |
+|   | Inspect     | 1.00 | 4 ms        | B | 3 ms       | 2 ms        |
+|   | Traced      | 0.16 | 58 ms       | B | —          | 50 ms       |
+|   | Asked       | 0.36 | 15 ms       | B | —          | 11 ms       |
 
 E: C the coverage case, H high, M mid and L low, how much a bench weighs on the
 coverage case's figures.
@@ -59,6 +59,12 @@ coverage case's figures.
 
 |      Run | M | Sheets | Total  | Parse  | Prepare | Running | Writing |
 | -------: | - | ------ | ------ | ------ | ------- | ------- | ------- |
+|       #4 | B | API    | 0.61 s | 2.3 ms | 163 ms  | 335 ms  | 106 ms  |
+|       #4 | B | UI     | 0.62 s | 3.7 ms | 304 ms  | 294 ms  | 18 ms   |
+|       #4 | B | API+UI | 0.87 s | 6.0 ms | 129 ms  | 0.73 s  | —       |
+|   #4 old | B | API    | 0.61 s | 2.3 ms | 162 ms  | 338 ms  | 103 ms  |
+|   #4 old | B | UI     | 0.61 s | 4.6 ms | 320 ms  | 269 ms  | 17 ms   |
+|   #4 old | B | API+UI | 0.91 s | 6.0 ms | 135 ms  | 0.76 s  | —       |
 |       #3 | B | API    | 0.51 s | 1.8 ms | 146 ms  | 250 ms  | 109 ms  |
 |       #3 | B | UI     | 0.52 s | 4.2 ms | 294 ms  | 209 ms  | 15 ms   |
 |       #2 | B | API    | 0.43 s | 1.9 ms | 149 ms  | 204 ms  | 82 ms   |
@@ -83,6 +89,7 @@ coverage case's figures.
 
 |      Run | M | Rules    | Inspect | Misses     | Target     | Compile    |
 | -------: | - | -------- | ------- | ---------- | ---------- | ---------- |
+| 26-12-24 | B | 11 ms    | 4 ms    | 28–54 ms   | 113–172 ms | 126 ms     |
 |       #9 | B | 10 ms    | 3 ms    | 27–50 ms   | 111–166 ms | 123 ms     |
 |       #8 | B | 734 ms   | 4 ms    | 661–786 ms | 118–176 ms | 136 ms     |
 |       #7 | B | 495 ms   | 4 ms    | 515–632 ms | 106–159 ms | 124 ms     |
@@ -133,6 +140,7 @@ coverage case's figures.
 
 |      Run | M | Parse      | File 10k | Block 10k | File 100k  | Block 100k |
 | -------: | - | ---------- | -------- | --------- | ---------- | ---------- |
+| 26-12-24 | B | 3.2–5.0 µs | 7 ms     | 12 ms     | 79 ms      | 126 ms     |
 |       #9 | B | 3.1–4.1 µs | 7 ms     | 12 ms     | 78 ms      | 119 ms     |
 |       #8 | B | 2.7–4.5 µs | 9 ms     | 13 ms     | 85 ms      | 123 ms     |
 |       #7 | B | 2.8–4.4 µs | 7 ms     | 11 ms     | 74 ms      | 117 ms     |
@@ -180,6 +188,7 @@ coverage case's figures.
 
 |      Run | M | Load     | List     | Clear    | Keyed    | Sibling | Root   |
 | -------: | - | -------- | -------- | -------- | -------- | ------- | ------ |
+| 26-12-24 | B | 8–24 ms  | 10–20 ms | 8 ms     | 18 ms    | 7 ms    | 6 ms   |
 |       #9 | B | 7–23 ms  | 10–21 ms | 9 ms     | 16 ms    | 6 ms    | 5 ms   |
 |       #8 | B | 7–27 ms  | 14–20 ms | 9 ms     | 19 ms    | 6 ms    | 6 ms   |
 |       #7 | B | 5–22 ms  | 11–18 ms | 7 ms     | 16 ms    | 5 ms    | 5 ms   |
@@ -235,6 +244,7 @@ coverage case's figures.
 
 |      Run | M | Attach   | Built     | Mixed | Keys     | Position |
 | -------: | - | -------- | --------- | ----- | -------- | -------- |
+| 26-12-24 | B | 16–19 ms | 27 ms     | 28 ms | 28 ms    | 13 ms    |
 |       #9 | B | 17–18 ms | 25 ms     | 24 ms | 27 ms    | 13 ms    |
 |       #8 | B | 16–19 ms | 27 ms     | 22 ms | 28 ms    | 13 ms    |
 |       #7 | B | 13–17 ms | 23 ms     | 21 ms | 25 ms    | 10 ms    |
@@ -252,6 +262,7 @@ coverage case's figures.
 
 |      Run | M | Calls     | Traced   | Asked    | Role       |
 | -------: | - | --------- | -------- | -------- | ---------- |
+| 26-12-24 | B | 23–39 ms  | 58 ms    | 15 ms    | 7 ms       |
 |       #9 | B | 22–34 ms  | 55 ms    | 16 ms    | 6 ms       |
 |       #8 | B | 24–39 ms  | 54 ms    | 16 ms    | 7 ms       |
 |       #7 | B | 21–32 ms  | 53 ms    | 14 ms    | 6 ms       |
@@ -271,6 +282,7 @@ coverage case's figures.
 
 |      Run | M | Values     | Nodes      | Sorts      | Growth   |
 | -------: | - | ---------- | ---------- | ---------- | -------- |
+| 26-12-24 | B | 3.0–4.7 ms | 3.9–6.8 ms | 4.5–10 ms  | 1.6–2.8× |
 |       #9 | B | 2.5–5.1 ms | 3.5–8.7 ms | 4.2–8.7 ms | 1.7–3.2× |
 |       #8 | B | 3.4–4.6 ms | 4.2–11 ms  | 5.8–14 ms  | 1.8–2.5× |
 |       #7 | B | 2.6–3.8 ms | 3.4–9.1 ms | 3.9–8.9 ms | 1.7–2.8× |
@@ -336,7 +348,11 @@ runs them in turn, collecting garbage before each bench and each timed step;
   before they were split, its writing not timed. Each figure is the worst
   measured. From `#2` of 26-12-24 the model is the whole playground, copied 17
   times where a slice of it was copied 45, so its figures don't compare with
-  those before. From `#3` the api run builds and writes the API model too.
+  those before. From `#3` the api run builds and writes the API model too, from
+  `#4` the data access and services as well, and the UI has an actions column on
+  each list of a type with actions. `#4 old` is the code before `#4`'s on the
+  same sheets, the two run in turn: none of `#4`'s added time is the code's.
+  Their API+UI is `#9`'s sheets and model, run one last time.
 - **Running:** Rules is `run_bench.cr`'s 10,000 rules on 11,000 nodes; Inspect
   `inspect_bench.cr`'s `inspect source 'method'` there, cut at 1,000 lines, and
   Misses its three `--misses` questions on single nodes; Target is

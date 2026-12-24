@@ -2,25 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: More Targets, the bench run.
-
-## ctt: More Targets
-
-The coverage check's sheets split into three runs, each reading what the one
-before wrote: api, then ui, then locale. The api run is baked's .NET tool, the
-ui run its npm tool; until ctt: Guest Mode both are plain `cttt` runs. No new
-mechanism is expected, as a target is the sheet's own node types and exports.
-
-- **api** reads `model.json` and exports one target, holding the data access,
-  the API model and the services, beside its source tree and schema.
-- **ui** imports that source tree and schema, and exports the UI as today. Its
-  pages in files of their own are ctt: UI Sheet Runs'.
-- **locale** stays as it is.
-
-### Closing Tasks
-
-- [ ] **A bench run:** a row in [speed.md](docs/speed.md), the fold and the
-  split making no run slower.
+**Pick up here:** ctt: UI Sheet Runs, to plan first.
 
 ## ctt: UI Sheet Runs
 

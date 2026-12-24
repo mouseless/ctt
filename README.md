@@ -252,22 +252,21 @@ expected results for both.
 ## Benchmarks
 
 `make bench` times each stage on generated projects and on a coverage case,
-with a release build. The latest run, on 2026-12-22, used Linux on Apple silicon
-with 4 cores and 15 GB:
+with a release build. The latest run, on 2026-12-24, used Linux on Apple silicon
+with 4 cores and 15 GB. Each figure is the worst measured:
 
-| Bench                                         | Time (avg.) |
-| --------------------------------------------- | ----------: |
-| Coverage case of 4,994 types: parsing         |      5.5 ms |
-| Its prepare                                   |      249 ms |
-| Its run                                       |      1.29 s |
-| Parsing, per rule                             |      3.1 µs |
-| 10,000 rules on 11,000 nodes                  |       13 ms |
-| `inspect source 'method'` there               |        3 ms |
-| Its three `--misses` questions                |       37 ms |
-| Loading 20,000 items                          |       14 ms |
-| Compiling 10,000 rules                        |      140 ms |
-| A target of 2,500 pages, 43 components each   |      269 ms |
-| List functions on 20,000 items                |      5.1 ms |
+| Bench                                         |   Time |
+| --------------------------------------------- | -----: |
+| Coverage case of 5,012 types: its api run     | 0.61 s |
+| Its ui run                                    | 0.62 s |
+| Parsing, per rule                             | 5.0 µs |
+| 10,000 rules on 11,000 nodes                  |  11 ms |
+| `inspect source 'method'` there               |   4 ms |
+| Its three `--misses` questions, each          |  54 ms |
+| Loading 20,000 items                          |  24 ms |
+| Compiling 10,000 rules                        | 126 ms |
+| A target of 2,500 pages, 43 components each   | 172 ms |
+| A list function on 20,000 items               |  10 ms |
 
 [speed.md](docs/speed.md) keeps every run and says what each bench does.
 
@@ -278,7 +277,7 @@ block in a sheet:
 
 |   Nodes |   Size | JSON file | Sheet block |
 | ------: | -----: | --------: | ----------: |
-|  10,000 | 488 KB |      6 ms |       11 ms |
+|  10,000 | 488 KB |      7 ms |       12 ms |
 
 The language optimizes runs, not JSON parsing, which a JSON import already does
 well. Your sheets may still hold trees of up to 10,000 nodes in place, at a
