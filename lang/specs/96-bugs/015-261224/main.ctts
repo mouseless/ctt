@@ -1,0 +1,22 @@
+/* CASE: a bug found on 2026-12-24, while folding the probes' fixes. */
+
+/* NOTE: no twin; a target holds no ref. */
+
+@source schema {
+  classes: class*;
+  archive: archive?;
+
+  archive { note: json?; }
+
+  class {
+    id: string;
+    link: ref(class)?;
+  }
+}
+
+@import source tree "./classes.json" {   /* a value first, then the nodes */
+  archive: {
+    note: content();
+  }
+  classes: content();
+}

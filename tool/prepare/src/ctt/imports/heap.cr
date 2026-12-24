@@ -7,8 +7,11 @@ module Ctt::Imports
     BYTES_PER_TREE_BYTE = 64_u64
     HUGE_PAGES          =     14
 
+    def bytes : UInt64
+      BYTES_PER_TREE_BYTE * tree_bytes
+    end
+
     def reserve : Nil
-      bytes = tree_bytes * BYTES_PER_TREE_BYTE
       return if bytes <= GC.stats.free_bytes
 
       LibGC.expand_hp(bytes)

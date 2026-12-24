@@ -2,56 +2,25 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: More Targets, its first task, then planning the rest.
+**Pick up here:** ctt: More Targets, the bench run.
 
 ## ctt: More Targets
 
-UI is the first target schema; an API one (controllers, actions, parameters) and
-a database one follow with no new mechanism, as the target is the sheet's own
-node types and exports. The UI reads API facts through pipelined runs (decided
-2026-11-23): the .NET run, baked's .NET tool with cttt in guest mode, exports
-the enriched source schema and tree, and the API target for the REST code; the
-UI run, baked's npm tool with cttt in guest mode, imports the source schema and
-tree. baked's two passes, attribute conventions then the rest, both happen in
-the .NET run: `!global min` stands in for the attribute pass while that pass
-only builds, and should it ever need its own phases, the .NET side splits into
-two runs too. Open:
+The coverage check's sheets split into three runs, each reading what the one
+before wrote: api, then ui, then locale. The api run is baked's .NET tool, the
+ui run its npm tool; until ctt: Guest Mode both are plain `cttt` runs. No new
+mechanism is expected, as a target is the sheet's own node types and exports.
 
-- .NET-specific API details (binding, route constraints): plain attributes the
-  generator interprets
-- API values that aren't source nodes, the coverage check's former G11: an
-  action's parameters hold entries no method parameter backs (LocateViaId's
-  target id, `throwNotFound`, a locatable `child` renamed `childId`), built by
-  source rules as source child nodes, which map rules then map, as the target
-  never builds without a source
+- **api** reads `model.json` and exports one target, holding the data access,
+  the API model and the services, beside its source tree and schema.
+- **ui** imports that source tree and schema, and exports the UI as today. Its
+  pages in files of their own are ctt: UI Sheet Runs'.
+- **locale** stays as it is.
 
-- [ ] **Fold the last probe fixes into simpler code:** commit 520a2a4a fixed
-  its bugs with new branches: `missing_empty?` in attributes, collection shapes
-  and map rules, and the additions to `RefFrame`, `TreeInputs` and `Merge`. Same
-  behaviour, fewer lines, the coverage case no slower.
+### Closing Tasks
 
-### To plan w/ Fable
-
-- a run holds one source and one target (`TreeContainer`, `TreeName.all`), and
-  the pipeline keeps it so: a target more is a run more. Whether the database
-  target is a third run, or shares the .NET run's target schema with the API
-  one, isn't decided. A gap for the user.
-- ctt: Guest Mode is ROADMAP's, after this item. So the two runs here are two
-  plain `cttt` runs, the second importing the first's files.
-- the UI run reads what the .NET run wrote. So the round trip is this item's
-  check: a source tree's marks, refs and relations by rule, exported and
-  imported again, beside ctt: Schema Exports' schema.
-- a custom attribute is never exported ([export.md](lang/export.md)). What the
-  .NET run keeps in one doesn't reach the UI run.
-- the coverage sheets hold REST facts as source attributes
-  (`binding/rest.ctts`) and have no API target schema: it's written here. 9
-  `// waits for:` lines name the API target, and one its parameter facts, the
-  item's first rules.
-- baked's KDL exports in the playground's `.baked/` check REST and data
-  access ([README.md](misc/evals/baked-coverage/README.md#scope)): baked
-  writes them from cttt's JSON, so this item's check is that JSON's content.
-- `!global min` stands in for the attribute pass
-  ([layer.md](lang/layer.md)): built, so no code is expected for it.
+- [ ] **A bench run:** a row in [speed.md](docs/speed.md), the fold and the
+  split making no run slower.
 
 ## ctt: UI Sheet Runs
 
@@ -61,6 +30,8 @@ playground's `*.page.json` and `locale.*.json` (baked's
 tree`.
 
 - `lang/specs/80-locale` runs since 2026-12-14, its file per locale included
+- `misc/evals/baked-coverage`'s `form-sample` page says `row.surname.name` where
+  baked's says `row.surname.label`, and lacks its `row.description` and `data`
 
 ### To plan w/ Fable
 
@@ -69,12 +40,11 @@ tree`.
   folders (`entities/[id].page.json`). So the exports need a path per node
   with a folder in it, and files that aren't pages. `components.js` is
   baked's own.
+- the locale run then reads those files, pages, layouts and `app.json`, by a
+  wildcard import, and `ui.json`, the whole UI in one file, goes, so nothing
+  is written twice
 - "baked's new shape" isn't in the baked checkout the coverage check reads,
   v1.10.1. Where it's written is a question for the user.
-- `model.json` is a slice, so its pages are a few of the playground's. Either
-  the slice grows to the full dump or the check compares only its pages. The
-  full dump also gives [speed.md](docs/speed.md) its playground figure,
-  guessed at 30 to 70 ms.
 - the check is content, not shape
   ([README.md](misc/evals/baked-coverage/README.md#scope)), until the new
   shape is the one compared.

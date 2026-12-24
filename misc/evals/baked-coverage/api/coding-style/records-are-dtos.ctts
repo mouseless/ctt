@@ -1,0 +1,7 @@
+/* CodingStyle.RecordsAreDtos */
+
+@source {
+  type:has(> method[name="<Clone>$"]) !infra {
+    bindable: auto;
+  }
+}

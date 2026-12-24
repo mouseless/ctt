@@ -1,0 +1,45 @@
+/* Ux.DescriptionProperty: description properties and parameters are wide,
+   and a description column opens it in a dialog. */
+
+@source {
+  /* a parameter's name is camelCase: baked pascalizes it first; no
+     parameter in the playground ends with Description */
+  property[name$="Description"],
+  method > parameter[name$="Description"],
+  method > parameter[name="description"] !allow-no-hit !infra {
+    ui-description: auto;
+  }
+}
+
+@map !theme {
+  /* a description column's content is its property, not the property's
+     type: baked's dialog is a property component, its content the
+     property's own (theme/theme.ctts) */
+  data-table > column.ui-description::content !+10 {
+    content: first(select(:scope));
+  }
+}
+
+@target !theme {
+  fieldset > field.ui-description {
+    wide: true;
+  }
+  form-page input-group:parameter.ui-description {
+    wide: true;
+  }
+  input:parameter.ui-description::content !+10 {
+    content: textarea;
+  }
+  data-table > column.ui-description::content !+10 {
+    content: dialog;
+  }
+  dialog:property.ui-description::open > button {
+    icon: "pi pi-eye";
+    label: lstring { key: title(attr(name)); }
+  }
+  dialog:property::content > * {
+    value: context {
+      key: "parent";
+    } !default
+  }
+}

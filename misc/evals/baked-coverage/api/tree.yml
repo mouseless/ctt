@@ -1,0 +1,934 @@
+expected:
+  source:
+    types:
+    - name: object
+      module: null
+      bindable: true
+    - name: string
+      bindable: true
+    - name: bool
+      bindable: true
+    - name: int
+      system: true
+      primitive: null
+      bindable: true
+    - name: "int?"
+      bindable: true
+    - name: void
+    - name: "int[]"
+      bindable: true
+    namespaces:
+    - name: System
+      namespaces:
+      - name: Collections
+        namespaces:
+        - name: Generic
+          types:
+          - name: "List<Baked.Playground.Orm.Parent>"
+            bindable: true
+          - name: "List<T>"
+            module: null
+            service: null
+          - name: "List<string>"
+            enumerable: true
+            bindable: true
+          - name: "IEnumerable<T>"
+            bindable: null
+          - name: "IEnumerable<string>"
+            bindable: true
+          - name: "IEnumerable<System.DateTime>"
+            enumerable: true
+            bindable: true
+        types:
+        - name: IEnumerable
+          enumerable: true
+      - name: Threading
+        namespaces:
+        - name: Tasks
+          types:
+          - name: Task
+            task: true
+          - name: "Task<System.Collections.Generic.List<Baked.Playground.Communication.PullRequest>>"
+            task: true
+      types:
+      - name: "Nullable<T>"
+      - name: DateTime
+        system: true
+        primitive: null
+        bindable: true
+    - name: Baked
+      namespaces:
+      - name: Orm
+        types:
+        - name: "IEntityContext<Baked.Playground.Orm.Parent>"
+          entityContext: true
+        - name: "IEntityContext<TEntity>"
+        - name: "IQueryContext<Baked.Playground.Orm.Parent>"
+      - name: Playground
+        namespaces:
+        - name: Business
+          types:
+          - name: Class
+            module: null
+            service: true
+            singleton: true
+            custom: FROM CONVENTION
+            apiController:
+              groupName: Class
+            methods:
+            - name: Method
+              external: null
+              custom: FROM CONVENTION
+              apiAction:
+                actionName: Method
+                httpMethod: POST
+                routeParts: [class, method]
+                route: class/method
+            - name: AbstractMethod
+              external: null
+            - name: GetHashCode
+              external: true
+          - name: MethodSamples
+            singleton: true
+            methods:
+            - name: SetSetting
+              apiAction:
+                actionName: Setting
+                httpMethod: PATCH
+                route: method-samples/setting
+              parameters:
+              - name: value
+                apiParameter:
+                  parameterName: value
+            - name: Object
+              apiAction:
+                route: method-samples/object
+                useRequestClassForBody: false
+            - name: BuiltInTypeParameters
+              parameters:
+              - name: string
+                notNull: true
+                required: true
+            - name: BuiltInTypeListParameters
+              parameters:
+              - name: strings
+                notNull: true
+                required: true
+              - name: ints
+                notNull: true
+                required: true
+              - name: dateTimes
+                notNull: true
+                required: true
+            - name: GetEntityParameters
+              apiAction:
+                route: method-samples/entity-parameters
+              parameters:
+              - name: single
+                apiParameter:
+                  parameterName: singleId
+              - name: enumerable
+                apiParameter:
+                  parameterName: enumerableIds
+              - name: array
+                apiParameter:
+                  parameterName: arrayIds
+            - name: EntityParameters
+              parameters:
+              - name: single
+                apiParameter:
+                  parameterName: single
+          - name: Abstract
+            service: true
+          - name: DocumentationSamples
+            methods:
+            - name: Route
+              apiAction:
+                httpMethod: POST
+                route: documentation-samples/route/{route}
+              parameters:
+              - name: route
+                apiParameter:
+                  from: route
+                  routePosition: 2
+          - name: OverrideSamples
+            methods:
+            - name: UpdateRoute
+              apiAction:
+                httpMethod: POST
+                route: override-samples/override/update-route
+            - name: Parameter
+              apiAction:
+                httpMethod: POST
+                route: override-samples/parameter/{id}
+              parameters:
+              - name: parameter
+                apiParameter:
+                  parameterName: id
+                  from: route
+                  routePosition: 2
+            - name: RequestClass
+              apiAction:
+                route: override-samples/request-class
+                useRequestClassForBody: false
+        - name: CodingStyle
+          namespaces:
+          - name: CommandViaMethodName
+            types:
+            - name: ClearCommanded
+              module: null
+              service: true
+              potentialActions: [Baked/Playground/CodingStyle/CommandViaMethodName/ClearCommanded/Execute]
+              transient: true
+              command: true
+              apiController:
+                groupName: Commanded
+              methods:
+              - name: With
+                initializer: true
+                parameters:
+                - name: initParam
+                  apiParameter:
+                    from: query
+              - name: Execute
+                commandMethod: true
+                apiAction:
+                  actionName: Commanded
+                  httpMethod: DELETE
+                  route: commanded
+                parameters:
+                - name: executeParam
+                  apiParameter:
+                    from: query
+            - name: Commanded
+              module: null
+              service: true
+              transient: true
+              command: null
+              methods:
+              - name: With
+                initializer: true
+              - name: Method
+                commandMethod: null
+            - name: CommandWithEntity
+              module: null
+              service: true
+              transient: true
+              command: true
+              methods:
+              - name: With
+                initializer: true
+              - name: Execute
+                commandMethod: true
+            - name: DocumentationSamples
+              module: null
+              service: true
+              command: true
+              singleton: true
+              methods:
+              - name: Execute
+                commandMethod: true
+            - name: ExecuteCommanded
+              module: null
+              service: true
+              command: true
+              singleton: true
+              methods:
+              - name: Execute
+                commandMethod: true
+            - name: GetCommanded
+              module: null
+              service: true
+              potentialActions: [Baked/Playground/CodingStyle/CommandViaMethodName/GetCommanded/Execute]
+              command: true
+              singleton: true
+              apiController:
+                groupName: Commanded
+              methods:
+              - name: Execute
+                commandMethod: true
+                apiAction:
+                  actionName: Commanded
+                  httpMethod: GET
+                  route: commanded
+              - name: PrivateMethod
+                commandMethod: null
+            - name: NotRenderedCommand
+              module: null
+              service: true
+              transient: true
+              command: true
+              apiController: null
+              methods:
+              - name: With
+                initializer: true
+              - name: Execute
+                commandMethod: true
+            - name: UpdateCommanded
+              module: null
+              service: true
+              command: true
+              singleton: true
+              methods:
+              - name: Execute
+                commandMethod: true
+              - name: InternalMethod
+                commandMethod: null
+            - name: CreateBulkCommanded
+              methods:
+              - name: Execute
+                apiAction:
+                  httpMethod: PATCH
+                  route: bulk-commanded
+                  useRequestClassForBody: false
+            - name: SyncBulkCommanded
+              methods:
+              - name: Execute
+                apiAction:
+                  httpMethod: PUT
+                  route: bulk-commanded
+                  useRequestClassForBody: false
+          - name: LocateViaId
+            types:
+            - name: ILocatable
+              module: null
+              locatable:
+                isAsync: false
+          - name: NamespaceAsRoute
+            types:
+            - name: RouteSample
+              module: CodingStyle.NamespaceAsRoute
+              methods:
+              - name: Method
+                apiAction:
+                  baseRoute: [CodingStyle, NamespaceAsRoute]
+                  route: "coding-style/namespace-as-route/route-samples/{id}/method"
+          - name: UriReturnIsRedirect
+            types:
+            - name: RedirectSamples
+              transient: true
+              apiController:
+                groupName: RedirectSamples
+              methods:
+              - name: With
+                initializer: true
+              - name: FormPost
+                apiAction:
+                  httpMethod: POST
+                  route: redirect-samples/form-post
+                  useForm: true
+              - name: FormPostAsync
+                async: true
+                apiAction:
+                  httpMethod: POST
+                  route: redirect-samples/form-post-async
+                  useForm: true
+              - name: Callback
+                apiAction:
+                  httpMethod: GET
+                  route: redirect-samples/callback
+              - name: CallbackAsync
+                async: true
+                apiAction:
+                  httpMethod: GET
+                  route: redirect-samples/callback-async
+          - name: TypeBasedId
+            types:
+            - name: EntityWithAssignedGuidId
+              entity: true
+              properties:
+              - name: Id
+                idInfo:
+                  routeName: id
+                  userType: IdGuidUserType
+                  identifierGenerator: Assigned
+            - name: EntityWithAutoIncrementId
+              entity: true
+              properties:
+              - name: PrimaryKey
+                idInfo:
+                  routeName: primaryKey
+                  userType: IdIntUserType
+                  identifierGenerator: IdentityGenerator
+            - name: EntityWithAssignedId
+              entity: true
+              resource: true
+              properties:
+              - name: Id
+                idInfo:
+                  routeName: id
+                  userType: IdStringUserType
+                  identifierGenerator: Assigned
+              - name: Foreign
+                column: true
+                foreignKey: true
+              methods:
+              - name: With
+                apiAction:
+                  httpMethod: GET
+                  route: "entity-with-assigned-ids/{id}"
+                  anonymous: null
+                  requiredClaims: [BaseA, BaseB]
+                parameters:
+                - name: id
+                  apiParameter:
+                    parameterName: id
+                    from: route
+                    routePosition: 1
+                    required: true
+          - name: ExtensionViaLocatableInitializer
+            types:
+            - name: EntityExtension
+              bindable: true
+              extends: Baked/Playground/Orm/Entity
+              locatable:
+                isAsync: false
+              apiController:
+                groupName: Entities
+              methods:
+              - name: IncrementInt32
+                apiAction:
+                  httpMethod: POST
+                  route: "entities/{id}/increment-int32"
+              - name: IncrementBy
+                apiAction:
+                  httpMethod: POST
+                  route: "entities/{id}/increment-by"
+          - name: ResourceViaIdInitializer
+            types:
+            - name: ResourceAsync
+              resource: true
+              bindable: true
+              locatable:
+                isAsync: true
+              methods:
+              - name: With
+                apiAction:
+                  httpMethod: GET
+                  route: "resource-asyncs/{id}"
+                  anonymous: null
+                  requiredClaims: [BaseA, BaseB]
+                parameters:
+                - name: id
+                  apiParameter:
+                    parameterName: id
+                    from: route
+                    routePosition: 1
+                    required: true
+            - name: ResourceWithCustomIdProperty
+              resource: true
+              methods:
+              - name: With
+                apiAction:
+                  httpMethod: GET
+                  route: "resource-with-custom-id-properties/{uid}"
+              - name: GetTestCustomIdPropertyName
+                parameters:
+                - name: other
+                  apiParameter:
+                    parameterName: otherUid
+                    from: query
+            - name: ResourceWithData
+              pluralName: ResourceWithDatas
+              methods:
+              - name: With
+                apiAction:
+                  route: "resource-with-datas/{id}"
+        - name: Communication
+          types:
+          - name: IGitHubClient
+            service: true
+            client: true
+            methods:
+            - name: GetPullRequests
+              async: true
+        - name: Lifetime
+          types:
+          - name: ScopedContext
+            service: true
+            scoped: true
+            constructors:
+            - name: .ctor
+            methods:
+            - name: ToString
+              external: true
+          - name: AbstractContext
+            service: true
+            scoped: null
+        - name: Orm
+          types:
+          - name: Parent
+            module: null
+            service: true
+            transient: true
+            entity: true
+            bindable: true
+            labels: [Baked/Playground/Orm/Parent/Name, Baked/Playground/Orm/Parent/Surname]
+            idProperty: Baked/Playground/Orm/Parent/Id
+            initializer: Baked/Playground/Orm/Parent/With
+            queryType: Baked/Playground/Orm/Parents
+            locatable:
+              isAsync: false
+            apiController:
+              groupName: Parents
+            constructors:
+            - name: .ctor
+              parameters:
+              - name: _context
+            properties:
+            - name: Id
+              idInfo:
+                routeName: id
+              column: true
+            - name: Name
+              idInfo: null
+              status: null
+              label: true
+              column: true
+              foreignKey: null
+            - name: Description
+            - name: Status
+              status: true
+              column: true
+            - name: Surname
+              label: true
+              column: null
+            methods:
+            - name: With
+              initializer: true
+              external: null
+              apiAction:
+                actionName: With
+                httpMethod: POST
+                route: parents
+              parameters:
+              - name: name
+                notNull: true
+                required: true
+            - name: GetChildren
+              apiAction:
+                actionName: Children
+                httpMethod: GET
+                route: "parents/{id}/children"
+            - name: AddChild
+              apiAction:
+                actionName: Children
+                httpMethod: POST
+                route: "parents/{id}/children"
+              parameters:
+              - name: name
+            - name: Update
+              allowAnonymous: null
+              apiAction:
+                httpMethod: PUT
+                route: "parents/{id}/"
+              parameters:
+              - name: name
+                notNull: null
+                required: null
+              - name: surname
+              - name: description
+            - name: RemoveChild
+              apiAction:
+                actionName: Children
+                httpMethod: DELETE
+                route: "parents/{id}/children/{childId}"
+              parameters:
+              - name: child
+                apiParameter:
+                  from: route
+                  routePosition: 3
+                  required: true
+            - name: Delete
+            - name: ToString
+              external: true
+          - name: Parents
+            query: true
+            locatableType: Baked/Playground/Orm/Parent
+            service: true
+            singleton: true
+            entity: null
+            constructors:
+            - name: .ctor
+              parameters:
+              - name: _context
+            methods:
+            - name: By
+              apiAction:
+                httpMethod: GET
+                route: parents
+              parameters:
+              - name: name
+                apiParameter:
+                  from: query
+                  required: null
+                notNull: null
+                required: null
+              - name: asc
+              - name: desc
+              - name: take
+              - name: skip
+          - name: ParentDto
+            service: null
+            bindable: true
+            methods:
+            - name: "<Clone>$"
+              external: true
+          - name: EntityStatus
+            bindable: true
+            enumValues:
+            - name: Default
+              severity: null
+            - name: Info
+              severity: info
+            - name: Success
+              severity: success
+            - name: Warning
+              severity: warn
+            - name: Error
+              severity: danger
+          - name: "EntityStatus?"
+            bindable: true
+          - name: Entity
+            service: true
+            transient: true
+            entity: true
+            bindable: true
+            locatable:
+              isAsync: false
+            queryType: Baked/Playground/Orm/Entities
+            properties:
+            - name: Unique
+              label: true
+              unique: true
+            - name: Dynamic
+            - name: Status
+              status: true
+              column: true
+            methods:
+            - name: With
+              apiAction:
+                httpMethod: POST
+                route: entities
+            - name: UpdateString
+              parameters:
+              - name: string
+          - name: Entities
+            query: true
+            locatableType: Baked/Playground/Orm/Entity
+          - name: Child
+            service: true
+            entity: true
+            bindable: true
+            extends: null
+            locatable:
+              isAsync: false
+            allowAnonymous: true
+            properties:
+            - name: Name
+              label: true
+            - name: Parent
+              column: true
+              foreignKey: true
+            - name: InternalParent
+              column: true
+              foreignKey: true
+            - name: ParentWrapper
+              column: null
+            - name: ParentInterface
+            - name: Title
+              column: null
+            methods:
+            - name: Update
+              allowAnonymous: true
+              apiAction:
+                route: "children/{id}/"
+                anonymous: true
+                requiredClaims: null
+              parameters:
+              - name: name
+              - name: parent
+              - name: parentWrapper
+          - name: ActiveStatus
+            bindable: true
+            enumValues:
+            - name: Passive
+              severity: null
+            - name: Active
+              severity: success
+          - name: "ActiveStatus?"
+            bindable: true
+        - name: Theme
+          types:
+          - name: FormSample
+            service: true
+            singleton: true
+            allowAnonymous: true
+            methods:
+            - name: NewParent
+              allowAnonymous: true
+              apiAction:
+                actionName: Parents
+                httpMethod: POST
+                route: form-sample/parents
+              parameters:
+              - name: surname
+                required: true
+              - name: name
+                required: null
+              - name: role
+              - name: status
+              - name: description
+            - name: ClearParents
+              apiAction:
+                actionName: Parents
+                httpMethod: DELETE
+                route: form-sample/parents
+            - name: GetParents
+              allowAnonymous: true
+              queryMethod:
+                allParametersAreOptional: true
+                primaryParameterName: searchText
+              parameters:
+              - name: name
+              - name: sort
+                sorting: true
+              - name: take
+                paging: take
+              - name: skip
+                paging: skip
+          - name: ReportPageSample
+            methods:
+            - name: GetWide
+              apiAction:
+                httpMethod: GET
+                route: report-page-sample/wide
+            - name: GetFirst
+              apiAction:
+                httpMethod: GET
+                route: report-page-sample/first
+              parameters:
+              - name: count
+                apiParameter:
+                  from: query
+          - name: RouteParametersSample
+            methods:
+            - name: GetItems
+              apiAction:
+                httpMethod: GET
+                route: "route-parameters-samples/{id}/items"
+        - name: Authentication
+          types:
+          - name: AuthenticationSamples
+            methods:
+            - name: FormPostAuthenticate
+              apiAction:
+                route: authentication-samples/form-post-authenticate
+                useForm: true
+                requiredClaims: [BaseA, BaseB]
+            - name: Login
+              apiAction:
+                route: authentication-samples/login
+                anonymous: true
+                requiredClaims: null
+            - name: Refresh
+              apiAction:
+                requiredClaims: [Refresh]
+        - name: ExceptionHandling
+          types:
+          - name: ExceptionSamples
+            methods:
+            - name: Throw
+              apiAction:
+                route: exception-samples/throw
+              parameters:
+              - name: handled
+                apiParameter:
+                  from: query
+            - name: GetHandled
+              apiAction:
+                httpMethod: GET
+                route: exception-samples/handled
+            - name: Handled
+              apiAction:
+                route: exception-samples/handled
+              parameters:
+              - name: text
+                apiParameter:
+                  parameterName: text
+                  required: null
+        - name: Caching
+          types:
+          - name: CacheSamples
+            methods:
+            - name: GetScoped
+              apiAction:
+                httpMethod: GET
+                route: cache-samples/scoped
+            - name: GetApplication
+              apiAction:
+                httpMethod: GET
+                route: cache-samples/application
+        - name: Ux
+          namespaces:
+          - name: ObjectWithListIsDataTable
+            types:
+            - name: ObjectWithListSample
+              properties:
+              - name: Title
+              - name: Rows
+              - name: Total
+        - name: Authorization
+          types:
+          - name: AuthorizationClassSamples
+            methods:
+            - name: ClassClaims
+              apiAction:
+                route: authorization-class-samples/class-claims
+                anonymous: null
+                requiredClaims: [BaseA, BaseB, GivenA, GivenB]
+            - name: MethodOverClassClaims
+              apiAction:
+                route: authorization-class-samples/method-over-class-claims
+                requiredClaims: [GivenC]
+          - name: AuthorizationSamples
+            methods:
+            - name: Admin
+              apiAction:
+                requiredClaims: [BaseA, BaseB, Admin]
+      - name: Business
+        types:
+        - name: Id
+          module: null
+          primitive: null
+          bindable: true
+  target:
+    controllers:
+    # two types share a name and a group
+    - fullName: Baked.Playground.Business.DocumentationSamples
+      name: DocumentationSamples
+      group: DocumentationSamples
+    - fullName: Baked.Playground.Business.OverrideSamples
+      actions:
+      - name: RequestClass
+        flatRequestBody: true
+        parameters:
+        - name: record
+          in: null
+          required: true
+    # five types share a group and a route
+    - name: ClearCommanded
+      group: Commanded
+      actions:
+      - name: Execute
+        method: DELETE
+        route: commanded
+        form: null
+        flatRequestBody: null
+        parameters:
+        - name: executeParam
+          methodParameter: executeParam
+          in: query
+          required: null
+    - fullName: Baked.Playground.CodingStyle.CommandViaMethodName.DocumentationSamples
+      group: DocumentationSamples
+    - name: ResourceWithCustomIdProperty
+      actions:
+      - name: GetTestCustomIdPropertyName
+        parameters:
+        - name: otherUid
+          methodParameter: other
+          in: query
+          required: true
+        - name: uid
+          methodParameter: null
+          in: route
+          required: true
+    # no method holds Locate, and throwNotFound is hard-coded
+    - fullName: Baked.Playground.Orm.Parent
+      group: Parents
+      actions:
+      - name: With
+        method: POST
+        route: parents
+        anonymous: null
+        requiredClaims: [BaseA, BaseB]
+      - name: RemoveChild
+        method: DELETE
+        route: "parents/{id}/children/{childId}"
+        parameters:
+        - name: childId
+          methodParameter: child
+        - name: id
+          methodParameter: null
+      - name: Locate
+        method: GET
+        route: "parents/{id}"
+        requiredClaims: [BaseA, BaseB]
+        parameters:
+        - name: id
+          methodParameter: null
+          in: route
+          required: true
+    - name: AuthenticationSamples
+      actions:
+      - name: FormPostAuthenticate
+        form: true
+      - name: Login
+        anonymous: true
+        requiredClaims: null
+      - name: Refresh
+        requiredClaims: [Refresh]
+    entities:
+    # the generator goes when the app assigns the ID, its type stays
+    - name: EntityWithAssignedGuidId
+      columns:
+      - name: Id
+        idType: guid
+        idGenerator: null
+    - name: EntityWithAutoIncrementId
+      columns:
+      - name: PrimaryKey
+        idType: int
+        idGenerator: identity
+    - name: EntityWithAssignedId
+      columns:
+      - name: Id
+        idType: string
+        idGenerator: null
+      - name: Foreign
+        idType: null
+        foreignKey: true
+    - fullName: Baked.Playground.Orm.Parent
+      columns:
+      - name: Id
+        idType: guid
+        idGenerator: id-guid
+      # Surname, a calculated property, is no column
+      - name: Role
+        foreignKey: null
+        unique: null
+    - name: Entity
+      columns:
+      - name: Unique
+        unique: true
+      - name: Enum
+        unique: true
+    - name: Child
+      columns:
+      - name: Parent
+        foreignKey: true
+      - name: InternalParent
+        foreignKey: true
+    # a service with a public property has no lifetime: Data is in none
+    singleton:
+    - fullName: Baked.Playground.Business.Class
+    - fullName: Baked.Playground.Lifetime.Singleton
+    - fullName: Baked.Playground.Orm.Parents
+    scoped:
+    - fullName: Baked.Playground.Lifetime.ScopedContext
+    transient:
+    # a generic type is registered closed
+    - fullName: "Baked.Playground.Business.GenericClass<Baked.Playground.Business.DataType>"
+    - fullName: Baked.Playground.Lifetime.Transient
+    - fullName: Baked.Playground.Orm.Parent

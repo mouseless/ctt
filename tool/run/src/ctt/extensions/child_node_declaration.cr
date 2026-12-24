@@ -436,7 +436,7 @@ module Ctt::Extensions
     ) : Nil
       attribute_key = attribute.key
       if attachments.empty?
-        node.hold_items(attribute_key) if syntax.value.auto? && !attribute.missing_empty?
+        node.hold_items(attribute_key) if syntax.value.auto? && attribute.holds_empty?
 
         return
       end

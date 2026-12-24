@@ -1,0 +1,47 @@
+/* Localization.Dotnet: the localization plugin, a language per code the app
+   supports, its name the app's too. Resources and culture are runtime. */
+
+@source schema {
+  language-codes: string*;
+}
+
+@target schema {
+  plugin family {
+    localization {
+      name: string;
+      supported-languages: language*;
+      base-path: string;
+      resolver: string;
+
+      language {
+        code: string;
+        name: string?;
+      }
+    }
+  }
+}
+
+@source !theme {
+  :root {
+    plugin-names: append("localization");
+  }
+}
+
+@map !theme {
+  localization {
+    supported-languages: select(:root::language-codes);
+  }
+}
+
+@target !theme {
+  app::plugins(#localization) {
+    content: localization {
+      name: "localization";
+      base-path: "./runtime/plugins/";
+      resolver: "MetaUrl";
+    }
+  }
+  localization > language {
+    code: content();
+  }
+}

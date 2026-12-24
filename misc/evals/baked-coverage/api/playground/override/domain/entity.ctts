@@ -1,0 +1,11 @@
+/* Override.Domain.Entity */
+@source {
+  type#entity property#unique !override {
+    label: auto;
+  }
+
+  /* AddLocateAction<Entity>() */
+  type#entity > api-controller !infra max-20 {
+    locate: auto;
+  }
+}

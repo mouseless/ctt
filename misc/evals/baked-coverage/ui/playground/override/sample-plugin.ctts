@@ -1,0 +1,27 @@
+/* Override.Ui: the app's own sample plugin, from its app folder */
+
+@target schema {
+  plugin family {
+    sample {
+      name: string;
+      base-path: string;
+      resolver: string;
+    }
+  }
+}
+
+@source !theme {
+  :root {
+    plugin-names: append("sample");
+  }
+}
+
+@target !theme {
+  app::plugins(#sample) {
+    content: sample {
+      name: "sample";
+      base-path: "./app/plugins/";
+      resolver: "RootDir";
+    }
+  }
+}

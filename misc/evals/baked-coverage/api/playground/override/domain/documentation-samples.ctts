@@ -1,0 +1,8 @@
+/* Override.Domain.DocumentationSamples */
+
+@source {
+  type#documentation-samples method#route parameter#route > api-parameter {
+    from: "route";
+    route-position: 2;
+  }
+}

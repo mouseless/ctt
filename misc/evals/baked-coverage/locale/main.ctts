@@ -2,8 +2,8 @@
    as baked's DotnetLocalizationFeature writes `locale.*.json`. */
 
 /* NOTE: sources/ui.schema.json and sources/ui.json are the UI's exports, kept:
-   ../main.ctts writes them there. sources/locale.*.json are the playground's
-   `Locales/locale.*.restext` as JSON. Run after the app: cttt ./locale */
+   ../ui/main.ctts writes them there. sources/locale.*.json are the playground's
+   `Locales/locale.*.restext` as JSON. Run after the ui: cttt ./locale */
 
 @import source schema "./sources/ui.schema.json";
 @import source tree "./sources/ui.json";
@@ -64,8 +64,6 @@
       );
   }
 }
-
-@export target tree "locales.json";
 
 @export target tree {
   locale::texts { file: concat("locale.", var(--locale), ".json"); }   /* a file per locale */

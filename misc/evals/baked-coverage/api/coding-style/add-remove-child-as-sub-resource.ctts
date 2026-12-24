@@ -1,0 +1,28 @@
+/* CodingStyle.AddRemoveChildAsSubResource: all API. */
+
+@config {
+  --add-verbs: "Add", "Create", "New" !default;
+}
+
+@source {
+  /* DELETE, and POST Add..., Create... or New..., below a parent, two
+     route parts or more: the child's name is plural. baked's Infra, after
+     the REST sheet's verb removal */
+  api-action[http-method="DELETE"]:has(::route-parts(:nth-child(2))),
+  api-action[http-method="POST"]:some(var(--add-verbs), [action-name^=item()]):has(::route-parts(:nth-child(2))) !allow-reads-later !infra {
+    route-parts: replace-all(attr(route-parts), attr(action-name), plural(attr(action-name)));
+    action-name: plural(attr(action-name));
+  }
+  /* the verbs leave after the plural is made, also baked's Infra */
+  api-action !allow-reads-later !infra {
+    route-parts: without(without-words(attr(route-parts), var(--add-verbs)), "");
+    action-name: without-words(attr(action-name), var(--add-verbs));
+  }
+
+  /* OnlyLocatableParameterIsInRouteForDeleteChildConvention: a named
+     DELETE's only parameter, a locatable, goes in the route at position 3 */
+  method.api-action([http-method="DELETE"]:not([action-name=""])) > parameter:only-child[parameter-type.locatable] > api-parameter !allow-reads-later !infra {
+    from: "route";
+    route-position: 3;
+  }
+}

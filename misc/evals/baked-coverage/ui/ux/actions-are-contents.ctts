@@ -1,0 +1,25 @@
+/* Ux.ActionsAreContents: a page's GET actions, initializers aside, are its
+   contents; on a tabbed page each goes in the tab its tab name names. */
+
+/* a tab group per tab name its GET actions carry, in the order they first
+   carry it; each tab holds the actions carrying its ID */
+@source !theme {
+  type {
+    groups: distinct(select(> method.api-action([http-method="GET"]):not(.initializer)::tab-name)) {
+      key: "tab";
+    };
+  }
+}
+
+@map !theme {
+  simple-page:type {
+    contents: select(> method.api-action([http-method="GET"]):not(.initializer));
+  }
+
+  tabbed-page:type {
+    tabs: select(> group[key="tab"]);
+    & > tab {
+      contents: select(& > method.api-action([http-method="GET"]):not(.initializer)[tab-name=scope(attr(name))]);
+    }
+  }
+}

@@ -243,6 +243,10 @@ The language's acceptance contract. Never edit a fixture to pass.
 - A proposed rule rewrite uses only what CTT can express today, checked
   against the spec and `tool/run/src/ctt/functions/`; never one that waits on
   a feature.
+- A sheet's blocks go schemas first, then its source, map and target rules, one
+  kind after the other, the corpus's and the coverage check's alike.
+- In the coverage check a sheet has one block per at-rule and flags (one
+  `@map !theme`), and only a run's `main.ctts` requires.
 - `misc/evals/baked-coverage/` runs as a case; a live rule hits a node of its
   `model.json`; the rest is commented with what it waits for, `(U12)` naming a
   UI question, the README counting them. A name the model lacks becomes a

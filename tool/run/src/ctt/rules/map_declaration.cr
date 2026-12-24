@@ -69,15 +69,13 @@ module Ctt::Rules
 
       node.attach(attribute.key, attachments, replace: attribute.collection.single?)
       if attachments.empty?
-        found_none(node, attribute)
         record_mapped(state, node, Transforming::Action::Add, unchanged: true)
       end
 
       attachments.each do |attachment|
         record_mapped(state, node, Transforming::Action::Add, attached: attachment)
       end
-      fill(node, attribute, state) if attribute.attaches_values?
-      hold_waiting(node, attribute)
+      settle(node, attribute, state)
     end
 
     private def drop_picked(
@@ -113,9 +111,8 @@ module Ctt::Rules
       node.attach(attribute.key, kept, replace: true)
       dropped = node.items(attribute.key).select { |item| item.attachment.try { |on| taken.includes?(on) } }
       state.tree.remove(dropped)
-      found_none(node, attribute) if kept.empty? && !taken.empty?
       taken.each { |attachment| record_mapped(state, node, Transforming::Action::Remove, attached: attachment) }
-      fill(node, attribute, state) if attribute.attaches_values?
+      settle(node, attribute, state)
     end
 
     private def named?(call : Declarations::Value, attachment : Trees::Attachment) : Bool
@@ -138,8 +135,7 @@ module Ctt::Rules
 
       node.attach(attribute.key, sorted, replace: true)
       record_mapped(state, node, Transforming::Action::Edit, unchanged: sorted == held)
-      fill(node, attribute, state) if attribute.attaches_values?
-      hold_waiting(node, attribute)
+      settle(node, attribute, state)
     end
 
     private def attachments(
@@ -217,8 +213,10 @@ module Ctt::Rules
       node.write_attribute(attribute.key, default || attribute.empty_value(syntax))
     end
 
-    private def found_none(node : Trees::Node, attribute : Attributes::Attribute) : Nil
-      hold_empty(node, attribute) unless attribute.missing_empty?
+    private def settle(node : Trees::Node, attribute : Attributes::Attribute, state : Transforming::RunState) : Nil
+      return fill(node, attribute, state) if attribute.attaches_values?
+
+      node.hold_items(attribute.key) if attribute.holds_empty?
     end
 
     private def hold_empty(node : Trees::Node, attribute : Attributes::Attribute) : Nil
@@ -249,17 +247,9 @@ module Ctt::Rules
     end
 
     private def drop_waiting(node : Trees::Node, attribute : Attributes::Attribute) : Nil
-      return if attribute.attaches_values?
+      return if attribute.attaches_values? || attribute.collection.single?
 
-      return unless attribute.shape
-
-      node.delete(attribute.key) if attribute.missing_empty? || node.items(attribute.key).empty?
-    end
-
-    private def hold_waiting(node : Trees::Node, attribute : Attributes::Attribute) : Nil
-      return if attribute.attaches_values? || attribute.missing_empty?
-
-      node.hold_items(attribute.key) if attribute.shape
+      node.delete(attribute.key) if !attribute.holds_empty? || node.items(attribute.key).empty?
     end
   end
 end

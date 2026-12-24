@@ -1,0 +1,7 @@
+expected:
+- code: dangling-ref
+  file: classes.json
+  line: 3
+  column: 30
+  severity: warning
+  message: "'link' names no node, 'Gone', so it's dropped"

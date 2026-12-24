@@ -1,0 +1,8 @@
+/* Override.Domain.Child */
+
+/* AddLocateAction<Child>() */
+@source {
+  type#child > api-controller !infra max-20 {
+    locate: auto;
+  }
+}

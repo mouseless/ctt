@@ -1,9 +1,0 @@
-/* Override.Domain.ExceptionSamples */
-@require "../../../model";
-@require "../../../abstractions";
-
-@source {
-  type#exception-samples method#throw parameter#handled > api-parameter {
-    from: "query";
-  }
-}

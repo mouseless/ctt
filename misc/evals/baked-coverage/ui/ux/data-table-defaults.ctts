@@ -1,0 +1,103 @@
+/* Ux.DataTableDefaults. Its export options are theme/default.ctts': baked
+   adds them where a method generates a data table, every data-table:method. */
+@map !theme {
+  /* a data table reloads on its action column's events, one per action, under
+     its type's name as the column publishes it */
+  data-table:method > reactions {
+    reload: select(::row-type -> type > method.row-action);
+  }
+}
+
+@target !theme {
+  data-table:method {
+    rows: 5;
+    paginator: true;
+  }
+  data-table > column.ui-data {
+    title: lstring { key: attr(label of attr(ui-data)); }
+    exportable: true;
+  }
+  /* on a locatable's own page, a column pointing back to it hides */
+  *page:type {
+    --page-type: attr(name);
+  }
+  *page:type data-table column:property[property-type#(current(var(--page-type)))][property-type.locatable] {
+    hidden: true;
+  }
+  /* a column's content shows its property's type (theme/theme.ctts), so
+     the column passes its property's prop down */
+  data-table column.ui-data {
+    --column-prop: attr(prop of attr(ui-data));
+  }
+  data-table > column.ui-data::content > * !theme max {
+    value: context {
+      key: "parent";
+      prop: concat("row.", var(--column-prop));
+    } !default
+  }
+  data-table footer column.ui-data::content > * !theme max {
+    value: context {
+      key: "parent";
+      prop: concat("data.", var(--column-prop));
+    } !default
+  }
+  composite request:method.ui-action !+10 {
+    params: context {
+      key: "parent";
+      prop: "row";
+    }
+  }
+
+  data-table::actions > column {
+    frozen: true;
+    align-right: true;
+    exportable: false;
+  }
+
+  composite button,
+  data-table column dialog > button !+10 {
+    variant: "text";
+    rounded: true;
+  }
+
+  /* a button with an icon has no label: a row action that
+     ux/actions-as-buttons.ctts gives one, and a description's open button
+     (ux/description-property.ctts); an Add row action has no case */
+  composite button:method.api-action(:is([http-method="DELETE"], [http-method="PATCH"], [http-method="PUT"])),
+  data-table column dialog > button !+10 {
+    label: none;
+  }
+
+  /* the content's source is the property's type, so its label is the type's,
+     else its id property */
+  data-table > column:property[property-type.locatable]::content > * {
+    value: context {
+      key: "parent";
+      prop: concat("row.", var(--column-prop), ".", attr(prop of attr(ui-data of first(attr(labels), attr(id-property)))));
+    } !default
+  }
+
+  /* no footer in the playground shows a locatable column */
+  data-table footer column:property[property-type.locatable]::content > * !allow-no-hit {
+    value: context {
+      key: "parent";
+      prop: concat("data.", var(--column-prop), ".", attr(prop of attr(ui-data of first(attr(labels), attr(id-property)))));
+    } !default
+  }
+
+  /* an action a data table shows in its rows publishes under its type's name,
+     so two tables' actions don't collide */
+  composite button:method.ui-action > publish,
+  composite request:method.ui-action > publish {
+    event: concat(kebab(attr(name of attr(type))), ":", attr(event of attr(ui-action)));
+  }
+
+  data-table:method[row-type:has(> method.row-action)] {
+    reactions: auto;
+  }
+  data-table reactions::reload(:method) {
+    content: on {
+      event: concat(kebab(attr(name of attr(type))), ":", attr(event of attr(ui-action)));
+    }
+  }
+}

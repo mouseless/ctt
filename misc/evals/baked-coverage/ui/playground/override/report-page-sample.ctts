@@ -1,0 +1,57 @@
+/* Override.Domain.ReportPageSample: tabs by return type, with icons; the
+   admin token on its report API; selects for some parameters; narrowed and
+   collapsed contents. */
+
+@source {
+  /* a string return, or a Task of one */
+  type#report-page-sample method:is([return-type#string], [return-type[generic-type-definition#`Task<TResult>`][generic-type-arguments#string]]) !override {
+    tab-name: "single-value";
+  }
+  /* a list return, or a Task of one */
+  type#report-page-sample method:is([return-type.enumerable:not(#string)], [return-type[generic-type-definition#`Task<TResult>`][generic-type-arguments.enumerable:not(#string)]]) !override {
+    tab-name: "data-table";
+  }
+}
+
+@target !theme {
+  remote:method[type#report-page-sample] !override {
+    headers: inline { value: json({ "authorization": "token-admin-ui" }); }
+  }
+
+  input:source-is(type#report-page-sample method#with parameter):not([is-nullable])::content !override {
+    content: select;
+  }
+  input:source-is(type#report-page-sample method#get-first parameter#count)::content !override {
+    content: select;
+  }
+  tabbed-page:type#report-page-sample !override {
+    tab#single-value {
+      icon: icon {
+        icon-class: "pi-box";
+      }
+    }
+
+    tab#data-table {
+      icon: icon {
+        icon-class: "pi-table";
+      }
+    }
+
+    input#required {
+      default: none;
+    }
+
+    tab#single-value::contents(:nth-child(2)) > content,
+    tab#single-value::contents(:nth-child(3)) > content {
+      narrow: true;
+
+      > data-panel {
+        collapsed: true;
+      }
+    }
+
+    tab#data-table::contents(:nth-child(2)) > content > data-panel {
+      collapsed: true;
+    }
+  }
+}

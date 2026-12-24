@@ -1,0 +1,16 @@
+/* CodingStyle.ObjectAsJson. The NHibernate user type and the Swagger
+   mappings are runtime. */
+
+@source {
+  type#object !infra {
+    bindable: auto;
+  }
+
+  /* SingleObjectParametersDontUseRequestClassConvention: a single object
+     body parameter is the body itself */
+  method:has(
+    > parameter[parameter-type#object]:nth-child(1 of .api-parameter(:not([from]))):nth-last-child(1 of .api-parameter(:not([from])))
+  ) > api-action !infra {
+    use-request-class-for-body: false;
+  }
+}

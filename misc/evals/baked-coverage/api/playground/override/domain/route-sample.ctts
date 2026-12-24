@@ -1,0 +1,8 @@
+/* Override.Domain.RouteSample */
+
+/* AddLocateAction<RouteSample>() */
+@source {
+  type#route-sample > api-controller !infra max-20 {
+    locate: auto;
+  }
+}

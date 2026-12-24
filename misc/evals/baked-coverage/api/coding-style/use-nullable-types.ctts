@@ -1,0 +1,21 @@
+/* CodingStyle.UseNullableTypes. The dump gives isNullable, which baked reads
+   by reflection; default value renderers are C#. */
+
+@source {
+  type[generic-type-definition#`Nullable<T>`][generic-type-arguments.bindable] !infra min {
+    bindable: auto;
+  }
+
+  method > parameter:not([is-nullable]) !infra min {
+    not-null: auto;
+  }
+  method > parameter:not([is-optional], [is-nullable]) !infra {
+    required: auto;
+  }
+
+  /* RequiredParametersAreRequiredInApiModelConvention: the KDL's
+     required=#true */
+  method > parameter.required > api-parameter !infra {
+    required: true;
+  }
+}

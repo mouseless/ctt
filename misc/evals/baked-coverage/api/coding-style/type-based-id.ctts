@@ -1,0 +1,21 @@
+/* CodingStyle.TypeBasedId: Id properties are ids. The id's mapping (user
+   type, generator) is what an app sets per entity, and the KDL's id type and
+   generator come from it; the persistence overrides, JSON converters and
+   Swagger mapping are runtime and C#. */
+
+@source {
+  namespace#baked namespace#business type#id !infra +10 {
+    primitive: none;
+  }
+
+  property[property-type#id] !global min {
+    id-info: auto {
+      route-name: camel(attr(name of attr(property)));
+    }
+  }
+
+  /* a type's id: its first id property, as FirstProperty<IdProperty>() reads it */
+  type:has(> property.id-info) !global min {
+    id-property: first(select(> property.id-info));
+  }
+}

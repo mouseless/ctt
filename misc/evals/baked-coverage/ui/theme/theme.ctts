@@ -1,0 +1,20 @@
+/* Theme: component and schema conventions fall back to the Theme base
+   (ThemeDefault), attribute ones keep Business's. */
+/* every `@map` and `@target` takes `!theme`, the Theme base, while
+   attribute rules keep main's */
+
+/* baked's component resolution (U5): a property's component first, else its
+   type's. A column's, field's or input's content shows the type, so a
+   type-level rule filters the position and a property-level one the owner,
+   sorting later so its content replaces the type's. */
+@map !theme {
+  /* by the type with the nullable skipped, as each of baked's property and
+     parameter component conventions skips it */
+  *display-holder:property {
+    content: select(::property-type -> ::skip-nullable -> *);
+  }
+
+  input:parameter {
+    content: select(::parameter-type -> ::skip-nullable -> *);
+  }
+}

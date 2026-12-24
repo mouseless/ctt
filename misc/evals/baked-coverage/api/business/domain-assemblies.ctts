@@ -1,0 +1,37 @@
+/* Business.DomainAssemblies. Which types enter the model, the build levels
+   and the default overload are the dump's; logging, file providers
+   and Swagger are runtime, and registering a service is lifetimes.ctts'. */
+
+@source {
+  /* the namespace below the base namespace, the app's --base-namespace
+     (main.ctts); outside it, the whole namespace. A type right in the base
+     keeps its namespace, where baked writes "", and one at the root has none,
+     where baked writes System */
+  type !infra {
+    module: replace(var(--namespace), concat(var(--base-namespace), "."), "");
+  }
+
+  /* public reference types of the domain are services, records excluded; a
+     type has members when it has methods, an empty list too */
+  type[is-public]:not(
+    [methods=none],
+    [is-value-type],
+    [is-generic-type-parameter],
+    [is-generic-method-parameter],
+    [is-generic-type-definition],
+    .enumerable,
+    :has(> method[name="<Clone>$"])
+  ) !infra {
+    service: auto;
+  }
+
+  /* methods declared, or first declared, outside a service */
+  method[declaring-type]:not([declaring-type.service]) !infra {
+    external: auto;
+  }
+  method[base-definition[declaring-type]]:not(
+    [base-definition[declaring-type.service]]
+  ) !infra {
+    external: auto;
+  }
+}

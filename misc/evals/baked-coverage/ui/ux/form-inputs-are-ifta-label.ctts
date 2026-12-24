@@ -1,0 +1,18 @@
+/* Ux.FormInputsAreIftaLabel: a form's inputs label in place, unless a label
+   text is already set. */
+
+@target !theme {
+  simple-form > input:parameter,
+  form-page input:parameter {
+    /* its component's source is the parameter's type (theme/theme.ctts),
+       so the parameter's name comes from the input */
+    --parameter-name: attr(name);
+    > * {
+      label: {
+        mode: "ifta";
+        variant: none;
+        text: lstring { key: title(var(--parameter-name)); } !default;
+      }
+    }
+  }
+}

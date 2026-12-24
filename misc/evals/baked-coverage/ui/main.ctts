@@ -1,0 +1,46 @@
+/* The ui run: the features' UI, as MonolithRecipe registers them, over the
+   source the api run exports. Run after it: cttt ./ui */
+
+/* what every sheet uses: the tiers and levels api declares, then the ui's own */
+@require "./model";
+@require "../api/layers";
+@require "./layers";
+@require "./abstractions";
+@require "./indices";
+@require "./data";
+@require "./actions";
+@require "./reactions";
+@require "./components";
+@require "./theme/routes";
+
+// Authentications: the auth plugin
+@require "./authentications/jwt";
+
+@require "./caching/*";
+
+@require "./exception-handling/problem-details";
+@require "./localization/dotnet";
+
+// alphabetical, as baked registers them
+@require "./ux/*";
+
+// Theme itself: the component convention API (Add*Schema, Edit*Component
+// and the rest), what sheets replace, and the route and page builders
+@require "./theme/theme";
+@require "./theme/default";
+
+// Ui: the UI layer, descriptors and reactions, runtime
+
+/* the app's own: Theme.Custom, which Program.cs names, then the overrides, as
+   OverrideFeature adds them */
+@require "./playground/theme/routes";
+@require "./playground/theme/custom";
+@require "./playground/override/*";
+
+/* NOTE: its exports are the locale run's sources, so they're written there. */
+@config {
+  out-dir: "../locale/sources";
+}
+
+@export target schema "ui.schema.json";
+@export target tree "ui.json";

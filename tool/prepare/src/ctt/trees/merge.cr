@@ -5,8 +5,8 @@ module Ctt::Trees
     def initialize(@schema : Schemas::Schema)
     end
 
-    def each_merged(& : UInt64, UInt64 ->) : Nil
-      @merged.each { |object, into| yield object, into }
+    def follow(objects : Hash(UInt64, Node)) : Nil
+      @merged.each { |object, into| objects[into]?.try { |node| objects[object] = node } }
     end
 
     def merge(base : Value, patch : Value) : Nil

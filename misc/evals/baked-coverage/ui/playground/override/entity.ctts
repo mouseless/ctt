@@ -1,0 +1,33 @@
+/* Override.Domain.Entity */
+
+@source {
+  type#entity property#dynamic,
+  type#entity property#guid,
+  type#entity property#time-only,
+  type#entity property#enum,
+  type#entity property#flags-enum !override {
+    ui-data: none;
+  }
+
+  type#entity method#update-string,
+  type#entity method#lock-and-increment-int32 !theme override {
+    ui-action: none;
+  }
+}
+
+@map !theme {
+  *:method[type#entity] !override {
+    inputs: remove(select(> parameter:is(#dynamic, #guid, #timeonly, #date-time, #throw-error, #use-transaction)));
+  }
+}
+
+@target !theme {
+  fieldset:type#entity !override {
+    data: remote {
+      path: attr(route of attr(locate of attr(api-controller)));
+      params: use-nuxt-route {
+        property: "params";
+      }
+    }
+  }
+}

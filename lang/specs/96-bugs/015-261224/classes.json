@@ -1,0 +1,4 @@
+[
+  { "id": "Order", "link": "Invoice" },
+  { "id": "Invoice", "link": "Gone" }
+]

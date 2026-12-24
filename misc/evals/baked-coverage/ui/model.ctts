@@ -1,0 +1,8 @@
+/* The domain model as the api run leaves it: its marks, refs and relations.
+   Its refs hold names, so the ID's attribute is set as there. */
+@config { source-id: "name"; }
+
+@import source {
+  schema: "./sources/api.schema.json";
+  tree: "./sources/api.json";
+}

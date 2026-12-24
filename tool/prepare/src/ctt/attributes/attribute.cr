@@ -159,15 +159,15 @@ module Ctt::Attributes
     end
 
     def packed(entries : Array({String, Trees::Value})) : Trees::Value
+      return Trees::NONE if entries.empty? && !holds_empty?
       return Trees::Value.new(entries.to_h) if collection.hash?
-      return entries.last?.try(&.[1]) || Trees::NONE if collection.single?
-      return Trees::NONE if entries.empty? && missing_empty?
+      return entries.last[1] if collection.single?
 
       Trees::Value.new(entries.map(&.[1]))
     end
 
-    def missing_empty? : Bool
-      shape.try(&.missing_empty?) || false
+    def holds_empty? : Bool
+      !shape.try(&.empty).nil?
     end
 
     def json? : Bool

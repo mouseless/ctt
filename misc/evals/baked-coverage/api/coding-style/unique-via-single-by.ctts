@@ -1,0 +1,7 @@
+/* CodingStyle.UniqueViaSingleBy */
+
+@source {
+  type.entity[query-type:has(> method#(concat("SingleBy", current(attr(name)))))] property !infra +30 {
+    unique: auto;
+  }
+}

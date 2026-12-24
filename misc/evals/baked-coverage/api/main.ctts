@@ -1,0 +1,77 @@
+/* The api run: baked's features, as MonolithRecipe registers them, less what
+   only the UI reads, the ui run's (../ui/main.ctts) */
+
+/* what every sheet uses */
+@require "./model";
+@require "./layers";
+@require "./abstractions";
+@require "./reflection";
+
+// Authentications: the tokens runtime, the UI's plugin the ui run's
+
+@require "./authorization/claim-based";
+
+@require "./binding/rest";
+
+// RestApi: ConfigureAction<T> is how an app edits one action, in cttl an
+// app's own rule; UseDocumentationAsDescription turns the model's XML
+// documentation into Swagger text; the contract resolver and JSON
+// converters are runtime, the API model Binding.Rest's target
+
+@require "./business/domain-assemblies";
+
+// Business itself: the convention API (SetTypeAttribute and the rest), what
+// sheets replace; Domain.Configuration and Domain.Conventions: the
+// convention engine; see Mapping in README.md
+
+// Caching: runtime, the UI's plugins the ui run's
+
+// alphabetical, as baked registers them; FlagsEnum, an NHibernate type and a
+// JSON converter, is runtime
+@require "./coding-style/*";
+
+// Communication, Core, Cors: runtime
+
+// Database and its providers: a transaction filter attribute on actions, C#
+
+// ExceptionHandling and Localization: runtime, the UI's plugins the ui run's
+
+// Greeting: runtime
+
+@require "./lifetimes";
+
+// Logging: runtime
+
+@require "./orm/auto-map";
+
+// RateLimiter.Concurrency: a rate limiting attribute on actions, C#
+
+// Ux, Theme and Ui: the ui run's
+
+/* the app's own: ClaimBased's and DomainAssemblies' options, which Program.cs
+   names, then the overrides, as OverrideFeature adds them */
+@require "./playground/claim-based";
+@require "./playground/domain-assemblies";
+
+// Override.DataAccess.Mappings: NHibernate column overrides, runtime
+@require "./playground/override/domain/*";
+
+// Override.RestApi: Swagger documents and security; Override.Runtime:
+// services; Override.Ui: the ui run's
+
+/* the source is the ui run's input (../ui/model.ctts), the target what baked
+   generates its C# from */
+@config {
+  out-dir: "..";
+}
+
+@export source schema "ui/sources/api.schema.json";
+@export source tree "ui/sources/api.json";
+
+@export target tree {
+  :root::controllers { file: "api/.ctt/rest-api.json"; }
+  :root::entities { file: "api/.ctt/data-access.json"; }
+  :root::singleton { file: "api/.ctt/services/singleton.json"; }
+  :root::scoped { file: "api/.ctt/services/scoped.json"; }
+  :root::transient { file: "api/.ctt/services/transient.json"; }
+}

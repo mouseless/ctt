@@ -1,0 +1,27 @@
+/* Lifetimes: Application, Instance and Scope each register the types with their
+   mark. Here each is a list, for baked to generate the registrations from. An
+   interface, a factory and forwarding are baked's. */
+
+@target schema {
+  singleton: service*;
+  scoped: service*;
+  transient: service*;
+
+  service {
+    full-name: string;
+  }
+}
+
+@map {
+  :root {
+    singleton: select(type.singleton);
+    scoped: select(type.scoped);
+    transient: select(type.transient);
+  }
+}
+
+@target {
+  service {
+    full-name: concat(source-var(--namespace), ".", attr(name));
+  }
+}

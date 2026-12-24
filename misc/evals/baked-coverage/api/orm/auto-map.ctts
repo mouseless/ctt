@@ -1,0 +1,66 @@
+/* Orm.AutoMap: an entity's auto properties are columns, and a column of an
+   entity type is a foreign key. The automapping itself is NHibernate. */
+
+/* what the data access KDL shows */
+@target schema {
+  entities: entity*;
+
+  entity {
+    full-name: string;
+    name: string;
+    columns: column*;
+  }
+
+  column {
+    name: string;
+    id-type: string?;        /* an ID column's alone */
+    id-generator: string?;   /* none when the app assigns the ID */
+    foreign-key: boolean?;
+    unique: boolean?;
+  }
+}
+
+@source {
+  type.entity property[is-auto-property] !infra {
+    column: auto;
+  }
+  type.entity property.column[property-type.entity] !infra {
+    foreign-key: auto;
+  }
+}
+
+@map {
+  :root {
+    entities: select(type.entity);
+  }
+
+  entity {
+    columns: select(> property.column);
+  }
+}
+
+@target {
+  entity {
+    full-name: concat(source-var(--namespace), ".", attr(name));
+    name: attr(name);
+  }
+
+  column {
+    name: attr(name);
+  }
+  column.foreign-key {
+    foreign-key: true;
+  }
+  column.unique {
+    unique: true;
+  }
+
+  /* IdGuidUserType is guid, and IdGuidGenerator id-guid */
+  column.id-info {
+    id-type: kebab(without-words(attr(user-type of attr(id-info)), "Id", "User", "Type"));
+    id-generator: replace(kebab(attr(identifier-generator of attr(id-info))), "-generator", "");
+  }
+  column.id-info([identifier-generator="Assigned"]) {
+    id-generator: none;
+  }
+}

@@ -5,8 +5,9 @@ module CoverageBench
   extend self
 
   COVERAGE_SOURCE = Path[__DIR__].parent.parent.parent / "misc" / "evals" / "baked-coverage"
-  COVERAGE_COPIES = 45
+  COVERAGE_COPIES = 17
   COVERAGE_PER    =  5
+  COVERAGE_RUNS   = %w[api ui]
 
   class CoverageModel
     SHAPES = {
@@ -229,19 +230,33 @@ module CoverageBench
     folder = Path[File.tempname("cttt-bench")]
     at_exit { FileUtils.rm_rf(folder.to_s) }
     FileUtils.cp_r(COVERAGE_SOURCE.to_s, folder.to_s)
-    model = CoverageModel.new(File.read(folder / "model.json"))
-    File.write(folder / "model.json", model.scaled)
+    model = CoverageModel.new(File.read(folder / "api" / "model.json"))
+    File.write(folder / "api" / "model.json", model.scaled)
+
+    COVERAGE_RUNS.each { |name| time(name, folder / name, model.count) }
+  end
+
+  private def time(name : String, folder : Path, types : Int32) : Nil
     project = Ctt::Project.new((folder / Ctt::Project::ENTRY).to_s)
     runs = 3
     elapsed = Hash(String, Time::Span).new(Time::Span.zero)
     runs.times do
       GC.collect
       prepared = project.prepare(folder.to_s)
-      project.run(prepared)
+      result = project.run(prepared)
       project.timings.each { |stage, span| elapsed[stage] += span }
+      elapsed["write"] += Time.measure { write(result.files, prepared.out_dir) }
     end
 
-    printf "%6d types  coverage sheets  %s\n", model.count,
+    printf "%6d types  coverage %-5s  %s\n", types, name,
       elapsed.join("  ") { |stage, span| "%s %9.2f ms" % {stage, (span / runs).total_milliseconds} }
+  end
+
+  private def write(files : Array(Ctt::Exports::ExportFile), out_dir : Path) : Nil
+    files.each do |file|
+      path = out_dir / file.path
+      Dir.mkdir_p(path.parent)
+      File.open(path, "w") { |io| file.json.to_pretty_json(io) }
+    end
   end
 end

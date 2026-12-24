@@ -375,8 +375,8 @@ runtime, so a key with no translation shows as written.
 ## Real app features
 
 Two features of baked, an existing app, as its coverage check runs them, in
-[ux/](../../misc/evals/baked-coverage/ux/). Both require that check's sheets
-for the model, layers, components, data and actions.
+[ux/](../../misc/evals/baked-coverage/ui/ux/). They use that check's sheets for
+the model, layers, components, data and actions.
 
 The layers sheet defines a `theme` tier and an `infra` level, as in
 [Layer](../layer.md). The check's default theme gives every node its default

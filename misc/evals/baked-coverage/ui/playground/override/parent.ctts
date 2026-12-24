@@ -1,0 +1,53 @@
+/* Override.Domain.Parent: RemoveChild is no UI action; AddChild moves from the
+   title's actions to a side content. */
+@source {
+  type#parent method#remove-child !theme override {
+    ui-action: none;
+  }
+}
+
+@map !theme {
+  page-title:type#parent !override {
+    actions: remove(select(> method#add-child));
+  }
+  simple-page:type#parent !override {
+    contents: select(> method#add-child);
+  }
+}
+
+@target !theme {
+  fieldset:type#parent !override {
+    data: remote {
+      path: attr(route of attr(locate of attr(api-controller)));
+      params: use-nuxt-route {
+        property: "params";
+      }
+    }
+  }
+
+  ::contents > content:method#add-child[type#parent] !override {
+    side: true;
+  }
+}
+
+@target !override {
+  /* the fieldset reloads on update, GetChildren's table on add-child */
+  fieldset:type#parent {
+    reactions: {
+      --reload-items: 1;
+
+      &::reload(#item1) {
+        content: on { event: "update"; }
+      }
+    }
+  }
+  data-table:method#get-children[type#parent] {
+    reactions: {
+      --reload-items: 1;
+
+      &::reload(#item1) {
+        content: on { event: "add-child"; }
+      }
+    }
+  }
+}

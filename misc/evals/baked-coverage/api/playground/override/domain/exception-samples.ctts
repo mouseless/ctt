@@ -1,0 +1,7 @@
+/* Override.Domain.ExceptionSamples */
+
+@source {
+  type#exception-samples method#throw parameter#handled > api-parameter {
+    from: "query";
+  }
+}

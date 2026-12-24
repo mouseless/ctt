@@ -1,0 +1,5 @@
+/* Baked.Playground.Application's ClaimBased(baseClaims: ...): what every action
+   requires unless it's anonymous or overrides it. */
+@config {
+  --base-claims: "BaseA", "BaseB";
+}

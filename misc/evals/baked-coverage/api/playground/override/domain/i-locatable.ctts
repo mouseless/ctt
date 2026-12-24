@@ -1,0 +1,7 @@
+/* Override.Domain.ILocatable */
+
+@source {
+  type#i-locatable !override {
+    locatable: auto;
+  }
+}

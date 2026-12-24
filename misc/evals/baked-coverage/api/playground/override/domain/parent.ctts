@@ -1,0 +1,11 @@
+/* Override.Domain.Parent: Surname labels a parent. */
+@source {
+  type#parent property#surname !override {
+    label: auto;
+  }
+
+  /* AddLocateAction<Parent>() */
+  type#parent > api-controller !infra max-20 {
+    locate: auto;
+  }
+}

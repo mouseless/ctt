@@ -1,0 +1,17 @@
+/* Ux.NumericValuesAreFormatted; a nullable keyword type is a name of its
+   own, int?, so skipping nullables is one more name. */
+
+@target !theme {
+  data-table column:property[property-type.numeric] {
+    align-right: true;
+  }
+  *display-holder:property::content(:is(#int, #long)) {
+    content: number;
+  }
+  *display-holder:property::content(#decimal) {
+    content: money;
+  }
+  *display-holder:property::content(#double) {
+    content: rate;
+  }
+}

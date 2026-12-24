@@ -1,0 +1,9 @@
+/* Override.Domain.EntityWithAssignedGuidId: its id's mapping, which the KDL's id type and
+   generator come from. */
+
+@source {
+  type#entity-with-assigned-guid-id property > id-info !override {
+    user-type: "IdGuidUserType";
+    identifier-generator: "Assigned";
+  }
+}

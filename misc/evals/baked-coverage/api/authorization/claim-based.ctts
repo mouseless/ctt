@@ -1,0 +1,42 @@
+/* Authorization.ClaimBased: a type's AllowAnonymous or RequireUser applies
+   to its methods, and an action says whether it's anonymous, or the claims it
+   requires; baked writes its C# attributes and the KDL from them. The base
+   claims option is --base-claims. */
+
+@config {
+  --base-claims: empty !default;
+}
+
+@source {
+  type.allow-anonymous method:not([custom-attributes#require-user]) !infra {
+    allow-anonymous: auto;
+  }
+
+  /* the method gets a copy of its type's */
+  type.require-user method:not([custom-attributes#require-user]) !infra {
+    require-user: auto {
+      claims: attr(claims of attr(require-user of attr(type of attr(method))));
+      override: attr(override of attr(require-user of attr(type of attr(method))));
+    }
+  }
+
+  method.allow-anonymous > api-action !max {
+    anonymous: true;
+  }
+
+  /* the base claims come first, unless the method overrides them */
+  method:not(.allow-anonymous, .require-user([override])) > api-action !max {
+    required-claims: var(--base-claims);
+  }
+  method.require-user > api-action !max {
+    required-claims: append(attr(claims of attr(require-user of attr(method))));
+  }
+
+  /* an action no method holds, Locate, takes its type's */
+  type.allow-anonymous > api-controller::locate > * !max {
+    anonymous: true;
+  }
+  type:not(.allow-anonymous, .require-user([override])) > api-controller::locate > * !max {
+    required-claims: var(--base-claims);
+  }
+}

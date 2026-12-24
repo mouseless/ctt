@@ -7,7 +7,7 @@ IGNORED_FIXTURES = Set(String).new
 # them (misc/evals/baked-coverage/README.md). Remove with the folder: this, its
 # push in `case_dirs` and its name in `case_name`.
 BAKED_COVERAGE = Path[__DIR__].parent.parent.parent / "misc" / "evals" / "baked-coverage"
-BAKED_RUNS     = [BAKED_COVERAGE, BAKED_COVERAGE / "locale"]
+BAKED_RUNS     = %w[api ui locale].map { |run| BAKED_COVERAGE / run }
 
 def case_dirs : Array(Path)
   Dir.glob((SPECS_ROOT / "**" / Ctt::Project::ENTRY).to_posix.to_s)

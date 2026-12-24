@@ -21,10 +21,6 @@ module Ctt::Attributes
     def implies_auto(& : -> Nil) : Nil
       yield
     end
-
-    def missing_empty? : Bool
-      false
-    end
   end
 
   struct ArrayShape
@@ -61,10 +57,6 @@ module Ctt::Attributes
     end
 
     def implies_auto(& : -> Nil) : Nil
-    end
-
-    def missing_empty? : Bool
-      true
     end
   end
 

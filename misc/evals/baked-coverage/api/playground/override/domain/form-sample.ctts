@@ -1,0 +1,10 @@
+/* Override.Domain.FormSample */
+
+@source {
+  /* get-parents-page is ours, a query with a skip and no take */
+  type#form-sample method#get-parents,
+  type#form-sample method#get-parents-role,
+  type#form-sample method#get-parents-page !infra {
+    query-method: auto;
+  }
+}

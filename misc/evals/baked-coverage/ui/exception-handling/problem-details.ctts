@@ -1,0 +1,72 @@
+/* ExceptionHandling.ProblemDetails: the errorHandling plugin, its handlers in
+   order: an unauthorized error redirects to the login page, a bad request
+   alerts, and any other shows the error page. Problem details themselves are
+   runtime. */
+
+@target schema {
+  plugin family {
+    error-handling {
+      name: string;
+      handlers: handler*;
+      default-alert-title: string;
+      default-alert-message: string;
+      base-path: string;
+      resolver: string;
+
+      handler {
+        route-pattern: string?;
+        status-code: number?;
+        behavior: enum(`None`, `Alert`, `Page`, `Redirect`);
+        behavior-argument: data?;
+        order: number;
+      }
+    }
+  }
+
+  data family {
+    use-login-redirect {
+      target-prop: string?;
+    }
+  }
+}
+
+@source !theme {
+  :root {
+    plugin-names: append("error-handling");
+  }
+}
+
+@map !theme {
+  error-handling {
+    handlers: select(:root::indices > index[n<=3]);   /* a handler per index */
+  }
+}
+
+@target !theme {
+  app::plugins(#error-handling) {
+    content: error-handling {
+      name: "errorHandling";
+      default-alert-title: "Unexpected Error";
+      default-alert-message: "Please contact system administrator";
+      base-path: "./runtime/plugins/";
+      resolver: "MetaUrl";
+    }
+  }
+  error-handling::handlers {
+    content: handler {
+      order: 0;
+    }
+  }
+  error-handling::handlers(#item1) > handler {
+    status-code: 401;
+    behavior: redirect;
+    behavior-argument: use-login-redirect;
+  }
+  error-handling::handlers(#item2) > handler {
+    status-code: 400;
+    behavior: alert;
+  }
+  error-handling::handlers(#item3) > handler {
+    behavior: page;
+  }
+}

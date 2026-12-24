@@ -1,0 +1,8 @@
+/* Ux.PanelParametersAreStateful */
+
+@target !theme {
+  data-panel > input > select,
+  data-panel > input > select-button {
+    stateful: true;
+  }
+}

@@ -1,0 +1,7 @@
+/* Override.Domain.AuthenticationSamples */
+
+@source {
+  type#authentication-samples method#form-post-authenticate > api-action {
+    use-form: true;
+  }
+}

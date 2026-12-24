@@ -1,0 +1,57 @@
+/* Authentications.Jwt: the auth plugin. Its anonymous API routes are the
+   actions that allow anonymous; its page routes, login page and refresh
+   route are the app's options, and the login page is anonymous too. Tokens
+   and their checks are runtime. */
+
+@target schema {
+  plugin family {
+    auth {
+      name: string;
+      anonymous-api-routes: anonymous-api-route*;
+      anonymous-page-routes: string*;
+      login-page-route: string?;
+      refresh-api-route: string?;
+      base-path: string;
+      resolver: string;
+
+      anonymous-api-route {
+        method: string;
+        path: string;
+      }
+    }
+  }
+}
+
+@source !theme {
+  :root {
+    plugin-names: append("auth");
+  }
+}
+
+@map !theme {
+  auth {
+    anonymous-api-routes: select(:root method.allow-anonymous > api-action);
+  }
+}
+
+@target !theme {
+  app::plugins(#auth) {
+    content: auth {
+      name: "auth";
+      base-path: "./runtime/plugins/";
+      resolver: "MetaUrl";
+    }
+  }
+  auth > anonymous-api-route {
+    method: attr(http-method);
+    path: attr(route);
+  }
+}
+
+/* after the app's options: its login page joins the anonymous ones */
+@target !theme max {
+  auth {
+    login-page-route: var(--login-page-route);
+    anonymous-page-routes: append(var(--login-page-route));
+  }
+}

@@ -1,0 +1,67 @@
+/* Override.Domain.FormSample */
+
+@source {
+  /* baked edits these at Override, and its output shows the theme's
+     ui-action there already: here they follow the theme's build */
+  type#form-sample method#new-parent > ui-action !theme override {
+    route-path-back: "/form-sample";
+  }
+  type#parent method[name*="Child"] > ui-action !theme override {
+    hide-in-lists: true;
+  }
+}
+
+@map !theme {
+  /* the name input group moves to the top of the first section */
+  form-page:method#new-parent[type#form-sample]::sections(:first-child) > section !override {
+    input-groups: move(#name, first);
+  }
+
+  /* NewParent's form validates once, on the method itself */
+  form-page:method#new-parent[type#form-sample] !override {
+    validations: select(:scope);
+  }
+
+  /* GetParents' container has NewParent as its action, a sample of our own:
+     no baked rule fills a data container's actions */
+  data-container:method#get-parents[type#form-sample] !override {
+    actions: select(::type -> * > method#new-parent);
+  }
+}
+
+@target !theme {
+  /* two events, a sample of our own: baked's playground publishes only the
+     first, and no baked feature adds a second action */
+  request:method#clear-parents[type#form-sample] !override {
+    post-action: actions {
+      --items: 2;
+
+      &::items(#item1) {
+        content: publish { event: "parent:update"; }
+      }
+
+      &::items(#item2) {
+        content: publish { event: "form-sample:cleared"; }
+      }
+    }
+  }
+  form-page:method#new-parent[type#form-sample] validation !override {
+    name: "useFormSampleValidation";
+  }
+  form-page:method#new-parent[type#form-sample] input-group !override {
+    wide: true;
+  }
+}
+
+@target !override {
+  /* GetParentsRole's table reloads on parent:update */
+  data-table:method#get-parents-role[type#form-sample] {
+    reactions: {
+      --reload-items: 1;
+
+      &::reload(#item1) {
+        content: on { event: "parent:update"; }
+      }
+    }
+  }
+}

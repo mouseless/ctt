@@ -18,11 +18,7 @@ module Ctt::Imports
       content : Trees::Value,
       top : Hash(String, Trees::Value),
       node_type : Schemas::NodeType,
-      holder : Hash(String, Trees::Value)? = nil
-
-    def self.all(framings : Array(Framing), schema : Schemas::Schema) : Array(RefFrame)
-      framings.map { |framing| new(framing, schema) }
-    end
+      landing : Landing? = nil
 
     def self.write(rewrite : Rewrite) : Nil
       node, ref, kept = rewrite[:node], rewrite[:ref], rewrite[:kept]
@@ -49,8 +45,8 @@ module Ctt::Imports
     end
 
     def reading(@by_object : Hash(UInt64, Trees::Node), @by_ref_id : Hash(String, Trees::Node)) : RefFrame
-      holder = @framing.holder
-      @frame = holder ? by_object[holder.object_id]?.try(&.ref_id) : ""
+      rooted = @framing.node_type.same?(@schema.root)
+      @frame = rooted ? "" : by_object[@framing.top.object_id]?.try(&.ref_id)
 
       self
     end
@@ -73,13 +69,9 @@ module Ctt::Imports
     end
 
     private def place(ref : Ref, index : Int32?) : Position | String
-      @framing.text.place(@framing.content, held_place(ref).within(ref.single? ? nil : index))
-    end
+      held = Trees::Place.at(ref.holder, ref.key).within(ref.single? ? nil : index)
 
-    private def held_place(ref : Ref) : Trees::Place
-      in_file = !ref.holder.same?(@framing.top) || @framing.content.as_h?.same?(@framing.top)
-
-      in_file ? Trees::Place.at(ref.holder, ref.key) : Trees::Place.new
+      @framing.text.place(@framing.content, @framing.landing.try(&.in_file(held)) || held)
     end
 
     private def node(ref : Ref) : Trees::Node?

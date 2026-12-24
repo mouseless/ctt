@@ -1,0 +1,57 @@
+/* The attributes only the UI reads, on the types the api run exports: what
+   Theme.Default and the UX features place. */
+
+@source schema {
+  type {
+    ui-route: ui-route?;
+    groups: group*;
+    /* ObjectWithList.ListPropertyName */
+    list-property: rel(property, list-of)?;
+  }
+
+  property {
+    ui-data: ui-data?;
+    ui-description: mark?;
+    list-of: mark?;
+  }
+
+  method {
+    ui-route: ui-route?;
+    ui-action: ui-action?;
+    tab-name: "default";
+    groups: group*;
+  }
+
+  parameter {
+    section-name: "default";
+    input-group-name: string?;
+    ui-description: mark?;
+  }
+
+  /* baked's Group names a member's tab, section and input group; here each
+     is an attribute, and a group is a type's tab or a method's section, its
+     ID, its name, the name its members carry, its key what it groups */
+  group {
+    name: string;
+    key: string;
+  }
+
+  /* Theme.Default's attributes */
+  ui-data {
+    prop: string;
+    label: string?;
+    visible: true;
+    order: 0;
+  }
+
+  ui-route {
+    path: string;
+    params: string#;
+  }
+
+  ui-action {
+    hide-in-lists: boolean?;
+    route-path-back: string?;
+    event: string?;   /* what it publishes; given by the theme, no baked attribute */
+  }
+}

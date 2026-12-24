@@ -1,0 +1,653 @@
+/* Theme.Default, whose rules take the theme tier (layers.ctts). */
+
+/* Theme.Default, the app, layouts and pages: all built from the routes
+   (theme/routes.ctts). severities.json is the UI's to gather from the model's
+   severity attributes; the component exports are runtime. */
+
+/* the status codes the error page explains, the keys of its hash of infos */
+@source schema {
+  status-codes: string*;
+
+  /* the default layout: a side menu of the routes marked for it, and a
+     header with every enabled route; and a modal layout; each stands on its
+     name */
+  layout-names: string*;
+}
+
+/* Theme.Default, types. Pages come from routes, the theme's option: what
+   menus read sits on a route's source, a member's ui-route or a menu route
+   (theme/routes.ctts), and each maps to its route and its page. */
+@source {
+  /* a dynamic route's [id] param is the id property's route parameter
+     name, its own value */
+  type[id-property] !theme infra {
+    --id-parameter: attr(route-name of attr(id-info of attr(id-property)));
+
+    > ui-route[path*="[id]"] {
+      params: var(--id-parameter) var(--id-parameter);
+    }
+  }
+
+  /* Theme.Default, properties. A property's component goes by its type: the
+     drill (theme/theme.ctts, U5) puts the type at the content, so these
+     filter the position. */
+
+  /* a public property's data, named and labeled after it; auto, so it starts
+     visible */
+  property[is-public] !infra -10 {
+    ui-data: auto {
+      prop: camel(attr(name of attr(property)));
+      label: title(attr(name of attr(property)));
+    }
+  }
+
+  /* an id property's data is hidden */
+  property.id-info > ui-data !infra {
+    visible: false;
+  }
+
+  /* Theme.Default, methods. A method's remote data and action go to its API
+     route, the action's `route` (api/binding/rest.ctts). */
+
+  /* an API action is a UI action */
+  method.api-action !theme absolutemin {
+    ui-action: auto;
+  }
+
+  /* a GET, DELETE or TRACE remote action with a body fails the build; a body
+     parameter is one from the body, or with no from, baked's default */
+  method:is(.api-action([http-method="GET"]), .api-action([http-method="DELETE"]), .api-action([http-method="TRACE"]))
+    :has(> parameter:is(.api-parameter(:not([from])), .api-parameter([from="body"]))) {
+    error "a GET, DELETE or TRACE remote action can't take a body"
+  }
+
+  /* Theme.Default, parameters. An input's component goes by its parameter's
+     type: the drill (U5) puts the type at the input's content, so these
+     filter the position, and a select gets its type's data, an enum's
+     options, from the type rule above. */
+
+  /* a parameter's input group is its own, by default */
+  method > parameter {
+    input-group-name: attr(name);
+  }
+}
+
+/* a UI action publishes an event named after its method; the target copies
+   it, so a source rule may rename it */
+@source !theme {
+  method > ui-action !min {
+    event: kebab(attr(name of attr(method)));
+  }
+
+  /* a form page's sections group its parameters by their section name, each
+     a list of input groups, as ux/actions-are-contents.ctts groups tabs */
+  method {
+    groups: distinct(select(> parameter::section-name)) {
+      key: "section";
+    };
+  }
+
+  /* The app, layouts and pages. */
+  :root {
+    status-codes: "403", "404", "500", "999";
+  }
+
+  :root {
+    layout-names: "default", "modal";
+  }
+}
+
+/* Types. */
+@map !theme {
+  page-title:type !min {
+    actions: select(> method.ui-action:not(.initializer, .api-action([http-method="GET"])));
+  }
+
+  *picker:type[is-enum] > options !min {
+    value: select(> enum-value);
+  }
+
+  /* Methods. */
+  simple-form:method !min {
+    inputs: select(> parameter);
+  }
+
+  form-page:method !min {
+    sections: select(> group[key="section"]);
+    & > section {
+      input-groups: select(& > parameter[section-name=scope(attr(name))]);
+    }
+  }
+
+  /* Parameters. */
+
+  /* a form page's input group holds its parameter's input */
+  form-page > section > input-group.api-parameter !min {
+    inputs: select(:scope);
+  }
+
+  /* The app, layouts and pages. */
+  error-page {
+    error-infos: select(:root::status-codes);
+    safe-links: select(:root *.ui-route([error-safe-link]));
+  }
+
+  :root {
+    layouts: select(:root::layout-names);
+  }
+
+  side-menu {
+    menu: select(:root *.ui-route([side-menu]));
+  }
+  header {
+    sitemap: select(:root *.ui-route:not(.ui-route([disabled])));
+  }
+
+  /* a menu page links its child routes as cards; the index links every side-
+     menu route; with sections, each is titled and the links filter, the
+     sections grouping routes as ux/actions-are-contents.ctts's tabs group
+     actions */
+
+  /* a section per section group, else one holding every child route; the
+     index links every side-menu route */
+  menu-page:menu-route {
+    sections: select(> group[key="section"]);
+  }
+  menu-page:menu-route > section:group {
+    links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route of attr(menu-route))))][section=scope(attr(name))]));
+  }
+  /* a menu page without section groups holds one section, on the menu route
+     itself */
+  menu-page:menu-route:not(:source-has(> group[key="section"])) {
+    sections: select(:scope);
+  }
+  menu-page:menu-route:not(:source-has(> group[key="section"])) > section {
+    links: select(:root *.ui-route([parent-path=scope(attr(path of attr(ui-route)))]));
+  }
+  menu-page:menu-route#index > section {
+    links: select(:root *.ui-route([side-menu]):not(menu-route#index));
+  }
+
+  /* its filter stands on the menu route itself */
+  :root:source-has(::groups(:nth-child(2))),
+  :root:source-has(::groups):source-has(*.ui-route:not(.ui-route([section]))) {
+    & menu-page:menu-route:not(#index) > page-title {
+      actions: select(:scope);
+    }
+  }
+}
+
+/* Types. */
+@target !theme {
+  *page !min {
+    title: page-title;
+  }
+
+  /* or tabbed-page, as its route says */
+  :root::pages(:type) {
+    content: simple-page;
+  }
+  page-title:type !min {
+    localize-title: true;
+    title: lstring { key: var(--route-title); }
+    description: lstring { key: var(--route-description); }
+  }
+  *page page-title:type.ui-route([icon]) {
+    icon: avatar;
+  }
+  *page page-title::icon > avatar {
+    icon: attr(icon of attr(ui-route)) !default;
+    size: "large" !default;
+  }
+
+  ::contents > content:method !min {
+    key: kebab(attr(name));
+  }
+  nav-link:type.ui-route !min {
+    path: attr(path of attr(ui-route));
+  }
+
+  /* with more than one tab, a tab is titled by its group's ID, the tab name */
+  tabbed-page > tab !global max {
+    title: title(replace(attr(name), "-", "_")) !default;
+  }
+
+  /* an enum's data is its values, each an option labeled Type.Value,
+     localized */
+  *picker:type[is-enum] !min {
+    --enum-name: attr(name);
+    options: options;
+    localize-option-labels: true;
+  }
+
+  options::value(:enum-value) !min {
+    content: item;
+  }
+
+  options > item !min {
+    label: lstring { key: concat(var(--enum-name), ".", attr(name)); }
+    value: camel(attr(name));
+  }
+
+  /* a fieldset of a type shows the type's own data, as any component's on a
+     type gets; its title reads its label's prop out of that value, through
+     self, so nothing fetches twice */
+  fieldset:type !min {
+    title: context {
+      key: "self";
+      prop: concat("value.", attr(prop of attr(ui-data of first(attr(labels)))));
+    }
+  }
+
+  /* Properties. */
+  *display-holder:property::content(:is(#string, #guid, #`Guid?`, #mail-address, .locatable, .primitive)) !min {
+    content: text;
+  }
+  *display-holder:property::content(:type[is-enum]) !min {
+    content: tag;
+  }
+  *display-holder:property::content(:is(#uri)) !min {
+    content: text-link;
+  }
+  *display-holder:property::content(:is(#bool, #`bool?`)) !min {
+    content: check;
+  }
+  *display-holder:property::content(:is(#date-only, #`DateOnly?`)) !min {
+    content: date {
+      format: "dd-MM-yyyy";
+    }
+  }
+  *display-holder:property::content(:is(#date-time, #`DateTime?`)) !min {
+    content: date {
+      format: "dd-MM-yyyy HH:mm:ss";
+    }
+  }
+
+  tag:type[is-enum] !min {
+    localization-prefix: attr(name);
+    localize-text: true;
+  }
+
+  data-table column:property.ui-data !min {
+    key: attr(prop of attr(ui-data));
+  }
+  fieldset field:property !min {
+    key: camel(attr(name));
+    label: lstring { key: title(attr(name)); }
+  }
+  dialog:property !min {
+    header: lstring { key: title(attr(name)); }
+  }
+
+  /* Methods. */
+
+  /* the route's query first, so later rules add items after it */
+  remote:method !min {
+    path: attr(route of attr(api-action));
+    --query-items: 1;
+
+    &::query(#item1) {
+      content: use-nuxt-route {
+        property: "query";
+      }
+    }
+  }
+  remote:method:source-has(> parameter) !min {
+    --query-items: 2;
+
+    &::query(#item2) {
+      content: context {
+        key: "parent";
+        prop: "parameters";
+      }
+    }
+  }
+  remote:method[type.locatable] {
+    params: use-nuxt-route {
+      property: "params";
+    }
+  }
+
+   *:method.ui-action !min {
+    action: request;
+  }
+  request:method !min {
+    path: attr(route of attr(api-action));
+    method: attr(http-method of attr(api-action));
+    post-action: publish {
+      event: attr(event of attr(ui-action));
+      data: context {
+        key: "response";
+      }
+    }
+  }
+  request:method:is([return-type#void], [return-type#task]) !min {
+    post-action: publish {
+      event: attr(event of attr(ui-action));
+    }
+  }
+  request:method:source-has(> parameter) {
+    body: context {
+      key: "model";
+    }
+  }
+
+  /* a locatable's actions on its own page take their params from the route */
+  *page:type {
+    --page-type: attr(name);
+  }
+  :is(simple-page, tabbed-page, form-page):type request:method[type#(current(var(--page-type)))][type.locatable] {
+    params: use-nuxt-route {
+      property: "params";
+    }
+  }
+
+  /* as its route says */
+  :root::pages(:method) {
+    content: form-page;
+  }
+  form-page:method !min {
+    action: request;
+  }
+  page-title:method {
+    localize-title: true;
+    title: lstring { key: var(--route-title); }
+    description: lstring { key: var(--route-description); }
+  }
+
+  data-panel:method !min {
+    title: lstring { key: attr(name); }
+    localize-title: true;
+  }
+  data-container::actions > button !min {
+    size: "small";
+  }
+
+  /* a data table's data is its method's; inline or computed data, where a
+     rule adds one, wins over remote */
+  data-table:method !min {
+    data: remote;
+  }
+  data-table:method::actions > column !min {
+    key: "actions";
+    &::content {
+      content: composite;
+    }
+  }
+  data-table:method !min {
+    export-options: {
+      csv-separator: ";";
+      file-name: lstring { key: concat(attr(name), ".ExportFileName"); }
+    }
+  }
+  data-table:method > footer !min {
+    label: lstring { key: concat(attr(name), ".FooterLabel"); }
+  }
+
+  /* a button is titled by its method; with a form in its dialog it only
+     publishes, as the form submits. A dialog shows the method's form, or its
+     content when there is none (one of them, or the build fails), with a
+     submit button for content */
+  button:method !min {
+    label: lstring { key: title(attr(name)); }
+  }
+  button:method:not(.ui-route):source-has(> parameter) !min {
+    action: publish {
+      event: attr(event of attr(ui-action));
+    }
+  }
+  button:method > dialog !min {
+    header: lstring { key: title(attr(name)); }
+  }
+  button:method:not(:source-has(> parameter)) > dialog !min {
+    submit: auto;
+  }
+
+  /* a non-GET action among the contents is a simple form, titled, with its
+     parameters as inputs */
+  ::contents > content:method:not(.api-action([http-method="GET"]))::content {
+    content: simple-form;
+  }
+  simple-form:method !min {
+    action: request;
+  }
+  ::contents > content > simple-form:method {
+    title: lstring { key: title(attr(name)); }
+  }
+
+  form-page > section !min {
+    key: attr(name);
+    label: title(attr(name));
+  }
+
+  /* Parameters. */
+  form-page input-group:parameter.api-parameter !min {
+    key: attr(input-group-name);
+  }
+
+  input:parameter.api-parameter !min {
+    name: attr(parameter-name of attr(api-parameter));
+  }
+  input:parameter.api-parameter:not([is-nullable]) {
+    required: true;
+  }
+
+  input:parameter.api-parameter {
+    default: attr(default-value);
+  }
+
+  /* an enum's default is its member's name, found by the member's value */
+  input:parameter.api-parameter[parameter-type[is-enum]] {
+    --default: attr(default-value);
+    default: camel(attr(name of first(select(::parameter-type -> * > enum-value[value=var(--default)]))));
+  }
+
+  input:parameter:is([parameter-type#int], [parameter-type#`int?`], [parameter-type#long], [parameter-type#`long?`], [parameter-type#short], [parameter-type#`short?`], [parameter-type#decimal], [parameter-type#`decimal?`], [parameter-type#double], [parameter-type#`double?`], [parameter-type#float], [parameter-type#`float?`]) {
+    numeric: true;
+  }
+
+  simple-form > input > *,
+  form-page input > * {
+    label: {
+      show-optionality: true;
+    }
+  }
+
+  input::content(:is(#string, .primitive)) !min {
+    content: input-text;
+  }
+  input::content(:is(#int, #`int?`, #long, #`long?`)) !min {
+    content: input-number;
+  }
+  input::content(:is(#decimal, #`decimal?`)) !min {
+    content: input-money;
+  }
+  input::content(:is(#double, #`double?`)) !min {
+    content: input-rate;
+  }
+  input::content(:is(#bool, #`bool?`)) !min {
+    content: input-checkbox;
+  }
+  input::content(:is(#uri)) !min {
+    content: input-url;
+  }
+  input::content(:is(#mail-address, #`MailAddress?`)) !min {
+    content: input-mail-address;
+  }
+  input::content(:is(#date-only, #`DateOnly?`)) !min {
+    content: input-date {
+      format: "dd/mm/yy";
+      use-picker: true;
+    }
+  }
+
+  /* from body or form, baked's default, is an api-parameter with no from */
+  input:parameter[parameter-type#`bool?`].api-parameter(:not([from])) > input-checkbox {
+    indeterminate: true;
+  }
+  input:parameter[is-nullable] > select {
+    show-clear: true;
+  }
+  input:parameter[is-nullable] > select-button {
+    allow-empty: true;
+  }
+
+  /* a required select in a data panel, with no default, selects its first
+     option itself */
+  data-panel::inputs > input:parameter:not([is-nullable], [default-value]) !global max {
+    default-self-managed: true;
+    > :is(select, select-button) {
+      auto-select-first: true;
+    }
+  }
+
+  /* a select button's label goes, but in place (ifta), as in a form: so in a
+     data panel or a page title's inputs */
+  data-panel input > select-button,
+  tabbed-page > input > select-button !global max {
+    label: none;
+  }
+
+  /* The app, layouts and pages. */
+  :root {
+    app: app {
+      error: error-page {
+        error: use-nuxt-error;
+      }
+      inline-error: message {
+        icon: "pi pi-exclamation-circle";
+        severity: "error";
+      }
+    }
+  }
+  error-page {
+    safe-links: card-link;
+  }
+  /* each info keyed by its status code */
+  error-page::error-infos {
+    content: content() error-info;
+  }
+  error-page::error-infos(#`403`) > error-info {
+    title: lstring { key: "Access Denied"; }
+    message: lstring {
+      key: "You do not have the permission to view the address or data specified.";
+    }
+    show-safe-links: true;
+  }
+  error-page::error-infos(#`404`) > error-info {
+    title: lstring { key: "Page Not Found"; }
+    message: lstring { key: "The page you want to view is either deleted or outdated."; }
+    show-safe-links: true;
+  }
+  error-page::error-infos(#`500`) > error-info {
+    title: lstring { key: "Unexpected Error"; }
+    message: lstring { key: "Please contact system administrator."; }
+  }
+  error-page::error-infos(#`999`) > error-info {
+    title: lstring { key: "Application Error"; }
+    message: lstring { key: "Please contact system administrator."; }
+  }
+
+  :root::layouts(#default) {
+    content: default-layout {
+      path: "default";
+      side-menu: side-menu {
+        routes: use-nuxt-route;
+      }
+      header: header {
+        routes: use-nuxt-route;
+      }
+    }
+  }
+  :root::layouts(#modal) {
+    content: modal-layout {
+      path: "modal";
+    }
+  }
+  side-menu > item {
+    route: attr(path of attr(ui-route));
+    icon: attr(icon of attr(ui-route));
+    title: lstring { key: var(--route-title); }
+  }
+  header > item {
+    route: attr(path of attr(ui-route));
+    title: lstring { key: var(--route-title); }
+    icon: attr(icon of attr(ui-route));
+    parent-route: attr(parent-path of attr(ui-route));
+  }
+
+  :root::pages(:menu-route) {
+    content: menu-page;
+  }
+  menu-page section:group {
+    title: lstring { key: attr(name); }
+  }
+  /* baked's Filterable.Title, empty unless given */
+  menu-page section > filterable.ui-route {
+    title: "";
+  }
+  menu-page::sections > section > filterable::content {
+    content: card-link;
+  }
+  card-link.ui-route {
+    route: attr(path of attr(ui-route));
+    title: lstring { key: var(--route-title); }
+    icon: attr(icon of attr(ui-route));
+  }
+  /* the index has no description (theme/routes.ctts) */
+  card-link.ui-route:source-not(menu-route#index) {
+    description: lstring { key: var(--route-description); }
+  }
+
+  card-link.ui-route([disabled]) {
+    disabled: true;
+  }
+
+  card-link.ui-route([disabled-reason]) {
+    disabled-reason: lstring { key: attr(disabled-reason of attr(ui-route)); }
+  }
+  /* its header shows the route's title, description and icon; with
+     sections, a filter publishes filter-changed, which the page listens
+     to */
+  menu-page:menu-route {
+    header: page-title;
+  }
+  menu-page:menu-route > page-title {
+    localize-title: true;
+    title: lstring { key: var(--route-title); }
+  }
+  /* the index has no description */
+  menu-page:menu-route:not(#index) > page-title {
+    description: lstring { key: var(--route-description); }
+  }
+  menu-page:menu-route.ui-route([icon]) > page-title {
+    icon: avatar {
+      icon: attr(icon of attr(ui-route));
+      size: "large";
+    }
+  }
+  /* once the sitemap's routes fall in more than one section group
+     (theme/routes.ctts), those with no section being one too, a menu page
+     but the index has a filter and titles its links, as baked's */
+  :root:source-has(::groups(:nth-child(2))),
+  :root:source-has(::groups):source-has(*.ui-route:not(.ui-route([section]))) {
+    & menu-page:menu-route:not(#index) {
+      filter-event: "filter-changed";
+    }
+    & menu-page:menu-route:not(#index) > page-title::actions(:menu-route) {
+      content: filter;
+    }
+    & menu-page:menu-route:not(#index) > section > filterable.ui-route {
+      title: lstring { key: var(--route-title); }
+    }
+  }
+  menu-page filter {
+    placeholder: lstring { key: "Filter"; }
+    action: publish {
+      event: "filter-changed";
+      data: context {
+        key: "model";
+      }
+    }
+  }
+}

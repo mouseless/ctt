@@ -1,0 +1,186 @@
+/* Binding.Rest. InitApiModelConvention's target parameter, the Consumes,
+   Produces, MappedMethod and revalidation attributes, the documentation as
+   Swagger descriptions, tag descriptions and examples are C# and Swagger,
+   so they stay in baked. */
+
+@config {
+  --get-verbs: "Get" !default;
+  --patch-verbs: "Update", "Change", "Set" !default;
+  --delete-verbs: "Delete", "Remove", "Clear" !default;
+}
+
+/* an action's route parameters, its method's and its own, gathered once */
+@source schema {
+  api-action { route-parameters: ref(api-parameter)*; }
+}
+
+/* the API model baked generates its controllers from: ApiController, ApiAction
+   and ApiParameter, with what the KDL shows of them */
+@target schema {
+  controllers: controller*;
+
+  controller {
+    full-name: string;   /* two types may share a name */
+    name: string;
+    group: string;       /* the KDL's file */
+    actions: action*;
+  }
+
+  action {
+    name: string;   /* the method's, or Locate */
+    method: string;
+    route: string;
+    form: boolean?;
+    flat-request-body: boolean?;
+    anonymous: boolean?;
+    required-claims: string*;
+    parameters: parameter*;
+  }
+
+  parameter {
+    name: string;
+    method-parameter: string?;   /* none backs a locatable's id */
+    in: string?;                 /* none is the body or form */
+    required: boolean?;
+  }
+}
+
+@source {
+  /* a service class with a public instance method is a controller, in a
+     group of its own name (the KDL's file) */
+  type.service[is-class]:not([is-abstract], [is-generic-type]):has(> method[is-public]:not([is-static], [is-special-name])) !infra +10 {
+    api-controller: {
+      group-name: attr(name of attr(type)) !infra absolutemin;   /* ApiController's constructor, before any rewrite */
+    }
+  }
+
+  /* a public instance method whose parameters all bind is an action */
+  method:not(.external, .initializer)[is-public]:not([is-static], [is-special-name], :has(> parameter:not([parameter-type.bindable]))) !max {
+    api-action: auto;
+  }
+
+  /* InitApiModelConvention: every action's first values, routed below its
+     type; they open the configure, before every rewrite */
+  method > api-action !infra absolutemin {
+    action-name: attr(name of attr(method));
+    route-parts: attr(name of attr(type of attr(method))), attr(name of attr(method));
+  }
+
+  method > parameter[parameter-type.bindable] !max {
+    api-parameter: {
+      parameter-name: attr(name of attr(parameter)) !infra absolutemin;   /* ApiParameter's constructor, before any rewrite */
+    }
+  }
+
+  /* AutoHttpMethodConvention */
+  api-action:some(var(--get-verbs), [action-name^=item()]) !infra {
+    http-method: "GET";
+  }
+  api-action:some(var(--patch-verbs), [action-name^=item()]) !infra {
+    http-method: "PATCH";
+  }
+  api-action:some(var(--delete-verbs), [action-name^=item()]) !infra {
+    http-method: "DELETE";
+  }
+
+  /* the verb alone is PUT: written later, it wins over PATCH at the same
+     order */
+  api-action:some(var(--patch-verbs), [action-name=item()]) !infra {
+    http-method: "PUT";
+  }
+
+  /* GetAndDeleteAcceptsOnlyQueryConvention; baked's Infra, after the GET
+     and DELETE methods are set here; the initializers' POST comes later */
+  method.api-action([http-method="GET"]) > parameter:not(.api-parameter([from="route"])) > api-parameter,
+  method.api-action([http-method="DELETE"]) > parameter:not(.api-parameter([from="route"])) > api-parameter !allow-reads-later !infra {
+    from: "query";
+  }
+
+  /* RemoveFromRouteConvention, three times: each route part's words, and
+     the action's name, without the verbs; a part left empty goes. baked's
+     Infra, added after AutoHttpMethodConvention; the initializers' POST
+     route comes later and holds no verb */
+  api-action !allow-reads-later !infra {
+    route-parts: without(without-words(attr(route-parts), var(--get-verbs), var(--patch-verbs), var(--delete-verbs)), "");
+    action-name: without-words(attr(action-name), var(--get-verbs), var(--patch-verbs), var(--delete-verbs));
+  }
+
+  /* ApiAction.GetRoute(), a tier after every convention: the route parts
+     kebab-cased, each route parameter put in at its position, in position
+     order, and the base route before them, joined; positions 1 to 5, two
+     levels of sub-resources, and an app needing more adds its own. A route
+     parameter is a method parameter's or the action's own, as Locate's id */
+  api-action !optional !api-route {
+    route-parameters: select(::method -> * > parameter > api-parameter[from="route"], > api-parameter[from="route"]) !max-6;
+    route-parts: kebab(attr(route-parts)) !max-6;
+
+    &:has(::route-parameters -> *[route-position=1]) !max-5 {
+      route-parts: insert(2, concat("{", first(select(::route-parameters -> *[route-position=1]::parameter-name)), "}"));
+    }
+
+    &:has(::route-parameters -> *[route-position=2]) !max-4 {
+      route-parts: insert(3, concat("{", first(select(::route-parameters -> *[route-position=2]::parameter-name)), "}"));
+    }
+
+    &:has(::route-parameters -> *[route-position=3]) !max-3 {
+      route-parts: insert(4, concat("{", first(select(::route-parameters -> *[route-position=3]::parameter-name)), "}"));
+    }
+
+    &:has(::route-parameters -> *[route-position=4]) !max-2 {
+      route-parts: insert(5, concat("{", first(select(::route-parameters -> *[route-position=4]::parameter-name)), "}"));
+    }
+
+    &:has(::route-parameters -> *[route-position=5]) !max-1 {
+      route-parts: insert(6, concat("{", first(select(::route-parameters -> *[route-position=5]::parameter-name)), "}"));
+    }
+
+    route: join(concat(kebab(attr(base-route)), attr(route-parts)), "/") !max;
+  }
+}
+
+@map {
+  /* a type with no action has no controller */
+  :root {
+    controllers: select(type.api-controller:has(> method.api-action, > api-controller[locate]));
+  }
+
+  controller {
+    actions: select(> method > api-action, > api-controller::locate > *);
+  }
+
+  /* the method's own, then what no method parameter backs, as the id a
+     locatable's action takes; a hard-coded one is never asked for */
+  action {
+    parameters: select(::method -> * > parameter > api-parameter, > api-parameter:not([hard-coded]));
+  }
+}
+
+@target {
+  controller {
+    full-name: concat(source-var(--namespace), ".", attr(name));
+    name: attr(name);
+    group: attr(group-name of attr(api-controller));
+  }
+
+  action {
+    name: first(attr(name of attr(method)), attr(action-name));
+    method: attr(http-method);
+    route: attr(route);
+    form: attr(use-form);
+    anonymous: attr(anonymous);
+    required-claims: attr(required-claims);
+  }
+  action[use-request-class-for-body=false] {
+    flat-request-body: true;
+  }
+
+  parameter {
+    name: attr(parameter-name);
+    method-parameter: attr(name of attr(parameter));
+    in: attr(from);
+    required: attr(required);
+  }
+  parameter[from="route"] {
+    required: true;
+  }
+}

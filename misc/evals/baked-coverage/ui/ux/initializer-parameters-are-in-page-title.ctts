@@ -1,0 +1,25 @@
+/* Ux.InitializerParametersAreInPageTitle: a transient's tabbed page takes
+   its initializer's parameters, bound to the query, labeled floating on. */
+
+@map !theme {
+  tabbed-page:type.transient:not(.locatable) {
+    inputs: select(::initializer -> method > parameter);
+  }
+}
+@target !theme {
+  tabbed-page > input {
+    query-bound: true;
+  }
+  tabbed-page > input:parameter {
+    /* its component's source is the parameter's type (theme/theme.ctts),
+       so the parameter's name comes from the input */
+    --parameter-name: attr(name);
+    > * {
+      label: {
+        mode: "float";
+        variant: "on";
+        text: lstring { key: title(var(--parameter-name)); } !default;
+      }
+    }
+  }
+}

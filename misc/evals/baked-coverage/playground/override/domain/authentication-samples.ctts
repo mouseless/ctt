@@ -1,9 +1,0 @@
-/* Override.Domain.AuthenticationSamples */
-@require "../../../model";
-@require "../../../abstractions";
-
-@source {
-  type#authentication-samples method#form-post-authenticate > api-action {
-    use-form: true;
-  }
-}

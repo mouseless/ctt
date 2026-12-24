@@ -1,0 +1,57 @@
+/* A component's `reactions`, each a list of triggers, as the Vue dump would
+   write them; read from baked's triggers and constraints (Baked/Ui) and its
+   reaction handler (useReactionHandler.js). */
+
+@target schema {
+  reactions {
+    reload: trigger*;
+    show: trigger*;
+  }
+
+  trigger family {
+    on {
+      event: string;
+      constraint: constraint?;
+    }
+
+    when {
+      prop: string;
+      key: string?;
+      constraint: constraint?;
+    }
+  }
+
+  constraint family {
+    is {
+      value: json;
+    }
+
+    is-not {
+      value: json;
+    }
+
+    /* a composable with `validate(value)` is a type of its own, `use-`
+       first, its options its attributes; baked ships none, so this one is a
+       sample */
+    use-matches {
+      pattern: string;
+    }
+  }
+}
+
+/* a list's constant triggers stand on as many of the root's indices as its
+   own count asks, as lang/specs/84-actions shows */
+@map !theme {
+  reactions !max {
+    reload: select(:root::indices > index[n<=var(--reload-items)]);
+    show: select(:root::indices > index[n<=var(--show-items)]);
+  }
+}
+
+@target {
+  /* a list's count, cleared under it, so no list below inherits it */
+  reactions > * !min {
+    --reload-items: none;
+    --show-items: none;
+  }
+}

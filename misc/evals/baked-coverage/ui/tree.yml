@@ -1,0 +1,828 @@
+expected:
+  source:
+    namespaces:
+    - name: Baked
+      namespaces:
+      - name: Playground
+        namespaces:
+        - name: Orm
+          types:
+          - name: Parent
+            uiRoute:
+              path: "/parents/[id]"
+              parentPath: "/form-sample"
+            groups:
+            - name: default
+              key: tab
+            properties:
+            - name: Id
+              uiData:
+                prop: id
+                label: Id
+                visible: false
+            - name: Name
+              uiData:
+                prop: name
+                label: Name
+                visible: true
+                order: -10
+            - name: Description
+              uiDescription: true
+            methods:
+            - name: With
+              groups:
+              - name: default
+                key: section
+              parameters:
+              - name: name
+                inputGroupName: name
+            - name: GetChildren
+              uiAction:
+                hideInLists: true
+            - name: AddChild
+              uiAction:
+                event: add-child
+                hideInLists: true
+              parameters:
+              - name: name
+                inputGroupName: name
+            - name: Update
+              uiAction:
+                event: update
+              parameters:
+              - name: name
+                inputGroupName: name
+              - name: surname
+                inputGroupName: surname
+              - name: description
+                inputGroupName: description
+                uiDescription: true
+            - name: RemoveChild
+              parameters:
+              - name: child
+                inputGroupName: child
+          - name: Parents
+            methods:
+            - name: By
+              parameters:
+              - name: name
+                inputGroupName: name
+              - name: asc
+                inputGroupName: asc
+              - name: desc
+                inputGroupName: desc
+              - name: take
+                inputGroupName: take
+              - name: skip
+                inputGroupName: skip
+          - name: Entity
+            uiRoute:
+              path: "/entities/[id]"
+              parentPath: "/form-sample"
+            methods:
+            - name: UpdateString
+              parameters:
+              - name: string
+                inputGroupName: string
+          - name: Child
+            properties:
+            - name: InternalParent
+              uiData: null
+            - name: ParentWrapper
+              uiData:
+                prop: parentWrapper
+                label: Parent Wrapper
+                visible: false
+            - name: ParentInterface
+              uiData:
+                prop: parentInterface
+                label: Parent Interface
+                visible: false
+            methods:
+            - name: Update
+              parameters:
+              - name: name
+                inputGroupName: name
+              - name: parent
+                inputGroupName: parent
+              - name: parentWrapper
+                inputGroupName: parentWrapper
+        - name: Theme
+          types:
+          - name: FormSample
+            uiRoute:
+              path: "/form-sample"
+              icon: pi pi-file-edit
+              sideMenu: true
+              errorSafeLink: true
+            methods:
+            - name: NewParent
+              uiRoute:
+                path: "/form-sample/parents/new"
+                parentPath: "/form-sample"
+              uiAction:
+                routePathBack: "/form-sample"
+              parameters:
+              - name: surname
+                inputGroupName: surname
+              - name: name
+                inputGroupName: name
+              - name: role
+                inputGroupName: role
+              - name: status
+                inputGroupName: status
+              - name: description
+                inputGroupName: description
+                uiDescription: true
+            - name: GetParents
+              parameters:
+              - name: name
+                inputGroupName: name
+              - name: sort
+                inputGroupName: sort
+              - name: take
+                inputGroupName: take
+              - name: skip
+                inputGroupName: skip
+          - name: ReportPageSample
+            uiRoute:
+              path: "/report-page-sample"
+              icon: pi pi-file
+              sideMenu: true
+            groups:
+            - name: single-value
+              key: tab
+            - name: data-table
+              key: tab
+            methods:
+            - name: GetWide
+              tabName: single-value
+            - name: GetFirst
+              tabName: data-table
+          - name: RouteParametersSample
+            uiRoute:
+              path: "/route-parameters-sample/[id]"
+              sideMenu: null
+        - name: Caching
+          types:
+          - name: CacheSamples
+            uiRoute:
+              path: "/cache-samples"
+              icon: pi pi-database
+              sideMenu: true
+        - name: Ux
+          namespaces:
+          - name: ObjectWithListIsDataTable
+            types:
+            - name: ObjectWithListSample
+              listProperty: Baked/Playground/Ux/ObjectWithListIsDataTable/ObjectWithListSample/Rows
+              properties:
+              - name: Title
+                uiData:
+                  visible: true
+                  label: null
+              - name: Rows
+                listOf: true
+                uiData:
+                  visible: false
+                  label: Rows
+              - name: Total
+                uiData:
+                  visible: true
+                  label: null
+    menuRoutes:
+    - name: index
+      menu: true
+      uiRoute:
+        path: "/"
+        icon: pi pi-home
+        sideMenu: true
+        errorSafeLink: true
+    - name: specs
+      menu: true
+      uiRoute:
+        path: "/specs"
+        icon: pi pi-list-check
+        sideMenu: true
+        errorSafeLink: true
+      groups:
+      - name: Behavior
+        key: section
+      - name: Display
+        key: section
+      - name: Form
+        key: section
+      - name: Input
+        key: section
+      - name: Layout
+        key: section
+      - name: Page
+        key: section
+      - name: Plugins
+        key: section
+    - name: specs/await-loading
+      uiRoute:
+        path: "/specs/await-loading"
+        parentPath: "/specs"
+        icon: pi pi-microchip
+        section: Behavior
+    - name: specs/input-text
+      uiRoute:
+        path: "/specs/input-text"
+        parentPath: "/specs"
+        icon: pi pi-microchip
+        section: Input
+    - name: specs/form-page
+      uiRoute:
+        path: "/specs/form-page"
+        parentPath: "/specs"
+        icon: pi pi-microchip
+        section: Page
+  target:
+    pages:
+    - "$type": SimplePage
+      path: "parents/[id]"
+      title:
+        localizeTitle: true
+        actions:
+          - action:
+              "$type": Publish
+              event: update
+          - action:
+              "$type": Request
+              method: DELETE
+              params:
+                "$type": UseNuxtRoute
+                property: params
+              postAction:
+                "$type": Publish
+                event: delete
+      contents:
+        - key: fields
+          content:
+            "$type": Fieldset
+            data:
+              "$type": Remote
+              path: "parents/{id}"
+              params:
+                "$type": UseNuxtRoute
+                property: params
+            fields:
+              - key: surname
+                content:
+                  value:
+                    "$type": Context
+                    key: parent
+                    prop: data.surname.label
+            reactions:
+              reload:
+                - "$type": "On"
+                  event: update
+        - key: get-children
+          content:
+            content:
+              "$type": DataTable
+              columns:
+                - key: parent
+                  content:
+                    "$type": Text
+              data:
+                query:
+                  "$type": UseNuxtRoute
+                  property: query
+              reactions:
+                reload:
+                  - "$type": "On"
+                    event: add-child
+    - "$type": SimplePage
+      path: "entities/[id]"
+      contents:
+        - key: fields
+          content:
+            fields:
+              - key: unique
+                content:
+                  "$type": Text
+              - key: string
+                content:
+                  "$type": Text
+              - key: stringData
+                content:
+                  "$type": Text
+              - key: int32
+                content:
+                  "$type": Number
+              - key: decimal
+                content:
+                  "$type": Money
+              - key: double
+                content:
+                  "$type": Rate
+              - key: boolean
+                content:
+                  "$type": Check
+              - key: uri
+                content:
+                  "$type": TextLink
+              - key: mailAddress
+                content:
+                  "$type": Text
+              - key: status
+                content:
+                  "$type": Tag
+              - key: dateTime
+                content:
+                  "$type": Date
+                  format: "dd-MM-yyyy HH:mm:ss"
+              - key: dateOnly
+                content:
+                  "$type": Date
+                  format: dd-MM-yyyy
+      title:
+        actions:
+          - "$type": Button
+            dialogOptions:
+              form:
+                inputs:
+                  - name: string
+                    content:
+                      "$type": InputText
+                  - name: stringData
+                    content:
+                      "$type": InputText
+                  - name: int32
+                    content:
+                      "$type": InputNumber
+                  - name: decimal
+                    content:
+                      "$type": InputMoney
+                  - name: double
+                    content:
+                      "$type": InputRate
+                  - name: boolean
+                    content:
+                      "$type": InputCheckbox
+                  - name: unique
+                    content:
+                      "$type": InputText
+                  - name: uri
+                    content:
+                      "$type": InputUrl
+                  - name: mailAddress
+                    content:
+                      "$type": InputMailAddress
+                  - name: enum
+                    content:
+                      "$type": Select
+                  - name: flagsEnum
+                    content:
+                      "$type": MultiSelectButton
+                  - name: status
+                    content:
+                      "$type": Select
+                  - name: dateOnly
+                    content:
+                      "$type": InputDate
+    - "$type": SimplePage
+      path: form-sample
+      contents:
+        - key: get-parents-page
+          content:
+            "$type": DataPanel
+            content:
+              "$type": DataContainer
+              inputs:
+                - name: skip
+                  content:
+                    "$type": Paginator
+                    take: 10
+        - key: get-parents
+          content:
+            "$type": DataPanel
+            content:
+              "$type": DataContainer
+              inputs:
+                - name: skip
+                  default: 0
+                  content:
+                    "$type": Paginator
+                    reactions:
+                      reload:
+                        - "$type": When
+                          prop: "FormSample:GetParents:length"
+                        - "$type": When
+                          prop: "FormSample:GetParents:take"
+              actions:
+                - "$type": Button
+                  icon: pi pi-plus
+                  size: small
+                  action:
+                    "$type": UseRedirect
+              content:
+                "$type": DataTable
+                dataKey: id
+                data:
+                  query:
+                    - "$type": UseNuxtRoute
+                      property: query
+                    - "$type": Context
+                      key: parent
+                      prop: parameters
+                columns:
+                  - key: name
+                    frozen: true
+                    minWidth: true
+                    content:
+                      "$type": NavLink
+                      path: "/parents/[id]"
+                      params:
+                        "$type": Context
+                        key: parent
+                        prop: row.id
+                        targetProp: id
+                  - key: surname
+                    content:
+                      "$type": NavLink
+                      path: "/parents/[id]"
+                  - key: description
+                    content:
+                      "$type": Dialog
+                  - key: status
+                    content:
+                      "$type": Tag
+                actions:
+                  key: actions
+                  content:
+                    "$type": Composite
+                    items:
+                      - "$type": Button
+                        icon: pi pi-pencil
+                        label: null
+                        variant: text
+                        rounded: true
+                        dialogOptions:
+                          mode: Confirm
+                        action:
+                          "$type": Publish
+                          event: parent:update
+                      - "$type": Button
+                        icon: pi pi-trash
+                        variant: text
+                        rounded: true
+                        dialogOptions:
+                          mode: Confirm
+                        action:
+                          "$type": Request
+                          params:
+                            "$type": Context
+                            key: parent
+                            prop: row
+                          postAction:
+                            "$type": Publish
+                            event: parent:delete
+        - key: get-parents-role
+          content:
+            content:
+              content:
+                "$type": DataTable
+                dataKey: name
+                reactions:
+                  reload:
+                    - "$type": "On"
+                      event: "parent:update"
+      title:
+        actions:
+          - "$type": Button
+          - action:
+              postAction:
+                "$type": Actions
+                items:
+                  - "$type": Publish
+                    event: "parent:update"
+                  - "$type": Publish
+                    event: "form-sample:cleared"
+    - "$type": FormPage
+      path: form-sample/parents/new
+      validations:
+        - name: useFormSampleValidation
+    - "$type": TabbedPage
+      path: report-page-sample
+      inputs:
+        - name: requiredWithDefault
+          content:
+            "$type": Select
+        - name: required
+          content:
+            "$type": Select
+        - name: optional
+          content:
+            "$type": SelectButton
+      tabs:
+        - title: Single Value
+          icon:
+            "$type": Icon
+            iconClass: pi-box
+          contents:
+            - key: get-wide
+            - key: get-left
+              narrow: true
+              content:
+                "$type": DataPanel
+                collapsed: true
+            - key: get-right
+              narrow: true
+              content:
+                "$type": DataPanel
+                collapsed: true
+            - key: get-chosen
+              content:
+                "$type": DataPanel
+                inputs:
+                  - name: choice
+                    required: true
+                    defaultSelfManaged: true
+                    content:
+                      "$type": SelectButton
+                      autoSelectFirst: true
+                      label: null
+                      localizeOptionLabels: true
+                  - name: flags
+                    content:
+                      "$type": MultiSelect
+        - title: Data Table
+          icon:
+            "$type": Icon
+            iconClass: pi-table
+          contents:
+            - key: get-first
+              content:
+                "$type": DataPanel
+                inputs:
+                  - name: count
+                    default: default
+                content:
+                  "$type": DataTable
+                  data:
+                    "$type": Remote
+                    path: report-page-sample/first
+                    headers:
+                      "$type": Inline
+                      value:
+                        authorization: token-admin-ui
+                  # its rows have no UI action
+                  actions: null
+                  reactions: null
+            - key: get-second
+              content:
+                "$type": DataPanel
+                collapsed: true
+                content:
+                  "$type": DataTable
+                  data:
+                    "$type": Remote
+                    path: report-page-sample/second
+        - title: Default
+          contents:
+            - key: get-object-with-list
+              content:
+                "$type": DataPanel
+                content:
+                  "$type": DataTable
+                  columns:
+                    - key: name
+                    - key: surname
+                    - key: description
+                    - key: status
+                    - key: role
+                  dataKey: id
+                  itemsProp: rows
+                  actions:
+                    key: actions
+                    content:
+                      "$type": Composite
+                      items:
+                        - action:
+                            event: "parent:update"
+                          icon: pi pi-pencil
+                        - action:
+                            method: DELETE
+                            postAction:
+                              event: "parent:delete"
+                          icon: pi pi-trash
+                  reactions:
+                    reload:
+                      - event: "parent:update"
+                      - event: "parent:delete"
+                  footerTemplate:
+                    label:
+                      key: GetObjectWithList.FooterLabel
+                    columns:
+                      - key: title
+                        content:
+                          "$type": Text
+                      - key: total
+                        alignRight: true
+                        content:
+                          "$type": Number
+    - "$type": SimplePage
+      path: "route-parameters-sample/[id]"
+    - "$type": TabbedPage
+      path: cache-samples
+      inputs:
+        - name: parameter
+          default: valueA
+          content:
+            "$type": SelectButton
+            label: null
+            localizeOptionLabels: null
+            options:
+              "$type": Options
+              value:
+                - label: ValueA
+                  value: valueA
+                - label: ValueB
+                  value: valueB
+      tabs:
+        - contents:
+            - content:
+                "$type": DataPanel
+                content:
+                  data:
+                    "$type": Remote
+                    path: cache-samples/scoped
+                    attributes:
+                      client-cache: user
+            - content:
+                "$type": DataPanel
+                content:
+                  data:
+                    "$type": Remote
+                    path: cache-samples/application
+                    attributes:
+                      client-cache: application
+    - "$type": MenuPage
+      path: index
+      sections:
+        - links:
+            - title: ""
+              content:
+                route: "/form-sample"
+            - content:
+                route: "/report-page-sample"
+            - content:
+                route: "/cache-samples"
+            - content:
+                route: "/specs"
+    - "$type": MenuPage
+      path: specs
+      header:
+        actions:
+          - "$type": Filter
+            placeholder:
+              key: Filter
+            action:
+              "$type": Publish
+              event: filter-changed
+      sections:
+        - links:
+            - title:
+                key: "/specs/disabled:Title"
+              content:
+                "$type": CardLink
+                route: "/specs/disabled"
+                disabled: true
+                disabledReason:
+                  key: Coming soon
+    - "$type": MenuPage
+      path: more
+      filterEvent: filter-changed
+      header:
+        actions:
+          - "$type": Filter
+      sections:
+        - title: null
+          links:
+            - content:
+                route: "/more/about"
+    - "$type": LoginPage
+      path: login
+      layout: modal
+    - "$type": RoutedPage
+      path: page/with/route/pageWithRoute
+      layout: default
+    - "$type": RoutedPage
+      path: "first/[id]"
+      layout: default
+    - "$type": RoutedPage
+      path: "first/[firstId]/second/[secondId]"
+      layout: default
+    app:
+      plugins:
+        - "$type": Auth
+          anonymousApiRoutes:
+            - method: POST
+              path: form-sample/parents
+            - method: POST
+              path: authentication-samples/login
+            - method: GET
+              path: cache-samples/application
+          name: auth
+          basePath: "./runtime/plugins/"
+          resolver: MetaUrl
+          anonymousPageRoutes: ["^(?!.*auth).*$", login]
+          refreshApiRoute: authentication-samples/refresh
+          loginPageRoute: login
+        - "$type": CacheApplication
+          name: cacheApplication
+        - "$type": CacheUser
+          name: cacheUser
+        - "$type": ErrorHandling
+          handlers:
+            - behaviorArgument:
+                "$type": UseLoginRedirect
+              order: 0
+              statusCode: 401
+              behavior: Redirect
+            - statusCode: 400
+              behavior: Alert
+            - behavior: Page
+          name: errorHandling
+          defaultAlertTitle: Unexpected Error
+          defaultAlertMessage: Please contact system administrator
+        - "$type": Localization
+          supportedLanguages:
+            - code: en
+              name: English
+            - code: tr
+              name: Turkish
+          name: localization
+        - "$type": Sample
+          name: sample
+          basePath: "./app/plugins/"
+          resolver: RootDir
+      error:
+        "$type": ErrorPage
+        error:
+          "$type": UseNuxtError
+        safeLinks:
+          - route: "/form-sample"
+          - route: "/"
+        errorInfos:
+          "403":
+            title:
+              key: Access Denied
+            showSafeLinks: true
+          "404":
+            title:
+              key: Page Not Found
+          "500":
+            title:
+              key: Unexpected Error
+          "999":
+            title:
+              key: Application Error
+          "503":
+            title:
+              key: Service Unavailable
+            customMessage: true
+      inlineError:
+        "$type": Message
+        severity: error
+    layouts:
+      - "$type": DefaultLayout
+        path: default
+        sideMenu:
+          footer:
+            "$type": LanguageSwitcher
+          menu:
+            - route: "/form-sample"
+        header:
+          sitemap:
+            - route: "/parents/[id]"
+              parentRoute: "/form-sample"
+      - "$type": ModalLayout
+        path: modal
+    routes:
+    - path: "/form-sample"
+      title:
+        key: "/form-sample:Title"
+      description:
+        key: "/form-sample:Description"
+      icon: pi pi-file-edit
+      sideMenu: true
+      errorSafeLink: true
+    - path: "/"
+      title:
+        key: Home
+      description: null
+      icon: pi pi-home
+      sideMenu: true
+      errorSafeLink: true
+    - path: "/specs/await-loading"
+      title:
+        key: "/specs/await-loading:Title"
+      description:
+        key: "/specs/await-loading:Description"
+      icon: pi pi-microchip
+      section: Behavior
+      parentPath: "/specs"

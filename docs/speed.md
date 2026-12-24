@@ -10,7 +10,8 @@ start; these choices are about structure, not tuning.
 
 | E | Metric      |  Off | Last        | M | Best on A  | Best on B   |
 | - | ----------- | ---: | ----------- | - | ---------- | ----------- |
-| C | Total       | 0.05 | 0.88 s      | B | —          | 0.84 s      |
+| C | API         | 0.21 | 0.51 s      | B | —          | 0.42 s      |
+|   | UI          |    0 | 0.52 s      | B | —          | 0.52 s      |
 | . | ........... | .... | ........... | . | .......... | ........... |
 | H | Rules       |    0 | 10 ms       | B | 18 ms      | 10 ms       |
 |   | Target      | 0.06 | 111–166 ms  | B | —          | 101–157 ms  |
@@ -56,21 +57,27 @@ coverage case's figures.
 
 ### Coverage
 
-|      Run | M | Total       | Parse  | Prepare    | Running     |
-| -------: | - | ----------- | ------ | ---------- | ----------- |
-|       #9 | B | 0.88 s      | 6.0 ms | 153 ms     | 0.72 s      |
-|       #8 | B | 0.88 s      | 5.8 ms | 153 ms     | 0.72 s      |
-|       #7 | B | 0.84 s      | 5.8 ms | 138 ms     | 0.70 s      |
-|       #6 | B | 0.98 s      | 6.8 ms | 149 ms     | 0.82 s      |
-|       #5 | B | 1.02 s      | 6.4 ms | 165 ms     | 0.85 s      |
-|       #4 | B | 0.99 s      | 6.2 ms | 153 ms     | 0.83 s      |
-|       #3 | B | 1.24 s      | 6.5 ms | 241 ms     | 1.00 s      |
-|       #2 | B | 1.76 s      | 7.5 ms | 270 ms     | 1.48 s      |
-| 26-12-23 | B | 1.71 s      | 6.5 ms | 231 ms     | 1.47 s      |
-|       #4 | B | 1.53–1.57 s | 5.3 ms | 251–265 ms | 1.27–1.30 s |
-|       #3 | B | 1.54 s      | 5.5 ms | 249 ms     | 1.29 s      |
-|       #2 | B | 1.68 s      | 5.2 ms | 295 ms     | 1.38 s      |
-| 26-12-22 | B | 1.47 s      | 5.5 ms | 245 ms     | 1.22 s      |
+|      Run | M | Sheets | Total  | Parse  | Prepare | Running | Writing |
+| -------: | - | ------ | ------ | ------ | ------- | ------- | ------- |
+|       #3 | B | API    | 0.51 s | 1.8 ms | 146 ms  | 250 ms  | 109 ms  |
+|       #3 | B | UI     | 0.52 s | 4.2 ms | 294 ms  | 209 ms  | 15 ms   |
+|       #2 | B | API    | 0.43 s | 1.9 ms | 149 ms  | 204 ms  | 82 ms   |
+|       #2 | B | UI     | 0.52 s | 3.4 ms | 289 ms  | 212 ms  | 19 ms   |
+| 26-12-24 | B | API    | 0.42 s | 1.9 ms | 77 ms   | 250 ms  | 90 ms   |
+| 26-12-24 | B | UI     | 0.72 s | 3.8 ms | 313 ms  | 369 ms  | 34 ms   |
+|       #9 | B | API+UI | 0.88 s | 6.0 ms | 153 ms  | 0.72 s  | —       |
+|       #8 | B | API+UI | 0.88 s | 5.8 ms | 153 ms  | 0.72 s  | —       |
+|       #7 | B | API+UI | 0.84 s | 5.8 ms | 138 ms  | 0.70 s  | —       |
+|       #6 | B | API+UI | 0.98 s | 6.8 ms | 149 ms  | 0.82 s  | —       |
+|       #5 | B | API+UI | 1.02 s | 6.4 ms | 165 ms  | 0.85 s  | —       |
+|       #4 | B | API+UI | 0.99 s | 6.2 ms | 153 ms  | 0.83 s  | —       |
+|       #3 | B | API+UI | 1.24 s | 6.5 ms | 241 ms  | 1.00 s  | —       |
+|       #2 | B | API+UI | 1.76 s | 7.5 ms | 270 ms  | 1.48 s  | —       |
+| 26-12-23 | B | API+UI | 1.71 s | 6.5 ms | 231 ms  | 1.47 s  | —       |
+|       #4 | B | API+UI | 1.57 s | 5.3 ms | 265 ms  | 1.30 s  | —       |
+|       #3 | B | API+UI | 1.54 s | 5.5 ms | 249 ms  | 1.29 s  | —       |
+|       #2 | B | API+UI | 1.68 s | 5.2 ms | 295 ms  | 1.38 s  | —       |
+| 26-12-22 | B | API+UI | 1.47 s | 5.5 ms | 245 ms  | 1.22 s  | —       |
 
 ### Running
 
@@ -322,8 +329,14 @@ runs them in turn, collecting garbage before each bench and each timed step;
 
 - **Coverage:** `coverage_bench.cr`, the coverage check's sheets in
   `misc/evals/baked-coverage` on its `model.json`, the playground's namespaces
-  copied up to 4,994 types, five methods and properties a type: its parse,
-  prepare and run. The run is meant to take 200 ms.
+  copied up to about 5,000 types, five methods and properties a type: the
+  parse, prepare, run and write of its api and ui runs, each meant to take
+  200 ms. The two aren't added up, as they won't run together: api runs when
+  the .NET part changes, ui when the UI does. API+UI is one run of both, from
+  before they were split, its writing not timed. Each figure is the worst
+  measured. From `#2` of 26-12-24 the model is the whole playground, copied 17
+  times where a slice of it was copied 45, so its figures don't compare with
+  those before. From `#3` the api run builds and writes the API model too.
 - **Running:** Rules is `run_bench.cr`'s 10,000 rules on 11,000 nodes; Inspect
   `inspect_bench.cr`'s `inspect source 'method'` there, cut at 1,000 lines, and
   Misses its three `--misses` questions on single nodes; Target is

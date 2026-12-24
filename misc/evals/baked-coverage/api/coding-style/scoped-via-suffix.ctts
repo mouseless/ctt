@@ -1,0 +1,7 @@
+/* CodingStyle.ScopedViaSuffix; the suffixes option is the selector list. */
+
+@source {
+  type.service[is-class]:not([is-abstract])[name$="Context"] !infra {
+    scoped: auto;
+  }
+}

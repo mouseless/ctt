@@ -1,0 +1,812 @@
+{
+  "properties": {
+    "namespaces": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Namespace"
+      }
+    },
+    "types": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Type"
+      }
+    }
+  },
+  "$defs": {
+    "Namespace": {
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespaces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Namespace"
+          }
+        },
+        "types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Type"
+          }
+        }
+      }
+    },
+    "Type": {
+      "required": [
+        "name",
+        "pluralName"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "default": false
+        },
+        "isAbstract": {
+          "type": "boolean",
+          "default": false
+        },
+        "isValueType": {
+          "type": "boolean",
+          "default": false
+        },
+        "isSealed": {
+          "type": "boolean",
+          "default": false
+        },
+        "isClass": {
+          "type": "boolean",
+          "default": false
+        },
+        "isInterface": {
+          "type": "boolean",
+          "default": false
+        },
+        "isArray": {
+          "type": "boolean",
+          "default": false
+        },
+        "isEnum": {
+          "type": "boolean",
+          "default": false
+        },
+        "isGenericType": {
+          "type": "boolean",
+          "default": false
+        },
+        "isGenericTypeDefinition": {
+          "type": "boolean",
+          "default": false
+        },
+        "isGenericTypeParameter": {
+          "type": "boolean",
+          "default": false
+        },
+        "isGenericMethodParameter": {
+          "type": "boolean",
+          "default": false
+        },
+        "containsGenericParameters": {
+          "type": "boolean",
+          "default": false
+        },
+        "elementType": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "genericTypeDefinition": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "genericTypeArguments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/$Ref",
+            "$type": "Type"
+          }
+        },
+        "underlyingType": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "baseType": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "baseTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/$Ref",
+            "$type": "Type"
+          }
+        },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/$Ref",
+            "$type": "Type"
+          }
+        },
+        "constructors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Constructor"
+          }
+        },
+        "properties": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Property"
+          }
+        },
+        "documentation": {
+          "type": "string"
+        },
+        "enumValues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EnumValue"
+          }
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Method"
+          }
+        },
+        "customAttributes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CustomAttribute"
+          }
+        },
+        "module": {
+          "$ref": "#/$defs/$Mark",
+          "type": "string"
+        },
+        "service": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "scoped": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "transient": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "singleton": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "primitive": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "entity": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "bindable": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "command": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "resource": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "client": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "allowAnonymous": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "requireUser": {
+          "$ref": "#/$defs/RequireUser"
+        },
+        "apiController": {
+          "$ref": "#/$defs/ApiController"
+        },
+        "custom": {
+          "$ref": "#/$defs/$Mark",
+          "type": "string"
+        },
+        "flags": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "locatable": {
+          "$ref": "#/$defs/Locatable"
+        },
+        "labels": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/$Rel",
+            "$type": "Property",
+            "$role": "label"
+          }
+        },
+        "idProperty": {
+          "$ref": "#/$defs/$Rel",
+          "$type": "Property",
+          "$role": "idInfo"
+        },
+        "initializer": {
+          "$ref": "#/$defs/$Rel",
+          "$type": "Method",
+          "$role": "initializer"
+        },
+        "query": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "queryType": {
+          "$ref": "#/$defs/$Rel",
+          "$type": "Type",
+          "$role": "query",
+          "$opposite": [
+            "locatableType",
+            "locatable"
+          ]
+        },
+        "extends": {
+          "$ref": "#/$defs/$Rel",
+          "$type": "Type"
+        },
+        "entityContext": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "task": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "enumerable": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "system": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "skipNullable": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "skipTask": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "numeric": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "pluralName": {
+          "type": "string"
+        },
+        "potentialActions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/$Ref",
+            "$type": "Method"
+          }
+        }
+      }
+    },
+    "CustomAttribute": {
+      "required": [
+        "name",
+        "type"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "arguments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CustomAttribute/$defs/Argument"
+          }
+        }
+      },
+      "$defs": {
+        "Argument": {
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "values": {
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "string",
+                  "boolean"
+                ]
+              }
+            },
+            "types": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/$Ref",
+                "$type": "Type"
+              }
+            }
+          }
+        }
+      }
+    },
+    "EnumValue": {
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "severity": {
+          "$ref": "#/$defs/$Mark",
+          "type": "string"
+        }
+      }
+    },
+    "Constructor": {
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "default": false
+        },
+        "isFamily": {
+          "type": "boolean",
+          "default": false
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          }
+        }
+      }
+    },
+    "Property": {
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "propertyType": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "isNullable": {
+          "type": "boolean",
+          "default": false
+        },
+        "isPublic": {
+          "type": "boolean",
+          "default": false
+        },
+        "isVirtual": {
+          "type": "boolean",
+          "default": false
+        },
+        "isAutoProperty": {
+          "type": "boolean",
+          "default": false
+        },
+        "documentation": {
+          "type": "string"
+        },
+        "customAttributes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CustomAttribute"
+          }
+        },
+        "label": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "status": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "unique": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "column": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "foreignKey": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "idInfo": {
+          "$ref": "#/$defs/IdInfo"
+        },
+        "custom": {
+          "$ref": "#/$defs/$Mark",
+          "type": "string"
+        }
+      }
+    },
+    "Method": {
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "default": false
+        },
+        "isFamily": {
+          "type": "boolean",
+          "default": false
+        },
+        "isVirtual": {
+          "type": "boolean",
+          "default": false
+        },
+        "isStatic": {
+          "type": "boolean",
+          "default": false
+        },
+        "isSpecialName": {
+          "type": "boolean",
+          "default": false
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          }
+        },
+        "returnType": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "declaringType": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "baseDefinition": {
+          "$ref": "#/$defs/BaseDefinition"
+        },
+        "documentation": {
+          "type": "string"
+        },
+        "overloads": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Overload"
+          }
+        },
+        "customAttributes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CustomAttribute"
+          }
+        },
+        "external": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "initializer": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "queryMethod": {
+          "$ref": "#/$defs/QueryMethod"
+        },
+        "commandMethod": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "allowAnonymous": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "requireUser": {
+          "$ref": "#/$defs/RequireUser"
+        },
+        "apiAction": {
+          "$ref": "#/$defs/ApiAction"
+        },
+        "clientCache": {
+          "$ref": "#/$defs/$Mark",
+          "type": "string"
+        },
+        "custom": {
+          "$ref": "#/$defs/$Mark",
+          "type": "string"
+        },
+        "async": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "hasCommandName": {
+          "$ref": "#/$defs/$Mark"
+        }
+      }
+    },
+    "Overload": {
+      "properties": {
+        "isPublic": {
+          "type": "boolean",
+          "default": false
+        },
+        "isFamily": {
+          "type": "boolean",
+          "default": false
+        },
+        "isVirtual": {
+          "type": "boolean",
+          "default": false
+        },
+        "isStatic": {
+          "type": "boolean",
+          "default": false
+        },
+        "isSpecialName": {
+          "type": "boolean",
+          "default": false
+        },
+        "returnType": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "declaringType": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "baseDefinition": {
+          "$ref": "#/$defs/BaseDefinition"
+        },
+        "documentation": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          }
+        }
+      }
+    },
+    "BaseDefinition": {
+      "properties": {
+        "declaringType": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "isPublic": {
+          "type": "boolean",
+          "default": false
+        },
+        "isVirtual": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "Parameter": {
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "parameterType": {
+          "$ref": "#/$defs/$Ref",
+          "$type": "Type"
+        },
+        "isNullable": {
+          "type": "boolean",
+          "default": false
+        },
+        "isOptional": {
+          "type": "boolean",
+          "default": false
+        },
+        "defaultValue": {
+          "type": [
+            "number",
+            "string",
+            "boolean"
+          ]
+        },
+        "documentation": {
+          "type": "string"
+        },
+        "paging": {
+          "$ref": "#/$defs/$Mark",
+          "type": "string"
+        },
+        "sorting": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "notNull": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "required": {
+          "$ref": "#/$defs/$Mark"
+        },
+        "apiParameter": {
+          "$ref": "#/$defs/ApiParameter"
+        },
+        "custom": {
+          "$ref": "#/$defs/$Mark",
+          "type": "string"
+        }
+      }
+    },
+    "QueryMethod": {
+      "required": [
+        "allParametersAreOptional"
+      ],
+      "properties": {
+        "allParametersAreOptional": {
+          "type": "boolean",
+          "default": false
+        },
+        "primaryParameterName": {
+          "type": "string"
+        }
+      }
+    },
+    "RequireUser": {
+      "properties": {
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "override": {
+          "type": "boolean"
+        }
+      }
+    },
+    "IdInfo": {
+      "required": [
+        "routeName",
+        "userType",
+        "identifierGenerator"
+      ],
+      "properties": {
+        "routeName": {
+          "type": "string"
+        },
+        "userType": {
+          "type": "string",
+          "default": "IdGuidUserType"
+        },
+        "identifierGenerator": {
+          "type": "string",
+          "default": "IdGuidGenerator"
+        },
+        "original": {
+          "$ref": "#/$defs/$Rel",
+          "$type": "IdInfo"
+        }
+      }
+    },
+    "ApiController": {
+      "properties": {
+        "groupName": {
+          "type": "string"
+        },
+        "locate": {
+          "$ref": "#/$defs/ApiAction"
+        }
+      }
+    },
+    "ApiAction": {
+      "required": [
+        "httpMethod"
+      ],
+      "properties": {
+        "actionName": {
+          "type": "string"
+        },
+        "httpMethod": {
+          "type": "string",
+          "default": "POST"
+        },
+        "routeParts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "baseRoute": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "route": {
+          "type": "string"
+        },
+        "useForm": {
+          "type": "boolean"
+        },
+        "useRequestClassForBody": {
+          "type": "boolean"
+        },
+        "anonymous": {
+          "type": "boolean"
+        },
+        "requiredClaims": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ApiParameter"
+          }
+        },
+        "routeParameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/$Ref",
+            "$type": "ApiParameter"
+          }
+        },
+        "initializerParameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/$Ref",
+            "$type": "ApiParameter"
+          }
+        }
+      }
+    },
+    "ApiParameter": {
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "parameterName": {
+          "type": "string"
+        },
+        "routePosition": {
+          "type": "number"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "hardCoded": {
+          "type": "boolean"
+        }
+      }
+    },
+    "Locatable": {
+      "required": [
+        "isAsync"
+      ],
+      "properties": {
+        "isAsync": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+/* The tiers the UI adds to the api run's (../api/layers.ctts): Theme.Default's
+   components, and what reads its routes. */
+
+@layer {
+  tier {
+    theme { index: after(main); }       /* Theme.Default */
+    navigation { index: after(theme); } /* reads routes' final paths */
+  }
+}

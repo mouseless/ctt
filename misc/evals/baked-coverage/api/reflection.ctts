@@ -1,0 +1,112 @@
+/* Reflection baked's own .NET schema will bring, as marks and values so
+   rules needn't repeat it. Its rules run in a tier of their own, before every
+   feature's, as baked reads reflection before any convention. */
+
+@layer {
+  tier {
+    reflection { index: before(main); }
+  }
+}
+
+@source schema {
+  type {
+    task: mark?;
+    enumerable: mark?;
+    system: mark?;
+    skip-nullable: ref(type)?;
+    skip-task: ref(type)?;
+    numeric: mark?;
+    plural-name: string;
+  }
+  method {
+    async: mark?;
+  }
+}
+
+@source !reflection {
+  /* SkipNullable(): a type is itself, a nullable the type it wraps */
+  type {
+    skip-nullable: select(:scope);
+  }
+
+  type[underlying-type] {
+    skip-nullable: select(::underlying-type -> *);
+  }
+
+  /* SkipNullable() Is<int>(), <long>(), <double>() or <decimal>() */
+  type[skip-nullable:is(#int, #long, #double, #decimal)] {
+    numeric: auto;
+  }
+
+  /* Name.Pluralize(): Humanizer's Data becomes Datas */
+  type {
+    plural-name: plural(attr(name));
+  }
+  type[name$="Data"] {
+    plural-name: concat(attr(name), "s");
+  }
+
+  /* a type IsAssignableTo<Task>(), and a method returning one */
+  type#task, type[base-types#task] {
+    task: auto;
+  }
+  method[return-type.task] {
+    async: auto;
+  }
+
+  /* SkipTask(): a type is itself, a Task<T> its T */
+  type {
+    skip-task: select(:scope);
+  }
+
+  type.task[generic-type-definition] {
+    skip-task: select(::generic-type-arguments(:first-child) -> *);
+  }
+
+  /* a type IsAssignableTo<IEnumerable>() */
+  type#i-enumerable, type[interfaces#i-enumerable] {
+    enumerable: auto;
+  }
+
+  /* a type whose namespace starts with System; a type at the root is a C#
+     keyword's, int or bool, all in System */
+  :root > type, namespace#system type {
+    system: auto;
+  }
+
+  /* each namespace's full name, from the namespaces holding it: a ref ID is
+     never read, and a generic type's full name isn't its namespace's */
+  :root > namespace {
+    --namespace: attr(name);
+  }
+  namespace namespace {
+    --namespace: concat(var(--namespace), ".", attr(name));
+  }
+
+  /* an attribute the source declares is the dump's customAttributes, and a
+     rule marks it, as [AllowAnonymous] on Child and on Login; a convention
+     reading only declared ones reads the list */
+  type[custom-attributes#allow-anonymous],
+  method[custom-attributes#allow-anonymous] {
+    allow-anonymous: auto;
+  }
+  type[custom-attributes#flags-attribute] {
+    flags: auto;
+  }
+
+  /* [RequireUser(["GivenA"], Override = true)] gives its claims and override */
+  type[custom-attributes#require-user],
+  method[custom-attributes#require-user] {
+    --claims: attr(values of first(select(::custom-attributes > #require-user > #claims)));
+    --override: first(attr(values of first(select(::custom-attributes > #require-user > #override))));
+    require-user: auto {
+      claims: var(--claims);
+      override: var(--override);
+    }
+  }
+
+  /* [ClientCache("user")] gives its type argument */
+  method[custom-attributes#client-cache] {
+    client-cache: string(first(attr(values of first(select(::custom-attributes > #client-cache > #type)))));
+  }
+}

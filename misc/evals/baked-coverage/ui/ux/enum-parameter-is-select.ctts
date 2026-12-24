@@ -1,0 +1,31 @@
+/* Ux.EnumParameterIsSelect; the option maxMemberCountForSelectButton, 3, is
+   the count in each rule. An input's content is its parameter's type
+   (theme/theme.ctts's drill, U5), so these filter the enum. */
+@target !theme {
+  input::content(:type[is-enum]:not(:source-has(::enum-values(:nth-child(4))))) {
+    content: select-button;
+  }
+  input::content(:type[is-enum]:source-has(::enum-values(:nth-child(4)))) {
+    content: select;
+  }
+  input::content(:type[is-enum].flags:not(:source-has(::enum-values(:nth-child(4))))) !+1 {
+    content: multi-select-button;
+  }
+  input::content(:type[is-enum].flags:source-has(::enum-values(:nth-child(4)))) !+1 {
+    content: multi-select;
+  }
+
+  input > *picker:type[is-enum] {
+    option-label: "label";
+    option-value: "value";
+  }
+
+  input > *picker:type[is-enum].flags {
+    localize-option-labels: true;
+  }
+
+  /* a required enum in the query or route defaults to its first value */
+  input:parameter.required[parameter-type[is-enum]]:is(.api-parameter([from="query"]), .api-parameter([from="route"])) !+20 {
+    default: camel(attr(name of first(select(::parameter-type -> * > enum-value))));
+  }
+}

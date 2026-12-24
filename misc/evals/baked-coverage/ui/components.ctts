@@ -1,0 +1,633 @@
+/* The components the UI sheet uses, as the Vue dump would write them; read
+   from baked's schema records (Baked/Ui). A prop that takes data says
+   `| data`, as the dump writes it. Grows with each UI feature written. */
+
+@target schema {
+  /* A text to localize, wherever it shows: the locale run reads every one
+     the UI holds, so a key no component shows is in no locale file. */
+  lstring {
+    key: string;
+  }
+
+  /* A slot holds a `component`, where the Vue component has an untyped one.
+     Data a rule computes, such as a label's text, is a node type, not json. */
+  component family {
+    data-table {
+      columns: column*;
+      data-key: string?;
+      items-prop: string?;
+      paginator: boolean?;
+      rows: number?;
+      rows-when-loading: number?;
+      scroll-height: string?;
+      data-length-context-key: string?;
+      virtual-scroller-options: json?;
+      export-options: export-options?;
+      footer-template: footer?;
+      actions: column?;
+      data: data+;
+      reactions: reactions?;
+
+      column {
+        key: string;
+        title: lstring?;
+        align-right: boolean?;
+        min-width: boolean?;
+        exportable: boolean?;
+        frozen: boolean?;
+        hidden: boolean?;
+        content: component?;
+      }
+
+      footer {
+        label: lstring;
+        columns: column*;
+      }
+
+      export-options {
+        csv-separator: string?;
+        file-name: lstring?;
+        button-label: lstring?;
+        formatter: string?;
+        append-parameters: boolean?;
+        parameter-separator: string?;
+        parameter-formatter: string?;
+      }
+    }
+
+    panel;
+
+    simple-form {
+      title: lstring?;
+      message: component?;
+      inputs: input*;
+      submit: button;
+      horizontal: boolean?;
+      show-validation-summary: boolean?;
+      action: action | actions?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    composite {
+      items: component*;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    select {
+      auto-select-first: boolean?;
+      filter: boolean?;
+      label: label?;
+      localize-option-labels: boolean?;
+      option-label: string?;
+      option-value: string?;
+      show-clear: boolean?;
+      stateful: boolean?;
+      options: data+;
+      action: action | actions?;
+      model-prop: string?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    select-button {
+      allow-empty: boolean?;
+      auto-select-first: boolean?;
+      label: label?;
+      localize-option-labels: boolean?;
+      option-label: string?;
+      option-value: string?;
+      stateful: boolean?;
+      options: data+;
+      action: action | actions?;
+      model-prop: string?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    nav-link {
+      path: string;
+      icon: string?;
+      query: data+;
+      params: data+;
+      max-length: number?;
+      summary: component?;
+      value: string | data+;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    fieldset {
+      fields: field*;
+      value: data+;
+      title: string | data+;
+      reactions: reactions?;
+
+      field {
+        key: string;
+        label: lstring;
+        wide: boolean?;
+        content: component?;
+      }
+      data: data+;
+    }
+
+    multi-select {
+      label: label?;
+      localize-option-labels: boolean?;
+      max-selected-labels: number?;
+      option-label: string?;
+      option-value: string?;
+      show-clear: boolean?;
+      show-toggle-all: boolean?;
+      stateful: boolean?;
+      options: data+;
+      action: action | actions?;
+      model-prop: string?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    multi-select-button {
+      allow-empty: boolean?;
+      label: label?;
+      localize-option-labels: boolean?;
+      option-label: string?;
+      option-value: string?;
+      stateful: boolean?;
+      options: data+;
+      action: action | actions?;
+      model-prop: string?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    button {
+      icon: string?;
+      label: lstring?;
+      variant: string?;
+      severity: string?;
+      rounded: boolean?;
+      size: string?;
+      action: action | actions?;
+      dialog-options: dialog?;
+      reactions: reactions?;
+
+      dialog {
+        mode: string?;
+        header: lstring;
+        dismissable-mask: boolean?;
+        content: component?;
+        form: component?;
+        submit: button?;
+        cancel: button?;
+      }
+      data: data+;
+    }
+
+    text {
+      max-length: number?;
+      value: string | data+;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    textarea {
+      label: label?;
+      action: action | actions?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    paginator {
+      length: number | data+;
+      take: number | data+;
+      action: action | actions?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    page-title {
+      localize-title: boolean?;
+      icon: component?;
+      info-fields: fieldset--field*;
+      description: lstring?;
+      actions: component*;
+      early-wrap-actions-at: number?;
+      title: lstring | data+;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    tag {
+      icon: string?;
+      localization-prefix: string?;
+      localize-text: boolean?;
+      value: data+;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    text-link {
+      icon: string?;
+      max-length: number?;
+      value: string | data+;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    check {
+      value: boolean | data+;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    date {
+      format: string?;
+      value: string | data+;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    dialog {
+      header: lstring;
+      open: button;
+      content: component?;
+      action: action | actions?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    input-text {
+      label: label?;
+      action: action | actions?;
+      model-prop: string?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    input-number {
+      label: label?;
+      no-grouping: boolean?;
+      action: action | actions?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    input-money {
+      label: label?;
+      icon: string?;
+      action: action | actions?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    input-rate {
+      label: label?;
+      disabled: boolean?;
+      max: number?;
+      action: action | actions?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    input-checkbox {
+      label: label?;
+      indeterminate: boolean?;
+      action: action | actions?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    input-url {
+      label: label?;
+      action: action | actions?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    input-mail-address {
+      label: label?;
+      action: action | actions?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    input-date {
+      label: label?;
+      format: string?;
+      use-picker: boolean?;
+      action: action | actions?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    message {
+      severity: string?;
+      icon: string?;
+      localize-message: boolean?;
+      button: button?;
+      value: string | data+;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    side-menu {
+      logo: string?;
+      large-logo: string?;
+      menu: item*;
+      footer: component?;
+      routes: data+;
+      reactions: reactions?;
+
+      item {
+        route: string;
+        icon: string;
+        title: lstring?;
+        disabled: boolean?;
+      }
+      data: data+;
+    }
+
+    header {
+      sitemap: item*;
+      routes: data+;
+      reactions: reactions?;
+
+      item {
+        route: string;
+        icon: string?;
+        title: lstring?;
+        parent-route: string?;
+      }
+      data: data+;
+    }
+
+    filterable {
+      title: lstring | string;
+      content: component?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    card-link {
+      route: string;
+      icon: string?;
+      title: lstring;
+      description: lstring?;
+      disabled: boolean?;
+      disabled-reason: lstring?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    filter {
+      placeholder: lstring?;
+      white-space-sensitive: boolean?;
+      action: action | actions?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    icon {
+      icon-class: string;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    language-switcher {
+      reactions: reactions?;
+      data: data+;
+    }
+
+    avatar {
+      icon: string?;
+      size: string?;
+      value: string | data+;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    number {
+      value: number | data+;
+      reactions: reactions?;
+      data: data+;
+    }
+    money {
+      value: number | data+;
+      reactions: reactions?;
+      data: data+;
+    }
+    rate {
+      value: number | data+;
+      reactions: reactions?;
+      data: data+;
+    }
+  }
+
+  /* the components an input shows, each taking a label block */
+  control family {
+    paginator;
+    picker;
+    textarea;
+    input-text;
+    input-number;
+    input-money;
+    input-rate;
+    input-checkbox;
+    input-url;
+    input-mail-address;
+    input-date;
+  }
+
+  /* the components a property's value shows in */
+  display-holder family {
+    data-table--column;
+    fieldset--field;
+    dialog;
+  }
+
+  /* the components picking from options */
+  picker family {
+    select;
+    select-button;
+    multi-select;
+    multi-select-button;
+  }
+
+  /* a select's options, built as nodes: baked writes them as Inline data */
+  data family {
+    options {
+      value: item*;
+
+      item {
+        label: lstring | string;
+        value: string;
+      }
+    }
+  }
+
+  panel family {
+    data-panel {
+      title: lstring | data+;
+      collapsed: boolean?;
+      localize-title: boolean?;
+      toggleable: boolean?;
+      inputs: input*;
+      content: component?;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    data-container {
+      inputs: input*;
+      content: component?;
+      actions: component*;
+      reactions: reactions?;
+      data: data+;
+    }
+
+    /* baked's ErrorPage, a component: the app's error shows it */
+    error-page {
+      error-infos: error-info#;   /* keyed by status code, e.g. `403` */
+      footer-info: string?;
+      safe-links: component*;
+      safe-links-message: string?;
+      error: data+;
+      reactions: reactions?;
+
+      error-info {
+        id: string;                 /* its status code, the hash's key */
+        title: lstring;
+        message: lstring;
+        show-safe-links: boolean?;
+        custom-message: boolean?;
+      }
+      data: data+;
+    }
+  }
+
+  page family {
+    form-page {
+      path: string;
+      layout: string?;
+      title: component;           /* baked's Title, a component */
+      submit: button;
+      sections: section*;
+      show-validation-summary: boolean?;
+      validations: validation*;
+      action: action;
+      reactions: reactions?;
+
+      section {
+        key: string;
+        label: string;
+        input-groups: input-group*;
+      }
+
+      input-group {
+        key: string;
+        wide: boolean?;
+        inputs: input*;
+      }
+
+      validation {
+        name: string;
+      }
+    }
+
+    simple-page {
+      path: string;
+      layout: string?;
+      title: component;           /* baked's Title, a component */
+      contents: content*;
+      reactions: reactions?;
+    }
+
+    tabbed-page {
+      path: string;
+      layout: string?;
+      title: component;           /* baked's Title, a component */
+      inputs: input*;
+      tabs: tab*;
+      reactions: reactions?;
+    }
+
+    menu-page {
+      path: string;
+      layout: string?;
+      filter-event: string?;
+      header: component?;
+      sections: section*;
+      reactions: reactions?;
+
+      section {
+        title: lstring?;
+        links: filterable*;
+      }
+    }
+
+    /* the playground's pages with no member */
+    login-page {
+      path: string;
+      layout: string?;
+      reactions: reactions?;
+    }
+
+    routed-page {
+      path: string;
+      layout: string?;
+      reactions: reactions?;
+    }
+  }
+
+  layout family {
+    default-layout {
+      path: string;
+      side-menu: component?;
+      header: component?;
+      scroll-top-options: json?;
+      reactions: reactions?;
+    }
+
+    modal-layout {
+      path: string;
+      reactions: reactions?;
+    }
+  }
+
+  /* an input's label, set in place by the form and panel features */
+  label {
+    text: lstring?;
+    mode: string?;
+    variant: string?;
+    show-optionality: boolean?;
+  }
+
+  input {
+    name: string;
+    required: boolean?;
+    default-self-managed: boolean?;
+    default: any | data+;
+    numeric: boolean?;
+    query-bound: boolean?;
+    content: control?;
+    action: action | actions?;
+  }
+
+  tab {
+    id: string;
+    title: string?;
+    full-screen: boolean?;
+    icon: component?;
+    contents: content*;
+  }
+
+  content {
+    key: string;
+    narrow: boolean?;
+    side: boolean?;
+    content: component?;
+  }
+}

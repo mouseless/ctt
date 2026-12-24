@@ -1,0 +1,13 @@
+match: exact
+expected:
+  source:
+    classes:
+    - id: Order
+      link: Invoice
+    - id: Invoice
+    archive:
+      note:
+      - id: Order
+        link: Invoice
+      - id: Invoice
+        link: Gone

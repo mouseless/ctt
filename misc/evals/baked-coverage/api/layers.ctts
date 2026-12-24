@@ -1,0 +1,17 @@
+/* The tiers and levels the features declare. baked's convention order matrix:
+   the Business base is the built-in main tier, and its Defaults level, the
+   fallback, the built-in base level, with Infra before it and Override last;
+   Binding.Rest's routes come after main. Its Add and Configure extensions are
+   cttl's build and configure phases, never written. The ui run adds its own
+   tiers (ui/layers.ctts). */
+
+@layer {
+  tier {
+    api-parameter { index: after(main); } /* parameters no method backs */
+    api-route { index: after(api-parameter); } /* Binding.Rest */
+  }
+  level {
+    infra { index: before(base); }      /* Business */
+    override { index: last; }           /* Business */
+  }
+}

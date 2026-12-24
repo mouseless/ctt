@@ -1,0 +1,26 @@
+/* CodingStyle.RichEntity. The NHibernate instantiator is runtime. */
+
+@source {
+  /* a type taking an IEntityContext of itself is an entity: the context's
+     generic argument is the type itself */
+  type:has(> constructor > parameter::parameter-type -> .entity-context[generic-type-arguments~=current()]) !infra {
+    entity: auto;
+  }
+
+  type.entity !infra {
+    bindable: auto;
+    locatable: auto;
+  }
+
+  /* an entity's initializer is an action when its method binds; baked
+     takes any overload */
+  type.entity method.initializer[is-public]:not([is-static], [is-special-name], :has(> parameter:not([parameter-type.bindable]))) !infra +30 {
+    api-action: auto;
+  }
+
+  /* EntityInitializerIsPostConvention: configures what +30 added */
+  type.entity method.initializer > api-action !infra {
+    http-method: "POST";
+    route-parts: attr(plural-name of attr(type of attr(method)));
+  }
+}

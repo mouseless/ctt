@@ -53,7 +53,7 @@ module Ctt::Imports
             )
             at = text.origin || text.shown
             errors.concat(keyless.map { |key| Trees::GeneratedIdError.new(at, key.node_type, key.key).as(Error) })
-            framing(placement, schema.root, value, schema, text, content).try { |framing| framings << framing }
+            framings.concat(landings.compact_map(&.framing(text, content, schema)).first(1))
           elsif object = content.as_h?
             framings << RefFrame::Framing.new(text, content, object, schema.root)
           end
@@ -65,29 +65,24 @@ module Ctt::Imports
       Errors.fail(errors)
       return treeless(schema) if read.empty?
 
-      frames = ref_frames(framings, read.size, schema)
       first = read.first[:text]
+      frames = RefFrames.new(framings, schema, first.origin || first.shown, read.size)
       merged = read.first[:value]
       merge = Trees::Merge.new(schema)
       read[1..].each { |loaded| merge.merge(merged, loaded[:value]) }
       Errors.fail(duplicates(read, merged, schema)) if read.size > 1
 
-      by_object = {} of UInt64 => Trees::Node if frames.any?(&.refs?)
-      reader = TreeReader.new(schema, @name, by_object)
+      reader = TreeReader.new(schema, @name, frames.objects)
       tree = reader.tree(merged).tap(&.source=(first.shown))
-      by_object.try do |objects|
-        merge.each_merged { |object, into| objects[into]?.try { |node| objects[object] = node } }
-        relink(tree, frames, objects)
-      end
-      places = RefPlaces.new(frames, framings, schema, by_object, tree, first.origin || first.shown)
-      @warnings = Errors.by_place(@warnings + dangling_references(tree, places))
-      Errors.fail(wrong_references(tree, places))
-      Errors.fail(relation_conflicts(tree, reader, places))
+      frames.link(tree, merge, @warnings)
+      @warnings = Errors.by_place(@warnings + dangling_references(tree, frames))
+      Errors.fail(wrong_references(tree, frames))
+      Errors.fail(relation_conflicts(tree, reader, frames))
 
       tree
     end
 
-    private def relation_conflicts(tree : Trees::Tree, reader : TreeReader, places : RefPlaces) : Array(Error)
+    private def relation_conflicts(tree : Trees::Tree, reader : TreeReader, frames : RefFrames) : Array(Error)
       binding = CrossLinks::BindRelations.new(tree.nodes) { |owner, attribute_key| reader.child(owner, attribute_key) }
       conflicts = binding.execute
       tree.reindex if binding.built?
@@ -95,7 +90,7 @@ module Ctt::Imports
       conflicts.map do |conflict|
         name = conflict.attribute.key.naming.kebab
         opposite = conflict.attribute.relation.not_nil!.opposite.not_nil!
-        at = places.at(conflict.node, conflict.attribute, conflict.target.ref_id)
+        at = frames.at(conflict.node, conflict.attribute, conflict.target.ref_id)
         error = CrossLinks::RelationConflictError.new(
           at, name, conflict.node, conflict.target, opposite, conflict.named,
         )
@@ -104,28 +99,9 @@ module Ctt::Imports
       end
     end
 
-    private def ref_frames(
-      framings : Array(RefFrame::Framing),
-      texts : Int32,
-      schema : Schemas::Schema,
-    ) : Array(RefFrame)
-      return [] of RefFrame if texts == 1 && framings.none?(&.holder)
-
-      RefFrame.all(framings, schema)
-    end
-
-    private def relink(tree : Trees::Tree, frames : Array(RefFrame), by_object : Hash(UInt64, Trees::Node)) : Nil
-      by_ref_id = tree.nodes.index_by(&.ref_id)
-      rewrites = frames.flat_map(&.reading(by_object, by_ref_id).rewrites(@warnings))
-      return if rewrites.all? { |rewrite| rewrite[:kept] == rewrite[:ref].values }
-
-      rewrites.each { |rewrite| RefFrame.write(rewrite) }
-      tree.relink
-    end
-
-    private def dangling_references(tree : Trees::Tree, places : RefPlaces) : Array(Diagnostics::Diagnostic)
+    private def dangling_references(tree : Trees::Tree, frames : RefFrames) : Array(Diagnostics::Diagnostic)
       tree.dangling_references.map do |dangling|
-        at = places.at(dangling.node, dangling.attribute, dangling.ref_id)
+        at = frames.at(dangling.node, dangling.attribute, dangling.ref_id)
         warning = CrossLinks::DanglingRefWarning.at(at, dangling.attribute.key.naming.kebab, dangling.ref_id)
         warning.copy_with(rank: listed_rank(tree, dangling.node, dangling.attribute))
       end
@@ -135,50 +111,14 @@ module Ctt::Imports
       (tree.nodes.index(node) || 0) * 1000 + (node.node_type.attributes.keys.index(attribute.key) || 0) + 1
     end
 
-    private def wrong_references(tree : Trees::Tree, places : RefPlaces) : Array(Error)
+    private def wrong_references(tree : Trees::Tree, frames : RefFrames) : Array(Error)
       tree.wrong_references.map do |wrong|
-        at = places.at(wrong.node, wrong.attribute, wrong.target.ref_id)
+        at = frames.at(wrong.node, wrong.attribute, wrong.target.ref_id)
         name = wrong.attribute.key.naming.kebab
         pointed = wrong.attribute.pointing.not_nil!.keyword
         rank = listed_rank(tree, wrong.node, wrong.attribute)
         CrossLinks::WrongNodeTypeError.new(at, name, pointed, wrong.target).ranked(rank).as(Error)
       end
-    end
-
-    private def framing(
-      placement : Syntax::Placement,
-      node_type : Schemas::NodeType,
-      holder : Trees::Value,
-      schema : Schemas::Schema,
-      text : JsonText,
-      content : Trees::Value,
-    ) : RefFrame::Framing?
-      placement.places.each do |place|
-        attribute = node_type.attribute_named(place.name) || next
-        inner = place.placement
-        held = schema.held_type(attribute, inner ? PLACED : content)
-        if inner
-          next unless held
-
-          return framing(inner, held, landed(place, attribute, holder), schema, text, content)
-        end
-
-        if held && (place.match || !attribute.collection.hash?)
-          object = content.as_h
-          return RefFrame::Framing.new(text, content, object, held, object)
-        end
-        next if place.match || !(schema.held?(attribute) || attribute.attribute_type.ref?)
-
-        landed_in = holder.as_h unless node_type.same?(schema.root)
-        return RefFrame::Framing.new(text, content, {attribute.key => content}, node_type, landed_in)
-      end
-    end
-
-    private def landed(place : Syntax::Place, attribute : Attributes::Attribute, holder : Trees::Value) : Trees::Value
-      value = holder.as_h[attribute.key]
-      return value unless place.match
-
-      value.as_a?.try(&.first) || value.as_h.first_value
     end
 
     private def check_wildcards(input : Syntax::TreeInput, placement : Syntax::Placement) : Bool
@@ -212,7 +152,7 @@ module Ctt::Imports
           Trees::Value.new(placed(inner, content, captures, held, schema, keyless, landings))
         end || content
         place.match.try { |match| value = keyed(value, captures[match.index - 1], attribute, held, keyless) }
-        landings << Landing.new(object, attribute_key, !place.match.nil?) unless place.placement
+        landings << Landing.new(object, node_type, attribute_key, !place.match.nil?) unless place.placement
         object[attribute_key] = value
       end
     end

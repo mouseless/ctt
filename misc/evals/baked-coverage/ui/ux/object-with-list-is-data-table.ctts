@@ -1,0 +1,49 @@
+/* Ux.ObjectWithListIsDataTable: an object whose first visible data
+   property is a list shows as a data table of that list, its other data
+   properties in the footer. Its columns, data key and actions column are
+   ListIsDataTable's, by the row type. */
+
+@source {
+  type !infra {
+    list-property: first(select(> property.ui-data([visible])[property-type.enumerable]:not([property-type#string])));
+  }
+
+  method[return-type..list-property] {
+    row-type: attr(element-type of attr(property-type of attr(list-property of attr(return-type))));
+  }
+
+  property.list-of > ui-data !infra {
+    visible: false;
+  }
+  /* baked clears these from a component convention, so for every use */
+  type..list-property property.ui-data:not(.list-of) > ui-data {
+    label: none;
+  }
+}
+
+@map !theme {
+  data-table:method > footer {
+    columns: to-sorted(
+      select(::return-type -> type > property.ui-data([visible]):not(.list-of)),
+      attr(order of attr(ui-data of item()))
+    );
+  }
+}
+
+@target !theme {
+  data-panel:method[return-type..list-property]::content {
+    content: data-table;
+  }
+  /* its rows are the list inside its data, while its footer reads the
+     whole data */
+  data-table:method[return-type..list-property] {
+    items-prop: camel(attr(name of attr(list-property of attr(return-type))));
+  }
+  data-table:method[return-type..list-property] {
+    footer-template: auto;
+  }
+  data-table footer column !+10 {
+    title: none;
+    exportable: none;
+  }
+}
