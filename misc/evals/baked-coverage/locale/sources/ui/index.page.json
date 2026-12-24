@@ -1,0 +1,93 @@
+{
+  "$type": "MenuPage",
+  "sections": [
+    {
+      "links": [
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/form-sample:Title"
+            },
+            "description": {
+              "key": "/form-sample:Description"
+            },
+            "route": "/form-sample",
+            "icon": "pi pi-file-edit"
+          },
+          "title": ""
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/report-page-sample:Title"
+            },
+            "description": {
+              "key": "/report-page-sample:Description"
+            },
+            "route": "/report-page-sample",
+            "icon": "pi pi-file"
+          },
+          "title": ""
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/cache-samples:Title"
+            },
+            "description": {
+              "key": "/cache-samples:Description"
+            },
+            "route": "/cache-samples",
+            "icon": "pi pi-database"
+          },
+          "title": ""
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs:Title"
+            },
+            "description": {
+              "key": "/specs:Description"
+            },
+            "route": "/specs",
+            "icon": "pi pi-list-check"
+          },
+          "title": ""
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/more:Title"
+            },
+            "description": {
+              "key": "/more:Description"
+            },
+            "route": "/more",
+            "icon": "pi pi-ellipsis-h"
+          },
+          "title": ""
+        }
+      ]
+    }
+  ],
+  "header": {
+    "$type": "PageTitle",
+    "title": {
+      "$type": "Lstring",
+      "key": "Home"
+    },
+    "icon": {
+      "$type": "Avatar",
+      "icon": "pi pi-home",
+      "size": "large"
+    },
+    "localizeTitle": true
+  },
+  "path": "index"
+}

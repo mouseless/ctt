@@ -1,0 +1,280 @@
+{
+  "plugins": [
+    {
+      "$type": "Auth",
+      "anonymousApiRoutes": [
+        {
+          "method": "PUT",
+          "path": "children/{id}/"
+        },
+        {
+          "method": "GET",
+          "path": "form-sample/entities"
+        },
+        {
+          "method": "POST",
+          "path": "form-sample/parents"
+        },
+        {
+          "method": "DELETE",
+          "path": "form-sample/parents"
+        },
+        {
+          "method": "GET",
+          "path": "form-sample/parents-page"
+        },
+        {
+          "method": "GET",
+          "path": "form-sample/parents"
+        },
+        {
+          "method": "GET",
+          "path": "form-sample/parents-role"
+        },
+        {
+          "method": "GET",
+          "path": "route-parameters-samples/{id}"
+        },
+        {
+          "method": "GET",
+          "path": "route-parameters-samples/{id}/items"
+        },
+        {
+          "method": "POST",
+          "path": "authentication-samples/login"
+        },
+        {
+          "method": "POST",
+          "path": "exception-samples/throw"
+        },
+        {
+          "method": "GET",
+          "path": "exception-samples/handled"
+        },
+        {
+          "method": "POST",
+          "path": "exception-samples/handled"
+        },
+        {
+          "method": "GET",
+          "path": "cache-samples/scoped"
+        },
+        {
+          "method": "GET",
+          "path": "cache-samples/application"
+        },
+        {
+          "method": "POST",
+          "path": "authorization-samples/anonymous"
+        }
+      ],
+      "name": "auth",
+      "basePath": "./runtime/plugins/",
+      "resolver": "MetaUrl",
+      "anonymousPageRoutes": [
+        "^(?!.*auth).*$",
+        "login"
+      ],
+      "refreshApiRoute": "authentication-samples/refresh",
+      "loginPageRoute": "login"
+    },
+    {
+      "$type": "CacheApplication",
+      "name": "cacheApplication",
+      "basePath": "./runtime/plugins/",
+      "resolver": "MetaUrl"
+    },
+    {
+      "$type": "CacheUser",
+      "name": "cacheUser",
+      "basePath": "./runtime/plugins/",
+      "resolver": "MetaUrl"
+    },
+    {
+      "$type": "ErrorHandling",
+      "handlers": [
+        {
+          "behaviorArgument": {
+            "$type": "UseLoginRedirect"
+          },
+          "order": 0,
+          "statusCode": 401,
+          "behavior": "Redirect"
+        },
+        {
+          "order": 0,
+          "statusCode": 400,
+          "behavior": "Alert"
+        },
+        {
+          "order": 0,
+          "behavior": "Page"
+        }
+      ],
+      "name": "errorHandling",
+      "defaultAlertTitle": "Unexpected Error",
+      "defaultAlertMessage": "Please contact system administrator",
+      "basePath": "./runtime/plugins/",
+      "resolver": "MetaUrl"
+    },
+    {
+      "$type": "Localization",
+      "supportedLanguages": [
+        {
+          "code": "en",
+          "name": "English"
+        },
+        {
+          "code": "tr",
+          "name": "Turkish"
+        }
+      ],
+      "name": "localization",
+      "basePath": "./runtime/plugins/",
+      "resolver": "MetaUrl"
+    },
+    {
+      "$type": "Sample",
+      "name": "sample",
+      "basePath": "./app/plugins/",
+      "resolver": "RootDir"
+    }
+  ],
+  "error": {
+    "$type": "ErrorPage",
+    "errorInfos": {
+      "403": {
+        "title": {
+          "key": "Access Denied"
+        },
+        "message": {
+          "key": "You do not have the permission to view the address or data specified."
+        },
+        "showSafeLinks": true
+      },
+      "404": {
+        "title": {
+          "key": "Page Not Found"
+        },
+        "message": {
+          "key": "The page you want to view is either deleted or outdated."
+        },
+        "showSafeLinks": true
+      },
+      "500": {
+        "title": {
+          "key": "Unexpected Error"
+        },
+        "message": {
+          "key": "Please contact system administrator."
+        }
+      },
+      "999": {
+        "title": {
+          "key": "Application Error"
+        },
+        "message": {
+          "key": "Please contact system administrator."
+        }
+      },
+      "503": {
+        "title": {
+          "key": "Service Unavailable"
+        },
+        "message": {
+          "key": "The service is currently unavailable. Please try again later."
+        },
+        "customMessage": true
+      }
+    },
+    "safeLinks": [
+      {
+        "$type": "CardLink",
+        "title": {
+          "key": "/form-sample:Title"
+        },
+        "description": {
+          "key": "/form-sample:Description"
+        },
+        "route": "/form-sample",
+        "icon": "pi pi-file-edit"
+      },
+      {
+        "$type": "CardLink",
+        "title": {
+          "key": "/report-page-sample:Title"
+        },
+        "description": {
+          "key": "/report-page-sample:Description"
+        },
+        "route": "/report-page-sample",
+        "icon": "pi pi-file"
+      },
+      {
+        "$type": "CardLink",
+        "title": {
+          "key": "/cache-samples:Title"
+        },
+        "description": {
+          "key": "/cache-samples:Description"
+        },
+        "route": "/cache-samples",
+        "icon": "pi pi-database"
+      },
+      {
+        "$type": "CardLink",
+        "title": {
+          "key": "Home"
+        },
+        "route": "/",
+        "icon": "pi pi-home"
+      },
+      {
+        "$type": "CardLink",
+        "title": {
+          "key": "/specs:Title"
+        },
+        "description": {
+          "key": "/specs:Description"
+        },
+        "route": "/specs",
+        "icon": "pi pi-list-check"
+      },
+      {
+        "$type": "CardLink",
+        "title": {
+          "key": "/more:Title"
+        },
+        "description": {
+          "key": "/more:Description"
+        },
+        "route": "/more",
+        "icon": "pi pi-ellipsis-h"
+      }
+    ],
+    "error": {
+      "$type": "UseNuxtError"
+    }
+  },
+  "inlineError": {
+    "$type": "Message",
+    "icon": "pi pi-exclamation-circle",
+    "severity": "error"
+  },
+  "i18n": {
+    "defaultLanguage": {
+      "code": "en",
+      "name": "English"
+    },
+    "supportedLanguages": [
+      {
+        "code": "en",
+        "name": "English"
+      },
+      {
+        "code": "tr",
+        "name": "Turkish"
+      }
+    ]
+  }
+}

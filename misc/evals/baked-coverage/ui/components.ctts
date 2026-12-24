@@ -522,7 +522,7 @@
 
       section {
         key: string;
-        label: string;
+        label: lstring;
         input-groups: input-group*;
       }
 
@@ -618,7 +618,7 @@
 
   tab {
     id: string;
-    title: string?;
+    title: lstring?;
     full-screen: boolean?;
     icon: component?;
     contents: content*;

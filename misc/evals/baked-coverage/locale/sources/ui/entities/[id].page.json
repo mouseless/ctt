@@ -1,0 +1,638 @@
+{
+  "$type": "SimplePage",
+  "contents": [
+    {
+      "content": {
+        "$type": "Fieldset",
+        "fields": [
+          {
+            "content": {
+              "$type": "Text",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.unique"
+              }
+            },
+            "label": {
+              "key": "Unique"
+            },
+            "key": "unique"
+          },
+          {
+            "content": {
+              "$type": "Text",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.string"
+              }
+            },
+            "label": {
+              "key": "String"
+            },
+            "key": "string"
+          },
+          {
+            "content": {
+              "$type": "Text",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.stringData"
+              }
+            },
+            "label": {
+              "key": "String Data"
+            },
+            "key": "stringData"
+          },
+          {
+            "label": {
+              "key": "Int32"
+            },
+            "content": {
+              "$type": "Number",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.int32"
+              }
+            },
+            "key": "int32"
+          },
+          {
+            "label": {
+              "key": "Decimal"
+            },
+            "content": {
+              "$type": "Money",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.decimal"
+              }
+            },
+            "key": "decimal"
+          },
+          {
+            "label": {
+              "key": "Double"
+            },
+            "content": {
+              "$type": "Rate",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.double"
+              }
+            },
+            "key": "double"
+          },
+          {
+            "content": {
+              "$type": "Check",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.boolean"
+              }
+            },
+            "label": {
+              "key": "Boolean"
+            },
+            "key": "boolean"
+          },
+          {
+            "content": {
+              "$type": "TextLink",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.uri"
+              }
+            },
+            "label": {
+              "key": "Uri"
+            },
+            "key": "uri"
+          },
+          {
+            "content": {
+              "$type": "Text",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.mailAddress"
+              }
+            },
+            "label": {
+              "key": "Mail Address"
+            },
+            "key": "mailAddress"
+          },
+          {
+            "content": {
+              "$type": "Tag",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.status"
+              },
+              "localizationPrefix": "EntityStatus",
+              "localizeText": true
+            },
+            "label": {
+              "key": "Status"
+            },
+            "key": "status"
+          },
+          {
+            "content": {
+              "$type": "Date",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.dateTime"
+              },
+              "format": "dd-MM-yyyy HH:mm:ss"
+            },
+            "label": {
+              "key": "Date Time"
+            },
+            "key": "dateTime"
+          },
+          {
+            "content": {
+              "$type": "Date",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.dateOnly"
+              },
+              "format": "dd-MM-yyyy"
+            },
+            "label": {
+              "key": "Date Only"
+            },
+            "key": "dateOnly"
+          }
+        ],
+        "title": {
+          "$type": "Context",
+          "key": "self",
+          "prop": "value.unique"
+        },
+        "data": {
+          "$type": "Remote",
+          "params": {
+            "$type": "UseNuxtRoute",
+            "property": "params"
+          },
+          "path": "entities/{id}"
+        }
+      },
+      "key": "fields"
+    }
+  ],
+  "title": {
+    "$type": "PageTitle",
+    "actions": [
+      {
+        "$type": "Button",
+        "action": {
+          "$type": "Publish",
+          "event": "update"
+        },
+        "label": {
+          "key": "Update"
+        },
+        "dialogOptions": {
+          "header": {
+            "key": "Update"
+          },
+          "cancel": {
+            "label": {
+              "key": "Cancel"
+            },
+            "variant": "text"
+          },
+          "content": {
+            "$type": "Text",
+            "value": {
+              "$type": "UseLocalization",
+              "key": "Are you sure?"
+            },
+            "maxLength": 100
+          },
+          "form": {
+            "$type": "SimpleForm",
+            "inputs": [
+              {
+                "content": {
+                  "$type": "InputText",
+                  "label": {
+                    "text": {
+                      "key": "String"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  }
+                },
+                "default": [],
+                "name": "string"
+              },
+              {
+                "content": {
+                  "$type": "InputText",
+                  "label": {
+                    "text": {
+                      "key": "String Data"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  }
+                },
+                "default": [],
+                "name": "stringData"
+              },
+              {
+                "content": {
+                  "$type": "InputNumber",
+                  "label": {
+                    "text": {
+                      "key": "Int32"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  }
+                },
+                "default": [],
+                "name": "int32",
+                "numeric": true
+              },
+              {
+                "content": {
+                  "$type": "InputMoney",
+                  "label": {
+                    "text": {
+                      "key": "Decimal"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  }
+                },
+                "default": [],
+                "name": "decimal",
+                "numeric": true
+              },
+              {
+                "content": {
+                  "$type": "InputRate",
+                  "label": {
+                    "text": {
+                      "key": "Double"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  }
+                },
+                "default": [],
+                "name": "double",
+                "numeric": true
+              },
+              {
+                "content": {
+                  "$type": "InputCheckbox",
+                  "label": {
+                    "text": {
+                      "key": "Boolean"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  },
+                  "indeterminate": true
+                },
+                "default": [],
+                "name": "boolean"
+              },
+              {
+                "content": {
+                  "$type": "InputText",
+                  "label": {
+                    "text": {
+                      "key": "Unique"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  }
+                },
+                "default": [],
+                "name": "unique"
+              },
+              {
+                "content": {
+                  "$type": "InputUrl",
+                  "label": {
+                    "text": {
+                      "key": "Uri"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  }
+                },
+                "default": [],
+                "name": "uri"
+              },
+              {
+                "content": {
+                  "$type": "InputMailAddress",
+                  "label": {
+                    "text": {
+                      "key": "Mail Address"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  }
+                },
+                "default": [],
+                "name": "mailAddress"
+              },
+              {
+                "content": {
+                  "$type": "Select",
+                  "options": {
+                    "$type": "Options",
+                    "value": [
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "Enumeration.Member1"
+                        },
+                        "value": "member1"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "Enumeration.Member2"
+                        },
+                        "value": "member2"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "Enumeration.Member3"
+                        },
+                        "value": "member3"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "Enumeration.Member4"
+                        },
+                        "value": "member4"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "Enumeration.Member5"
+                        },
+                        "value": "member5"
+                      }
+                    ]
+                  },
+                  "label": {
+                    "text": {
+                      "key": "Enum"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  },
+                  "localizeOptionLabels": true,
+                  "optionLabel": "label",
+                  "optionValue": "value",
+                  "showClear": true
+                },
+                "default": [],
+                "name": "enum"
+              },
+              {
+                "content": {
+                  "$type": "MultiSelectButton",
+                  "options": {
+                    "$type": "Options",
+                    "value": [
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "FlagsEnumeration.Flag1"
+                        },
+                        "value": "flag1"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "FlagsEnumeration.Flag2"
+                        },
+                        "value": "flag2"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "FlagsEnumeration.Flag3"
+                        },
+                        "value": "flag3"
+                      }
+                    ]
+                  },
+                  "label": {
+                    "text": {
+                      "key": "Flags Enum"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  },
+                  "localizeOptionLabels": true,
+                  "optionLabel": "label",
+                  "optionValue": "value"
+                },
+                "default": [],
+                "name": "flagsEnum"
+              },
+              {
+                "content": {
+                  "$type": "Select",
+                  "options": {
+                    "$type": "Options",
+                    "value": [
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "EntityStatus.Default"
+                        },
+                        "value": "default"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "EntityStatus.Info"
+                        },
+                        "value": "info"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "EntityStatus.Success"
+                        },
+                        "value": "success"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "EntityStatus.Warning"
+                        },
+                        "value": "warning"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "EntityStatus.Error"
+                        },
+                        "value": "error"
+                      }
+                    ]
+                  },
+                  "label": {
+                    "text": {
+                      "key": "Status"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  },
+                  "localizeOptionLabels": true,
+                  "optionLabel": "label",
+                  "optionValue": "value",
+                  "showClear": true
+                },
+                "default": [],
+                "name": "status"
+              },
+              {
+                "content": {
+                  "$type": "InputDate",
+                  "label": {
+                    "text": {
+                      "key": "Date Only"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  },
+                  "format": "dd/mm/yy",
+                  "usePicker": true
+                },
+                "default": [],
+                "name": "dateOnly"
+              }
+            ],
+            "action": {
+              "$type": "Request",
+              "postAction": {
+                "$type": "Publish",
+                "event": "close-dialog"
+              },
+              "body": {
+                "$type": "Context",
+                "key": "model"
+              },
+              "params": {
+                "$type": "UseNuxtRoute",
+                "property": "params"
+              },
+              "path": "entities/{id}/",
+              "method": "PUT"
+            },
+            "submit": {
+              "action": {
+                "$type": "Publish",
+                "event": "update"
+              },
+              "label": {
+                "key": "Update"
+              },
+              "severity": "primary"
+            }
+          }
+        },
+        "icon": "pi pi-pencil"
+      },
+      {
+        "$type": "Button",
+        "action": {
+          "$type": "Request",
+          "postAction": {
+            "$type": "Publish",
+            "event": "delete"
+          },
+          "params": {
+            "$type": "UseNuxtRoute",
+            "property": "params"
+          },
+          "path": "entities/{id}/",
+          "method": "DELETE"
+        },
+        "label": {
+          "key": "Delete"
+        },
+        "dialogOptions": {
+          "header": {
+            "key": "Delete"
+          },
+          "submit": {
+            "action": {
+              "$type": "Request",
+              "postAction": {
+                "$type": "Publish",
+                "event": "delete"
+              },
+              "params": {
+                "$type": "UseNuxtRoute",
+                "property": "params"
+              },
+              "path": "entities/{id}/",
+              "method": "DELETE"
+            },
+            "label": {
+              "key": "Delete"
+            },
+            "severity": "danger"
+          },
+          "cancel": {
+            "label": {
+              "key": "Cancel"
+            },
+            "variant": "text"
+          },
+          "content": {
+            "$type": "Text",
+            "value": {
+              "$type": "UseLocalization",
+              "key": "Are you sure?"
+            },
+            "maxLength": 100
+          },
+          "mode": "Confirm"
+        },
+        "icon": "pi pi-trash"
+      }
+    ],
+    "title": {
+      "$type": "Lstring",
+      "key": "/entities/[id]:Title"
+    },
+    "description": {
+      "key": "/entities/[id]:Description"
+    },
+    "localizeTitle": true
+  },
+  "path": "entities/[id]"
+}

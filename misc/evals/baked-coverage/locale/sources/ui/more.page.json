@@ -1,0 +1,59 @@
+{
+  "$type": "MenuPage",
+  "sections": [
+    {
+      "links": [
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/more/about:Title"
+            },
+            "description": {
+              "key": "/more/about:Description"
+            },
+            "route": "/more/about"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/more/about:Title"
+          }
+        }
+      ]
+    }
+  ],
+  "header": {
+    "$type": "PageTitle",
+    "actions": [
+      {
+        "$type": "Filter",
+        "placeholder": {
+          "key": "Filter"
+        },
+        "action": {
+          "$type": "Publish",
+          "data": {
+            "$type": "Context",
+            "key": "model"
+          },
+          "event": "filter-changed"
+        }
+      }
+    ],
+    "title": {
+      "$type": "Lstring",
+      "key": "/more:Title"
+    },
+    "description": {
+      "key": "/more:Description"
+    },
+    "icon": {
+      "$type": "Avatar",
+      "icon": "pi pi-ellipsis-h",
+      "size": "large"
+    },
+    "localizeTitle": true
+  },
+  "path": "more",
+  "filterEvent": "filter-changed"
+}

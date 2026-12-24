@@ -1,0 +1,429 @@
+{
+  "$type": "SimplePage",
+  "contents": [
+    {
+      "content": {
+        "$type": "Fieldset",
+        "fields": [
+          {
+            "content": {
+              "$type": "Text",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.name"
+              }
+            },
+            "label": {
+              "key": "Name"
+            },
+            "key": "name"
+          },
+          {
+            "content": {
+              "$type": "Text",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.surname.label"
+              }
+            },
+            "label": {
+              "key": "Surname"
+            },
+            "key": "surname"
+          },
+          {
+            "content": {
+              "$type": "Text",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.description"
+              }
+            },
+            "label": {
+              "key": "Description"
+            },
+            "key": "description",
+            "wide": true
+          },
+          {
+            "content": {
+              "$type": "Tag",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.status"
+              },
+              "localizationPrefix": "ActiveStatus",
+              "localizeText": true
+            },
+            "label": {
+              "key": "Status"
+            },
+            "key": "status"
+          },
+          {
+            "content": {
+              "$type": "Tag",
+              "value": {
+                "$type": "Context",
+                "key": "parent",
+                "prop": "data.role"
+              },
+              "localizationPrefix": "Role",
+              "localizeText": true
+            },
+            "label": {
+              "key": "Role"
+            },
+            "key": "role"
+          }
+        ],
+        "reactions": {
+          "reload": [
+            {
+              "$type": "On",
+              "event": "update"
+            }
+          ],
+          "show": []
+        },
+        "title": {
+          "$type": "Context",
+          "key": "self",
+          "prop": "value.name"
+        },
+        "data": {
+          "$type": "Remote",
+          "params": {
+            "$type": "UseNuxtRoute",
+            "property": "params"
+          },
+          "path": "parents/{id}"
+        }
+      },
+      "key": "fields"
+    },
+    {
+      "content": {
+        "$type": "DataPanel",
+        "inputs": [],
+        "title": {
+          "$type": "Lstring",
+          "key": "GetChildren"
+        },
+        "content": {
+          "$type": "DataTable",
+          "columns": [
+            {
+              "content": {
+                "$type": "Text",
+                "value": {
+                  "$type": "Context",
+                  "key": "parent",
+                  "prop": "row.name"
+                }
+              },
+              "title": {
+                "key": "Name"
+              },
+              "key": "name",
+              "exportable": true,
+              "frozen": true,
+              "minWidth": true
+            },
+            {
+              "content": {
+                "$type": "Text",
+                "value": {
+                  "$type": "Context",
+                  "key": "parent",
+                  "prop": "row.parent.name"
+                }
+              },
+              "title": {
+                "key": "Parent"
+              },
+              "key": "parent",
+              "exportable": true,
+              "hidden": true
+            }
+          ],
+          "reactions": {
+            "reload": [
+              {
+                "$type": "On",
+                "event": "add-child"
+              }
+            ],
+            "show": []
+          },
+          "data": {
+            "$type": "Remote",
+            "query": {
+              "$type": "UseNuxtRoute",
+              "property": "query"
+            },
+            "params": {
+              "$type": "UseNuxtRoute",
+              "property": "params"
+            },
+            "path": "parents/{id}/children"
+          },
+          "exportOptions": {
+            "fileName": {
+              "key": "GetChildren.ExportFileName"
+            },
+            "buttonLabel": {
+              "key": "Export as CSV"
+            },
+            "csvSeparator": ";",
+            "formatter": "useCsvFormatter",
+            "appendParameters": true,
+            "parameterSeparator": "_",
+            "parameterFormatter": "useLocaleParameterFormatter"
+          },
+          "dataKey": "id",
+          "rows": 5,
+          "paginator": true
+        },
+        "localizeTitle": true
+      },
+      "key": "get-children"
+    },
+    {
+      "content": {
+        "$type": "SimpleForm",
+        "inputs": [
+          {
+            "content": {
+              "$type": "InputText",
+              "label": {
+                "text": {
+                  "key": "Name"
+                },
+                "mode": "ifta",
+                "showOptionality": true
+              }
+            },
+            "default": [],
+            "name": "name",
+            "required": true
+          }
+        ],
+        "action": {
+          "$type": "Request",
+          "postAction": {
+            "$type": "Publish",
+            "event": "add-child"
+          },
+          "body": {
+            "$type": "Context",
+            "key": "model"
+          },
+          "params": {
+            "$type": "UseNuxtRoute",
+            "property": "params"
+          },
+          "path": "parents/{id}/children",
+          "method": "POST"
+        },
+        "title": {
+          "key": "Add Child"
+        },
+        "submit": {
+          "action": {
+            "$type": "Publish",
+            "event": "add-child"
+          },
+          "label": {
+            "key": "Add Child"
+          },
+          "severity": "primary"
+        }
+      },
+      "key": "add-child",
+      "side": true
+    }
+  ],
+  "title": {
+    "$type": "PageTitle",
+    "actions": [
+      {
+        "$type": "Button",
+        "action": {
+          "$type": "Publish",
+          "event": "update"
+        },
+        "label": {
+          "key": "Update"
+        },
+        "dialogOptions": {
+          "header": {
+            "key": "Update"
+          },
+          "cancel": {
+            "label": {
+              "key": "Cancel"
+            },
+            "variant": "text"
+          },
+          "content": {
+            "$type": "Text",
+            "value": {
+              "$type": "UseLocalization",
+              "key": "Are you sure?"
+            },
+            "maxLength": 100
+          },
+          "form": {
+            "$type": "SimpleForm",
+            "inputs": [
+              {
+                "content": {
+                  "$type": "InputText",
+                  "label": {
+                    "text": {
+                      "key": "Name"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  }
+                },
+                "default": [],
+                "name": "name"
+              },
+              {
+                "content": {
+                  "$type": "InputText",
+                  "label": {
+                    "text": {
+                      "key": "Surname"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  }
+                },
+                "default": [],
+                "name": "surname"
+              },
+              {
+                "content": {
+                  "$type": "Textarea",
+                  "label": {
+                    "text": {
+                      "key": "Description"
+                    },
+                    "mode": "ifta",
+                    "showOptionality": true
+                  }
+                },
+                "default": [],
+                "name": "description"
+              }
+            ],
+            "action": {
+              "$type": "Request",
+              "postAction": {
+                "$type": "Publish",
+                "event": "close-dialog"
+              },
+              "body": {
+                "$type": "Context",
+                "key": "model"
+              },
+              "params": {
+                "$type": "UseNuxtRoute",
+                "property": "params"
+              },
+              "path": "parents/{id}/",
+              "method": "PUT"
+            },
+            "submit": {
+              "action": {
+                "$type": "Publish",
+                "event": "update"
+              },
+              "label": {
+                "key": "Update"
+              },
+              "severity": "primary"
+            }
+          },
+          "mode": "Confirm"
+        },
+        "icon": "pi pi-pencil"
+      },
+      {
+        "$type": "Button",
+        "action": {
+          "$type": "Request",
+          "postAction": {
+            "$type": "Publish",
+            "event": "delete"
+          },
+          "params": {
+            "$type": "UseNuxtRoute",
+            "property": "params"
+          },
+          "path": "parents/{id}/",
+          "method": "DELETE"
+        },
+        "label": {
+          "key": "Delete"
+        },
+        "dialogOptions": {
+          "header": {
+            "key": "Delete"
+          },
+          "submit": {
+            "action": {
+              "$type": "Request",
+              "postAction": {
+                "$type": "Publish",
+                "event": "delete"
+              },
+              "params": {
+                "$type": "UseNuxtRoute",
+                "property": "params"
+              },
+              "path": "parents/{id}/",
+              "method": "DELETE"
+            },
+            "label": {
+              "key": "Delete"
+            },
+            "severity": "danger"
+          },
+          "cancel": {
+            "label": {
+              "key": "Cancel"
+            },
+            "variant": "text"
+          },
+          "content": {
+            "$type": "Text",
+            "value": {
+              "$type": "UseLocalization",
+              "key": "Are you sure?"
+            },
+            "maxLength": 100
+          },
+          "mode": "Confirm"
+        },
+        "icon": "pi pi-trash"
+      }
+    ],
+    "title": {
+      "$type": "Lstring",
+      "key": "/parents/[id]:Title"
+    },
+    "description": {
+      "key": "/parents/[id]:Description"
+    },
+    "localizeTitle": true
+  },
+  "path": "parents/[id]"
+}

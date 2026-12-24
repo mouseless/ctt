@@ -1,5 +1,16 @@
 /* Ux.DataTableDefaults. Its export options are theme/default.ctts': baked
    adds them where a method generates a data table, every data-table:method. */
+@source schema {
+  type { label-prop: string?; }
+}
+
+@source !theme {
+  /* the prop a locatable is labeled by: its first label's, else its id's */
+  type.locatable {
+    label-prop: attr(prop of attr(ui-data of first(attr(labels), attr(id-property))));
+  }
+}
+
 @map !theme {
   /* a data table reloads on its action column's events, one per action, under
      its type's name as the column publishes it */
@@ -29,8 +40,18 @@
   data-table column.ui-data {
     --column-prop: attr(prop of attr(ui-data));
   }
+  /* a locatable's column shows the prop its type is labeled by */
+  data-table column:property[property-type.locatable] {
+    --column-prop: concat(attr(prop of attr(ui-data)), ".", attr(label-prop of attr(property-type)));
+  }
   data-table > column.ui-data::content > * !theme max {
     value: context {
+      key: "parent";
+      prop: concat("row.", var(--column-prop));
+    } !default
+  }
+  data-table > column.ui-data::content > dialog !theme max {
+    data: context {
       key: "parent";
       prop: concat("row.", var(--column-prop));
     } !default
@@ -68,27 +89,10 @@
     label: none;
   }
 
-  /* the content's source is the property's type, so its label is the type's,
-     else its id property */
-  data-table > column:property[property-type.locatable]::content > * {
-    value: context {
-      key: "parent";
-      prop: concat("row.", var(--column-prop), ".", attr(prop of attr(ui-data of first(attr(labels), attr(id-property)))));
-    } !default
-  }
-
-  /* no footer in the playground shows a locatable column */
-  data-table footer column:property[property-type.locatable]::content > * !allow-no-hit {
-    value: context {
-      key: "parent";
-      prop: concat("data.", var(--column-prop), ".", attr(prop of attr(ui-data of first(attr(labels), attr(id-property)))));
-    } !default
-  }
-
   /* an action a data table shows in its rows publishes under its type's name,
-     so two tables' actions don't collide */
+     so two tables' actions don't collide; its dialog's form closes the dialog */
   composite button:method.ui-action > publish,
-  composite request:method.ui-action > publish {
+  composite button:method.ui-action > request > publish {
     event: concat(kebab(attr(name of attr(type))), ":", attr(event of attr(ui-action)));
   }
 

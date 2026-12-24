@@ -1,19 +1,54 @@
 /* The locale run: every text the UI shows, in each of the playground's locales,
    as baked's DotnetLocalizationFeature writes `locale.*.json`. */
 
-/* NOTE: sources/ui.schema.json and sources/ui.json are the UI's exports, kept:
+/* NOTE: sources/ui.schema.json and sources/ui/ are the UI's exports, kept:
    ../ui/main.ctts writes them there. sources/locale.*.json are the playground's
    `Locales/locale.*.restext` as JSON. Run after the ui: cttt ./locale */
 
 @import source schema "./sources/ui.schema.json";
-@import source tree "./sources/ui.json";
 
 @source schema {
   locales: locale#;
+  folders: folder#;
+  layout-files: layout-file#;
 
   locale {
     id: string;
     texts: string#;
+  }
+
+  /* a page's or a layout's file, by its name, a page's in its folder */
+  folder {
+    id: string;
+    page-files: page-file#;
+  }
+
+  page-file {
+    id: string;
+    page: page;
+  }
+
+  layout-file {
+    id: string;
+    layout: layout;
+  }
+}
+
+@import source tree "./sources/ui/app.json" {
+  app: content();
+}
+
+@import source tree "./sources/ui/**/*.page.json" {
+  folders: match(1) {
+    page-files: match(2) {
+      page: content();
+    }
+  }
+}
+
+@import source tree "./sources/ui/*.layout.json" {
+  layout-files: match(1) {
+    layout: content();
   }
 }
 

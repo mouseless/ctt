@@ -1,8 +1,8 @@
 /* Theme.Default, whose rules take the theme tier (layers.ctts). */
 
 /* Theme.Default, the app, layouts and pages: all built from the routes
-   (theme/routes.ctts). severities.json is the UI's to gather from the model's
-   severity attributes; the component exports are runtime. */
+   (theme/routes.ctts), and the severities from the model's severity
+   attributes; the component exports are runtime. */
 
 /* the status codes the error page explains, the keys of its hash of infos */
 @source schema {
@@ -136,6 +136,14 @@
     layouts: select(:root::layout-names);
   }
 
+  /* each enum whose values have a severity */
+  :root {
+    severities: select(type:has(> enum-value[severity]));
+  }
+  severity {
+    values: select(> enum-value[severity]);
+  }
+
   side-menu {
     menu: select(:root *.ui-route([side-menu]));
   }
@@ -207,9 +215,12 @@
     path: attr(path of attr(ui-route));
   }
 
-  /* with more than one tab, a tab is titled by its group's ID, the tab name */
-  tabbed-page > tab !global max {
-    title: title(replace(attr(name), "-", "_")) !default;
+  /* a tab is its group's, the tab name; with more than one, it's titled by it */
+  tabbed-page:type::tabs !min {
+    content: attr(name) tab;
+  }
+  tabbed-page:type:source-has(::groups(:nth-child(2))) > tab !global max {
+    title: lstring { key: title(replace(attr(name), "-", "_")); } !default;
   }
 
   /* an enum's data is its values, each an option labeled Type.Value,
@@ -408,16 +419,13 @@
   ::contents > content:method:not(.api-action([http-method="GET"]))::content {
     content: simple-form;
   }
-  simple-form:method !min {
-    action: request;
-  }
   ::contents > content > simple-form:method {
     title: lstring { key: title(attr(name)); }
   }
 
   form-page > section !min {
     key: attr(name);
-    label: title(attr(name));
+    label: lstring { key: title(attr(name)); }
   }
 
   /* Parameters. */
@@ -448,7 +456,7 @@
 
   simple-form > input > *,
   form-page input > * {
-    label: {
+    label: auto {
       show-optionality: true;
     }
   }
@@ -548,9 +556,25 @@
     message: lstring { key: "Please contact system administrator."; }
   }
 
+  :root::severities {
+    content: camel(attr(name)) severity;
+  }
+  severity::values {
+    content: camel(attr(name)) attr(severity);
+  }
+
+  /* a layout's path is its file's name too (main.ctts) */
+  default-layout {
+    --path: "default";
+  }
+  modal-layout {
+    --path: "modal";
+  }
+  *layout {
+    path: var(--path);
+  }
   :root::layouts(#default) {
     content: default-layout {
-      path: "default";
       side-menu: side-menu {
         routes: use-nuxt-route;
       }
@@ -560,9 +584,7 @@
     }
   }
   :root::layouts(#modal) {
-    content: modal-layout {
-      path: "modal";
-    }
+    content: modal-layout;
   }
   side-menu > item {
     route: attr(path of attr(ui-route));

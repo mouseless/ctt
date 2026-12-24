@@ -1,0 +1,1180 @@
+{
+  "$type": "MenuPage",
+  "sections": [
+    {
+      "links": [
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/await-loading:Title"
+            },
+            "description": {
+              "key": "/specs/await-loading:Description"
+            },
+            "route": "/specs/await-loading",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/await-loading:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/bake:Title"
+            },
+            "description": {
+              "key": "/specs/bake:Description"
+            },
+            "route": "/specs/bake",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/bake:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/composite:Title"
+            },
+            "description": {
+              "key": "/specs/composite:Description"
+            },
+            "route": "/specs/composite",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/composite:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/contents:Title"
+            },
+            "description": {
+              "key": "/specs/contents:Description"
+            },
+            "route": "/specs/contents",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/contents:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/custom-css:Title"
+            },
+            "description": {
+              "key": "/specs/custom-css:Description"
+            },
+            "route": "/specs/custom-css",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/custom-css:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/inputs:Title"
+            },
+            "description": {
+              "key": "/specs/inputs:Description"
+            },
+            "route": "/specs/inputs",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/inputs:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/inputs--form-mode:Title"
+            },
+            "description": {
+              "key": "/specs/inputs--form-mode:Description"
+            },
+            "route": "/specs/inputs--form-mode",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/inputs--form-mode:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/inputs--optional:Title"
+            },
+            "description": {
+              "key": "/specs/inputs--optional:Description"
+            },
+            "route": "/specs/inputs--optional",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/inputs--optional:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/inputs--query-bound:Title"
+            },
+            "description": {
+              "key": "/specs/inputs--query-bound:Description"
+            },
+            "route": "/specs/inputs--query-bound",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/inputs--query-bound:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/layout:Title"
+            },
+            "description": {
+              "key": "/specs/layout:Description"
+            },
+            "route": "/specs/layout",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/layout:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/redirect:Title"
+            },
+            "description": {
+              "key": "/specs/redirect:Description"
+            },
+            "route": "/specs/redirect",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/redirect:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/routing:Title"
+            },
+            "description": {
+              "key": "/specs/routing:Description"
+            },
+            "route": "/specs/routing",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/routing:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/toast:Title"
+            },
+            "description": {
+              "key": "/specs/toast:Description"
+            },
+            "route": "/specs/toast",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/toast:Title"
+          }
+        }
+      ],
+      "title": {
+        "key": "Behavior"
+      }
+    },
+    {
+      "links": [
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/avatar:Title"
+            },
+            "description": {
+              "key": "/specs/avatar:Description"
+            },
+            "route": "/specs/avatar",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/avatar:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/check:Title"
+            },
+            "description": {
+              "key": "/specs/check:Description"
+            },
+            "route": "/specs/check",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/check:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/card-link:Title"
+            },
+            "description": {
+              "key": "/specs/card-link:Description"
+            },
+            "route": "/specs/card-link",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/card-link:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/data-table:Title"
+            },
+            "description": {
+              "key": "/specs/data-table:Description"
+            },
+            "route": "/specs/data-table",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/data-table:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/date:Title"
+            },
+            "description": {
+              "key": "/specs/date:Description"
+            },
+            "route": "/specs/date",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/date:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/fieldset:Title"
+            },
+            "description": {
+              "key": "/specs/fieldset:Description"
+            },
+            "route": "/specs/fieldset",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/fieldset:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/icon:Title"
+            },
+            "description": {
+              "key": "/specs/icon:Description"
+            },
+            "route": "/specs/icon",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/icon:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/message:Title"
+            },
+            "description": {
+              "key": "/specs/message:Description"
+            },
+            "route": "/specs/message",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/message:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/missing-component:Title"
+            },
+            "description": {
+              "key": "/specs/missing-component:Description"
+            },
+            "route": "/specs/missing-component",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/missing-component:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/money:Title"
+            },
+            "description": {
+              "key": "/specs/money:Description"
+            },
+            "route": "/specs/money",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/money:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/nav-link:Title"
+            },
+            "description": {
+              "key": "/specs/nav-link:Description"
+            },
+            "route": "/specs/nav-link",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/nav-link:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/number:Title"
+            },
+            "description": {
+              "key": "/specs/number:Description"
+            },
+            "route": "/specs/number",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/number:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/rate:Title"
+            },
+            "description": {
+              "key": "/specs/rate:Description"
+            },
+            "route": "/specs/rate",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/rate:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/tag:Title"
+            },
+            "description": {
+              "key": "/specs/tag:Description"
+            },
+            "route": "/specs/tag",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/tag:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/text:Title"
+            },
+            "description": {
+              "key": "/specs/text:Description"
+            },
+            "route": "/specs/text",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/text:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/text-link:Title"
+            },
+            "description": {
+              "key": "/specs/text-link:Description"
+            },
+            "route": "/specs/text-link",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/text-link:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/disabled:Title"
+            },
+            "description": {
+              "key": "/specs/disabled:Description"
+            },
+            "disabledReason": {
+              "key": "Coming soon"
+            },
+            "route": "/specs/disabled",
+            "icon": "pi pi-microchip",
+            "disabled": true
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/disabled:Title"
+          }
+        }
+      ],
+      "title": {
+        "key": "Display"
+      }
+    },
+    {
+      "links": [
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/simple-form:Title"
+            },
+            "description": {
+              "key": "/specs/simple-form:Description"
+            },
+            "route": "/specs/simple-form",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/simple-form:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/form-validation:Title"
+            },
+            "description": {
+              "key": "/specs/form-validation:Description"
+            },
+            "route": "/specs/form-validation",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/form-validation:Title"
+          }
+        }
+      ],
+      "title": {
+        "key": "Form"
+      }
+    },
+    {
+      "links": [
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/button:Title"
+            },
+            "description": {
+              "key": "/specs/button:Description"
+            },
+            "route": "/specs/button",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/button:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/input-checkbox:Title"
+            },
+            "description": {
+              "key": "/specs/input-checkbox:Description"
+            },
+            "route": "/specs/input-checkbox",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/input-checkbox:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/input-date:Title"
+            },
+            "description": {
+              "key": "/specs/input-date:Description"
+            },
+            "route": "/specs/input-date",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/input-date:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/input-mail-address:Title"
+            },
+            "description": {
+              "key": "/specs/input-mail-address:Description"
+            },
+            "route": "/specs/input-mail-address",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/input-mail-address:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/input-money:Title"
+            },
+            "description": {
+              "key": "/specs/input-money:Description"
+            },
+            "route": "/specs/input-money",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/input-money:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/input-number:Title"
+            },
+            "description": {
+              "key": "/specs/input-number:Description"
+            },
+            "route": "/specs/input-number",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/input-number:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/input-rate:Title"
+            },
+            "description": {
+              "key": "/specs/input-rate:Description"
+            },
+            "route": "/specs/input-rate",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/input-rate:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/input-text:Title"
+            },
+            "description": {
+              "key": "/specs/input-text:Description"
+            },
+            "route": "/specs/input-text",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/input-text:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/input-url:Title"
+            },
+            "description": {
+              "key": "/specs/input-url:Description"
+            },
+            "route": "/specs/input-url",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/input-url:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/labeler:Title"
+            },
+            "description": {
+              "key": "/specs/labeler:Description"
+            },
+            "route": "/specs/labeler",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/labeler:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/language-switcher:Title"
+            },
+            "description": {
+              "key": "/specs/language-switcher:Description"
+            },
+            "route": "/specs/language-switcher",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/language-switcher:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/multi-select:Title"
+            },
+            "description": {
+              "key": "/specs/multi-select:Description"
+            },
+            "route": "/specs/multi-select",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/multi-select:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/multi-select-button:Title"
+            },
+            "description": {
+              "key": "/specs/multi-select-button:Description"
+            },
+            "route": "/specs/multi-select-button",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/multi-select-button:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/paginator:Title"
+            },
+            "description": {
+              "key": "/specs/paginator:Description"
+            },
+            "route": "/specs/paginator",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/paginator:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/select:Title"
+            },
+            "description": {
+              "key": "/specs/select:Description"
+            },
+            "route": "/specs/select",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/select:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/select-button:Title"
+            },
+            "description": {
+              "key": "/specs/select-button:Description"
+            },
+            "route": "/specs/select-button",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/select-button:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/textarea:Title"
+            },
+            "description": {
+              "key": "/specs/textarea:Description"
+            },
+            "route": "/specs/textarea",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/textarea:Title"
+          }
+        }
+      ],
+      "title": {
+        "key": "Input"
+      }
+    },
+    {
+      "links": [
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/data-container:Title"
+            },
+            "description": {
+              "key": "/specs/data-container:Description"
+            },
+            "route": "/specs/data-container",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/data-container:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/data-panel:Title"
+            },
+            "description": {
+              "key": "/specs/data-panel:Description"
+            },
+            "route": "/specs/data-panel",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/data-panel:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/header:Title"
+            },
+            "description": {
+              "key": "/specs/header:Description"
+            },
+            "route": "/specs/header",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/header:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/dialog:Title"
+            },
+            "description": {
+              "key": "/specs/dialog:Description"
+            },
+            "route": "/specs/dialog",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/dialog:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/page-title:Title"
+            },
+            "description": {
+              "key": "/specs/page-title:Description"
+            },
+            "route": "/specs/page-title",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/page-title:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/side-menu:Title"
+            },
+            "description": {
+              "key": "/specs/side-menu:Description"
+            },
+            "route": "/specs/side-menu",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/side-menu:Title"
+          }
+        }
+      ],
+      "title": {
+        "key": "Layout"
+      }
+    },
+    {
+      "links": [
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/error-page:Title"
+            },
+            "description": {
+              "key": "/specs/error-page:Description"
+            },
+            "route": "/specs/error-page",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/error-page:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/form-page:Title"
+            },
+            "description": {
+              "key": "/specs/form-page:Description"
+            },
+            "route": "/specs/form-page",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/form-page:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/menu-page:Title"
+            },
+            "description": {
+              "key": "/specs/menu-page:Description"
+            },
+            "route": "/specs/menu-page",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/menu-page:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/simple-page:Title"
+            },
+            "description": {
+              "key": "/specs/simple-page:Description"
+            },
+            "route": "/specs/simple-page",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/simple-page:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/tabbed-page:Title"
+            },
+            "description": {
+              "key": "/specs/tabbed-page:Description"
+            },
+            "route": "/specs/tabbed-page",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/tabbed-page:Title"
+          }
+        }
+      ],
+      "title": {
+        "key": "Page"
+      }
+    },
+    {
+      "links": [
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/auth:Title"
+            },
+            "description": {
+              "key": "/specs/auth:Description"
+            },
+            "route": "/specs/auth",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/auth:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/cache:Title"
+            },
+            "description": {
+              "key": "/specs/cache:Description"
+            },
+            "route": "/specs/cache",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/cache:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/locale:Title"
+            },
+            "description": {
+              "key": "/specs/locale:Description"
+            },
+            "route": "/specs/locale",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/locale:Title"
+          }
+        },
+        {
+          "content": {
+            "$type": "CardLink",
+            "title": {
+              "key": "/specs/error-handling:Title"
+            },
+            "description": {
+              "key": "/specs/error-handling:Description"
+            },
+            "route": "/specs/error-handling",
+            "icon": "pi pi-microchip"
+          },
+          "title": {
+            "$type": "Lstring",
+            "key": "/specs/error-handling:Title"
+          }
+        }
+      ],
+      "title": {
+        "key": "Plugins"
+      }
+    }
+  ],
+  "header": {
+    "$type": "PageTitle",
+    "actions": [
+      {
+        "$type": "Filter",
+        "placeholder": {
+          "key": "Filter"
+        },
+        "action": {
+          "$type": "Publish",
+          "data": {
+            "$type": "Context",
+            "key": "model"
+          },
+          "event": "filter-changed"
+        }
+      }
+    ],
+    "title": {
+      "$type": "Lstring",
+      "key": "/specs:Title"
+    },
+    "description": {
+      "key": "/specs:Description"
+    },
+    "icon": {
+      "$type": "Avatar",
+      "icon": "pi pi-list-check",
+      "size": "large"
+    },
+    "localizeTitle": true
+  },
+  "path": "specs",
+  "filterEvent": "filter-changed"
+}

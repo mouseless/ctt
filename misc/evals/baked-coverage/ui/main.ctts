@@ -43,4 +43,9 @@
 }
 
 @export target schema "ui.schema.json";
-@export target tree "ui.json";
+@export target tree {
+  :root::app { file: "ui/app.json"; }
+  :root::severities { file: "ui/severities.json"; }
+  *page { file: concat("ui/", var(--path), ".page.json"); }
+  *layout { file: concat("ui/", var(--path), ".layout.json"); }
+}

@@ -64,7 +64,7 @@
 /* CSV export settings */
 @target !theme {
   data-table:method {
-    export-options: {
+    export-options: auto {
       button-label: lstring { key: "Export as CSV"; }
       formatter: "useCsvFormatter";
       append-parameters: true;
@@ -105,19 +105,21 @@
 
   :root::pages(#login) {
     content: login-page {
-      path: "login";
       layout: "modal";
     }
   }
   :root::pages(:is(#page-with-route, #first, #second)) {
     content: routed-page;
   }
+  login-page {
+    --path: "login";
+  }
   routed-page {
     layout: "default";
 
-    &#page-with-route { path: "page/with/route/pageWithRoute"; }
-    &#first { path: "first/[id]"; }
-    &#second { path: "first/[firstId]/second/[secondId]"; }
+    &#page-with-route { --path: "page/with/route/pageWithRoute"; }
+    &#first { --path: "first/[id]"; }
+    &#second { --path: "first/[firstId]/second/[secondId]"; }
   }
   side-menu {
     footer: language-switcher;

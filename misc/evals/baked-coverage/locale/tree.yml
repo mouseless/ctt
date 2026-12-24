@@ -233,6 +233,18 @@ expected:
           Uri: Uri
           Value: Value
           You do not have the permission to view the address or data specified.: You do not have the permission to view the address or data specified.
+          Data Table: Data Table
+          Default: Default
+          Single Value: Single Value
+          Enum: Enum
+          Flags Enum: Flags Enumeration
+          GetChildren.ExportFileName: children
+          GetEntities.ExportFileName: GetEntities.ExportFileName
+          GetFirst.ExportFileName: first
+          GetItems.ExportFileName: items-export
+          GetParents.ExportFileName: GetParents.ExportFileName
+          GetParentsRole.ExportFileName: GetParentsRole.ExportFileName
+          GetSecond.ExportFileName: second
       tr:
         texts:
           /cache-samples:Description: Önbellek davranışını örneklendirir
@@ -465,3 +477,15 @@ expected:
           Uri: Uri
           Value: Değer
           You do not have the permission to view the address or data specified.: Belirtilen adresi veya veriyi görüntüleme izniniz yok.
+          Data Table: Veri Tablosu
+          Default: Varsayılan
+          Single Value: Tek Değer
+          Enum: Enumerasyon
+          Flags Enum: Bayraklı Enumerasyon
+          GetChildren.ExportFileName: alt-kayitlar
+          GetEntities.ExportFileName: GetEntities.ExportFileName
+          GetFirst.ExportFileName: birinci
+          GetItems.ExportFileName: parcalar-ciktisi
+          GetParents.ExportFileName: GetParents.ExportFileName
+          GetParentsRole.ExportFileName: GetParentsRole.ExportFileName
+          GetSecond.ExportFileName: ikinci

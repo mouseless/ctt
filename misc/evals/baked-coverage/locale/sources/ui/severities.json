@@ -1,0 +1,22 @@
+{
+  "longBasedStatus": {
+    "values": {
+      "waiting": "info",
+      "done": "success",
+      "failed": "danger"
+    }
+  },
+  "entityStatus": {
+    "values": {
+      "info": "info",
+      "success": "success",
+      "warning": "warn",
+      "error": "danger"
+    }
+  },
+  "activeStatus": {
+    "values": {
+      "active": "success"
+    }
+  }
+}

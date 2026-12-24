@@ -1,0 +1,5 @@
+{
+  "$type": "RoutedPage",
+  "path": "page/with/route/pageWithRoute",
+  "layout": "default"
+}

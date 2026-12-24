@@ -1,0 +1,5 @@
+{
+  "$type": "RoutedPage",
+  "path": "first/[firstId]/second/[secondId]",
+  "layout": "default"
+}

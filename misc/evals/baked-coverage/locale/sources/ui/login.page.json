@@ -1,0 +1,5 @@
+{
+  "$type": "LoginPage",
+  "path": "login",
+  "layout": "modal"
+}

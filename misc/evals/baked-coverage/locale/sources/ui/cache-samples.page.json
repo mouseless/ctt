@@ -1,0 +1,114 @@
+{
+  "$type": "TabbedPage",
+  "tabs": [
+    {
+      "id": "default",
+      "contents": [
+        {
+          "content": {
+            "$type": "DataPanel",
+            "inputs": [],
+            "title": {
+              "$type": "Lstring",
+              "key": "GetScoped"
+            },
+            "content": {
+              "$type": "Text",
+              "data": {
+                "$type": "Remote",
+                "query": {
+                  "$type": "UseNuxtRoute",
+                  "property": "query"
+                },
+                "path": "cache-samples/scoped",
+                "attributes": {
+                  "client-cache": "user"
+                }
+              },
+              "maxLength": 100,
+              "typeOverride": "MyText",
+              "somethingExtra": "this is extra!"
+            },
+            "localizeTitle": true
+          },
+          "key": "get-scoped",
+          "narrow": true
+        },
+        {
+          "content": {
+            "$type": "DataPanel",
+            "inputs": [],
+            "title": {
+              "$type": "Lstring",
+              "key": "GetApplication"
+            },
+            "content": {
+              "$type": "Text",
+              "data": {
+                "$type": "Remote",
+                "query": {
+                  "$type": "UseNuxtRoute",
+                  "property": "query"
+                },
+                "path": "cache-samples/application",
+                "attributes": {
+                  "client-cache": "application"
+                }
+              },
+              "maxLength": 100,
+              "typeOverride": "MyText",
+              "somethingExtra": "this is extra!"
+            },
+            "localizeTitle": true
+          },
+          "key": "get-application",
+          "narrow": true
+        }
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "content": {
+        "$type": "SelectButton",
+        "options": {
+          "$type": "Options",
+          "value": [
+            {
+              "value": "valueA",
+              "label": "ValueA"
+            },
+            {
+              "value": "valueB",
+              "label": "ValueB"
+            }
+          ]
+        },
+        "optionLabel": "label",
+        "optionValue": "value"
+      },
+      "default": "valueA",
+      "name": "parameter",
+      "queryBound": true,
+      "required": true
+    }
+  ],
+  "title": {
+    "$type": "PageTitle",
+    "actions": [],
+    "title": {
+      "$type": "Lstring",
+      "key": "/cache-samples:Title"
+    },
+    "description": {
+      "key": "/cache-samples:Description"
+    },
+    "icon": {
+      "$type": "Avatar",
+      "icon": "pi pi-database",
+      "size": "large"
+    },
+    "localizeTitle": true
+  },
+  "path": "cache-samples"
+}

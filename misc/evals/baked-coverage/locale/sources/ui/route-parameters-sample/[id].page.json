@@ -1,0 +1,78 @@
+{
+  "$type": "SimplePage",
+  "contents": [
+    {
+      "content": {
+        "$type": "DataPanel",
+        "inputs": [],
+        "title": {
+          "$type": "Lstring",
+          "key": "GetItems"
+        },
+        "content": {
+          "$type": "DataTable",
+          "columns": [
+            {
+              "content": {
+                "$type": "Text",
+                "value": {
+                  "$type": "Context",
+                  "key": "parent",
+                  "prop": "row.value"
+                }
+              },
+              "title": {
+                "key": "Value"
+              },
+              "key": "value",
+              "exportable": true
+            }
+          ],
+          "data": {
+            "$type": "Remote",
+            "query": {
+              "$type": "UseNuxtRoute",
+              "property": "query"
+            },
+            "params": {
+              "$type": "UseNuxtRoute",
+              "property": "params"
+            },
+            "path": "route-parameters-samples/{id}/items"
+          },
+          "exportOptions": {
+            "fileName": {
+              "key": "GetItems.ExportFileName"
+            },
+            "buttonLabel": {
+              "key": "Export as CSV"
+            },
+            "csvSeparator": ";",
+            "formatter": "useCsvFormatter",
+            "appendParameters": true,
+            "parameterSeparator": "_",
+            "parameterFormatter": "useLocaleParameterFormatter"
+          },
+          "dataKey": "id",
+          "rows": 5,
+          "paginator": true
+        },
+        "localizeTitle": true
+      },
+      "key": "get-items"
+    }
+  ],
+  "title": {
+    "$type": "PageTitle",
+    "actions": [],
+    "title": {
+      "$type": "Lstring",
+      "key": "/route-parameters-sample/[id]:Title"
+    },
+    "description": {
+      "key": "/route-parameters-sample/[id]:Description"
+    },
+    "localizeTitle": true
+  },
+  "path": "route-parameters-sample/[id]"
+}

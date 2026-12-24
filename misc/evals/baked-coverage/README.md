@@ -23,12 +23,12 @@ order. `make test` runs each as a case of its own (`baked-coverage/api`), on the
 files kept here, so a change to one run's output needs `make run` before the
 next one's case sees it.
 
-| Run    | Entry              | Reads             | Writes            |
-| ------ | ------------------ | ----------------- | ----------------- |
-| api    | `api/main.ctts`    | `api/model.json`  | `ui/sources/`,    |
-|        |                    |                   | `api/.ctt/`       |
-| ui     | `ui/main.ctts`     | `ui/sources/`     | `locale/sources/` |
-| locale | `locale/main.ctts` | `locale/sources/` | `locale/.ctt/`    |
+| Run    | Entry              | Reads             | Writes               |
+| ------ | ------------------ | ----------------- | -------------------- |
+| api    | `api/main.ctts`    | `api/model.json`  | `ui/sources/`,       |
+|        |                    |                   | `api/.ctt/`          |
+| ui     | `ui/main.ctts`     | `ui/sources/`     | `locale/sources/ui/` |
+| locale | `locale/main.ctts` | `locale/sources/` | `locale/.ctt/`       |
 
 - **api** holds the marks and the API rules. What both runs read, as `label` or
   `client-cache`, is given here. It exports its source tree and schema for ui,
@@ -43,6 +43,9 @@ next one's case sees it.
   relation in place, and exports the UI. It sets the api run's `source-id` too:
   without it the refs, which hold names, find no node and are dropped. A custom
   attribute doesn't cross, so a value ui needs is an attribute.
+- **ui**'s files are the ones in baked's `ui/playground/.baked/`: a file per
+  page and layout, named by its path, `app.json` and `severities.json`. Their
+  schema is beside the folder, `locale/sources/ui.schema.json`.
 - The playground's overrides are two folders, each required whole:
   `api/playground/override/domain/` and `ui/playground/override/`. One with
   rules for both, as `entity`, has a sheet in each.
@@ -78,8 +81,9 @@ for.
 - [api/tree.yml](api/tree.yml) and [ui/tree.yml](ui/tree.yml) are what the live
   rules give, a subset match, so an extra attribute goes unnoticed.
 - [locale/main.ctts](locale/main.ctts) is the locale run, as
-  `lang/specs/80-locale` has it. It reads the UI the ui run exports to
-  `locale/sources/`, beside the playground's `Locales/locale.*.restext` as JSON.
+  `lang/specs/80-locale` has it. It reads every file the ui run exports to
+  `locale/sources/ui/`, beside the playground's `Locales/locale.*.restext` as
+  JSON, and writes a file per locale.
   [locale/tree.yml](locale/tree.yml) holds the texts of baked's `locale.*.json`
   whose keys the UI shows.
 
@@ -117,6 +121,15 @@ for.
 - A tag joins its `Type.Value` keys as it runs, so they reach a locale file
   only where the enum's data is built; `use-localization` holds a key too, so
   a locale run reads both until one stands for the other (2026-12-14).
+- Four of baked's locale keys are missing, `Optional`, `Parameter`, `Sort` and
+  `Take`: none of its pages shows them. Four more differ by a space, `Column1`
+  to `Column3` and `Int32`: baked's `Titleize()` parts a number from its word
+  (`Int 32`), and `title()` doesn't. Beyond [our own samples'](#the-dump), ours
+  adds the 503 error's two texts, which baked's `app.json` shows and its locale
+  files lack.
+- An enum's severities stand under `values` in `severities.json`, as a hash
+  can't hold a hash. So baked's `useSeverities` would return
+  `severities.default[name].values`.
 
 ## The dump
 

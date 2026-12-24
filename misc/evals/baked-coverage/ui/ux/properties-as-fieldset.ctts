@@ -1,7 +1,7 @@
 /* Ux.PropertiesAsFieldset: a type with data properties shows them first, as
    a fieldset; a locatable's field shows its label. */
 @map !theme {
-  simple-page:type:source-has(> property.ui-data) !-10 {
+  simple-page:type:source-has(> property.ui-data([visible])) !-10 {
     contents: select(:scope);
   }
   fieldset:type {

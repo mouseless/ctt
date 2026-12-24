@@ -30,11 +30,17 @@
   routes: route*;
   pages: page*;               /* *.page.json */
   layouts: layout*;           /* *.layout.json */
+  severities: severity#;      /* severities.json, by enum */
   app {
     plugins: plugin*;         /* a member per feature that adds one */
     error: component?;
     inline-error: component?;
     i18n: json?;
+  }
+
+  severity {
+    id: string;
+    values: string#;          /* by the enum's value */
   }
 
   route {
@@ -113,12 +119,17 @@
   }
 
   /* a page's path is its route's name: the path without its first slash,
-     and the index's is index */
+     and the index's is index; kept as --path too, which its file's name
+     reads (main.ctts) */
   *page.ui-route !min {
-    path: replace(attr(path of attr(ui-route)), "/", "");
+    --path: replace(attr(path of attr(ui-route)), "/", "");
   }
   *page:menu-route#index !min {
-    path: "index";
+    --path: "index";
+  }
+
+  *page {
+    path: var(--path);
   }
 
   route {

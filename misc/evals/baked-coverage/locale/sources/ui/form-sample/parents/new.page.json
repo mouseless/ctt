@@ -1,0 +1,235 @@
+{
+  "$type": "FormPage",
+  "sections": [
+    {
+      "inputGroups": [
+        {
+          "inputs": [
+            {
+              "content": {
+                "$type": "InputText",
+                "label": {
+                  "text": {
+                    "key": "Name"
+                  },
+                  "mode": "ifta",
+                  "showOptionality": true
+                }
+              },
+              "default": [],
+              "name": "name"
+            }
+          ],
+          "key": "name",
+          "wide": true
+        },
+        {
+          "inputs": [
+            {
+              "content": {
+                "$type": "InputText",
+                "label": {
+                  "text": {
+                    "key": "Surname"
+                  },
+                  "mode": "ifta",
+                  "showOptionality": true
+                }
+              },
+              "default": [],
+              "name": "surname",
+              "required": true
+            }
+          ],
+          "key": "surname",
+          "wide": true
+        },
+        {
+          "inputs": [
+            {
+              "content": {
+                "$type": "Select",
+                "options": {
+                  "$type": "Options",
+                  "value": [
+                    {
+                      "label": {
+                        "$type": "Lstring",
+                        "key": "Role.Admin"
+                      },
+                      "value": "admin"
+                    },
+                    {
+                      "label": {
+                        "$type": "Lstring",
+                        "key": "Role.Moderator"
+                      },
+                      "value": "moderator"
+                    },
+                    {
+                      "label": {
+                        "$type": "Lstring",
+                        "key": "Role.Writer"
+                      },
+                      "value": "writer"
+                    },
+                    {
+                      "label": {
+                        "$type": "Lstring",
+                        "key": "Role.Maintainer"
+                      },
+                      "value": "maintainer"
+                    }
+                  ]
+                },
+                "label": {
+                  "text": {
+                    "key": "Role"
+                  },
+                  "mode": "ifta",
+                  "showOptionality": true
+                },
+                "localizeOptionLabels": true,
+                "optionLabel": "label",
+                "optionValue": "value",
+                "showClear": true
+              },
+              "default": [],
+              "name": "role"
+            }
+          ],
+          "key": "role",
+          "wide": true
+        },
+        {
+          "inputs": [
+            {
+              "content": {
+                "$type": "SelectButton",
+                "options": {
+                  "$type": "Options",
+                  "value": [
+                    {
+                      "label": {
+                        "$type": "Lstring",
+                        "key": "ActiveStatus.Passive"
+                      },
+                      "value": "passive"
+                    },
+                    {
+                      "label": {
+                        "$type": "Lstring",
+                        "key": "ActiveStatus.Active"
+                      },
+                      "value": "active"
+                    }
+                  ]
+                },
+                "label": {
+                  "text": {
+                    "key": "Status"
+                  },
+                  "mode": "ifta",
+                  "showOptionality": true
+                },
+                "localizeOptionLabels": true,
+                "optionLabel": "label",
+                "optionValue": "value",
+                "allowEmpty": true
+              },
+              "default": [],
+              "name": "status"
+            }
+          ],
+          "key": "status",
+          "wide": true
+        },
+        {
+          "inputs": [
+            {
+              "content": {
+                "$type": "Textarea",
+                "label": {
+                  "text": {
+                    "key": "Description"
+                  },
+                  "mode": "ifta",
+                  "showOptionality": true
+                }
+              },
+              "default": [],
+              "name": "description"
+            }
+          ],
+          "key": "description",
+          "wide": true
+        }
+      ],
+      "label": {
+        "key": "Default"
+      },
+      "key": "default"
+    }
+  ],
+  "validations": [
+    {
+      "name": "useFormSampleValidation"
+    }
+  ],
+  "title": {
+    "$type": "PageTitle",
+    "actions": [
+      {
+        "$type": "Button",
+        "label": {
+          "key": "Back"
+        },
+        "action": {
+          "$type": "UseRedirectBack"
+        },
+        "variant": "text"
+      }
+    ],
+    "title": {
+      "$type": "Lstring",
+      "key": "/form-sample/parents/new:Title"
+    },
+    "description": {
+      "key": "/form-sample/parents/new:Description"
+    },
+    "localizeTitle": true
+  },
+  "action": {
+    "$type": "Request",
+    "postAction": {
+      "$type": "UseRedirect",
+      "route": "/form-sample"
+    },
+    "body": {
+      "$type": "Context",
+      "key": "model"
+    },
+    "path": "form-sample/parents",
+    "method": "POST"
+  },
+  "submit": {
+    "action": {
+      "$type": "Request",
+      "postAction": {
+        "$type": "UseRedirect",
+        "route": "/form-sample"
+      },
+      "body": {
+        "$type": "Context",
+        "key": "model"
+      },
+      "path": "form-sample/parents",
+      "method": "POST"
+    },
+    "label": {
+      "key": "Save"
+    },
+    "severity": "primary"
+  },
+  "path": "form-sample/parents/new"
+}

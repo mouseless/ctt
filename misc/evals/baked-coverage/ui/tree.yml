@@ -1,4 +1,56 @@
 expected:
+  files:
+    ui/app.json:
+      i18n:
+        defaultLanguage:
+          code: en
+    "ui/parents/[id].page.json":
+      path: "parents/[id]"
+    "ui/entities/[id].page.json":
+      path: "entities/[id]"
+    "ui/form-sample.page.json":
+      path: "form-sample"
+    "ui/form-sample/parents/new.page.json":
+      path: "form-sample/parents/new"
+    "ui/report-page-sample.page.json":
+      path: "report-page-sample"
+    "ui/route-parameters-sample/[id].page.json":
+      path: "route-parameters-sample/[id]"
+    "ui/cache-samples.page.json":
+      path: "cache-samples"
+    "ui/index.page.json":
+      path: "index"
+    "ui/specs.page.json":
+      path: "specs"
+    "ui/more.page.json":
+      path: "more"
+    "ui/login.page.json":
+      path: "login"
+    "ui/page/with/route/pageWithRoute.page.json":
+      path: "page/with/route/pageWithRoute"
+    "ui/first/[id].page.json":
+      path: "first/[id]"
+    "ui/first/[firstId]/second/[secondId].page.json":
+      path: "first/[firstId]/second/[secondId]"
+    ui/severities.json:
+      activeStatus:
+        values:
+          active: success
+      entityStatus:
+        values:
+          info: info
+          success: success
+          warning: warn
+          error: danger
+      longBasedStatus:
+        values:
+          waiting: info
+          done: success
+          failed: danger
+    ui/default.layout.json:
+      path: default
+    ui/modal.layout.json:
+      path: modal
   source:
     namespaces:
     - name: Baked
@@ -294,6 +346,15 @@ expected:
                 reload:
                   - "$type": "On"
                     event: add-child
+        - key: add-child
+          side: true
+          content:
+            "$type": SimpleForm
+            action:
+              method: POST
+              postAction:
+                "$type": Publish
+                event: add-child
     - "$type": SimplePage
       path: "entities/[id]"
       contents:
@@ -444,9 +505,23 @@ expected:
                     content:
                       "$type": NavLink
                       path: "/parents/[id]"
+                      value:
+                        "$type": Context
+                        key: parent
+                        prop: row.surname.label
                   - key: description
                     content:
                       "$type": Dialog
+                      data:
+                        "$type": Context
+                        key: parent
+                        prop: row.description
+                      content:
+                        "$type": Text
+                        value:
+                          "$type": Context
+                          key: parent
+                          prop: data
                   - key: status
                     content:
                       "$type": Tag
@@ -518,7 +593,9 @@ expected:
           content:
             "$type": SelectButton
       tabs:
-        - title: Single Value
+        - id: single-value
+          title:
+            key: Single Value
           icon:
             "$type": Icon
             iconClass: pi-box
@@ -549,7 +626,9 @@ expected:
                   - name: flags
                     content:
                       "$type": MultiSelect
-        - title: Data Table
+        - id: data-table
+          title:
+            key: Data Table
           icon:
             "$type": Icon
             iconClass: pi-table
@@ -581,7 +660,9 @@ expected:
                   data:
                     "$type": Remote
                     path: report-page-sample/second
-        - title: Default
+        - id: default
+          title:
+            key: Default
           contents:
             - key: get-object-with-list
               content:
@@ -604,6 +685,11 @@ expected:
                         - action:
                             event: "parent:update"
                           icon: pi pi-pencil
+                          dialogOptions:
+                            form:
+                              action:
+                                postAction:
+                                  event: close-dialog
                         - action:
                             method: DELETE
                             postAction:
@@ -626,6 +712,8 @@ expected:
                           "$type": Number
     - "$type": SimplePage
       path: "route-parameters-sample/[id]"
+      contents:
+        - key: get-items
     - "$type": TabbedPage
       path: cache-samples
       inputs:
@@ -643,7 +731,9 @@ expected:
                 - label: ValueB
                   value: valueB
       tabs:
-        - contents:
+        - id: default
+          title: null
+          contents:
             - content:
                 "$type": DataPanel
                 content:

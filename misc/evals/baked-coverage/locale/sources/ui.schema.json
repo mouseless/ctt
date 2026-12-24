@@ -20,6 +20,12 @@
       "items": {
         "$ref": "#/$defs/Layout"
       }
+    },
+    "severities": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Severity"
+      }
     }
   },
   "$defs": {
@@ -2621,7 +2627,7 @@
               "type": "string"
             },
             "label": {
-              "type": "string"
+              "$ref": "#/$defs/Lstring"
             },
             "inputGroups": {
               "type": "array",
@@ -2920,7 +2926,7 @@
           "type": "string"
         },
         "title": {
-          "type": "string"
+          "$ref": "#/$defs/Lstring"
         },
         "fullScreen": {
           "type": "boolean"
@@ -2978,6 +2984,22 @@
             "boolean",
             "null"
           ]
+        }
+      }
+    },
+    "Severity": {
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "values": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       }
     },

@@ -1,0 +1,1082 @@
+{
+  "$type": "TabbedPage",
+  "tabs": [
+    {
+      "id": "single-value",
+      "contents": [
+        {
+          "content": {
+            "$type": "DataPanel",
+            "inputs": [],
+            "title": {
+              "$type": "Lstring",
+              "key": "GetWide"
+            },
+            "content": {
+              "$type": "Text",
+              "data": {
+                "$type": "Remote",
+                "query": {
+                  "$type": "UseNuxtRoute",
+                  "property": "query"
+                },
+                "headers": {
+                  "$type": "Inline",
+                  "value": {
+                    "authorization": "token-admin-ui"
+                  }
+                },
+                "path": "report-page-sample/wide"
+              },
+              "maxLength": 100,
+              "typeOverride": "MyText",
+              "somethingExtra": "this is extra!"
+            },
+            "localizeTitle": true
+          },
+          "key": "get-wide"
+        },
+        {
+          "content": {
+            "$type": "DataPanel",
+            "inputs": [],
+            "title": {
+              "$type": "Lstring",
+              "key": "GetLeft"
+            },
+            "content": {
+              "$type": "Text",
+              "data": {
+                "$type": "Remote",
+                "query": {
+                  "$type": "UseNuxtRoute",
+                  "property": "query"
+                },
+                "headers": {
+                  "$type": "Inline",
+                  "value": {
+                    "authorization": "token-admin-ui"
+                  }
+                },
+                "path": "report-page-sample/left"
+              },
+              "maxLength": 100,
+              "typeOverride": "MyText",
+              "somethingExtra": "this is extra!"
+            },
+            "localizeTitle": true,
+            "collapsed": true
+          },
+          "key": "get-left",
+          "narrow": true
+        },
+        {
+          "content": {
+            "$type": "DataPanel",
+            "inputs": [],
+            "title": {
+              "$type": "Lstring",
+              "key": "GetRight"
+            },
+            "content": {
+              "$type": "Text",
+              "data": {
+                "$type": "Remote",
+                "query": {
+                  "$type": "UseNuxtRoute",
+                  "property": "query"
+                },
+                "headers": {
+                  "$type": "Inline",
+                  "value": {
+                    "authorization": "token-admin-ui"
+                  }
+                },
+                "path": "report-page-sample/right"
+              },
+              "maxLength": 100,
+              "typeOverride": "MyText",
+              "somethingExtra": "this is extra!"
+            },
+            "localizeTitle": true,
+            "collapsed": true
+          },
+          "key": "get-right",
+          "narrow": true
+        },
+        {
+          "content": {
+            "$type": "DataPanel",
+            "inputs": [
+              {
+                "content": {
+                  "$type": "SelectButton",
+                  "options": {
+                    "$type": "Options",
+                    "value": [
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "RequiredOptions.Required1"
+                        },
+                        "value": "required1"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "RequiredOptions.Required2"
+                        },
+                        "value": "required2"
+                      }
+                    ]
+                  },
+                  "localizeOptionLabels": true,
+                  "optionLabel": "label",
+                  "optionValue": "value",
+                  "stateful": true,
+                  "autoSelectFirst": true
+                },
+                "default": "required1",
+                "name": "choice",
+                "required": true,
+                "defaultSelfManaged": true
+              },
+              {
+                "content": {
+                  "$type": "MultiSelect",
+                  "options": {
+                    "$type": "Options",
+                    "value": [
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "ManyFlags.Flag1"
+                        },
+                        "value": "flag1"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "ManyFlags.Flag2"
+                        },
+                        "value": "flag2"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "ManyFlags.Flag3"
+                        },
+                        "value": "flag3"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "ManyFlags.Flag4"
+                        },
+                        "value": "flag4"
+                      }
+                    ]
+                  },
+                  "label": {
+                    "text": {
+                      "key": "Flags"
+                    },
+                    "mode": "float",
+                    "variant": "on"
+                  },
+                  "localizeOptionLabels": true,
+                  "optionLabel": "label",
+                  "optionValue": "value"
+                },
+                "default": "flag1",
+                "name": "flags",
+                "required": true,
+                "defaultSelfManaged": true
+              }
+            ],
+            "title": {
+              "$type": "Lstring",
+              "key": "GetChosen"
+            },
+            "content": {
+              "$type": "Text",
+              "data": {
+                "$type": "Remote",
+                "query": [
+                  {
+                    "$type": "UseNuxtRoute",
+                    "property": "query"
+                  },
+                  {
+                    "$type": "Context",
+                    "key": "parent",
+                    "prop": "parameters"
+                  }
+                ],
+                "headers": {
+                  "$type": "Inline",
+                  "value": {
+                    "authorization": "token-admin-ui"
+                  }
+                },
+                "path": "report-page-sample/chosen"
+              },
+              "maxLength": 100,
+              "typeOverride": "MyText",
+              "somethingExtra": "this is extra!"
+            },
+            "localizeTitle": true
+          },
+          "key": "get-chosen"
+        }
+      ],
+      "icon": {
+        "$type": "Icon",
+        "iconClass": "pi-box"
+      },
+      "title": {
+        "key": "Single Value"
+      }
+    },
+    {
+      "id": "data-table",
+      "contents": [
+        {
+          "content": {
+            "$type": "DataPanel",
+            "inputs": [
+              {
+                "content": {
+                  "$type": "Select",
+                  "options": {
+                    "$type": "Options",
+                    "value": [
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "CountOptions.Less"
+                        },
+                        "value": "less"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "CountOptions.Default"
+                        },
+                        "value": "default"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "CountOptions.More"
+                        },
+                        "value": "more"
+                      }
+                    ]
+                  },
+                  "label": {
+                    "text": {
+                      "key": "Count"
+                    },
+                    "mode": "float",
+                    "variant": "on"
+                  },
+                  "localizeOptionLabels": true,
+                  "optionLabel": "label",
+                  "optionValue": "value",
+                  "stateful": true
+                },
+                "default": "default",
+                "name": "count",
+                "required": true
+              }
+            ],
+            "title": {
+              "$type": "Lstring",
+              "key": "GetFirst"
+            },
+            "content": {
+              "$type": "DataTable",
+              "columns": [
+                {
+                  "content": {
+                    "$type": "Text",
+                    "value": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.label"
+                    }
+                  },
+                  "title": {
+                    "key": "Label"
+                  },
+                  "key": "label",
+                  "exportable": true,
+                  "frozen": true,
+                  "minWidth": true
+                },
+                {
+                  "content": {
+                    "$type": "Text",
+                    "value": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.column1"
+                    }
+                  },
+                  "title": {
+                    "key": "Column1"
+                  },
+                  "key": "column1",
+                  "exportable": true
+                },
+                {
+                  "content": {
+                    "$type": "Text",
+                    "value": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.column2"
+                    }
+                  },
+                  "title": {
+                    "key": "Column2"
+                  },
+                  "key": "column2",
+                  "exportable": true
+                },
+                {
+                  "content": {
+                    "$type": "Text",
+                    "value": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.column3"
+                    }
+                  },
+                  "title": {
+                    "key": "Column3"
+                  },
+                  "key": "column3",
+                  "exportable": true
+                }
+              ],
+              "data": {
+                "$type": "Remote",
+                "query": [
+                  {
+                    "$type": "UseNuxtRoute",
+                    "property": "query"
+                  },
+                  {
+                    "$type": "Context",
+                    "key": "parent",
+                    "prop": "parameters"
+                  }
+                ],
+                "headers": {
+                  "$type": "Inline",
+                  "value": {
+                    "authorization": "token-admin-ui"
+                  }
+                },
+                "path": "report-page-sample/first"
+              },
+              "exportOptions": {
+                "fileName": {
+                  "key": "GetFirst.ExportFileName"
+                },
+                "buttonLabel": {
+                  "key": "Export as CSV"
+                },
+                "csvSeparator": ";",
+                "formatter": "useCsvFormatter",
+                "appendParameters": true,
+                "parameterSeparator": "_",
+                "parameterFormatter": "useLocaleParameterFormatter"
+              },
+              "dataKey": "id",
+              "rows": 5,
+              "paginator": true
+            },
+            "localizeTitle": true
+          },
+          "key": "get-first"
+        },
+        {
+          "content": {
+            "$type": "DataPanel",
+            "inputs": [
+              {
+                "content": {
+                  "$type": "SelectButton",
+                  "options": {
+                    "$type": "Options",
+                    "value": [
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "CountOptions.Less"
+                        },
+                        "value": "less"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "CountOptions.Default"
+                        },
+                        "value": "default"
+                      },
+                      {
+                        "label": {
+                          "$type": "Lstring",
+                          "key": "CountOptions.More"
+                        },
+                        "value": "more"
+                      }
+                    ]
+                  },
+                  "localizeOptionLabels": true,
+                  "optionLabel": "label",
+                  "optionValue": "value",
+                  "stateful": true
+                },
+                "default": "default",
+                "name": "count",
+                "required": true
+              }
+            ],
+            "title": {
+              "$type": "Lstring",
+              "key": "GetSecond"
+            },
+            "content": {
+              "$type": "DataTable",
+              "columns": [
+                {
+                  "content": {
+                    "$type": "Text",
+                    "value": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.label"
+                    }
+                  },
+                  "title": {
+                    "key": "Label"
+                  },
+                  "key": "label",
+                  "exportable": true,
+                  "frozen": true,
+                  "minWidth": true
+                },
+                {
+                  "content": {
+                    "$type": "Text",
+                    "value": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.column1"
+                    }
+                  },
+                  "title": {
+                    "key": "Column1"
+                  },
+                  "key": "column1",
+                  "exportable": true
+                },
+                {
+                  "content": {
+                    "$type": "Text",
+                    "value": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.column2"
+                    }
+                  },
+                  "title": {
+                    "key": "Column2"
+                  },
+                  "key": "column2",
+                  "exportable": true
+                },
+                {
+                  "content": {
+                    "$type": "Text",
+                    "value": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.column3"
+                    }
+                  },
+                  "title": {
+                    "key": "Column3"
+                  },
+                  "key": "column3",
+                  "exportable": true
+                }
+              ],
+              "data": {
+                "$type": "Remote",
+                "query": [
+                  {
+                    "$type": "UseNuxtRoute",
+                    "property": "query"
+                  },
+                  {
+                    "$type": "Context",
+                    "key": "parent",
+                    "prop": "parameters"
+                  }
+                ],
+                "headers": {
+                  "$type": "Inline",
+                  "value": {
+                    "authorization": "token-admin-ui"
+                  }
+                },
+                "path": "report-page-sample/second"
+              },
+              "exportOptions": {
+                "fileName": {
+                  "key": "GetSecond.ExportFileName"
+                },
+                "buttonLabel": {
+                  "key": "Export as CSV"
+                },
+                "csvSeparator": ";",
+                "formatter": "useCsvFormatter",
+                "appendParameters": true,
+                "parameterSeparator": "_",
+                "parameterFormatter": "useLocaleParameterFormatter"
+              },
+              "dataKey": "id",
+              "rows": 5,
+              "paginator": true
+            },
+            "localizeTitle": true,
+            "collapsed": true
+          },
+          "key": "get-second"
+        }
+      ],
+      "icon": {
+        "$type": "Icon",
+        "iconClass": "pi-table"
+      },
+      "title": {
+        "key": "Data Table"
+      }
+    },
+    {
+      "id": "default",
+      "contents": [
+        {
+          "content": {
+            "$type": "DataPanel",
+            "inputs": [],
+            "title": {
+              "$type": "Lstring",
+              "key": "GetObjectWithList"
+            },
+            "content": {
+              "$type": "DataTable",
+              "columns": [
+                {
+                  "content": {
+                    "$type": "NavLink",
+                    "params": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.id",
+                      "targetProp": "id"
+                    },
+                    "value": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.name"
+                    },
+                    "path": "/parents/[id]"
+                  },
+                  "title": {
+                    "key": "Name"
+                  },
+                  "key": "name",
+                  "exportable": true,
+                  "frozen": true,
+                  "minWidth": true
+                },
+                {
+                  "content": {
+                    "$type": "NavLink",
+                    "params": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.id",
+                      "targetProp": "id"
+                    },
+                    "value": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.surname.label"
+                    },
+                    "path": "/parents/[id]"
+                  },
+                  "title": {
+                    "key": "Surname"
+                  },
+                  "key": "surname",
+                  "exportable": true,
+                  "frozen": true,
+                  "minWidth": true
+                },
+                {
+                  "title": {
+                    "key": "Description"
+                  },
+                  "content": {
+                    "$type": "Dialog",
+                    "content": {
+                      "$type": "Text",
+                      "value": {
+                        "$type": "Context",
+                        "key": "parent",
+                        "prop": "data"
+                      }
+                    },
+                    "header": {
+                      "key": "Description"
+                    },
+                    "data": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.description"
+                    },
+                    "open": {
+                      "icon": "pi pi-eye",
+                      "variant": "text",
+                      "rounded": true
+                    }
+                  },
+                  "key": "description",
+                  "exportable": true
+                },
+                {
+                  "content": {
+                    "$type": "Tag",
+                    "value": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.status"
+                    },
+                    "localizationPrefix": "ActiveStatus",
+                    "localizeText": true
+                  },
+                  "title": {
+                    "key": "Status"
+                  },
+                  "key": "status",
+                  "exportable": true
+                },
+                {
+                  "content": {
+                    "$type": "Tag",
+                    "value": {
+                      "$type": "Context",
+                      "key": "parent",
+                      "prop": "row.role"
+                    },
+                    "localizationPrefix": "Role",
+                    "localizeText": true
+                  },
+                  "title": {
+                    "key": "Role"
+                  },
+                  "key": "role",
+                  "exportable": true
+                }
+              ],
+              "data": {
+                "$type": "Remote",
+                "query": {
+                  "$type": "UseNuxtRoute",
+                  "property": "query"
+                },
+                "headers": {
+                  "$type": "Inline",
+                  "value": {
+                    "authorization": "token-admin-ui"
+                  }
+                },
+                "path": "report-page-sample/object-with-list"
+              },
+              "exportOptions": {
+                "fileName": {
+                  "key": "GetObjectWithList.ExportFileName"
+                },
+                "buttonLabel": {
+                  "key": "Export as CSV"
+                },
+                "csvSeparator": ";",
+                "formatter": "useCsvFormatter",
+                "appendParameters": true,
+                "parameterSeparator": "_",
+                "parameterFormatter": "useLocaleParameterFormatter"
+              },
+              "reactions": {
+                "reload": [
+                  {
+                    "$type": "On",
+                    "event": "parent:update"
+                  },
+                  {
+                    "$type": "On",
+                    "event": "parent:delete"
+                  }
+                ],
+                "show": []
+              },
+              "actions": {
+                "content": {
+                  "$type": "Composite",
+                  "items": [
+                    {
+                      "$type": "Button",
+                      "action": {
+                        "$type": "Publish",
+                        "event": "parent:update"
+                      },
+                      "dialogOptions": {
+                        "header": {
+                          "key": "Update"
+                        },
+                        "cancel": {
+                          "variant": "text",
+                          "rounded": true
+                        },
+                        "content": {
+                          "$type": "Text",
+                          "value": {
+                            "$type": "UseLocalization",
+                            "key": "Are you sure?"
+                          },
+                          "maxLength": 100
+                        },
+                        "form": {
+                          "$type": "SimpleForm",
+                          "inputs": [
+                            {
+                              "content": {
+                                "$type": "InputText",
+                                "label": {
+                                  "text": {
+                                    "key": "Name"
+                                  },
+                                  "mode": "ifta",
+                                  "showOptionality": true
+                                }
+                              },
+                              "default": [],
+                              "name": "name"
+                            },
+                            {
+                              "content": {
+                                "$type": "InputText",
+                                "label": {
+                                  "text": {
+                                    "key": "Surname"
+                                  },
+                                  "mode": "ifta",
+                                  "showOptionality": true
+                                }
+                              },
+                              "default": [],
+                              "name": "surname"
+                            },
+                            {
+                              "content": {
+                                "$type": "Textarea",
+                                "label": {
+                                  "text": {
+                                    "key": "Description"
+                                  },
+                                  "mode": "ifta",
+                                  "showOptionality": true
+                                }
+                              },
+                              "default": [],
+                              "name": "description"
+                            }
+                          ],
+                          "action": {
+                            "$type": "Request",
+                            "postAction": {
+                              "$type": "Publish",
+                              "event": "close-dialog"
+                            },
+                            "body": {
+                              "$type": "Context",
+                              "key": "model"
+                            },
+                            "params": {
+                              "$type": "Context",
+                              "key": "parent",
+                              "prop": "row"
+                            },
+                            "path": "parents/{id}/",
+                            "method": "PUT"
+                          },
+                          "submit": {
+                            "action": {
+                              "$type": "Publish",
+                              "event": "parent:update"
+                            },
+                            "severity": "primary",
+                            "variant": "text",
+                            "rounded": true
+                          }
+                        },
+                        "mode": "Confirm"
+                      },
+                      "icon": "pi pi-pencil",
+                      "variant": "text",
+                      "rounded": true
+                    },
+                    {
+                      "$type": "Button",
+                      "action": {
+                        "$type": "Request",
+                        "postAction": {
+                          "$type": "Publish",
+                          "event": "parent:delete"
+                        },
+                        "params": {
+                          "$type": "Context",
+                          "key": "parent",
+                          "prop": "row"
+                        },
+                        "path": "parents/{id}/",
+                        "method": "DELETE"
+                      },
+                      "dialogOptions": {
+                        "header": {
+                          "key": "Delete"
+                        },
+                        "submit": {
+                          "action": {
+                            "$type": "Request",
+                            "postAction": {
+                              "$type": "Publish",
+                              "event": "parent:delete"
+                            },
+                            "params": {
+                              "$type": "Context",
+                              "key": "parent",
+                              "prop": "row"
+                            },
+                            "path": "parents/{id}/",
+                            "method": "DELETE"
+                          },
+                          "severity": "danger",
+                          "variant": "text",
+                          "rounded": true
+                        },
+                        "cancel": {
+                          "variant": "text",
+                          "rounded": true
+                        },
+                        "content": {
+                          "$type": "Text",
+                          "value": {
+                            "$type": "UseLocalization",
+                            "key": "Are you sure?"
+                          },
+                          "maxLength": 100
+                        },
+                        "mode": "Confirm"
+                      },
+                      "icon": "pi pi-trash",
+                      "variant": "text",
+                      "rounded": true
+                    }
+                  ]
+                },
+                "key": "actions",
+                "frozen": true,
+                "alignRight": true,
+                "exportable": false
+              },
+              "footerTemplate": {
+                "columns": [
+                  {
+                    "content": {
+                      "$type": "Text",
+                      "value": {
+                        "$type": "Context",
+                        "key": "parent",
+                        "prop": "data.title"
+                      }
+                    },
+                    "key": "title",
+                    "frozen": true,
+                    "minWidth": true
+                  },
+                  {
+                    "content": {
+                      "$type": "Number",
+                      "value": {
+                        "$type": "Context",
+                        "key": "parent",
+                        "prop": "data.total"
+                      }
+                    },
+                    "key": "total",
+                    "alignRight": true
+                  }
+                ],
+                "label": {
+                  "key": "GetObjectWithList.FooterLabel"
+                }
+              },
+              "dataKey": "id",
+              "rows": 5,
+              "paginator": true,
+              "itemsProp": "rows"
+            },
+            "localizeTitle": true
+          },
+          "key": "get-object-with-list"
+        }
+      ],
+      "title": {
+        "key": "Default"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "content": {
+        "$type": "Select",
+        "options": {
+          "$type": "Options",
+          "value": [
+            {
+              "label": {
+                "$type": "Lstring",
+                "key": "RequiredWithDefaultOptions.RequiredWithDefault1"
+              },
+              "value": "requiredWithDefault1"
+            },
+            {
+              "label": {
+                "$type": "Lstring",
+                "key": "RequiredWithDefaultOptions.RequiredWithDefault2"
+              },
+              "value": "requiredWithDefault2"
+            }
+          ]
+        },
+        "label": {
+          "text": {
+            "key": "Required With Default"
+          },
+          "mode": "float",
+          "variant": "on"
+        },
+        "localizeOptionLabels": true,
+        "optionLabel": "label",
+        "optionValue": "value"
+      },
+      "default": "requiredWithDefault1",
+      "name": "requiredWithDefault",
+      "queryBound": true,
+      "required": true
+    },
+    {
+      "content": {
+        "$type": "Select",
+        "options": {
+          "$type": "Options",
+          "value": [
+            {
+              "label": {
+                "$type": "Lstring",
+                "key": "RequiredOptions.Required1"
+              },
+              "value": "required1"
+            },
+            {
+              "label": {
+                "$type": "Lstring",
+                "key": "RequiredOptions.Required2"
+              },
+              "value": "required2"
+            }
+          ]
+        },
+        "label": {
+          "text": {
+            "key": "Required"
+          },
+          "mode": "float",
+          "variant": "on"
+        },
+        "localizeOptionLabels": true,
+        "optionLabel": "label",
+        "optionValue": "value"
+      },
+      "name": "required",
+      "queryBound": true,
+      "required": true
+    },
+    {
+      "content": {
+        "$type": "SelectButton",
+        "options": {
+          "$type": "Options",
+          "value": [
+            {
+              "label": {
+                "$type": "Lstring",
+                "key": "OptionalOptions.Optional1"
+              },
+              "value": "optional1"
+            },
+            {
+              "label": {
+                "$type": "Lstring",
+                "key": "OptionalOptions.Optional2"
+              },
+              "value": "optional2"
+            }
+          ]
+        },
+        "localizeOptionLabels": true,
+        "optionLabel": "label",
+        "optionValue": "value",
+        "allowEmpty": true
+      },
+      "default": [],
+      "name": "optional",
+      "queryBound": true
+    }
+  ],
+  "title": {
+    "$type": "PageTitle",
+    "actions": [],
+    "title": {
+      "$type": "Lstring",
+      "key": "/report-page-sample:Title"
+    },
+    "description": {
+      "key": "/report-page-sample:Description"
+    },
+    "icon": {
+      "$type": "Avatar",
+      "icon": "pi pi-file",
+      "size": "large"
+    },
+    "localizeTitle": true
+  },
+  "path": "report-page-sample"
+}

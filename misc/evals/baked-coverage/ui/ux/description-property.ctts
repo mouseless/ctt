@@ -37,9 +37,11 @@
     icon: "pi pi-eye";
     label: lstring { key: title(attr(name)); }
   }
+  /* what the dialog itself was given */
   dialog:property::content > * {
     value: context {
       key: "parent";
+      prop: "data";
     } !default
   }
 }

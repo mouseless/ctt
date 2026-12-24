@@ -1,0 +1,5 @@
+{
+  "$type": "RoutedPage",
+  "path": "first/[id]",
+  "layout": "default"
+}
