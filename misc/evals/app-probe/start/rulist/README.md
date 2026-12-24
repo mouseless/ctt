@@ -91,6 +91,10 @@ when it stands on a row.
 A script is a Playwright one: it imports `chromium` from `playwright` and opens
 `process.env.BASE_URL`. Take its screenshots into `tries/` too.
 
+A page in `tries/pages/`, written by hand, shows a component by itself. It has a
+`route` and a `content`, as the pages' JSON does, and only its address leads to
+it.
+
 The pages alone are made by `npm run pages`.
 
 The pages are in git, so a diff shows all that a rule changed, on every page it

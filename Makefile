@@ -85,8 +85,8 @@ bench-utils:
 # with its misses; rule-misses, how a rule missed the nodes it could reach,
 # narrowed to entities; id-hint, a selector that's a ref ID; unstyled, source
 # again, as a pipe or NO_COLOR gets it. poc, a PoC under lang/specs/8*, run by
-# its own Makefile: make run SHOW=80-locale. app-probe, the app probe's starting
-# apps, each with its own API: make run SHOW=purist.
+# its own Makefile: make run SHOW=80-locale. app-probe, the app probe's apps in
+# its latest run, each with its own API: make run SHOW=purist.
 run: $(CTTT)
 	@show='$(SHOW)'; color='$(COLOR)'; \
 	if [[ -z $$show && -z '$(ARGS)' && -t 0 ]]; then \

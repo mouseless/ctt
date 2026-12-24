@@ -15,10 +15,12 @@ This folder is all of it. Read and write nothing outside it.
    of the item already, from the API alone. Decide where the rest goes, as
    [below](#where-it-goes).
 3. Build it, and only it. What a later item may want isn't yours to guess.
-4. Run `./app.sh check`.
-5. Try it as its user would: a Playwright script in `tries/` that walks what
-   makes the item accepted, run by `./app.sh try tries/<name>.mjs`. Look at the
-   screenshots it takes. See that what was there before still works.
+4. Finish each new or changed component by itself first, as
+   [below](#a-component-by-itself).
+5. Run `./app.sh check`, then check the item on the pages' JSON: read
+   `git diff sheets/.ctt` against each line that makes it accepted, and for what
+   you didn't mean to change. Finished components show right JSON right, so
+   don't walk the pages in a browser. It's only for a component by itself.
 6. Reread `git diff` as a reviewer would, the pages' too, and fix what you'd
    send back.
 7. Say it's done, in a sentence or two. Commit nothing: an accepted item is
@@ -30,6 +32,17 @@ cause, fix it there, and try it again the same way.
 Where an item leaves something open, choose what its users would expect, and go
 on. There's nobody to ask. Only when the API can't do what the item needs, stop
 and say what it lacks, starting with "The API lacks". Never work around it.
+
+## A component by itself
+
+A component is made once and used by every page to come, so finish it before a
+page uses it. Try it alone, on a page of its own that you write by hand,
+`tries/pages/<name>.json`, with a Playwright script run by
+`./app.sh try tries/<name>.mjs`. Look at the screenshots it takes.
+
+Try all it may be given: nothing, a long text, many of them, a refusal. Try it
+on a phone's screen and on a desktop's, with the keyboard and with the mouse.
+After you change one, run its script again.
 
 ## Where it goes
 

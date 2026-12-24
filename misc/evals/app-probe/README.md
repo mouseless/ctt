@@ -3,7 +3,8 @@
 Does an AI deliver an enterprise app better by writing rules that cttt turns
 into pages, or by writing Vue directly? Two camps grow the same small call
 center app, one requirement at a time, over one growing API. The
-[scoreboard](scoreboard.md) follows both, item by item.
+[scoreboard](scoreboard.md) follows both, item by item. The
+[trial's](runs/trial.md) is kept for reference.
 
 What it costs to learn `cttl` from nothing is the
 [grammar probe](../grammar-probe/README.md)'s question. Here both camps start
@@ -63,8 +64,9 @@ target rule of its own.
 ### Running it
 
 `setup.sh` installs everything inside this folder, once. Then `make run` at the
-repo's root lists `app-probe`, which runs the purist's app or the rulist's. Both
-run the one API in `start/backend/`, each as its own process with its own data.
+repo's root lists `app-probe`, which runs the purist's app or the rulist's: as
+last handed over in the latest run, or the starting one before any run. Each has
+an API process of its own, with its own data.
 The rulist's build makes its pages with the `cttt` on the `PATH`, else with the
 one `make run` builds.
 
@@ -76,7 +78,8 @@ asks of the API.
 
 Claude plays it from its own session, each agent a subagent that the user can
 watch there. One agent of each kind works from the first item to the last, told
-only what [agents/](agents) says, word for word.
+only what [agents/](agents) says, word for word. An agent starts where Claude
+stands, so Claude starts each from this repository's root.
 
 1. `begin.sh <run>` sets up `.work/<run>`, a folder for each agent.
 2. The product owner is started and writes the first item. The backend agent is
@@ -124,8 +127,10 @@ for both.
 - A camp's folder is a git repository of its own, committed at each accepted
   item. So it can diff its work, and this repository's history stays unseen.
 - Each camp has a `README.md` on its app's architecture and a `GUIDE.md` on how
-  to work. The guides ask for the same steps and the same care. They differ only
-  in where a change goes: the three layers, or shared components.
+  to work. The guides ask for the same care, and differ in two things. One is
+  where a change goes: the three layers, or shared components. The other is how
+  it's tried: the purist walks each item in a browser. The rulist tries a
+  component by itself once, then checks its pages by their JSON.
 - In a run the camps' folders are `a` and `b`, by chance, so no path names a
   camp.
 - The product owner is never told about ctt. It gets the two apps built, as A

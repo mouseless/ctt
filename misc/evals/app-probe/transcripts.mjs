@@ -13,9 +13,9 @@ export function transcript(run, agent) {
     .map(line => JSON.parse(line));
 }
 
-/** What was said to the agent on a line, if anything was. */
+/** What was said to the agent on a line, if anything was: its own memory, condensed, isn't. */
 function told(line) {
-  if(line.type !== "user") { return ""; }
+  if(line.type !== "user" || line.isCompactSummary) { return ""; }
 
   const content = line.message.content;
   if(typeof content === "string") { return content; }
