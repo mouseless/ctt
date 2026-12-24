@@ -1,0 +1,18 @@
+/* Makes the app's pages from the API's OpenAPI file, a file per page, named as
+   Nuxt names one: .ctt/pages/tickets/[id].json. Each sheet reads only what the
+   ones before it give. */
+
+@require "./openapi";
+@require "./semantics";
+@require "./looks";
+@require "./one-offs";
+@require "./components";
+@require "./pages";
+
+@import source tree "../openapi.json";
+@export target tree {
+  :root::menu { file: "menu.json"; }
+  page {
+    file: concat("pages", replace-all(replace-all(var(--route), "{", "["), "}", "]"), ".json");
+  }
+}

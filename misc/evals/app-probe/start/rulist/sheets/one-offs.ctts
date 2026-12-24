@@ -1,0 +1,8 @@
+/* What one page, action or property has that no other of its kind does: a UI
+   mark, or what it says. Two alike here are a semantic mark waiting to be
+   named. */
+
+@source {
+  path#`/tickets`::get > operation { icon: "i-lucide-ticket"; rank: 1; }
+  path#`/customers`::get > operation { icon: "i-lucide-users"; rank: 2; }
+}

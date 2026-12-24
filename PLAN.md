@@ -2,41 +2,58 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: Heavy Probe, to plan.
+**Pick up here:** ctt: App Probe, the two copies side by side.
 
-## ctt: Heavy Probe
+## ctt: App Probe
 
-The AI benchmark drafted in [misc/evals/README.md](misc/evals/README.md).
+Does an AI deliver an enterprise app better by writing rules that cttt turns
+into pages, or by writing Vue directly? Two camps grow the same small call
+center app, one requirement at a time, over one growing API: the rulist, who has
+ctt, and the purist. It lives in `misc/evals/app-probe/`.
 
-### To plan w/ Fable
+### Start Tasks
 
-Notes from the grammar probe's runs, not a plan:
+The app both camps start from: customers and tickets, each with a list and a
+detail page, and a form that opens a ticket. Both copies look and behave alike.
 
-- one run says little. Sonnet's B3 went 100%, 97%, 100% over 2026-12-08's
-  three runs, its misses on lines no fix had touched. An arm's figure needs
-  several runs before two arms are compared.
-- an agent reads whatever it can reach. Each grammar probe transcript is
-  checked for reads outside its run folder. Here each arm's folder holds only
-  its own input: no sheet in the direct arm, no `.vue` in the rules one.
-- cost is requests and output tokens, not net tokens: on 2026-12-07-4 Haiku
-  took 70 requests and 94K output tokens against Opus's 25 and 22K, mostly in
-  retries. Run stats holds both.
-- what works for scoring: a reference built once, and a script comparing the
-  baked JSON with it (`score/cmp.py`), by-hand keys only where no file says
-  it. The rules arm scores that way on its `.page.json`. How the direct arm's
-  `.vue` is compared with the same reference is the hard part.
-- the agent pages are about 40K characters, near the draft's "about 10,000
-  tokens to learn". The grammar probe's agents read `cttt --agent help`, while
-  the draft's rules arm takes `docs/` and `lang/`.
-- an agent finds a wrong value with `inspect --misses`, and its retries fall
-  where a page names no code or no sample. The direct arm has no such tool, so
-  time and requests per fix are worth a column.
-- it needs ctt: UI Sheet Runs' exports, a backend that stays fixed, baked's
-  playground being the one at hand, and the component library's own docs for
-  the direct arm.
-- ROADMAP's ctt: Skills names its second skill as this probe's "with cttt"
-  arm, and ctt: Infer Schema From Tree may move up to right after it. Both
-  are after this item today.
+- [ ] **The two copies side by side:** the same script opens every page of both
+  and finds the same texts, actions and requests; the user reviews both, as a
+  tidy copy against a messy one would decide the winner.
+
+### Agent Tasks
+
+- [ ] **The camps' guides:** how each works, in its own folder, equally good.
+  - [ ] the rulist's: ask first what an item says of every page, type or
+    action of a kind, and write it in the three layers: reuse a mark, else add
+    one, and a target rule only for a new UI mark; a one-off gives a UI mark to
+    the one page or action it names; a second one-off of a kind becomes a
+    semantic mark; reread the sheets before handing over, merging what repeats
+  - [ ] the purist's: the same care with shared components and composables
+  - [ ] each folder a git repository of its own, so a camp can diff its work,
+    as the rulist does its pages, and never sees this one's history
+- [ ] **The product owner's and the backend agent's prompts:** the product owner
+  grows a call center's daily work from what the app still lacks, as its users
+  would ask for it. The backend agent never tells a camp what's coming.
+- [ ] **The scoring script:** each item's tokens, requests, time and defects
+  from the transcripts, any read outside a camp's folder, and the rulist's
+  rules against its overrides, those that name one page, type or action.
+
+### Run Tasks
+
+Each waits for the user's go, as it starts agents.
+
+- [ ] **A trial of two items:** checks the steps, the servers, the product
+  owner's browser and the scores. Its result isn't kept.
+- [ ] **The first run:** 12 items with Opus in every role, the results on the
+  probe's page.
+- [ ] **Two more runs:** whether the same camp wins again, as one run says
+  little.
+
+### Closing Tasks
+
+- [ ] **What it showed:** the outcome on the probe's page, item by item, where
+  each camp did better. Its gaps are proposed for the plan, and ROADMAP's
+  ctt: Skills takes the rulist's guide as its second skill's start.
 
 ---
 

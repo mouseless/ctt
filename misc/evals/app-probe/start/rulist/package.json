@@ -1,0 +1,21 @@
+{
+  "name": "call-center",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "pages": "rm -rf sheets/.ctt && cttt sheets",
+    "build": "npm run pages && nuxt build",
+    "start": "node .output/server/index.mjs",
+    "check": "npm run pages && nuxt typecheck"
+  },
+  "dependencies": {
+    "@iconify-json/lucide": "^1",
+    "@nuxt/ui": "^4",
+    "nuxt": "^4",
+    "tailwindcss": "^4"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "vue-tsc": "^3"
+  }
+}

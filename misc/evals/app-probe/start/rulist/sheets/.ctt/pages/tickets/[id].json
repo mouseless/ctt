@@ -1,0 +1,119 @@
+{
+  "content": {
+    "$type": "PagePanel",
+    "actions": [],
+    "content": [
+      {
+        "$type": "FieldList",
+        "items": [
+          {
+            "content": {
+              "$type": "LinkValue",
+              "value": {
+                "$type": "Data",
+                "prop": "customer.name"
+              },
+              "to": {
+                "$type": "Path",
+                "params": {
+                  "id": {
+                    "$type": "Data",
+                    "prop": "customer.id"
+                  }
+                },
+                "path": "/customers/{id}"
+              }
+            },
+            "label": "Customer"
+          },
+          {
+            "content": {
+              "$type": "BadgeValue",
+              "options": [
+                {
+                  "value": "Open",
+                  "label": "Open",
+                  "tone": "info"
+                },
+                {
+                  "value": "InProgress",
+                  "label": "In Progress",
+                  "tone": "warning"
+                },
+                {
+                  "value": "Resolved",
+                  "label": "Resolved",
+                  "tone": "success"
+                }
+              ],
+              "value": {
+                "$type": "Data",
+                "prop": "status"
+              }
+            },
+            "label": "Status"
+          },
+          {
+            "content": {
+              "$type": "BadgeValue",
+              "options": [
+                {
+                  "value": "Low",
+                  "label": "Low",
+                  "tone": "neutral"
+                },
+                {
+                  "value": "Normal",
+                  "label": "Normal",
+                  "tone": "info"
+                },
+                {
+                  "value": "High",
+                  "label": "High",
+                  "tone": "error"
+                }
+              ],
+              "value": {
+                "$type": "Data",
+                "prop": "priority"
+              }
+            },
+            "label": "Priority"
+          },
+          {
+            "content": {
+              "$type": "DateValue",
+              "value": {
+                "$type": "Data",
+                "prop": "openedAt"
+              },
+              "time": true
+            },
+            "label": "Opened at"
+          },
+          {
+            "content": {
+              "$type": "TextValue",
+              "value": {
+                "$type": "Data",
+                "prop": "description"
+              }
+            },
+            "label": "Description",
+            "wide": true
+          }
+        ]
+      }
+    ],
+    "title": {
+      "$type": "Data",
+      "prop": "subject"
+    },
+    "data": {
+      "$type": "Remote",
+      "path": "/tickets/{id}"
+    },
+    "back": "/tickets"
+  },
+  "route": "/tickets/{id}"
+}

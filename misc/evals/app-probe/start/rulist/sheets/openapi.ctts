@@ -1,0 +1,106 @@
+/* The OpenAPI file as it's written, and the nodes its $refs name. */
+
+@source schema {
+  paths: path#;
+  components: components;
+
+  components {
+    schemas: model#;
+  }
+
+  path {
+    id: string;
+    get: operation?;
+    post: operation?;
+    put: operation?;
+    patch: operation?;
+    delete: operation?;
+    parent: ref(path)?;          /* /tickets, for /tickets/{id} */
+  }
+
+  operation {
+    operation-id: string;
+    verb: string?;               /* GET, by the key it stands on */
+    parameters: parameter*;
+    request-body: body?;
+    responses: body#;
+    takes: ref(model)?;          /* what its body holds */
+    gives: ref(model)?;          /* what it answers, or a list of it */
+  }
+
+  parameter {
+    name: string;
+    in: string;
+    schema: schema;
+    of: ref(model)?;
+  }
+
+  body {
+    id: string?;
+    content: media#;
+  }
+
+  media {
+    id: string;
+    schema: schema;
+  }
+
+  schema {
+    `$ref`: string?;
+    type: string+;
+    items: schema?;
+    of: ref(model)?;
+  }
+
+  model {
+    id: string;
+    enum: string*;
+    required: string*;
+    properties: property#;
+    values: value*;              /* enum's names, as nodes to mark */
+  }
+
+  property {
+    id: string;
+    `$ref`: string?;
+    type: string+;
+    format: string?;
+    max-length: number?;
+    of: ref(model)?;
+  }
+
+  value {
+    id: string;
+  }
+}
+
+@source {
+  path {
+    parent: first(select(
+      :root path#(scope(replace(attr(id), concat("/", last(split(attr(id), "/"))), "")))
+    ));
+  }
+
+  schema[`$ref`], property[`$ref`] {
+    of: first(select(:root model#(last(split(scope(attr(`$ref`)), "/")))));
+  }
+
+  parameter {
+    of: first(select(> schema::of -> model));
+  }
+
+  path::get > operation { verb: "GET"; }
+  path::post > operation { verb: "POST"; }
+  path::put > operation !optional { verb: "PUT"; }
+  path::patch > operation !optional { verb: "PATCH"; }
+  path::delete > operation !optional { verb: "DELETE"; }
+
+  operation {
+    takes: first(select(::request-body schema::of -> model));
+    gives: first(select(> body[id^="2"] schema::of -> model));
+  }
+
+  model {
+    values: attr(enum) value;
+  }
+}

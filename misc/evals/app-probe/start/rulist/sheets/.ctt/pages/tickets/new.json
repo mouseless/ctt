@@ -1,0 +1,86 @@
+{
+  "content": {
+    "$type": "PagePanel",
+    "content": [
+      {
+        "$type": "DataForm",
+        "inputs": [
+          {
+            "content": {
+              "$type": "RecordInput",
+              "data": {
+                "$type": "Remote",
+                "path": "/customers"
+              }
+            },
+            "name": "customerId",
+            "label": "Customer",
+            "required": true
+          },
+          {
+            "content": {
+              "$type": "TextInput"
+            },
+            "name": "subject",
+            "label": "Subject",
+            "maxLength": 80,
+            "required": true
+          },
+          {
+            "content": {
+              "$type": "TextAreaInput"
+            },
+            "name": "description",
+            "label": "Description",
+            "maxLength": 1000,
+            "required": true
+          },
+          {
+            "content": {
+              "$type": "SelectInput",
+              "options": [
+                {
+                  "value": "Low",
+                  "label": "Low"
+                },
+                {
+                  "value": "Normal",
+                  "label": "Normal"
+                },
+                {
+                  "value": "High",
+                  "label": "High"
+                }
+              ]
+            },
+            "name": "priority",
+            "label": "Priority",
+            "initial": "Normal",
+            "required": true
+          }
+        ],
+        "action": [
+          {
+            "$type": "Request",
+            "path": "/tickets",
+            "method": "POST"
+          },
+          {
+            "$type": "Redirect",
+            "params": {
+              "id": {
+                "$type": "Response",
+                "prop": "id"
+              }
+            },
+            "path": "/tickets/{id}"
+          }
+        ],
+        "submit": "Open Ticket"
+      }
+    ],
+    "title": "Open Ticket",
+    "back": "/tickets"
+  },
+  "route": "/tickets/new"
+}

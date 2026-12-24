@@ -1,0 +1,95 @@
+/* Layer 1, semantic marks: what the API's parts are. Nothing here says how one
+   looks. */
+
+@source schema {
+  operation {
+    detail: mark?;               /* answers one record */
+    list: mark?;                 /* answers many */
+    related: mark?;              /* a list of one record's own, as its tickets */
+    creation: mark?;             /* makes a record of a list */
+    owner: ref(operation)?;      /* a related list's record */
+  }
+
+  parameter {
+    filter: mark?;
+    choice: mark?;
+  }
+
+  model {
+    seen-at: ref(operation)?;    /* the detail that answers it */
+    listed-at: ref(operation)?;  /* the list that answers it */
+  }
+
+  property {
+    key: mark?;
+    naming: mark?;               /* what people call the record by */
+    record: mark?;               /* another record, by its ID and name */
+    record-id: mark?;            /* another record, by its ID alone */
+    choice: mark?;               /* one of an enum's names */
+    date: mark?;
+    moment: mark?;
+    long-text: mark?;
+    needed: mark?;
+  }
+
+  value {
+    ongoing: mark?;
+    done: mark?;
+    urgent: mark?;
+    minor: mark?;
+    usual: mark?;                /* what a form starts with */
+  }
+}
+
+@source {
+  path::get > operation {
+    detail: true;
+
+    &:has(> body schema[type~="array"]) { detail: none; list: true; }
+  }
+  path[parent[get.detail]]::get > operation.list {
+    related: true;
+    owner: first(select(::path -> path::parent -> path::get > operation));
+  }
+  path[get.list]::post > operation { creation: true; }
+
+  property[id$="Id"] {
+    record-id: true;
+    of: first(select(:root model#(scope(pascal(replace(attr(id), "Id", ""))))));
+  }
+
+  parameter[in="query"] {
+    filter: true;
+
+    &[of[enum]] { choice: true; }
+  }
+
+  model {
+    seen-at: first(select(:root operation.detail[gives=current()]));
+    listed-at: first(select(:root operation.list:not(.related)[gives=current()]));
+  }
+  model[id$="Link"] {
+    seen-at: first(select(
+      :root model#(scope(replace(attr(id), "Link", "")))::seen-at -> operation
+    ));
+  }
+
+  property {
+    &#id { key: true; }
+    &:is(#name, #subject) { naming: true; }
+    &[of.seen-at] { record: true; }
+    &[of[enum]] { choice: true; }
+    &[format="date"] { date: true; }
+    &[format="date-time"] { moment: true; }
+    &:is(#description, [max-length>200]) { long-text: true; }
+    &[model[required~=attr(id of current())]] { needed: true; }
+  }
+
+  value {
+    &#in-progress { ongoing: true; }
+    &#resolved { done: true; }
+    &#high { urgent: true; }
+    &#low { minor: true; }
+    &#normal { usual: true; }
+  }
+}

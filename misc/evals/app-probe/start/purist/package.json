@@ -1,0 +1,21 @@
+{
+  "name": "call-center",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "start": "node .output/server/index.mjs",
+    "check": "nuxt typecheck"
+  },
+  "dependencies": {
+    "@iconify-json/lucide": "^1",
+    "@nuxt/ui": "^4",
+    "nuxt": "^4",
+    "tailwindcss": "^4",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "typescript": "^5",
+    "vue-tsc": "^3"
+  }
+}

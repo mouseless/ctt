@@ -1,0 +1,158 @@
+/* Layer 3, target rules: the component each UI mark builds. They pick by UI
+   marks, never by a semantic one. */
+
+/* what stands where */
+@map {
+  :root {
+    menu: to-sorted(select(operation.menu), attr(rank of item()));
+    pages: select(operation.page);
+  }
+
+  page-panel {
+    actions: select(::path -> path > operation.button);
+    content: select(> parameter:is(.select, .search));
+    content: select(:scope);
+
+    &.fields { content: select(:root operation.table[owner=current()]); }
+    &.form { actions: none; }
+  }
+
+  data-table {
+    columns: select(::gives -> model > property.column);
+    columns: remove(select(::hidden -> property));
+    columns: sort(attr(rank of item()));
+  }
+  field-list {
+    items: select(::gives -> model > property.field);
+    items: sort(attr(rank of item()));
+  }
+  data-form {
+    inputs: select(::takes -> model > property);
+    action: select(:scope, ::gives -> model::seen-at -> operation);
+  }
+
+  badge-value, select-input, select-filter { options: select(::of -> model > value); }
+  record-input { data: select(::of -> model::listed-at -> operation); }
+
+  data-table remote { query: select(> parameter[in="query"]); }
+  path { params: select(::leads-to -> operation > parameter[in="path"]); }
+  redirect { params: select(> parameter[in="path"]); }
+}
+
+/* pages */
+@target {
+  menu-item {
+    label: attr(label);
+    icon: attr(icon);
+    to: attr(id of attr(path));
+  }
+
+  page {
+    --route: attr(id of attr(path));
+    route: var(--route);
+    content: page-panel;
+
+    &.form { --route: concat(attr(id of attr(path)), "/new"); }
+  }
+
+  page-panel {
+    title: attr(label);
+
+    &.fields {
+      title: data { prop: attr(shows of attr(heading)); }
+      data: remote;
+      back: attr(id of attr(parent of attr(path)));
+    }
+    &.form { back: attr(id of attr(path)); }
+
+    &::content(:operation.table) { content: data-table; }
+    &::content(:operation.fields) { content: field-list; }
+    &::content(:operation.form) { content: data-form; }
+    &::content(:parameter.select) { content: select-filter; }
+    &::content(:parameter.search) { content: search-filter; }
+    &::actions(:operation.button) { content: link-button; }
+  }
+
+  data-table {
+    data: remote;
+    empty: concat("No ", lower(attr(label)));
+
+    page-panel.fields & { title: attr(label); }
+  }
+
+  link-button {
+    label: attr(label);
+    icon: "i-lucide-plus";
+    to: concat(attr(id of attr(path)), "/new");
+  }
+
+  select-filter, search-filter {
+    label: attr(label);
+    model: attr(name);
+  }
+}
+
+/* a record's fields */
+@target {
+  field {
+    label: attr(label);
+    content: text-value;
+
+    &.wide { wide: true; }
+    &.link { content: link-value; }
+    &.badge { content: badge-value; }
+    &.day { content: date-value; }
+    &.day-time { content: date-value { time: true; } }
+  }
+
+  *shown { value: data { prop: attr(shows); }; }
+  link-value { to: path; }
+}
+
+/* forms */
+@target {
+  data-form {
+    submit: attr(label);
+
+    &::action(:operation.form) { content: request; }
+    &::action(:operation.fields) { content: redirect; }
+  }
+
+  input {
+    name: attr(id);
+    label: attr(label);
+    max-length: attr(max-length);
+    initial: attr(id of first(select(::of -> model > value.selected)));
+    content: text-input;
+
+    &.mandatory { required: true; }
+    &.text-area { content: text-area-input; }
+    &.select { content: select-input; }
+    &.picker { content: record-input; }
+  }
+
+  option {
+    value: attr(id);
+    label: attr(label);
+
+    badge-value > & { tone: attr(tone); }
+  }
+}
+
+/* data and actions */
+@target {
+  remote, request, redirect {
+    path: attr(id of attr(path));
+  }
+  request { method: attr(verb); }
+
+  record-input { data: remote; }
+  link-value { --record-at: attr(record-at); }
+  path { path: attr(id of attr(path of attr(leads-to))); }
+
+  remote::query(:parameter) { content: attr(name) state { prop: attr(name); }; }
+  path::params(:parameter) {
+    content: attr(name) data { prop: concat(var(--record-at), attr(name)); };
+  }
+  redirect::params(:parameter) { content: attr(name) response { prop: attr(name); }; }
+}

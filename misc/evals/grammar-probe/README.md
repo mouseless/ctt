@@ -2,8 +2,8 @@
 
 How well, and at what cost, an agent learns `cttl` from the binary alone,
 through `cttt help`, and uses `cttt` itself to check and debug its work. The
-first half of the AI benchmark: if learning `cttl` is costly or error-prone,
-rules lose before pages matter.
+first half of the [app probe](../app-probe/README.md): if learning `cttl` is
+costly or error-prone, rules lose before pages matter.
 
 ## Last v best
 

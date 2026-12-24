@@ -1,0 +1,112 @@
+/* Layer 2, UI marks: how each part shows, given by its semantic marks. Small
+   ones, put together, as Tailwind's classes are. */
+
+@source schema {
+  operation {
+    page: mark?;                 /* has a page of its own */
+    menu: mark?;                 /* has a link in the sidebar */
+    table: mark?;
+    fields: mark?;
+    form: mark?;
+    button: mark?;               /* has a button on its list's page */
+    hidden: ref(property)*;      /* columns its table leaves out */
+    heading: ref(property)?;     /* what of the record titles its page */
+    label: string?;
+    icon: string?;
+    rank: 100;                   /* its place in the sidebar */
+  }
+
+  parameter {
+    select: mark?;
+    search: mark?;
+    label: string?;
+  }
+
+  property {
+    column: mark?;
+    field: mark?;
+    link: mark?;
+    leads-to: ref(operation)?;   /* the page its link opens */
+    record-at: string?;          /* where the row holds that page's record */
+    badge: mark?;
+    day: mark?;
+    day-time: mark?;
+    wide: mark?;
+    select: mark?;
+    picker: mark?;               /* a select of another list's records */
+    text-area: mark?;
+    mandatory: mark?;
+    shows: string?;              /* what of the record it shows */
+    label: string?;
+    rank: 3;                     /* its place among the others */
+  }
+
+  value {
+    tone: mark(enum(neutral, info, success, warning, error))?;
+    selected: mark?;             /* a form starts with it */
+    label: string?;
+  }
+}
+
+@source {
+  operation {
+    label: title(attr(operation-id));
+
+    &.list { table: true; label: title(last(split(attr(id of attr(path)), "/"))); }
+    &.list:not(.related) { page: true; menu: true; }
+    &.related {
+      hidden: select(::gives -> model > property[of[seen-at=attr(owner of current())]]);
+    }
+    &.detail {
+      page: true;
+      fields: true;
+      heading: first(select(::gives -> model > property.naming));
+    }
+    &.creation { page: true; form: true; button: true; }
+  }
+
+  parameter.filter {
+    label: title(attr(name));
+    search: true;
+
+    &.choice { search: none; select: true; }
+  }
+
+  property {
+    label: title(attr(id));
+    shows: attr(id);
+
+    &:not(.key) { column: true; field: true; }
+    &.naming {
+      field: none;
+      link: true;
+      leads-to: attr(seen-at of attr(model));
+      record-at: "";
+      rank: 1;
+    }
+    &.record {
+      link: true;
+      leads-to: attr(seen-at of attr(of));
+      record-at: concat(attr(id), ".");
+      shows: concat(attr(id), ".", attr(id of first(select(::of -> model > property.naming))));
+      rank: 2;
+    }
+    &.record-id { picker: true; label: title(replace(attr(id), "Id", "")); }
+    &.choice { badge: true; select: true; }
+    &.date { day: true; }
+    &.moment { day-time: true; }
+    &.needed { mandatory: true; }
+    &.long-text { column: none; wide: true; text-area: true; rank: 4; }
+  }
+
+  value {
+    tone: info;
+    label: title(attr(id));
+
+    &.ongoing { tone: warning; }
+    &.done { tone: success; }
+    &.urgent { tone: error; }
+    &.minor { tone: neutral; }
+    &.usual { selected: true; }
+  }
+}

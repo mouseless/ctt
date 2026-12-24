@@ -1,0 +1,20 @@
+{
+  "name": "app-probe",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@iconify-json/lucide": "^1",
+    "@nuxt/ui": "^4",
+    "nuxt": "^4",
+    "tailwindcss": "^4",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "playwright": "^1",
+    "typescript": "^5",
+    "vue-tsc": "^3"
+  }
+}

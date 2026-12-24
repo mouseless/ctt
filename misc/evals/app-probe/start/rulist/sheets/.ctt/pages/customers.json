@@ -1,0 +1,91 @@
+{
+  "content": {
+    "$type": "PagePanel",
+    "actions": [],
+    "content": [
+      {
+        "$type": "SearchFilter",
+        "label": "Search",
+        "model": "search"
+      },
+      {
+        "$type": "DataTable",
+        "columns": [
+          {
+            "content": {
+              "$type": "LinkValue",
+              "value": {
+                "$type": "Data",
+                "prop": "name"
+              },
+              "to": {
+                "$type": "Path",
+                "params": {
+                  "id": {
+                    "$type": "Data",
+                    "prop": "id"
+                  }
+                },
+                "path": "/customers/{id}"
+              }
+            },
+            "label": "Name"
+          },
+          {
+            "content": {
+              "$type": "TextValue",
+              "value": {
+                "$type": "Data",
+                "prop": "company"
+              }
+            },
+            "label": "Company"
+          },
+          {
+            "content": {
+              "$type": "TextValue",
+              "value": {
+                "$type": "Data",
+                "prop": "email"
+              }
+            },
+            "label": "Email"
+          },
+          {
+            "content": {
+              "$type": "TextValue",
+              "value": {
+                "$type": "Data",
+                "prop": "phone"
+              }
+            },
+            "label": "Phone"
+          },
+          {
+            "content": {
+              "$type": "DateValue",
+              "value": {
+                "$type": "Data",
+                "prop": "customerSince"
+              }
+            },
+            "label": "Customer Since"
+          }
+        ],
+        "data": {
+          "$type": "Remote",
+          "query": {
+            "search": {
+              "$type": "State",
+              "prop": "search"
+            }
+          },
+          "path": "/customers"
+        },
+        "empty": "No customers"
+      }
+    ],
+    "title": "Customers"
+  },
+  "route": "/customers"
+}

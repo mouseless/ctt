@@ -1,0 +1,12 @@
+[
+  {
+    "label": "Tickets",
+    "icon": "i-lucide-ticket",
+    "to": "/tickets"
+  },
+  {
+    "label": "Customers",
+    "icon": "i-lucide-users",
+    "to": "/customers"
+  }
+]

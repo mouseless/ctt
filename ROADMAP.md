@@ -4,13 +4,12 @@ Prototyping; `v0.0.0` released on GitHub, from a `release/*` pull request.
 
 **Strategy.** Grow the language on baked's real conventions until it holds
 everything baked needs, in the order that brings the most of the coverage
-check's rules to life: selectors, functions, then the rest. A heavy probe closes
-it: an agent builds real Vue pages for a fixed backend API, once with cttt and
-once without, and its result steers what comes after. Then release it and move
-baked onto ctt, fixing every gap found along the way; distribution waits until
-baked runs on it.
+check's rules to life: selectors, functions, then the rest. An app probe closes
+it: two agents grow the same app over one API, one with cttt and one without,
+and its result steers what comes after. Then release it and move baked onto ctt,
+fixing every gap found along the way; distribution waits until baked runs on it.
 
-This week's items are in [PLAN.md](PLAN.md), not here, up to the heavy probe;
+This week's items are in [PLAN.md](PLAN.md), not here, up to the app probe;
 every eval run adds its agent's spec gaps to the one in progress.
 
 ## ctt: Guest Mode
@@ -364,7 +363,7 @@ build it.
 With no schema in the sheets, the run infers one from the source tree, so a tree
 alone is enough to start: a list's key names its items' node type, singular
 (`pages` holds `page` nodes), and each attribute takes its values' data type.
-Could move up to right after the heavy probe.
+Could move up to right after the app probe.
 
 ## ctt: Richer Cross-links
 
@@ -403,8 +402,8 @@ Two agent skills, each thin over `cttt help` so no rule has a second owner:
 
 `cttt` ships the first, `cttt help skill` or `cttt skill install`, so its
 version follows the binary's. The grammar probe gains an arm with it loaded;
-the second is the heavy probe's "with cttt" arm
-([Heavy Probe](PLAN.md#ctt-heavy-probe)).
+the second is the app probe's "with cttt" arm
+([App Probe](PLAN.md#ctt-app-probe)).
 
 ## ctt: External Refs
 

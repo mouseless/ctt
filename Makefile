@@ -17,6 +17,8 @@ SOURCES := $(shell find $(IMPL) -name .claude -prune -o -name lib -prune -o -pat
 	$(shell find docs lang -name '*.md')
 EXAMPLES := lang/examples
 SPECS := lang/specs
+APP_PROBE := misc/evals/app-probe
+APP_PROBE_SHOWS := purist rulist
 POCS := $(notdir $(patsubst %/Makefile,%,$(wildcard $(SPECS)/8*/Makefile)))
 COLOR ?= auto
 ARGS ?=
@@ -83,17 +85,19 @@ bench-utils:
 # with its misses; rule-misses, how a rule missed the nodes it could reach,
 # narrowed to entities; id-hint, a selector that's a ref ID; unstyled, source
 # again, as a pipe or NO_COLOR gets it. poc, a PoC under lang/specs/8*, run by
-# its own Makefile: make run SHOW=80-locale.
+# its own Makefile: make run SHOW=80-locale. app-probe, the app probe's starting
+# apps, each with its own API: make run SHOW=purist.
 run: $(CTTT)
 	@show='$(SHOW)'; color='$(COLOR)'; \
 	if [[ -z $$show && -z '$(ARGS)' && -t 0 ]]; then \
 		PS3=$$'\nrun (number): '; \
 		pick() { select show in "$$@"; do [[ -n $$show ]] && break; done; }; \
-		pick run check inspect help error poc; \
+		pick run check inspect help error poc app-probe; \
 		case $$show in \
 			inspect) printf '\n'; pick source map target attribute functions rule-misses id-hint unstyled;; \
 			error) printf '\n'; pick error syntax-error warning;; \
 			poc) printf '\n'; pick $(POCS);; \
+			app-probe) printf '\n'; pick $(APP_PROBE_SHOWS);; \
 		esac; \
 		[[ -n $$show ]] || exit 0; \
 		color=always; \
@@ -103,6 +107,9 @@ run: $(CTTT)
 		CTT_AGENT=0 $(MAKE) --no-print-directory -C $(SPECS)/$$show run \
 			CTTT="$(CURDIR)/$(CTTT) --color $$color" ARGS='$(ARGS)'; \
 		exit; \
+	fi; \
+	if [[ -n $$show && ' $(APP_PROBE_SHOWS) ' == *" $$show "* ]]; then \
+		exec $(APP_PROBE)/run.sh $$show; \
 	fi; \
 	case $${show:-run} in \
 		run) set --;; \

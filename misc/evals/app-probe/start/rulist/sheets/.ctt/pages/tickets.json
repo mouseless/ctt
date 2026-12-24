@@ -1,0 +1,157 @@
+{
+  "content": {
+    "$type": "PagePanel",
+    "actions": [
+      {
+        "$type": "LinkButton",
+        "label": "Open Ticket",
+        "icon": "i-lucide-plus",
+        "to": "/tickets/new"
+      }
+    ],
+    "content": [
+      {
+        "$type": "SelectFilter",
+        "options": [
+          {
+            "value": "Open",
+            "label": "Open"
+          },
+          {
+            "value": "InProgress",
+            "label": "In Progress"
+          },
+          {
+            "value": "Resolved",
+            "label": "Resolved"
+          }
+        ],
+        "label": "Status",
+        "model": "status"
+      },
+      {
+        "$type": "DataTable",
+        "columns": [
+          {
+            "content": {
+              "$type": "LinkValue",
+              "value": {
+                "$type": "Data",
+                "prop": "subject"
+              },
+              "to": {
+                "$type": "Path",
+                "params": {
+                  "id": {
+                    "$type": "Data",
+                    "prop": "id"
+                  }
+                },
+                "path": "/tickets/{id}"
+              }
+            },
+            "label": "Subject"
+          },
+          {
+            "content": {
+              "$type": "LinkValue",
+              "value": {
+                "$type": "Data",
+                "prop": "customer.name"
+              },
+              "to": {
+                "$type": "Path",
+                "params": {
+                  "id": {
+                    "$type": "Data",
+                    "prop": "customer.id"
+                  }
+                },
+                "path": "/customers/{id}"
+              }
+            },
+            "label": "Customer"
+          },
+          {
+            "content": {
+              "$type": "BadgeValue",
+              "options": [
+                {
+                  "value": "Open",
+                  "label": "Open",
+                  "tone": "info"
+                },
+                {
+                  "value": "InProgress",
+                  "label": "In Progress",
+                  "tone": "warning"
+                },
+                {
+                  "value": "Resolved",
+                  "label": "Resolved",
+                  "tone": "success"
+                }
+              ],
+              "value": {
+                "$type": "Data",
+                "prop": "status"
+              }
+            },
+            "label": "Status"
+          },
+          {
+            "content": {
+              "$type": "BadgeValue",
+              "options": [
+                {
+                  "value": "Low",
+                  "label": "Low",
+                  "tone": "neutral"
+                },
+                {
+                  "value": "Normal",
+                  "label": "Normal",
+                  "tone": "info"
+                },
+                {
+                  "value": "High",
+                  "label": "High",
+                  "tone": "error"
+                }
+              ],
+              "value": {
+                "$type": "Data",
+                "prop": "priority"
+              }
+            },
+            "label": "Priority"
+          },
+          {
+            "content": {
+              "$type": "DateValue",
+              "value": {
+                "$type": "Data",
+                "prop": "openedAt"
+              },
+              "time": true
+            },
+            "label": "Opened at"
+          }
+        ],
+        "data": {
+          "$type": "Remote",
+          "query": {
+            "status": {
+              "$type": "State",
+              "prop": "status"
+            }
+          },
+          "path": "/tickets"
+        },
+        "empty": "No tickets"
+      }
+    ],
+    "title": "Tickets"
+  },
+  "route": "/tickets"
+}

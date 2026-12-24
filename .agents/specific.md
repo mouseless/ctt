@@ -232,7 +232,8 @@ The language's acceptance contract. Never edit a fixture to pass.
   `require "ctt_write"`, run with `crystal run` from `tool/`.
 - `make run` runs `tool/bin/cttt` in `lang/examples/`, a menu on a terminal,
   `make run SHOW=map COLOR=never` otherwise; each menu keeps seven shows at
-  most. `lang/examples/` grows with every feature.
+  most. `lang/examples/` grows with every feature. The menu's `app-probe` runs
+  the [app probe](../misc/evals/app-probe/README.md)'s starting apps.
 - [README.md](../README.md)'s sample is small and generic, as if all were built;
   an answer that runs today is its real output.
 - CI (`regular-checks.yml`): format check, release build, each shard alone,
