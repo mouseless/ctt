@@ -7,6 +7,7 @@
       ref="form"
       :schema="schema"
       :state="state"
+      :validate-on="[]"
       class="max-w-xl space-y-4"
       @submit="submit"
     >

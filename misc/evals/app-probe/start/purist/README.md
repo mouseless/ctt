@@ -47,10 +47,15 @@ or utility.
 ## Commands
 
 ```bash
-npm run check    # the types
-npm run build    # builds the app
-npm start        # serves the build; PORT and NUXT_API_BASE say where
+./app.sh check                   # the types
+./app.sh serve                   # builds and serves the app and its API
+./app.sh try tries/<name>.mjs    # serves both, runs a script on them, stops
 ```
 
-`nuxt dev` needs a Unix socket, which a sandbox may forbid. Build and start
-instead. The packages are installed already, and there's no internet.
+A script is a Playwright one: it imports `chromium` from `playwright` and opens
+`process.env.BASE_URL`. Take its screenshots into `tries/` too.
+
+`nuxt dev` needs a Unix socket, which a sandbox may forbid, so `app.sh` builds
+the app and serves that. Each command may have a network of its own, so a server
+started by one can't be reached from another: `try` does all in one. The
+packages are installed already, and there's no internet.

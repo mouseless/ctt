@@ -3,6 +3,7 @@
     ref="form"
     :state="state"
     :validate="validate"
+    :validate-on="[]"
     class="max-w-xl space-y-4"
     @submit="() => action(state, form)"
   >

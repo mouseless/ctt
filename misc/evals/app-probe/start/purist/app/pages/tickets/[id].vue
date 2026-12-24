@@ -25,9 +25,7 @@
         label="Description"
         wide
       >
-        <p class="whitespace-pre-line">
-          {{ ticket.description }}
-        </p>
+        <span class="whitespace-pre-line">{{ ticket.description }}</span>
       </FieldItem>
     </FieldList>
   </PagePanel>

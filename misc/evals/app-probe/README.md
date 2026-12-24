@@ -2,7 +2,8 @@
 
 Does an AI deliver an enterprise app better by writing rules that cttt turns
 into pages, or by writing Vue directly? Two camps grow the same small call
-center app, one requirement at a time, over one growing API.
+center app, one requirement at a time, over one growing API. The
+[scoreboard](scoreboard.md) follows both, item by item.
 
 What it costs to learn `cttl` from nothing is the
 [grammar probe](../grammar-probe/README.md)'s question. Here both camps start
@@ -67,20 +68,54 @@ run the one API in `start/backend/`, each as its own process with its own data.
 The rulist's build makes its pages with the `cttt` on the `PATH`, else with the
 one `make run` builds.
 
+`compare.sh` runs both and walks them the same way, form included. It prints any
+step where the two differ in what a page says, what can be done on it or what it
+asks of the API.
+
+### Playing a run
+
+Claude plays it from its own session, each agent a subagent that the user can
+watch there. One agent of each kind works from the first item to the last, told
+only what [agents/](agents) says, word for word.
+
+1. `begin.sh <run>` sets up `.work/<run>`, a folder for each agent.
+2. The product owner is started and writes the first item. The backend agent is
+   started with it, and `deliver.sh .work/<run>` gives both camps the API.
+3. The two camps are started with the item, at the same time. As one reports
+   back, `hand-over.sh <run> a` or `b` gives its app to the product owner, who
+   reviews it.
+4. `.record/agents.json` holds where each agent's transcript is, by `a`, `b`,
+   `product` and `backend`. `close.sh <run> 01` then closes the item: it commits
+   each folder, draws the scoreboard and tells who looked where they shouldn't.
+5. Only then is the product owner asked for the next item.
+
 ## An item
 
 1. The product owner writes what a user needs and what makes it accepted, never
-   how a page should look.
+   how a page should look. It writes one item, from the app as it stands.
 2. The backend agent hears it first, and adds what it needs to the API.
 3. Only once the API is ready do both camps hear it, with the new OpenAPI file.
    Each builds it its own way.
 4. The product owner opens each app in a browser and accepts it, or sends it
-   back with what's wrong, in a user's words.
+   back with what's wrong, in a user's words. After a third time back, the item
+   is closed as it is, its open defects counted.
 5. Once both are accepted, it writes the next item from what a call center still
    lacks.
 
+**No item is written ahead.** That's a hard rule: the product owner isn't asked
+for the next one, nor thinks of it, until both camps have reported back and the
+item is closed.
+
 So the two apps may look different, but they meet the same needs. A camp that's
-accepted first waits for the other.
+accepted first waits for the other. When a camp says the API lacks something,
+the backend agent looks into it, and both camps get what it adds. That's no
+defect. What doesn't build goes straight back to who made it. That's no defect
+either, but it costs tokens and time.
+
+What each agent is told is in [agents/](agents): the
+[product owner](agents/product-owner.md), the
+[backend agent](agents/backend.md), and [a camp](agents/camp.md), the same words
+for both.
 
 ## Who sees what
 
@@ -88,13 +123,23 @@ accepted first waits for the other.
   nor that another camp exists.
 - A camp's folder is a git repository of its own, committed at each accepted
   item. So it can diff its work, and this repository's history stays unseen.
-- The product owner is never told about ctt. It opens the two apps by their
-  addresses, and isn't told which camp built which.
+- Each camp has a `README.md` on its app's architecture and a `GUIDE.md` on how
+  to work. The guides ask for the same steps and the same care. They differ only
+  in where a change goes: the three layers, or shared components.
+- In a run the camps' folders are `a` and `b`, by chance, so no path names a
+  camp.
+- The product owner is never told about ctt. It gets the two apps built, as A
+  and B, and isn't told which camp built which.
 - The backend agent sees every item and no camp's folder. It never tells a camp
   what may come.
 
-A camp that reads a file outside its folder voids the run, so each transcript is
-searched for it.
+Nothing holds an agent back from looking elsewhere. A subagent starts at this
+repository's root and is handed its `AGENTS.md`, so each is told to leave that
+aside and stay in its own folder.
+
+After each item, `trace.mjs` searches all the agents asked for and all they got
+for the rest of this repository, the probe, and another agent's folder. It
+prints any find as `REACHED`. A camp that read what it shouldn't voids the run.
 
 ## Scores
 
@@ -103,13 +148,26 @@ less later:
 
 - **Tokens:** the output tokens, and the number of requests. These two drive the
   cost, as the grammar probe showed.
-- **Time:** the camp's own working time. Waiting isn't counted.
-- **Defects:** each thing the product owner sends back. One in an item accepted
-  earlier is counted apart, as the new work broke it.
+- **Time:** the camp's own working time, from each message it gets to its
+  answer. Waiting isn't counted.
+- **Defects:** each thing the product owner sends back, each time it does.
 
-Fixing a defect counts as the cost of the item it came with. For the rulist, its
-rules are also counted against its overrides, those that name one page, type
-or action: many overrides mean it worked around ctt.
+The score puts the three in one figure. In each, the camp that needed less gets
+100, and the other its share of that: twice the tokens is 50. An item's score is
+the mean of the three. With defects, one is added to both sides, as none can't
+be divided. The total's score comes from the total figures, and the average's is
+the mean of the items'. `score.mjs` counts them from the transcripts after
+each item, and `scoreboard.mjs` draws the [scoreboard](scoreboard.md).
+
+Fixing a defect counts as the cost of the item it came with. Three more figures
+stand beside the score, and don't change it:
+
+- **Broke:** the defects in what an earlier item brought, as the new work broke
+  it.
+- **Left open:** the defects still there when the item was closed.
+- **The rulist's rules and one-offs:** a one-off is a rule that names one path,
+  operation or type, or anything by its ID outside `semantics.ctts`. Many mean
+  it worked around ctt.
 
 A run compares its own two camps. It's never compared with another run, as each
 has its own backlog. Several runs only show whether the same camp keeps winning.

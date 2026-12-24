@@ -68,7 +68,8 @@ one line and wait for the go.
 - Object in a line and wait when an instruction undoes a decision, skips a
   dependency or clashes with a rule.
 - Ask only a real choice; with no alternative, say what I'll do and wait for
-  the go, never "should I ...?". Never spawn an agent unasked.
+  the go, never "should I ...?". Never spawn an agent unasked, nor start
+  `claude` outside the sandbox.
 - A change to `.agents/` that the user's demand calls for is made, never asked.
 - Answer the question asked, first and plainly. A plan, an abstraction or a file
   to read is no answer.

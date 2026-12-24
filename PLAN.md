@@ -2,7 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: App Probe, the two copies side by side.
+**Pick up here:** ctt: App Probe, the trial of two items.
 
 ## ctt: App Probe
 
@@ -11,39 +11,22 @@ into pages, or by writing Vue directly? Two camps grow the same small call
 center app, one requirement at a time, over one growing API: the rulist, who has
 ctt, and the purist. It lives in `misc/evals/app-probe/`.
 
-### Start Tasks
-
-The app both camps start from: customers and tickets, each with a list and a
-detail page, and a form that opens a ticket. Both copies look and behave alike.
-
-- [ ] **The two copies side by side:** the same script opens every page of both
-  and finds the same texts, actions and requests; the user reviews both, as a
-  tidy copy against a messy one would decide the winner.
-
 ### Agent Tasks
 
-- [ ] **The camps' guides:** how each works, in its own folder, equally good.
-  - [ ] the rulist's: ask first what an item says of every page, type or
-    action of a kind, and write it in the three layers: reuse a mark, else add
-    one, and a target rule only for a new UI mark; a one-off gives a UI mark to
-    the one page or action it names; a second one-off of a kind becomes a
-    semantic mark; reread the sheets before handing over, merging what repeats
-  - [ ] the purist's: the same care with shared components and composables
-  - [ ] each folder a git repository of its own, so a camp can diff its work,
-    as the rulist does its pages, and never sees this one's history
-- [ ] **The product owner's and the backend agent's prompts:** the product owner
-  grows a call center's daily work from what the app still lacks, as its users
-  would ask for it. The backend agent never tells a camp what's coming.
-- [ ] **The scoring script:** each item's tokens, requests, time and defects
-  from the transcripts, any read outside a camp's folder, and the rulist's
-  rules against its overrides, those that name one page, type or action.
+- [x] **The scoring script:** each item's tokens, requests, time and defects
+  from the transcripts, onto the scoreboard after each item. It also gives the
+  rulist's rules against its overrides, those that name one page, type or
+  action.
 
 ### Run Tasks
 
-Each waits for the user's go, as it starts agents.
+Each waits for the user's go, as it starts agents: subagents of this session, so
+the user can watch them. The product owner writes no item ahead: it's asked for
+the next only once both camps have reported back and the item is closed.
 
 - [ ] **A trial of two items:** checks the steps, the servers, the product
-  owner's browser and the scores. Its result isn't kept.
+  owner's browser, the scores and whether the agents stay in their folders. Its
+  result isn't kept.
 - [ ] **The first run:** 12 items with Opus in every role, the results on the
   probe's page.
 - [ ] **Two more runs:** whether the same camp wins again, as one run says

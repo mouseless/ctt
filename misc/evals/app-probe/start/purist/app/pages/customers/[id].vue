@@ -32,6 +32,6 @@
 import type { Customer, Ticket } from "~/types/api";
 
 const route = useRoute();
-const { data: tickets, pending } = useFetch<Ticket[]>(`/api/customers/${route.params.id}/tickets`);
 const customer = await useRecord<Customer>(`/api/customers/${route.params.id}`);
+const { data: tickets, pending } = useFetch<Ticket[]>(`/api/customers/${route.params.id}/tickets`);
 </script>

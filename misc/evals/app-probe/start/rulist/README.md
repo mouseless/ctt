@@ -83,11 +83,15 @@ when it stands on a row.
 ## Commands
 
 ```bash
-npm run pages    # makes the pages
-npm run check    # makes the pages, then checks the types
-npm run build    # makes the pages, then builds the app
-npm start        # serves the build; PORT and NUXT_API_BASE say where
+./app.sh check                   # makes the pages, then checks the types
+./app.sh serve                   # builds and serves the app and its API
+./app.sh try tries/<name>.mjs    # serves both, runs a script on them, stops
 ```
+
+A script is a Playwright one: it imports `chromium` from `playwright` and opens
+`process.env.BASE_URL`. Take its screenshots into `tries/` too.
+
+The pages alone are made by `npm run pages`.
 
 The pages are in git, so a diff shows all that a rule changed, on every page it
 reached. Read it after each change, for what you didn't mean to touch too:
@@ -104,5 +108,7 @@ cttt sheets inspect source 'property#status'    # the marks it has
 cttt sheets inspect target 'field.badge'        # what was built on it
 ```
 
-`nuxt dev` needs a Unix socket, which a sandbox may forbid. Build and start
-instead. The packages are installed already, and there's no internet.
+`nuxt dev` needs a Unix socket, which a sandbox may forbid, so `app.sh` builds
+the app and serves that. Each command may have a network of its own, so a server
+started by one can't be reached from another: `try` does all in one. The
+packages are installed already, and there's no internet.
