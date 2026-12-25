@@ -146,7 +146,7 @@ sync-pr:
 		set -e; \
 		mkdir -p .tmp; \
 		gh pr view $(BRANCH) --json body -q .body > $(PLAN_REMOTE).raw; \
-		tr -d '\r' < $(PLAN_REMOTE).raw > $(PLAN_REMOTE); \
+		printf '%s\n' "$$(tr -d '\r' < $(PLAN_REMOTE).raw)" > $(PLAN_REMOTE); \
 		rm -f $(PLAN_REMOTE).raw; \
 		if [ -f $(PLAN) ] && cmp -s $(PLAN) $(PLAN_REMOTE); then \
 			cp $(PLAN_REMOTE) $(PLAN_BASE); echo "up to date"; \

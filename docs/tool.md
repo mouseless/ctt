@@ -122,7 +122,8 @@ misc\install\install.ps1 0.0.0        # release v0.0.0
 misc\install\install.ps1 uninstall    # removes it, and its PATH entry
 ```
 
-Neither needs a clone; piped from the repository, each takes the same arguments:
+Or run them straight from GitHub, without cloning the repository. The arguments
+are the same:
 
 ```sh
 url=https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.sh
