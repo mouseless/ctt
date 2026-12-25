@@ -120,15 +120,16 @@ jobs:
           ../../tool/bin/cttt --color never
           ../../tool/bin/cttt help sheet --color never > /dev/null
       - name: Archive
+        # NOTICE is Humanizer's, whose vocabulary the binary holds.
         working-directory: .
         run: |
           mkdir -p "dist/$ARCHIVE"
           cd "dist/$ARCHIVE"
           if [[ "${{ matrix.windows }}" == true ]]; then
-            cp ../../tool/bin/cttt.exe ../../LICENSE .
+            cp ../../tool/bin/cttt.exe ../../LICENSE ../../tool/utils/wording/NOTICE .
             pwsh -NoProfile -Command "Compress-Archive -Path * -DestinationPath ../$ARCHIVE.zip"
           else
-            cp ../../tool/bin/cttt ../../LICENSE .
+            cp ../../tool/bin/cttt ../../LICENSE ../../tool/utils/wording/NOTICE .
             tar -czf "../$ARCHIVE.tar.gz" *
           fi
       - name: Upload Archive
