@@ -91,18 +91,21 @@ bench-utils:
 # narrowed to entities; id-hint, a selector that's a ref ID; unstyled, source
 # again, as a pipe or NO_COLOR gets it. poc, a PoC under lang/specs/8*, run by
 # its own Makefile: make run SHOW=80-locale. app-probe, the app probe's apps in
-# its latest run, each with its own API: make run SHOW=purist.
+# its latest run, each with its own API: make run SHOW=purist. docs, the docs
+# site in .theme, on port 3000: local, generated as a release has it, or dev,
+# following each change: make run SHOW=docs-dev.
 run: $(CTTT)
 	@show='$(SHOW)'; color='$(COLOR)'; \
 	if [[ -z $$show && -z '$(ARGS)' && -t 0 ]]; then \
 		PS3=$$'\nrun (number): '; \
 		pick() { select show in "$$@"; do [[ -n $$show ]] && break; done; }; \
-		pick run check inspect help error poc app-probe; \
+		pick run check inspect help error poc app-probe docs; \
 		case $$show in \
 			inspect) printf '\n'; pick source map target attribute functions rule-misses id-hint unstyled;; \
 			error) printf '\n'; pick error syntax-error warning;; \
 			poc) printf '\n'; pick $(POCS);; \
 			app-probe) printf '\n'; pick $(APP_PROBE_SHOWS);; \
+			docs) printf '\n'; pick docs-local docs-dev;; \
 		esac; \
 		[[ -n $$show ]] || exit 0; \
 		color=always; \
@@ -115,6 +118,9 @@ run: $(CTTT)
 	fi; \
 	if [[ -n $$show && ' $(APP_PROBE_SHOWS) ' == *" $$show "* ]]; then \
 		exec $(APP_PROBE)/run.sh $$show; \
+	fi; \
+	if [[ $$show == docs-* ]]; then \
+		cd .theme && npm install --no-audit --no-fund && exec npm run $${show#docs-}; \
 	fi; \
 	case $${show:-run} in \
 		run) set --;; \

@@ -106,41 +106,37 @@ looked up in each `--lib`, then `CTT_LIB` (split like `PATH`).
 
 ## Install
 
-`misc/install/install.sh` installs `cttt` from the repository's GitHub releases,
-or uninstalls it. `install.ps1`, beside it, does the same on Windows:
+On Linux and macOS, this installs the latest release into `~/.local/bin`:
 
 ```sh
-misc/install/install.sh                             # the latest release, into ~/.local/bin
-misc/install/install.sh 0.0.0                       # release v0.0.0
-misc/install/install.sh uninstall                   # removes it
-CTT_INSTALL_DIR=/opt/bin misc/install/install.sh    # into another folder
+curl -fsSL https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.sh | sh
 ```
+
+On Windows, this one installs it into `%LOCALAPPDATA%\Programs\cttt` and adds
+that to `PATH`:
 
 ```powershell
-misc\install\install.ps1              # the latest release, into %LOCALAPPDATA%\Programs\cttt
-misc\install\install.ps1 0.0.0        # release v0.0.0
-misc\install\install.ps1 uninstall    # removes it, and its PATH entry
+irm https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.ps1 | iex
 ```
 
-Or run them straight from GitHub, without cloning the repository. The arguments
-are the same:
+Each checks the archive against the release's `SHA256SUMS` before it installs
+anything. They also take a version, `uninstall` or another folder:
 
 ```sh
 url=https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.sh
-curl -fsSL $url | sh                  # the latest release
-curl -fsSL $url | sh -s -- 0.0.0      # release v0.0.0
-curl -fsSL $url | sh -s -- uninstall  # removes it
+curl -fsSL $url | sh -s -- 0.0.0                    # release v0.0.0
+curl -fsSL $url | sh -s -- uninstall                # removes it
+curl -fsSL $url | CTT_INSTALL_DIR=/opt/bin sh       # into another folder
 ```
 
 ```powershell
 $url = 'https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.ps1'
-irm $url | iex                                     # the latest release
-& ([scriptblock]::Create((irm $url))) 0.0.0        # release v0.0.0
-& ([scriptblock]::Create((irm $url))) uninstall    # removes it
+& ([scriptblock]::Create((irm $url))) 0.0.0         # release v0.0.0
+& ([scriptblock]::Create((irm $url))) uninstall     # removes it, and its PATH entry
+$env:CTT_INSTALL_DIR = 'C:\tools'; irm $url | iex   # into another folder
 ```
 
-The script checks the archive against the release's `SHA256SUMS` before it
-installs anything.
+In a clone, run the scripts themselves: `misc/install/install.sh 0.0.0`.
 
 ## Options
 

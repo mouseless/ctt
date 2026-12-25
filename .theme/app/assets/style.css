@@ -1,0 +1,68 @@
+@import "tailwindcss/preflight" layer(base);
+@import "tailwindcss/theme" layer(theme);
+@import "tailwindcss/utilities" layer(utilities);
+
+/* The mouseless brand's colors and fonts, as nuxt.config.ts links them. */
+@theme inline {
+  --color-*: initial;
+  --color-brand: var(--color-logo-mark);
+  --color-strong: var(--color-logo-text);
+  --color-dim: var(--color-fg-mute);
+  --color-line: var(--color-bg-mute);
+  --font-mono: var(--font-heading);
+}
+
+:root {
+  color-scheme: light dark;
+  --font-size: 16px;
+  --border-radius: 0.5rem;
+}
+
+@layer content {
+  /* What a page's markdown gives, which carries no classes. */
+  .content {
+    h1 { @apply mt-0 leading-tight; }
+
+    h2 { @apply mt-12 text-2xl leading-tight; }
+
+    h3 { @apply mt-8 text-xl leading-tight; }
+
+    h4 { @apply text-base; }
+
+    a { @apply underline; }
+
+    ul { @apply list-disc; }
+
+    ol { @apply list-decimal; }
+
+    summary { @apply cursor-pointer; }
+
+    hr { @apply my-8 border-line; }
+
+    blockquote { @apply mx-0 my-6 border-l-4 border-line pl-4; }
+
+    code { @apply rounded-sm px-1.5 py-0.5 text-[0.875em] wrap-anywhere; }
+
+    pre { @apply my-6 px-6 py-5 text-sm leading-normal; }
+
+    /* Low enough for a diagram's lines to join. */
+    pre.language-text { @apply leading-[1.15]; }
+
+    pre code { @apply p-0 text-[1em] wrap-normal; }
+
+    th, td { @apply border-b border-line text-left align-top; }
+  }
+
+  /* Mermaid's railroads, which come in its own colors. */
+  .drawing {
+    path { @apply stroke-dim; }
+
+    rect { @apply fill-line stroke-dim; }
+
+    .railroad-terminal rect { @apply fill-(--color-bg-soft); }
+
+    text { @apply fill-strong; }
+
+    circle, .railroad-rule-name { @apply fill-(--color-darkgreen-400); }
+  }
+}

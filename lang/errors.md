@@ -581,7 +581,8 @@ Leave the rule's key out, or declare the ID as in
 ## `id-edited`
 
 A declaration that gives a node's ID, in a rule or in a block. A node gets its
-ID only from its key, when it's built ([Declaration](declaration.md#build)).
+ID only from its key, when it's built
+([Declaration](declaration.md#building-child-nodes)).
 
 ```css
 class#order { id: "Purchase"; }
