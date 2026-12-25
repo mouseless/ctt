@@ -1,18 +1,25 @@
-/* Layer 1, semantic marks: what the API's parts are. Nothing here says how one
-   looks. */
+/* what the API's parts are, and what they're called */
 
 @source schema {
   operation {
     detail: mark?;               /* answers one record */
     list: mark?;                 /* answers many */
-    related: mark?;              /* a list of one record's own, as its tickets */
-    creation: mark?;             /* makes a record of a list */
-    owner: ref(operation)?;      /* a related list's record */
+
+    /* a list's creation makes its records */
+    add: rel(operation, creation) opposite(adds-to)?;
+
+    /* a detail's related lists are its record's own, as a customer's tickets */
+    lists: rel(operation, related) opposite(owner)*;
+
+    told: ref(property)*;        /* the owner, as its page tells it already */
+    label: string?;
+    icon: string?;
+    rank: 100;                   /* its place in the sidebar */
   }
 
   parameter {
-    filter: mark?;
     choice: mark?;
+    label: string?;
   }
 
   model {
@@ -21,7 +28,6 @@
   }
 
   property {
-    key: mark?;
     naming: mark?;               /* what people call the record by */
     record: mark?;               /* another record, by its ID and name */
     record-id: mark?;            /* another record, by its ID alone */
@@ -30,14 +36,38 @@
     moment: mark?;
     long-text: mark?;
     needed: mark?;
+    leads-to: ref(operation)?;   /* the page of the record it names */
+    record-at: string?;          /* where the row holds that page's record */
+    shows: string?;              /* what of the record it shows */
+    label: string?;
+    rank: 3;                     /* its place among the others */
   }
 
   value {
-    ongoing: mark?;
-    done: mark?;
-    urgent: mark?;
-    minor: mark?;
+    tone: mark(enum(neutral, info, success, warning, error))?;
     usual: mark?;                /* what a form starts with */
+    label: string?;
+  }
+}
+
+/* what each has unless a rule below says otherwise */
+@source !infra {
+  operation {
+    label: title(attr(operation-id));
+  }
+
+  parameter {
+    label: title(attr(name));
+  }
+
+  property {
+    label: title(attr(id));
+    shows: attr(id);
+  }
+
+  value {
+    label: title(attr(id));
+    tone: info;
   }
 }
 
@@ -45,51 +75,106 @@
   path::get > operation {
     detail: true;
 
-    &:has(> body schema[type~="array"]) { detail: none; list: true; }
+    &:has(> body schema[type~="array"]) {
+      detail: none;
+      list: true;
+      label: title(last(split(attr(id of attr(path)), "/")));
+    }
   }
+
   path[parent[get.detail]]::get > operation.list {
-    related: true;
     owner: first(select(::path -> path::parent -> path::get > operation));
   }
-  path[get.list]::post > operation { creation: true; }
+
+  operation.list {
+    add: first(select(::path -> path::post > operation));
+  }
 
   property[id$="Id"] {
     record-id: true;
     of: first(select(:root model#(scope(pascal(replace(attr(id), "Id", ""))))));
   }
 
-  parameter[in="query"] {
-    filter: true;
-
-    &[of[enum]] { choice: true; }
+  parameter[of[enum]] {
+    choice: true;
   }
 
   model {
     seen-at: first(select(:root operation.detail[gives=current()]));
     listed-at: first(select(:root operation.list:not(.related)[gives=current()]));
   }
+
   model[id$="Link"] {
     seen-at: first(select(
       :root model#(scope(replace(attr(id), "Link", "")))::seen-at -> operation
     ));
   }
 
+  operation.related {
+    told: select(::gives -> model > property[of[seen-at=attr(owner of current())]]);
+  }
+
   property {
-    &#id { key: true; }
-    &:is(#name, #subject) { naming: true; }
-    &[of.seen-at] { record: true; }
-    &[of[enum]] { choice: true; }
-    &[format="date"] { date: true; }
-    &[format="date-time"] { moment: true; }
-    &:is(#description, [max-length>200]) { long-text: true; }
-    &[model[required~=attr(id of current())]] { needed: true; }
+    &:is(#name, #subject) {
+      naming: true;
+      leads-to: attr(seen-at of attr(model));
+      record-at: "";
+      rank: 1;
+    }
+
+    &[of.seen-at] {
+      record: true;
+      leads-to: attr(seen-at of attr(of));
+      record-at: concat(attr(id), ".");
+      shows: concat(attr(id), ".", attr(id of first(select(::of -> model > property.naming))));
+      rank: 2;
+    }
+
+    &.record-id {
+      label: title(replace(attr(id), "Id", ""));
+    }
+
+    &[of[enum]] {
+      choice: true;
+    }
+
+    &[format="date"] {
+      date: true;
+    }
+
+    &[format="date-time"] {
+      moment: true;
+    }
+
+    &:is(#description, [max-length>200]) {
+      long-text: true;
+      rank: 4;
+    }
+
+    &[model[required~=attr(id of current())]] {
+      needed: true;
+    }
   }
 
   value {
-    &#in-progress { ongoing: true; }
-    &#resolved { done: true; }
-    &#high { urgent: true; }
-    &#low { minor: true; }
-    &#normal { usual: true; }
+    &#in-progress {
+      tone: warning;
+    }
+
+    &#resolved {
+      tone: success;
+    }
+
+    &#high {
+      tone: error;
+    }
+
+    &#low {
+      tone: neutral;
+    }
+
+    &#normal {
+      usual: true;
+    }
   }
 }

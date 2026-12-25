@@ -26,9 +26,8 @@ For each item:
 1. Read it whole, and find what the app will need of the API: to read, to send,
    to filter by, and to refuse.
 2. Grow the API by that alone. What a later item may want isn't yours to guess.
-3. Keep to the ways that are there: how paths and operations are named, how
-   lists are filtered, how a record refers to another, how a refused field
-   answers with 400 and its error. A new thing looks like its siblings.
+3. Write it as `README.md` says the API is written. A new thing looks like its
+   siblings.
 4. Keep what's there working. Change or drop an operation only when the item
    changes what it does.
 5. Say everything in the types: what's required, what may be missing, the

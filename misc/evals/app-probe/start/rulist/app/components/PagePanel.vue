@@ -33,8 +33,14 @@
 </template>
 
 <script setup lang="ts">
-defineOptions({ inheritAttrs: false });
-const { title } = defineProps<{ title?: string; back?: string; actions?: Spec[]; content: Spec[] }>();
+const { title } = defineProps<{
+  title?: string;
+  back?: string;
+  actions?: Spec[];
+  content: Spec[];
+  data?: object;
+  loading?: boolean;
+}>();
 
 useHead({ title: () => title });
 </script>

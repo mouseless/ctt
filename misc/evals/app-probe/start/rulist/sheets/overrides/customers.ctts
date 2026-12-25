@@ -1,0 +1,6 @@
+@source !override {
+  path#`/customers`::get > operation {
+    icon: "i-lucide-users";
+    rank: 2;
+  }
+}

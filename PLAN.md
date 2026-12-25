@@ -2,42 +2,7 @@
 
 This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
 
-**Pick up here:** ctt: App Probe, the first run, on the user's go.
-
-## ctt: App Probe
-
-Does an AI deliver an enterprise app better by writing rules that cttt turns
-into pages, or by writing Vue directly? Two camps grow the same small call
-center app, one requirement at a time, over one growing API: the rulist, who has
-ctt, and the purist. It lives in `misc/evals/app-probe/`.
-
-### Run Tasks
-
-The agents are subagents of this session, so the user can watch them. On the
-user's go, Claude does the rest alone, the report included, and
-removes each task as it's done. The user then closes the item or asks for a
-rerun.
-
-The product owner writes no item ahead: it's asked for the next only once both
-camps have reported back and the item is closed.
-
-- [ ] **The first run:** 12 items with Opus in every role, the results on the
-  probe's page.
-- [ ] **Two more runs:** whether the same camp wins again, as one run says
-  little.
-
-### Closing Tasks
-
-- [ ] **What it showed:** a report to discuss, on the probe's page: the outcome
-  item by item, and where each camp did better. Its gaps are proposed for the
-  plan, and ROADMAP's ctt: Skills takes the rulist's guide as its second
-  skill's start.
-
----
-
-milestone: target specifics
-
----
+**Pick up here:** ctt: Performance Gate, planning its tasks.
 
 ## ctt: Performance Gate
 

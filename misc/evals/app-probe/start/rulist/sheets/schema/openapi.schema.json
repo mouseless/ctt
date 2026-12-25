@@ -1,0 +1,206 @@
+{
+  "required": [
+    "components"
+  ],
+  "properties": {
+    "paths": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Path"
+      }
+    },
+    "components": {
+      "$ref": "#/$defs/Components"
+    }
+  },
+  "$defs": {
+    "Components": {
+      "properties": {
+        "schemas": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Model"
+          }
+        }
+      }
+    },
+    "Path": {
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "get": {
+          "$ref": "#/$defs/Operation"
+        },
+        "post": {
+          "$ref": "#/$defs/Operation"
+        },
+        "put": {
+          "$ref": "#/$defs/Operation"
+        },
+        "patch": {
+          "$ref": "#/$defs/Operation"
+        },
+        "delete": {
+          "$ref": "#/$defs/Operation"
+        }
+      }
+    },
+    "Operation": {
+      "required": [
+        "operationId"
+      ],
+      "properties": {
+        "operationId": {
+          "type": "string"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Parameter"
+          }
+        },
+        "requestBody": {
+          "$ref": "#/$defs/Body"
+        },
+        "responses": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Body"
+          }
+        }
+      }
+    },
+    "Parameter": {
+      "required": [
+        "name",
+        "in",
+        "schema"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "in": {
+          "type": "string"
+        },
+        "schema": {
+          "$ref": "#/$defs/Schema"
+        }
+      }
+    },
+    "Body": {
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Media"
+          }
+        }
+      }
+    },
+    "Media": {
+      "required": [
+        "id",
+        "schema"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "schema": {
+          "$ref": "#/$defs/Schema"
+        }
+      }
+    },
+    "Schema": {
+      "properties": {
+        "$ref": {
+          "type": "string"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "items": {
+          "$ref": "#/$defs/Schema"
+        }
+      }
+    },
+    "Model": {
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "enum": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "properties": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Property"
+          }
+        }
+      }
+    },
+    "Property": {
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "$ref": {
+          "type": "string"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "format": {
+          "type": "string"
+        },
+        "maxLength": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

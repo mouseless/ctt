@@ -1,0 +1,537 @@
+{
+  "$defs": {
+    "Component": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/BadgeValue"
+        },
+        {
+          "$ref": "#/$defs/DataForm"
+        },
+        {
+          "$ref": "#/$defs/DataTable"
+        },
+        {
+          "$ref": "#/$defs/DateValue"
+        },
+        {
+          "$ref": "#/$defs/FieldList"
+        },
+        {
+          "$ref": "#/$defs/LinkButton"
+        },
+        {
+          "$ref": "#/$defs/LinkValue"
+        },
+        {
+          "$ref": "#/$defs/PagePanel"
+        },
+        {
+          "$ref": "#/$defs/RecordInput"
+        },
+        {
+          "$ref": "#/$defs/SearchFilter"
+        },
+        {
+          "$ref": "#/$defs/SelectFilter"
+        },
+        {
+          "$ref": "#/$defs/SelectInput"
+        },
+        {
+          "$ref": "#/$defs/TextAreaInput"
+        },
+        {
+          "$ref": "#/$defs/TextInput"
+        },
+        {
+          "$ref": "#/$defs/TextValue"
+        }
+      ]
+    },
+    "BadgeValue": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Option"
+          }
+        }
+      }
+    },
+    "DataForm": {
+      "required": [
+        "submit"
+      ],
+      "properties": {
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Input"
+          }
+        },
+        "submit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "action": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Action"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Action"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "DataTable": {
+      "required": [
+        "empty"
+      ],
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Field"
+          }
+        },
+        "empty": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "data": {
+          "$ref": "#/$defs/Source"
+        }
+      }
+    },
+    "DateValue": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "time": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        }
+      }
+    },
+    "FieldList": {
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Field"
+          }
+        }
+      }
+    },
+    "LinkButton": {
+      "required": [
+        "label",
+        "to"
+      ],
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        }
+      }
+    },
+    "LinkValue": {
+      "required": [
+        "to"
+      ],
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        }
+      }
+    },
+    "PagePanel": {
+      "properties": {
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "back": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Component"
+          }
+        },
+        "content": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Component"
+          }
+        },
+        "data": {
+          "$ref": "#/$defs/Source"
+        }
+      }
+    },
+    "RecordInput": {
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/Source"
+        },
+        "model": {
+          "type": "string"
+        }
+      }
+    },
+    "SearchFilter": {
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "model": {
+          "type": "string"
+        }
+      }
+    },
+    "SelectFilter": {
+      "required": [
+        "label"
+      ],
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Option"
+          }
+        },
+        "model": {
+          "type": "string"
+        }
+      }
+    },
+    "SelectInput": {
+      "properties": {
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Option"
+          }
+        },
+        "model": {
+          "type": "string"
+        }
+      }
+    },
+    "TextAreaInput": {
+      "properties": {
+        "model": {
+          "type": "string"
+        }
+      }
+    },
+    "TextInput": {
+      "properties": {
+        "model": {
+          "type": "string"
+        }
+      }
+    },
+    "TextValue": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        }
+      }
+    },
+    "Option": {
+      "required": [
+        "value",
+        "label"
+      ],
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "info",
+            "success",
+            "warning",
+            "error"
+          ]
+        }
+      }
+    },
+    "Input": {
+      "required": [
+        "name",
+        "label",
+        "content"
+      ],
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "required": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "maxLength": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "initial": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "content": {
+          "$ref": "#/$defs/Component"
+        }
+      }
+    },
+    "Field": {
+      "required": [
+        "label",
+        "content"
+      ],
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "wide": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "$ref": "#/$defs/Value"
+            }
+          ]
+        },
+        "content": {
+          "$ref": "#/$defs/Component"
+        }
+      }
+    },
+    "Value": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Data"
+        }
+      ]
+    },
+    "Action": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Request"
+        }
+      ]
+    },
+    "Source": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Remote"
+        }
+      ]
+    },
+    "Data": {},
+    "Request": {},
+    "Remote": {}
+  }
+}

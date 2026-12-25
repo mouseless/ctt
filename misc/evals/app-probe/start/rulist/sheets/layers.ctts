@@ -1,0 +1,13 @@
+/* infra, then base, where a rule runs unless it says otherwise, then override */
+
+@layer {
+  level {
+    infra {
+      index: before(base);
+    }
+
+    override {
+      index: last;
+    }
+  }
+}

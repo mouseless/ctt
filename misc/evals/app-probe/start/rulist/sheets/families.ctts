@@ -1,0 +1,27 @@
+/* what can stand in the same place */
+
+@target schema {
+  /* what shows a value of a record */
+  shown family {
+    text-value;
+    link-value;
+    badge-value;
+    date-value;
+  }
+
+  action family {
+    request;
+    redirect;
+  }
+
+  value family {
+    data;
+    state;
+    response;
+    path;
+  }
+
+  source family {
+    remote;
+  }
+}

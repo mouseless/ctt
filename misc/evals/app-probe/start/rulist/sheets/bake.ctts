@@ -1,0 +1,52 @@
+/* what Bake.vue reads beside the components: pages, actions and values */
+
+@target schema {
+  menu: menu-item*;
+  pages: page*;
+
+  menu-item {
+    label: string;
+    icon: string?;
+    to: string;
+  }
+
+  page {
+    route: string;
+    content: component;
+  }
+
+  request {
+    method: string;
+    path: string;
+  }
+
+  redirect {
+    path: string;
+    params: value#;
+  }
+
+  data {
+    id: string?;
+    prop: string?;
+  }
+
+  state {
+    id: string?;
+    prop: string;
+  }
+
+  response {
+    id: string?;
+    prop: string;
+  }
+
+  path {
+    path: string;
+    params: value#;
+  }
+
+  remote {
+    path: string;
+    query: value#;
+  }
+}

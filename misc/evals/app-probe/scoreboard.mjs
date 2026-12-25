@@ -9,7 +9,6 @@ const camps = ["purist", "rulist"];
 const planned = 12;
 const measures = {
   tokens: value => Math.round(value).toLocaleString("en"),
-  requests: value => String(Math.round(value)),
   seconds: value => `${Math.floor(Math.round(value) / 60)}m ${String(Math.round(value) % 60).padStart(2, "0")}s`,
   defects: value => String(Math.round(value * 10) / 10)
 };
@@ -28,10 +27,14 @@ function score(row, camp) {
   return (share(own.tokens, other.tokens) + share(own.seconds, other.seconds) + share(own.defects, other.defects, 1)) / 3;
 }
 
-function sum(rows, by = 1) {
+function withoutTests(row, camp) {
+  return row[camp].tokens - row[camp].tests;
+}
+
+function sum(rows, by = 1, names = Object.keys(measures)) {
   return Object.fromEntries(camps.map(camp => [
     camp,
-    Object.fromEntries(Object.keys(measures).map(name => [name, rows.reduce((all, row) => all + row[camp][name], 0) / by]))
+    Object.fromEntries(names.map(name => [name, rows.reduce((all, row) => all + row[camp][name], 0) / by]))
   ]));
 }
 
@@ -53,24 +56,38 @@ function scores(rows) {
     { number: "", item: "**Average**", ...(rows.length ? { items: rows, ...sum(rows, rows.length) } : {}) }
   ];
 
-  return table(["#", "Item", ...pairs("Score", "Tokens", "Requests", "Time", "Defects")], ...[...items, ...totals].map(row => [
+  return table(["#", "Item", ...pairs("Score", "Tokens", "Time", "Defects")], ...[...items, ...totals].map(row => [
     row.number,
     row.item,
     ...(row.purist ? [
       ...camps.map(camp => `**${score(row, camp).toFixed(0)}**`),
       ...Object.entries(measures).flatMap(([name, write]) => camps.map(camp => write(row[camp][name])))
-    ] : Array(10).fill(""))
+    ] : Array(8).fill(""))
   ]));
 }
 
 /** What the score leaves out. */
 function besides(rows) {
-  return table(["#", "Item", ...pairs("Broke", "Left open"), "R's rules", "One-offs"], ...rows.map((row, index) => [
+  return table(["#", "Item", ...pairs("Broke", "Left open"), "R's rules", "Overrides"], ...rows.map((row, index) => [
     String(index + 1),
     row.item,
     ...["broke", "open"].flatMap(name => camps.map(camp => String(row[camp][name]))),
     String(row.rules.all),
-    String(row.rules.oneOffs)
+    String(row.rules.overrides)
+  ]));
+}
+
+/** The tokens without the tests the camps wrote for themselves. */
+function untested(rows) {
+  const lines = [
+    ...rows.map((row, index) => ({ number: String(index + 1), ...row })),
+    { number: "", item: "**Total**", ...sum(rows, 1, ["tokens", "tests"]) }
+  ];
+
+  return table(["#", "Item", ...pairs("Tests", "Tokens without")], ...lines.map(row => [
+    row.number,
+    row.item,
+    ...[camp => row[camp].tests, camp => withoutTests(row, camp)].flatMap(value => camps.map(camp => measures.tokens(value(camp))))
   ]));
 }
 
@@ -100,6 +117,12 @@ const board = [
   chart("Output tokens per item", rows, (row, camp) => row[camp].tokens),
   chart("Seconds per item", rows, (row, camp) => row[camp].seconds),
   scores(rows),
-  ...(rows.length ? ["## Beside the score", besides(rows)] : [])
+  ...(rows.length ? [
+    "## Without their own tests",
+    chart("Output tokens per item, without tests", rows, withoutTests),
+    untested(rows),
+    "## Beside the score",
+    besides(rows)
+  ] : [])
 ];
 writeFileSync(join(import.meta.dirname, "scoreboard.md"), `${board.join("\n\n")}\n`);

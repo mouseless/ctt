@@ -1,0 +1,6 @@
+@source !override {
+  path#`/tickets`::get > operation {
+    icon: "i-lucide-ticket";
+    rank: 1;
+  }
+}

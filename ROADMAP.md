@@ -4,13 +4,15 @@ Prototyping; `v0.0.0` released on GitHub, from a `release/*` pull request.
 
 **Strategy.** Grow the language on baked's real conventions until it holds
 everything baked needs, in the order that brings the most of the coverage
-check's rules to life: selectors, functions, then the rest. An app probe closes
-it: two agents grow the same app over one API, one with cttt and one without,
-and its result steers what comes after. Then release it and move baked onto ctt,
-fixing every gap found along the way; distribution waits until baked runs on it.
+check's rules to life: selectors, functions, then the rest. Then release it and
+move baked onto ctt, fixing every gap found along the way; distribution waits
+until baked runs on it. The
+[app probe](misc/evals/app-probe/README.md#what-it-showed) showed that a single
+new app doesn't pay for its own rules, so a ready set of them is baked's to
+bring.
 
-This week's items are in [PLAN.md](PLAN.md), not here, up to the app probe;
-every eval run adds its agent's spec gaps to the one in progress.
+This week's items are in [PLAN.md](PLAN.md), not here; every eval run adds its
+agent's spec gaps to the one in progress.
 
 ## ctt: Guest Mode
 
@@ -134,6 +136,33 @@ check`'s diagnostics (`file:line:col: severity: message [code]`):
 milestone: distribution
 
 ---
+
+## ctt: App Probe with baked
+
+The [app probe](misc/evals/app-probe/README.md) again, once ctt is released and
+baked runs on it: does an AI deliver an enterprise app better when the rules are
+there from the start? In its first three runs the rulist wrote most of its rules
+itself and lost, but won the items whose kind its rules already knew
+([What it showed](misc/evals/app-probe/README.md#what-it-showed)).
+
+What may change in the probe:
+
+- The rulist starts from baked's ready rules for the usual screens, and maps the
+  API's own style to their marks.
+- Its rules use Nuxt UI's components directly, without a Vue file that only
+  wraps one.
+- What isn't reused is a component of its own, placed on its page by an
+  override, without rules or a schema for it. `Bake.vue` gives it only its API
+  call.
+- A rule is written at the second use, not the first. The project shows this by
+  how it's written, never by a guide.
+- Both camps start from a more finished app, with its components ready.
+- About 30 items, over many kinds of record, some of them on looks, fields and
+  columns.
+- Nothing is said about tests, neither to write them nor to leave them out: each
+  camp tests the way it wants. Told "no browser tests", both wrote their own
+  scripts and threw them away.
+- Both camps may get the same low budget, told from the start.
 
 ## ctt: XML & KDL Trees
 
@@ -363,7 +392,7 @@ build it.
 With no schema in the sheets, the run infers one from the source tree, so a tree
 alone is enough to start: a list's key names its items' node type, singular
 (`pages` holds `page` nodes), and each attribute takes its values' data type.
-Could move up to right after the app probe.
+Could move up.
 
 ## ctt: Richer Cross-links
 
@@ -403,7 +432,7 @@ Two agent skills, each thin over `cttt help` so no rule has a second owner:
 `cttt` ships the first, `cttt help skill` or `cttt skill install`, so its
 version follows the binary's. The grammar probe gains an arm with it loaded;
 the second is the app probe's "with cttt" arm
-([App Probe](PLAN.md#ctt-app-probe)).
+([App Probe with baked](#ctt-app-probe-with-baked)).
 
 ## ctt: External Refs
 

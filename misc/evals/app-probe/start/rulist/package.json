@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prepages": "node scripts/components.mjs",
     "pages": "rm -rf sheets/.ctt && cttt sheets",
     "build": "npm run pages && nuxt build",
     "start": "node .output/server/index.mjs",

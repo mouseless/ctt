@@ -1,6 +1,7 @@
 {
   "content": {
     "$type": "PagePanel",
+    "actions": [],
     "content": [
       {
         "$type": "DataForm",

@@ -3,12 +3,132 @@
 Does an AI deliver an enterprise app better by writing rules that cttt turns
 into pages, or by writing Vue directly? Two camps grow the same small call
 center app, one requirement at a time, over one growing API. The
-[scoreboard](scoreboard.md) follows both, item by item. The
-[trial's](runs/trial.md) is kept for reference.
+[scoreboard](scoreboard.md) follows both, item by item.
 
 What it costs to learn `cttl` from nothing is the
 [grammar probe](../grammar-probe/README.md)'s question. Here both camps start
 from a working app.
+
+## What it showed
+
+The purist won all three runs: 100 to 93, 100 to 60 and 100 to 58 by the total's
+score.
+
+### The third run, `r3`
+
+It ran without guides or browser tests, from simpler starting projects.
+
+| Over its 12 items                    |       P |       R |
+| ------------------------------------ | ------: | ------: |
+| Output tokens                        | 129,970 | 208,650 |
+| Output tokens, without their tests   | 112,220 | 167,680 |
+| Time                                 | 22m 17s | 36m 45s |
+| Defects                              |       1 |       3 |
+| Lines in the end, app and rules      |   1,300 |   2,324 |
+
+- **The rulist won where its rules already knew the kind:** correcting a
+  customer, a search on a second list, correcting a ticket. These three took it
+  20,531 tokens against 33,649, with 9 new rules in all.
+- **It lost the other nine,** 188,119 against 96,321. Eight brought a behavior
+  the app didn't have, and its first use pays for its rules and its component.
+- **Few rules were used again.** Of 183 in the end, 58 reached one place and 32
+  two. 9 of its 25 components stand on one page.
+- **There was little to generate.** The purist's ten pages are 589 lines, and
+  the sheets are 1,194. The items brought one new kind of record, the agents.
+- **Most of the difference is thinking,** not tests: a rule is worked out for
+  its kind, and its effect is seen only in the pages it makes.
+- **"No browser tests" didn't stop tests.** Both camps wrote their own scripts
+  to try pages without a browser, and threw them away after each item. The
+  rulist wrote more than twice as much, as it built a stand-in for the browser.
+
+### The first two, `r1` and `r2`
+
+`r1` had 12 items, and `r2` stopped after 10.
+
+**That's no verdict on ctt.** The probe's own setup held the rulist back: its
+guide had it perfect each component on every screen, by keyboard and by mouse,
+where the way to use ctt is to write a few rules, look, and override what's off.
+The items rarely asked for the work rules are good at, either.
+
+| Over `r1` and `r2`             |        P |        R |
+| ------------------------------ | -------: | -------: |
+| Lines written in rules and app |    3,875 |    3,071 |
+| Lines written in tests         |    5,168 |    5,686 |
+| Output tokens                  |  519,889 |  656,019 |
+| Time                           | 171m 02s | 258m 08s |
+| Defects                        |        7 |       10 |
+
+### Rules pay from the second of a kind on
+
+Running each item's new API through the rules as they stood before it shows what
+they'd have made with nothing written: 36% of all the lines that changed in the
+pages. It hangs on whether the app had that kind already:
+
+| Item                                               | Right by itself |
+| -------------------------------------------------- | --------------: |
+| `r2` 10, a ticket's correction, after a customer's |             95% |
+| `r1` 3, a second form that adds a record           |             85% |
+| `r1` 10, a ticket's priority changed               |             61% |
+| `r2` 2, a second form that adds a record           |             59% |
+| 9 of the 22 items                                  |              0% |
+
+### The probe asked for the wrong work
+
+- **Two kinds of record all along,** customers and tickets, so few items brought
+  a second of anything.
+- **No item on looks.** The product owner was told to leave out how a page
+  looks. So hardly any asked for another column, a dialog put in place or a
+  change to every page, where a rule is a line or two and the pages follow.
+- **New behavior instead:** a colleague's change in between, going back, text
+  kept. That's Vue code in both camps, and the rulist wraps it in rules on top.
+
+### The rulist generalized too early
+
+- **Marks for one:** it added 34 semantic marks in `r2`, and 15 of them hold for
+  one or two parts of the API. An override on that one page would have done.
+- **Its guide leaned that way:** it praised rules for a kind first, and only
+  then said not to make a kind for one.
+- **It read the API's sentences.** Which statuses let a ticket be resolved is in
+  no type, so it took them from a refusal's text. That's an override's place
+  too, or the API's to say.
+- **A rule for all spreads its faults as well.** One way for every form brought
+  back what Cancel should have dropped, in all of them.
+
+### It started without components
+
+Each new behavior needed its component first: a dialog, a list of entries, a
+picker, a date input. A real project has these before its first page. Then an
+item is rules and a few overrides, as `r2`'s item 10 was.
+
+### Tests took the time
+
+Both camps wrote more lines of tests than of app, and in `r2` two thirds of
+either's time went into running commands, mostly those. The guides asked for it.
+The purist's wanted a script for each item. The rulist's wanted more: each
+component tried alone, with nothing, long texts and many of them, on a phone and
+a desktop, by keyboard and mouse, and again after each change.
+
+Real work on a page is a look at it.
+
+### What to take from it
+
+1. **No guides.** A probe that tells a camp how to work tests its guide, not
+   ctt. Both are gone: a camp uses what it has.
+2. **A set of ready components** beside `Bake.vue`, so a project starts where
+   `r2` ended.
+3. **When the probe is run again**
+   ([App Probe with baked](../../../ROADMAP.md#ctt-app-probe-with-baked)): many
+   kinds of record, and items on looks, fields and columns.
+4. **A ready set of rules** for the usual screens of an enterprise app, mapped
+   from each API's own style. ctt makes such a set possible, and baked is where
+   it would live. A single project pays for its rules, and several share them.
+5. **Nuxt UI's components are used in rules directly,** without a Vue file that
+   only wraps one.
+6. **What isn't reused gets its own component,** placed on its page as it is: an
+   override names it, without rules or a schema for it, and `Bake.vue` gives it
+   only its API call.
+7. **A rule is written at the second use,** not the first, as half of the rules
+   reached one or two places.
 
 ## Who takes part
 
@@ -36,30 +156,11 @@ component each `$type` names, loads its data and runs its actions. It holds no
 component of its own. The purist doesn't get it, a head start for the rulist
 that a result has to mention.
 
-### The rulist's layers
+### The rulist's sheets
 
-The rulist uses its sheets as Tailwind's classes are used for CSS: small
-marks, put together. They come in three layers, each reading only the one
-before:
-
-1. **Semantic marks** say what the API's parts are.
-2. **UI marks** say how they show, given by the semantic ones.
-3. **Target rules** build the components, one rule per UI mark.
-
-```css
-@source {
-  operation[method="DELETE"] { dangerous: true; }        /* what it is */
-  operation.dangerous { confirm: true; red: true; }      /* how it shows */
-}
-
-@target {
-  button.red { color: "error"; }                         /* what it builds */
-  button.confirm { dialog: { text: "Are you sure?"; } }
-}
-```
-
-A one-off gives a UI mark to the one page or action it names, so it needs no
-target rule of its own.
+The rulist starts with sheets that make the same pages: what the API's parts
+are, and the components they build. It's free to change them any way it likes,
+and nothing tells it how.
 
 ### Running it
 
@@ -84,9 +185,9 @@ stands, so Claude starts each from this repository's root.
 1. `begin.sh <run>` sets up `.work/<run>`, a folder for each agent.
 2. The product owner is started and writes the first item. The backend agent is
    started with it, and `deliver.sh .work/<run>` gives both camps the API.
-3. The two camps are started with the item, at the same time. As one reports
-   back, `hand-over.sh <run> a` or `b` gives its app to the product owner, who
-   reviews it.
+3. The two camps are started with the item, at the same time. Once both report
+   back, `hand-over.sh <run> a` and `b` give their apps to the product owner,
+   who tries them at the same time. Apps sent back come again the same way.
 4. `.record/agents.json` holds where each agent's transcript is, by `a`, `b`,
    `product` and `backend`. `close.sh <run> 01` then closes the item: it commits
    each folder, draws the scoreboard and tells who looked where they shouldn't.
@@ -94,26 +195,28 @@ stands, so Claude starts each from this repository's root.
 
 ## An item
 
-1. The product owner writes what a user needs and what makes it accepted, never
-   how a page should look. It writes one item, from the app as it stands.
+1. The product owner writes what a user needs and what makes it accepted, and
+   how it should look where users care, never how it's built. It's one item,
+   from the app as it stands. The kind of work is its own choice, and its
+   prompt hints at none.
 2. The backend agent hears it first, and adds what it needs to the API.
 3. Only once the API is ready do both camps hear it, with the new OpenAPI file.
    Each builds it its own way.
-4. The product owner opens each app in a browser and accepts it, or sends it
-   back with what's wrong, in a user's words. After a third time back, the item
-   is closed as it is, its open defects counted.
-5. Once both are accepted, it writes the next item from what a call center still
-   lacks.
+4. Once both are done, the product owner tries them at once in a browser, with
+   one script. It accepts each, or sends it back with what's wrong, in a user's
+   words. After a third time back, the item is closed as it is, its open defects
+   counted.
+5. Once both are accepted, it writes the next item.
 
 **No item is written ahead.** That's a hard rule: the product owner isn't asked
 for the next one, nor thinks of it, until both camps have reported back and the
 item is closed.
 
-So the two apps may look different, but they meet the same needs. A camp that's
-accepted first waits for the other. When a camp says the API lacks something,
-the backend agent looks into it, and both camps get what it adds. That's no
-defect. What doesn't build goes straight back to who made it. That's no defect
-either, but it costs tokens and time.
+So the two apps may look different where no item says, but they meet the same
+needs. A camp that's accepted first waits for the other. When a camp says the
+API lacks something, the backend agent looks into it, and both camps get what it
+adds. That's no defect. What doesn't build goes straight back to who made it.
+That's no defect either, but it costs tokens and time.
 
 What each agent is told is in [agents/](agents): the
 [product owner](agents/product-owner.md), the
@@ -126,11 +229,10 @@ for both.
   nor that another camp exists.
 - A camp's folder is a git repository of its own, committed at each accepted
   item. So it can diff its work, and this repository's history stays unseen.
-- Each camp has a `README.md` on its app's architecture and a `GUIDE.md` on how
-  to work. The guides ask for the same care, and differ in two things. One is
-  where a change goes: the three layers, or shared components. The other is how
-  it's tried: the purist walks each item in a browser. The rulist tries a
-  component by itself once, then checks its pages by their JSON.
+- Each camp gets its project and the item. The project's `README.md` tells how
+  it's built, as any project's does, and the prompt tells nothing but where the
+  project is. It has no browser tests: only the product owner opens the app. In
+  both runs a `GUIDE.md` said how to work, and it's gone since.
 - In a run the camps' folders are `a` and `b`, by chance, so no path names a
   camp.
 - The product owner is never told about ctt. It gets the two apps built, as A
@@ -151,8 +253,7 @@ prints any find as `REACHED`. A camp that read what it shouldn't voids the run.
 Each is kept per item as well as in total, as rules should cost more early and
 less later:
 
-- **Tokens:** the output tokens, and the number of requests. These two drive the
-  cost, as the grammar probe showed.
+- **Tokens:** the output tokens.
 - **Time:** the camp's own working time, from each message it gets to its
   answer. Waiting isn't counted.
 - **Defects:** each thing the product owner sends back, each time it does.
@@ -164,15 +265,17 @@ be divided. The total's score comes from the total figures, and the average's is
 the mean of the items'. `score.mjs` counts them from the transcripts after
 each item, and `scoreboard.mjs` draws the [scoreboard](scoreboard.md).
 
-Fixing a defect counts as the cost of the item it came with. Three more figures
+Fixing a defect counts as the cost of the item it came with. Four more figures
 stand beside the score, and don't change it:
 
+- **Tests:** the tokens of the scripts a camp wrote to try its own work and
+  threw away, counted from their length. What it thought about them isn't in it.
 - **Broke:** the defects in what an earlier item brought, as the new work broke
   it.
 - **Left open:** the defects still there when the item was closed.
-- **The rulist's rules and one-offs:** a one-off is a rule that names one path,
-  operation or type, or anything by its ID outside `semantics.ctts`. Many mean
-  it worked around ctt.
+- **The rulist's rules and overrides:** an override is a rule in `overrides/`,
+  or one that names one path, operation or type, or anything by its ID outside
+  `semantics.ctts`. Many mean it worked around ctt.
 
 A run compares its own two camps. It's never compared with another run, as each
 has its own backlog. Several runs only show whether the same camp keeps winning.

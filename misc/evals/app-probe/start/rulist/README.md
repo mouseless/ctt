@@ -8,49 +8,63 @@ No page is written by hand. Sheets of rules in `sheets/` make them from
 `openapi.json`, with a tool named `cttt`. A sheet reads like CSS, but it styles
 the API's parts instead of a document's elements.
 
+`openapi.json` comes from the team that builds the API, and isn't edited here.
+What the API lacks is asked of them.
+
 ## How a page is made
 
 ```text
 openapi.json                 the API's paths and models
-└─ sheets/openapi.ctts       reads it, and follows its $refs
-   └─ sheets/semantics.ctts  1. semantic marks: what each part is
-      └─ sheets/looks.ctts   2. UI marks: how each part shows
-         └─ sheets/pages.ctts  3. target rules: what each UI mark builds
-            └─ sheets/.ctt/pages/  a JSON file per page, its components
-               └─ app/components/Bake.vue  renders them
+└─ sheets/openapi.ctts       reads it by openapi.schema.json, follows its $refs
+   └─ sheets/semantics.ctts  what each part is
+      └─ sheets/pages.ctts   the components it builds
+         └─ sheets/.ctt/pages/  a JSON file per page, its components
+            └─ app/components/Bake.vue  renders them
 ```
 
 A page's file is named as Nuxt names one, `pages/tickets/[id].json` for a
 ticket's page. The sidebar's links are in `menu.json` beside them. Both are made
-again on each build, so never edit one, but commit them with the rules.
+again on each build, so they aren't edited, but they're committed.
 
-The three layers work as Tailwind's classes do for CSS: small marks, put
-together. So a ticket's status becomes a badge in three steps:
+The project is built this way, and new work follows the same structure:
+
+- `sheets/schema/openapi.schema.json`: the JSON Schema of the OpenAPI file.
+- `sheets/schema/components.schema.json`: the components' props, made from the
+  Vue files on each build.
+- `sheets/layers.ctts`: the order the rules run in: `!infra` for the basics,
+  then the rest, then `!override`.
+- `sheets/semantics.ctts`: what the API's parts are, such as a list, a detail or
+  a date, and what they're called.
+- `sheets/pages.ctts`: the components they become on a page.
+- `sheets/overrides/`: what only one page has, in a sheet named as the page is:
+  `overrides/tickets/[id].ctts` for `pages/tickets/[id].json`.
+- `sheets/bake.ctts`: what else `Bake.vue` reads.
+- `sheets/families.ctts`: which of them can stand in the same place.
+- `app/components/`: the components, on top of Nuxt UI's.
+
+So a ticket's status becomes a badge, and so does any other enum:
 
 ```css
-property[of[enum]] { choice: true; }       /* semantics: one of an enum's names */
-property.choice { badge: true; }           /* looks: so it's a badge */
-field.badge { content: badge-value; }      /* pages: a badge is this component */
+/* semantics */
+property[of[enum]] {
+  choice: true;
+}
+
+/* pages */
+field.choice {
+  content: badge-value;
+}
 ```
 
-Any other enum the API brings is a badge too, with no rule of its own.
+And one page gets its own icon in `overrides/tickets.ctts`:
 
-## Where a change goes
-
-Ask first what the change says of every page, action or property of a kind, and
-write it as a rule for that kind:
-
-- **A new kind of part:** a semantic mark in `semantics.ctts`, picked by what
-  the API says of it, never by a list of names.
-- **How a kind shows:** its UI marks in `looks.ctts`. Reuse one before adding
-  one. Labels, colors and places among others are here too.
-- **A new way to show something:** a UI mark, one rule in `pages.ctts` that
-  builds it, its props in `components.ctts`, and the component in
-  `app/components/`.
-- **What only one page, action or property has:** a UI mark in `one-offs.ctts`.
-  A second one alike is a kind, so it moves to a semantic mark.
-
-A rule in `pages.ctts` picks by a UI mark, never by a semantic one or a name.
+```css
+@source !override {
+  path#`/tickets`::get > operation {
+    icon: "i-lucide-ticket";
+  }
+}
+```
 
 ## The pages' JSON
 
@@ -83,29 +97,15 @@ when it stands on a row.
 ## Commands
 
 ```bash
-./app.sh check                   # makes the pages, then checks the types
-./app.sh serve                   # builds and serves the app and its API
-./app.sh try tries/<name>.mjs    # serves both, runs a script on them, stops
+./app.sh check    # makes the pages, then checks the types
+./app.sh serve    # builds and serves the app and its API
 ```
 
-A script is a Playwright one: it imports `chromium` from `playwright` and opens
-`process.env.BASE_URL`. Take its screenshots into `tries/` too.
+The pages alone are made by `npm run pages`. The project has no browser tests.
+Its users try each change in the app, and say what's wrong.
 
-A page in `tries/pages/`, written by hand, shows a component by itself. It has a
-`route` and a `content`, as the pages' JSON does, and only its address leads to
-it.
-
-The pages alone are made by `npm run pages`.
-
-The pages are in git, so a diff shows all that a rule changed, on every page it
-reached. Read it after each change, for what you didn't mean to touch too:
-
-```bash
-npm run pages && git diff sheets/.ctt
-```
-
-`cttt help` lists what to read of the sheets' language and of the tool. When a
-rule doesn't do what you expect, ask which rules hit a part, in order:
+`cttt help` lists what to read of the sheets' language and of the tool. This
+tells which rules hit a part, in order:
 
 ```bash
 cttt sheets inspect source 'property#status'    # the marks it has
@@ -113,6 +113,5 @@ cttt sheets inspect target 'field.badge'        # what was built on it
 ```
 
 `nuxt dev` needs a Unix socket, which a sandbox may forbid, so `app.sh` builds
-the app and serves that. Each command may have a network of its own, so a server
-started by one can't be reached from another: `try` does all in one. The
-packages are installed already, and there's no internet.
+the app and serves that. The packages are installed already, and there's no
+internet.

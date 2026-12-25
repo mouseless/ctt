@@ -24,12 +24,16 @@ function told(line) {
   return content.filter(part => part.type === "text").map(part => part.text).join("\n");
 }
 
-/** A camp's transcript in turns, each from a message to its answer, listed by item. */
+/**
+ * A camp's transcript in turns, each from a message to its answer, listed by
+ * item. An item begun over counts from there.
+ */
 export function turnsByItem(run, camp) {
   const items = [];
   for(const line of transcript(run, camp)) {
     const text = told(line);
     if(/^The (first|next) item:$|accepted and committed\. The next item:$/m.test(text)) { items.push([]); }
+    if(/^Begin the item over\b/m.test(text)) { items.at(-1).length = 0; }
     if(text) { items.at(-1)?.push([]); }
     items.at(-1)?.at(-1).push(line);
   }

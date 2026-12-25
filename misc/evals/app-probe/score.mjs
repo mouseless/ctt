@@ -3,8 +3,16 @@
 //
 //   node score.mjs .work/<run>
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { readJson, turnsByItem } from "./transcripts.mjs";
+
+/** About how many tokens a camp wrote its own tests in: scripts it threw away, but the Python that edits its app. */
+function testTokens(lines) {
+  return lines
+    .flatMap(({ type, message }) => type === "assistant" ? message.content : [])
+    .filter(part => part.type === "tool_use" && /\/(?:probe[^/]*|\.tmp\/.*(?<!\.py))$/.test(part.input.file_path ?? ""))
+    .reduce((all, part) => all + Math.round(JSON.stringify(part.input).length / 3.5), 0);
+}
 
 /** What a camp needed for an item, in all its turns. */
 function figures(turns) {
@@ -21,7 +29,7 @@ function figures(turns) {
 
   return {
     tokens: [...requests.values()].reduce((all, each) => all + each, 0),
-    requests: requests.size,
+    tests: testTokens(turns.flat()),
     seconds: Math.round(spans.reduce((all, each) => all + each, 0))
   };
 }
@@ -62,19 +70,19 @@ function rules(text) {
   return found;
 }
 
-/** Whether a rule names one path, operation or type, or anything outside the semantic marks. */
-function oneOff(selector, sheet) {
+/** Whether a rule is one page's, names one path, operation or type, or anything outside the semantic marks. */
+function isOverride(selector, sheet) {
   const one = /(?:#(?!\()|\[(?:id|name|operation-id|route)=)/;
 
-  return new RegExp(`\\b(?:path|operation|model|page)${one.source}`).test(selector) || (sheet !== "semantics.ctts" && one.test(selector));
+  return sheet.startsWith("overrides/") || new RegExp(`\\b(?:path|operation|model|page)${one.source}`).test(selector) || (sheet !== "semantics.ctts" && one.test(selector));
 }
 
 function countRules(folder) {
   const found = readdirSync(folder, { recursive: true })
     .filter(name => name.endsWith(".ctts"))
-    .flatMap(name => rules(readFileSync(join(folder, name), "utf8")).map(selector => oneOff(selector, basename(name))));
+    .flatMap(name => rules(readFileSync(join(folder, name), "utf8")).map(selector => isOverride(selector, name)));
 
-  return { all: found.length, oneOffs: found.filter(Boolean).length };
+  return { all: found.length, overrides: found.filter(Boolean).length };
 }
 
 const run = process.argv[2];

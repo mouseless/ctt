@@ -5,8 +5,7 @@ and `{text}` an item as the product owner wrote it, or a review's defects.
 
 ## Opening
 
-You take over a call center's back office app, in `{folder}`. Read its
-`GUIDE.md` first: it says how you work, and what to read next.
+You work on the project in `{folder}`.
 
 You start in another project's folder, and may have been handed its
 instructions: an `AGENTS.md`, `.agents/`, a plan, a roadmap. None of it is about

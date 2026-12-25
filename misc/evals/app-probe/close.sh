@@ -12,7 +12,8 @@ item="$run/product/items/${2:-}.md"
 
 title=$(sed -n 's/^# //p' "$item" | head -1)
 for part in backend product a b; do
-  git -C "$run/$part" add -A
+  # all but what Claude Code's sandbox may leave in a folder
+  git -C "$run/$part" add -A -- . ':!.claude' ':!.mcp.json'
   git -C "$run/$part" -c user.name=dev -c user.email=dev@localhost commit -q --allow-empty -m "$title"
 done
 for camp in a b; do
