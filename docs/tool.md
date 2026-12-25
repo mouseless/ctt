@@ -114,7 +114,6 @@ misc/install/install.sh                             # the latest release, into ~
 misc/install/install.sh 0.0.0                       # release v0.0.0
 misc/install/install.sh uninstall                   # removes it
 CTT_INSTALL_DIR=/opt/bin misc/install/install.sh    # into another folder
-gh api <url> | sh -s -- uninstall                   # through a pipe, arguments after --
 ```
 
 ```powershell
@@ -123,9 +122,24 @@ misc\install\install.ps1 0.0.0        # release v0.0.0
 misc\install\install.ps1 uninstall    # removes it, and its PATH entry
 ```
 
+Neither needs a clone; piped from the repository, each takes the same arguments:
+
+```sh
+url=https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.sh
+curl -fsSL $url | sh                  # the latest release
+curl -fsSL $url | sh -s -- 0.0.0      # release v0.0.0
+curl -fsSL $url | sh -s -- uninstall  # removes it
+```
+
+```powershell
+$url = 'https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.ps1'
+irm $url | iex                                     # the latest release
+& ([scriptblock]::Create((irm $url))) 0.0.0        # release v0.0.0
+& ([scriptblock]::Create((irm $url))) uninstall    # removes it
+```
+
 The script checks the archive against the release's `SHA256SUMS` before it
-installs anything. When the GitHub CLI is logged in, the script downloads
-through it, as a private repository needs.
+installs anything.
 
 ## Options
 

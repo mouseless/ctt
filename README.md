@@ -16,17 +16,12 @@ running sheets (`.ctts`) of cascading rules, in a CSS-like language of its own.
 
 ## Install
 
-The repository is private, so log in with the GitHub CLI once (`gh auth login`).
-Then:
-
 ```sh
-gh api repos/mouseless/ctt/contents/misc/install/install.sh \
-  -H "Accept: application/vnd.github.raw" | sh
+curl -fsSL https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.sh | sh
 ```
 
 ```powershell
-& ([scriptblock]::Create((gh api repos/mouseless/ctt/contents/misc/install/install.ps1 `
-  -H "Accept: application/vnd.github.raw" | Out-String)))
+irm https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.ps1 | iex
 ```
 
 The script installs the latest release for the machine it runs on. It goes into

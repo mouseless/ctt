@@ -2,24 +2,17 @@
 
 The items, in order.
 
-**Pick up here:** ctt: First Release, the user moves the repo to `mouseless` and
-makes it public.
+**Pick up here:** ctt: First Release, on `release/v0-1-0`: every platform checked
+in `regular-checks.yml`.
 
 ## ctt: First Release
 
 The first release anyone can install: the repo public under `mouseless`, every
 platform checked, and the docs on a site of their own.
 
-### Tasks (8)
+### Tasks
 
-- [x] Every `cihandeniz/ctt` reference becomes `mouseless/ctt`, before the repo
-  moves: the install scripts, [README.md](README.md)'s commands and
-  [specific.md](.agents/specific.md), which also stops calling the repo private.
-  The Makefile's `cihandeniz/config-files` and local paths such as the nvim
-  README's stay.
-- [ ] The user moves the repo to `mouseless` and makes it public. No key or
-  password was found in its history; every commit shows its author's email.
-- [ ] Installing without the GitHub CLI: the scripts in `misc/install/` drop
+- [x] Installing without the GitHub CLI: the scripts in `misc/install/` drop
   their `gh` path and download with `curl` and `Invoke-WebRequest` only.
   [README.md](README.md) and [tool.md](docs/tool.md#install) fetch them with
   `curl ... | sh` and `irm ... | iex`, a version and an uninstall included.
@@ -41,10 +34,9 @@ platform checked, and the docs on a site of their own.
   baked's site moves the same way, in its own repo.
   - [ ] Settle how CI logs in: `root` with a password, as mouseless.org does, or
     an SSH deploy key limited to the upload folder.
-- [ ] The release itself, from a `release/*` pull request, through
+- [ ] The release itself, `0.1.0`, from a `release/*` pull request, through
   [release.md](.github/pull_request_template/release.md)'s checklist, then
   installed by each script from the public repo.
-  - [ ] Settle its version; `v0.0.0` is taken.
 
 ---
 
