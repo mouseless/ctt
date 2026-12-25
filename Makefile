@@ -146,19 +146,21 @@ $(CTTT): $(SOURCES)
 
 # make sync-pr: $(PLAN) is the local copy of the pull request's description. The
 # one changed since the last sync goes over the other; both changed, it shows
-# how they differ and changes neither.
+# how they differ and changes neither. Blank lines at the end don't count, as
+# GitHub and gh each add or drop some.
 sync-pr:
 	@( \
 		set -e; \
+		same() { [ "$$(cat $$1 2> /dev/null)" = "$$(cat $$2 2> /dev/null)" ]; }; \
 		mkdir -p .tmp; \
 		gh pr view $(BRANCH) --json body -q .body > $(PLAN_REMOTE).raw; \
-		printf '%s\n' "$$(tr -d '\r' < $(PLAN_REMOTE).raw)" > $(PLAN_REMOTE); \
+		tr -d '\r' < $(PLAN_REMOTE).raw > $(PLAN_REMOTE); \
 		rm -f $(PLAN_REMOTE).raw; \
-		if [ -f $(PLAN) ] && cmp -s $(PLAN) $(PLAN_REMOTE); then \
+		if [ -f $(PLAN) ] && same $(PLAN) $(PLAN_REMOTE); then \
 			cp $(PLAN_REMOTE) $(PLAN_BASE); echo "up to date"; \
-		elif [ ! -f $(PLAN) ] || cmp -s $(PLAN) $(PLAN_BASE); then \
+		elif [ ! -f $(PLAN) ] || same $(PLAN) $(PLAN_BASE); then \
 			cp $(PLAN_REMOTE) $(PLAN); cp $(PLAN_REMOTE) $(PLAN_BASE); echo "pulled into $(PLAN)"; \
-		elif cmp -s $(PLAN_REMOTE) $(PLAN_BASE); then \
+		elif same $(PLAN_REMOTE) $(PLAN_BASE); then \
 			gh api -X PATCH "repos/{owner}/{repo}/pulls/$$(gh pr view $(BRANCH) --json number -q .number)" -F body=@$(PLAN) --silent; cp $(PLAN) $(PLAN_BASE); echo "pushed $(PLAN)"; \
 		else \
 			echo "conflict: both $(PLAN) and the pr description changed"; \
