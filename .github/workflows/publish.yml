@@ -1,9 +1,10 @@
 name: Publish
 
 # Labelling a release/* pull request "publish" releases the version in
-# tool/shard.yml on GitHub, built on every platform, then puts its docs on
-# ctt.mouseless.codes; regular-checks.yml runs the specs, so this builds only. On
-# any other branch the label is removed.
+# tool/shard.yml on GitHub, built on every platform, and puts its docs on
+# ctt.mouseless.codes; regular-checks.yml runs the specs, so this builds only. A
+# version already released is skipped, its docs still going up. On any other
+# branch the label is removed.
 on:
   pull_request:
     types:
@@ -143,7 +144,6 @@ jobs:
   docs:
     name: Docs
     needs: check-version
-    if: needs.check-version.outputs.released == 'false'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -165,9 +165,30 @@ jobs:
           path: .theme/.output/public
           if-no-files-found: error
 
+  publish-docs:
+    name: Publish Docs
+    needs: docs
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Download Docs
+        uses: actions/download-artifact@v8
+        with:
+          name: docs
+          path: docs
+      - name: SFTP Upload
+        uses: wangyucode/sftp-upload-action@v3
+        with:
+          host: ctt.mouseless.codes
+          username: root
+          password: ${{ secrets.FTP_PASSWORD }}
+          localDir: docs
+          remoteDir: /var/www/ctt.mouseless.codes
+          removeExtraFilesOnServer: true
+
   release:
     name: Release
-    needs: [check-version, build, docs]
+    needs: [check-version, build]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -194,25 +215,3 @@ jobs:
             --target "${{ github.event.pull_request.head.sha }}" \
             --title "$VERSION" \
             --generate-notes
-
-  publish-docs:
-    name: Publish Docs
-    # After the release, as the docs tell how to install it.
-    needs: release
-    runs-on: ubuntu-latest
-    permissions: {}
-    steps:
-      - name: Download Docs
-        uses: actions/download-artifact@v8
-        with:
-          name: docs
-          path: docs
-      - name: SFTP Upload
-        uses: wangyucode/sftp-upload-action@v3
-        with:
-          host: ctt.mouseless.codes
-          username: root
-          password: ${{ secrets.FTP_PASSWORD }}
-          localDir: docs
-          remoteDir: /var/www/ctt.mouseless.codes
-          removeExtraFilesOnServer: true

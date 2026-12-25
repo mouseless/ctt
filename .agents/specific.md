@@ -238,7 +238,7 @@ The language's acceptance contract. Never edit a fixture to pass.
 - CI (`regular-checks.yml`): format check, release build, each shard alone,
   `make coverage` failing below `MIN_COVERAGE`, the docs site generated. A
   release goes from a `release/*` pull request labelled `publish`, the docs site
-  uploaded after it; the version lives in `tool/shard.yml` alone, the docs
+  uploaded beside it; the version lives in `tool/shard.yml` alone, the docs
   writing `<version>`.
 - [misc/evals/](../misc/evals/README.md) runs propose their spec gaps for PLAN.
 - A proposed rule rewrite uses only what CTT can express today, checked
