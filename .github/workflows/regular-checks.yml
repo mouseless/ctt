@@ -25,18 +25,17 @@ jobs:
       - name: Pick Platforms
         id: pick
         # Every platform on main or a release branch, a pull request from one
-        # included; only the first on any other branch. The commented ones join
-        # with the first release.
+        # included; only the first on any other branch.
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           platforms=(
             "linux-x86_64 ubuntu-latest"
-            # "linux-arm64 ubuntu-24.04-arm"
-            # "windows-x86_64 windows-latest"
-            # "windows-arm64 windows-11-arm"
-            # "macos-arm64 macos-latest"
-            # "macos-x86_64 macos-15-intel"
+            "linux-arm64 ubuntu-24.04-arm"
+            "windows-x86_64 windows-latest"
+            "windows-arm64 windows-11-arm"
+            "macos-arm64 macos-latest"
+            "macos-x86_64 macos-15-intel"
           )
           if [[ $BRANCH != main && $BRANCH != release/* ]]; then
             platforms=("${platforms[0]}")

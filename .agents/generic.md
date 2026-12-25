@@ -44,14 +44,10 @@ under it, `  - [ ]`. Done means green: tick it unasked, the tick saying it's
 finished, and stop; it stays ticked. After "ok" I stop so the user commits;
 "next" or "go" starts what follows. A new task needs the user's yes.
 
-GitHub shows a line break in a description as one, so in PLAN a paragraph or a
-task is one line, and a file is named in backticks, as relative links don't work
-there.
-
-Other markdown is hard-wrapped at 80 columns, but code, tables and headings, a
-whole paragraph reflowed when it's edited. Tables are column-aligned. Write
+Markdown is hard-wrapped at 80 columns, PLAN too, but code, tables and headings,
+a whole paragraph reflowed when it's edited. Tables are column-aligned. Write
 `...`, never the ellipsis character. Link other `.md` files, never name them as
-code.
+code, but in PLAN, where relative links don't work on GitHub.
 
 ## Planning
 

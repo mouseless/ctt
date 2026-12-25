@@ -176,8 +176,8 @@ const writePlan = async () => {
   fresh.forEach((q) => log(`lang question: ${q.title}`))
   await agent(`${HOUSE}
 Add these language questions to .tmp/PLAN.md as unticked subtasks of a **Bug probes** task (add that task, unticked, at
-the end of its tasks if it is missing), after any subtasks it has, one each, in .tmp/PLAN.md's own style: each on one
-line, two-space indented \`- [ ]\` items, generic names only (no business-domain words). Each says
+the end of its tasks if it is missing), after any subtasks it has, one each, in .tmp/PLAN.md's own style:
+hard-wrapped at 80 columns, two-space indented \`- [ ]\` items, generic names only (no business-domain words). Each says
 what the pages leave open and the behaviour seen, in a sentence or two. Edit nothing else.
 
 ${fresh.map((q) => `${describe(q)}\nwhy open: ${q.reason}`).join('\n\n---\n\n')}`,
