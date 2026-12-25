@@ -3,7 +3,7 @@
 Agents hunt for bugs in the code changed since a commit, the way a team would
 hit them in everyday use. A judge keeps the bugs the `lang/` pages settle, and a
 fixer turns each one into a case under `lang/specs/96-bugs/`, then fixes the
-code. What the pages leave open goes to `PLAN.md` as a language question.
+code. What the pages leave open goes to `.tmp/PLAN.md` as a language question.
 
 ## Run stats
 
@@ -24,8 +24,7 @@ Workflow({scriptPath: "misc/evals/bug-probe/workflow.js", args: {...}})
 
 `base` is the commit the probes diff against: the last run's fix commit. `date`
 names the run and gives its cases their suffix. `first` is the first free case
-number under `lang/specs/96-bugs/`. `item` is the `PLAN.md` item that gets the
-language questions.
+number under `lang/specs/96-bugs/`.
 
 Each lens is one probe a round. `code` lists the paths it diffs, `pages` the
 pages it reads, and `focus` says what the changes meant to do. `max_rounds` caps

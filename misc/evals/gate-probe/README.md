@@ -10,12 +10,12 @@ answer, a silent pass or a crash.
 
 | Kind          | What it is                              | Goes to              |
 | ------------- | --------------------------------------- | -------------------- |
-| contradiction | a case expects what a page says is      | `PLAN.md`            |
+| contradiction | a case expects what a page says is      | `.tmp/PLAN.md`       |
 |               | otherwise                               |                      |
-| unstated      | a case relies on a decision no page     | `PLAN.md`            |
+| unstated      | a case relies on a decision no page     | `.tmp/PLAN.md`       |
 |               | states or lets a reader infer           |                      |
 | missing       | a page states a behaviour, and no case  | a new case; a bug    |
-|               | fails when the code breaks it           | to `PLAN.md`         |
+|               | fails when the code breaks it           | to `.tmp/PLAN.md`    |
 
 What can be inferred from the pages isn't unstated: the corpus may hold more
 than they do.
@@ -46,9 +46,9 @@ arguments to `runs/<date>.json`, like the last run's. The prompts are in
 
 `base` is the commit the last gate's fixes went in at. `date` names the run and
 gives its cases their suffix. `first` is the first free case number under
-`lang/specs/95-missing-cases/`. `item` is the `PLAN.md` item that gets the
-findings. Each lens is one probe: `groups` lists the `lang/specs/` groups it
-reads, `pages` the pages beside them, and `focus` says what was built there.
+`lang/specs/95-missing-cases/`. Each lens is one probe: `groups` lists the
+`lang/specs/` groups it reads, `pages` the pages beside them, and `focus` says
+what was built there.
 
 ## Steps
 
@@ -64,17 +64,17 @@ reads, `pages` the pages beside them, and `focus` says what was built there.
    [another round](prompts.md#another-round), by `SendMessage` to their names,
    and the same judge judges it. The run stops after a round that keeps nothing,
    or after two.
-5. The session writes the missing cases, then the rest into `PLAN.md`.
+5. The session writes the missing cases, then the rest into `.tmp/PLAN.md`.
 
 A missing case goes under `lang/specs/95-missing-cases/`, in `<first>-<YYMMDD>`,
 an error case of a stage in the next number. It expects what its page says,
 never what the tool gives, and is seen to fail once. If the tool gives something
 else, it's a bug, and no case is written.
 
-A contradiction, an unstated decision and a bug go to `PLAN.md` for discussion,
-a subtask each under the item's probes task, with a proposed fix. The run
+A contradiction, an unstated decision and a bug go to `.tmp/PLAN.md` for
+discussion, a subtask each under its probes task, with a proposed fix. The run
 changes no page, no existing case and no code: `git status` shows nothing but
-`95-missing-cases/`, `PLAN.md` and this folder. `make test` is green after.
+`95-missing-cases/` and this folder. `make test` is green after.
 
 The run goes in the table above and in [runs.md](runs.md), newest first, with
 what was dropped and why.

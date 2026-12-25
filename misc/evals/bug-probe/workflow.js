@@ -4,21 +4,20 @@ export const meta = {
   phases: [
     { title: 'Probe', detail: 'per round: one probe per lens' },
     { title: 'Judge', detail: 'per round: one agent; dedup, drop non-everyday cases, set aside lang questions' },
-    { title: 'Plan', detail: 'lang questions into PLAN.md as they come' },
+    { title: 'Plan', detail: 'lang questions into .tmp/PLAN.md as they come' },
     { title: 'Merge', detail: 'once: the run\'s 96-bugs cases merged' },
     { title: 'Fix', detail: 'rounds 1-2 one agent per bug; from round 3 one agent per round' },
   ],
 }
 
-if (!args || !args.base || !args.date || !args.first || !args.item || !(args.lenses || []).length) {
-  throw new Error('args: { base, date, first, item, lenses: [{ key, code, pages }] }; see README.md')
+if (!args || !args.base || !args.date || !args.first || !(args.lenses || []).length) {
+  throw new Error('args: { base, date, first, lenses: [{ key, code, pages }] }; see README.md')
 }
 
 const BASE = args.base
 const DATE = args.date
 const SUFFIX = DATE.slice(2).replaceAll('-', '')
 const FIRST = args.first
-const ITEM = args.item
 const TREE_CASE = `lang/specs/96-bugs/${FIRST}-${SUFFIX}`
 const LENSES = args.lenses
 const MAX_ROUNDS = args.max_rounds || 6
@@ -109,7 +108,7 @@ The built binary is tool/bin/cttt; run sheets as
 
 Know the whole project before your own part, as a local reading makes local mistakes:
 1. The language, every page whole: \`find lang docs -name '*.md' -not -path '*/agents/*' -not -path 'lang/specs/*'\`,
-   but for docs/speed.md, with PLAN.md. A page over a read's limit is read in parts, to its end.
+   but for docs/speed.md, with .tmp/PLAN.md. A page over a read's limit is read in parts, to its end.
 2. The code: docs/architecture.md is its map. List tool/*/src, then read what your part goes through, stage by stage,
    parse to cli.
 3. The corpus: \`grep -r -m1 'CASE:' lang/specs --include=main.ctts\` lists every case and what it's about. Read
@@ -125,7 +124,7 @@ const EVERYDAY = `Aim at everyday use: the sheets a mid-scale business applicati
 misc/evals/baked-coverage/ shows; skip contrived corners no such team would reach.`
 
 const NOT = `A bug is a crash, wrong output, a valid sheet refused, an invalid sheet accepted, or a wrong error code. Not:
-error wording, speed, style, refactors, anything PLAN.md lists as not yet built, or
+error wording, speed, style, refactors, anything .tmp/PLAN.md lists as not yet built, or
 anything the pages leave open.`
 
 const probe = (round, l, known) => `${HOUSE}
@@ -176,9 +175,9 @@ const writePlan = async () => {
   written = lang.length
   fresh.forEach((q) => log(`lang question: ${q.title}`))
   await agent(`${HOUSE}
-Add these language questions to PLAN.md as unticked subtasks of a **Bug probes** task under the ${ITEM} item (add that
-task, unticked, at the item's end if it is missing), after any subtasks it has, one each, in PLAN.md's own style:
-hard-wrapped at 80 columns, two-space indented \`- [ ]\` items, generic names only (no business-domain words). Each says
+Add these language questions to .tmp/PLAN.md as unticked subtasks of a **Bug probes** task (add that task, unticked, at
+the end of its tasks if it is missing), after any subtasks it has, one each, in .tmp/PLAN.md's own style: each on one
+line, two-space indented \`- [ ]\` items, generic names only (no business-domain words). Each says
 what the pages leave open and the behaviour seen, in a sentence or two. Edit nothing else.
 
 ${fresh.map((q) => `${describe(q)}\nwhy open: ${q.reason}`).join('\n\n---\n\n')}`,

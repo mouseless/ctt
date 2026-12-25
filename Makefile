@@ -1,8 +1,13 @@
-.PHONY: format build test coverage bench bench-write bench-utils run init fix-owners
+.PHONY: format build test coverage bench bench-write bench-utils run sync-pr init fix-owners
 SHELL := /bin/bash
 FILE ?= file_name
 OWNER ?= $(shell whoami)
 CLAUDE_USER ?= claudeuser
+CLAUDE_GROUP ?= claudedev
+BRANCH ?= $(shell git branch --show-current)
+PLAN := .tmp/PLAN.md
+PLAN_BASE := .tmp/.PLAN.base.md
+PLAN_REMOTE := .tmp/.PLAN.remote.md
 SETUP_SCRIPT_COMMIT := 04dd5fbaad0323ebe54107fe7e9efd7e1ae12bae
 SETUP_SCRIPT_REPO := https://raw.githubusercontent.com/cihandeniz/config-files
 SETUP_SCRIPT_URL := $(SETUP_SCRIPT_REPO)/$(SETUP_SCRIPT_COMMIT)/claude/setup-claudedev-sandbox.sh
@@ -132,6 +137,31 @@ run: $(CTTT)
 
 $(CTTT): $(SOURCES)
 	@(cd $(IMPL) && shards build)
+
+# make sync-pr: $(PLAN) is the local copy of the pull request's description. The
+# one changed since the last sync goes over the other; both changed, it shows
+# how they differ and changes neither.
+sync-pr:
+	@( \
+		set -e; \
+		mkdir -p .tmp; \
+		gh pr view $(BRANCH) --json body -q .body > $(PLAN_REMOTE).raw; \
+		tr -d '\r' < $(PLAN_REMOTE).raw > $(PLAN_REMOTE); \
+		rm -f $(PLAN_REMOTE).raw; \
+		if [ -f $(PLAN) ] && cmp -s $(PLAN) $(PLAN_REMOTE); then \
+			cp $(PLAN_REMOTE) $(PLAN_BASE); echo "up to date"; \
+		elif [ ! -f $(PLAN) ] || cmp -s $(PLAN) $(PLAN_BASE); then \
+			cp $(PLAN_REMOTE) $(PLAN); cp $(PLAN_REMOTE) $(PLAN_BASE); echo "pulled into $(PLAN)"; \
+		elif cmp -s $(PLAN_REMOTE) $(PLAN_BASE); then \
+			gh api -X PATCH "repos/{owner}/{repo}/pulls/$$(gh pr view $(BRANCH) --json number -q .number)" -F body=@$(PLAN) --silent; cp $(PLAN) $(PLAN_BASE); echo "pushed $(PLAN)"; \
+		else \
+			echo "conflict: both $(PLAN) and the pr description changed"; \
+			diff -u $(PLAN_REMOTE) $(PLAN) || true; \
+			exit 1; \
+		fi; \
+		chgrp $(CLAUDE_GROUP) $(PLAN) $(PLAN_BASE) $(PLAN_REMOTE); \
+		chmod g+w $(PLAN) $(PLAN_BASE) $(PLAN_REMOTE); \
+	)
 
 $(SETUP_SCRIPT):
 	@mkdir -p $(dir $(SETUP_SCRIPT))
