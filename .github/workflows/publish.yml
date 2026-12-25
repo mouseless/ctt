@@ -1,8 +1,9 @@
 name: Publish
 
 # Labelling a release/* pull request "publish" releases the version in
-# tool/shard.yml on GitHub, built on every platform; regular-checks.yml runs the
-# specs, so this builds only. On any other branch the label is removed.
+# tool/shard.yml on GitHub, built on every platform, then puts its docs on
+# ctt.mouseless.codes; regular-checks.yml runs the specs, so this builds only. On
+# any other branch the label is removed.
 on:
   pull_request:
     types:
@@ -139,9 +140,34 @@ jobs:
           path: dist/${{ env.ARCHIVE }}.*
           if-no-files-found: error
 
+  docs:
+    name: Docs
+    needs: check-version
+    if: needs.check-version.outputs.released == 'false'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .theme
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install Dependencies
+        run: npm ci
+      - name: Generate
+        run: npm run generate:production
+      - name: Upload Docs
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs
+          path: .theme/.output/public
+          if-no-files-found: error
+
   release:
     name: Release
-    needs: [check-version, build]
+    needs: [check-version, build, docs]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -150,6 +176,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: dist
+          pattern: cttt-*
           merge-multiple: true
       - name: Checksums
         working-directory: dist
@@ -167,3 +194,25 @@ jobs:
             --target "${{ github.event.pull_request.head.sha }}" \
             --title "$VERSION" \
             --generate-notes
+
+  publish-docs:
+    name: Publish Docs
+    # After the release, as the docs tell how to install it.
+    needs: release
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Download Docs
+        uses: actions/download-artifact@v8
+        with:
+          name: docs
+          path: docs
+      - name: SFTP Upload
+        uses: wangyucode/sftp-upload-action@v3
+        with:
+          host: ctt.mouseless.codes
+          username: root
+          password: ${{ secrets.FTP_PASSWORD }}
+          localDir: docs
+          remoteDir: /var/www/ctt.mouseless.codes
+          removeExtraFilesOnServer: true

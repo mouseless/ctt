@@ -44,6 +44,23 @@ jobs:
             jq -Rnc '{include: [inputs | split(" ") | {platform: .[0], runner: .[1]}]}')
           echo "matrix=$matrix" >> $GITHUB_OUTPUT
 
+  docs:
+    name: Docs
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .theme
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install Dependencies
+        run: npm ci
+      - name: Generate
+        run: npm run generate:production
+
   build:
     name: Build (${{ matrix.platform }})
     needs: platforms
