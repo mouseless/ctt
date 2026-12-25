@@ -1,3 +1,12 @@
-source.json:3:26: error: 'flag' takes a boolean, not a number [type-mismatch]
-3 |     { "id": "P", "flag": 1 }
-  |                          ^
+source.json:3:30: error: 'flag' takes a boolean, not a number [type-mismatch]
+3 |     { "id": "Short", "flag": 1 },
+  |                              ^
+source.json:4:33: error: 'flag' takes a boolean, not a number [type-mismatch]
+4 |     { "id": "CutAfter", "flag": 1, "note": "one two three four five six seven eight nine ten eleven twelve thirteen four...
+  |                                 ^
+source.json:5:177: error: 'flag' takes a boolean, not a number [type-mismatch]
+5 | ...x seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty", "flag": 1 },
+  |                                                                                                                        ^
+source.json:6:175: error: 'flag' takes a boolean, not a number [type-mismatch]
+6 | ...ifteen sixteen seventeen eighteen nineteen twenty", "flag": 1, "more": "one two three four five six seven eight nine ten...
+  |                                                                ^

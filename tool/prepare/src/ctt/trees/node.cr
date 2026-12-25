@@ -246,16 +246,11 @@ module Ctt::Trees
       given = given_id
       return Id.new(given) unless given.empty? && !root?
 
-      @generated ||= begin
-        place = "#{owner.try(&.ref_id)}/#{attribute}"
-        item.try { |index| place += "/#{index}" }
-
-        free_id(place)
-      end
+      @generated ||= placed_id(owner.try(&.ref_id), item)
     end
 
-    def free_id(place : String) : Id
-      Id.free(place) { |generated| given_by_sibling?(generated) }
+    def placed_id(owner_id : String?, item : Int32?) : Id
+      Id.placed(owner_id, attribute, item) { |generated| given_by_sibling?(generated) }
     end
 
     private def given_by_sibling?(generated : Id) : Bool

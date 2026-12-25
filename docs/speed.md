@@ -1,8 +1,8 @@
 # Speed
 
 The goal is any run under 100 ms on the reference machine (i9-11900H, 8 cores /
-16 threads, 32 GB) for a mid-size project. The code is shaped for that from the
-start; these choices are about structure, not tuning.
+16 threads, 32 GB) for a mid-size project, about 1,250 types. The code is shaped
+for that from the start; these choices are about structure, not tuning.
 
 ## Measured
 
@@ -10,85 +10,106 @@ start; these choices are about structure, not tuning.
 
 | E | Metric      |  Off | Last        | M | Best on A  | Best on B   |
 | - | ----------- | ---: | ----------- | - | ---------- | ----------- |
-| C | API         | 0.45 | 0.61 s      | B | —          | 0.42 s      |
-|   | UI          | 0.19 | 0.62 s      | B | —          | 0.52 s      |
+| C | API mid     | 0.07 | 91 ms       | B | —          | 85 ms       |
+|   | UI mid      | 0.07 | 113 ms      | B | —          | 106 ms      |
+|   | API         |    0 | 0.42 s      | B | —          | 0.42 s      |
+|   | UI          |    0 | 0.43 s      | B | —          | 0.43 s      |
 | . | ........... | .... | ........... | . | .......... | ........... |
-| H | Rules       | 0.10 | 11 ms       | B | 18 ms      | 10 ms       |
-|   | Target      | 0.10 | 113–172 ms  | B | —          | 101–157 ms  |
-|   | Compile     | 0.34 | 126 ms      | B | 153–156 ms | 92–94 ms    |
+| H | Rules       |    0 | 10 ms       | B | 18 ms      | 10 ms       |
+|   | Target      | 0.01 | 107–158 ms  | B | —          | 101–157 ms  |
+|   | Compile     | 0.05 | 99 ms       | B | 153–156 ms | 92–94 ms    |
 | . | ........... | .... | ........... | . | .......... | ........... |
-| M | Root        | 0.50 | 6 ms        | B | 6 ms       | 4 ms        |
-|   | Sibling     | 0.40 | 7 ms        | B | 6–7 ms     | 5 ms        |
-|   | Keyed       | 0.50 | 18 ms       | B | 18 ms      | 11–12 ms    |
-|   | Built       | 0.23 | 27 ms       | B | —          | 22 ms       |
-|   | Attach      | 0.19 | 16–19 ms    | B | —          | 13–16 ms    |
-|   | Mixed       | 0.33 | 28 ms       | B | —          | 21 ms       |
-|   | Keys        | 0.17 | 28 ms       | B | —          | 24 ms       |
-|   | Position    | 0.30 | 13 ms       | B | —          | 10 ms       |
-|   | Calls       | 0.34 | 23–39 ms    | B | —          | 18–29 ms    |
-|   | Role        | 0.17 | 7 ms        | B | —          | 6 ms        |
-|   | Load        | 0.50 | 8–24 ms     | B | 7–25 ms    | 3–16 ms     |
-|   | List        | 0.43 | 10–20 ms    | B | 21–26 ms   | 6–14 ms     |
-|   | Clear       | 0.60 | 8 ms        | B | 6 ms       | 5 ms        |
+| M | Root        | 0.25 | 5 ms        | B | 6 ms       | 4 ms        |
+|   | Sibling     | 0.20 | 6 ms        | B | 6–7 ms     | 5 ms        |
+|   | Keyed       | 0.33 | 16 ms       | B | 18 ms      | 11–12 ms    |
+|   | Built       |    0 | 22 ms       | B | —          | 22 ms       |
+|   | Attach      |    0 | 14–16 ms    | B | —          | 13–16 ms    |
+|   | Mixed       |    0 | 20 ms       | B | —          | 20 ms       |
+|   | Keys        | 0.04 | 25 ms       | B | —          | 24 ms       |
+|   | Position    |    0 | 10 ms       | B | —          | 10 ms       |
+|   | Calls       | 0.10 | 19–32 ms    | B | —          | 18–29 ms    |
+|   | Role        |    0 | 6 ms        | B | —          | 6 ms        |
+|   | Load        | 0.38 | 4–22 ms     | B | 7–25 ms    | 3–16 ms     |
+|   | List        | 0.29 | 10–18 ms    | B | 21–26 ms   | 6–14 ms     |
+|   | Clear       | 0.40 | 7 ms        | B | 6 ms       | 5 ms        |
 | . | ........... | .... | ........... | . | .......... | ........... |
-| L | Values      | 0.81 | 3.0–4.7 ms  | B | 1.9–4.0 ms | 1.5–2.6 ms  |
-|   | Nodes       | 0.39 | 3.9–6.8 ms  | B | 3.8–7.6 ms | 2.1–4.9 ms  |
-|   | Sorts       | 0.52 | 4.5–10 ms   | B | 3.5–14 ms  | 2.1–6.6 ms  |
-|   | Growth      | 0.33 | 1.6–2.8×    | B | 1.4–3.8×   | 1.1–2.1×    |
+| L | Values      | 0.42 | 2.9–3.7 ms  | B | 1.9–4.0 ms | 1.5–2.6 ms  |
+|   | Nodes       | 0.69 | 3.9–8.3 ms  | B | 3.8–7.6 ms | 2.1–4.9 ms  |
+|   | Sorts       | 0.48 | 4.4–9.8 ms  | B | 3.5–14 ms  | 2.1–6.6 ms  |
+|   | Growth      | 0.10 | 1.7–2.3×    | B | 1.4–3.8×   | 1.1–2.1×    |
 |   | Words       |    0 | 6.4–9.9 ms  | B | —          | 6.4–9.9 ms  |
 |   | Cases       | 0.18 | 0.88–8.4 ms | B | —          | 0.90–7.1 ms |
 |   | Plural      |    0 | 0.93–17 ms  | B | —          | 0.93–17 ms  |
 |   | Others      |    0 | 1.2–23 ms   | B | —          | 1.0–23 ms   |
 |   | Long        | 0.10 | 0.13–6.8 ms | B | —          | 0.16–6.2 ms |
-|   | Parse       | 1.27 | 3.2–5.0 µs  | B | 3 µs       | 2.2 µs      |
-|   | File 10k    | 0.32 | 7 ms        | B | 7.5 ms     | 5.3 ms      |
-|   | Block 10k   | 0.29 | 12 ms       | B | 13 ms      | 9.3 ms      |
-|   | File 100k   | 0.30 | 79 ms       | B | 79 ms      | 61 ms       |
-|   | Block 100k  | 0.29 | 126 ms      | B | 127 ms     | 98 ms       |
+|   | Parse       | 0.91 | 3.2–4.2 µs  | B | 3 µs       | 2.2 µs      |
+|   | File 10k    |    0 | 5 ms        | B | 7.5 ms     | 5 ms        |
+|   | Block 10k   | 0.08 | 10 ms       | B | 13 ms      | 9.3 ms      |
+|   | File 100k   |    0 | 56 ms       | B | 79 ms      | 56 ms       |
+|   | Block 100k  | 0.06 | 104 ms      | B | 127 ms     | 98 ms       |
 |   | 250 pages   |    0 | 6 ms        | B | —          | 6 ms        |
 |   | 2,500 pages |    0 | 79–82 ms    | B | —          | 79–82 ms    |
-|   | Misses      | 0.64 | 28–54 ms    | B | 33–53 ms   | 21–33 ms    |
-|   | Inspect     | 1.00 | 4 ms        | B | 3 ms       | 2 ms        |
-|   | Traced      | 0.16 | 58 ms       | B | —          | 50 ms       |
-|   | Asked       | 0.36 | 15 ms       | B | —          | 11 ms       |
+|   | Misses      | 0.42 | 28–47 ms    | B | 33–53 ms   | 21–33 ms    |
+|   | Inspect     | 0.50 | 3 ms        | B | 3 ms       | 2 ms        |
+|   | Traced      | 0.02 | 51 ms       | B | —          | 50 ms       |
+|   | Asked       | 0.27 | 14 ms       | B | —          | 11 ms       |
 
 E: C the coverage case, H high, M mid and L low, how much a bench weighs on the
 coverage case's figures.
 
 ### Coverage
 
-|      Run | M | Sheets | Total  | Parse  | Prepare | Running | Writing |
-| -------: | - | ------ | ------ | ------ | ------- | ------- | ------- |
-|       #4 | B | API    | 0.61 s | 2.3 ms | 163 ms  | 335 ms  | 106 ms  |
-|       #4 | B | UI     | 0.62 s | 3.7 ms | 304 ms  | 294 ms  | 18 ms   |
-|       #4 | B | API+UI | 0.87 s | 6.0 ms | 129 ms  | 0.73 s  | —       |
-|   #4 old | B | API    | 0.61 s | 2.3 ms | 162 ms  | 338 ms  | 103 ms  |
-|   #4 old | B | UI     | 0.61 s | 4.6 ms | 320 ms  | 269 ms  | 17 ms   |
-|   #4 old | B | API+UI | 0.91 s | 6.0 ms | 135 ms  | 0.76 s  | —       |
-|       #3 | B | API    | 0.51 s | 1.8 ms | 146 ms  | 250 ms  | 109 ms  |
-|       #3 | B | UI     | 0.52 s | 4.2 ms | 294 ms  | 209 ms  | 15 ms   |
-|       #2 | B | API    | 0.43 s | 1.9 ms | 149 ms  | 204 ms  | 82 ms   |
-|       #2 | B | UI     | 0.52 s | 3.4 ms | 289 ms  | 212 ms  | 19 ms   |
-| 26-12-24 | B | API    | 0.42 s | 1.9 ms | 77 ms   | 250 ms  | 90 ms   |
-| 26-12-24 | B | UI     | 0.72 s | 3.8 ms | 313 ms  | 369 ms  | 34 ms   |
-|       #9 | B | API+UI | 0.88 s | 6.0 ms | 153 ms  | 0.72 s  | —       |
-|       #8 | B | API+UI | 0.88 s | 5.8 ms | 153 ms  | 0.72 s  | —       |
-|       #7 | B | API+UI | 0.84 s | 5.8 ms | 138 ms  | 0.70 s  | —       |
-|       #6 | B | API+UI | 0.98 s | 6.8 ms | 149 ms  | 0.82 s  | —       |
-|       #5 | B | API+UI | 1.02 s | 6.4 ms | 165 ms  | 0.85 s  | —       |
-|       #4 | B | API+UI | 0.99 s | 6.2 ms | 153 ms  | 0.83 s  | —       |
-|       #3 | B | API+UI | 1.24 s | 6.5 ms | 241 ms  | 1.00 s  | —       |
-|       #2 | B | API+UI | 1.76 s | 7.5 ms | 270 ms  | 1.48 s  | —       |
-| 26-12-23 | B | API+UI | 1.71 s | 6.5 ms | 231 ms  | 1.47 s  | —       |
-|       #4 | B | API+UI | 1.57 s | 5.3 ms | 265 ms  | 1.30 s  | —       |
-|       #3 | B | API+UI | 1.54 s | 5.5 ms | 249 ms  | 1.29 s  | —       |
-|       #2 | B | API+UI | 1.68 s | 5.2 ms | 295 ms  | 1.38 s  | —       |
-| 26-12-22 | B | API+UI | 1.47 s | 5.5 ms | 245 ms  | 1.22 s  | —       |
+|      Run | M | Sheets  | Total  | Parse  | Prepare | Running | Writing |
+| -------: | - | ------- | ------ | ------ | ------- | ------- | ------- |
+|       #4 | B | API mid | 91 ms  | 2.1 ms | 16 ms   | 50 ms   | 22 ms   |
+|       #4 | B | UI mid  | 113 ms | 3.7 ms | 48 ms   | 56 ms   | 6.4 ms  |
+|       #4 | B | API     | 0.42 s | 2.1 ms | 66 ms   | 267 ms  | 92 ms   |
+|       #4 | B | UI      | 0.43 s | 3.9 ms | 171 ms  | 230 ms  | 23 ms   |
+|       #3 | B | API mid | 89 ms  | 2.4 ms | 15 ms   | 50 ms   | 22 ms   |
+|       #3 | B | UI mid  | 106 ms | 3.7 ms | 47 ms   | 54 ms   | 6.8 ms  |
+|       #2 | B | API mid | 101 ms | 2.1 ms | 19 ms   | 56 ms   | 24 ms   |
+|       #2 | B | UI mid  | 113 ms | 3.5 ms | 46 ms   | 57 ms   | 8.8 ms  |
+|       #2 | B | API     | 0.46 s | 2.1 ms | 68 ms   | 291 ms  | 104 ms  |
+|       #2 | B | UI      | 0.49 s | 3.7 ms | 181 ms  | 279 ms  | 26 ms   |
+|   #2 old | B | API mid | 109 ms | 2.3 ms | 23 ms   | 57 ms   | 27 ms   |
+|   #2 old | B | UI mid  | 148 ms | 3.5 ms | 80 ms   | 58 ms   | 6.9 ms  |
+|   #2 old | B | API     | 0.51 s | 2.3 ms | 93 ms   | 306 ms  | 104 ms  |
+|   #2 old | B | UI      | 0.56 s | 3.6 ms | 291 ms  | 247 ms  | 23 ms   |
+| 26-12-25 | B | API mid | 85 ms  | 1.9 ms | 23 ms   | 42 ms   | 20 ms   |
+| 26-12-25 | B | UI mid  | 124 ms | 3.4 ms | 68 ms   | 46 ms   | 6.3 ms  |
+| 26-12-25 | B | API     | 0.42 s | 1.9 ms | 83 ms   | 242 ms  | 92 ms   |
+| 26-12-25 | B | UI      | 0.50 s | 3.4 ms | 267 ms  | 212 ms  | 22 ms   |
+|       #4 | B | API     | 0.61 s | 2.3 ms | 163 ms  | 335 ms  | 106 ms  |
+|       #4 | B | UI      | 0.62 s | 3.7 ms | 304 ms  | 294 ms  | 18 ms   |
+|       #4 | B | API+UI  | 0.87 s | 6.0 ms | 129 ms  | 0.73 s  | —       |
+|   #4 old | B | API     | 0.61 s | 2.3 ms | 162 ms  | 338 ms  | 103 ms  |
+|   #4 old | B | UI      | 0.61 s | 4.6 ms | 320 ms  | 269 ms  | 17 ms   |
+|   #4 old | B | API+UI  | 0.91 s | 6.0 ms | 135 ms  | 0.76 s  | —       |
+|       #3 | B | API     | 0.51 s | 1.8 ms | 146 ms  | 250 ms  | 109 ms  |
+|       #3 | B | UI      | 0.52 s | 4.2 ms | 294 ms  | 209 ms  | 15 ms   |
+|       #2 | B | API     | 0.43 s | 1.9 ms | 149 ms  | 204 ms  | 82 ms   |
+|       #2 | B | UI      | 0.52 s | 3.4 ms | 289 ms  | 212 ms  | 19 ms   |
+| 26-12-24 | B | API     | 0.42 s | 1.9 ms | 77 ms   | 250 ms  | 90 ms   |
+| 26-12-24 | B | UI      | 0.72 s | 3.8 ms | 313 ms  | 369 ms  | 34 ms   |
+|       #9 | B | API+UI  | 0.88 s | 6.0 ms | 153 ms  | 0.72 s  | —       |
+|       #8 | B | API+UI  | 0.88 s | 5.8 ms | 153 ms  | 0.72 s  | —       |
+|       #7 | B | API+UI  | 0.84 s | 5.8 ms | 138 ms  | 0.70 s  | —       |
+|       #6 | B | API+UI  | 0.98 s | 6.8 ms | 149 ms  | 0.82 s  | —       |
+|       #5 | B | API+UI  | 1.02 s | 6.4 ms | 165 ms  | 0.85 s  | —       |
+|       #4 | B | API+UI  | 0.99 s | 6.2 ms | 153 ms  | 0.83 s  | —       |
+|       #3 | B | API+UI  | 1.24 s | 6.5 ms | 241 ms  | 1.00 s  | —       |
+|       #2 | B | API+UI  | 1.76 s | 7.5 ms | 270 ms  | 1.48 s  | —       |
+| 26-12-23 | B | API+UI  | 1.71 s | 6.5 ms | 231 ms  | 1.47 s  | —       |
+|       #4 | B | API+UI  | 1.57 s | 5.3 ms | 265 ms  | 1.30 s  | —       |
+|       #3 | B | API+UI  | 1.54 s | 5.5 ms | 249 ms  | 1.29 s  | —       |
+|       #2 | B | API+UI  | 1.68 s | 5.2 ms | 295 ms  | 1.38 s  | —       |
+| 26-12-22 | B | API+UI  | 1.47 s | 5.5 ms | 245 ms  | 1.22 s  | —       |
 
 ### Running
 
 |      Run | M | Rules    | Inspect | Misses     | Target     | Compile    |
 | -------: | - | -------- | ------- | ---------- | ---------- | ---------- |
+| 26-12-25 | B | 10 ms    | 3 ms    | 28–47 ms   | 107–158 ms | 99 ms      |
 | 26-12-24 | B | 11 ms    | 4 ms    | 28–54 ms   | 113–172 ms | 126 ms     |
 |       #9 | B | 10 ms    | 3 ms    | 27–50 ms   | 111–166 ms | 123 ms     |
 |       #8 | B | 734 ms   | 4 ms    | 661–786 ms | 118–176 ms | 136 ms     |
@@ -140,6 +161,8 @@ coverage case's figures.
 
 |      Run | M | Parse      | File 10k | Block 10k | File 100k  | Block 100k |
 | -------: | - | ---------- | -------- | --------- | ---------- | ---------- |
+|       #2 | B | 3.2–4.2 µs | 5 ms     | 10 ms     | 56 ms      | 104 ms     |
+| 26-12-25 | B | —          | 7 ms     | 11 ms     | 66 ms      | 113 ms     |
 | 26-12-24 | B | 3.2–5.0 µs | 7 ms     | 12 ms     | 79 ms      | 126 ms     |
 |       #9 | B | 3.1–4.1 µs | 7 ms     | 12 ms     | 78 ms      | 119 ms     |
 |       #8 | B | 2.7–4.5 µs | 9 ms     | 13 ms     | 85 ms      | 123 ms     |
@@ -188,6 +211,7 @@ coverage case's figures.
 
 |      Run | M | Load     | List     | Clear    | Keyed    | Sibling | Root   |
 | -------: | - | -------- | -------- | -------- | -------- | ------- | ------ |
+| 26-12-25 | B | 4–22 ms  | 10–18 ms | 7 ms     | 16 ms    | 6 ms    | 5 ms   |
 | 26-12-24 | B | 8–24 ms  | 10–20 ms | 8 ms     | 18 ms    | 7 ms    | 6 ms   |
 |       #9 | B | 7–23 ms  | 10–21 ms | 9 ms     | 16 ms    | 6 ms    | 5 ms   |
 |       #8 | B | 7–27 ms  | 14–20 ms | 9 ms     | 19 ms    | 6 ms    | 6 ms   |
@@ -244,6 +268,7 @@ coverage case's figures.
 
 |      Run | M | Attach   | Built     | Mixed | Keys     | Position |
 | -------: | - | -------- | --------- | ----- | -------- | -------- |
+| 26-12-25 | B | 14–16 ms | 22 ms     | 20 ms | 25 ms    | 10 ms    |
 | 26-12-24 | B | 16–19 ms | 27 ms     | 28 ms | 28 ms    | 13 ms    |
 |       #9 | B | 17–18 ms | 25 ms     | 24 ms | 27 ms    | 13 ms    |
 |       #8 | B | 16–19 ms | 27 ms     | 22 ms | 28 ms    | 13 ms    |
@@ -262,6 +287,7 @@ coverage case's figures.
 
 |      Run | M | Calls     | Traced   | Asked    | Role       |
 | -------: | - | --------- | -------- | -------- | ---------- |
+| 26-12-25 | B | 19–32 ms  | 51 ms    | 14 ms    | 6 ms       |
 | 26-12-24 | B | 23–39 ms  | 58 ms    | 15 ms    | 7 ms       |
 |       #9 | B | 22–34 ms  | 55 ms    | 16 ms    | 6 ms       |
 |       #8 | B | 24–39 ms  | 54 ms    | 16 ms    | 7 ms       |
@@ -282,6 +308,7 @@ coverage case's figures.
 
 |      Run | M | Values     | Nodes      | Sorts      | Growth   |
 | -------: | - | ---------- | ---------- | ---------- | -------- |
+| 26-12-25 | B | 2.9–3.7 ms | 3.9–8.3 ms | 4.4–9.8 ms | 1.7–2.3× |
 | 26-12-24 | B | 3.0–4.7 ms | 3.9–6.8 ms | 4.5–10 ms  | 1.6–2.8× |
 |       #9 | B | 2.5–5.1 ms | 3.5–8.7 ms | 4.2–8.7 ms | 1.7–3.2× |
 |       #8 | B | 3.4–4.6 ms | 4.2–11 ms  | 5.8–14 ms  | 1.8–2.5× |
@@ -341,18 +368,27 @@ runs them in turn, collecting garbage before each bench and each timed step;
 
 - **Coverage:** `coverage_bench.cr`, the coverage check's sheets in
   `misc/evals/baked-coverage` on its `model.json`, the playground's namespaces
-  copied up to about 5,000 types, five methods and properties a type: the
-  parse, prepare, run and write of its api and ui runs, each meant to take
-  200 ms. The two aren't added up, as they won't run together: api runs when
-  the .NET part changes, ui when the UI does. API+UI is one run of both, from
-  before they were split, its writing not timed. Each figure is the worst
-  measured. From `#2` of 26-12-24 the model is the whole playground, copied 17
-  times where a slice of it was copied 45, so its figures don't compare with
-  those before. From `#3` the api run builds and writes the API model too, from
-  `#4` the data access and services as well, and the UI has an actions column on
-  each list of a type with actions. `#4 old` is the code before `#4`'s on the
-  same sheets, the two run in turn: none of `#4`'s added time is the code's.
-  Their API+UI is `#9`'s sheets and model, run one last time.
+  copied up to about 1,250 types, the goal's mid-size project, and to 5,000,
+  five methods and properties a type: the parse, prepare, run and write of its
+  api and ui runs, meant to total under 100 ms each at mid size, the rows named
+  mid, and 200 ms at 5,000. The two aren't added up, as they won't run together:
+  api runs when the .NET part changes, ui when the UI does. API+UI is one run of
+  both, from before they were split, its writing not timed. Each figure is the
+  worst measured, a spike in a single run left out. `coverage_copies.ctts` gives
+  each copy's pages a route of its own. From 26-12-25 a copy's types point at
+  each other, where they pointed at the first's. `#2 old` of 26-12-25 is the
+  code before `#2`'s, a source tree loaded slower, the two run in turn on a
+  machine slower than at the run before. Running's 279 against 247 ms isn't the
+  code's: nothing in it changed, and run again it took 224 to 238 against 224 to
+  230. `#3`, at mid size, and `#4`, with every bench, are `#2`'s code with
+  nothing else running. From `#2` of 26-12-24 the model is the whole playground,
+  copied 17 times where a slice of it was copied 45, so its figures don't
+  compare with those before. From `#3` the api run builds and writes the API
+  model too, from `#4` the data access and services as well, and the UI has an
+  actions column on each list of a type with actions. `#4 old` is the code
+  before `#4`'s on the same sheets, the two run in turn: none of `#4`'s added
+  time is the code's. Their API+UI is `#9`'s sheets and model, run one last
+  time.
 - **Running:** Rules is `run_bench.cr`'s 10,000 rules on 11,000 nodes; Inspect
   `inspect_bench.cr`'s `inspect source 'method'` there, cut at 1,000 lines, and
   Misses its three `--misses` questions on single nodes; Target is
@@ -428,6 +464,12 @@ runs them in turn, collecting garbage before each bench and each timed step;
   its text, so the collector stops less often; a small tree reserves next to
   nothing, and a run needing more grows as it goes. On Linux it's asked for in
   2 MB pages, about 80 ms less on the coverage case, not measured elsewhere.
+- **JSON read as bytes.** `JsonParser` goes over a tree's bytes, not character
+  by character, about four times as fast; the standard library's parser words
+  what's wrong with a broken one.
+- **Refs found by path.** A ref finds its node from the root down, through the
+  children of the nodes it names, so loading doesn't make every node's ref ID.
+  Refs to generated IDs in several files are settled before that, once.
 - **Written as it's read.** An export goes from the nodes straight to its file,
   no JSON tree built in between.
 - The tree is parsed once and never copied, and its node list is built once.
@@ -450,40 +492,13 @@ no garbage collected between the stages as the benches do.
 
 | Idea                                                     | Expected gain |
 | -------------------------------------------------------- | ------------: |
-| [Incremental evaluation](#incremental-evaluation)        |    360–860 ms |
-| [Memoized subtrees](#memoized-subtrees)                  |     80–170 ms |
-| [Parallel subtrees](#parallel-subtrees)                  |     80–170 ms |
-| Compiled sheets                                          |        110 ms |
-| [Content-addressed exports](#content-addressed-exports)  |         80 ms |
-| Compact output                                           |         20 ms |
 | The lazy DFA of [top-down matching](#top-down-matching)  |         10 ms |
 | Wording's caches                                         |   memory only |
 
-Incremental evaluation gains the whole run when no input changed, else all but
-the changed files' share. Memoized subtrees gain up to half the build, by how
-often a subtree repeats, and parallel ones build 1.5 to 2 times as fast on 4
-cores, the collector unsplit, on a large target only. Compiled sheets gain 110
-of compiling's 140 ms on 10,000 rules, less with fewer. Content-addressed
-exports gain up to all of writing, less the hashing, and compact output a
-quarter of it. Entering a node is about 4% of the build, the lazy DFA's share.
+Entering a node is about 4% of the build, the lazy DFA's share.
 
-In [ROADMAP.md](../ROADMAP.md):
-
-- **Writing:** compact output.
-- **Compiled sheets:** compiling reads the schema, never the data, and leaves
-  a list of declaration records in memory, so each sheet's can be kept on disk
-  between runs, as binary, keyed by a hash of its text, the schema, the layers
-  and the version, and only a changed sheet compiled again. Each record writes
-  itself field by field, names into one string table, node types looked up in
-  the schema on load. The format is the easy part; what a sheet's compiling
-  reads from other sheets is the work. On B-2026-12-14-2 the 10,000 rules
-  compile in 140 ms past their 27 of parsing: sharing a rule's selector types
-  and checkers among its declarations is guessed to bring that to 110, a cache
-  to 20 or 30, and a parser slicing its input, as native CSS ones do, the 27
-  to 5 or 10.
-- **Wording's caches:** `Ctt::Wording`'s memo caches live as long as the
-  process. A process that stays up (watch, guest mode) clears them per run, and
-  parallel subtrees keep them per thread.
+Wording's caches: `Ctt::Wording`'s memo caches live as long as the process. One
+that stays up, as a watch would, has to clear them per run.
 
 ## Tried and dropped
 
@@ -494,14 +509,35 @@ In [ROADMAP.md](../ROADMAP.md):
   about 20 ms in all, so compiling them gains little either. Building and
   mapping nodes wasn't tried compiled. Not to be confused with compiled
   sheets, a cache of what compiling leaves.
+- **Compiled sheets** (26-12-25): what compiling leaves, kept on disk between
+  runs, only a changed sheet compiled again. Never built: on B, on the coverage
+  case's sheets and 1,268 types, parsing and compiling take 8 of the api run's
+  98 ms and 22 of the ui run's 121, the most it could save, less reading it
+  back. What a sheet's compiling reads from other sheets is the work.
 - **A larger starting heap** (26-12-23): 512 MB took about 50 ms off the
   coverage case, at a peak of 716 MB against 290.
+- **The collector off** (26-12-25): with `GC_DONT_GC=1`, on B, a whole run of
+  the coverage case's sheets on 1,268 types, 15 times each, took 127 ms as with
+  it on for ui, and 273 against 243 for api. On 26-12-02, before a tree reserved
+  its memory, it saved 46 ms of 476 on 10,000 types and nothing on 1,000.
+- **Running in parallel** (dropped for good, 26-12-25): sibling subtrees built
+  on a core each. Tried a couple of times and not worth it; no figures were
+  kept.
+- **Incremental evaluation** (26-12-25): keeping results between runs and
+  building again only what changed. Never built: big, complex work.
+- **Content-addressed exports** (dropped for good, 26-12-25): a shared subtree
+  written once, in a file of its own named by its content. Never built: a lot of
+  work on baked's side, whose pages would have to take a reference.
+- **Memoized subtrees** (26-12-25): a target subtree built once and copied where
+  the same one comes again, known by its type, source node, matching state and
+  the custom attributes above it. Never built: on B, on 1,268 types, it could
+  save 1 ms of the ui run's 107 and nothing of the api run's, less the copying.
+  Subtrees built alike from different source nodes take 18 ms of ui and 5 of
+  api, but they're known only once built, and the bench's copies add to them.
 
 ## Target build
 
-Top-down matching is built, as a state set per node; the lazy DFA, memoized
-subtrees, content-addressed exports, incremental evaluation and parallel
-subtrees aren't yet.
+Top-down matching is built, as a state set per node; the lazy DFA isn't yet.
 
 ### Top-down matching
 
@@ -527,88 +563,3 @@ Today `Transforming::Automaton` keeps the state set as it is, the prefixes
 matching at a node and those still open below it, and interns each distinct set
 to an integer, its `id`; each step tests the compounds its prefixes wait for,
 unmemoized.
-
-### Memoized subtrees
-
-Within a run: a method renders the same button and dialog on many pages. A
-target value never reads upward, only the source, which is fixed before the
-target is built, so a subtree is a function of its type, its source node and its
-context state.
-
-That key is known on entering the node: look it up before descending, a hit
-copying the stored subtree and skipping everything under it, and store the
-finished subtree on leaving.
-
-A rule inside that depends on an ancestor (`page#orders field`) keeps its part
-pending in the state, so the key differs where it must. `~` and positions read a
-node's siblings, outside its subtree: a node whose own match uses them skips the
-cache, its children still using it.
-
-Keyed on the source node's Merkle hash rather than its ref ID, from its
-attributes and its children's hashes, links as their ref IDs, computed once
-bottom-up after the source rules, equal subtrees of different source nodes share
-too.
-
-### Parallel subtrees
-
-A node's children never read each other: a target value reads only the fixed
-source and what its ancestors pass down, and a parent builds its whole list
-before any item goes deeper. So each sibling subtree can build on a core of its
-own, fork-join, as work-stealing schedulers split recursive work.
-
-Crystal's fibers run on one thread by default; a
-`Fiber::ExecutionContext::Parallel` with a worker per core takes the subtrees,
-on every platform the tool ships for. What a run shares today, the node index,
-the history, the requests and the errors, is kept per subtree and merged in tree
-order, so the tree, the messages and `inspect` stay the same whatever finishes
-first.
-
-It pays only on a large target: a small subtree builds faster than a fiber
-starts, so it stays on its parent's fiber. It's switched on once the map and
-target benches show the build's share of a run.
-
-The collector takes a third of a target build on B, and 9 to 14% more goes to
-zeroing what was just allocated; a parallel build splits neither, and its
-marking already runs on 3 helper threads. So cutting allocation comes first.
-
-### Content-addressed exports
-
-Each shared subtree also gets a content hash, of what it writes, computed on
-leaving it from its children's, and is written as its own file named by it
-(`shared/a3f9c2.json`, as bundlers name `[contenthash]` assets), referenced from
-where it's used: a Vue page reads the files it references.
-
-A file whose name exists isn't written again, so a run writes only what changed.
-The files form a Merkle DAG, as git's objects do: a changed subtree rewrites its
-file and those on its path up, nothing else.
-
-Named by hash, never by hand, as a name would promise a sameness a context rule
-can break. Needs baked's page format to take a reference.
-
-### Incremental evaluation
-
-Between runs: keep each key and its result, a constructive trace in Mokhov,
-Mitchell and Peyton Jones's _Build Systems à la Carte_ (2018), as Bazel keys an
-action on its inputs' digests.
-
-The key then holds the source node's Merkle hash, and the source a node reads
-outside its own subtree (links crossed with `->`, `select(:root ...)`, function
-results) is recorded and its hashes verified next run. Early cutoff: a node
-rebuilt with the same content hash leaves its readers' keys unchanged.
-
-Coarse to fine:
-
-- one hash of all inputs skips the run
-- content hashes leave unchanged files unwritten
-- per page, in a process that stays up (watch, guest mode)
-- per node, only if those aren't fast enough
-
-The dump helps: one model file per assembly, rewritten only when its MVID
-changes.
-
-> [!NOTE]
->
-> Consider using Ref ID for that. so same full-id must have the same subtree. If
-> generated ID calculation guarantees the uniqueness of subtree, then this work
-> can be done through IDs. In other words, consider using Ref ID to keep the
-> unique value instead of creating another internal field.

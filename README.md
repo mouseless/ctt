@@ -252,20 +252,23 @@ expected results for both.
 ## Benchmarks
 
 `make bench` times each stage on generated projects and on a coverage case,
-with a release build. The latest run, on 2026-12-24, used Linux on Apple silicon
-with 4 cores and 15 GB. Each figure is the worst measured:
+with a release build. The latest run, on 2026-12-25, used Linux on Apple silicon
+with 4 cores and 15 GB. Each figure is the worst of three runs, single spikes
+left out:
 
 | Bench                                         |   Time |
 | --------------------------------------------- | -----: |
-| Coverage case of 5,012 types: its api run     | 0.61 s |
-| Its ui run                                    | 0.62 s |
-| Parsing, per rule                             | 5.0 µs |
-| 10,000 rules on 11,000 nodes                  |  11 ms |
-| `inspect source 'method'` there               |   4 ms |
-| Its three `--misses` questions, each          |  54 ms |
-| Loading 20,000 items                          |  24 ms |
-| Compiling 10,000 rules                        | 126 ms |
-| A target of 2,500 pages, 43 components each   | 172 ms |
+| Coverage case of 1,268 types: its api run     |  91 ms |
+| Its ui run                                    | 113 ms |
+| Coverage case of 5,012 types: its api run     | 0.42 s |
+| Its ui run                                    | 0.43 s |
+| Parsing, per rule                             | 4.2 µs |
+| 10,000 rules on 11,000 nodes                  |  10 ms |
+| `inspect source 'method'` there               |   3 ms |
+| Its three `--misses` questions, each          |  47 ms |
+| Loading 20,000 items                          |  22 ms |
+| Compiling 10,000 rules                        |  99 ms |
+| A target of 2,500 pages, 43 components each   | 158 ms |
 | A list function on 20,000 items               |  10 ms |
 
 [speed.md](docs/speed.md) keeps every run and says what each bench does.
@@ -277,7 +280,7 @@ block in a sheet:
 
 |   Nodes |   Size | JSON file | Sheet block |
 | ------: | -----: | --------: | ----------: |
-|  10,000 | 488 KB |      7 ms |       12 ms |
+|  10,000 | 488 KB |      5 ms |       10 ms |
 
 The language optimizes runs, not JSON parsing, which a JSON import already does
 well. Your sheets may still hold trees of up to 10,000 nodes in place, at a

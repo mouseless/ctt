@@ -2,6 +2,9 @@ module Ctt::Output
   struct DiagnosticText
     NODE = "node"
 
+    LINE_CUT   = "..."
+    LINE_WIDTH = 120
+
     def initialize(@diagnostic : Diagnostics::Diagnostic, @paint : Paint)
     end
 
@@ -31,13 +34,25 @@ module Ctt::Output
       return [] of String unless at && column
 
       source = @paint.source_line(@diagnostic.file, at) || return [] of String
+      source, place = cut(source, column - 1)
       gutter = " " * at.to_s.size
-      pad = source.each_char.first(column - 1).map { |char| char == '\t' ? '\t' : ' ' }.join
-      pad = pad.ljust(column - 1)
+      pad = source.each_char.first(place).map { |char| char == '\t' ? '\t' : ' ' }.join
+      pad = pad.ljust(place)
       [
         "#{@paint.gray("#{at} |")} #{source}".rstrip,
         "#{@paint.gray("#{gutter} |")} #{pad}#{@paint.style("^", bold: true)}",
       ]
+    end
+
+    private def cut(line : String, place : Int32) : {String, Int32}
+      left_out = line.size - LINE_WIDTH
+      return {line, place} unless left_out > 0
+
+      from = (place - LINE_WIDTH // 2).clamp(0, left_out)
+      before = from > 0 ? LINE_CUT : ""
+      after = from < left_out ? LINE_CUT : ""
+
+      {"#{before}#{line[from, LINE_WIDTH]}#{after}", before.size + place - from}
     end
   end
 end

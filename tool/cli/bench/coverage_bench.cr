@@ -5,9 +5,10 @@ module CoverageBench
   extend self
 
   COVERAGE_SOURCE = Path[__DIR__].parent.parent.parent / "misc" / "evals" / "baked-coverage"
-  COVERAGE_COPIES = 17
-  COVERAGE_PER    =  5
+  COVERAGE_COPIES = [4, 17]
+  COVERAGE_PER    = 5
   COVERAGE_RUNS   = %w[api ui]
+  COPIES_SHEET    = "coverage_copies"
 
   class CoverageModel
     SHAPES = {
@@ -25,7 +26,7 @@ module CoverageBench
     @system_parsable : JSON::Any
     @parsable_template : String
 
-    def initialize(text : String)
+    def initialize(text : String, @copies : Int32)
       @model = JSON.parse(text)
       baked = list(@model, "namespaces").find! { |space| space["name"] == "Baked" }
       @playground = list(baked, "namespaces").find! { |space| space["name"] == "Playground" }
@@ -42,10 +43,10 @@ module CoverageBench
     end
 
     def scaled : String
-      (2..COVERAGE_COPIES).each do |copy|
+      (2..@copies).each do |copy|
         @children.each do |child|
-          name = child["name"].as_s
-          made = renamed(child.to_json, name, "#{name}#{copy}")
+          made = JSON.parse(renamed(child.to_json, copy))
+          made.as_h["name"] = JSON::Any.new("#{child["name"].as_s}#{copy}")
           pad(made, "Baked/Playground")
           list(@playground, "namespaces") << made
         end
@@ -194,11 +195,11 @@ module CoverageBench
       /(Playground[.\/])#{Regex.escape(old)}(?=[.\/<>,"\]\[ ])/
     end
 
-    private def renamed(text : String, old : String, new : String) : JSON::Any
-      result = JSON.parse(text.gsub(pattern(old)) { "#{$1}#{new}" })
-      result.as_h["name"] = JSON::Any.new(new)
-
-      result
+    private def renamed(text : String, copy : Int32) : String
+      @children.reduce(text) do |current, child|
+        old = child["name"].as_s
+        current.gsub(pattern(old)) { "#{$1}#{old}#{copy}" }
+      end
     end
 
     private def outside(spaces : Array(JSON::Any)) : Nil
@@ -215,11 +216,8 @@ module CoverageBench
         text = type.to_json
         next unless always ? text.includes?("Playground") : %w[Playground. Playground/].any? { |at| text.includes?(at) }
 
-        (2..COVERAGE_COPIES).each do |copy|
-          result = @children.reduce(text) do |current, child|
-            old = child["name"].as_s
-            current.gsub(pattern(old)) { "#{$1}#{old}#{copy}" }
-          end
+        (2..@copies).each do |copy|
+          result = renamed(text, copy)
           types << JSON.parse(result) if always || result != text
         end
       end
@@ -227,13 +225,20 @@ module CoverageBench
   end
 
   def run : Nil
+    COVERAGE_COPIES.each { |copies| run(copies) }
+  end
+
+  private def run(copies : Int32) : Nil
     folder = Path[File.tempname("cttt-bench")]
-    at_exit { FileUtils.rm_rf(folder.to_s) }
     FileUtils.cp_r(COVERAGE_SOURCE.to_s, folder.to_s)
-    model = CoverageModel.new(File.read(folder / "api" / "model.json"))
+    model = CoverageModel.new(File.read(folder / "api" / "model.json"), copies)
     File.write(folder / "api" / "model.json", model.scaled)
+    FileUtils.cp("#{__DIR__}/#{COPIES_SHEET}.ctts", (folder / "ui").to_s)
+    File.write(folder / "ui" / Ctt::Project::ENTRY, %(\n@require "./#{COPIES_SHEET}";\n), mode: "a")
 
     COVERAGE_RUNS.each { |name| time(name, folder / name, model.count) }
+  ensure
+    FileUtils.rm_rf(folder.to_s) if folder
   end
 
   private def time(name : String, folder : Path, types : Int32) : Nil
@@ -248,7 +253,8 @@ module CoverageBench
       elapsed["write"] += Time.measure { write(result.files, prepared.out_dir) }
     end
 
-    printf "%6d types  coverage %-5s  %s\n", types, name,
+    printf "%6d types  coverage %-5s  total %9.2f ms  %s\n", types, name,
+      (elapsed.values.sum / runs).total_milliseconds,
       elapsed.join("  ") { |stage, span| "%s %9.2f ms" % {stage, (span / runs).total_milliseconds} }
   end
 

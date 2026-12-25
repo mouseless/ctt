@@ -1,0 +1,24 @@
+/* What a copied model needs beside the ui run's sheets (coverage_bench.cr): the
+   playground's sheets name a route and a severity once, so a copy's routes go
+   under its namespace's name, as Orm2's, and its enums have no severity. */
+@config {
+  --digits: "0", "1", "2", "3", "4", "5", "6", "7", "8", "9";
+}
+
+@source {
+  :root {
+    --copy: "";
+  }
+  namespace:some(var(--digits), [name$=item()]) {
+    --copy: concat("/", kebab(attr(name)));
+  }
+}
+
+@source !theme override {
+  ui-route {
+    path: concat(var(--copy), attr(path));
+  }
+  namespace:some(var(--digits), [name$=item()]) enum-value {
+    severity: none;
+  }
+}

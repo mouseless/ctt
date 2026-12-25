@@ -177,12 +177,7 @@ module Ctt::Exports
     private def id_of(node : Trees::Node) : Trees::Id
       return node.id unless node.id.generated?
 
-      @ids[node.object_id] ||= begin
-        place = "#{node.owner.try { |held| ref_id_of(held) }}/#{node.attribute}"
-        position(node).try { |at| place += "/#{at}" }
-
-        node.free_id(place)
-      end
+      @ids[node.object_id] ||= node.placed_id(node.owner.try { |held| ref_id_of(held) }, position(node))
     end
 
     private def position(node : Trees::Node) : Int32?

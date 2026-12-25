@@ -1,31 +1,8 @@
 # Plan
 
-This week's items, in order. The rest is in [ROADMAP.md](ROADMAP.md).
+The items, in order.
 
-**Pick up here:** ctt: Performance Gate, planning its tasks.
-
-## ctt: Performance Gate
-
-Any run under 100 ms on the reference machine (i9-11900H, 8 cores / 16 threads,
-32 GB) for a mid-size project (size to pin down); measurements and the ideas
-still to try are in [docs/speed.md](docs/speed.md), the target's memoized
-subtrees and content-addressed exports first.
-
-- GC off for a one-shot run, on in guest mode, a memory ceiling turning it back
-  on as a big project's memory grows unbounded: on B (2026-12-02,
-  `GC_DONT_GC=1`), nodes built on 10,000 types saved 46 ms of 476 for 652 MB
-  against 407, and on 1,000 types nothing, for 71 MB against 47.
-- compact output: an export written without indentation, how a sheet asks for it
-  to settle; writing took 130 ms of a 40 MB pretty-printed export's run
-  ([docs/speed.md](docs/speed.md#still-to-come))
-- compiled sheets kept between runs, as binary, a changed sheet alone compiled
-  again; compiling's smaller leads and parsing with it
-  ([docs/speed.md](docs/speed.md#still-to-come))
-- additional: Incremental Evaluation
-  - Between runs, coarse to fine: per file, per page, per node
-    ([docs/speed.md](docs/speed.md#incremental-evaluation)).
-- additional: [Computed Attributes](#ctt-computed-attributes), if an attribute
-  every node stores costs a run more than reading it on demand would.
+**Pick up here:** ctt: First Release, moving the repo to `mouseless`.
 
 ## ctt: First Release
 

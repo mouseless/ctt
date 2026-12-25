@@ -1,4 +1,4 @@
-/* CASE: A tree file's error prints its line, a ^ under the value. */
+/* CASE: A tree file's error prints its line, cut around the ^. */
 
 @source schema {
   parents: parent*;
@@ -6,6 +6,8 @@
   parent {
     id: string;
     flag: boolean?;
+    note: string?;
+    more: string?;
   }
 }
 

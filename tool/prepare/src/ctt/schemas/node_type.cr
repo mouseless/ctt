@@ -20,6 +20,10 @@ module Ctt::Schemas
     getter keyword : String = ""
     getter keyword_id : Int32 = 0
     getter child_keys : Array(String) = [] of String
+    getter refs : Array(Attributes::Attribute) { attributes.values.select(&.attribute_type.ref?) }
+    getter defaults : Array(Attributes::Attribute) do
+      attributes.values.select { |held| held.default && held.required? && held.key != id_attribute_key }
+    end
     getter? gives_roles : Bool { attributes.each_value.any? { |held| !held.relation.try(&.role).nil? } }
 
     def initialize(

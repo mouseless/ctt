@@ -1,5 +1,8 @@
 {
   "parents": [
-    { "id": "P", "flag": 1 }
+    { "id": "Short", "flag": 1 },
+    { "id": "CutAfter", "flag": 1, "note": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty" },
+    { "id": "CutBefore", "note": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty", "flag": 1 },
+    { "id": "CutBoth", "note": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty", "flag": 1, "more": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty" }
   ]
 }

@@ -9,12 +9,7 @@ module Ctt::Trees
     end
 
     def self.defaults(node_type : Schemas::NodeType, & : String, Value ->) : Nil
-      node_type.attributes.each_value do |attribute|
-        value = attribute.default || next
-        next if attribute.key == node_type.id_attribute_key
-
-        yield attribute.key, value if attribute.required?
-      end
+      node_type.defaults.each { |attribute| yield attribute.key, attribute.default.not_nil! }
     end
 
     getter root : Node
@@ -33,7 +28,7 @@ module Ctt::Trees
       roots.each(&.top=(root))
       @nodes = [] of Node
       reindex
-      @wrong_references, @dangling_references = CrossLinks::ResolveRefs.new(@nodes).execute
+      @wrong_references, @dangling_references = CrossLinks::ResolveRefs.new(@root, @nodes).execute
     end
 
     def roots : Array(Node)
@@ -47,10 +42,6 @@ module Ctt::Trees
         nodes << node
       end
       @nodes = nodes
-    end
-
-    def relink : Nil
-      @wrong_references, @dangling_references = CrossLinks::ResolveRefs.new(@nodes).execute
     end
   end
 end

@@ -116,9 +116,8 @@ Real work on a page is a look at it.
    ctt. Both are gone: a camp uses what it has.
 2. **A set of ready components** beside `Bake.vue`, so a project starts where
    `r2` ended.
-3. **When the probe is run again**
-   ([App Probe with baked](../../../ROADMAP.md#ctt-app-probe-with-baked)): many
-   kinds of record, and items on looks, fields and columns.
+3. **When the probe is run again:** many kinds of record, and items on looks,
+   fields and columns.
 4. **A ready set of rules** for the usual screens of an enterprise app, mapped
    from each API's own style. ctt makes such a set possible, and baked is where
    it would live. A single project pays for its rules, and several share them.

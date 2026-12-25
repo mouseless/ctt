@@ -14,5 +14,3 @@ instead of holding everything itself. Read, in order:
    [.agents/generic.md](.agents/generic.md).
 
 All above are read on every cold start, the same as this file itself.
-[ROADMAP.md](ROADMAP.md), the backlog, is read when picking or proposing the
-next item.

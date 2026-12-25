@@ -183,8 +183,9 @@ message when a name is close. The code names its section in
 [errors](../lang/errors.md).
 
 Below it comes the line it points at, with a `^` under its column, as rustc
-shows it. The gutter is gray and the `^` bold. `--format json` and `yaml` leave
-it out.
+shows it. The gutter is gray and the `^` bold. A line longer than 120 characters
+shows the 120 around the `^`, with `...` where it's cut. `--format json` and
+`yaml` leave it out.
 
 A run reports every error it finds, and with any error it writes nothing. The
 same input always prints the same output.

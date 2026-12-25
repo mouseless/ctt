@@ -28,7 +28,7 @@ module Ctt::Imports
     end
 
     private def treeless(schema : Schemas::Schema) : Trees::Tree
-      TreeReader.new(schema, @name).tree(Trees::Value.new({} of String => Trees::Value))
+      TreeReader.new(schema, @name).tree(Trees::Value.new({} of String => Trees::Value)) { }
     end
 
     private def tree(schema : Schemas::Schema) : Trees::Tree
@@ -73,8 +73,8 @@ module Ctt::Imports
       Errors.fail(duplicates(read, merged, schema)) if read.size > 1
 
       reader = TreeReader.new(schema, @name, frames.objects)
-      tree = reader.tree(merged).tap(&.source=(first.shown))
-      frames.link(tree, merge, @warnings)
+      tree = reader.tree(merged) { |root| frames.link(root, merge, @warnings) }
+      tree.source = first.shown
       @warnings = Errors.by_place(@warnings + dangling_references(tree, frames))
       Errors.fail(wrong_references(tree, frames))
       Errors.fail(relation_conflicts(tree, reader, frames))

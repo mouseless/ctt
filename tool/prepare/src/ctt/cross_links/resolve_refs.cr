@@ -5,32 +5,17 @@ module Ctt::CrossLinks
   class ResolveRefs
     @wrong = [] of WrongReference
     @dangling = [] of DanglingReference
-    @by_id = {} of String => Trees::Node
 
-    def initialize(@nodes : Array(Trees::Node))
+    def initialize(root : Trees::Node, @nodes : Array(Trees::Node))
+      @by_ref_id = Trees::RefIndex(Trees::Node).new(root)
     end
 
     def execute : {Array(WrongReference), Array(DanglingReference)}
-      return {@wrong, @dangling} unless refs?
-
-      @by_id = @nodes.index_by(&.ref_id)
       @nodes.each do |node|
-        node.node_type.attributes.each_value do |attribute|
-          resolve(node, attribute) if attribute.attribute_type.ref?
-        end
+        node.node_type.refs.each { |attribute| resolve(node, attribute) }
       end
 
       {@wrong, @dangling}
-    end
-
-    private def refs? : Bool
-      by_type = {} of String => Bool
-      @nodes.any? do |node|
-        node_type = node.node_type
-        by_type.fetch(node_type.name) do
-          by_type[node_type.name] = node_type.attributes.each_value.any?(&.attribute_type.ref?)
-        end
-      end
     end
 
     private def resolve(node : Trees::Node, attribute : Attributes::Attribute) : Nil
@@ -41,7 +26,7 @@ module Ctt::CrossLinks
       when Trees::Value
         ids = held.as_a?.try(&.compact_map(&.as_s?)) || [held.as_s? || return]
         targets = ids.compact_map do |id|
-          named(id).tap { |found| @dangling << DanglingReference.new(node, attribute, id) unless found }
+          @by_ref_id[id]?.tap { |found| @dangling << DanglingReference.new(node, attribute, id) unless found }
         end.uniq!
       else
         return
@@ -55,10 +40,6 @@ module Ctt::CrossLinks
       return node.delete(attribute_key) if targets.empty? && held.is_a?(Trees::Value) && !held.as_a?
 
       node.link(attribute_key, targets)
-    end
-
-    private def named(ref_id : String) : Trees::Node?
-      Trees::Id.canonical(ref_id).try { |canonical| @by_id[canonical]? }
     end
   end
 end

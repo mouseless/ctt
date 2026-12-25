@@ -83,7 +83,7 @@ module RunBench
       elapsed = Time::Span.zero
       runs.times do
         content = JSON.parse(tree_json(types)).to_value
-        tree = Ctt::Imports::TreeReader.new(schema, Ctt::Trees::TreeName::Source.new).tree(content)
+        tree = Ctt::Imports::TreeReader.new(schema, Ctt::Trees::TreeName::Source.new).tree(content) { }
         GC.collect
         started = Time.instant
         program.run(SourceOnly.new(tree))

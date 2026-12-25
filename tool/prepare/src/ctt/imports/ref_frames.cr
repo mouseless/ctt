@@ -4,7 +4,7 @@ module Ctt::Imports
 
     @frames : Array(RefFrame)?
     @read : Array(RefFrame)?
-    @tree : Trees::Tree?
+    @root : Trees::Node?
 
     def initialize(
       @framings : Array(RefFrame::Framing),
@@ -12,19 +12,15 @@ module Ctt::Imports
       @fallback : Position | String,
       texts : Int32,
     )
-      return if texts == 1 && @framings.all?(&.node_type.same?(@schema.root))
+      return if texts == 1 && @framings.all?(&.rooted?(@schema))
 
       @objects = {} of UInt64 => Trees::Node if frames.any?(&.refs?)
     end
 
-    def link(tree : Trees::Tree, merge : Trees::Merge, warnings : Array(Diagnostics::Diagnostic)) : Nil
-      @tree = tree
+    def link(root : Trees::Node, merge : Trees::Merge, warnings : Array(Diagnostics::Diagnostic)) : Nil
+      @root = root
       merge.follow(@objects || return)
-      rewrites = read.flat_map(&.rewrites(warnings))
-      return if rewrites.all? { |rewrite| rewrite[:kept] == rewrite[:ref].values }
-
-      rewrites.each { |rewrite| RefFrame.write(rewrite) }
-      tree.relink
+      read.each(&.rewrite(warnings))
     end
 
     def at(node : Trees::Node, attribute : Attributes::Attribute, value : String? = nil) : Position | String
@@ -39,7 +35,7 @@ module Ctt::Imports
 
     private def read : Array(RefFrame)
       @read ||= begin
-        by_ref_id = @tree.not_nil!.nodes.index_by(&.ref_id)
+        by_ref_id = Trees::RefIndex(Trees::Node).new(@root.not_nil!)
 
         frames.map(&.reading(@objects || {} of UInt64 => Trees::Node, by_ref_id))
       end

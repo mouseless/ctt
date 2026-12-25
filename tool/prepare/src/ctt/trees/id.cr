@@ -24,7 +24,9 @@ module Ctt::Trees
       hash ^ (hash >> 33)
     end
 
-    def self.free(place : String, & : Id -> Bool) : Id
+    def self.placed(owner : String?, attribute_key : String?, item : Int32?, & : Id -> Bool) : Id
+      place = "#{owner}/#{attribute_key}"
+      item.try { |number| place += "/#{number}" }
       generated = generate(place)
       again = 0
       while yield generated
@@ -41,6 +43,10 @@ module Ctt::Trees
 
     def self.generated?(text : String) : Bool
       text.size == GENERATED_PREFIX.size + GENERATED_DIGITS && text.matches?(GENERATED_PATTERN)
+    end
+
+    def self.generated_part?(ref_id : String) : Bool
+      parts(ref_id).any? { |part| generated?(part) }
     end
 
     def self.quoted?(written : String) : Bool

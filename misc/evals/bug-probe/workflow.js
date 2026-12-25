@@ -109,7 +109,7 @@ The built binary is tool/bin/cttt; run sheets as
 
 Know the whole project before your own part, as a local reading makes local mistakes:
 1. The language, every page whole: \`find lang docs -name '*.md' -not -path '*/agents/*' -not -path 'lang/specs/*'\`,
-   but for docs/speed.md, with ROADMAP.md. A page over a read's limit is read in parts, to its end.
+   but for docs/speed.md, with PLAN.md. A page over a read's limit is read in parts, to its end.
 2. The code: docs/architecture.md is its map. List tool/*/src, then read what your part goes through, stage by stage,
    parse to cli.
 3. The corpus: \`grep -r -m1 'CASE:' lang/specs --include=main.ctts\` lists every case and what it's about. Read
@@ -125,7 +125,7 @@ const EVERYDAY = `Aim at everyday use: the sheets a mid-scale business applicati
 misc/evals/baked-coverage/ shows; skip contrived corners no such team would reach.`
 
 const NOT = `A bug is a crash, wrong output, a valid sheet refused, an invalid sheet accepted, or a wrong error code. Not:
-error wording, speed, style, refactors, anything ROADMAP.md lists as not yet built, or
+error wording, speed, style, refactors, anything PLAN.md lists as not yet built, or
 anything the pages leave open.`
 
 const probe = (round, l, known) => `${HOUSE}

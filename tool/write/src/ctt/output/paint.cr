@@ -18,6 +18,8 @@ module Ctt::Output
       new(false, Path[Dir.current])
     end
 
+    @lines = {} of String => Array(String)
+
     getter? enabled : Bool
 
     def initialize(
@@ -79,7 +81,9 @@ module Ctt::Output
     end
 
     def source_line(file : String, line : Int32) : String?
-      File.read_lines((@base / file).expand)[line - 1]?.try(&.chomp('\r'))
+      lines = @lines[file] ||= File.read_lines((@base / file).expand)
+
+      lines[line - 1]?.try(&.chomp('\r'))
     rescue File::Error | IO::Error
       nil
     end

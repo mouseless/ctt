@@ -1,3 +1,12 @@
-[bold link]source.json:3:26:[/] [red bold]error:[/] 'flag' takes a boolean, not a number [[type-mismatch]]
-[gray]3 |[/]     { "id": "P", "flag": 1 }
-[gray]  |[/]                          [bold]^[/]
+[bold link]source.json:3:30:[/] [red bold]error:[/] 'flag' takes a boolean, not a number [[type-mismatch]]
+[gray]3 |[/]     { "id": "Short", "flag": 1 },
+[gray]  |[/]                              [bold]^[/]
+[bold link]source.json:4:33:[/] [red bold]error:[/] 'flag' takes a boolean, not a number [[type-mismatch]]
+[gray]4 |[/]     { "id": "CutAfter", "flag": 1, "note": "one two three four five six seven eight nine ten eleven twelve thirteen four...
+[gray]  |[/]                                 [bold]^[/]
+[bold link]source.json:5:177:[/] [red bold]error:[/] 'flag' takes a boolean, not a number [[type-mismatch]]
+[gray]5 |[/] ...x seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty", "flag": 1 },
+[gray]  |[/]                                                                                                                        [bold]^[/]
+[bold link]source.json:6:175:[/] [red bold]error:[/] 'flag' takes a boolean, not a number [[type-mismatch]]
+[gray]6 |[/] ...ifteen sixteen seventeen eighteen nineteen twenty", "flag": 1, "more": "one two three four five six seven eight nine ten...
+[gray]  |[/]                                                                [bold]^[/]

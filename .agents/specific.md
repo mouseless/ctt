@@ -80,9 +80,9 @@ messages pointing at the faulty token (`main.ctts:1:8: error: ...
 case melts into that sample, a line in each part; one that can't goes to the
 user, never a sample of its own.
 
-What [ROADMAP.md](../ROADMAP.md) puts in a later milestone isn't "not built":
-the pages drop it, and the build fails it with an error saying what to write
-instead. Only ROADMAP keeps it.
+What [PLAN.md](../PLAN.md) puts in a later milestone isn't "not built": the
+pages drop it, and the build fails it with an error saying what to write
+instead. Only PLAN keeps it.
 
 A message quotes every name from the sheet or tree; a node type stays bare; the
 root is `cttl`: `type 'Order' is missing 'path'`.

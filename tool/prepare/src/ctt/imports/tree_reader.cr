@@ -7,11 +7,12 @@ module Ctt::Imports
     )
     end
 
-    def tree(content : Trees::Value) : Trees::Tree
+    def tree(content : Trees::Value, & : Trees::Node ->) : Trees::Tree
       root_type = @schema.root
       object = object(content, root_type)
       root = Trees::Node.new(root_type, values(object, root_type), @name)
       held(root, object, nil)
+      yield root
 
       Trees::Tree.new(root, @name, @schema)
     end

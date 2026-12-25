@@ -56,10 +56,11 @@ module Ctt
       end
 
       def report(warnings : Array(Diagnostics::Diagnostic)) : Bool
+        paint = paint(@errors)
         grouped(warnings.map { |warning| shown(warning) }).each do |shown|
           next @document.try(&.diagnostic(shown)) if @document
 
-          @errors.puts Output::DiagnosticText.new(shown, paint(@errors))
+          @errors.puts Output::DiagnosticText.new(shown, paint)
         end
 
         !@options.prod? || warnings.empty?

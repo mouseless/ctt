@@ -26,13 +26,12 @@ own files under `.agents/`.
 - `.agents/*.md`: how to work here. The architecture doc: the code's shape and
   decisions, no spec, no state, diagrams where structure reads better seen;
   sections rewritten in place.
-- [PLAN.md](../PLAN.md): the week's items, the first in progress. "Pick up
-  here" names the next action exactly.
-- [ROADMAP.md](../ROADMAP.md): every item not in PLAN, in working order.
+- [PLAN.md](../PLAN.md): every item, in working order, the first in progress.
+  "Pick up here" names the next action exactly.
 
-PLAN and ROADMAP hold actionable work only, never a changelog. An item is
-referred to by its title. What needs remembering goes there, precise enough to
-act on, never only into a reply.
+PLAN holds actionable work only, never a changelog. An item is referred to by
+its title. What needs remembering goes there, precise enough to act on, never
+only into a reply.
 
 Items are `## <repo>: <Title>`, a what-and-why, and a milestone block. A task is
 one thing to build, never a TDD step; separate things are separate tasks, never
@@ -79,8 +78,8 @@ one line and wait for the go.
 - Explain before naming: what it stands for, with a repo sample. No word with
   two meanings. Code takes its words from the project's own vocabulary; a word
   it lacks waits for the user's yes, never invented on the way.
-- Before proposing, search the docs and ROADMAP for an earlier decision and
-  build on it.
+- Before proposing, search the docs and PLAN for an earlier decision and build
+  on it.
 - A fix goes to the root cause and covers every case of its kind, the same way;
   one fitted to the case reported fixes a symptom.
 - Settle, don't reopen: take the user's fix in the reading that makes the sample
@@ -125,7 +124,7 @@ one line and wait for the go.
 - "reviewed" alone: grep the touched files for the user's `# TODO` notes,
   address and delete each, rerun the suite.
 - After a broad rewrite, rename or migration, grep for the old pattern and
-  cross-check PLAN and ROADMAP.
+  cross-check PLAN.
 - New test machinery is proven to fail: break a case on purpose, see it red,
   restore it.
 
