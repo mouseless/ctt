@@ -182,7 +182,7 @@ describe "cttt help" do
   it "keeps a row's continuation in the agents' table, with its row" do
     actual = cli(["--agent", "help"], scratch_dir)
 
-    actual.output.should contain("built, one full with the rest")
+    actual.output.should contain("on a source, one on to a")
     actual.output.should_not contain("using it")
   end
 

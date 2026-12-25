@@ -74,7 +74,7 @@ stage works on, under the same names:
 | `selectors/`    | simple selectors and their checks   | ● | ●  | ● |   |   |
 | `functions/`    | the functions, a file each          | ● | ●  | ● |   |   |
 | `declarations/` | a declaration and its values        | ● | ●  | ● |   |   |
-| `attributes/`   | data types, values, marks           |   | ●  | ● | ● |   |
+| `attributes/`   | data types, values, marks           | ● | ●  | ● | ● |   |
 | `schemas/`      | the schema, node types, its blocks  | ● | ●  |   |   |   |
 | `layers/`       | orders and the order warnings       | ● | ●  |   |   |   |
 | `trees/`        | trees, names, nodes, IDs, merges    | ● | ●  | ● | ● |   |
@@ -284,7 +284,7 @@ text, once:
 
 ```text
 Run:    Question(rule_kind: "source", selector: "class#order")
-Write:  cttt inspect "class#order"
+Write:  cttt inspect source 'class#order'
 ```
 
 So text and JSON carry the same, and a hint is a question, never a command line,

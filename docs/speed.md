@@ -343,23 +343,23 @@ coverage case's figures.
 
 ### Reading the tables
 
-Last and best gives each column below by its effect, E, shown on its group's
-first row; then Off, how far its newest figure is above the best of the machine
-it ran on, 0.25 for a quarter, then that figure, M the machine, and each
-machine's best, by the top of its range; Target's best counts only runs on
-today's pages, since B's 26-12-14. Below the coverage case, its rows go hottest
-first, as the coverage case's profile spends its time: matching rules, building
-the target, preparing rules, then selecting, building nodes, lists, functions
-and wording; parsing and writing weigh least, and the inspect questions are no
-part of a build. Each table lists its runs newest first, M the machine each ran
-on: A is the reference machine, an i9-11900H with 8 cores / 16 threads and 32
-GB, and B Linux on Apple silicon, 4 cores and 15 GB. `#2` is the second run, on
-its machine, of the date below it; a dash is a bench not in that run yet. Times
-vary by a third from run to run. The coverage case is the one that matters: the
-others each blow up one feature, so they catch a slowdown, while the gains come
-from profiling the coverage case. Rules, Misses and Compile's run in `#7` and
-`#8` show such a slowdown: the node index stopped narrowing by an ancestor's
-ID; `#9` has it back.
+Last and best gives each column below by its effect, E; then Off, how far its
+newest figure is above the best of the machine it ran on, 0.25 for a quarter,
+then that figure, M the machine, and each machine's best, by the top of its
+range; Target's best counts only runs on today's pages, since B's 26-12-14.
+Below the coverage case, its rows go hottest first, as the coverage case's
+profile spends its time: matching rules, building the target, preparing rules,
+then selecting, building nodes, lists, functions and wording; parsing and
+writing weigh least, and the inspect questions are no part of a build. Each
+table lists its runs newest first, M the machine each ran on: A is the reference
+machine, an i9-11900H with 8 cores / 16 threads and 32 GB, and B Linux on Apple
+silicon, 4 cores and 15 GB. `#2` is the second run, on its machine, of the date
+below it; a dash is a bench not in that run yet. Times vary by a third from run
+to run. The coverage case is the one that matters: the others each blow up one
+feature, so they catch a slowdown, while the gains come from profiling the
+coverage case. Rules, Misses and Compile's run in `#7` and `#8` show such a
+slowdown: the node index stopped narrowing by an ancestor's ID; `#9` has it
+back.
 
 `make bench` builds every bench into one release binary, `bench/benches.cr`, and
 runs them in turn, collecting garbage before each bench and each timed step;

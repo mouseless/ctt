@@ -100,14 +100,14 @@ custom attribute or an environment variable.
 
 ## Stack
 
-`lang/` the language, `tool/` the shards, `docs/` the tool's docs, `misc/` the
-rest. Crystal 1.22, no dependencies. `tool/` ties the shards and holds no code:
-`shard.yml` (the version, the `cttt` target), `cttt.cr`, `shard.override.yml`.
-A shard per stage, `parse/`, `prepare/`, `run/`, `write/`, `cli/`, each naming
-the one below by `path:`; a lower one never names a later one, and reaches up
-through a module or abstract defs the later one implements
-(`Diagnostics::NextStep`). `parse/`, `prepare/` and `run/` each run the corpus
-as far as their stage goes, in `spec/corpus_spec.cr`.
+`lang/` the language, `tool/` the shards, `docs/` the tool's docs, `.theme/` the
+docs site, `misc/` the rest. Crystal 1.22, no dependencies. `tool/` ties the
+shards and holds no code: `shard.yml` (the version, the `cttt` target),
+`cttt.cr`, `shard.override.yml`. A shard per stage, `parse/`, `prepare/`,
+`run/`, `write/`, `cli/`, each naming the one below by `path:`; a lower one
+never names a later one, and reaches up through a module or abstract defs the
+later one implements (`Diagnostics::NextStep`). `parse/`, `prepare/` and `run/`
+each run the corpus as far as their stage goes, in `spec/corpus_spec.cr`.
 
 Utilities in `utils/` (`ctt_wording`) know nothing of the language. A change to
 a utility's function runs `make bench-utils` before and after, the function and
@@ -236,9 +236,10 @@ The language's acceptance contract. Never edit a fixture to pass.
 - [README.md](../README.md)'s sample is small and generic, as if all were built;
   an answer that runs today is its real output.
 - CI (`regular-checks.yml`): format check, release build, each shard alone,
-  `make coverage` failing below `MIN_COVERAGE`. A release goes from a
-  `release/*` pull request labelled `publish`; the version lives in
-  `tool/shard.yml` alone.
+  `make coverage` failing below `MIN_COVERAGE`, the docs site generated. A
+  release goes from a `release/*` pull request labelled `publish`, the docs site
+  uploaded after it; the version lives in `tool/shard.yml` alone, the docs
+  writing `<version>`.
 - [misc/evals/](../misc/evals/README.md) runs propose their spec gaps for PLAN.
 - A proposed rule rewrite uses only what CTT can express today, checked
   against the spec and `tool/run/src/ctt/functions/`; never one that waits on

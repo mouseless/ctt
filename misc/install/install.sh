@@ -2,7 +2,7 @@
 # Installs cttt from the GitHub releases of mouseless/ctt, or uninstalls it.
 #
 #   install.sh               the latest release
-#   install.sh <version>     release v<version>, e.g. 0.0.0
+#   install.sh <version>     release v<version>
 #   install.sh uninstall     removes it
 #
 # CTT_INSTALL_DIR picks the folder, ~/.local/bin by default.

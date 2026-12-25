@@ -16,9 +16,13 @@ running sheets (`.ctts`) of cascading rules, in a CSS-like language of its own.
 
 ## Install
 
+On Linux and macOS:
+
 ```sh
 curl -fsSL https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.sh | sh
 ```
+
+On Windows, in PowerShell:
 
 ```powershell
 irm https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.ps1 | iex
@@ -198,8 +202,9 @@ answers:
         paths: [0]
         rule:
           file: main.ctts
-          line: 23
+          line: 25
           column: 3
+          declaration: { line: 25, column: 17 }
           order: M±B+0000
           selectors: [property#id]
           reason: ids stay hidden

@@ -21,8 +21,9 @@
 |                   | `cttt inspect` answers?     | changes                    |
 | [architecture.md] | How is the implementation   | When the structure changes |
 |                   | built?                      |                            |
-| [speed.md]        | How will the target build   | When the speed work is     |
-|                   | stay fast?                  | decided                    |
+| [speed.md]        | How long does each stage    | When a bench runs, or an   |
+|                   | take, and what keeps it     | idea is built or dropped   |
+|                   | fast?                       |                            |
 
 <details>
 <summary><b>For agents</b>: what to read, and what not to</summary>
@@ -46,8 +47,8 @@
 | a section   | [lang/agents/layer.md]         | a rule's order: tiers, levels, |
 |             |                                | `!default`, `!allow-<code>`    |
 | when stuck  | [lang/agents/examples.md]      | whole sheets, in and out: one  |
-|             |                                | built, one full with the rest  |
-|             |                                | commented                      |
+|             |                                | on a source, one on to a       |
+|             |                                | target                         |
 | never       | [tool.md], [inspect.md]        | people: the same, as text      |
 | never       | [lang/cttl.ebnf.md]            | the full grammar;              |
 |             |                                | the first row has it short     |

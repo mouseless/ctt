@@ -82,10 +82,12 @@ section comes under its topic and heading, with the command that prints the
 whole topic. When no section holds the words, it's an error, exit 1:
 
 ```text
-$ cttt help --search "unquoted text"
+$ cttt help errors --search "unquoted text"
 
 ## errors: `unquoted-text` ('cttt help errors')
-Text without quotes, in an attribute selector or as a value, ...
+
+Text without quotes, in an attribute selector or as a value, alone or in a list.
+...
 ```
 
 When several sections run past 3,000 characters, they print as their headings
@@ -94,7 +96,7 @@ alone, each with its command. A word more narrows them:
 ```text
 $ cttt help --search "custom attribute"
 
-18 sections hold 'custom attribute'; add a word, or open one:
+34 sections hold 'custom attribute'; add a word, or open one:
 ## language: Key Concepts ('cttt help language')
 ## sheet: Sheet ('cttt help sheet')
 ## sheet: Names ('cttt help sheet')
@@ -124,19 +126,19 @@ anything. They also take a version, `uninstall` or another folder:
 
 ```sh
 url=https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.sh
-curl -fsSL $url | sh -s -- 0.0.0                    # release v0.0.0
+curl -fsSL $url | sh -s -- <version>                # release v<version>
 curl -fsSL $url | sh -s -- uninstall                # removes it
 curl -fsSL $url | CTT_INSTALL_DIR=/opt/bin sh       # into another folder
 ```
 
 ```powershell
 $url = 'https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.ps1'
-& ([scriptblock]::Create((irm $url))) 0.0.0         # release v0.0.0
+& ([scriptblock]::Create((irm $url))) <version>     # release v<version>
 & ([scriptblock]::Create((irm $url))) uninstall     # removes it, and its PATH entry
 $env:CTT_INSTALL_DIR = 'C:\tools'; irm $url | iex   # into another folder
 ```
 
-In a clone, run the scripts themselves: `misc/install/install.sh 0.0.0`.
+In a clone, run the scripts themselves: `misc/install/install.sh <version>`.
 
 ## Options
 
@@ -157,7 +159,7 @@ In a clone, run the scripts themselves: `misc/install/install.sh 0.0.0`.
 | `--timings`                      | all       | prints each stage's time on        |
 |                                  |           | stderr                             |
 | `-h`, `--help`                   | all       | prints every option                |
-| `--version`                      | all       | prints the version, `cttt 0.0.0`   |
+| `--version`                      | all       | prints the version                 |
 | `--search <words>`               | `help`    | prints only the sections           |
 |                                  |           | holding every word                 |
 | `--dry`                          | `run`     | writes nothing, saying what        |

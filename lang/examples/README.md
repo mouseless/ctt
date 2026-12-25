@@ -1,8 +1,8 @@
 # Examples
 
 Sheets in the language of the pages in [lang/](../README.md). The first two run
-today, on one source tree: a short one, then the full sheet. The rest assume
-trees and sheets of their own.
+on one source tree: a short one, then the full sheet. The rest assume trees and
+sheets of their own.
 
 The sheets and trees below are this page's own. The project in this folder is a
 separate one, with its own `main.ctts` and `source.json`.
@@ -170,7 +170,8 @@ The same idea as a whole sheet, a page per entity in the target:
 @export target tree "pages.json";
 ```
 
-Today it hides `Id`. It makes Order an entity, and its `Delete` dangerous:
+It hides `Id`. It makes Order an entity, and its `Delete` dangerous. It writes
+`.ctt/source.json`:
 
 ```json
 {
@@ -192,6 +193,26 @@ Today it hides `Id`. It makes Order an entity, and its `Delete` dangerous:
       "methods": [
         { "id": "Delete" }
       ]
+    }
+  ]
+}
+```
+
+And `.ctt/pages.json`, a page for the one entity:
+
+```json
+{
+  "pages": [
+    {
+      "component": {
+        "$type": "QueryPage",
+        "title": "Orders",
+        "table": {
+          "columns": [
+            { "title": "Total" }
+          ]
+        }
+      }
     }
   ]
 }
@@ -424,9 +445,11 @@ its text in a dialog:
     icon: "pi pi-eye";
     label: lstring { key: title(attr(name)); }
   }
+  /* what the dialog itself was given */
   dialog:property::content > * {
     value: context {
       key: "parent";
+      prop: "data";
     } !default
   }
 }
@@ -438,6 +461,25 @@ A data table pages its rows, titles its columns, and fills its action column. A
 row action publishes under its type's name, and the table reloads on it:
 
 ```css
+@source schema {
+  type { label-prop: string?; }
+}
+
+@source !theme {
+  /* the prop a locatable is labeled by: its first label's, else its id's */
+  type.locatable {
+    label-prop: attr(prop of attr(ui-data of first(attr(labels), attr(id-property))));
+  }
+}
+
+@map !theme {
+  /* a data table reloads on its action column's events, one per action, under
+     its type's name as the column publishes it */
+  data-table:method > reactions {
+    reload: select(::row-type -> type > method.row-action);
+  }
+}
+
 @target !theme {
   data-table:method {
     rows: 5;
@@ -459,8 +501,18 @@ row action publishes under its type's name, and the table reloads on it:
   data-table column.ui-data {
     --column-prop: attr(prop of attr(ui-data));
   }
+  /* a locatable's column shows the prop its type is labeled by */
+  data-table column:property[property-type.locatable] {
+    --column-prop: concat(attr(prop of attr(ui-data)), ".", attr(label-prop of attr(property-type)));
+  }
   data-table > column.ui-data::content > * !theme max {
     value: context {
+      key: "parent";
+      prop: concat("row.", var(--column-prop));
+    } !default
+  }
+  data-table > column.ui-data::content > dialog !theme max {
+    data: context {
       key: "parent";
       prop: concat("row.", var(--column-prop));
     } !default
@@ -497,45 +549,15 @@ row action publishes under its type's name, and the table reloads on it:
   data-table column dialog > button !+10 {
     label: none;
   }
-}
 
-@target !theme {
-  /* the content's source is the property's type, so its label is the type's,
-     else its id property */
-  data-table > column:property[property-type.locatable]::content > * {
-    value: context {
-      key: "parent";
-      prop: concat("row.", var(--column-prop), ".", attr(prop of attr(ui-data of first(attr(labels), attr(id-property)))));
-    } !default
-  }
-
-  /* no footer in the playground shows a locatable column */
-  data-table footer column:property[property-type.locatable]::content > * !allow-no-hit {
-    value: context {
-      key: "parent";
-      prop: concat("data.", var(--column-prop), ".", attr(prop of attr(ui-data of first(attr(labels), attr(id-property)))));
-    } !default
-  }
-}
-
-@target !theme {
   /* an action a data table shows in its rows publishes under its type's name,
-     so two tables' actions don't collide */
+     so two tables' actions don't collide; its dialog's form closes the dialog */
   composite button:method.ui-action > publish,
-  composite request:method.ui-action > publish {
+  composite button:method.ui-action > request > publish {
     event: concat(kebab(attr(name of attr(type))), ":", attr(event of attr(ui-action)));
   }
-}
 
-@map !theme {
-  /* a data table reloads on its action column's events, one per UI action of
-     the item type, under its type's name as the column publishes it */
-  data-table:method > reactions {
-    reload: select(::return-type -> ::element-type -> type > method.ui-action);
-  }
-}
-@target !theme {
-  data-table:method {
+  data-table:method[row-type:has(> method.row-action)] {
     reactions: auto;
   }
   data-table reactions::reload(:method) {
@@ -547,5 +569,5 @@ row action publishes under its type's name, and the table reloads on it:
 ```
 
 `ui-data`, `ui-action`, `ui-description`, `labels` and `id-property` come from
-the domain sheets. `type`, `return-type`, `element-type` and `property-type` are
-refs.
+the domain sheets, and `row-type` and `row-action` from the sheet that makes a
+list a data table. `type`, `row-type` and `property-type` are refs.

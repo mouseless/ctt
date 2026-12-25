@@ -1,7 +1,7 @@
 # Installs cttt from the GitHub releases of mouseless/ctt, or uninstalls it.
 #
 #   install.ps1               the latest release
-#   install.ps1 <version>     release v<version>, e.g. 0.0.0
+#   install.ps1 <version>     release v<version>
 #   install.ps1 uninstall     removes it
 #
 # CTT_INSTALL_DIR picks the folder, %LOCALAPPDATA%\Programs\cttt by default,
