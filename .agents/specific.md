@@ -7,8 +7,8 @@ Crystal's in [.agents/crystal.md](crystal.md).
 
 CTT: Cascading Tree Transformer (`ctts` sheets, `cttl` language, `cttt` tool).
 Sheets and a JSON source tree in, JSON out. The repo holds the spec and the one
-implementation, in Crystal. It's `github.com/cihandeniz/ctt`, private. Cold
-start adds [docs/architecture.md](../docs/architecture.md) after PLAN.
+implementation, in Crystal. It's `github.com/mouseless/ctt`. Cold start adds
+[docs/architecture.md](../docs/architecture.md) after PLAN.
 
 Docs, in precedence order:
 

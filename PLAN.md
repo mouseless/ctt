@@ -2,36 +2,49 @@
 
 The items, in order.
 
-**Pick up here:** ctt: First Release, moving the repo to `mouseless`.
+**Pick up here:** ctt: First Release, the user moves the repo to `mouseless` and
+makes it public.
 
 ## ctt: First Release
 
-- Move the repo to `mouseless` and make it public, then change every
-  `cihandeniz/ctt` reference to `mouseless/ctt`: the install scripts, the
-  README's commands, `.agents/specific.md`. The Makefile's
-  `cihandeniz/config-files` and local paths such as the nvim README's stay.
-- Uncomment the five platforms in `regular-checks.yml`'s Pick Platforms, so
-  `main` and `release/*` build and test on every platform a release ships;
-  other branches stay on Linux x86_64.
-- Delete `os-checks.yml`, the check run by hand on picked platforms, once
-  `regular-checks.yml` runs them all.
-- Once the repo is public, the scripts in `misc/install/` download with `curl`
-  and `Invoke-WebRequest` only: drop their `gh` path, and fetch the script with
-  `curl ... | sh` and `irm ... | iex` in `README.md` and
-  [docs/tool.md](docs/tool.md#install) instead of `gh api`.
-- A Nuxt docs site at `ctt.mouseless.codes`, as baked has, deployed the way
-  mouseless.org is, not to GitHub Pages; baked's site moves the same way. A
-  `.theme/` generates it from `docs/` and `lang/` (`npm run
-  generate:production`), and on each release `publish.yml` uploads
-  `.theme/.output/public` over SFTP to `/var/www/ctt.mouseless.codes` on the
-  server, removing files no longer there (mouseless.org's `deploy.yml` uses
-  `wangyucode/sftp-upload-action`, its password in a secret).
-  - user's note: ask for a logo that discussed in another session
-  - keep the website very simple (like vim's, go's or crystal's page)
-    - except that use mouseless brand
-- To discuss when the time comes: how CI logs into the server, for this site
-  and the apt repository alike: as mouseless.org does, `root` with a password,
-  or with an SSH deploy key limited to the upload folders.
+The first release anyone can install: the repo public under `mouseless`, every
+platform checked, and the docs on a site of their own.
+
+### Tasks (8)
+
+- [x] Every `cihandeniz/ctt` reference becomes `mouseless/ctt`, before the repo
+  moves: the install scripts, [README.md](README.md)'s commands and
+  [specific.md](.agents/specific.md), which also stops calling the repo private.
+  The Makefile's `cihandeniz/config-files` and local paths such as the nvim
+  README's stay.
+- [ ] The user moves the repo to `mouseless` and makes it public. No key or
+  password was found in its history; every commit shows its author's email.
+- [ ] Installing without the GitHub CLI: the scripts in `misc/install/` drop
+  their `gh` path and download with `curl` and `Invoke-WebRequest` only.
+  [README.md](README.md) and [tool.md](docs/tool.md#install) fetch them with
+  `curl ... | sh` and `irm ... | iex`, a version and an uninstall included.
+- [ ] Every platform checked on `main` and `release/*`: the five commented ones
+  in `regular-checks.yml`'s Pick Platforms join; other branches stay on Linux
+  x86_64.
+  - [ ] Delete `os-checks.yml`, the check run by hand, once they all pass.
+- [ ] Humanizer's notice in every release archive, beside `LICENSE`: the binary
+  holds its vocabulary, and its MIT license asks for the notice in each copy.
+  Today `publish.yml` packs `LICENSE` alone.
+- [ ] A docs site, a Nuxt one in `.theme/` as baked has, generated from `docs/`
+  and `lang/` with `npm run generate:production`. Very simple, like vim's, go's
+  or crystal's page, but in the mouseless brand.
+  - [ ] Ask the user for the logo, discussed in another session.
+- [ ] The site at `ctt.mouseless.codes`, not on GitHub Pages: on each release
+  `publish.yml` uploads `.theme/.output/public` over SFTP to
+  `/var/www/ctt.mouseless.codes`, removing files no longer there, as
+  mouseless.org's `deploy.yml` does with `wangyucode/sftp-upload-action`.
+  baked's site moves the same way, in its own repo.
+  - [ ] Settle how CI logs in: `root` with a password, as mouseless.org does, or
+    an SSH deploy key limited to the upload folder.
+- [ ] The release itself, from a `release/*` pull request, through
+  [release.md](.github/pull_request_template/release.md)'s checklist, then
+  installed by each script from the public repo.
+  - [ ] Settle its version; `v0.0.0` is taken.
 
 ---
 

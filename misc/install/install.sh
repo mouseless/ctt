@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs cttt from the GitHub releases of cihandeniz/ctt, or uninstalls it.
+# Installs cttt from the GitHub releases of mouseless/ctt, or uninstalls it.
 #
 #   install.sh               the latest release
 #   install.sh <version>     release v<version>, e.g. 0.0.0
@@ -9,7 +9,7 @@
 # CLI is logged in, it downloads the release, as a private repository needs.
 set -eu
 
-REPO=cihandeniz/ctt
+REPO=mouseless/ctt
 DIR=${CTT_INSTALL_DIR:-$HOME/.local/bin}
 
 fail() {

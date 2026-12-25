@@ -1,4 +1,4 @@
-# Installs cttt from the GitHub releases of cihandeniz/ctt, or uninstalls it.
+# Installs cttt from the GitHub releases of mouseless/ctt, or uninstalls it.
 #
 #   install.ps1               the latest release
 #   install.ps1 <version>     release v<version>, e.g. 0.0.0
@@ -10,7 +10,7 @@
 param([string]$Version)
 $ErrorActionPreference = 'Stop'
 
-$Repo = 'cihandeniz/ctt'
+$Repo = 'mouseless/ctt'
 $Dir = if ($env:CTT_INSTALL_DIR) { $env:CTT_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA 'Programs\cttt' }
 $Paths = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';' | Where-Object { $_ })
 
