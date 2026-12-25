@@ -1,10 +1,6 @@
 name: Regular Checks
 
 on:
-  push:
-    branches:
-      - main
-      - release/**
   pull_request:
     branches:
       - main
@@ -24,8 +20,8 @@ jobs:
     steps:
       - name: Pick Platforms
         id: pick
-        # Every platform on main or a release branch, a pull request from one
-        # included; only the first on any other branch.
+        # Every platform on a release branch's pull request, or on main when run by
+        # hand; only the first on any other branch.
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
