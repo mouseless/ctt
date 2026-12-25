@@ -1,0 +1,30 @@
+name: Regular Checks - Docs
+
+on:
+  pull_request:
+    branches:
+      - main
+    # The site is generated from the markdown of these.
+    paths:
+      - '.theme/**/*'
+      - 'docs/**/*'
+      - 'lang/**/*'
+      - 'README.md'
+
+jobs:
+  generate:
+    name: Generate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .theme
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install Dependencies
+        run: npm ci
+      - name: Generate
+        run: npm run generate:production

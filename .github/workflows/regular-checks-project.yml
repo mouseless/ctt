@@ -1,10 +1,17 @@
-name: Regular Checks
+name: Regular Checks - Project
 
 on:
   pull_request:
     branches:
       - main
-  workflow_dispatch:
+    # The binary holds the docs for cttt help, and the specs run lang/ and a
+    # sample under misc/.
+    paths:
+      - 'tool/**/*'
+      - 'lang/**/*'
+      - 'docs/**/*'
+      - 'misc/evals/baked-coverage/**/*'
+      - 'Makefile'
 
 env:
   MIN_COVERAGE: 99
@@ -20,10 +27,9 @@ jobs:
     steps:
       - name: Pick Platforms
         id: pick
-        # Every platform on a release branch's pull request, or on main when run by
-        # hand; only the first on any other branch.
+        # Every platform when the head is a release branch, else only the first.
         env:
-          BRANCH: ${{ github.head_ref || github.ref_name }}
+          BRANCH: ${{ github.head_ref }}
         run: |
           platforms=(
             "linux-x86_64 ubuntu-latest"
@@ -33,29 +39,12 @@ jobs:
             "macos-arm64 macos-latest"
             "macos-x86_64 macos-15-intel"
           )
-          if [[ $BRANCH != main && $BRANCH != release/* ]]; then
+          if [[ $BRANCH != release/* ]]; then
             platforms=("${platforms[0]}")
           fi
           matrix=$(printf '%s\n' "${platforms[@]}" |
             jq -Rnc '{include: [inputs | split(" ") | {platform: .[0], runner: .[1]}]}')
           echo "matrix=$matrix" >> $GITHUB_OUTPUT
-
-  docs:
-    name: Docs
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: .theme
-    steps:
-      - uses: actions/checkout@v7
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-      - name: Install Dependencies
-        run: npm ci
-      - name: Generate
-        run: npm run generate:production
 
   build:
     name: Build (${{ matrix.platform }})

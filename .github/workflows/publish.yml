@@ -2,9 +2,9 @@ name: Publish
 
 # Labelling a release/* pull request "publish" releases the version in
 # tool/shard.yml on GitHub, built on every platform, and puts its docs on
-# ctt.mouseless.codes; regular-checks.yml runs the specs, so this builds only. A
-# version already released is skipped, its docs still going up. On any other
-# branch the label is removed.
+# ctt.mouseless.codes; regular-checks-project.yml runs the specs, so this builds
+# only. A version already released is skipped, its docs still going up. On any
+# other branch the label is removed.
 on:
   pull_request:
     types:

@@ -235,9 +235,11 @@ The language's acceptance contract. Never edit a fixture to pass.
   the [app probe](../misc/evals/app-probe/README.md)'s starting apps.
 - [README.md](../README.md)'s sample is small and generic, as if all were built;
   an answer that runs today is its real output.
-- CI (`regular-checks.yml`): format check, release build, each shard alone,
-  `make coverage` failing below `MIN_COVERAGE`, the docs site generated. A
-  release goes from a `release/*` pull request labelled `publish`, the docs site
+- CI (`regular-checks-project.yml`): format check, release build, each shard
+  alone, `make coverage` failing below `MIN_COVERAGE`; `regular-checks-docs.yml`
+  generates the docs site. Each runs on a pull request that changes a folder it
+  depends on, listed under `paths`: a new dependency joins the list. A release
+  goes from a `release/*` pull request labelled `publish`, the docs site
   uploaded beside it; the version lives in `tool/shard.yml` alone, the docs
   writing `<version>`.
 - [misc/evals/](../misc/evals/README.md) runs propose their spec gaps for PLAN.
