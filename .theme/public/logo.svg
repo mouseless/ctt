@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394 294">
+  <style>
+    .plain { fill: #161616 }
+    @media (prefers-color-scheme: dark) { .plain { fill: #ffffff } }
+  </style>
+  <path fill="#fa465b" d="M0 0h94v94h-94zM100 0h94v94h-94zM200 0h94v94h-94zM300 0h94v94h-94zM0 100h94v94h-94zM200 100h94v94h-94z"/>
+  <path class="plain" d="M100 100h94v94h-94zM300 100h94v94h-94zM0 200h94v94h-94zM100 200h94v94h-94zM200 200h94v94h-94zM300 200h94v94h-94z"/>
+</svg>

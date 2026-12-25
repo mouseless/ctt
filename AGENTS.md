@@ -10,7 +10,8 @@ instead of holding everything itself. Read, in order:
    Reusable as-is across any Crystal repo.
 3. [.agents/specific.md](.agents/specific.md) — this project's own conventions,
    structure, and status pointers.
-4. [PLAN.md](PLAN.md) — the item in progress and where to pick it up; see
+4. `.tmp/PLAN.md` — the local copy of the current branch's pull request
+   description: what's left and where to pick it up; see
    [.agents/generic.md](.agents/generic.md).
 
 All above are read on every cold start, the same as this file itself.

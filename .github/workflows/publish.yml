@@ -1,17 +1,20 @@
 name: Publish
 
 # Labelling a release/* pull request "publish" releases the version in
-# tool/shard.yml on GitHub, built on every platform; regular-checks.yml runs the
-# specs, so this builds only. On any other branch the label is removed.
+# tool/shard.yml on GitHub, built on every platform, and puts its docs on
+# ctt.mouseless.codes; regular-checks-project.yml runs the specs, so this builds
+# only. A version already released is skipped, its docs still going up. On any
+# other branch the label is removed.
 on:
   pull_request:
     types:
       - labeled
     branches:
       - main
+      - 'v*.*'
 
 env:
-  CRYSTAL_VERSION: 1.22.2
+  CRYSTAL_VERSION: 1.22.3
 
 jobs:
   remove-label:
@@ -120,15 +123,16 @@ jobs:
           ../../tool/bin/cttt --color never
           ../../tool/bin/cttt help sheet --color never > /dev/null
       - name: Archive
+        # NOTICE is Humanizer's, whose vocabulary the binary holds.
         working-directory: .
         run: |
           mkdir -p "dist/$ARCHIVE"
           cd "dist/$ARCHIVE"
           if [[ "${{ matrix.windows }}" == true ]]; then
-            cp ../../tool/bin/cttt.exe ../../LICENSE .
+            cp ../../tool/bin/cttt.exe ../../LICENSE ../../tool/utils/wording/NOTICE .
             pwsh -NoProfile -Command "Compress-Archive -Path * -DestinationPath ../$ARCHIVE.zip"
           else
-            cp ../../tool/bin/cttt ../../LICENSE .
+            cp ../../tool/bin/cttt ../../LICENSE ../../tool/utils/wording/NOTICE .
             tar -czf "../$ARCHIVE.tar.gz" *
           fi
       - name: Upload Archive
@@ -137,6 +141,51 @@ jobs:
           name: ${{ env.ARCHIVE }}
           path: dist/${{ env.ARCHIVE }}.*
           if-no-files-found: error
+
+  generate-docs:
+    name: Generate Docs
+    needs: check-version
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: .theme
+    steps:
+      - uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Install Dependencies
+        run: npm ci
+      - name: Generate
+        run: npm run generate:production
+      - name: Upload Docs
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs
+          path: .theme/.output/public
+          if-no-files-found: error
+
+  publish-docs:
+    name: Publish Docs
+    needs: generate-docs
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Download Docs
+        uses: actions/download-artifact@v8
+        with:
+          name: docs
+          path: docs
+      - name: SFTP Upload
+        uses: wangyucode/sftp-upload-action@v3
+        with:
+          host: ctt.mouseless.codes
+          username: root
+          password: ${{ secrets.FTP_PASSWORD }}
+          localDir: docs
+          remoteDir: /var/www/ctt.mouseless.codes
+          removeExtraFilesOnServer: true
 
   release:
     name: Release
@@ -149,6 +198,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           path: dist
+          pattern: cttt-*
           merge-multiple: true
       - name: Checksums
         working-directory: dist

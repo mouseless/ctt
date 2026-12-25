@@ -7,8 +7,8 @@ Crystal's in [.agents/crystal.md](crystal.md).
 
 CTT: Cascading Tree Transformer (`ctts` sheets, `cttl` language, `cttt` tool).
 Sheets and a JSON source tree in, JSON out. The repo holds the spec and the one
-implementation, in Crystal. It's `github.com/cihandeniz/ctt`, private. Cold
-start adds [docs/architecture.md](../docs/architecture.md) after PLAN.
+implementation, in Crystal. It's `github.com/mouseless/ctt`. Cold start adds
+[docs/architecture.md](../docs/architecture.md) after PLAN.
 
 Docs, in precedence order:
 
@@ -80,9 +80,8 @@ messages pointing at the faulty token (`main.ctts:1:8: error: ...
 case melts into that sample, a line in each part; one that can't goes to the
 user, never a sample of its own.
 
-What [PLAN.md](../PLAN.md) puts in a later milestone isn't "not built": the
-pages drop it, and the build fails it with an error saying what to write
-instead. Only PLAN keeps it.
+What waits for a later release isn't "not built": the pages drop it, and the
+build fails it with an error saying what to write instead.
 
 A message quotes every name from the sheet or tree; a node type stays bare; the
 root is `cttl`: `type 'Order' is missing 'path'`.
@@ -101,14 +100,14 @@ custom attribute or an environment variable.
 
 ## Stack
 
-`lang/` the language, `tool/` the shards, `docs/` the tool's docs, `misc/` the
-rest. Crystal 1.22, no dependencies. `tool/` ties the shards and holds no code:
-`shard.yml` (the version, the `cttt` target), `cttt.cr`, `shard.override.yml`.
-A shard per stage, `parse/`, `prepare/`, `run/`, `write/`, `cli/`, each naming
-the one below by `path:`; a lower one never names a later one, and reaches up
-through a module or abstract defs the later one implements
-(`Diagnostics::NextStep`). `parse/`, `prepare/` and `run/` each run the corpus
-as far as their stage goes, in `spec/corpus_spec.cr`.
+`lang/` the language, `tool/` the shards, `docs/` the tool's docs, `.theme/` the
+docs site, `misc/` the rest. Crystal 1.22, no dependencies. `tool/` ties the
+shards and holds no code: `shard.yml` (the version, the `cttt` target),
+`cttt.cr`, `shard.override.yml`. A shard per stage, `parse/`, `prepare/`,
+`run/`, `write/`, `cli/`, each naming the one below by `path:`; a lower one
+never names a later one, and reaches up through a module or abstract defs the
+later one implements (`Diagnostics::NextStep`). `parse/`, `prepare/` and `run/`
+each run the corpus as far as their stage goes, in `spec/corpus_spec.cr`.
 
 Utilities in `utils/` (`ctt_wording`) know nothing of the language. A change to
 a utility's function runs `make bench-utils` before and after, the function and
@@ -236,10 +235,13 @@ The language's acceptance contract. Never edit a fixture to pass.
   the [app probe](../misc/evals/app-probe/README.md)'s starting apps.
 - [README.md](../README.md)'s sample is small and generic, as if all were built;
   an answer that runs today is its real output.
-- CI (`regular-checks.yml`): format check, release build, each shard alone,
-  `make coverage` failing below `MIN_COVERAGE`. A release goes from a
-  `release/*` pull request labelled `publish`; the version lives in
-  `tool/shard.yml` alone.
+- CI (`regular-checks-project.yml`): format check, release build, each shard
+  alone, `make coverage` failing below `MIN_COVERAGE`; `regular-checks-docs.yml`
+  generates the docs site. Each runs on a pull request that changes a folder it
+  depends on, listed under `paths`: a new dependency joins the list. A release
+  goes from a `release/*` pull request labelled `publish`, the docs site
+  uploaded beside it; the version lives in `tool/shard.yml` alone, the docs
+  writing `<version>`.
 - [misc/evals/](../misc/evals/README.md) runs propose their spec gaps for PLAN.
 - A proposed rule rewrite uses only what CTT can express today, checked
   against the spec and `tool/run/src/ctt/functions/`; never one that waits on

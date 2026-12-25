@@ -16,17 +16,16 @@ running sheets (`.ctts`) of cascading rules, in a CSS-like language of its own.
 
 ## Install
 
-The repository is private, so log in with the GitHub CLI once (`gh auth login`).
-Then:
+On Linux and macOS:
 
 ```sh
-gh api repos/cihandeniz/ctt/contents/misc/install/install.sh \
-  -H "Accept: application/vnd.github.raw" | sh
+curl -fsSL https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.sh | sh
 ```
 
+On Windows, in PowerShell:
+
 ```powershell
-& ([scriptblock]::Create((gh api repos/cihandeniz/ctt/contents/misc/install/install.ps1 `
-  -H "Accept: application/vnd.github.raw" | Out-String)))
+irm https://raw.githubusercontent.com/mouseless/ctt/main/misc/install/install.ps1 | iex
 ```
 
 The script installs the latest release for the machine it runs on. It goes into
@@ -203,8 +202,9 @@ answers:
         paths: [0]
         rule:
           file: main.ctts
-          line: 23
+          line: 25
           column: 3
+          declaration: { line: 25, column: 17 }
           order: M±B+0000
           selectors: [property#id]
           reason: ids stay hidden
@@ -222,7 +222,7 @@ every system:
 ```sh
 brew install crystal                                         # macOS
 curl -fsSL https://crystal-lang.org/install.sh | sudo bash   # Linux
-git clone https://github.com/cihandeniz/ctt.git && cd ctt
+git clone https://github.com/mouseless/ctt.git && cd ctt
 ```
 
 Then, at the clone's root:

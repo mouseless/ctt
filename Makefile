@@ -1,8 +1,13 @@
-.PHONY: format build test coverage bench bench-write bench-utils run init fix-owners
+.PHONY: format build test coverage bench bench-write bench-utils run sync-pr init fix-owners
 SHELL := /bin/bash
 FILE ?= file_name
 OWNER ?= $(shell whoami)
 CLAUDE_USER ?= claudeuser
+CLAUDE_GROUP ?= claudedev
+BRANCH ?= $(shell git branch --show-current)
+PLAN := .tmp/PLAN.md
+PLAN_BASE := .tmp/.PLAN.base.md
+PLAN_REMOTE := .tmp/.PLAN.remote.md
 SETUP_SCRIPT_COMMIT := 04dd5fbaad0323ebe54107fe7e9efd7e1ae12bae
 SETUP_SCRIPT_REPO := https://raw.githubusercontent.com/cihandeniz/config-files
 SETUP_SCRIPT_URL := $(SETUP_SCRIPT_REPO)/$(SETUP_SCRIPT_COMMIT)/claude/setup-claudedev-sandbox.sh
@@ -86,18 +91,21 @@ bench-utils:
 # narrowed to entities; id-hint, a selector that's a ref ID; unstyled, source
 # again, as a pipe or NO_COLOR gets it. poc, a PoC under lang/specs/8*, run by
 # its own Makefile: make run SHOW=80-locale. app-probe, the app probe's apps in
-# its latest run, each with its own API: make run SHOW=purist.
+# its latest run, each with its own API: make run SHOW=purist. docs, the docs
+# site in .theme, on port 3000: local, generated as a release has it, or dev,
+# following each change: make run SHOW=docs-dev.
 run: $(CTTT)
 	@show='$(SHOW)'; color='$(COLOR)'; \
 	if [[ -z $$show && -z '$(ARGS)' && -t 0 ]]; then \
 		PS3=$$'\nrun (number): '; \
 		pick() { select show in "$$@"; do [[ -n $$show ]] && break; done; }; \
-		pick run check inspect help error poc app-probe; \
+		pick run check inspect help error poc app-probe docs; \
 		case $$show in \
 			inspect) printf '\n'; pick source map target attribute functions rule-misses id-hint unstyled;; \
 			error) printf '\n'; pick error syntax-error warning;; \
 			poc) printf '\n'; pick $(POCS);; \
 			app-probe) printf '\n'; pick $(APP_PROBE_SHOWS);; \
+			docs) printf '\n'; pick docs-local docs-dev;; \
 		esac; \
 		[[ -n $$show ]] || exit 0; \
 		color=always; \
@@ -110,6 +118,9 @@ run: $(CTTT)
 	fi; \
 	if [[ -n $$show && ' $(APP_PROBE_SHOWS) ' == *" $$show "* ]]; then \
 		exec $(APP_PROBE)/run.sh $$show; \
+	fi; \
+	if [[ $$show == docs-* ]]; then \
+		cd .theme && npm install --no-audit --no-fund && exec npm run $${show#docs-}; \
 	fi; \
 	case $${show:-run} in \
 		run) set --;; \
@@ -132,6 +143,33 @@ run: $(CTTT)
 
 $(CTTT): $(SOURCES)
 	@(cd $(IMPL) && shards build)
+
+# make sync-pr: $(PLAN) is the local copy of the pull request's description. The
+# one changed since the last sync goes over the other; both changed, it shows
+# how they differ and changes neither. Blank lines at the end don't count, as
+# GitHub and gh each add or drop some.
+sync-pr:
+	@( \
+		set -e; \
+		same() { [ "$$(cat $$1 2> /dev/null)" = "$$(cat $$2 2> /dev/null)" ]; }; \
+		mkdir -p .tmp; \
+		gh pr view $(BRANCH) --json body -q .body > $(PLAN_REMOTE).raw; \
+		tr -d '\r' < $(PLAN_REMOTE).raw > $(PLAN_REMOTE); \
+		rm -f $(PLAN_REMOTE).raw; \
+		if [ -f $(PLAN) ] && same $(PLAN) $(PLAN_REMOTE); then \
+			cp $(PLAN_REMOTE) $(PLAN_BASE); echo "up to date"; \
+		elif [ ! -f $(PLAN) ] || same $(PLAN) $(PLAN_BASE); then \
+			cp $(PLAN_REMOTE) $(PLAN); cp $(PLAN_REMOTE) $(PLAN_BASE); echo "pulled into $(PLAN)"; \
+		elif same $(PLAN_REMOTE) $(PLAN_BASE); then \
+			gh api -X PATCH "repos/{owner}/{repo}/pulls/$$(gh pr view $(BRANCH) --json number -q .number)" -F body=@$(PLAN) --silent; cp $(PLAN) $(PLAN_BASE); echo "pushed $(PLAN)"; \
+		else \
+			echo "conflict: both $(PLAN) and the pr description changed"; \
+			diff -u $(PLAN_REMOTE) $(PLAN) || true; \
+			exit 1; \
+		fi; \
+		chgrp $(CLAUDE_GROUP) $(PLAN) $(PLAN_BASE) $(PLAN_REMOTE); \
+		chmod g+w $(PLAN) $(PLAN_BASE) $(PLAN_REMOTE); \
+	)
 
 $(SETUP_SCRIPT):
 	@mkdir -p $(dir $(SETUP_SCRIPT))

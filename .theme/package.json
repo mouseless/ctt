@@ -1,0 +1,20 @@
+{
+  "name": "ctt.mouseless.codes",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxi dev",
+    "local": "nuxi generate && npx --yes http-server .output/public -p 3000",
+    "generate:production": "nuxi generate"
+  },
+  "dependencies": {
+    "@nuxt/content": "3.17.1",
+    "@tailwindcss/vite": "4.3.5",
+    "mermaid": "13.0.0",
+    "nuxt": "4.7.1",
+    "tailwindcss": "4.3.5"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

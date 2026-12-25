@@ -581,7 +581,8 @@ Leave the rule's key out, or declare the ID as in
 ## `id-edited`
 
 A declaration that gives a node's ID, in a rule or in a block. A node gets its
-ID only from its key, when it's built ([Declaration](declaration.md#build)).
+ID only from its key, when it's built
+([Declaration](declaration.md#building-child-nodes)).
 
 ```css
 class#order { id: "Purchase"; }
@@ -619,34 +620,6 @@ Leave the ID out of the entry, or give it the key:
 @source tree { "locales": { "en": {} } }
 @source tree { "locales": { "en": { "id": "en" } } }
 ```
-
-## `invalid-order`
-
-An order whose names don't fit once the layers are known:
-
-- two tiers or two levels
-- a level before its tier
-- a tier, a level or a shift inside a global order
-
-The run reports it with [`unknown-name`](#unknown-name), as it compiles the
-rules.
-
-```css
-class !main derived { entity: auto; }
-class !override infra { entity: auto; }
-class !override derived { entity: auto; }
-class !global max { rank: 1 !+5; }
-```
-
-```text
-main.ctts:1:13: error: one tier is enough; 'derived' is the second [invalid-order]
-main.ctts:2:17: error: one level is enough; 'infra' is the second [invalid-order]
-main.ctts:3:17: error: the tier goes before the level [invalid-order]
-main.ctts:4:30: error: an order inside a global one is global too [invalid-order]
-```
-
-Write a tier, then a level: `!derived infra`. Inside a global order, write a
-global one: `!global max+5`.
 
 ## `invalid-export-path`
 
@@ -715,6 +688,34 @@ Correct the file. A trailing comma, as here, is the usual cause:
 ```json
 { "classes": [{ "id": "Order" }] }
 ```
+
+## `invalid-order`
+
+An order whose names don't fit once the layers are known:
+
+- two tiers or two levels
+- a level before its tier
+- a tier, a level or a shift inside a global order
+
+The run reports it with [`unknown-name`](#unknown-name), as it compiles the
+rules.
+
+```css
+class !main derived { entity: auto; }
+class !override infra { entity: auto; }
+class !override derived { entity: auto; }
+class !global max { rank: 1 !+5; }
+```
+
+```text
+main.ctts:1:13: error: one tier is enough; 'derived' is the second [invalid-order]
+main.ctts:2:17: error: one level is enough; 'infra' is the second [invalid-order]
+main.ctts:3:17: error: the tier goes before the level [invalid-order]
+main.ctts:4:30: error: an order inside a global one is global too [invalid-order]
+```
+
+Write a tier, then a level: `!derived infra`. Inside a global order, write a
+global one: `!global max+5`.
 
 ## `invalid-type`
 

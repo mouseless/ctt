@@ -26,25 +26,28 @@ own files under `.agents/`.
 - `.agents/*.md`: how to work here. The architecture doc: the code's shape and
   decisions, no spec, no state, diagrams where structure reads better seen;
   sections rewritten in place.
-- [PLAN.md](../PLAN.md): every item, in working order, the first in progress.
-  "Pick up here" names the next action exactly.
+- PLAN, `.tmp/PLAN.md`: the local copy of the current branch's pull request
+  description, git-ignored. "Pick up here" names the next action exactly.
 
-PLAN holds actionable work only, never a changelog. An item is referred to by
-its title. What needs remembering goes there, precise enough to act on, never
-only into a reply.
+The user syncs the two from their own terminal, `make sync-pr`, as `gh` is
+theirs alone: I ask for it once PLAN has changed. I write PLAN alone, never its
+`.PLAN.*` files beside it. With no PLAN on a cold start, I ask for it too.
 
-Items are `## <repo>: <Title>`, a what-and-why, and a milestone block. A task is
-one thing to build, never a TDD step; separate things are separate tasks, never
-bullets under one, and its text is the thing alone. What belongs to a task is a
-subtask under it, `  - [ ]`. A section of more than 7
-tasks carries their count in its heading, `### 01-tree Tasks (9)`, ticked ones
-included. Done means green: tick it unasked, the tick saying it's finished, and
-stop. "ok" removes a ticked task and I stop so the user commits; "next" or "go"
-starts what follows. A new task or item needs the user's yes.
+PLAN holds actionable work only, never a changelog. What needs remembering goes
+there, precise enough to act on, never only into a reply. It's public: no
+secret, server detail or name of a private repo.
 
-Markdown is hard-wrapped at 80 columns, but code, tables and headings, a whole
-paragraph reflowed when it's edited. Tables are column-aligned. Write `...`,
-never the ellipsis character. Link other `.md` files, never name them as code.
+A pull request is one item: a what-and-why, then `## Tasks`. A task is one thing
+to build, never a TDD step; separate things are separate tasks, never bullets
+under one, and its text is the thing alone. What belongs to a task is a subtask
+under it, `  - [ ]`. Done means green: tick it unasked, the tick saying it's
+finished, and stop; it stays ticked. After "ok" I stop so the user commits;
+"next" or "go" starts what follows. A new task needs the user's yes.
+
+Markdown is hard-wrapped at 80 columns, PLAN too, but code, tables and headings,
+a whole paragraph reflowed when it's edited. Tables are column-aligned. Write
+`...`, never the ellipsis character. Link other `.md` files, never name them as
+code, but in PLAN, where relative links don't work on GitHub.
 
 ## Planning
 

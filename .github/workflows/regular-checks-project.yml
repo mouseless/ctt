@@ -1,14 +1,18 @@
-name: Regular Checks
+name: Regular Checks - Project
 
 on:
-  push:
-    branches:
-      - main
-      - release/**
   pull_request:
     branches:
       - main
-  workflow_dispatch:
+      - 'epic/**'
+    # The binary holds the docs for cttt help, and the specs run lang/ and a
+    # sample under misc/.
+    paths:
+      - 'tool/**/*'
+      - 'lang/**/*'
+      - 'docs/**/*'
+      - 'misc/evals/baked-coverage/**/*'
+      - 'Makefile'
 
 env:
   MIN_COVERAGE: 99
@@ -16,29 +20,27 @@ env:
   KCOV_VERSION: v43
 
 jobs:
-  platforms:
-    name: Platforms
+  prepare:
+    name: Prepare
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.pick.outputs.matrix }}
     steps:
       - name: Pick Platforms
         id: pick
-        # Every platform on main or a release branch, a pull request from one
-        # included; only the first on any other branch. The commented ones join
-        # with the first release.
+        # Every platform when the head is a release branch, else only the first.
         env:
-          BRANCH: ${{ github.head_ref || github.ref_name }}
+          BRANCH: ${{ github.head_ref }}
         run: |
           platforms=(
             "linux-x86_64 ubuntu-latest"
-            # "linux-arm64 ubuntu-24.04-arm"
-            # "windows-x86_64 windows-latest"
-            # "windows-arm64 windows-11-arm"
-            # "macos-arm64 macos-latest"
-            # "macos-x86_64 macos-15-intel"
+            "linux-arm64 ubuntu-24.04-arm"
+            "windows-x86_64 windows-latest"
+            "windows-arm64 windows-11-arm"
+            "macos-arm64 macos-latest"
+            "macos-x86_64 macos-15-intel"
           )
-          if [[ $BRANCH != main && $BRANCH != release/* ]]; then
+          if [[ $BRANCH != release/* ]]; then
             platforms=("${platforms[0]}")
           fi
           matrix=$(printf '%s\n' "${platforms[@]}" |
@@ -47,11 +49,11 @@ jobs:
 
   build:
     name: Build (${{ matrix.platform }})
-    needs: platforms
+    needs: prepare
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.platforms.outputs.matrix) }}
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     defaults:
       run:
         shell: bash
@@ -80,11 +82,11 @@ jobs:
 
   test:
     name: Test (${{ matrix.platform }})
-    needs: [platforms, build]
+    needs: [prepare, build]
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.platforms.outputs.matrix) }}
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     defaults:
       run:
         shell: bash

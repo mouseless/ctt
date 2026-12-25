@@ -50,7 +50,7 @@ you'd call minor, nice to have or worth clarifying isn't one. Never report:
 - a rule shown for one function, selector or type that a page gives to its whole
   group
 - a departure or limit a page's or a case's NOTE already states
-- what PLAN.md already holds, and what `99-not-supported` pends
+- what .tmp/PLAN.md already holds, and what `99-not-supported` pends
 - internals: code, coverage, speed
 
 ## Probe
@@ -93,9 +93,9 @@ Edit no tracked file; git reads only, as `git -c safe.directory='*'`. For each:
 1. Open both places. If a quote isn't there word for word, or means something
    else in context, drop it.
 2. Look for the refutation yourself: the linked pages, the group's opening
-   rules, errors.md, the grammar, other cases, PLAN.md, and the commits that
-   changed the line (`log -S'<text>' -- lang`), as a decision may be recorded
-   there.
+   rules, errors.md, the grammar, other cases, .tmp/PLAN.md, and the commits
+   that changed the line (`log -S'<text>' -- lang`), as a decision may be
+   recorded there.
 3. Run the sample: a `main.ctts` in `tool/.tmp/gate-<index>/`, deleted after,
    with `CTT_AGENT=0 tool/bin/cttt <dir> check`, `--dry` or
    `inspect source '<selector>'`. One that doesn't give what's claimed is

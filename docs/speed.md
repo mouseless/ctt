@@ -11,48 +11,48 @@ for that from the start; these choices are about structure, not tuning.
 | E | Metric      |  Off | Last        | M | Best on A  | Best on B   |
 | - | ----------- | ---: | ----------- | - | ---------- | ----------- |
 | C | API mid     | 0.07 | 91 ms       | B | —          | 85 ms       |
-|   | UI mid      | 0.07 | 113 ms      | B | —          | 106 ms      |
-|   | API         |    0 | 0.42 s      | B | —          | 0.42 s      |
-|   | UI          |    0 | 0.43 s      | B | —          | 0.43 s      |
+| C | UI mid      | 0.07 | 113 ms      | B | —          | 106 ms      |
+| C | API         |    0 | 0.42 s      | B | —          | 0.42 s      |
+| C | UI          |    0 | 0.43 s      | B | —          | 0.43 s      |
 | . | ........... | .... | ........... | . | .......... | ........... |
 | H | Rules       |    0 | 10 ms       | B | 18 ms      | 10 ms       |
-|   | Target      | 0.01 | 107–158 ms  | B | —          | 101–157 ms  |
-|   | Compile     | 0.05 | 99 ms       | B | 153–156 ms | 92–94 ms    |
+| H | Target      | 0.01 | 107–158 ms  | B | —          | 101–157 ms  |
+| H | Compile     | 0.05 | 99 ms       | B | 153–156 ms | 92–94 ms    |
 | . | ........... | .... | ........... | . | .......... | ........... |
 | M | Root        | 0.25 | 5 ms        | B | 6 ms       | 4 ms        |
-|   | Sibling     | 0.20 | 6 ms        | B | 6–7 ms     | 5 ms        |
-|   | Keyed       | 0.33 | 16 ms       | B | 18 ms      | 11–12 ms    |
-|   | Built       |    0 | 22 ms       | B | —          | 22 ms       |
-|   | Attach      |    0 | 14–16 ms    | B | —          | 13–16 ms    |
-|   | Mixed       |    0 | 20 ms       | B | —          | 20 ms       |
-|   | Keys        | 0.04 | 25 ms       | B | —          | 24 ms       |
-|   | Position    |    0 | 10 ms       | B | —          | 10 ms       |
-|   | Calls       | 0.10 | 19–32 ms    | B | —          | 18–29 ms    |
-|   | Role        |    0 | 6 ms        | B | —          | 6 ms        |
-|   | Load        | 0.38 | 4–22 ms     | B | 7–25 ms    | 3–16 ms     |
-|   | List        | 0.29 | 10–18 ms    | B | 21–26 ms   | 6–14 ms     |
-|   | Clear       | 0.40 | 7 ms        | B | 6 ms       | 5 ms        |
+| M | Sibling     | 0.20 | 6 ms        | B | 6–7 ms     | 5 ms        |
+| M | Keyed       | 0.33 | 16 ms       | B | 18 ms      | 11–12 ms    |
+| M | Built       |    0 | 22 ms       | B | —          | 22 ms       |
+| M | Attach      |    0 | 14–16 ms    | B | —          | 13–16 ms    |
+| M | Mixed       |    0 | 20 ms       | B | —          | 20 ms       |
+| M | Keys        | 0.04 | 25 ms       | B | —          | 24 ms       |
+| M | Position    |    0 | 10 ms       | B | —          | 10 ms       |
+| M | Calls       | 0.10 | 19–32 ms    | B | —          | 18–29 ms    |
+| M | Role        |    0 | 6 ms        | B | —          | 6 ms        |
+| M | Load        | 0.38 | 4–22 ms     | B | 7–25 ms    | 3–16 ms     |
+| M | List        | 0.29 | 10–18 ms    | B | 21–26 ms   | 6–14 ms     |
+| M | Clear       | 0.40 | 7 ms        | B | 6 ms       | 5 ms        |
 | . | ........... | .... | ........... | . | .......... | ........... |
 | L | Values      | 0.42 | 2.9–3.7 ms  | B | 1.9–4.0 ms | 1.5–2.6 ms  |
-|   | Nodes       | 0.69 | 3.9–8.3 ms  | B | 3.8–7.6 ms | 2.1–4.9 ms  |
-|   | Sorts       | 0.48 | 4.4–9.8 ms  | B | 3.5–14 ms  | 2.1–6.6 ms  |
-|   | Growth      | 0.10 | 1.7–2.3×    | B | 1.4–3.8×   | 1.1–2.1×    |
-|   | Words       |    0 | 6.4–9.9 ms  | B | —          | 6.4–9.9 ms  |
-|   | Cases       | 0.18 | 0.88–8.4 ms | B | —          | 0.90–7.1 ms |
-|   | Plural      |    0 | 0.93–17 ms  | B | —          | 0.93–17 ms  |
-|   | Others      |    0 | 1.2–23 ms   | B | —          | 1.0–23 ms   |
-|   | Long        | 0.10 | 0.13–6.8 ms | B | —          | 0.16–6.2 ms |
-|   | Parse       | 0.91 | 3.2–4.2 µs  | B | 3 µs       | 2.2 µs      |
-|   | File 10k    |    0 | 5 ms        | B | 7.5 ms     | 5 ms        |
-|   | Block 10k   | 0.08 | 10 ms       | B | 13 ms      | 9.3 ms      |
-|   | File 100k   |    0 | 56 ms       | B | 79 ms      | 56 ms       |
-|   | Block 100k  | 0.06 | 104 ms      | B | 127 ms     | 98 ms       |
-|   | 250 pages   |    0 | 6 ms        | B | —          | 6 ms        |
-|   | 2,500 pages |    0 | 79–82 ms    | B | —          | 79–82 ms    |
-|   | Misses      | 0.42 | 28–47 ms    | B | 33–53 ms   | 21–33 ms    |
-|   | Inspect     | 0.50 | 3 ms        | B | 3 ms       | 2 ms        |
-|   | Traced      | 0.02 | 51 ms       | B | —          | 50 ms       |
-|   | Asked       | 0.27 | 14 ms       | B | —          | 11 ms       |
+| L | Nodes       | 0.69 | 3.9–8.3 ms  | B | 3.8–7.6 ms | 2.1–4.9 ms  |
+| L | Sorts       | 0.48 | 4.4–9.8 ms  | B | 3.5–14 ms  | 2.1–6.6 ms  |
+| L | Growth      | 0.10 | 1.7–2.3×    | B | 1.4–3.8×   | 1.1–2.1×    |
+| L | Words       |    0 | 6.4–9.9 ms  | B | —          | 6.4–9.9 ms  |
+| L | Cases       | 0.18 | 0.88–8.4 ms | B | —          | 0.90–7.1 ms |
+| L | Plural      |    0 | 0.93–17 ms  | B | —          | 0.93–17 ms  |
+| L | Others      |    0 | 1.2–23 ms   | B | —          | 1.0–23 ms   |
+| L | Long        | 0.10 | 0.13–6.8 ms | B | —          | 0.16–6.2 ms |
+| L | Parse       | 0.91 | 3.2–4.2 µs  | B | 3 µs       | 2.2 µs      |
+| L | File 10k    |    0 | 5 ms        | B | 7.5 ms     | 5 ms        |
+| L | Block 10k   | 0.08 | 10 ms       | B | 13 ms      | 9.3 ms      |
+| L | File 100k   |    0 | 56 ms       | B | 79 ms      | 56 ms       |
+| L | Block 100k  | 0.06 | 104 ms      | B | 127 ms     | 98 ms       |
+| L | 250 pages   |    0 | 6 ms        | B | —          | 6 ms        |
+| L | 2,500 pages |    0 | 79–82 ms    | B | —          | 79–82 ms    |
+| L | Misses      | 0.42 | 28–47 ms    | B | 33–53 ms   | 21–33 ms    |
+| L | Inspect     | 0.50 | 3 ms        | B | 3 ms       | 2 ms        |
+| L | Traced      | 0.02 | 51 ms       | B | —          | 50 ms       |
+| L | Asked       | 0.27 | 14 ms       | B | —          | 11 ms       |
 
 E: C the coverage case, H high, M mid and L low, how much a bench weighs on the
 coverage case's figures.
@@ -343,23 +343,23 @@ coverage case's figures.
 
 ### Reading the tables
 
-Last and best gives each column below by its effect, E, shown on its group's
-first row; then Off, how far its newest figure is above the best of the machine
-it ran on, 0.25 for a quarter, then that figure, M the machine, and each
-machine's best, by the top of its range; Target's best counts only runs on
-today's pages, since B's 26-12-14. Below the coverage case, its rows go hottest
-first, as the coverage case's profile spends its time: matching rules, building
-the target, preparing rules, then selecting, building nodes, lists, functions
-and wording; parsing and writing weigh least, and the inspect questions are no
-part of a build. Each table lists its runs newest first, M the machine each ran
-on: A is the reference machine, an i9-11900H with 8 cores / 16 threads and 32
-GB, and B Linux on Apple silicon, 4 cores and 15 GB. `#2` is the second run, on
-its machine, of the date below it; a dash is a bench not in that run yet. Times
-vary by a third from run to run. The coverage case is the one that matters: the
-others each blow up one feature, so they catch a slowdown, while the gains come
-from profiling the coverage case. Rules, Misses and Compile's run in `#7` and
-`#8` show such a slowdown: the node index stopped narrowing by an ancestor's
-ID; `#9` has it back.
+Last and best gives each column below by its effect, E; then Off, how far its
+newest figure is above the best of the machine it ran on, 0.25 for a quarter,
+then that figure, M the machine, and each machine's best, by the top of its
+range; Target's best counts only runs on today's pages, since B's 26-12-14.
+Below the coverage case, its rows go hottest first, as the coverage case's
+profile spends its time: matching rules, building the target, preparing rules,
+then selecting, building nodes, lists, functions and wording; parsing and
+writing weigh least, and the inspect questions are no part of a build. Each
+table lists its runs newest first, M the machine each ran on: A is the reference
+machine, an i9-11900H with 8 cores / 16 threads and 32 GB, and B Linux on Apple
+silicon, 4 cores and 15 GB. `#2` is the second run, on its machine, of the date
+below it; a dash is a bench not in that run yet. Times vary by a third from run
+to run. The coverage case is the one that matters: the others each blow up one
+feature, so they catch a slowdown, while the gains come from profiling the
+coverage case. Rules, Misses and Compile's run in `#7` and `#8` show such a
+slowdown: the node index stopped narrowing by an ancestor's ID; `#9` has it
+back.
 
 `make bench` builds every bench into one release binary, `bench/benches.cr`, and
 runs them in turn, collecting garbage before each bench and each timed step;
