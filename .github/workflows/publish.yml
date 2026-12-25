@@ -11,6 +11,7 @@ on:
       - labeled
     branches:
       - main
+      - 'v*.*'
 
 env:
   CRYSTAL_VERSION: 1.22.3
@@ -141,8 +142,8 @@ jobs:
           path: dist/${{ env.ARCHIVE }}.*
           if-no-files-found: error
 
-  docs:
-    name: Docs
+  generate-docs:
+    name: Generate Docs
     needs: check-version
     runs-on: ubuntu-latest
     defaults:
@@ -167,7 +168,7 @@ jobs:
 
   publish-docs:
     name: Publish Docs
-    needs: docs
+    needs: generate-docs
     runs-on: ubuntu-latest
     permissions: {}
     steps:

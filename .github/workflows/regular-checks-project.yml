@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - 'epic/**'
     # The binary holds the docs for cttt help, and the specs run lang/ and a
     # sample under misc/.
     paths:
@@ -19,8 +20,8 @@ env:
   KCOV_VERSION: v43
 
 jobs:
-  platforms:
-    name: Platforms
+  prepare:
+    name: Prepare
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.pick.outputs.matrix }}
@@ -48,11 +49,11 @@ jobs:
 
   build:
     name: Build (${{ matrix.platform }})
-    needs: platforms
+    needs: prepare
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.platforms.outputs.matrix) }}
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     defaults:
       run:
         shell: bash
@@ -81,11 +82,11 @@ jobs:
 
   test:
     name: Test (${{ matrix.platform }})
-    needs: [platforms, build]
+    needs: [prepare, build]
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.platforms.outputs.matrix) }}
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
     defaults:
       run:
         shell: bash

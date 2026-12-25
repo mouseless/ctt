@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - 'epic/**'
     # The site is generated from the markdown of these.
     paths:
       - '.theme/**/*'
